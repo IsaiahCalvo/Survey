@@ -176,3 +176,114 @@ test('App subdomains open each app', async () => {
     assert.equal(res.headers.get('location'), `${target}/projects?id=7`, host);
   }
 });
+
+test('#1836: unknown kalvoe.com paths serve branded HTML 404 even when Pages Pretty URLs 308s /kal-voe/404.html', async () => {
+  const brandedHtml = read('404.html');
+  const env = {
+    ASSETS: {
+      fetch: async (req) => {
+        const p = new URL(req.url).pathname;
+        if (p === '/kal-voe/404.html') return new Response(null, { status: 308, headers: { Location: '/kal-voe/404' } });
+        if (p === '/kal-voe/404') return new Response(brandedHtml, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+        return new Response('missing', { status: 404 });
+      },
+    },
+  };
+  for (const bad of ['https://kalvoe.com/does-not-exist-pass251', 'https://kalvoe.com/pricing.html']) {
+    const res = await middleware({ request: new Request(bad), env, next: async () => new Response('x') });
+    assert.equal(res.status, 404, bad);
+    assert.match(res.headers.get('content-type') || '', /text\/html/i, bad);
+    const body = await res.text();
+    assert.ok(body.includes('<title>Page not found | Kal Voe</title>'), bad);
+    assert.equal(res.headers.get('Content-Security-Policy'), MARKETING_CSP, bad);
+  }
+});
+
+test('#1837: footer "Buy one app" matches the current app page and never hardcodes Survey on Walkthru or Plot', () => {
+  const footerOf = (rel) => read(rel).match(/<footer[\s\S]*?<\/footer>/)[0];
+  assert.match(footerOf('walkthru/index.html'), /href="\/buy\?app=walkthru">Buy one app<\/a>/);
+  assert.match(footerOf('survey/index.html'), /href="\/buy\?app=survey">Buy one app<\/a>/);
+  assert.match(footerOf('plot/index.html'), /href="\/buy">Buy one app<\/a>/);
+  assert.ok(!footerOf('plot/index.html').includes('/buy?app=survey'), 'Plot footer must not link Buy one app to Survey');
+  assert.ok(!footerOf('walkthru/index.html').includes('/buy?app=survey'), 'Walkthru footer must not link Buy one app to Survey');
+  assert.match(footerOf('index.html'), /href="\/buy">Buy one app<\/a>/);
+  assert.match(footerOf('pricing/index.html'), /href="\/buy">Buy one app<\/a>/);
+});
+
+test('#1846: vercel.json redirects /pricing.html and legacy .html marketing URLs cleanly', () => {
+  const vercel = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+  const bySource = Object.fromEntries(vercel.redirects.map((r) => [r.source, r]));
+  for (const [from, to] of [['/pricing.html', '/pricing'], ['/welcome.html', '/welcome'], ['/features.html', '/features'], ['/devices.html', '/devices'], ['/faq.html', '/faq']]) {
+    assert.equal(bySource[from]?.destination, to, from);
+    assert.equal(bySource[from]?.permanent, true, from);
+  }
+});
+
+test('Muse audit: no leaked ${...} templates, honest Suite math & 100GB storage, honest Plot accounts & Enterprise SSO', () => {
+  const filesToCheck = [
+    ...PAGES.map((p) => path.join('public', 'kal-voe', pageFile(p))),
+    'public/kal-voe/buy/thanks/index.html',
+    'public/kal-voe/404.html',
+    'public/kal-voe/sitemap.xml',
+    'public/pricing/index.html',
+    'public/welcome/index.html',
+    'public/faq/index.html',
+    'public/llms.txt',
+  ];
+  for (const rel of filesToCheck) {
+    const text = fs.readFileSync(path.join(root, rel), 'utf8');
+    assert.ok(!/\$\{[A-Za-z0-9_]+\}/.test(text), `${rel} contains uninterpolated template literal`);
+    assert.ok(!/50GB/i.test(text), `${rel} still contains contradicted 50GB storage claim`);
+    assert.ok(!/so all three would be \$36\. The suite is \$24, so you/i.test(text), `${rel} still makes false immediate $12 savings claim`);
+  }
+
+  const kvPricing = read('pricing/index.html');
+  assert.ok(kvPricing.includes('7-day free trial'), 'pricing FAQ renders real trial days');
+  assert.ok(kvPricing.includes('100GB per user'), 'Suite storage is at least Walkthru Pro 100GB');
+  assert.match(kvPricing, /Plot accounts are coming soon/i);
+  assert.match(kvPricing, /Single sign-on \(SSO, coming soon\)/i);
+
+  const svPricing = fs.readFileSync(path.join(root, 'public/pricing/index.html'), 'utf8');
+  assert.ok(svPricing.includes('100GB / user'), 'Survey pricing table matches 100GB/user Suite storage');
+  assert.match(svPricing, /Company single sign-on \(SSO\)<\/th>[\s\S]*?Coming soon/);
+});
+
+test('Muse audit: yearly toggle updates pricing compare table and /buy radio labels', () => {
+  const kvPricing = read('pricing/index.html');
+  const table = kvPricing.match(/<table class="compare">[\s\S]*?<\/table>/)[0];
+  assert.ok(table.includes('data-monthly="Price per month" data-yearly="Price per year"'));
+  assert.ok(table.includes('data-monthly="$12" data-yearly="$120"'));
+  assert.ok(table.includes('data-monthly="$24" data-yearly="$240"'));
+
+  const buyHtml = read('buy/index.html');
+  assert.ok(buyHtml.includes('data-monthly="$24 / user / mo" data-yearly="$240 / user / yr"'));
+  assert.ok(buyHtml.includes('data-monthly="$12 / mo" data-yearly="$120 / yr"'));
+});
+
+test('Muse audit: accessible focus-visible ring, opaque mobile header/subnav, unique H2s, non-H2 footer headings, and sitemap', () => {
+  const css = read('static/suite.css');
+  assert.match(css, /--focus:#0062e6/);
+  assert.match(css, /:focus-visible[^{]*\{[^}]*outline:2px solid var\(--focus\);outline-offset:2px/);
+  assert.match(css, /\.choice label:has\(input:focus-visible\)\{[^}]*outline:2px solid var\(--focus\)/);
+  assert.match(css, /@media \(max-width:900px\)\{[^}]*\.top\{background:var\(--panel\);backdrop-filter:none/);
+  assert.match(css, /@media \(max-width:900px\)\{[^}]*\.subnav\{background:var\(--panel\);backdrop-filter:none/);
+
+  for (const p of PAGES) {
+    const html = read(pageFile(p));
+    const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
+    assert.ok(!/<h2\b/i.test(footer), `${p} footer must not use <h2> for column headings`);
+    const h2s = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
+    assert.equal(new Set(h2s).size, h2s.length, `${p} has duplicate <h2> headings: ${JSON.stringify(h2s)}`);
+  }
+
+  const sitemap = read('sitemap.xml');
+  assert.ok(!sitemap.includes('/buy<'), 'sitemap excludes /buy');
+  assert.ok(!sitemap.includes('/buy/thanks'), 'sitemap excludes /buy/thanks');
+  assert.ok(sitemap.includes('<loc>https://kalvoe.com/privacy</loc>'), 'sitemap includes /privacy');
+  assert.ok(sitemap.includes('<loc>https://kalvoe.com/terms</loc>'), 'sitemap includes /terms');
+  const urlBlocks = sitemap.match(/<url>[\s\S]*?<\/url>/g) || [];
+  assert.ok(urlBlocks.length >= 7);
+  for (const block of urlBlocks) {
+    assert.match(block, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/, `missing <lastmod> in ${block}`);
+  }
+});

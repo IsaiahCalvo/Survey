@@ -5,7 +5,7 @@
 
 export const MARKETING_PREFIX_RE =
   /^\/(?:welcome|features|devices|pricing|faq|status|delete-account|whats-new|use-with-ai|kal-voe|use-cases|compare|tools)(?:\/|$)/;
-export const MARKETING_HTML_RE = /^\/(?:privacy|terms|404|google-connected)\.html$/;
+export const MARKETING_HTML_RE = /^\/(?:(?:privacy|terms)(?:\.html)?|(?:404|google-connected)\.html)$/;
 export const TEAMS_PATH_RE = /^\/teams(?:\/|$)/;
 export const WELL_KNOWN_JSON_RE = /^\/\.well-known\/(?:apple-app-site-association|assetlinks\.json)$/;
 

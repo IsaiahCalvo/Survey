@@ -31,6 +31,34 @@ function hasExtension(pathname) {
   return (pathname.split('/').pop() || '').includes('.');
 }
 
+// Cloudflare Pages Pretty URLs redirects `.html` requests (e.g. /privacy.html -> 308 /privacy,
+// /kal-voe/404.html -> 308 /kal-voe/404) and serves the file at the extensionless path.
+// Ask for the extensionless path first, then fall back to `.html` (following one same-origin
+// asset redirect if needed) so both live Pages and unit-test asset mocks work cleanly.
+async function fetchHtmlAsset(env, origin, prettyPath, htmlPath, request) {
+  const reqFor = (p) => new Request(new URL(p, origin).toString(), request);
+  const prettyRes = await env.ASSETS.fetch(reqFor(prettyPath));
+  if (prettyRes.ok) return prettyRes;
+
+  const htmlRes = await env.ASSETS.fetch(reqFor(htmlPath));
+  if (htmlRes.ok) return htmlRes;
+  if (htmlRes.status >= 300 && htmlRes.status < 400) {
+    const loc = htmlRes.headers.get('location');
+    if (loc) {
+      const nextUrl = new URL(loc, origin);
+      if (nextUrl.origin === origin && nextUrl.pathname !== htmlPath && nextUrl.pathname !== prettyPath) {
+        const followed = await env.ASSETS.fetch(reqFor(nextUrl.pathname));
+        if (followed.ok) return followed;
+      }
+    }
+  }
+  return prettyRes;
+}
+
+function isHtmlResponse(res) {
+  return (res?.headers?.get('content-type') || '').toLowerCase().includes('text/html');
+}
+
 // The suite site lives in public/kal-voe/ and is served at the root of kalvoe.com:
 // kalvoe.com/pricing -> /kal-voe/pricing/index.html. Returns null to fall through.
 async function serveKalVoe(url, request, env) {
@@ -65,15 +93,40 @@ async function serveKalVoe(url, request, env) {
   const res = await env.ASSETS.fetch(new Request(new URL(assetPath, url.origin).toString(), request));
   if (res.ok) return applySecurityHeaders(res, assetPath);
 
-  const notFound = await env.ASSETS.fetch(new Request(new URL(`${KAL_VOE_ROOT}/404.html`, url.origin).toString(), request));
-  const body = notFound.ok ? notFound.body : 'Not found';
-  const headers = new Headers(notFound.ok ? notFound.headers : { 'Content-Type': 'text/plain; charset=utf-8' });
+  // Pages redirects /kal-voe/404.html -> 308 /kal-voe/404 (not ok()), which used to drop
+  // visitors onto a plain-text "Not found" (#1836). Fetch /kal-voe/404 first, and also
+  // accept the branded HTML body if Pages already resolved /kal-voe/404.html with 404.
+  const notFound = await fetchHtmlAsset(env, url.origin, `${KAL_VOE_ROOT}/404`, `${KAL_VOE_ROOT}/404.html`, request);
+  const branded = notFound.ok
+    ? notFound
+    : (notFound.status === 404 && isHtmlResponse(notFound))
+      ? notFound
+      : (res.status === 404 && isHtmlResponse(res))
+        ? res
+        : null;
+  const body = branded ? branded.body : 'Not found';
+  const headers = new Headers(branded ? branded.headers : { 'Content-Type': 'text/plain; charset=utf-8' });
   return applySecurityHeaders(new Response(body, { status: 404, statusText: 'Not Found', headers }), `${KAL_VOE_ROOT}/404.html`);
 }
 
+// Legal pages live at public/privacy.html and public/terms.html. On Cloudflare Pages,
+// redirecting /privacy -> /privacy.html fights Pages Pretty URLs (/privacy.html -> 308 /privacy)
+// and causes ERR_TOO_MANY_REDIRECTS (#1835). Serve both forms directly with HTTP 200.
+const LEGAL_PAGES = new Map([
+  ['/privacy', ['/privacy', '/privacy.html']],
+  ['/privacy.html', ['/privacy', '/privacy.html']],
+  ['/terms', ['/terms', '/terms.html']],
+  ['/terms.html', ['/terms', '/terms.html']],
+]);
+
+// Legacy .html URLs for folder-based marketing pages redirect cleanly instead of
+// falling through to the SPA sign-in shell (#1846).
 const PERMANENT_REDIRECTS = new Map([
-  ['/privacy', '/privacy.html'],
-  ['/terms', '/terms.html'],
+  ['/pricing.html', '/pricing'],
+  ['/welcome.html', '/welcome'],
+  ['/features.html', '/features'],
+  ['/devices.html', '/devices'],
+  ['/faq.html', '/faq'],
 ]);
 
 const NESTED_ASSET_RE = /^\/.+\/assets\/(.+)$/;
@@ -116,6 +169,18 @@ export async function onRequest(context) {
     const target = new URL(pathname.slice(KAL_VOE_ROOT.length) || '/', `https://${KAL_VOE_HOST}`);
     target.search = url.search;
     return applySecurityHeaders(Response.redirect(target.toString(), 302), KAL_VOE_PAGE);
+  }
+
+  const legalPage = (request.method === 'GET' || request.method === 'HEAD') ? LEGAL_PAGES.get(pathname) : null;
+  if (legalPage && env?.ASSETS?.fetch) {
+    const [prettyPath, htmlPath] = legalPage;
+    const legalRes = await fetchHtmlAsset(env, url.origin, prettyPath, htmlPath, request);
+    if (legalRes.ok) {
+      return applySecurityHeaders(
+        new Response(legalRes.body, { status: 200, statusText: 'OK', headers: legalRes.headers }),
+        htmlPath,
+      );
+    }
   }
 
   const redirectTarget = PERMANENT_REDIRECTS.get(pathname);

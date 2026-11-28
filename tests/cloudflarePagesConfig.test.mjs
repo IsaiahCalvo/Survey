@@ -57,14 +57,44 @@ test('Cloudflare Pages header routing separates app, marketing, teams, assets, a
   assert.equal(aasa['Content-Type'], 'application/json');
 });
 
-test('Cloudflare Pages middleware redirects /privacy and /terms and serves SPA fallback for app routes', async () => {
-  const privacyRes = await middleware({
-    request: new Request('https://surveytool.app/privacy'),
-    env: {},
-    next: async () => new Response('not called', { status: 500 }),
-  });
-  assert.equal(privacyRes.status, 301);
-  assert.equal(privacyRes.headers.get('location'), 'https://surveytool.app/privacy.html');
+test('Cloudflare Pages middleware serves /privacy and /terms cleanly (no Pretty-URL loop #1835), redirects /pricing.html (#1846), and serves SPA fallback for app routes', async () => {
+  // Simulate Cloudflare Pages Pretty URLs: *.html returns 308 to the extensionless path,
+  // while the extensionless path returns 200 OK with the HTML file.
+  const prettyAssets = {
+    ASSETS: {
+      fetch: async (req) => {
+        const p = new URL(req.url).pathname;
+        if (p === '/privacy.html') return new Response(null, { status: 308, headers: { Location: '/privacy' } });
+        if (p === '/terms.html') return new Response(null, { status: 308, headers: { Location: '/terms' } });
+        if (p === '/privacy') return new Response('<h1>Privacy Policy</h1>', { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+        if (p === '/terms') return new Response('<h1>Terms of Service</h1>', { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+        return new Response('missing', { status: 404 });
+      },
+    },
+  };
+  for (const host of ['https://kalvoe.com', 'https://surveytool.app']) {
+    for (const [p, snippet] of [['/privacy', 'Privacy Policy'], ['/privacy.html', 'Privacy Policy'], ['/terms', 'Terms of Service'], ['/terms.html', 'Terms of Service']]) {
+      const res = await middleware({
+        request: new Request(`${host}${p}`),
+        env: prettyAssets,
+        next: async () => new Response('not called', { status: 500 }),
+      });
+      assert.equal(res.status, 200, `${host}${p} must return 200 without redirect loop`);
+      assert.ok((await res.text()).includes(snippet), `${host}${p} body`);
+      assert.equal(res.headers.get('Content-Security-Policy'), MARKETING_CSP, `${host}${p} CSP`);
+    }
+  }
+
+  // #1846: legacy .html marketing URLs redirect cleanly instead of falling through to SPA.
+  for (const [from, to] of [['/pricing.html', '/pricing'], ['/welcome.html', '/welcome'], ['/features.html', '/features'], ['/devices.html', '/devices'], ['/faq.html', '/faq']]) {
+    const res = await middleware({
+      request: new Request(`https://surveytool.app${from}`),
+      env: {},
+      next: async () => new Response('not called', { status: 500 }),
+    });
+    assert.equal(res.status, 301, from);
+    assert.equal(res.headers.get('location'), `https://surveytool.app${to}`, from);
+  }
 
   const spaRes = await middleware({
     request: new Request('https://surveytool.app/agent-link'),
