@@ -46,16 +46,40 @@ export function findSurveyMarkerAt(event, root = typeof document !== 'undefined'
   return null;
 }
 
+export const SURVEY_MARKER_TOUCH_PAD_PX = 22;
+export const SURVEY_MARKER_MIN_TOUCH_RADIUS_PX = 22;
+const COMPACT_VIEWPORT_MAX_WIDTH_PX = 767;
+
+export function isCompactPhoneViewport(win = typeof window !== 'undefined' ? window : null) {
+  if (!win) return false;
+  const width = Number(win.innerWidth);
+  if (Number.isFinite(width) && width > 0 && width <= COMPACT_VIEWPORT_MAX_WIDTH_PX) return true;
+  try {
+    if (typeof win.matchMedia === 'function' && win.matchMedia('(pointer: coarse)').matches) return true;
+  } catch {
+    // ignore matchMedia errors in restricted environments
+  }
+  return false;
+}
+
 /**
  * Exact geometry hit first, then nearest marker within touch/mouse slop
- * (16 px touch, 6 px mouse by default — matching #1722/#1762) so Select,
- * Text Select, and Pan taps on or near small/dot Survey Markers select
- * reliably on phone and desktop (#1815).
+ * (22 px touch / 44 px min diameter on touch or compact phone viewports,
+ * 6 px mouse on desktop — #1722/#1762/#1815/#1850) so Select, Text Select,
+ * and Pan taps on or near small/dot Survey Markers select reliably on phone
+ * and desktop (including Chrome DevTools mobile emulation where clicks may
+ * arrive with pointerType === 'mouse').
  */
 export function findNearestSurveyMarkerAt(
   event,
   root = typeof document !== 'undefined' ? document : null,
-  { touchPad = 16, mousePad = 6 } = {},
+  {
+    touchPad = SURVEY_MARKER_TOUCH_PAD_PX,
+    mousePad = 6,
+    minTouchRadius = SURVEY_MARKER_MIN_TOUCH_RADIUS_PX,
+    compact = undefined,
+    win = typeof window !== 'undefined' ? window : null,
+  } = {},
 ) {
   const exact = findSurveyMarkerAt(event, root);
   if (exact) return exact;
@@ -63,8 +87,11 @@ export function findNearestSurveyMarkerAt(
   const x = event.clientX;
   const y = event.clientY;
   if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
-  const pad = event.pointerType === 'touch' ? touchPad : mousePad;
-  if (!(pad > 0)) return null;
+  const isTouchOrCompact = event.pointerType === 'touch'
+    || (typeof compact === 'boolean' ? compact : isCompactPhoneViewport(win));
+  const pad = isTouchOrCompact ? touchPad : mousePad;
+  const minRadius = isTouchOrCompact ? Math.max(0, Number(minTouchRadius) || 0) : 0;
+  if (!(pad > 0) && !(minRadius > 0)) return null;
 
   const targets = collectMarkerTargets(root).reverse();
   let best = null;
@@ -72,14 +99,16 @@ export function findNearestSurveyMarkerAt(
   for (const el of targets) {
     if (typeof el.getBoundingClientRect !== 'function') continue;
     const r = el.getBoundingClientRect();
-    if (r.width <= 0 && r.height <= 0) continue;
     const strokeHalf = renderedStrokeHalfPx(el);
-    const reach = strokeHalf + pad;
-    if (x < r.left - reach || x > r.right + reach || y < r.top - reach || y > r.bottom + reach) {
-      continue;
-    }
+    if (r.width <= 0 && r.height <= 0 && !(strokeHalf > 0 && (r.left !== 0 || r.top !== 0))) continue;
+    const reach = strokeHalf + Math.max(0, pad);
     const cx = (r.left + r.right) / 2;
     const cy = (r.top + r.bottom) / 2;
+    const halfW = Math.max(r.width / 2 + reach, minRadius);
+    const halfH = Math.max(r.height / 2 + reach, minRadius);
+    if (Math.abs(x - cx) > halfW || Math.abs(y - cy) > halfH) {
+      continue;
+    }
     const dSq = (x - cx) ** 2 + (y - cy) ** 2;
     if (dSq < bestDistSq) {
       const hit = resolveMarkerFromTarget(el);
