@@ -23,3 +23,27 @@ export function railDiscSlots(availPx, { bothColumns = true } = {}) {
   const fixed = bothColumns ? (2 * RAIL_COLUMN_EXTRA + RAIL_COLUMN_SEPARATOR) : RAIL_COLUMN_EXTRA;
   return Math.max(0, Math.floor((availPx - fixed) / RAIL_DISC_PITCH));
 }
+
+/**
+ * Short landscape rail budget (#1853): when the whole rail scrolls as one
+ * column (orientation: landscape and max-height: 500px), the footer sits in
+ * flow below the tool column rather than pinned to the bottom edge. Size the
+ * visible first column against the rail's own bottom edge so every shown
+ * category disc (e.g. C / D / I / All) stays above the dock without clipping,
+ * while keeping the second column compact right below it on scroll.
+ */
+export function landscapeRailSurveyBudget(availPx, { bothColumns = true, minColumnSlots = 3 } = {}) {
+  if (!Number.isFinite(availPx)) return { slots: null, firstColumnMax: null };
+  const singleSlots = railDiscSlots(availPx, { bothColumns: false });
+  if (!bothColumns) {
+    const cap = Math.max(minColumnSlots, singleSlots);
+    return { slots: cap, firstColumnMax: cap };
+  }
+  const bothSlots = railDiscSlots(availPx, { bothColumns: true });
+  if (bothSlots >= 2 * minColumnSlots) {
+    return { slots: bothSlots, firstColumnMax: null };
+  }
+  const firstCap = Math.max(minColumnSlots, singleSlots);
+  return { slots: firstCap + minColumnSlots, firstColumnMax: firstCap };
+}
+

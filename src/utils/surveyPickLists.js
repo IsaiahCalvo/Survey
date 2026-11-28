@@ -117,11 +117,17 @@ export const SURVEY_RAIL_MIN_SLOTS = 3;
  * @returns {{ categoryMax: number, entityMax: number }} each column's `max`
  *   for pickSurveyRowItems (all shown when count <= max).
  */
-export function planPhoneSurveyRail({ categoryCount = 0, entityCount = 0, slots = null } = {}) {
-  const cap = (count) => Math.min(Math.max(0, count | 0), SURVEY_ROW_MAX_ITEMS);
-  let cats = cap(categoryCount);
-  let ents = cap(entityCount);
-  if (!Number.isFinite(slots)) return { categoryMax: SURVEY_ROW_MAX_ITEMS, entityMax: SURVEY_ROW_MAX_ITEMS };
+export function planPhoneSurveyRail({ categoryCount = 0, entityCount = 0, slots = null, firstColumnMax = null } = {}) {
+  const cap = (count, limit = SURVEY_ROW_MAX_ITEMS) => Math.min(Math.max(0, count | 0), SURVEY_ROW_MAX_ITEMS, limit);
+  const firstLimit = Number.isFinite(firstColumnMax) ? Math.max(SURVEY_RAIL_MIN_SLOTS, firstColumnMax | 0) : SURVEY_ROW_MAX_ITEMS;
+  let cats = cap(categoryCount, categoryCount > 0 ? firstLimit : SURVEY_ROW_MAX_ITEMS);
+  let ents = cap(entityCount, categoryCount > 0 ? SURVEY_ROW_MAX_ITEMS : firstLimit);
+  if (!Number.isFinite(slots)) {
+    return {
+      categoryMax: cats >= categoryCount ? SURVEY_ROW_MAX_ITEMS : Math.max(2, cats),
+      entityMax: ents >= entityCount ? SURVEY_ROW_MAX_ITEMS : Math.max(2, ents),
+    };
+  }
   const floorOf = (count) => Math.min(Math.max(0, count | 0), SURVEY_RAIL_MIN_SLOTS);
   const catFloor = floorOf(categoryCount);
   const entFloor = floorOf(entityCount);

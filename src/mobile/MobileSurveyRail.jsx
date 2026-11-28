@@ -32,10 +32,10 @@ import { useSelectedSurveyMarkerIds } from '../components/SurveyEntityBar';
 import DismissBarrier from '../components/DismissBarrier';
 import { useSheetFocus } from './useSheetFocus';
 import useSurveyRecents from '../hooks/useSurveyRecents';
-import { pickSurveyRowItems, surveyTemplateSections } from '../utils/surveyPickLists.js';
+import { SURVEY_RAIL_MIN_SLOTS, pickSurveyRowItems, surveyTemplateSections } from '../utils/surveyPickLists.js';
 import { getCategoryGlyphLabel } from '../viewerShared';
 import { useMobileSheetMotion } from './useMobileSheetMotion';
-import { railDiscSlots } from './mobileSurveyRailFit.js';
+import { landscapeRailSurveyBudget, railDiscSlots } from './mobileSurveyRailFit.js';
 import { setMarkerDrawMode, setMarkerModeToolsShown, useShownMarkerDrawMode } from '../survey/markerDrawMode.js';
 import { getMarkerShapeProviders, subscribeMarkerShapeProviders } from '../survey/markerShapeProviders.js';
 import { useTooltip } from '../components/Tooltip';
@@ -45,24 +45,39 @@ import { useTooltip } from '../components/Tooltip';
  * depends on how many discs are drawn) down to the rail's footer (More, sync,
  * History, people - pinned to the rail's foot, so its top never moves while
  * the tool column grows or shrinks; the tool column itself is only as tall as
- * what it holds, so it is no measure). Measured with no tool group open (a
- * group's strip pushes the columns down for as long as it is open, and the
- * column then scrolls - owner 2026-10-01), so opening Draw never changes what
- * the columns show.
+ * what it holds, so it is no measure). In short landscape viewports where the
+ * entire rail scrolls as one column, the footer sits below the tool column in
+ * flow, so measure against the rail's own visible bottom edge instead (#1853).
+ * Measured with no tool group open (a group's strip pushes the columns down
+ * for as long as it is open, and the column then scrolls - owner 2026-10-01),
+ * so opening Draw never changes what the columns show.
  */
 export function useMobileSurveyRailSlots({ mainEl, anchorEl, groupOpen, bothColumns }) {
-  const [slots, setSlots] = useState(null);
+  const [budget, setBudget] = useState({ slots: null, firstColumnMax: null });
   const groupOpenRef = useRef(groupOpen);
   groupOpenRef.current = groupOpen;
   const measure = useCallback(() => {
     if (!mainEl || !anchorEl || groupOpenRef.current) return;
-    const footer = mainEl.parentElement?.querySelector('.mobile-pdf-tools__footer');
-    if (!footer) return;
-    const top = anchorEl.getBoundingClientRect().top + mainEl.scrollTop;
-    const padBottom = parseFloat(getComputedStyle(mainEl).paddingBottom) || 0;
-    const avail = footer.getBoundingClientRect().top - padBottom - top;
-    const next = railDiscSlots(avail, { bothColumns });
-    setSlots((prev) => (prev === next ? prev : next));
+    const railEl = mainEl.parentElement;
+    const footer = railEl?.querySelector('.mobile-pdf-tools__footer');
+    if (!railEl || !footer) return;
+    const railScrolls = /(auto|scroll)/.test(getComputedStyle(railEl).overflowY);
+    let next;
+    if (railScrolls) {
+      const railRect = railEl.getBoundingClientRect();
+      const railPadBottom = parseFloat(getComputedStyle(railEl).paddingBottom) || 0;
+      const top = anchorEl.getBoundingClientRect().top + railEl.scrollTop;
+      const avail = railRect.bottom - railPadBottom - top;
+      next = landscapeRailSurveyBudget(avail, { bothColumns, minColumnSlots: SURVEY_RAIL_MIN_SLOTS });
+    } else {
+      const top = anchorEl.getBoundingClientRect().top + mainEl.scrollTop;
+      const padBottom = parseFloat(getComputedStyle(mainEl).paddingBottom) || 0;
+      const avail = footer.getBoundingClientRect().top - padBottom - top;
+      next = { slots: railDiscSlots(avail, { bothColumns }), firstColumnMax: null };
+    }
+    setBudget((prev) => (
+      prev.slots === next.slots && prev.firstColumnMax === next.firstColumnMax ? prev : next
+    ));
   }, [mainEl, anchorEl, bothColumns]);
   useLayoutEffect(() => {
     measure();
@@ -86,7 +101,7 @@ export function useMobileSurveyRailSlots({ mainEl, anchorEl, groupOpen, bothColu
     if (footer) observer.observe(footer);
     return () => observer.disconnect();
   }, [mainEl, measure]);
-  return slots;
+  return budget;
 }
 
 /** The "All" disc that ends a long column. */
@@ -383,7 +398,9 @@ export function MobileMarkerShapeChip({ armed, onArm, glyph = 17 }) {
   const toggle = () => {
     if (open) { setOpen(false); return; }
     const rect = chipRef.current?.getBoundingClientRect();
-    setMenuTop(rect ? Math.max(8, rect.top - 6) : null);
+    const estHeight = 44 + shapes.length * 44;
+    const maxTop = typeof window !== 'undefined' ? Math.max(8, window.innerHeight - estHeight - 8) : Infinity;
+    setMenuTop(rect ? Math.max(8, Math.min(rect.top - 6, maxTop)) : null);
     setOpen(true);
   };
   return (
