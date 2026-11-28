@@ -6,6 +6,11 @@
   "redirects": [
     { "source": "/privacy", "destination": "/privacy.html", "permanent": true },
     { "source": "/terms", "destination": "/terms.html", "permanent": true },
+    { "source": "/pricing.html", "destination": "/pricing", "permanent": true },
+    { "source": "/welcome.html", "destination": "/welcome", "permanent": true },
+    { "source": "/features.html", "destination": "/features", "permanent": true },
+    { "source": "/devices.html", "destination": "/devices", "permanent": true },
+    { "source": "/faq.html", "destination": "/faq", "permanent": true },
     { "source": "/kal-voe", "destination": "https://kalvoe.com/", "permanent": false },
     { "source": "/kal-voe/:path((?!static/)[^.]*)", "destination": "https://kalvoe.com/:path", "permanent": false }
   ],

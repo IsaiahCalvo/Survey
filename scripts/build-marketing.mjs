@@ -92,7 +92,7 @@ const FAQ = [
   ['How do count markers work?', 'Pick a category, tap each item on the plan, and Survey numbers the markers and keeps a running total for every category. Export the totals as a spreadsheet when you are done.'],
   ['Is Survey free?', `Yes. You can mark up a PDF with no sign-up: pick Continue without an account, or use the free PDF tools. A free account adds 1 project, 5 documents, 100MB of storage and every markup tool, with no card needed. Survey Pro is ${PRO_M} a month or ${PRO_Y} a year, with a ${TRIAL}. Walkthru Pro is the same price, and Plot is free while in early access. The Kal Voe Suite has all three apps for ${SUITE_M} per user a month or ${SUITE_Y} a year.`],
   ['Can I cancel any time?', 'Yes. Cancel from your account settings and keep your paid plan until the end of the period you paid for.'],
-  ['Can my team use all three Kal Voe apps together?', `Yes. The Kal Voe Suite (${SUITE_M} per user a month or ${SUITE_Y} a year) includes Walkthru, Plot and Survey under one account with 50GB per user and live team editing. Buying the apps one at a time would cost ${money(SEPARATE_MONTHLY)} a month, so the suite saves ${money(SUITE_SAVE_MONTHLY)} a month. Enterprise is ${ENT_M} per user a month: <a href="${MAIL}">contact us</a> and we set it up with single sign-on, seat management, 1TB shared team storage, an audit log, priority support, and custom templates and export layouts.`],
+  ['Can my team use all three Kal Voe apps together?', `Yes. The Kal Voe Suite (${SUITE_M} per user a month or ${SUITE_Y} a year) bundles Walkthru, Plot and Survey under one subscription with 100GB per user and live team editing (Walkthru and Survey share one account; Plot is free with no account in early access, and Plot Pro is locked in when paid plans launch — saving ${money(SUITE_SAVE_MONTHLY)} a month against ${money(SEPARATE_MONTHLY)} a month once all three are paid). Enterprise is ${ENT_M} per user a month: <a href="${MAIL}">contact us</a> and we set it up with seat management, 1TB shared team storage, an audit log, priority support, custom templates and export layouts, plus company single sign-on (SSO, coming soon).`],
   ['Where are my files kept?', 'Your markups save to the cloud so they sync to every device you sign in on. Read the <a href="/privacy.html">privacy policy</a> for the details.'],
   ['Can Survey be set up for my company?', 'Yes. We build custom data exports, company markup templates and team roles. <a href="' + MAIL + '">Email us</a> with how your team works.'],
 ];
@@ -258,28 +258,28 @@ const PLANS = [
     name: 'Kal Voe Suite',
     price: SUITE_M,
     per: '/user/mo',
-    note: `All 3 apps. ${money(SEPARATE_MONTHLY)} a month bought separately`,
-    yearly: [SUITE_Y, '/user/yr', `Saves ${money(SUITE_SAVE_YEARLY)} a year compared with buying the apps separately`],
+    note: `All 3 apps on one plan. Plot Pro included when paid plans launch (${money(SEPARATE_MONTHLY)}/mo value)`,
+    yearly: [SUITE_Y, '/user/yr', `Saves ${money(SUITE_YEAR_SAVE)} a year compared with paying monthly`],
     cta: `Start ${TRIAL}`,
     href: `${BUY}?app=suite`,
     best: true,
     short: [
       'All 3 apps included: Walkthru + Plot + Survey',
-      'One Kal Voe account from site walk to closeout',
-      '50GB storage per user',
+      'One Kal Voe account for Walkthru & Survey (Plot accounts coming soon)',
+      '100GB storage per user across all three apps',
       'Shared projects & direct Walkthru → Plot → Survey handoffs',
     ],
     items: [
       'All 3 apps bundled: Walkthru, Plot and Survey',
-      'One Kal Voe account across desktop, tablet and phone',
-      '50GB storage per user',
+      'One Kal Voe account for Walkthru and Survey (Plot accounts coming soon)',
+      '100GB storage per user across all three apps',
       'Direct job handoffs: Walkthru → Plot → Survey',
       'Everything in Survey Pro and Walkthru Pro',
       'Live team editing and OneDrive sync',
     ],
   },
 ];
-const enterpriseLine = () => `<p class="center note" style="margin-top:24px">Enterprise is ${ENT_M} per user a month and adds single sign-on, seat management, 1TB shared team storage, an audit log and priority support. <a href="${MAIL}">Contact us</a> to set it up.</p>`;
+const enterpriseLine = () => `<p class="center note" style="margin-top:24px">Enterprise is ${ENT_M} per user a month and adds seat management, 1TB shared team storage, an audit log, priority support, and company single sign-on (SSO, coming soon). <a href="${MAIL}">Contact us</a> to set it up.</p>`;
 
 // One glyph that morphs: the sun's core grows while a masked "bite" slides in to
 // carve a crescent, and the rays spin and shrink away (site.css drives it).
@@ -299,7 +299,7 @@ const SOFTWARE = {
     { '@type': 'Offer', name: 'Walkthru Pro yearly', price: String(APP_PRICES.walkthru.yearly), priceCurrency: 'USD' },
     { '@type': 'Offer', name: 'Kal Voe Suite monthly (all 3 apps, per user)', price: String(SUITE_PRICE.monthly), priceCurrency: 'USD' },
     { '@type': 'Offer', name: 'Kal Voe Suite yearly (all 3 apps, per user)', price: String(SUITE_PRICE.yearly), priceCurrency: 'USD' },
-    { '@type': 'Offer', name: 'Enterprise', price: String(ENTERPRISE_PRICE.monthly), priceCurrency: 'USD', description: 'Per user per month, set up by contacting us: SSO, seats, shared storage, audit log, custom templates and layouts' },
+    { '@type': 'Offer', name: 'Enterprise', price: String(ENTERPRISE_PRICE.monthly), priceCurrency: 'USD', description: 'Per user per month, set up by contacting us: seats, shared storage, audit log, custom templates and layouts, and company SSO (coming soon)' },
   ],
 };
 
@@ -530,7 +530,7 @@ const home = page({
   ${FACTS.map(([k, b, t]) => `<div>${svg(k)}<p><b>${b}</b><span>${t}</span></p></div>`).join('\n  ')}
 </div></section>
 
-<div class="suite-strip"><div class="wrap">Part of the <strong>Kal Voe Suite</strong>: <strong>Walkthru</strong> → <strong>Plot</strong> → <strong>Survey</strong>. One account from site walk to closeout. <a href="https://kalvoe.com/">Explore the suite →</a></div></div>
+<div class="suite-strip"><div class="wrap">Part of the <strong>Kal Voe Suite</strong>: <strong>Walkthru</strong> → <strong>Plot</strong> → <strong>Survey</strong>. Walkthru and Survey share one account; Plot runs free in early access. <a href="https://kalvoe.com/">Explore the suite →</a></div></div>
 
 <section class="sec" id="how"><div class="wrap">
   <div class="head"><h2>From the drawing set to a spreadsheet</h2><p>Three things we have not found in any other PDF app.</p></div>
@@ -642,7 +642,7 @@ const ROWS = [
   ['Apps included', 'Survey markup', 'Survey', 'Any 1 app', 'Walkthru + Plot + Survey', 'Walkthru + Plot + Survey'],
   ['Projects', '', '1', 'Unlimited', 'Unlimited', 'Unlimited'],
   ['Documents', '', '5', 'Unlimited', 'Unlimited', 'Unlimited'],
-  ['Storage', 'On your device', '100MB', '10GB', '50GB / user', '1TB shared team storage'],
+  ['Storage', 'On your device', '100MB', '10GB', '100GB / user', '1TB shared team storage'],
   ['Mark up a PDF', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes'],
   ['Every markup tool: pen, eraser, shapes, callouts, measure, OCR', '', 'Yes', 'Yes', 'Yes', 'Yes'],
   ['58 free browser PDF tools (files stay on your device)', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes'],
@@ -652,7 +652,8 @@ const ROWS = [
   ['Share with viewers and editors + live editing', '', '', 'Yes', 'Yes', 'Yes'],
   ['OneDrive sync', '', '', 'Yes', 'Yes', 'Yes'],
   ['Direct job handoffs: Walkthru → Plot → Survey', '', '', '', 'Yes', 'Yes'],
-  ['Single sign-on (SSO) & centralized seat management', '', '', '', '', 'Yes'],
+  ['Centralized seat management', '', '', '', '', 'Yes'],
+  ['Company single sign-on (SSO)', '', '', '', '', 'Coming soon'],
   ['Activity and security audit log', '', '', '', '', 'Yes'],
   ['Priority support & custom templates / export layouts', '', '', '', '', 'Yes'],
 ];
@@ -919,7 +920,7 @@ ${urls.map((u) => `  <url><loc>${ORIGIN}${u}</loc><lastmod>${TODAY}</lastmod></u
 
   writeFileSync(join(root, 'llms.txt'), `# Kal Voe & Survey
 
-> Kal Voe makes three connected apps for building systems teams — Walkthru (site walks), Plot (contractor shop drawings and schedules), and Survey (PDF markup and site surveys at ${ORIGIN}) — under one account.
+> Kal Voe makes three connected apps for building systems teams — Walkthru (site walks), Plot (contractor shop drawings and schedules, currently free with no account while in early access; Plot accounts coming soon), and Survey (PDF markup and site surveys at ${ORIGIN}) — with one shared account for Walkthru and Survey.
 
 Every markup tool in Survey is free: pen with pressure, highlighter, partial eraser, rectangle, ellipse, polygon, cloud, polyline, line, arrow, count markers with running totals, measuring, text, callouts, text markup, OCR and page tools (Drawboard PDF charges for callouts, measuring, OCR, merge and split). Three things no other PDF app does: site surveys on the plan (checklist templates, markers with Y/N/N/A answers, notes, photos and voice notes) that export as a spreadsheet (.xlsx, one sheet per category plus a summary, opens in Excel, Google Sheets, Numbers or LibreOffice) and sync back from a linked Microsoft 365 workbook; spaces and regions (a named set of pages with a region on each, everything outside dims, markups inside belong to the space); and survey templates reused across projects.
 
@@ -927,8 +928,8 @@ Pricing:
 - No sign-up ($0): mark up a PDF with Continue without an account, plus 58 free browser PDF tools (files never leave the device).
 - Free account ($0/mo): 1 project, 5 documents, 100MB, every markup tool free.
 - Pro, any one app: Survey or Walkthru, ${PRO_M}/mo or ${PRO_Y}/yr (2 months free), with a ${TRIAL}. Survey Pro adds unlimited projects and documents, 10GB storage, site surveys with data export, spaces and regions, templates, live editing together, OneDrive. Plot is free while in early access.
-- Kal Voe Suite (${SUITE_M}/user/mo or ${SUITE_Y}/user/yr, ${TRIAL}): all 3 apps bundled (Walkthru + Plot + Survey), 50GB per user, direct job handoffs from site walk to shop drawings to field survey. ${money(SEPARATE_MONTHLY)}/mo bought separately, so it saves ${money(SUITE_SAVE_MONTHLY)}/mo.
-- Enterprise (${ENT_M}/user/mo, contact us): everything in Kal Voe Suite for every seat, SSO, seat management, 1TB shared team storage, audit log, priority support, custom templates and export layouts.
+- Kal Voe Suite (${SUITE_M}/user/mo or ${SUITE_Y}/user/yr, ${TRIAL}): all 3 apps bundled (Walkthru + Plot + Survey), 100GB per user, direct job handoffs from site walk to shop drawings to field survey. Walkthru Pro (${PRO_M}/mo) + Survey Pro (${PRO_M}/mo) = ${SUITE_M}/mo today while Plot is free in early access; Suite locks in Plot Pro when paid plans launch (saving ${money(SUITE_SAVE_MONTHLY)}/mo vs ${money(SEPARATE_MONTHLY)}/mo).
+- Enterprise (${ENT_M}/user/mo, contact us): everything in Kal Voe Suite for every seat, seat management, 1TB shared team storage, audit log, priority support, custom templates and export layouts, company single sign-on (SSO, coming soon).
 
 ## Pages
 

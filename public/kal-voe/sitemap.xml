@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://kalvoe.com/</loc></url>
-  <url><loc>https://kalvoe.com/walkthru</loc></url>
-  <url><loc>https://kalvoe.com/plot</loc></url>
-  <url><loc>https://kalvoe.com/survey</loc></url>
-  <url><loc>https://kalvoe.com/pricing</loc></url>
-  <url><loc>https://kalvoe.com/buy</loc></url>
+  <url><loc>https://kalvoe.com/</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://kalvoe.com/walkthru</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://kalvoe.com/plot</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://kalvoe.com/survey</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://kalvoe.com/pricing</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://kalvoe.com/privacy</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://kalvoe.com/terms</loc><lastmod>2026-11-28</lastmod></url>
 </urlset>
