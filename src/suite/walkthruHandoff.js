@@ -304,7 +304,9 @@ export function buildWalkMarkers(input) {
     const point = page ? pageToPoint(node.x_pct, node.y_pct, page) : null;
     const outline = point && outlineFor ? outlineFor(node) : null;
     const shortSide = page ? Math.min(Number(page.width) || 0, Number(page.height) || 0) : 0;
-    const dotWidth = shortSide > 800
+    // Scale dot markers on 11x17 (792 pt short side) and larger architectural sheets (#1722, #1850)
+    // while keeping Letter/Legal sheets (612 pt short side) at the compact 12 pt default.
+    const dotWidth = shortSide >= 720
       ? Math.max(12, Math.min(48, Math.round(shortSide * 0.025)))
       : undefined;
     const bounds = point
