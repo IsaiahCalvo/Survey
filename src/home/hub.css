@@ -2432,7 +2432,6 @@
   }
 
   .survey-hub .projects-mobile-folder-copy strong,
-  .survey-hub .projects-mobile-file-copy div,
   .survey-hub .projects-mobile-tile-grid strong,
   .survey-hub .projects-mobile-folder-grid strong {
     min-width: 0;
@@ -2443,7 +2442,7 @@
   }
 
   .survey-hub .projects-mobile-folder-copy small,
-  .survey-hub .projects-mobile-file-copy span,
+  .survey-hub .projects-mobile-file-copy > span,
   .survey-hub .projects-mobile-tile-grid small,
   .survey-hub .projects-mobile-folder-grid small,
   .survey-hub .projects-mobile-disclosure {
@@ -2639,15 +2638,50 @@
   .survey-hub .projects-mobile-file-copy {
     min-width: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
 
   /* UX 2026-09-23 (vertical symmetry): the name's glyph box is 16px and the
      meta line's is 12px. Lines of 18px and 14px leave exactly 1px above the
      name and 1px below the meta, so the two-line stack centres on its ink;
-     the inherited 18.2px / 15.4px lines sat it 0.7px high. */
-  .survey-hub .projects-mobile-file-copy > div { line-height: 18px; }
-  .survey-hub .projects-mobile-file-copy > span { line-height: 14px; }
+     the inherited 18.2px / 15.4px lines sat it 0.7px high.
+     Survey #1845: middle-truncate file names (head shrinks with ellipsis while
+     tail stays pinned) so sheets sharing a long job prefix remain readable. */
+  .survey-hub .projects-mobile-file-copy > div,
+  .survey-hub .projects-mobile-file-name {
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    overflow: hidden;
+    font-weight: 700;
+    line-height: 18px;
+  }
+
+  .survey-hub .projects-mobile-file-name-head {
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .survey-hub .projects-mobile-file-name-tail {
+    min-width: 0;
+    flex: 0 0 auto;
+    max-width: 82%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+
+  .survey-hub .projects-mobile-file-copy > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 14px;
+  }
 
   /* ==========================================================================
      PROJECT VIEW — LAYOUT B, ONE CARD, DIVIDED (owner, 2026-09-23)

@@ -2246,7 +2246,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         const markups = [];
         const matchedPages = ret.jobPagesOf(documents, manifest);
         for (const at of matchedPages.values()) {
-          const marks = marksByDoc.get(at.documentId)?.[at.pageNumber] || [];
+          const pageMarks = marksByDoc.get(at.documentId)?.[at.pageNumber];
+          const marks = Array.isArray(pageMarks) ? pageMarks : (pageMarks?.objects || []);
           markups.push(...ret.markupsFromPage(marks, { pageId: at.pageId, page: at.page }));
         }
         const categoryName = (marker) => {

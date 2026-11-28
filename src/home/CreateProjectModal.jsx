@@ -51,8 +51,8 @@ export default function CreateProjectModal({
         </>
       )}
     >
-      <div style={{ display: 'grid', gap: 14 }}>
-        <label style={{ display: 'block' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 14, minWidth: 0 }}>
+        <label style={{ display: 'block', minWidth: 0 }}>
           <span style={DIALOG_LABEL_STYLE}>Project name</span>
           <input
             ref={inputRef}
@@ -75,7 +75,7 @@ export default function CreateProjectModal({
             file chosen" text read as a stray system control on the phone.
             The real input stays (hidden) and the app's button opens it; the
             chosen names show as the rows below. */}
-        <div>
+        <div style={{ minWidth: 0 }}>
           <span id="create-project-files-label" style={DIALOG_LABEL_STYLE}>PDF files (optional)</span>
           <input
             ref={fileInputRef}
@@ -107,17 +107,17 @@ export default function CreateProjectModal({
         </div>
 
         {files.length > 0 ? (
-          <div aria-label="Selected PDF files" style={{ display: 'grid', gap: 4 }}>
+          <div aria-label="Selected PDF files" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4, minWidth: 0 }}>
             {files.map((file, index) => (
-              <div key={`${file.name}-${file.size}-${index}`} style={{ minHeight: 32, display: 'flex', alignItems: 'center', gap: 8, padding: '2px 4px 2px 10px', borderRadius: 'var(--radius-sm)', border: `1px solid ${COLORS.rule}`, background: COLORS.deep }}>
-                <span style={{ minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, color: COLORS.ink }}>{file.name}</span>
-                <button type="button" disabled={busy} onClick={() => onRemoveFile?.(index)} className="hub-icon-btn dialog-close-touch-pad" aria-label={`Remove ${file.name}`}><Icon name="close" size={13} /></button>
+              <div key={`${file.name}-${file.size}-${index}`} style={{ minWidth: 0, maxWidth: '100%', boxSizing: 'border-box', minHeight: 32, display: 'flex', alignItems: 'center', gap: 8, padding: '2px 4px 2px 10px', borderRadius: 'var(--radius-sm)', border: `1px solid ${COLORS.rule}`, background: COLORS.deep }}>
+                <span style={{ minWidth: 0, flex: '1 1 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 12, color: COLORS.ink }}>{file.name}</span>
+                <button type="button" disabled={busy} onClick={() => onRemoveFile?.(index)} className="hub-icon-btn dialog-close-touch-pad" aria-label={`Remove ${file.name}`} style={{ flexShrink: 0 }}><Icon name="close" size={13} /></button>
               </div>
             ))}
           </div>
         ) : null}
         {error ? (
-          <p role="alert" style={{ margin: 0, fontSize: 13, lineHeight: 1.45, color: 'var(--danger-text)', whiteSpace: 'pre-line' }}>{error}</p>
+          <p role="alert" style={{ margin: 0, minWidth: 0, overflowWrap: 'anywhere', fontSize: 13, lineHeight: 1.45, color: 'var(--danger-text)', whiteSpace: 'pre-line' }}>{error}</p>
         ) : null}
       </div>
     </DialogCard>

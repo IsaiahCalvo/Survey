@@ -22,6 +22,7 @@
    `.survey-hub` root, those popups use literal hex colors, not CSS vars.
 */
 import { isJobProject } from '../suite/jobProjects.js';
+import { splitFileNameMiddle } from './fileNameDisplay.js';
 import { canManageProject, canManageProjectFile, projectSelectionCan } from './projectFilePermissions.js';
 import { useStorage } from '../hooks/useDatabase';
 import { useOfflineDocumentActions } from './offlineDocumentActions.js';
@@ -1202,6 +1203,7 @@ export default function ProjectsFolderTree({
     const isChecked = selFiles.has(f.id);
     const ownerId = f.user_id ?? f.owner ?? projectTeam(projectById.get(f.project_id))[0] ?? null;
     const owner = lookupMember(ownerId);
+    const nameParts = splitFileNameMiddle(f.name);
     /* Selected in the panel is a --surface-3 step and a gold left edge, the same
        cue the desktop file ledger uses. The check box on its own was the only
        mark a picked row carried. */
@@ -1217,7 +1219,10 @@ export default function ProjectsFolderTree({
         {dragHandle}
         <span className="projects-mobile-file-icon"><Icon name="doc" size={15} contentType="document" /></span>
         <div className="projects-mobile-file-copy">
-          <div>{f.name}</div>
+          <div className="projects-mobile-file-name">
+            <span className="projects-mobile-file-name-head">{nameParts.head}</span>
+            {nameParts.tail ? <span className="projects-mobile-file-name-tail">{nameParts.tail}</span> : null}
+          </div>
           <span>{[projectNameForFile(f), owner?.name?.split(' ')[0], shortWhen(f)].filter(Boolean).join(' · ')}</span>
         </div>
         {fileSelect ? (
