@@ -98,12 +98,42 @@ export const OptionalAuthPrompt = ({ showAuthModal, onAuthModalChange }) => {
  *
  * Then render: <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
  */
+export function hasExplicitAuthParam(search = globalThis.location?.search || '') {
+  try {
+    const params = new URLSearchParams(search);
+    return params.get('signin') === '1' || params.get('signup') === '1';
+  } catch {
+    return false;
+  }
+}
+
+function clearExplicitAuthParams() {
+  try {
+    const loc = globalThis.location;
+    if (!loc?.search || typeof globalThis.history?.replaceState !== 'function') return;
+    const url = new URL(loc.href);
+    if (!url.searchParams.has('signin') && !url.searchParams.has('signup')) return;
+    url.searchParams.delete('signin');
+    url.searchParams.delete('signup');
+    globalThis.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+  } catch { /* non-browser or restricted history */ }
+}
+
 // "Continue without an account", kept for this tab only (sessionStorage).
 const VISITOR_KEY = 'survey.visitorNoAccount.v1';
 export function visitorChoseNoAccount() {
-  try { return globalThis.sessionStorage?.getItem(VISITOR_KEY) === '1'; } catch { return false; }
+  try {
+    if (hasExplicitAuthParam()) {
+      globalThis.sessionStorage?.removeItem(VISITOR_KEY);
+      return false;
+    }
+    return globalThis.sessionStorage?.getItem(VISITOR_KEY) === '1';
+  } catch {
+    return false;
+  }
 }
 function rememberVisitorChoice() {
+  clearExplicitAuthParams();
   try { globalThis.sessionStorage?.setItem(VISITOR_KEY, '1'); } catch { /* private window */ }
 }
 
