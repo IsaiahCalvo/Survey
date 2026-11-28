@@ -976,6 +976,19 @@ html[data-native-shell="expo"] .mobile-pdf-header {
     flex: none;
     margin-top: 12px;
   }
+  /* #1853: on short landscape screens (e.g. 740x360), Pan + Select + Draw +
+     Shapes + Text + MarkerShape filled the entire ~221px above the dock,
+     pushing the Survey category filter dots (C/D/I/All) completely below the
+     fold. Promote the Survey columns right below Pan & Select so C/D/I/All
+     stay visible and tappable above the dock while Draw, Shapes, Text,
+     marker shape, and footer remain reachable by scrolling the rail. */
+  .mobile-pdf-tools__survey-categories { order: 1; }
+  .mobile-pdf-tools__divider[data-rail-survey-divider='entities'] { order: 2; }
+  .mobile-pdf-tools__survey-entities { order: 3; }
+  .mobile-pdf-tools__divider[data-rail-survey-divider='shape'] { order: 4; }
+  .mobile-pdf-tools__marker-shape { order: 5; }
+  .mobile-pdf-tools__button[data-rail-tool-group],
+  .mobile-pdf-tools__group-tools { order: 6; }
   /* The hint that more of the rail sits below: its last 18px fade into the
      rail's own fill. A sticky strip rather than a mask, so the rail's fill and
      its edge line stay solid. Set by MobilePdfViewerChrome; gone once the
@@ -1342,6 +1355,8 @@ html[data-native-shell="expo"] .mobile-pdf-header {
    group): the rail popover, its top set at the chip by MobileMarkerShapeChip. */
 .mobile-pdf-tools__popover.is-marker-shape {
   width: min(210px, calc(100vw - var(--mobile-rail-w) - 14px));
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
 }
 
 .mobile-pdf-tools__popover.is-marker-shape button > span:first-of-type {

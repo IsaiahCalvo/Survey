@@ -3053,16 +3053,25 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
     }, 230);
     return () => clearTimeout(timer);
   }, [railGroupKey, railMainEl, groupToolsEl]);
-  const surveySlots = useMobileSurveyRailSlots({
+  const surveyRailBudget = useMobileSurveyRailSlots({
     mainEl: railMainEl,
     anchorEl: surveyAnchorEl,
     groupOpen: Boolean(railGroupKey),
     bothColumns: surveyCategories.length > 0 && surveyEntities.length > 0,
   });
+  // #1853: when Survey mode turns on in a short landscape viewport where the
+  // whole rail scrolls, reset scroll to the top so Pan, Select, and the
+  // promoted Survey category filter dots (C/D/I/All) are immediately visible.
+  useEffect(() => {
+    if (!surveyRailOn || !railMainEl) return;
+    const rail = railMainEl.parentElement;
+    if (rail && rail.scrollTop > 0) rail.scrollTop = 0;
+  }, [surveyRailOn, railMainEl]);
   const surveyPlan = planPhoneSurveyRail({
     categoryCount: surveyCategories.length,
     entityCount: surveyEntities.length,
-    slots: surveySlots,
+    slots: surveyRailBudget.slots,
+    firstColumnMax: surveyRailBudget.firstColumnMax,
   });
   const markerArmed = activeTool === 'survey-marker';
 
@@ -3169,6 +3178,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               icon={group.icon}
               label={group.label}
               data-tool-switch="true"
+              data-rail-tool-group={groupId}
               // View-only: Draw / Shapes / Text dim and go inert (ReadOnlyGate.css).
               data-readonly-disabled="true"
               // Area editing: a drawing group leaves it, keeping the areas,
@@ -3345,7 +3355,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
           </div>
           {surveyRailOn && (
             <>
-              <div className="mobile-pdf-tools__divider is-short" />
+              <div className="mobile-pdf-tools__divider is-short" data-rail-survey-divider="shape" />
               <MobileMarkerShapeChip armed={markerArmed} onArm={() => surveyToolbar.onArmMarker?.()} glyph={RAIL_GLYPH} />
             </>
           )}
@@ -3365,7 +3375,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
           )}
           {surveyRailOn && surveyEntities.length > 0 && (
             <>
-              {surveyCategories.length > 0 && <div className="mobile-pdf-tools__divider is-short" />}
+              {surveyCategories.length > 0 && <div className="mobile-pdf-tools__divider is-short" data-rail-survey-divider="entities" />}
               <MobileSurveyEntityColumn
                 toolbar={surveyToolbar}
                 armed={markerArmed}
