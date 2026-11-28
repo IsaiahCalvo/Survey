@@ -244,3 +244,119 @@ test('#1594: field-added markers on a job page with no Plot-origin marker are in
   assert.deepEqual(added2?.position, { x: 0.5, y: 0.5 });
 });
 
+test('#1602: getByPage() { objects } page shape, live pen strokes, and drawn rings survive Send back to Plot', async () => {
+  const Y = await import('yjs');
+  const { docToByPage, syncByPageToDoc } = await import('../src/services/annotationDocStore.js');
+  const { buildBoundaryShapeCommitJSON, buildFreehandCommitJSON, buildLineCommitJSON, buildPolyShapeCommitJSON } = await import('../src/utils/annotationCreationCommit.js');
+  const { markupsFromPage } = await import('../src/suite/jobReturn.js');
+
+  const penStroke = buildFreehandCommitJSON({
+    tool: 'pen',
+    id: 'pen-1',
+    points: [{ x: 100, y: 100 }, { x: 200, y: 150 }, { x: 300, y: 100 }],
+    strokeColor: '#d32f2f',
+    strokeOpacity: 100,
+    strokeWidth: 3,
+  });
+  const highlighterStroke = buildFreehandCommitJSON({
+    tool: 'highlighter',
+    id: 'hi-1',
+    points: [{ x: 50, y: 50 }, { x: 250, y: 50 }],
+    highlightColor: '#ffeb3b',
+    strokeWidth: 12,
+  });
+  const redRing = buildBoundaryShapeCommitJSON({
+    tool: 'ellipse',
+    id: 'ring-1',
+    start: { x: 400, y: 100 },
+    end: { x: 600, y: 200 },
+    strokeColor: '#d32f2f',
+    strokeOpacity: 100,
+    fillColor: 'transparent',
+    fillOpacity: 0,
+    strokeWidth: 2,
+  });
+  const arrow = buildLineCommitJSON({
+    tool: 'arrow',
+    id: 'arr-1',
+    start: { x: 100, y: 250 },
+    end: { x: 500, y: 350 },
+    strokeColor: '#e53935',
+    strokeOpacity: 100,
+    strokeWidth: 2,
+    arrowheadStyle: 'solidTriangle',
+  });
+  const polygon = buildPolyShapeCommitJSON({
+    tool: 'polygon',
+    id: 'poly-1',
+    points: [{ x: 200, y: 100 }, { x: 400, y: 100 }, { x: 400, y: 200 }],
+    strokeColor: '#d32f2f',
+    strokeOpacity: 100,
+    fillColor: 'transparent',
+    fillOpacity: 0,
+    strokeWidth: 2,
+  });
+
+  // Round-trip through Y.Doc + docToByPage (exact handle.getByPage() shape).
+  const ydoc = new Y.Doc();
+  syncByPageToDoc(ydoc, { 1: { objects: [penStroke, highlighterStroke, redRing, arrow, polygon] } });
+  const byPage = docToByPage(ydoc);
+  assert.ok(Array.isArray(byPage[1]?.objects), 'docToByPage returns { [page]: { objects: [...] } }');
+
+  // Both passing the page record directly and passing page.objects work.
+  const fromPageObj = markupsFromPage(byPage[1], { pageId: 'B01', page: PAGE });
+  const fromArray = markupsFromPage(byPage[1].objects, { pageId: 'B01', page: PAGE });
+  assert.deepEqual(fromPageObj, fromArray);
+  assert.deepEqual(fromPageObj.map((m) => m.shape), ['pen', 'ellipse', 'arrow', 'polygon'], 'highlighter skipped; pen, ring, arrow, polygon kept');
+
+  // Pen stroke uses centerline points (not the closed outline ribbon) and preserves fill red hex.
+  const penMark = fromPageObj[0];
+  assert.equal(penMark.kind, 'markup');
+  assert.equal(penMark.color, '#d32f2f');
+  assert.deepEqual(penMark.points, [{ x: 0.1, y: 0.2 }, { x: 0.2, y: 0.3 }, { x: 0.3, y: 0.2 }]);
+
+  // Drawn ring converts rgba() stroke to #d32f2f and stays near [0.4, 0.2] -> [0.6, 0.4].
+  const ringMark = fromPageObj[1];
+  assert.equal(ringMark.color, '#d32f2f');
+  assert.equal(ringMark.points.length, 2);
+  assert.ok(Math.abs(ringMark.points[0].x - 0.4) < 0.01 && Math.abs(ringMark.points[1].x - 0.6) < 0.01);
+  assert.ok(Math.abs(ringMark.points[0].y - 0.2) < 0.01 && Math.abs(ringMark.points[1].y - 0.4) < 0.01);
+
+  // Arrow uses center-relative Fabric Line endpoints accurately.
+  const arrowMark = fromPageObj[2];
+  assert.equal(arrowMark.color, '#e53935');
+  assert.deepEqual(arrowMark.points, [{ x: 0.1, y: 0.5 }, { x: 0.5, y: 0.7 }]);
+
+  // Polygon offsets local points by left/top accurately.
+  const polyMark = fromPageObj[3];
+  assert.equal(polyMark.color, '#d32f2f');
+  assert.deepEqual(polyMark.points, [{ x: 0.2, y: 0.2 }, { x: 0.4, y: 0.2 }, { x: 0.4, y: 0.4 }]);
+
+  // Partially erased pen stroke with paperCenterlineRuns emits each remaining run.
+  const splitPen = {
+    ...penStroke,
+    paperCenterlineRuns: [
+      [{ x: 100, y: 100 }, { x: 200, y: 100 }],
+      [{ x: 400, y: 100 }, { x: 500, y: 100 }],
+    ],
+  };
+  const splitMarks = markupsFromPage([splitPen], { pageId: 'B01', page: PAGE });
+  assert.equal(splitMarks.length, 2);
+  assert.deepEqual(splitMarks[0].points, [{ x: 0.1, y: 0.2 }, { x: 0.2, y: 0.2 }]);
+  assert.deepEqual(splitMarks[1].points, [{ x: 0.4, y: 0.2 }, { x: 0.5, y: 0.2 }]);
+
+  // Full manifest carries the markups and counts.markups reflects them.
+  const { manifest: back, counts } = buildReturnManifest({
+    manifest,
+    documents: [{ documentId: 'doc-1', markers: arrive() }],
+    markups: fromPageObj,
+  });
+  assert.equal(counts.markups, 4);
+  assert.equal(back.annotations.filter((a) => a.kind === 'markup').length, 4);
+
+  // Dashboard.jsx unwraps getByPage()[pageNumber].objects before calling markupsFromPage.
+  const dash = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
+  assert.match(dash, /pageMarks\?\.objects/);
+});
+
+

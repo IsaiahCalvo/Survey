@@ -25,6 +25,7 @@
 import JSZip from 'jszip';
 import { JOB_FORMAT } from './jobPackage.js';
 import { historyAnnotationBox } from '../utils/historyGeometry.js';
+import { createInkPathAffine } from '../utils/inkGeometryTransform.js';
 
 // A marker this far (page points) from where it arrived was moved.
 const MOVE_PT = 1;
@@ -195,11 +196,75 @@ const num = (value, fallback = 0) => {
   return Number.isFinite(n) ? n : fallback;
 };
 const typeOf = (a) => String(a?.type || a?.data?.type || a?.pdfAnnotationType || '').toLowerCase();
+const toolOf = (a) => String(a?.tool || a?.data?.tool || '').toLowerCase();
 const textOf = (a) => clean(a?.text) || clean(a?.data?.text) || clean(a?.contents) || null;
+const toHex2 = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+function parseCssColor(value) {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed || /^(transparent|none)$/i.test(trimmed)) return null;
+  if (/^#[0-9a-f]{6}$/i.test(trimmed)) return trimmed.toLowerCase();
+  if (/^#[0-9a-f]{3}$/i.test(trimmed)) {
+    const [, r, g, b] = trimmed;
+    return `#${r}${r}${g}${g}${b}${b}`.toLowerCase();
+  }
+  if (/^#[0-9a-f]{8}$/i.test(trimmed)) {
+    if (parseInt(trimmed.slice(7, 9), 16) === 0) return null;
+    return trimmed.slice(0, 7).toLowerCase();
+  }
+  const rgb = trimmed.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i);
+  if (rgb) {
+    const alpha = rgb[4] === undefined ? 1 : Number(rgb[4]);
+    if (!Number.isFinite(alpha) || alpha <= 0) return null;
+    return `#${toHex2(Number(rgb[1]))}${toHex2(Number(rgb[2]))}${toHex2(Number(rgb[3]))}`;
+  }
+  return null;
+}
 const colorOf = (a) => {
-  const c = a?.stroke ?? a?.data?.stroke ?? a?.color ?? a?.fill;
-  return typeof c === 'string' && /^#[0-9a-f]{3,8}$/i.test(c.trim()) ? c.trim() : null;
+  for (const candidate of [a?.stroke, a?.data?.stroke, a?.color, a?.fill, a?.data?.fill]) {
+    const hex = parseCssColor(candidate);
+    if (hex) return hex;
+  }
+  return null;
 };
+
+function rotatePoint(px, py, cx, cy, angle) {
+  if (!angle) return [px, py];
+  const rad = (angle * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  return [
+    cx + (px - cx) * cos - (py - cy) * sin,
+    cy + (px - cx) * sin + (py - cy) * cos,
+  ];
+}
+
+function centerlinePointRuns(a) {
+  const toValid = (pts) => (Array.isArray(pts) ? pts : [])
+    .map((p) => (Array.isArray(p) ? { x: Number(p[0]), y: Number(p[1]) } : { x: Number(p?.x), y: Number(p?.y) }))
+    .filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y));
+  if (Array.isArray(a.paperCenterlineRuns) && a.paperCenterlineRuns.length > 0) {
+    const runs = a.paperCenterlineRuns.map(toValid).filter((run) => run.length >= 2);
+    if (runs.length > 0) {
+      const affine = createInkPathAffine(a, a.path, { centerline: runs.flat() });
+      return runs.map((run) => run.map((p) => {
+        const mapped = affine.point(p);
+        return [mapped.x, mapped.y];
+      }));
+    }
+  }
+  if (Array.isArray(a.paperCenterline)) {
+    const pts = toValid(a.paperCenterline);
+    if (pts.length >= 2) {
+      const affine = createInkPathAffine(a, a.path, { centerline: pts });
+      return [pts.map((p) => {
+        const mapped = affine.point(p);
+        return [mapped.x, mapped.y];
+      })];
+    }
+  }
+  return null;
+}
 
 // A mark's points in page units: a line's two ends, a polyline's or
 // polygon's corners, a pen stroke's path points, else its box's corners.
@@ -207,10 +272,6 @@ function markPoints(a, type) {
   const left = num(a.left);
   const top = num(a.top);
   if (Array.isArray(a.path)) {
-    const sx = num(a.scaleX, 1);
-    const sy = num(a.scaleY, 1);
-    const offX = num(a.pathOffset?.x);
-    const offY = num(a.pathOffset?.y);
     // Every point of the stroke, curves walked in a few steps, so Plot draws
     // the same freehand shape (two points would be a straight line).
     const raw = [];
@@ -245,13 +306,38 @@ function markPoints(a, type) {
         raw.push(at);
       }
     }
-    return raw.map(([x, y]) => [left + sx * (x - offX), top + sy * (y - offY)]);
+    if (!raw.length) return [];
+    const affine = createInkPathAffine(a, a.path);
+    return raw.map(([x, y]) => {
+      const mapped = affine.point(x, y);
+      return [mapped.x, mapped.y];
+    });
   }
   if (Array.isArray(a.points) && a.points.length > 1) {
-    return a.points.map((p) => (Array.isArray(p) ? [num(p[0]), num(p[1])] : [num(p?.x), num(p?.y)]));
+    const sx = num(a.scaleX, 1);
+    const sy = num(a.scaleY, 1);
+    const offX = num(a.pathOffset?.x);
+    const offY = num(a.pathOffset?.y);
+    const angle = num(a.angle);
+    const mapped = a.points.map((p) => {
+      const px = Array.isArray(p) ? num(p[0]) : num(p?.x);
+      const py = Array.isArray(p) ? num(p[1]) : num(p?.y);
+      return [left + sx * (px - offX), top + sy * (py - offY)];
+    });
+    if (!angle) return mapped;
+    const xs = mapped.map((p) => p[0]);
+    const ys = mapped.map((p) => p[1]);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    return mapped.map(([x, y]) => rotatePoint(x, y, cx, cy, angle));
   }
   if ((type.includes('line') || type === 'arrow') && [a.x1, a.y1, a.x2, a.y2].every((v) => Number.isFinite(Number(v)))) {
-    return [[left + num(a.x1), top + num(a.y1)], [left + num(a.x2), top + num(a.y2)]];
+    const centerX = left + num(a.width) / 2;
+    const centerY = top + num(a.height) / 2;
+    const angle = num(a.angle);
+    const p1 = rotatePoint(centerX + num(a.x1), centerY + num(a.y1), centerX, centerY, angle);
+    const p2 = rotatePoint(centerX + num(a.x2), centerY + num(a.y2), centerX, centerY, angle);
+    return [p1, p2];
   }
   const box = historyAnnotationBox(a);
   if (!box || !(box.width > 0 || box.height > 0)) return [];
@@ -261,45 +347,52 @@ function markPoints(a, type) {
 }
 
 function markShape(a, type) {
-  if (type === 'arrow' || a?.data?.arrowEnd || a?.arrowEnd) return 'arrow';
-  if (type.includes('cloud')) return 'cloud';
+  const tool = toolOf(a);
+  const head = clean(a?.data?.arrowheadStyle);
+  if (type === 'arrow' || tool === 'arrow' || a?.data?.arrowEnd || a?.arrowEnd || (head && head.toLowerCase() !== 'none')) return 'arrow';
+  if (type.includes('cloud') || num(a?.data?.pdfCloudIntensity) > 0) return 'cloud';
   if (type.includes('text') || type.includes('callout') || type.includes('note')) return 'text';
   if (type.includes('ellipse') || type.includes('circle')) return 'ellipse';
   if (type.includes('polygon')) return 'polygon';
   if (type.includes('polyline')) return 'polyline';
   if (type.includes('line')) return 'line';
-  if (Array.isArray(a.path) || type.includes('pen') || type.includes('ink') || type.includes('path')) return 'pen';
+  if (Array.isArray(a.path) || Array.isArray(a.paperCenterline) || type.includes('pen') || type.includes('ink') || type.includes('path')) return 'pen';
   return 'rectangle';
 }
 
 /**
  * One page's red lines as the job's markup: the page's drawn marks (not
  * Survey Markers, not highlights), points as page fractions.
- * @param {Array<object>} annotations  the page's marks, in page units
+ * @param {Array<object>|{objects?:Array<object>}} annotations  the page's marks (or getByPage() entry), in page units
  * @param {{pageId:string, page:{width:number,height:number,rotation?:number}, author?:string|null}} at
  */
 export function markupsFromPage(annotations, { pageId, page, author = null }) {
   const out = [];
-  for (const a of list(annotations)) {
+  const items = Array.isArray(annotations) ? annotations : list(annotations?.objects);
+  for (const a of items) {
     if (!a || a.deleted || a.hidden) continue;
     const type = typeOf(a);
-    if (!type || type.includes('surveymarker') || type.includes('marker') || type.includes('highlight') || type.includes('image') || type.includes('measure')) continue;
+    const tool = toolOf(a);
+    if (!type || type.includes('surveymarker') || type.includes('marker') || type.includes('highlight') || tool.includes('highlight') || type.includes('image') || type.includes('measure')) continue;
     const shape = markShape(a, type);
-    const points = markPoints(a, type)
-      .map(([x, y]) => pointToPage(x, y, page))
-      .filter(Boolean)
-      .map((p) => ({ x: clamp01(p.x), y: clamp01(p.y) }));
-    if (!points.length) continue;
-    const mark = { kind: 'markup', shape, pageId, points };
+    const pointSets = shape === 'pen' ? (centerlinePointRuns(a) || [markPoints(a, type)]) : [markPoints(a, type)];
     const text = shape === 'text' || type.includes('callout') ? textOf(a) : null;
-    if (text) mark.text = text;
     const color = colorOf(a);
-    if (color) mark.color = color;
     const who = clean(a.author) || clean(a.data?.author) || clean(author);
-    if (who) mark.author = who;
     const when = clean(a.createdAt) || clean(a.data?.createdAt);
-    if (when) mark.createdAt = when;
-    out.push(mark);
+    for (const rawPoints of pointSets) {
+      const points = rawPoints
+        .map(([x, y]) => pointToPage(x, y, page))
+        .filter(Boolean)
+        .map((p) => ({ x: clamp01(p.x), y: clamp01(p.y) }));
+      if (!points.length) continue;
+      const mark = { kind: 'markup', shape, pageId, points };
+      if (text) mark.text = text;
+      if (color) mark.color = color;
+      if (who) mark.author = who;
+      if (when) mark.createdAt = when;
+      out.push(mark);
+    }
   }
   return out;
 }

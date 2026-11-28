@@ -161,7 +161,7 @@ export default function DialogCard({
             <button type="button" disabled={busy} onClick={onClose} aria-label="Close" {...tip('Close')} className="hub-icon-btn"><Icon name="close" size={13} /></button>
           </div>
           {children ? (
-            <div style={{ padding: '0 18px 16px', minHeight: 0, overflowY: 'auto', fontSize: 12, color: C.inkSoft, lineHeight: 1.5 }}>{children}</div>
+            <div style={{ padding: '0 18px 16px', minWidth: 0, minHeight: 0, overflowX: 'hidden', overflowY: 'auto', fontSize: 12, color: C.inkSoft, lineHeight: 1.5 }}>{children}</div>
           ) : null}
           {footer ? <div style={DIALOG_FOOTER_STYLE}>{footer}</div> : null}
         </Card>
