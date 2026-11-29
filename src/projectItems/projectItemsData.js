@@ -22,13 +22,19 @@ export function useProjectItems({ projectId, enabled = true, client = defaultCli
   const reload = useCallback(async () => {
     if (!live) return;
     const forProject = projectId;
-    const { data, error: err } = await client.from('project_items').select(ITEM_COLUMNS)
-      .eq('project_id', forProject).order('number', { ascending: false }).limit(5000);
-    if (projectRef.current !== forProject) return;
-    if (err) { setError(err.message || 'load failed'); setLoading(false); return; }
-    setError(null);
-    setItems(data || []);
-    setLoading(false);
+    try {
+      const { data, error: err } = await client.from('project_items').select(ITEM_COLUMNS)
+        .eq('project_id', forProject).order('number', { ascending: false }).limit(5000);
+      if (projectRef.current !== forProject) return;
+      if (err) { setError(err.message || 'load failed'); setLoading(false); return; }
+      setError(null);
+      setItems((data || []).filter(Boolean));
+      setLoading(false);
+    } catch (err) {
+      if (projectRef.current !== forProject) return;
+      setError(err?.message || 'load failed');
+      setLoading(false);
+    }
   }, [client, live, projectId]);
 
   useEffect(() => {
@@ -141,39 +147,64 @@ export function useProjectItems({ projectId, enabled = true, client = defaultCli
 }
 
 export async function loadItemEvents(itemId, { client = defaultClient } = {}) {
-  const { data, error } = await client.from('project_item_events')
-    .select('id, actor_id, action, from_value, to_value, created_at')
-    .eq('item_id', itemId).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(200);
-  return error ? { error: error.message, events: [] } : { events: data || [] };
+  if (!client || !itemId) return { error: 'offline', events: [] };
+  try {
+    const { data, error } = await client.from('project_item_events')
+      .select('id, actor_id, action, from_value, to_value, created_at')
+      .eq('item_id', itemId).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(200);
+    return error ? { error: error.message, events: [] } : { events: (data || []).filter(Boolean) };
+  } catch (err) {
+    return { error: err?.message || 'load failed', events: [] };
+  }
 }
 
 export async function loadItemComments(itemId, { client = defaultClient } = {}) {
-  const { data, error } = await client.from('project_item_comments')
-    .select('id, author_id, body, created_at')
-    .eq('item_id', itemId).order('created_at', { ascending: true }).limit(500);
-  return error ? { error: error.message, comments: [] } : { comments: data || [] };
+  if (!client || !itemId) return { error: 'offline', comments: [] };
+  try {
+    const { data, error } = await client.from('project_item_comments')
+      .select('id, author_id, body, created_at')
+      .eq('item_id', itemId).order('created_at', { ascending: true }).limit(500);
+    return error ? { error: error.message, comments: [] } : { comments: (data || []).filter(Boolean) };
+  } catch (err) {
+    return { error: err?.message || 'load failed', comments: [] };
+  }
 }
 
 export async function addItemComment(itemId, body, { client = defaultClient } = {}) {
-  const { data, error } = await client.from('project_item_comments')
-    .insert({ item_id: itemId, body })
-    .select('id, author_id, body, created_at').single();
-  return error ? { error: error.message } : { comment: data };
+  if (!client || !itemId) return { error: 'offline' };
+  try {
+    const { data, error } = await client.from('project_item_comments')
+      .insert({ item_id: itemId, body })
+      .select('id, author_id, body, created_at').single();
+    return error ? { error: error.message } : { comment: data };
+  } catch (err) {
+    return { error: err?.message || 'save failed' };
+  }
 }
 
 export async function deleteItemComment(commentId, { client = defaultClient } = {}) {
-  const { error } = await client.from('project_item_comments').delete().eq('id', commentId);
-  return { error: error?.message || null };
+  if (!client || !commentId) return { error: 'offline' };
+  try {
+    const { error } = await client.from('project_item_comments').delete().eq('id', commentId);
+    return { error: error?.message || null };
+  } catch (err) {
+    return { error: err?.message || 'delete failed' };
+  }
 }
 
 /* The newest comment of every item in a project, for the register's "Most
    recent comment" column. */
 export async function loadLatestComments(projectId, { client = defaultClient } = {}) {
-  const { data, error } = await client.from('project_item_comments')
-    .select('item_id, body, created_at')
-    .eq('project_id', projectId).order('created_at', { ascending: false }).limit(5000);
   const map = new Map();
-  if (!error) for (const row of data || []) if (!map.has(row.item_id)) map.set(row.item_id, row.body);
+  if (!client || !projectId) return map;
+  try {
+    const { data, error } = await client.from('project_item_comments')
+      .select('item_id, body, created_at')
+      .eq('project_id', projectId).order('created_at', { ascending: false }).limit(5000);
+    if (!error) for (const row of data || []) if (row && !map.has(row.item_id)) map.set(row.item_id, row.body);
+  } catch {
+    /* return best-effort empty map */
+  }
   return map;
 }
 

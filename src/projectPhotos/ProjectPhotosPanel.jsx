@@ -499,18 +499,23 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
   const [viewIndex, setViewIndex] = useState(-1);
   const fileRef = useRef(null);
   const rootRef = useRef(null);
+  const itemId = item?.id || null;
   const linked = useMemo(() => {
-    const ids = new Set(data.links.filter((l) => l.item_id === item.id).map((l) => l.photo_id));
-    return data.photos.filter((p) => ids.has(p.id));
-  }, [data.links, data.photos, item.id]);
+    if (!itemId) return [];
+    const safeLinks = Array.isArray(data.links) ? data.links : [];
+    const safePhotos = Array.isArray(data.photos) ? data.photos : [];
+    const ids = new Set(safeLinks.filter((l) => l && l.item_id === itemId).map((l) => l.photo_id));
+    return safePhotos.filter((p) => p && ids.has(p.id));
+  }, [data.links, data.photos, itemId]);
   const linkedIds = useMemo(() => new Set(linked.map((p) => p.id)), [linked]);
 
   const upload = useCallback(async (files) => {
+    if (!itemId) return;
     for (const f of Array.from(files || []).slice(0, 20)) {
-      const res = await data.add(f, { itemId: item.id });
+      const res = await data.add(f, { itemId });
       if (res.error) showToast(`Survey could not add a photo. ${res.error}`, 'error');
     }
-  }, [data, item.id]);
+  }, [data, itemId]);
 
   useEffect(() => {
     if (!canEdit) return undefined;
