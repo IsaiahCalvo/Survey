@@ -1867,6 +1867,7 @@ const FabricEraserCanvas = memo(({
       regionId: object?.regionId ?? null,
       showSurveyPanel: showSurveyPanelRef.current,
       selectedModuleId: selectedModuleIdRef.current,
+      annotation: object,
     })) return 'survey-scope';
 
     if (isOnHiddenLayer(object, hiddenLayerIdsRef.current)) return 'hidden-layer';

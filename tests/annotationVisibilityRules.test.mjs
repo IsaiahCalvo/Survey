@@ -469,6 +469,44 @@ describe('isAnnotationVisibleInContext', () => {
       false
     );
   });
+
+  it('keeps moduleId-stamped Pen strokes visible outside Survey mode while isolating modules inside Survey mode (#1858)', () => {
+    const penStroke = {
+      type: 'path',
+      tool: 'pen',
+      paperInkGeometry: 'v1',
+      moduleId: 'module-1',
+      regionId: null,
+      path: [['M', 0, 0], ['L', 20, 10], ['Z']],
+    };
+    assert.equal(
+      isAnnotationVisibleInContext({
+        annotation: penStroke,
+        pageNumber: 1,
+        selectedModuleId: null,
+        showSurveyPanel: false,
+      }),
+      true
+    );
+    assert.equal(
+      isAnnotationVisibleInContext({
+        annotation: penStroke,
+        pageNumber: 1,
+        selectedModuleId: 'module-1',
+        showSurveyPanel: true,
+      }),
+      true
+    );
+    assert.equal(
+      isAnnotationVisibleInContext({
+        annotation: penStroke,
+        pageNumber: 1,
+        selectedModuleId: 'module-2',
+        showSurveyPanel: true,
+      }),
+      false
+    );
+  });
 });
 
 // Decision 11 companion — the shared creation-time region-stamp rule used by

@@ -60,6 +60,7 @@ export function planMarkupVisibilityReveal(obj, {
     regionId,
     showSurveyPanel,
     selectedModuleId,
+    annotation: obj,
   });
 
   if (!visibleInSurvey) {

@@ -63,22 +63,75 @@ export function isSurveyVisibilityContext({ showSurveyPanel = false, selectedMod
   return Boolean(showSurveyPanel && selectedModuleId !== null && selectedModuleId !== undefined);
 }
 
+/**
+ * True when an annotation object is a freehand Pen ink stroke (not a Survey
+ * Marker, highlighter, tape strip, cloud, or callout).
+ *
+ * Pre-existing strokes created in older builds or while Survey mode happened
+ * to be open may carry a `moduleId` stamp. A Pen stroke is a drawing markup
+ * listed in Annotations rather than a Survey Marker, so it stays visible when
+ * Survey mode is off instead of hiding until selected (#1858).
+ */
+export function isPenStrokeAnnotation(annotation) {
+  if (!annotation || typeof annotation !== 'object') return false;
+  if (annotation.annotationId || annotation.categoryId) return false;
+  const data = annotation.data || {};
+  const dataType = String(data.type || '').toLowerCase();
+  if (
+    dataType === 'survey-marker'
+    || dataType === 'surveymarker'
+    || dataType === 'callout'
+    || data.tape === true
+  ) {
+    return false;
+  }
+  const tool = String(annotation.tool || data.tool || '').toLowerCase();
+  if (tool === 'highlighter' || annotation.globalCompositeOperation === 'multiply') {
+    return false;
+  }
+  if (tool === 'pen') return true;
+  const type = String(annotation.type || '').toLowerCase();
+  if (type !== 'path') return false;
+  if (
+    annotation.paperInkGeometry === 'v1'
+    || annotation.paperEraserGeometry === 'v1'
+    || String(annotation.pdfAnnotationType || '').toLowerCase() === 'ink'
+  ) {
+    return true;
+  }
+  if (
+    data.pdfCloudIntensity != null
+    || data.lineStyle === 'cloud'
+    || data.borderStyle === 'cloud'
+    || data.cloud === true
+  ) {
+    return false;
+  }
+  return Array.isArray(annotation.path);
+}
+
 // Survey is an isolated annotation context:
 // - selected Survey annotations are visible only in their matching module;
 // - ordinary canvas annotations are hidden while Survey is active;
-// - Region-only annotations remain controlled by their active Space/Region.
+// - Region-only annotations remain controlled by their active Space/Region;
+// - freehand Pen strokes with a moduleId stamp stay visible when Survey mode
+//   is off so pre-existing ink never disappears until selected (#1858).
 export function isAnnotationVisibleInSurveyMode({
   moduleId = null,
   regionId = null,
   showSurveyPanel = false,
-  selectedModuleId = null
+  selectedModuleId = null,
+  annotation = null,
 } = {}) {
+  const inSurveyContext = isSurveyVisibilityContext({ showSurveyPanel, selectedModuleId });
   if (isScopedToSurvey(moduleId)) {
-    return isSurveyVisibilityContext({ showSurveyPanel, selectedModuleId })
-      && moduleId === selectedModuleId;
+    if (inSurveyContext) {
+      return moduleId === selectedModuleId;
+    }
+    return isPenStrokeAnnotation(annotation);
   }
   if (isScopedToRegion(regionId)) return true;
-  return !isSurveyVisibilityContext({ showSurveyPanel, selectedModuleId });
+  return !inSurveyContext;
 }
 
 export function getPageVisibilityControlMode({ showSurveyPanel = false, selectedModuleId = null } = {}) {
@@ -294,7 +347,8 @@ export function isAnnotationVisibleInContext({
     moduleId: annotation.moduleId,
     regionId: annotation.regionId,
     showSurveyPanel,
-    selectedModuleId
+    selectedModuleId,
+    annotation,
   });
 
   let scopedRegionAnnotationVisible = true;

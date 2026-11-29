@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+import {
+  isAnnotationVisibleInContext,
+  isAnnotationVisibleInSurveyMode,
+  isPenStrokeAnnotation,
+} from '../src/utils/annotationVisibilityRules.js';
 import { planMarkupVisibilityReveal } from '../src/utils/markupVisibilityReveal.js';
 import { renderPathToSvgAttrs } from '../src/utils/svgPathAttrs.js';
 import { shouldWrapTopBar } from '../src/utils/responsiveToolbar.js';
@@ -15,21 +20,135 @@ import {
 const read = (relPath) => readFileSync(new URL(relPath, import.meta.url), 'utf8');
 
 // ============================================================================
-// #1858 — Pen stroke in Annotations list must draw visible ink when selected
+// #1858 — Pen stroke in Annotations list must draw visible ink when unselected
+//         AND when selected (without forcing Survey mode on)
 // ============================================================================
 
-test('#1858: planMarkupVisibilityReveal enters Survey mode and selects module when clicking a Survey-scoped pen stroke with Survey mode off', () => {
-  const tplA = { id: 'tpl-a', name: 'Alpine Template', modules: [{ id: 'mod-b01', name: 'B01' }] };
-  const tplB = { id: 'tpl-b', name: 'Other', modules: [{ id: 'mod-other', name: 'Other' }] };
+test('#1858: pre-existing moduleId-stamped Pen stroke stays visible when Survey mode is off (unselected & selected)', () => {
   const penStroke = {
     type: 'path',
     tool: 'pen',
     moduleId: 'mod-b01',
     fill: '#ef4444',
     paperInkGeometry: 'v1',
+    path: [['M', 491, 403], ['L', 612, 435], ['Z']],
+  };
+  const legacyInkPath = {
+    type: 'path',
+    moduleId: 'mod-b01',
+    stroke: '#ef4444',
+    path: [['M', 10, 10], ['L', 40, 20]],
+  };
+  const partiallyErasedPen = {
+    type: 'path',
+    moduleId: 'mod-b01',
+    fill: '#ef4444',
+    paperEraserGeometry: 'v1',
+    path: [['M', 10, 10], ['L', 40, 20], ['Z']],
   };
 
-  const plan = planMarkupVisibilityReveal(penStroke, {
+  for (const stroke of [penStroke, legacyInkPath, partiallyErasedPen]) {
+    assert.equal(isPenStrokeAnnotation(stroke), true);
+    assert.equal(
+      isAnnotationVisibleInSurveyMode({
+        moduleId: stroke.moduleId,
+        regionId: null,
+        showSurveyPanel: false,
+        selectedModuleId: null,
+        annotation: stroke,
+      }),
+      true,
+    );
+    assert.equal(
+      isAnnotationVisibleInContext({
+        annotation: stroke,
+        pageNumber: 1,
+        showSurveyPanel: false,
+        selectedModuleId: null,
+      }),
+      true,
+    );
+    // Clicking the Pen row in Annotations with Survey mode off must NOT force Survey mode on.
+    assert.deepEqual(
+      planMarkupVisibilityReveal(stroke, {
+        showSurveyPanel: false,
+        selectedModuleId: null,
+        templates: [{ id: 'tpl-a', name: 'QA Template', modules: [{ id: 'mod-b01', name: 'Security' }] }],
+      }),
+      {
+        surveyAction: null,
+        moduleId: null,
+        template: null,
+        unhideLayerId: null,
+        activateSpaceId: null,
+      },
+    );
+  }
+
+  // Inside Survey mode, module isolation still applies: visible in its own module, hidden in another module.
+  assert.equal(
+    isAnnotationVisibleInSurveyMode({
+      moduleId: 'mod-b01',
+      showSurveyPanel: true,
+      selectedModuleId: 'mod-b01',
+      annotation: penStroke,
+    }),
+    true,
+  );
+  assert.equal(
+    isAnnotationVisibleInSurveyMode({
+      moduleId: 'mod-b01',
+      showSurveyPanel: true,
+      selectedModuleId: 'mod-other',
+      annotation: penStroke,
+    }),
+    false,
+  );
+  // While Survey mode is open on a different module, clicking the pen row reveals its matching module.
+  const crossModulePlan = planMarkupVisibilityReveal(penStroke, {
+    showSurveyPanel: true,
+    selectedModuleId: 'mod-other',
+    templates: [{ id: 'tpl-a', name: 'QA Template', modules: [{ id: 'mod-b01', name: 'Security' }] }],
+  });
+  assert.equal(crossModulePlan.surveyAction, 'enter');
+  assert.equal(crossModulePlan.moduleId, 'mod-b01');
+});
+
+test('#1858: Survey markers, highlighters, tape strips, and non-pen Survey-scoped marks stay hidden when Survey mode is off', () => {
+  const nonPenMarks = [
+    { annotationId: 'marker-1', categoryId: 'cam', moduleId: 'mod-b01', type: 'rect' },
+    { type: 'path', tool: 'highlighter', globalCompositeOperation: 'multiply', moduleId: 'mod-b01', path: [['M', 0, 0]] },
+    { type: 'path', tool: 'pen', data: { id: 'tape-1', tape: true }, moduleId: 'mod-b01', path: [['M', 0, 0]] },
+    { type: 'path', data: { pdfCloudIntensity: 2 }, moduleId: 'mod-b01', path: [['M', 0, 0]] },
+    { type: 'rect', moduleId: 'mod-b01', stroke: '#f59e0b' },
+    { id: 'callout-1', data: { type: 'callout' }, moduleId: 'mod-b01' },
+  ];
+
+  for (const mark of nonPenMarks) {
+    assert.equal(isPenStrokeAnnotation(mark), false);
+    assert.equal(
+      isAnnotationVisibleInSurveyMode({
+        moduleId: mark.moduleId,
+        regionId: null,
+        showSurveyPanel: false,
+        selectedModuleId: null,
+        annotation: mark,
+      }),
+      false,
+    );
+  }
+});
+
+test('#1858: planMarkupVisibilityReveal enters Survey mode and selects module when clicking a Survey-scoped non-pen mark with Survey mode off', () => {
+  const tplA = { id: 'tpl-a', name: 'Alpine Template', modules: [{ id: 'mod-b01', name: 'B01' }] };
+  const tplB = { id: 'tpl-b', name: 'Other', modules: [{ id: 'mod-other', name: 'Other' }] };
+  const scopedRect = {
+    type: 'rect',
+    moduleId: 'mod-b01',
+    stroke: '#ef4444',
+  };
+
+  const plan = planMarkupVisibilityReveal(scopedRect, {
     showSurveyPanel: false,
     selectedModuleId: null,
     templates: [tplB, tplA],
@@ -43,9 +162,9 @@ test('#1858: planMarkupVisibilityReveal enters Survey mode and selects module wh
   assert.equal(plan.activateSpaceId, null);
 });
 
-test('#1858: planMarkupVisibilityReveal still enters Survey mode with moduleId when template is missing', () => {
-  const penStroke = { type: 'path', tool: 'pen', moduleId: 'deleted-mod' };
-  const plan = planMarkupVisibilityReveal(penStroke, {
+test('#1858: planMarkupVisibilityReveal still enters Survey mode with moduleId when template is missing for Survey-scoped non-pen mark', () => {
+  const scopedRect = { type: 'rect', moduleId: 'deleted-mod' };
+  const plan = planMarkupVisibilityReveal(scopedRect, {
     showSurveyPanel: false,
     selectedModuleId: null,
     templates: [],
@@ -129,13 +248,19 @@ test('#1858: renderPathToSvgAttrs renders paperInkGeometry v1 pen strokes as fil
   assert.equal(attrs.strokeWidth, 0);
 });
 
-test('#1858: wiring prevents stale moduleId stamping, reveals hidden marks on Annotations click, and hides phantom handles', () => {
+test('#1858: wiring prevents stale moduleId stamping, passes annotation into Survey visibility checks, and hides phantom handles', () => {
   const viewer = read('../src/PDFViewer.jsx');
   const svgLayer = read('../src/components/SVGAnnotationLayer.jsx');
+  const eraser = read('../src/components/FabricEraserCanvas.jsx');
+  const reveal = read('../src/utils/markupVisibilityReveal.js');
   assert.match(viewer, /planMarkupVisibilityReveal\(obj,/);
   assert.match(viewer, /hasSwitchedToSurveyMarkerRef\.current = true;/);
+  assert.match(viewer, /isAnnotationVisibleInSurveyMode\(\{\s*moduleId: obj\?\.moduleId \?\? null,\s*regionId: obj\?\.regionId \?\? null,\s*showSurveyPanel,\s*selectedModuleId,\s*annotation: obj,/);
   assert.match(svgLayer, /const selectedModuleId = isSurveyVisibilityContext\(\{ showSurveyPanel, selectedModuleId: rawSelectedModuleId \}\)/);
+  assert.match(svgLayer, /isAnnotationVisibleInSurveyMode\(\{\s*moduleId: obj\.moduleId,\s*regionId: obj\.regionId,\s*showSurveyPanel,\s*selectedModuleId,\s*annotation: obj,/);
   assert.match(svgLayer, /!visibleAnnotationIndices\.has\(selectedIndex\)/);
+  assert.match(eraser, /isAnnotationVisibleInSurveyMode\(\{\s*moduleId: object\?\.moduleId \?\? null,\s*regionId: object\?\.regionId \?\? null,\s*showSurveyPanel: showSurveyPanelRef\.current,\s*selectedModuleId: selectedModuleIdRef\.current,\s*annotation: object,/);
+  assert.match(reveal, /annotation: obj,/);
 });
 
 // ============================================================================
