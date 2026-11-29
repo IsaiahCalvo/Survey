@@ -819,6 +819,13 @@ button.selection-quick-bar__fill:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.selection-quick-bar__marker-place {
+  color: var(--text-2);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .selection-quick-bar__marker-lines {
   display: inline-flex;
   align-items: center;

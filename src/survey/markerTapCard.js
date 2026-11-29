@@ -5,6 +5,7 @@
 // which stay in More. Expand opens the Survey panel on the marker.
 // Dependency-light so the Node tests run it as it is.
 import { shownChecklist } from '../services/conditionalLines.js';
+import { formatPlaceLabel } from '../suite/walkthruHandoff.js';
 
 const same = (a, b) => a != null && b != null && String(a) === String(b);
 
@@ -22,7 +23,7 @@ const answered = (value) => value != null && String(value).trim() !== '';
 /**
  * What the tap card shows for one marker, or null when it is not a marker
  * this template knows.
- * @returns {{ categoryName: string, tag: string, lines: {id, text, answer}[], answered: number }|null}
+ * @returns {{ categoryName: string, tag: string, place: string, lines: {id, text, answer}[], answered: number }|null}
  */
 export function markerTapCardModel(marker, template) {
   if (!marker) return null;
@@ -36,6 +37,7 @@ export function markerTapCardModel(marker, template) {
   return {
     categoryName: category?.name ? String(category.name) : 'No Category',
     tag: marker.name ? String(marker.name) : '',
+    place: formatPlaceLabel(marker),
     lines,
     answered: lines.filter((line) => line.answer != null).length,
   };

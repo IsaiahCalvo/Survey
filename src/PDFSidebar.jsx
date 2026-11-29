@@ -191,6 +191,7 @@ const PDFSidebar = React.forwardRef(({
   onResetPage,
   onReorderPages,
   pageTransformations,
+  pageLocations,
   getThumbnail,
   bookmarks,
   onBookmarkCreate,
@@ -1208,6 +1209,7 @@ const PDFSidebar = React.forwardRef(({
                 onResetPage={onResetPage}
                 onReorderPages={onReorderPages}
                 pageTransformations={pageTransformations}
+                pageLocations={pageLocations}
                 getThumbnail={getThumbnail}
                 shouldShowPage={shouldShowPage}
                 activeSpacePages={activeSpacePages}

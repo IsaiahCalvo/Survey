@@ -13,6 +13,7 @@ import { showToast } from '../utils/toast';
 import { mergeNoteEdit } from '../utils/noteMerge.js';
 import { useConfirmDialog } from './dialogPrompts';
 import {
+  SURVEY_MEDIA_BUCKET,
   buildNoteWithMedia,
   checkSurveyMediaLimits,
   classifyMediaFile,
@@ -21,6 +22,7 @@ import {
   noteHasLegacyMedia,
   uploadSurveyMedia,
 } from '../services/surveyMediaService';
+import { extractWalkthruNoteText } from '../suite/walkthruNoteText.js';
 import { deleteSurveyMediaOrQueue, retrySurveyMediaDeletesSoon } from '../services/surveyMediaDeleteQueue';
 import SurveyMediaStrip, { mediaKindLabel } from './SurveyMediaStrip';
 import { SurveyAudioRecorderBar, SurveyMediaUploadTile, useAudioRecorder } from './SurveyMediaCapture';
@@ -37,14 +39,17 @@ const migrationsStarted = new Set();
 
 const noteText = (note) => {
   if (typeof note === 'string') {
-    // A note can be plain text, or an object that arrived as JSON text.
+    // A note can be plain text, an object that arrived as JSON text, or TipTap JSON.
     try {
       const parsed = note.trim().startsWith('{') ? JSON.parse(note) : null;
-      if (parsed && typeof parsed === 'object') return typeof parsed.text === 'string' ? parsed.text : '';
+      if (parsed && typeof parsed === 'object') {
+        if (parsed.type === 'doc') return extractWalkthruNoteText(parsed);
+        return typeof parsed.text === 'string' ? extractWalkthruNoteText(parsed.text) : '';
+      }
     } catch { /* plain text */ }
     return note;
   }
-  return typeof note?.text === 'string' ? note.text : '';
+  return typeof note?.text === 'string' ? extractWalkthruNoteText(note.text) : '';
 };
 // The service's errors (SurveyMediaError) carry a sentence the UI can show
 // as-is - "Media storage isn't set up yet.", a size limit, no permission ...
@@ -329,7 +334,7 @@ export default function SurveyMarkerNotes({
     // kept and retried later (surveyMediaDeleteQueue); a file this user may
     // not remove (another editor's upload) is left for its uploader or the
     // document owner.
-    if (item.path) void deleteSurveyMediaOrQueue(item);
+    if (item.path && (!item.bucket || item.bucket === SURVEY_MEDIA_BUCKET)) void deleteSurveyMediaOrQueue(item);
   }, [askConfirm, onUpdateNote]);
 
   // Legacy inline photos/videos: move them to storage once, in the

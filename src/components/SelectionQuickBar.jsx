@@ -957,6 +957,7 @@ export default function SelectionQuickBar({
         <span className="selection-quick-bar__marker-what">
           <span className="selection-quick-bar__marker-category">{markerCard.categoryName}</span>
           {markerCard.tag && <span className="selection-quick-bar__marker-tag">{markerCard.tag}</span>}
+          {markerCard.place && <span className="selection-quick-bar__marker-place" data-marker-card-place="">{markerCard.place}</span>}
         </span>
         {markerCard.lines.length > 0 && (
           <span className="selection-quick-bar__marker-lines" role="list" aria-label={`${markerCard.answered} of ${markerCard.lines.length} answered`}>

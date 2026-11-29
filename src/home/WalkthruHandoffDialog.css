@@ -46,3 +46,29 @@
 }
 .wt-job__name span { font-size: 12px; color: var(--text-3); }
 .wt-job .hub-btn { flex: none; }
+/* Walk summary preview before importing (#1876). */
+.wt-preview {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface-1);
+}
+.wt-preview__stats {
+  display: flex; flex-wrap: wrap; gap: 6px 12px;
+  font-size: 12px; color: var(--text-1);
+}
+.wt-preview__stat {
+  display: inline-flex; align-items: baseline; gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.wt-preview__stat-label { color: var(--text-3); }
+.wt-preview__places {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
+  padding-top: 6px; border-top: 1px solid var(--border);
+  font-size: 11px; color: var(--text-2);
+}
+.wt-preview__places-label { color: var(--text-3); font-weight: 600; }
+.wt-preview__place-chip {
+  padding: 1px 6px; border-radius: 999px;
+  background: var(--panel-well, var(--surface-2));
+  color: var(--text-2);
+}

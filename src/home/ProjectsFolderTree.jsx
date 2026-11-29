@@ -1515,7 +1515,7 @@ export default function ProjectsFolderTree({
 
               {(tabsOn || deskWalksOn) && <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} walkthru={deskWalksOn} />}
               {deskWalksOn && listTab === 'walkthru' ? (isPhoneLayout() ? <div style={{ flex: 1 }} /> : (
-                <ProjectWalkthruPanel project={open} walks={deskWalks.walks} loading={deskWalks.loading} />
+                <ProjectWalkthruPanel project={open} walks={deskWalks.walks} documents={openFiles} loading={deskWalks.loading} />
               )) : photosOn && listTab === 'photos' ? (isPhoneLayout() ? <div style={{ flex: 1 }} /> : (
                 <Suspense fallback={<div style={{ flex: 1 }} />}>
                   <ProjectPhotosPanelLazy project={open} user={user} role={projectRoleFor(open)} lookupMember={lookupMember} itemsOn={issuesOn} onOpenItem={openItemFromPhoto} />
@@ -1786,7 +1786,7 @@ export default function ProjectsFolderTree({
                   </div>
                   {(tabsOn || phoneWalksOn) && <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} walkthru={phoneWalksOn} />}
                   {phoneWalksOn && listTab === 'walkthru' ? (
-                    <ProjectWalkthruPanel project={mobileDrillProject} walks={phoneWalks.walks} loading={phoneWalks.loading} phone />
+                    <ProjectWalkthruPanel project={mobileDrillProject} walks={phoneWalks.walks} documents={mobileDrillAllFiles} loading={phoneWalks.loading} phone />
                   ) : photosOn && listTab === 'photos' ? (
                     <Suspense fallback={<div style={{ flex: 1 }} />}>
                       <ProjectPhotosPanelLazy project={mobileDrillProject} user={user} role={projectRoleFor(mobileDrillProject)} lookupMember={lookupMember} itemsOn={issuesOn} onOpenItem={openItemFromPhoto} phone />

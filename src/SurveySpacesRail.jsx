@@ -34,7 +34,9 @@ import { showToast } from './utils/toast';
 import { watchLightPopover } from './components/dismissRules.js';
 import { useConfirmDialog } from './components/dialogPrompts';
 import SurveyMarkerNotes from './components/SurveyMarkerNotes';
+import SurveyMarkerPlace from './components/SurveyMarkerPlace.jsx';
 import SurveyMarkerTracking, { SurveyMarkerTrackingBadge } from './components/SurveyMarkerTracking.jsx';
+import { extractWalkthruNoteText } from './suite/walkthruNoteText.js';
 import { useDocumentPeople } from './hooks/useDocumentPeople.js';
 import { EMPTY_TRACKING_FILTER, nextTracking, passesTrackingFilter, todayKey } from './utils/markerTracking.js';
 import { recordAndNotifyDocumentHistoryEvent } from './services/documentHistoryService.js';
@@ -465,11 +467,24 @@ const MobileSurveyMarkerCollapse = ({ open, children }) => {
 // document_annotations.notes is TEXT: an object note can arrive as JSON
 // text; anything else is a plain-text note.
 function markerNoteObject(rawNote) {
-  if (rawNote && typeof rawNote === 'object') return rawNote;
+  if (rawNote && typeof rawNote === 'object') {
+    if (rawNote.type === 'doc') return { text: extractWalkthruNoteText(rawNote) };
+    if (typeof rawNote.text === 'string' && rawNote.text.trim().startsWith('{')) {
+      return { ...rawNote, text: extractWalkthruNoteText(rawNote.text) };
+    }
+    return rawNote;
+  }
   if (typeof rawNote !== 'string') return {};
   try {
     const parsed = rawNote.trim().startsWith('{') ? JSON.parse(rawNote) : null;
-    return parsed && typeof parsed === 'object' ? parsed : { text: rawNote };
+    if (parsed && typeof parsed === 'object') {
+      if (parsed.type === 'doc') return { text: extractWalkthruNoteText(parsed) };
+      if (typeof parsed.text === 'string' && parsed.text.trim().startsWith('{')) {
+        return { ...parsed, text: extractWalkthruNoteText(parsed.text) };
+      }
+      return parsed;
+    }
+    return { text: rawNote };
   } catch {
     return { text: rawNote };
   }
@@ -1868,6 +1883,33 @@ const SurveySpacesRail = ({
   const renderSurveyMarkerTrackingBadge = (annotationId) => (trackingOn ? (
     <SurveyMarkerTrackingBadge marker={surveyMarkers?.[annotationId]} people={trackingPeople} userId={user?.id || null} tip={tip} />
   ) : null);
+  const updateSurveyMarkerPlace = useCallback((annotationId, patch) => {
+    if (!annotationId || !patch || typeof patch !== 'object') return;
+    setSurveyMarkers(prev => {
+      const existing = prev?.[annotationId];
+      if (!existing) return prev;
+      const next = { ...existing, changedDate: new Date().toISOString() };
+      let changed = false;
+      for (const field of ['building', 'wing', 'floor', 'location']) {
+        if (!Object.prototype.hasOwnProperty.call(patch, field)) continue;
+        const val = typeof patch[field] === 'string' && patch[field].trim() ? patch[field].trim() : null;
+        if ((existing[field] || null) === val) continue;
+        next[field] = val;
+        changed = true;
+      }
+      if (!changed) return prev;
+      return { ...prev, [annotationId]: next };
+    });
+  }, [setSurveyMarkers]);
+  const renderSurveyMarkerPlace = (annotationId, variant) => (
+    <SurveyMarkerPlace
+      key={`place-${annotationId}`}
+      variant={variant}
+      marker={surveyMarkers?.[annotationId]}
+      canEdit={canEditSurveyMarkers !== false}
+      onChange={(patch) => updateSurveyMarkerPlace(annotationId, patch)}
+    />
+  );
   const renderSurveyMarkerNotes = (annotationId, variant) => (
     <SurveyMarkerNotes
       key={annotationId}
@@ -2077,6 +2119,7 @@ const SurveySpacesRail = ({
               (audit chunk B, owner 2026-10-01) - the same block the desktop
               row shows. */}
           {renderSurveyMarkerTracking(annotationId, 'phone')}
+          {renderSurveyMarkerPlace(annotationId, 'phone')}
           <div className="mobile-survey-open-notes" data-slot="survey-notes-media">
             {renderSurveyMarkerNotes(annotationId, 'phone')}
           </div>
@@ -4272,6 +4315,7 @@ const SurveySpacesRail = ({
                                                     replaces the 600px Note dialog) - the same
                                                     block the phone's open Survey Marker shows. */}
                                                 {!mobileMode && isSurveyMarkerExpanded && renderSurveyMarkerTracking(annotationId, 'desktop')}
+                                                {!mobileMode && isSurveyMarkerExpanded && renderSurveyMarkerPlace(annotationId, 'desktop')}
                                                 {!mobileMode && isSurveyMarkerExpanded && renderSurveyMarkerNotes(annotationId, 'desktop')}
                                               </div>
                                               </SwipeActionsRow>

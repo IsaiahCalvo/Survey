@@ -1,0 +1,100 @@
+// Building, Wing, Floor, and Location for a Survey Marker (#1875).
+// Shown on markers that carry suite place fields (e.g. imported from Walkthru
+// or Plot), right alongside Tracking and Notes on both desktop and phone.
+// Edits commit on blur or Enter via `onChange(patch)` and stay protected on
+// Walkthru resends via `suiteWalkBaseline`.
+import { useCallback, useEffect, useState } from 'react';
+import { SUITE_PLACE_FIELDS } from '../survey/suiteMarkerFields.js';
+import './surveyMarkerPlace.css';
+
+const stop = (e) => e.stopPropagation();
+
+const clean = (value) => (typeof value === 'string' ? value.trim() : '');
+
+export function markerHasPlaceFields(marker) {
+  if (!marker || typeof marker !== 'object') return false;
+  if (typeof marker.suiteId === 'string' && marker.suiteId.trim() !== '') return true;
+  return SUITE_PLACE_FIELDS.some((field) => clean(marker[field]) !== '');
+}
+
+const PLACE_FIELDS = [
+  { key: 'location', label: 'Location', placeholder: 'Room or area', wide: true },
+  { key: 'building', label: 'Building', placeholder: 'Building' },
+  { key: 'wing', label: 'Wing', placeholder: 'Wing' },
+  { key: 'floor', label: 'Floor', placeholder: 'Floor' },
+];
+
+export default function SurveyMarkerPlace({
+  marker,
+  canEdit = true,
+  onChange,
+  variant = 'desktop',
+}) {
+  const [drafts, setDrafts] = useState(() => ({
+    location: clean(marker?.location),
+    building: clean(marker?.building),
+    wing: clean(marker?.wing),
+    floor: clean(marker?.floor),
+  }));
+
+  useEffect(() => {
+    setDrafts({
+      location: clean(marker?.location),
+      building: clean(marker?.building),
+      wing: clean(marker?.wing),
+      floor: clean(marker?.floor),
+    });
+  }, [marker?.id, marker?.annotationId, marker?.location, marker?.building, marker?.wing, marker?.floor]);
+
+  const commitField = useCallback((key, rawValue) => {
+    if (!canEdit || !onChange) return;
+    const next = clean(rawValue);
+    const current = clean(marker?.[key]);
+    if (next === current) return;
+    onChange({ [key]: next || null });
+  }, [canEdit, marker, onChange]);
+
+  if (!markerHasPlaceFields(marker)) return null;
+
+  return (
+    <div
+      className={`survey-place survey-place--${variant}`}
+      data-testid="survey-marker-place"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {PLACE_FIELDS.map(({ key, label, placeholder, wide }) => (
+        <label
+          key={key}
+          className={`survey-place__field${wide ? ' is-wide' : ''}`}
+          data-place-field={key}
+        >
+          <span className="survey-place__label">{label}</span>
+          <input
+            type="text"
+            className="survey-place__input"
+            aria-label={label}
+            placeholder={canEdit ? placeholder : '—'}
+            value={drafts[key]}
+            readOnly={!canEdit}
+            onClick={stop}
+            onChange={(event) => {
+              const value = event.target.value;
+              setDrafts((prev) => ({ ...prev, [key]: value }));
+            }}
+            onBlur={(event) => commitField(key, event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.nativeEvent?.isComposing) {
+                event.preventDefault();
+                event.currentTarget.blur();
+              } else if (event.key === 'Escape') {
+                event.stopPropagation();
+                setDrafts((prev) => ({ ...prev, [key]: clean(marker?.[key]) }));
+                event.currentTarget.blur();
+              }
+            }}
+          />
+        </label>
+      ))}
+    </div>
+  );
+}

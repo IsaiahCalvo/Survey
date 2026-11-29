@@ -17,7 +17,11 @@
 // document already had plus the walk's markers) is written, so nothing the
 // document already holds is removed.
 
-import { buildWalkMarkers } from './walkthruHandoff.js';
+import {
+  SUITE_PAGE_LOCATIONS_META_KEY,
+  buildPageLocationsMeta,
+  buildWalkMarkers,
+} from './walkthruHandoff.js';
 
 const WALKTHRU_SCHEMA = 'walkthru';
 const WALKTHRU_BUCKET = 'walkthrough-assets';
@@ -32,6 +36,18 @@ async function rows(query, what) {
   return data || [];
 }
 
+async function optionalRows(makeQuery) {
+  try {
+    const query = makeQuery();
+    if (!query || typeof query.then !== 'function') return [];
+    const { data, error } = await query;
+    if (error) return [];
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
 /** The walks this person can open in Walkthru, newest first. */
 export async function listWalks(supabase, { limit = 50 } = {}) {
   const db = walkthru(supabase);
@@ -44,18 +60,27 @@ export async function listWalks(supabase, { limit = 50 } = {}) {
 }
 
 /**
- * One walk: its floors with their current PDF, its nodes and the Categories
- * they use. Only PDFs travel; an image floor is reported, not sent.
+ * One walk: its floors with their current PDF, its nodes, Categories, notes,
+ * media assets (photos/videos/node audio), walk recordings and page locations.
+ * Only PDFs travel; an image floor is reported, not sent.
  */
 export async function readWalk(supabase, walkthroughId) {
   const db = walkthru(supabase);
   if (!db) throw new Error('This copy of Survey cannot read Walkthru walks.');
-  const [walks, floors, nodes] = await Promise.all([
+  const [walks, floors, nodes, notes, mediaAssets, audioRecordings, pageLocations] = await Promise.all([
     rows(db.from('walkthroughs').select('id, name, page_order').eq('id', walkthroughId).limit(1), 'name'),
     rows(db.from('floors').select('id, name, level_index, active_asset_id')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('level_index'), 'floors'),
     rows(db.from('nodes').select('id, floor_id, page_index, x_pct, y_pct, node_type_id, title, suite_device_id, building, wing, floor_label, location')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null), 'nodes'),
+    optionalRows(() => db.from('notes').select('id, node_id, floor_id, text, updated_at')
+      .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('updated_at', { ascending: true })),
+    optionalRows(() => db.from('media_assets').select('id, kind, node_id, floor_id, storage_path, captured_at_ms, duration_ms, created_at')
+      .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('captured_at_ms', { ascending: true })),
+    optionalRows(() => db.from('audio_recordings').select('id, duration_ms, storage_path, started_at')
+      .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('started_at', { ascending: false })),
+    optionalRows(() => db.from('page_locations').select('floor_id, page_index, building, wing, floor_label')
+      .eq('walkthrough_id', walkthroughId)),
   ]);
   if (!walks[0]) throw new Error('That walk was not found, or you cannot open it.');
   const assetIds = floors.map((f) => f.active_asset_id).filter(Boolean);
@@ -73,10 +98,15 @@ export async function readWalk(supabase, walkthroughId) {
     walk: walks[0],
     pageOrder: Array.isArray(walks[0].page_order) ? walks[0].page_order : [],
     nodeTypes,
+    notes,
+    mediaAssets,
+    audioRecordings,
+    pageLocations,
     floors: floors.map((floor) => ({
       ...floor,
       asset: assetById.get(floor.active_asset_id) || null,
       nodes: nodes.filter((n) => n.floor_id === floor.id),
+      pageLocations: pageLocations.filter((loc) => loc.floor_id === floor.id),
     })),
   };
 }
@@ -90,8 +120,9 @@ function pdfName(walkName, floor, floorCount) {
 /**
  * Materialize any Walkthru blank pages belonging to one floor (from
  * `walkthroughs.page_order`) into the floor's PDF before Survey imports it,
- * remapping each node's `page_index` to its 0-based index in the assembled PDF
- * (#1755). Returns `{ blob, nodes }` unchanged when the floor has no blank pages.
+ * remapping each node's `page_index` (and `pageLocations`) to its 0-based index
+ * in the assembled PDF (#1755, #1875). Returns `{ blob, nodes, pageLocations }`
+ * unchanged when the floor has no blank pages.
  */
 export async function applyWalkFloorPageOrder({
   blob,
@@ -99,10 +130,11 @@ export async function applyWalkFloorPageOrder({
   assetId = null,
   pageOrder = null,
   nodes = [],
+  pageLocations = [],
   loadPdfLib = () => import('pdf-lib'),
 }) {
   const rawOrder = Array.isArray(pageOrder) ? pageOrder : [];
-  if (!rawOrder.length || !floorId) return { blob, nodes };
+  if (!rawOrder.length || !floorId) return { blob, nodes, pageLocations };
   const normFloor = String(floorId).toLowerCase();
   const normAsset = assetId ? String(assetId).toLowerCase() : null;
   const floorEntries = rawOrder.filter((entry) => (
@@ -112,13 +144,13 @@ export async function applyWalkFloorPageOrder({
     && (!normAsset || !entry.assetId || String(entry.assetId).toLowerCase() === normAsset)
   ));
   const hasVisibleBlank = floorEntries.some((entry) => entry.blank === true && entry.hidden !== true);
-  if (!hasVisibleBlank) return { blob, nodes };
+  if (!hasVisibleBlank) return { blob, nodes, pageLocations };
 
   const { PDFDocument, degrees } = await loadPdfLib();
   const srcBytes = new Uint8Array(await blob.arrayBuffer());
   const srcDoc = await PDFDocument.load(srcBytes, { ignoreEncryption: true });
   const sourceCount = srcDoc.getPageCount();
-  if (sourceCount <= 0) return { blob, nodes };
+  if (sourceCount <= 0) return { blob, nodes, pageLocations };
 
   const listedSource = new Set();
   const hiddenSource = new Set();
@@ -157,7 +189,7 @@ export async function applyWalkFloorPageOrder({
       plan.push({ kind: 'source', pageIndex: i, sourcePageIndex: i, rotation: 0 });
     }
   }
-  if (!plan.length) return { blob, nodes };
+  if (!plan.length) return { blob, nodes, pageLocations };
 
   const outDoc = await PDFDocument.create();
   const pageIndexMap = new Map();
@@ -192,7 +224,11 @@ export async function applyWalkFloorPageOrder({
     const mapped = pageIndexMap.get(Number(node?.page_index));
     return mapped === undefined ? node : { ...node, page_index: mapped };
   });
-  return { blob: outBlob, nodes: remappedNodes };
+  const remappedPageLocations = (pageLocations || []).map((loc) => {
+    const mapped = pageIndexMap.get(Number(loc?.page_index ?? loc?.pageIndex));
+    return mapped === undefined ? loc : { ...loc, page_index: mapped };
+  });
+  return { blob: outBlob, nodes: remappedNodes, pageLocations: remappedPageLocations };
 }
 
 /**
@@ -217,6 +253,11 @@ export async function sendWalkToProject({
   const walkPageOrder = Array.isArray(walk.pageOrder)
     ? walk.pageOrder
     : (Array.isArray(walk.walk?.page_order) ? walk.walk.page_order : []);
+  const walkNotes = Array.isArray(walk.notes) ? walk.notes : [];
+  const walkMediaAssets = Array.isArray(walk.mediaAssets ?? walk.media_assets)
+    ? (walk.mediaAssets ?? walk.media_assets)
+    : [];
+  const walkPageLocations = Array.isArray(walk.pageLocations) ? walk.pageLocations : [];
   let firstDownloadError = null;
   const countSkippedNodes = (floor) => {
     // Its Category nodes are still counted, so the totals add up.
@@ -253,15 +294,22 @@ export async function sendWalkToProject({
       countSkippedNodes(floor);
       continue;
     }
+    const rawFloorLocations = Array.isArray(floor.pageLocations)
+      ? floor.pageLocations
+      : walkPageLocations.filter((loc) => loc?.floor_id === floor.id);
     const prepared = await applyWalkFloorPageOrder({
       blob,
       floorId: floor.id,
       assetId: asset.id ?? floor.active_asset_id ?? null,
       pageOrder: walkPageOrder,
       nodes: floor.nodes,
+      pageLocations: rawFloorLocations,
     });
     const floorBlob = prepared.blob;
     const floorNodes = prepared.nodes || [];
+    const floorPageLocations = prepared.pageLocations || [];
+    const pageLocationsMeta = buildPageLocationsMeta(floorPageLocations);
+    const hasPageLocations = Object.keys(pageLocationsMeta).length > 0;
     const name = pdfName(walk.walk?.name, floor, floors.length);
     const file = typeof File === 'function' ? new File([floorBlob], name, { type: 'application/pdf' }) : floorBlob;
     const hasNodes = floorNodes.length > 0;
@@ -279,27 +327,43 @@ export async function sendWalkToProject({
     const doc = await addPdfToProject(file, name);
     if (!doc?.id) throw new Error(`Could not add "${name}" to the Project.`);
 
-    if (hasNodes) {
+    if (hasNodes || hasPageLocations) {
       const handle = await openDoc(doc.id);
       try {
-        const existing = handle.getSurveyMarkers() || {};
-        const out = buildWalkMarkers({
-          nodes: floorNodes, nodeTypes: walk.nodeTypes, template, moduleId, categoryFor,
-          pageSize, existingMarkers: existing, newId, entityId, now, outlineFor,
-        });
-        handle.applySurveyMarkers({ ...existing, ...out.markers });
+        let addedCount = 0;
+        let updatedCount = 0;
+        if (hasNodes) {
+          const existing = handle.getSurveyMarkers() || {};
+          const out = buildWalkMarkers({
+            nodes: floorNodes, nodeTypes: walk.nodeTypes, template, moduleId, categoryFor,
+            pageSize, existingMarkers: existing, newId, entityId, now, outlineFor,
+            notes: walkNotes,
+            mediaAssets: walkMediaAssets,
+            pageLocations: floorPageLocations,
+          });
+          handle.applySurveyMarkers({ ...existing, ...out.markers });
+          addedCount = out.added;
+          updatedCount = out.updated;
+          totals.added += out.added;
+          totals.updated += out.updated;
+          totals.defaultNodes += out.defaultNodes;
+          totals.unplaced += out.unplaced;
+          for (const m of out.notInModule) {
+            const entry = missing.get(m.nodeTypeId) || { ...m, count: 0 };
+            entry.count += m.count;
+            missing.set(m.nodeTypeId, entry);
+          }
+        }
+        if (hasPageLocations && typeof handle.setMeta === 'function') {
+          const prevMeta = typeof handle.getMeta === 'function' ? handle.getMeta(SUITE_PAGE_LOCATIONS_META_KEY) : null;
+          const mergedMeta = prevMeta && typeof prevMeta === 'object' && !Array.isArray(prevMeta)
+            ? { ...prevMeta, ...pageLocationsMeta }
+            : pageLocationsMeta;
+          handle.setMeta(SUITE_PAGE_LOCATIONS_META_KEY, mergedMeta);
+        }
         if (typeof handle.drain === 'function') await handle.drain();
         if (typeof handle.flushSnapshot === 'function') await handle.flushSnapshot();
-        totals.documents.push({ floorId: floor.id, documentId: doc.id, added: out.added, updated: out.updated });
-        totals.added += out.added;
-        totals.updated += out.updated;
-        totals.defaultNodes += out.defaultNodes;
-        totals.unplaced += out.unplaced;
-        for (const m of out.notInModule) {
-          const entry = missing.get(m.nodeTypeId) || { ...m, count: 0 };
-          entry.count += m.count;
-          missing.set(m.nodeTypeId, entry);
-        }
+        totals.documents.push({ floorId: floor.id, documentId: doc.id, added: addedCount, updated: updatedCount });
       } finally {
         if (typeof handle.destroy === 'function') await handle.destroy();
       }
