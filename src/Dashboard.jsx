@@ -834,6 +834,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // project's documents alone, and restoring against it would skip saved
     // tabs from other projects and then save the shortened set over the
     // user's session (Bugbot, #817). Report "not the full library" instead.
+    if (documentsInitialLoading && formattedDocs.length === 0) return;
     onLibraryUserChange?.(selectedProjectId ? null : (user?.id || null));
   }, [supabaseDocuments]); // eslint-disable-line react-hooks/exhaustive-deps
 

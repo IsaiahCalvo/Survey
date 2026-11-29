@@ -151,4 +151,7 @@ html[data-undo-toast-open] .app-toast-host[data-bottom-clear="1"] {
   html[data-undo-toast-open]:has(.survey-rail__foot) .app-toast-host {
     bottom: 108px;
   }
+  html[data-undo-toast-open]:has(.survey-rail__foot) .app-toast-host[data-bottom-clear="1"] {
+    bottom: max(108px, var(--app-toast-bottom, 108px));
+  }
 }

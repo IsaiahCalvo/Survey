@@ -107,6 +107,7 @@ import {
   commandsToPolygonSet,
   normalizeMultiPolygon,
 } from './paperAnnotationGeometry.js';
+import { createVariableInk } from './productionPaperInk.js';
 import { normalizeOperationalInkPath } from './inkPathNormalization.js';
 // KAL-405 — single-tap ink dots. Same detection rule and circle geometry the
 // PDF importer uses, so a mark that renders on screen also lands in the file.
@@ -1551,16 +1552,42 @@ const polygonBounds = (polygons) => {
   return Number.isFinite(minX) ? { minX, minY, maxX, maxY } : null;
 };
 
+// #1620: Rebuild smooth variable-width outline (Calligraphy / Pro) from the
+// saved centerline and per-point width factors when an unerased stroke carries
+// a coarser pre-smoothing polygon path, so both Annotated PDF (/AP) and
+// Flattened PDF exports keep the smooth variable-width brush look.
+const resolveSmoothVariablePenExport = (fabricObj) => {
+  if (!fabricObj || fabricObj.paperEraserGeometry || fabricObj.paperSourceStroke) return null;
+  const centerline = fabricObj.paperCenterline;
+  const penWidths = fabricObj.data?.penWidths;
+  if (!Array.isArray(centerline) || centerline.length < 3) return null;
+  if (!Array.isArray(penWidths) || penWidths.length !== centerline.length) return null;
+  const width = Number(fabricObj.sourceWidth);
+  if (!Number.isFinite(width) || width <= 0) return null;
+  const rebuilt = createVariableInk(centerline, penWidths, {
+    id: fabricObj.id,
+    color: fabricObj.fill || '#000000',
+    width,
+  });
+  if (!Array.isArray(rebuilt?.cmds) || rebuilt.cmds.length === 0) return null;
+  const currentLen = Array.isArray(fabricObj.path) ? fabricObj.path.length : 0;
+  if (rebuilt.cmds.length <= currentLen) return null;
+  return { path: rebuilt.cmds, polygons: rebuilt.polygons };
+};
+
 const createFilledPaperInkAnnotation = (pdfDoc, page, fabricObj, pageHeight, options = {}) => {
-  const localPolygons = paperInkPolygons(fabricObj);
+  const originalLocalPolygons = paperInkPolygons(fabricObj);
   const transform = createInkPageTransform(
     fabricObj,
     fabricObj?.path,
-    localPolygons,
+    originalLocalPolygons,
     fabricObj?.paperCenterline,
   );
+  const smoothed = resolveSmoothVariablePenExport(fabricObj);
+  const localPolygons = smoothed ? normalizeMultiPolygon(smoothed.polygons) : originalLocalPolygons;
+  const localPath = smoothed ? smoothed.path : fabricObj?.path;
   const polygons = transformInkPolygons(localPolygons, transform);
-  const appearancePath = transformInkPath(fabricObj?.path, transform);
+  const appearancePath = transformInkPath(localPath, transform);
   const polygonGeometryBounds = polygonBounds(polygons);
   const appearancePathBounds = pathCoordinateBounds(appearancePath);
   const paperSource = fabricObj?.paperSourceStroke;
@@ -7099,7 +7126,8 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
 
   if (type === 'path') {
     const transform = createInkPageTransform(shifted, shifted.path);
-    const transformedPath = transformInkPath(shifted.path, transform);
+    const smoothed = resolveSmoothVariablePenExport(shifted);
+    const transformedPath = transformInkPath(smoothed ? smoothed.path : shifted.path, transform);
     const path = fabricPathToSvgPath(transformedPath);
     if (!path) return 0;
     // Paint decisions come from the SAME derivation the screen uses so print
