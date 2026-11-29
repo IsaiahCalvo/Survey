@@ -730,7 +730,7 @@ const SVGAnnotationLayerBody = memo(({
   pendingSurveyMarkerSelection,
   onPendingSurveyMarkerSelectionConsumed,
   // Filtering props
-  selectedModuleId,
+  selectedModuleId: rawSelectedModuleId,
   showSurveyPanel,
   selectedSpaceId,
   activeSpaceId,
@@ -980,8 +980,8 @@ const SVGAnnotationLayerBody = memo(({
   // The app's one shared tooltip (components/Tooltip.jsx), never a native title=.
   const layerTip = useTooltip();
   // Never stamp a stale moduleId on newly drawn marks when Survey mode is off (#1858).
-  const effectiveCreationModuleId = isSurveyVisibilityContext({ showSurveyPanel, selectedModuleId })
-    ? selectedModuleId
+  const selectedModuleId = isSurveyVisibilityContext({ showSurveyPanel, selectedModuleId: rawSelectedModuleId })
+    ? rawSelectedModuleId
     : null;
   // Highlighter ink: one fixed amber, unless per-tool quick colours are on
   // (Nightly 'tool-quick-colours'): then the highlighter draws its own picked
@@ -2888,8 +2888,8 @@ const SVGAnnotationLayerBody = memo(({
       // survey scope; shouldStampActiveRegionId for region scope). Without
       // these stamps a callout is always canvas-scoped and ignores the
       // survey/region mode filters that pen strokes obey.
-      if (effectiveCreationModuleId) {
-        newCallout.moduleId = effectiveCreationModuleId;
+      if (selectedModuleId) {
+        newCallout.moduleId = selectedModuleId;
       }
       if (shouldStampActiveRegionId({
         regionId: activeRegionId,
@@ -2911,7 +2911,7 @@ const SVGAnnotationLayerBody = memo(({
   }, [calloutCreation, width, height, pageNumber, onCreateCallout, svgRef,
     // Decision 11 companion — scope-stamping inputs. The listeners re-register
     // when these change so the commit closure stamps from current values.
-    effectiveCreationModuleId, selectedSpaceId, activeRegionId, spaces, isRegionOverlayEnabled]);
+    selectedModuleId, selectedSpaceId, activeRegionId, spaces, isRegionOverlayEnabled]);
 
   // UX: Phase 14 CREATE-01 — clear preview state on tool switch mid-drag.
   // Without this, switching from callout tool to select mid-drag would
@@ -3058,12 +3058,12 @@ const SVGAnnotationLayerBody = memo(({
         const width = Number(strokeWidth) || 3;
         const common = {
           id, start: snapped.start, end: snapped.end, strokeColor, strokeOpacity, strokeWidth: width,
-          lineBorderStyle: 'solid', cloudIntensity, selectedModuleId: effectiveCreationModuleId, stampRegionId, activeRegionId,
+          lineBorderStyle: 'solid', cloudIntensity, selectedModuleId, stampRegionId, activeRegionId,
         };
         const shapeJson = tool === 'highlighter'
           ? buildFreehandCommitJSON({
             tool, id, authorId: viewerId, points: fittedPreviewPoints(snapped), strokeColor, highlightColor,
-            strokeWidth: width, selectedModuleId: effectiveCreationModuleId, stampRegionId, activeRegionId,
+            strokeWidth: width, selectedModuleId, stampRegionId, activeRegionId,
           })
           : snapped.kind === 'line'
             ? buildLineCommitJSON({ ...common, tool: 'line', arrowheadStyle: 'none', arrowStartStyle: null })
@@ -3083,7 +3083,7 @@ const SVGAnnotationLayerBody = memo(({
         strokeOpacity,
         highlightColor,
         strokeWidth: Number(strokeWidth) || 3,
-        selectedModuleId: effectiveCreationModuleId,
+        selectedModuleId,
         stampRegionId,
         activeRegionId,
         penType: activePenType(),
@@ -3138,7 +3138,7 @@ const SVGAnnotationLayerBody = memo(({
       if (!(box.width >= LINK_MIN_SIZE && box.height >= LINK_MIN_SIZE)) return;
       // The Survey module / region scope is read now, at the drag, like
       // every drawn shape (applyScope); the layer is stamped on save.
-      const scope = { selectedModuleId: effectiveCreationModuleId, stampRegionId, activeRegionId };
+      const scope = { selectedModuleId, stampRegionId, activeRegionId };
       const commit = (mark) => {
         const json = stampAnnotationCreationIdentity(applyScope({ ...mark }, scope), { authorId: viewerId });
         const current = annotationsRef.current;
@@ -3162,7 +3162,7 @@ const SVGAnnotationLayerBody = memo(({
       strokeWidth: Number(strokeWidth) || 3,
       lineBorderStyle,
       cloudIntensity,
-      selectedModuleId: effectiveCreationModuleId,
+      selectedModuleId,
       stampRegionId,
       activeRegionId,
     };
@@ -3183,7 +3183,7 @@ const SVGAnnotationLayerBody = memo(({
     effectiveMeasureScale, measureMode, onMeasureCalibrate,
     activeRegionId, activeTool, arrowheadStyle, arrowStartStyle, cloudIntensity, fillColor, fillOpacity,
     isRegionOverlayEnabled, lineBorderStyle, onSaveAnnotations,
-    onSurveyMarkerCreated, pageNumber, selectAnnotation, effectiveCreationModuleId, selectedSpaceId,
+    onSurveyMarkerCreated, pageNumber, selectAnnotation, selectedModuleId, selectedSpaceId,
     spaces, strokeColor, strokeOpacity, strokeWidth, viewerId, resolveCreationSnap,
     width, height,
   ]);
@@ -3311,7 +3311,7 @@ const SVGAnnotationLayerBody = memo(({
       strokeWidth: Number(strokeWidth) || 3,
       lineBorderStyle,
       cloudIntensity,
-      selectedModuleId: effectiveCreationModuleId,
+      selectedModuleId,
       stampRegionId,
       activeRegionId,
       curve: openPerimeter ? false : polylineCurve,
@@ -3344,7 +3344,7 @@ const SVGAnnotationLayerBody = memo(({
   }, [
     effectiveMeasureScale, measureMode, measureDepth,
     activeRegionId, activeTool, cloudIntensity, fillColor, fillOpacity, isRegionOverlayEnabled,
-    lineBorderStyle, onSaveAnnotations, pageNumber, polylineCurve, selectAnnotation, effectiveCreationModuleId,
+    lineBorderStyle, onSaveAnnotations, pageNumber, polylineCurve, selectAnnotation, selectedModuleId,
     selectedSpaceId, spaces, strokeColor, strokeOpacity, strokeWidth, viewerId,
   ]);
 

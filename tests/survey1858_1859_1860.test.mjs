@@ -134,7 +134,7 @@ test('#1858: wiring prevents stale moduleId stamping, reveals hidden marks on An
   const svgLayer = read('../src/components/SVGAnnotationLayer.jsx');
   assert.match(viewer, /planMarkupVisibilityReveal\(obj,/);
   assert.match(viewer, /hasSwitchedToSurveyMarkerRef\.current = true;/);
-  assert.match(svgLayer, /const effectiveCreationModuleId = isSurveyVisibilityContext\(\{ showSurveyPanel, selectedModuleId \}\)/);
+  assert.match(svgLayer, /const selectedModuleId = isSurveyVisibilityContext\(\{ showSurveyPanel, selectedModuleId: rawSelectedModuleId \}\)/);
   assert.match(svgLayer, /!visibleAnnotationIndices\.has\(selectedIndex\)/);
 });
 
