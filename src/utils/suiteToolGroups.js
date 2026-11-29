@@ -26,9 +26,12 @@ export const SUITE_DRAW_ORDER = Object.freeze(['pen', 'highlighter', 'eraser', '
  *               and the phone, where Measure is a menu in the Shapes strip):
  *               right after the Shapes row's Measure button.
  */
-export function rulerGroup({ suiteMatch = false, measureGroup = false } = {}) {
+export function rulerGroup({ suiteMatch = false, measureGroup = false, shapeFallback = true } = {}) {
   if (!suiteMatch) return 'draw';
-  return measureGroup ? 'measure' : 'shape';
+  if (measureGroup) return 'measure';
+  // The desktop Shapes row has no room for a ninth tool (WIDEST_SUBTOOLS_WIDTH),
+  // so without a Measure row the desktop Ruler stays in Draw.
+  return shapeFallback ? 'shape' : 'draw';
 }
 
 const idOf = (tool) => (tool && (tool.id ?? tool.key)) || null;
@@ -38,9 +41,9 @@ const idOf = (tool) => (tool && (tool.id ?? tool.key)) || null;
  * it lives in another group. `tools` is the row's list ({ id, ... }); the
  * same objects come back, in a new array. Flag off: `tools` itself.
  */
-export function arrangeDrawTools(tools, { suiteMatch = false, measureGroup = false } = {}) {
+export function arrangeDrawTools(tools, { suiteMatch = false, measureGroup = false, shapeFallback = true } = {}) {
   if (!suiteMatch || !Array.isArray(tools)) return tools;
-  const rulerHome = rulerGroup({ suiteMatch, measureGroup });
+  const rulerHome = rulerGroup({ suiteMatch, measureGroup, shapeFallback });
   const kept = tools.filter((tool) => idOf(tool) !== 'ruler' || rulerHome === 'draw');
   const rank = (tool) => {
     const at = SUITE_DRAW_ORDER.indexOf(idOf(tool));

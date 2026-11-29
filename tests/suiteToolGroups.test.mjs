@@ -42,6 +42,12 @@ test('flag on: Pen, Highlighter, Eraser, Tape, Laser pointer', () => {
 test('the Ruler leaves Draw: last in Measure with five groups, else beside Measure in Shapes', () => {
   assert.equal(rulerGroup({ suiteMatch: true, measureGroup: true }), 'measure');
   assert.equal(rulerGroup({ suiteMatch: true, measureGroup: false }), 'shape');
+  // Desktop: no room in the Shapes row, so the Ruler stays in Draw.
+  assert.equal(rulerGroup({ suiteMatch: true, measureGroup: false, shapeFallback: false }), 'draw');
+  assert.deepEqual(
+    arrangeDrawTools([{ id: 'ruler' }, { id: 'pen' }], { suiteMatch: true, measureGroup: false, shapeFallback: false }).map((t) => t.id),
+    ['pen', 'ruler'],
+  );
   const ruler = { id: 'ruler', toggle: true };
   assert.deepEqual(ids(placeRuler([{ key: 'length' }, { key: 'counter' }], ruler)), ['length', 'counter', 'ruler']);
   assert.deepEqual(ids(placeRuler([{ id: 'arrow' }, { id: 'counter' }, { id: 'measure' }, { id: 'x' }], ruler, 'measure')),
@@ -76,12 +82,11 @@ test('desktop and phone are wired to the helpers behind the flag (source)', () =
   const viewer = read('src/PDFViewer.jsx');
   assert.match(viewer, /const \[suiteMatchOn\] = useState\(\(\) => isFeatureOn\('suite-match'\)\);/);
   assert.match(viewer, /\{arrangeDrawTools\(\[\n\s*\{ id: 'pen', label: 'Pen', iconName: 'pen' \},/);
-  assert.match(viewer, /\], \{ suiteMatch: suiteMatchOn, measureGroup: toolGroupsFiveOn \}\)\.map\(t => \{/);
-  // Measure row (five groups) and Shapes row (no five groups) each take the Ruler's switch.
+  assert.match(viewer, /\], \{ suiteMatch: suiteMatchOn, measureGroup: toolGroupsFiveOn, shapeFallback: false \}\)\.map\(t => \{/);
+  // The Measure row (five groups) takes the Ruler's switch; the desktop Shapes row never does.
   assert.match(viewer, /rulerGroup\(\{ suiteMatch: suiteMatchOn, measureGroup: toolGroupsFiveOn \}\) === 'measure' \? \[\{ key: 'ruler', id: 'ruler', label: 'Ruler', iconName: 'ruler', toggle: true \}\]/);
-  assert.match(viewer, /rulerGroup\(\{ suiteMatch: suiteMatchOn, measureGroup: toolGroupsFiveOn \}\) === 'shape' \? \[\{ id: 'ruler', label: 'Ruler', iconName: 'ruler', toggle: true \}\]/);
+  assert.doesNotMatch(viewer, /=== 'shape' \? \[\{ id: 'ruler'/);
   assert.match(viewer, /if \(m\.toggle\) return rulerSwitchButton\(m\);/);
-  assert.match(viewer, /if \(t\.toggle\) return rulerSwitchButton\(t\);/);
   // The switch is the shared tooltip chip, never title=.
   const switchBlock = viewer.slice(viewer.indexOf('const rulerSwitchButton = (t) => ('), viewer.indexOf('const renderSubRow = '));
   assert.match(switchBlock, /\{\.\.\.chromeTip\(t\.label, 'below'\)\}/);

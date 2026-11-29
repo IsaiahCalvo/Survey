@@ -42102,7 +42102,7 @@ ${pageBlocks}
                   { id: 'eraser', label: 'Eraser', iconName: 'eraser' },
                   // Nightly 'ruler-tool': a straight edge on the screen (a switch, not a tool).
                   ...(rulerToolEnabled ? [{ id: 'ruler', label: 'Ruler', iconName: 'ruler', toggle: true }] : []),
-                ], { suiteMatch: suiteMatchOn, measureGroup: toolGroupsFiveOn }).map(t => {
+                ], { suiteMatch: suiteMatchOn, measureGroup: toolGroupsFiveOn, shapeFallback: false }).map(t => {
                   const isHighlighter = t.id === 'highlighter';
                   const isEraser = t.id === 'eraser';
                   // UX (KAL-240): the Highlighter is FREEHAND-ONLY in the toolbar.
@@ -42331,12 +42331,9 @@ ${pageBlocks}
                   { id: 'line', label: 'Line', iconName: 'line' },
                   { id: 'arrow', label: 'Arrow', iconName: 'arrow' },
                   { id: 'counter', label: 'Counter', iconName: 'counter' },
-                  { id: 'measure', measure: true, label: 'Measure', iconName: 'tapeMeasure' },
-                  // Nightly 'suite-match' without five groups: the Ruler sits beside Measure.
-                  ...(rulerToolEnabled && rulerGroup({ suiteMatch: suiteMatchOn, measureGroup: toolGroupsFiveOn }) === 'shape' ? [{ id: 'ruler', label: 'Ruler', iconName: 'ruler', toggle: true }] : []),
+                  { id: 'measure', measure: true, label: 'Measure', iconName: 'tapeMeasure' }
                 // Nightly 'tool-groups-five': Counter and Measure have their own row.
                 ].filter((t) => !toolGroupsFiveOn || FIVE_GROUP_SHAPE_IDS.includes(t.id)).map(t => {
-                  if (t.toggle) return rulerSwitchButton(t);
                   if (t.measure) {
                     // Drawboard Measure group, folded into one button so the
                     // Shape row still fits a 820px tablet: it opens a menu of
