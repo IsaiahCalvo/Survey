@@ -303,3 +303,16 @@ test('kalvoe.com pages load their font from kalvoe.com, not a second host', () =
   const font = fs.readFileSync(path.join(kv, 'static', 'figtree-latin.woff2'));
   assert.equal(font.subarray(0, 4).toString('latin1'), 'wOF2');
 });
+
+test('Plot pages mark cable runs, risers and a bill of materials as coming soon', () => {
+  // Plot does not draw cable runs or risers or build a BOM yet, so no page may
+  // offer them as available today.
+  for (const rel of ['index.html', 'plot/index.html', 'pricing/index.html']) {
+    const text = fs.readFileSync(path.join(root, 'public', 'kal-voe', rel), 'utf8').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    for (const m of text.matchAll(/riser|cable run|bill of materials|cabling/gi)) {
+      const around = text.slice(Math.max(0, m.index - 120), m.index + 120);
+      assert.match(around, /coming soon|planned/i, `${rel}: "${around.trim()}" offers an unbuilt Plot feature`);
+    }
+  }
+  assert.match(fs.readFileSync(path.join(root, 'public', 'kal-voe', 'pricing', 'index.html'), 'utf8'), /free while in early access/);
+});
