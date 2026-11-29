@@ -56,34 +56,51 @@ export function itemCode(kind, number) {
    dates, not moments). */
 export function localDay(now = new Date()) {
   const d = now instanceof Date ? now : new Date(now);
+  if (Number.isNaN(d.getTime())) return '';
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+function parseYmd(value) {
+  if (typeof value !== 'string') return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value.trim());
+  if (!match) return null;
+  const y = Number(match[1]);
+  const m = Number(match[2]);
+  const d = Number(match[3]);
+  if (!Number.isInteger(y) || m < 1 || m > 12 || d < 1 || d > 31) return null;
+  return [y, m, d];
+}
+
 function dayDiff(fromDay, toDay) {
-  const a = Date.UTC(...fromDay.split('-').map((n, i) => Number(n) - (i === 1 ? 1 : 0)));
-  const b = Date.UTC(...toDay.split('-').map((n, i) => Number(n) - (i === 1 ? 1 : 0)));
+  const from = parseYmd(fromDay);
+  const to = parseYmd(toDay);
+  if (!from || !to) return NaN;
+  const a = Date.UTC(from[0], from[1] - 1, from[2]);
+  const b = Date.UTC(to[0], to[1] - 1, to[2]);
   return Math.round((b - a) / 86400000);
 }
 
 export function isOverdue(item, today) {
   if (!item?.due_date || isDone(item)) return false;
-  return dayDiff(today, item.due_date) < 0;
+  const diff = dayDiff(today, item.due_date);
+  return Number.isFinite(diff) && diff < 0;
 }
 
 export function isDueSoon(item, today) {
   if (!item?.due_date || isDone(item)) return false;
   const left = dayDiff(today, item.due_date);
-  return left >= 0 && left <= DUE_SOON_DAYS;
+  return Number.isFinite(left) && left >= 0 && left <= DUE_SOON_DAYS;
 }
 
 /* "Nov 12" this year, "Nov 12, 2027" another year. */
 export function formatDue(day, today) {
-  if (!day) return '';
-  const [y, m, d] = day.split('-').map(Number);
+  const parts = parseYmd(day);
+  if (!parts) return '';
+  const [y, m, d] = parts;
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const base = `${months[m - 1]} ${d}`;
-  return today && today.slice(0, 4) === String(y) ? base : `${base}, ${y}`;
+  return typeof today === 'string' && today.slice(0, 4) === String(y) ? base : `${base}, ${y}`;
 }
 
 /* Comma separated tags, trimmed, 1 to 40 characters, no repeats (any case). */
@@ -117,6 +134,7 @@ export function filterItems(items, {
   const needle = String(q || '').trim().toLowerCase();
   const tagKeys = new Set([...tags].map((t) => String(t).toLowerCase()));
   return (items || []).filter((item) => {
+    if (!item || typeof item !== 'object') return false;
     if (Boolean(item.archived_at) !== Boolean(archived)) return false;
     if (needle) {
       const code = itemCode(item.kind, item.number).toLowerCase();
@@ -127,7 +145,8 @@ export function filterItems(items, {
     if (quick.has('due-soon') && !isDueSoon(item, today)) return false;
     if (quick.has('overdue') && !isOverdue(item, today)) return false;
     if (groups.size && !groups.has(statusInfo(item.status).group)) return false;
-    if (tagKeys.size && !(item.tags || []).some((t) => tagKeys.has(String(t).toLowerCase()))) return false;
+    const itemTags = Array.isArray(item.tags) ? item.tags : [];
+    if (tagKeys.size && !itemTags.some((t) => tagKeys.has(String(t).toLowerCase()))) return false;
     if (assignees.size && !assignees.has(item.assignee_id || 'none')) return false;
     return true;
   });
@@ -149,14 +168,14 @@ export function sortItems(items, key = 'number', dir = 'desc', { memberName = ()
   const sign = dir === 'asc' ? 1 : -1;
   const value = (item) => {
     switch (key) {
-      case 'title': return String(item.title || '').toLowerCase();
-      case 'status': return STATUS_ORDER.get(item.status) ?? 0;
-      case 'assignee': return item.assignee_id ? String(memberName(item.assignee_id) || '').toLowerCase() : null;
-      case 'due': return item.due_date || null;
-      default: return Number(item.number) || 0;
+      case 'title': return String(item?.title || '').toLowerCase();
+      case 'status': return STATUS_ORDER.get(item?.status) ?? 0;
+      case 'assignee': return item?.assignee_id ? String(memberName(item.assignee_id) || '').toLowerCase() : null;
+      case 'due': return item?.due_date || null;
+      default: return Number(item?.number) || 0;
     }
   };
-  return [...(items || [])].sort((a, b) => {
+  return [...(items || []).filter(Boolean)].sort((a, b) => {
     const va = value(a);
     const vb = value(b);
     if (va == null && vb == null) return (Number(b.number) || 0) - (Number(a.number) || 0);
@@ -171,7 +190,9 @@ export function sortItems(items, key = 'number', dir = 'desc', { memberName = ()
 export function allItemTags(items) {
   const seen = new Map();
   for (const item of items || []) {
-    for (const tag of item.tags || []) {
+    if (!Array.isArray(item?.tags)) continue;
+    for (const tag of item.tags) {
+      if (typeof tag !== 'string' || !tag.trim()) continue;
       const k = tag.toLowerCase();
       if (!seen.has(k)) seen.set(k, tag);
     }
@@ -200,7 +221,7 @@ function csvCell(value) {
 /* "2026-11-10T01:08": UTC, minutes, no seconds, no Z. */
 function utcMinute(iso) {
   const at = Date.parse(iso || '');
-  return at ? new Date(at).toISOString().slice(0, 16) : '';
+  return Number.isFinite(at) ? new Date(at).toISOString().slice(0, 16) : '';
 }
 
 /* Drawboard's 14 columns, in its order. */
@@ -217,6 +238,9 @@ export function itemsCsv(items, {
 } = {}) {
   const rows = [REGISTER_COLUMNS];
   for (const item of items || []) {
+    if (!item || typeof item !== 'object') continue;
+    const links = Array.isArray(item.links) ? item.links : [];
+    const tags = Array.isArray(item.tags) ? item.tags.filter((t) => typeof t === 'string') : [];
     rows.push([
       itemCode(item.kind, item.number),
       '',
@@ -226,12 +250,12 @@ export function itemsCsv(items, {
       utcMinute(item.created_at),
       utcMinute(item.updated_at),
       statusLabel(item.status),
-      (item.links || []).map((l) => docName(l.document_id)).filter(Boolean).join(', '),
+      links.filter((l) => l && l.document_id != null).map((l) => docName(l.document_id)).filter(Boolean).join(', '),
       '',
       item.assignee_id ? memberName(item.assignee_id) || '' : '',
       item.created_by ? memberName(item.created_by) || '' : '',
       lastComment(item.id) || '',
-      (item.tags || []).join(', '),
+      tags.join(', '),
     ]);
   }
   return `\ufeff${rows.map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`;
@@ -274,15 +298,17 @@ export function describeEvent(event, { memberName = () => '', kind = 'issue' } =
    assignee, description, links). It gets a new ID; comments and history stay
    with the original. */
 export function duplicateFields(item) {
+  const links = Array.isArray(item?.links) ? item.links.filter((l) => l && l.document_id != null) : [];
+  const tags = Array.isArray(item?.tags) ? item.tags.filter((t) => typeof t === 'string') : [];
   return {
-    kind: item.kind,
-    status: item.status || 'draft',
-    title: item.title || '',
-    description: item.description || '',
-    assignee_id: item.assignee_id || null,
-    due_date: item.due_date || null,
-    tags: [...(item.tags || [])],
-    links: (item.links || []).map((l) => ({ document_id: l.document_id })),
+    kind: item?.kind || 'issue',
+    status: item?.status || 'draft',
+    title: item?.title || '',
+    description: item?.description || '',
+    assignee_id: item?.assignee_id || null,
+    due_date: item?.due_date || null,
+    tags: [...tags],
+    links: links.map((l) => ({ document_id: l.document_id })),
   };
 }
 
@@ -292,6 +318,7 @@ export function duplicateFields(item) {
 export function groupCounts(items, { archived = false } = {}) {
   const counts = { unstarted: 0, started: 0, done: 0 };
   for (const item of items || []) {
+    if (!item || typeof item !== 'object') continue;
     if (Boolean(item.archived_at) !== Boolean(archived)) continue;
     counts[statusInfo(item.status).group] += 1;
   }
