@@ -206,7 +206,7 @@ export function renderPathToSvgAttrs(obj) {
   if (
     obj?.fillRule === 'evenodd'
     || obj?.paperEraserGeometry === 'v1'
-    || (obj?.paperInkGeometry === 'v1' && obj?.fillRule === 'nonzero')
+    || obj?.paperInkGeometry === 'v1'
   ) {
     return {
       stroke: 'none',

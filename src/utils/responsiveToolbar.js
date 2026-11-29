@@ -311,6 +311,27 @@ export function planTopBar({
 }
 
 /**
+ * True when the single-row desktop tool bar cannot keep Undo/Redo (+ Survey
+ * chip), Pan/Select + tool icons, and the right-side actions inside `barWidth`
+ * without overflowing (#1859). At normal desktop widths this is false; on
+ * narrow desktop windows (e.g. ~505px with Survey mode on) it wraps the bar
+ * into a pinned action row above a horizontally scrollable tool row so
+ * scrolling tools never shifts the whole app sideways.
+ */
+export function shouldWrapTopBar({
+  barWidth,
+  startWidth = 0,
+  leftBlockWidth = 0,
+  clusterWidth = 0,
+  exportWidth = 0,
+  edgeClearance = EDGE_CLEARANCE,
+} = {}) {
+  if (!Number.isFinite(barWidth) || barWidth <= 0) return false;
+  const needed = 10 + startWidth + START_GAP + leftBlockWidth + clusterWidth + edgeClearance + exportWidth + 10;
+  return needed > barWidth;
+}
+
+/**
  * Where a row of `width` starts when centred on `centre` (row coordinates),
  * kept between `minLeft` and the row's right inset. RULED 2026-09-27 owner:
  * rows 2/3 centred, animated (w48). `centre` is the group icons' centre; with

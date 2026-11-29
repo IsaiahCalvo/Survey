@@ -111,7 +111,11 @@ export function leftPanelFitsBeside(viewportWidth, room = null) {
 export function resolveNarrowPanelYield({ viewportWidth, room = null, leftOpen = false, leftJustOpened = false } = {}) {
   if (!leftOpen || leftPanelFitsBeside(viewportWidth, room)) return null;
   const rightCover = Math.max(0, Number(room?.rightCover) || 0);
-  if (leftJustOpened && rightCover > LEFT_RAIL_WIDTH) return 'right';
+  // Only yield between two competing side panels (left panel vs open right
+  // Survey panel). With only the bare right rail showing, a narrow desktop
+  // window (< ~696px) must still allow opening left-rail panels (#1860).
+  if (rightCover <= LEFT_RAIL_WIDTH) return null;
+  if (leftJustOpened) return 'right';
   return 'left';
 }
 

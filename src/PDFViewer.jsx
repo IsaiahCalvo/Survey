@@ -463,6 +463,7 @@ import { LIBRARY_PAYLOAD_MAX_BYTES, libraryPayloadBytes, libraryPayloadFromClipb
 import { fitPlacedTextBoxes, resolveLibraryDrop } from './markLibrary/markLibraryViewer.js';
 import { PAGE_GRID_SETTINGS_EVENT, applyPageGridPageSteps, applyPageGridSettings, loadPageGridSettings } from './utils/pageGrid';
 import { LAYERS_META_KEY, DEFAULT_LAYER_ID, DEFAULT_LAYER_STATE, normalizeLayerState, hiddenLayerIdSet, resolveActiveLayerId, withoutHiddenLayers, calloutsWithoutHiddenLayers, stampNewObjectsOnLayer, stampNewMarksByPage, hasNewObjects, hasNewMarksByPage, selectableMarkIndices, hiddenActiveLayer, setLayerVisible } from './utils/layers.js';
+import { planMarkupVisibilityReveal } from './utils/markupVisibilityReveal.js';
 import { PAGE_PRESENTATION_META_KEY, PDF_FILE_VERSION_META_KEY, normalizePagePresentations, pagePresentationFrame, clientPointInPageFrame, clientPastePointInPageFrame } from './utils/pagePresentation.js';
 import { normalizePresentationPdf, pdfBytesHavePresentationTag } from './utils/pdfPagePresentation.js';
 import { buildPdfAsSeen } from './utils/pdfAsSeen.js';
@@ -30977,16 +30978,74 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (byId >= 0) index = byId;
     }
     const obj = index >= 0 ? objects[index] : null;
+    let didRevealContext = false;
+    if (obj) {
+      // Ensure a mark picked from the Annotations list is actually visible in
+      // the current Survey/layer/space context before its handles appear (#1858).
+      const reveal = planMarkupVisibilityReveal(obj, {
+        showSurveyPanel: pdfjsShowSurveyPanelRef.current,
+        selectedModuleId: pdfjsSelectedModuleIdRef.current,
+        templates: appTemplates,
+        selectedTemplate,
+        spaces: spacesRef.current || [],
+        activeSpaceId,
+        layerState,
+        layersEnabled,
+      });
+      if (reveal.surveyAction === 'enter' && reveal.moduleId != null) {
+        if (reveal.template && reveal.template !== selectedTemplate) {
+          setSelectedTemplate(surveyTemplateVersionForDocument(reveal.template) || reveal.template);
+        }
+        // Entering Survey mode to inspect a picked mark must keep Select armed
+        // instead of auto-switching to survey-marker and clearing the selection (#1858).
+        hasSwitchedToSurveyMarkerRef.current = true;
+        setSelectedModuleId(reveal.moduleId);
+        setShowSurveyPanel(true);
+        didRevealContext = true;
+      } else if (reveal.surveyAction === 'exit') {
+        handleCloseSurveyMode();
+        didRevealContext = true;
+      }
+      if (reveal.unhideLayerId) {
+        handleLayersChange(setLayerVisible(layerState, reveal.unhideLayerId, true));
+        didRevealContext = true;
+      }
+      if (reveal.activateSpaceId) {
+        handleSetActiveSpace(reveal.activateSpaceId);
+        setSelectedSpaceId(reveal.activateSpaceId);
+        didRevealContext = true;
+      }
+    }
     const box = obj ? getAnnotationWorldAABB(obj) : null;
     focusHistoryMark(page, box && box.width >= 0 ? { left: box.left, top: box.top, width: Math.max(box.width, 1), height: Math.max(box.height, 1) } : null);
     if (obj && obj?.data?.type !== 'callout') {
       // Shift / Ctrl / Cmd on a row (tester #1624): add to the pick, or for
       // Ctrl / Cmd take an already picked mark out.
-      setPendingSvgSelection(add
-        ? { pageNumber: page, annotationIndex: index, addToSelection: true, toggleSelection: toggle, tick: Date.now() }
-        : { pageNumber: page, annotationIndices: [index], tick: Date.now() });
+      const applySelection = () => {
+        setPendingSvgSelection(add
+          ? { pageNumber: page, annotationIndex: index, addToSelection: true, toggleSelection: toggle, tick: Date.now() }
+          : { pageNumber: page, annotationIndices: [index], tick: Date.now() });
+      };
+      // When revealing the mark switched Survey/space/layer context, wait for
+      // the context-change clear effect to settle before applying the new pick.
+      if (didRevealContext && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+        window.requestAnimationFrame(applySelection);
+      } else {
+        applySelection();
+      }
     }
-  }, [focusHistoryMark]);
+  }, [
+    focusHistoryMark,
+    appTemplates,
+    selectedTemplate,
+    surveyTemplateVersionForDocument,
+    handleCloseSurveyMode,
+    layerState,
+    layersEnabled,
+    handleLayersChange,
+    activeSpaceId,
+    handleSetActiveSpace,
+  ]);
 
   //   selectHistoryMark(id)  picks one mark where it is now, so a Comments
   //                          row shows which mark it means (owner 2026-11-09:
