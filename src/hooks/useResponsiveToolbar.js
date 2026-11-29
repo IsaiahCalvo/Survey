@@ -6,6 +6,7 @@ import {
   planTextRow,
   planTextRowStep,
   planTopBar,
+  shouldWrapTopBar,
   textRowWidth,
   slotDefinition,
   widestSubtoolsWidth,
@@ -68,6 +69,7 @@ export const DEFAULT_TOOLBAR_PLAN = Object.freeze({
   anchor: 'center',
   shift: 0,
   clusterLeft: null,
+  wrapped: false,
   formatLeft: null,
   formatUsableLeft: 0,
   textRowLeft: null,
@@ -85,6 +87,7 @@ const near = (a, b) => (a === b || (a !== null && b !== null && Math.abs(a - b) 
 const samePlan = (a, b) => (
   a.anchor === b.anchor
   && near(a.shift, b.shift)
+  && Boolean(a.wrapped) === Boolean(b.wrapped)
   && near(a.formatLeft, b.formatLeft)
   && near(a.formatUsableLeft ?? 0, b.formatUsableLeft ?? 0)
   && near(a.textRowLeft, b.textRowLeft)
@@ -205,13 +208,15 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
     if (!host || typeof window === 'undefined') return false;
     const hostRect = host.getBoundingClientRect();
     if (hostRect.width <= 0) return false;
-    const rel = (element, edge) => (element ? element.getBoundingClientRect()[edge] - hostRect.left : null);
+    const hostScrollLeft = host.scrollLeft || 0;
+    const rel = (element, edge) => (element ? element.getBoundingClientRect()[edge] - hostRect.left + hostScrollLeft : null);
     const undo = host.querySelector('[data-undo-redo-controls]');
     // RULED 2026-09-27 owner: Pan/Select beside the groups (w48). Pan /
     // Select hang off the icons' left edge; the plan keeps them clear of
     // Undo/Redo. Their block is the same width in every state.
     const leftBlock = host.querySelector('[data-toolbar-left-block]');
     const exportButton = host.querySelector('[data-toolbar-export]');
+    const exportCluster = host.querySelector('[data-toolbar-export-cluster]');
     const cluster = host.querySelector('[data-tool-toolbar]');
     if (!cluster) return false;
     const clusterRect = cluster.getBoundingClientRect();
@@ -255,9 +260,32 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
       loadoutReserve: widestSubtoolsWidth(toolGap) + surveyRoom,
       spanLeft: canvasLeft,
       spanRight: canvasRight,
-      clusterNaturalLeft: clusterRect.left - hostRect.left + drawnShift,
+      clusterNaturalLeft: clusterRect.left - hostRect.left + hostScrollLeft + drawnShift,
       edgeClearance: Math.max(EDGE_CLEARANCE, toolGap),
     });
+    const leftBlockWidth = leftBlock ? leftBlock.getBoundingClientRect().width : 0;
+    const groupButtons = [...cluster.children].filter((el) => el.matches?.('button[data-tool-group]'));
+    const groupsWidth = groupButtons.length > 0
+      ? groupButtons.reduce((sum, el) => sum + el.getBoundingClientRect().width, 0)
+        + Math.max(0, groupButtons.length - 1) * toolGap
+      : clusterRect.width;
+    const startNaturalWidth = undo
+      ? Math.max(undo.getBoundingClientRect().width, undo.scrollWidth)
+      : 0;
+    const exportNaturalWidth = exportCluster
+      ? exportCluster.getBoundingClientRect().width
+      : (exportButton ? Math.max(0, hostRect.width - 10 - (rel(exportButton, 'left') ?? hostRect.width - 10)) : 0);
+    const wrapped = shouldWrapTopBar({
+      barWidth: hostRect.width,
+      startWidth: startNaturalWidth,
+      leftBlockWidth,
+      clusterWidth: groupsWidth,
+      exportWidth: exportNaturalWidth,
+      edgeClearance: Math.max(EDGE_CLEARANCE, toolGap),
+    });
+    const topWithWrap = wrapped
+      ? { anchor: 'start', shift: 0, clusterLeft: Math.round(10 + leftBlockWidth), wrapped: true }
+      : { ...top, wrapped: false };
 
     // The formatting row: planned only while it is on screen. A hidden row
     // keeps its last plan, and is re-planned before the frame that shows it.
@@ -344,7 +372,7 @@ export default function useResponsiveToolbar({ hostRef, formatRowRef, enabled, o
           : textRowLeft;
       }
     }
-    const next = { ...top, ...format };
+    const next = { ...topWithWrap, ...format };
     if (samePlan(next, planRef.current)) return false;
     const churn = churnRef.current;
     if (churn.count >= 4) return false;
