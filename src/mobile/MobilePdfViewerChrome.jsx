@@ -22,6 +22,8 @@ import { setSignatureCardOpen, useSignatureCardOpen } from '../components/Signat
 import { pickImageToInsert } from '../components/InsertImage.jsx';
 import { IMAGE_CAMERA_OPEN_EVENT } from '../components/ImageCameraHost.jsx';
 import { toggleRuler, useRulerOn } from '../utils/ruler.js';
+import { arrangeToolGroups } from '../utils/suiteToolGroups.js';
+import { phoneGroupForHeldRow } from '../utils/toolSetupStep.js';
 import { quickColoursForTool } from '../utils/quickStylePresets.js';
 import SnappingToggle, { SnapContentToggle } from '../components/SnappingToggle.jsx';
 import { composeTextColor, splitTextColor } from '../utils/textColorOpacity';
@@ -2847,6 +2849,11 @@ export function MobileToolProperties({ api, onOpenSurveyList }) {
 export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedInUser = null, onOpenPanel, onAuxPanelStateChange, auxCloseRequestKey = 0, versions = null }) {
   const tip = useTooltip();
   const [openCategory, setOpenCategory] = useState(null);
+  // Nightly 'suite-match' (owner 2026-11-29): Draw reads Pen, Highlighter,
+  // Eraser, Tape, Laser pointer; the Ruler sits beside the Shapes strip's
+  // Measure button (utils/suiteToolGroups.js). Flag off: TOOL_GROUPS as is.
+  const [suiteMatchOn] = useState(() => isFeatureOn('suite-match'));
+  const railToolGroups = useMemo(() => arrangeToolGroups(TOOL_GROUPS, { suiteMatch: suiteMatchOn }), [suiteMatchOn]);
   const [moreOpen, setMoreOpen] = useState(false);
   const allMarksHidden = useMarksHidden();
   const [presenceOpen, setPresenceOpen] = useState(false);
@@ -2958,13 +2965,19 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
     if (presenceOpen) requestUsersSheetClose();
   }, [auxCloseRequestKey, presenceOpen, requestUsersSheetClose]);
 
+  // Nightly 'suite-match': a strip the viewer holds open after a setup card
+  // was cancelled (Wall area's depth) stays open with nothing armed
+  // (utils/toolSetupStep.js); toolRowHold is only ever set with the flag.
+  const heldRailGroup = phoneGroupForHeldRow(bottomToolbarApi?.toolRowHold);
   useEffect(() => {
     if (activeGroup) {
       setOpenCategory(activeGroup);
+    } else if (heldRailGroup) {
+      setOpenCategory(heldRailGroup);
     } else {
       setOpenCategory(null);
     }
-  }, [activeGroup, activeTool]);
+  }, [activeGroup, activeTool, heldRailGroup]);
 
   const [groupToolsEl, setGroupToolsEl] = useState(null);
   const [groupBoxEl, setGroupBoxEl] = useState(null);
@@ -3253,7 +3266,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     />
                   </>
                 )}
-                {!regionApi && (TOOL_GROUPS[openCategory]?.tools || []).filter((tool) => (!tool.flag || isFeatureOn(tool.flag)) && (!tool.cloudOnly || bottomToolbarApi?.pinsAvailable)).map((tool) => (openCategory === 'shape' ? (
+                {!regionApi && (railToolGroups[openCategory]?.tools || []).filter((tool) => (!tool.flag || isFeatureOn(tool.flag)) && (!tool.cloudOnly || bottomToolbarApi?.pinsAvailable)).map((tool) => (openCategory === 'shape' && !tool.toggle ? (
                   <RailButton
                     key={tool.id}
                     active={isMobileShapeToolActive(tool.id, { activeTool, lineBorderStyle: bottomToolbarApi?.lineBorderStyle, measureMode: bottomToolbarApi?.measureMode, measureScaleDialogOpen: bottomToolbarApi?.measureScaleDialogOpen })}

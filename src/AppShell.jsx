@@ -162,6 +162,8 @@ import { PenTypeMenu } from './components/PenTypePicker.jsx';
 import OpacityMenu from './components/OpacityMenu.jsx';
 import { OPACITY_LABELS, suiteOpacityPills } from './utils/suiteOpacity.js';
 import { isToolGroupPressed } from './utils/toolbarToolPressed.js';
+import { isGroupButtonLit } from './utils/toolSetupStep.js';
+import { viewToggleWord } from './utils/viewCardLayout.js';
 import { pendingInviteRedirect } from './utils/pendingInvite.js';
 import { useProLock } from './hooks/useProLock.js';
 import { ASK_SIGN_IN_EVENT } from './utils/proLock.js';
@@ -2629,6 +2631,9 @@ export default function App({ devPreviewReturnTab = null }) {
   // menu sharing first and then every export, as Walkthru's top bar.
   const [shareExportOne] = useState(() => isFeatureOn('share-export-one'));
   const [viewStripEnabled] = useState(() => isFeatureOn('view-strip'));
+  // Nightly 'suite-match' (owner 2026-11-29): the calmer View card - five
+  // equal view buttons, one word each (utils/viewCardLayout.js).
+  const [viewCardCalm] = useState(() => isFeatureOn('suite-match'));
   const [viewerShare, setViewerShare] = useState(null);
   const activeShareDocId = viewerShareEnabled ? persistableDocumentId(activeTab) : null;
   const openViewerShare = () => {
@@ -2809,9 +2814,12 @@ export default function App({ devPreviewReturnTab = null }) {
   // whose tools the bar shows, so a Measure (which rides the Line tool) lights
   // Measure, not Shapes. Without the flag, the old rule.
   const toolGroupsFive = Boolean(bottomToolbarApi?.toolGroupsFive);
+  // Nightly 'suite-match': a row held open with nothing armed (a cancelled
+  // setup card, utils/toolSetupStep.js) keeps its group button lit.
   const toolGroupPressed = (group, toolIds) => (toolGroupsFive
     ? (bottomToolbarApi.activeTool !== 'pan' && bottomToolbarApi.activeTool !== 'select' && toolBarGroup === group)
-    : isToolGroupPressed({ activeTool: bottomToolbarApi.activeTool, activeCategoryDropdown: bottomToolbarApi.activeCategoryDropdown, group, toolIds }));
+    : isToolGroupPressed({ activeTool: bottomToolbarApi.activeTool, activeCategoryDropdown: bottomToolbarApi.activeCategoryDropdown, group, toolIds }))
+    || isGroupButtonLit({ group, toolRowHold: bottomToolbarApi.toolRowHold, toolBarGroup });
   const formatRowShown = !isMobileViewer && !!isViewerVisible && showsFormatRow(bottomToolbarApi);
   const surveyRowShown = !isMobileViewer && Boolean(bottomToolbarApi?.surveyToolbar) && showsSurveyRow(bottomToolbarApi);
   const surveyToolAvailable = Boolean(bottomToolbarApi?.showSurveyPanel && bottomToolbarApi?.surveyToolbar);
@@ -6156,7 +6164,7 @@ export default function App({ devPreviewReturnTab = null }) {
               const viewLook = (labelled, on) => (labelled
                 ? { className: 'view-drawer__toggle', 'data-on': on ? 'true' : undefined }
                 : { style: { ...footerBtn(), color: on ? 'var(--text-1)' : 'var(--text-3)' } });
-              const viewWord = (labelled, word) => (labelled ? <span className="view-drawer__word">{word}</span> : null);
+              const viewWord = (labelled, word) => (labelled ? <span className="view-drawer__word">{viewToggleWord(word, viewCardCalm)}</span> : null);
               const viewButtons = (tipSide, labelled = false) => (
                 <>
                     {/* Nightly 'paper-overlays' (Drawboard Projects VT-46):
@@ -6533,7 +6541,7 @@ export default function App({ devPreviewReturnTab = null }) {
                         fits, the page views and the view buttons, so the rail
                         stops at Page fit and Full screen. */}
                     {viewStripEnabled ? (
-                      <ViewStripMenu renderButton={({ open, ref, onClick }) => (
+                      <ViewStripMenu calm={viewCardCalm} renderButton={({ open, ref, onClick }) => (
                         <button
                           ref={ref}
                           type="button"

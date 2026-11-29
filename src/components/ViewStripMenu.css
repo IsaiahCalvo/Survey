@@ -286,6 +286,67 @@
   .view-drawer__toggle { height: 52px; }
 }
 
+/* Nightly 'suite-match' (owner 2026-11-29): the calmer card. "At the very
+   bottom there's five options, they don't seem horizontally distributed
+   evenly ... it looks crowded." Same rows, same choices, same order; only
+   the spacing and the words change:
+   - one 12px rhythm: 12px padding, 12px between rows, 12px over the foot;
+   - every row the same two columns: a 72px name column (name over its
+     chosen value), then the choices filling the rest (210px at 320px);
+   - the foot is a 5-column grid of equal cells (55.6px at 320px), each an
+     icon over one short word (utils/viewCardLayout.js); the full name is the
+     tooltip. Walkthru's View card copies these numbers. */
+.view-drawer[data-calm='true'] {
+  width: 320px;
+  padding: 12px;
+}
+
+.view-drawer[data-calm='true'] .view-drawer__head {
+  padding: 0;
+}
+
+.view-drawer[data-calm='true'] .view-drawer__rows {
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.view-drawer[data-calm='true'] .view-drawer__row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+}
+
+.view-drawer[data-calm='true'] .view-drawer__name {
+  padding: 0;
+}
+
+.view-drawer[data-calm='true'] .view-drawer__seg {
+  width: auto;
+  min-width: 0;
+}
+
+.view-drawer[data-calm='true'] .view-drawer__toggles {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding-top: 12px;
+}
+
+.view-drawer[data-calm='true'] .view-drawer__toggle {
+  height: 48px;
+  gap: 4px;
+  padding: 0 2px;
+}
+
+.view-drawer[data-calm='true'] .view-drawer__toggle .view-drawer__word {
+  text-overflow: clip;
+}
+
+@media (pointer: coarse) {
+  .view-drawer[data-calm='true'] .view-drawer__toggle { height: 52px; }
+}
+
 /* #1660: the floating Properties panel sits above the right rail's host, so
    while the drawer is out the rail rises over the panel (as for rail cards). */
 #chrome-right-host:has(.view-drawer) {
