@@ -191,7 +191,7 @@ function suitePlan() {
 // (walkthu repo, apps/web/src/lib/account-plan.ts).
 const APP_PLAN_ITEMS = {
   walkthru: ['Unlimited walkthroughs', 'Cloud transcription, 50 hours a month', 'AI summary, talking points, action items and next steps', '100GB of storage, templates and exports'],
-  plot: ['Devices, tags and a sheet for each floor', 'Camera, door and patching schedules in Excel', 'Title blocks and issued PDFs', 'Cable runs, riser diagrams and a bill of materials (coming soon)'],
+  plot: ['Devices, tags, floors and cable runs', 'Riser diagrams', 'Schedules and bill of materials in Excel', 'Title blocks and issued PDFs'],
   survey: ['Unlimited projects and documents, 10GB', 'Site surveys with Excel (.xlsx) export', 'Count markers and device tracking', 'Live team editing and OneDrive sync'],
 };
 
@@ -269,7 +269,7 @@ function home() {
   }).join('');
   const flow = [
     ['walkthru', 'Walk the site with the customer. Drop a node wherever something goes, and capture it.', ['Photos, video and notes at each node', 'The walk recorded and transcribed', 'An AI summary of what was asked for']],
-    ['plot', 'Open the walk in Plot. Every node becomes a device you can tag, cable and schedule.', ['Devices, tags and schedules', 'Title blocks and issued PDFs', 'Cable runs and risers (coming soon)']],
+    ['plot', 'Open the walk in Plot. Every node becomes a device you can tag, cable and schedule.', ['Devices, tags and cable runs', 'Riser diagrams and schedules', 'Title blocks and issued PDFs']],
     ['survey', 'Take the drawings to site in Survey. Mark them up and check off each device as it goes in.', ['Markup and counts on the drawings', 'Installed, tested, commissioned', 'Excel reports and as-built notes']],
   ].map(([k, p, items]) => `<div class="flow-step app-${APPS[k].color}"><header>${appIcon(k, 34)}<b>${APPS[k].name}</b></header><p>${p}</p><ul>${items.map((t) => `<li>${t}</li>`).join('')}</ul></div>`).join(`<div class="flow-arrow">${ARROW}</div>`);
   const body = `<section class="hero center"><div class="wrap">
@@ -354,29 +354,29 @@ const APP_PAGES = {
     ],
   },
   plot: {
-    title: 'Plot by Kal Voe: shop drawings, devices, schedules and issued PDFs',
-    desc: 'Plot turns a site walk into contractor shop drawings: devices and tags on the floor plan, schedules in Excel, and issued PDFs with title blocks. Cable runs, riser diagrams and a bill of materials are coming soon.',
+    title: 'Plot by Kal Voe: shop drawings, cable runs, risers and schedules',
+    desc: 'Plot turns a site walk into contractor shop drawings: devices and tags on the floor plan, cable runs, riser diagrams, schedules and a bill of materials in Excel, and issued PDFs with title blocks.',
     h1: 'Turn the site walk into shop drawings.',
     ctaTitle: 'Draw your next shop drawing set in Plot',
-    lede: 'Plot is where the design happens. Place devices on the floor plan, tag them, keep the schedules in step, and issue a PDF set your installers can follow. Cable runs and riser diagrams are coming soon.',
+    lede: 'Plot is where the design happens. Place devices on the floor plan, tag them, run the cabling, build the riser, and issue a PDF set with schedules your installers can follow.',
     hero: D.plotHero,
     for: [
       ['Who it’s for', 'Designers, engineers and project managers who produce shop drawings for low-voltage and building systems work.'],
-      ['What you do in it', 'Lay out and tag devices on each floor and keep the schedules in step with the drawing. Cable runs and risers are coming soon.'],
-      ['What comes out', 'An issued PDF set with title blocks, plus camera, door and patching schedules in Excel. A bill of materials is coming soon.'],
+      ['What you do in it', 'Lay out devices and cable runs on each floor, build risers, and keep the schedules in step with the drawing.'],
+      ['What comes out', 'An issued PDF set with title blocks, plus device schedules and a bill of materials in Excel.'],
     ],
     features: [
       ['Place devices, tagged for you', 'Drop devices on the floor plan and Plot numbers them as you go, so tags are never doubled or skipped.', ['Devices by type', 'Tags like CAM-01, numbered for you', 'Organized by floor'], D.plotDevices],
-      ['Run the cabling (coming soon)', 'Coming soon: draw each cable run back to its closet, with its own number, so the drawing and the schedule agree.', ['Coming soon to Plot', 'Numbered runs, planned', 'Home runs to the IDF, planned'], D.plotCabling],
-      ['Build the riser (coming soon)', 'Coming soon: show how every floor connects in a riser diagram, built from the same devices you placed.', ['Coming soon to Plot', 'Floors and backbones, planned', 'Devices per floor, planned'], D.plotRiser],
-      ['Schedules in Excel', 'Camera, door and patching schedules come from the drawing. Export them to Excel for the office. A bill of materials is coming soon.', ['Camera and door schedules', 'Patching schedule', 'Excel (.xlsx) export'], D.plotSchedule],
+      ['Run the cabling', 'Draw each cable run back to its closet. Every run gets its own number, and its length counts the slack, ceiling drop and floor height you set for the job.', ['Cable runs on the plan', 'Numbered runs', 'Home runs to the IDF'], D.plotCabling],
+      ['Build the riser', 'Show how every floor connects in a riser diagram, built from the same devices you placed.', ['Riser diagrams', 'Floors and backbones', 'Devices per floor'], D.plotRiser],
+      ['Schedules and a bill of materials', 'The device schedules and the bill of materials come from the drawing, with the waste percent you set. Export them all to one Excel file for the office.', ['Device schedules', 'Bill of materials', 'Excel (.xlsx) export'], D.plotSchedule],
       ['Issue the set', 'Each sheet gets its title block. When it’s ready, issue the set as a PDF.', ['Title blocks', 'Issued PDF sets', 'Revisions'], D.plotIssue],
     ],
     next: ['survey', 'In the suite, Plot takes the walk from Walkthru, and the issued drawing goes on to Survey, where the crew checks off each device.', D.handoff],
     faq: [
       ['Can I start in Plot without a Walkthru walk?', 'Yes. Plot works on its own with any floor plan. In the Kal Voe Suite, you can also open a Walkthru walk in it.'],
-      ['What can I export?', 'Issued PDF sets with title blocks, and camera, door and patching schedules as Excel spreadsheets. A bill of materials is coming soon.'],
-      ['Does it handle more than one floor?', 'Yes. Each sheet has its own floor. A riser diagram that shows how the floors connect is coming soon.'],
+      ['What can I export?', 'Issued PDF sets with title blocks, and device schedules and a bill of materials as Excel spreadsheets.'],
+      ['Does it handle more than one floor?', 'Yes. Devices are organized by floor, and the riser diagram shows how the floors connect.'],
       ['Is Plot free?', 'Yes, while Plot is in early access. It runs in your browser with no account, and your projects are saved on your device as .plt files.'],
       ['How much does it cost?', `Plot is free in full while it is in early access, and it is included in the Kal Voe Suite for ${money(SUITE.monthly)} a month. Plot accounts are coming soon.`],
     ],
@@ -504,7 +504,7 @@ function pricing() {
   const no = '<td class="no">—</td>';
   const rows = [
     ['Walkthru site walks', 'walkthru'], ['Photos, video, audio and AI summaries', 'walkthru'],
-    ['Plot shop drawings, devices and tags', 'plot'], ['Plot schedules in Excel and issued PDFs', 'plot'],
+    ['Plot shop drawings and cable runs', 'plot'], ['Riser diagrams, schedules and BOM', 'plot'],
     ['Survey markup, counts and site surveys', 'survey'], ['Device tracking and Excel export', 'survey'],
     ['Hand jobs between the apps', 'suite'],
   ];

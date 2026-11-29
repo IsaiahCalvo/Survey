@@ -273,7 +273,7 @@ export function plotSchedule() {
     s += `<g ${a('left', 0.4 + i * 0.35)}>${r.map((c, k) => txt(cols[k], 118 + i * 28, c, { size: 13, fill: k === 0 ? C.plot : C.t2, weight: k === 0 ? 700 : 500 })).join('')}</g>`;
   });
   s += `<g ${a('pop', 2.6)}><rect x="420" y="38" width="88" height="28" rx="8" fill="${C.r}" stroke="${C.ok}"/>${txt(464, 57, '.xlsx', { size: 12.5, fill: C.ok, weight: 700, anchor: 'middle' })}</g>`;
-  s += `<g ${a('rise', 3)}>${txt(56, 290, 'Device count', { size: 12, weight: 650, fill: C.t2 })}${txt(200, 290, 'Cameras 2 · Access points 2 · Readers 1', { size: 12 })}</g>`;
+  s += `<g ${a('rise', 3)}>${txt(56, 290, 'Bill of materials', { size: 12, weight: 650, fill: C.t2 })}${txt(200, 290, 'Cameras 2 · Access points 2 · Readers 1', { size: 12 })}</g>`;
   return win('plot', 'Plot · Schedules', 5.5, 'A device schedule filling in row by row with tag, type, floor and cable, plus a bill of materials and an Excel export.', s, { vb: '0 0 560 340', small: true });
 }
 
