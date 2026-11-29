@@ -127,6 +127,11 @@ export const TOOLBAR_SLOTS = [
   { id: 'series', label: 'Count', keep: 90, compactable: false, fullWidth: 80 },
   { id: 'blend', label: 'Blend', keep: 45, compactable: true, fullWidth: 118, compactWidth: 48 },
   { id: 'width', label: 'Width', keep: 100, compactable: true, fullWidth: 72, compactWidth: 56 },
+  // Nightly 'suite-match': the opacity pills right after the width (the pen
+  // and highlighter's Opacity, a shape's Border opacity; then its Fill
+  // opacity). With the flag off nothing draws them, so these never weigh in.
+  { id: 'opacity', label: 'Opacity', keep: 38, compactable: true, fullWidth: 80, compactWidth: 41 },
+  { id: 'fill-opacity', label: 'Fill opacity', keep: 32, compactable: true, fullWidth: 80, compactWidth: 41 },
   { id: 'start', label: 'Start', keep: 20, compactable: false, fullWidth: 72, selfLabelled: true },
   { id: 'style', label: 'Style', keep: 50, compactable: true, fullWidth: 92, compactWidth: 48 },
   { id: 'bump', label: 'Bump', keep: 10, compactable: false, fullWidth: 66, selfLabelled: true },
@@ -139,7 +144,21 @@ export const TOOLBAR_SLOTS = [
 ];
 
 const SLOT_BY_ID = new Map(TOOLBAR_SLOTS.map((slot) => [slot.id, slot]));
-export const slotDefinition = (id) => SLOT_BY_ID.get(id) || null;
+
+/** Nightly 'suite-match': the pen pill's own width (--chrome-field-w-pen in
+ * styles.css), so "Calligraphy" is never cut. */
+export const SUITE_PEN_SLOT_WIDTH = 118;
+
+/**
+ * One setting's definition. `suiteMatch` (the Nightly 'suite-match' flag,
+ * read by the caller) gives the pen pill its own wider first guess; the real
+ * width is measured once it has been drawn.
+ */
+export const slotDefinition = (id, { suiteMatch = false } = {}) => {
+  const slot = SLOT_BY_ID.get(id) || null;
+  if (slot && suiteMatch && id === 'pen') return { ...slot, fullWidth: SUITE_PEN_SLOT_WIDTH };
+  return slot;
+};
 
 /** Labels collapse from the least important pill up. */
 export const COMPACT_ORDER = TOOLBAR_SLOTS

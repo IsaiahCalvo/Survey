@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import AnnotationDropdown from './AnnotationDropdown.jsx';
 import { PEN_TYPES, penWidthFactors, setPenType, usePenType } from '../utils/penTypes.js';
+import { isFeatureOn } from '../featureFlags.js';
 import { variableWidthPreviewD } from '../utils/penWidthInk.js';
 import './PenTypePicker.css';
 
@@ -71,9 +72,20 @@ export default function PenTypeTiles({ tip, onPicked, value, onPick }) {
   );
 }
 
+/**
+ * Nightly 'suite-match' (owner 2026-11-29: "Calligraphy" was cut off in the
+ * pill, and Walkthru's smaller pen menu reads better): the pill takes its own
+ * width (--chrome-field-w-pen, which holds "Calligraphy"), its word ends in
+ * "..." if it ever runs out of room, and the menu is Walkthru's size with
+ * every name and sub-label whole (PenTypePicker.css .pen-types-popover--suite).
+ */
+export const PEN_PILL_WIDTH = 'var(--chrome-field-w-arrowhead)';
+export const SUITE_PEN_PILL_WIDTH = 'var(--chrome-field-w-pen)';
+
 /** The desktop bar's Pen pill: names the pen and opens the three tiles. */
 export function PenTypeMenu({ tip, compact = false, value, onPick }) {
   const [open, setOpen] = useState(false);
+  const [suiteMatch] = useState(() => isFeatureOn('suite-match'));
   const toolPen = usePenType();
   const controlled = typeof onPick === 'function';
   const current = controlled ? value : toolPen;
@@ -85,11 +97,11 @@ export function PenTypeMenu({ tip, compact = false, value, onPick }) {
       onOpenChange={setOpen}
       label="Pen type"
       value={current || 'mixed'}
-      triggerContent={label}
+      triggerContent={suiteMatch ? <span className="pen-types__pill-label">{label}</span> : label}
       dataMarker="data-pen-type-menu"
       preview={<span className="pen-types__pill-sample"><PenTypeSample type={current || 'basic'} width={2.4} /></span>}
-      width="var(--chrome-field-w-arrowhead)"
-      contentClassName="pen-types-popover"
+      width={suiteMatch ? SUITE_PEN_PILL_WIDTH : PEN_PILL_WIDTH}
+      contentClassName={suiteMatch ? 'pen-types-popover pen-types-popover--suite' : 'pen-types-popover'}
     >
       <PenTypeTiles tip={tip} value={value} onPick={onPick} onPicked={() => setOpen(false)} />
     </AnnotationDropdown>

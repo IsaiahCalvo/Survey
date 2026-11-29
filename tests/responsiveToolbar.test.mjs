@@ -268,11 +268,17 @@ test('the row gives ground in order: gutters, then labels (least useful first), 
 });
 
 test('labels collapse least-useful first and the width is the last to collapse', () => {
-  assert.deepEqual(COMPACT_ORDER, ['curve', 'pen', 'ends', 'blend', 'style', 'arrowhead', 'width']);
+  // DELIBERATE ASSERTION CHANGE (2026-11-29, Nightly 'suite-match'): the
+  // opacity pills join the list (Fill opacity after Curve, Opacity / Border
+  // opacity after Pen). Every other setting keeps its place; with the flag
+  // off nothing draws an opacity pill, so the row gives ground as before.
+  assert.deepEqual(COMPACT_ORDER, ['curve', 'fill-opacity', 'pen', 'opacity', 'ends', 'blend', 'style', 'arrowhead', 'width']);
 });
 
 test('settings move into More least-important first; the width is the last to go', () => {
-  assert.deepEqual(OVERFLOW_ORDER, ['bump', 'start', 'curve', 'pen', 'ends', 'blend', 'style', 'aa', 'arrowhead', 'series', 'width']);
+  // DELIBERATE ASSERTION CHANGE (2026-11-29, Nightly 'suite-match'): the
+  // opacity pills join the list; the others keep their order.
+  assert.deepEqual(OVERFLOW_ORDER, ['bump', 'start', 'curve', 'fill-opacity', 'pen', 'opacity', 'ends', 'blend', 'style', 'aa', 'arrowhead', 'series', 'width']);
 });
 
 test('a pill reading "Mixed" never collapses; it moves into More instead', () => {

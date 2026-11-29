@@ -129,6 +129,18 @@ button,
   --chrome-field-w-font: 104px;    /* font-name pill (board 12) */
   --chrome-field-w-fontsize: 62px; /* font-size pill (board 12) */
   --chrome-field-w-module: 112px;  /* survey sub-row's module pill ("Instillation" + chevron) */
+  /* Nightly 'suite-match' (owner 2026-11-29: "Calligraphy" was cut off in the
+     pen pill, which borrowed the 90px arrowhead width and left its word 33px).
+     8 inset + 22 pen sample + 6 + 60 ("Calligraphy" at 11px/600 measures
+     58.7px in Geist and 59.2px in Inter, the widest pen word) + 6 + 9 chevron
+     + 6 inset = 117, so 118. The arrowhead width stays for the arrowhead and
+     line-ending pills that share it. */
+  --chrome-field-w-pen: 118px;     /* pen-type pill (Nightly suite-match) */
+  /* Nightly 'suite-match': the opacity pill. 8 inset + 12 mark + 6 + 32
+     ("100%" at 11px/600 with tabular figures: 29.2px in Geist, 32px in Inter;
+     "Mixed" 32px) + 6 + 9 chevron + 6 inset = 79, so 80. The width pill's
+     72px leaves "100%" 25px and would cut its "%". */
+  --chrome-field-w-opacity: 80px;  /* opacity pill (Nightly suite-match) */
   --chrome-text-toggle-w: 22px;    /* B / I / U / S and an alignment button */
   --chrome-segment-pad-x: 3px;     /* inset inside one segment of a segmented toggle */
   --chrome-field-pad-x: 6px;       /* pill inset on the chevron side */

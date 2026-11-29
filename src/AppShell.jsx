@@ -159,6 +159,8 @@ import SignatureCard from './components/SignatureCard.jsx';
 import InsertImagePasteHost from './components/InsertImage.jsx';
 import { LineEndingsMenu } from './components/LineEndingsPicker.jsx';
 import { PenTypeMenu } from './components/PenTypePicker.jsx';
+import OpacityMenu from './components/OpacityMenu.jsx';
+import { OPACITY_LABELS, suiteOpacityPills } from './utils/suiteOpacity.js';
 import { isToolGroupPressed } from './utils/toolbarToolPressed.js';
 import { pendingInviteRedirect } from './utils/pendingInvite.js';
 import { useProLock } from './hooks/useProLock.js';
@@ -3365,6 +3367,23 @@ export default function App({ devPreviewReturnTab = null }) {
       </div>
     );
   };
+  // Nightly 'suite-match' (owner 2026-11-29): one opacity pill (the pen's or
+  // highlighter's Opacity, a shape's Border or Fill opacity) as a setting of
+  // the row, so a narrow window collapses it or moves it into More like the
+  // rest. It writes the same value the colour picker's opacity slider does.
+  const suiteOpacitySlot = (pill) => pill && toolbarSlot(pill.slot, (compact) => (
+    <OpacityMenu
+      compact={compact}
+      kind={pill.kind}
+      value={pill.value}
+      mixed={pill.mixed}
+      color={pill.color}
+      onChange={(next) => {
+        if (pill.channel === 'fill') bottomToolbarApi?.handleFillOpacityChange?.(next);
+        else bottomToolbarApi?.handleStrokeOpacityChange?.(next);
+      }}
+    />
+  ), { canCompact: !pill.mixed, label: OPACITY_LABELS[pill.kind] });
 
   return (
     // KAL-65: one tooltip surface for the whole viewer. Rails and sidebar
@@ -4967,6 +4986,15 @@ export default function App({ devPreviewReturnTab = null }) {
                   canCompact: !(bottomToolbarApi.activeTool !== 'eraser' && bottomToolbarApi.selectionMixed?.width),
                   label: bottomToolbarApi.contextTool === 'counter' || bottomToolbarApi.activeTool === 'eraser' ? 'Size' : 'Width',
                 })}
+                {/* Nightly 'suite-match' (owner 2026-11-29, Walkthru has the
+                    same): opacity right after the width - Opacity for the pen
+                    and highlighter, Border opacity then Fill opacity (once the
+                    shape has a fill) for a rectangle, ellipse or polygon, for
+                    the armed tool and for picked marks alike. */}
+                {isFeatureOn('suite-match') && !textSettingsSwapped && (() => {
+                  const [first, second] = suiteOpacityPills(bottomToolbarApi, { quickColours: isFeatureOn('tool-quick-colours') });
+                  return <>{suiteOpacitySlot(first)}{suiteOpacitySlot(second)}</>;
+                })()}
                 {bottomToolbarApi.contextTool === 'counter'
                   && bottomToolbarApi.selectedCounterSeriesId
                   && bottomToolbarApi.onSelectedCounterSeriesStartChange && (() => {

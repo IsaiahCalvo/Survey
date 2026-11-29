@@ -12,6 +12,15 @@ import {
   EDGE_CLEARANCE,
 } from '../utils/responsiveToolbar.js';
 import { getViewerSideOccluders, subscribeViewerSideOccluders } from '../utils/viewerSideOverlay.js';
+import { isFeatureOn } from '../featureFlags.js';
+
+// Nightly 'suite-match' (read once, like every flag): the pen pill's wider
+// first guess (responsiveToolbar.js slotDefinition).
+let suiteMatchOn = null;
+const isSuiteMatchOn = () => {
+  if (suiteMatchOn == null) suiteMatchOn = isFeatureOn('suite-match');
+  return suiteMatchOn;
+};
 
 /**
  * Responsive desktop tool bar (w42; rows flipped w44) — measures the tool bar
@@ -150,7 +159,7 @@ function rowFromDom(holder, cache, overflowSlots) {
 
   return entries.map((entry) => {
     if (!entry.slot || entry.kind !== 'item') return entry;
-    const definition = slotDefinition(entry.slot) || {};
+    const definition = slotDefinition(entry.slot, { suiteMatch: isSuiteMatchOn() }) || {};
     const known = cache.get(entry.slot) || {};
     const full = known.full ?? definition.fullWidth ?? 80;
     const compact = known.compact ?? definition.compactWidth ?? full;
