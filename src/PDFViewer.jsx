@@ -477,6 +477,7 @@ import { IDLE_REMOTE_PDF_STATE, PAGE_OP_BLOCKED_MESSAGE, PAGE_OP_SYNC_FLAG, clea
 import { usePageViewDocument } from './hooks/usePageViewDocument.js';
 import { getPageViewBase, pageViewRecords } from './utils/pageViewDocument.js';
 import { PAGE_RECORDS_FLAG, PAGE_RECORDS_META_KEY, isIdentityPageRecords, normalizePageRecords, pageRecordsBaseSha, pageRecordsFitBase, pageRecordsToOperations, pageRecordsValue } from './utils/pageRecords.js';
+import { SUITE_PAGE_LOCATIONS_META_KEY } from './suite/walkthruHandoff.js';
 import { mutatePdfPagesOffThread } from './utils/pdfPageMutationOffThread.js';
 import { destroyPdfDocument, pdfOrDestroy } from './utils/destroyPdfDocument.js';
 import { getSelectFamilyTransition, getToolSwitchSelectionClearReason, isSelectFamilyTool, loadSelectMode, resolveEscape, resolveTextDoubleClick, resolveToolPress, saveSelectMode, selectionGestureRunning, shouldBackdropPressDeselect, shouldEscapeDeselect, shouldShowHoverHalo } from './utils/selectModes.js';
@@ -10565,6 +10566,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
   // Sidebar state: Pages, Bookmarks, Spaces
   const [pageNames, setPageNames] = useState({}); // { [pageNumber]: name }
+  const [suitePageLocations, setSuitePageLocations] = useState({}); // { [pageNumber]: { building, wing, floor } }
   const [bookmarks, setBookmarks] = useState([]); // Array of { id, name, type: 'bookmark'|'folder', pageIds: [], parentId: null, children: [] }
   const [pdfBookmarks, setPdfBookmarks] = useState([]); // Bookmarks extracted from the PDF (Pdfjs primary, PDF.js fallback)
   const [pdfOutlinePageLookup, setPdfOutlinePageLookup] = useState(null);
@@ -23031,6 +23033,17 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (canRestoreFromHistory && saved == null && Object.keys(pagePresentationStateRef.current).length > 0) excelSyncMetaSet(PAGE_PRESENTATION_META_KEY, normalizePagePresentations(pagePresentationStateRef.current), 'local');
     return subscribeDocumentMeta(PAGE_PRESENTATION_META_KEY, apply);
   }, [normalAnnotationHydration, pdfFile?.id, canRestoreFromHistory, excelSyncMetaGet, excelSyncMetaSet, subscribeDocumentMeta]);
+  useEffect(() => {
+    if (!normalAnnotationHydration?.ready || normalAnnotationHydration.documentId !== pdfFile?.id) {
+      setSuitePageLocations({});
+      return undefined;
+    }
+    const apply = (value) => {
+      setSuitePageLocations(value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+    };
+    apply(excelSyncMetaGet(SUITE_PAGE_LOCATIONS_META_KEY));
+    return subscribeDocumentMeta(SUITE_PAGE_LOCATIONS_META_KEY, apply);
+  }, [normalAnnotationHydration, pdfFile?.id, excelSyncMetaGet, subscribeDocumentMeta]);
 
   useLayoutEffect(() => {
     if (!selectedTemplate || !showSurveyPanel) { surveyTemplateObservationRef.current = null; return; }
@@ -38945,6 +38958,24 @@ ${pageBlocks}
     return count;
   }, [markupListEnabled, surveyMarkers]);
 
+  const pageLocations = useMemo(() => {
+    const out = {};
+    for (const [key, loc] of Object.entries(suitePageLocations || {})) {
+      if (loc && typeof loc === 'object') out[key] = loc;
+    }
+    for (const marker of Object.values(surveyMarkers || {})) {
+      const page = Number(marker?.pageNumber);
+      if (!Number.isInteger(page) || page < 1) continue;
+      const key = String(page);
+      if (out[key]) continue;
+      const building = typeof marker.building === 'string' && marker.building.trim() ? marker.building.trim() : null;
+      const wing = typeof marker.wing === 'string' && marker.wing.trim() ? marker.wing.trim() : null;
+      const floor = typeof marker.floor === 'string' && marker.floor.trim() ? marker.floor.trim() : null;
+      if (building || wing || floor) out[key] = { building, wing, floor };
+    }
+    return out;
+  }, [suitePageLocations, surveyMarkers]);
+
   // UX 2026-05-13: Publish left rail state to the App shell when this tab is
   // active. Placed immediately before the loading/full render branches so every
   // sidebar prop and handler in the API has already been declared.
@@ -38980,6 +39011,7 @@ ${pageBlocks}
       onResetPage: handleResetPage,
       onReorderPages: handleReorderPages,
       pageTransformations,
+      pageLocations,
       getThumbnail: printPanelGetThumbnail,
       bookmarks,
       onBookmarkCreate: handleBookmarkCreate,
@@ -39114,6 +39146,7 @@ ${pageBlocks}
     handleResetPage,
     handleReorderPages,
     pageTransformations,
+    pageLocations,
     printPanelGetThumbnail,
     bookmarks,
     handleBookmarkCreate,

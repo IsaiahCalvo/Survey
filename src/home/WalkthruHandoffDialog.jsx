@@ -20,7 +20,8 @@ import DialogCard from '../components/DialogCard.jsx';
 import ValueSelect from '../components/ValueSelect.jsx';
 import Spinner from '../components/Spinner';
 import { Z_INDEX } from '../theme';
-import { matchCategories } from '../suite/walkthruHandoff.js';
+import { matchCategories, summarizeWalkPreview } from '../suite/walkthruHandoff.js';
+import { formatDuration } from '../suite/projectWalks.js';
 import {
   canAddToModule, categoryForPicks, keepPicks, linkedRows, linkRows, linksToSave,
   loadSavedJobCategoryLinks, moduleCategories, startingPicks,
@@ -307,6 +308,53 @@ export default function WalkthruHandoffDialog({
                 <ValueSelect label="Module" value={moduleId} options={moduleOptions} onChange={setModuleId} disabled={busy} />
               </div>
             )}
+            {!fromJob && walk && (() => {
+              const preview = summarizeWalkPreview(walk);
+              const audioDuration = formatDuration(preview.audioDurationMs);
+              const pageLabel = preview.drawings > 1 && preview.pages > 0
+                ? `${plural(preview.drawings, 'drawing')} · ${plural(preview.pages, 'page')}`
+                : preview.pages > 0
+                  ? plural(preview.pages, 'page')
+                  : plural(preview.drawings, 'drawing');
+              return (
+                <div className="xpdf-section" data-walkthru-handoff-preview="">
+                  <span className="xpdf-label">In this walk</span>
+                  <div className="wt-preview">
+                    <div className="wt-preview__stats">
+                      <span className="wt-preview__stat" data-preview-pages="">
+                        <strong>{pageLabel}</strong>
+                      </span>
+                      <span className="wt-preview__stat" data-preview-nodes="">
+                        <strong>{plural(preview.nodes, 'node')}</strong>
+                        {preview.plainNodes > 0 ? <span className="wt-preview__stat-label">({preview.plainNodes} plain)</span> : null}
+                      </span>
+                      <span className="wt-preview__stat" data-preview-notes="">
+                        <strong>{plural(preview.notes, 'note')}</strong>
+                      </span>
+                      <span className="wt-preview__stat" data-preview-audio="">
+                        <strong>{plural(preview.audioCount, 'audio clip')}</strong>
+                        {audioDuration ? <span className="wt-preview__stat-label">({audioDuration})</span> : null}
+                      </span>
+                      <span className="wt-preview__stat" data-preview-photos="">
+                        <strong>{plural(preview.photos, 'site photo')}</strong>
+                        {preview.videos > 0 ? <span className="wt-preview__stat-label">· {plural(preview.videos, 'video')}</span> : null}
+                      </span>
+                    </div>
+                    {preview.places.length > 0 && (
+                      <div className="wt-preview__places" data-preview-places="">
+                        <span className="wt-preview__places-label">Places</span>
+                        {preview.places.slice(0, 6).map((place) => (
+                          <span key={place} className="wt-preview__place-chip">{place}</span>
+                        ))}
+                        {preview.places.length > 6 ? (
+                          <span className="wt-preview__stat-label">+{preview.places.length - 6} more</span>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
             {walk && match && (
               <div className="xpdf-section" data-walkthru-handoff-match="">
                 <span className="xpdf-label">Categories</span>

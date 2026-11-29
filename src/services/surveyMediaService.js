@@ -675,14 +675,16 @@ export async function uploadSurveyMedia({ documentId, markerId, file, kind, dura
 // ---------------------------------------------------------------------------
 // Read (signed URLs) and delete
 // ---------------------------------------------------------------------------
-const signedUrlCache = new Map(); // path -> { url, expiresAt } | { promise }
+const signedUrlCache = new Map(); // bucket:path -> { url, expiresAt } | { promise }
 
 /** Signed URL for a ref (cached ~50 min), or the legacy data URL. */
 export async function getSurveyMediaUrl(ref) {
   if (!ref) return null;
-  if (!ref.path) return typeof ref.legacyDataUrl === 'string' ? ref.legacyDataUrl : null;
+  if (!ref.path) return typeof ref.legacyDataUrl === 'string' ? ref.legacyDataUrl : (typeof ref.url === 'string' ? ref.url : null);
+  const bucket = typeof ref.bucket === 'string' && ref.bucket.trim() ? ref.bucket.trim() : SURVEY_MEDIA_BUCKET;
+  const cacheKey = `${bucket}:${ref.path}`;
   const now = Date.now();
-  const cached = signedUrlCache.get(ref.path);
+  const cached = signedUrlCache.get(cacheKey);
   if (cached?.url && cached.expiresAt > now) return cached.url;
   if (cached?.promise) return cached.promise;
   const client = getClient();
@@ -690,7 +692,7 @@ export async function getSurveyMediaUrl(ref) {
   const promise = (async () => {
     let response;
     try {
-      response = await client.storage.from(SURVEY_MEDIA_BUCKET).createSignedUrl(ref.path, SIGNED_URL_TTL_SECONDS);
+      response = await client.storage.from(bucket).createSignedUrl(ref.path, SIGNED_URL_TTL_SECONDS);
     } catch (err) {
       throw describeSurveyMediaStorageError(err, { action: 'read', name: ref.name });
     }
@@ -698,14 +700,14 @@ export async function getSurveyMediaUrl(ref) {
     if (response?.error || !url) {
       throw describeSurveyMediaStorageError(response?.error || 'No signed URL returned', { action: 'read', name: ref.name });
     }
-    signedUrlCache.set(ref.path, { url, expiresAt: Date.now() + SIGNED_URL_CACHE_MS });
+    signedUrlCache.set(cacheKey, { url, expiresAt: Date.now() + SIGNED_URL_CACHE_MS });
     return url;
   })();
-  signedUrlCache.set(ref.path, { promise });
+  signedUrlCache.set(cacheKey, { promise });
   try {
     return await promise;
   } catch (err) {
-    signedUrlCache.delete(ref.path);
+    signedUrlCache.delete(cacheKey);
     throw err;
   }
 }
@@ -754,7 +756,10 @@ export async function deleteSurveyMediaPaths(paths) {
   const result = { deleted: [], gone: [], forbidden: [], failed: [] };
   const unique = [...new Set((paths || []).filter((path) => typeof path === 'string' && path))];
   if (unique.length === 0) return result;
-  unique.forEach((path) => signedUrlCache.delete(path));
+  unique.forEach((path) => {
+    signedUrlCache.delete(`${SURVEY_MEDIA_BUCKET}:${path}`);
+    signedUrlCache.delete(path);
+  });
   const client = getClient();
   if (!client?.storage) {
     unique.forEach((path) => result.failed.push({ path, code: 'offline' }));
@@ -816,6 +821,7 @@ export async function deleteSurveyMediaPaths(paths) {
  */
 export async function deleteSurveyMedia(ref) {
   if (!ref?.path) return true;
+  if (typeof ref.bucket === 'string' && ref.bucket && ref.bucket !== SURVEY_MEDIA_BUCKET) return true;
   const client = getClient();
   if (!client?.storage) throw new SurveyMediaError('Media needs a connection to your account.', 'offline');
   const outcome = await deleteSurveyMediaPaths([ref.path]);

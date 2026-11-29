@@ -27,9 +27,326 @@
 
 import { buildDotMarkerBounds, buildPolygonMarkerBounds } from '../survey/markerShapes.js';
 import { resolveNextSurveyEntity } from '../survey/nextSurveyEntity.js';
+import { extractWalkthruNoteText } from './walkthruNoteText.js';
+
+export const WALKTHRU_ASSETS_BUCKET = 'walkthrough-assets';
+export const SUITE_PAGE_LOCATIONS_META_KEY = 'suitePageLocations';
 
 const nonEmpty = (value) => typeof value === 'string' && value.trim() !== '';
 const clean = (value) => (nonEmpty(value) ? value.trim() : null);
+
+const AUDIO_EXTENSION_MIME = {
+  m4a: 'audio/x-m4a',
+  mp4: 'audio/mp4',
+  aac: 'audio/aac',
+  mp3: 'audio/mpeg',
+  ogg: 'audio/ogg',
+  oga: 'audio/ogg',
+  opus: 'audio/ogg',
+  wav: 'audio/wav',
+  webm: 'audio/webm',
+  weba: 'audio/webm',
+};
+
+function audioMimeFromPath(storagePath) {
+  const match = /\.([A-Za-z0-9]{1,8})$/.exec(String(storagePath || ''));
+  const ext = match ? match[1].toLowerCase() : '';
+  return AUDIO_EXTENSION_MIME[ext] || 'audio/webm';
+}
+
+function pageLocationKey(floorId, pageIndex) {
+  const idx = Number(pageIndex);
+  if (!Number.isInteger(idx) || idx < 0) return null;
+  const normFloor = floorId != null && String(floorId).trim() !== '' ? String(floorId).toLowerCase() : '*';
+  return `${normFloor}:${idx}`;
+}
+
+function buildPageLocationLookup(pageLocations) {
+  const exact = new Map();
+  const byPage = new Map();
+  for (const row of Array.isArray(pageLocations) ? pageLocations : []) {
+    if (!row || typeof row !== 'object') continue;
+    const pageIndex = Number(row.page_index ?? row.pageIndex);
+    if (!Number.isInteger(pageIndex) || pageIndex < 0) continue;
+    const entry = {
+      building: clean(row.building),
+      wing: clean(row.wing),
+      floor: clean(row.floor_label ?? row.floorLabel ?? row.floor),
+    };
+    if (!entry.building && !entry.wing && !entry.floor) continue;
+    const floorId = row.floor_id ?? row.floorId ?? null;
+    const key = pageLocationKey(floorId, pageIndex);
+    if (key) exact.set(key, entry);
+    if (!byPage.has(pageIndex)) byPage.set(pageIndex, entry);
+  }
+  return (floorId, pageIndex) => {
+    const key = pageLocationKey(floorId, pageIndex);
+    return (key && exact.get(key)) || byPage.get(Number(pageIndex)) || null;
+  };
+}
+
+/**
+ * Format Building / Wing / Floor / Location as a concise place string.
+ * Deduplicates segments so e.g. building="Numbat Hall" + location="Numbat Hall · Level 1"
+ * never repeats itself.
+ */
+export function formatPlaceLabel({ building = null, wing = null, floor = null, location = null } = {}) {
+  const parts = [];
+  const seen = new Set();
+  for (const raw of [building, wing, floor, location]) {
+    const val = clean(raw);
+    if (!val) continue;
+    const norm = val.toLowerCase();
+    if (seen.has(norm)) continue;
+    seen.add(norm);
+    parts.push(val);
+  }
+  return parts.join(' · ');
+}
+
+/** Convert remapped 0-based floor pageLocations to 1-based Yjs document meta. */
+export function buildPageLocationsMeta(pageLocations) {
+  const out = {};
+  for (const row of Array.isArray(pageLocations) ? pageLocations : []) {
+    if (!row || typeof row !== 'object') continue;
+    const pageIndex = Number(row.page_index ?? row.pageIndex);
+    if (!Number.isInteger(pageIndex) || pageIndex < 0) continue;
+    const building = clean(row.building);
+    const wing = clean(row.wing);
+    const floor = clean(row.floor_label ?? row.floorLabel ?? row.floor);
+    if (!building && !wing && !floor) continue;
+    out[String(pageIndex + 1)] = {
+      ...(building ? { building } : {}),
+      ...(wing ? { wing } : {}),
+      ...(floor ? { floor } : {}),
+    };
+  }
+  return out;
+}
+
+function collectNodePlainNote(node, notesByNodeId) {
+  const pieces = [];
+  const seen = new Set();
+  const push = (raw) => {
+    const text = extractWalkthruNoteText(raw);
+    if (!text || seen.has(text)) return;
+    seen.add(text);
+    pieces.push(text);
+  };
+  if (node?.id != null) {
+    for (const row of notesByNodeId.get(String(node.id)) || []) {
+      push(row?.text ?? row);
+    }
+  }
+  if (node?.notes != null) {
+    if (Array.isArray(node.notes)) node.notes.forEach((entry) => push(entry?.text ?? entry));
+    else push(node.notes);
+  }
+  if (node?.note != null) push(node.note);
+  return pieces.join('\n\n');
+}
+
+function collectNodeAudioRefs(node, audioByNodeId, now) {
+  const rows = [];
+  if (node?.id != null) {
+    for (const asset of audioByNodeId.get(String(node.id)) || []) rows.push(asset);
+  }
+  const inline = [
+    ...(Array.isArray(node?.audio) ? node.audio : []),
+    ...(Array.isArray(node?.mediaAssets) ? node.mediaAssets.filter((m) => m?.kind === 'audio') : []),
+  ];
+  for (const asset of inline) rows.push(asset);
+
+  const refs = [];
+  const seen = new Set();
+  const baseTitle = clean(node?.title) || 'Node';
+  rows.forEach((asset) => {
+    const path = clean(asset?.storage_path ?? asset?.path);
+    if (!path) return;
+    const assetId = asset?.id != null ? String(asset.id) : path;
+    const id = assetId.startsWith('walkthru-audio-') ? assetId : `walkthru-audio-${assetId}`;
+    if (seen.has(id) || seen.has(path)) return;
+    seen.add(id);
+    seen.add(path);
+    const duration = Number(asset?.duration_ms ?? asset?.durationMs);
+    const mime = clean(asset?.mime) || audioMimeFromPath(path);
+    const bucket = clean(asset?.bucket) || WALKTHRU_ASSETS_BUCKET;
+    const name = clean(asset?.name) || `${baseTitle} audio`;
+    refs.push({
+      id,
+      kind: 'audio',
+      mime,
+      path,
+      bucket,
+      source: 'walkthru',
+      name,
+      ...(Number.isFinite(duration) && duration > 0 ? { durationMs: Math.round(duration) } : {}),
+      createdAt: asset?.created_at || asset?.createdAt || now,
+    });
+  });
+  return refs;
+}
+
+function parseMarkerNote(raw) {
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) return { ...raw };
+  if (typeof raw === 'string' && raw.trim()) {
+    try {
+      const parsed = raw.trim().startsWith('{') ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        if (parsed.type === 'doc') return { text: extractWalkthruNoteText(parsed) };
+        return { ...parsed };
+      }
+    } catch { /* plain text */ }
+    return { text: raw };
+  }
+  return {};
+}
+
+function mergeIncomingMarkerNote(priorRawNote, incomingText, incomingAudioRefs) {
+  const prev = parseMarkerNote(priorRawNote);
+  const prevText = extractWalkthruNoteText(prev.text ?? '');
+  const nextText = prevText || incomingText || '';
+  const prevMedia = Array.isArray(prev.media) ? prev.media : [];
+  const existingIds = new Set(prevMedia.map((m) => m?.id).filter(Boolean));
+  const existingPaths = new Set(prevMedia.map((m) => m?.path).filter(Boolean));
+  const mergedMedia = [...prevMedia];
+  for (const ref of incomingAudioRefs) {
+    if (existingIds.has(ref.id) || existingPaths.has(ref.path)) continue;
+    existingIds.add(ref.id);
+    existingPaths.add(ref.path);
+    mergedMedia.push(ref);
+  }
+  const next = { ...prev };
+  if (nextText) next.text = nextText;
+  if (mergedMedia.length) next.media = mergedMedia;
+  return next;
+}
+
+/**
+ * Summarize a Walkthru walk for the "Add a Walkthru walk" preview dialog (#1876).
+ * Pure and dependency-free so unit tests and the dialog share one source of truth.
+ */
+export function summarizeWalkPreview(walk) {
+  if (!walk || typeof walk !== 'object') {
+    return {
+      drawings: 0,
+      skippedDrawings: 0,
+      pages: 0,
+      nodes: 0,
+      categoryNodes: 0,
+      plainNodes: 0,
+      notes: 0,
+      audioCount: 0,
+      audioDurationMs: 0,
+      photos: 0,
+      videos: 0,
+      places: [],
+    };
+  }
+  const floors = Array.isArray(walk.floors) ? walk.floors : [];
+  let drawings = 0;
+  let skippedDrawings = 0;
+  let maxPageIndex = -1;
+  let floorPageSum = 0;
+  const allNodes = [];
+  const allPageLocations = [...(Array.isArray(walk.pageLocations) ? walk.pageLocations : [])];
+
+  for (const floor of floors) {
+    if (!floor) continue;
+    const format = String(floor.asset?.format || '').toLowerCase();
+    if (floor.asset?.storage_path && format === 'pdf') drawings += 1;
+    else skippedDrawings += 1;
+    const fc = Number(floor.page_count ?? floor.pageCount ?? floor.asset?.page_count);
+    if (Number.isInteger(fc) && fc > 0) floorPageSum += fc;
+    for (const node of Array.isArray(floor.nodes) ? floor.nodes : []) {
+      if (!node) continue;
+      allNodes.push(node);
+      if (Number.isInteger(node.page_index) && node.page_index > maxPageIndex) maxPageIndex = node.page_index;
+    }
+    if (Array.isArray(floor.pageLocations)) {
+      for (const loc of floor.pageLocations) allPageLocations.push(loc);
+    }
+  }
+
+  for (const loc of allPageLocations) {
+    const idx = Number(loc?.page_index ?? loc?.pageIndex);
+    if (Number.isInteger(idx) && idx > maxPageIndex) maxPageIndex = idx;
+  }
+
+  const rawOrder = Array.isArray(walk.pageOrder)
+    ? walk.pageOrder
+    : (Array.isArray(walk.walk?.page_order) ? walk.walk.page_order : []);
+  const visibleOrderPages = rawOrder.filter((entry) => entry && typeof entry === 'object' && entry.hidden !== true).length;
+  const pages = Math.max(
+    visibleOrderPages,
+    floorPageSum,
+    maxPageIndex >= 0 ? maxPageIndex + 1 : 0,
+    drawings,
+  );
+
+  const categoryNodes = allNodes.filter((n) => n.node_type_id != null).length;
+  const plainNodes = allNodes.length - categoryNodes;
+
+  const rawNotes = Array.isArray(walk.notes) ? walk.notes : [];
+  const notes = rawNotes.filter((n) => extractWalkthruNoteText(n?.text ?? n).length > 0).length;
+
+  const mediaAssets = Array.isArray(walk.mediaAssets ?? walk.media_assets)
+    ? (walk.mediaAssets ?? walk.media_assets)
+    : [];
+  const audioRecordings = Array.isArray(walk.audioRecordings ?? walk.audio_recordings)
+    ? (walk.audioRecordings ?? walk.audio_recordings)
+    : [];
+  const nodeAudio = mediaAssets.filter((m) => m?.kind === 'audio');
+  const photos = mediaAssets.filter((m) => m?.kind === 'photo').length;
+  const videos = mediaAssets.filter((m) => m?.kind === 'video').length;
+  const audioCount = audioRecordings.length + nodeAudio.length;
+  const audioDurationMs = [...audioRecordings, ...nodeAudio].reduce((sum, item) => {
+    const d = Number(item?.duration_ms ?? item?.durationMs);
+    return sum + (Number.isFinite(d) && d > 0 ? d : 0);
+  }, 0);
+
+  const places = [];
+  const seenPlaces = new Set();
+  const addPlace = (label) => {
+    const text = clean(label);
+    if (!text) return;
+    const key = text.toLowerCase();
+    if (seenPlaces.has(key)) return;
+    seenPlaces.add(key);
+    places.push(text);
+  };
+
+  for (const loc of allPageLocations) {
+    addPlace(formatPlaceLabel({
+      building: loc?.building,
+      wing: loc?.wing,
+      floor: loc?.floor_label ?? loc?.floorLabel ?? loc?.floor,
+    }));
+  }
+  for (const node of allNodes) {
+    const nodePlace = clean(node.location) || formatPlaceLabel({
+      building: node.building,
+      wing: node.wing,
+      floor: node.floor_label ?? node.floor,
+    });
+    addPlace(nodePlace);
+  }
+
+  return {
+    drawings,
+    skippedDrawings,
+    pages,
+    nodes: allNodes.length,
+    categoryNodes,
+    plainNodes,
+    notes,
+    audioCount,
+    audioDurationMs,
+    photos,
+    videos,
+    places,
+  };
+}
 
 function moduleOf(template, moduleId) {
   const modules = template?.modules || template?.spaces || template?.config?.modules || [];
@@ -158,35 +475,6 @@ export function matchCategories(nodeTypes, template, moduleId, { allowPlural = f
   return { linked, nameMatches, missing };
 }
 
-/**
- * The Survey Markers a walk becomes in one Survey document.
- *
- * @param {object} input
- * @param {Array<object>} input.nodes  walkthru.nodes rows for ONE floor PDF
- *   (page_index, x_pct, y_pct, node_type_id, title, suite_device_id,
- *   building, wing, floor_label, location)
- * @param {Array<object>} input.nodeTypes  walkthru.node_types rows
- * @param {object} input.template  the Survey template (modules, entities)
- * @param {string} input.moduleId
- * @param {Record<string,string>} input.categoryFor  node_type id -> Survey
- *   category id: the `linked` matches plus the name matches the user confirmed
- * @param {(pageNumber:number) => ({width:number,height:number,rotation?:number}|null)} input.pageSize
- * @param {Record<string,object>} [input.existingMarkers]  the document's
- *   surveyMarkers map, so a resend updates instead of copying
- * @param {() => string} input.newId
- * @param {string|null} [input.entityId]  the Entity new markers start with,
- *   when it is still in the template (else the template's first)
- * @param {string} [input.now]  ISO time stamp
- * @param {(node:object) => object|null} [input.outlineFor]  a tag outline
- *   (polygon, page units) for a node, from a job file (jobOutlines.js); a
- *   node without one lands as a dot
- * @returns {{
- *   markers: Record<string,object>,
- *   added: number, updated: number, defaultNodes: number,
- *   notInModule: Array<{nodeTypeId:string,name:string,count:number}>,
- *   unplaced: number
- * }}
- */
 // What a marker from a job file looked like when it arrived (KAL-758): the
 // sender's page, spot and words, the page size it was placed with, and the
 // middle of the marker then. A send back compares the marker now with this.
@@ -261,10 +549,30 @@ export function buildWalkMarkers(input) {
     nodes = [], nodeTypes = [], template, moduleId, categoryFor = {},
     pageSize, existingMarkers = {}, newId, entityId = null,
     now = new Date().toISOString(), outlineFor = null,
+    notes = [], mediaAssets = [], pageLocations = [],
   } = input || {};
   const typeById = new Map((nodeTypes || []).map((t) => [t.id, t]));
   const categoryById = new Map(categoriesOf(moduleOf(template, moduleId)).map((c) => [c.id, c]));
   const entity = resolveNextSurveyEntity(template?.entities, entityId);
+  const lookupPageLocation = buildPageLocationLookup(pageLocations);
+
+  const notesByNodeId = new Map();
+  for (const noteRow of Array.isArray(notes) ? notes : []) {
+    if (!noteRow || noteRow.node_id == null) continue;
+    const key = String(noteRow.node_id);
+    const list = notesByNodeId.get(key) || [];
+    list.push(noteRow);
+    notesByNodeId.set(key, list);
+  }
+
+  const audioByNodeId = new Map();
+  for (const asset of Array.isArray(mediaAssets) ? mediaAssets : []) {
+    if (!asset || asset.kind !== 'audio' || asset.node_id == null) continue;
+    const key = String(asset.node_id);
+    const list = audioByNodeId.get(key) || [];
+    list.push(asset);
+    audioByNodeId.set(key, list);
+  }
 
   // A copied node keeps its shared id, so one id can sit on several markers:
   // each node takes the next unused marker with its id, in order.
@@ -314,6 +622,10 @@ export function buildWalkMarkers(input) {
         || buildDotMarkerBounds(point, dotWidth ? { width: dotWidth } : undefined))
       : null;
 
+    const pageLoc = Number.isInteger(node.page_index) ? lookupPageLocation(node.floor_id, node.page_index) : null;
+    const incomingNoteText = collectNodePlainNote(node, notesByNodeId);
+    const incomingAudioRefs = collectNodeAudioRefs(node, audioByNodeId, now);
+
     const fromWalk = {
       name: clean(node.title) || category.name || '',
       categoryId: category.id,
@@ -321,9 +633,9 @@ export function buildWalkMarkers(input) {
       suiteId,
       libraryEntryId: clean(category.libraryEntryId) || clean(type?.library_entry_id) || null,
       ...typeLink(category, node),
-      building: clean(node.building),
-      wing: clean(node.wing),
-      floor: clean(node.floor_label),
+      building: clean(node.building) || pageLoc?.building || null,
+      wing: clean(node.wing) || pageLoc?.wing || null,
+      floor: clean(node.floor_label ?? node.floor) || pageLoc?.floor || null,
       location: clean(node.location),
       changedDate: now,
     };
@@ -331,13 +643,18 @@ export function buildWalkMarkers(input) {
     const prior = suiteId ? (bySuiteId.get(suiteId) || []).shift() : null;
     if (prior) {
       // Keep what the field has done: answers, Entity, note, spot, and any
-      // Tag or place fields edited in Survey (#1593).
+      // Tag or place fields edited in Survey (#1593). Backfill empty notes and
+      // any newly carried Walkthru audio clips (#1872, #1873).
       const keepSpot = prior.marker.bounds && prior.marker.pageNumber != null;
       const { merged, suiteWalkBaseline } = mergeFieldEditedText(prior.marker, fromWalk);
+      const nextNote = (incomingNoteText || incomingAudioRefs.length)
+        ? mergeIncomingMarkerNote(prior.marker.note, incomingNoteText, incomingAudioRefs)
+        : prior.marker.note;
       markers[prior.key] = {
         ...prior.marker,
         ...fromWalk,
         ...merged,
+        ...(nextNote !== undefined ? { note: nextNote } : {}),
         suiteWalkBaseline,
         checklistResponses: prior.marker.checklistResponses || {},
         pageNumber: keepSpot ? prior.marker.pageNumber : (bounds ? pageNumber : prior.marker.pageNumber ?? null),
@@ -349,6 +666,9 @@ export function buildWalkMarkers(input) {
 
     const id = newId();
     if (!bounds) unplaced += 1;
+    const note = {};
+    if (incomingNoteText) note.text = incomingNoteText;
+    if (incomingAudioRefs.length) note.media = incomingAudioRefs;
     markers[id] = {
       id,
       ...fromWalk,
@@ -358,7 +678,7 @@ export function buildWalkMarkers(input) {
       entityName: entity?.name ?? null,
       entityColor: entity?.color ?? null,
       color: entity?.color ?? null,
-      note: {},
+      note,
       changedBy: '',
       pageNumber: bounds ? pageNumber : null,
       bounds: bounds || null,

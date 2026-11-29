@@ -53,6 +53,7 @@ import {
   predecodeImage,
   takePriorityJob,
 } from './pagesPanelThumbnailCache.js';
+import { formatPlaceLabel } from '../suite/walkthruHandoff.js';
 
 const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
 const FAST_THUMBNAIL_SCALE = 0.15; // Ultra-fast, low-res (was 0.2)
@@ -197,6 +198,7 @@ const PagesPanel = ({
   onResetPage,
   onReorderPages,
   pageTransformations = {},
+  pageLocations = null,
   getThumbnail,
   shouldShowPage,
   activeSpacePages,
@@ -1853,6 +1855,31 @@ const PagesPanel = ({
                     </span>
                   </button>
               </div>
+              {(() => {
+                const loc = pageLocations?.[pageNumber] || pageLocations?.[String(pageNumber)];
+                const placeLabel = loc ? formatPlaceLabel(loc) : '';
+                if (!placeLabel) return null;
+                return (
+                  <div
+                    data-page-location={pageNumber}
+                    style={{
+                      marginTop: 4,
+                      fontSize: '11px',
+                      lineHeight: '1.3',
+                      color: 'var(--text-2)',
+                      textAlign: 'center',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      maxWidth: '100%',
+                      padding: '0 4px',
+                      fontFamily: FONT_FAMILY,
+                    }}
+                  >
+                    {placeLabel}
+                  </div>
+                );
+              })()}
             </div>
             )}
             </SortablePageCard>

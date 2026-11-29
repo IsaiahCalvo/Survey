@@ -8,8 +8,10 @@
 // two database functions below check the Project, not the walk.
 
 import { walkthruAppUrl } from './suiteApps.js';
+import { extractWalkthruNoteText } from './walkthruNoteText.js';
 
 export const PROJECT_WALKS_EVENT = 'survey:project-walks-changed';
+export const WALKTHRU_ASSETS_BUCKET = 'walkthrough-assets';
 
 /** Remember that a walk went into a Project (sending it again just touches it). */
 export async function recordProjectWalk(supabase, projectId, walkthroughId, now = new Date().toISOString()) {
@@ -75,6 +77,10 @@ function recordingLabel(recording, index, total) {
   return total > 1 ? `Recording ${total - index}` : 'Recording';
 }
 
+function audioClipLabel(nodeName) {
+  return nodeName ? `Audio at ${nodeName}` : 'Audio clip';
+}
+
 /**
  * The walk sorted into the tab's folders. Pure: dates stay as given, the
  * panel formats them.
@@ -86,24 +92,147 @@ export function projectWalkFolders(bundle) {
   const media = asList(bundle?.media_assets);
   const byKind = (kind) => media
     .filter((m) => m?.kind === kind)
-    .map((m) => ({ id: m.id, node: nodeLabel(nodesById, m.node_id), capturedAtMs: m.captured_at_ms ?? null }));
+    .map((m) => ({
+      id: m.id,
+      node: nodeLabel(nodesById, m.node_id),
+      capturedAtMs: m.captured_at_ms ?? null,
+      storagePath: m.storage_path || null,
+    }));
   const recordings = asList(bundle?.audio_recordings);
+  const recordingItems = recordings.map((r, i) => ({
+    id: r.id,
+    kind: 'recording',
+    label: recordingLabel(r, i, recordings.length),
+    node: null,
+    startedAt: r.started_at || null,
+    durationMs: r.duration_ms ?? null,
+    storagePath: r.storage_path || null,
+    signedUrl: r.signedUrl || r.url || null,
+  }));
+  const nodeAudioItems = media
+    .filter((m) => m?.kind === 'audio')
+    .map((m) => {
+      const node = nodeLabel(nodesById, m.node_id);
+      return {
+        id: m.id,
+        kind: 'node-audio',
+        label: audioClipLabel(node),
+        node,
+        capturedAtMs: m.captured_at_ms ?? null,
+        startedAt: m.created_at || null,
+        durationMs: m.duration_ms ?? null,
+        storagePath: m.storage_path || null,
+        signedUrl: m.signedUrl || m.url || null,
+      };
+    });
   return {
     photos: byKind('photo'),
     video: byKind('video'),
-    audio: recordings.map((r, i) => ({
-      id: r.id,
-      label: recordingLabel(r, i, recordings.length),
-      startedAt: r.started_at || null,
-      durationMs: r.duration_ms ?? null,
-    })),
+    audio: [...recordingItems, ...nodeAudioItems],
     notes: asList(bundle?.notes)
-      .filter((n) => String(n?.text || '').trim())
-      .map((n) => ({ id: n.id, text: String(n.text).trim(), node: nodeLabel(nodesById, n.node_id), updatedAt: n.updated_at || null })),
+      .map((n) => ({
+        id: n.id,
+        text: extractWalkthruNoteText(n?.text),
+        node: nodeLabel(nodesById, n.node_id),
+        updatedAt: n.updated_at || null,
+      }))
+      .filter((n) => n.text.length > 0),
     nextActions: asList(bundle?.action_items)
       .filter((a) => String(a?.title || '').trim())
       .map((a) => ({ id: a.id, title: String(a.title).trim(), done: a.status === 'done' || a.status === 'completed' })),
   };
+}
+
+function normalizeBasePdfName(name) {
+  return String(name || '')
+    .trim()
+    .replace(/\.pdf$/i, '')
+    .replace(/\s+\(\d+\)$/, '')
+    .trim()
+    .toLowerCase();
+}
+
+/** Count visible PDF pages represented by a Walkthru page_order array. */
+export function visiblePageCountFromOrder(pageOrder) {
+  const entries = asList(pageOrder).filter((entry) => entry && typeof entry === 'object' && entry.hidden !== true);
+  if (!entries.length) return 0;
+  return entries.length;
+}
+
+function pagesFromProjectDocuments(walk, documents) {
+  const docs = asList(documents);
+  const walkBase = normalizeBasePdfName(walk?.name);
+  if (!docs.length || !walkBase) return 0;
+
+  const exactMatches = [];
+  const floorMatches = [];
+  for (const doc of docs) {
+    const pageCount = Number(doc?.page_count ?? doc?.pageCount);
+    if (!Number.isInteger(pageCount) || pageCount <= 0) continue;
+    const base = normalizeBasePdfName(doc?.name);
+    if (!base) continue;
+    if (base === walkBase) exactMatches.push({ base, pageCount });
+    else if (base.startsWith(`${walkBase} - `)) floorMatches.push({ base, pageCount });
+  }
+
+  const floors = Number(walk?.counts?.floors) || 0;
+  if (floors <= 1 && exactMatches.length > 0) {
+    return exactMatches[0].pageCount;
+  }
+  if (floorMatches.length > 0) {
+    const uniqueByName = new Map();
+    for (const item of floorMatches) {
+      if (!uniqueByName.has(item.base)) uniqueByName.set(item.base, item.pageCount);
+    }
+    let total = 0;
+    for (const count of uniqueByName.values()) total += count;
+    if (total > 0) return total;
+  }
+  if (exactMatches.length > 0) return exactMatches[0].pageCount;
+  return 0;
+}
+
+/**
+ * Resolve the Walkthru tab card's page/drawing summary (#1874).
+ * Never mislabels `counts.floors` as "1 page" when the imported PDF has
+ * multiple pages (or when page count is unknown).
+ * @returns {{ floors: number, pages: number|null, label: string }}
+ */
+export function resolveWalkPageSummary({ walk, bundle = null, documents = [] } = {}) {
+  const floors = Math.max(
+    Number(walk?.counts?.floors) || 0,
+    asList(bundle?.floors).length,
+  );
+  const explicitPages = Number(walk?.counts?.pages);
+  const docPages = pagesFromProjectDocuments(walk, documents);
+  const orderPages = visiblePageCountFromOrder(bundle?.walkthrough?.page_order ?? walk?.pageOrder);
+  const resolvedPages = (Number.isInteger(explicitPages) && explicitPages > 0)
+    ? explicitPages
+    : (docPages > 0 ? docPages : (orderPages > 0 ? orderPages : null));
+
+  if (resolvedPages != null) {
+    const pagePart = `${resolvedPages} ${resolvedPages === 1 ? 'page' : 'pages'}`;
+    const label = floors > 1
+      ? `${floors} ${floors === 1 ? 'drawing' : 'drawings'} · ${pagePart}`
+      : pagePart;
+    return { floors, pages: resolvedPages, label };
+  }
+
+  return {
+    floors,
+    pages: null,
+    label: `${floors} ${floors === 1 ? 'drawing' : 'drawings'}`,
+  };
+}
+
+/** Create a signed URL for a Walkthru media asset or audio recording. */
+export async function getWalkthruMediaSignedUrl(client, storagePath, ttlSeconds = 3600) {
+  if (!client?.storage || !storagePath) return null;
+  const { data, error } = await client.storage
+    .from(WALKTHRU_ASSETS_BUCKET)
+    .createSignedUrl(storagePath, ttlSeconds);
+  if (error || !data?.signedUrl) return null;
+  return data.signedUrl;
 }
 
 /** Where the walk opens: Walkthru's read-only viewer for Project members. */

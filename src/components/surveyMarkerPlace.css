@@ -1,0 +1,76 @@
+/* Building / Wing / Floor / Location fields on an expanded Survey Marker
+   (SurveyMarkerPlace.jsx), aligned with SurveyMarkerTracking and SurveyMarkerNotes. */
+
+.survey-place {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px var(--sv-detail-right, 8px) 2px var(--sv-detail-indent, 64px);
+}
+
+.survey-place--phone {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  padding: 8px 14px 4px 24px;
+  border-top: 1px solid var(--border);
+}
+
+.survey-place__field {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.survey-place__field.is-wide {
+  grid-column: 1 / -1;
+}
+
+.survey-place--phone .survey-place__field {
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+}
+
+.survey-place__label {
+  font-size: var(--font-size-sm);
+  color: var(--text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.survey-place--phone .survey-place__label {
+  font-size: var(--font-size-lg);
+}
+
+.survey-place__input {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: var(--font-size-md);
+  color: var(--text-1);
+  background: var(--panel-well);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.survey-place__input::placeholder {
+  color: var(--text-3);
+}
+
+.survey-place__input:focus {
+  outline: none;
+  border-color: var(--focus, var(--accent));
+}
+
+.survey-place__input:read-only {
+  background: transparent;
+  padding-left: 0;
+}
+
+.survey-place--phone .survey-place__input {
+  height: 40px;
+  font-size: 16px;
+}
