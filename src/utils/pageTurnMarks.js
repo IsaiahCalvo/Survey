@@ -9,15 +9,16 @@
  *
  * Each mark turns the way a group turn moves it (hooks/useSVGInteraction.js
  * 'group-rotate'): its own pivot lands on the turned point and its angle takes
- * the quarter. Words stay readable, as in a flip (owner 2026-11-03): text
- * boxes, stamps / photos and callout cards move but do not tip over.
+ * the quarter so text boxes, signatures, stamps and photos rotate with the
+ * sheet and stay pinned to their plan coordinates (#1731). Callout cards have
+ * no angle property and move their centre with their leader.
  *
  * Pure: (state, page, delta, size) -> next state. The page operation's state
  * step calls it (pageAnnotationReindex.transformPageState), so Undo and Redo
  * turn the marks back and forth with the page.
  */
 import { getAnnotationBBox } from './svgBoundingBox.js';
-import { isTextMark, lineWorldPoints, packLineWorldPoints } from './groupResize.js';
+import { lineWorldPoints, packLineWorldPoints } from './groupResize.js';
 import { annotationObjectToCallout, calloutToAnnotationObject } from './calloutAnnotationBridge.js';
 
 const asPage = (value) => {
@@ -36,8 +37,6 @@ export function quarterTurnPoint(delta, { width, height }) {
     ? (p) => ({ x: height - p.y, y: p.x })
     : (p) => ({ x: p.y, y: width - p.x });
 }
-
-const keepsUpright = (obj) => isTextMark(obj) || String(obj?.type || '').toLowerCase() === 'image';
 
 function turnCallout(obj, turn, size) {
   const callout = annotationObjectToCallout(obj, size);
@@ -114,16 +113,26 @@ export function turnPageObject(obj, delta, size) {
   }
   let box = null;
   try { box = getAnnotationBBox(obj); } catch { box = null; }
+  const fallbackWidth = Math.abs((Number(obj.width) || 0) * (Number(obj.scaleX ?? 1) || 1));
+  const fallbackHeight = Math.abs((Number(obj.height) || 0) * (Number(obj.scaleY ?? 1) || 1));
   const pivot = box
     ? { x: box.left + box.width / 2, y: box.top + box.height / 2 }
-    : { x: obj.left || 0, y: obj.top || 0 };
+    : { x: (obj.left || 0) + fallbackWidth / 2, y: (obj.top || 0) + fallbackHeight / 2 };
   const moved = turn(pivot);
-  return {
+  // Imported PDF stamps whose original appearance rotation was baked into the
+  // PNG pixels render with 0 deg SVG rotation until cleared; start this page
+  // turn from 0 deg so the PNG turns by delta instead of double-applying its
+  // baked angle.
+  const bakedRotation = type === 'image' && obj?.data?.pdfStampAppearanceRotationBaked === true;
+  const baseAngle = bakedRotation ? 0 : (obj.angle || 0);
+  const next = {
     ...obj,
     left: (obj.left || 0) + (moved.x - pivot.x),
     top: (obj.top || 0) + (moved.y - pivot.y),
-    ...(keepsUpright(obj) ? {} : { angle: normAngle((obj.angle || 0) + delta) }),
+    angle: normAngle(baseAngle + delta),
   };
+  if (bakedRotation) next.data = { ...obj.data, pdfStampAppearanceRotationBaked: false };
+  return next;
 }
 
 /** A Survey Marker's (or survey annotation's) bounds after the turn. */

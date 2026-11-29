@@ -26,11 +26,127 @@ test('a box turns about its centre and takes the quarter', () => {
   close(turned.top + 25, 90, 'centre y');
 });
 
-test('text stays readable: it moves but does not tip over', () => {
-  const text = { type: 'textbox', left: 10, top: 10, width: 80, height: 20, angle: 0, text: 'hi' };
-  const turned = turnPageObject(text, 90, { width: W, height: H });
-  assert.equal(turned.angle, 0);
-  assert.notEqual(turned.left, 10);
+const rotatedCorners = (obj) => {
+  const w = Math.abs((obj.width || 0) * (obj.scaleX ?? 1));
+  const h = Math.abs((obj.height || 0) * (obj.scaleY ?? 1));
+  const cx = (obj.left || 0) + w / 2;
+  const cy = (obj.top || 0) + h / 2;
+  const rad = ((obj.angle || 0) * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  return [
+    [-w / 2, -h / 2],
+    [w / 2, -h / 2],
+    [w / 2, h / 2],
+    [-w / 2, h / 2],
+  ].map(([dx, dy]) => ({
+    x: cx + dx * cos - dy * sin,
+    y: cy + dx * sin + dy * cos,
+  }));
+};
+
+test('text boxes rotate with the page across 90, 180, 270 and 360 degrees with zero drift (#1731)', () => {
+  // Wide text box placed near the bottom edge of a landscape sheet (repro of #1731).
+  const text = { type: 'textbox', left: 370, top: 530, width: 160, height: 48, scaleX: 1, scaleY: 1, angle: 0, text: 'here we see the eraser test' };
+  const origCorners = rotatedCorners(text);
+
+  let cur = text;
+  let frame = { width: W, height: H };
+  let expectedCorners = origCorners;
+  for (const expectedAngle of [90, 180, 270, 0]) {
+    const mapPoint = quarterTurnPoint(90, frame);
+    expectedCorners = expectedCorners.map(mapPoint);
+    cur = turnPageObject(cur, 90, frame);
+    close(cur.angle, expectedAngle, `angle after ${expectedAngle}`);
+    const actualCorners = rotatedCorners(cur);
+    actualCorners.forEach((p, idx) => {
+      close(p.x, expectedCorners[idx].x, `corner ${idx} x at ${expectedAngle}`);
+      close(p.y, expectedCorners[idx].y, `corner ${idx} y at ${expectedAngle}`);
+    });
+    // At 90 deg CW, every corner stays inside [0, H] x [0, W] instead of drifting off the left edge.
+    if (expectedAngle === 90) {
+      actualCorners.forEach((p, idx) => {
+        assert.ok(p.x >= 0 && p.x <= H, `corner ${idx} x inside rotated page: ${p.x}`);
+        assert.ok(p.y >= 0 && p.y <= W, `corner ${idx} y inside rotated page: ${p.y}`);
+      });
+    }
+    frame = { width: frame.height, height: frame.width };
+  }
+  close(cur.left, text.left, '360 roundtrip left');
+  close(cur.top, text.top, '360 roundtrip top');
+  close(cur.angle, 0, '360 roundtrip angle');
+
+  // Counter-clockwise (-90) turn and i-text/text variants also rotate cleanly.
+  const ccw = turnPageObject(text, -90, { width: W, height: H });
+  close(ccw.angle, 270, 'ccw angle');
+  const ccwExpected = origCorners.map(quarterTurnPoint(-90, { width: W, height: H }));
+  rotatedCorners(ccw).forEach((p, idx) => {
+    close(p.x, ccwExpected[idx].x, `ccw corner ${idx} x`);
+    close(p.y, ccwExpected[idx].y, `ccw corner ${idx} y`);
+  });
+
+  const iText = { type: 'i-text', left: 100, top: 200, width: 120, height: 30, scaleX: 1, scaleY: 1, angle: 15, text: 'note' };
+  const turnedIText = turnPageObject(iText, 90, { width: W, height: H });
+  close(turnedIText.angle, 105, 'i-text preserves initial angle + 90');
+  const iTextExpected = rotatedCorners(iText).map(quarterTurnPoint(90, { width: W, height: H }));
+  rotatedCorners(turnedIText).forEach((p, idx) => {
+    close(p.x, iTextExpected[idx].x, `i-text corner ${idx} x`);
+    close(p.y, iTextExpected[idx].y, `i-text corner ${idx} y`);
+  });
+});
+
+test('signatures and image stamps rotate with the page across 90, 180, 270 and 360 degrees (#1731)', () => {
+  const sig = {
+    id: 'sig-1',
+    type: 'image',
+    src: 'data:image/png;base64,iVBORw0KGgo=',
+    pdfAnnotationType: 'Stamp',
+    left: 120,
+    top: 500,
+    width: 140,
+    height: 44,
+    scaleX: 1,
+    scaleY: 1,
+    angle: 0,
+    data: { id: 'sig-1', insertedImage: true, signature: true },
+  };
+  const origCorners = rotatedCorners(sig);
+  let cur = sig;
+  let frame = { width: W, height: H };
+  let expectedCorners = origCorners;
+  for (const expectedAngle of [90, 180, 270, 0]) {
+    const mapPoint = quarterTurnPoint(90, frame);
+    expectedCorners = expectedCorners.map(mapPoint);
+    cur = turnPageObject(cur, 90, frame);
+    close(cur.angle, expectedAngle, `signature angle at ${expectedAngle}`);
+    rotatedCorners(cur).forEach((p, idx) => {
+      close(p.x, expectedCorners[idx].x, `signature corner ${idx} x at ${expectedAngle}`);
+      close(p.y, expectedCorners[idx].y, `signature corner ${idx} y at ${expectedAngle}`);
+    });
+    frame = { width: frame.height, height: frame.width };
+  }
+  close(cur.left, sig.left, 'signature 360 roundtrip left');
+  close(cur.top, sig.top, 'signature 360 roundtrip top');
+  close(cur.angle, 0, 'signature 360 roundtrip angle');
+
+  // Imported PDF stamp whose initial rotation was baked into its PNG turns by
+  // delta from 0 and clears the baked flag so SVG/canvas/export apply angle.
+  const bakedStamp = {
+    type: 'image',
+    src: 'data:image/png;base64,iVBORw0KGgo=',
+    pdfAnnotationType: 'Stamp',
+    left: 50,
+    top: 80,
+    width: 100,
+    height: 40,
+    scaleX: 1,
+    scaleY: 1,
+    angle: 30,
+    data: { pdfStampAppearanceRotationBaked: true },
+  };
+  const turnedBaked = turnPageObject(bakedStamp, 90, { width: W, height: H });
+  close(turnedBaked.angle, 90, 'baked stamp turns by delta from visual 0');
+  assert.equal(turnedBaked.data.pdfStampAppearanceRotationBaked, false);
 });
 
 test('a line turns its drawn ends', () => {
@@ -58,7 +174,13 @@ test('marker bounds turn about their centre', () => {
 test('four turns bring every mark home; marks on other pages stay put', () => {
   const state = {
     annotationsByPage: {
-      1: { objects: [{ type: 'rect', left: 40, top: 60, width: 100, height: 50, angle: 0, strokeWidth: 0 }] },
+      1: {
+        objects: [
+          { type: 'rect', left: 40, top: 60, width: 100, height: 50, angle: 0, strokeWidth: 0 },
+          { type: 'textbox', left: 200, top: 480, width: 150, height: 42, scaleX: 1, scaleY: 1, angle: 0, text: 'Conference 104' },
+          { type: 'image', src: 'data:image/png;base64,iVBORw0KGgo=', pdfAnnotationType: 'Stamp', left: 110, top: 520, width: 130, height: 38, scaleX: 1, scaleY: 1, angle: 0, data: { insertedImage: true, signature: true } },
+        ],
+      },
       2: { objects: [{ type: 'rect', left: 5, top: 5, width: 10, height: 10, angle: 0, strokeWidth: 0 }] },
     },
     surveyMarkers: { m1: { pageNumber: 1, bounds: { x: 10, y: 20, width: 30, height: 40 } } },
@@ -70,27 +192,41 @@ test('four turns bring every mark home; marks on other pages stay put', () => {
     s = turnPageMarks(s, 1, 90, size);
     size = { width: size.height, height: size.width };
   }
-  const r = s.annotationsByPage[1].objects[0];
-  close(r.left, 40, 'left'); close(r.top, 60, 'top'); close(r.angle, 0, 'angle');
+  const [r, tb, sig] = s.annotationsByPage[1].objects;
+  close(r.left, 40, 'rect left'); close(r.top, 60, 'rect top'); close(r.angle, 0, 'rect angle');
+  close(tb.left, 200, 'textbox left'); close(tb.top, 480, 'textbox top'); close(tb.angle, 0, 'textbox angle');
+  close(sig.left, 110, 'sig left'); close(sig.top, 520, 'sig top'); close(sig.angle, 0, 'sig angle');
   assert.deepEqual(s.annotationsByPage[2], state.annotationsByPage[2]);
   const m = s.surveyMarkers.m1.bounds;
   close(m.x, 10, 'marker x'); close(m.y, 20, 'marker y');
   s.spaces[0].assignedPages[0].regions[0].coordinates.forEach((v, i) => close(v, state.spaces[0].assignedPages[0].regions[0].coordinates[i], `region ${i}`));
 });
 
-test('the page step turns marks and its Undo turns them back', () => {
+test('the page step turns marks (including text boxes and signatures) and its Undo turns them back', () => {
   const state = {
-    annotationsByPage: { 1: { objects: [{ type: 'rect', left: 40, top: 60, width: 100, height: 50, angle: 0, strokeWidth: 0 }] } },
+    annotationsByPage: {
+      1: {
+        objects: [
+          { type: 'rect', left: 40, top: 60, width: 100, height: 50, angle: 0, strokeWidth: 0 },
+          { type: 'textbox', left: 180, top: 440, width: 140, height: 40, scaleX: 1, scaleY: 1, angle: 0, text: 'Room 104' },
+          { type: 'image', src: 'data:image/png;base64,iVBORw0KGgo=', pdfAnnotationType: 'Stamp', left: 90, top: 510, width: 120, height: 36, scaleX: 1, scaleY: 1, angle: 0, data: { insertedImage: true, signature: true } },
+        ],
+      },
+    },
     surveyMarkers: {}, annotations: {}, pageNames: {}, pageTransformations: {}, bookmarks: [], spaces: [],
   };
   const op = { type: 'rotate', page: 1, delta: 90, pageSize: { width: W, height: H } };
   const turned = transformPageState(state, op);
-  close(turned.annotationsByPage[1].objects[0].angle, 90, 'turned');
+  close(turned.annotationsByPage[1].objects[0].angle, 90, 'rect turned');
+  close(turned.annotationsByPage[1].objects[1].angle, 90, 'textbox turned');
+  close(turned.annotationsByPage[1].objects[2].angle, 90, 'signature turned');
   const { stateOperation } = inversePageOperation(op, { stateBefore: state, pageTransformBefore: null });
   assert.deepEqual(stateOperation.pageSize, { width: H, height: W });
   const back = transformPageState(turned, stateOperation);
-  const r = back.annotationsByPage[1].objects[0];
-  close(r.left, 40, 'left'); close(r.top, 60, 'top'); close(r.angle, 0, 'angle');
+  const [r, tb, sig] = back.annotationsByPage[1].objects;
+  close(r.left, 40, 'rect left'); close(r.top, 60, 'rect top'); close(r.angle, 0, 'rect angle');
+  close(tb.left, 180, 'tb left'); close(tb.top, 440, 'tb top'); close(tb.angle, 0, 'tb angle');
+  close(sig.left, 90, 'sig left'); close(sig.top, 510, 'sig top'); close(sig.angle, 0, 'sig angle');
 });
 
 test('without a page size the step leaves marks alone (older recorded steps)', () => {
