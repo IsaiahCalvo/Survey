@@ -239,7 +239,10 @@ test('Muse audit: no leaked ${...} templates, honest Suite math & 100GB storage,
 
   const kvPricing = read('pricing/index.html');
   assert.ok(kvPricing.includes('7-day free trial'), 'pricing FAQ renders real trial days');
-  assert.ok(kvPricing.includes('100GB per user'), 'Suite storage is at least Walkthru Pro 100GB');
+  assert.ok(kvPricing.includes('100GB across all three apps'), 'Suite storage is at least Walkthru Pro 100GB');
+  // The suite is one flat price (checkout sends quantity 1). Only Enterprise is per user.
+  assert.ok(kvPricing.includes('One flat price, not per user'), 'suite card says it is flat');
+  assert.equal((kvPricing.match(/per user/g) || []).length, (kvPricing.match(/not per user/g) || []).length + (kvPricing.match(/Enterprise is \$35 per user|per user \/ month/g) || []).length, 'only Enterprise is priced per user');
   assert.match(kvPricing, /Plot accounts are coming soon/i);
   assert.match(kvPricing, /Single sign-on \(SSO, coming soon\)/i);
 
@@ -256,7 +259,7 @@ test('Muse audit: yearly toggle updates pricing compare table and /buy radio lab
   assert.ok(table.includes('data-monthly="$24" data-yearly="$240"'));
 
   const buyHtml = read('buy/index.html');
-  assert.ok(buyHtml.includes('data-monthly="$24 / user / mo" data-yearly="$240 / user / yr"'));
+  assert.ok(buyHtml.includes('data-monthly="$24 / mo" data-yearly="$240 / yr"'));
   assert.ok(buyHtml.includes('data-monthly="$12 / mo" data-yearly="$120 / yr"'));
 });
 
@@ -286,4 +289,17 @@ test('Muse audit: accessible focus-visible ring, opaque mobile header/subnav, un
   for (const block of urlBlocks) {
     assert.match(block, /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/, `missing <lastmod> in ${block}`);
   }
+});
+
+test('kalvoe.com pages load their font from kalvoe.com, not a second host', () => {
+  const kv = path.join(root, 'public', 'kal-voe');
+  const pricing = fs.readFileSync(path.join(kv, 'pricing', 'index.html'), 'utf8');
+  // A render-blocking stylesheet on fonts.googleapis.com held the first paint
+  // until two extra connections opened, so the page showed blank for a moment.
+  assert.ok(!pricing.includes('fonts.googleapis.com'), 'no Google Fonts stylesheet');
+  assert.ok(pricing.includes('<link rel="preload" href="/kal-voe/static/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />'));
+  const css = fs.readFileSync(path.join(kv, 'static', 'suite.css'), 'utf8');
+  assert.match(css, /@font-face\{font-family:"Figtree"[^}]*url\(\/kal-voe\/static\/figtree-latin\.woff2\)/);
+  const font = fs.readFileSync(path.join(kv, 'static', 'figtree-latin.woff2'));
+  assert.equal(font.subarray(0, 4).toString('latin1'), 'wOF2');
 });

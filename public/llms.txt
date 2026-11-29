@@ -8,7 +8,7 @@ Pricing:
 - No sign-up ($0): mark up a PDF with Continue without an account, plus 58 free browser PDF tools (files never leave the device).
 - Free account ($0/mo): 1 project, 5 documents, 100MB, every markup tool free.
 - Pro, any one app: Survey or Walkthru, $12/mo or $120/yr (2 months free), with a 7-day free trial. Survey Pro adds unlimited projects and documents, 10GB storage, site surveys with data export, spaces and regions, templates, live editing together, OneDrive. Plot is free while in early access.
-- Kal Voe Suite ($24/user/mo or $240/user/yr, 7-day free trial): all 3 apps bundled (Walkthru + Plot + Survey), 100GB per user, direct job handoffs from site walk to shop drawings to field survey. Walkthru Pro ($12/mo) + Survey Pro ($12/mo) = $24/mo today while Plot is free in early access; Suite locks in Plot Pro when paid plans launch (saving $12/mo vs $36/mo).
+- Kal Voe Suite ($24/mo or $240/yr flat, not per user, 7-day free trial): all 3 apps bundled (Walkthru + Plot + Survey), 100GB storage, direct job handoffs from site walk to shop drawings to field survey. Walkthru Pro ($12/mo) + Survey Pro ($12/mo) = $24/mo today while Plot is free in early access; Suite locks in Plot Pro when paid plans launch (saving $12/mo vs $36/mo).
 - Enterprise ($35/user/mo, contact us): everything in Kal Voe Suite for every seat, seat management, 1TB shared team storage, audit log, priority support, custom templates and export layouts, company single sign-on (SSO, coming soon).
 
 ## Pages
