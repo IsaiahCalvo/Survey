@@ -3,7 +3,7 @@
 // sites can never show different prices.
 //
 // Approved 2026-11-28: any one app $12 a month or $120 a year, the Kal Voe
-// Suite $24 per user a month or $240 a year, Enterprise $35 per user a month
+// Suite $24 a month or $240 a year flat (not per user), Enterprise $35 per user a month
 // (contact us only, KAL-414). Yearly is two months free. Checkout gives a
 // 7-day free trial.
 

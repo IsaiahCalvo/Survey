@@ -61,7 +61,7 @@ export const APPS = {
     ...APP_PRICES.survey,
   },
 };
-export const SUITE = { name: 'Kal Voe Suite', ...SUITE_PRICE, storage: '100GB per user' };
+export const SUITE = { name: 'Kal Voe Suite', ...SUITE_PRICE, storage: '100GB' };
 export const ENTERPRISE = { name: 'Enterprise', ...ENTERPRISE_PRICE };
 const ORDER = ['walkthru', 'plot', 'survey'];
 const separateMonthly = SEPARATE_MONTHLY; // 36
@@ -148,9 +148,7 @@ function page({ path, title, desc, body, current, schema = [], config }) {
 <meta property="og:url" content="${url}" />
 <meta property="og:image" content="${SITE}${S}og.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap" />
+<link rel="preload" href="${S}figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="${CSS_URL}" />
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>
 ${config ? `<script type="application/json" id="kv-config">${JSON.stringify(config)}</script>\n` : ''}<script src="${JS_URL}" defer></script>
@@ -178,8 +176,8 @@ function suitePlan() {
     <div class="apps">${ORDER.map((k) => appIcon(k, 44, APPS[k].name)).join('')}</div>
     <h3>${SUITE.name}</h3>
     <p class="lede" style="font-size:17px">All three apps under one subscription. Walk the site in Walkthru, draw it in Plot, verify it in Survey, and pass the job along without retyping it.</p>
-    <div class="amt"><strong data-monthly="${money(SUITE.monthly)}" data-yearly="${money(SUITE.yearly)}">${money(SUITE.monthly)}</strong><span data-monthly="per user / month" data-yearly="per user / year">per user / month</span></div>
-    <p class="sub" data-monthly="Or ${money(SUITE.yearly)} per user a year, which saves ${money(SUITE_YEAR_SAVE)}. ${TRIAL}." data-yearly="${money(SUITE.yearly / 12)} per user a month, billed yearly. Saves ${money(SUITE_YEAR_SAVE)}. ${TRIAL}.">Or ${money(SUITE.yearly)} per user a year, which saves ${money(SUITE_YEAR_SAVE)}. ${TRIAL}.</p>
+    <div class="amt"><strong data-monthly="${money(SUITE.monthly)}" data-yearly="${money(SUITE.yearly)}">${money(SUITE.monthly)}</strong><span data-monthly="/ month" data-yearly="/ year">/ month</span></div>
+    <p class="sub" data-monthly="One flat price, not per user. Or ${money(SUITE.yearly)} a year, which saves ${money(SUITE_YEAR_SAVE)}. ${TRIAL}." data-yearly="One flat price, not per user. ${money(SUITE.yearly / 12)} a month, billed yearly. Saves ${money(SUITE_YEAR_SAVE)}. ${TRIAL}.">One flat price, not per user. Or ${money(SUITE.yearly)} a year, which saves ${money(SUITE_YEAR_SAVE)}. ${TRIAL}.</p>
     <a class="btn primary lg" ${buyHref('suite')}>Get the suite</a>
   </div>
   <div>
@@ -314,7 +312,7 @@ function home() {
 
 <section class="band"><div class="wrap cta-band">
   <h2>Run the whole job in one suite</h2>
-  <p class="lede" style="margin:0 auto">Get Walkthru, Plot and Survey for ${money(SUITE.monthly)} per user a month.</p>
+  <p class="lede" style="margin:0 auto">Get Walkthru, Plot and Survey for ${money(SUITE.monthly)} a month.</p>
   <div class="ctas"><a class="btn primary lg" href="/buy?app=suite">Get the suite</a><a class="btn ghost lg" href="/pricing">See pricing</a></div>
 </div></section>`;
   return page({
@@ -352,7 +350,7 @@ const APP_PAGES = {
       ['Does it work on a phone?', 'Yes. Walkthru is made for walking a site on a phone or tablet, and you can pick the walk up on a computer later.'],
       ['Can the customer see the walk?', 'Only if you share it. You can invite teammates or the customer with a link.'],
       ['Is Walkthru free?', 'Yes. You can open a PDF and mark it up with no account. A free account adds walkthroughs, up to 2 active at a time, with 60 cloud transcription minutes a month.'],
-      ['How much does it cost?', `Walkthru Pro is ${money(APPS.walkthru.monthly)} a month or ${money(APPS.walkthru.yearly)} a year on its own, with a ${TRIAL}, or included in the Kal Voe Suite for ${money(SUITE.monthly)} per user a month.`],
+      ['How much does it cost?', `Walkthru Pro is ${money(APPS.walkthru.monthly)} a month or ${money(APPS.walkthru.yearly)} a year on its own, with a ${TRIAL}, or included in the Kal Voe Suite for ${money(SUITE.monthly)} a month.`],
     ],
   },
   plot: {
@@ -380,7 +378,7 @@ const APP_PAGES = {
       ['What can I export?', 'Issued PDF sets with title blocks, and device schedules and a bill of materials as Excel spreadsheets.'],
       ['Does it handle more than one floor?', 'Yes. Devices are organized by floor, and the riser diagram shows how the floors connect.'],
       ['Is Plot free?', 'Yes, while Plot is in early access. It runs in your browser with no account, and your projects are saved on your device as .plt files.'],
-      ['How much does it cost?', `Plot is free in full while it is in early access, and it is included in the Kal Voe Suite for ${money(SUITE.monthly)} per user a month. Plot accounts are coming soon.`],
+      ['How much does it cost?', `Plot is free in full while it is in early access, and it is included in the Kal Voe Suite for ${money(SUITE.monthly)} a month. Plot accounts are coming soon.`],
     ],
   },
   survey: {
@@ -407,7 +405,7 @@ const APP_PAGES = {
       ['Is Survey free?', `Yes. Open a PDF from your device and mark it up with no account, or sign up free for one project, five documents and every markup tool. Survey Pro is ${money(APPS.survey.monthly)} a month or ${money(APPS.survey.yearly)} a year.`],
       ['Do I need Walkthru or Plot?', 'No. Survey works on any PDF drawing. In the Kal Voe Suite, it also takes drawings from Plot and sends as-built notes back.'],
       ['What does the export look like?', 'Site surveys export as Excel (.xlsx) spreadsheets that open in Excel, Google Sheets, Numbers or LibreOffice.'],
-      ['How much does it cost?', `Survey Pro is ${money(APPS.survey.monthly)} a month or ${money(APPS.survey.yearly)} a year on its own, with a ${TRIAL}, or included in the Kal Voe Suite for ${money(SUITE.monthly)} per user a month.`],
+      ['How much does it cost?', `Survey Pro is ${money(APPS.survey.monthly)} a month or ${money(APPS.survey.yearly)} a year on its own, with a ${TRIAL}, or included in the Kal Voe Suite for ${money(SUITE.monthly)} a month.`],
     ],
   },
 };
@@ -461,8 +459,8 @@ function appPage(k) {
   ${cycleToggle()}
   <div class="plans other-row">${appPlan(k)}
     <article class="plan"><header>${appIcon('kalvoe', 40)}<div><b>${SUITE.name}</b><small>${a.name}, ${others.map((x) => APPS[x].name).join(' and ')}</small></div></header>
-    <div class="amt"><strong data-monthly="${money(SUITE.monthly)}" data-yearly="${money(SUITE.yearly)}">${money(SUITE.monthly)}</strong><span data-monthly="per user / month" data-yearly="per user / year">per user / month</span></div>
-    <p class="sub" data-monthly="All three apps on one subscription. Or ${money(SUITE.yearly)} per user a year (saves ${money(SUITE_YEAR_SAVE)}). Locks in Plot Pro when paid plans launch." data-yearly="${money(SUITE.yearly / 12)} per user a month, billed yearly (saves ${money(SUITE_YEAR_SAVE)}). Locks in Plot Pro when paid plans launch.">All three apps on one subscription. Or ${money(SUITE.yearly)} per user a year (saves ${money(SUITE_YEAR_SAVE)}). Locks in Plot Pro when paid plans launch.</p>
+    <div class="amt"><strong data-monthly="${money(SUITE.monthly)}" data-yearly="${money(SUITE.yearly)}">${money(SUITE.monthly)}</strong><span data-monthly="/ month" data-yearly="/ year">/ month</span></div>
+    <p class="sub" data-monthly="All three apps for one flat price, not per user. Or ${money(SUITE.yearly)} a year (saves ${money(SUITE_YEAR_SAVE)}). Locks in Plot Pro when paid plans launch." data-yearly="${money(SUITE.yearly / 12)} a month, billed yearly (saves ${money(SUITE_YEAR_SAVE)}). Locks in Plot Pro when paid plans launch.">All three apps for one flat price, not per user. Or ${money(SUITE.yearly)} a year (saves ${money(SUITE_YEAR_SAVE)}). Locks in Plot Pro when paid plans launch.</p>
     <ul>${li(['Everything in ' + a.name, ...others.map((x) => APPS[x].name + ' included'), 'Hand jobs between the apps', `${SUITE.storage} across all three apps`])}</ul>
     <a class="btn primary" ${buyHref('suite')}>Get the suite</a></article>
   </div>
@@ -495,10 +493,10 @@ const PRICING_FAQ = [
   ['Can I try the apps before I pay?', `Yes. Each app can be used free with no sign-up, then with a free account (Plot needs no account while in early access). You pay only when you want Pro or the suite, and checkout starts with a ${TRIAL}.`],
   ['Can I buy just one app?', `Yes. Walkthru and Survey are each ${money(APPS.survey.monthly)} a month or ${money(APPS.survey.yearly)} a year on their own. Plot is free while it is in early access. You can add the others later, or move to the suite.`],
   ['What does the suite include?', `All three apps under one subscription, one Kal Voe account for Walkthru and Survey (Plot accounts are coming soon), ${SUITE.storage} of storage across all three apps, and hand-offs from Walkthru to Plot to Survey.`],
-  ['How much does the suite save?', `Today, Walkthru Pro (${money(APPS.walkthru.monthly)}/mo) and Survey Pro (${money(APPS.survey.monthly)}/mo) add up to ${money(APPS.walkthru.monthly + APPS.survey.monthly)}/mo while Plot is free in early access. The suite bundles Walkthru, Plot and Survey under one subscription for ${money(SUITE.monthly)} per user a month (${money(SUITE.yearly)} a year, saving ${money(SUITE_YEAR_SAVE)} on yearly billing) and locks in Plot Pro when Plot paid plans launch — saving ${money(suiteSaveMonthly)}/mo against ${money(separateMonthly)}/mo (${money(SUITE_SAVE_YEARLY)}/yr against ${money(SEPARATE_YEARLY)}/yr).`],
+  ['How much does the suite save?', `Today, Walkthru Pro (${money(APPS.walkthru.monthly)}/mo) and Survey Pro (${money(APPS.survey.monthly)}/mo) add up to ${money(APPS.walkthru.monthly + APPS.survey.monthly)}/mo while Plot is free in early access. The suite bundles Walkthru, Plot and Survey under one subscription for ${money(SUITE.monthly)} a month (${money(SUITE.yearly)} a year, saving ${money(SUITE_YEAR_SAVE)} on yearly billing) and locks in Plot Pro when Plot paid plans launch — saving ${money(suiteSaveMonthly)}/mo against ${money(separateMonthly)}/mo (${money(SUITE_SAVE_YEARLY)}/yr against ${money(SEPARATE_YEARLY)}/yr).`],
   ['Is there a free plan?', 'Yes, in every app. Use it with no sign-up first, then make a free account. Survey’s free account has one project, five documents and every markup tool. No card needed.'],
-  ['Is there a yearly plan?', `Yes. Every paid plan can be billed yearly, which gives you two months free: ${money(APPS.survey.yearly)} a year for one app, or ${money(SUITE.yearly)} per user a year for the suite.`],
-  ['How do I buy for a larger team?', 'The suite is priced per user. For seat management, an audit log, 1TB shared team storage and single sign-on (SSO, coming soon), ask us about Enterprise.'],
+  ['Is there a yearly plan?', `Yes. Every paid plan can be billed yearly, which gives you two months free: ${money(APPS.survey.yearly)} a year for one app, or ${money(SUITE.yearly)} a year for the suite.`],
+  ['How do I buy for a larger team?', 'The suite is one flat price, not per user. For seat management, an audit log, 1TB shared team storage and single sign-on (SSO, coming soon), ask us about Enterprise.'],
 ];
 
 function pricing() {
@@ -515,7 +513,7 @@ function pricing() {
   const table = `<div class="table-scroll"><table class="compare"><thead><tr><th scope="col">What you get</th>${ORDER.map((k) => `<th scope="col">${appIcon(k, 28)}${APPS[k].name}</th>`).join('')}<th scope="col">${appIcon('kalvoe', 28)}Suite</th></tr></thead><tbody>
   ${rows.map(([label, need]) => `<tr><th scope="row" style="font-weight:500">${label}</th>${[...ORDER, 'suite'].map((c) => cell(c, need)).join('')}</tr>`).join('')}
   <tr><th scope="row" style="font-weight:500">Storage</th>${[...ORDER, 'suite'].map((c) => `<td>${storageCells[c]}</td>`).join('')}</tr>
-  <tr><th scope="row" style="font-weight:500" data-monthly="Price per month" data-yearly="Price per year">Price per month</th>${ORDER.map((k) => `<td>${APPS[k].checkout ? `<b data-monthly="${money(APPS[k].monthly)}" data-yearly="${money(APPS[k].yearly)}">${money(APPS[k].monthly)}</b>` : '<b>Free</b> for now'}</td>`).join('')}<td><b data-monthly="${money(SUITE.monthly)}" data-yearly="${money(SUITE.yearly)}">${money(SUITE.monthly)}</b> per user</td></tr>
+  <tr><th scope="row" style="font-weight:500" data-monthly="Price per month" data-yearly="Price per year">Price per month</th>${ORDER.map((k) => `<td>${APPS[k].checkout ? `<b data-monthly="${money(APPS[k].monthly)}" data-yearly="${money(APPS[k].yearly)}">${money(APPS[k].monthly)}</b>` : '<b>Free</b> for now'}</td>`).join('')}<td><b data-monthly="${money(SUITE.monthly)}" data-yearly="${money(SUITE.yearly)}">${money(SUITE.monthly)}</b> flat</td></tr>
   </tbody></table></div>`;
   const body = `<section class="hero center" style="padding-bottom:24px"><div class="wrap">
   <h1>Pricing</h1>
@@ -542,7 +540,7 @@ function pricing() {
   return page({
     path: '/pricing', current: '/pricing',
     title: 'Pricing: Kal Voe Suite, Walkthru, Plot and Survey',
-    desc: `Try Walkthru, Plot and Survey free with no sign-up. Walkthru Pro and Survey Pro are ${money(APPS.survey.monthly)} a month each, Plot is free in early access, and the Kal Voe Suite is ${money(SUITE.monthly)} per user a month.`,
+    desc: `Try Walkthru, Plot and Survey free with no sign-up. Walkthru Pro and Survey Pro are ${money(APPS.survey.monthly)} a month each, Plot is free in early access, and the Kal Voe Suite is ${money(SUITE.monthly)} a month.`,
     body,
     schema: [{ '@type': 'FAQPage', mainEntity: PRICING_FAQ.map(([q, ans]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: ans } })) }],
   });
@@ -550,7 +548,7 @@ function pricing() {
 
 // ---------- Buy ----------
 export const BUY_PRODUCTS = {
-  suite: { name: SUITE.name, monthly: SUITE.monthly, yearly: SUITE.yearly, perSeat: true, saveYear: SUITE_YEAR_SAVE, note: `All three apps, priced per user. ${TRIAL} at checkout.`, checkout: true, soon: true, fallback: MAIL, fallbackLabel: 'Email us to get it', fallbackHow: 'Checkout for the suite opens soon. Email us and we’ll set it up for you. Survey Pro can be bought now.' },
+  suite: { name: SUITE.name, monthly: SUITE.monthly, yearly: SUITE.yearly, perSeat: false, saveYear: SUITE_YEAR_SAVE, note: `All three apps for one flat price. ${TRIAL} at checkout.`, checkout: true, soon: true, fallback: MAIL, fallbackLabel: 'Email us to get it', fallbackHow: 'Checkout for the suite opens soon. Email us and we’ll set it up for you. Survey Pro can be bought now.' },
   walkthru: { name: 'Walkthru Pro', monthly: APPS.walkthru.monthly, yearly: APPS.walkthru.yearly, saveYear: appYearSave('walkthru'), note: `${TRIAL} at checkout.`, checkout: true, soon: true, fallback: MAIL, fallbackLabel: 'Email us to get it', fallbackHow: 'Checkout for Walkthru Pro opens soon. Email us and we’ll set it up for you. Survey Pro can be bought now.' },
   plot: { name: 'Plot', free: true, fallback: APPS.plot.url, fallbackLabel: 'Open Plot, free', fallbackHow: 'Plot is free while in early access, so there is nothing to buy. It is also part of the Kal Voe Suite.' },
   survey: { name: 'Survey Pro', monthly: APPS.survey.monthly, yearly: APPS.survey.yearly, saveYear: appYearSave('survey'), note: `${TRIAL} at checkout.`, checkout: true },
