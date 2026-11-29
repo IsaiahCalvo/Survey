@@ -4,10 +4,16 @@
 // well" - and the same for the highlighter; shapes get two, Border opacity
 // and Fill opacity (Bluebeam has both).
 //
+// Lines and arrows get one Opacity pill too (owner 2026-11-29: "lines and
+// arrows have no opacity pill in either app"), writing the stroke opacity.
+//
 // Pure helpers, so the rules are unit tested (tests/suiteOpacity.test.mjs).
 // The pills write the very same values the colour picker's opacity slider
 // writes (strokeOpacity / fillOpacity, 0-100), so the slider and the pill can
 // never disagree.
+
+import { markToolForAnnotation } from './markToolGroup.js';
+import { getMeasureKind } from './measure/measureScale.js';
 
 /** The menu's quick picks, the same in Walkthru and Survey (percent). */
 export const OPACITY_PRESETS = Object.freeze([100, 75, 50, 25, 10]);
@@ -76,13 +82,44 @@ const isVisiblePaint = (value) => {
 };
 
 const SHAPE_TOOLS = new Set(['rect', 'ellipse', 'polygon']);
+/** The Line and Arrow tools: one Opacity pill, the stroke's. */
+const LINE_TOOLS = new Set(['line', 'arrow']);
+
+/**
+ * A picked page mark that is a plain line or arrow: not a polyline (a picked
+ * polyline reports the Line tool's bar too) and not a measurement (a Measure
+ * rides the Line tool). An older arrow saved as a group counts as an arrow.
+ */
+export function isPlainLineMark(mark) {
+  if (!mark || getMeasureKind(mark)) return false;
+  const tool = markToolForAnnotation(mark);
+  if (tool === 'arrow') return true;
+  return tool === 'line' && String(mark.type || '').toLowerCase() === 'line';
+}
+
+/**
+ * `api.suiteLinePick`: null when no mark is picked for the bar (the armed
+ * tool's own settings show), else whether every picked mark is a plain line
+ * or arrow. A picked callout is never one.
+ * @param {{ picking: boolean, marks?: object[]|null, callouts?: number }} pick
+ */
+export function suiteLinePick({ picking, marks = null, callouts = 0 } = {}) {
+  if (!picking) return null;
+  if (callouts > 0) return false;
+  if (!Array.isArray(marks) || marks.length === 0) return null;
+  return marks.every(isPlainLineMark);
+}
 
 /**
  * Which opacity pills the formatting row shows, right after the width pill,
  * for the armed tool or the picked mark(s) (`api` is the bottom tool bar
- * API). Pen and highlighter: one Opacity pill. Rectangle, ellipse, polygon
- * (clouds included): Border opacity, then Fill opacity once the shape has a
- * fill colour. Nothing else gets one.
+ * API). Pen and highlighter: one Opacity pill. Line and arrow: one Opacity
+ * pill - for picked marks only when every one is a plain line or arrow
+ * (`api.suiteLinePick`: true / false while marks are picked, null when the
+ * armed tool's own settings show), and not while a Measure is armed on the
+ * Line tool.
+ * Rectangle, ellipse, polygon (clouds included): Border opacity, then Fill
+ * opacity once the shape has a fill colour. Nothing else gets one.
  *
  * `quickColours` is the 'tool-quick-colours' flag: without it the armed
  * highlighter draws one fixed amber whatever opacity is set, so it gets no
@@ -109,6 +146,12 @@ export function suiteOpacityPills(api, { quickColours = true } = {}) {
     // stroke reports contextTool 'pen' and always restyles.
     if (tool === 'highlighter' && api.activeTool === 'highlighter' && !quickColours) return [];
     return [stroke('opacity')];
+  }
+  if (LINE_TOOLS.has(tool)) {
+    if (caps && caps.stroke === false) return [];
+    if (api.suiteLinePick != null) return api.suiteLinePick ? [stroke('opacity')] : [];
+    // The armed Line tool also carries Length (and the other line measures).
+    return api.measureMode ? [] : [stroke('opacity')];
   }
   if (!SHAPE_TOOLS.has(tool)) return [];
   const pills = [];
