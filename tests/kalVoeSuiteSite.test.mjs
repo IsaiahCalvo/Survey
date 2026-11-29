@@ -76,6 +76,7 @@ test('Each app page shows the free tiers, then sells that app alone and in the s
   for (const id of ['suite', 'walkthru', 'survey']) {
     const product = config.products[id];
     assert.equal(product.checkout, true, `${id} has real checkout`);
+    assert.ok(!product.soon, `${id} checkout is open`);
     assert.ok(product.monthly > 0 && product.yearly > 0, `${id} has monthly and yearly prices`);
   }
   assert.ok(config.products.plot.free && config.products.plot.fallback, 'plot opens the app for free');
