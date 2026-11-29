@@ -141,6 +141,7 @@ import LaserPointerLayer from './components/LaserPointerLayer.jsx';
 import RulerLayer from './components/RulerLayer.jsx';
 import { toggleRuler, useRulerOn } from './utils/ruler.js';
 import { arrangeDrawTools, rulerGroup } from './utils/suiteToolGroups.js';
+import { suiteLinePick } from './utils/suiteOpacity.js';
 import { planMeasureGroupArm, planSetupCancel, shouldCloseToolRow, toolRowHoldEnds } from './utils/toolSetupStep.js';
 import { deviceCanHover, isTextSelectionCaptureTool, markTakesPanTextHover, shouldMountPanTextLayer } from './utils/panTextSelect.js';
 import { copyTextSelection } from './utils/textSelectionQuickMenu.js';
@@ -28578,6 +28579,16 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // disagree on - the bar shows those as mixed (no colour ringed, a dash
       // in Width, "Mixed" in the style menus) until the user sets them.
       selectionCapabilities,
+      // Nightly 'suite-match': whether the picked marks are all plain lines
+      // or arrows (their Opacity pill); null when nothing is picked for the
+      // bar (utils/suiteOpacity.js suiteLinePick).
+      suiteLinePick: suiteMatchOn
+        ? suiteLinePick({
+          picking: pickBarTool === 'select',
+          marks: groupSummary ? (restyleGroup?.annotations || null) : (selectedToolbarCallout ? null : (selectedAnnot ? [selectedAnnot] : null)),
+          callouts: groupSummary ? (restyleGroup?.calloutIds?.length || 0) : (selectedToolbarCallout ? 1 : 0),
+        })
+        : null,
       // One picked polyline: whether it is curved (the Curve switch, Nightly).
       selectedPolyline: !groupSummary && selectedType === 'polyline' ? { curved: polySplineStep(selectedAnnot) > 0 } : null,
       // One picked measurement (Nightly 'measure-edit'): the mark, its id and
@@ -28805,6 +28816,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     selectedCalloutIds,
     selectedToolbarCallout,
     restyleGroup,
+    suiteMatchOn,
     activeCategoryDropdown,
     lastDrawTool,
     lastShapeTool,

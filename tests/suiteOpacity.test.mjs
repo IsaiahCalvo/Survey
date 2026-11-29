@@ -127,7 +127,8 @@ test('shapes get Border opacity, then Fill opacity only once they have a fill', 
 });
 
 test('nothing else gets an opacity pill', () => {
-  for (const contextTool of ['line', 'arrow', 'polyline', 'text', 'callout', 'counter', 'tape', 'text-markup', 'note', 'select']) {
+  // Lines and arrows have their own pill (tests/suiteLineOpacity.test.mjs).
+  for (const contextTool of ['polyline', 'text', 'callout', 'counter', 'tape', 'text-markup', 'note', 'select']) {
     assert.deepEqual(suiteOpacityPills(api({ contextTool })), [], contextTool);
   }
   assert.deepEqual(suiteOpacityPills(api({ activeTool: 'eraser', contextTool: 'eraser' })), []);
