@@ -30,8 +30,11 @@ test('the panel opened last stays, the other gives way', () => {
   // Nothing to do when they fit or the left panel is closed.
   assert.equal(resolveNarrowPanelYield({ viewportWidth: 1024, room: SURVEY_OPEN, leftOpen: true, leftJustOpened: true }), null);
   assert.equal(resolveNarrowPanelYield({ viewportWidth: 820, room: SURVEY_OPEN, leftOpen: false }), null);
-  // Only the bare rail on the right and still too narrow: the left one closes.
-  assert.equal(resolveNarrowPanelYield({ viewportWidth: 600, room: RAIL_ONLY, leftOpen: true, leftJustOpened: true }), 'left');
+  // Only the bare rail on the right on a narrow desktop window (< 696px):
+  // there is no competing right panel, so the left panel stays open (#1860).
+  assert.equal(resolveNarrowPanelYield({ viewportWidth: 600, room: RAIL_ONLY, leftOpen: true, leftJustOpened: true }), null);
+  assert.equal(resolveNarrowPanelYield({ viewportWidth: 505, room: RAIL_ONLY, leftOpen: true, leftJustOpened: true }), null);
+  assert.equal(resolveNarrowPanelYield({ viewportWidth: 505, room: RAIL_ONLY, leftOpen: true, leftJustOpened: false }), null);
 });
 
 test('right panel yield requests reach subscribers until they unsubscribe', () => {

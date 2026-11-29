@@ -209,6 +209,7 @@ import {
   isAnnotationVisibleInContext,
   isAnnotationVisibleInSurveyMode,
   isAnnotationVisibleByPageControl,
+  isSurveyVisibilityContext,
   shouldStampActiveRegionId
 } from '../utils/annotationVisibilityRules';
 // Diagnostic: record every SVG callout's source data + DOM rects so Save Log
@@ -730,7 +731,7 @@ const SVGAnnotationLayerBody = memo(({
   pendingSurveyMarkerSelection,
   onPendingSurveyMarkerSelectionConsumed,
   // Filtering props
-  selectedModuleId,
+  selectedModuleId: rawSelectedModuleId,
   showSurveyPanel,
   selectedSpaceId,
   activeSpaceId,
@@ -979,6 +980,10 @@ const SVGAnnotationLayerBody = memo(({
 }) => {
   // The app's one shared tooltip (components/Tooltip.jsx), never a native title=.
   const layerTip = useTooltip();
+  // Never stamp a stale moduleId on newly drawn marks when Survey mode is off (#1858).
+  const selectedModuleId = isSurveyVisibilityContext({ showSurveyPanel, selectedModuleId: rawSelectedModuleId })
+    ? rawSelectedModuleId
+    : null;
   // Highlighter ink: one fixed amber, unless per-tool quick colours are on
   // (Nightly 'tool-quick-colours'): then the highlighter draws its own picked
   // colour, see-through (R3-Z: its Yellow / Green / Pink discs did nothing).
@@ -4976,6 +4981,10 @@ const SVGAnnotationLayerBody = memo(({
     width,
     height,
   ]);
+
+  const visibleAnnotationIndices = useMemo(() => new Set(
+    Array.isArray(filteredAnnotations) ? filteredAnnotations.map((entry) => entry.index) : [],
+  ), [filteredAnnotations]);
 
   useLayoutEffect(() => {
     renderedAnnotationEntriesRef.current = Array.isArray(filteredAnnotations)
@@ -9460,6 +9469,7 @@ const SVGAnnotationLayerBody = memo(({
         const obj = visualTransform?.previewObjects?.[selectedIndex]
           || annotations?.objects?.[selectedIndex];
         if (!obj) return null;
+        if (!visualTransform?.previewObjects?.[selectedIndex] && !visibleAnnotationIndices.has(selectedIndex)) return null;
         // During edit: FabricEditCanvas provides its own handles. For border-flush types
         // (rect, text) there's no dashed bbox to preserve, so hide the overlay entirely.
         // For non-border-flush types (circle, ellipse, triangle), keep the dashed bbox

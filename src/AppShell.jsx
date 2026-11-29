@@ -2190,8 +2190,10 @@ export default function App({ devPreviewReturnTab = null }) {
     tabs,
     activeTabId,
     onRestore: handleTabSessionRestore,
-    // The phone has no tab strip; it opens on Home as before.
-    enabled: !isNarrowShell,
+    // Keep the active drawing across reloads at phone width too (#1723);
+    // tapping Back sets activeTabId to HOME_TAB_ID (saving active: null), so
+    // reloading from Projects stays on Projects and leaving phone mode stays clean.
+    enabled: true,
   });
   // Bring the restored front tab up - unless the person already moved on.
   useEffect(() => {
@@ -2843,7 +2845,7 @@ export default function App({ devPreviewReturnTab = null }) {
   useLoadoutTransition(loadoutSlotEl, loadoutGhostLayerEl, chromeMotion);
   // KAL-667: tools that do not fit before the right-hand buttons wait in a
   // More menu at the end of the loadout (utils/loadoutOverflow.js).
-  const loadoutOverflow = useLoadoutOverflow(loadoutSlotEl, Boolean(isViewerVisible && !isMobileViewer && !isNarrowShell));
+  const loadoutOverflow = useLoadoutOverflow(loadoutSlotEl, Boolean(isViewerVisible && !isMobileViewer && !isNarrowShell && !toolbarPlan.wrapped));
   // RULED 2026-09-28 owner: one motion for row 2 (in-place crossfade), row 3
   // drops down. Row 2 no longer shares the tool bar's morph / grow / shrink:
   // when its set of controls changes the WHOLE row crossfades in place (old
@@ -3424,7 +3426,7 @@ export default function App({ devPreviewReturnTab = null }) {
           onConfirm={stableRenameTabConfirm}
         />
       </div>
-      <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }} {...viewerDropProps}>
+      <div style={{ height: '100%', width: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', overflowX: 'clip' }} {...viewerDropProps}>
         {tabs.length > 0 && !isNarrowShell && ( // Desktop-only: mobile navigation lives inside the home/viewer chrome.
           // KAL-65: the tab strip shows over the hub too, where the viewer's
           // chip host is not mounted, so it brings its own shared host.
@@ -3471,9 +3473,26 @@ export default function App({ devPreviewReturnTab = null }) {
           id="chrome-top-host"
           ref={topToolbarHostRef}
           data-toolbar-anchor={toolbarPlan.anchor}
+          data-toolbar-wrapped={!isNarrowShell && toolbarPlan.wrapped ? 'true' : undefined}
+          onWheel={(event) => {
+            if (!event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+            const host = event.currentTarget;
+            const scroller = host.getAttribute('data-toolbar-wrapped') === 'true'
+              ? host.querySelector('[data-tool-toolbar]')
+              : host;
+            if (!scroller || scroller.scrollWidth <= scroller.clientWidth) return;
+            scroller.scrollLeft += event.deltaY;
+            event.preventDefault();
+          }}
           style={{
             display: isViewerVisible ? 'flex' : 'none',
             flexShrink: 0,
+            width: '100%',
+            maxWidth: '100%',
+            minWidth: 0,
+            overflowX: !isNarrowShell && toolbarPlan.wrapped ? 'clip' : 'auto',
+            overflowY: 'hidden',
+            overscrollBehaviorX: 'contain',
             // PASS 7 (boards 8-14): the tool bar is 36px tall — 4px of air
             // around the 28px tool button — and the bar carries the same
             // hairline underneath it as the two bars below. Undo/Redo and
@@ -3507,7 +3526,7 @@ export default function App({ devPreviewReturnTab = null }) {
               absolute right:12px on desktop, static full-width row on
               narrow shells. */}
           {bottomToolbarApi && typeof bottomToolbarApi.exportAnnotatedPdf === 'function' && (
-            <div style={{
+            <div data-toolbar-export-cluster="true" style={{
               // Narrow shells: flow in the wrapping toolbar on a full-width
               // second row instead of pinning over the tool cluster.
               ...(isNarrowShell

@@ -76,6 +76,7 @@ test('Each app page shows the free tiers, then sells that app alone and in the s
   for (const id of ['suite', 'walkthru', 'survey']) {
     const product = config.products[id];
     assert.equal(product.checkout, true, `${id} has real checkout`);
+    assert.ok(!product.soon, `${id} checkout is open`);
     assert.ok(product.monthly > 0 && product.yearly > 0, `${id} has monthly and yearly prices`);
   }
   assert.ok(config.products.plot.free && config.products.plot.fallback, 'plot opens the app for free');
@@ -302,4 +303,17 @@ test('kalvoe.com pages load their font from kalvoe.com, not a second host', () =
   assert.match(css, /@font-face\{font-family:"Figtree"[^}]*url\(\/kal-voe\/static\/figtree-latin\.woff2\)/);
   const font = fs.readFileSync(path.join(kv, 'static', 'figtree-latin.woff2'));
   assert.equal(font.subarray(0, 4).toString('latin1'), 'wOF2');
+});
+
+test('Plot pages mark cable runs, risers and a bill of materials as coming soon', () => {
+  // Plot does not draw cable runs or risers or build a BOM yet, so no page may
+  // offer them as available today.
+  for (const rel of ['index.html', 'plot/index.html', 'pricing/index.html']) {
+    const text = fs.readFileSync(path.join(root, 'public', 'kal-voe', rel), 'utf8').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    for (const m of text.matchAll(/riser|cable run|bill of materials|cabling/gi)) {
+      const around = text.slice(Math.max(0, m.index - 120), m.index + 120);
+      assert.match(around, /coming soon|planned/i, `${rel}: "${around.trim()}" offers an unbuilt Plot feature`);
+    }
+  }
+  assert.match(fs.readFileSync(path.join(root, 'public', 'kal-voe', 'pricing', 'index.html'), 'utf8'), /free while in early access/);
 });
