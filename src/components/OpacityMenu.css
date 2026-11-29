@@ -1,0 +1,34 @@
+/* Nightly 'suite-match': an opacity row's sample, as Walkthru draws it
+   (markup-chrome.css .opacity-swatch): the mark's colour at that opacity over
+   a checkerboard of paper colours. The checkerboard is paper, not chrome (the
+   theme never paints the paper), so its two greys are literals. */
+.opacity-swatch {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  /* Walkthru draws 3px; Survey keeps corners on its scale (tests/sizeScaleRatchet). */
+  border-radius: var(--radius-xs);
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #cfcfcf 25%, transparent 25%),
+    linear-gradient(-45deg, #cfcfcf 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #cfcfcf 75%),
+    linear-gradient(-45deg, transparent 75%, #cfcfcf 75%);
+  background-size: 6px 6px;
+  background-position: 0 0, 0 3px, 3px -3px, -3px 0;
+}
+
+.opacity-swatch > span,
+.opacity-swatch::after {
+  position: absolute;
+  inset: 0;
+}
+
+/* The edge sits over the colour so a pale ink still shows its square. */
+.opacity-swatch::after {
+  content: "";
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--border);
+}

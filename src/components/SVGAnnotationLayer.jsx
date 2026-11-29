@@ -140,6 +140,7 @@ import {
   composeAnnotationColor,
 } from '../utils/annotationCreationCommit.js';
 import { SMART_INK_HOLD_MS, SMART_INK_STILL_PX, fitStroke, fittedPreviewPoints } from '../utils/smartInk.js';
+import { highlighterInkOpacity } from '../utils/suiteOpacity.js';
 import { getRulerPlace, projectOntoEdge, rulerEdgeNear } from '../utils/ruler.js';
 import {
   POLY_DRAFT_TOOLS,
@@ -986,8 +987,10 @@ const SVGAnnotationLayerBody = memo(({
   // Highlighter ink: one fixed amber, unless per-tool quick colours are on
   // (Nightly 'tool-quick-colours'): then the highlighter draws its own picked
   // colour, see-through (R3-Z: its Yellow / Green / Pink discs did nothing).
+  // Nightly 'suite-match': at the Opacity menu's value, without the 60% cap
+  // (utils/suiteOpacity.js; strokes already drawn keep their saved colour).
   const highlightColor = (isFeatureOn('tool-quick-colours') && typeof strokeColor === 'string' && strokeColor)
-    ? composeAnnotationColor(strokeColor, Math.min(Number(strokeOpacity) || 50, 60))
+    ? composeAnnotationColor(strokeColor, highlighterInkOpacity(strokeOpacity, isFeatureOn('suite-match')))
     : fixedHighlightColor;
 
   // Layers: a mark whose id was not on this page before a save is new, so it

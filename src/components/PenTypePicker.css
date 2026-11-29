@@ -31,3 +31,52 @@
 .annotation-dropdown__popover.pen-types-popover { padding: 10px; min-width: 300px; max-width: min(360px, calc(100vw - 24px)); }
 .pen-types__pill-sample { display: inline-flex; width: 22px; height: 16px; overflow: hidden; }
 .pen-types__pill-sample svg { width: 22px; height: 16px; }
+
+/* Nightly 'suite-match' (owner 2026-11-29). The pill's word ends in "..."
+   rather than being cut if it ever runs out of room: the label slot
+   (.annotation-dropdown__trigger-content) is inline-flex, which never draws an
+   ellipsis itself, so the word sits in a block of its own that can shrink. */
+.pen-types__pill-label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The menu at Walkthru's size: 280px across with a 5px inset and a 1px edge
+   (the shared menu card), the tiles 6px in from that. 280 - 2 - 10 - 12 =
+   256 for the three tiles and their two 6px gaps, so a tile column is 81px
+   and its words get 77px (2px side inset). "Calligraphy" at 600 12px needs
+   about 64px and "Dynamic width" at 11px about 74-77px depending on the
+   font, so a sub-label that still does not fit wraps onto a second centred
+   line instead of being cut (Walkthru's own card cuts it: its tiles are laid
+   out 20px wider than the card shows). */
+.annotation-dropdown__popover.pen-types-popover.pen-types-popover--suite {
+  width: 280px;
+  min-width: 0;
+  max-width: calc(100vw - 24px);
+  padding: var(--chrome-menu-pad, 5px);
+}
+.pen-types-popover--suite .pen-types {
+  padding: 6px;
+  gap: 6px;
+}
+.pen-types-popover--suite .pen-types__tile {
+  min-width: 0;
+  padding: 6px 2px;
+}
+.pen-types-popover--suite .pen-types__name {
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.pen-types-popover--suite .pen-types__sub {
+  max-width: 100%;
+  font-size: 11px;
+  line-height: 14px;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+}

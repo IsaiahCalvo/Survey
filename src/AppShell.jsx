@@ -159,7 +159,11 @@ import SignatureCard from './components/SignatureCard.jsx';
 import InsertImagePasteHost from './components/InsertImage.jsx';
 import { LineEndingsMenu } from './components/LineEndingsPicker.jsx';
 import { PenTypeMenu } from './components/PenTypePicker.jsx';
+import OpacityMenu from './components/OpacityMenu.jsx';
+import { OPACITY_LABELS, suiteOpacityPills } from './utils/suiteOpacity.js';
 import { isToolGroupPressed } from './utils/toolbarToolPressed.js';
+import { isGroupButtonLit } from './utils/toolSetupStep.js';
+import { viewToggleWord } from './utils/viewCardLayout.js';
 import { pendingInviteRedirect } from './utils/pendingInvite.js';
 import { useProLock } from './hooks/useProLock.js';
 import { ASK_SIGN_IN_EVENT } from './utils/proLock.js';
@@ -2629,6 +2633,9 @@ export default function App({ devPreviewReturnTab = null }) {
   // menu sharing first and then every export, as Walkthru's top bar.
   const [shareExportOne] = useState(() => isFeatureOn('share-export-one'));
   const [viewStripEnabled] = useState(() => isFeatureOn('view-strip'));
+  // Nightly 'suite-match' (owner 2026-11-29): the calmer View card - five
+  // equal view buttons, one word each (utils/viewCardLayout.js).
+  const [viewCardCalm] = useState(() => isFeatureOn('suite-match'));
   const [viewerShare, setViewerShare] = useState(null);
   const activeShareDocId = viewerShareEnabled ? persistableDocumentId(activeTab) : null;
   const openViewerShare = () => {
@@ -2809,9 +2816,12 @@ export default function App({ devPreviewReturnTab = null }) {
   // whose tools the bar shows, so a Measure (which rides the Line tool) lights
   // Measure, not Shapes. Without the flag, the old rule.
   const toolGroupsFive = Boolean(bottomToolbarApi?.toolGroupsFive);
+  // Nightly 'suite-match': a row held open with nothing armed (a cancelled
+  // setup card, utils/toolSetupStep.js) keeps its group button lit.
   const toolGroupPressed = (group, toolIds) => (toolGroupsFive
     ? (bottomToolbarApi.activeTool !== 'pan' && bottomToolbarApi.activeTool !== 'select' && toolBarGroup === group)
-    : isToolGroupPressed({ activeTool: bottomToolbarApi.activeTool, activeCategoryDropdown: bottomToolbarApi.activeCategoryDropdown, group, toolIds }));
+    : isToolGroupPressed({ activeTool: bottomToolbarApi.activeTool, activeCategoryDropdown: bottomToolbarApi.activeCategoryDropdown, group, toolIds }))
+    || isGroupButtonLit({ group, toolRowHold: bottomToolbarApi.toolRowHold, toolBarGroup });
   const formatRowShown = !isMobileViewer && !!isViewerVisible && showsFormatRow(bottomToolbarApi);
   const surveyRowShown = !isMobileViewer && Boolean(bottomToolbarApi?.surveyToolbar) && showsSurveyRow(bottomToolbarApi);
   const surveyToolAvailable = Boolean(bottomToolbarApi?.showSurveyPanel && bottomToolbarApi?.surveyToolbar);
@@ -3367,6 +3377,23 @@ export default function App({ devPreviewReturnTab = null }) {
       </div>
     );
   };
+  // Nightly 'suite-match' (owner 2026-11-29): one opacity pill (the pen's or
+  // highlighter's Opacity, a shape's Border or Fill opacity) as a setting of
+  // the row, so a narrow window collapses it or moves it into More like the
+  // rest. It writes the same value the colour picker's opacity slider does.
+  const suiteOpacitySlot = (pill) => pill && toolbarSlot(pill.slot, (compact) => (
+    <OpacityMenu
+      compact={compact}
+      kind={pill.kind}
+      value={pill.value}
+      mixed={pill.mixed}
+      color={pill.color}
+      onChange={(next) => {
+        if (pill.channel === 'fill') bottomToolbarApi?.handleFillOpacityChange?.(next);
+        else bottomToolbarApi?.handleStrokeOpacityChange?.(next);
+      }}
+    />
+  ), { canCompact: !pill.mixed, label: OPACITY_LABELS[pill.kind] });
 
   return (
     // KAL-65: one tooltip surface for the whole viewer. Rails and sidebar
@@ -4986,6 +5013,15 @@ export default function App({ devPreviewReturnTab = null }) {
                   canCompact: !(bottomToolbarApi.activeTool !== 'eraser' && bottomToolbarApi.selectionMixed?.width),
                   label: bottomToolbarApi.contextTool === 'counter' || bottomToolbarApi.activeTool === 'eraser' ? 'Size' : 'Width',
                 })}
+                {/* Nightly 'suite-match' (owner 2026-11-29, Walkthru has the
+                    same): opacity right after the width - Opacity for the pen
+                    and highlighter, Border opacity then Fill opacity (once the
+                    shape has a fill) for a rectangle, ellipse or polygon, for
+                    the armed tool and for picked marks alike. */}
+                {isFeatureOn('suite-match') && !textSettingsSwapped && (() => {
+                  const [first, second] = suiteOpacityPills(bottomToolbarApi, { quickColours: isFeatureOn('tool-quick-colours') });
+                  return <>{suiteOpacitySlot(first)}{suiteOpacitySlot(second)}</>;
+                })()}
                 {bottomToolbarApi.contextTool === 'counter'
                   && bottomToolbarApi.selectedCounterSeriesId
                   && bottomToolbarApi.onSelectedCounterSeriesStartChange && (() => {
@@ -6147,7 +6183,7 @@ export default function App({ devPreviewReturnTab = null }) {
               const viewLook = (labelled, on) => (labelled
                 ? { className: 'view-drawer__toggle', 'data-on': on ? 'true' : undefined }
                 : { style: { ...footerBtn(), color: on ? 'var(--text-1)' : 'var(--text-3)' } });
-              const viewWord = (labelled, word) => (labelled ? <span className="view-drawer__word">{word}</span> : null);
+              const viewWord = (labelled, word) => (labelled ? <span className="view-drawer__word">{viewToggleWord(word, viewCardCalm)}</span> : null);
               const viewButtons = (tipSide, labelled = false) => (
                 <>
                     {/* Nightly 'paper-overlays' (Drawboard Projects VT-46):
@@ -6524,7 +6560,7 @@ export default function App({ devPreviewReturnTab = null }) {
                         fits, the page views and the view buttons, so the rail
                         stops at Page fit and Full screen. */}
                     {viewStripEnabled ? (
-                      <ViewStripMenu renderButton={({ open, ref, onClick }) => (
+                      <ViewStripMenu calm={viewCardCalm} renderButton={({ open, ref, onClick }) => (
                         <button
                           ref={ref}
                           type="button"

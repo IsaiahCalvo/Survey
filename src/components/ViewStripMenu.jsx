@@ -17,8 +17,10 @@ import './ViewStripMenu.css';
  * cards stand off the rail.
  *
  * `renderButton({ open, ref, onClick })`; children are the drawer's body.
+ * `calm` (Nightly 'suite-match', owner 2026-11-29): the calmer layout in
+ * ViewStripMenu.css (`.view-drawer[data-calm='true']`).
  */
-export default function ViewStripMenu({ renderButton, children }) {
+export default function ViewStripMenu({ renderButton, children, calm = false }) {
   // 'closed' | 'open' | 'closing' (still drawn while it slides back in).
   const [phase, setPhase] = useState('closed');
   const open = phase === 'open';
@@ -96,6 +98,7 @@ export default function ViewStripMenu({ renderButton, children }) {
           data-chrome-rail="true"
           data-view-card="true"
           data-phase={phase}
+          data-calm={calm ? 'true' : undefined}
           className="view-drawer"
           onAnimationEnd={(event) => {
             if (event.target === event.currentTarget && phase === 'closing') setPhase('closed');

@@ -140,6 +140,8 @@ import TextSelectionQuickMenu from './components/TextSelectionQuickMenu';
 import LaserPointerLayer from './components/LaserPointerLayer.jsx';
 import RulerLayer from './components/RulerLayer.jsx';
 import { toggleRuler, useRulerOn } from './utils/ruler.js';
+import { arrangeDrawTools, rulerGroup } from './utils/suiteToolGroups.js';
+import { planMeasureGroupArm, planSetupCancel, shouldCloseToolRow, toolRowHoldEnds } from './utils/toolSetupStep.js';
 import { deviceCanHover, isTextSelectionCaptureTool, markTakesPanTextHover, shouldMountPanTextLayer } from './utils/panTextSelect.js';
 import { copyTextSelection } from './utils/textSelectionQuickMenu.js';
 import ApplyRedactionsModal from './components/ApplyRedactionsModal';
@@ -3295,6 +3297,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   deviceHistoryViewerIdRef.current = isDeviceDocumentId(pdfFile?.id) ? DEVICE_ACTOR_ID : null;
   const [measureDepth, setMeasureDepth] = useState(() => loadMeasureDepth());
   const [measureDepthDialog, setMeasureDepthDialog] = useState(null);
+  // Nightly 'suite-match' (owner 2026-11-29): draw tools in order, the Ruler
+  // under Measure (utils/suiteToolGroups.js), and a tool row that stays open
+  // with nothing armed after a setup card is cancelled (utils/toolSetupStep.js).
+  const [suiteMatchOn] = useState(() => isFeatureOn('suite-match'));
+  // The row held open with nothing armed ('measure' | 'shape' ...), or null.
+  // Only ever set with 'suite-match' on.
+  const [toolRowHold, setToolRowHold] = useState(null);
   // Tape (beta 'tape-tool', Drawboard PDF): a band that covers part of the
   // page; a Pan tap reveals what is under it. Revealed tapes are per viewer.
   const [tapeToolEnabled] = useState(() => isFeatureOn('tape-tool'));
@@ -3612,6 +3621,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // page menu) ends Highlight text, even when it lands on 'text-select'.
     if (!keepTextHighlight) setTextHighlightMode(false);
     toolSwitchRequestRef.current = source && typeof next === 'string' ? { tool: next, source } : null;
+    // Any tool press (Pan and Select included) ends a held tool row.
+    setToolRowHold(null);
     try {
       const requested = typeof next === 'function' ? '(updater-fn)' : String(next);
       const from = activeToolRef.current;
@@ -6033,14 +6044,24 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
   // Close secondary toolbar when pan or select tools are active
   // ('text-select' is a Select mode, so it behaves the same — KAL-239.)
+  // Nightly 'suite-match': a row held open after a setup card was cancelled
+  // stays (utils/toolSetupStep.js); with no hold this is the old rule.
   useEffect(() => {
     if (
-      (activeTool === 'pan' || activeTool === 'select' || activeTool === 'text-select') &&
+      shouldCloseToolRow({ activeTool, activeCategoryDropdown, toolRowHold }) &&
       !(showSurveyPanel && activeCategoryDropdown === 'survey')
     ) {
       setActiveCategoryDropdown(null);
     }
-  }, [activeTool, activeCategoryDropdown, showSurveyPanel]);
+  }, [activeTool, activeCategoryDropdown, showSurveyPanel, toolRowHold]);
+  // A mark picked while the row is held ends the hold (only a new pick: one
+  // already up when the row was held does not).
+  const toolRowHoldPickRef = useRef(null);
+  useEffect(() => {
+    const newPick = Boolean(selectedToolbarAnnotation) && selectedToolbarAnnotation !== toolRowHoldPickRef.current;
+    toolRowHoldPickRef.current = selectedToolbarAnnotation;
+    if (toolRowHoldEnds({ toolRowHold, activeCategoryDropdown, activeTool, hasPick: newPick && Boolean(toolRowHold) })) setToolRowHold(null);
+  }, [toolRowHold, activeCategoryDropdown, activeTool, selectedToolbarAnnotation]);
 
   // ---------------------------------------------------------------------------
   // TOOL-SWITCH DIAGNOSTICS (annotation render mismatch investigation)
@@ -28128,12 +28149,23 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const handleArmToolGroup = useCallback((group) => {
     if (group === 'measure') {
       setActiveCategoryDropdown('measure');
-      const kind = MEASURE_KINDS.includes(lastMeasureKind) ? lastMeasureKind : 'length';
+      // Nightly 'suite-match': a last kind with a setup card (Wall area,
+      // Volume) is not re-armed; the row opens with nothing armed and its
+      // card waits until the kind is picked (utils/toolSetupStep.js).
+      const { kind } = planMeasureGroupArm({ lastMeasureKind, suiteMatch: suiteMatchOn });
+      if (!kind) {
+        setMeasureMode(null);
+        setActiveTool('pan');
+        setToolRowHold('measure');
+        return;
+      }
+      setToolRowHold(null);
       setActiveTool(measureBaseTool(kind));
       setMeasureMode(kind);
       return;
     }
     if (group === 'insert') {
+      setToolRowHold(null);
       setActiveCategoryDropdown('insert');
       const shown = [
         noteToolEnabled && 'sticky-note',
@@ -28144,7 +28176,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const tool = shown.includes(lastInsertTool) ? lastInsertTool : shown[0];
       if (tool) setActiveTool(tool);
     }
-  }, [lastMeasureKind, lastInsertTool, noteToolEnabled, pinsDocOn, linkToolOn, snapshotToolEnabled]);
+  }, [lastMeasureKind, lastInsertTool, noteToolEnabled, pinsDocOn, linkToolOn, snapshotToolEnabled, suiteMatchOn]);
 
   // Nightly 'page-comments-one': the Comments panel's + arms the Page comment
   // tool here (a Comment pin), so a page comment always has a spot, as in
@@ -28474,6 +28506,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       lastMeasureKind,
       lastInsertTool,
       armToolGroup: handleArmToolGroup,
+      // Nightly 'suite-match': the row held open with nothing armed (or null).
+      toolRowHold,
       hasLiveTextSelection: !!liveTextSelection?.pages?.length,
       textMarkupSelectionRect,
       // r5b #7: a Viewer's (and a Commenter's) mark tools show disabled with
@@ -28765,6 +28799,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     lastMeasureKind,
     lastInsertTool,
     handleArmToolGroup,
+    toolRowHold,
     showSurveyPanel,
     surveyMarkerPicked,
     selectedTemplate,
@@ -39706,9 +39741,13 @@ ${pageBlocks}
             setMeasureDepthDialog(null);
           }}
           onCancel={() => {
+            // Nightly 'suite-match': the row the card came from stays open
+            // with nothing armed, so another measure can be picked.
+            const next = planSetupCancel({ suiteMatch: suiteMatchOn, activeCategoryDropdown });
             setMeasureDepthDialog(null);
-            setMeasureMode(null);
-            setActiveTool('pan');
+            setMeasureMode(next.measureMode);
+            setActiveTool(next.activeTool);
+            if (next.holdRow) setToolRowHold(next.holdRow);
           }}
         />
       )}
@@ -42053,6 +42092,24 @@ ${pageBlocks}
           // dropped; under it, the Survey row would jump by a bar's height.
           const subRowHost = document.getElementById('chrome-survey-row-slot')
             || document.getElementById('chrome-sub-toolbar-host');
+          // Nightly 'suite-match': the Ruler's switch when it sits in the
+          // Shapes or Measure row (in Draw it keeps its own button below).
+          const rulerSwitchButton = (t) => (
+            <button
+              key="ruler"
+              type="button"
+              data-morph-icon={t.iconName}
+              data-tool-switch="true"
+              data-ruler-switch="true"
+              onClick={(e) => { e.stopPropagation(); toggleRuler(); }}
+              {...chromeTip(t.label, 'below')}
+              className={`btn chrome-subcontrol ${rulerOn ? 'btn-active' : 'btn-ghost'}`}
+              aria-pressed={rulerOn}
+              aria-label={t.label}
+            >
+              <Icon name={t.iconName} size={CHROME_GLYPH} />
+            </button>
+          );
           const renderSubRow = (subRowCategory, host, inToolBar) => createPortal(
           <div
             key={inToolBar ? 'tool-bar-tools' : 'sub-row'}
@@ -42093,7 +42150,10 @@ ${pageBlocks}
           >
             {subRowCategory === 'draw' && (
               <>
-                {[
+                {/* Nightly 'suite-match': Pen, Highlighter, Eraser, Tape,
+                    Laser pointer; the Ruler moves to Measure (or beside the
+                    Shapes row's Measure button). utils/suiteToolGroups.js. */}
+                {arrangeDrawTools([
                   { id: 'pen', label: 'Pen', iconName: 'pen' },
                   { id: 'highlighter', label: 'Highlighter', iconName: 'highlighter' },
                   ...(tapeToolEnabled ? [{ id: 'tape', label: 'Tape', iconName: 'tape' }] : []),
@@ -42101,7 +42161,7 @@ ${pageBlocks}
                   { id: 'eraser', label: 'Eraser', iconName: 'eraser' },
                   // Nightly 'ruler-tool': a straight edge on the screen (a switch, not a tool).
                   ...(rulerToolEnabled ? [{ id: 'ruler', label: 'Ruler', iconName: 'ruler', toggle: true }] : []),
-                ].map(t => {
+                ], { suiteMatch: suiteMatchOn, measureGroup: toolGroupsFiveOn, shapeFallback: false }).map(t => {
                   const isHighlighter = t.id === 'highlighter';
                   const isEraser = t.id === 'eraser';
                   // UX (KAL-240): the Highlighter is FREEHAND-ONLY in the toolbar.
@@ -42864,7 +42924,10 @@ ${pageBlocks}
                   ] : []),
                   ...(measureAngleEnabled ? [{ key: 'angle', label: 'Angle', iconName: 'measureAngle' }] : []),
                   { key: 'counter', label: 'Counter', iconName: 'counter', tool: 'counter' },
+                  // Nightly 'suite-match': the Ruler's switch, last in Measure.
+                  ...(rulerToolEnabled && rulerGroup({ suiteMatch: suiteMatchOn, measureGroup: toolGroupsFiveOn }) === 'measure' ? [{ key: 'ruler', id: 'ruler', label: 'Ruler', iconName: 'ruler', toggle: true }] : []),
                 ].map((m) => {
+                  if (m.toggle) return rulerSwitchButton(m);
                   const pressed = m.key === 'scale'
                     ? !!measureScaleDialog
                     : m.tool ? (activeTool === m.tool && !measureMode) : measureMode === m.key;
