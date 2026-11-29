@@ -158,6 +158,7 @@ import {
   subscribeViewerSideOccluders,
 } from '../utils/viewerSideOverlay.js';
 import { applyUniformLineWeight, isIgnoreLineWeightOn, uniformLineWeightKeySuffix, useIgnoreLineWeight } from '../utils/pdfLineWeight';
+import { rasterDocBasePrefix, rasterDocKey as buildRasterDocKey } from '../utils/pdfRasterDocKey.js';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
@@ -399,7 +400,7 @@ function pageRasterCacheSet(key, canvas, maxBytes = PAGE_RASTER_CACHE_MAX_BYTES,
   }
 }
 function pageRasterCacheClearDocument(docKey) {
-  const prefix = `${docKey}:`;
+  const prefix = docKey.endsWith('|') ? docKey : `${docKey}:`;
   for (const [key, entry] of PAGE_RASTER_CACHE.entries()) {
     if (!key.startsWith(prefix)) continue;
     PAGE_RASTER_CACHE.delete(key);
@@ -420,14 +421,14 @@ function isPdfDocumentProxy(source) {
   return Boolean(source && typeof source.getPage === 'function' && Number.isFinite(source.numPages));
 }
 
-// Raster-cache namespace of a document. A page view (instant page operations,
-// utils/pageViewDocument.js) shares its base document's namespace and names
-// each page by what it shows, so a moved page paints from cache at once.
+// Raster-cache namespace of a document. Keyed by the base PDFDocumentProxy
+// object identity (utils/pdfRasterDocKey.js) rather than pdf.js fingerprints[0]
+// so distinct open documents with a shared /ID[0] or 1024-byte header never
+// collide across tabs, while page views over the same base still share cache.
 function rasterDocKey(pdf) {
-  const base = getPageViewBase(pdf);
   // Ignore PDF line weight (utils/pdfLineWeight.js) draws a different bitmap:
   // its own namespace, so the two looks never share a cached page.
-  return `${(base?.fingerprints && base.fingerprints[0]) || base?.fingerprint || 'doc'}${uniformLineWeightKeySuffix()}`;
+  return buildRasterDocKey(pdf, uniformLineWeightKeySuffix());
 }
 
 // Owner 2026-10-07 (far zoom: "maybe a more blurry version ... things need to
@@ -906,6 +907,17 @@ const DetailTile = memo(function DetailTile({ pdf, pageIndex, scale, rotation, l
     if (!renderingRef.current) releaseRasterCanvas(offRef.current);
     setTile(null);
   }, []);
+
+  const tilePageIdentity = pdf ? `${rasterDocBasePrefix(pdf)}:${pageViewKey(pdf, pageIndex)}` : '';
+  const prevTilePageIdentityRef = useRef(tilePageIdentity);
+  useLayoutEffect(() => {
+    if (prevTilePageIdentityRef.current === tilePageIdentity) return;
+    prevTilePageIdentityRef.current = tilePageIdentity;
+    genRef.current += 1;
+    if (taskRef.current) { try { taskRef.current.cancel(); } catch { /* settled */ } }
+    taskRef.current = null;
+    dropTile();
+  }, [tilePageIdentity, dropTile]);
 
   const render = useCallback(async () => {
     const host = hostRef.current;
@@ -2140,7 +2152,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       pdfRef.current = null;
       thumbCacheRef.current.clear();
       if (prev) {
-        pageRasterCacheClearDocument(rasterDocKey(prev));
+        pageRasterCacheClearDocument(rasterDocBasePrefix(prev));
         if (getPageViewBase(prev) !== getPageViewBase(externalPdf)) void destroyPdfDocument(prev);
       }
       cb.current.onPageContainersChange?.({}, { reason: 'document_unload', count: 0 });
