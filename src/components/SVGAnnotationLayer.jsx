@@ -4795,7 +4795,8 @@ const SVGAnnotationLayerBody = memo(({
         moduleId: obj.moduleId,
         regionId: obj.regionId,
         showSurveyPanel,
-        selectedModuleId
+        selectedModuleId,
+        annotation: obj,
       });
 
       // 3. Scoped region visibility

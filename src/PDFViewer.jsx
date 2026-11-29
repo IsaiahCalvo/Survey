@@ -8966,6 +8966,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       regionId: obj?.regionId ?? null,
       showSurveyPanel,
       selectedModuleId,
+      annotation: obj,
     });
     let changed = false;
     const next = {};
