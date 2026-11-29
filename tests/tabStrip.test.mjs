@@ -164,7 +164,7 @@ test('the tab strip wiring: one guarded close path, no page-drop stub, restore w
   assert.match(appShell, /<MemoTabBar[\s\S]{0,300}onTabClose=\{stableTabCloseRequest\}/);
   assert.match(appShell, /<MemoTabBar[\s\S]{0,400}onTabMenuAction=\{stableTabMenuAction\}/);
   assert.match(appShell, /onCloseAfterFailure=\{stableTabClose\}/, 'a failed load still closes without asking');
-  assert.match(appShell, /useTabSession\(\{[\s\S]{0,300}enabled: !isNarrowShell/, 'the phone keeps opening on Home');
+  assert.match(appShell, /useTabSession\(\{[\s\S]{0,450}enabled: true/, 'tab session persists at phone width too (#1723)');
   assert.match(tabBar, /onAuxClick=/);
   assert.match(tabBar, /onContextMenu=/);
 });

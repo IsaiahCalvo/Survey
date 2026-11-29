@@ -2186,8 +2186,10 @@ export default function App({ devPreviewReturnTab = null }) {
     tabs,
     activeTabId,
     onRestore: handleTabSessionRestore,
-    // The phone has no tab strip; it opens on Home as before.
-    enabled: !isNarrowShell,
+    // Keep the active drawing across reloads at phone width too (#1723);
+    // tapping Back sets activeTabId to HOME_TAB_ID (saving active: null), so
+    // reloading from Projects stays on Projects and leaving phone mode stays clean.
+    enabled: true,
   });
   // Bring the restored front tab up - unless the person already moved on.
   useEffect(() => {

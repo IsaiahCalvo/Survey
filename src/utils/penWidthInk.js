@@ -134,22 +134,111 @@ function capsuleUnion(points, radii) {
   return normalizeMultiPolygon(parts[0]);
 }
 
+/** Centripetal Catmull-Rom (alpha = 0.5) point on span p1..p2 at u in [0, 1]. */
+function catmullRomPoint(p0, p1, p2, p3, u) {
+  const step = (a, b) => Math.max(1e-4, Math.sqrt(Math.hypot(b.x - a.x, b.y - a.y)));
+  const t0 = 0;
+  const t1 = t0 + step(p0, p1);
+  const t2 = t1 + step(p1, p2);
+  const t3 = t2 + step(p2, p3);
+  const t = t1 + (t2 - t1) * u;
+  const mix = (a, b, ta, tb) => {
+    const w = (t - ta) / (tb - ta);
+    return { x: a.x + (b.x - a.x) * w, y: a.y + (b.y - a.y) * w };
+  };
+  const a1 = mix(p0, p1, t0, t1);
+  const a2 = mix(p1, p2, t1, t2);
+  const a3 = mix(p2, p3, t2, t3);
+  const b1 = mix(a1, a2, t0, t2);
+  const b2 = mix(a2, a3, t1, t3);
+  return mix(b1, b2, t1, t2);
+}
+
+/** True when the turn a -> b -> c reverses sharply (> ~120 deg), so we keep the corner crisp. */
+function isSharpReversal(a, b, c) {
+  const vx1 = b.x - a.x;
+  const vy1 = b.y - a.y;
+  const vx2 = c.x - b.x;
+  const vy2 = c.y - b.y;
+  const l1 = Math.hypot(vx1, vy1);
+  const l2 = Math.hypot(vx2, vy2);
+  if (l1 < 1e-6 || l2 < 1e-6) return false;
+  return (vx1 * vx2 + vy1 * vy2) / (l1 * l2) < -0.5;
+}
+
+/**
+ * Subdivide curved spans of a variable-width stroke along a centripetal
+ * Catmull-Rom spline with smoothstep radius interpolation so curved Calligraphy
+ * and Pro strokes stay smooth in both on-screen SVG and exported PDFs (#1620).
+ * Collinear spans emit no extra points, preserving straight strokes unchanged.
+ */
+export function smoothVariableCenterline(points, radii) {
+  const n = Array.isArray(points) ? points.length : 0;
+  if (n < 3 || !Array.isArray(radii) || radii.length !== n) {
+    return { points: points || [], radii: radii || [] };
+  }
+  const outPts = [];
+  const outRadii = [];
+  const reflect = (pivot, other) => ({ x: 2 * pivot.x - other.x, y: 2 * pivot.y - other.y });
+
+  for (let i = 0; i < n - 1; i += 1) {
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const r1 = radii[i];
+    const r2 = radii[i + 1];
+    outPts.push(p1);
+    outRadii.push(r1);
+
+    const chord = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+    if (chord < 0.25) continue;
+
+    const rawP0 = i > 0 ? points[i - 1] : reflect(p1, p2);
+    const rawP3 = i + 2 < n ? points[i + 2] : reflect(p2, p1);
+    const p0 = (i > 0 && isSharpReversal(rawP0, p1, p2)) ? reflect(p1, p2) : rawP0;
+    const p3 = (i + 2 < n && isSharpReversal(p1, p2, rawP3)) ? reflect(p2, p1) : rawP3;
+
+    const mid = catmullRomPoint(p0, p1, p2, p3, 0.5);
+    const sagitta = Math.hypot(mid.x - (p1.x + p2.x) / 2, mid.y - (p1.y + p2.y) / 2);
+    let steps = 1;
+    if (sagitta > 0.04) {
+      steps = Math.max(2, Math.min(10, Math.ceil(Math.sqrt(sagitta / 0.08))));
+    }
+    const dr = Math.abs(r2 - r1);
+    if (dr > 0.4 && chord > 4) {
+      steps = Math.max(steps, Math.min(6, Math.ceil(dr / 0.35)));
+    }
+    for (let s = 1; s < steps; s += 1) {
+      const u = s / steps;
+      const smoothU = u * u * (3 - 2 * u);
+      outPts.push(catmullRomPoint(p0, p1, p2, p3, u));
+      outRadii.push(r1 + (r2 - r1) * smoothU);
+    }
+  }
+  outPts.push(points[n - 1]);
+  outRadii.push(radii[n - 1]);
+  return { points: outPts, radii: outRadii };
+}
+
 /** Polygon set for a stroke with a radius per point. */
 export function variableWidthPolygon(points, radii) {
   const compact = compactWithRadii(points, radii);
   if (!compact.points.length) return [];
   if (compact.points.length === 1) return [[circleRing(compact.points[0], compact.radii[0])]];
-  const ring = directVariableRing(compact.points, compact.radii);
-  return ring ? [[ring]] : capsuleUnion(compact.points, compact.radii);
+  const smooth = smoothVariableCenterline(compact.points, compact.radii);
+  const ring = directVariableRing(smooth.points, smooth.radii);
+  return ring ? [[ring]] : capsuleUnion(smooth.points, smooth.radii);
 }
 
 /** SVG path data for the live drawing (no crossing check; filled nonzero). */
 export function variableWidthPreviewD(points, radii) {
   const compact = compactWithRadii(points, radii, 0.2);
   if (!compact.points.length) return '';
-  const ring = compact.points.length === 1
-    ? circleRing(compact.points[0], compact.radii[0])
-    : directVariableRing(compact.points, compact.radii, { check: false });
+  const smooth = compact.points.length >= 3
+    ? smoothVariableCenterline(compact.points, compact.radii)
+    : compact;
+  const ring = smooth.points.length === 1
+    ? circleRing(smooth.points[0], smooth.radii[0])
+    : directVariableRing(smooth.points, smooth.radii, { check: false });
   if (!ring) return '';
   return `M ${ring.map(([x, y]) => `${x} ${y}`).join(' L ')} Z`;
 }

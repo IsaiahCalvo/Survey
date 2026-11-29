@@ -68,9 +68,11 @@ export function proPressureFactor(pressure) {
 }
 
 // Pro with a mouse: page units per millisecond. Slower than SLOW is full
-// width; faster than FAST is half.
+// width; faster than FAST is half. Architectural sheets map one screen pixel
+// to several PDF points, so FAST sits at 3.5 pt/ms to keep normal mouse curves
+// genuinely variable instead of clamping flat at half width (#1620).
 const PRO_SLOW = 0.25;
-const PRO_FAST = 1.5;
+const PRO_FAST = 3.5;
 export function proSpeedFactor(speed) {
   return 1 - 0.5 * clamp01((Number(speed) - PRO_SLOW) / (PRO_FAST - PRO_SLOW));
 }
