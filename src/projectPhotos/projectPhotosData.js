@@ -63,18 +63,25 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
   const reload = useCallback(async () => {
     if (!live) return;
     const forProject = projectId;
-    const [ph, ln] = await Promise.all([
-      client.from('project_photos').select(PHOTO_COLUMNS).eq('project_id', forProject)
-        .order('created_at', { ascending: false }).limit(5000),
-      client.from('project_photo_links').select('photo_id, item_id').eq('project_id', forProject).limit(20000),
-    ]);
-    if (projectRef.current !== forProject) return;
-    if (ph.error) { setError(ph.error.message || 'load failed'); setLoading(false); return; }
-    setError(null);
-    setPhotos(ph.data || []);
-    setLinks(ln.error ? [] : (ln.data || []));
-    setLoading(false);
-    signFor(ph.data || []);
+    try {
+      const [ph, ln] = await Promise.all([
+        client.from('project_photos').select(PHOTO_COLUMNS).eq('project_id', forProject)
+          .order('created_at', { ascending: false }).limit(5000),
+        client.from('project_photo_links').select('photo_id, item_id').eq('project_id', forProject).limit(20000),
+      ]);
+      if (projectRef.current !== forProject) return;
+      if (ph.error) { setError(ph.error.message || 'load failed'); setLoading(false); return; }
+      setError(null);
+      const nextPhotos = (ph.data || []).filter(Boolean);
+      setPhotos(nextPhotos);
+      setLinks(ln.error ? [] : (ln.data || []).filter(Boolean));
+      setLoading(false);
+      signFor(nextPhotos).catch(() => {});
+    } catch (err) {
+      if (projectRef.current !== forProject) return;
+      setError(err?.message || 'load failed');
+      setLoading(false);
+    }
   }, [client, live, projectId, signFor]);
 
   useEffect(() => {

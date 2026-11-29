@@ -11,7 +11,7 @@
    Discussion and Activity. Survey's way where it reads better: changes save
    as you go, and Archive / Delete act at once with an Undo toast instead of a
    confirm (Survey rule). */
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTooltip } from '../components/Tooltip';
 import { Icon, Avatar, EmptyState } from '../home/HubShell';
@@ -35,11 +35,20 @@ import {
   useProjectItems, loadItemEvents, loadItemComments, addItemComment, deleteItemComment, loadLatestComments,
   notifyItemAssignee,
 } from './projectItemsData.js';
+import {
+  createSafeLazyExport, ItemDetailErrorBoundary, ItemSectionErrorBoundary,
+} from './ItemDetailBoundary.jsx';
+import { safeArray, safeItemLinks, safeItemTags, safeKindInfo } from './itemDetailSafetyLogic.js';
 import { isFeatureOn } from '../featureFlags.js';
 import './projectItems.css';
 
 // Nightly 'project-photos': loads only when an item opens with the flag on.
-const ItemPhotosLazy = lazy(() => import('../projectPhotos/ProjectPhotosPanel.jsx').then((m) => ({ default: m.ItemPhotos })));
+// Wrapped so a stale post-deploy chunk or undefined module never crashes the
+// issue detail or the whole app (#1871).
+const ItemPhotosLazy = createSafeLazyExport(
+  () => import('../projectPhotos/ProjectPhotosPanel.jsx'),
+  { pick: (m) => m?.ItemPhotos, label: 'Photos', testAttr: 'data-item-photos-fallback' },
+);
 
 function PopMenu({ anchorRect, items, onClose, minWidth = 180 }) {
   const tip = useTooltip();
@@ -106,10 +115,11 @@ function Person({ id, lookup, size = 18, empty = 'Unassigned' }) {
 /* Save-as-you-go text: commits on blur or Enter (Shift+Enter in the
    description makes a new line). */
 function CommitText({ value, onCommit, multiline = false, placeholder, label, disabled, className, testId }) {
-  const [draft, setDraft] = useState(value || '');
+  const initial = value == null ? '' : String(value);
+  const [draft, setDraft] = useState(initial);
   const focused = useRef(false);
-  useEffect(() => { if (!focused.current) setDraft(value || ''); }, [value]);
-  const commit = () => { if ((draft || '') !== (value || '')) onCommit(draft); };
+  useEffect(() => { if (!focused.current) setDraft(value == null ? '' : String(value)); }, [value]);
+  const commit = () => { if ((draft || '') !== initial) onCommit(draft); };
   const common = {
     value: draft,
     placeholder,
@@ -122,14 +132,14 @@ function CommitText({ value, onCommit, multiline = false, placeholder, label, di
     onChange: (e) => setDraft(e.target.value),
   };
   if (multiline) {
-    return <textarea {...common} rows={4} onKeyDown={(e) => { if (e.key === 'Escape') { setDraft(value || ''); e.currentTarget.blur(); } }} />;
+    return <textarea {...common} rows={4} onKeyDown={(e) => { if (e.key === 'Escape') { setDraft(initial); e.currentTarget.blur(); } }} />;
   }
   return (
     <input
       {...common}
       onKeyDown={(e) => {
         if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); }
-        if (e.key === 'Escape') { setDraft(value || ''); e.currentTarget.blur(); }
+        if (e.key === 'Escape') { setDraft(initial); e.currentTarget.blur(); }
       }}
     />
   );
@@ -148,14 +158,19 @@ function ItemDetail({
   const [tagDraft, setTagDraft] = useState('');
   const [sending, setSending] = useState(false);
   const today = localDay();
-  const k = ITEM_KINDS[kind];
+  const k = safeKindInfo(kind, item?.kind, ITEM_KINDS);
+  const safeDocs = useMemo(() => safeArray(documents).filter((d) => d && d.id != null), [documents]);
+  const safeMembers = useMemo(() => safeArray(members).filter((m) => m && m.id != null), [members]);
+  const safeLinks = useMemo(() => safeItemLinks(item?.links), [item?.links]);
+  const safeTags = useMemo(() => safeItemTags(item?.tags), [item?.tags]);
 
   // Only the newest Activity read is shown: an older one that comes back
   // late never replaces a fuller log.
   const eventsReadRef = useRef(0);
   const refreshEvents = useCallback(async () => {
     const read = ++eventsReadRef.current;
-    const res = await loadItemEvents(item.id);
+    const raw = await loadItemEvents(item.id).catch(() => ({ events: [] }));
+    const res = { events: safeArray(raw?.events) };
     if (read === eventsReadRef.current) setEvents(res.events);
   }, [item.id]);
   // Only the newest read lands: a slow answer for the item shown before
@@ -163,11 +178,23 @@ function ItemDetail({
   const commentsReadRef = useRef(0);
   const refreshComments = useCallback(async () => {
     const read = ++commentsReadRef.current;
-    const res = await loadItemComments(item.id);
-    if (read === commentsReadRef.current) setComments(res.comments);
+    const res = await loadItemComments(item.id).catch(() => ({ comments: [] }));
+    if (read === commentsReadRef.current) setComments(safeArray(res?.comments));
   }, [item.id]);
 
-  useEffect(() => { setTab('discussion'); setCommentDraft(''); setTagDraft(''); setComments([]); setEvents([]); refreshComments(); refreshEvents(); }, [item.id, refreshComments, refreshEvents]);
+  useEffect(() => {
+    setTab('discussion');
+    setCommentDraft('');
+    setTagDraft('');
+    setComments([]);
+    setEvents([]);
+    refreshComments();
+    refreshEvents();
+    return () => {
+      eventsReadRef.current += 1;
+      commentsReadRef.current += 1;
+    };
+  }, [item.id, refreshComments, refreshEvents]);
   // A saved change adds a line to the Activity tab.
   useEffect(() => { refreshEvents(); }, [item.updated_at, refreshEvents]);
 
@@ -183,7 +210,7 @@ function ItemDetail({
     if (!assignEmailOn || res?.error || !id || id === userId) return;
     const out = await notifyItemAssignee(item.id);
     if (out.sent) {
-      const name = members.find((m) => m.id === id)?.name || 'They';
+      const name = safeMembers.find((m) => m.id === id)?.name || 'They';
       showToast(`${name} will get an email about ${itemCode(item.kind, item.number)}.`, 'success');
     }
   };
@@ -193,15 +220,15 @@ function ItemDetail({
     if (!next.length) return;
     setTagDraft('');
     save((now) => {
-      const merged = [...(now.tags || [])];
+      const merged = [...safeItemTags(now?.tags)];
       for (const t of next) if (!merged.some((m) => m.toLowerCase() === t.toLowerCase())) merged.push(t);
       return { tags: merged.slice(0, 20) };
     });
   };
 
-  const linkedIds = new Set((item.links || []).map((l) => l.document_id));
-  const unlinked = documents.filter((d) => !linkedIds.has(d.id));
-  const docName = (id) => documents.find((d) => d.id === id)?.name || 'Removed document';
+  const linkedIds = new Set(safeLinks.map((l) => l.document_id));
+  const unlinked = safeDocs.filter((d) => !linkedIds.has(d.id));
+  const docName = (id) => safeDocs.find((d) => d.id === id)?.name || 'Removed document';
 
   const send = async () => {
     const body = commentDraft.trim();
@@ -211,7 +238,7 @@ function ItemDetail({
     setSending(false);
     if (res.error) { showToast('Survey could not send that comment. Try again.', 'error'); return; }
     setCommentDraft('');
-    setComments((cur) => [...cur, res.comment]);
+    if (res.comment) setComments((cur) => [...cur, res.comment]);
   };
 
   const archived = Boolean(item.archived_at);
@@ -248,14 +275,14 @@ function ItemDetail({
           value={item.title}
           disabled={!canEdit}
           testId="item-title"
-          onCommit={(title) => save({ title: title.slice(0, 200) })}
+          onCommit={(title) => save({ title: String(title ?? '').slice(0, 200) })}
         />
         <div className="item-fields">
           <label className="item-field-label" htmlFor={`item-status-${item.id}`}>Status</label>
           <FieldSelect
             label="Status"
             testId="item-status-select"
-            value={item.status}
+            value={item.status || 'draft'}
             disabled={!canEdit}
             options={statusesFor(item.kind).map((s) => ({ value: s.key, label: s.label }))}
             onChange={(status) => save({ status })}
@@ -266,7 +293,7 @@ function ItemDetail({
             testId="item-assignee-select"
             value={item.assignee_id || ''}
             disabled={!canEdit}
-            options={[{ value: '', label: 'Unassigned' }, ...members.map((m) => ({ value: m.id, label: m.id === userId ? `${m.name} (you)` : m.name }))]}
+            options={[{ value: '', label: 'Unassigned' }, ...safeMembers.map((m) => ({ value: m.id, label: m.id === userId ? `${m.name || 'Teammate'} (you)` : (m.name || 'Teammate') }))]}
             onChange={(id) => assign(id || null)}
           />
           <span className="item-field-label">Due date</span>
@@ -276,7 +303,7 @@ function ItemDetail({
               aria-label="Due date"
               data-testid="item-due"
               className={`item-date${isOverdue(item, today) ? ' is-overdue' : ''}`}
-              value={item.due_date || ''}
+              value={typeof item.due_date === 'string' ? item.due_date.slice(0, 10) : ''}
               disabled={!canEdit}
               onChange={(e) => save({ due_date: e.target.value || null })}
             />
@@ -286,11 +313,11 @@ function ItemDetail({
           </span>
           <span className="item-field-label">Labels</span>
           <span className="item-tags-field">
-            {(item.tags || []).map((t) => (
+            {safeTags.map((t) => (
               <span key={t} className="item-tag">
                 {t}
                 {canEdit && (
-                  <button type="button" aria-label={`Remove label ${t}`} onClick={() => save((now) => ({ tags: (now.tags || []).filter((x) => x !== t) }))}><Icon name="close" size={10} /></button>
+                  <button type="button" aria-label={`Remove label ${t}`} onClick={() => save((now) => ({ tags: safeItemTags(now?.tags).filter((x) => x !== t) }))}><Icon name="close" size={10} /></button>
                 )}
               </span>
             ))}
@@ -298,7 +325,7 @@ function ItemDetail({
               <input
                 className="item-tag-input"
                 aria-label="Add labels"
-                placeholder={(item.tags || []).length ? 'Add label' : 'Separate labels with commas'}
+                placeholder={safeTags.length ? 'Add label' : 'Separate labels with commas'}
                 value={tagDraft}
                 onChange={(e) => setTagDraft(e.target.value)}
                 onBlur={addTags}
@@ -316,18 +343,18 @@ function ItemDetail({
           value={item.description}
           disabled={!canEdit}
           testId="item-description"
-          onCommit={(description) => save({ description: description.slice(0, 10000) })}
+          onCommit={(description) => save({ description: String(description ?? '').slice(0, 10000) })}
         />
-        <span className="item-field-label item-block-label">Linked documents<b className="hub-section-count">{(item.links || []).length}</b></span>
+        <span className="item-field-label item-block-label">Linked documents<b className="hub-section-count">{safeLinks.length}</b></span>
         <div className="item-links" data-item-links>
-          {(item.links || []).map((l) => (
+          {safeLinks.map((l) => (
             <div key={l.document_id} className="item-link-row">
-              <button type="button" className="item-link-open" onClick={() => { const d = documents.find((x) => x.id === l.document_id); if (d) { onClose?.(); onOpenDocument?.(d); } }}>
+              <button type="button" className="item-link-open" onClick={() => { const d = safeDocs.find((x) => x.id === l.document_id); if (d) { onClose?.(); onOpenDocument?.(d); } }}>
                 <Icon name="document" size={13} contentType="document" />
                 <span>{docName(l.document_id)}</span>
               </button>
               {canEdit && (
-                <button type="button" className="hub-icon-btn" aria-label={`Unlink ${docName(l.document_id)}`} {...tip('Unlink')} onClick={() => save((now) => ({ links: (now.links || []).filter((x) => x.document_id !== l.document_id) }))}><Icon name="close" size={12} /></button>
+                <button type="button" className="hub-icon-btn" aria-label={`Unlink ${docName(l.document_id)}`} {...tip('Unlink')} onClick={() => save((now) => ({ links: safeItemLinks(now?.links).filter((x) => x.document_id !== l.document_id) }))}><Icon name="close" size={12} /></button>
               )}
             </div>
           ))}
@@ -336,16 +363,18 @@ function ItemDetail({
               label="Link a document"
               testId="item-link-select"
               value=""
-              options={[{ value: '', label: 'Link a document…' }, ...unlinked.map((d) => ({ value: d.id, label: d.name }))]}
-              onChange={(id) => { if (id) save((now) => ({ links: [...(now.links || []).filter((x) => x.document_id !== id), { document_id: id }] })); }}
+              options={[{ value: '', label: 'Link a document…' }, ...unlinked.map((d) => ({ value: d.id, label: d.name || 'Untitled document' }))]}
+              onChange={(id) => { if (id) save((now) => ({ links: [...safeItemLinks(now?.links).filter((x) => x.document_id !== id), { document_id: id }] })); }}
             />
           )}
-          {!(item.links || []).length && !(canEdit && unlinked.length) && <span className="meta item-empty-line">No linked documents.</span>}
+          {!safeLinks.length && !(canEdit && unlinked.length) && <span className="meta item-empty-line">No linked documents.</span>}
         </div>
         {photosOn && project && (
-          <Suspense fallback={null}>
-            <ItemPhotosLazy project={project} item={item} canEdit={canEdit} lookupMember={lookup} />
-          </Suspense>
+          <ItemSectionErrorBoundary label="Photos" testAttr="data-item-photos-fallback" resetKey={item.id}>
+            <Suspense fallback={null}>
+              <ItemPhotosLazy project={project} item={item} canEdit={canEdit} lookupMember={lookup} />
+            </Suspense>
+          </ItemSectionErrorBoundary>
         )}
         <div className="item-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === 'discussion'} className={tab === 'discussion' ? 'is-on' : ''} onClick={() => setTab('discussion')}>
@@ -356,8 +385,8 @@ function ItemDetail({
         {tab === 'discussion' ? (
           <div className="item-discussion" data-item-discussion>
             {comments.length === 0 && <span className="meta item-empty-line">No comments yet.</span>}
-            {comments.map((c) => (
-              <div key={c.id} className="item-comment">
+            {comments.map((c, idx) => (
+              <div key={c.id ?? idx} className="item-comment">
                 <Avatar initials={presenceInitials(lookup(c.author_id)?.name || 'Teammate')} id={c.author_id} size={22} />
                 <div className="item-comment__text">
                   <div className="item-comment__meta"><b>{lookup(c.author_id)?.name || 'Teammate'}</b> · {timeAgo(c.created_at)}</div>
@@ -393,8 +422,8 @@ function ItemDetail({
           </div>
         ) : (
           <div className="item-activity" data-item-activity>
-            {events.map((ev) => (
-              <div key={ev.id} className="item-event">
+            {events.map((ev, idx) => (
+              <div key={ev.id ?? idx} className="item-event">
                 <b>{lookup(ev.actor_id)?.name || 'Teammate'}</b> {describeEvent(ev, { memberName: (id) => lookup(id)?.name, kind })}
                 <span className="meta"> · {timeAgo(ev.created_at)}</span>
               </div>
@@ -445,7 +474,10 @@ export default function ProjectItemsPanel({
   useEffect(() => {
     const el = listRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    const ro = new ResizeObserver((entries) => {
+      const nextWidth = entries?.[0]?.contentRect?.width;
+      if (Number.isFinite(nextWidth)) setWidth(nextWidth);
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -823,24 +855,30 @@ export default function ProjectItemsPanel({
         </div>
       </div>
       {open && (split ? (
-        <ItemDetail
-          item={open} kind={kind} lookup={lookup} members={members} documents={documents} userId={userId}
-          canEdit={canEdit} canDelete={canDelete} phone={false} project={project} photosOn={photosOn}
-          onUpdate={data.update} onClose={() => setOpenId(null)} onDuplicate={duplicateItem}
-          onArchive={archiveIds} onUnarchive={unarchiveIds} onDelete={deleteIds} onOpenDocument={onOpenDocument}
-        />
-      ) : createPortal(
-        <div className="survey-hub item-sheet-layer">
-          <button type="button" className="item-sheet-scrim" aria-label="Close details" onClick={() => setOpenId(null)} />
+        <ItemDetailErrorBoundary itemCode={itemCode(open.kind, open.number)} resetKey={open.id} phone={false} onClose={() => setOpenId(null)}>
           <ItemDetail
             item={open} kind={kind} lookup={lookup} members={members} documents={documents} userId={userId}
-            canEdit={canEdit} canDelete={canDelete} phone project={project} photosOn={photosOn}
+            canEdit={canEdit} canDelete={canDelete} phone={false} project={project} photosOn={photosOn}
             onUpdate={data.update} onClose={() => setOpenId(null)} onDuplicate={duplicateItem}
             onArchive={archiveIds} onUnarchive={unarchiveIds} onDelete={deleteIds} onOpenDocument={onOpenDocument}
           />
-        </div>,
-        document.body,
-      ))}
+        </ItemDetailErrorBoundary>
+      ) : (() => {
+        const sheet = (
+          <div className="survey-hub item-sheet-layer">
+            <button type="button" className="item-sheet-scrim" aria-label="Close details" onClick={() => setOpenId(null)} />
+            <ItemDetailErrorBoundary itemCode={itemCode(open.kind, open.number)} resetKey={open.id} phone onClose={() => setOpenId(null)}>
+              <ItemDetail
+                item={open} kind={kind} lookup={lookup} members={members} documents={documents} userId={userId}
+                canEdit={canEdit} canDelete={canDelete} phone project={project} photosOn={photosOn}
+                onUpdate={data.update} onClose={() => setOpenId(null)} onDuplicate={duplicateItem}
+                onArchive={archiveIds} onUnarchive={unarchiveIds} onDelete={deleteIds} onOpenDocument={onOpenDocument}
+              />
+            </ItemDetailErrorBoundary>
+          </div>
+        );
+        return typeof document !== 'undefined' && document.body ? createPortal(sheet, document.body) : sheet;
+      })())}
       {menu && <PopMenu anchorRect={menu.rect} items={menu.items} onClose={() => setMenu(null)} />}
       <DialogCard
         open={Boolean(createDraft)}
