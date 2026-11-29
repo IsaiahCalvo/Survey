@@ -755,6 +755,14 @@ export const FEATURE_FLAGS = Object.freeze({
     label: 'Survey mode: survey tools in the pinned tools bar, and a Survey chip in the tool bar to see and leave Survey mode',
     stage: 'beta',
   }),
+  // Owner 2026-11-29: Survey and Walkthru belong together. Pen menu sized like
+  // Walkthru's with no cut-off words, opacity menus for pen, highlighter and
+  // shape border and fill, a calmer View card, draw tools in order and the
+  // Ruler under Measure (Walkthru carries the same flag).
+  'suite-match': Object.freeze({
+    label: 'Match Walkthru: smaller pen menu with whole words, opacity menus for pen, highlighter and shapes, calmer View card, draw tools in order, Ruler under Measure',
+    stage: 'beta',
+  }),
 });
 
 export const FLAG_OVERRIDE_PREFIX = 'survey.flag.';
