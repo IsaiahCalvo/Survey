@@ -247,8 +247,9 @@ test('every tool button carries data-tool-switch (desktop bar and phone rail)', 
   assert.match(viewer, /data-morph-icon=\{m\.iconName\}\s*data-tool-switch="true"/);
   // Select's Box / Lasso / Text modes
   assert.match(appShell, /data-morph-icon=\{getSelectModeIconName\(opt\.mode\)\}\s*data-tool-switch="true"/);
-  // the tools inside each group (Draw, Shapes, Text rows)
-  assert.equal((viewer.match(/data-morph-icon=\{t\.iconName\}\s*data-tool-switch="true"/g) || []).length, 3);
+  // the tools inside each group (Draw, Shapes, Text rows), plus the Ruler's
+  // switch in the Measure row (Nightly 'suite-match', 2026-11-29)
+  assert.equal((viewer.match(/data-morph-icon=\{t\.iconName\}\s*data-tool-switch="true"/g) || []).length, 4);
   // phone: Pan, Select, the group buttons, each group's tools, the Shapes strip (Cloud / Measure)
   assert.equal((phone.match(/data-tool-switch="true"/g) || []).length, 5);
 });
