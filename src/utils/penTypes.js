@@ -110,6 +110,33 @@ function smoothAlong(points, factors, span) {
 }
 
 /**
+ * A mouse moves in whole screen pixels, so at a low zoom a slow curve arrives
+ * as a staircase of tiny sideways and downward steps (about 1.6 pt each at
+ * 46%). Calligraphy's width follows the direction, so each step flipped the
+ * nib between thin and thick and the saved outline came out jagged, on the
+ * page and in the export alike (#1620). Two passes of a 1-2-1 average remove
+ * that pixel-to-pixel zigzag (it cancels a step-by-step alternation fully)
+ * while a real curve keeps its shape. The ends stay where they were drawn,
+ * and every other field (time, pressure, pointer kind) is kept.
+ */
+export function smoothPenInputPoints(points, passes = 2) {
+  if (!Array.isArray(points) || points.length < 3) return points;
+  let current = points;
+  for (let pass = 0; pass < passes; pass += 1) {
+    const next = current.map((pt) => ({ ...pt }));
+    for (let i = 1; i < current.length - 1; i += 1) {
+      const a = current[i - 1];
+      const b = current[i];
+      const c = current[i + 1];
+      next[i].x = (a.x + 2 * b.x + c.x) / 4;
+      next[i].y = (a.y + 2 * b.y + c.y) / 4;
+    }
+    current = next;
+  }
+  return current;
+}
+
+/**
  * Factor per point for a stroke drawn with this pen type, or null for Basic.
  * Points may carry t (ms), p (pressure) and k (pointer type) from the pointer.
  */

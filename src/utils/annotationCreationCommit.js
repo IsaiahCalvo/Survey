@@ -10,7 +10,7 @@
  *
  * Pure JS — Node test runner imports this directly.
  */
-import { penWidthFactors } from './penTypes.js';
+import { penWidthFactors, smoothPenInputPoints } from './penTypes.js';
 import {
   computeDrawnBoundaryShapePreviewGeometry,
   tagDrawnCenteredStrokeGeometry,
@@ -398,8 +398,11 @@ export function buildFreehandCommitJSON({
   penType = 'basic',
 }) {
   const variablePen = tool === 'pen' && (penType === 'pro' || penType === 'calligraphy');
-  const factors = variablePen ? penWidthFactors(points, penType, strokeWidth) : null;
-  const inkPoints = factors ? points.map((p, i) => ({ x: p.x, y: p.y, f: factors[i] })) : points;
+  // #1620: a variable pen reads the pixel staircase of a slow mouse curve as
+  // direction changes; smooth it first (the live preview does the same).
+  const penPoints = variablePen ? smoothPenInputPoints(points) : points;
+  const factors = variablePen ? penWidthFactors(penPoints, penType, strokeWidth) : null;
+  const inkPoints = factors ? penPoints.map((p, i) => ({ x: p.x, y: p.y, f: factors[i] })) : points;
   // Tape (beta 'tape-tool') is pen ink in an opaque pastel at its own width,
   // marked data.tape so it draws with a shadow, a Pan tap reveals what is
   // under it, and the partial eraser leaves it whole (Drawboard).
