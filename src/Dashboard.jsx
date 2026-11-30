@@ -66,7 +66,7 @@ import { archiveItems, restoreArchiveItems } from './services/archiveService';
 import { useUndoToast } from './hooks/useUndoToast.js';
 import { UndoToast } from './components/collab/UndoToast.jsx';
 import { archivedMessage } from './home/documentSelection.js';
-import { notifyLibraryChanged } from './hooks/libraryChangeBus';
+import { notifyLibraryChanged, notifyLibraryChangedInOtherTabs } from './hooks/libraryChangeBus';
 import { useConfirmDialog, usePromptDialog } from './components/dialogPrompts';
 import { readBlobAsArrayBuffer } from './utils/blobArrayBuffer.js';
 import { addedToProjectMessage, asPdfFile, isUploadableProjectId, rejectedFilesMessage, splitDroppedFiles } from './utils/fileDrop.js';
@@ -109,6 +109,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // dismiss; toast auto-clears after the next successful action.
   const [dashboardError, setDashboardError] = useState('');
   const [uploadInFlight, setUploadInFlight] = useState(false);
+  const createProjectInFlightRef = useRef(false);
   // KAL-73: count of background document uploads still writing to storage, so
   // the hub's Upload button can show 'Uploading…' while bytes are in flight.
   const [activeUploads, setActiveUploads] = useState(0);
@@ -1721,12 +1722,27 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
   };
 
+  // A second click or Enter can land before React re-renders with busy=true,
+  // and the name check below awaits a refetch first, so guard with a ref that
+  // flips at once (tester report #1888: a double-click made two projects).
   const handleConfirmCreateProject = async () => {
+    if (createProjectInFlightRef.current) return;
     if (!projectName.trim()) {
       setDashboardError('Please enter a project name.');
       return;
     }
     const trimmedProjectName = projectName.trim();
+    createProjectInFlightRef.current = true;
+    setUploadInFlight(true);
+    try {
+      await createProjectOnce(trimmedProjectName);
+    } finally {
+      createProjectInFlightRef.current = false;
+      setUploadInFlight(false);
+    }
+  };
+
+  const createProjectOnce = async (trimmedProjectName) => {
 
     // Refetch projects to ensure we have the latest data before checking for conflicts
     let latestProjects = supabaseProjects || [];
@@ -1741,7 +1757,6 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       setDashboardError('A project with this name already exists. Please choose a different name.');
       return;
     }
-    setUploadInFlight(true);
     try {
       await persistProject(trimmedProjectName, projectFiles);
       setIsProjectModalOpen(false);
@@ -1787,8 +1802,6 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       // Generic error message with more details if available
       const errorMsg = err.message || err.toString() || 'Unknown error';
       setDashboardError(`Couldn’t create the project: ${errorMsg}. Try again or check the console for details.`);
-    } finally {
-      setUploadInFlight(false);
     }
   };
 
@@ -3029,10 +3042,23 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (!project?.id || !name) return false;
     if (!user) { showToast('Please sign in to rename projects', 'warn'); return false; }
     try {
-      await updateSupabaseProject(project.id, { name, updated_at: new Date().toISOString() });
+      await updateSupabaseProject(
+        project.id,
+        { name, updated_at: new Date().toISOString() },
+        typeof project.name === 'string' ? { expectedName: project.name } : undefined,
+      );
+      notifyLibraryChangedInOtherTabs();
       await refetchProjects();
       return true;
     } catch (err) {
+      if (err?.code === 'PROJECT_NAME_CHANGED') {
+        const latest = await refetchProjects().catch(() => null);
+        const current = (latest || []).find((row) => row?.id === project.id);
+        showToast(current?.name
+          ? `This project was renamed to “${current.name}” somewhere else, so your rename wasn’t saved. Rename it again if you still want to.`
+          : 'This project changed somewhere else, so your rename wasn’t saved. Try again.', 'warn');
+        return false;
+      }
       console.error('[ProjectRename] survey-hub:error', serializeError(err));
       showToast('Failed to rename project: ' + (err.message || 'Unknown error'), 'error');
       await refetchProjects();
