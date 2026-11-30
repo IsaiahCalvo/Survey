@@ -212,6 +212,10 @@ const NOT_SWEPT = {
   // Drive files that save back (Nightly): document readers read a few columns,
   // never the drive ids; only the function writes. Probed below.
   document_drive_links: 'column grants',
+  // Suite plans (KAL-856): keyed by the email paid with, not a user id; a
+  // signed-in person reads only their own confirmed email's rows, and only
+  // the Stripe webhook (service role) writes.
+  suite_entitlements: 'by confirmed email, service writes',
 };
 
 // What a collaborator on the shared document may read; the rest stays the owner's.
