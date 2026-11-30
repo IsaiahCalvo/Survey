@@ -33,3 +33,11 @@ test('#1887: the sheet bar says its count is sheets in the project, not pages', 
   const src = read('src/sheets/SheetSetBar.jsx');
   assert.match(src, /tip\(`Sheet \$\{index \+ 1\} of \$\{count\} in this project`, 'above'\)/);
 });
+
+test('#1890: long names in a drop-down end in an ellipsis and wrap to two lines in the list', () => {
+  const jsx = read('src/components/ValueSelect.jsx');
+  assert.match(jsx, /: \(option\) => <span className="value-select__option-label">\{option\.label\}<\/span>\}/);
+  const css = read('src/components/ValueSelect.css');
+  assert.match(css, /\.value-select \.chrome-pill__label \{\n\s*text-overflow: ellipsis;/);
+  assert.match(css, /-webkit-line-clamp: 2;/);
+});
