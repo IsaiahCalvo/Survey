@@ -56,7 +56,7 @@ export function liveHoldMicros(model) {
   return livePricesFor(model) === SURVEY_AGENT_LIVE_DEFAULT.prices ? SURVEY_AGENT_LIVE_HOLD_MICROS : SURVEY_AGENT_LIVE_HOLD_MICROS * 4;
 }
 
-const LIVE_NOTE = `This is a live voice conversation. Speak briefly and naturally: one or two short sentences, no lists, no markdown. Do the work with the tools first, then say what you did in a few words. If you are not sure which item the person means, ask one short question. The person may talk over you; stop and listen.`;
+const LIVE_NOTE = `This is a live voice conversation. Speak briefly and naturally: one short sentence, no lists, no markdown. Call the tools at once, with nothing said first: never announce what you are about to do ("got it", "let me think", "let me record that"). Then say what you did in a few words, for example "Door 117: cables yes, reader no." If you are not sure which item the person means, ask one short question. The person may talk over you; stop and listen.`;
 
 /**
  * The session's instructions: the agent's own prompt plus the live note.
@@ -98,9 +98,13 @@ export function surveyAgentLiveSessionBody({ lang = 'en', noteStyle = null, tool
       audio: {
         input: {
           // Owner 2026-11-24: one thought must never split into two turns.
-          // Semantic turn-taking waits for the person to finish the thought,
-          // and 'low' waits longest through a pause.
-          turn_detection: { type: 'semantic_vad', eagerness: 'low', create_response: true, interrupt_response: true },
+          // Semantic turn-taking waits for the person to finish the thought.
+          // Timed on the live service 2026-12-01: 'low' and 'medium' waited
+          // about 7 s after a finished sentence before answering, 'high'
+          // about 2 s. If the person goes on talking, the reply stops and the
+          // model hears the rest (interrupt_response), so a pause costs no
+          // words.
+          turn_detection: { type: 'semantic_vad', eagerness: 'high', create_response: true, interrupt_response: true },
           transcription: { model: transcribeModel || SURVEY_AGENT_LIVE_DEFAULT.transcribeModel, language },
           noise_reduction: { type: 'far_field' },
         },

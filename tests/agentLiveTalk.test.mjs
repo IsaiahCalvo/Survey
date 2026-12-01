@@ -19,13 +19,13 @@ import {
 import { buildSurveyAgentTools } from '../supabase/functions/_shared/surveyAgentSpec.js';
 import { createLiveTalk } from '../src/agent/liveTalk.js';
 
-test('the session waits for the whole thought, speaks in marin and carries every Survey tool', () => {
+test('the session takes turns by meaning, answers soon after a finished thought, speaks in marin and carries every Survey tool', () => {
   const chatTools = buildSurveyAgentTools(['Yes', 'No', 'N/A']);
   const body = surveyAgentLiveSessionBody({ tools: chatTools });
   assert.equal(body.session.type, 'realtime');
   assert.equal(body.session.model, 'gpt-realtime-2.1-mini');
   assert.equal(body.session.audio.output.voice, 'marin');
-  assert.deepEqual(body.session.audio.input.turn_detection, { type: 'semantic_vad', eagerness: 'low', create_response: true, interrupt_response: true });
+  assert.deepEqual(body.session.audio.input.turn_detection, { type: 'semantic_vad', eagerness: 'high', create_response: true, interrupt_response: true });
   assert.equal(body.session.tools.length, chatTools.length);
   for (const t of body.session.tools) {
     assert.equal(t.type, 'function');
