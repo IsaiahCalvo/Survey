@@ -55,6 +55,7 @@ import {
 } from './pagesPanelThumbnailCache.js';
 import { formatPlaceLabel } from '../suite/walkthruHandoff.js';
 import { endsClickedPageHold, holdsClickedPick, stillCoasting, WHEEL_COAST_GAP_MS } from './clickedPageHold.js';
+import PageMarksOverlay from './PageMarksOverlay.jsx';
 
 const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
 const FAST_THUMBNAIL_SCALE = 0.15; // Ultra-fast, low-res (was 0.2)
@@ -182,6 +183,7 @@ function remapThumbnailsToView(previousDoc, nextDoc, previousThumbs) {
 
 const PagesPanel = ({
   pdfDoc,
+  annotationsByPage = null,
   numPages,
   pageNum,
   onNavigateToPage,
@@ -1821,6 +1823,14 @@ const PagesPanel = ({
                     }}
                   />
                 ) : <span className="sk-paper-sweep" aria-hidden="true" />}
+                {thumbnailSrc && annotationsByPage?.[pageNumber] ? (
+                  <PageMarksOverlay
+                    pdfDoc={pdfDoc}
+                    pageNumber={pageNumber}
+                    pageAnnotations={annotationsByPage[pageNumber]}
+                    transform={thumbnailTransform}
+                  />
+                ) : null}
                 {/* Owner 2026-10-01: no "Loading..." text. A page not drawn
                     yet is the plain paper box above, in the page's own shape,
                     with a faint skeleton sweep (owner 2026-10-20); its low-res

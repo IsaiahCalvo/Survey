@@ -1,5 +1,6 @@
 import { checkCounterSeriesEdit } from './utils/counterSeriesActions.js';
 import { exportFailureMessage } from './utils/exportFailureMessage.js';
+import { createTemplateCloudIdTracker } from './utils/cloudTemplateId.js';
 // PDFViewer — the document viewer (pdf.js canvas, annotation overlays,
 // zoom/scroll lifecycle, save/sync, history). Extracted verbatim from App.jsx.
 //
@@ -5776,6 +5777,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // Region annotation visibility state
   const [activeRegionId, setActiveRegionId] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
+  // Database ids for templates made here that are still being created (#1893).
+  const cloudTemplateIdsRef = useRef(null);
+  if (!cloudTemplateIdsRef.current) cloudTemplateIdsRef.current = createTemplateCloudIdTracker();
   const [pendingTemplateVersion, setPendingTemplateVersion] = useState(null);
   const surveyTemplateObservationRef = useRef(null);
   const surveyCategoryTransfersRef = useRef(new Map());
@@ -20156,10 +20160,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // 3. Persist to Supabase and refetch to update Dashboard templates tab
     try {
       const configPayload = sanitizeTemplateConfig(newTemplate);
-      await createSupabaseTemplate({
+      const cloudId = await cloudTemplateIdsRef.current.track(newTemplateId, createSupabaseTemplate({
         name: newName,
         config: configPayload
-      });
+      }));
+      if (cloudId) {
+        setSelectedTemplate((prev) => (prev && prev.id === newTemplateId ? { ...prev, supabaseId: cloudId } : prev));
+      }
       // Refetch templates so Dashboard's Templates tab is updated
       if (onRefetchTemplates) {
         await onRefetchTemplates();
@@ -20238,7 +20245,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setSelectedTemplate(updatedTemplate);
 
     // Persist to Supabase
-    const supabaseTemplateId = selectedTemplate?.supabaseId || selectedTemplate?.id;
+    const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
     if (updateSupabaseTemplate && supabaseTemplateId) {
       try {
         const configPayload = sanitizeTemplateConfig(updatedTemplate);
@@ -20297,7 +20304,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setSelectedTemplate(updatedTemplate);
 
     // Persist to Supabase
-    const supabaseTemplateId = selectedTemplate?.supabaseId || selectedTemplate?.id;
+    const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
     if (updateSupabaseTemplate && supabaseTemplateId) {
       try {
         const configPayload = sanitizeTemplateConfig(updatedTemplate);
@@ -20353,7 +20360,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
     setSelectedTemplate(updatedTemplate);
 
-    const supabaseTemplateId = selectedTemplate?.supabaseId || selectedTemplate?.id;
+    const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
     if (updateSupabaseTemplate && supabaseTemplateId) {
       try {
         await updateSupabaseTemplate(supabaseTemplateId, {
@@ -20423,10 +20430,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // 3. Persist to Supabase and refetch to update Dashboard templates tab
     try {
       const configPayload = sanitizeTemplateConfig(newTemplate);
-      await createSupabaseTemplate({
+      const createRequest = createSupabaseTemplate({
         name: newName,
         config: configPayload
       });
+      cloudTemplateIdsRef.current.track(newTemplateId, createRequest);
+      const created = await createRequest;
+      if (created?.id) {
+        setSelectedTemplate((prev) => (prev && prev.id === newTemplateId ? { ...prev, supabaseId: created.id } : prev));
+      }
       if (onRefetchTemplates) {
         await onRefetchTemplates();
       }

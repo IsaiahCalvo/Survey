@@ -1192,6 +1192,7 @@ const PDFSidebar = React.forwardRef(({
             <div style={{ display: activeTab === 'pages' ? 'flex' : 'none', flex: 1, flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
               <PagesPanel
                 pdfDoc={pdfDoc}
+                annotationsByPage={annotationsByPage}
                 numPages={numPages}
                 pageNum={pageNum}
                 onNavigateToPage={onNavigateToPage}
