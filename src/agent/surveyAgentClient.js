@@ -15,6 +15,8 @@ const ERROR_TEXT = {
   conversation_too_long: 'This chat is too long. Start a new one.',
   bad_message: 'This chat could not continue, so it starts fresh. Say that again.',
   bad_message_order: 'This chat could not continue, so it starts fresh. Say that again.',
+  live_not_set_up: 'Live talk is not set up on the server yet.',
+  live_unavailable: 'Live talk could not connect. Try again in a moment.',
 };
 
 export function surveyAgentErrorText(code) {
@@ -29,7 +31,7 @@ export class SurveyAgentError extends Error {
   }
 }
 
-const CALL_TIMEOUT_MS = { status: 15_000, turn: 45_000, transcribe: 30_000, speak: 20_000, look: 45_000, feedback: 10_000 };
+const CALL_TIMEOUT_MS = { status: 15_000, turn: 45_000, transcribe: 30_000, speak: 20_000, look: 45_000, feedback: 10_000, live: 20_000, live_end: 15_000 };
 
 const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 

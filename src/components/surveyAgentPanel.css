@@ -392,6 +392,9 @@
    glance whether to talk. */
 .survey-agent__handsfree.is-on { color: var(--on-danger, #fff); background: var(--danger-fill, #a8403c); }
 .survey-agent__handsfree.is-on:hover:not(:disabled) { background: var(--danger, #d95a56); }
+/* Live talk on: red like hands-free on, since a tap ends it (hang up). */
+.survey-agent__live.is-on { color: var(--on-danger, #fff); background: var(--danger-fill, #a8403c); border-radius: 50%; }
+.survey-agent__live.is-on:hover:not(:disabled) { background: var(--danger, #d95a56); }
 .survey-agent__live {
   display: flex;
   align-items: center;

@@ -181,6 +181,7 @@ const NOT_SWEPT = {
   pdf_r2_copies: 'service only', pdf_r2_deletes: 'service only', r2_usage_daily: 'service only',
   rowid_signing_secrets: 'service only', survey_agent_daily_usage: 'service only',
   survey_agent_feedback_daily: 'service only',
+  survey_agent_live_sessions: 'service only',
   sheet_sync_connections: 'service only', sheet_sync_pending_connections: 'service only',
   sheet_sync_settings: 'service only',
   project_item_counters: 'service only',

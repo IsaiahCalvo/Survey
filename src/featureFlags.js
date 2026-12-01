@@ -95,6 +95,10 @@ export const FEATURE_FLAGS = Object.freeze({
     label: 'Survey agent: choose an on-device voice (Pocket TTS, downloads ~146 MB once)',
     stage: 'beta',
   }),
+  'survey-agent-live': Object.freeze({
+    label: 'Survey agent: live talk (OpenAI realtime voice, on the AI credit)',
+    stage: 'beta',
+  }),
   // Read by the survey-mcp edge function, not the app: Claude or ChatGPT
   // connectors write only for people this flag is on for at /flags.
   'survey-connector-writes': Object.freeze({

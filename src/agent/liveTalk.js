@@ -1,0 +1,221 @@
+// Live talk with the Survey agent (KAL-527, Nightly flag survey-agent-live):
+// the person and OpenAI's realtime voice model talk over WebRTC, the way a
+// phone call works, with no record button and no gap while a reply is made.
+// The survey-agent function hands out a short-lived key for one session and
+// holds its most possible cost on the AI credit; the model asks for the
+// Survey tools, which run here on the open document exactly as in a typed
+// turn; when the session stops, its token use goes back to the server, which
+// settles the hold.
+import { addLiveUsage, emptyLiveUsage } from '../../supabase/functions/_shared/surveyAgentLive.js';
+
+export const canTalkLive = () => typeof window !== 'undefined'
+  && typeof window.RTCPeerConnection === 'function'
+  && Boolean(navigator?.mediaDevices?.getUserMedia);
+
+/** The microphone, cleaned up for talk (echo cancelling keeps the reply out of it). */
+export async function openLiveMic() {
+  return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+}
+
+/**
+ * WebRTC to OpenAI: the mic goes up, the voice comes back on an <audio>, and
+ * events go both ways on the 'oai-events' data channel.
+ */
+export async function connectLive({ key, callsUrl, mic }) {
+  const pc = new RTCPeerConnection();
+  const audio = document.createElement('audio');
+  audio.autoplay = true;
+  pc.ontrack = (e) => { audio.srcObject = e.streams[0]; };
+  for (const track of mic.getAudioTracks()) pc.addTrack(track, mic);
+  const channel = pc.createDataChannel('oai-events');
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  const res = await fetch(callsUrl, {
+    method: 'POST',
+    body: offer.sdp,
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/sdp' },
+  });
+  if (!res.ok) {
+    pc.close();
+    throw Object.assign(new Error('Live talk could not connect. Try again in a moment.'), { code: 'live_unavailable', status: res.status });
+  }
+  await pc.setRemoteDescription({ type: 'answer', sdp: await res.text() });
+  return {
+    channel,
+    onDrop(fn) {
+      pc.onconnectionstatechange = () => { if (['failed', 'closed'].includes(pc.connectionState)) fn(); };
+    },
+    close() {
+      try { channel.close(); } catch { /* already closed */ }
+      try { pc.close(); } catch { /* already closed */ }
+      audio.srcObject = null;
+    },
+  };
+}
+
+const parseArgs = (raw) => {
+  if (raw && typeof raw === 'object') return raw;
+  try { return JSON.parse(raw || '{}'); } catch { return null; }
+};
+
+/**
+ * One live session. onEvent receives:
+ *   { type: 'state', state: 'connecting' | 'on' | 'off' }
+ *   { type: 'hearing' }                    the person started talking
+ *   { type: 'heard', text }                what the person said, written out
+ *   { type: 'reply', text, changes, summary, offers, choice }
+ *   { type: 'error', code, message }
+ * call is the survey-agent caller; makeToolbox() gives the turn's toolbox.
+ */
+export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = openLiveMic, connect = connectLive, setTimer = setTimeout, clearTimer = clearTimeout }) {
+  let state = 'off';
+  let link = null;
+  let mic = null;
+  let liveId = null;
+  let usage = emptyLiveUsage();
+  let toolbox = null;
+  let pending = { changes: [], summary: null, offers: [], choice: null };
+  let said = '';
+  let timer = null;
+  let ending = null;
+
+  const setState = (next) => {
+    if (state === next) return;
+    state = next;
+    onEvent({ type: 'state', state });
+  };
+
+  const send = (event) => {
+    if (link?.channel?.readyState === 'open') link.channel.send(JSON.stringify(event));
+  };
+
+  const runCalls = async (calls) => {
+    for (const c of calls) {
+      const args = parseArgs(c.arguments);
+      const result = args
+        ? await toolbox.run(c.name, args)
+        : { content: 'The tool input was not valid JSON. Try again.', isError: true };
+      if (result.change) pending.changes.push(result.change);
+      if (result.changes) pending.changes.push(...result.changes);
+      if (result.summary) pending.summary = result.summary;
+      if (result.offer) pending.offers.push(result.offer);
+      if (result.choice) pending.choice = result.choice;
+      send({
+        type: 'conversation.item.create',
+        item: { type: 'function_call_output', call_id: c.call_id, output: result.isError ? `Error: ${result.content}` : String(result.content ?? '') },
+      });
+    }
+    send({ type: 'response.create' });
+  };
+
+  const handle = async (event) => {
+    switch (event?.type) {
+      case 'input_audio_buffer.speech_started':
+        onEvent({ type: 'hearing' });
+        break;
+      case 'conversation.item.input_audio_transcription.completed': {
+        usage = addLiveUsage(usage, event.usage, 'transcribe');
+        const text = String(event.transcript || '').trim();
+        if (text) onEvent({ type: 'heard', text });
+        break;
+      }
+      case 'response.output_audio_transcript.done':
+      case 'response.output_text.done': {
+        const text = String(event.transcript ?? event.text ?? '').trim();
+        if (text) said = said ? `${said} ${text}` : text;
+        break;
+      }
+      case 'response.done': {
+        const response = event.response || {};
+        usage = addLiveUsage(usage, response.usage);
+        const calls = (Array.isArray(response.output) ? response.output : [])
+          .filter((item) => item?.type === 'function_call' && item.call_id && item.name);
+        if (calls.length && response.status !== 'cancelled') {
+          await runCalls(calls);
+          break;
+        }
+        // The answer in words: one chat entry for what was said and done.
+        if (said || pending.changes.length || pending.summary || pending.offers.length || pending.choice) {
+          onEvent({ type: 'reply', text: said, ...pending, cancelled: response.status === 'cancelled' });
+        }
+        said = '';
+        pending = { changes: [], summary: null, offers: [], choice: null };
+        break;
+      }
+      case 'error':
+        onEvent({ type: 'error', code: event.error?.code || 'live_error', message: event.error?.message || 'The live voice had a problem.' });
+        break;
+      default:
+        break;
+    }
+  };
+
+  const api = {
+    get state() { return state; },
+    get usage() { return usage; },
+    /** Opens the mic, starts a session and connects. Resolves once live. */
+    async start(options = {}) {
+      if (state !== 'off') return;
+      setState('connecting');
+      usage = emptyLiveUsage();
+      pending = { changes: [], summary: null, offers: [], choice: null };
+      said = '';
+      try {
+        // The mic first: a refused mic costs nothing on the server.
+        // Hung up while connecting: stop() already ran, so tidy what came after.
+        const hungUp = () => state !== 'connecting';
+        const opened = await open();
+        if (hungUp()) { for (const track of opened.getTracks()) track.stop(); return; }
+        mic = opened;
+        const session = await call({ action: 'live', ...options });
+        if (hungUp()) { await call({ action: 'live_end', live_id: session.live_id, usage }).catch(() => {}); return; }
+        liveId = session.live_id;
+        toolbox = makeToolbox();
+        const joined = await connect({ key: session.key, callsUrl: session.calls_url, mic });
+        if (hungUp()) { joined.close(); return; }
+        link = joined;
+        link.channel.onmessage = (e) => {
+          let event = null;
+          try { event = JSON.parse(e.data); } catch { return; }
+          handle(event).catch((err) => onEvent({ type: 'error', code: 'live_error', message: err?.message || String(err) }));
+        };
+        link.onDrop?.(() => { api.stop(); });
+        await new Promise((resolve, reject) => {
+          if (link.channel.readyState === 'open') { resolve(); return; }
+          link.channel.onopen = () => resolve();
+          link.channel.onerror = () => reject(Object.assign(new Error('Live talk could not connect. Try again in a moment.'), { code: 'live_unavailable' }));
+        });
+        // What is on the plan, up front, as a typed turn sends it.
+        const ctx = await toolbox.run('get_survey_context', {});
+        if (!ctx.isError) {
+          send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: `Survey context (from get_survey_context):\n${ctx.content}` }] } });
+        }
+        timer = setTimer(() => { api.stop(); }, Math.max(60, Number(session.max_seconds) || 900) * 1000);
+        setState('on');
+      } catch (err) {
+        await api.stop();
+        onEvent({ type: 'error', code: err?.code || 'live_unavailable', message: err?.message || 'The live voice could not start.' });
+      }
+    },
+    /** Hangs up and settles the session on the server. Safe to call again. */
+    stop() {
+      if (ending) return ending;
+      ending = (async () => {
+        if (timer) clearTimer(timer);
+        timer = null;
+        link?.close();
+        link = null;
+        for (const track of mic?.getTracks?.() || []) track.stop();
+        mic = null;
+        const id = liveId;
+        liveId = null;
+        setState('off');
+        if (id) {
+          try { await call({ action: 'live_end', live_id: id, usage }); } catch { /* the hold stays counted as spent */ }
+        }
+      })().finally(() => { ending = null; });
+      return ending;
+    },
+  };
+  return api;
+}

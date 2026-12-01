@@ -24,6 +24,7 @@ import { ANNOTATION_AGENT_FLAG } from '../../supabase/functions/_shared/annotati
 import { activeAgentDocument } from '../agent/webmcp.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { makeSurveyAgentCaller, runSurveyAgentTurn, surveyAgentErrorText, usageWarning, withRetries } from '../agent/surveyAgentClient.js';
+import { canTalkLive, createLiveTalk } from '../agent/liveTalk.js';
 import { cleanTranscript, heardOwnVoice, snapItemNames, spokenReply, transcriptionHints } from '../agent/voiceLoop.js';
 import { canSpeakReplies, createAgentVoice, unlockPlayback } from '../agent/agentVoice.js';
 import { canRunPocketVoice, createPocketVoice } from '../agent/pocketVoice/pocketVoice.js';
@@ -83,6 +84,8 @@ const OFFLINE_FLAG = 'survey-agent-offline';
 // Pocket TTS on the device instead of the cloud voice. Off until chosen,
 // because the first use downloads ~146 MB.
 const DEVICE_VOICE_FLAG = 'survey-agent-device-voice';
+// Nightly: talk with the agent live, on OpenAI's realtime voice (KAL-527).
+const LIVE_FLAG = 'survey-agent-live';
 const VOICE_ENGINE_KEY = 'survey.agent.voiceEngine';
 const readVoiceEngine = () => {
   try { return window.localStorage.getItem(VOICE_ENGINE_KEY) === 'device' ? 'device' : 'cloud'; } catch { return 'cloud'; }
@@ -164,6 +167,12 @@ const ArrowUpIcon = () => (
 const WaveIcon = () => (
   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
     <path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4" />
+  </svg>
+);
+// Live talk: a phone handset (Lucide 'phone'), since it works like a call.
+const LiveTalkIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M22 16.92v3a2 2 0 01-2.18 2 19.8 19.8 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z" />
   </svg>
 );
 const StopIcon = () => (
@@ -640,6 +649,27 @@ export default function SurveyAgentPanel({
   const tryOfflineRef = useRef(tryOffline);
   tryOfflineRef.current = tryOffline;
 
+  // The tools for one turn (typed, spoken or live), bound to this document:
+  // if the person opens another one mid-turn, the remaining tools refuse
+  // instead of writing there.
+  const turnToolboxRef = useRef(null);
+  turnToolboxRef.current = (bridge, { annotations, offersOn, photosOn }) => createSurveyAgentToolbox({
+    attachments: attachmentsRef.current,
+    documentId: bridge.documentId || null,
+    undoLastTurn: () => undoLastRef.current(),
+    extraTools: annotations ? buildAnnotationTools({ getDocument: openDocument, text: (v) => (typeof v === 'string' ? v : JSON.stringify(v)) }) : [],
+    getDocument: activeAgentDocument,
+    requestPhoto,
+    walkItems: () => [...walkItemsRef.current],
+    memory: agentMemory,
+    offered: offersOn ? offeredRef.current : null,
+    askPhoto: photosOn ? async ({ blob, question }) => {
+      const jpeg = await shrinkPhoto(blob);
+      const res = await call({ action: 'look', image: await blobToBase64(jpeg), mime: 'image/jpeg', question, ...(AGENT_LANG !== 'en' ? { lang: AGENT_LANG } : {}) });
+      return res?.text || '';
+    } : null,
+  });
+
   // Runs one message through the agent. Returns the reply text, or null when
   // nothing was answered (error, or queued for lack of signal).
   const runJob = useCallback(async (job) => {
@@ -660,8 +690,6 @@ export default function SurveyAgentPanel({
     const turn = { stop: false, spoken: Boolean(job.spoken) };
     activeTurnRef.current = turn;
     const startedAt = Date.now();
-    // Bound to this document: if the person opens another one mid-turn, the
-    // remaining tools refuse instead of writing there.
     // Markup tools (notes, shapes, callouts, highlights), shared with
     // WebMCP, for people with the annotation-agent flag.
     const annotations = isFeatureOn(ANNOTATION_AGENT_FLAG);
@@ -669,22 +697,7 @@ export default function SurveyAgentPanel({
     const photosOn = isFeatureOn(PHOTO_QUESTIONS_FLAG) && statusRef.current?.photos === true;
     const offerNote = offerNotesRef.current.length ? `\n[${offerNotesRef.current.join(' ')}]` : '';
     offerNotesRef.current = [];
-    const turnToolbox = createSurveyAgentToolbox({
-      attachments: attachmentsRef.current,
-      documentId: bridge.documentId || null,
-      undoLastTurn: () => undoLastRef.current(),
-      extraTools: annotations ? buildAnnotationTools({ getDocument: openDocument, text: (v) => (typeof v === 'string' ? v : JSON.stringify(v)) }) : [],
-      getDocument: activeAgentDocument,
-      requestPhoto,
-      walkItems: () => [...walkItemsRef.current],
-      memory: agentMemory,
-      offered: offersOn ? offeredRef.current : null,
-      askPhoto: photosOn ? async ({ blob, question }) => {
-        const jpeg = await shrinkPhoto(blob);
-        const res = await call({ action: 'look', image: await blobToBase64(jpeg), mime: 'image/jpeg', question, ...(AGENT_LANG !== 'en' ? { lang: AGENT_LANG } : {}) });
-        return res?.text || '';
-      } : null,
-    });
+    const turnToolbox = turnToolboxRef.current(bridge, { annotations, offersOn, photosOn });
     try {
       const result = await runSurveyAgentTurn({
         history: historyRef.current,
@@ -1059,6 +1072,76 @@ export default function SurveyAgentPanel({
     setMicLevel(0, { reset: true });
     stopSpeaking();
   }, []);
+
+  // Live talk (Nightly, KAL-527): a call-like conversation on OpenAI's
+  // realtime voice. Its words and changes land in the chat like a turn's,
+  // with Undo, and in the history a typed follow-up reads.
+  const liveAllowed = isFeatureOn(LIVE_FLAG) && canTalkLive() && status?.live === true;
+  const [liveState, setLiveState] = useState('off');
+  const liveRef = useRef(null);
+  const onLiveEventRef = useRef(null);
+  onLiveEventRef.current = (event) => {
+    if (event.type === 'state') {
+      setLiveState(event.state);
+      voiceLogRef.current?.event(`live_${event.state}`);
+    } else if (event.type === 'heard') {
+      push({ role: 'user', text: event.text, spoken: true });
+      historyRef.current = [...historyRef.current, { role: 'user', content: event.text }];
+    } else if (event.type === 'reply') {
+      const changes = event.changes || [];
+      toolbox.settle(changes);
+      const touched = changes.map((c) => c.itemId).filter(Boolean);
+      if (touched.length) recentItemsRef.current = [...recentItemsRef.current.filter((id) => !touched.includes(id)), ...touched].slice(-8);
+      for (const id of touched) walkItemsRef.current.add(id);
+      const text = event.text || (changes.length ? 'Done.' : '');
+      historyRef.current = [...historyRef.current, { role: 'assistant', content: text || '(no reply)' }];
+      push({
+        role: 'agent',
+        text,
+        changes,
+        summary: event.summary || null,
+        offers: event.offers?.length ? event.offers.map((offer) => ({ ...offer, state: 'open' })) : null,
+        choice: event.choice ? { ...event.choice, state: 'open', remember: false } : null,
+        live: true,
+      });
+      if (changes.length) sendFeedbackRef.current('changed', null);
+      if (event.summary?.save) saveSummaryRef.current?.(event.summary);
+      voiceLogRef.current?.event('live_reply', { reply: text, changes: changes.map((c) => c.label || c.type || '') });
+    } else if (event.type === 'error') {
+      push({ role: 'error', text: event.message || 'The live voice had a problem.', code: event.code });
+      voiceLogRef.current?.event('live_error', { code: event.code || null });
+    }
+  };
+  const toggleLive = useCallback(async () => {
+    if (liveRef.current && liveRef.current.state !== 'off') {
+      await liveRef.current.stop();
+      return;
+    }
+    const bridge = surveyAgentBridge.current;
+    if (!bridge?.template) {
+      push({ role: 'error', text: 'Open Survey mode with a template first.' });
+      return;
+    }
+    // One mic at a time: live talk replaces hands-free and the read-aloud voice.
+    stopHandsFree();
+    const annotations = isFeatureOn(ANNOTATION_AGENT_FLAG);
+    const offersOn = isFeatureOn(TEMPLATE_OFFERS_FLAG);
+    liveRef.current = createLiveTalk({
+      call,
+      makeToolbox: () => turnToolboxRef.current(surveyAgentBridge.current || bridge, { annotations, offersOn, photosOn: false }),
+      onEvent: (event) => onLiveEventRef.current(event),
+    });
+    await liveRef.current.start({
+      answer_values: answerSetFor(bridge.template).map((a) => a.value),
+      ...(templateHasTypedItems(bridge.template) ? { typed_lines: true } : {}),
+      ...(annotations ? { annotations: true } : {}),
+      ...(AGENT_LANG !== 'en' ? { lang: AGENT_LANG } : {}),
+      ...(offersOn ? { offers: true } : {}),
+      ...(offersOn && noteStyleRef.current && noteStyleRef.current !== 'sentences' ? { note_style: noteStyleRef.current } : {}),
+    });
+  }, [call, stopHandsFree]);
+  // Closing the panel or the app hangs up, so the session is settled.
+  useEffect(() => () => { liveRef.current?.stop(); }, []);
 
   // With the camera open, "take it" / "cancel" go straight to the camera:
   // the turn that opened it is still waiting on the photo.
@@ -1845,6 +1928,21 @@ export default function SurveyAgentPanel({
               </>
             )}
             <span className="survey-agent__spacer" />
+            {liveAllowed && (
+              <button
+                type="button"
+                className={`survey-agent__icon survey-agent__live${liveState === 'on' ? ' is-on' : ''}`}
+                aria-pressed={liveState === 'on'}
+                aria-busy={liveState === 'connecting'}
+                data-live-state={liveState}
+                aria-label={liveState === 'off' ? 'Live talk' : 'End live talk'}
+                {...tip(liveState === 'off' ? 'Live talk: talk with the agent like a call' : 'End live talk', 'left')}
+                disabled={!ready && liveState === 'off'}
+                onClick={toggleLive}
+              >
+                <LiveTalkIcon />
+              </button>
+            )}
             {canTalk && (
               <button
                 type="button"
@@ -1852,7 +1950,7 @@ export default function SurveyAgentPanel({
                 aria-label={recording ? 'Stop and send' : 'Talk'}
                 {...tip(holdable && !recording ? 'Tap to talk (it sends when you stop), or hold' : undefined, 'left')}
                 aria-pressed={recording}
-                disabled={!ready || handsFree || (thinking && !recording)}
+                disabled={!ready || handsFree || liveState !== 'off' || (thinking && !recording)}
                 onPointerDown={holdable ? (e) => {
                   if (e.button !== 0) return;
                   e.preventDefault();
@@ -1900,7 +1998,7 @@ export default function SurveyAgentPanel({
                 aria-pressed={handsFree}
                 aria-label={handsFree ? 'Stop hands-free' : 'Hands-free'}
                 {...tip(handsFree ? 'Stop hands-free' : 'Hands-free: just talk, hear the reply, talk again', 'left')}
-                disabled={!ready && !handsFree}
+                disabled={(!ready && !handsFree) || liveState !== 'off'}
                 onClick={handsFree ? stopHandsFree : startHandsFree}
               >
                 {handsFree ? <StopIcon /> : <WaveIcon />}

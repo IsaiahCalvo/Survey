@@ -35,7 +35,13 @@
 //     main one is near or past its daily cap ('' turns it off). On the
 //     default Groq provider it defaults to the free models in
 //     surveyAgentModels.js.
-// Actions: status | turn | transcribe | speak.
+//   SURVEY_AGENT_LIVE: 'off' turns live talk off. Live talk (Nightly flag
+//     survey-agent-live) needs OPENAI_API_KEY: the app talks to OpenAI's
+//     realtime model over WebRTC with a short-lived key from 'live', and
+//     'live_end' settles the session's hold on the credit cap.
+//     SURVEY_AGENT_LIVE_MODEL / _VOICE / _TRANSCRIBE_MODEL pick the model
+//     (gpt-realtime-2.1-mini, voice marin, gpt-4o-mini-transcribe).
+// Actions: status | turn | transcribe | speak | look | feedback | live | live_end.
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import {
   SURVEY_AGENT_DEFAULT_PROVIDER,
@@ -64,6 +70,15 @@ import {
 } from '../_shared/surveyAgentModels.js';
 import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../_shared/guestSession.js';
 import { chatBodyFor, chatHoldMicros, creditProviderFor, holdCredit, refusesTemperature } from '../_shared/aiCredit.js';
+import {
+  SURVEY_AGENT_LIVE_DEFAULT,
+  SURVEY_AGENT_LIVE_LIMITS,
+  cleanLiveUsage,
+  liveHoldMicros,
+  livePricesFor,
+  surveyAgentLiveCostMicros,
+  surveyAgentLiveSessionBody,
+} from '../_shared/surveyAgentLive.js';
 
 const corsHeaders = {
   // INTENTIONAL: web, Electron (file://) and Capacitor all call this with a
@@ -183,6 +198,26 @@ const MODEL_GONE_REST_MS = 24 * 60 * 60 * 1000;
 // Models resting after hitting (or nearly hitting) a cap, per instance.
 const modelRest = createModelRest();
 
+// Live talk: OpenAI's realtime model, on the OpenAI credit.
+function liveConfig() {
+  if (Deno.env.get('SURVEY_AGENT_LIVE') === 'off') return null;
+  const key = Deno.env.get('OPENAI_API_KEY');
+  if (!key) return null;
+  return {
+    key,
+    base: 'https://api.openai.com/v1',
+    model: Deno.env.get('SURVEY_AGENT_LIVE_MODEL') || SURVEY_AGENT_LIVE_DEFAULT.model,
+    voice: Deno.env.get('SURVEY_AGENT_LIVE_VOICE') || SURVEY_AGENT_LIVE_DEFAULT.voice,
+    transcribeModel: Deno.env.get('SURVEY_AGENT_LIVE_TRANSCRIBE_MODEL') || SURVEY_AGENT_LIVE_DEFAULT.transcribeModel,
+  };
+}
+
+// OpenAI asks for a stable id per person that is not their email.
+async function safetyId(userId: string) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`survey-agent:${userId}`));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 64);
+}
+
 function transcriber() {
   const groq = Deno.env.get('GROQ_API_KEY');
   const openai = Deno.env.get('OPENAI_API_KEY');
@@ -265,7 +300,7 @@ Deno.serve(async (req) => {
   try { parsedJson = JSON.parse(raw || '{}'); } catch { return json(400, { error: 'bad_json' }); }
   // Types and sizes; sanitizeAgentMessages / buildSurveyAgentTools check the insides.
   const parsed = parseBody({
-    action: s.enum(['status', 'transcribe', 'turn', 'speak', 'look', 'feedback']),
+    action: s.enum(['status', 'transcribe', 'turn', 'speak', 'look', 'feedback', 'live', 'live_end']),
     text: s.string({ max: 1000, optional: true }),
     mime: s.string({ max: 200, optional: true }),
     audio: s.string({ max: Math.ceil(MAX_AUDIO_BYTES * 1.4), optional: true }),
@@ -283,6 +318,8 @@ Deno.serve(async (req) => {
     image: s.string({ max: Math.ceil(SURVEY_AGENT_PHOTO_LIMITS.maxImageBytes * 1.4), optional: true }),
     question: s.string({ max: SURVEY_AGENT_PHOTO_LIMITS.maxQuestionChars, optional: true }),
     note_style: s.enum([...SURVEY_AGENT_NOTE_STYLES], { optional: true }),
+    live_id: s.string({ max: 64, optional: true }),
+    usage: s.any({ maxBytes: 2048 }),
   }, parsedJson);
   if (!parsed.ok) return json(400, { error: 'bad_request', detail: parsed.error });
   const body: Record<string, unknown> = parsed.value;
@@ -339,10 +376,46 @@ Deno.serve(async (req) => {
       transcription: Boolean(transcriber()),
       speech: Boolean(speaker()),
       photos: Boolean(visionModel()),
+      live: Boolean(liveConfig()),
       over_cap: overCap,
       usage_left: allowed ? usageLeft() : null,
     });
   }
+  // A live session ending settles its hold, even past the cap or after the
+  // person was taken off the tester list: it only closes their own row.
+  if (action === 'live_end') {
+    const id = String(body.live_id || '');
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return json(400, { error: 'bad_request' });
+    const usage = cleanLiveUsage(body.usage);
+    const { data: row } = await admin.from('survey_agent_live_sessions')
+      .select('held_micros, model, provider').eq('id', id).eq('user_id', user.id).is('ended_at', null).maybeSingle();
+    if (!row) return json(200, { ok: true, settled: false });
+    const held = Number(row.held_micros || 0);
+    const actual = Math.min(held, surveyAgentLiveCostMicros(usage, livePricesFor(row.model)));
+    // One statement, so two end calls for one session cannot both settle.
+    const { data: ended } = await admin.from('survey_agent_live_sessions')
+      .update({ ended_at: new Date().toISOString(), actual_micros: actual, usage })
+      .eq('id', id).eq('user_id', user.id).is('ended_at', null).select('id').maybeSingle();
+    if (!ended) return json(200, { ok: true, settled: false });
+    const { error: settleError } = await admin.rpc('settle_ai_credit', {
+      p_provider: row.provider, p_held_micros: held, p_actual_micros: actual, p_app: 'survey-agent',
+    });
+    if (settleError) console.error('[survey-agent] live settle failed', settleError.message);
+    await admin.rpc('record_survey_agent_usage', {
+      p_user_id: user.id,
+      p_input_tokens: usage.audioIn + usage.textIn + usage.transcribeIn,
+      p_output_tokens: usage.audioOut + usage.textOut + usage.transcribeOut,
+      p_cost_micros: actual,
+    });
+    // (countDaily is defined below the access gate; the same call by hand.)
+    const { error: dailyError } = await admin.rpc('record_survey_agent_daily', {
+      p_kind: 'live', p_tokens: usage.audioIn + usage.textIn + usage.audioOut + usage.textOut,
+      p_audio_seconds: 0, p_cost_micros: actual,
+    });
+    if (dailyError) console.warn('[survey-agent] daily count failed', dailyError.message);
+    return json(200, { ok: true, settled: true, cost_micros: actual, usage_left: usageLeft() });
+  }
+
   if (!allowed) return json(403, { error: 'not_enabled_for_you' });
   if (overCap) return json(429, { error: 'monthly_cap_reached', usage_left: usageLeft() });
 
@@ -472,6 +545,78 @@ Deno.serve(async (req) => {
     return json(200, { text: String(out?.text || '').trim(), usage_left: usageLeft(1) });
   }
 
+  // The markup tools, when the app has them and the annotation-agent flag
+  // is on for this person (the same feature_flags row the app reads).
+  const annotationsOn = async () => {
+    if (body.annotations !== true) return false;
+    const { data: flag } = await admin.from('feature_flags')
+      .select('mode, tester_emails').eq('key', ANNOTATION_AGENT_FLAG).maybeSingle();
+    return flag?.mode === 'on'
+      || (flag?.mode === 'testers' && Boolean(email) && (flag.tester_emails || []).includes(email));
+  };
+
+  // Live talk: hold the most a session can cost, then mint a short-lived key
+  // for one realtime session with the Survey tools. The app connects with it
+  // and calls 'live_end' with the session's token use when it stops.
+  if (action === 'live') {
+    const live = liveConfig();
+    if (!live) return json(501, { error: 'live_not_set_up' });
+    if (!(await reserve())) return refused();
+    const held = liveHoldMicros(live.model);
+    const settle = await holdCredit(admin, { provider: 'openai', micros: held, app: 'survey-agent' });
+    if (!settle) return json(429, { error: 'credit_used_up' });
+    const tools = buildSurveyAgentTools(body.answer_values, {
+      annotations: await annotationsOn(),
+      markupOpen: true,
+      typedLines: body.typed_lines === true,
+      offers: body.offers === true,
+      photos: false,
+    });
+    const sessionBody = surveyAgentLiveSessionBody({
+      lang: body.lang as string, noteStyle: body.note_style as string, tools,
+      model: live.model, voice: live.voice, transcribeModel: live.transcribeModel,
+    });
+    let res: Response;
+    try {
+      res = await fetch(`${live.base}/realtime/client_secrets`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${live.key}`, 'Content-Type': 'application/json', 'OpenAI-Safety-Identifier': await safetyId(user.id) },
+        body: JSON.stringify(sessionBody),
+      });
+    } catch (err) {
+      await settle(0);
+      console.error('[survey-agent] live key call failed', err);
+      return json(502, { error: 'live_unavailable' });
+    }
+    if (!res.ok) {
+      await settle(0);
+      console.error('[survey-agent] live key error', res.status, (await res.text()).slice(0, 500));
+      return json(res.status === 429 ? 429 : 502, { error: res.status === 429 ? 'busy_try_again' : 'live_unavailable' });
+    }
+    const out = await res.json();
+    if (!out?.value) {
+      await settle(0);
+      return json(502, { error: 'live_unavailable' });
+    }
+    const { data: row, error } = await admin.from('survey_agent_live_sessions')
+      .insert({ user_id: user.id, provider: 'openai', model: live.model, held_micros: held }).select('id').single();
+    if (error || !row) {
+      await settle(0);
+      console.error('[survey-agent] live session row failed', error?.message);
+      return json(500, { error: 'server_error' });
+    }
+    // The hold stays on the credit until 'live_end' settles it from the row.
+    return json(200, {
+      key: out.value,
+      expires_at: out.expires_at || null,
+      model: live.model,
+      live_id: row.id,
+      calls_url: `${live.base}/realtime/calls`,
+      max_seconds: SURVEY_AGENT_LIVE_LIMITS.maxSeconds,
+      usage_left: usageLeft(1),
+    });
+  }
+
   if (action === 'turn') {
     if (!provider?.baseUrl) return json(503, { error: 'not_set_up' });
     const clean = sanitizeAgentMessages(body.messages);
@@ -479,13 +624,7 @@ Deno.serve(async (req) => {
     if (!(await reserve())) return refused();
     // The markup tools, when the app has them and the annotation-agent flag
     // is on for this person (the same feature_flags row the app reads).
-    let annotations = false;
-    if (body.annotations === true) {
-      const { data: flag } = await admin.from('feature_flags')
-        .select('mode, tester_emails').eq('key', ANNOTATION_AGENT_FLAG).maybeSingle();
-      annotations = flag?.mode === 'on'
-        || (flag?.mode === 'testers' && Boolean(email) && (flag.tester_emails || []).includes(email));
-    }
+    const annotations = await annotationsOn();
     const request = {
       messages: [...surveyAgentSystemMessages(body.lang, { noteStyle: body.note_style }), ...(clean.messages || [])],
       tools: buildSurveyAgentTools(body.answer_values, {
