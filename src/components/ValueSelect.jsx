@@ -94,7 +94,7 @@ export default function ValueSelect({
           <span className="value-select__option-label">{option.label}</span>
           {option.detail ? <span className="value-select__option-detail">{option.detail}</span> : null}
         </span>
-      ) : undefined}
+      ) : (option) => <span className="value-select__option-label">{option.label}</span>}
       disabled={disabled}
     />
   );

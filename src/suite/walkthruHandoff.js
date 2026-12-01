@@ -226,6 +226,12 @@ function mergeIncomingMarkerNote(priorRawNote, incomingText, incomingAudioRefs) 
  * Summarize a Walkthru walk for the "Add a Walkthru walk" preview dialog (#1876).
  * Pure and dependency-free so unit tests and the dialog share one source of truth.
  */
+// Walkthru gives pages added in the walk (blank pages, copies) an index above
+// this one (apps/web/src/lib/page-order.ts), so the index is not a page count;
+// those pages are counted from the walk's page order instead (#1886).
+const WALKTHRU_MAX_SOURCE_PAGE_INDEX = 1_000_000;
+const isSourcePageIndex = (idx) => Number.isInteger(idx) && idx >= 0 && idx <= WALKTHRU_MAX_SOURCE_PAGE_INDEX;
+
 export function summarizeWalkPreview(walk) {
   if (!walk || typeof walk !== 'object') {
     return {
@@ -261,7 +267,7 @@ export function summarizeWalkPreview(walk) {
     for (const node of Array.isArray(floor.nodes) ? floor.nodes : []) {
       if (!node) continue;
       allNodes.push(node);
-      if (Number.isInteger(node.page_index) && node.page_index > maxPageIndex) maxPageIndex = node.page_index;
+      if (isSourcePageIndex(node.page_index) && node.page_index > maxPageIndex) maxPageIndex = node.page_index;
     }
     if (Array.isArray(floor.pageLocations)) {
       for (const loc of floor.pageLocations) allPageLocations.push(loc);
@@ -270,7 +276,7 @@ export function summarizeWalkPreview(walk) {
 
   for (const loc of allPageLocations) {
     const idx = Number(loc?.page_index ?? loc?.pageIndex);
-    if (Number.isInteger(idx) && idx > maxPageIndex) maxPageIndex = idx;
+    if (isSourcePageIndex(idx) && idx > maxPageIndex) maxPageIndex = idx;
   }
 
   const rawOrder = Array.isArray(walk.pageOrder)

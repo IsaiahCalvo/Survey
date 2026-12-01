@@ -29,6 +29,11 @@
   margin-left: auto;
 }
 
+/* A long pick ends in an ellipsis, so it reads as cut, not chopped (#1890). */
+.value-select .chrome-pill__label {
+  text-overflow: ellipsis;
+}
+
 /* No pick yet: the hint reads quieter than a value. */
 .value-select.is-empty .chrome-pill__label {
   color: var(--text-3);
@@ -47,6 +52,25 @@
 .value-select__menu--field .annotation-dropdown__options > button {
   font-size: 13px;
   font-weight: 500;
+}
+
+/* A long name (a walk, a file) takes a second line in the list, then an
+   ellipsis, instead of being chopped at the edge (#1890). A short one keeps
+   the one-line row. */
+.value-select__menu .annotation-dropdown__options > button {
+  height: auto;
+  padding-block: 4px;
+}
+.value-select__menu:not(.value-select__menu--detailed) .value-select__option-label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
 }
 
 /* Options with a line of detail (what the choice does) under the name. */
