@@ -138,12 +138,16 @@ export default function SheetSetBar({ sheets, currentId, view = 'single', onView
         data-sheet-picker-button
         onClick={() => { setViewMenu(false); setOpen((v) => !v); }}
         // The count is this sheet's place among the project's sheets, not a
-        // page count; the chip says so, since it sits beside the page
-        // counter (tester report #1887 read "1 / 2" as pages).
+        // page count. The word "Sheet" shows beside it and the chip says so,
+        // since it sits near the page counter (tester report #1887 read
+        // "1 / 2" as pages, even with the chip).
         {...tip(`Sheet ${index + 1} of ${count} in this project`, 'above')}
       >
         <span className="sheet-set-bar__name">{sheetLabel(current)}</span>
-        <span className="sheet-set-bar__count nums" data-sheet-count>{index + 1} / {count}</span>
+        <span className="sheet-set-bar__count">
+          <span className="sheet-set-bar__count-word">Sheet</span>{' '}
+          <span className="nums" data-sheet-count>{index + 1} / {count}</span>
+        </span>
         <Icon name="chevronDown" size={12} color="currentColor" />
       </button>
       {phone ? null : <button

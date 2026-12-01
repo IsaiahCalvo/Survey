@@ -783,12 +783,18 @@ export default function ProjectsFolderTree({
     setSelProj(new Set());
   }, [localProjects, onDeleteProjects]);
 
-  const renameProject = useCallback((id, name) => {
+  // `expectedName` is the name the user saw when they began renaming. Another
+  // tab can rename the project meanwhile and refresh `localProjects`, so the
+  // save checks against what the user saw, not the refreshed name, and a
+  // rename made elsewhere is never silently overwritten.
+  const renameProject = useCallback((id, name, expectedName) => {
     const project = localProjects.find((item) => item.id === id);
     setLocalProjects((prev) => prev.map((p) => (
       p.id === id ? { ...p, name, updated_at: new Date().toISOString() } : p
     )));
-    if (project && onRenameProject) void onRenameProject(project, name);
+    if (!project || !onRenameProject) return;
+    const seen = typeof expectedName === 'string' ? { ...project, name: expectedName } : project;
+    void onRenameProject(seen, name);
   }, [localProjects, onRenameProject]);
 
   /* Renaming a project is an EDIT, so it offers the same Cancel / Save pair
@@ -805,7 +811,11 @@ export default function ProjectsFolderTree({
   const [nameDraft, setNameDraft] = useState(null); // { id, value } | null
   const draftProject = nameDraft ? (projectById.get(nameDraft.id) || null) : null;
   const nameDirty = !!(draftProject && nameDraft.value.trim() && nameDraft.value.trim() !== draftProject.name);
-  const editProjectName = useCallback((id, value) => setNameDraft({ id, value }), []);
+  const editProjectName = useCallback((id, value) => setNameDraft((draft) => (
+    draft && draft.id === id
+      ? { ...draft, value }
+      : { id, value, baseName: projectById.get(id)?.name ?? '' }
+  )), [projectById]);
   const cancelProjectName = useCallback(() => setNameDraft(null), []);
   // Not inside a setNameDraft updater: updaters run during render, and
   // renameProject calls the parent's onRenameProject (a setState up the tree).
@@ -814,7 +824,7 @@ export default function ProjectsFolderTree({
     const name = nameDraft.value.trim();
     const project = projectById.get(nameDraft.id);
     setNameDraft(null);
-    if (project && name && name !== project.name) renameProject(nameDraft.id, name);
+    if (project && name && name !== project.name) renameProject(nameDraft.id, name, nameDraft.baseName);
   }, [nameDraft, projectById, renameProject]);
   // A draft belongs to one project. Once that project is no longer the one on
   // screen (desktop panel or phone drill-down), the draft is dropped rather
@@ -2260,10 +2270,11 @@ export default function ProjectsFolderTree({
             <input
               key={`mobile-focus-${open.id}`}
               defaultValue={open.name}
+              onFocus={(e) => { e.currentTarget.dataset.baseName = open.name || ''; }}
               onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
               onBlur={(e) => {
                 const name = e.currentTarget.value.trim();
-                if (name && name !== open.name) renameProject(open.id, name);
+                if (name && name !== open.name) renameProject(open.id, name, e.currentTarget.dataset.baseName);
                 else e.currentTarget.value = open.name;
               }}
             />
@@ -2622,7 +2633,7 @@ export default function ProjectsFolderTree({
           const next = String(name || '').trim();
           if (!target || !next || next === target.name) return;
           if (target.kind === 'project') {
-            renameProject(target.id, next);
+            renameProject(target.id, next, target.name);
             return;
           }
           const file = localDocs.find((d) => d.id === target.id);

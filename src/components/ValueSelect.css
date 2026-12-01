@@ -29,8 +29,13 @@
   margin-left: auto;
 }
 
-/* A long pick ends in an ellipsis, so it reads as cut, not chopped (#1890). */
+/* A long pick ends in an ellipsis, so it reads as cut, not chopped (#1890).
+   The shared trigger label is an inline-flex box, and text-overflow does
+   nothing on a flex box, so here it is a plain block line. */
 .value-select .chrome-pill__label {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
 

@@ -62,7 +62,7 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed), .mobile-pdf-tool-sheet, .mobile-p
 .sheet-set-bar__picker { min-width: 0; max-width: 320px; color: var(--text-1); font-weight: 500; }
 .sheet-set-bar.is-phone .sheet-set-bar__picker { max-width: calc(100vw - 88px); flex: 1 1 auto; }
 .sheet-set-bar__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sheet-set-bar__count { flex: none; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.sheet-set-bar__count { flex: none; color: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sheet-set-bar__rule { width: 1px; height: 18px; margin: 0 3px; background: var(--border); flex: none; }
 .sheet-set-bar__views { display: flex; gap: 2px; }
 .sheet-set-bar__menu-wrap { position: relative; display: flex; }
