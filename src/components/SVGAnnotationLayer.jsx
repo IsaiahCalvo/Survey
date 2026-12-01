@@ -191,7 +191,7 @@ import { getAnnotationBBox, getAnnotationWorldAABB, getGroupBBox, isImportedPath
 import { resolveMidpointHandlePosition } from '../utils/lineDragMath.js';
 import { buildArrowheadRenderSpec, resolveLineEndingStyles, arrowheadShapePathD } from '../utils/lineRenderHelpers.js';
 import { lineEndingCreateOptions } from '../utils/lineEndingDefaults.js';
-import { activePenType, penWidthFactors } from '../utils/penTypes.js';
+import { activePenType, penWidthFactors, smoothPenInputPoints } from '../utils/penTypes.js';
 import { variableWidthPreviewD } from '../utils/penWidthInk.js';
 import { getCurvedPath, distanceToLineSegment, getCurveEndAngle } from '../utils/lineGeometry.js';
 import { ARROWHEAD_STYLES } from './Callout/types';
@@ -9364,7 +9364,7 @@ const SVGAnnotationLayerBody = memo(({
       {shapeCreation && shapeCreation.tool === 'pen' && variablePenRef.current && !smartInkRef.current.fit
         && freehandPointsRef.current.length > 0 && (() => {
         const w = Number(strokeWidth) || 3;
-        const pts = freehandPointsRef.current;
+        const pts = smoothPenInputPoints(freehandPointsRef.current);
         const factors = penWidthFactors(pts, activePenType(), w) || pts.map(() => 1);
         return (
           <path

@@ -89,6 +89,9 @@ const PAGE_DRAG_TOUCH_DELAY_MS = 300;
 // page menu (owner 2026-10-07: "if I double-tap on a page thumbnail ... the
 // context menu"). The first tap goes to the page at once, never waiting.
 const PAGE_DOUBLE_TAP_MS = 320;
+// How long a clicked thumbnail stays the pick while the viewer glides to it
+// and reports its current page (#1641); the glide itself is 220 to 250 ms.
+const CLICKED_PICK_HOLD_MS = 1200;
 // The lifted page rides above the sheets (7400) and below the page menu.
 const PAGE_DRAG_OVERLAY_Z = 8500;
 // The app's one drag glide (owner 2026-10-30), shared with every list and tab row.
@@ -1101,15 +1104,23 @@ const PagesPanel = ({
   // its drop (it used to jump back to the current page a frame later).
   const currentKey = selectedPage ? cardKeys[selectedPage] : null;
   const followedKeyRef = useRef(undefined);
+  // A clicked thumbnail stays the pick while the viewer glides to it: a short
+  // page (a landscape sheet above a tall one) can end the glide with the next
+  // page counted as current, which used to move the pick and its Shift-click
+  // anchor there, so Shift-click selected only that page (#1641).
+  const clickedPickRef = useRef(null);
   useEffect(() => {
     if (selectMode) return;
     const key = currentKey;
     const changed = key !== followedKeyRef.current;
     followedKeyRef.current = key;
+    const clicked = clickedPickRef.current;
+    const holdClicked = Boolean(clicked && Date.now() < clicked.until && key !== clicked.key);
     setSelection((prev) => {
       const live = prev.keys.filter((k) => pageByCardKey.has(k));
       const pruned = live.length === prev.keys.length ? prev : { ...prev, keys: live };
       if (live.length > 1) return pruned;
+      if (holdClicked && live.length === 1 && live[0] === clicked.key) return pruned;
       if (!key) return pruned;
       if (!changed && live.length === 1) return pruned;
       if (live.length === 1 && live[0] === key && prev.keys.length === 1) return prev;
@@ -1183,6 +1194,7 @@ const PagesPanel = ({
       return;
     }
     const key = cardKeys[pageNumber];
+    clickedPickRef.current = key ? { key, until: Date.now() + CLICKED_PICK_HOLD_MS } : null;
     setSelection({ keys: key ? [key] : [], anchor: key || null });
     setSelectedPage(pageNumber);
     if (onNavigateToPage) {
