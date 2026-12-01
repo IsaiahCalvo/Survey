@@ -34,7 +34,7 @@ test('project and document renames are wired from hub UI to durable host handler
   assert.match(dashboard, /updateSupabaseProject\(\n\s*project\.id,\n\s*\{ name,/);
   assert.match(dashboard, /updateSupabaseDocument\(doc\.id, \{ name/);
   assert.match(documents, /title="Rename document"/);
-  assert.match(projects, /onRenameProject\(project, name\)/);
+  assert.match(projects, /onRenameProject\(seen, name\)/);
 });
 
 test('all project-detail duplicate, move, copy, paste, pin, and reorder controls have durable seams', () => {
