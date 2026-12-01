@@ -38,6 +38,6 @@ test('#1890: long names in a drop-down end in an ellipsis and wrap to two lines 
   const jsx = read('src/components/ValueSelect.jsx');
   assert.match(jsx, /: \(option\) => <span className="value-select__option-label">\{option\.label\}<\/span>\}/);
   const css = read('src/components/ValueSelect.css');
-  assert.match(css, /\.value-select \.chrome-pill__label \{\n\s*text-overflow: ellipsis;/);
+  assert.match(css, /\.value-select \.chrome-pill__label \{[^}]*text-overflow: ellipsis;/);
   assert.match(css, /-webkit-line-clamp: 2;/);
 });

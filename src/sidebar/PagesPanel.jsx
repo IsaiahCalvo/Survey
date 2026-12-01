@@ -54,6 +54,7 @@ import {
   takePriorityJob,
 } from './pagesPanelThumbnailCache.js';
 import { formatPlaceLabel } from '../suite/walkthruHandoff.js';
+import { endsClickedPageHold, holdsClickedPick } from './clickedPageHold.js';
 
 const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
 const FAST_THUMBNAIL_SCALE = 0.15; // Ultra-fast, low-res (was 0.2)
@@ -89,9 +90,6 @@ const PAGE_DRAG_TOUCH_DELAY_MS = 300;
 // page menu (owner 2026-10-07: "if I double-tap on a page thumbnail ... the
 // context menu"). The first tap goes to the page at once, never waiting.
 const PAGE_DOUBLE_TAP_MS = 320;
-// How long a clicked thumbnail stays the pick while the viewer glides to it
-// and reports its current page (#1641); the glide itself is 220 to 250 ms.
-const CLICKED_PICK_HOLD_MS = 1200;
 // The lifted page rides above the sheets (7400) and below the page menu.
 const PAGE_DRAG_OVERLAY_Z = 8500;
 // The app's one drag glide (owner 2026-10-30), shared with every list and tab row.
@@ -1104,18 +1102,17 @@ const PagesPanel = ({
   // its drop (it used to jump back to the current page a frame later).
   const currentKey = selectedPage ? cardKeys[selectedPage] : null;
   const followedKeyRef = useRef(undefined);
-  // A clicked thumbnail stays the pick while the viewer glides to it: a short
-  // page (a landscape sheet above a tall one) can end the glide with the next
-  // page counted as current, which used to move the pick and its Shift-click
-  // anchor there, so Shift-click selected only that page (#1641).
+  // A clicked thumbnail stays the pick, and the Shift-click anchor, until the
+  // user moves the view themselves (clickedPageHold.js, #1641).
   const clickedPickRef = useRef(null);
+  const panelRootRef = useRef(null);
   useEffect(() => {
     if (selectMode) return;
     const key = currentKey;
     const changed = key !== followedKeyRef.current;
     followedKeyRef.current = key;
     const clicked = clickedPickRef.current;
-    const holdClicked = Boolean(clicked && Date.now() < clicked.until && key !== clicked.key);
+    const holdClicked = holdsClickedPick(clicked, key);
     setSelection((prev) => {
       const live = prev.keys.filter((k) => pageByCardKey.has(k));
       const pruned = live.length === prev.keys.length ? prev : { ...prev, keys: live };
@@ -1127,6 +1124,23 @@ const PagesPanel = ({
       return { keys: [key], anchor: key };
     });
   }, [currentKey, pageByCardKey, selectMode]);
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const endHold = (event) => {
+      if (clickedPickRef.current && endsClickedPageHold(event, panelRootRef.current)) clickedPickRef.current = null;
+    };
+    const opts = { capture: true, passive: true };
+    window.addEventListener('wheel', endHold, opts);
+    window.addEventListener('touchmove', endHold, opts);
+    window.addEventListener('keydown', endHold, true);
+    window.addEventListener('pointerdown', endHold, true);
+    return () => {
+      window.removeEventListener('wheel', endHold, opts);
+      window.removeEventListener('touchmove', endHold, opts);
+      window.removeEventListener('keydown', endHold, true);
+      window.removeEventListener('pointerdown', endHold, true);
+    };
+  }, []);
 
   // The latest values for the window listeners and the drag handlers.
   const liveRef = useRef({});
@@ -1194,7 +1208,7 @@ const PagesPanel = ({
       return;
     }
     const key = cardKeys[pageNumber];
-    clickedPickRef.current = key ? { key, until: Date.now() + CLICKED_PICK_HOLD_MS } : null;
+    clickedPickRef.current = key ? { key } : null;
     setSelection({ keys: key ? [key] : [], anchor: key || null });
     setSelectedPage(pageNumber);
     if (onNavigateToPage) {
@@ -1213,7 +1227,6 @@ const PagesPanel = ({
 
   // Desktop keys while the strip is in use (its last press was in it):
   // Ctrl/Cmd+A selects every page, Escape drops back to the current page.
-  const panelRootRef = useRef(null);
   const panelActiveRef = useRef(false);
   const dragLiveRef = useRef(false);
   useEffect(() => {

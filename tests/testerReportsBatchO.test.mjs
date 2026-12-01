@@ -47,10 +47,11 @@ test('#1620: smoothing keeps the ends, the point count and the other fields', ()
   }
 });
 
-test('#1641: a clicked page thumbnail stays the pick (and the Shift-click anchor) while the viewer glides', async () => {
+test('#1641: a clicked page thumbnail stays the pick (and the Shift-click anchor) until the user moves the view', async () => {
   const fs = await import('node:fs');
   const src = fs.readFileSync(new URL('../src/sidebar/PagesPanel.jsx', import.meta.url), 'utf8');
-  assert.match(src, /const CLICKED_PICK_HOLD_MS = 1200;/);
-  assert.match(src, /clickedPickRef\.current = key \? \{ key, until: Date\.now\(\) \+ CLICKED_PICK_HOLD_MS \} : null;/);
+  assert.match(src, /clickedPickRef\.current = key \? \{ key \} : null;/);
+  assert.match(src, /const holdClicked = holdsClickedPick\(clicked, key\);/);
   assert.match(src, /if \(holdClicked && live\.length === 1 && live\[0\] === clicked\.key\) return pruned;/);
+  assert.doesNotMatch(src, /CLICKED_PICK_HOLD_MS/);
 });
