@@ -232,6 +232,82 @@ function mergeIncomingMarkerNote(priorRawNote, incomingText, incomingAudioRefs) 
 const WALKTHRU_MAX_SOURCE_PAGE_INDEX = 1_000_000;
 const isSourcePageIndex = (idx) => Number.isInteger(idx) && idx >= 0 && idx <= WALKTHRU_MAX_SOURCE_PAGE_INDEX;
 
+function parsePageIndex(value) {
+  if (value == null || value === '') return null;
+  const idx = Number(value);
+  return Number.isInteger(idx) && idx >= 0 ? idx : null;
+}
+
+function floorEntriesFromOrder(rawOrder, floor) {
+  const normFloor = floor?.id != null && String(floor.id).trim() !== ''
+    ? String(floor.id).toLowerCase()
+    : null;
+  if (!normFloor) return [];
+  const rawAsset = floor?.asset?.id ?? floor?.active_asset_id ?? null;
+  const normAsset = rawAsset != null && String(rawAsset).trim() !== ''
+    ? String(rawAsset).toLowerCase()
+    : null;
+  return rawOrder.filter((entry) => (
+    entry
+    && typeof entry === 'object'
+    && String(entry.floorId || '').toLowerCase() === normFloor
+    && (!normAsset || !entry.assetId || String(entry.assetId).toLowerCase() === normAsset)
+  ));
+}
+
+function estimatePdfFloorPageCount(floor, floorEntries, floorNodes, floorLocations) {
+  const fc = Number(floor?.page_count ?? floor?.pageCount ?? floor?.asset?.page_count);
+  const explicitCount = Number.isInteger(fc) && fc > 0 ? fc : 0;
+
+  const blankPageIndices = new Set();
+  const listedSource = new Set();
+  const hiddenSource = new Set();
+  let visiblePlanCount = 0;
+  let maxSourceIdx = -1;
+
+  for (const entry of floorEntries) {
+    const idx = parsePageIndex(entry.pageIndex);
+    if (idx === null) continue;
+    if (entry.blank === true) {
+      blankPageIndices.add(idx);
+      const srcIdx = parsePageIndex(entry.sourcePageIndex);
+      if (srcIdx !== null && isSourcePageIndex(srcIdx) && srcIdx > maxSourceIdx) maxSourceIdx = srcIdx;
+      if (entry.hidden !== true) visiblePlanCount += 1;
+      continue;
+    }
+    const srcIdx = Number.isInteger(entry.sourcePageIndex) ? entry.sourcePageIndex : idx;
+    if (isSourcePageIndex(srcIdx) && srcIdx > maxSourceIdx) maxSourceIdx = srcIdx;
+    if (entry.hidden === true) {
+      if (isSourcePageIndex(idx)) hiddenSource.add(idx);
+      continue;
+    }
+    if (isSourcePageIndex(idx)) listedSource.add(idx);
+    visiblePlanCount += 1;
+  }
+
+  for (const node of floorNodes) {
+    const idx = parsePageIndex(node?.page_index);
+    if (idx !== null && isSourcePageIndex(idx) && !blankPageIndices.has(idx) && idx > maxSourceIdx) {
+      maxSourceIdx = idx;
+    }
+  }
+  for (const loc of floorLocations) {
+    const idx = parsePageIndex(loc?.page_index ?? loc?.pageIndex);
+    if (idx !== null && isSourcePageIndex(idx) && !blankPageIndices.has(idx) && idx > maxSourceIdx) {
+      maxSourceIdx = idx;
+    }
+  }
+
+  const estimatedSourceCount = Math.max(explicitCount, maxSourceIdx >= 0 ? maxSourceIdx + 1 : 0, 1);
+  if (!floorEntries.length) return estimatedSourceCount;
+
+  let totalVisible = visiblePlanCount;
+  for (let i = 0; i < estimatedSourceCount; i += 1) {
+    if (!listedSource.has(i) && !hiddenSource.has(i)) totalVisible += 1;
+  }
+  return totalVisible > 0 ? totalVisible : estimatedSourceCount;
+}
+
 export function summarizeWalkPreview(walk) {
   if (!walk || typeof walk !== 'object') {
     return {
@@ -250,45 +326,71 @@ export function summarizeWalkPreview(walk) {
     };
   }
   const floors = Array.isArray(walk.floors) ? walk.floors : [];
+  const rawOrder = Array.isArray(walk.pageOrder)
+    ? walk.pageOrder
+    : (Array.isArray(walk.walk?.page_order) ? walk.walk.page_order : []);
   let drawings = 0;
   let skippedDrawings = 0;
   let maxPageIndex = -1;
-  let floorPageSum = 0;
+  let pdfPagesSum = 0;
   const allNodes = [];
-  const allPageLocations = [...(Array.isArray(walk.pageLocations) ? walk.pageLocations : [])];
+  const topLevelPageLocations = Array.isArray(walk.pageLocations) ? walk.pageLocations : [];
+  const allPageLocations = [...topLevelPageLocations];
+  const hiddenPageKeys = new Set();
 
   for (const floor of floors) {
     if (!floor) continue;
     const format = String(floor.asset?.format || '').toLowerCase();
-    if (floor.asset?.storage_path && format === 'pdf') drawings += 1;
+    const isPdf = Boolean(floor.asset?.storage_path && format === 'pdf');
+    if (isPdf) drawings += 1;
     else skippedDrawings += 1;
-    const fc = Number(floor.page_count ?? floor.pageCount ?? floor.asset?.page_count);
-    if (Number.isInteger(fc) && fc > 0) floorPageSum += fc;
-    for (const node of Array.isArray(floor.nodes) ? floor.nodes : []) {
+
+    const floorNodes = Array.isArray(floor.nodes) ? floor.nodes : [];
+    for (const node of floorNodes) {
       if (!node) continue;
       allNodes.push(node);
       if (isSourcePageIndex(node.page_index) && node.page_index > maxPageIndex) maxPageIndex = node.page_index;
     }
+
+    const normFloor = floor.id != null ? String(floor.id).toLowerCase() : null;
+    const floorLocations = Array.isArray(floor.pageLocations)
+      ? floor.pageLocations
+      : topLevelPageLocations.filter((loc) => (
+          loc
+          && typeof loc === 'object'
+          && (
+            (normFloor && loc.floor_id != null && String(loc.floor_id).toLowerCase() === normFloor)
+            || (normFloor && loc.floorId != null && String(loc.floorId).toLowerCase() === normFloor)
+            || (floors.length === 1 && loc.floor_id == null && loc.floorId == null)
+          )
+        ));
     if (Array.isArray(floor.pageLocations)) {
       for (const loc of floor.pageLocations) allPageLocations.push(loc);
+    }
+
+    const floorEntries = floorEntriesFromOrder(rawOrder, floor);
+    for (const entry of floorEntries) {
+      if (entry.hidden !== true) continue;
+      const idx = parsePageIndex(entry.pageIndex);
+      if (idx === null) continue;
+      const key = pageLocationKey(floor.id, idx);
+      if (key) hiddenPageKeys.add(key);
+    }
+
+    if (isPdf) {
+      pdfPagesSum += estimatePdfFloorPageCount(floor, floorEntries, floorNodes, floorLocations);
     }
   }
 
   for (const loc of allPageLocations) {
-    const idx = Number(loc?.page_index ?? loc?.pageIndex);
-    if (isSourcePageIndex(idx) && idx > maxPageIndex) maxPageIndex = idx;
+    const idx = parsePageIndex(loc?.page_index ?? loc?.pageIndex);
+    if (idx !== null && isSourcePageIndex(idx) && idx > maxPageIndex) maxPageIndex = idx;
   }
 
-  const rawOrder = Array.isArray(walk.pageOrder)
-    ? walk.pageOrder
-    : (Array.isArray(walk.walk?.page_order) ? walk.walk.page_order : []);
   const visibleOrderPages = rawOrder.filter((entry) => entry && typeof entry === 'object' && entry.hidden !== true).length;
-  const pages = Math.max(
-    visibleOrderPages,
-    floorPageSum,
-    maxPageIndex >= 0 ? maxPageIndex + 1 : 0,
-    drawings,
-  );
+  const pages = drawings > 0
+    ? pdfPagesSum
+    : Math.max(visibleOrderPages, maxPageIndex >= 0 ? maxPageIndex + 1 : 0);
 
   const categoryNodes = allNodes.filter((n) => n.node_type_id != null).length;
   const plainNodes = allNodes.length - categoryNodes;
@@ -323,6 +425,12 @@ export function summarizeWalkPreview(walk) {
   };
 
   for (const loc of allPageLocations) {
+    const idx = parsePageIndex(loc?.page_index ?? loc?.pageIndex);
+    if (idx !== null) {
+      const locFloorId = loc?.floor_id ?? loc?.floorId ?? (floors.length === 1 ? floors[0]?.id : null);
+      const key = pageLocationKey(locFloorId, idx);
+      if (key && hiddenPageKeys.has(key)) continue;
+    }
     addPlace(formatPlaceLabel({
       building: loc?.building,
       wing: loc?.wing,

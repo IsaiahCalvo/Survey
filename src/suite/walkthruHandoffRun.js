@@ -117,12 +117,20 @@ function pdfName(walkName, floor, floorCount) {
   return /\.pdf$/i.test(name) ? name : `${name}.pdf`;
 }
 
+function parsePageIndex(value) {
+  if (value == null || value === '') return null;
+  const idx = Number(value);
+  return Number.isInteger(idx) && idx >= 0 ? idx : null;
+}
+
 /**
- * Materialize any Walkthru blank pages belonging to one floor (from
- * `walkthroughs.page_order`) into the floor's PDF before Survey imports it,
- * remapping each node's `page_index` (and `pageLocations`) to its 0-based index
- * in the assembled PDF (#1755, #1875). Returns `{ blob, nodes, pageLocations }`
- * unchanged when the floor has no blank pages.
+ * Apply Walkthru's per-floor page order (`walkthroughs.page_order`) — blank
+ * pages, hidden pages, reorders, copies, and page rotations — to the floor's
+ * PDF before Survey imports it, remapping each node's `page_index` and
+ * `pageLocations` to its 0-based index in the assembled PDF (#1755, #1875,
+ * #1906, #1907). Hidden pages' locations are dropped so they cannot collide
+ * with shifted visible pages. Returns `{ blob, nodes, pageLocations }`
+ * unchanged when the floor's page order matches the original PDF.
  */
 export async function applyWalkFloorPageOrder({
   blob,
@@ -143,8 +151,39 @@ export async function applyWalkFloorPageOrder({
     && String(entry.floorId || '').toLowerCase() === normFloor
     && (!normAsset || !entry.assetId || String(entry.assetId).toLowerCase() === normAsset)
   ));
+  if (!floorEntries.length) return { blob, nodes, pageLocations };
+
+  const hiddenPageIndices = new Set();
+  for (const entry of floorEntries) {
+    if (entry.hidden === true) {
+      const idx = parsePageIndex(entry.pageIndex);
+      if (idx !== null) hiddenPageIndices.add(idx);
+    }
+  }
   const hasVisibleBlank = floorEntries.some((entry) => entry.blank === true && entry.hidden !== true);
-  if (!hasVisibleBlank) return { blob, nodes, pageLocations };
+  const hasHiddenSource = floorEntries.some((entry) => entry.hidden === true && entry.blank !== true);
+  const hasPageRotation = floorEntries.some((entry) => entry.hidden !== true && (((Number(entry.rotation) || 0) % 360) !== 0));
+  const visibleSourceEntries = floorEntries.filter((entry) => entry.hidden !== true && entry.blank !== true);
+  const hasReorderOrCopy = visibleSourceEntries.some((entry, pos) => {
+    const idx = parsePageIndex(entry.pageIndex);
+    const srcIdx = Number.isInteger(entry.sourcePageIndex) ? entry.sourcePageIndex : idx;
+    return idx === null || idx !== pos || srcIdx !== pos;
+  });
+  const needsPdfRebuild = hasVisibleBlank || hasHiddenSource || hasPageRotation || hasReorderOrCopy;
+  if (!needsPdfRebuild) {
+    if (!hiddenPageIndices.size) return { blob, nodes, pageLocations };
+    const filteredNodes = (nodes || []).map((node) => {
+      if (!node || typeof node !== 'object') return node;
+      const idx = parsePageIndex(node.page_index);
+      return idx !== null && hiddenPageIndices.has(idx) ? { ...node, page_index: null } : node;
+    });
+    const filteredLocations = (pageLocations || []).filter((loc) => {
+      if (!loc || typeof loc !== 'object') return false;
+      const idx = parsePageIndex(loc.page_index ?? loc.pageIndex);
+      return idx !== null && !hiddenPageIndices.has(idx);
+    });
+    return { blob, nodes: filteredNodes, pageLocations: filteredLocations };
+  }
 
   const { PDFDocument, degrees } = await loadPdfLib();
   const srcBytes = new Uint8Array(await blob.arrayBuffer());
@@ -156,10 +195,10 @@ export async function applyWalkFloorPageOrder({
   const hiddenSource = new Set();
   const plan = [];
   for (const entry of floorEntries) {
-    const idx = Number(entry.pageIndex);
-    if (!Number.isInteger(idx) || idx < 0) continue;
+    const idx = parsePageIndex(entry.pageIndex);
+    if (idx === null) continue;
     if (entry.hidden === true) {
-      if (idx < sourceCount) hiddenSource.add(idx);
+      if (entry.blank !== true && idx < sourceCount) hiddenSource.add(idx);
       continue;
     }
     if (entry.blank === true) {
@@ -221,13 +260,25 @@ export async function applyWalkFloorPageOrder({
     ? new Blob([outBytes], { type: 'application/pdf' })
     : { arrayBuffer: async () => outBytes.buffer.slice(outBytes.byteOffset, outBytes.byteOffset + outBytes.byteLength), size: outBytes.byteLength };
   const remappedNodes = (nodes || []).map((node) => {
-    const mapped = pageIndexMap.get(Number(node?.page_index));
-    return mapped === undefined ? node : { ...node, page_index: mapped };
+    if (!node || typeof node !== 'object') return node;
+    const idx = parsePageIndex(node.page_index);
+    if (idx === null) return node;
+    const mapped = pageIndexMap.get(idx);
+    return mapped === undefined ? { ...node, page_index: null } : { ...node, page_index: mapped };
   });
-  const remappedPageLocations = (pageLocations || []).map((loc) => {
-    const mapped = pageIndexMap.get(Number(loc?.page_index ?? loc?.pageIndex));
-    return mapped === undefined ? loc : { ...loc, page_index: mapped };
-  });
+  const remappedPageLocations = [];
+  for (const loc of pageLocations || []) {
+    if (!loc || typeof loc !== 'object') continue;
+    const idx = parsePageIndex(loc.page_index ?? loc.pageIndex);
+    if (idx === null) continue;
+    const mapped = pageIndexMap.get(idx);
+    if (mapped === undefined) continue;
+    remappedPageLocations.push({
+      ...loc,
+      page_index: mapped,
+      ...(Object.prototype.hasOwnProperty.call(loc, 'pageIndex') ? { pageIndex: mapped } : {}),
+    });
+  }
   return { blob: outBlob, nodes: remappedNodes, pageLocations: remappedPageLocations };
 }
 
