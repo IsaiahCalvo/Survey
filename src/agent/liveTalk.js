@@ -116,7 +116,10 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
       case 'conversation.item.input_audio_transcription.completed': {
         usage = addLiveUsage(usage, event.usage, 'transcribe');
         const text = String(event.transcript || '').trim();
-        if (text) onEvent({ type: 'heard', text });
+        if (text) {
+          toolbox?.setTurnText?.(text);
+          onEvent({ type: 'heard', text });
+        }
         break;
       }
       case 'response.output_audio_transcript.done':

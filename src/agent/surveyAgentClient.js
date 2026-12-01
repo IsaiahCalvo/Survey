@@ -215,6 +215,7 @@ const CLAIM_CHECK = {
  */
 export async function runSurveyAgentTurn({ history = [], userText, call, toolbox, answerValues, typedLines = false, annotations = false, lang = 'en', offers: offersOn = false, noteStyle = null, photos = false, maxSteps = SURVEY_AGENT_LIMITS.maxToolSteps, shouldStop = null }) {
   const messages = [...compactHistory(history), { role: 'user', content: userText }];
+  toolbox.setTurnText?.(userText);
   const changes = [];
   // "Page 6 or 33?" buttons a tool asked for this turn.
   let choice = null;

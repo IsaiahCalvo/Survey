@@ -131,6 +131,19 @@ function creditFor(url: string) {
 // provider named, OpenAI is the default. SURVEY_AGENT_PROVIDER=groq goes
 // back to Groq's free tier; the E2E stack (GROQ_BASE_URL) stays on its fake.
 const OPENAI_DEFAULT = { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4.1-mini', priceIn: 0.4, priceOut: 1.6 };
+// USD per million tokens (in, out) for other OpenAI models the agent may be
+// set to with SURVEY_AGENT_MODEL (list prices 2026-12-01). Others are priced
+// as the default.
+const OPENAI_PRICES: Record<string, [number, number]> = {
+  'gpt-4.1-mini': [0.4, 1.6],
+  'gpt-6-luna': [0.1, 0.5],
+  'gpt-5.6-luna': [0.2, 1.2],
+  'gpt-5.4-mini': [0.75, 4.5],
+};
+const openAiPrices = (model: string) => OPENAI_PRICES[model] || [OPENAI_DEFAULT.priceIn, OPENAI_DEFAULT.priceOut];
+// OpenAI's thinking models only call tools on Chat Completions with
+// reasoning effort none (agent test set, 2026-12-01).
+const reasoningFor = (model: string) => (onOpenAi() && /^(gpt-5|gpt-6|o\d)/.test(model) ? { reasoning_effort: 'none' } : {});
 function openAiByDefault() {
   return Boolean(Deno.env.get('OPENAI_API_KEY'))
     && !Deno.env.get('SURVEY_AGENT_BASE_URL')
@@ -163,8 +176,8 @@ function modelProvider() {
       groqDefault: baseUrl === groqBase(),
     }),
     prices: {
-      input: envNumber('SURVEY_AGENT_PRICE_IN', openAi ? OPENAI_DEFAULT.priceIn : 0),
-      output: envNumber('SURVEY_AGENT_PRICE_OUT', openAi ? OPENAI_DEFAULT.priceOut : 0),
+      input: envNumber('SURVEY_AGENT_PRICE_IN', openAi ? openAiPrices(model)[0] : 0),
+      output: envNumber('SURVEY_AGENT_PRICE_OUT', openAi ? openAiPrices(model)[1] : 0),
     },
   };
 }
@@ -658,7 +671,7 @@ Deno.serve(async (req) => {
           res = await fetch(`${provider.baseUrl}/chat/completions`, {
             method: 'POST',
             headers: { Authorization: `Bearer ${provider.key}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify(chatBodyFor(credit, { model, ...request })),
+            body: JSON.stringify(chatBodyFor(credit, { model, ...request, ...reasoningFor(model) })),
           });
         } catch (err) {
           console.error('[survey-agent] model call failed', err);
