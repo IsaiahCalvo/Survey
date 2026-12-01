@@ -305,16 +305,26 @@ export const useProjects = ({ listCache = false } = {}) => {
     }
   };
 
-  const updateProject = async (id, updates) => {
+  // `expectedName`: write only if the row still has the name this screen
+  // showed, so a stale tab can't silently undo a rename made elsewhere
+  // (tester report #1889). No row back means the name moved on.
+  const updateProject = async (id, updates, { expectedName } = {}) => {
     try {
-      const { data, error } = await supabase
+      let query = supabase
         .from('projects')
         .update(updates)
-        .eq('id', id)
-        .select()
-        .single();
+        .eq('id', id);
+      if (typeof expectedName === 'string') query = query.eq('name', expectedName);
+      const { data, error } = typeof expectedName === 'string'
+        ? await query.select().maybeSingle()
+        : await query.select().single();
 
       if (error) throw error;
+      if (!data) {
+        const changed = new Error('This project was renamed somewhere else.');
+        changed.code = 'PROJECT_NAME_CHANGED';
+        throw changed;
+      }
       setProjects((current) => current.map((p) => (p.id === id ? data : p)));
       return data;
     } catch (err) {

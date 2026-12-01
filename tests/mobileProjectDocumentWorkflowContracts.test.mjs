@@ -31,7 +31,7 @@ test('production create-project action renders an accessible dialog with optiona
 test('project and document renames are wired from hub UI to durable host handlers', () => {
   assert.match(hub, /onRenameProject/);
   assert.match(hub, /onRenameDocument/);
-  assert.match(dashboard, /updateSupabaseProject\(project\.id, \{ name/);
+  assert.match(dashboard, /updateSupabaseProject\(\n\s*project\.id,\n\s*\{ name,/);
   assert.match(dashboard, /updateSupabaseDocument\(doc\.id, \{ name/);
   assert.match(documents, /title="Rename document"/);
   assert.match(projects, /onRenameProject\(project, name\)/);
