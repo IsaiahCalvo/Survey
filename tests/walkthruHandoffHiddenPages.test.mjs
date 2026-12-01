@@ -186,6 +186,131 @@ test('#1906: hiding source page 2 drops its page location so it cannot collide w
   assert.equal(hiddenMarker.bounds, null);
 });
 
+test('#1906 (device + place on hidden page + blank page): neither device nor place from hidden page 1 moves onto the blank page', async () => {
+  // 2-page source PDF: page 0 (612x792) and page 1 (792x612, hidden), plus 1 visible blank page.
+  const srcDoc = await PDFDocument.create();
+  srcDoc.addPage([612, 792]);
+  srcDoc.addPage([792, 612]);
+  const srcBlob = new Blob([await srcDoc.save()], { type: 'application/pdf' });
+
+  const pageOrder = [
+    { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 0 },
+    { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 1, hidden: true },
+    { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 1_000_002, sourcePageIndex: 0, blank: true },
+  ];
+  const pageLocations = [
+    { floor_id: FLOOR_ID, page_index: 1, building: 'North Hall' },
+    { floor_id: FLOOR_ID, page_index: 1_000_002, building: 'Blank Sheet Area' },
+  ];
+  const nodes = [
+    {
+      id: 'dev-hidden',
+      floor_id: FLOOR_ID,
+      page_index: 1,
+      x_pct: 0.4,
+      y_pct: 0.4,
+      node_type_id: 'nt-cam',
+      title: 'Hidden Cam',
+      suite_device_id: 's-hidden-dev',
+    },
+    {
+      id: 'dev-blank',
+      floor_id: FLOOR_ID,
+      page_index: 1_000_002,
+      x_pct: 0.6,
+      y_pct: 0.6,
+      node_type_id: 'nt-cam',
+      title: 'Blank Page Cam',
+      suite_device_id: 's-blank-dev',
+    },
+  ];
+
+  const prepared = await applyWalkFloorPageOrder({
+    blob: srcBlob,
+    floorId: FLOOR_ID,
+    assetId: ASSET_ID,
+    pageOrder,
+    nodes,
+    pageLocations,
+  });
+
+  const outPdf = await PDFDocument.load(new Uint8Array(await prepared.blob.arrayBuffer()));
+  assert.equal(outPdf.getPageCount(), 2);
+
+  // Hidden page 1's "North Hall" must be dropped and must not land on blank page (index 1).
+  assert.deepEqual(buildPageLocationsMeta(prepared.pageLocations), {
+    2: { building: 'Blank Sheet Area' },
+  });
+
+  // Hidden page 1's device must not stay at index 1 (which is now the blank page).
+  assert.equal(prepared.nodes.find((n) => n.id === 'dev-hidden').page_index, null);
+  assert.equal(prepared.nodes.find((n) => n.id === 'dev-blank').page_index, 1);
+
+  // Verify end-to-end in sendWalkToProject: hidden device stays unplaced (not on page 2),
+  // blank-page device lands on page 2 with Blank Sheet Area, and North Hall stays off doc meta.
+  const walk = {
+    walk: { id: 'w-1906-dev', name: 'Hidden Device Walk', page_order: pageOrder },
+    pageOrder,
+    nodeTypes: [{ id: 'nt-cam', name: 'Camera', library_entry_id: 'lib-cam' }],
+    pageLocations,
+    floors: [
+      {
+        id: FLOOR_ID,
+        name: 'Floor 1',
+        active_asset_id: ASSET_ID,
+        asset: { id: ASSET_ID, format: 'pdf', storage_path: 'w/plan.pdf' },
+        nodes,
+        pageLocations,
+      },
+    ],
+  };
+
+  const meta = {};
+  let storedMarkers = {};
+  let seq = 0;
+  const result = await sendWalkToProject({
+    supabase: {},
+    walk,
+    template: TEMPLATE,
+    moduleId: 'mod-sec',
+    categoryFor: { 'nt-cam': 'cat-cam' },
+    addPdfToProject: async () => ({ id: 'doc-1906-dev' }),
+    pageSizes: async (blob) => {
+      const pdf = await PDFDocument.load(new Uint8Array(await blob.arrayBuffer()));
+      return (pageNumber) => {
+        if (pageNumber < 1 || pageNumber > pdf.getPageCount()) return null;
+        const size = pdf.getPage(pageNumber - 1).getSize();
+        return { width: size.width, height: size.height, rotation: 0 };
+      };
+    },
+    openDoc: async () => ({
+      getSurveyMarkers: () => ({ ...storedMarkers }),
+      applySurveyMarkers: (m) => { storedMarkers = { ...m }; },
+      getMeta: (k) => meta[k],
+      setMeta: (k, v) => { meta[k] = v; },
+      drain: async () => {},
+      flushSnapshot: async () => {},
+      destroy: async () => {},
+    }),
+    download: async () => ({ data: srcBlob, error: null }),
+    newId: () => `m-${++seq}`,
+  });
+
+  assert.equal(result.added, 2);
+  assert.equal(result.unplaced, 1);
+  assert.deepEqual(meta[SUITE_PAGE_LOCATIONS_META_KEY], {
+    2: { building: 'Blank Sheet Area' },
+  });
+  const markers = Object.values(storedMarkers);
+  const hiddenDev = markers.find((m) => m.suiteId === 's-hidden-dev');
+  const blankDev = markers.find((m) => m.suiteId === 's-blank-dev');
+  assert.equal(hiddenDev.pageNumber, null);
+  assert.equal(hiddenDev.bounds, null);
+  assert.equal(hiddenDev.building, null);
+  assert.equal(blankDev.pageNumber, 2);
+  assert.equal(blankDev.building, 'Blank Sheet Area');
+});
+
 test('#1907: hiding a source page without adding blank pages matches preview count and imported PDF page count', async () => {
   const srcBlob = await makeThreePagePdfBlob();
 
