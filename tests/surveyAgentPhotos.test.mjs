@@ -112,7 +112,7 @@ test('a turn sends photos when on and returns the prompt version', async () => {
 test('wiring: flag, edge function, migration, panel, rail, staff page, Settings', () => {
   assert.equal(FEATURE_FLAGS['agent-photo-questions'].stage, 'beta');
   const fn = readFileSync(new URL('../supabase/functions/survey-agent/index.ts', import.meta.url), 'utf8');
-  assert.match(fn, /action: s\.enum\(\['status', 'transcribe', 'turn', 'speak', 'look', 'feedback'\]\)/);
+  assert.match(fn, /action: s\.enum\(\['status', 'transcribe', 'turn', 'speak', 'look', 'feedback'[,\]]/);
   assert.match(fn, /if \(action === 'look'\)/);
   // Learning loop: only with "Help improve Survey" on.
   assert.match(fn, /improve_survey_opt_in\?\.on !== true\) return json\(200, \{ recorded: false \}\)/);

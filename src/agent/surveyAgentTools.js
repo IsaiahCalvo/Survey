@@ -243,6 +243,24 @@ export function placementPick(matches, kinds) {
   return { picked, unknown };
 }
 
+// Words that ask for a new item, or say yes to one offered.
+const ADD_WORDS = /\b(add|adding|added|new|create|put|place|drop|yes|yeah|yep|sure|ok|okay|go ahead|do it|from the plan)\b/i;
+const squash = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+/**
+ * The add rule, plain and the same for every model: a tag the person said
+ * themselves ("D-119 cables are pulled") that isn't in the survey is not
+ * added unless they asked to add it or said yes. A device they described by
+ * kind and number ("camera 80 is in") may still be added from the plan,
+ * and so may anything when what they said isn't known.
+ */
+export function mayAddNamed(turnText, itemName) {
+  if (typeof turnText !== 'string' || !turnText.trim()) return true;
+  if (ADD_WORDS.test(turnText)) return true;
+  const tag = squash(itemName);
+  return !tag || !squash(turnText).includes(tag);
+}
+
 export function createSurveyAgentToolbox({
   getBridge = () => surveyAgentBridge.current,
   attachments = new Map(),
@@ -390,6 +408,9 @@ export function createSurveyAgentToolbox({
   // Plan matches from find_on_plan in this chat, so create_item takes an id
   // instead of coordinates the model could make up.
   const planMatches = new Map();
+  // What the person said this turn (runSurveyAgentTurn, live talk), for the
+  // add rule in create_item. null: not known, so the rule stays out.
+  let turnText = null;
   const extras = new Map((extraTools || []).map((t) => [String(t.name).replace(/^survey_/, ''), t]));
 
   // Where new items go: a category from the template, and maybe an entity.
@@ -1157,6 +1178,9 @@ export function createSurveyAgentToolbox({
       if (!match) throw new ToolError(`No plan match ${matchId}. Use find_on_plan first.`);
       const same = sameNamed(b, categoryId, itemName);
       if (same) throw new ToolError(`${nameOf(same[1])} already exists (id ${same[0]}).`);
+      if (!mayAddNamed(turnText, itemName)) {
+        throw new ToolError(`${itemName} isn't in this survey; it is on page ${match.page} of the plan. Nothing was added. Ask: "${itemName} isn't in this survey. Want me to add it?" Add it only if they say yes.`);
+      }
       const itemId = addItem(b, entry, entity, itemName, match.page, match.box);
       if (!itemId) throw new ToolError('The item could not be added. Is Survey mode open on this document?');
       return {
@@ -1436,6 +1460,10 @@ export function createSurveyAgentToolbox({
   };
 
   return {
+    /** What the person said this turn; create_item's add rule reads it. */
+    setTurnText(text) {
+      turnText = typeof text === 'string' ? text : null;
+    },
     async run(name, input) {
       const extra = extras.get(name);
       if (extra) {

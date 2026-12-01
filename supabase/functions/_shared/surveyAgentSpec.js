@@ -256,7 +256,7 @@ export function buildSurveyAgentTools(answerValues, { annotations = false, marku
       { plan_match_id: id('A match id from find_described or find_on_plan.') },
       ['plan_match_id']),
     tool('create_item',
-      'Add a new item to the survey at a place found by find_on_plan or find_described. Only when the person asked for it, said yes, or told you what to record on it.',
+      'Add a new item to the survey at a place found by find_on_plan or find_described. Only when the person asked for it or said yes, or described a device by kind and number (not its tag) and said what to record on it. A tag they said that is not an item: ask first.',
       {
         name: { type: 'string', description: 'The item name, usually the tag, for example "D-117".' },
         category_id: id('A category id from get_survey_context.'),

@@ -11,7 +11,7 @@ import {
   tagShape,
   textItemsToWords,
 } from '../src/agent/planText.js';
-import { createSurveyAgentToolbox } from '../src/agent/surveyAgentTools.js';
+import { createSurveyAgentToolbox, mayAddNamed } from '../src/agent/surveyAgentTools.js';
 
 // pdf.js viewport at scale 1 on an unrotated 792 x 612 page: y flips.
 const viewport = { convertToViewportPoint: (x, y) => [x, 612 - y] };
@@ -150,6 +150,32 @@ test('create_item adds the tag as an item on its spot, once, and undo removes it
   assert.deepEqual(box.undo([made.change]), { reverted: 1, kept: 0 });
   assert.deepEqual(deleted, ['new-1']);
   assert.equal(markers['new-1'], undefined);
+});
+
+test('a tag the person said that is not in the survey is not added unless they asked', async () => {
+  const { bridge, created } = planBridge();
+  const box = createSurveyAgentToolbox({ getBridge: () => bridge });
+  const { matches } = JSON.parse((await box.run('find_on_plan', { text: 'D-119' })).content);
+  const args = { name: 'D-119', category_id: 'cat-door', plan_match_id: matches[0].id, entity_id: null };
+  box.setTurnText('D-119 cables are pulled');
+  const refused = await box.run('create_item', args);
+  assert.equal(refused.isError, true);
+  assert.match(refused.content, /D-119 isn't in this survey/);
+  assert.match(refused.content, /page 2/);
+  assert.equal(created.length, 0);
+  box.setTurnText('yes');
+  assert.equal((await box.run('create_item', args)).isError, false, 'a yes adds it');
+  assert.equal(created.length, 1);
+});
+
+test('the add rule: asked, said yes, or described by kind and number', () => {
+  assert.equal(mayAddNamed('D-119 cables are pulled', 'D-119'), false);
+  assert.equal(mayAddNamed('d 119 cables are pulled', 'D-119'), false);
+  assert.equal(mayAddNamed('Add door D-119 from the plan, the lock is installed', 'D-119'), true);
+  assert.equal(mayAddNamed('yeah go ahead', 'D-119'), true);
+  assert.equal(mayAddNamed('camera eighty on the fourth floor is mounted', 'C-4-80'), true);
+  assert.equal(mayAddNamed(null, 'D-119'), true, 'unknown words: the rule stays out');
+  assert.equal(mayAddNamed('', 'D-119'), true);
 });
 
 test('undo of a turn that added and filled an item removes it; a later tap keeps it', async () => {
