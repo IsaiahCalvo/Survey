@@ -51,18 +51,34 @@ test('#2005-1: a slow Library save outliving the 15s lease does not resend or ov
   const client = {
     from: () => ({
       select: () => ({ order: async () => ({ data: [{ ...serverRow }] }) }),
-      update: (patch) => ({
-        eq: () => ({
+      update: (patch) => {
+        let names = null;
+        const query = {
+          eq: () => query,
+          in: (_col, list) => { names = list; return query; },
           select: async () => {
             sent.push(patch.name);
             if (sent.length === 1) await slow.promise;
+            // The server applies a guarded rename only while the name is one the sender saw.
+            if (names && !names.includes(serverRow.name)) return { data: [] };
             serverRow = { ...serverRow, ...patch };
             committed.push(patch.name);
             return { data: [{ id }] };
           },
-        }),
-      }),
+        };
+        return query;
+      },
     }),
+  };
+  // The guard's read-back: select('id, name').eq('id', ...).
+  const baseFrom = client.from;
+  client.from = () => {
+    const table = baseFrom();
+    const select = table.select;
+    table.select = (cols) => (cols === 'id, name'
+      ? { eq: async () => ({ data: [{ id, name: serverRow.name }] }) }
+      : select(cols));
+    return table;
   };
 
   const { a, b, storage } = openStores(client);
@@ -96,6 +112,8 @@ test('#2005-1: a slow Library save outliving the 15s lease does not resend or ov
     assert.equal(statusLine(a.getState()), 'Synced');
     assert.equal(statusLine(b.getState()), 'Synced');
     assert.equal(committed.at(-1), lastName, 'final committed write on the server is the last rename');
+    assert.deepEqual(committed, [lastName], 'the older rename never lands over the later one');
+    assert.equal(sent.filter((name) => name === lastName).length, 1, 'the later rename is sent once');
   } finally {
     Date.now = realNow;
     slow.resolve();

@@ -217,7 +217,11 @@ export function createLibraryStore({
   };
 
   const renewFlushLock = (lease, opId = null) => {
-    if (!storage || !lease || !ownsFlushLock(lease)) return false;
+    if (!lease) return false;
+    // No storage: the lease lives in memory only, and only this tab holds it
+    // (Codex, PR 2005: refusing it here spun the flush loop forever).
+    if (!storage) return true;
+    if (!ownsFlushLock(lease)) return false;
     if (!lease.persisted) return true;
     try {
       storage.setItem(lockKey, JSON.stringify({
@@ -326,7 +330,8 @@ export function createLibraryStore({
     }
 
     const diskWriteRevision = Number(saved?.writeRevision) || 0;
-    const useMemoryRows = Boolean(memoryServerRows && localWriteRevision > diskWriteRevision);
+    // With no browser storage at all, the memory copy is the only copy.
+    const useMemoryRows = Boolean(memoryServerRows && (!storage || localWriteRevision > diskWriteRevision));
     const writeRevision = useMemoryRows ? localWriteRevision : diskWriteRevision;
     if (diskWriteRevision > localWriteRevision) localWriteRevision = diskWriteRevision;
 
@@ -577,10 +582,39 @@ export function createLibraryStore({
     const patch = op.op === 'rename'
       ? { name: normalizeEntryName(op.name) }
       : { removed_at: op.at };
+    // A rename only replaces a name this device last saw (the confirmed name
+    // or one it queued since), so an older write that lands late can never
+    // overwrite a later rename made in another tab.
+    const from = op.op === 'rename' && Array.isArray(op.from) && op.from.length ? op.from : null;
+    let query = client.from(LIBRARY_TABLE).update(patch).eq('id', op.id);
+    const guarded = Boolean(from) && typeof query.in === 'function';
+    if (guarded) query = query.in('name', from);
     // A row the rules hide from an update comes back as no rows, not an
     // error, so ask for the row back and treat "none" as refused.
-    const { data, error } = await client.from(LIBRARY_TABLE).update(patch).eq('id', op.id).select('id');
-    return { error, refusedQuietly: !error && (!Array.isArray(data) || data.length === 0) };
+    const { data, error } = await query.select('id');
+    const landed = !error && Array.isArray(data) && data.length > 0;
+    if (error || landed || !guarded) return { error, landed, refusedQuietly: !error && !landed };
+    // No row matched the guard: the rules hide it, or its name moved on.
+    const current = await readServerName(op.id);
+    if (current.error) return { error: current.error, landed: false, refusedQuietly: false };
+    if (current.name == null) return { error: null, landed: false, refusedQuietly: true };
+    const serverName = normalizeEntryName(current.name);
+    if (serverName === normalizeEntryName(op.name)) return { error: null, landed: false, refusedQuietly: false };
+    const seen = from.map((name) => normalizeEntryName(name));
+    if (!seen.includes(serverName)) return { error: null, landed: false, refusedQuietly: false, superseded: true };
+    return { error: null, landed: false, refusedQuietly: true };
+  }
+
+  /** The entry's name as the server holds it now ({ name: null } if hidden or gone). */
+  async function readServerName(id) {
+    try {
+      const { data, error } = await client.from(LIBRARY_TABLE).select('id, name').eq('id', id);
+      if (error) return { error };
+      const row = Array.isArray(data) ? data[0] : data;
+      return { name: row?.name ?? null };
+    } catch (err) {
+      return { error: err };
+    }
   }
 
   /** Remove only the single finished op from shared storage and merge any accepted row. */
@@ -615,14 +649,14 @@ export function createLibraryStore({
   };
 
   /**
-   * If a slow write landed on the server AFTER this tab lost its flush lease,
-   * never commit the stale result locally; if shared storage already holds a
-   * newer confirmed name for that entry (and no queued op already fixes it),
-   * re-queue a repair write so the last confirmed rename wins on the server.
+   * A slow write that finished AFTER this tab lost its flush lease is never
+   * committed locally. The rename guard keeps it from replacing a later name,
+   * so a repair is sent only when the server really holds this stale name
+   * (for example a rename back to an earlier name) and nothing queued fixes it.
    */
-  const reconcileStaleWrite = (op, kind) => {
+  const reconcileStaleWrite = async (op, kind, result) => {
     syncFromStorage({ silent: true });
-    if (kind !== null || op.op !== 'rename') return false;
+    if (kind !== null || op.op !== 'rename' || !result?.landed) return false;
     const hasPendingNameWrite = state.outbox.some((item) => (
       item.id === op.id && (item.op === 'rename' || item.op === 'remove')
     ));
@@ -631,11 +665,17 @@ export function createLibraryStore({
     if (!latestRow) return false;
     const authoritativeName = normalizeEntryName(latestRow.name);
     if (!authoritativeName || authoritativeName === normalizeEntryName(op.name)) return false;
+    const current = await readServerName(op.id);
+    if (current.error || current.name == null) return false;
+    if (normalizeEntryName(current.name) !== normalizeEntryName(op.name)) return false;
+    syncFromStorage({ silent: true });
+    if (state.outbox.some((item) => item.id === op.id && (item.op === 'rename' || item.op === 'remove'))) return false;
     enqueueOps([{
       op: 'rename',
       id: op.id,
       name: authoritativeName,
       at: latestRow.updated_at || now(),
+      from: [current.name, op.name],
     }], { startFlush: false });
     return true;
   };
@@ -651,6 +691,7 @@ export function createLibraryStore({
     }
     flushing = (async () => {
       let refusedAny = '';
+      let reloadAfter = false;
       for (;;) {
         let lease = tryAcquireFlushLock();
         while (!lease) {
@@ -703,7 +744,7 @@ export function createLibraryStore({
             }
             const kind = result.error
               ? classifyLibraryError(result.error)
-              : (result.refusedQuietly ? 'refused' : null);
+              : (result.refusedQuietly ? 'refused' : (result.superseded ? 'superseded' : null));
 
             // Verify we still hold the lease and the op is still current before
             // committing its result. If the lease expired without anyone taking
@@ -719,7 +760,7 @@ export function createLibraryStore({
               }
             }
             if (!canCommit) {
-              reconcileStaleWrite(op, kind);
+              await reconcileStaleWrite(op, kind, result);
               syncFromStorage({ silent: true });
               if (state.outbox.length > 0 || isAnotherTabFlushing()) {
                 retryWithFreshLease = true;
@@ -736,6 +777,8 @@ export function createLibraryStore({
             // Done (or already on the server): the change becomes part of the
             // server copy; refused or broken: only this specific op is dropped.
             const accepted = kind === null || kind === 'duplicate';
+            // Someone else renamed it first: drop this rename and show theirs.
+            if (kind === 'superseded') reloadAfter = true;
             if (kind === 'refused' || kind === 'other') {
               refusedAny = kind === 'refused'
                 ? (op.op === 'add' ? LIBRARY_WORDS.refusedAdd : LIBRARY_WORDS.refusedManage)
@@ -747,8 +790,8 @@ export function createLibraryStore({
             syncFromStorage({ silent: true });
             if (state.outbox.length === 0 && !isAnotherTabFlushing()) {
               set({ status: 'idle', error: refusedAny }, { sharedStatus: 'idle' });
-              if (refusedAny) {
-                // Bring back the server's copy of whatever was refused.
+              if (refusedAny || reloadAfter) {
+                // Bring back the server's copy of whatever was refused or replaced.
                 releaseFlushLock(lease);
                 lease = null;
                 flushing = null;
@@ -791,7 +834,14 @@ export function createLibraryStore({
     if (clean === entry.name) return { ok: true, entry };
     const twin = sameNameEntry(state.entries, { ...entry, name: clean });
     if (twin) return { ok: false, reason: nameTakenWords(twin.name) };
-    queue({ op: 'rename', id, name: clean, at: now() });
+    // The names this rename may replace: the confirmed one and any this
+    // device queued since (an earlier rename may land first or not at all).
+    const confirmed = state.serverRows.find((row) => row.id === id)?.name;
+    const queued = state.outbox
+      .filter((item) => item.op === 'rename' && item.id === id)
+      .map((item) => item.name);
+    const from = [...new Set([confirmed, entry.name, ...queued].filter(Boolean))];
+    queue({ op: 'rename', id, name: clean, at: now(), from });
     return { ok: true };
   }
 
