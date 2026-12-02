@@ -1090,8 +1090,17 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
     // allows 100), and a refused add failed every round after a category with
     // a long name was added to the template. Names are made Excel-safe and
     // kept clear of the sheets already there.
-    async addTabs(fileId, scopes) {
+    async addTabs(fileId, scopes, _layout = null, { leftover = [] } = {}) {
       if (!scopes?.length) return {};
+      // Tabs an earlier round added and could not finish (#2015): taken away
+      // first, when they hold no more than their heading row, so the new tabs
+      // get their own names back.
+      for (const id of leftover) {
+        try {
+          const used = await usedRange(fileId, id, 'rowCount');
+          if (Number(used?.rowCount) <= 1) await workbook(fileId, 'DELETE', sheetPath(id), { where: 'worksheets', discard: true });
+        } catch { /* gone already, or not ours to take: named apart below */ }
+      }
       const list = await workbook(fileId, 'GET', 'worksheets?$select=name', { where: 'worksheets' });
       const had = new Set((list?.value || []).map((s) => s.name));
       const names = excelSheetNames(scopes.map((s) => s.title), [...had]);
@@ -1114,7 +1123,11 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
           const now = await workbook(fileId, 'GET', 'worksheets?$select=id,name', { where: 'worksheets' });
           const ours = (now?.value || []).filter((s) => names.includes(s.name) && !had.has(s.name));
           if (ours.length) await workbookBatch(fileId, ours.map((s) => ({ method: 'DELETE', path: sheetPath(s.id) })), { parallel: true });
-        } catch { /* the next round's names step around them */ }
+        } catch {
+          // Not taken away (the sign-in failed too): the round keeps their
+          // IDs, and the next one takes them away before adding (#2015).
+          if (Object.keys(sheetIds).length) err.leftoverSheetIds = { ...sheetIds };
+        }
         throw err;
       }
       // Formats are a nicety: a refused one must not fail the tabs.

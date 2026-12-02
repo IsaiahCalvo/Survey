@@ -1101,9 +1101,15 @@ async function runRoundFor(ctx, link, { provider = null, signing = null, force =
     const onTabsAdded = async (sheetIds) => {
       tabsAdded = true;
       link.state = { ...(link.state || {}), sheetIds: { ...sheetIds } };
-      await ctx.service.from('sheet_sync_links')
+      // Checked: no rows go into the new tabs unless their IDs are saved
+      // under this round's lease (Codex, PR 2018, #2015).
+      const saved = await ctx.service.from('sheet_sync_links')
         .update({ state: link.state, updated_at: new Date().toISOString() })
-        .eq('id', link.id).eq('lease_token', token);
+        .eq('id', link.id).eq('lease_token', token)
+        .select('id');
+      if (saved?.error || !Array.isArray(saved?.data) || !saved.data.length) {
+        throw new SyncError('Could not save the new sheet tabs. Trying again soon.', 503, 'tabs_unsaved');
+      }
     };
     for (let attempt = 0; attempt < 3; attempt += 1) {
       result = await runSheetRound({ link, provider: p, loadMarkers: store.load, saveMarkers: store.save, clashes: store.clashes, pulls: store.pulls, signing: sign, force: force || attempt > 0 || Boolean(change), fillBy, hold: !force && !change, onTabsAdded });

@@ -16,11 +16,12 @@ import defaultKit from '../src/services/exportFormats/kits/defaultSurvey.js';
 const host = 'http://fake-ms.test';
 const now = new Date('2026-12-02T13:00:00Z');
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const layoutFor = () => buildSyncLayout({
+const layoutFor = (extra = []) => buildSyncLayout({
   kit: defaultKit,
   template: {
     modules: [{ id: 'm1', name: 'Level 1', categories: [
       { id: 'doors', name: 'Doors', checklist: [{ id: 'height', text: 'Height', kind: 'number' }] },
+      ...extra,
     ] }],
     entities: [],
   },
@@ -59,7 +60,7 @@ async function setup(markers) {
   const sheet = async () => (await fakeApi(workbookPath)).sheets[0];
   const columns = Object.fromEntries((await sheet()).rows[0].map((label, index) => [label, index]));
   return {
-    link, markers, columns, sheet, itemId,
+    link, markers, columns, sheet, itemId, provider, layoutFor,
     intercept(fn) { intercept = fn; },
     change: (operation, body) => fakeApi(workbookPath + '/' + operation, body),
     edit: (...edits) => fakeApi(workbookPath + '/edit', { edits }),
@@ -281,4 +282,51 @@ test('#2012: three same-name rows sorted before their Row IDs land keep their ow
     return [row[ctx.columns.Notes], owner?.note?.text];
   });
   for (const [rowNote, ownerNote] of bindings) assert.equal(ownerNote, rowNote, JSON.stringify(bindings) + ' ' + round.status);
+});
+
+const tabsOf = async (ctx) => (await fakeApi('/files/' + ctx.itemId)).sheets;
+
+test('#2015: a tab a person made with the same name and headings is left alone', async () => {
+  const ctx = await setup({ d1: marker('d1', 'Door 1') });
+  await ctx.sync();
+  const layout = layoutFor([{ id: 'cameras', name: 'Cameras', checklist: [] }]);
+  const scope = layout.scopes.find((sc) => sc.scopeId === 'm1:cameras');
+  // Made outside the sync (as a person would): same name, same headings.
+  await ctx.provider.addTabs(ctx.link.file_id, [scope], layout);
+  ctx.link.layout = layout;
+  ctx.markers.cam1 = { ...marker('cam1', 'Camera 1'), categoryId: 'cameras' };
+  await ctx.sync();
+  const cams = (await tabsOf(ctx)).filter((sh) => sh.name.startsWith('Cameras'));
+  assert.deepEqual(cams.map((sh) => [sh.name, sh.rows.length]), [['Cameras - Level 1', 1], ['Cameras - Level 1 (2)', 2]]);
+});
+
+test('#2015: a tab whose setup and clean-up both failed is taken away next round, not copied', async () => {
+  const ctx = await setup({ d1: marker('d1', 'Door 1') });
+  await ctx.sync();
+  ctx.link.layout = layoutFor([{ id: 'cameras', name: 'Cameras', checklist: [] }]);
+  ctx.markers.cam1 = { ...marker('cam1', 'Camera 1'), categoryId: 'cameras' };
+  let added = false;
+  ctx.intercept(async (url, init) => {
+    const path = new URL(url).pathname;
+    if (path.endsWith('/$batch') && !added) {
+      const { requests } = JSON.parse(init.body);
+      if (requests.some((r) => /worksheets\/add$/.test(r.url))) { added = true; return fakeMsgraphFetch(url, init); }
+    }
+    // After the tab is added: its setup and the clean-up are refused.
+    if (added && (path.endsWith('/$batch') || init?.method === 'DELETE')) {
+      return Response.json({ error: { code: 'InvalidAuthenticationToken' } }, { status: 401 });
+    }
+    return fakeMsgraphFetch(url, init);
+  });
+  await assert.rejects(ctx.sync(), { status: 401 });
+  assert.ok(Object.keys(ctx.link.state.unsetTabs || {}).length, 'the unfinished tab is kept on the link');
+  ctx.intercept(null);
+  const round = await ctx.sync();
+  assert.equal(round.status, 'synced');
+  assert.deepEqual((await tabsOf(ctx)).filter((sh) => sh.name.startsWith('Cameras')).map((sh) => sh.name), ['Cameras - Level 1']);
+});
+
+test('#2015: the early tab save is checked under the lease', () => {
+  const service = read('supabase/functions/_shared/sheetSync/service.js');
+  assert.match(service, /\.eq\('id', link\.id\)\.eq\('lease_token', token\)\s*\.select\('id'\);\s*if \(saved\?\.error \|\| !Array\.isArray\(saved\?\.data\) \|\| !saved\.data\.length\) \{/);
 });

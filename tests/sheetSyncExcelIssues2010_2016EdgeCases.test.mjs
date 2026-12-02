@@ -187,7 +187,7 @@ test('#2014 skipped deleted apply op is idempotent and does not block later ops 
   assert.deepEqual(acks, [{ opUuid: 'edit-live', status: 'materialized' }]);
 });
 
-test('#2015 onTabsAdded persists tab ID before row writes and retry reuses empty tab even if state was lost', async () => {
+test('#2015 onTabsAdded persists tab ID before row writes; a failed save writes no rows and the retry makes one tab', async () => {
   const ctx = await setup({ d1: marker('d1', 'Door 1') });
   await ctx.sync();
   ctx.link.layout = layoutFor([{ id: 'cameras', name: 'Cameras', checklist: [] }]);
@@ -210,11 +210,21 @@ test('#2015 onTabsAdded persists tab ID before row writes and retry reuses empty
   assert.equal(persisted.length, 1);
   assert.ok(persisted[0]['m1:cameras'], 'tab ID saved via onTabsAdded before row insert failed');
 
-  // Simulate process crash where even the DB save of sheetIds was lost:
+  // The early save itself fails (Codex, PR 2018): no rows go in, and the tab
+  // is kept as unset for the next round.
+  // This part starts clean: the first part's Cameras tab and its ID removed.
   delete ctx.link.state.sheetIds['m1:cameras'];
+  const before = (await fakeApi('/files/' + ctx.itemId)).sheets.length;
+  globalThis.__fakeMsgraph.files.get(ctx.itemId).sheets.splice(before - 1, 1);
+  await assert.rejects(ctx.sync({ onTabsAdded: async () => { throw Object.assign(new Error('lease lost'), { status: 409 }); } }), /lease lost/);
+  const cams = (await fakeApi('/files/' + ctx.itemId)).sheets.filter((sh) => sh.name.startsWith('Cameras'));
+  assert.equal(cams.length, 1);
+  assert.equal(cams[0].rows.length, 1, 'only the heading row: nothing written into an unsaved tab');
+  assert.ok(Object.keys(ctx.link.state.unsetTabs || {}).length, 'kept for the next round');
+
   const round = await ctx.sync();
   assert.equal(round.status, 'synced');
-  const tabs = (await fakeApi('/files/' + ctx.itemId)).sheets.map((s) => s.name);
+  const tabs = (await fakeApi('/files/' + ctx.itemId)).sheets.map((sh) => sh.name);
   assert.deepEqual(tabs.filter((name) => name.startsWith('Cameras')), ['Cameras - Level 1']);
 });
 

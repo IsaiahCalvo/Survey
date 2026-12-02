@@ -312,38 +312,43 @@ export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, 
   // Only the synced tabs, unless one has to be added (then every title counts).
   let grid = await provider.readGrid(link.file_id, newScopes.length ? {} : { sheetIds: Object.values(state.sheetIds || {}) });
   if (newScopes.length) {
-    // Reuse an empty tab Survey already set up for this scope before an earlier
-    // failure (e.g., 401/crash before persisting sheetIds), instead of making
-    // a duplicate "(2)" tab (#2015).
+    // Tabs this sync added in an earlier round whose setup or save did not
+    // finish (state.unsetTabs): taken away and made again under their own
+    // names, instead of a " (2)" copy beside them (#2015). Only tabs sync
+    // made: a tab a person made with the same name is never taken over.
     const linkedSheetIds = new Set(Object.values(state.sheetIds || {}).map(String));
-    const reused = {};
-    const toCreate = [];
-    for (const scope of newScopes) {
-      const wantHeaders = scope.columns.map((c) => c.header);
-      const match = grid.sheets.find((sh) => !linkedSheetIds.has(String(sh.sheetId))
-        && String(sh.title || '').toLowerCase() === String(scope.title || '').toLowerCase()
-        && Array.isArray(sh.rows) && sh.rows.length === 1
-        && sh.rows[0].length === wantHeaders.length
-        && wantHeaders.every((h, idx) => sameCell(sh.rows[0][idx], h)));
-      if (match) {
-        reused[scope.scopeId] = String(match.sheetId);
-        linkedSheetIds.add(String(match.sheetId));
-      } else {
-        toCreate.push(scope);
-      }
-    }
+    const leftover = Object.values(state.unsetTabs || {}).map(String).filter((id) => !linkedSheetIds.has(id));
+    const leftoverSet = new Set(leftover);
     // Categories added to the template since the file was made (or a tab put
     // back) get a tab, named apart from the tabs already there: a clash makes
     // the provider refuse the whole call, round after round.
-    const named = toCreate.length ? namedApart(toCreate, grid.sheets.map((s) => s.title)) : [];
-    const added = named.length ? await provider.addTabs(link.file_id, named, layout).catch(protectedOnRefusal) : {};
-    const mergedSheetIds = { ...(state.sheetIds || {}), ...reused, ...added };
+    const named = namedApart(newScopes, grid.sheets.filter((s) => !leftoverSet.has(String(s.sheetId))).map((s) => s.title));
+    const added = await provider.addTabs(link.file_id, named, layout, leftover.length ? { leftover } : undefined).catch(async (err) => {
+      // Added but neither set up nor taken away: kept on the link, so the
+      // next round can take them away (onTabsAdded saves link.state).
+      if (err?.leftoverSheetIds && Object.keys(err.leftoverSheetIds).length) {
+        link.state = { ...(link.state || {}), unsetTabs: { ...(state.unsetTabs || {}), ...err.leftoverSheetIds } };
+        if (typeof onTabsAdded === 'function') await onTabsAdded({ ...(state.sheetIds || {}) }).catch(() => {});
+      }
+      return protectedOnRefusal(err);
+    });
+    const mergedSheetIds = { ...(state.sheetIds || {}), ...added };
     state.sheetIds = mergedSheetIds;
-    // Save newly linked tab IDs immediately before writing rows so a failure
-    // during row writes retries into the same tab (#2015).
-    if (Object.keys(reused).length || Object.keys(added).length) {
-      link.state = { ...(link.state || {}), sheetIds: { ...mergedSheetIds } };
-      if (typeof onTabsAdded === 'function') await onTabsAdded(mergedSheetIds);
+    delete state.unsetTabs;
+    // The new tab IDs are saved before any row is written, so a failure while
+    // writing rows retries into the same tabs (#2015). If that save fails,
+    // nothing is written: the tabs are kept as unset, for the next round.
+    if (Object.keys(added).length) {
+      const { unsetTabs: _done, ...rest } = link.state || {};
+      link.state = { ...rest, sheetIds: { ...mergedSheetIds } };
+      if (typeof onTabsAdded === 'function') {
+        try {
+          await onTabsAdded(mergedSheetIds);
+        } catch (err) {
+          link.state = { ...link.state, unsetTabs: { ...added } };
+          throw err;
+        }
+      }
     }
     for (const scope of named) {
       if (added[scope.scopeId] == null) continue;
