@@ -458,10 +458,10 @@ export async function readPdfWithOfflineCopy({
   await store.load(actorId);
   const kept = store.pinnedPathEntry(actorId, path);
   if (!kept) return read();
-  const openCopy = async (fallbackError, { checkCurrent = false } = {}) => {
+  const openCopy = async (fallbackError, { checkCurrent = false, unverifiedOpen = false } = {}) => {
     const copy = await store.readByPath(actorId, path);
     if (!copy) throw fallbackError;
-    let unverified = false;
+    let unverified = unverifiedOpen;
     if (checkCurrent && typeof currentSha === 'function') {
       // No answer in time: the copy opens (a server out of reach often hangs
       // rather than fails), but it is marked unverified so the marks open
@@ -483,7 +483,11 @@ export async function readPdfWithOfflineCopy({
     return new Blob([copy.bytes], { type: 'application/pdf' });
   };
   // The device says it has no network: don't wait out request timeouts.
-  if (navigatorRef?.onLine === false) return openCopy(new TypeError('Failed to fetch'));
+  // #1997: nobody can vouch for the copy, so it opens unverified with its
+  // own SHA-256. On reconnect the marks join the server only once it shows
+  // that very file; a newer file elsewhere (sheets swapped, a new version)
+  // keeps them on the device instead of landing on the wrong sheet.
+  if (navigatorRef?.onLine === false) return openCopy(new TypeError('Failed to fetch'), { unverifiedOpen: true });
   let blob;
   try {
     blob = await read();
