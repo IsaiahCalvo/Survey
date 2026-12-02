@@ -142,6 +142,7 @@ import { quickColoursForTool } from './utils/quickStylePresets.js';
 import { installHomeBack, installViewerBack, useBackLayer } from './utils/backNavigation.js';
 import { steppedTabId, tabStepForKey } from './utils/tabKeys.js';
 import { setMarksHidden, useMarksHidden } from './utils/marksHidden.js';
+import MarksHiddenChip from './components/MarksHiddenChip.jsx';
 import { enterBrowserFullscreen, isFocusModeKey, leaveBrowserFullscreen } from './utils/focusMode.js';
 import EyeGlyph from './components/EyeGlyph.jsx';
 import './styles/marksHidden.css';
@@ -6783,10 +6784,7 @@ export default function App({ devPreviewReturnTab = null }) {
           renders nothing until it is opened.) */}
       <KeyboardShortcutsOverlay />
       {hideMarksEnabled && allMarksHidden && Boolean(isViewerVisible) && (
-        <div className="marks-hidden-chip" role="status" data-marks-hidden-chip="">
-          <span>Marks hidden</span>
-          <button type="button" onClick={() => setMarksHidden(false)}>Show</button>
-        </div>
+        <MarksHiddenChip />
       )}
       {exportModesEnabled && (
         <ExportPdfDialog

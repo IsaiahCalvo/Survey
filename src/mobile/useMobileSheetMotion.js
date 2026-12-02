@@ -1612,12 +1612,15 @@ export function useMobileSheetMotion(onClose, options = {}) {
    * already clear on the frame the real close unmounts it.
    * Spread on the sheet's backdrop element's style. Opacity only - no layout.
    */
+  // #1955: a closing backdrop takes no taps, so the next tap goes to the
+  // drawing while the dim fades (it unmounts a little after the slide ends).
   let backdropStyle = null;
   if (closing) {
     backdropStyle = prefersReducedMotion()
-      ? null
+      ? { pointerEvents: 'none' }
       : {
         opacity: 0,
+        pointerEvents: 'none',
         transition: closeMotion
           ? `opacity ${closeMotion.ms}ms ${closeMotion.easing}`
           : `opacity ${SHEET_CLOSE_MS}ms ${SHEET_CLOSE_EASING}`,

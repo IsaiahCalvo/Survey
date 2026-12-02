@@ -104,7 +104,8 @@ export function createToastStore({
     const action = detail.action && typeof detail.action.onClick === 'function'
       ? { label: String(detail.action.label || 'Undo'), onClick: detail.action.onClick }
       : null;
-    toasts = [...toasts, { id, key: detail.id != null ? String(detail.id) : id, message, ...(keep ? { keep } : {}), type, action, leaving: false }];
+    const passThrough = detail.passThrough === true && !action;
+    toasts = [...toasts, { id, key: detail.id != null ? String(detail.id) : id, message, ...(keep ? { keep } : {}), ...(passThrough ? { passThrough } : {}), type, action, leaving: false }];
     startTimer(id, toastDurationMs(type, detail.duration));
     // Cap the stack so a runaway loop can't paper over the screen.
     const standing = toasts.filter((t) => !t.leaving);
