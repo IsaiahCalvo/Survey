@@ -43132,7 +43132,12 @@ ${pageBlocks}
                   const isActiveStrike = isStrikeMenu && activeTool === 'strikeout';
                   const isActive = t.highlightMode ? (textDragKindOf(textHighlightMode) === t.highlightMode && activeTool === 'text-select') : t.picker === 'signature' ? signatureCardOpen : t.picker ? stampPickerOpen : (isActiveUnderline || isActiveStrike || activeTool === t.id);
 
+                  // #1956 (desktop): a Commenter opens this row for Page comment,
+                  // but can't draw, so the other tools show "View only" and do
+                  // nothing, as the bar's own groups do (AppShell toolsViewOnly).
+                  const viewOnlyTool = !canRestoreFromHistory;
                   const onMainClick = (e) => {
+                    if (viewOnlyTool) return;
                     if (t.highlightMode) {
                       if (stampPickerOpen) setStampPickerOpen(false);
                       if (signatureCardOpen) setSignatureCardOpen(false);
@@ -43206,7 +43211,8 @@ ${pageBlocks}
                       data-morph-icon={t.iconName}
                       data-tool-switch="true"
                       onClick={onMainClick}
-                      {...chromeTip(isUnderlineMenu ? (activeTool === 'squiggly' ? 'Wavy underline' : 'Underline') : isStrikeMenu ? 'Strike through' : t.label, 'below')}
+                      aria-disabled={viewOnlyTool || undefined}
+                      {...chromeTip(viewOnlyTool ? 'View only' : isUnderlineMenu ? (activeTool === 'squiggly' ? 'Wavy underline' : 'Underline') : isStrikeMenu ? 'Strike through' : t.label, 'below')}
                       // UX 2026-09-16 (desktop sizing pass): shared
                       // .chrome-subcontrol box + shared 18px glyph, as the
                       // Draw and Shapes rows.

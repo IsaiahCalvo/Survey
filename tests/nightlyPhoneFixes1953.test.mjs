@@ -68,3 +68,14 @@ test('#1956: only a Commenter keeps Page comment; everyone who can draw keeps ev
   assert.equal(editor({ id: 'callout' }), false);
   assert.equal(railToolViewOnly(null)({ id: 'pen' }), false, 'no toolbar yet: nothing greyed');
 });
+
+test('#1956 (desktop): the Text row greys draw tools for someone who cannot draw', () => {
+  const src = read('../src/PDFViewer.jsx');
+  const start = src.indexOf('const viewOnlyTool = !canRestoreFromHistory;');
+  assert.ok(start > 0, 'the Text row checks draw permission');
+  const row = src.slice(start, start + 6000);
+  const click = row.slice(row.indexOf('const onMainClick'), row.indexOf('const onMainClick') + 200);
+  assert.match(click, /if \(viewOnlyTool\) return;/, 'a press on a greyed tool does nothing');
+  assert.match(row, /aria-disabled=\{viewOnlyTool \|\| undefined\}/);
+  assert.match(row, /chromeTip\(viewOnlyTool \? 'View only' :/);
+});
