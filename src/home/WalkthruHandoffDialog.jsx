@@ -38,6 +38,11 @@ function modulesOf(template) {
 
 const SKIP = '__skip';
 
+/** What one hand-off is called in its source's words: a Walkthru walk, else a job (#1938). */
+export function handoffRunWord(result) {
+  return result?.source && result.source !== 'Walkthru' ? 'job' : 'walk';
+}
+
 export function handoffSummary(result) {
   if (!result) return '';
   const parts = [];
@@ -59,8 +64,7 @@ export function handoffSummary(result) {
   }
   const links = result.links?.saved?.length || 0;
   if (links) {
-    const nextLabel = result.source && result.source !== 'Walkthru' ? 'job' : 'walk';
-    parts.push(`${plural(links, 'Category link')} saved for the next ${nextLabel}`);
+    parts.push(`${plural(links, 'Category link')} saved for the next ${handoffRunWord(result)}`);
   }
   return `${parts.join('. ')}.`;
 }
@@ -252,7 +256,7 @@ export default function WalkthruHandoffDialog({
             )}
             {(result.links?.notSaved || []).length > 0 && (
               <p style={{ margin: '8px 0 0', color: 'var(--text-2)' }} data-walkthru-links-not-saved="">
-                Used for this walk only, not saved: {result.links.notSaved.map(({ link, reason }) => `${link.nodeTypeName} to ${link.categoryName} (${reason})`).join(', ')}.
+                Used for this {handoffRunWord(result)} only, not saved: {result.links.notSaved.map(({ link, reason }) => `${link.nodeTypeName} to ${link.categoryName} (${reason})`).join(', ')}.
               </p>
             )}
           </div>
