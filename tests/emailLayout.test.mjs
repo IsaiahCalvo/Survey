@@ -37,7 +37,7 @@ test('emailLayout frame invariants', async () => {
   // Suite coral accent present (divider + button background), gold gone
   // (KAL-663: grey and coral in every app, emails included).
   assert.ok(html.includes('#8b6500'), 'coral accent');
-  assert.ok(!/#(15110a|8a6a2f|f4f1ea|e5e0d4|faf9f6)/i.test(html), 'no old gold or bone colours');
+  assert.ok(!/#(b6904a|15110a|8a6a2f|f4f1ea|e5e0d4|faf9f6)/i.test(html), 'no old gold or bone colours');
   // Dark mode swaps in the bright coral with dark words, as the apps do.
   assert.ok(/\.em-btn\{background-color:#d8a84e !important;\}/.test(html), 'dark button is the bright coral');
   assert.ok(html.includes('a[href] span{color:#131315 !important;}'), 'dark button words are dark');

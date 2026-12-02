@@ -102,3 +102,22 @@ test('dark-mode email: the profile-change bar keeps the bright gold', () => {
   assert.match(read('supabase/functions/_shared/emailLayout.ts'), /sel\(`\.em-tile\.em-lead`\) \+ `\{border-left-color:\$\{EMAIL_D_CORAL\} !important;\}`/);
   assert.match(read('supabase/functions/send-profile-change-notification/index.ts'), /class="em-tile em-lead"/);
 });
+
+test('a fresh server answer beats a stale saved one it could not replace', async () => {
+  const saved = JSON.stringify(Object.fromEntries(STABLE_FOUR.map((k) => [k, true])));
+  // Reads work, writes are refused (a full or locked store).
+  const stuck = { getItem: (k) => (k === FLAG_CACHE_KEY ? saved : null), setItem: () => { throw new Error('quota'); } };
+  const supabase = { rpc: async () => ({ data: Object.fromEntries(STABLE_FOUR.map((k) => [k, false])), error: null }) };
+  assert.equal(await refreshFeatureFlags(supabase, { storage: stuck, force: true }), true);
+  for (const key of STABLE_FOUR) assert.equal(isFeatureOn(key, { storage: stuck, env: PROD }), false, key);
+  // Saving works again: the saved answer is back in charge.
+  const storage = memoryStorage();
+  await refreshFeatureFlags({ rpc: async () => ({ data: { 'one-look': true }, error: null }) }, { storage, force: true });
+  assert.equal(isFeatureOn('one-look', { storage, env: PROD }), true);
+});
+
+test('the gold look follows a flag answer that arrives after load', () => {
+  const shell = readFileSync(new URL('../src/suiteLook.js', import.meta.url), 'utf8');
+  assert.match(shell, /target\.addEventListener\(FLAGS_CHANGED_EVENT, \(\) => applySuiteLook\(\)\);/);
+  assert.match(shell, /if \(!followingFlags && typeof target\?\.addEventListener === 'function'\) \{/);
+});

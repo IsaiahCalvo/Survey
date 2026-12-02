@@ -814,6 +814,9 @@ function read(storage, key) {
 let unsavedAnswer = null;
 
 function readCache(storage) {
+  // A newer server answer that could not be saved beats an older saved one
+  // (Codex, PR 1994: a stale cache kept a rolled-back flag on).
+  if (unsavedAnswer) return unsavedAnswer;
   try {
     const parsed = JSON.parse(read(storage, FLAG_CACHE_KEY) || 'null');
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
