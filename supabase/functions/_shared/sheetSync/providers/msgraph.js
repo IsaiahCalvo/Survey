@@ -401,7 +401,11 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
         sessions.set(fileId, { id, at: now() });
         return result;
       } catch (error) {
-        if (attempt === 0 && isSessionGone(error)) { sessions.delete(fileId); continue; }
+        // `once`: a positional row delete is never sent twice: Excel may have
+        // done it before the session dropped, and a replay at the same row
+        // number takes the next item's row (#2011). The round finds the
+        // rows again by Row ID instead.
+        if (attempt === 0 && isSessionGone(error)) { sessions.delete(fileId); if (!options.once) continue; }
         throw error;
       }
     }
@@ -496,7 +500,7 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
       const [addresses, verb, body] = steps[i];
       try {
         for (const address of addresses) {
-          await workbook(fileId, 'POST', `${sheetPath(sheetId)}/range(address='${address}')/${verb}`, { body, where: 'deleteRows', discard: true });
+          await workbook(fileId, 'POST', `${sheetPath(sheetId)}/range(address='${address}')/${verb}`, { body, where: 'deleteRows', discard: true, once: verb === 'delete' });
         }
         return;
       } catch (err) {

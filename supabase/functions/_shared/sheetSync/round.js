@@ -591,13 +591,17 @@ export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, 
         const rowsOnSheet = grid.sheets.find((sh) => sameId(sh.sheetId, w.sheetId))?.rows || [];
         const beforeRow = rowsOnSheet[w.row] || [];
         const peers = idWrites.filter((other) => other !== w && sameId(other.sheetId, w.sheetId) && String(other.rowIdFor ?? '').trim() === String(w.rowIdFor ?? '').trim());
-        for (let c = 0; c < beforeRow.length; c += 1) {
+        // Enough cells to tell this row from EVERY same-name peer: one cell
+        // that differs from one peer can match another (three rows named
+        // Door, two of them the same Height: Codex, PR 2018, #2012).
+        const untold = new Set(peers);
+        for (let c = 0; c < beforeRow.length && untold.size; c += 1) {
           if (c === w.col || c === w.itemCol || writtenCell.has(`${w.sheetId}|${w.row}|${c}`)) continue;
           const text = String(beforeRow[c] ?? '').trim();
-          if (peers.some((p) => String(rowsOnSheet[p.row]?.[c] ?? '').trim() !== text)) {
-            idIdentityChecks.push({ sheetId: w.sheetId, title: w.title, row: w.row, col: c, expectText: text });
-            break;
-          }
+          const told = [...untold].filter((p) => String(rowsOnSheet[p.row]?.[c] ?? '').trim() !== text);
+          if (!told.length) continue;
+          idIdentityChecks.push({ sheetId: w.sheetId, title: w.title, row: w.row, col: c, expectText: text });
+          for (const p of told) untold.delete(p);
         }
       }
       const now3 = await provider.readCells(link.file_id, [...idChecks, ...idWrites, ...idIdentityChecks]);
@@ -631,7 +635,9 @@ export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, 
           const sh = freshGrid.sheets.find((s) => sameId(s.sheetId, d.sheetId));
           if (!sh) continue;
           const want = String(d.token ?? '').trim();
-          const currentRow = (sh.rows || []).findIndex((r, idx) => idx > 0 && String(r?.[d.rowIdCol] ?? '').trim() === want);
+          // Looked for in every column: the Row ID column may have moved
+          // since the round read it, and a signed Row ID is in one row only.
+          const currentRow = want ? (sh.rows || []).findIndex((r, idx) => idx > 0 && (r || []).some((cell) => String(cell ?? '').trim() === want)) : -1;
           if (currentRow > 0) remaining.push({ ...d, row: currentRow });
         }
         if (remaining.length) {

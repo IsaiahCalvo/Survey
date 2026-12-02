@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 
 import { fakeMsgraphFetch, resetFakeMsgraph } from '../scripts/e2e-fake-msgraph.mjs';
 import { parseBody } from '../supabase/functions/_shared/inputSchema.js';
+import { parseRowIdToken } from '../supabase/functions/_shared/matcher/rowIdToken.js';
 import { buildSyncLayout } from '../supabase/functions/_shared/sheetSync/layout.js';
 import { createMsGraphProvider, parseMsgraphFileId } from '../supabase/functions/_shared/sheetSync/providers/msgraph.js';
 import { runSheetRound } from '../supabase/functions/_shared/sheetSync/round.js';
@@ -189,4 +190,95 @@ test('#2016: a merge check that read an older file is tried again, and the note 
   // No new version: the next plain round still checks, and writes the note.
   await ctx.sync({ force: false });
   assert.equal((await ctx.sheet()).rows[2][ctx.columns.Notes], 'Cable behind frame');
+});
+
+// Graph's lost-result case: the call lands in Excel, then the session drops
+// and the answer says InvalidSession.
+async function landThenDropSession(url, init) {
+  const landed = await fakeMsgraphFetch(url, init);
+  assert.equal(landed.ok, true);
+  const close = String(url).split('/workbook/')[0] + '/workbook/closeSession';
+  await fakeMsgraphFetch(close, { method: 'POST', headers: init.headers, body: '{}' });
+  return Response.json({ error: { code: 'InvalidSession', message: 'Session expired' } }, { status: 404 });
+}
+
+test('#2011: a single delete whose answer was lost is never sent again at the same row', async () => {
+  const markers = { d1: marker('d1', 'Door 1'), d2: marker('d2', 'Door 2'), d3: marker('d3', 'Door 3') };
+  const ctx = await setup(markers);
+  await ctx.sync();
+  delete markers.d2;
+  let dropped = false;
+  ctx.intercept((url, init) => {
+    if (!dropped && init?.method === 'POST' && /\/range\(address='\d+:\d+'\)\/delete$/.test(decodeURIComponent(new URL(url).pathname))) {
+      dropped = true;
+      return landThenDropSession(url, init);
+    }
+    return fakeMsgraphFetch(url, init);
+  });
+  let round;
+  try { round = await ctx.sync(); } catch { round = await ctx.sync(); }
+  assert.equal(dropped, true);
+  assert.deepEqual((await ctx.sheet()).rows.slice(1).map((r) => r[ctx.columns.Item]), ['Door 1', 'Door 3'],
+    'The last round returned ' + round?.status);
+});
+
+test('#2011: deletes left after a lost batch are found by Row ID even when its column moved', async () => {
+  const markers = Object.fromEntries(Array.from({ length: 7 }, (_, i) => [`d${i + 1}`, marker(`d${i + 1}`, `Door ${i + 1}`)]));
+  const ctx = await setup(markers);
+  await ctx.sync();
+  for (const id of ['d2', 'd4', 'd6']) delete markers[id];
+  let expired = false;
+  ctx.intercept(async (url, init) => {
+    if (!expired && new URL(url).pathname.endsWith('/$batch')) {
+      const { requests } = JSON.parse(init.body);
+      if (requests.length === 3 && requests.every((r) => r.url.endsWith('/delete'))) {
+        expired = true;
+        const [first, second, third] = requests;
+        const done = await fakeMsgraphFetch(host + '/v1.0' + first.url, {
+          method: first.method, headers: { ...first.headers, Authorization: init.headers.Authorization }, body: JSON.stringify(first.body),
+        });
+        assert.equal(done.ok, true);
+        // A column put in front of the list before the recovery read.
+        for (const row of globalThis.__fakeMsgraph.files.get(ctx.itemId).sheets[0].cells) row.unshift('');
+        return Response.json({ responses: [
+          { id: first.id, status: done.status },
+          { id: second.id, status: 404, body: { error: { code: 'InvalidSession', message: 'Session expired' } } },
+          { id: third.id, status: 424 },
+        ] });
+      }
+    }
+    return fakeMsgraphFetch(url, init);
+  });
+  try { await ctx.sync(); } catch { /* the next round carries on */ }
+  assert.equal(expired, true);
+  const items = (await ctx.sheet()).rows.slice(1).map((r) => r[ctx.columns.Item + 1]);
+  assert.deepEqual(items, ['Door 1', 'Door 3', 'Door 5', 'Door 7']);
+});
+
+test('#2012: three same-name rows sorted before their Row IDs land keep their own IDs', async () => {
+  const ctx = await setup({});
+  await ctx.edit(
+    { row: 1, col: ctx.columns.Item, value: 'Door' }, { row: 1, col: ctx.columns.Height, value: 10 }, { row: 1, col: ctx.columns.Notes, value: 'North' },
+    { row: 2, col: ctx.columns.Item, value: 'Door' }, { row: 2, col: ctx.columns.Height, value: 20 }, { row: 2, col: ctx.columns.Notes, value: 'West' },
+    { row: 3, col: ctx.columns.Item, value: 'Door' }, { row: 3, col: ctx.columns.Height, value: 20 }, { row: 3, col: ctx.columns.Notes, value: 'East' },
+  );
+  let swapped = false;
+  ctx.intercept(async (url, init) => {
+    if (!swapped && init?.method === 'PATCH' && /\/range\(/.test(url)
+        && JSON.parse(init.body).values?.flat().some((value) => String(value).replace(/^'/, '').startsWith('v1.'))) {
+      swapped = true;
+      const cells = globalThis.__fakeMsgraph.files.get(ctx.itemId).sheets[0].cells;
+      [cells[2], cells[3]] = [cells[3], cells[2]];
+    }
+    return fakeMsgraphFetch(url, init);
+  });
+  let round = await ctx.sync();
+  for (let i = 0; i < 3 && round.status === 'retry'; i += 1) round = await ctx.sync();
+  assert.equal(swapped, true);
+  const bindings = (await ctx.sheet()).rows.slice(1).map((row) => {
+    const { markerId } = parseRowIdToken(row[ctx.columns['Row ID']]);
+    const owner = ctx.markers[markerId];
+    return [row[ctx.columns.Notes], owner?.note?.text];
+  });
+  for (const [rowNote, ownerNote] of bindings) assert.equal(ownerNote, rowNote, JSON.stringify(bindings) + ' ' + round.status);
 });
