@@ -11,8 +11,10 @@ import { useTooltip } from './Tooltip';
 
 // Nightly 'share-export-one': with `triggerIcon`, the trigger is the top
 // bar's one Share button (a full-size glyph, its own label) instead of the
-// caret, and an item with `separatorBefore` starts a new group.
-export default function ExportMenu({ items = [], tooltip = {}, glyphSize = 10, triggerIcon = null, triggerLabel = 'More export options', triggerProps = {} }) {
+// caret, and an item with `separatorBefore` starts a new group. With
+// `triggerClassName` (the phone header, #1961) the trigger wears that bar's
+// own button class and none of the desktop inline look.
+export default function ExportMenu({ items = [], tooltip = {}, glyphSize = 10, triggerIcon = null, triggerLabel = 'More export options', triggerProps = {}, triggerClassName = null }) {
   const tip = useTooltip();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef(null);
@@ -50,7 +52,7 @@ export default function ExportMenu({ items = [], tooltip = {}, glyphSize = 10, t
       <button
         ref={buttonRef}
         type="button"
-        className="chrome-control"
+        className={triggerClassName || 'chrome-control'}
         aria-label={triggerLabel}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -58,7 +60,7 @@ export default function ExportMenu({ items = [], tooltip = {}, glyphSize = 10, t
         onClick={() => setOpen((value) => !value)}
         {...tooltip}
         {...triggerProps}
-        style={triggerIcon
+        style={triggerClassName ? undefined : triggerIcon
           ? { border: 'none', background: 'transparent', color: 'var(--text-2)', cursor: 'pointer' }
           : { border: 'none', background: 'transparent', color: 'var(--text-2)', cursor: 'pointer', width: 'auto', minWidth: 16, padding: '0 2px' }}
       >

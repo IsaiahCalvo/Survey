@@ -62,6 +62,7 @@ import './mobilePdfViewer.css';
 import { useTooltip } from '../components/Tooltip';
 import { SECTION_DONE_ICON } from '../components/SectionIconButton.jsx';
 import { OPEN_EXPORT_PDF_EVENT } from '../utils/exportPdfModes.js';
+import ExportMenu from '../components/ExportMenu.jsx';
 import { OPEN_VIEWER_SHARE_EVENT } from '../utils/viewerShare.js';
 import { RENAME_OPEN_DOCUMENT_EVENT } from '../tabs/tabStrip.js';
 import { usePolylineCurve } from '../hooks/usePolylineCurve.js';
@@ -1080,6 +1081,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
   // gone. (demo App.tsx:462-475 inline input; :1215-1239 pill; :410-428 menu.)
   const [pageEditing, setPageEditing] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
+  const [shareExportOne] = useState(() => isFeatureOn('share-export-one'));
   const pagesRef = useRef(null);
   const dismissInsideRefs = useMemo(() => [pagesRef], []);
   const title = documentName || 'Document';
@@ -1131,6 +1133,35 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
         }}>
           <Icon name="chevronLeft" size={HEADER_GLYPH} color="currentColor" />
         </button>
+        {/* #1961, Nightly 'share-export-one': one Share button, as on the
+            desktop top bar. Its menu shares first, then every export. */}
+        {shareExportOne ? (
+          <ExportMenu
+            triggerIcon="share"
+            triggerLabel="Share or export"
+            triggerClassName="mobile-pdf-header__icon mobile-pdf-header__export"
+            glyphSize={HEADER_GLYPH}
+            triggerProps={{ 'data-mobile-header-export': 'true', 'data-viewer-share': 'true' }}
+            tooltip={tip('Share or export', 'left')}
+            items={[
+              isFeatureOn('viewer-share')
+                ? { label: 'Share…', icon: 'share', title: 'Invite people or copy a link to this document.', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_VIEWER_SHARE_EVENT)); } }
+                : null,
+              isFeatureOn('export-modes') && bottomToolbarApi?.exportPdfWithOptions
+                ? { separatorBefore: true, label: 'Export PDF…', icon: 'download', title: 'Annotated, flattened or plain, and which pages.', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_EXPORT_PDF_EVENT)); } }
+                : bottomToolbarApi?.exportAnnotatedPdf
+                  ? { separatorBefore: true, label: 'Export annotated PDF', icon: 'download', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportAnnotatedPdf(); } }
+                  : null,
+              bottomToolbarApi?.exportXfdf
+                ? { label: 'Export annotations (XFDF)', icon: 'download', title: 'Your marks in a separate file for Acrobat or Bluebeam. Your PDF stays the same.', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportXfdf(); } }
+                : null,
+              bottomToolbarApi?.exportReviewBundle
+                ? { label: 'Export review package (ZIP)', icon: 'download', title: 'Your marks, a log of changes and page pictures in one ZIP file. Your PDF stays the same.', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportReviewBundle(); } }
+                : null,
+            ].filter(Boolean)}
+          />
+        ) : (
+        <>
         {/* First-run walk #7: export was only reachable through the rail's
             unlabeled kebab. Same action as its "Export annotated PDF" row;
             the kebab row stays. */}
@@ -1155,6 +1186,8 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
               desktop top bar's Export (it was the share glyph here). */}
           <Icon name="download" size={HEADER_GLYPH} color="currentColor" />
         </button>
+        </>
+        )}
         {/* Nightly (flag 'drive-sync-back'): a document linked to a OneDrive
             or Google Drive file; AppShell owns the card (DriveSyncButton.jsx). */}
         {driveSync && (
@@ -1170,7 +1203,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
         )}
         {/* Nightly (flag 'viewer-share'): share this document; AppShell owns
             the dialog, as for Export's choices. */}
-        {isFeatureOn('viewer-share') && (
+        {!shareExportOne && isFeatureOn('viewer-share') && (
           <button
             type="button"
             className="mobile-pdf-header__icon"

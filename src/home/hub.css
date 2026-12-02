@@ -695,6 +695,16 @@
   background: var(--pressed);
 }
 
+/* #1960: under the suite look a row's hover and press colours ease over the
+   suite state time (named properties, never `all`). A press shows at once
+   and eases back on release. */
+html[data-look="suite"] .hub-menu__item {
+  transition: var(--state-all);
+}
+html[data-look="suite"] .hub-menu__item:active {
+  transition-duration: 0s;
+}
+
 /* The phone Templates module strip's edge fade (see .templates-mobile-module-tabs). */
 @property --hub-tabs-fade-start {
   syntax: '<length>';
