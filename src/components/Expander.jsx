@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
 import './Expander.css';
 
@@ -15,15 +15,27 @@ import './Expander.css';
 export default function Expander({ open, className = '', children }) {
   const [mounted, setMounted] = useState(open);
   const [shown, setShown] = useState(open);
+  const ref = useRef(null);
+
+  // Worked out during render, so the render that opens already draws the
+  // folded section and the render that closes already starts folding.
+  if (open && !mounted) setMounted(true);
+  if (!open && shown) setShown(false);
+
+  // Opening: the folded style must be on screen before data-open lands, or
+  // there is nothing to grow from. It used to wait two frames, but on a busy
+  // page (the phone Templates editor) React rendered "mounted" and "shown"
+  // together and the section appeared in one frame. Reading the style here
+  // makes the folded state the transition's start, still before the paint.
+  useLayoutEffect(() => {
+    if (!open || shown) return;
+    const el = ref.current;
+    if (el && typeof getComputedStyle === 'function') void getComputedStyle(el).gridTemplateRows;
+    setShown(true);
+  }, [open, shown]);
 
   useEffect(() => {
-    if (open) {
-      setMounted(true);
-      // One frame folded first, so the growing open is seen.
-      const frame = requestAnimationFrame(() => requestAnimationFrame(() => setShown(true)));
-      return () => cancelAnimationFrame(frame);
-    }
-    setShown(false);
+    if (open) return undefined;
     const wait = prefersReducedMotion() ? 0 : MOTION_MS.collapse;
     const timer = setTimeout(() => setMounted(false), wait);
     return () => clearTimeout(timer);
@@ -31,7 +43,7 @@ export default function Expander({ open, className = '', children }) {
 
   if (!mounted) return null;
   return (
-    <div className={`expander${className ? ` ${className}` : ''}`} data-open={shown ? '' : undefined} inert={!shown}>
+    <div ref={ref} className={`expander${className ? ` ${className}` : ''}`} data-open={shown ? '' : undefined} inert={!shown}>
       <div className="expander__inner">{children}</div>
     </div>
   );

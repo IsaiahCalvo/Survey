@@ -46,6 +46,9 @@ import { useMobileSheetMotion } from './useMobileSheetMotion';
 import { useSheetFocus } from './useSheetFocus';
 import { commitPanelTyping } from './keyboardViewport.js';
 import useRailGroupMotion from './useRailGroupMotion.js';
+import MobileStripPresence from './MobileStripPresence.jsx';
+import MotionPresence from '../components/MotionPresence.jsx';
+import useRailSurveyMotion from './useRailSurveyMotion.js';
 import { useViewerTopOverlayRef } from '../utils/viewerTopOverlay.js';
 import { isAreaEditing, REGION_TOOLBAR_OPENING_STATE } from '../utils/toolbarRows.js';
 import { SURVEY_LIST_SEARCH_FROM, planPhoneSurveyRail } from '../utils/surveyPickLists.js';
@@ -3104,6 +3107,9 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   const surveyEntities = surveyRailOn ? (surveyToolbar.entities || []) : [];
   const [railMainEl, setRailMainEl] = useState(null);
   const [surveyAnchorEl, setSurveyAnchorEl] = useState(null);
+  // Entering / leaving Survey: the survey chips fade and grow in (and out)
+  // and anything they move glides (owner 2026-12-02).
+  useRailSurveyMotion(railMainEl, surveyRailOn);
   // When an open tool group (Shapes on an iPhone SE) runs the column past the
   // rail, the rail scrolls (owner rule: scroll, never compress). Mark it so
   // CSS can fade the bottom edge as a hint that more tools sit below.
@@ -3610,7 +3616,10 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
             )}
           </div>
 
-          {moreOpen && (
+          {/* Opens and closes on the menu motion (motion.css); MotionPresence
+              keeps it for its exit (owner 2026-12-02). */}
+          <MotionPresence open={moreOpen} kind="menu">
+          {moreOpen ? (
             <div className="mobile-pdf-tools__popover is-more" role="group" aria-label="More document options">
               {!exportsInShare && (
               <>
@@ -3744,11 +3753,13 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                   on native) instead of a second zoom control. Guarded by
                   tests/mobilePhoneSheetAndMoreMenuGuard.test.mjs. */}
             </div>
-          )}
+          ) : null}
+          </MotionPresence>
 
         </div>
       </aside>
-      {hasTouchPointer && activeTool === 'select' && bottomToolbarApi?.selectionMode === 'lasso' && (
+      <MotionPresence open={Boolean(hasTouchPointer && activeTool === 'select' && bottomToolbarApi?.selectionMode === 'lasso')} kind="menu">
+      {hasTouchPointer && activeTool === 'select' && bottomToolbarApi?.selectionMode === 'lasso' ? (
         // UX: touch has no Shift, Alt, or Space key. This small group gives
         // phone and tablet users the same lasso choices before they draw.
         <div className="mobile-pdf-lasso-controls" role="group" aria-label="Lasso options" data-mobile-lasso-controls="true">
@@ -3778,7 +3789,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               : bottomToolbarApi?.lassoTouchMode === 'fence' ? 'Fence' : 'Window'}
           </button>
         </div>
-      )}
+      ) : null}
+      </MotionPresence>
       {syncDetailsOpen && sync.state !== 'synced' && syncDetailsPosition && typeof document !== 'undefined' && createPortal(
         <div
           ref={syncDetailsRef}
@@ -3853,10 +3865,12 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
         closeKey={auxCloseRequestKey}
         onClose={() => setSurveyListKind(null)}
       />
-      <MobileToolProperties
-        api={bottomToolbarApi}
-        onOpenSurveyList={(kind) => { setPresenceOpen(false); setMoreOpen(false); setSurveyListKind(kind); }}
-      />
+      <MobileStripPresence api={bottomToolbarApi}>
+        <MobileToolProperties
+          api={bottomToolbarApi}
+          onOpenSurveyList={(kind) => { setPresenceOpen(false); setMoreOpen(false); setSurveyListKind(kind); }}
+        />
+      </MobileStripPresence>
     </>
   );
 }

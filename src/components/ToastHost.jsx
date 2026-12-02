@@ -1,8 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import Icon from '../Icons';
 import { isPhoneLayout } from '../utils/layoutMode.js';
-import { exitMs } from '../utils/motion.js';
+import { exitMs, MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
 import { createToastStore } from '../utils/toastQueue.js';
+import { measureStripRect } from '../utils/viewerTopOverlay.js';
 import { TOAST_USER_DISMISS_EVENT } from '../utils/toast';
 import './ToastHost.css';
 import { useTooltip, withOwnHandlers } from './Tooltip';
@@ -102,8 +104,12 @@ export default function ToastHost() {
         let chromeBottom = 0;
         PHONE_TOP_CHROME_SELECTORS.forEach((selector) => {
           document.querySelectorAll(selector).forEach((el) => {
-            if (!isElementVisible(el)) return;
-            const rect = el.getBoundingClientRect();
+            // The copy of a tool strip that is leaving (MobileStripPresence)
+            // is not a bar.
+            if (el.hasAttribute('data-strip-ghost') || !isElementVisible(el)) return;
+            // Where it comes to rest: the strip and the banners slide and
+            // glide with a `translate` (measureStripRect takes it back out).
+            const rect = measureStripRect(el);
             // Visible, and a TOP bar (not some other element sharing the class).
             if (rect.height > 0 && rect.top < window.innerHeight / 3) {
               chromeBottom = Math.max(chromeBottom, rect.bottom);
@@ -141,6 +147,81 @@ export default function ToastHost() {
     return () => window.removeEventListener('resize', updatePlacement);
   }, [toasts]);
 
+  // The toasts that stay glide to their new places (owner 2026-12-02: nothing
+  // is shoved): when one comes or goes, or the stack moves (below), each is
+  // drawn from where it was and eases there by FLIP (a
+  // transform, over --motion-toast). It used to animate the stack's `bottom`
+  // and let the toasts jump.
+  const toastTopsRef = useRef(new Map());
+  // animate = false only takes the toasts' places (after a window resize).
+  const glideToasts = useCallback((animate = true) => {
+    const host = hostRef.current;
+    if (!host) { toastTopsRef.current = new Map(); return; }
+    const hostTop = host.getBoundingClientRect().top;
+    const reduce = prefersReducedMotion();
+    const next = new Map();
+    host.querySelectorAll('[data-toast-id]').forEach((el) => {
+      // offsetTop ignores the toast's own enter / exit `translate`.
+      const top = hostTop + el.offsetTop;
+      const id = el.dataset.toastId;
+      next.set(id, top);
+      const prev = toastTopsRef.current.get(id);
+      if (!animate || prev == null || reduce || typeof el.animate !== 'function') return;
+      // A glide still running hands over from where the toast is drawn now.
+      let shown = 0;
+      el.getAnimations?.().forEach((anim) => {
+        if (anim.id !== 'toast-glide') return;
+        try { shown = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 || 0; } catch { shown = 0; }
+        anim.cancel();
+      });
+      const delta = prev + shown - top;
+      if (Math.abs(delta) < 0.5) return;
+      const anim = el.animate(
+        [{ transform: `translateY(${delta}px)` }, { transform: 'none' }],
+        { duration: MOTION_MS.toast, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
+      );
+      anim.id = 'toast-glide';
+    });
+    toastTopsRef.current = next;
+  }, []);
+  // After the placement above, so a lifted stack glides too.
+  useLayoutEffect(() => { glideToasts(); }, [toasts, glideToasts]);
+  // The stack can also move with no toast coming or going (the Undo toast or
+  // the Survey panel's footer lifting it, the bottom document bar): while
+  // toasts are up, a frame that finds the stack moved (both edges shifted
+  // alike) glides them there. A window resize only takes the new places, so
+  // the next toast never flies in from where the old window had them.
+  const hasToasts = toasts.length > 0;
+  useEffect(() => {
+    if (!hasToasts || typeof window.requestAnimationFrame !== 'function') return undefined;
+    let frame = 0;
+    let last = null;
+    let resized = false;
+    const edges = () => {
+      const rect = hostRef.current?.getBoundingClientRect();
+      return rect ? { top: rect.top, bottom: rect.bottom } : null;
+    };
+    const tick = () => {
+      const now = edges();
+      if (resized) {
+        resized = false;
+        glideToasts(false);
+      } else if (now && last) {
+        const moved = now.top - last.top;
+        if (Math.abs(moved) >= 0.5 && Math.abs(moved - (now.bottom - last.bottom)) < 0.5) glideToasts(true);
+      }
+      last = now;
+      frame = window.requestAnimationFrame(tick);
+    };
+    const onResize = () => { resized = true; };
+    window.addEventListener('resize', onResize);
+    frame = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [hasToasts, glideToasts]);
+
   if (!toasts.length) return null;
   const store = storeRef.current;
 
@@ -176,6 +257,13 @@ export default function ToastHost() {
             onBlur: () => store.resume(t.id),
           })}
         >
+          {/* #1982: a caution shows an icon with its words, never by colour
+              alone (SUITE-RULES: Survey's gold sits close to warn). */}
+          {t.type === 'warn' ? (
+            <span className="app-toast__icon" data-toast-icon="warn" aria-hidden="true">
+              <Icon name="warningTriangle" size={16} color="currentColor" />
+            </span>
+          ) : null}
           <span className="app-toast__message">{t.message}{t.keep ? <> <span className="app-toast__keep">{t.keep}</span></> : null}</span>
           {t.action ? (
             <button

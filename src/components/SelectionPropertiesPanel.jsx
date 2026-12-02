@@ -25,6 +25,11 @@ import { isFeatureOn } from '../featureFlags.js';
 import { typedFieldJustLeft } from '../utils/typingTarget.js';
 import { showToast } from '../utils/toast.js';
 import { publishChromeInset } from '../utils/chromeInsets.js';
+import { exitMs } from '../utils/motion.js';
+import { useViewerSideOccluderRef } from '../utils/viewerSideOverlay.js';
+import { holdViewersForLayoutMotion } from '../utils/viewerMotion.js';
+import useStaysForExit from '../hooks/useStaysForExit.js';
+import MotionPresence from './MotionPresence.jsx';
 import { LINE_STYLE_SAMPLE_ICONS, lineStyleOptionsWith } from '../utils/lineStyleOptions.js';
 import { ARROWHEAD_MENU_ORDER, ARROWHEAD_SHORT_LABELS } from './Callout/types.js';
 import { LineEndingsPanel } from './LineEndingsPicker.jsx';
@@ -60,6 +65,13 @@ import {
   wrapDegrees,
 } from '../utils/selectionProperties.js';
 import './SelectionPropertiesPanel.css';
+
+// The copy that plays the exit is found by nothing: e2e and the page code
+// look the panel up by these.
+const LEAVING_PROPS = Object.freeze({
+  'data-properties-panel': undefined,
+  'data-properties-panel-docked': undefined,
+});
 
 const THICKNESS_TICKS = [1, 2, 3, 6, 10, 50];
 const OPACITY_TICKS = [25, 50, 75, 100];
@@ -493,7 +505,31 @@ export default function SelectionPropertiesPanel({
     window.dispatchEvent(new CustomEvent(TRANSFORM_SELECTION_EVENT, { detail: { pageNumber: picked.pageNumber, op: 'turn', angle } }));
   }, [picked.pageNumber, transform]);
 
-  if (!active || (!docked && !frame) || typeof document === 'undefined') return null;
+  // Owner 2026-12-02 ("nothing should get pushed or shoved abruptly"): the
+  // panel comes and goes with a glide, never in one frame. Two presences, one
+  // per place, so pinning or unpinning a shown panel lets the card leave
+  // while the docked panel arrives (and back): the floating card slides 8px
+  // in from the right as it fades in; the docked one slides out from under the
+  // right rail. Both leave the way they came, a little faster
+  // (SelectionPropertiesPanel.css). Reduced motion: both instant.
+  const presences = (aside) => (
+    <>
+      {dockEl ? createPortal(
+        <MotionPresence open={Boolean(aside && docked)} kind="panel" closingProps={LEAVING_PROPS}>
+          {aside && docked ? aside : null}
+        </MotionPresence>,
+        dockEl,
+      ) : null}
+      {typeof document !== 'undefined' ? createPortal(
+        <MotionPresence open={Boolean(aside && !docked)} kind="panel" closingProps={LEAVING_PROPS}>
+          {aside && !docked ? aside : null}
+        </MotionPresence>,
+        document.body,
+      ) : null}
+    </>
+  );
+
+  if (!active || (!docked && !frame) || typeof document === 'undefined') return presences(null);
 
   // Nightly 'mark-subject': only page marks carry one (a callout or Survey
   // Marker in the pick hides the box), all on one page.
@@ -550,9 +586,9 @@ export default function SelectionPropertiesPanel({
     api?.handleStrokeWidthInputBlur?.({ currentTarget: { value: String(width) } });
   };
 
-  return createPortal(
+  return presences(
     <aside
-      className={`props-panel${docked ? ' props-panel--docked' : ''}`}
+      className={`props-panel props-panel--glides${docked ? ' props-panel--docked' : ''}`}
       data-properties-panel="true"
       data-properties-panel-docked={docked ? 'true' : undefined}
       aria-label="Properties"
@@ -868,16 +904,42 @@ export default function SelectionPropertiesPanel({
       </div>
       )}
     </aside>,
-    docked ? dockEl : document.body,
   );
 }
 
-// AppShell's dock: a column beside the viewer, there only while the panel is
-// pinned, so the viewer narrows and the page stays centred in what is left.
+// AppShell's dock: the 260px beside the right rail where the pinned panel
+// sits. It lies OVER the viewer's right edge, as the Survey panel does, and
+// counts as a side panel (viewerSideOverlay.js): the viewer keeps its size and
+// its own band re-fit glides the page into the room left of the panel while
+// the panel slides in. It used to be a flex column that took 260px from the
+// viewer in one frame, so the page jumped (owner 2026-12-02). It stays drawn,
+// no longer a side panel, while the docked panel slides back out.
 export function PropertiesPanelDockHost({ enabled }) {
   const flagOn = useMemo(() => isFeatureOn('properties-panel'), []);
   const pinned = usePropertiesPanelPinned();
-  const ref = useCallback((el) => setPropertiesDockElement(el), []);
-  if (!flagOn || !enabled || !pinned) return null;
-  return <div ref={ref} className="props-panel-dock" data-properties-dock="true" />;
+  const shown = Boolean(flagOn && enabled && pinned);
+  const drawn = useStaysForExit(shown, exitMs('panel'));
+  const occluderRef = useViewerSideOccluderRef();
+  const ref = useCallback((el) => {
+    setPropertiesDockElement(el);
+    occluderRef(el);
+  }, [occluderRef]);
+  // The panel's slide and the page's glide get the frames: text layers and
+  // thumbnails wait, and the page's scroll bars stay hidden (viewerMotion.js),
+  // as for the left rail's panels. Not on the first render (a reload).
+  const shownBeforeRef = useRef(shown);
+  useLayoutEffect(() => {
+    if (shownBeforeRef.current === shown) return;
+    shownBeforeRef.current = shown;
+    holdViewersForLayoutMotion();
+  }, [shown]);
+  if (!drawn) return null;
+  return (
+    <div
+      ref={ref}
+      className="props-panel-dock"
+      data-properties-dock={shown ? 'true' : undefined}
+      data-viewer-occluder={shown ? 'side' : undefined}
+    />
+  );
 }

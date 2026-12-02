@@ -319,3 +319,13 @@
     height: 36px;
   }
 }
+
+/* Owner 2026-12-02 ("nothing should get pushed or shoved abruptly"): the
+   notice slides down into place as it comes (motion.css sv-toast-in-down),
+   and glides to a new top edge when the chrome under it changes
+   (hooks/useBannerGlide.js) instead of jumping there. */
+@media (prefers-reduced-motion: no-preference) {
+  .storage-banner {
+    animation: sv-toast-in-down var(--motion-panel, 200ms) var(--ease-out, ease-out);
+  }
+}

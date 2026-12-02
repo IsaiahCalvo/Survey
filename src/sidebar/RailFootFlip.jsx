@@ -21,6 +21,16 @@ import { Component } from 'react';
 import { prefersReducedMotion } from '../surveyRailMorph.js';
 import { RAIL_FOOT_FLIP_EASE, RAIL_FOOT_FLIP_MS, measureRailFlipBoxes, railFootFlipFrames } from './railFootFlip.js';
 
+const FLIP_ID = 'rail-foot-flip';
+// Further than anything in the foot travels on its way into the band.
+const BAND_CLIP_REACH = 400;
+
+function cancelFlips(node) {
+  node.getAnimations?.().forEach((animation) => {
+    if (animation.id === FLIP_ID) animation.cancel();
+  });
+}
+
 export default class RailFootFlip extends Component {
   getSnapshotBeforeUpdate(prevProps) {
     if (prevProps.watch === this.props.watch || !this.props.enabled) return null;
@@ -35,21 +45,27 @@ export default class RailFootFlip extends Component {
     root.querySelectorAll('[data-rail-flip]').forEach((node) => {
       const from = before.get(node.getAttribute('data-rail-flip'));
       if (!from || typeof node.animate !== 'function') return;
+      // A glide still running (the panel turned back mid-slide): `from` was
+      // read where it is drawn now; drop it before reading where it rests,
+      // so the new glide starts from the drawn spot instead of jumping.
+      cancelFlips(node);
       const frames = railFootFlipFrames(from, node.getBoundingClientRect());
       if (!frames) return;
-      node.animate(frames, { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE });
+      node.animate(frames, { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE, id: FLIP_ID });
     });
     // The one-row band arrives with the panel: it opens out from the rail's
     // edge as the panel slides out from under the rail.
+    // Only its width is clipped: sync and History glide into the band from
+    // above, so the clip reaches far past its top and bottom.
     const band = this.props.watch ? null : root.querySelector('[data-presence-footer="expanded"]');
     if (band && typeof band.animate === 'function') {
       const railW = this.props.railWidth || 48;
       const w = band.getBoundingClientRect().width;
       if (w > railW) {
         band.animate([
-          { clipPath: `inset(0px ${Math.round(w - railW)}px 0px 0px)` },
-          { clipPath: 'inset(0px 0px 0px 0px)' },
-        ], { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE });
+          { clipPath: `inset(-${BAND_CLIP_REACH}px ${Math.round(w - railW)}px -${BAND_CLIP_REACH}px 0px)` },
+          { clipPath: `inset(-${BAND_CLIP_REACH}px 0px -${BAND_CLIP_REACH}px 0px)` },
+        ], { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE, id: FLIP_ID });
       }
     }
   }

@@ -406,6 +406,32 @@ html[data-focus-ring='pointer'] :is(.tab-strip-list__open, .hero-swatch, .docume
   }
 }
 
+/* #1983, suite look (one-look): the chrome's buttons follow the suite's
+   states (SUITE-RULES "One look for every control", KAL-657, which replaces
+   the 2026-10-26 grow and shrink here): a mouse hover fills the button with
+   --hover over 150ms ease out, a mouse or finger press fills it with the
+   darker --pressed at once, and the glyph never scales. A selected button
+   keeps its own fill under hover; a press still shows on it. The phone
+   dock's round buttons paint their own plate and are left alone. The
+   !important matches the plate resets above, which this has to outrank. */
+html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot) > :not([data-anchored-tooltip]),
+html[data-look="suite"] [data-press-label] > span:not([data-anchored-tooltip]) {
+  scale: none !important;
+  transition: none;
+}
+html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center) {
+  transition: var(--state-all);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:disabled):not([aria-disabled='true']):not(.btn-active, .is-active, [aria-pressed='true'], [aria-selected='true'], [data-active='true']):hover:not(:active) {
+    background-color: var(--hover) !important;
+  }
+}
+html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:disabled):not([aria-disabled='true']):active {
+  background-color: var(--pressed) !important;
+  transition-duration: 0s;
+}
+
 /* WORD BUTTONS PRESS LIKE THE ICONS (owner 2026-10-26: "most buttons have an
    animation when you click down on them. They get bigger and smaller ... The
    A and A for text formatting don't have that, and the eraser for ...

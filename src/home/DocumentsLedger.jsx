@@ -9,6 +9,8 @@
    without changing the layout.
 */
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import useStaysForExit from '../hooks/useStaysForExit.js';
+import { MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { requestHomeDownload } from '../utils/homeDownload.js';
 import { useTooltip } from '../components/Tooltip';
@@ -727,6 +729,9 @@ export default function DocumentsLedger({
   // With nothing selectable (empty ledger) the preview pane never renders —
   // don't reserve a blank grid column/border for it.
   const showPreview = previewOpen && docs.length > 0;
+  // The pane glides shut (hub.css, --motion-panel): it stays drawn, inert,
+  // while its column folds to nothing, then leaves the page.
+  const previewPaneShown = useStaysForExit(showPreview, prefersReducedMotion() ? 0 : MOTION_MS.panel);
   // Last column: the row's ⋮ (it used to be the first; the always-on
   // checkbox took that place, as in Drawboard and every desktop file list).
   // With the preview open the columns come from hub.css
@@ -1378,8 +1383,8 @@ export default function DocumentsLedger({
       } : null}
     >
       <div className="documents-ledger-body" style={{ padding: '0 8px 8px 8px', flex: 1, minHeight: 0 }}>
-        <div ref={dropCardRef} className="card documents-desktop-card" style={{ display: 'grid', gridTemplateColumns: showPreview ? '2.2fr 1fr' : '1fr', height: '100%', overflow: 'hidden' }}>
-          <div ref={listScrollRef} className="slim-scroll documents-ledger-scroll" style={{ overflow: 'auto', borderRight: showPreview ? '1px solid var(--ink-500)' : 0 }}>
+        <div ref={dropCardRef} className="card documents-desktop-card" style={{ display: 'grid', gridTemplateColumns: showPreview ? 'minmax(0, 2.2fr) minmax(0, 1fr)' : 'minmax(0, 1fr) minmax(0, 0fr)', height: '100%', overflow: 'hidden' }}>
+          <div ref={listScrollRef} className="slim-scroll documents-ledger-scroll" style={{ overflow: 'auto', borderRight: previewPaneShown ? '1px solid var(--ink-500)' : 0 }}>
             {deviceNotice}
             <div>
               {reviewOn && mapped.length > 0 && !viewIsEmpty && (
@@ -1624,11 +1629,11 @@ export default function DocumentsLedger({
               })}
             </div>
           </div>
-          {showPreview && bulkSelected && (
+          {previewPaneShown && bulkSelected && (
             /* "N selected" pane (Drawboard's "2 selected ×" bulk pane): the
                preview pane while two or more documents are picked. The
                actions are the ones the phone's Select mode already has. */
-            <aside className="documents-bulk-pane" aria-label={`${selectedDocs.length} documents selected`}>
+            <aside className="documents-bulk-pane" inert={!showPreview} aria-label={`${selectedDocs.length} documents selected`}>
               <div className="documents-bulk-pane__head">
                 <span className="documents-bulk-pane__count">{countLabel(selectedDocs.length, 'document')} selected</span>
                 <button type="button" onClick={clearDesktopSelection} aria-label="Clear selection" {...tip('Clear selection')} className="hub-icon-btn"><Icon name="close" size={13} /></button>
@@ -1689,13 +1694,13 @@ export default function DocumentsLedger({
               </div>
             </aside>
           )}
-          {showPreview && !bulkSelected && previewDoc && (
+          {previewPaneShown && !bulkSelected && previewDoc && (
             /* Preview pane — a fixed-height flex column that NEVER scrolls.
                The preview sits at a set size with a flexible gap below it;
                the details, Collaborators (when shared), Recent activity and
                the action buttons keep their natural size and sit at the
                bottom. */
-            <aside style={{ padding: 18, position: 'relative', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <aside inert={!showPreview} style={{ padding: 18, position: 'relative', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: 'none' }}>
                 <div className="section-label">Preview</div>
                 <button onClick={() => setPreviewOpen(false)} aria-label="Close preview" {...tip('Close preview')} className="hub-icon-btn"><Icon name="close" size={13} /></button>

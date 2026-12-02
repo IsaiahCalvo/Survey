@@ -109,16 +109,22 @@
 .props-panel__chip.is-current, .props-panel__tile.is-current { background: var(--surface-3); border-color: var(--border-strong); }
 .props-panel__check { display: flex; align-items: center; gap: 6px; }
 
-/* Pin to side panel: a full-height column beside the viewer (Drawboard's
-   docked panel, about 260 px wide). */
+/* Pin to side panel: Drawboard's docked panel, 260 px, full height beside the
+   48 px right rail. The dock lies over the viewer's right edge as the Survey
+   panel does (right: 48px, the rail's width) and is registered as a side
+   panel, so the viewer keeps its size and glides the page into the room left
+   of it (SelectionPropertiesPanel.jsx, PropertiesPanelDockHost). It clips the
+   panel, which slides out from under the rail (drawn above it). It takes no
+   clicks itself: empty while the panel slides away. */
 .props-panel-dock {
-  flex: 0 0 260px;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 48px;
   width: 260px;
-  min-width: 260px;
-  align-self: stretch;
   display: flex;
-  position: relative;
   overflow: hidden;
+  pointer-events: none;
   z-index: 5550;
 }
 .props-panel.props-panel--docked {
@@ -129,6 +135,42 @@
   border-radius: 0;
   border-width: 0 0 0 1px;
   box-shadow: none;
+  pointer-events: auto;
+}
+
+/* Owner 2026-12-02: "nothing should get pushed or shoved abruptly". The
+   floating card slides 8 px in from the right as it fades in, over
+   --motion-panel; the docked panel slides out from under the right rail. Each
+   leaves the way it came, a little faster (MOTION_MS.panelExit, 150 ms, is
+   how long MotionPresence keeps the leaving copy). The individual translate
+   property, so nothing that sets transform is overwritten. Reduced motion:
+   the tokens are 0 ms, so both are instant. */
+@keyframes props-panel-in { from { opacity: 0; translate: 8px 0; } }
+@keyframes props-panel-out { to { opacity: 0; translate: 8px 0; } }
+@keyframes props-dock-in { from { translate: 100% 0; } }
+@keyframes props-dock-out { to { translate: 100% 0; } }
+.props-panel--glides {
+  animation: props-panel-in var(--motion-panel) var(--ease-out);
+}
+.props-panel--glides[data-motion-state="closing"] {
+  animation: props-panel-out calc(var(--motion-panel) * 0.75) var(--ease-in) forwards;
+}
+.props-panel--glides.props-panel--docked {
+  animation-name: props-dock-in;
+}
+.props-panel--glides.props-panel--docked[data-motion-state="closing"] {
+  animation-name: props-dock-out;
+}
+/* A document shown again (Home and back) keeps its pinned panel where it was
+   (styles/motion.css, data-viewer-returning). */
+:root[data-viewer-returning] .props-panel--glides {
+  animation-duration: 0s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .props-panel--glides,
+  .props-panel--glides[data-motion-state="closing"] {
+    animation: none;
+  }
 }
 .props-panel__icon-button.is-pinned { color: var(--success); }
 .props-panel__empty { padding: 16px 12px; opacity: 0.7; }
