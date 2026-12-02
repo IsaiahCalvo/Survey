@@ -1,0 +1,60 @@
+/**
+ * RailFootFlip - the left rail's foot glides when a panel opens or closes
+ * (owner 2026-12-02: "the annotation history and sync status get shoved ...
+ * the keyboard shortcuts and the show or hide toolbars just jump down ...
+ * nothing should get pushed or shoved abruptly").
+ *
+ * With no panel open, sync, History and the faces stack in the rail's
+ * column; with a panel open they sit in one row across the rail and the
+ * panel, and the Toolbars / Keyboard shortcuts / pinned tools buttons move
+ * down to the foot of the shorter column. Each of those carries
+ * `data-rail-flip="<name>"`. Just before React changes the rail
+ * (getSnapshotBeforeUpdate runs before any DOM change of the commit, which
+ * is why this is a class) every one is measured; right after, each is drawn
+ * back at its old place with a transform and eased into its new one, on the
+ * panel's own 200ms slide, so the foot moves with the panel. A thing whose
+ * size changes a lot on the way (the sync dot growing into the sync pill,
+ * the faces turning from a column into a row) also fades in. Transforms and
+ * opacity only; nothing under reduced motion.
+ */
+import { Component } from 'react';
+import { prefersReducedMotion } from '../surveyRailMorph.js';
+import { RAIL_FOOT_FLIP_EASE, RAIL_FOOT_FLIP_MS, measureRailFlipBoxes, railFootFlipFrames } from './railFootFlip.js';
+
+export default class RailFootFlip extends Component {
+  getSnapshotBeforeUpdate(prevProps) {
+    if (prevProps.watch === this.props.watch || !this.props.enabled) return null;
+    if (prefersReducedMotion()) return null;
+    return measureRailFlipBoxes(this.props.rootRef?.current);
+  }
+
+  componentDidUpdate(_prevProps, _prevState, before) {
+    if (!before || before.size === 0) return;
+    const root = this.props.rootRef?.current;
+    if (!root?.querySelectorAll) return;
+    root.querySelectorAll('[data-rail-flip]').forEach((node) => {
+      const from = before.get(node.getAttribute('data-rail-flip'));
+      if (!from || typeof node.animate !== 'function') return;
+      const frames = railFootFlipFrames(from, node.getBoundingClientRect());
+      if (!frames) return;
+      node.animate(frames, { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE });
+    });
+    // The one-row band arrives with the panel: it opens out from the rail's
+    // edge as the panel slides out from under the rail.
+    const band = this.props.watch ? null : root.querySelector('[data-presence-footer="expanded"]');
+    if (band && typeof band.animate === 'function') {
+      const railW = this.props.railWidth || 48;
+      const w = band.getBoundingClientRect().width;
+      if (w > railW) {
+        band.animate([
+          { clipPath: `inset(0px ${Math.round(w - railW)}px 0px 0px)` },
+          { clipPath: 'inset(0px 0px 0px 0px)' },
+        ], { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE });
+      }
+    }
+  }
+
+  render() {
+    return null;
+  }
+}

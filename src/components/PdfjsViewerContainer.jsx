@@ -24,6 +24,7 @@
  * method or callback (PDFViewer assumes the handle never throws).
  */
 import { stepMountWindow } from '../utils/mountWindowStep.js';
+import { isLayoutMotionQuiet } from '../utils/viewerMotion.js';
 import { registerAgentViewer } from '../agent/webmcp';
 import '../styles/pageReveal.css';
 import {
@@ -1128,6 +1129,27 @@ const DetailTile = memo(function DetailTile({ pdf, pageIndex, scale, rotation, l
   );
 });
 
+// Where a side panel will sit once its slide ends: its box without the
+// translate its open/close keyframes are moving it by. The Survey panel slides
+// in from under its rail; measuring it mid-slide (or only at animationend)
+// made the page wait for the panel and then glide, instead of moving with it
+// (owner 2026-12-02: "nothing should get pushed or shoved abruptly").
+function occluderRestingRect(node) {
+  const rect = node.getBoundingClientRect();
+  let dx = 0;
+  try {
+    const transform = getComputedStyle(node).transform;
+    if (transform && transform !== 'none' && typeof DOMMatrixReadOnly === 'function') {
+      dx = new DOMMatrixReadOnly(transform).e || 0;
+    }
+  } catch { dx = 0; }
+  if (!dx) return rect;
+  return { left: rect.left - dx, right: rect.right - dx, top: rect.top, bottom: rect.bottom, width: rect.width, height: rect.height };
+}
+
+// A frame later than this counts as a stall for a stallSafe elastic glide.
+const ELASTIC_STALL_MS = 50;
+const FRAME_MS = 1000 / 60;
 const VIEWPORT_SCROLLBAR_SIZE = 12;
 const VIEWPORT_SCROLLBAR_FADE_MS = 200;
 const VIEWPORT_SCROLLBAR_HOLD_MS = 700;
@@ -1274,7 +1296,9 @@ function ViewportScrollbars({ scrollerRef, previewMetrics, contentKey = null, di
     const scroller = scrollerRef.current;
     if (!scroller || disabled) return undefined;
     const onScroll = () => {
-      showThenFade();
+      // A side panel's open/close moves the page; that is not a scroll the
+      // user made, so the rails stay hidden (utils/viewerMotion.js).
+      if (!isLayoutMotionQuiet()) showThenFade();
       requestFrame();
     };
     const onScrollbarProximityLeave = () => {
@@ -1300,7 +1324,7 @@ function ViewportScrollbars({ scrollerRef, previewMetrics, contentKey = null, di
       // ResizeObserver runs before paint; commit the measured axes in this frame.
       flushSync(() => {
         setMeasuredMetrics(metrics);
-        if (resized && maxScroll > 0) showThenFade();
+        if (resized && maxScroll > 0 && !isLayoutMotionQuiet()) showThenFade();
       });
       lastBox = { width: box.width, height: box.height };
       requestFrame();
@@ -2817,7 +2841,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         .filter((node) => node?.isConnected && node.getAttribute?.('data-viewer-occluder') === 'side');
       const next = computeSideOverlayInsets(
         el.getBoundingClientRect(),
-        panels.map((node) => node.getBoundingClientRect()),
+        panels.map(occluderRestingRect),
       );
       const prev = sideInsetRef.current;
       if (next.left !== prev.left || next.right !== prev.right) {
@@ -3406,6 +3430,14 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const a = e.anim;
     // A release's first frame already moves one frame's worth (see `lead`).
     if (!Number.isFinite(a.t0)) a.t0 = now - (a.lead || 0);
+    // A side panel's glide (stallSafe) runs while the panel mounts and the
+    // page redraws: a frame that comes late does not skip the glide ahead,
+    // it carries on from where it was, so the move always shows instead of
+    // landing in one jump after a stall (owner 2026-12-02).
+    if (a.stallSafe && Number.isFinite(a.lastNow) && now - a.lastNow > ELASTIC_STALL_MS) {
+      a.t0 += now - a.lastNow - FRAME_MS;
+    }
+    a.lastNow = now;
     let done;
     if (a.kind === 'ease') {
       // Zoom limit: immediate Apple/Drawboard rubber-band spring return (starts
@@ -3502,6 +3534,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       vx0: vx,
       vy0: vy,
       lead: zoomed ? 1000 / 60 : lead,
+      stallSafe: Boolean(e.stallSafe),
     };
     if (!zoomed && Number.isFinite(now)) {
       if (elasticRafRef.current) cancelAnimationFrame(elasticRafRef.current);
@@ -5776,6 +5809,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           tx: 0,
           ty: 0,
           anim: null,
+          stallSafe: true,
         };
         // The anchor folds any scroll clamp into this leftover (no jump).
         anchor.elastic = true;
