@@ -1160,9 +1160,12 @@
     gap: 0;
   }
 
-  /* Five tabs since Annotations (KAL-397; four since Crash reports,
-     2026-10-07): each a fifth, and a long name ("Connected services") takes
-     two short lines instead of running off the strip. */
+  /* Up to seven tabs (General, Annotations, Connected services, Subscription,
+     Company with its beta flag, Crash reports, Privacy): flex shares the strip
+     equally (the flex basis wins over the width), and a long name ("Connected
+     services") takes two short lines instead of running off the strip. Below
+     640px the shares get too narrow for "Subscription", so the strip scrolls
+     (the max-width: 640px block below). */
   .account-sidebar-btn {
     flex: 1 1 0;
     width: 20%;
@@ -1212,19 +1215,61 @@
   }
 }
 
-/* Narrow phones (iPhone SE, 320pt): five equal fifths are 64px, too narrow for
-   "Annotations" / "Subscription", which were clipped mid-word. Size each tab
-   to its label and let the strip scroll sideways instead. */
-@media (max-width: 400px) {
+/* Phones (#1943): seven equal shares are too narrow for "Subscription" or
+   "Crash reports", which were clipped mid-word. Size each tab to its label and
+   let the strip scroll sideways. Its edges FADE so a tab past the edge shows
+   there is more, as Survey's other phone tab strips do (hub.css
+   .templates-mobile-module-tabs, surveyRailPanel.css): a fixed fade on the
+   right, and where the browser can tie an animation to the scroll (Safari 26,
+   Chromium) each edge fades only while there is more to scroll that way. The
+   strip's bottom line moves to the top of the content so the fade doesn't eat
+   it. AccountSettings.jsx scrolls the chosen tab into view. */
+@property --account-tabs-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --account-tabs-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes account-tabs-fade {
+  0% { --account-tabs-fade-start: 0px; --account-tabs-fade-end: 36px; }
+  8% { --account-tabs-fade-start: 36px; }
+  92% { --account-tabs-fade-end: 36px; }
+  100% { --account-tabs-fade-start: 36px; --account-tabs-fade-end: 0px; }
+}
+
+@media (max-width: 640px) {
   .account-settings-sidebar {
     justify-content: flex-start;
     overflow-x: auto;
     overflow-y: hidden;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
+    border-bottom: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .account-settings-sidebar {
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--account-tabs-fade-start), #000 calc(100% - var(--account-tabs-fade-end)), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 var(--account-tabs-fade-start), #000 calc(100% - var(--account-tabs-fade-end)), transparent 100%);
+      animation: account-tabs-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
   }
 
   .account-settings-sidebar::-webkit-scrollbar {
     display: none;
+  }
+
+  .account-settings-content {
+    box-shadow: inset 0 1px var(--border);
   }
 
   .account-sidebar-btn {
@@ -1232,6 +1277,8 @@
     width: auto;
     padding: 0 12px;
     white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
   }
 }
 
