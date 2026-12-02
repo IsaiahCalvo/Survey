@@ -1,5 +1,6 @@
 import { checkCounterSeriesEdit } from './utils/counterSeriesActions.js';
 import { exportFailureMessage } from './utils/exportFailureMessage.js';
+import { createTemplateCloudIdTracker } from './utils/cloudTemplateId.js';
 // PDFViewer — the document viewer (pdf.js canvas, annotation overlays,
 // zoom/scroll lifecycle, save/sync, history). Extracted verbatim from App.jsx.
 //
@@ -5776,6 +5777,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // Region annotation visibility state
   const [activeRegionId, setActiveRegionId] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
+  // Database ids for templates made here that are still being created (#1893).
+  const cloudTemplateIdsRef = useRef(null);
+  if (!cloudTemplateIdsRef.current) cloudTemplateIdsRef.current = createTemplateCloudIdTracker();
   const [pendingTemplateVersion, setPendingTemplateVersion] = useState(null);
   const surveyTemplateObservationRef = useRef(null);
   const surveyCategoryTransfersRef = useRef(new Map());
@@ -8882,12 +8886,23 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // edits: record their serialized snapshot in lastSyncedAnnotationsRef so the
   // document_annotations projection effect does not immediately re-upsert them
   // and bump documents.updated_at on a read-only open (#1791).
-  const setSurveyMarkersRaw = useCallback((update) => {
+  // `{ mirror: true }` (the durable store's live changes after open: another
+  // screen, a connector write, an Undo from survey-undo, an erase) keeps the
+  // baseline, so the open editor writes the changed markers to
+  // document_annotations, which connector reads use (#1917). Viewers still
+  // never write (surveySyncViewerRef in the sync effect).
+  const mirrorNextSurveyMarkersRef = useRef(false);
+  const markLiveSurveyMarkers = useCallback(() => { mirrorNextSurveyMarkersRef.current = true; }, []);
+  const setSurveyMarkersRaw = useCallback((update, { mirror: mirrorOption = false } = {}) => {
+    const mirror = mirrorOption || mirrorNextSurveyMarkersRef.current;
+    mirrorNextSurveyMarkersRef.current = false;
     setSurveyMarkersState((prev) => {
       const next = typeof update === 'function' ? update(prev) : update;
-      try {
-        lastSyncedAnnotationsRef.current = JSON.stringify(next || {});
-      } catch (_e) { /* keep prior baseline */ }
+      if (!mirror) {
+        try {
+          lastSyncedAnnotationsRef.current = JSON.stringify(next || {});
+        } catch (_e) { /* keep prior baseline */ }
+      }
       return next;
     });
   }, []);
@@ -20156,10 +20171,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // 3. Persist to Supabase and refetch to update Dashboard templates tab
     try {
       const configPayload = sanitizeTemplateConfig(newTemplate);
-      await createSupabaseTemplate({
+      const cloudId = await cloudTemplateIdsRef.current.track(newTemplateId, createSupabaseTemplate({
         name: newName,
         config: configPayload
-      });
+      }));
+      if (cloudId) {
+        setSelectedTemplate((prev) => (prev && prev.id === newTemplateId ? { ...prev, supabaseId: cloudId } : prev));
+      }
       // Refetch templates so Dashboard's Templates tab is updated
       if (onRefetchTemplates) {
         await onRefetchTemplates();
@@ -20238,7 +20256,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setSelectedTemplate(updatedTemplate);
 
     // Persist to Supabase
-    const supabaseTemplateId = selectedTemplate?.supabaseId || selectedTemplate?.id;
+    const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
     if (updateSupabaseTemplate && supabaseTemplateId) {
       try {
         const configPayload = sanitizeTemplateConfig(updatedTemplate);
@@ -20297,7 +20315,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setSelectedTemplate(updatedTemplate);
 
     // Persist to Supabase
-    const supabaseTemplateId = selectedTemplate?.supabaseId || selectedTemplate?.id;
+    const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
     if (updateSupabaseTemplate && supabaseTemplateId) {
       try {
         const configPayload = sanitizeTemplateConfig(updatedTemplate);
@@ -20353,7 +20371,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
     setSelectedTemplate(updatedTemplate);
 
-    const supabaseTemplateId = selectedTemplate?.supabaseId || selectedTemplate?.id;
+    const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
     if (updateSupabaseTemplate && supabaseTemplateId) {
       try {
         await updateSupabaseTemplate(supabaseTemplateId, {
@@ -20423,10 +20441,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // 3. Persist to Supabase and refetch to update Dashboard templates tab
     try {
       const configPayload = sanitizeTemplateConfig(newTemplate);
-      await createSupabaseTemplate({
+      const createRequest = createSupabaseTemplate({
         name: newName,
         config: configPayload
       });
+      cloudTemplateIdsRef.current.track(newTemplateId, createRequest);
+      const created = await createRequest;
+      if (created?.id) {
+        setSelectedTemplate((prev) => (prev && prev.id === newTemplateId ? { ...prev, supabaseId: created.id } : prev));
+      }
       if (onRefetchTemplates) {
         await onRefetchTemplates();
       }
@@ -22680,6 +22703,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setSpaces,
     surveyMarkers,
     setSurveyMarkers: setSurveyMarkersRaw,
+    onLiveSurveyMarkers: markLiveSurveyMarkers,
     eraseEffectConsumer: consumeEraseOutboxEffect,
     onHistoryQuarantine: handleAnnotationHistoryQuarantine,
     // The unscaled per-page PDF pixel sizes the SVG layer inverts callouts

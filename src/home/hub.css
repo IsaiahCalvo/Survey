@@ -4435,11 +4435,15 @@
   /* Owner 2026-11-16: the More dots had too much room either side, which
      pushed the name right. The lead column is narrower and the dots sit in it
      without the -8px nudge; the 44px tap box is unchanged (it overhangs the
-     column, as before). Name starts 34px in, not 48px. */
+     column, as before). Name starts 34px in, not 48px.
+     Issue #1904: rows with extra lines (sheet register, tags, review marks, or
+     wrapped meta) must grow past --mobile-list-card-h instead of overflowing
+     their marks line onto the next row's title. */
   .survey-hub .documents-mobile-list .mobile-doc-card {
     grid-template-columns: 22px minmax(0, 1fr) 52px;
     gap: 8px;
-    padding-left: 4px;
+    height: auto;
+    padding: 8px 10px 8px 4px;
   }
   .survey-hub .documents-mobile-list .mobile-doc-card > :first-child {
     transform: none;

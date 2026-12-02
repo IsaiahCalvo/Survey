@@ -1142,6 +1142,12 @@ export default function SurveyAgentPanel({
   }, [call, stopHandsFree]);
   // Closing the panel or the app hangs up, so the session is settled.
   useEffect(() => () => { liveRef.current?.stop(); }, []);
+  // The panel stays mounted while hidden (hands-free keeps going), so hiding
+  // it must hang up Live talk itself: a hidden chat must never keep the mic
+  // open (#1905).
+  useEffect(() => {
+    if (view !== 'chat') liveRef.current?.stop();
+  }, [view]);
 
   // With the camera open, "take it" / "cancel" go straight to the camera:
   // the turn that opened it is still waiting on the photo.

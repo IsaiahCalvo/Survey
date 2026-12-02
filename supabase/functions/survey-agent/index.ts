@@ -413,7 +413,15 @@ Deno.serve(async (req) => {
     const { error: settleError } = await admin.rpc('settle_ai_credit', {
       p_provider: row.provider, p_held_micros: held, p_actual_micros: actual, p_app: 'survey-agent',
     });
-    if (settleError) console.error('[survey-agent] live settle failed', settleError.message);
+    if (settleError) {
+      // Open the row again, so the app's retry settles the hold instead of
+      // it staying on the shared monthly budget (#1912).
+      console.error('[survey-agent] live settle failed', settleError.message);
+      await admin.from('survey_agent_live_sessions')
+        .update({ ended_at: null, actual_micros: null, usage: null })
+        .eq('id', id).eq('user_id', user.id);
+      return json(503, { error: 'settle_failed' });
+    }
     await admin.rpc('record_survey_agent_usage', {
       p_user_id: user.id,
       p_input_tokens: usage.audioIn + usage.textIn + usage.transcribeIn,

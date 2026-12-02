@@ -379,12 +379,17 @@ export function useAnnotationDoc({
   // a page of this PDF (see whenFirstPageDrawn in annotationDocSync).
   whenFirstPageDrawn = null,
   onPreviewLayers = null,
+  // Called just before the store's live marker changes are set (not the
+  // opening load), so the viewer mirrors them to document_annotations (#1917).
+  onLiveSurveyMarkers = null,
 }) {
   const handleRef = useRef(null);
   const whenFirstPageDrawnRef = useRef(whenFirstPageDrawn);
   whenFirstPageDrawnRef.current = whenFirstPageDrawn;
   const onPreviewLayersRef = useRef(onPreviewLayers);
   onPreviewLayersRef.current = onPreviewLayers;
+  const onLiveSurveyMarkersRef = useRef(onLiveSurveyMarkers);
+  onLiveSurveyMarkersRef.current = onLiveSurveyMarkers;
   const eraseEffectConsumerRef = useRef(eraseEffectConsumer);
   const eraseEffectConsumerProxyRef = useRef(null);
   const onHistoryQuarantineRef = useRef(onHistoryQuarantine);
@@ -911,6 +916,9 @@ export function useAnnotationDoc({
         const sm = handle.getSurveyMarkers();
         if (sm && typeof sm === 'object') {
           // Round 5 #15: the open Survey Marker says when an answer changed.
+          // A live change, not the opening load: the viewer mirrors it to
+          // document_annotations for connector reads (#1917).
+          onLiveSurveyMarkersRef.current?.();
           announceRemoteAnswers(surveyMarkersRef.current, sm);
           setSurveyMarkers(sm);
         }
@@ -1834,7 +1842,7 @@ export function useAnnotationDoc({
     byPageRef.current = nextByPage;
     surveyMarkersRef.current = nextSurveyMarkers;
     setAnnotationsByPage(nextByPage);
-    setSurveyMarkers(nextSurveyMarkers);
+    setSurveyMarkers(nextSurveyMarkers, { mirror: true });
     return {
       ...result,
       byPage: nextByPage,

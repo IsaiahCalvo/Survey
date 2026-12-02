@@ -175,12 +175,19 @@ test('after a move and Undo, Pan mode paints the pin back home on every frame', 
   await deleteMark(page, id, at);
 });
 
-// The phone opens a document with one tap on its row.
+// The phone opens a document with one tap on its row. After a reload the
+// phone reopens the last drawing by itself (#1723), so the row is only
+// tapped while the drawing has not come back yet.
 async function openOnPhone(page) {
-  await page.getByText('E2E Sample Drawing.pdf', { exact: true }).filter({ visible: true }).first().tap();
-  const openFile = page.getByRole('button', { name: 'Open file' });
-  if (await openFile.isVisible().catch(() => false)) await openFile.tap();
-  await expect(page.locator(MARKS).first()).toBeAttached({ timeout: 60_000 });
+  const marks = page.locator(MARKS).first();
+  const row = page.getByText('E2E Sample Drawing.pdf', { exact: true }).filter({ visible: true }).first();
+  await expect(async () => {
+    if (await marks.count()) return;
+    await row.tap({ timeout: 2_000 });
+    const openFile = page.getByRole('button', { name: 'Open file' });
+    if (await openFile.isVisible().catch(() => false)) await openFile.tap();
+    await expect(marks).toBeAttached({ timeout: 10_000 });
+  }).toPass({ timeout: 60_000 });
   await page.waitForTimeout(2000);
 }
 

@@ -53,6 +53,12 @@ export async function connectLive({ key, callsUrl, mic }) {
   };
 }
 
+// How long a tool call waits for the person's words to be written down.
+const WORDS_WAIT_MS = 3000;
+// Tries at settling a session's hold when it ends, and the wait between.
+const END_TRIES = 3;
+const END_RETRY_MS = 1500;
+
 const parseArgs = (raw) => {
   if (raw && typeof raw === 'object') return raw;
   try { return JSON.parse(raw || '{}'); } catch { return null; }
@@ -78,6 +84,9 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
   let said = '';
   let timer = null;
   let ending = null;
+  // Bumped on every hang-up. A tool call that was still waiting for the
+  // person's words when the call ended must not edit anything (#1923).
+  let callNo = 0;
 
   const setState = (next) => {
     if (state === next) return;
@@ -85,12 +94,28 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
     onEvent({ type: 'state', state });
   };
 
+  // Whether the person's latest words are still being written down.
+  const heard = { waiting: false, waiters: [] };
+  const heardNow = () => {
+    heard.waiting = false;
+    const waiters = heard.waiters.splice(0);
+    for (const done of waiters) done();
+  };
+  const waitForWords = () => (heard.waiting
+    ? new Promise((resolve) => {
+      const t = setTimer(() => { heard.waiters = heard.waiters.filter((w) => w !== finish); resolve(); }, WORDS_WAIT_MS);
+      function finish() { clearTimer(t); resolve(); }
+      heard.waiters.push(finish);
+    })
+    : Promise.resolve());
+
   const send = (event) => {
     if (link?.channel?.readyState === 'open') link.channel.send(JSON.stringify(event));
   };
 
-  const runCalls = async (calls) => {
+  const runCalls = async (calls, turnCall) => {
     for (const c of calls) {
+      if (turnCall !== callNo) return;
       const args = parseArgs(c.arguments);
       const result = args
         ? await toolbox.run(c.name, args)
@@ -111,6 +136,10 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
   const handle = async (event) => {
     switch (event?.type) {
       case 'input_audio_buffer.speech_started':
+        // New words are coming: until their transcript lands, the last
+        // turn's words must not decide what may be added (#1910).
+        heard.waiting = true;
+        toolbox?.setTurnPending?.();
         onEvent({ type: 'hearing' });
         break;
       case 'conversation.item.input_audio_transcription.completed': {
@@ -120,6 +149,7 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
           toolbox?.setTurnText?.(text);
           onEvent({ type: 'heard', text });
         }
+        heardNow();
         break;
       }
       case 'response.output_audio_transcript.done':
@@ -134,7 +164,13 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
         const calls = (Array.isArray(response.output) ? response.output : [])
           .filter((item) => item?.type === 'function_call' && item.call_id && item.name);
         if (calls.length && response.status !== 'cancelled') {
-          await runCalls(calls);
+          // The model can answer before the person's words are written
+          // down: wait a moment for them, so the add rule reads this turn.
+          const turnCall = callNo;
+          await waitForWords();
+          // Hung up while waiting: drop the calls, nothing has run yet.
+          if (turnCall !== callNo || state !== 'on') break;
+          await runCalls(calls, turnCall);
           break;
         }
         // The answer in words: one chat entry for what was said and done.
@@ -203,6 +239,8 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
     /** Hangs up and settles the session on the server. Safe to call again. */
     stop() {
       if (ending) return ending;
+      callNo += 1;
+      heardNow();
       ending = (async () => {
         if (timer) clearTimer(timer);
         timer = null;
@@ -213,8 +251,12 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
         const id = liveId;
         liveId = null;
         setState('off');
-        if (id) {
-          try { await call({ action: 'live_end', live_id: id, usage }); } catch { /* the hold stays counted as spent */ }
+        // A failed end leaves the session's hold on the shared monthly
+        // budget, so try again a few times (#1912).
+        for (let attempt = 0; id && attempt < END_TRIES; attempt += 1) {
+          try { await call({ action: 'live_end', live_id: id, usage }); break; } catch {
+            if (attempt + 1 < END_TRIES) await new Promise((resolve) => setTimer(resolve, END_RETRY_MS * (attempt + 1)));
+          }
         }
       })().finally(() => { ending = null; });
       return ending;
