@@ -432,6 +432,14 @@ export default function ProjectsFolderTree({
     () => (mobileDrillProject ? localDocs.filter((d) => d.project_id === mobileDrillProject.id) : []),
     [localDocs, mobileDrillProject],
   );
+  const mobileDrillFileNames = useMemo(
+    () => mobileDrillAllFiles.map((d) => d.name),
+    [mobileDrillAllFiles],
+  );
+  const openFileNames = useMemo(
+    () => openFiles.map((d) => d.name),
+    [openFiles],
+  );
   const mobileDrillFiles = useMemo(() => {
     const q = fileSearch.trim().toLowerCase();
     if (!q) return mobileDrillAllFiles;
@@ -1209,11 +1217,11 @@ export default function ProjectsFolderTree({
       can: { share: manage, delete: manage },
     });
   };
-  const renderMobileFileRow = (f, keyPrefix = 'mobile-file', dragHandle = null) => {
+  const renderMobileFileRow = (f, keyPrefix = 'mobile-file', dragHandle = null, siblingNames = null) => {
     const isChecked = selFiles.has(f.id);
     const ownerId = f.user_id ?? f.owner ?? projectTeam(projectById.get(f.project_id))[0] ?? null;
     const owner = lookupMember(ownerId);
-    const nameParts = splitFileNameMiddle(f.name);
+    const nameParts = splitFileNameMiddle(f.name, siblingNames);
     /* Selected in the panel is a --surface-3 step and a gold left edge, the same
        cue the desktop file ledger uses. The check box on its own was the only
        mark a picked row carried. */
@@ -1879,6 +1887,7 @@ export default function ProjectsFolderTree({
                                 isDragging={isDragging}
                                 style={{ width: 24, height: 24 }}
                               />,
+                              mobileDrillFileNames,
                             )}
                           </SortableRearrangeRow>
                         ))}
@@ -1987,7 +1996,7 @@ export default function ProjectsFolderTree({
             <div className="projects-mobile-file-list">
               {openFiles.length === 0 ? (
                 <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>No files in this project yet.</div>
-              ) : openFiles.map((f) => renderMobileFileRow(f, 'rail-file'))}
+              ) : openFiles.map((f) => renderMobileFileRow(f, 'rail-file', null, openFileNames))}
             </div>
             {mobileRailOpen && (
               <div className="projects-mobile-rail-layer">
@@ -2060,7 +2069,7 @@ export default function ProjectsFolderTree({
                       <div className="projects-mobile-browser-label">Files</div>
                       {openFiles.length === 0 ? (
                         <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>No files in this project yet.</div>
-                      ) : openFiles.map((f) => renderMobileFileRow(f, 'teams-file'))}
+                      ) : openFiles.map((f) => renderMobileFileRow(f, 'teams-file', null, openFileNames))}
                       {mobileFileActions}
                     </div>
                   )}
@@ -2096,7 +2105,7 @@ export default function ProjectsFolderTree({
                 <div className="projects-mobile-file-list">
                   {openFiles.length === 0 ? (
                     <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>No files in this project yet.</div>
-                  ) : openFiles.map((f) => renderMobileFileRow(f, 'drive-file'))}
+                  ) : openFiles.map((f) => renderMobileFileRow(f, 'drive-file', null, openFileNames))}
                 </div>
               </>
             )}
@@ -2130,7 +2139,7 @@ export default function ProjectsFolderTree({
                   <span>{open.name}</span>
                   <button type="button" onClick={() => setTeamModalProject(open)}>Team</button>
                 </div>
-                {openFiles.map((f) => renderMobileFileRow(f, 'browse-file'))}
+                {openFiles.map((f) => renderMobileFileRow(f, 'browse-file', null, openFileNames))}
                 {openFiles.length === 0 ? <div className="meta" style={{ fontSize: 12, padding: '8px 2px' }}>No files in this project yet.</div> : null}
               </div>
             )}
@@ -2177,7 +2186,11 @@ export default function ProjectsFolderTree({
               <span>Recent files</span>
             </div>
             <div className="projects-mobile-file-list">
-              {(recentFiles.length ? recentFiles : openFiles).map((f) => renderMobileFileRow(f, 'recent-file'))}
+              {(() => {
+                const list = recentFiles.length ? recentFiles : openFiles;
+                const names = list.map((d) => d.name);
+                return list.map((f) => renderMobileFileRow(f, 'recent-file', null, names));
+              })()}
             </div>
             <div className="projects-mobile-browser-label">Project folders</div>
             {filtered.map((p) => (

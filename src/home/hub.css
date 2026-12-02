@@ -2295,6 +2295,32 @@
     white-space: nowrap;
   }
 
+  /* Survey #1845: middle-truncate mobile Documents titles the same way as
+     Project Files so sheets sharing a long job prefix stay distinguishable at 390px. */
+  .survey-hub .mobile-doc-file-name {
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    overflow: hidden;
+  }
+
+  .survey-hub .mobile-doc-file-name-head {
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .survey-hub .mobile-doc-file-name-tail {
+    min-width: 0;
+    flex: 0 0 auto;
+    max-width: calc(100% - 1.5em);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+
   .survey-hub .mobile-card-meta {
     color: var(--ink-200);
     font-size: 11px;
@@ -2669,7 +2695,7 @@
   .survey-hub .projects-mobile-file-name-tail {
     min-width: 0;
     flex: 0 0 auto;
-    max-width: 82%;
+    max-width: calc(100% - 1.5em);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: pre;
