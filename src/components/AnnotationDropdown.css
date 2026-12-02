@@ -169,8 +169,51 @@
   rotate: 180deg;
 }
 
+/* #1987, suite look (one-look): the shared menu motion (SUITE-RULES "Motion",
+   --motion-menu / --motion-menu-exit): the card slides 8px from the side it
+   opens on in 100ms ease out and fades away in 80ms ease in. Radix keeps the
+   card in the page until the exit animation ends. The rows arrive with the
+   card (motion.css turns the row stagger off under the suite look). */
+@keyframes annotation-dropdown-suite-in {
+  from { opacity: 0; translate: 0 calc(var(--motion-menu-shift, 8px) * -1); }
+}
+@keyframes annotation-dropdown-suite-in-up {
+  from { opacity: 0; translate: 0 var(--motion-menu-shift, 8px); }
+}
+@keyframes annotation-dropdown-suite-in-left {
+  from { opacity: 0; translate: var(--motion-menu-shift, 8px) 0; }
+}
+@keyframes annotation-dropdown-suite-in-right {
+  from { opacity: 0; translate: calc(var(--motion-menu-shift, 8px) * -1) 0; }
+}
+@keyframes annotation-dropdown-suite-out {
+  to { opacity: 0; }
+}
+html[data-look="suite"] .annotation-dropdown__popover {
+  animation: annotation-dropdown-suite-in var(--motion-menu) var(--ease-out);
+}
+html[data-look="suite"] .annotation-dropdown__popover[data-side='top'] {
+  animation-name: annotation-dropdown-suite-in-up;
+}
+html[data-look="suite"] .annotation-dropdown__popover[data-side='left'] {
+  animation-name: annotation-dropdown-suite-in-left;
+}
+html[data-look="suite"] .annotation-dropdown__popover[data-side='right'] {
+  animation-name: annotation-dropdown-suite-in-right;
+}
+html[data-look="suite"] .annotation-dropdown__popover[data-state='closed'] {
+  animation: annotation-dropdown-suite-out var(--motion-menu-exit) var(--ease-in) forwards;
+  pointer-events: none;
+}
+html[data-look="suite"] .annotation-dropdown__chevron {
+  transition-duration: var(--motion-menu);
+  transition-timing-function: var(--ease-out);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .annotation-dropdown__popover { animation: none; }
+  .annotation-dropdown__popover,
+  html[data-look="suite"] .annotation-dropdown__popover,
+  html[data-look="suite"] .annotation-dropdown__popover[data-state] { animation: none; }
 }
 
 /* w42 (2026-09-26): the desktop tool bar's More (⋯) card. Same surface, radius
