@@ -24,6 +24,7 @@ async function loadDocumentLockBanner() {
   const reactUrl = pathToFileURL(require.resolve('react')).href;
   const chromeInsetsUrl = pathToFileURL(path.join(repoRoot, 'src/utils/chromeInsets.js')).href;
   const bannerGlideUrl = pathToFileURL(path.join(repoRoot, 'src/hooks/useBannerGlide.js')).href;
+  const layoutModeUrl = pathToFileURL(path.join(repoRoot, 'src/utils/layoutMode.js')).href;
   const jsxRuntimeUrl = pathToFileURL(require.resolve('react/jsx-runtime')).href;
   let source = await readFile(componentPath, 'utf8');
 
@@ -39,6 +40,10 @@ async function loadDocumentLockBanner() {
     .replace(
       "import useBannerGlide from '../hooks/useBannerGlide.js';",
       `import useBannerGlide from ${JSON.stringify(bannerGlideUrl)};`,
+    )
+    .replace(
+      "import { isPhoneLayout } from '../utils/layoutMode.js';",
+      `import { isPhoneLayout } from ${JSON.stringify(layoutModeUrl)};`,
     )
     .replace(
       /import \{\s*createDocumentLockStateSequence,\s*fetchDocumentLockState,\s*subscribeDocumentLockState,\s*\} from '\.\.\/services\/documentLockService\.js';/,

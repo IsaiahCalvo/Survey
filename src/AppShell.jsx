@@ -135,7 +135,7 @@ import { CHROME_GLYPH, FONT_FAMILY, RAIL_CARET, RAIL_CONTROL, RAIL_CONTROL_GLYPH
 // Owner 2026-09-22: undo/redo draw at 14 (the phone's HISTORY_GLYPH) - see MobilePdfViewerChrome.
 const HISTORY_GLYPH = 14;
 import { TooltipChipHost, TooltipContext, TooltipProvider, makeTooltipBinding } from './components/Tooltip';
-import { useViewerTopOverlayRef, subscribeViewerTopOverlays } from './utils/viewerTopOverlay.js';
+import { measureStripRect, useViewerTopOverlayRef, subscribeViewerTopOverlays } from './utils/viewerTopOverlay.js';
 import DismissBarrier from './components/DismissBarrier.jsx';
 import PencilModeControl, { usePencilMode } from './components/PencilModeControl.jsx';
 import { PinIcon, getPinnedToolsStore, usePinnedTools } from './pinnedTools/pinnedToolsShared.jsx';
@@ -3194,9 +3194,13 @@ export default function App({ devPreviewReturnTab = null }) {
       // outside the sub-toolbar host, so the notice hung from the header and
       // the strip covered its heading (iPhone walk, Count tool). Hang it
       // under the strip's painted band instead (its box is 8px taller).
+      // The strip slides in and out (MobileStripPresence): measure it where
+      // it comes to rest, never mid-slide, and never count the copy of a
+      // strip that is leaving (data-strip-ghost).
       if (isMobileViewer) {
         document.querySelectorAll('.mobile-pdf-properties').forEach((strip) => {
-          const rect = strip.getBoundingClientRect();
+          if (strip.hasAttribute('data-strip-ghost')) return;
+          const rect = measureStripRect(strip);
           if (rect.height > 0 && rect.top < window.innerHeight / 3) {
             bannerTop = Math.max(bannerTop, rect.bottom - 8);
           }

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import { exitMs, MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
 import { createToastStore } from '../utils/toastQueue.js';
+import { measureStripRect } from '../utils/viewerTopOverlay.js';
 import { TOAST_USER_DISMISS_EVENT } from '../utils/toast';
 import './ToastHost.css';
 import { useTooltip, withOwnHandlers } from './Tooltip';
@@ -102,8 +103,12 @@ export default function ToastHost() {
         let chromeBottom = 0;
         PHONE_TOP_CHROME_SELECTORS.forEach((selector) => {
           document.querySelectorAll(selector).forEach((el) => {
-            if (!isElementVisible(el)) return;
-            const rect = el.getBoundingClientRect();
+            // The copy of a tool strip that is leaving (MobileStripPresence)
+            // is not a bar.
+            if (el.hasAttribute('data-strip-ghost') || !isElementVisible(el)) return;
+            // Where it comes to rest: the strip and the banners slide and
+            // glide with a `translate` (measureStripRect takes it back out).
+            const rect = measureStripRect(el);
             // Visible, and a TOP bar (not some other element sharing the class).
             if (rect.height > 0 && rect.top < window.innerHeight / 3) {
               chromeBottom = Math.max(chromeBottom, rect.bottom);

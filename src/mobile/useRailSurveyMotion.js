@@ -22,10 +22,17 @@ import { MOTION_MS } from '../utils/motion.js';
  * old column; only those renders measure. Instant with reduced motion.
  */
 const DISC_STAGGER_MS = 18;
+const GLIDE_ID = 'rail-survey-glide';
+const GHOST_ATTR = 'data-rail-survey-ghost';
 
+// The column's own children: never the copies of chips that are leaving.
+const liveChildren = (main) => Array.from(main.children).filter((element) => !element.hasAttribute(GHOST_ATTR));
+
+// Where each chip is DRAWN now: a glide still running from the last toggle
+// is part of it, so a quick second toggle hands over from there.
 const measureChildren = (main) => {
   if (!main) return null;
-  return Array.from(main.children).map((element) => ({ element, rect: element.getBoundingClientRect() }));
+  return liveChildren(main).map((element) => ({ element, rect: element.getBoundingClientRect() }));
 };
 
 export default function useRailSurveyMotion(main, on) {
@@ -41,14 +48,25 @@ export default function useRailSurveyMotion(main, on) {
     const before = stateRef.current.before;
     stateRef.current.before = null;
     if (!before || !main || typeof main.animate !== 'function') return;
+    // A toggle within the last one's time: the chips still leaving go now,
+    // so they never stay painted over the chips arriving in their place.
+    main.querySelectorAll(`:scope > [${GHOST_ATTR}]`).forEach((ghost) => ghost.remove());
     const timing = { duration: LOADOUT_MOTION.durationMs, easing: LOADOUT_MOTION.easing };
     const previous = new Map(before.map(({ element, rect }) => [element, rect]));
     let disc = 0;
-    Array.from(main.children).forEach((element) => {
+    liveChildren(main).forEach((element) => {
       const was = previous.get(element);
       if (was) {
+        // Take the last glide off first, so its offset is not read as part
+        // of the chip's new place.
+        element.getAnimations?.().forEach((animation) => {
+          if (animation.id === GLIDE_ID) animation.cancel();
+        });
         const dy = was.top - element.getBoundingClientRect().top;
-        if (Math.abs(dy) > 0.5) element.animate([{ translate: `0 ${dy}px` }, { translate: '0 0' }], timing);
+        if (Math.abs(dy) > 0.5) {
+          const glide = element.animate([{ translate: `0 ${dy}px` }, { translate: '0 0' }], timing);
+          glide.id = GLIDE_ID;
+        }
         return;
       }
       element.animate([{ opacity: 0 }, { opacity: 1 }], timing);
@@ -65,6 +83,7 @@ export default function useRailSurveyMotion(main, on) {
     // the picture of what was there.
     before.forEach(({ element, rect }) => {
       if (element.isConnected || !(rect.height > 0)) return;
+      element.getAnimations?.().forEach((animation) => animation.cancel());
       Object.assign(element.style, {
         position: 'fixed',
         left: `${rect.left}px`,
@@ -74,6 +93,7 @@ export default function useRailSurveyMotion(main, on) {
         margin: '0',
         pointerEvents: 'none',
       });
+      element.setAttribute(GHOST_ATTR, '');
       element.setAttribute('aria-hidden', 'true');
       element.inert = true;
       main.appendChild(element);

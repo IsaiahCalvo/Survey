@@ -23,6 +23,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { chromeInsetVars, getChromeInsets, subscribeChromeInsets } from '../utils/chromeInsets.js';
 import useBannerGlide from '../hooks/useBannerGlide.js';
+import { isPhoneLayout } from '../utils/layoutMode.js';
 import {
   createDocumentLockStateSequence,
   fetchDocumentLockState,
@@ -179,7 +180,14 @@ export default function DocumentLockBanner({
   // chrome's bottom edge (hooks/useBannerGlide.js).
   const chromeInsets = useSyncExternalStore(subscribeChromeInsets, getChromeInsets, getChromeInsets);
   const bannerRef = useRef(null);
-  useBannerGlide(bannerRef, chromeInsets.bannerTop);
+  // On the phone viewer the banner hangs from --app-chrome-top (styles.css),
+  // not from the banner edge, so a tool strip coming or going never moves
+  // it: glide on the edge it really uses, or it would jump by the strip's
+  // height and glide back.
+  const hangsFromChrome = isPhoneLayout()
+    && typeof document !== 'undefined'
+    && document.documentElement.classList.contains('survey-viewer-open');
+  useBannerGlide(bannerRef, hangsFromChrome ? chromeInsets.top : chromeInsets.bannerTop);
 
   // Don't render anything when there's no document.
   if (!documentId || !isActive) return null;
