@@ -149,6 +149,7 @@ import {
   registerCheckpointBody,
   releaseCheckpointBody,
 } from './checkpointBodyFetch.js';
+import { setRealtimeCatchupRetry } from './realtimeCatchupWake.js';
 
 // The flat annotation store gets its OWN registry-managed Y.Doc, keyed apart
 // from the legacy CRDT doc so the two never share a map. (The applyUpdate-only
@@ -6160,6 +6161,8 @@ export function retryPendingRealtimeCatchups(documentId = null) {
     }
   }
 }
+
+setRealtimeCatchupRetry(retryPendingRealtimeCatchups);
 
 // A Realtime row that could not be applied (no data, or the apply failed) is
 // read back from the log, from THAT row on — not the whole tail from the

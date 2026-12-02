@@ -62,7 +62,7 @@ import { attachAuthSessionBridge } from '../../lib/collab/authSessionBridge.js';
 import { buildOrigin } from '../../lib/collab/originBuilder.js';
 import { getDeviceId } from '../../lib/collab/deviceId.js';
 import { getSupabaseSession, supabase } from '../../supabaseClient.js';
-import { retryPendingRealtimeCatchups } from '../../services/annotationDocSync.js';
+import { retryPendingRealtimeCatchups } from '../../services/realtimeCatchupWake.js';
 // Phase 29 — per-user Y.UndoManager mount. createUndoManager memoizes the origin
 // reference (Pitfall 7 mitigation) so the bridge and the undo manager use the same
 // frozen object — trackedOrigins.has() identity check holds across both call sites.
