@@ -19,6 +19,8 @@
 //   4. the server's answer for this person, saved from the last load
 //      (feature_flags table: off, testers only, or on for everyone)
 //   5. default: off
+//      (a rollout flag marked defaultOn: true counts as on while there is
+//      no answer yet, so a first visit or blocked storage still shows it)
 // Test builds skip step 0 so tests can still turn beta flags on: dev servers
 // (vite dev) and `--mode e2e` builds (the e2e harness and the native-app walks,
 // which run against a throwaway local database, never production). Moving a feature to stable = change its stage to
@@ -239,11 +241,11 @@ export const FEATURE_FLAGS = Object.freeze({
   // This should be some native thing." Trackpad bounce at the page edges done
   // the way Safari and Chrome do it on a Mac (src/utils/elasticEdges.js).
   'native-bounce': Object.freeze({ label: 'Viewer: trackpad bounce at the page edges works like Safari and Chrome on a Mac (springs back the moment your fingers lift, never hits a wall)', stage: 'beta' }),
-  'view-strip': Object.freeze({ label: 'Right rail: Page fit slides out the View drawer with Fit, Pages, Scroll and the view buttons (Paper, Thin PDF lines, Page grid and more)', stage: 'rollout' }),
+  'view-strip': Object.freeze({ label: 'Right rail: Page fit slides out the View drawer with Fit, Pages, Scroll and the view buttons (Paper, Thin PDF lines, Page grid and more)', stage: 'rollout', defaultOn: true }),
   // Owner 2026-11-26: regroup the top tool bar as Drawboard PDF does (Draw,
   // Shapes, Text, Measure, Insert) instead of a 19-button Text row.
   'tool-groups-five': Object.freeze({ label: 'Top bar: five tool groups as in Drawboard (Draw, Shapes, Text, Measure, Insert); Measure and Insert get their own rows', stage: 'beta' }),
-  'page-comments-one': Object.freeze({ label: 'Comments: one way to comment on a page. The Comments panel\'s + places a Page comment pin, and pin threads in the panel say what they are and open their card', stage: 'rollout' }),
+  'page-comments-one': Object.freeze({ label: 'Comments: one way to comment on a page. The Comments panel\'s + places a Page comment pin, and pin threads in the panel say what they are and open their card', stage: 'rollout', defaultOn: true }),
   'share-export-one': Object.freeze({ label: 'Top bar: Share and Export are one Share button; its menu shares first, then every export', stage: 'beta' }),
   'paper-overlays': Object.freeze({ label: 'Viewer: Paper button (rail) lays notebook, graph, isometric, hex or music paper over every page; this sitting only', stage: 'rollout' }),
   // Drawboard Projects parity spec SS-31 / MS-30 (2026-11-10): a subject on
@@ -546,6 +548,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'marker-tap-card': Object.freeze({
     label: 'Marker tap card: a tapped Survey Marker shows its Category, Tag and checklist items; Expand opens the Survey panel on it',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'stamp-tool': Object.freeze({
     label: "Stamp tool: Drawboard's twelve preset stamps in a Stamp card; pick one, then click the page to drop it",
@@ -756,6 +759,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'one-look': Object.freeze({
     label: 'Suite look: dark grey and gold',
     stage: 'rollout',
+    defaultOn: true,
   }),
   // Owner 2026-11-23: Survey mode gets its own tools in the pinned tools bar
   // (Rectangle / Freehand / Smart fill markers, entities, modules,
@@ -805,13 +809,18 @@ function read(storage, key) {
   }
 }
 
+// The server's last answer, kept in memory only when it could not be saved
+// (blocked storage, private browsing), so this visit still follows it.
+let unsavedAnswer = null;
+
 function readCache(storage) {
   try {
     const parsed = JSON.parse(read(storage, FLAG_CACHE_KEY) || 'null');
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
   } catch {
-    return null;
+    // fall through to the unsaved answer
   }
+  return unsavedAnswer;
 }
 
 export function releaseChannel(env = readEnv()) {
@@ -837,7 +846,12 @@ export function isFeatureOn(key, { storage = safeStorage(), env = readEnv() } = 
   if (def.stage === 'beta' && def.nightlyOn !== false && releaseChannel(env) === 'nightly') return true;
   if (def.env && env?.[def.env] === '1') return true;
   const cached = readCache(storage);
-  return cached?.[key] === true;
+  if (cached && Object.prototype.hasOwnProperty.call(cached, key)) return cached[key] === true;
+  // No answer yet (a first visit, blocked storage, a slow server): a rollout
+  // flag that is on for everyone says so itself (defaultOn), so it shows from
+  // the first paint. The server's answer, once saved, still decides. Test
+  // builds keep the old default so seeded flags stay in charge.
+  return def.stage === 'rollout' && def.defaultOn === true && !isTestBuild(env);
 }
 
 // Features read their flag once at load. A browser that has never been to
@@ -900,9 +914,11 @@ export async function refreshFeatureFlags(supabase, {
       const after = JSON.stringify(next);
       if (before === after) return false;
       try {
-        storage?.setItem(FLAG_CACHE_KEY, after);
+        if (!storage) throw new Error('no storage');
+        storage.setItem(FLAG_CACHE_KEY, after);
+        unsavedAnswer = null;
       } catch {
-        return false;
+        unsavedAnswer = next;
       }
       try {
         globalThis.dispatchEvent?.(new CustomEvent(FLAGS_CHANGED_EVENT, { detail: next }));

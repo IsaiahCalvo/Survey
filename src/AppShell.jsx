@@ -3784,7 +3784,24 @@ export default function App({ devPreviewReturnTab = null }) {
     const viewWord = (labelled, word) => (labelled ? <span className="view-drawer__word">{viewToggleWord(word, viewCardCalm)}</span> : null);
     // withSnapping (#1985): the phone's View card keeps Snapping, since the
     // phone has no rail to hold it.
-    const viewButtons = (tipSide, labelled = false, { withSnapping = false } = {}) => (
+    const viewButtons = (tipSide, labelled = false, { withSnapping = false } = {}) => {
+      const pinFilterButton = ({ open, ref, onClick, on }) => (
+        <button
+          ref={ref}
+          type="button"
+          onClick={onClick}
+          aria-label="Comments, issues and tasks"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          data-pin-filter-toggle="true"
+          {...chromeTip(open ? undefined : 'Comments, issues and tasks', tipSide)}
+          {...viewLook(labelled, on || open)}
+        >
+          <Icon name="pagePin" size={RAIL_CONTROL_GLYPH} color="currentColor" />
+          {viewWord(labelled, 'On the page')}
+        </button>
+      );
+      return (
       <>
           {/* Nightly 'paper-overlays' (Drawboard Projects VT-46):
               a paper pattern over every page, beside the grid. */}
@@ -3932,27 +3949,18 @@ export default function App({ devPreviewReturnTab = null }) {
           {/* Nightly 'comment-pins': the "On the page" card (comments,
               issues and tasks dropped on the page). The View drawer
               leaves it out: the Page comment tool's own menu holds
-              the same switches (PinControls.jsx). */}
+              the same switches (PinControls.jsx). A Viewer can't open
+              that tool, so the drawer keeps the card for them (Gemini
+              review of PR 1994). */}
           {pinsOn && !labelled && (
-            <PinFilterMenu renderButton={({ open, ref, onClick, on }) => (
-              <button
-                ref={ref}
-                type="button"
-                onClick={onClick}
-                aria-label="Comments, issues and tasks"
-                aria-haspopup="dialog"
-                aria-expanded={open}
-                data-pin-filter-toggle="true"
-                {...chromeTip(open ? undefined : 'Comments, issues and tasks', tipSide)}
-                {...viewLook(labelled, on || open)}
-              >
-                <Icon name="pagePin" size={RAIL_CONTROL_GLYPH} color="currentColor" />
-                {viewWord(labelled, 'On the page')}
-              </button>
-            )} />
+            <PinFilterMenu renderButton={pinFilterButton} />
+          )}
+          {pinsOn && labelled && textViewOnly && (
+            <PinFilterMenu renderButton={pinFilterButton} />
           )}
       </>
-    );
+      );
+    };
     // Nightly 'view-strip' (owner 2026-11-24, drawer 2026-11-25): the
     // View drawer the rail's Page fit button slides out
     // (ViewStripMenu.jsx): even rows of choices (Fit, Pages,

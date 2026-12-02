@@ -225,6 +225,8 @@ function darkModeStyle(headingDark: string): string {
     sel(`.em-btn`) + `{background-color:${EMAIL_D_CORAL} !important;}`,
     sel(`.em-rule`) + `{background-color:${EMAIL_D_CORAL} !important;}`,
     sel(`.em-badge`) + `{color:${EMAIL_D_CORAL} !important;}`,
+    // A tile led by an accent bar keeps the bright accent on that bar.
+    sel(`.em-tile.em-lead`) + `{border-left-color:${EMAIL_D_CORAL} !important;}`,
     sel(`.em-main a[href] span`) + `{color:${EMAIL_D_ON_CORAL} !important;}`,
   ].join('');
   return (
