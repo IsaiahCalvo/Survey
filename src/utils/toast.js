@@ -37,6 +37,9 @@ export function showToast(message, type = 'error', options = {}) {
     }
     if (opts.duration !== undefined) detail.duration = opts.duration;
     if (opts.keep != null && opts.keep !== '') detail.keep = String(opts.keep);
+    // passThrough: a prompt that points at the page (Page comment) lets taps
+    // through to what is under it instead of taking them (#1968).
+    if (opts.passThrough === true) detail.passThrough = true;
     window.dispatchEvent(new CustomEvent('app-toast', { detail }));
   } catch (_e) {
     // Last-ditch fallback so a notification is never silently lost if event

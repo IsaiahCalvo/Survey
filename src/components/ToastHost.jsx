@@ -154,6 +154,9 @@ export default function ToastHost() {
           className={`app-toast app-toast--${TYPE_CLASS[t.type] || 'info'}${t.action ? ' app-toast--has-action' : ''}`}
           data-state={t.leaving ? 'closing' : 'open'}
           data-toast-id={t.id}
+          data-toast-pass-through={t.passThrough ? 'true' : undefined}
+          // #1968: a prompt that points at the page takes no taps.
+          style={t.passThrough ? { pointerEvents: 'none' } : undefined}
           role="status"
           aria-live="polite"
           aria-hidden={t.leaving ? 'true' : undefined}
