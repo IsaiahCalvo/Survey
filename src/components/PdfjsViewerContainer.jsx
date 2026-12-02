@@ -2871,7 +2871,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           holdViewersForLayoutMotion();
           flushSync(() => syncSideRoom());
           refitForBand();
-          requestCentre();
+          centreNow();
         } else {
           syncSideRoom();
           requestAnimationFrame(() => { refitForBand(); requestCentre(); });
@@ -2952,6 +2952,18 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       centreTries = 0;
       quietFrames = 0;
       if (!centreRaf) centreRaf = requestAnimationFrame(centreInBand);
+    };
+    // A panel's flip, measured at once: the side room is already applied
+    // (flushSync), so when no re-fit is on its way the centring glide starts
+    // now, with the panel's slide, instead of after two still frames (Fit page
+    // on a wide window, where the page keeps its size: 3 frames behind the
+    // panel on every open, Dec 2). A re-fit under way still waits as before.
+    const centreNow = () => {
+      if (centreRaf) cancelAnimationFrame(centreRaf);
+      centreRaf = 0;
+      centreTries = 0;
+      quietFrames = 1;
+      centreInBand();
     };
     const refitForBand = () => {
       const lastFit = lastFitRef.current;

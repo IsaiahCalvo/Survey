@@ -2,6 +2,7 @@
 // glide started three frames after the left panel's slide, a beat behind.
 // A side panel's occluder flip is measured at once (no frame wait), the side
 // room lands in the same task, and the band re-fit starts right away.
+// The centring glide starts right away too when no re-fit is under way.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,7 +15,18 @@ test('the occluder observer measures at once, not next frame', () => {
 });
 
 test('a measure taken at once applies the side room and re-fits in the same task', () => {
-  assert.match(src, /if \(now\) \{[\s\S]{0,900}?flushSync\(\(\) => syncSideRoom\(\)\);\s*refitForBand\(\);\s*requestCentre\(\);\s*\} else \{\s*syncSideRoom\(\);\s*requestAnimationFrame\(\(\) => \{ refitForBand\(\); requestCentre\(\); \}\);/);
+  assert.match(src, /if \(now\) \{[\s\S]{0,900}?flushSync\(\(\) => syncSideRoom\(\)\);\s*refitForBand\(\);\s*centreNow\(\);\s*\} else \{\s*syncSideRoom\(\);\s*requestAnimationFrame\(\(\) => \{ refitForBand\(\); requestCentre\(\); \}\);/);
+});
+
+// Codex browser run (Dec 2): with Fit page on a wide window the page keeps its
+// size when a panel opens, so only the centring glide moves it, and that
+// waited two still frames: 3 frames behind the panel on every open. With the
+// side room already applied and no re-fit under way it starts at once.
+test('the centring glide starts at once after a flip when no re-fit is under way', () => {
+  assert.match(src, /const centreNow = \(\) => \{\s*if \(centreRaf\) cancelAnimationFrame\(centreRaf\);\s*centreRaf = 0;\s*centreTries = 0;\s*quietFrames = 1;\s*centreInBand\(\);\s*\};/);
+  // centreInBand still waits while anything is busy (a re-fit's anchor, a
+  // zoom glide, a gesture or an unapplied side room).
+  assert.match(src, /const busy = gestureRef\.current \|\| pendingAnchorRef\.current \|\| zoomGlideRef\.current\s*\|\| appliedSideRoomRef\.current !== sideRoomRef\.current;\s*quietFrames = busy \? 0 : quietFrames \+ 1;\s*if \(quietFrames < 2\) \{/);
 });
 
 // Codex browser run (Dec 2): 390 wide, the scroll bars showed from ~480 ms
