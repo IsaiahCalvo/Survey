@@ -478,7 +478,7 @@ import { usePageOperations } from './hooks/usePageOperations.js';
 import { IDLE_REMOTE_PDF_STATE, PAGE_OP_BLOCKED_MESSAGE, PAGE_OP_SYNC_FLAG, clearedPdfVersion, isPageOpBlocked, newPdfVersionToken, framePageChanges, noteFramePageChanges, operationRewritesPdf, pendingPdfVersion, reframeMarks, reframeSurveyMarkers, remotePdfLoaded, remotePdfVersionStep, savedPdfVersion, splitFramePageChanges, notedMarksOnPages, marksInDeletedSlices, stampableOperation } from './utils/pageOpSync.js';
 import { usePageViewDocument } from './hooks/usePageViewDocument.js';
 import { getPageViewBase, pageViewRecords } from './utils/pageViewDocument.js';
-import { PAGE_RECORDS_FLAG, PAGE_RECORDS_META_KEY, isIdentityPageRecords, normalizePageRecords, pageRecordsBaseSha, pageRecordsFitBase, pageRecordsToOperations, pageRecordsValue } from './utils/pageRecords.js';
+import { PAGE_RECORDS_FLAG, PAGE_RECORDS_META_KEY, isIdentityPageRecords, newPageRecordsRev, pageRecordsBaseSha, pageRecordsFitBase, pageRecordsToOperations, pageRecordsValue, resolveIncomingPageRecords } from './utils/pageRecords.js';
 import { SUITE_PAGE_LOCATIONS_META_KEY } from './suite/walkthruHandoff.js';
 import { mutatePdfPagesOffThread } from './utils/pdfPageMutationOffThread.js';
 import { destroyPdfDocument, pdfOrDestroy } from './utils/destroyPdfDocument.js';
@@ -15606,7 +15606,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // kept against the bytes the viewer's document was loaded from.
   const pageRecordsRef = useRef(null);
   if (!pageRecordsRef.current) {
-    pageRecordsRef.current = { on: isFeatureOn(PAGE_RECORDS_FLAG), inUse: false, loadedSha: new WeakMap() };
+    // shared: the last list this window took from the shared document (or
+    // the pages before its first change); mine: the lists it saved since
+    // (#1995: a change made at the same time on another device is merged
+    // back in, or the clash is said, instead of one silently dropping).
+    pageRecordsRef.current = { on: isFeatureOn(PAGE_RECORDS_FLAG), inUse: false, loadedSha: new WeakMap(), shared: { rev: null, pages: null }, mine: { revs: new Map(), last: null } };
   }
   const pageViewBaseDoc = pdfDoc ? getPageViewBase(pdfDoc) : null;
   if (pageViewBaseDoc && !pageRecordsRef.current.loadedSha.has(pageViewBaseDoc)) {
@@ -15625,31 +15629,47 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const rec = pageRecordsRef.current;
     return Boolean((rec.on || rec.inUse) && pagePresentationMetaSetRef.current && pageRecordsBase());
   }, [pageRecordsBase]);
-  const writePageRecords = useCallback(() => {
+  const shownPageRecords = useCallback(() => {
+    const loaded = pageRecordsBase();
+    return loaded ? pageViewRecords(loaded.doc) : null;
+  }, [pageRecordsBase]);
+  const writePageRecords = useCallback((pagesBefore = null) => {
     const setMeta = pagePresentationMetaSetRef.current;
     const loaded = pageRecordsBase();
     if (!setMeta || !loaded) return;
     const file = pageOpSyncRef.current.pdfFile;
-    pageRecordsRef.current.inUse = true;
+    const rec = pageRecordsRef.current;
+    rec.inUse = true;
+    const pages = pageViewRecords(loaded.doc);
+    // The first change since the shared list: what it was made from.
+    if (rec.mine.revs.size === 0 && pagesBefore) rec.shared = { ...rec.shared, pages: pagesBefore };
+    const rev = newPageRecordsRev();
+    const parent = rec.mine.last || rec.shared.rev;
+    rec.mine = { revs: new Map([...rec.mine.revs, [rev, pages]]), last: rev };
     setMeta(PAGE_RECORDS_META_KEY, pageRecordsValue({
       writer: pageOpSyncRef.current.writer,
       sha: loaded.sha,
       path: file?.supabaseFilePath || file?.filePath || null,
-      pages: pageViewRecords(loaded.doc),
+      pages,
+      rev,
+      parent,
     }), 'local');
     // A page change is a change for drive save-back too, though no mark moved.
     if (file?.id) announceLocalMarkEdit(file.id);
   }, [pageRecordsBase]);
   const applyPageViewForPageOps = useCallback((operation) => {
     const records = operation?.type !== 'presentation' && pageRecordsMode();
+    const before = records ? shownPageRecords() : null;
     const previous = applyPageViewOperationToViewer(operation);
-    if (records) writePageRecords();
+    if (records) writePageRecords(before);
     return previous;
-  }, [applyPageViewOperationToViewer, pageRecordsMode, writePageRecords]);
+  }, [applyPageViewOperationToViewer, pageRecordsMode, shownPageRecords, writePageRecords]);
   const restorePageViewForPageOps = useCallback((previous) => {
+    const records = pageRecordsMode();
+    const before = records ? shownPageRecords() : null;
     restorePageViewDocument(previous);
-    if (pageRecordsMode()) writePageRecords();
-  }, [pageRecordsMode, restorePageViewDocument, writePageRecords]);
+    if (records) writePageRecords(before);
+  }, [pageRecordsMode, restorePageViewDocument, shownPageRecords, writePageRecords]);
   const pageOpsBlocked = useCallback(() => (
     isPageOpBlocked(pageOpSyncRef.current.remote, Date.now()) ? PAGE_OP_BLOCKED_MESSAGE : null
   ), []);
@@ -23104,11 +23124,23 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const loaded = pageRecordsBase();
       if (!loaded || loaded.base !== pageViewBaseDoc) return;
       if (!pageRecordsFitBase(value, loaded.sha, loaded.base.numPages)) return;
-      const { pages } = normalizePageRecords(value);
-      pageRecordsRef.current.inUse = true;
+      const rec = pageRecordsRef.current;
+      rec.inUse = true;
+      // #1995: a list another device made at the same time as this
+      // window's change is merged with it, or the clash is said.
+      const arrival = resolveIncomingPageRecords({ value, shared: rec.shared, mine: rec.mine, initial });
+      if (!arrival || arrival.ignore) return;
+      if (arrival.conflict) {
+        showToast('The pages were changed on another device at the same time. Their page order was kept: check the pages you just changed and your marks on them.', 'warn', { duration: 12_000 });
+      }
+      rec.shared = arrival.shared;
+      rec.mine = arrival.mine;
+      const { pages, merged } = arrival;
       const shown = pageViewRecords(loaded.doc);
-      if (JSON.stringify(shown) === JSON.stringify(pages.map((p) => ({ src: p.src, rot: p.rot, blank: p.blank })))) return;
-      if (!showPageRecords(pages)) return;
+      const sameAsShown = JSON.stringify(shown) === JSON.stringify(pages.map((p) => ({ src: p.src, rot: p.rot, blank: p.blank })));
+      if (!sameAsShown && !showPageRecords(pages)) return;
+      if (merged) writePageRecords();
+      if (sameAsShown) return;
       setPageNum((current) => Math.min(Math.max(1, current), pages.length));
       if (!initial) {
         // The page steps on this window's Undo name the old page numbers.
@@ -23118,7 +23150,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     };
     apply(excelSyncMetaGet(PAGE_RECORDS_META_KEY), true);
     return subscribeDocumentMeta(PAGE_RECORDS_META_KEY, (value) => apply(value, false));
-  }, [pageViewBaseDoc, normalAnnotationHydration, pdfFile?.id, pageRecordsBase, showPageRecords, resetPageSteps, dropHistoryAfterPageChange, excelSyncMetaGet, subscribeDocumentMeta]);
+  }, [pageViewBaseDoc, normalAnnotationHydration, pdfFile?.id, pageRecordsBase, showPageRecords, writePageRecords, resetPageSteps, dropHistoryAfterPageChange, excelSyncMetaGet, subscribeDocumentMeta]);
   pagePresentationMetaSetRef.current = normalAnnotationHydration?.ready
     && normalAnnotationHydration.documentId === pdfFile?.id
     && canRestoreFromHistory ? excelSyncMetaSet : null;
