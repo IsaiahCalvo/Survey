@@ -39122,6 +39122,10 @@ ${pageBlocks}
       // The Markups list, the properties panel and the bar's author chip
       // (Nightly) read the marks.
       annotationsByPage: (markupListEnabled || isFeatureOn('properties-panel') || isFeatureOn('author-chip')) ? annotationsByPage : null,
+      // Pages thumbnails draw the marks (#1687) whatever the flags say:
+      // offline with no cached flags the three readers above are all off,
+      // and the thumbnails lost every mark (#1931).
+      pageMarksByPage: annotationsByPage,
       onOpenMarkup: openMarkupRow,
       surveyMarkerCount: placedSurveyMarkerCount,
       pdfDisplayName,
