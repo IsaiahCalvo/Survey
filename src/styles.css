@@ -243,6 +243,25 @@ html[data-look="suite"] .btn {
   }
 }
 
+/* The unsupported / redaction notice (UnsupportedAnnotationsNotice.jsx).
+   #1945, desktop: it sits 20px left of the 48px Survey rail, so the open
+   320px Survey panel ended up under it, bottom rows covered. Slide it left by
+   the panel's width while the panel is open, in the panel's own glide
+   (--motion-panel), with the `translate` property so its own exit transform
+   is untouched. The undo toast lifts over the panel's footer instead
+   (collab/UndoToast.css); this notice sits right over the panel's rows, so a
+   lift alone would still cover them.
+   #1946, phone: it rides 12px above the dock, which put it on top of an open
+   sheet (Pages, Survey, Active users). Hide it while a sheet is open; it shows
+   again when the sheet closes, since a redaction warning stays until dismissed. */
+html:has(#chrome-right-host .survey-rail:not(.is-collapsed)) .unsupported-annotations-notice {
+  translate: -320px 0;
+}
+
+html.survey-viewer-open:has(.mobile-pdf-sheet:not(.is-collapsed)) .unsupported-annotations-notice {
+  visibility: hidden;
+}
+
 /* The left rail's open panel: a one-line header naming the panel, the
    Survey panel's header on the right is the same band (owner 2026-10-07,
    Drawboard rail; src/PDFSidebar.jsx).

@@ -31,6 +31,7 @@ import CrashReportsPanel from './CrashReportsPanel';
 import CompanyPanel from './company/CompanyPanel.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import { makeSurveyAgentCaller } from '../agent/surveyAgentClient.js';
+import { scrollTabIntoStrip } from './settingsTabStrip.js';
 import { COMPANY_FLAG, getMyCompany } from '../services/companyService.js';
 import { downloadMyData } from '../services/accountExport';
 import {
@@ -91,6 +92,16 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
   const [companyOn] = useState(() => isFeatureOn(COMPANY_FLAG));
   const [subscriptionViewTab, setSubscriptionViewTab] = useState('manage'); // 'manage' or 'usage'
   const dialogRef = useRef(null);
+  // #1943: on a phone the tab strip scrolls sideways, so the chosen tab
+  // (Subscription or Company when Settings opens on it, or Privacy once picked) may sit past
+  // the edge. Bring it into view; on desktop nothing scrolls, so this is a no-op.
+  const tabStripRef = useRef(null);
+  useEffect(() => {
+    const strip = tabStripRef.current;
+    const chosen = strip?.querySelector('[aria-selected="true"]');
+    if (!chosen || strip.scrollWidth <= strip.clientWidth) return;
+    scrollTabIntoStrip(strip, chosen);
+  }, [activeTab]);
   const [deletionDialogOpen, setDeletionDialogOpen] = useState(false);
   // KAL-397 — Annotations tab. This device's setting (localStorage), read on
   // open and kept in step with other windows; an open document reads it at
@@ -584,7 +595,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
 
         <div className="account-settings-body">
           {/* Sidebar */}
-          <div className="account-settings-sidebar" role="tablist" aria-label="Settings sections">
+          <div className="account-settings-sidebar" ref={tabStripRef} role="tablist" aria-label="Settings sections">
             <button
               onClick={() => setActiveTab('general')}
               className={`account-sidebar-btn ${activeTab === 'general' ? 'active' : ''}`}

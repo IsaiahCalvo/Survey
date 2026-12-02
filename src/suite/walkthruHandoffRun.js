@@ -22,6 +22,22 @@ import {
   buildPageLocationsMeta,
   buildWalkMarkers,
 } from './walkthruHandoff.js';
+import {
+  isStorageRefusal,
+  pdfCacheInfoSize,
+  pdfCacheStamp,
+} from '../services/pdfByteCache.js';
+import {
+  buildWalkthruPdfCacheKey,
+  clearWalkthruPdfCache,
+  deleteCachedPdf,
+  getClientPdfCache,
+  nonEmptyToken,
+  readCachedPdf,
+  writeCachedPdf,
+} from './walkthruPdfCache.js';
+
+export { buildWalkthruPdfCacheKey, clearWalkthruPdfCache };
 
 const WALKTHRU_SCHEMA = 'walkthru';
 const WALKTHRU_BUCKET = 'walkthrough-assets';
@@ -29,6 +45,316 @@ const WALKTHRU_DOWNLOAD_FETCH_PARAMS = { cache: 'no-store' };
 
 function downloadWalkthruAsset(supabase, path) {
   return supabase.storage.from(WALKTHRU_BUCKET).download(path, {}, WALKTHRU_DOWNLOAD_FETCH_PARAMS);
+}
+
+function storageApiFor(supabase) {
+  return typeof supabase?.storage?.from === 'function'
+    ? supabase.storage.from(WALKTHRU_BUCKET)
+    : null;
+}
+
+function canDirectFetchStorage(api) {
+  return Boolean(api && typeof api.fetch === 'function' && typeof api.url === 'string');
+}
+
+function storageObjectPath(path) {
+  return `${WALKTHRU_BUCKET}/${String(path || '').replace(/^\/+/, '')}`;
+}
+
+function extractHttpValidator(headers, blobSize, { requireEtag = false } = {}) {
+  if (!headers || typeof headers.get !== 'function' || !(blobSize > 0)) return null;
+  const etag = nonEmptyToken(headers.get('etag'));
+  const lastModified = nonEmptyToken(headers.get('last-modified'));
+  const rawLen = headers.get('content-length');
+  const hasLen = rawLen != null && String(rawLen).trim() !== '';
+  const headerLen = hasLen ? Number(rawLen) : NaN;
+  if (hasLen && (!Number.isFinite(headerLen) || headerLen !== blobSize)) return null;
+  if (etag) {
+    return { kind: 'etag', etag, lastModified: lastModified ?? null, size: blobSize };
+  }
+  if (!requireEtag && lastModified && hasLen && headerLen === blobSize) {
+    return { kind: 'lm', etag: null, lastModified, size: blobSize };
+  }
+  return null;
+}
+
+function matchesHttpValidator(headers, expected) {
+  if (!headers || typeof headers.get !== 'function' || !expected) return false;
+  const rawLen = headers.get('content-length');
+  const hasLen = rawLen != null && String(rawLen).trim() !== '';
+  const headerLen = hasLen ? Number(rawLen) : NaN;
+  if (hasLen && (!Number.isFinite(headerLen) || headerLen !== expected.size)) return false;
+  if (expected.kind === 'etag') {
+    const etag = nonEmptyToken(headers.get('etag'));
+    if (!etag || etag !== expected.etag) return false;
+    if (expected.lastModified) {
+      const lm = nonEmptyToken(headers.get('last-modified'));
+      if (lm && lm !== expected.lastModified) return false;
+    }
+    return true;
+  }
+  if (expected.kind === 'lm') {
+    const lm = nonEmptyToken(headers.get('last-modified'));
+    return Boolean(lm && lm === expected.lastModified && hasLen && headerLen === expected.size);
+  }
+  return false;
+}
+
+async function fetchWalkthruObjectInfo(api, path) {
+  if (!canDirectFetchStorage(api)) return { data: null, error: null };
+  const objectPath = storageObjectPath(path);
+  try {
+    const response = await api.fetch(`${api.url}/object/info/${objectPath}`, {
+      method: 'GET',
+      headers: api.headers,
+      cache: 'no-store',
+    });
+    if (!response?.ok) {
+      let message = `HTTP ${response?.status || 0}`;
+      try {
+        const body = await response?.json?.();
+        message = body?.message || message;
+      } catch { /* no JSON body */ }
+      return { data: null, error: { status: response?.status || 0, message } };
+    }
+    const data = await response.json();
+    return { data, error: null };
+  } catch (error) {
+    return { data: null, error };
+  }
+}
+
+async function headWalkthruObject(api, path) {
+  if (!canDirectFetchStorage(api)) return { headers: null, error: null };
+  const objectPath = storageObjectPath(path);
+  try {
+    const response = await api.fetch(`${api.url}/object/${objectPath}`, {
+      method: 'HEAD',
+      headers: api.headers,
+      cache: 'no-store',
+    });
+    if (!response?.ok) {
+      return {
+        headers: null,
+        error: { status: response?.status || 0, message: `HTTP ${response?.status || 0}` },
+      };
+    }
+    return { headers: response.headers || null, error: null };
+  } catch (error) {
+    return { headers: null, error };
+  }
+}
+
+async function verifyCachedEntry(api, path, cached, clientCache) {
+  if (!cached || !canDirectFetchStorage(api)) return false;
+  if (cached.validatorKind === 'info' && cached.infoStamp) {
+    const infoRes = await fetchWalkthruObjectInfo(api, path);
+    if (infoRes.error) {
+      if (isStorageRefusal(infoRes.error)) deleteCachedPdf(clientCache, path);
+      return false;
+    }
+    const freshStamp = pdfCacheStamp(infoRes.data);
+    const freshSize = pdfCacheInfoSize(infoRes.data);
+    if (freshStamp && freshStamp === cached.infoStamp && freshSize === cached.size) {
+      return true;
+    }
+    deleteCachedPdf(clientCache, path);
+    return false;
+  }
+  if (cached.validatorKind === 'http' && cached.httpValidator) {
+    const headRes = await headWalkthruObject(api, path);
+    if (headRes.error) {
+      if (isStorageRefusal(headRes.error)) deleteCachedPdf(clientCache, path);
+      return false;
+    }
+    if (matchesHttpValidator(headRes.headers, cached.httpValidator)) {
+      return true;
+    }
+    deleteCachedPdf(clientCache, path);
+    return false;
+  }
+  return false;
+}
+
+async function fetchWalkthruPdfDirect(api, path, { wantInfoStamp = false } = {}) {
+  const objectPath = storageObjectPath(path);
+  try {
+    // Bracket the byte download with storage metadata reads BEFORE and AFTER
+    // the GET so a concurrent overwrite (even of the exact same byte length
+    // with no readable ETag) can never pair old bytes with new metadata.
+    let beforeStamp = null;
+    let beforeSize = NaN;
+    if (wantInfoStamp) {
+      const beforeInfoRes = await fetchWalkthruObjectInfo(api, path);
+      if (!beforeInfoRes.error) {
+        beforeStamp = pdfCacheStamp(beforeInfoRes.data);
+        beforeSize = pdfCacheInfoSize(beforeInfoRes.data);
+      }
+    }
+
+    const response = await api.fetch(`${api.url}/object/${objectPath}`, {
+      method: 'GET',
+      headers: api.headers,
+      cache: 'no-store',
+    });
+    if (!response?.ok) {
+      let message = `HTTP ${response?.status || 0}`;
+      try {
+        const body = await response?.json?.();
+        message = body?.message || message;
+      } catch { /* no JSON body */ }
+      return { data: null, error: { status: response?.status || 0, message }, validator: null };
+    }
+    const blob = await response.blob();
+    const size = Number(blob?.size) || 0;
+
+    if (beforeStamp) {
+      const afterInfoRes = await fetchWalkthruObjectInfo(api, path);
+      const afterStamp = !afterInfoRes.error ? pdfCacheStamp(afterInfoRes.data) : null;
+      const afterSize = !afterInfoRes.error ? pdfCacheInfoSize(afterInfoRes.data) : NaN;
+      const stable = Boolean(
+        afterStamp
+        && afterStamp === beforeStamp
+        && beforeSize === size
+        && afterSize === size
+        && size > 0,
+      );
+      if (stable) {
+        return {
+          data: blob,
+          error: null,
+          validator: { validatorKind: 'info', infoStamp: afterStamp, httpValidator: null },
+        };
+      }
+      // Metadata changed (or could not be confirmed) while downloading:
+      // refetch fresh bytes and do NOT cache this copy.
+      const refetch = await api.fetch(`${api.url}/object/${objectPath}`, {
+        method: 'GET',
+        headers: api.headers,
+        cache: 'no-store',
+      });
+      if (!refetch?.ok) {
+        let message = `HTTP ${refetch?.status || 0}`;
+        try {
+          const body = await refetch?.json?.();
+          message = body?.message || message;
+        } catch { /* no JSON body */ }
+        return { data: null, error: { status: refetch?.status || 0, message }, validator: null };
+      }
+      const freshBlob = await refetch.blob();
+      return { data: freshBlob, error: null, validator: null };
+    }
+
+    let validator = null;
+    if (size > 0) {
+      const strongHttp = extractHttpValidator(response.headers, size, { requireEtag: true });
+      if (strongHttp) {
+        validator = { validatorKind: 'http', infoStamp: null, httpValidator: strongHttp };
+      } else {
+        const lmHttp = extractHttpValidator(response.headers, size, { requireEtag: false });
+        if (lmHttp) {
+          validator = { validatorKind: 'http', infoStamp: null, httpValidator: lmHttp };
+        }
+      }
+    }
+    return { data: blob, error: null, validator };
+  } catch (error) {
+    return { data: null, error, validator: null };
+  }
+}
+
+/**
+ * Fetch a Walkthru PDF with live storage revalidation before reusing any cached
+ * bytes. Cached bytes are served ONLY when both the DB version token (id,
+ * version, updated_at) and a live storage validator (/object/info/ stamp or
+ * HEAD ETag/Last-Modified+Content-Length) match exactly. Any mismatch, error,
+ * or missing validator falls back to a fresh GET with cache: 'no-store'.
+ */
+async function readWalkthruPdfVerified({
+  supabase,
+  asset,
+  floor,
+  clientCache,
+  allowCache = true,
+  hasCustomDownload = false,
+  downloadAsset = null,
+}) {
+  const path = nonEmptyToken(asset?.storage_path);
+  if (!path) return { data: null, error: { message: 'no file' }, cachedEntry: null, validator: null, dbKey: null };
+  if (hasCustomDownload) {
+    try {
+      const res = await downloadAsset(path);
+      return { data: res?.data ?? null, error: res?.error ?? null, cachedEntry: null, validator: null, dbKey: null };
+    } catch (error) {
+      return { data: null, error, cachedEntry: null, validator: null, dbKey: null };
+    }
+  }
+
+  const api = storageApiFor(supabase);
+  const direct = canDirectFetchStorage(api);
+  const versionedDbKey = buildWalkthruPdfCacheKey(asset, floor);
+  const assetId = nonEmptyToken(asset?.id ?? floor?.active_asset_id);
+  const dbKey = versionedDbKey || (assetId ? `${path}::id=${assetId}` : null);
+
+  if (allowCache && clientCache && direct && dbKey) {
+    const cached = readCachedPdf(clientCache, path);
+    if (cached) {
+      if (cached.dbKey === dbKey) {
+        const stillCurrent = await verifyCachedEntry(api, path, cached, clientCache);
+        if (stillCurrent) {
+          return { data: cached.blob, error: null, cachedEntry: cached, validator: null, dbKey };
+        }
+      } else {
+        deleteCachedPdf(clientCache, path);
+      }
+    }
+  }
+
+  if (direct) {
+    const fetched = await fetchWalkthruPdfDirect(api, path, {
+      wantInfoStamp: Boolean(allowCache && clientCache && versionedDbKey),
+    });
+    return {
+      data: fetched.data,
+      error: fetched.error,
+      cachedEntry: null,
+      validator: fetched.validator,
+      dbKey: allowCache && dbKey ? dbKey : null,
+    };
+  }
+
+  try {
+    const res = await downloadWalkthruAsset(supabase, path);
+    return { data: res?.data ?? null, error: res?.error ?? null, cachedEntry: null, validator: null, dbKey: null };
+  } catch (error) {
+    return { data: null, error, cachedEntry: null, validator: null, dbKey: null };
+  }
+}
+
+function toPdfBlob(raw, bytes) {
+  if (typeof Blob === 'function' && raw instanceof Blob) return raw;
+  if (typeof Blob === 'function' && bytes) return new Blob([bytes], { type: 'application/pdf' });
+  if (raw && typeof raw.arrayBuffer === 'function') return raw;
+  if (bytes) {
+    return {
+      arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+      size: bytes.byteLength,
+    };
+  }
+  return null;
+}
+
+async function countPdfPagesFromBlob(raw, getPdfLib) {
+  try {
+    const bytes = await toUint8Array(raw);
+    if (!bytes || !bytes.byteLength) return { bytes: null, count: null };
+    const { PDFDocument } = await getPdfLib();
+    const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    const parsed = doc.getPageCount();
+    return { bytes, count: Number.isInteger(parsed) && parsed > 0 ? parsed : null };
+  } catch {
+    return { bytes: null, count: null };
+  }
 }
 
 function walkthru(supabase) {
@@ -86,7 +412,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   if (!db) throw new Error('This copy of Survey cannot read Walkthru walks.');
   const [walks, floors, nodes, notes, mediaAssets, audioRecordings, pageLocations] = await Promise.all([
     rows(db.from('walkthroughs').select('id, name, page_order').eq('id', walkthroughId).limit(1), 'name'),
-    rows(db.from('floors').select('id, name, level_index, active_asset_id')
+    rows(db.from('floors').select('id, name, level_index, active_asset_id, updated_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('level_index'), 'floors'),
     rows(db.from('nodes').select('id, floor_id, page_index, x_pct, y_pct, node_type_id, title, suite_device_id, building, wing, floor_label, location')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null), 'nodes'),
@@ -104,7 +430,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   const typeIds = [...new Set(nodes.map((n) => n.node_type_id).filter(Boolean))];
   const [assets, nodeTypes] = await Promise.all([
     assetIds.length
-      ? rows(db.from('floor_assets').select('id, format, storage_path, original_filename').in('id', assetIds), 'drawings')
+      ? rows(db.from('floor_assets').select('id, format, storage_path, original_filename, version').in('id', assetIds), 'drawings')
       : [],
     typeIds.length
       ? rows(db.from('node_types').select('*').in('id', typeIds), 'Categories')
@@ -113,7 +439,8 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
 
   const walkPageOrder = Array.isArray(walks[0].page_order) ? walks[0].page_order : [];
   const assetById = new Map(assets.map((a) => [a.id, a]));
-  const downloadAsset = typeof options?.download === 'function'
+  const hasCustomDownload = typeof options?.download === 'function';
+  const downloadAsset = hasCustomDownload
     ? options.download
     : (typeof supabase?.storage?.from === 'function'
         ? (path) => downloadWalkthruAsset(supabase, path)
@@ -121,37 +448,71 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   const loadPdfLib = typeof options?.loadPdfLib === 'function'
     ? options.loadPdfLib
     : () => import('pdf-lib');
+  const clientCache = hasCustomDownload ? null : getClientPdfCache(supabase);
 
-  // Count pages from each PDF unless a real page_count is already known on the
-  // floor/asset row. Because walkthru.floor_assets does not store page_count,
-  // a saved page_order alone cannot prove no trailing source pages are unlisted
-  // (#1907). Do not cache bytes across preview -> import so replaced or
-  // overwritten files are never imported stale.
-  const assetsNeedingPageCount = new Map();
+  // Skip downloading a PDF only when a real page_count is already known on the
+  // floor/asset row (so partial saved page_order entries never hide unlisted
+  // trailing source pages from the preview, #1907). Otherwise read the PDF
+  // (reusing storage-revalidated in-memory bytes when available, and counting
+  // pages from cached bytes if the cache entry lacked a count).
+  const pendingDownloads = new Map();
   for (const floor of floors) {
     const asset = assetById.get(floor.active_asset_id);
     if (!asset?.id || !asset?.storage_path) continue;
     if (String(asset.format || '').toLowerCase() !== 'pdf') continue;
-    const existingCount = Number(floor.page_count ?? floor.pageCount ?? asset.page_count);
+    const existingCount = Number(floor.page_count ?? floor.pageCount ?? asset.page_count ?? asset.pageCount);
     if (Number.isInteger(existingCount) && existingCount > 0) continue;
-    assetsNeedingPageCount.set(asset.id, asset);
+    const dedupeKey = `${asset.storage_path}::${asset.id}`;
+    if (!pendingDownloads.has(dedupeKey)) {
+      pendingDownloads.set(dedupeKey, { asset, floor });
+    }
   }
 
   const pageCountByAssetId = new Map();
-  if (downloadAsset && assetsNeedingPageCount.size > 0) {
+  if (downloadAsset && pendingDownloads.size > 0) {
     let pdfLibPromise = null;
-    await Promise.all([...assetsNeedingPageCount.values()].map(async (asset) => {
+    const getPdfLib = () => {
+      if (!pdfLibPromise) pdfLibPromise = loadPdfLib();
+      return pdfLibPromise;
+    };
+    await Promise.all([...pendingDownloads.values()].map(async ({ asset, floor }) => {
       try {
-        const res = await downloadAsset(asset.storage_path);
-        if (res?.error) return;
-        const bytes = await toUint8Array(res?.data ?? null);
-        if (!bytes || !bytes.byteLength) return;
-        if (!pdfLibPromise) pdfLibPromise = loadPdfLib();
-        const { PDFDocument } = await pdfLibPromise;
-        const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
-        const count = doc.getPageCount();
-        if (Number.isInteger(count) && count > 0) {
+        const res = await readWalkthruPdfVerified({
+          supabase,
+          asset,
+          floor,
+          clientCache,
+          allowCache: true,
+          hasCustomDownload,
+          downloadAsset,
+        });
+        if (res.cachedEntry) {
+          if (Number.isInteger(res.cachedEntry.pageCount) && res.cachedEntry.pageCount > 0) {
+            pageCountByAssetId.set(asset.id, res.cachedEntry.pageCount);
+            return;
+          }
+          const { count } = await countPdfPagesFromBlob(res.cachedEntry.blob, getPdfLib);
+          if (count != null) {
+            res.cachedEntry.pageCount = count;
+            pageCountByAssetId.set(asset.id, count);
+          }
+          return;
+        }
+        if (res.error) return;
+        const raw = res.data ?? null;
+        const { bytes, count } = await countPdfPagesFromBlob(raw, getPdfLib);
+        if (count != null) {
           pageCountByAssetId.set(asset.id, count);
+          const blob = toPdfBlob(raw, bytes);
+          if (clientCache && res.validator && res.dbKey && blob) {
+            writeCachedPdf(clientCache, asset.storage_path, {
+              blob,
+              pageCount: count,
+              size: bytes.byteLength,
+              dbKey: res.dbKey,
+              ...res.validator,
+            });
+          }
         }
       } catch {
         // Best-effort: leave page_count unset if storage or PDF parsing fails.
@@ -365,21 +726,22 @@ async function refreshWalkAssets(supabase, walk) {
       .eq('id', walkthroughId)
       .limit(1)),
     optionalRows(() => db.from('floors')
-      .select('id, active_asset_id')
+      .select('id, active_asset_id, updated_at')
       .eq('walkthrough_id', walkthroughId)
       .is('deleted_at', null)),
   ]);
   if (!freshWalks.length && !freshFloors.length) return null;
+  const floorById = new Map(freshFloors.map((f) => [f.id, f]));
   const floorAssetIdByFloorId = new Map(freshFloors.map((f) => [f.id, f.active_asset_id]));
   const assetIds = [...new Set(freshFloors.map((f) => f.active_asset_id).filter(Boolean))];
   const freshAssets = assetIds.length
     ? await optionalRows(() => db.from('floor_assets')
-        .select('id, format, storage_path, original_filename')
+        .select('id, format, storage_path, original_filename, version')
         .in('id', assetIds))
     : [];
   const assetById = new Map(freshAssets.map((a) => [a.id, a]));
   const pageOrder = Array.isArray(freshWalks[0]?.page_order) ? freshWalks[0].page_order : null;
-  return { floorAssetIdByFloorId, assetById, pageOrder };
+  return { floorById, floorAssetIdByFloorId, assetById, pageOrder };
 }
 
 /**
@@ -392,9 +754,14 @@ export async function sendWalkToProject({
   supabase, walk, template, moduleId, categoryFor, entityId = null,
   addPdfToProject, pageSizes, openDoc, linkTemplate = null, newId, outlines = null,
   onProgress = null,
-  download = (path) => downloadWalkthruAsset(supabase, path),
+  download = null,
   now = new Date().toISOString(),
 }) {
+  const hasCustomDownload = typeof download === 'function';
+  const downloadAsset = hasCustomDownload
+    ? download
+    : (path) => downloadWalkthruAsset(supabase, path);
+  const clientCache = hasCustomDownload ? null : getClientPdfCache(supabase);
   const totals = {
     documents: [], added: 0, updated: 0, defaultNodes: 0, unplaced: 0,
     notInModule: [], skippedFloors: [],
@@ -424,10 +791,14 @@ export async function sendWalkToProject({
   let processedFloors = 0;
   for (const floor of floors) {
     processedFloors += 1;
-    const refreshedAssetId = refreshed?.floorAssetIdByFloorId?.has(floor.id)
-      ? refreshed.floorAssetIdByFloorId.get(floor.id)
-      : undefined;
-    const asset = (refreshedAssetId !== undefined && refreshed.assetById.has(refreshedAssetId))
+    const refreshedFloor = refreshed?.floorById?.get(floor.id) || null;
+    const refreshedAssetId = refreshedFloor ? refreshedFloor.active_asset_id : undefined;
+    const hasConfirmedAsset = Boolean(
+      refreshedFloor
+      && refreshedAssetId != null
+      && refreshed.assetById.has(refreshedAssetId),
+    );
+    const asset = hasConfirmedAsset
       ? refreshed.assetById.get(refreshedAssetId)
       : (refreshedAssetId === null ? null : floor.asset);
     if (!asset?.storage_path || String(asset.format || '').toLowerCase() !== 'pdf') {
@@ -436,14 +807,28 @@ export async function sendWalkToProject({
       continue;
     }
 
-    let blob = null;
-    let downloadError = null;
-    try {
-      const res = await download(asset.storage_path);
-      blob = res?.data ?? null;
-      downloadError = res?.error ?? null;
-    } catch (err) {
-      downloadError = err;
+    // Reuse cached bytes ONLY after refreshWalkAssets confirmed the current DB
+    // asset metadata AND a live storage revalidation (/object/info/ or HEAD)
+    // confirmed the stored object at this path has not changed.
+    const fetched = await readWalkthruPdfVerified({
+      supabase,
+      asset,
+      floor: refreshedFloor || floor,
+      clientCache,
+      allowCache: hasConfirmedAsset,
+      hasCustomDownload,
+      downloadAsset,
+    });
+    const blob = fetched.data ?? null;
+    const downloadError = fetched.error ?? null;
+    if (!downloadError && blob && !fetched.cachedEntry && clientCache && hasConfirmedAsset && fetched.validator && fetched.dbKey) {
+      writeCachedPdf(clientCache, asset.storage_path, {
+        blob,
+        pageCount: null,
+        size: Number(blob?.size ?? blob?.byteLength) || 0,
+        dbKey: fetched.dbKey,
+        ...fetched.validator,
+      });
     }
     if (downloadError || !blob) {
       const detail = downloadError?.message || (typeof downloadError === 'string' && downloadError) || 'no file';
