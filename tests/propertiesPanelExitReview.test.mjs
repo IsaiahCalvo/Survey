@@ -129,3 +129,13 @@ test('Edit subject / Edit note look only in the live panel', () => {
   assert.match(focus, /document\.querySelector\(`\[data-properties-panel="true"\] \$\{selector\}`\)/);
   assert.doesNotMatch(focus, /document\.querySelector\(selector\)/);
 });
+
+test('Home and a phone layout take the panel and its dock away at once', () => {
+  assert.match(panelJsx, /if \(!enabled \|\| phone\) return null;\n\s*if \(!active \|\| \(!docked && !frame\)/);
+  const host = panelJsx.slice(panelJsx.indexOf('export function PropertiesPanelDockHost'));
+  assert.match(host, /if \(!drawn \|\| !enabled\) return null;/);
+  // Only a pin or unpin while the viewer stays up holds the viewers, and
+  // never under reduced motion.
+  assert.match(host, /if \(wasShown === shown \|\| !enabled \|\| !wasEnabled \|\| prefersReducedMotion\(\)\) return;\n\s*holdViewersForLayoutMotion\(\);/);
+  assert.match(host, /\}, \[shown, enabled\]\);/);
+});

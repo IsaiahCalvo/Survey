@@ -25,7 +25,7 @@ import { isFeatureOn } from '../featureFlags.js';
 import { typedFieldJustLeft } from '../utils/typingTarget.js';
 import { showToast } from '../utils/toast.js';
 import { publishChromeInset } from '../utils/chromeInsets.js';
-import { exitMs } from '../utils/motion.js';
+import { exitMs, prefersReducedMotion } from '../utils/motion.js';
 import { useViewerSideOccluderRef } from '../utils/viewerSideOverlay.js';
 import { holdViewersForLayoutMotion } from '../utils/viewerMotion.js';
 import useStaysForExit from '../hooks/useStaysForExit.js';
@@ -539,6 +539,9 @@ export default function SelectionPropertiesPanel({
     </>
   );
 
+  // Home or a phone layout: the panel goes at once, as the viewer does. Its
+  // exit would play over the home screen or the phone viewer.
+  if (!enabled || phone) return null;
   if (!active || (!docked && !frame) || typeof document === 'undefined') return presences(null);
 
   // Nightly 'mark-subject': only page marks carry one (a callout or Survey
@@ -937,13 +940,22 @@ export function PropertiesPanelDockHost({ enabled }) {
   // The panel's slide and the page's glide get the frames: text layers and
   // thumbnails wait, and the page's scroll bars stay hidden (viewerMotion.js),
   // as for the left rail's panels. Not on the first render (a reload).
+  // Only a pin or unpin inside the viewer moves the page: going Home or to a
+  // phone layout (enabled turns false) moves nothing, and under reduced
+  // motion nothing slides or glides (as PDFSidebar.jsx).
   const shownBeforeRef = useRef(shown);
+  const enabledBeforeRef = useRef(enabled);
   useLayoutEffect(() => {
-    if (shownBeforeRef.current === shown) return;
+    const wasShown = shownBeforeRef.current;
+    const wasEnabled = enabledBeforeRef.current;
     shownBeforeRef.current = shown;
+    enabledBeforeRef.current = enabled;
+    if (wasShown === shown || !enabled || !wasEnabled || prefersReducedMotion()) return;
     holdViewersForLayoutMotion();
-  }, [shown]);
-  if (!drawn) return null;
+  }, [shown, enabled]);
+  // Home hides the right rail and a phone layout has none: the dock goes at
+  // once instead of sliding its panel out over the home screen.
+  if (!drawn || !enabled) return null;
   return (
     <div
       ref={ref}
