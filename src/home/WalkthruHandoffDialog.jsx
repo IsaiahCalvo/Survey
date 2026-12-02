@@ -21,6 +21,7 @@ import ValueSelect from '../components/ValueSelect.jsx';
 import Spinner from '../components/Spinner';
 import { Z_INDEX } from '../theme';
 import { matchCategories, summarizeWalkPreview } from '../suite/walkthruHandoff.js';
+import { clearWalkthruPdfCache } from '../suite/walkthruPdfCache.js';
 import { formatDuration } from '../suite/projectWalks.js';
 import {
   canAddToModule, categoryForPicks, keepPicks, linkedRows, linkRows, linksToSave,
@@ -92,6 +93,13 @@ export default function WalkthruHandoffDialog({
     alive.current = true;
     return () => { alive.current = false; };
   }, []);
+
+  useEffect(() => {
+    if (fromJob || !supabase) return undefined;
+    return () => {
+      clearWalkthruPdfCache(supabase);
+    };
+  }, [fromJob, supabase]);
 
   useEffect(() => {
     if (fromJob) return;

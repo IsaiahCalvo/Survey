@@ -22,6 +22,15 @@ import {
   buildPageLocationsMeta,
   buildWalkMarkers,
 } from './walkthruHandoff.js';
+import {
+  buildWalkthruPdfCacheKey,
+  clearWalkthruPdfCache,
+  getClientPdfCache,
+  readCachedPdf,
+  writeCachedPdf,
+} from './walkthruPdfCache.js';
+
+export { buildWalkthruPdfCacheKey, clearWalkthruPdfCache };
 
 const WALKTHRU_SCHEMA = 'walkthru';
 const WALKTHRU_BUCKET = 'walkthrough-assets';
@@ -29,6 +38,32 @@ const WALKTHRU_DOWNLOAD_FETCH_PARAMS = { cache: 'no-store' };
 
 function downloadWalkthruAsset(supabase, path) {
   return supabase.storage.from(WALKTHRU_BUCKET).download(path, {}, WALKTHRU_DOWNLOAD_FETCH_PARAMS);
+}
+
+function toPdfBlob(raw, bytes) {
+  if (typeof Blob === 'function' && raw instanceof Blob) return raw;
+  if (typeof Blob === 'function' && bytes) return new Blob([bytes], { type: 'application/pdf' });
+  if (raw && typeof raw.arrayBuffer === 'function') return raw;
+  if (bytes) {
+    return {
+      arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+      size: bytes.byteLength,
+    };
+  }
+  return null;
+}
+
+async function countPdfPagesFromBlob(raw, getPdfLib) {
+  try {
+    const bytes = await toUint8Array(raw);
+    if (!bytes || !bytes.byteLength) return { bytes: null, count: null };
+    const { PDFDocument } = await getPdfLib();
+    const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+    const parsed = doc.getPageCount();
+    return { bytes, count: Number.isInteger(parsed) && parsed > 0 ? parsed : null };
+  } catch {
+    return { bytes: null, count: null };
+  }
 }
 
 function walkthru(supabase) {
@@ -86,7 +121,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   if (!db) throw new Error('This copy of Survey cannot read Walkthru walks.');
   const [walks, floors, nodes, notes, mediaAssets, audioRecordings, pageLocations] = await Promise.all([
     rows(db.from('walkthroughs').select('id, name, page_order').eq('id', walkthroughId).limit(1), 'name'),
-    rows(db.from('floors').select('id, name, level_index, active_asset_id')
+    rows(db.from('floors').select('id, name, level_index, active_asset_id, updated_at')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null).order('level_index'), 'floors'),
     rows(db.from('nodes').select('id, floor_id, page_index, x_pct, y_pct, node_type_id, title, suite_device_id, building, wing, floor_label, location')
       .eq('walkthrough_id', walkthroughId).is('deleted_at', null), 'nodes'),
@@ -104,7 +139,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   const typeIds = [...new Set(nodes.map((n) => n.node_type_id).filter(Boolean))];
   const [assets, nodeTypes] = await Promise.all([
     assetIds.length
-      ? rows(db.from('floor_assets').select('id, format, storage_path, original_filename').in('id', assetIds), 'drawings')
+      ? rows(db.from('floor_assets').select('id, format, storage_path, original_filename, version').in('id', assetIds), 'drawings')
       : [],
     typeIds.length
       ? rows(db.from('node_types').select('*').in('id', typeIds), 'Categories')
@@ -113,7 +148,8 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
 
   const walkPageOrder = Array.isArray(walks[0].page_order) ? walks[0].page_order : [];
   const assetById = new Map(assets.map((a) => [a.id, a]));
-  const downloadAsset = typeof options?.download === 'function'
+  const hasCustomDownload = typeof options?.download === 'function';
+  const downloadAsset = hasCustomDownload
     ? options.download
     : (typeof supabase?.storage?.from === 'function'
         ? (path) => downloadWalkthruAsset(supabase, path)
@@ -121,37 +157,59 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   const loadPdfLib = typeof options?.loadPdfLib === 'function'
     ? options.loadPdfLib
     : () => import('pdf-lib');
+  const clientCache = hasCustomDownload ? null : getClientPdfCache(supabase);
 
-  // Count pages from each PDF unless a real page_count is already known on the
-  // floor/asset row. Because walkthru.floor_assets does not store page_count,
-  // a saved page_order alone cannot prove no trailing source pages are unlisted
-  // (#1907). Do not cache bytes across preview -> import so replaced or
-  // overwritten files are never imported stale.
-  const assetsNeedingPageCount = new Map();
+  // Skip downloading a PDF only when a real page_count is already known on the
+  // floor/asset row (so partial saved page_order entries never hide unlisted
+  // trailing source pages from the preview, #1907). Otherwise read the PDF
+  // (reusing version-verified in-memory bytes when available, and counting
+  // pages from cached bytes if the cache entry lacked a count).
+  const pendingDownloads = new Map();
   for (const floor of floors) {
     const asset = assetById.get(floor.active_asset_id);
     if (!asset?.id || !asset?.storage_path) continue;
     if (String(asset.format || '').toLowerCase() !== 'pdf') continue;
-    const existingCount = Number(floor.page_count ?? floor.pageCount ?? asset.page_count);
+    const existingCount = Number(floor.page_count ?? floor.pageCount ?? asset.page_count ?? asset.pageCount);
     if (Number.isInteger(existingCount) && existingCount > 0) continue;
-    assetsNeedingPageCount.set(asset.id, asset);
+    const cacheKey = clientCache ? buildWalkthruPdfCacheKey(asset, floor) : null;
+    const dedupeKey = cacheKey || `asset:${asset.id}`;
+    if (!pendingDownloads.has(dedupeKey)) {
+      pendingDownloads.set(dedupeKey, { asset, cacheKey });
+    }
   }
 
   const pageCountByAssetId = new Map();
-  if (downloadAsset && assetsNeedingPageCount.size > 0) {
+  if (downloadAsset && pendingDownloads.size > 0) {
     let pdfLibPromise = null;
-    await Promise.all([...assetsNeedingPageCount.values()].map(async (asset) => {
+    const getPdfLib = () => {
+      if (!pdfLibPromise) pdfLibPromise = loadPdfLib();
+      return pdfLibPromise;
+    };
+    await Promise.all([...pendingDownloads.values()].map(async ({ asset, cacheKey }) => {
+      const cached = readCachedPdf(clientCache, cacheKey);
+      if (cached) {
+        if (Number.isInteger(cached.pageCount) && cached.pageCount > 0) {
+          pageCountByAssetId.set(asset.id, cached.pageCount);
+          return;
+        }
+        const { count } = await countPdfPagesFromBlob(cached.blob, getPdfLib);
+        if (count != null) {
+          cached.pageCount = count;
+          pageCountByAssetId.set(asset.id, count);
+        }
+        return;
+      }
       try {
         const res = await downloadAsset(asset.storage_path);
         if (res?.error) return;
-        const bytes = await toUint8Array(res?.data ?? null);
-        if (!bytes || !bytes.byteLength) return;
-        if (!pdfLibPromise) pdfLibPromise = loadPdfLib();
-        const { PDFDocument } = await pdfLibPromise;
-        const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
-        const count = doc.getPageCount();
-        if (Number.isInteger(count) && count > 0) {
+        const raw = res?.data ?? null;
+        const { bytes, count } = await countPdfPagesFromBlob(raw, getPdfLib);
+        if (count != null) {
           pageCountByAssetId.set(asset.id, count);
+          const blob = toPdfBlob(raw, bytes);
+          if (clientCache && cacheKey && blob) {
+            writeCachedPdf(clientCache, cacheKey, { blob, pageCount: count, size: bytes.byteLength });
+          }
         }
       } catch {
         // Best-effort: leave page_count unset if storage or PDF parsing fails.
@@ -365,21 +423,22 @@ async function refreshWalkAssets(supabase, walk) {
       .eq('id', walkthroughId)
       .limit(1)),
     optionalRows(() => db.from('floors')
-      .select('id, active_asset_id')
+      .select('id, active_asset_id, updated_at')
       .eq('walkthrough_id', walkthroughId)
       .is('deleted_at', null)),
   ]);
   if (!freshWalks.length && !freshFloors.length) return null;
+  const floorById = new Map(freshFloors.map((f) => [f.id, f]));
   const floorAssetIdByFloorId = new Map(freshFloors.map((f) => [f.id, f.active_asset_id]));
   const assetIds = [...new Set(freshFloors.map((f) => f.active_asset_id).filter(Boolean))];
   const freshAssets = assetIds.length
     ? await optionalRows(() => db.from('floor_assets')
-        .select('id, format, storage_path, original_filename')
+        .select('id, format, storage_path, original_filename, version')
         .in('id', assetIds))
     : [];
   const assetById = new Map(freshAssets.map((a) => [a.id, a]));
   const pageOrder = Array.isArray(freshWalks[0]?.page_order) ? freshWalks[0].page_order : null;
-  return { floorAssetIdByFloorId, assetById, pageOrder };
+  return { floorById, floorAssetIdByFloorId, assetById, pageOrder };
 }
 
 /**
@@ -392,9 +451,14 @@ export async function sendWalkToProject({
   supabase, walk, template, moduleId, categoryFor, entityId = null,
   addPdfToProject, pageSizes, openDoc, linkTemplate = null, newId, outlines = null,
   onProgress = null,
-  download = (path) => downloadWalkthruAsset(supabase, path),
+  download = null,
   now = new Date().toISOString(),
 }) {
+  const hasCustomDownload = typeof download === 'function';
+  const downloadAsset = hasCustomDownload
+    ? download
+    : (path) => downloadWalkthruAsset(supabase, path);
+  const clientCache = hasCustomDownload ? null : getClientPdfCache(supabase);
   const totals = {
     documents: [], added: 0, updated: 0, defaultNodes: 0, unplaced: 0,
     notInModule: [], skippedFloors: [],
@@ -424,10 +488,14 @@ export async function sendWalkToProject({
   let processedFloors = 0;
   for (const floor of floors) {
     processedFloors += 1;
-    const refreshedAssetId = refreshed?.floorAssetIdByFloorId?.has(floor.id)
-      ? refreshed.floorAssetIdByFloorId.get(floor.id)
-      : undefined;
-    const asset = (refreshedAssetId !== undefined && refreshed.assetById.has(refreshedAssetId))
+    const refreshedFloor = refreshed?.floorById?.get(floor.id) || null;
+    const refreshedAssetId = refreshedFloor ? refreshedFloor.active_asset_id : undefined;
+    const hasConfirmedAsset = Boolean(
+      refreshedFloor
+      && refreshedAssetId != null
+      && refreshed.assetById.has(refreshedAssetId),
+    );
+    const asset = hasConfirmedAsset
       ? refreshed.assetById.get(refreshedAssetId)
       : (refreshedAssetId === null ? null : floor.asset);
     if (!asset?.storage_path || String(asset.format || '').toLowerCase() !== 'pdf') {
@@ -436,14 +504,29 @@ export async function sendWalkToProject({
       continue;
     }
 
-    let blob = null;
+    // Only reuse cached preview bytes when refreshWalkAssets confirmed the
+    // current asset id AND version/updated_at match exactly.
+    const cacheKey = (clientCache && hasConfirmedAsset)
+      ? buildWalkthruPdfCacheKey(asset, refreshedFloor)
+      : null;
+    const cached = readCachedPdf(clientCache, cacheKey);
+    let blob = cached?.blob ?? null;
     let downloadError = null;
-    try {
-      const res = await download(asset.storage_path);
-      blob = res?.data ?? null;
-      downloadError = res?.error ?? null;
-    } catch (err) {
-      downloadError = err;
+    if (!blob) {
+      try {
+        const res = await downloadAsset(asset.storage_path);
+        blob = res?.data ?? null;
+        downloadError = res?.error ?? null;
+        if (!downloadError && blob && clientCache && cacheKey) {
+          writeCachedPdf(clientCache, cacheKey, {
+            blob,
+            pageCount: null,
+            size: Number(blob?.size ?? blob?.byteLength) || 0,
+          });
+        }
+      } catch (err) {
+        downloadError = err;
+      }
     }
     if (downloadError || !blob) {
       const detail = downloadError?.message || (typeof downloadError === 'string' && downloadError) || 'no file';
