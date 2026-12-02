@@ -122,3 +122,10 @@ test('the leaving copy saves nothing: number, subject and note boxes check for i
   const save = panelJsx.slice(panelJsx.indexOf('  const save = () => {'), panelJsx.indexOf('  const commit = () => {', panelJsx.indexOf('  const save = () => {')));
   assert.match(save, /if \(inLeavingPanel\(ref\.current\)\) \{ editingRef\.current = false; return; \}/);
 });
+
+test('Edit subject / Edit note look only in the live panel', () => {
+  const menu = read('src/hooks/useAnnotationContextMenu.jsx');
+  const focus = menu.slice(menu.indexOf('const focusPanelBox'), menu.indexOf('const subjectItems'));
+  assert.match(focus, /document\.querySelector\(`\[data-properties-panel="true"\] \$\{selector\}`\)/);
+  assert.doesNotMatch(focus, /document\.querySelector\(selector\)/);
+});
