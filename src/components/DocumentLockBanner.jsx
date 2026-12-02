@@ -20,7 +20,9 @@
 // documents-row UPDATE events, so a lock/unlock from another session changes
 // local writeability without a reload.
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { chromeInsetVars, getChromeInsets, subscribeChromeInsets } from '../utils/chromeInsets.js';
+import useBannerGlide from '../hooks/useBannerGlide.js';
 import {
   createDocumentLockStateSequence,
   fetchDocumentLockState,
@@ -171,6 +173,14 @@ export default function DocumentLockBanner({
     };
   }, [isActive, isLocked]);
 
+  // Owner 2026-12-02: the banner hangs under the top chrome, between the
+  // rails, like the storage notice (it sat at top: 0 over the tab strip),
+  // slides down into place as it comes (styles.css) and glides with the
+  // chrome's bottom edge (hooks/useBannerGlide.js).
+  const chromeInsets = useSyncExternalStore(subscribeChromeInsets, getChromeInsets, getChromeInsets);
+  const bannerRef = useRef(null);
+  useBannerGlide(bannerRef, chromeInsets.bannerTop);
+
   // Don't render anything when there's no document.
   if (!documentId || !isActive) return null;
 
@@ -179,13 +189,15 @@ export default function DocumentLockBanner({
   // Locked: top banner visible to ALL roles.
   return (
     <div
+      ref={bannerRef}
       data-testid="kal49-lock-banner"
       className="document-lock-banner"
       style={{
+        ...chromeInsetVars(chromeInsets),
         position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
+        top: 'var(--app-banner-top, var(--app-chrome-top, 96px))',
+        left: 'var(--app-sidebar-width, 0px)',
+        right: 'calc(var(--app-right-rail-width, 0px) + var(--app-right-panel-width, 0px))',
         zIndex: 99999,
         background: 'var(--accent-light)',
         borderBottom: '1px solid var(--accent)',

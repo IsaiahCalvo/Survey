@@ -6118,6 +6118,23 @@ html[data-mobile-viewport="locked"] .hub-autowidth::after {
    right edge (it scrolled away and could not be tapped). Narrow panes drop
    Size, then Project (both stay in the preview); wide panes keep them all. */
 .survey-hub .documents-ledger-scroll { container-type: inline-size; }
+
+/* The preview pane glides open and shut (owner 2026-12-02, "nothing should
+   get pushed or shoved abruptly"): the card keeps two columns and the pane's
+   folds between 0fr and 1fr over --motion-panel, so the list beside it
+   widens and narrows in one glide. The pane keeps its open width the whole
+   time (a third of the card's 3.2 parts: 100cqw / 3.2) and the card clips
+   it, so it slides in and out from the right instead of squashing. */
+.survey-hub :is(.documents-desktop-card, .archive-desktop-card) {
+  container-type: inline-size;
+  transition: grid-template-columns var(--motion-panel, 200ms) var(--ease-out, ease-out);
+}
+.survey-hub :is(.documents-desktop-card, .archive-desktop-card) > aside {
+  min-width: calc(100cqw / 3.2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .survey-hub :is(.documents-desktop-card, .archive-desktop-card) { transition: none; }
+}
 .survey-hub .documents-ledger-grid.is-preview { grid-template-columns: 32px 54px minmax(150px, 1fr) 124px 124px 72px 36px; }
 @container (max-width: 620px) {
   .survey-hub .documents-ledger-grid.is-preview { grid-template-columns: 32px 54px minmax(0, 1fr) 110px 116px 36px; }

@@ -1,7 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isPhoneLayout } from '../utils/layoutMode.js';
-import { exitMs } from '../utils/motion.js';
+import { exitMs, MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
 import { createToastStore } from '../utils/toastQueue.js';
 import { TOAST_USER_DISMISS_EVENT } from '../utils/toast';
 import './ToastHost.css';
@@ -140,6 +140,51 @@ export default function ToastHost() {
     window.addEventListener('resize', updatePlacement);
     return () => window.removeEventListener('resize', updatePlacement);
   }, [toasts]);
+
+  // The toasts that stay glide to their new places (owner 2026-12-02: nothing
+  // is shoved): when one comes or goes, or the stack is lifted over the Undo
+  // toast, each is drawn from where it was and eases there by FLIP (a
+  // transform, over --motion-toast). It used to animate the stack's `bottom`
+  // and let the toasts jump.
+  const toastTopsRef = useRef(new Map());
+  const glideToasts = useCallback(() => {
+    const host = hostRef.current;
+    if (!host) { toastTopsRef.current = new Map(); return; }
+    const hostTop = host.getBoundingClientRect().top;
+    const reduce = prefersReducedMotion();
+    const next = new Map();
+    host.querySelectorAll('[data-toast-id]').forEach((el) => {
+      // offsetTop ignores the toast's own enter / exit `translate`.
+      const top = hostTop + el.offsetTop;
+      const id = el.dataset.toastId;
+      next.set(id, top);
+      const prev = toastTopsRef.current.get(id);
+      if (prev == null || reduce || typeof el.animate !== 'function') return;
+      // A glide still running hands over from where the toast is drawn now.
+      let shown = 0;
+      el.getAnimations?.().forEach((anim) => {
+        if (anim.id !== 'toast-glide') return;
+        try { shown = new DOMMatrixReadOnly(getComputedStyle(el).transform).m42 || 0; } catch { shown = 0; }
+        anim.cancel();
+      });
+      const delta = prev + shown - top;
+      if (Math.abs(delta) < 0.5) return;
+      const anim = el.animate(
+        [{ transform: `translateY(${delta}px)` }, { transform: 'none' }],
+        { duration: MOTION_MS.toast, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
+      );
+      anim.id = 'toast-glide';
+    });
+    toastTopsRef.current = next;
+  }, []);
+  // After the placement above, so a lifted stack glides too.
+  useLayoutEffect(() => { glideToasts(); }, [toasts, glideToasts]);
+  useEffect(() => {
+    if (typeof MutationObserver === 'undefined') return undefined;
+    const observer = new MutationObserver(() => glideToasts());
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-undo-toast-open'] });
+    return () => observer.disconnect();
+  }, [glideToasts]);
 
   if (!toasts.length) return null;
   const store = storeRef.current;

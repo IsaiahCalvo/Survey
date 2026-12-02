@@ -37,7 +37,8 @@ import Icon from '../../Icons';
 // secondary metadata. Phase 27's HEADING / SECONDARY constants are folded into
 // HEADING_BY_CODE / SECONDARY_BY_CODE to avoid two parallel sources of truth.
 
-import { useState, useSyncExternalStore } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
+import useBannerGlide from '../../hooks/useBannerGlide.js';
 import { getChromeInsets, chromeInsetVars, subscribeChromeInsets } from '../../utils/chromeInsets.js';
 import './StorageFailureBanner.css';
 
@@ -316,6 +317,9 @@ export function StorageFailureBanner({
   onReview,
 }) {
   const chromeInsets = useSyncExternalStore(subscribeChromeInsets, getChromeInsets, getChromeInsets);
+  // Glides to a new top edge instead of jumping (hooks/useBannerGlide.js).
+  const bannerRef = useRef(null);
+  useBannerGlide(bannerRef, chromeInsets.bannerTop);
   const copy = COPY[code];
   // Defensive: render nothing on unrecognized codes rather than show empty chrome.
   // UX: this branch should never trigger in practice — storageFailureDetector +
@@ -378,6 +382,7 @@ export function StorageFailureBanner({
 
   return (
     <div
+      ref={bannerRef}
       className={phoneBrief ? 'storage-banner storage-banner--brief' : 'storage-banner'}
       data-code={code}
       // The side rails' widths (left / right edge) and the top bar's bottom

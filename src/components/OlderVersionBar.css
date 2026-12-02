@@ -50,3 +50,11 @@
   }
   .older-version-bar__action { height: 32px; }
 }
+
+/* Slides down into place as it comes, and glides to a new top edge rather
+   than jumping (hooks/useBannerGlide.js), like the storage notice. */
+@media (prefers-reduced-motion: no-preference) {
+  .older-version-bar {
+    animation: sv-toast-in-down var(--motion-panel, 200ms) var(--ease-out, cubic-bezier(0.33, 1, 0.68, 1));
+  }
+}

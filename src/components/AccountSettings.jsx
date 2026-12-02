@@ -61,6 +61,7 @@ import { readUsageStatsOff, writeUsageStatsOff } from '../utils/surveyAnalytics'
 import { IMPROVE_SURVEY_POLICY_VERSION } from '../legal/legalVersions';
 import { useTooltip } from './Tooltip';
 import ButtonGroup from './ButtonGroup.jsx';
+import Expander from './Expander.jsx';
 import { SURVEY_SUPPORT_EMAIL } from '../services/supportContact.js';
 import { profileNameParts } from './profileNameParts.js';
 
@@ -86,6 +87,10 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
   const [exportProgress, setExportProgress] = useState(null); // null, or { done, total }
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  // What the error / saved notes last said, so a note folding shut keeps its words.
+  const lastNoteRef = useRef({ error: '', message: '' });
+  if (error) lastNoteRef.current.error = error;
+  if (message) lastNoteRef.current.message = message;
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState('general');
   // Read once per open, like every flag: a /flags change shows on reload.
@@ -666,8 +671,15 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
 
           {/* Content */}
           <div className="account-settings-content">
-            {error && <div className="account-error">{error}</div>}
-            {message && <div className="account-message">{message}</div>}
+            {/* The notes fold open and shut (Expander, --motion-collapse)
+                rather than pushing the section down in one frame; the last
+                words stay while one folds shut. */}
+            <Expander open={Boolean(error)}>
+              <div className="account-error">{error || lastNoteRef.current.error}</div>
+            </Expander>
+            <Expander open={Boolean(message)}>
+              <div className="account-message">{message || lastNoteRef.current.message}</div>
+            </Expander>
 
             {activeTab === 'general' && (
               <>
