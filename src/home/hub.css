@@ -2669,7 +2669,7 @@
   .survey-hub .projects-mobile-file-name-tail {
     min-width: 0;
     flex: 0 0 auto;
-    max-width: 82%;
+    max-width: calc(100% - 1.5em);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: pre;
