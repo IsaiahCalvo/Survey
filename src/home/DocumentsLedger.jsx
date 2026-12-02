@@ -41,7 +41,7 @@ import MenuRows from '../components/MenuRows.jsx';
 import DialogCard from '../components/DialogCard.jsx';
 import NewDocumentDialog from './NewDocumentDialog.jsx';
 import PaperTemplatesDialog, { createNotebookPaperFile } from './PaperTemplatesDialog.jsx';
-import sampleFloorPlanUrl from '../assets/sample-floor-plan.pdf?url';
+import { useSampleDrawing } from './useSampleDrawing.js';
 import useFileDropZone from '../hooks/useFileDropZone';
 import FileDropOverlay from '../components/FileDropOverlay';
 import { showToast } from '../utils/toast';
@@ -520,24 +520,8 @@ export default function DocumentsLedger({
     },
     onDropFiles: (files) => onDropFiles?.(files, { projectId: null }),
   });
-  // An empty Home offers a made-up floor plan (scripts/make-sample-drawing.mjs)
-  // so a new person can try markup before finding a PDF of their own. It goes
-  // through the same upload as a dropped file and opens straight away.
-  const [sampleBusy, setSampleBusy] = useState(false);
-  const trySample = useCallback(async () => {
-    if (sampleBusy || !onDropFiles) return;
-    setSampleBusy(true);
-    try {
-      const response = await fetch(sampleFloorPlanUrl);
-      if (!response.ok) throw new Error(`sample drawing: HTTP ${response.status}`);
-      const file = new File([await response.blob()], 'Sample floor plan.pdf', { type: 'application/pdf' });
-      await onDropFiles([file], { projectId: null, open: true, sample: true });
-    } catch (error) {
-      console.error('[DocumentsLedger] sample drawing failed', error);
-    } finally {
-      setSampleBusy(false);
-    }
-  }, [onDropFiles, sampleBusy]);
+  // An empty Home offers a made-up floor plan (useSampleDrawing.js).
+  const { sampleBusy, trySample } = useSampleDrawing(onDropFiles, 'DocumentsLedger');
   const sampleAction = onDropFiles
     ? { secondaryLabel: sampleBusy ? 'Opening sample…' : 'Try a sample drawing', onSecondary: trySample }
     : {};

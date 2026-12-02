@@ -219,7 +219,7 @@ export const EmptyState = ({ icon, line, description, actionLabel, actionIcon = 
     )}
     {actionLabel ? (
       <button className="btn primary" type="button" onClick={() => onAction && onAction()}>
-        <Icon name={actionIcon} size={12} />{actionLabel}
+        {actionIcon ? <Icon name={actionIcon} size={12} /> : null}{actionLabel}
       </button>
     ) : null}
     {secondaryLabel && (
