@@ -84,6 +84,9 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
   let said = '';
   let timer = null;
   let ending = null;
+  // Bumped on every hang-up. A tool call that was still waiting for the
+  // person's words when the call ended must not edit anything (#1923).
+  let callNo = 0;
 
   const setState = (next) => {
     if (state === next) return;
@@ -110,8 +113,9 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
     if (link?.channel?.readyState === 'open') link.channel.send(JSON.stringify(event));
   };
 
-  const runCalls = async (calls) => {
+  const runCalls = async (calls, turnCall) => {
     for (const c of calls) {
+      if (turnCall !== callNo) return;
       const args = parseArgs(c.arguments);
       const result = args
         ? await toolbox.run(c.name, args)
@@ -162,8 +166,11 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
         if (calls.length && response.status !== 'cancelled') {
           // The model can answer before the person's words are written
           // down: wait a moment for them, so the add rule reads this turn.
+          const turnCall = callNo;
           await waitForWords();
-          await runCalls(calls);
+          // Hung up while waiting: drop the calls, nothing has run yet.
+          if (turnCall !== callNo || state !== 'on') break;
+          await runCalls(calls, turnCall);
           break;
         }
         // The answer in words: one chat entry for what was said and done.
@@ -232,6 +239,8 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
     /** Hangs up and settles the session on the server. Safe to call again. */
     stop() {
       if (ending) return ending;
+      callNo += 1;
+      heardNow();
       ending = (async () => {
         if (timer) clearTimer(timer);
         timer = null;
