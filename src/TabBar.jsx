@@ -43,7 +43,7 @@ import Icon from './Icons';
 import { useTooltip } from './components/Tooltip';
 import DismissBarrier from './components/DismissBarrier';
 import { canRenameTab } from './tabs/tabStrip.js';
-import { playTabFlip, snapshotTabs } from './tabs/tabStripFlip.js';
+import { cancelTabFlip, playTabFlip, snapshotTabs } from './tabs/tabStripFlip.js';
 import './TabBar.css';
 import { dragGlide } from './reorder/dragMotion.js';
 import useDropSettle from './reorder/useDropSettle.js';
@@ -709,6 +709,9 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
   return (
     <div
       style={{
+        // The frame a closed tab's exit copy lies in (tabs/tabStripFlip.js),
+        // outside the scroller so it never adds to the scroll width.
+        position: 'relative',
         display: 'flex',
         background: TAB_BAR_BG,
         borderBottom: `1px solid ${TAB_BORDER}`,
@@ -740,6 +743,8 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
           minWidth: 0,
           overflowX: 'auto',
           overflowY: 'hidden',
+          // No scroll bar on any system (TabBar.css): it covered the names.
+          scrollbarWidth: 'none',
         }}
       >
         <div
@@ -767,6 +772,8 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
             collisionDetection={closestCenter}
             modifiers={tabModifiers}
             autoScroll={CALM_STRIP_AUTO_SCROLL}
+            // A tab picked up mid-glide follows the pointer at once.
+            onDragStart={() => cancelTabFlip(scrollerRef.current)}
             onDragEnd={handleTabDragEnd}
           >
             <SortableContext items={pdfTabs.map((tab) => tab.id)} strategy={horizontalListSortingStrategy}>

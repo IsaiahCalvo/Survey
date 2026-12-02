@@ -142,12 +142,13 @@ export default function ToastHost() {
   }, [toasts]);
 
   // The toasts that stay glide to their new places (owner 2026-12-02: nothing
-  // is shoved): when one comes or goes, or the stack is lifted over the Undo
-  // toast, each is drawn from where it was and eases there by FLIP (a
+  // is shoved): when one comes or goes, or the stack moves (below), each is
+  // drawn from where it was and eases there by FLIP (a
   // transform, over --motion-toast). It used to animate the stack's `bottom`
   // and let the toasts jump.
   const toastTopsRef = useRef(new Map());
-  const glideToasts = useCallback(() => {
+  // animate = false only takes the toasts' places (after a window resize).
+  const glideToasts = useCallback((animate = true) => {
     const host = hostRef.current;
     if (!host) { toastTopsRef.current = new Map(); return; }
     const hostTop = host.getBoundingClientRect().top;
@@ -159,7 +160,7 @@ export default function ToastHost() {
       const id = el.dataset.toastId;
       next.set(id, top);
       const prev = toastTopsRef.current.get(id);
-      if (prev == null || reduce || typeof el.animate !== 'function') return;
+      if (!animate || prev == null || reduce || typeof el.animate !== 'function') return;
       // A glide still running hands over from where the toast is drawn now.
       let shown = 0;
       el.getAnimations?.().forEach((anim) => {
@@ -179,12 +180,41 @@ export default function ToastHost() {
   }, []);
   // After the placement above, so a lifted stack glides too.
   useLayoutEffect(() => { glideToasts(); }, [toasts, glideToasts]);
+  // The stack can also move with no toast coming or going (the Undo toast or
+  // the Survey panel's footer lifting it, the bottom document bar): while
+  // toasts are up, a frame that finds the stack moved (both edges shifted
+  // alike) glides them there. A window resize only takes the new places, so
+  // the next toast never flies in from where the old window had them.
+  const hasToasts = toasts.length > 0;
   useEffect(() => {
-    if (typeof MutationObserver === 'undefined') return undefined;
-    const observer = new MutationObserver(() => glideToasts());
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-undo-toast-open'] });
-    return () => observer.disconnect();
-  }, [glideToasts]);
+    if (!hasToasts || typeof window.requestAnimationFrame !== 'function') return undefined;
+    let frame = 0;
+    let last = null;
+    let resized = false;
+    const edges = () => {
+      const rect = hostRef.current?.getBoundingClientRect();
+      return rect ? { top: rect.top, bottom: rect.bottom } : null;
+    };
+    const tick = () => {
+      const now = edges();
+      if (resized) {
+        resized = false;
+        glideToasts(false);
+      } else if (now && last) {
+        const moved = now.top - last.top;
+        if (Math.abs(moved) >= 0.5 && Math.abs(moved - (now.bottom - last.bottom)) < 0.5) glideToasts(true);
+      }
+      last = now;
+      frame = window.requestAnimationFrame(tick);
+    };
+    const onResize = () => { resized = true; };
+    window.addEventListener('resize', onResize);
+    frame = window.requestAnimationFrame(tick);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [hasToasts, glideToasts]);
 
   if (!toasts.length) return null;
   const store = storeRef.current;
