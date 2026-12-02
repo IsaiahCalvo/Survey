@@ -86,3 +86,43 @@ test('#1845: ProjectsFolderTree passes sibling names and hub.css avoids clamping
   assert.doesNotMatch(tailRule[0], /max-width:\s*82%/, '82% cap truncates C01 Video System Diagram.pdf at 390px');
   assert.match(tailRule[0], /max-width:\s*calc\(100%\s*-\s*1\.5em\)/);
 });
+
+test('#1845: mobile Documents list renders middle-truncation head/tail spans with sibling names and CSS', () => {
+  const docs = read('src/home/DocumentsLedger.jsx');
+  assert.match(docs, /import \{ splitFileNameMiddle \} from '\.\/fileNameDisplay\.js';/);
+  assert.match(docs, /splitFileNameMiddle\(d\.name,\s*allDocNames\)/);
+  assert.match(docs, /className="mobile-card-title mobile-doc-file-name"/);
+  assert.match(docs, /className="mobile-doc-file-name-head"/);
+  assert.match(docs, /className="mobile-doc-file-name-tail"/);
+
+  const css = read('src/home/hub.css');
+  assert.match(css, /\.survey-hub \.mobile-doc-file-name\s*\{[\s\S]*?display:\s*flex;/);
+  assert.match(css, /\.survey-hub \.mobile-doc-file-name-head\s*\{[\s\S]*?flex:\s*0 1 auto;[\s\S]*?text-overflow:\s*ellipsis;/);
+  const docTailRule = css.match(/\.survey-hub \.mobile-doc-file-name-tail\s*\{[^}]*\}/);
+  assert.ok(docTailRule, 'expected .mobile-doc-file-name-tail rule in hub.css');
+  assert.match(docTailRule[0], /flex:\s*0 0 auto;/);
+  assert.match(docTailRule[0], /white-space:\s*pre;/);
+  assert.match(docTailRule[0], /max-width:\s*calc\(100%\s*-\s*1\.5em\)/);
+
+  // Verify the exact Alpine + Camden set from Codex's PR #1937 check keeps every
+  // sheet suffix distinct when passed as sibling names.
+  const docsList = [
+    'Pass254 Alpine Learning export QA - A01 Cover Page.pdf',
+    'Pass254 Alpine Learning export QA - A02 Legend.pdf',
+    'Pass254 Alpine Learning export QA - A03 Drawing List.pdf',
+    'Camden E-101 First Floor.pdf',
+    'Camden E-102 Second Floor.pdf',
+    'Camden T-201 Riser.pdf',
+  ];
+  const alpineTails = docsList.slice(0, 3).map((name) => {
+    const { head, tail } = splitFileNameMiddle(name, docsList);
+    assert.equal(head + tail, name);
+    assert.equal(head, 'Pass254 Alpine Learning export QA');
+    return tail;
+  });
+  assert.deepEqual(alpineTails, [
+    ' - A01 Cover Page.pdf',
+    ' - A02 Legend.pdf',
+    ' - A03 Drawing List.pdf',
+  ]);
+});

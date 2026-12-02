@@ -15,6 +15,7 @@ import { useTooltip } from '../components/Tooltip';
 import { createPortal } from 'react-dom';
 import { HubShell, Icon, Avatar, PdfThumb, Search, EmptyState } from './HubShell';
 import { countLabel } from './countLabel.js';
+import { splitFileNameMiddle } from './fileNameDisplay.js';
 import { presenceInitials } from '../components/presenceIdentity.js';
 import SectionIconButton, { SelectModeButtons } from '../components/SectionIconButton.jsx';
 import SwipeActionsRow, { buildSwipeActions } from '../components/SwipeActionsRow.jsx';
@@ -462,6 +463,7 @@ export default function DocumentsLedger({
   useEffect(() => {
     if (tagFilter && !tagRows.some((row) => row.tag.toLowerCase() === tagFilter.toLowerCase())) setTagFilter(null);
   }, [tagFilter, tagRows]);
+  const allDocNames = useMemo(() => mapped.map((d) => d.name), [mapped]);
   const statusOrder = useMemo(() => new Map(REVIEW_STATUSES.map((st, i) => [st.id, i])), []);
   const registerSortHelpers = {
     infoOf: (d) => infoById.get(d.id) || { number: '' },
@@ -1222,6 +1224,7 @@ export default function DocumentsLedger({
   };
   const renderMobileCard = (d) => {
     const isChecked = selDocs.has(d.id);
+    const nameParts = splitFileNameMiddle(d.name, allDocNames);
     return (
       <SwipeActionsRow key={`mobile-${d.id}`} label={d.name} disabled={docSelectMode} actions={documentSwipeActions(d)} className="mobile-doc-swipe">
       <div
@@ -1241,7 +1244,10 @@ export default function DocumentsLedger({
           {docSelectMode ? renderMobileCheck(d) : renderMobileMore(d)}
         </div>
         <div style={{ minWidth: 0 }}>
-          <div className="mobile-card-title">{d.name}</div>
+          <div className="mobile-card-title mobile-doc-file-name">
+            <span className="mobile-doc-file-name-head">{nameParts.head}</span>
+            {nameParts.tail ? <span className="mobile-doc-file-name-tail">{nameParts.tail}</span> : null}
+          </div>
           {/* The title cuts long names off, so the phone shows the mark first in the meta line. */}
           <div className="mobile-card-meta">{offline.isKept(d.id) && <OfflineBadge leading />}{mobileDocMeta(d)}</div>
           {tagsReady && d.tags.length ? (
