@@ -73,6 +73,13 @@ const LEAVING_PROPS = Object.freeze({
   'data-properties-panel-docked': undefined,
 });
 
+// A box in the copy that is playing the panel's exit (MotionPresence: inert,
+// data-motion-state="closing"). The panel closed under the person (the mark
+// deleted elsewhere, the pick cleared), so a blur or a pending pause-save
+// there must not write to a mark that is no longer picked. Before the exit
+// glide the box unmounted and saved nothing; it still saves nothing.
+const inLeavingPanel = (el) => Boolean(el?.closest?.('[inert], [data-motion-state="closing"]'));
+
 const THICKNESS_TICKS = [1, 2, 3, 6, 10, 50];
 const OPACITY_TICKS = [25, 50, 75, 100];
 // Drawboard's Text section: Size slider ticks, as measured 2026-11-10.
@@ -97,6 +104,7 @@ function NumberBox({ label, value, placeholder, disabled, onCommit, step = 1 }) 
   }, [value]);
   const commit = () => {
     editingRef.current = false;
+    if (inLeavingPanel(ref.current)) return;
     const typed = parseTyped(ref.current?.value);
     if (typed == null) {
       if (ref.current) ref.current.value = value ?? '';
@@ -153,6 +161,7 @@ function SubjectBox({ value, mixed, placeholder, disabled, onCommit }) {
   const commit = () => {
     if (!editingRef.current) return;
     editingRef.current = false;
+    if (inLeavingPanel(ref.current)) return;
     const typed = ref.current?.value ?? '';
     // A mixed pick left blank keeps each mark's own subject.
     if (mixed && !typed.trim()) return;
@@ -215,6 +224,7 @@ function NoteBox({ value, mixed, disabled, onCommit }) {
   const save = () => {
     clearTimeout(timerRef.current);
     timerRef.current = null;
+    if (inLeavingPanel(ref.current)) { editingRef.current = false; return; }
     const typed = ref.current?.value ?? '';
     // A mixed pick left blank keeps each mark's own note.
     if (mixed && !typed.trim()) return;
