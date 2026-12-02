@@ -283,6 +283,7 @@ const PDFSidebar = React.forwardRef(({
   // to open one mark (go to it and pick it).
   markupListEnabled = false,
   annotationsByPage = null,
+  pageMarksByPage = null,
   surveyMarkerCount = 0,
   onOpenMarkup = null,
   pdfDisplayName = '',
@@ -1192,7 +1193,7 @@ const PDFSidebar = React.forwardRef(({
             <div style={{ display: activeTab === 'pages' ? 'flex' : 'none', flex: 1, flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
               <PagesPanel
                 pdfDoc={pdfDoc}
-                annotationsByPage={annotationsByPage}
+                annotationsByPage={pageMarksByPage || annotationsByPage}
                 numPages={numPages}
                 pageNum={pageNum}
                 onNavigateToPage={onNavigateToPage}
