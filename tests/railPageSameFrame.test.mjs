@@ -14,5 +14,18 @@ test('the occluder observer measures at once, not next frame', () => {
 });
 
 test('a measure taken at once applies the side room and re-fits in the same task', () => {
-  assert.match(src, /if \(now\) \{[\s\S]{0,600}?flushSync\(\(\) => syncSideRoom\(\)\);\s*refitForBand\(\);\s*requestCentre\(\);\s*\} else \{\s*syncSideRoom\(\);\s*requestAnimationFrame\(\(\) => \{ refitForBand\(\); requestCentre\(\); \}\);/);
+  assert.match(src, /if \(now\) \{[\s\S]{0,900}?flushSync\(\(\) => syncSideRoom\(\)\);\s*refitForBand\(\);\s*requestCentre\(\);\s*\} else \{\s*syncSideRoom\(\);\s*requestAnimationFrame\(\(\) => \{ refitForBand\(\); requestCentre\(\); \}\);/);
+});
+
+// Codex browser run (Dec 2): 390 wide, the scroll bars showed from ~480 ms
+// after a close and stayed past 1 s: the re-fit's commit landed after the
+// close's hold had run out.
+test('the viewer keeps its scroll bars hidden for a panel-driven re-fit, however late it lands', () => {
+  // The band re-fit holds the scroll bars and marks its anchor ...
+  assert.match(src, /autoFitModeRef\.current = lastFit\.mode;\s*holdViewersForLayoutMotion\(\);\s*zoomToScaleRef\.current\?\.\(lastFit\.mode, \{ auto: true, band: true \}\);/);
+  assert.match(src, /if \(pendingAnchorRef\.current\) pendingAnchorRef\.current\.layoutMotion = true;/);
+  // ... which holds again when that commit lands, before its scroll writes.
+  assert.match(src, /if \(p\.layoutMotion\) holdViewersForLayoutMotion\(\);\s*const maxLeft = getHorizontalScrollMax\(scale\);/);
+  // A side panel's flip measured at once holds them too, before the side room moves the page.
+  assert.match(src, /if \(now\) \{[\s\S]{0,900}?holdViewersForLayoutMotion\(\);\s*flushSync\(\(\) => syncSideRoom\(\)\);/);
 });

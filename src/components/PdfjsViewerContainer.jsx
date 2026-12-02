@@ -2865,6 +2865,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           // panel starts sliding this frame, so the page must too. Waiting two
           // frames (this measure's, then the re-fit's) started the page's
           // glide ~50 ms after the panel's, a beat behind (Codex, Dec 2).
+          // The page moves now because of the panel, so its scroll bars stay
+          // hidden from here, however late the flip came (one-look off: at
+          // the slide's end, past the hold the close started).
+          holdViewersForLayoutMotion();
           flushSync(() => syncSideRoom());
           refitForBand();
           requestCentre();
@@ -2968,8 +2972,14 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // Tag the commit so the app keeps its fit mode instead of reading
       // this self-run re-fit as a manual zoom (onZoomChanged fitMode).
       autoFitModeRef.current = lastFit.mode;
+      holdViewersForLayoutMotion();
       zoomToScaleRef.current?.(lastFit.mode, { auto: true, band: true });
       if (Math.abs(scaleRef.current - s) <= 1e-4) autoFitModeRef.current = null;
+      // The new scale lays out on a later commit, which on a big set can land
+      // after the hold above has run out; its scroll writes would then show
+      // the scroll bars (Codex, Dec 2: 390 wide, from ~480 ms, past 1 s). The
+      // anchor holds again when it lands (see the anchor's layout effect).
+      if (pendingAnchorRef.current) pendingAnchorRef.current.layoutMotion = true;
     };
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(measure);
@@ -3100,6 +3110,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     pendingAnchorRef.current = null;
     const el = scrollerRef.current;
     if (!el) return;
+    // A panel's band re-fit: its scroll writes are the panel moving the page.
+    if (p.layoutMotion) holdViewersForLayoutMotion();
     const maxLeft = getHorizontalScrollMax(scale);
     const maxTop = Math.max(0, el.scrollHeight - el.clientHeight);
     el.scrollLeft = Math.min(Math.max(0, p.left), maxLeft);
