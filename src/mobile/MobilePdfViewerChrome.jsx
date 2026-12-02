@@ -2854,6 +2854,11 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // Measure button (utils/suiteToolGroups.js). Flag off: TOOL_GROUPS as is.
   const [suiteMatchOn] = useState(() => isFeatureOn('suite-match'));
   const railToolGroups = useMemo(() => arrangeToolGroups(TOOL_GROUPS, { suiteMatch: suiteMatchOn }), [suiteMatchOn]);
+  // #1956: a Viewer or Commenter can't draw (the server refuses the write), so
+  // the rail's draw tools show disabled, as the desktop bar's groups do. A
+  // Commenter keeps Page comment, the one tool here that writes a comment.
+  const railToolViewOnly = (tool) => bottomToolbarApi?.canDraw === false
+    && !(tool.id === 'pin' && bottomToolbarApi?.canWriteComments === true);
   const [moreOpen, setMoreOpen] = useState(false);
   const allMarksHidden = useMarksHidden();
   const [presenceOpen, setPresenceOpen] = useState(false);
@@ -3278,7 +3283,9 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     data-measure-tool={tool.measure ? 'menu' : undefined}
                     aria-haspopup={tool.measure ? 'menu' : undefined}
                     aria-expanded={tool.measure ? !!measureMenuRect : undefined}
+                    disabled={railToolViewOnly(tool)}
                     onClick={(e) => {
+                      if (railToolViewOnly(tool)) return;
                       if (tool.measure) {
                         const r = e.currentTarget.getBoundingClientRect();
                         setMeasureMenuRect((open) => (open ? null : { left: r.right + 6, top: r.top }));
@@ -3294,11 +3301,11 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     icon={tool.icon}
                     glyph={SUBTOOL_GLYPH}
                     label={tool.label}
-                    disabled={tool.disabled}
+                    disabled={tool.disabled || railToolViewOnly(tool)}
                     data-morph-icon={tool.icon}
                     data-tool-switch="true"
                     onClick={() => {
-                      if (tool.disabled) return;
+                      if (tool.disabled || railToolViewOnly(tool)) return;
                       if (tool.toggle) { toggleRuler(); return; }
                       if (tool.picker === 'signature') { if (stampPickerOpen) setStampPickerOpen(false); setSignatureCardOpen(!signatureCardOpen); return; }
                       if (signatureCardOpen) setSignatureCardOpen(false);
