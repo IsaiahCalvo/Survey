@@ -373,6 +373,7 @@ export default function SurveyHub({
             onArchiveTemplates={onArchiveTemplates}
             onReloadTemplates={onReloadTemplates}
             onShare={shareTemplate}
+            onDropFiles={onDropFiles}
             getChecklistItemUsageCount={getChecklistItemUsageCount}
           />
         )

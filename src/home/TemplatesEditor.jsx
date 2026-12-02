@@ -53,6 +53,9 @@ import { hoverOnly, useTooltip, withOwnHandlers } from '../components/Tooltip';
 import { createPortal, flushSync } from 'react-dom';
 import { reloadTemplatesAfterPendingSave, templateSaveErrorText } from './templatePersistence.js';
 import { useTemplatesNeedPro, useTemplatesPlanLocked } from './useTemplatesNeedPro.js';
+import { useSampleDrawing } from './useSampleDrawing.js';
+import { startProCheckout } from '../hooks/useProLock.js';
+import { PRO_LOCK_FLAG, proLockPrompt } from '../utils/proLock.js';
 import useMobileEdgeSwipeBack from './useMobileEdgeSwipeBack';
 import useModalFocusTrap from './useModalFocusTrap';
 import {
@@ -875,6 +878,7 @@ export default function TemplatesEditor({
      path), preserving pre-KAL-44 behavior for any caller that hasn't wired
      it up yet. */
   getChecklistItemUsageCount = null,
+  onDropFiles = null,
 }) {
   const tip = useTooltip();
   const smartFillBeta = isSmartFillBetaEnabled();
@@ -925,6 +929,7 @@ export default function TemplatesEditor({
   // instead of making a copy that vanishes on reload (KAL-755).
   const templatesNeedPro = useTemplatesNeedPro();
   const templatesPlanLocked = useTemplatesPlanLocked();
+  const { sampleBusy, trySample } = useSampleDrawing(onDropFiles, 'TemplatesEditor');
   const dispatchTemplatesSave = useCallback((payload) => {
     const run = () => Promise.resolve(onSaveTemplates(payload));
     const p = saveChainRef.current.then(run, run);
@@ -1665,6 +1670,31 @@ export default function TemplatesEditor({
 
   // A request from the survey panel can arrive before this render's
   // createTemplate exists, so the request effect reads the newest one here.
+  // #1971: on Free a template can't be kept (Templates are Pro), so the empty
+  // screen doesn't offer New template, which only toasted. It says so, offers
+  // Upgrade where paid plans are on (never a price on the phone apps), and
+  // the one first-day path Free has: a sample drawing to mark up.
+  const freeTemplatesPrompt = templatesPlanLocked ? proLockPrompt('templates') : null;
+  const showUpgrade = Boolean(freeTemplatesPrompt?.showUpgrade && isFeatureOn(PRO_LOCK_FLAG));
+  const templatesEmptyState = freeTemplatesPrompt ? (
+    <EmptyState
+      icon="template"
+      line={freeTemplatesPrompt.showUpgrade ? 'Templates are part of Pro' : freeTemplatesPrompt.message}
+      description="A survey starts from a template. On Free you can still mark up drawings."
+      actionLabel={showUpgrade ? freeTemplatesPrompt.upgradeLabel : undefined}
+      actionIcon={null}
+      onAction={showUpgrade ? startProCheckout : undefined}
+      {...(onDropFiles ? { secondaryLabel: sampleBusy ? 'Opening sample…' : 'Try a sample drawing', onSecondary: trySample } : {})}
+    />
+  ) : (
+    <EmptyState
+      icon="template"
+      line="No templates yet"
+      description="Create a template to define your survey structure."
+      actionLabel="New template"
+      onAction={createTemplate}
+    />
+  );
   const createTemplateRef = useRef(null);
   createTemplateRef.current = createTemplate;
 
@@ -2812,13 +2842,7 @@ export default function TemplatesEditor({
               /* `tpl` is only null when there are zero templates (selection
                  falls back to the first visible/rich template otherwise). */
               <div style={{ flex: 1, display: 'grid', placeItems: 'center' }}>
-                <EmptyState
-                  icon="template"
-                  line="No templates yet"
-                  description="Create a template to define your survey structure."
-                  actionLabel="New template"
-                  onAction={createTemplate}
-                />
+                {templatesEmptyState}
               </div>
             ) : (
             <>
@@ -3491,13 +3515,7 @@ export default function TemplatesEditor({
                    card: the user has templates and needs to fix the search. */
                 <div className="meta" style={{ padding: '24px 16px', fontSize: 12 }}>No templates match your search.</div>
               ) : visibleTemplates.length === 0 ? (
-                <EmptyState
-                  icon="template"
-                  line="No templates yet"
-                  description="Create a template to define your survey structure."
-                  actionLabel="New template"
-                  onAction={createTemplate}
-                />
+                templatesEmptyState
               ) : (
                 <>
                   <SortableRearrangeList ids={visibleTemplates.map((t) => t.id)} onReorder={reorderTemplates}>
@@ -4121,13 +4139,7 @@ export default function TemplatesEditor({
               ) : null}
             </div>
           ) : (
-            <EmptyState
-              icon="template"
-              line="No templates yet"
-              description="Create a template to define your survey structure."
-              actionLabel="New template"
-              onAction={createTemplate}
-            />
+            templatesEmptyState
           )}
         </div>
         </div>

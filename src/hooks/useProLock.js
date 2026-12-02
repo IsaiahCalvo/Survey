@@ -10,7 +10,7 @@ import { isFeatureOn } from '../featureFlags.js';
 import { showToast } from '../utils/toast.js';
 
 // Same checkout as the Pro card's button in Settings (StripeCheckout).
-function startProCheckout() {
+export function startProCheckout() {
   // Claim the tab inside the click; one opened after the await is blocked.
   const tab = openDeferredExternalDestination();
   supabase.functions.invoke('create-checkout-session', {
