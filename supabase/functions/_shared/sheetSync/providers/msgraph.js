@@ -418,7 +418,7 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
   // `deadline`: stop between batches once past it (see WRITE_BUDGET_MS).
   // `allow`: statuses that answer null instead of failing the batch.
   // `refused`: what an allowed failure answers instead of null.
-  async function workbookBatch(fileId, ops, { parallel = false, size = BATCH_SIZE, deadline = null, allow = [], refused = null } = {}) {
+  async function workbookBatch(fileId, ops, { parallel = false, size = BATCH_SIZE, deadline = null, allow = [], refused = null, retrySession = true } = {}) {
     const bodies = [];
     for (let i = 0; i < ops.length; i += size) {
       if (deadline != null && i > 0 && now() > deadline) {
@@ -445,7 +445,12 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
         if (!failed) { sessions.set(fileId, { id, at: now() }); bodies.push(...answers.map((a) => (Number(a.status) < 300 ? a.body ?? null : refused))); break; }
         const headers = { get: (k) => failed.headers?.[k] ?? failed.headers?.[String(k).toLowerCase()] ?? failed.headers?.[String(k).replace(/^\w/, (c) => c.toUpperCase())] ?? null };
         const error = graphError(Number(failed.status), failed.body, headers, 'batch');
-        if (attempt === 0 && isSessionGone(error)) { sessions.delete(fileId); continue; }
+        const anySucceeded = answers.some((a) => Number(a.status) < 300);
+        if (isSessionGone(error)) sessions.delete(fileId);
+        // Never replay a batch chunk after partial progress or when session
+        // retry is disabled (e.g. positional row deletes): replaying deletes
+        // by row number removes shifted rows (#2011).
+        if (attempt === 0 && isSessionGone(error) && retrySession && failed.id != null && !anySucceeded) continue;
         // In order, every op before the failed one went through.
         if (!parallel && failed.id != null) error.done = i + Number(failed.id) - 1;
         throw error;
@@ -890,7 +895,7 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
       const ops = runs.map(({ sheetId, from, to }) => ({ method: 'POST', path: `${sheetPath(sheetId)}/range(address='${from + 1}:${to + 1}')/delete`, body: { shift: 'Up' } }));
       let done = 0;
       if (ops.length > 2) {
-        try { await workbookBatch(fileId, ops, { deadline: now() + WRITE_BUDGET_MS }); return; } catch (err) {
+        try { await workbookBatch(fileId, ops, { deadline: now() + WRITE_BUDGET_MS, retrySession: false }); return; } catch (err) {
           // A PivotTable beside the list stopped one: the rest go one by one.
           if (!isShiftBlocked(err) || err.done == null) throw err;
           done = err.done;

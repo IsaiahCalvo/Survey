@@ -339,7 +339,7 @@ function useSheetSync({ documentId, template, markers, enabled }) {
     if (res?.error) { apply(res); return null; }
     return res;
   }, [apply]);
-  const choose = useCallback((markerId, choice) => run('choose', async () => apply(await sheetSyncCall('choose', { ...ids, markerId, choice }))), [apply, ids, run]);
+  const choose = useCallback((markerId, choice, fields) => run('choose', async () => apply(await sheetSyncCall('choose', { ...ids, markerId, choice, ...(Array.isArray(fields) ? { fields } : {}) }))), [apply, ids, run]);
   const putBackTab = useCallback((scopeId) => run('choose', async () => apply(await sheetSyncCall('choose', { ...ids, scopeId, choice: 'putBackTab' }))), [apply, ids, run]);
   const chooseForLink = useCallback((choice) => run('choose', async () => apply(await sheetSyncCall('choose', { ...ids, choice }))), [apply, ids, run]);
   const unlink = useCallback(() => run('unlink', async () => apply(await sheetSyncCall('unlink', ids))), [apply, ids, run]);
@@ -955,8 +955,8 @@ export default function SheetSyncButton({ className, phone = false, documentId, 
                 ))}
                 {canEdit && (
                   <div className="sheet-sync-row">
-                    <button type="button" className="sheet-sync-btn" disabled={Boolean(busy)} onClick={() => sync.choose(c.markerId, 'app')}>Keep mine</button>
-                    <button type="button" className="sheet-sync-btn" disabled={Boolean(busy)} onClick={() => sync.choose(c.markerId, 'sheet')}>Use sheet’s</button>
+                    <button type="button" className="sheet-sync-btn" disabled={Boolean(busy)} onClick={() => sync.choose(c.markerId, 'app', c.fields.map(({ key, app, sheet }) => ({ key, app, sheet })))}>Keep mine</button>
+                    <button type="button" className="sheet-sync-btn" disabled={Boolean(busy)} onClick={() => sync.choose(c.markerId, 'sheet', c.fields.map(({ key, app, sheet }) => ({ key, app, sheet })))}>Use sheet’s</button>
                   </div>
                 )}
               </div>

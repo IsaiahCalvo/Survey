@@ -250,8 +250,12 @@ export async function putMovedRowIdsRight({ provider, fileId, grid, idWrites }) 
       const target = afterAt.get(w.rowIdFor);
       after.forEach((r, i) => {
         if (i <= headAfter || i === target || String(r?.[idAfter] ?? '').trim() !== token) return;
-        const was = beforeAt.get(String(r?.[itemAfter] ?? '').trim());
+        const itemName = String(r?.[itemAfter] ?? '').trim();
+        const was = beforeAt.get(itemName);
         if (was > 0) restores.set(i, { sheetId, title, row: i, col: idAfter, value: before[was]?.[idBefore] ?? '' });
+        else if (was === -1 && before.every((br, bi) => bi <= headBefore || String(br?.[itemBefore] ?? '').trim() !== itemName || !String(br?.[idBefore] ?? '').trim())) {
+          restores.set(i, { sheetId, title, row: i, col: idAfter, value: '' });
+        }
       });
       if (target > 0 && String(after[target]?.[idAfter] ?? '').trim() !== token) {
         places.set(target, { sheetId, title, row: target, col: idAfter, value: w.value });
@@ -270,7 +274,7 @@ export async function putMovedRowIdsRight({ provider, fileId, grid, idWrites }) 
  * (optional, read after saveMarkers): the writes to keep watching, saved on
  * the link as state.pulls.
  */
-export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, signing, force = false, now = new Date(), newMarkerId, fillBy = '', clashes: clashesOf = null, pulls: pullsOf = null, hold = false }) {
+export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, signing, force = false, now = new Date(), newMarkerId, fillBy = '', clashes: clashesOf = null, pulls: pullsOf = null, hold = false, onTabsAdded = null }) {
   assertProvider(provider);
   const layout = link.layout;
   const version = await provider.getVersion(link.file_id);
@@ -288,7 +292,8 @@ export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, 
   // A notice past its time (engine NOTICE_MS) is only dropped by a planned
   // round, so a quiet link runs one to clear it from the panel.
   const noticeDue = (Array.isArray(state.notices) ? state.notices : []).some((n) => now.getTime() - Number(n?.t) >= NOTICE_MS);
-  if (!force && !noticeDue && !Object.keys(clashes).length && !pendingChoices && !newScopes.length && version && version === link.remote_version && appHash === link.app_hash) {
+  const mergeCheckPending = Boolean(state.mergeCheckPending || state.fileBehind);
+  if (!force && !noticeDue && !mergeCheckPending && !Object.keys(clashes).length && !pendingChoices && !newScopes.length && version && version === link.remote_version && appHash === link.app_hash) {
     return { status: 'idle' };
   }
 
@@ -302,12 +307,39 @@ export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, 
   // Only the synced tabs, unless one has to be added (then every title counts).
   let grid = await provider.readGrid(link.file_id, newScopes.length ? {} : { sheetIds: Object.values(state.sheetIds || {}) });
   if (newScopes.length) {
+    // Reuse an empty tab Survey already set up for this scope before an earlier
+    // failure (e.g., 401/crash before persisting sheetIds), instead of making
+    // a duplicate "(2)" tab (#2015).
+    const linkedSheetIds = new Set(Object.values(state.sheetIds || {}).map(String));
+    const reused = {};
+    const toCreate = [];
+    for (const scope of newScopes) {
+      const wantHeaders = scope.columns.map((c) => c.header);
+      const match = grid.sheets.find((sh) => !linkedSheetIds.has(String(sh.sheetId))
+        && String(sh.title || '').toLowerCase() === String(scope.title || '').toLowerCase()
+        && Array.isArray(sh.rows) && sh.rows.length === 1
+        && sh.rows[0].length === wantHeaders.length
+        && wantHeaders.every((h, idx) => sameCell(sh.rows[0][idx], h)));
+      if (match) {
+        reused[scope.scopeId] = String(match.sheetId);
+        linkedSheetIds.add(String(match.sheetId));
+      } else {
+        toCreate.push(scope);
+      }
+    }
     // Categories added to the template since the file was made (or a tab put
     // back) get a tab, named apart from the tabs already there: a clash makes
     // the provider refuse the whole call, round after round.
-    const named = namedApart(newScopes, grid.sheets.map((s) => s.title));
-    const added = await provider.addTabs(link.file_id, named, layout).catch(protectedOnRefusal);
-    state.sheetIds = { ...(state.sheetIds || {}), ...added };
+    const named = toCreate.length ? namedApart(toCreate, grid.sheets.map((s) => s.title)) : [];
+    const added = named.length ? await provider.addTabs(link.file_id, named, layout).catch(protectedOnRefusal) : {};
+    const mergedSheetIds = { ...(state.sheetIds || {}), ...reused, ...added };
+    state.sheetIds = mergedSheetIds;
+    // Save newly linked tab IDs immediately before writing rows so a failure
+    // during row writes retries into the same tab (#2015).
+    if (Object.keys(reused).length || Object.keys(added).length) {
+      link.state = { ...(link.state || {}), sheetIds: { ...mergedSheetIds } };
+      if (typeof onTabsAdded === 'function') await onTabsAdded(mergedSheetIds);
+    }
     for (const scope of named) {
       if (added[scope.scopeId] == null) continue;
       grid.sheets.push({ sheetId: String(added[scope.scopeId]), title: scope.title, rows: [scope.columns.map((c) => c.header)] });
@@ -343,20 +375,43 @@ export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, 
     // Excel 11-15: a merge reached the file ~100 s later), so a blank the file
     // still shows filled waits, round to round, until the file has it, for
     // up to FILE_WAIT_MS (then it is taken as it reads).
-    if (plan.erasing > 0 && typeof provider.readMerges === 'function' && !mergesAsked.has(grid)) {
+    const hasStuck = Object.keys(state.stuck || {}).length > 0;
+    const checkStuckMerges = hasStuck && (!version || version !== link.remote_version || Boolean(state.mergeCheckPending));
+    if ((plan.erasing > 0 || checkStuckMerges) && typeof provider.readMerges === 'function' && !mergesAsked.has(grid)) {
       mergesAsked.add(grid);
-      const found = await provider.readMerges(link.file_id, grid.sheets.filter((s) => !Array.isArray(s.merges))
-        .map((s) => ({ sheetId: s.sheetId, title: s.title })), plan.erased || []).catch(() => null);
-      let any = false;
-      for (const s of grid.sheets) {
-        const areas = found?.merges?.[String(s.sheetId)];
-        if (areas?.length && !Array.isArray(s.merges)) { s.merges = areas; any = true; }
+      const targets = grid.sheets.filter((s) => !Array.isArray(s.merges));
+      let mergeCheckFailed = false;
+      const found = targets.length
+        ? await provider.readMerges(link.file_id, targets.map((s) => ({ sheetId: s.sheetId, title: s.title })), plan.erased || [])
+          .catch(() => { mergeCheckFailed = true; return null; })
+        : null;
+      if (mergeCheckFailed) {
+        // Merge check failed (e.g., temporary 503): hold any blanked cells
+        // rather than erasing saved Survey values, and retry next round (#2010).
+        const wait = plan.erasing > 0
+          ? new Set((plan.erased || []).map((e) => `${e.sheetId}|${e.row}|${e.col}`))
+          : null;
+        if (wait?.size) {
+          plan = await planSheetRound({ ...planArgs, waitCells: wait });
+          plan.state.problems = [
+            { message: 'Could not check merged cells in the workbook just now, so cleared cells are waiting for the next sync.' },
+            ...(plan.state.problems || []),
+          ].slice(0, 200);
+        }
+        plan.state.mergeCheckPending = true;
+      } else if (found) {
+        let any = false;
+        for (const s of targets) {
+          const areas = found.merges?.[String(s.sheetId)] || [];
+          s.merges = areas;
+          if (areas.length || checkStuckMerges) any = true;
+        }
+        const since = Number(state.fileBehind?.since);
+        const waited = Number.isFinite(since) ? now.getTime() - since : 0;
+        const wait = found.filled?.length && waited < FILE_WAIT_MS ? new Set(found.filled) : null;
+        if (any || wait) plan = await planSheetRound({ ...planArgs, ...(wait ? { waitCells: wait } : {}) });
+        if (wait) plan.state.fileBehind = { since: Number.isFinite(since) ? since : now.getTime() };
       }
-      const since = Number(state.fileBehind?.since);
-      const waited = Number.isFinite(since) ? now.getTime() - since : 0;
-      const wait = found?.filled?.length && waited < FILE_WAIT_MS ? new Set(found.filled) : null;
-      if (any || wait) plan = await planSheetRound({ ...planArgs, ...(wait ? { waitCells: wait } : {}) });
-      if (wait) plan.state.fileBehind = { since: Number.isFinite(since) ? since : now.getTime() };
     }
     // Many filled answers blanked in the sheet at once: planned again with them
     // held, so an older copy restored from version history (or a column cleared
@@ -502,8 +557,41 @@ export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, 
     }
     if (idWrites.length) {
       await provider.writeCells(link.file_id, idWrites);
-      const now3 = await provider.readCells(link.file_id, [...idChecks, ...idWrites]);
-      if (offAt(now3) || idWrites.some((w, i) => String(now3[idChecks.length + i] ?? '').trim() !== String(w.value ?? '').trim())) {
+      // Verify the written Row IDs alongside each row's visible identity so a
+      // sort right before the Row ID write cannot bind a Row ID to the wrong
+      // item (#2012).
+      const idIdentityChecks = [];
+      const seenItemNames = new Map();
+      for (const w of idWrites) {
+        if (w.itemCol >= 0) {
+          const itemText = String(w.rowIdFor ?? '').trim();
+          idIdentityChecks.push({ sheetId: w.sheetId, title: w.title, row: w.row, col: w.itemCol, expectText: itemText });
+          const k = `${w.sheetId}|${itemText}`;
+          seenItemNames.set(k, (seenItemNames.get(k) || 0) + 1);
+        }
+      }
+      const writtenCell = new Set(dataWrites.map((dw) => `${dw.sheetId}|${dw.row}|${dw.col}`));
+      for (const w of idWrites) {
+        const k = `${w.sheetId}|${String(w.rowIdFor ?? '').trim()}`;
+        if ((seenItemNames.get(k) || 0) <= 1) continue;
+        const rowsOnSheet = grid.sheets.find((sh) => sameId(sh.sheetId, w.sheetId))?.rows || [];
+        const beforeRow = rowsOnSheet[w.row] || [];
+        const peers = idWrites.filter((other) => other !== w && sameId(other.sheetId, w.sheetId) && String(other.rowIdFor ?? '').trim() === String(w.rowIdFor ?? '').trim());
+        for (let c = 0; c < beforeRow.length; c += 1) {
+          if (c === w.col || c === w.itemCol || writtenCell.has(`${w.sheetId}|${w.row}|${c}`)) continue;
+          const text = String(beforeRow[c] ?? '').trim();
+          if (peers.some((p) => String(rowsOnSheet[p.row]?.[c] ?? '').trim() !== text)) {
+            idIdentityChecks.push({ sheetId: w.sheetId, title: w.title, row: w.row, col: c, expectText: text });
+            break;
+          }
+        }
+      }
+      const now3 = await provider.readCells(link.file_id, [...idChecks, ...idWrites, ...idIdentityChecks]);
+      const idStart = idChecks.length;
+      const identStart = idStart + idWrites.length;
+      const idMismatch = idWrites.some((w, i) => String(now3[idStart + i] ?? '').trim() !== String(w.value ?? '').trim());
+      const identMismatch = idIdentityChecks.some((c, i) => String(now3[identStart + i] ?? '').trim() !== c.expectText);
+      if (offAt(now3) || idMismatch || identMismatch) {
         await putMovedRowIdsRight({ provider, fileId: link.file_id, grid, idWrites });
         retry = true; return;
       }
@@ -516,7 +604,27 @@ export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, 
       const now4 = await provider.readCells(link.file_id, dels);
       if (dels.some((d, i) => String(now4[i] ?? '').trim() !== String(d.token ?? '').trim())) { retry = true; return; }
       const sorted = [...plan.deletes].sort((a, b) => (sameId(a.sheetId, b.sheetId) ? b.row - a.row : String(a.sheetId).localeCompare(String(b.sheetId))));
-      await provider.deleteRows(link.file_id, sorted);
+      try {
+        await provider.deleteRows(link.file_id, sorted);
+      } catch (err) {
+        if (!/session/i.test(`${err?.code || ''} ${err?.message || ''}`)) throw err;
+        // Session expired partway through a delete batch: reread affected tabs
+        // and plan remaining deletes from saved Row IDs at their current rows (#2011).
+        const delSheetIds = [...new Set(plan.deletes.map((d) => String(d.sheetId)))];
+        const freshGrid = await provider.readGrid(link.file_id, { sheetIds: delSheetIds });
+        const remaining = [];
+        for (const d of plan.deletes) {
+          const sh = freshGrid.sheets.find((s) => sameId(s.sheetId, d.sheetId));
+          if (!sh) continue;
+          const want = String(d.token ?? '').trim();
+          const currentRow = (sh.rows || []).findIndex((r, idx) => idx > 0 && String(r?.[d.rowIdCol] ?? '').trim() === want);
+          if (currentRow > 0) remaining.push({ ...d, row: currentRow });
+        }
+        if (remaining.length) {
+          const reSorted = [...remaining].sort((a, b) => (sameId(a.sheetId, b.sheetId) ? b.row - a.row : String(a.sheetId).localeCompare(String(b.sheetId))));
+          await provider.deleteRows(link.file_id, reSorted);
+        }
+      }
     }
     wroteAt = new Date().toISOString();
   }

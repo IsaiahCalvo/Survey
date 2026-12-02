@@ -422,7 +422,7 @@ export async function materializeAcceptedOps({
 
     // 3) ALREADY MATERIALIZED (server status OR our durable record) → idempotent skip;
     //    advance the contiguous frontier over it.
-    if (status === 'materialized' || (prior && prior.status === 'materialized')) {
+    if (status === 'materialized' || (prior && (prior.status === 'materialized' || prior.status === 'skipped_deleted'))) {
       skipped.push(op.opUuid);
       advanceFrontier(op.excelRevision);
       continue;
@@ -430,6 +430,19 @@ export async function materializeAcceptedOps({
 
     // 4) ACCEPTED (or null status for a fresh fetch) → READ-MERGE-WRITE the marker.
     const merge = await mergeOneMarker({ op, getMarkers, writeMarker });
+
+    if (merge.missing) {
+      // An apply op targeting a marker deleted in Survey must never recreate it (#2014).
+      reviewSet[op.opUuid] = {
+        revision: op.excelRevision,
+        markerAnnotationId: op.markerAnnotationId,
+        status: 'skipped_deleted',
+      };
+      writeReviewSet({ setMeta, templateId, reviewSet });
+      skipped.push(op.opUuid);
+      advanceFrontier(op.excelRevision);
+      continue;
+    }
 
     if (merge.conflict) {
       reviewSet[op.opUuid] = {
@@ -568,6 +581,12 @@ async function mergeOneMarkerLocked({ op, getMarkers, writeMarker }, attempt = 0
   const before = getMarkers() || {};
   const current = before[markerId] ?? null;
 
+  // Only a create op may build a new marker record. An apply op for a deleted
+  // or absent marker leaves the marker deleted (#2014).
+  if (op.opType === 'apply' && !current) {
+    return { missing: true };
+  }
+
   // For an apply op, detect a genuine app-vs-Excel both-changed conflict BEFORE
   // writing. A create op has no prior marker → never a conflict.
   if (op.opType === 'apply' && current) {
@@ -587,6 +606,9 @@ async function mergeOneMarkerLocked({ op, getMarkers, writeMarker }, attempt = 0
   const stillSame = stableStringify(after[markerId] ?? null) === stableStringify(current);
   if (!stillSame && attempt < 2) {
     return mergeOneMarkerLocked({ op, getMarkers, writeMarker }, attempt + 1);
+  }
+  if (op.opType === 'apply' && !after[markerId]) {
+    return { missing: true };
   }
 
   writeMarker(markerId, next);

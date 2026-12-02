@@ -1091,8 +1091,16 @@ async function runRoundFor(ctx, link, { provider = null, signing = null, force =
     const store = markerStore(ctx, link.document_id, link);
     const fillBy = await initialsFor(ctx, link.connection_user_id);
     let result = null;
+    let tabsAdded = false;
+    const onTabsAdded = async (sheetIds) => {
+      tabsAdded = true;
+      link.state = { ...(link.state || {}), sheetIds: { ...sheetIds } };
+      await ctx.service.from('sheet_sync_links')
+        .update({ state: link.state, updated_at: new Date().toISOString() })
+        .eq('id', link.id).eq('lease_token', token);
+    };
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      result = await runSheetRound({ link, provider: p, loadMarkers: store.load, saveMarkers: store.save, clashes: store.clashes, pulls: store.pulls, signing: sign, force: force || attempt > 0 || Boolean(change), fillBy, hold: !force && !change });
+      result = await runSheetRound({ link, provider: p, loadMarkers: store.load, saveMarkers: store.save, clashes: store.clashes, pulls: store.pulls, signing: sign, force: force || attempt > 0 || Boolean(change), fillBy, hold: !force && !change, onTabsAdded });
       if (result.status !== 'retry') break;
     }
     if (result.status === 'synced') {
@@ -1111,15 +1119,15 @@ async function runRoundFor(ctx, link, { provider = null, signing = null, force =
     } else if (result.status === 'retry') {
       // Rows kept moving (someone sorting or typing fast): say so, try later.
       const message = `The ${sheetName(link.provider)} kept changing while syncing. Trying again soon.`;
-      await release({ last_round_at: new Date().toISOString(), last_error: message, ...(change ? { state: link.state, baseline: link.baseline } : {}) });
+      await release({ last_round_at: new Date().toISOString(), last_error: message, ...(change || tabsAdded ? { state: link.state } : {}), ...(change ? { baseline: link.baseline } : {}) });
       Object.assign(link, { last_error: message });
     } else {
-      await release({ last_round_at: new Date().toISOString(), ...(change ? { state: link.state, baseline: link.baseline } : {}) });
+      await release({ last_round_at: new Date().toISOString(), ...(change || tabsAdded ? { state: link.state } : {}), ...(change ? { baseline: link.baseline } : {}) });
     }
     return { status: result.status, ...(result.summary ? { summary: result.summary } : {}) };
   } catch (err) {
     if (err instanceof SyncError) {
-      await release({ last_error: err.message, ...(change ? { state: link.state, baseline: link.baseline } : {}) });
+      await release({ last_error: err.message, ...(change || tabsAdded ? { state: link.state } : {}), ...(change ? { baseline: link.baseline } : {}) });
       throw err;
     }
     const status = Number(err?.status) || 500;
@@ -1132,13 +1140,14 @@ async function runRoundFor(ctx, link, { provider = null, signing = null, force =
     const refusedSince = link.state?.refusedSince ? Date.parse(link.state.refusedSince) : null;
     const refusedLong = refused && refusedSince != null && Date.now() - refusedSince > REFUSED_GRACE_MS;
     const appSetup = err?.code === 'app_setup';
+    const missingFile = status === 404 && !isSessionErr(status, err);
     const message = signInEnded(err) && err?.reason === 'interaction_required' ? `${who} asks the person who linked this sheet to sign in again (a rule at their company). They can connect ${who} again, or another editor can keep it syncing with their own account.`
       : signInEnded(err) ? `The ${who} sign-in used for this sheet stopped working. The person who linked it can connect ${who} again, or another editor can keep it syncing with their own account.`
       : appSetup ? err.message
       : locked ? `Someone protected the ${what} or one of its synced tabs, so Survey can't write to it. Nothing is lost: Survey writes the waiting changes once it's unprotected.`
       : refused && !refusedLong ? `${who} would not open the ${what} just now. Trying again in a minute.`
       : refused ? `The linked ${what} is no longer shared with the person who linked it, or they can no longer edit it. An editor with access to the file can keep it syncing with their own account.`
-      : status === 404 ? `The linked ${what} was deleted or is no longer shared with the person who linked it.`
+      : missingFile ? `The linked ${what} was deleted or is no longer shared with the person who linked it.`
       : status === 429 ? `${who} asked us to slow down. Syncing again in a minute.`
       : status === 423 ? `Someone has the ${what} open in an app that locks it (often an older Excel on a computer). Survey syncs again once they close it.`
       : err?.code === 'partial' ? `Survey is saving a big batch of changes to the ${what}. The rest go in within a minute.`
@@ -1151,7 +1160,7 @@ async function runRoundFor(ctx, link, { provider = null, signing = null, force =
     // Graph refused the token itself: get a fresh one next round, not the cached one.
     if (status === 401 && !signInEnded(err)) dropCachedTokens(link.provider, link.connection_user_id);
     if (signInEnded(err)) await forgetDeadSignIn(ctx, link.connection_user_id, link.provider, message);
-    if (signInEnded(err) || status === 404 || refusedLong) patch.status = 'broken';
+    if (signInEnded(err) || missingFile || refusedLong) patch.status = 'broken';
     if (status === 409 && err?.code === 'personal-onedrive') patch.status = 'paused';
     if (status === 429) patch.backoff_until = new Date(Date.now() + 60_000).toISOString();
     // Busy (Excel's file host often answers 503 "retry in 30 s"): this sheet
@@ -1166,7 +1175,8 @@ async function runRoundFor(ctx, link, { provider = null, signing = null, force =
     // Protected, or locked open (423) by someone's Excel: a person has to act,
     // so every 2 minutes is often enough. Neither marks the link broken.
     if (locked || status === 423) patch.backoff_until = new Date(Date.now() + 2 * 60_000).toISOString();
-    if (change) Object.assign(patch, { state: link.state, baseline: link.baseline });
+    if (change || tabsAdded) patch.state = link.state;
+    if (change) patch.baseline = link.baseline;
     if (refused && !refusedLong) {
       patch.backoff_until = new Date(Date.now() + 60_000).toISOString();
       patch.state = { ...(patch.state || link.state || {}), refusedSince: new Date(refusedSince ?? Date.now()).toISOString() };
@@ -1189,7 +1199,8 @@ async function runRoundFor(ctx, link, { provider = null, signing = null, force =
 // while several people had it open), as opposed to a real failure.
 const BUSY = new Set([502, 503, 504]);
 const REFUSED_GRACE_MS = 15 * 60 * 1000;
-const isBusy = (status, err) => BUSY.has(status) || (status === 500 && err?.code === 'GenericFileOpenError');
+const isSessionErr = (status, err) => (status === 404 || status === 400) && /session/i.test(`${err?.code || ''} ${err?.message || ''}`);
+const isBusy = (status, err) => BUSY.has(status) || (status === 500 && err?.code === 'GenericFileOpenError') || isSessionErr(status, err);
 
 // Only the token endpoint saying "invalid_grant" (code 'reconnect') means the
 // sign-in itself is over. Excel also answers 401 on its own now and then
@@ -1417,7 +1428,7 @@ async function syncLink(ctx) {
 }
 
 async function chooseConflict(ctx) {
-  const { documentId, templateId, markerId, scopeId, choice } = ctx.body;
+  const { documentId, templateId, markerId, scopeId, choice, fields } = ctx.body;
   await requireEditor(ctx, documentId);
   const linkWide = choice === 'blanksApp' || choice === 'blanksSheet' || choice === 'putBackAll';
   if (!linkWide && (choice === 'putBackTab' ? !scopeId : !markerId || !choice)) throw new SyncError('Say which row and which side.', 400, 'missing_choice');
@@ -1460,7 +1471,21 @@ async function chooseConflict(ctx) {
     } else {
       known = Boolean(choice === 'putBack' ? state.removedInSheet?.[markerId] : state.conflicts?.[markerId]);
       if (!known) return;
-      state.choices = { ...(state.choices || {}), [markerId]: choice };
+      if (choice === 'app' || choice === 'sheet') {
+        const rawFields = Array.isArray(fields) && fields.length
+          ? fields
+          : (Array.isArray(state.conflicts?.[markerId]?.fields) ? state.conflicts[markerId].fields : []);
+        const reviewedFields = rawFields
+          .filter((f) => f && typeof f.key === 'string')
+          .map((f) => ({
+            key: f.key,
+            ...('app' in f ? { app: String(f.app ?? '') } : {}),
+            ...('sheet' in f ? { sheet: String(f.sheet ?? '') } : {}),
+          }));
+        state.choices = { ...(state.choices || {}), [markerId]: { side: choice, fields: reviewedFields } };
+      } else {
+        state.choices = { ...(state.choices || {}), [markerId]: choice };
+      }
     }
     l.state = state;
   };
