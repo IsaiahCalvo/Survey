@@ -55,3 +55,29 @@ export function whenViewersStill(options) {
   // Check again once these settle: one may have started moving meanwhile.
   return Promise.all(waits).then(() => whenViewersStill(options));
 }
+
+// A side panel opening or closing moves the page for a moment (the panel's
+// slide and the page's glide to its new fit, ~450 ms). For that moment every
+// viewer counts as moving, so text layers and thumbnails wait instead of
+// taking the frames the glide needs, and its scroll bars stay hidden: the
+// page moved, nobody scrolled it (owner 2026-12-02: "the scroll bars
+// shouldn't show").
+export const LAYOUT_MOTION_HOLD_MS = 450;
+let layoutQuietUntil = -Infinity;
+
+export function holdViewersForLayoutMotion(ms = LAYOUT_MOTION_HOLD_MS) {
+  const until = now() + ms;
+  layoutQuietUntil = Math.max(layoutQuietUntil, until);
+  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+  for (const scroller of document.querySelectorAll('[data-touch-pdf-surface]')) {
+    const motion = motionOf(scroller);
+    // Moving until `until`: still counts as moving for TEXT_LAYER_QUIET_MS
+    // after `at`, so `at` is set that much before the end of the hold.
+    motion.at = Math.max(motion.at, until - TEXT_LAYER_QUIET_MS);
+  }
+}
+
+/** True while a panel's open/close motion is moving the page (see above). */
+export function isLayoutMotionQuiet() {
+  return now() < layoutQuietUntil;
+}

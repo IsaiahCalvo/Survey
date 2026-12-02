@@ -1,0 +1,96 @@
+/**
+ * Owner 2026-12-02 (Nightly): "when I open up the left rail, it makes the page
+ * jump to the right ... and the scroll bars show ... the annotation history
+ * and sync status get shoved ... the keyboard shortcuts and the show or hide
+ * toolbars just jump down ... nothing should get pushed or shoved abruptly."
+ *
+ * Intended:
+ *   - the rail foot (sync, History, faces, Toolbars, Keyboard shortcuts,
+ *     pinned tools) glides from its old place to its new one with the panel;
+ *     a thing that changes shape on the way (dot to pill, column to row) also
+ *     fades in;
+ *   - while a panel's open/close moves the page, text layers and thumbnails
+ *     wait and the page's scroll bars stay hidden;
+ *   - with the pdf.js viewer in Nightly, only the viewer's own band re-fit
+ *     moves the page (it glides); the older PDFViewer refit that snapped the
+ *     zoom a frame earlier stays off;
+ *   - that glide does not skip ahead over a slow frame.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { railFootFlipFrames, RAIL_FOOT_FLIP_MS } from '../src/sidebar/railFootFlip.js';
+import {
+  holdViewersForLayoutMotion,
+  isLayoutMotionQuiet,
+  LAYOUT_MOTION_HOLD_MS,
+} from '../src/utils/viewerMotion.js';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+test('a foot button that only moves glides from its old place, no fade', () => {
+  const frames = railFootFlipFrames({ left: 8, top: 747, width: 32, height: 40 }, { left: 8, top: 811, width: 32, height: 40 });
+  assert.deepEqual(frames, [
+    { transform: 'translate(0px, -64px)' },
+    { transform: 'translate(0px, 0px)' },
+  ]);
+});
+
+test('the sync dot growing into the sync pill moves centre to centre and fades in', () => {
+  const frames = railFootFlipFrames({ left: 18, top: 818, width: 12, height: 12 }, { left: 115, top: 868, width: 90, height: 24 });
+  assert.equal(frames.length, 2);
+  assert.equal(frames[0].opacity, 0);
+  assert.equal(frames[1].opacity, 1);
+  assert.match(frames[0].transform, /^translate\(-136px, -56px\)$/);
+});
+
+test('nothing to do when a thing stays put', () => {
+  assert.equal(railFootFlipFrames({ left: 8, top: 10, width: 30, height: 30 }, { left: 8.2, top: 10, width: 30, height: 30 }), null);
+  assert.equal(railFootFlipFrames(null, { left: 0, top: 0, width: 1, height: 1 }), null);
+});
+
+test('the foot glides on the panel slide time', () => {
+  assert.equal(RAIL_FOOT_FLIP_MS, 200);
+  const css = read('../src/styles.css');
+  assert.match(css, /\.left-rail__panel \{\s*animation: leftRailPanelIn 200ms/);
+});
+
+test('every foot control is marked for the glide, in both footers', () => {
+  const src = read('../src/PDFSidebar.jsx');
+  for (const name of ['toolbars', 'shortcuts', 'pins']) {
+    assert.equal((src.match(new RegExp(`data-rail-flip="${name}"`, 'g')) || []).length, 1, name);
+  }
+  for (const name of ['sync', 'history', 'presence']) {
+    assert.equal((src.match(new RegExp(`data-rail-flip="${name}"`, 'g')) || []).length, 2, name);
+  }
+  assert.match(src, /<RailFootFlip watch=\{isCollapsed\}/);
+});
+
+test('a panel opening or closing holds the viewers for the motion', () => {
+  assert.equal(isLayoutMotionQuiet(), false);
+  holdViewersForLayoutMotion();
+  assert.equal(isLayoutMotionQuiet(), true);
+  assert.ok(LAYOUT_MOTION_HOLD_MS >= 400 && LAYOUT_MOTION_HOLD_MS <= 600);
+  const sidebar = read('../src/PDFSidebar.jsx');
+  assert.match(sidebar, /holdViewersForLayoutMotion\(\)/);
+  const pages = read('../src/sidebar/PagesPanel.jsx');
+  assert.match(pages, /await viewersMoving/);
+});
+
+test('the page scroll bars stay hidden while a panel moves the page', () => {
+  const src = read('../src/components/PdfjsViewerContainer.jsx');
+  assert.match(src, /if \(!isLayoutMotionQuiet\(\)\) showThenFade\(\);/);
+  assert.match(src, /resized && maxScroll > 0 && !isLayoutMotionQuiet\(\)/);
+});
+
+test('Nightly: the old left-rail refit that snapped the zoom stays off', () => {
+  const src = read('../src/PDFViewer.jsx');
+  assert.match(src, /const \[leftRailRefitByViewerFlag\] = useState\(\(\) => isFeatureOn\('one-look'\)\)/);
+  assert.match(src, /if \(leftRailRefitByViewer\) return;/);
+});
+
+test('the band glide carries on over a slow frame instead of skipping ahead', () => {
+  const src = read('../src/components/PdfjsViewerContainer.jsx');
+  assert.match(src, /stallSafe: true,/);
+  assert.match(src, /if \(a\.stallSafe && Number\.isFinite\(a\.lastNow\) && now - a\.lastNow > ELASTIC_STALL_MS\)/);
+});

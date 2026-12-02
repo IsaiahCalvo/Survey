@@ -43,6 +43,8 @@ import { publishChromeInset } from './utils/chromeInsets.js';
 import SectionIconButton from './components/SectionIconButton.jsx';
 import { openKeyboardShortcuts } from './utils/keyboardShortcuts.js';
 import { readSearchTextAhead } from './utils/pdfSearchText.js';
+import { holdViewersForLayoutMotion } from './utils/viewerMotion.js';
+import RailFootFlip from './sidebar/RailFootFlip.jsx';
 import {
   DEFAULT_PANEL_LAYOUT,
   browserStorage,
@@ -377,8 +379,16 @@ const PDFSidebar = React.forwardRef(({
   // animation: it leaves at once) cannot strand it on screen.
   const [panelLeaving, setPanelLeaving] = useState(false);
   const panelWasOpenRef = React.useRef(false);
+  const heldForCollapsedRef = React.useRef(null);
   React.useLayoutEffect(() => {
     if (mobileMode) return undefined;
+    // The panel's slide and the page's glide beside it get the frames: text
+    // layers and thumbnails wait, and the page's scroll bars stay hidden
+    // (utils/viewerMotion.js). Not on the first render.
+    if (heldForCollapsedRef.current !== isCollapsed) {
+      if (heldForCollapsedRef.current !== null) holdViewersForLayoutMotion();
+      heldForCollapsedRef.current = isCollapsed;
+    }
     if (!isCollapsed) {
       panelWasOpenRef.current = true;
       setPanelLeaving(false);
@@ -442,6 +452,12 @@ const PDFSidebar = React.forwardRef(({
   // band between panels): the open desktop panel covers the left 260px of the
   // PDF; fits size and centre the page beside it (utils/viewerSideOverlay.js).
   const sideOccluderRef = useViewerSideOccluderRef();
+  // The desktop rail's own box, for the foot's glide (RailFootFlip).
+  const railRootRef = React.useRef(null);
+  const setDesktopRailRoot = useCallback((element) => {
+    railRootRef.current = element;
+    sideOccluderRef(element);
+  }, [sideOccluderRef]);
   const [searchFocusRequestToken, setSearchFocusRequestToken] = useState(0);
   // Owner 2026-10-07 (rail headers round): "the title row should be centered
   // when there are options, like in bookmarks and spaces to export or create.
@@ -740,7 +756,7 @@ const PDFSidebar = React.forwardRef(({
       // 2026-09-30, see useMobileSheetMotion). The ref is set after the
       // spread below (sheetFocusRef also feeds the sheet motion's ref).
       {...(mobileMode ? sheetProps : null)}
-      ref={mobileMode ? sheetFocusRef : sideOccluderRef}
+      ref={mobileMode ? sheetFocusRef : setDesktopRailRoot}
       tabIndex={mobileMode && !isCollapsed ? -1 : undefined}
       // KAL-66: on the phone this bottom sheet is a named region (VoiceOver
       // reads "Pages", "Spaces"...). Not role="dialog": several viewer key
@@ -785,6 +801,9 @@ const PDFSidebar = React.forwardRef(({
       // Phase F: finger-follow / spring-back / slide-down exit (mobile only).
       ...(mobileMode ? sheetMotionStyle : null)
     }}>
+      {!mobileMode && (
+        <RailFootFlip watch={isCollapsed} enabled={tabActive !== false} rootRef={railRootRef} railWidth={LEFT_RAIL_W} />
+      )}
       {/* Phone: the sheet's grab handle - a swipe down anywhere closes it, as
           does a tap outside or its dock button again. Owner 2026-10-07: the
           invisible "Collapse sidebar" chevron that used to fill this row is
@@ -939,6 +958,7 @@ const PDFSidebar = React.forwardRef(({
                   aria-haspopup="dialog"
                   aria-expanded={open}
                   data-toolbars-toggle="true"
+                  data-rail-flip="toolbars"
                   className="chrome-icon-btn"
                   onClick={onClick}
                   style={{
@@ -966,6 +986,7 @@ const PDFSidebar = React.forwardRef(({
             {...tip('Keyboard shortcuts  ?', 'right')}
             aria-label="Keyboard shortcuts"
             aria-haspopup="dialog"
+            data-rail-flip="shortcuts"
             className="chrome-icon-btn"
             onClick={openKeyboardShortcuts}
             style={{
@@ -996,6 +1017,7 @@ const PDFSidebar = React.forwardRef(({
               {...tip('Show pinned tools', 'right')}
               aria-label="Show pinned tools"
               data-pinned-tools-show="rail"
+              data-rail-flip="pins"
               className="chrome-icon-btn"
               onClick={() => getPinnedToolsStore().setVisible(true)}
               style={{
@@ -1034,22 +1056,30 @@ const PDFSidebar = React.forwardRef(({
             gap: '10px',
             background: 'var(--panel-bg)'
           }}>
-            <SyncStatusChip
-              status={cloudSyncStatus}
-              queueSize={cloudSyncQueueSize}
-              enabled
-              compact
-              onRetry={cloudSyncOnRetry}
-            />
-            {documentId && <HistoryButton isActive={false} onClick={toggleHistoryPanel} />}
-            <PresenceAvatars
-              presence={footerPresence.presence}
-              currentUserId={footerPresence.currentUserId}
-              currentUserEmail={footerPresence.currentUserEmail}
-              currentUserDisplayName={footerPresence.currentUserDisplayName}
-              enabled
-              compact
-            />
+            <span data-rail-flip="sync" style={{ display: 'inline-flex' }}>
+              <SyncStatusChip
+                status={cloudSyncStatus}
+                queueSize={cloudSyncQueueSize}
+                enabled
+                compact
+                onRetry={cloudSyncOnRetry}
+              />
+            </span>
+            {documentId && (
+              <span data-rail-flip="history" style={{ display: 'inline-flex' }}>
+                <HistoryButton isActive={false} onClick={toggleHistoryPanel} />
+              </span>
+            )}
+            <span data-rail-flip="presence" style={{ display: 'inline-flex' }}>
+              <PresenceAvatars
+                presence={footerPresence.presence}
+                currentUserId={footerPresence.currentUserId}
+                currentUserEmail={footerPresence.currentUserEmail}
+                currentUserDisplayName={footerPresence.currentUserDisplayName}
+                enabled
+                compact
+              />
+            </span>
           </div>
         )}
         </div>
@@ -1431,7 +1461,7 @@ const PDFSidebar = React.forwardRef(({
           position: 'relative',
           zIndex: 1
         }}>
-          <div style={{ justifySelf: 'start', minWidth: 0, display: 'flex', alignItems: 'center' }}>
+          <div data-rail-flip="presence" style={{ justifySelf: 'start', minWidth: 0, display: 'flex', alignItems: 'center' }}>
             <PresenceAvatars
               presence={footerPresence.presence}
               currentUserId={footerPresence.currentUserId}
@@ -1442,16 +1472,22 @@ const PDFSidebar = React.forwardRef(({
             />
           </div>
           <div style={{ minWidth: 0, maxWidth: '100%', display: 'flex', justifyContent: 'center' }}>
-            <SyncStatusChip
-              status={cloudSyncStatus}
-              queueSize={cloudSyncQueueSize}
-              enabled
-              row
-              onRetry={cloudSyncOnRetry}
-            />
+            <span data-rail-flip="sync" style={{ display: 'flex', minWidth: 0, maxWidth: '100%' }}>
+              <SyncStatusChip
+                status={cloudSyncStatus}
+                queueSize={cloudSyncQueueSize}
+                enabled
+                row
+                onRetry={cloudSyncOnRetry}
+              />
+            </span>
           </div>
           <div style={{ justifySelf: 'end', display: 'flex', alignItems: 'center' }}>
-            {documentId && <HistoryButton round isActive={activeTab === 'history'} onClick={toggleHistoryPanel} />}
+            {documentId && (
+              <span data-rail-flip="history" style={{ display: 'inline-flex' }}>
+                <HistoryButton round isActive={activeTab === 'history'} onClick={toggleHistoryPanel} />
+              </span>
+            )}
           </div>
         </div>
       )}

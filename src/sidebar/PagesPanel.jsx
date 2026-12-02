@@ -56,6 +56,7 @@ import {
 import { formatPlaceLabel } from '../suite/walkthruHandoff.js';
 import { endsClickedPageHold, holdsClickedPick, shownCurrentKey, stillCoasting, WHEEL_COAST_GAP_MS } from './clickedPageHold.js';
 import PageMarksOverlay from './PageMarksOverlay.jsx';
+import { whenViewersStill } from '../utils/viewerMotion.js';
 
 const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
 const FAST_THUMBNAIL_SCALE = 0.15; // Ultra-fast, low-res (was 0.2)
@@ -75,6 +76,8 @@ const CONCURRENCY_LIMIT = 2;
 // While the list is moving, only the cheap low-res pass runs; crisp redraws
 // wait until it has been still this long.
 const SCROLL_SETTLE_MS = 180;
+// Longest a thumbnail waits for the viewer to stop moving.
+const THUMBNAIL_STILL_WAIT_MS = 1500;
 // Once the list is still, low-res images for pages just off screen (this many
 // cards either side) are drawn one at a time, so scrolling to them shows a
 // picture instead of an empty box.
@@ -720,6 +723,12 @@ const PagesPanel = ({
 
     try {
       let thumbnailResult = null;
+      // A panel that just opened slides out while the page glides beside it:
+      // thumbnails wait for that (and for any scroll or zoom), so the motion
+      // keeps its frames (utils/viewerMotion.js).
+      const viewersMoving = whenViewersStill({ maxMs: THUMBNAIL_STILL_WAIT_MS });
+      if (viewersMoving) await viewersMoving;
+      if (!isMountedRef.current) return;
 
       if (type === 'fast') {
         thumbnailResult = await seedThumbnailFromViewer(pageNumber).catch(() => null);

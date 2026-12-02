@@ -1300,6 +1300,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const { renderedScale, cssScale, isZooming, zoomStyle, setAnchor } = useZoomState(scale);
   const [scrollMode, setScrollMode] = useState('continuous');
   const usePdfjsRenderer = true;
+  // Nightly (one-look): the viewer re-fits for the left panel itself (see
+  // leftRailRefitByViewer below).
+  const [leftRailRefitByViewerFlag] = useState(() => isFeatureOn('one-look'));
   const [isPanning, setIsPanning] = useState(false);
   const [renderedPages, setRenderedPages] = useState(new Set());
   const [debugLogging, setDebugLogging] = useState(false);
@@ -36475,11 +36478,18 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // practice — imperceptible, but the 1-second Pdfjs zoom-settle timer
   // still fires and blocks dependent effects (e.g. the survey-marker paint)
   // from running until settle, making template open feel sluggish.
+  // Nightly (one-look): with the pdf.js viewer the left panel is a side
+  // occluder, and the viewer re-fits the page to the band beside it by itself
+  // and glides there (PdfjsViewerContainer refitForBand). This older refit
+  // landed a frame earlier and snapped the zoom, so the page jumped before
+  // the glide had anything left to do (owner 2026-12-02).
+  const leftRailRefitByViewer = usePdfjsRenderer && leftRailRefitByViewerFlag;
   useEffect(() => {
+    if (leftRailRefitByViewer) return;
     requestAnimationFrame(() => {
       applyLayoutDrivenZoom();
     });
-  }, [applyLayoutDrivenZoom, isLeftSidebarCollapsed]);
+  }, [applyLayoutDrivenZoom, isLeftSidebarCollapsed, leftRailRefitByViewer]);
 
   // Ensure survey panel always opens in expanded state (except an Undo of
   // "Left Survey" that left it closed - surveyReenterCollapsedRef).
@@ -39045,12 +39055,12 @@ ${pageBlocks}
       didChange = true;
       return isCollapsed;
     });
-    if (didChange) {
+    if (didChange && !(usePdfjsRenderer && leftRailRefitByViewerFlag)) {
       requestAnimationFrame(() => {
         applyLayoutDrivenZoom();
       });
     }
-  }, [applyLayoutDrivenZoom]);
+  }, [applyLayoutDrivenZoom, usePdfjsRenderer, leftRailRefitByViewerFlag]);
 
   const currentDocumentId = pdfFile?.id || null;
 
