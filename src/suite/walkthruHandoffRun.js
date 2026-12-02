@@ -179,6 +179,19 @@ async function verifyCachedEntry(api, path, cached, clientCache) {
 async function fetchWalkthruPdfDirect(api, path, { wantInfoStamp = false } = {}) {
   const objectPath = storageObjectPath(path);
   try {
+    // Bracket the byte download with storage metadata reads BEFORE and AFTER
+    // the GET so a concurrent overwrite (even of the exact same byte length
+    // with no readable ETag) can never pair old bytes with new metadata.
+    let beforeStamp = null;
+    let beforeSize = NaN;
+    if (wantInfoStamp) {
+      const beforeInfoRes = await fetchWalkthruObjectInfo(api, path);
+      if (!beforeInfoRes.error) {
+        beforeStamp = pdfCacheStamp(beforeInfoRes.data);
+        beforeSize = pdfCacheInfoSize(beforeInfoRes.data);
+      }
+    }
+
     const response = await api.fetch(`${api.url}/object/${objectPath}`, {
       method: 'GET',
       headers: api.headers,
@@ -194,23 +207,49 @@ async function fetchWalkthruPdfDirect(api, path, { wantInfoStamp = false } = {})
     }
     const blob = await response.blob();
     const size = Number(blob?.size) || 0;
+
+    if (beforeStamp) {
+      const afterInfoRes = await fetchWalkthruObjectInfo(api, path);
+      const afterStamp = !afterInfoRes.error ? pdfCacheStamp(afterInfoRes.data) : null;
+      const afterSize = !afterInfoRes.error ? pdfCacheInfoSize(afterInfoRes.data) : NaN;
+      const stable = Boolean(
+        afterStamp
+        && afterStamp === beforeStamp
+        && beforeSize === size
+        && afterSize === size
+        && size > 0,
+      );
+      if (stable) {
+        return {
+          data: blob,
+          error: null,
+          validator: { validatorKind: 'info', infoStamp: afterStamp, httpValidator: null },
+        };
+      }
+      // Metadata changed (or could not be confirmed) while downloading:
+      // refetch fresh bytes and do NOT cache this copy.
+      const refetch = await api.fetch(`${api.url}/object/${objectPath}`, {
+        method: 'GET',
+        headers: api.headers,
+        cache: 'no-store',
+      });
+      if (!refetch?.ok) {
+        let message = `HTTP ${refetch?.status || 0}`;
+        try {
+          const body = await refetch?.json?.();
+          message = body?.message || message;
+        } catch { /* no JSON body */ }
+        return { data: null, error: { status: refetch?.status || 0, message }, validator: null };
+      }
+      const freshBlob = await refetch.blob();
+      return { data: freshBlob, error: null, validator: null };
+    }
+
     let validator = null;
     if (size > 0) {
       const strongHttp = extractHttpValidator(response.headers, size, { requireEtag: true });
       if (strongHttp) {
         validator = { validatorKind: 'http', infoStamp: null, httpValidator: strongHttp };
-      } else if (wantInfoStamp) {
-        const infoRes = await fetchWalkthruObjectInfo(api, path);
-        const infoStamp = !infoRes.error ? pdfCacheStamp(infoRes.data) : null;
-        const infoSize = !infoRes.error ? pdfCacheInfoSize(infoRes.data) : NaN;
-        if (infoStamp && infoSize === size) {
-          validator = { validatorKind: 'info', infoStamp, httpValidator: null };
-        } else {
-          const lmHttp = extractHttpValidator(response.headers, size, { requireEtag: false });
-          if (lmHttp) {
-            validator = { validatorKind: 'http', infoStamp: null, httpValidator: lmHttp };
-          }
-        }
       } else {
         const lmHttp = extractHttpValidator(response.headers, size, { requireEtag: false });
         if (lmHttp) {

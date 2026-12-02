@@ -197,8 +197,9 @@ test('speed-up #1: partial saved order still reads PDF (cache: no-store), counts
   assert.equal(summarizeWalkPreview(walk).pages, 2, 'preview must count visible page 1 + unlisted page 3');
   assert.equal(pdfGetCalls.length, 1);
   assert.equal(pdfGetCalls[0].cache, 'no-store');
-  assert.equal(infoCalls.length, 1);
+  assert.equal(infoCalls.length, 2, 'cold download must read storage info before and after GET');
   assert.equal(infoCalls[0].cache, 'no-store');
+  assert.equal(infoCalls[1].cache, 'no-store');
 
   let uploadedFile = null;
   await sendWalkToProject({
@@ -217,7 +218,7 @@ test('speed-up #1: partial saved order still reads PDF (cache: no-store), counts
   });
 
   assert.equal(pdfGetCalls.length, 1, 'Add walk must reuse preview bytes after storage info confirms unchanged');
-  assert.equal(infoCalls.length, 2, 'Add walk must revalidate against live storage metadata');
+  assert.equal(infoCalls.length, 3, 'Add walk must revalidate against live storage metadata');
   const importedPdf = await PDFDocument.load(new Uint8Array(await uploadedFile.arrayBuffer()));
   assert.equal(importedPdf.getPageCount(), 2);
 });
@@ -315,7 +316,7 @@ test('speed-up #3: cache hit after import counts real pages from cached bytes wh
   includeKnownPageCount = false;
   const reopenedWalk = await readWalk(supabase, 'w-cache-count');
   assert.equal(pdfGetCalls.length, 1, 'reopened preview must reuse cached bytes without re-downloading');
-  assert.equal(infoCalls.length, 2);
+  assert.equal(infoCalls.length, 3);
   assert.equal(reopenedWalk.floors[0].page_count, 3);
   assert.equal(summarizeWalkPreview(reopenedWalk).pages, 3);
 });
@@ -650,7 +651,7 @@ test('speed-up #6 (PR 1936 FAIL #2): second open after closing dialog reuses ver
   assert.equal(summarizeWalkPreview(firstOpen).drawings, 6);
   assert.equal(summarizeWalkPreview(firstOpen).pages, 12);
   assert.equal(pdfGetCalls.length, 6);
-  assert.equal(infoCalls.length, 6);
+  assert.equal(infoCalls.length, 12, 'cold open checks storage metadata before and after each PDF GET');
 
   // Confirm WalkthruHandoffDialog no longer clears the cache on dialog close.
   const dialogSrc = readFileSync(new URL('../src/home/WalkthruHandoffDialog.jsx', import.meta.url), 'utf8');
@@ -662,7 +663,7 @@ test('speed-up #6 (PR 1936 FAIL #2): second open after closing dialog reuses ver
   assert.equal(summarizeWalkPreview(secondOpen).drawings, 6);
   assert.equal(summarizeWalkPreview(secondOpen).pages, 12);
   assert.equal(pdfGetCalls.length, 6, 'second open must make zero PDF GETs for unchanged drawings');
-  assert.equal(infoCalls.length, 12);
+  assert.equal(infoCalls.length, 18);
 
   // Add walk: also revalidates via /object/info/ with ZERO PDF GETs.
   const importedCounts = [];
@@ -684,7 +685,7 @@ test('speed-up #6 (PR 1936 FAIL #2): second open after closing dialog reuses ver
   });
   assert.deepEqual(importedCounts, [1, 2, 3, 2, 1, 3]);
   assert.equal(pdfGetCalls.length, 6, 'Add walk after verified cache hit must make zero PDF GETs');
-  assert.equal(infoCalls.length, 18);
+  assert.equal(infoCalls.length, 24);
 
   // Offline during Add walk: revalidation fails -> must NOT serve cached bytes; fails with download error.
   offline = true;
@@ -759,4 +760,178 @@ test('speed-up #7: storage failure falls back to estimate without poisoning cach
   assert.equal(readCachedPdf(cache, 'k-0'), null);
   assert.equal(readCachedPdf(cache, 'k-1'), null);
   assert.ok(readCachedPdf(cache, `k-${WALKTHRU_PDF_CACHE_MAX_ENTRIES + 1}`));
+});
+
+async function makeSameLengthPdfPair() {
+  const raw3 = new Uint8Array(await (await makePdfBlob(3)).arrayBuffer());
+  const raw4 = new Uint8Array(await (await makePdfBlob(4)).arrayBuffer());
+  const targetSize = Math.max(raw3.byteLength, raw4.byteLength) + 64;
+  const padTo = (src) => {
+    const out = new Uint8Array(targetSize);
+    out.set(src, 0);
+    out[src.byteLength] = 10; // \n
+    out[src.byteLength + 1] = 37; // %
+    out.fill(65, src.byteLength + 2);
+    return new Blob([out], { type: 'application/pdf' });
+  };
+  const oldThreePage = padTo(raw3);
+  const newFourPage = padTo(raw4);
+  assert.equal(oldThreePage.size, newFourPage.size, 'fixture must use identical byte length for both PDFs');
+  return { oldThreePage, newFourPage };
+}
+
+test('speed-up #8 (concurrent overwrite race): same byte length with no readable ETag never pairs old bytes with new metadata', async () => {
+  const { oldThreePage, newFourPage } = await makeSameLengthPdfPair();
+  const tables = {
+    walkthroughs: [{ id: 'w-race', name: 'Concurrent Overwrite Walk', page_order: [] }],
+    floors: [{ id: FLOOR_ID, name: 'Floor 1', level_index: 0, active_asset_id: ASSET_ID_1, updated_at: '2026-07-01T00:00:00Z' }],
+    nodes: [],
+    notes: [],
+    media_assets: [],
+    audio_recordings: [],
+    page_locations: [],
+    floor_assets: [{ id: ASSET_ID_1, format: 'pdf', storage_path: 'w/race.pdf', original_filename: 'race.pdf', version: 1 }],
+    node_types: [],
+  };
+
+  // Scenario A: race during initial preview readWalk.
+  // 1. before-GET /object/info/ sees v1 (3-page).
+  // 2. First GET returns old 3-page PDF (no ETag), and right after it serves
+  //    those bytes the 4-page replacement of identical byte length lands (v2).
+  // 3. after-GET /object/info/ sees v2 -> detects change -> refetches fresh
+  //    4-page PDF -> does NOT cache that copy.
+  {
+    let currentObj = {
+      blob: oldThreePage,
+      storageVersion: 'sv-v1',
+      etag: '"etag-v1"',
+      lastModified: '2026-07-01T00:00:00.000Z',
+    };
+    let raceTriggered = false;
+    const { supabase, pdfGetCalls, infoCalls } = makeSupabaseWithRealStorage({
+      mode: 'supabase-info',
+      getTables: () => tables,
+      getObjectForPath: () => currentObj,
+      onFetch: (call) => {
+        if (!raceTriggered && call.method === 'GET' && /\/object\/walkthrough-assets\/w\/race\.pdf$/.test(call.url)) {
+          raceTriggered = true;
+          const served = currentObj.blob;
+          // Land the same-length 4-page replacement before the post-GET metadata check runs.
+          currentObj = {
+            blob: newFourPage,
+            storageVersion: 'sv-v2',
+            etag: '"etag-v2"',
+            lastModified: '2026-07-01T00:00:01.000Z',
+          };
+          pdfGetCalls.push(call);
+          return new Response(served, {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/pdf',
+              'Cache-Control': 'private, max-age=3600',
+            },
+          });
+        }
+        return null;
+      },
+    });
+
+    const walk = await readWalk(supabase, 'w-race');
+    assert.equal(infoCalls.length, 2, 'must read storage metadata before and after the GET');
+    assert.equal(pdfGetCalls.length, 2, 'detected concurrent overwrite must refetch fresh PDF bytes');
+    assert.equal(pdfGetCalls[1].cache, 'no-store');
+    assert.equal(summarizeWalkPreview(walk).pages, 4, 'preview must reflect refetched 4-page replacement');
+    assert.equal(getClientPdfCache(supabase).size, 0, 'raced download copy must NOT be cached');
+
+    // Reselecting the walk must show 4 pages (fresh read, then safely cached).
+    const reselected = await readWalk(supabase, 'w-race');
+    assert.equal(summarizeWalkPreview(reselected).pages, 4);
+    assert.equal(pdfGetCalls.length, 3);
+    assert.equal(getClientPdfCache(supabase).size, 1);
+
+    // Add walk imports the 4-page replacement.
+    let importedFile = null;
+    await sendWalkToProject({
+      supabase,
+      walk: reselected,
+      template: TEMPLATE,
+      moduleId: 'mod-sec',
+      categoryFor: {},
+      addPdfToProject: async (file) => {
+        importedFile = file;
+        return { id: 'doc-race-a' };
+      },
+      pageSizes: async () => () => null,
+      openDoc: stubOpenDoc(),
+      newId: () => 'm-race-a',
+    });
+    assert.equal((await PDFDocument.load(new Uint8Array(await importedFile.arrayBuffer()))).getPageCount(), 4);
+  }
+
+  // Scenario B: race during sendWalkToProject itself (cold import).
+  {
+    let currentObj = {
+      blob: oldThreePage,
+      storageVersion: 'sv-b1',
+      etag: '"etag-b1"',
+      lastModified: '2026-07-01T00:00:00.000Z',
+    };
+    let raceTriggered = false;
+    const { supabase, pdfGetCalls, infoCalls } = makeSupabaseWithRealStorage({
+      mode: 'supabase-info',
+      getTables: () => tables,
+      getObjectForPath: () => currentObj,
+      onFetch: (call) => {
+        if (!raceTriggered && call.method === 'GET' && /\/object\/walkthrough-assets\/w\/race\.pdf$/.test(call.url)) {
+          raceTriggered = true;
+          const served = currentObj.blob;
+          currentObj = {
+            blob: newFourPage,
+            storageVersion: 'sv-b2',
+            etag: '"etag-b2"',
+            lastModified: '2026-07-01T00:00:01.000Z',
+          };
+          pdfGetCalls.push(call);
+          return new Response(served, {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/pdf',
+              'Cache-Control': 'private, max-age=3600',
+            },
+          });
+        }
+        return null;
+      },
+    });
+
+    const walkWithoutCache = {
+      walk: tables.walkthroughs[0],
+      pageOrder: [],
+      nodeTypes: [],
+      notes: [],
+      mediaAssets: [],
+      audioRecordings: [],
+      pageLocations: [],
+      floors: [{ ...tables.floors[0], asset: tables.floor_assets[0], nodes: [], pageLocations: [] }],
+    };
+    let importedFile = null;
+    await sendWalkToProject({
+      supabase,
+      walk: walkWithoutCache,
+      template: TEMPLATE,
+      moduleId: 'mod-sec',
+      categoryFor: {},
+      addPdfToProject: async (file) => {
+        importedFile = file;
+        return { id: 'doc-race-b' };
+      },
+      pageSizes: async () => () => null,
+      openDoc: stubOpenDoc(),
+      newId: () => 'm-race-b',
+    });
+    assert.equal(infoCalls.length, 2, 'cold import must bracket GET with before/after metadata reads');
+    assert.equal(pdfGetCalls.length, 2, 'concurrent overwrite during import must refetch fresh bytes');
+    assert.equal((await PDFDocument.load(new Uint8Array(await importedFile.arrayBuffer()))).getPageCount(), 4);
+    assert.equal(getClientPdfCache(supabase).size, 0, 'raced import copy must NOT be cached');
+  }
 });
