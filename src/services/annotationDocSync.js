@@ -6348,7 +6348,7 @@ function sendLiveMarkerUpdate(state, record, touched) {
   if (touched.surveyMarkerKeys.size > 0) {
     const map = getSurveyMarkersMap(state.doc);
     for (const key of touched.surveyMarkerKeys) {
-      markers.set(key, readSurveyMarkerValue(map.get(key)));
+      markers.set(key, readSurveyMarkerValue(map.get(key), state.doc, key));
     }
   }
   let spaces;
