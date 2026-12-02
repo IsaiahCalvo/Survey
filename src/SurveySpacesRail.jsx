@@ -42,6 +42,7 @@ import { EMPTY_TRACKING_FILTER, nextTracking, passesTrackingFilter, todayKey } f
 import { recordAndNotifyDocumentHistoryEvent } from './services/documentHistoryService.js';
 import { buildSurveyMarkerUpdateHistoryRow } from './services/surveyMarkerHistory.js';
 import { buildNoteWithMedia, getSurveyMediaUrl, normalizeNoteMedia, uploadSurveyMedia } from './services/surveyMediaService';
+import { flushSurveyMediaUploads } from './services/surveyMediaUploadQueue.js';
 import SurveyAgentPanel from './components/SurveyAgentPanel.jsx';
 import { isSurveyAgentEnabled } from './agent/surveyAgentFlag.js';
 import { surveyAgentBridge } from './agent/surveyAgentTools.js';
@@ -1661,6 +1662,29 @@ const SurveySpacesRail = ({
       };
     });
   }, [pdfFile?.id, setSurveyMarkers, user]);
+
+  // #1978: media picked on a Survey Marker with no signal waits on the device
+  // (surveyMediaUploadQueue) and goes up when this document is open and the
+  // signal is back, then lands on the marker's note like a live upload.
+  useEffect(() => {
+    const documentId = pdfFile?.id;
+    if (!documentId) return undefined;
+    const flush = () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      void flushSurveyMediaUploads(documentId, {
+        upload: uploadSurveyMedia,
+        addRef: (markerId, ref) => updateSurveyMarkerNote(
+          markerId,
+          (prev) => (normalizeNoteMedia(prev).some((m) => m.id === ref.id) ? prev : buildNoteWithMedia(prev, [...normalizeNoteMedia(prev), ref])),
+          { requireExisting: true },
+        ),
+        onDropped: (item, error) => showToast(error?.message || `Couldn't upload "${item.name || 'a file'}".`, 'error'),
+      });
+    };
+    flush();
+    window.addEventListener('online', flush);
+    return () => window.removeEventListener('online', flush);
+  }, [pdfFile?.id, updateSurveyMarkerNote]);
 
   // Survey agent (KAL-527): the agent chat (survey_agent flag) and browser
   // agents (WebMCP) write through this panel's own writes, so an agent change

@@ -1,0 +1,175 @@
+// Survey Marker media picked with no signal (#1978), kept on the device and
+// uploaded when the signal is back, like the answers and text beside it
+// (every app works offline and syncs later). Before this the upload failed
+// with "Couldn't reach media storage" and the photo was gone until it was
+// picked again.
+//
+// One IndexedDB store of { key, documentId, markerId, kind, name, type,
+// durationMs, mediaId, blob, createdAt }. Where IndexedDB is missing or
+// blocked (private windows, tests) the queue lives for the session only.
+//
+// Each item keeps one mediaId for every try, so a retry after an upload whose
+// answer was lost lands on the same stored file instead of a second copy.
+
+const DB_NAME = 'survey-media-uploads';
+const STORE = 'queued';
+
+let opening = null;
+const memory = new Map();
+const listeners = new Set();
+const flushing = new Map(); // documentId -> Promise
+
+function openDb() {
+  if (opening) return opening;
+  opening = new Promise((resolve) => {
+    try {
+      if (typeof indexedDB === 'undefined') { resolve(null); return; }
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const store = req.result.createObjectStore(STORE, { keyPath: 'key' });
+        store.createIndex('documentId', 'documentId');
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+      req.onblocked = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+  return opening;
+}
+
+async function withStore(mode, fn) {
+  const db = await openDb();
+  if (!db) return undefined;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(STORE, mode);
+      const req = fn(tx.objectStore(STORE));
+      tx.oncomplete = () => resolve(req?.result ?? true);
+      tx.onerror = () => resolve(null);
+      tx.onabort = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+function changed(documentId) {
+  for (const fn of listeners) {
+    try { fn(documentId); } catch { /* a listener's own error stays its own */ }
+  }
+}
+
+/** Called with the documentId whenever its queue changes. Returns an unsubscribe. */
+export function onSurveyMediaQueueChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+/**
+ * True when an upload failed for want of a signal, so the file should wait
+ * on the device. A refusal (no permission, too large, storage full) is not
+ * kept: it would fail the same way later.
+ */
+export function isWaitForSignalError(error, { online = typeof navigator === 'undefined' ? true : navigator.onLine !== false } = {}) {
+  if (error?.code === 'network') return true;
+  return online === false && !['forbidden', 'too-large', 'quota', 'unsupported-type', 'not-set-up', 'no-document', 'no-marker', 'empty-file'].includes(error?.code);
+}
+
+/** Keeps a file for later. Returns the queued item (without its blob). */
+export async function queueSurveyMediaUpload({ documentId, markerId, file, kind, durationMs = null }) {
+  const item = {
+    key: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+    documentId,
+    markerId,
+    kind,
+    name: file?.name || '',
+    type: file?.type || '',
+    durationMs: Number(durationMs) > 0 ? Number(durationMs) : null,
+    mediaId: globalThis.crypto.randomUUID(),
+    blob: file,
+    createdAt: Date.now(),
+  };
+  memory.set(item.key, item);
+  await withStore('readwrite', (store) => store.put(item));
+  changed(documentId);
+  const { blob: _blob, ...rest } = item;
+  return rest;
+}
+
+/** This document's queued files (optionally one marker's), oldest first. */
+export async function listQueuedSurveyMedia(documentId, markerId = null) {
+  if (!documentId) return [];
+  const stored = await withStore('readonly', (store) => store.index('documentId').getAll(documentId));
+  const byKey = new Map();
+  for (const row of Array.isArray(stored) ? stored : []) byKey.set(row.key, row);
+  for (const row of memory.values()) if (row.documentId === documentId && !byKey.has(row.key)) byKey.set(row.key, row);
+  return [...byKey.values()]
+    .filter((row) => !markerId || row.markerId === markerId)
+    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+}
+
+export async function removeQueuedSurveyMedia(item) {
+  if (!item?.key) return;
+  memory.delete(item.key);
+  await withStore('readwrite', (store) => store.delete(item.key));
+  changed(item.documentId);
+}
+
+function asFile(item) {
+  const blob = item.blob;
+  if (!blob) return null;
+  if (typeof File !== 'undefined' && !(blob instanceof File)) {
+    try { return new File([blob], item.name || 'photo', { type: item.type || blob.type || '' }); } catch { /* fall through */ }
+  }
+  return blob;
+}
+
+/**
+ * Uploads this document's queued files, one at a time.
+ *   upload(args)            uploadSurveyMedia
+ *   addRef(markerId, ref)   puts the stored file's ref on the marker's note
+ *   onDropped(item, error)  a file storage refused for good (it is removed)
+ * Stops at the first file that still can't reach storage. One run per
+ * document at a time; a second call joins the running one.
+ */
+export function flushSurveyMediaUploads(documentId, { upload, addRef, onDropped } = {}) {
+  if (!documentId || !upload || !addRef) return Promise.resolve({ uploaded: 0 });
+  const running = flushing.get(documentId);
+  if (running) return running;
+  const run = (async () => {
+    let uploaded = 0;
+    for (const item of await listQueuedSurveyMedia(documentId)) {
+      const file = asFile(item);
+      if (!file) { await removeQueuedSurveyMedia(item); continue; }
+      try {
+        const ref = await upload({
+          documentId,
+          markerId: item.markerId,
+          file,
+          kind: item.kind,
+          durationMs: item.durationMs,
+          mediaId: item.mediaId,
+          _allowExisting: true,
+        });
+        addRef(item.markerId, ref);
+        await removeQueuedSurveyMedia(item);
+        uploaded += 1;
+      } catch (error) {
+        if (isWaitForSignalError(error)) break;
+        await removeQueuedSurveyMedia(item);
+        onDropped?.(item, error);
+      }
+    }
+    return { uploaded };
+  })().finally(() => flushing.delete(documentId));
+  flushing.set(documentId, run);
+  return run;
+}
+
+/** Tests only: forget the session copy. */
+export function _resetSurveyMediaQueueForTests() {
+  memory.clear();
+  flushing.clear();
+}
