@@ -40,6 +40,10 @@ export default function ViewStripMenu({ renderButton, children, calm = false }) 
     // inside this drawer too (they render inside it), so it stays open.
     const onPointerDown = (event) => {
       if (buttonRef.current?.contains(event.target) || cardRef.current?.contains(event.target)) return;
+      // #1953: a value list inside (Page grid's unit) is portalled to <body>;
+      // a press in it is the drawer's. Closing here unmounted the list before
+      // its click landed, so with Reduce motion the pick was never saved.
+      if (event.target?.closest?.('.value-select__menu')) return;
       close();
     };
     // Bubble, not capture: an open card inside takes Escape first (its own

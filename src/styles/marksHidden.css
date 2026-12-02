@@ -58,6 +58,17 @@ html[data-marks-hidden] [data-lightweight-annotation-overlay] {
     bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
     height: auto !important;
   }
+  /* #1954: the phone sheet bar (sheetSet.css: 52px tall, dock bar + 8px, or
+     + 64px over the pinned row) stood over the chip and took the tap on
+     Show. The chip stands 8px above the bar instead. */
+  body:has(.sheet-set-bar.is-phone) #root.survey-hub-mobile-scroll-root > div.marks-hidden-chip[data-marks-hidden-chip],
+  body:has(.sheet-set-bar.is-phone) #root > .marks-hidden-chip {
+    bottom: calc(var(--mobile-dock-bar-height, 46px) + 68px);
+  }
+  body:has(.sheet-set-bar.is-phone):has(.pinned-dock-shell.is-phone) #root.survey-hub-mobile-scroll-root > div.marks-hidden-chip[data-marks-hidden-chip],
+  body:has(.sheet-set-bar.is-phone):has(.pinned-dock-shell.is-phone) #root > .marks-hidden-chip {
+    bottom: calc(var(--mobile-dock-bar-height, 46px) + 124px);
+  }
 }
 
 /* Measuring on a page with no scale (PDFViewer, Nightly flag 'measure-scale-chip'). */
