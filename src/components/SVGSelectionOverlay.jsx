@@ -23,7 +23,7 @@ import {
 } from '../utils/selectionHandleVisibility.js';
 import rotateIconSvg from '../assets/rotate-icon.svg';
 import { HANDLE_FILL, HANDLE_RING } from '../utils/handleStyle';
-import { resolveHandleHitPadPageSize } from '../utils/handleHitPad.js';
+import { loneCornerHitPadRect, resolveHandleHitPadPageSize } from '../utils/handleHitPad.js';
 import useInputModality from '../hooks/useInputModality.js';
 
 const SVGSelectionOverlay = memo(({
@@ -283,15 +283,22 @@ const SVGSelectionOverlay = memo(({
   // anything counting them, and the touch / pan guards that have to treat a pad
   // press as a handle press match on the pad attribute instead (see
   // PdfjsViewerContainer and PDFViewer's long-press guard).
-  const renderHitPad = (id, pos, size, cursor) => (
+  // #1948: a lone corner grabber (no neighbour to crowd its pad) slides its
+  // pad outward so a press on the middle of a small mark moves it.
+  const loneCornerPad = resizeHandleSpacing === undefined;
+  const renderHitPad = (id, pos, size, cursor) => {
+    const rect = loneCornerPad && cornerHandles.includes(id)
+      ? loneCornerHitPadRect({ id, pos, size, boxWidth: boxW, boxHeight: boxH, minReach: handleMetrics.cornerR })
+      : { x: pos.x - size / 2, y: pos.y - size / 2, width: size, height: size };
+    return (
     <rect
       key={`hit-${id}`}
       data-handle-hit-pad={id}
       {...partAttrs(id)}
-      x={pos.x - size / 2}
-      y={pos.y - size / 2}
-      width={size}
-      height={size}
+      x={rect.x}
+      y={rect.y}
+      width={rect.width}
+      height={rect.height}
       rx={size / 4}
       fill="transparent"
       stroke="none"
@@ -302,7 +309,8 @@ const SVGSelectionOverlay = memo(({
       }}
       onPointerDown={pressHandler(id)}
     />
-  );
+    );
+  };
 
   return (
     <g
