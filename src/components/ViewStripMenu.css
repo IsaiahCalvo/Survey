@@ -89,13 +89,6 @@
   z-index: 6100;
 }
 .view-drawer[data-phone='true'] .view-drawer__zoom { margin-top: 6px; }
-/* Grok review (PR 1994): one row of six view buttons squeezed their names
-   to "Pa…" on a phone. The phone card wraps them into two rows of three,
-   as the calm card already does on the phone. */
-.view-drawer[data-phone='true'] .view-drawer__toggles {
-  grid-auto-flow: row;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
 @media (prefers-reduced-motion: no-preference) {
   .view-drawer[data-phone='true'][data-phase='open'] {
     animation: sv-menu-in var(--motion-menu) var(--ease-out);
@@ -245,6 +238,14 @@
   gap: 2px;
   padding-top: 10px;
   border-top: 1px solid var(--border);
+}
+
+/* Grok review (PR 1994): one row of six view buttons squeezed their names
+   to "Pa…" on a phone. The phone card wraps them into two rows of three,
+   as the calm card already does on the phone. */
+.view-drawer[data-phone='true'] .view-drawer__toggles {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 /* Menu-backed toggles (Paper, Thin lines, Page grid) wrap their button in
