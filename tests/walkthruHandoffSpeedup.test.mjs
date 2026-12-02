@@ -48,42 +48,114 @@ function makeQuery(getRows) {
   return chain;
 }
 
-function makeSupabaseWithRealStorage({ getTables, getBlobForPath, onFetch = null }) {
+/**
+ * Storage mock backed by real `@supabase/supabase-js` Storage client.
+ * Modes:
+ *   - 'supabase-info': cross-origin Supabase Storage behavior — GET omits ETag
+ *     (CORS) and `/object/info/walkthrough-assets/<path>` returns `{ version, etag, size, last_modified }`.
+ *   - 'http-etag': non-Supabase HTTP server — `/object/info/` returns 404,
+ *     while GET and HEAD return `ETag`, `Last-Modified`, and `Content-Length`.
+ *   - 'no-validators': `/object/info/` returns 404 and GET omits ETag/Last-Modified.
+ */
+function makeSupabaseWithRealStorage({
+  getTables,
+  getObjectForPath,
+  mode = 'supabase-info',
+  onFetch = null,
+}) {
   const fetchCalls = [];
+  const pdfGetCalls = [];
+  const infoCalls = [];
+  const headCalls = [];
+  const authListeners = [];
+
   const realClient = createClient('https://example.supabase.co', 'anon-key', {
     auth: { persistSession: false, autoRefreshToken: false },
     global: {
       fetch: async (url, init) => {
-        const call = { url: String(url), method: init?.method, cache: init?.cache };
+        const method = String(init?.method || 'GET').toUpperCase();
+        const urlStr = String(url);
+        const call = { url: urlStr, method, cache: init?.cache };
         fetchCalls.push(call);
         if (onFetch) {
           const custom = await onFetch(call);
           if (custom) return custom;
         }
-        const match = String(url).match(/\/walkthrough-assets\/(.+)$/);
-        const path = match ? decodeURIComponent(match[1]) : '';
-        const blob = getBlobForPath(path);
-        if (!blob) {
+
+        const infoMatch = urlStr.match(/\/object\/info\/walkthrough-assets\/(.+)$/);
+        if (infoMatch) {
+          infoCalls.push(call);
+          if (mode !== 'supabase-info') {
+            return new Response(JSON.stringify({ message: 'Not Found' }), { status: 404 });
+          }
+          const path = decodeURIComponent(infoMatch[1]);
+          const obj = getObjectForPath(path);
+          if (!obj?.blob) {
+            return new Response(JSON.stringify({ message: 'not found' }), { status: 404 });
+          }
+          return new Response(JSON.stringify({
+            id: obj.storageId || path,
+            name: path,
+            version: obj.storageVersion || `sv-${obj.blob.size}`,
+            etag: obj.etag || `"etag-${obj.blob.size}"`,
+            size: obj.blob.size,
+            last_modified: obj.lastModified || '2026-07-01T00:00:00.000Z',
+          }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+
+        const objMatch = urlStr.match(/\/object\/walkthrough-assets\/(.+)$/);
+        const path = objMatch ? decodeURIComponent(objMatch[1]) : '';
+        const obj = getObjectForPath(path);
+        if (!obj?.blob) {
           return new Response(JSON.stringify({ message: 'not found' }), { status: 404 });
         }
-        return new Response(blob, {
-          status: 200,
-          headers: {
-            'Content-Type': 'application/pdf',
-            'Cache-Control': 'private, max-age=3600',
-          },
-        });
+
+        const headers = {
+          'Content-Type': 'application/pdf',
+          'Cache-Control': 'private, max-age=3600',
+        };
+        if (mode === 'http-etag') {
+          headers.ETag = obj.etag || `"etag-${obj.blob.size}"`;
+          headers['Last-Modified'] = obj.lastModified || 'Wed, 01 Jul 2026 00:00:00 GMT';
+          headers['Content-Length'] = String(obj.blob.size);
+        }
+
+        if (method === 'HEAD') {
+          headCalls.push(call);
+          return new Response(null, { status: 200, headers });
+        }
+
+        pdfGetCalls.push(call);
+        return new Response(obj.blob, { status: 200, headers });
       },
     },
   });
 
   const supabase = {
+    auth: {
+      onAuthStateChange: (cb) => {
+        authListeners.push(cb);
+        return { data: { subscription: { unsubscribe: () => {} } } };
+      },
+    },
     schema: () => ({
       from: (table) => makeQuery(() => getTables()[table] || []),
     }),
     storage: realClient.storage,
   };
-  return { supabase, fetchCalls };
+  return {
+    supabase,
+    fetchCalls,
+    pdfGetCalls,
+    infoCalls,
+    headCalls,
+    emitAuth: (event, session) => {
+      for (const cb of authListeners) cb(event, session);
+    },
+  };
 }
 
 function stubOpenDoc() {
@@ -98,7 +170,7 @@ function stubOpenDoc() {
   });
 }
 
-test('speed-up #1: partial saved order still reads PDF (cache: no-store), counts unlisted pages, and Add walk reuses bytes', async () => {
+test('speed-up #1: partial saved order still reads PDF (cache: no-store), counts unlisted pages, and Add walk reuses storage-verified bytes', async () => {
   const threePageBlob = await makePdfBlob(3);
   const partialOrder = [
     { floorId: FLOOR_ID, assetId: ASSET_ID_1, pageIndex: 0 },
@@ -115,16 +187,18 @@ test('speed-up #1: partial saved order still reads PDF (cache: no-store), counts
     floor_assets: [{ id: ASSET_ID_1, format: 'pdf', storage_path: 'w/partial.pdf', original_filename: 'partial.pdf', version: 1 }],
     node_types: [],
   };
-  const { supabase, fetchCalls } = makeSupabaseWithRealStorage({
+  const { supabase, pdfGetCalls, infoCalls } = makeSupabaseWithRealStorage({
     getTables: () => tables,
-    getBlobForPath: () => threePageBlob,
+    getObjectForPath: () => ({ blob: threePageBlob, storageVersion: 'sv-1', etag: '"e1"' }),
   });
 
   const walk = await readWalk(supabase, 'w-partial-speedup');
   assert.equal(walk.floors[0].page_count, 3);
   assert.equal(summarizeWalkPreview(walk).pages, 2, 'preview must count visible page 1 + unlisted page 3');
-  assert.equal(fetchCalls.length, 1);
-  assert.equal(fetchCalls[0].cache, 'no-store');
+  assert.equal(pdfGetCalls.length, 1);
+  assert.equal(pdfGetCalls[0].cache, 'no-store');
+  assert.equal(infoCalls.length, 1);
+  assert.equal(infoCalls[0].cache, 'no-store');
 
   let uploadedFile = null;
   await sendWalkToProject({
@@ -142,7 +216,8 @@ test('speed-up #1: partial saved order still reads PDF (cache: no-store), counts
     newId: () => 'm-1',
   });
 
-  assert.equal(fetchCalls.length, 1, 'Add walk must reuse preview bytes when asset id + version match');
+  assert.equal(pdfGetCalls.length, 1, 'Add walk must reuse preview bytes after storage info confirms unchanged');
+  assert.equal(infoCalls.length, 2, 'Add walk must revalidate against live storage metadata');
   const importedPdf = await PDFDocument.load(new Uint8Array(await uploadedFile.arrayBuffer()));
   assert.equal(importedPdf.getPageCount(), 2);
 });
@@ -173,7 +248,7 @@ test('speed-up #2: full saved order with known page_count makes zero preview dow
   };
   const { supabase, fetchCalls } = makeSupabaseWithRealStorage({
     getTables: () => tables,
-    getBlobForPath: () => {
+    getObjectForPath: () => {
       throw new Error('storage must not be downloaded when full saved order already has page_count');
     },
   });
@@ -192,7 +267,7 @@ test('speed-up #3: cache hit after import counts real pages from cached bytes wh
   ];
   let includeKnownPageCount = true;
 
-  const { supabase, fetchCalls } = makeSupabaseWithRealStorage({
+  const { supabase, pdfGetCalls, infoCalls } = makeSupabaseWithRealStorage({
     getTables: () => ({
       walkthroughs: [{ id: 'w-cache-count', name: 'Ordered Then Cleared', page_order: currentOrder }],
       floors: [{ id: FLOOR_ID, name: 'Floor 1', level_index: 0, active_asset_id: ASSET_ID_1, updated_at: '2026-07-01T00:00:00Z' }],
@@ -211,15 +286,15 @@ test('speed-up #3: cache hit after import counts real pages from cached bytes wh
       }],
       node_types: [],
     }),
-    getBlobForPath: () => threePageBlob,
+    getObjectForPath: () => ({ blob: threePageBlob, storageVersion: 'sv-ord', etag: '"e-ord"' }),
   });
 
-  // 1. Preview with full saved order + known page_count -> 0 downloads.
+  // 1. Preview with full saved order + known page_count -> 0 requests.
   const orderedWalk = await readWalk(supabase, 'w-cache-count');
-  assert.equal(fetchCalls.length, 0);
+  assert.equal(pdfGetCalls.length, 0);
   assert.equal(summarizeWalkPreview(orderedWalk).pages, 2);
 
-  // 2. Import downloads the PDF once and caches bytes (without a pageCount yet).
+  // 2. Import downloads the PDF once and caches verified bytes (pageCount: null).
   await sendWalkToProject({
     supabase,
     walk: orderedWalk,
@@ -231,21 +306,21 @@ test('speed-up #3: cache hit after import counts real pages from cached bytes wh
     openDoc: stubOpenDoc(),
     newId: () => 'm-1',
   });
-  assert.equal(fetchCalls.length, 1);
-  assert.equal(fetchCalls[0].cache, 'no-store');
+  assert.equal(pdfGetCalls.length, 1);
+  assert.equal(pdfGetCalls[0].cache, 'no-store');
 
-  // 3. Clear saved page_order and reopen preview in the same dialog session
-  //    without page_count metadata: must hit cache (0 new downloads) AND count
-  //    3 pages directly from the cached bytes.
+  // 3. Clear saved page_order and reopen preview without page_count metadata:
+  //    revalidates via /object/info/, hits cache (0 new PDF GETs), and counts 3 pages.
   currentOrder = [];
   includeKnownPageCount = false;
   const reopenedWalk = await readWalk(supabase, 'w-cache-count');
-  assert.equal(fetchCalls.length, 1, 'reopened preview must reuse cached bytes without re-downloading');
+  assert.equal(pdfGetCalls.length, 1, 'reopened preview must reuse cached bytes without re-downloading');
+  assert.equal(infoCalls.length, 2);
   assert.equal(reopenedWalk.floors[0].page_count, 3);
   assert.equal(summarizeWalkPreview(reopenedWalk).pages, 3);
 });
 
-test('speed-up #4: file replaced during an open preview (new asset id, new version, or new updated_at) is fetched fresh on Add walk', async () => {
+test('speed-up #4: file replaced during open preview (new id, new version, or new updated_at) is fetched fresh on Add walk', async () => {
   const threePageBlob = await makePdfBlob(3);
   const fourPageBlob = await makePdfBlob(4);
 
@@ -254,9 +329,9 @@ test('speed-up #4: file replaced during an open preview (new asset id, new versi
   let assetRows = [
     { id: ASSET_ID_1, format: 'pdf', storage_path: 'w/plan.pdf', original_filename: 'plan.pdf', version: 1 },
   ];
-  let currentBlob = threePageBlob;
+  let currentObj = { blob: threePageBlob, storageVersion: 'sv-1', etag: '"e-1"' };
 
-  const { supabase, fetchCalls } = makeSupabaseWithRealStorage({
+  const { supabase, pdfGetCalls } = makeSupabaseWithRealStorage({
     getTables: () => ({
       walkthroughs: [{ id: 'w-replace', name: 'Replaced Plan', page_order: [] }],
       floors: [{ id: FLOOR_ID, name: 'Floor 1', level_index: 0, active_asset_id: activeAssetId, updated_at: floorUpdatedAt }],
@@ -268,20 +343,19 @@ test('speed-up #4: file replaced during an open preview (new asset id, new versi
       floor_assets: assetRows,
       node_types: [],
     }),
-    getBlobForPath: () => currentBlob,
+    getObjectForPath: () => currentObj,
   });
 
   // Case A: new asset ID while preview is open (even on the same storage_path).
   const walkA = await readWalk(supabase, 'w-replace');
   assert.equal(summarizeWalkPreview(walkA).pages, 3);
-  assert.equal(fetchCalls.length, 1);
-  assert.equal(fetchCalls[0].cache, 'no-store');
+  assert.equal(pdfGetCalls.length, 1);
 
   activeAssetId = ASSET_ID_2;
   assetRows = [
     { id: ASSET_ID_2, format: 'pdf', storage_path: 'w/plan.pdf', original_filename: 'plan.pdf', version: 2 },
   ];
-  currentBlob = fourPageBlob;
+  currentObj = { blob: fourPageBlob, storageVersion: 'sv-2', etag: '"e-2"' };
 
   let uploadedA = null;
   await sendWalkToProject({
@@ -298,8 +372,8 @@ test('speed-up #4: file replaced during an open preview (new asset id, new versi
     openDoc: stubOpenDoc(),
     newId: () => 'm-a',
   });
-  assert.equal(fetchCalls.length, 2, 'new asset id must bypass cached preview bytes');
-  assert.equal(fetchCalls[1].cache, 'no-store');
+  assert.equal(pdfGetCalls.length, 2, 'new asset id must bypass cached preview bytes');
+  assert.equal(pdfGetCalls[1].cache, 'no-store');
   assert.equal((await PDFDocument.load(new Uint8Array(await uploadedA.arrayBuffer()))).getPageCount(), 4);
 
   // Case B: same asset ID with incremented version while preview is open.
@@ -309,16 +383,16 @@ test('speed-up #4: file replaced during an open preview (new asset id, new versi
   assetRows = [
     { id: ASSET_ID_1, format: 'pdf', storage_path: 'w/plan.pdf', original_filename: 'plan.pdf', version: 1 },
   ];
-  currentBlob = threePageBlob;
+  currentObj = { blob: threePageBlob, storageVersion: 'sv-3', etag: '"e-3"' };
 
   const walkB = await readWalk(supabase, 'w-replace');
   assert.equal(summarizeWalkPreview(walkB).pages, 3);
-  assert.equal(fetchCalls.length, 3);
+  assert.equal(pdfGetCalls.length, 3);
 
   assetRows = [
     { id: ASSET_ID_1, format: 'pdf', storage_path: 'w/plan.pdf', original_filename: 'plan.pdf', version: 2 },
   ];
-  currentBlob = fourPageBlob;
+  currentObj = { blob: fourPageBlob, storageVersion: 'sv-4', etag: '"e-4"' };
 
   let uploadedB = null;
   await sendWalkToProject({
@@ -335,8 +409,8 @@ test('speed-up #4: file replaced during an open preview (new asset id, new versi
     openDoc: stubOpenDoc(),
     newId: () => 'm-b',
   });
-  assert.equal(fetchCalls.length, 4, 'same asset id with new version must fetch fresh');
-  assert.equal(fetchCalls[3].cache, 'no-store');
+  assert.equal(pdfGetCalls.length, 4, 'same asset id with new version must fetch fresh');
+  assert.equal(pdfGetCalls[3].cache, 'no-store');
   assert.equal((await PDFDocument.load(new Uint8Array(await uploadedB.arrayBuffer()))).getPageCount(), 4);
 
   // Case C: same asset ID and version, but floor.updated_at changed while preview is open.
@@ -344,14 +418,14 @@ test('speed-up #4: file replaced during an open preview (new asset id, new versi
   assetRows = [
     { id: ASSET_ID_1, format: 'pdf', storage_path: 'w/plan.pdf', original_filename: 'plan.pdf', version: 2 },
   ];
-  currentBlob = threePageBlob;
+  currentObj = { blob: threePageBlob, storageVersion: 'sv-5', etag: '"e-5"' };
 
   const walkC = await readWalk(supabase, 'w-replace');
   assert.equal(summarizeWalkPreview(walkC).pages, 3);
-  assert.equal(fetchCalls.length, 5);
+  assert.equal(pdfGetCalls.length, 5);
 
   floorUpdatedAt = '2026-07-01T00:05:00Z';
-  currentBlob = fourPageBlob;
+  currentObj = { blob: fourPageBlob, storageVersion: 'sv-6', etag: '"e-6"' };
 
   let uploadedC = null;
   await sendWalkToProject({
@@ -368,65 +442,275 @@ test('speed-up #4: file replaced during an open preview (new asset id, new versi
     openDoc: stubOpenDoc(),
     newId: () => 'm-c',
   });
-  assert.equal(fetchCalls.length, 6, 'changed updated_at stamp must fetch fresh');
-  assert.equal(fetchCalls[5].cache, 'no-store');
+  assert.equal(pdfGetCalls.length, 6, 'changed updated_at stamp must fetch fresh');
+  assert.equal(pdfGetCalls[5].cache, 'no-store');
   assert.equal((await PDFDocument.load(new Uint8Array(await uploadedC.arrayBuffer()))).getPageCount(), 4);
 });
 
-test('speed-up #5: Add walk makes no second download when version matches, clearWalkthruPdfCache resets it, and dialog clears cache on close', async () => {
+test('speed-up #5 (PR 1936 FAIL #1): same-path overwrite with UNCHANGED asset id, version, and floor timestamp still previews and imports fresh 4 pages', async () => {
   const threePageBlob = await makePdfBlob(3);
+  const fourPageBlob = await makePdfBlob(4);
+
+  // Subcase A: Supabase Storage /object/info/ revalidation (cross-origin CORS, no ETag on GET).
+  {
+    const tables = {
+      walkthroughs: [{ id: 'w-inplace-info', name: 'In-Place Overwrite', page_order: [] }],
+      floors: [{ id: FLOOR_ID, name: 'Floor 1', level_index: 0, active_asset_id: ASSET_ID_1, updated_at: '2026-07-01T00:00:00Z' }],
+      nodes: [],
+      notes: [],
+      media_assets: [],
+      audio_recordings: [],
+      page_locations: [],
+      floor_assets: [{ id: ASSET_ID_1, format: 'pdf', storage_path: 'w/same.pdf', original_filename: 'same.pdf', version: 1 }],
+      node_types: [],
+    };
+    let currentObj = { blob: threePageBlob, storageVersion: 'sv-old', etag: '"etag-old"' };
+    const { supabase, pdfGetCalls, infoCalls } = makeSupabaseWithRealStorage({
+      mode: 'supabase-info',
+      getTables: () => tables,
+      getObjectForPath: () => currentObj,
+    });
+
+    // Open preview -> 3 pages cached.
+    const openPreview = await readWalk(supabase, 'w-inplace-info');
+    assert.equal(summarizeWalkPreview(openPreview).pages, 3);
+    assert.equal(pdfGetCalls.length, 1);
+
+    // Replace 3-page PDF with 4-page PDF at the EXACT SAME path while asset ID,
+    // DB version, and floor updated_at stay completely unchanged.
+    currentObj = { blob: fourPageBlob, storageVersion: 'sv-new', etag: '"etag-new"' };
+
+    // Add walk with the open preview must detect stale storage stamp and import 4 pages.
+    let importedFile = null;
+    await sendWalkToProject({
+      supabase,
+      walk: openPreview,
+      template: TEMPLATE,
+      moduleId: 'mod-sec',
+      categoryFor: {},
+      addPdfToProject: async (file) => {
+        importedFile = file;
+        return { id: 'doc-inplace-1' };
+      },
+      pageSizes: async () => () => null,
+      openDoc: stubOpenDoc(),
+      newId: () => 'm-1',
+    });
+    assert.equal(pdfGetCalls.length, 2, 'Add walk must re-fetch when storage object changed in place');
+    assert.equal(pdfGetCalls[1].cache, 'no-store');
+    assert.equal((await PDFDocument.load(new Uint8Array(await importedFile.arrayBuffer()))).getPageCount(), 4);
+
+    // Replace again with 3-page PDF, then switch walks & back (readWalk) -> must preview 3 pages.
+    currentObj = { blob: threePageBlob, storageVersion: 'sv-third', etag: '"etag-third"' };
+    const switchedBack = await readWalk(supabase, 'w-inplace-info');
+    assert.equal(summarizeWalkPreview(switchedBack).pages, 3);
+    assert.equal(pdfGetCalls.length, 3, 'switching walks and back must revalidate against storage and see replacement');
+    assert.ok(infoCalls.length >= 3);
+  }
+
+  // Subcase B: HTTP ETag + HEAD fallback (server without /object/info/).
+  {
+    const tables = {
+      walkthroughs: [{ id: 'w-inplace-head', name: 'In-Place Head', page_order: [] }],
+      floors: [{ id: FLOOR_ID, name: 'Floor 1', level_index: 0, active_asset_id: ASSET_ID_1, updated_at: '2026-07-01T00:00:00Z' }],
+      nodes: [],
+      notes: [],
+      media_assets: [],
+      audio_recordings: [],
+      page_locations: [],
+      floor_assets: [{ id: ASSET_ID_1, format: 'pdf', storage_path: 'w/head.pdf', original_filename: 'head.pdf', version: 1 }],
+      node_types: [],
+    };
+    let currentObj = { blob: threePageBlob, etag: '"head-v1"', lastModified: 'Wed, 01 Jul 2026 00:00:00 GMT' };
+    const { supabase, pdfGetCalls, headCalls } = makeSupabaseWithRealStorage({
+      mode: 'http-etag',
+      getTables: () => tables,
+      getObjectForPath: () => currentObj,
+    });
+
+    const preview1 = await readWalk(supabase, 'w-inplace-head');
+    assert.equal(summarizeWalkPreview(preview1).pages, 3);
+    assert.equal(pdfGetCalls.length, 1);
+    assert.equal(headCalls.length, 0);
+
+    // Unchanged -> reselecting / reopening uses HEAD (0 PDF GETs).
+    const preview2 = await readWalk(supabase, 'w-inplace-head');
+    assert.equal(summarizeWalkPreview(preview2).pages, 3);
+    assert.equal(pdfGetCalls.length, 1, 'unchanged file revalidated via HEAD must make 0 PDF GETs');
+    assert.equal(headCalls.length, 1);
+    assert.equal(headCalls[0].cache, 'no-store');
+
+    // Overwrite in place at same path with unchanged DB metadata -> HEAD sees new ETag -> fetches 4 pages.
+    currentObj = { blob: fourPageBlob, etag: '"head-v2"', lastModified: 'Wed, 01 Jul 2026 00:00:05 GMT' };
+    let importedHead = null;
+    await sendWalkToProject({
+      supabase,
+      walk: preview2,
+      template: TEMPLATE,
+      moduleId: 'mod-sec',
+      categoryFor: {},
+      addPdfToProject: async (file) => {
+        importedHead = file;
+        return { id: 'doc-head' };
+      },
+      pageSizes: async () => () => null,
+      openDoc: stubOpenDoc(),
+      newId: () => 'm-head',
+    });
+    assert.equal(pdfGetCalls.length, 2, 'HEAD mismatch must trigger fresh GET on Add walk');
+    assert.equal((await PDFDocument.load(new Uint8Array(await importedHead.arrayBuffer()))).getPageCount(), 4);
+  }
+
+  // Subcase C: Server with no /object/info/ and no HTTP validators fails closed (never caches stale).
+  {
+    const tables = {
+      walkthroughs: [{ id: 'w-no-val', name: 'No Validators', page_order: [] }],
+      floors: [{ id: FLOOR_ID, name: 'Floor 1', level_index: 0, active_asset_id: ASSET_ID_1, updated_at: '2026-07-01T00:00:00Z' }],
+      nodes: [],
+      notes: [],
+      media_assets: [],
+      audio_recordings: [],
+      page_locations: [],
+      floor_assets: [{ id: ASSET_ID_1, format: 'pdf', storage_path: 'w/noval.pdf', original_filename: 'noval.pdf', version: 1 }],
+      node_types: [],
+    };
+    let currentObj = { blob: threePageBlob };
+    const { supabase, pdfGetCalls } = makeSupabaseWithRealStorage({
+      mode: 'no-validators',
+      getTables: () => tables,
+      getObjectForPath: () => currentObj,
+    });
+
+    const preview = await readWalk(supabase, 'w-no-val');
+    assert.equal(summarizeWalkPreview(preview).pages, 3);
+    assert.equal(pdfGetCalls.length, 1);
+
+    currentObj = { blob: fourPageBlob };
+    let imported = null;
+    await sendWalkToProject({
+      supabase,
+      walk: preview,
+      template: TEMPLATE,
+      moduleId: 'mod-sec',
+      categoryFor: {},
+      addPdfToProject: async (file) => {
+        imported = file;
+        return { id: 'doc-noval' };
+      },
+      pageSizes: async () => () => null,
+      openDoc: stubOpenDoc(),
+      newId: () => 'm-noval',
+    });
+    assert.equal(pdfGetCalls.length, 2, 'without storage validators, Add walk must fail closed and fetch fresh');
+    assert.equal((await PDFDocument.load(new Uint8Array(await imported.arrayBuffer()))).getPageCount(), 4);
+  }
+});
+
+test('speed-up #6 (PR 1936 FAIL #2): second open after closing dialog reuses verified cache across 6 PDFs (0 PDF GETs), clears on sign-out, and preserves offline error', async () => {
+  const blobs = await Promise.all([1, 2, 3, 2, 1, 3].map((n) => makePdfBlob(n)));
+  const floors = blobs.map((_, i) => ({
+    id: `f0000000-0000-4000-8000-00000000000${i + 1}`,
+    name: `Floor ${i + 1}`,
+    level_index: i,
+    active_asset_id: `a0000000-0000-4000-8000-00000000000${i + 1}`,
+    updated_at: '2026-07-01T00:00:00Z',
+  }));
+  const floorAssets = blobs.map((_, i) => ({
+    id: `a0000000-0000-4000-8000-00000000000${i + 1}`,
+    format: 'pdf',
+    storage_path: `w/six-${i + 1}.pdf`,
+    original_filename: `six-${i + 1}.pdf`,
+    version: 1,
+  }));
+  const objectsByPath = Object.fromEntries(
+    blobs.map((blob, i) => [`w/six-${i + 1}.pdf`, { blob, storageVersion: `sv-${i + 1}`, etag: `"e-${i + 1}"` }]),
+  );
   const tables = {
-    walkthroughs: [{ id: 'w-reuse', name: 'Reuse Walk', page_order: [] }],
-    floors: [{ id: FLOOR_ID, name: 'Floor 1', level_index: 0, active_asset_id: ASSET_ID_1, updated_at: '2026-07-01T00:00:00Z' }],
+    walkthroughs: [{ id: 'w-six', name: 'Six Drawing Walk', page_order: [] }],
+    floors,
     nodes: [],
     notes: [],
     media_assets: [],
     audio_recordings: [],
     page_locations: [],
-    floor_assets: [{ id: ASSET_ID_1, format: 'pdf', storage_path: 'w/reuse.pdf', original_filename: 'reuse.pdf', version: 3 }],
+    floor_assets: floorAssets,
     node_types: [],
   };
-  const { supabase, fetchCalls } = makeSupabaseWithRealStorage({
+
+  let offline = false;
+  const { supabase, pdfGetCalls, infoCalls, emitAuth } = makeSupabaseWithRealStorage({
+    mode: 'supabase-info',
     getTables: () => tables,
-    getBlobForPath: () => threePageBlob,
+    getObjectForPath: (path) => objectsByPath[path] || null,
+    onFetch: () => (offline ? Promise.reject(new TypeError('Failed to fetch')) : null),
   });
 
-  const walk = await readWalk(supabase, 'w-reuse');
-  assert.equal(summarizeWalkPreview(walk).pages, 3);
-  assert.equal(fetchCalls.length, 1);
-  assert.equal(fetchCalls[0].cache, 'no-store');
+  // First open: downloads all 6 PDFs once and verifies page total (1+2+3+2+1+3 = 12).
+  const firstOpen = await readWalk(supabase, 'w-six');
+  assert.equal(summarizeWalkPreview(firstOpen).drawings, 6);
+  assert.equal(summarizeWalkPreview(firstOpen).pages, 12);
+  assert.equal(pdfGetCalls.length, 6);
+  assert.equal(infoCalls.length, 6);
 
-  let uploadedFile = null;
+  // Confirm WalkthruHandoffDialog no longer clears the cache on dialog close.
+  const dialogSrc = readFileSync(new URL('../src/home/WalkthruHandoffDialog.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(dialogSrc, /clearWalkthruPdfCache/);
+
+  // Second open (reopening the dialog and picking the same walk):
+  // revalidates all 6 via tiny /object/info/ requests with ZERO PDF GETs.
+  const secondOpen = await readWalk(supabase, 'w-six');
+  assert.equal(summarizeWalkPreview(secondOpen).drawings, 6);
+  assert.equal(summarizeWalkPreview(secondOpen).pages, 12);
+  assert.equal(pdfGetCalls.length, 6, 'second open must make zero PDF GETs for unchanged drawings');
+  assert.equal(infoCalls.length, 12);
+
+  // Add walk: also revalidates via /object/info/ with ZERO PDF GETs.
+  const importedCounts = [];
+  let docSeq = 0;
   await sendWalkToProject({
     supabase,
-    walk,
+    walk: secondOpen,
     template: TEMPLATE,
     moduleId: 'mod-sec',
     categoryFor: {},
     addPdfToProject: async (file) => {
-      uploadedFile = file;
-      return { id: 'doc-reuse' };
+      const pdf = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()));
+      importedCounts.push(pdf.getPageCount());
+      return { id: `doc-six-${++docSeq}` };
     },
     pageSizes: async () => () => null,
     openDoc: stubOpenDoc(),
-    newId: () => 'm-reuse',
+    newId: () => 'm-six',
   });
-  assert.equal(fetchCalls.length, 1, 'Add walk must not download a second time when asset id + version match');
-  assert.equal((await PDFDocument.load(new Uint8Array(await uploadedFile.arrayBuffer()))).getPageCount(), 3);
+  assert.deepEqual(importedCounts, [1, 2, 3, 2, 1, 3]);
+  assert.equal(pdfGetCalls.length, 6, 'Add walk after verified cache hit must make zero PDF GETs');
+  assert.equal(infoCalls.length, 18);
 
-  // Closing the dialog clears the cache so the next dialog open fetches fresh.
-  clearWalkthruPdfCache(supabase);
-  await readWalk(supabase, 'w-reuse');
-  assert.equal(fetchCalls.length, 2, 'after clearWalkthruPdfCache, preview must download fresh');
-  assert.equal(fetchCalls[1].cache, 'no-store');
+  // Offline during Add walk: revalidation fails -> must NOT serve cached bytes; fails with download error.
+  offline = true;
+  await assert.rejects(
+    () => sendWalkToProject({
+      supabase,
+      walk: secondOpen,
+      template: TEMPLATE,
+      moduleId: 'mod-sec',
+      categoryFor: {},
+      addPdfToProject: async () => ({ id: 'doc-offline' }),
+      pageSizes: async () => () => null,
+      openDoc: stubOpenDoc(),
+      newId: () => 'm-off',
+    }),
+    /Could not download/,
+  );
+  offline = false;
 
-  // Verify WalkthruHandoffDialog wires clearWalkthruPdfCache into unmount cleanup.
-  const dialogSrc = readFileSync(new URL('../src/home/WalkthruHandoffDialog.jsx', import.meta.url), 'utf8');
-  assert.match(dialogSrc, /clearWalkthruPdfCache/);
-  assert.match(dialogSrc, /return \(\) => \{\s*clearWalkthruPdfCache\(supabase\);\s*\};/);
+  // Sign-out clears the session cache immediately so next sign-in fetches fresh.
+  emitAuth('SIGNED_OUT', null);
+  await readWalk(supabase, 'w-six');
+  assert.equal(pdfGetCalls.length, 12, 'SIGNED_OUT must clear cached bytes so next open downloads fresh');
 });
 
-test('speed-up #6: storage failure falls back to estimate without poisoning cache, and cache stays bounded', async () => {
+test('speed-up #7: storage failure falls back to estimate without poisoning cache, and cache stays bounded', async () => {
   const threePageBlob = await makePdfBlob(3);
   let failStorage = true;
   const tables = {
@@ -440,9 +724,9 @@ test('speed-up #6: storage failure falls back to estimate without poisoning cach
     floor_assets: [{ id: ASSET_ID_1, format: 'pdf', storage_path: 'w/fallback.pdf', original_filename: 'fallback.pdf', version: 1 }],
     node_types: [],
   };
-  const { supabase, fetchCalls } = makeSupabaseWithRealStorage({
+  const { supabase, pdfGetCalls } = makeSupabaseWithRealStorage({
     getTables: () => tables,
-    getBlobForPath: () => threePageBlob,
+    getObjectForPath: () => ({ blob: threePageBlob, storageVersion: 'sv-fb', etag: '"e-fb"' }),
     onFetch: () => (failStorage ? new Response('Service Unavailable', { status: 503 }) : null),
   });
 
@@ -450,16 +734,16 @@ test('speed-up #6: storage failure falls back to estimate without poisoning cach
   const fallbackWalk = await readWalk(supabase, 'w-fallback');
   assert.equal(fallbackWalk.floors[0].page_count, undefined);
   assert.equal(summarizeWalkPreview(fallbackWalk).pages, 1);
-  assert.equal(fetchCalls.length, 1);
+  assert.equal(pdfGetCalls.length, 0);
 
   // Once storage recovers, reading again downloads and counts all 3 pages.
   failStorage = false;
   const recoveredWalk = await readWalk(supabase, 'w-fallback');
   assert.equal(recoveredWalk.floors[0].page_count, 3);
   assert.equal(summarizeWalkPreview(recoveredWalk).pages, 3);
-  assert.equal(fetchCalls.length, 2);
+  assert.equal(pdfGetCalls.length, 1);
 
-  // Unversioned assets never produce a cache key.
+  // Unversioned assets never produce a DB cache key.
   assert.equal(
     buildWalkthruPdfCacheKey({ id: ASSET_ID_1, storage_path: 'w/no-version.pdf' }, { id: FLOOR_ID }),
     null,

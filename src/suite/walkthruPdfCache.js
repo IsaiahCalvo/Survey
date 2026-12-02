@@ -1,23 +1,27 @@
-// Bounded, version-verified in-memory PDF cache for the From Walkthru dialog
-// session. Kept in its own tiny zero-dependency module so WalkthruHandoffDialog
-// can clear it synchronously on unmount without statically pulling
-// walkthruHandoffRun.js (or pdf-lib) into the Dashboard chunk.
+// Bounded, storage-revalidated in-memory PDF cache for From Walkthru handoff.
+// Persists across dialog close/reopen within one signed-in session so second
+// opens avoid re-downloading unchanged PDFs, while clearing automatically on
+// sign-out or account change. Cached bytes are only ever served after a live
+// storage metadata/header check confirms the stored object is unchanged.
 
-export const WALKTHRU_PDF_CACHE_MAX_ENTRIES = 8;
-export const WALKTHRU_PDF_CACHE_MAX_BYTES = 64 * 1024 * 1024;
+export const WALKTHRU_PDF_CACHE_MAX_ENTRIES = 12;
+export const WALKTHRU_PDF_CACHE_MAX_BYTES = 96 * 1024 * 1024;
+export const WALKTHRU_PDF_CACHE_MAX_ENTRY_BYTES = 48 * 1024 * 1024;
 
 const sessionPdfCacheByClient = new WeakMap();
+const boundAuthClients = new WeakSet();
 
-function nonEmptyToken(value) {
+export function nonEmptyToken(value) {
   if (value == null) return null;
   const text = String(value).trim();
   return text === '' ? null : text;
 }
 
 /**
- * Version-bound cache key for a Walkthru PDF asset. Requires storage_path,
- * asset id, AND at least one explicit version or updated_at stamp so an
- * unversioned asset can never be reused stale across preview and import.
+ * DB-level version token for a Walkthru PDF asset. Requires storage_path,
+ * asset id, AND at least one explicit version or updated_at stamp. Storage
+ * freshness is verified separately against Storage metadata/headers before
+ * any cached bytes are reused.
  */
 export function buildWalkthruPdfCacheKey(asset, floor = null) {
   const path = nonEmptyToken(asset?.storage_path);
@@ -37,8 +41,23 @@ export function clearWalkthruPdfCache(supabase) {
   }
 }
 
+function bindWalkthruPdfCacheToAuth(supabase) {
+  if (!supabase?.auth?.onAuthStateChange || boundAuthClients.has(supabase)) return;
+  boundAuthClients.add(supabase);
+  let lastActor;
+  supabase.auth.onAuthStateChange((event, session) => {
+    const nextActor = session?.user?.id ?? null;
+    const initial = event === 'INITIAL_SESSION' && lastActor === undefined;
+    if (event === 'SIGNED_OUT' || (!initial && (event !== 'TOKEN_REFRESHED' || lastActor !== nextActor))) {
+      clearWalkthruPdfCache(supabase);
+    }
+    lastActor = nextActor;
+  });
+}
+
 export function getClientPdfCache(supabase) {
   if (!supabase || typeof supabase !== 'object') return null;
+  bindWalkthruPdfCacheToAuth(supabase);
   let cache = sessionPdfCacheByClient.get(supabase);
   if (!cache) {
     cache = new Map();
@@ -55,10 +74,14 @@ export function readCachedPdf(cache, key) {
   return entry;
 }
 
+export function deleteCachedPdf(cache, key) {
+  if (cache && key) cache.delete(key);
+}
+
 export function writeCachedPdf(cache, key, entry) {
   if (!cache || !key || !entry?.blob) return;
   const size = Math.max(0, Number(entry.size) || Number(entry.blob?.size) || 0);
-  if (size > WALKTHRU_PDF_CACHE_MAX_BYTES) return;
+  if (size > WALKTHRU_PDF_CACHE_MAX_ENTRY_BYTES || size > WALKTHRU_PDF_CACHE_MAX_BYTES) return;
   if (cache.has(key)) cache.delete(key);
   cache.set(key, { ...entry, size });
   let totalBytes = 0;
