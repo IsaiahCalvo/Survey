@@ -35,10 +35,20 @@ test('on a frame big enough, the pad sits centred on the corner as before', () =
   assert.deepEqual(rect, { x: 178, y: 178, width: 44, height: 44 });
 });
 
-test('the dot itself is always covered, however small the frame', () => {
+test('a floor, when given, keeps a least reach in from the corner', () => {
   const rect = loneCornerHitPadRect({ id: 'br', pos: { x: 4, y: 4 }, size: 44, boxWidth: 4, boxHeight: 4, minReach: 6 });
   assert.equal(rect.x, 4 - 6);
   assert.ok(inside(rect, { x: 4 - 6, y: 4 - 6 }));
+});
+
+test('zoomed out, a tiny frame: the pad reaches only a quarter in, still covering the corner', () => {
+  // A ~15 px marker zoomed out, frame 16 px: reach 4, middle (8, 8) is clear.
+  const rect = loneCornerHitPadRect({ id: 'br', pos: { x: 16, y: 16 }, size: 44, boxWidth: 16, boxHeight: 16 });
+  assert.equal(rect.x, 16 - 4);
+  assert.equal(rect.y, 16 - 4);
+  assert.ok(inside(rect, { x: 16, y: 16 }));
+  assert.ok(!inside(rect, { x: 8, y: 8 }));
+  assert.ok(!inside(rect, { x: 11, y: 11 }), 'even the inner part of a big dot is left to the mark');
 });
 
 test('other corners slide away from the mark too', () => {
@@ -51,7 +61,13 @@ test('the overlay uses it only for a lone corner grabber', () => {
   const overlay = readFileSync(new URL('../src/components/SVGSelectionOverlay.jsx', import.meta.url), 'utf8');
   assert.match(overlay, /import \{ loneCornerHitPadRect, resolveHandleHitPadPageSize \} from '\.\.\/utils\/handleHitPad\.js';/);
   assert.match(overlay, /const loneCornerPad = resizeHandleSpacing === undefined;/);
-  assert.match(overlay, /loneCornerPad && cornerHandles\.includes\(id\)\s*\? loneCornerHitPadRect\(\{ id, pos, size, boxWidth: boxW, boxHeight: boxH, minReach: handleMetrics\.cornerR \}\)/);
+  assert.match(overlay, /loneCornerPad && cornerHandles\.includes\(id\)\s*\? loneCornerHitPadRect\(\{ id, pos, size, boxWidth: boxW, boxHeight: boxH \}\)/);
   // Crowded pads (two or more grabbers) keep the centred square.
   assert.match(overlay, /: \{ x: pos\.x - size \/ 2, y: pos\.y - size \/ 2, width: size, height: size \};/);
+});
+
+test('when the visible dot would reach past a quarter of a lone frame, it lets presses through', () => {
+  const overlay = readFileSync(new URL('../src/components/SVGSelectionOverlay.jsx', import.meta.url), 'utf8');
+  assert.match(overlay, /const cornerDotTakesPress = !loneCornerPad\s*\|\| handleMetrics\.cornerR <= Math\.min\(boxW, boxH\) \/ 4;/);
+  assert.match(overlay, /pointerEvents: cornerDotTakesPress \? 'auto' : 'none',/);
 });

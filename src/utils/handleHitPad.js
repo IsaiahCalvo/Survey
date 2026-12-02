@@ -224,9 +224,10 @@ export function resolveHandleHitPadPageSize({
  * finger's 44 px pad reached past the middle of a small mark, so pressing the
  * middle to MOVE it grabbed the corner and resized it instead. The pad keeps
  * its full size (an easy target) but slides outward, away from the mark, until
- * it reaches at most a quarter of the frame in from the corner (and never less
- * than the visible dot's radius, so the dot itself is always covered). The
- * middle of the mark is left to the mark, which moves it.
+ * it reaches at most a quarter of the frame in from the corner. The middle of
+ * the mark is left to the mark, which moves it. (On a mark so small that the
+ * visible dot reaches past that quarter, SVGSelectionOverlay lets presses on
+ * the dot through to the mark; this pad still covers the corner itself.)
  *
  * All values are in the overlay's own unturned frame (page units).
  * @param {object} opts
@@ -235,7 +236,7 @@ export function resolveHandleHitPadPageSize({
  * @param {number} opts.size        pad side length
  * @param {number} opts.boxWidth    selection frame width
  * @param {number} opts.boxHeight   selection frame height
- * @param {number} [opts.minReach]  least reach in from the corner (the dot's radius)
+ * @param {number} [opts.minReach]  least reach in from the corner (default 0)
  * @returns {{x:number,y:number,width:number,height:number}}
  */
 export function loneCornerHitPadRect({ id, pos, size, boxWidth, boxHeight, minReach = 0 }) {

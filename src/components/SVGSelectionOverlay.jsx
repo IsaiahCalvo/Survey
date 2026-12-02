@@ -284,11 +284,16 @@ const SVGSelectionOverlay = memo(({
   // press as a handle press match on the pad attribute instead (see
   // PdfjsViewerContainer and PDFViewer's long-press guard).
   // #1948: a lone corner grabber (no neighbour to crowd its pad) slides its
-  // pad outward so a press on the middle of a small mark moves it.
+  // pad outward so a press on the middle of a small mark moves it. When the
+  // mark is so small on screen (zoomed out) that the visible dot itself
+  // reaches past a quarter of the frame, the dot lets presses through to the
+  // mark and its outward pad alone resizes.
   const loneCornerPad = resizeHandleSpacing === undefined;
+  const cornerDotTakesPress = !loneCornerPad
+    || handleMetrics.cornerR <= Math.min(boxW, boxH) / 4;
   const renderHitPad = (id, pos, size, cursor) => {
     const rect = loneCornerPad && cornerHandles.includes(id)
-      ? loneCornerHitPadRect({ id, pos, size, boxWidth: boxW, boxHeight: boxH, minReach: handleMetrics.cornerR })
+      ? loneCornerHitPadRect({ id, pos, size, boxWidth: boxW, boxHeight: boxH })
       : { x: pos.x - size / 2, y: pos.y - size / 2, width: size, height: size };
     return (
     <rect
@@ -383,7 +388,7 @@ const SVGSelectionOverlay = memo(({
                 style={{
                   filter: cornerShadow,
                   cursor: resizeHandleCursor(id, cursorAngle),
-                  pointerEvents: 'auto',
+                  pointerEvents: cornerDotTakesPress ? 'auto' : 'none',
                 }}
                 onPointerDown={pressHandler(id)}
               />
