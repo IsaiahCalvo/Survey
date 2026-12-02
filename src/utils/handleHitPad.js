@@ -217,3 +217,64 @@ export function resolveHandleHitPadPageSize({
   });
   return padPx * safeInv;
 }
+
+/**
+ * #1948: where the pad of a LONE corner grabber sits (a small mark shows only
+ * its 'br' grabber, so nothing crowds the pad down). Centred on the corner, a
+ * finger's 44 px pad reached past the middle of a small mark, so pressing the
+ * middle to MOVE it grabbed the corner and resized it instead. The pad keeps
+ * its full size (an easy target) but slides outward, away from the mark, until
+ * it reaches at most a quarter of the frame in from the corner (and never less
+ * than the visible dot's radius, so the dot itself is always covered). The
+ * middle of the mark is left to the mark, which moves it.
+ *
+ * All values are in the overlay's own unturned frame (page units).
+ * @param {object} opts
+ * @param {string} opts.id          'tl' | 'tr' | 'bl' | 'br'
+ * @param {{x:number,y:number}} opts.pos the grabber's centre
+ * @param {number} opts.size        pad side length
+ * @param {number} opts.boxWidth    selection frame width
+ * @param {number} opts.boxHeight   selection frame height
+ * @param {number} [opts.minReach]  least reach in from the corner (the dot's radius)
+ * @returns {{x:number,y:number,width:number,height:number}}
+ */
+export function loneCornerHitPadRect({ id, pos, size, boxWidth, boxHeight, minReach = 0 }) {
+  const half = size / 2;
+  const reach = (side) => {
+    const quarter = Number.isFinite(side) && side > 0 ? side / 4 : half;
+    return Math.min(half, Math.max(minReach, quarter));
+  };
+  const inX = reach(boxWidth);
+  const inY = reach(boxHeight);
+  // The mark lies left of a right corner and above a bottom corner.
+  const x = String(id).includes('r') ? pos.x - inX : pos.x + inX - size;
+  const y = String(id).includes('b') ? pos.y - inY : pos.y + inY - size;
+  return { x, y, width: size, height: size };
+}
+
+/**
+ * #1948, decided where the press lands: on a mark small enough to show only a
+ * lone corner grabber, the grabber's dot and pad can still cover the mark's
+ * middle (zoomed out, the dot alone is about as big as the mark). Whatever
+ * element caught the press, a press INSIDE the mark that is nearer its middle
+ * than the corner, or farther from the corner than the pad reaches, moves the
+ * mark. Only a press on the corner side within reach resizes it.
+ *
+ * All values are in the overlay's own unturned frame (page units).
+ * @param {object} opts
+ * @param {{x:number,y:number}} opts.point  where the press landed
+ * @param {{x:number,y:number}} opts.corner the grabber's centre
+ * @param {{x:number,y:number,width:number,height:number}} opts.box the frame
+ * @param {number} opts.reach  how far from the corner a press still resizes
+ * @returns {boolean} true when the press should move the mark
+ */
+export function loneCornerPressMovesMark({ point, corner, box, reach }) {
+  if (!point || !Number.isFinite(point.x) || !Number.isFinite(point.y)) return false;
+  if (!box || !(box.width > 0) || !(box.height > 0)) return false;
+  const inside = point.x >= box.x && point.x <= box.x + box.width
+    && point.y >= box.y && point.y <= box.y + box.height;
+  if (!inside) return false;
+  const toCorner = Math.hypot(point.x - corner.x, point.y - corner.y);
+  const toMiddle = Math.hypot(point.x - (box.x + box.width / 2), point.y - (box.y + box.height / 2));
+  return !(toCorner < toMiddle && toCorner <= reach);
+}

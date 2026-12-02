@@ -5931,6 +5931,7 @@ const SVGAnnotationLayerBody = memo(({
               }}
               inverseScale={inverseScale}
               onHandleDrag={(e, handleId) => handleSurveyMarkerHandlePointerDown(e, entry, handleId)}
+              onBodyPress={(e) => handleSurveyMarkerPointerDown(e, entry)}
               isGroupSelection={false}
               hideBoundingBox={false}
               padding={0}
