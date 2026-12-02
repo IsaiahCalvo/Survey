@@ -243,9 +243,19 @@ export function placementPick(matches, kinds) {
   return { picked, unknown };
 }
 
-// Words that ask for a new item, or say yes to one offered.
-const ADD_WORDS = /\b(add|adding|added|new|create|put|place|drop|yes|yeah|yep|sure|ok|okay|go ahead|do it|from the plan)\b/i;
+// Words that ask for a new item. Not "added", "new", "in place" or "put
+// in": those describe work done ("the lock was added"), not an ask (#1911).
+// "Add a note / photo" is about an item, not a new one.
+const ADD_ASK = /\b(?:add(?!\s+(?:an?\s+|the\s+|some\s+|my\s+)?(?:notes?|photos?|pictures?|comments?|answers?|values?|labels?)\b)|create)\b|\bfrom the plan\b|\b(?:drop|place|put)\s+(?:it|them|one|that|this|an?\s+(?:marker|pin|dot))\b/i;
+const NOT_ADD = /\b(?:don'?t|do not|no need to|never|not)\s+(?:add|create)\b/i;
+// A yes said as its own short answer ("yes", "yeah go ahead", "sure, D-119"),
+// never a yes word inside a status ("D-119 is ok").
+const YES_FIRST = /^\s*(?:yes|yeah|yep|yup|sure|ok|okay|go ahead|do it|please do)\b/i;
+const MAX_YES_WORDS = 4;
+const saysYes = (text) => YES_FIRST.test(text) && text.trim().split(/\s+/).length <= MAX_YES_WORDS;
 const squash = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+// Live talk: new words are being written down, so nothing is known yet.
+const TURN_PENDING = Symbol('turn words pending');
 
 /**
  * The add rule, plain and the same for every model: a tag the person said
@@ -256,7 +266,8 @@ const squash = (text) => String(text || '').toLowerCase().replace(/[^a-z0-9]+/g,
  */
 export function mayAddNamed(turnText, itemName) {
   if (typeof turnText !== 'string' || !turnText.trim()) return true;
-  if (ADD_WORDS.test(turnText)) return true;
+  const asked = !NOT_ADD.test(turnText) && (ADD_ASK.test(turnText) || saysYes(turnText));
+  if (asked) return true;
   const tag = squash(itemName);
   return !tag || !squash(turnText).includes(tag);
 }
@@ -1178,6 +1189,9 @@ export function createSurveyAgentToolbox({
       if (!match) throw new ToolError(`No plan match ${matchId}. Use find_on_plan first.`);
       const same = sameNamed(b, categoryId, itemName);
       if (same) throw new ToolError(`${nameOf(same[1])} already exists (id ${same[0]}).`);
+      if (turnText === TURN_PENDING) {
+        throw new ToolError(`What was just said isn't written down yet, so ${itemName} wasn't added. Ask: "${itemName} isn't in this survey. Want me to add it?" Add it only if they say yes.`);
+      }
       if (!mayAddNamed(turnText, itemName)) {
         throw new ToolError(`${itemName} isn't in this survey; it is on page ${match.page} of the plan. Nothing was added. Ask: "${itemName} isn't in this survey. Want me to add it?" Add it only if they say yes.`);
       }
@@ -1463,6 +1477,10 @@ export function createSurveyAgentToolbox({
     /** What the person said this turn; create_item's add rule reads it. */
     setTurnText(text) {
       turnText = typeof text === 'string' ? text : null;
+    },
+    /** Live talk: the person is speaking and their words aren't in yet. */
+    setTurnPending() {
+      turnText = TURN_PENDING;
     },
     async run(name, input) {
       const extra = extras.get(name);
