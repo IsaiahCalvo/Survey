@@ -452,17 +452,22 @@ test('#1907 (two drawings): hidden page on drawing 1 + metadata-free 3-page draw
     };
     return chain;
   };
+  const downloadedPaths = [];
   const supabase = {
     schema: () => ({ from: (t) => makeQuery(t) }),
     storage: {
       from: () => ({
-        download: async (path) => ({ data: storageFiles[path] || null, error: storageFiles[path] ? null : { message: 'not found' } }),
+        download: async (path) => {
+          downloadedPaths.push(path);
+          return { data: storageFiles[path] || null, error: storageFiles[path] ? null : { message: 'not found' } };
+        },
       }),
     },
   };
 
   const walk = await readWalk(supabase, 'w-two-drawings');
-  assert.equal(walk.floors[0].page_count, 3);
+  assert.deepEqual(downloadedPaths, ['w/drawing-2.pdf'], 'preview downloads only the drawing without saved page_order');
+  assert.equal(walk.floors[0].page_count, undefined);
   assert.equal(walk.floors[1].page_count, 3);
 
   const preview = summarizeWalkPreview(walk);
@@ -494,6 +499,9 @@ test('#1907 (two drawings): hidden page on drawing 1 + metadata-free 3-page draw
     newId: () => 'm-1',
   });
 
+  // Drawing 2 reused its preview bytes; drawing 1 was downloaded once for import.
+  assert.deepEqual(downloadedPaths, ['w/drawing-2.pdf', 'w/drawing-1.pdf']);
+
   assert.equal(importedFiles.length, 2);
   const importedCounts = [];
   for (const file of importedFiles) {
@@ -502,4 +510,149 @@ test('#1907 (two drawings): hidden page on drawing 1 + metadata-free 3-page draw
   }
   assert.deepEqual(importedCounts, [2, 3]);
   assert.equal(importedCounts.reduce((a, b) => a + b, 0), preview.pages);
+});
+
+test('#1907 (preview cost): readWalk does not download any PDF when every floor has saved page_order', async () => {
+  const FLOOR_ID_2 = '55555555-5555-4555-8555-555555555555';
+  const ASSET_ID_2 = '66666666-6666-4666-8666-666666666666';
+  const pageOrder = [
+    { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 0 },
+    { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 1, hidden: true },
+    { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 2 },
+    { floorId: FLOOR_ID_2, assetId: ASSET_ID_2, pageIndex: 0 },
+    { floorId: FLOOR_ID_2, assetId: ASSET_ID_2, pageIndex: 1 },
+    { floorId: FLOOR_ID_2, assetId: ASSET_ID_2, pageIndex: 2 },
+  ];
+  const tables = {
+    walkthroughs: [{ id: 'w-saved-order', name: 'Saved Order Walk', page_order: pageOrder }],
+    floors: [
+      { id: FLOOR_ID, name: 'Building A', level_index: 0, active_asset_id: ASSET_ID },
+      { id: FLOOR_ID_2, name: 'Building B', level_index: 1, active_asset_id: ASSET_ID_2 },
+    ],
+    nodes: [],
+    notes: [],
+    media_assets: [],
+    audio_recordings: [],
+    page_locations: [],
+    floor_assets: [
+      { id: ASSET_ID, format: 'pdf', storage_path: 'w/saved-1.pdf', original_filename: 'saved-1.pdf' },
+      { id: ASSET_ID_2, format: 'pdf', storage_path: 'w/saved-2.pdf', original_filename: 'saved-2.pdf' },
+    ],
+    node_types: [],
+  };
+  const makeQuery = (table) => {
+    const chain = {
+      select: () => chain,
+      eq: () => chain,
+      is: () => chain,
+      in: () => chain,
+      order: () => chain,
+      limit: () => chain,
+      then: (resolve) => resolve({ data: tables[table] || [], error: null }),
+    };
+    return chain;
+  };
+  let downloadCalls = 0;
+  const supabase = {
+    schema: () => ({ from: (t) => makeQuery(t) }),
+    storage: {
+      from: () => ({
+        download: async () => {
+          downloadCalls += 1;
+          throw new Error('storage should not be called when page_order is saved');
+        },
+      }),
+    },
+  };
+
+  const walk = await readWalk(supabase, 'w-saved-order');
+  assert.equal(downloadCalls, 0);
+  const preview = summarizeWalkPreview(walk);
+  assert.equal(preview.drawings, 2);
+  assert.equal(preview.pages, 5);
+});
+
+test('#1907 (preview cache + storage fallback): import reuses preview bytes without a second download, and storage failure falls back to estimate', async () => {
+  const pdfBlob = await makeThreePagePdfBlob();
+  const tables = {
+    walkthroughs: [{ id: 'w-cache', name: 'Metadata Free Walk', page_order: [] }],
+    floors: [{ id: FLOOR_ID, name: 'Floor 1', level_index: 0, active_asset_id: ASSET_ID }],
+    nodes: [],
+    notes: [],
+    media_assets: [],
+    audio_recordings: [],
+    page_locations: [],
+    floor_assets: [{ id: ASSET_ID, format: 'pdf', storage_path: 'w/single.pdf', original_filename: 'single.pdf' }],
+    node_types: [],
+  };
+  const makeQuery = (table) => {
+    const chain = {
+      select: () => chain,
+      eq: () => chain,
+      is: () => chain,
+      in: () => chain,
+      order: () => chain,
+      limit: () => chain,
+      then: (resolve) => resolve({ data: tables[table] || [], error: null }),
+    };
+    return chain;
+  };
+
+  let failStorage = true;
+  let downloads = 0;
+  const supabase = {
+    schema: () => ({ from: (t) => makeQuery(t) }),
+    storage: {
+      from: () => ({
+        download: async () => {
+          downloads += 1;
+          if (failStorage) return { data: null, error: { message: '503 Service Unavailable' } };
+          return { data: pdfBlob, error: null };
+        },
+      }),
+    },
+  };
+
+  // When storage fails, preview falls back cleanly to an estimate without throwing or poisoning the cache.
+  const fallbackWalk = await readWalk(supabase, 'w-cache');
+  assert.equal(downloads, 1);
+  assert.equal(summarizeWalkPreview(fallbackWalk).pages, 1);
+
+  // Once storage succeeds, preview reads the real 3-page count once, and re-selecting or importing reuses cached bytes.
+  failStorage = false;
+  const walk = await readWalk(supabase, 'w-cache');
+  assert.equal(downloads, 2);
+  assert.equal(summarizeWalkPreview(walk).pages, 3);
+
+  const rereadWalk = await readWalk(supabase, 'w-cache');
+  assert.equal(downloads, 2, 're-selecting the walk in the same session reuses cached preview bytes');
+  assert.equal(summarizeWalkPreview(rereadWalk).pages, 3);
+
+  let uploadedFile = null;
+  await sendWalkToProject({
+    supabase,
+    walk,
+    template: TEMPLATE,
+    moduleId: 'mod-sec',
+    categoryFor: {},
+    addPdfToProject: async (file) => {
+      uploadedFile = file;
+      return { id: 'doc-cache' };
+    },
+    pageSizes: async () => () => null,
+    openDoc: async () => ({
+      getSurveyMarkers: () => ({}),
+      applySurveyMarkers: () => {},
+      getMeta: () => null,
+      setMeta: () => {},
+      drain: async () => {},
+      flushSnapshot: async () => {},
+      destroy: async () => {},
+    }),
+    newId: () => 'm-1',
+  });
+
+  assert.equal(downloads, 2, 'Add walk reuses preview bytes and makes no repeat download');
+  const importedPdf = await PDFDocument.load(new Uint8Array(await uploadedFile.arrayBuffer()));
+  assert.equal(importedPdf.getPageCount(), 3);
 });

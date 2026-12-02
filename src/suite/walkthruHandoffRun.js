@@ -25,6 +25,78 @@ import {
 
 const WALKTHRU_SCHEMA = 'walkthru';
 const WALKTHRU_BUCKET = 'walkthrough-assets';
+const SESSION_PDF_CACHE_MAX_ENTRIES = 20;
+const SESSION_PDF_CACHE_MAX_BYTES = 100 * 1024 * 1024;
+const sessionPdfCacheByClient = new WeakMap();
+const walkPrefetchedPdfByWalk = new WeakMap();
+
+function pdfAssetCacheKey(asset) {
+  const path = typeof asset?.storage_path === 'string' ? asset.storage_path.trim() : '';
+  if (!path) return null;
+  const version = asset?.id ?? asset?.version ?? asset?.updated_at ?? '';
+  return `${path}::${String(version)}`;
+}
+
+function getClientPdfCache(supabase) {
+  if (!supabase || typeof supabase !== 'object') return null;
+  let cache = sessionPdfCacheByClient.get(supabase);
+  if (!cache) {
+    cache = new Map();
+    sessionPdfCacheByClient.set(supabase, cache);
+  }
+  return cache;
+}
+
+function readCachedPdf(cache, key) {
+  if (!cache || !key || !cache.has(key)) return null;
+  const entry = cache.get(key);
+  cache.delete(key);
+  cache.set(key, entry);
+  return entry;
+}
+
+function writeCachedPdf(cache, key, entry) {
+  if (!cache || !key || !entry?.blob) return;
+  const size = Number(entry.size) || Number(entry.blob?.size) || 0;
+  if (size > SESSION_PDF_CACHE_MAX_BYTES) return;
+  if (cache.has(key)) cache.delete(key);
+  cache.set(key, { ...entry, size });
+  let totalBytes = 0;
+  for (const item of cache.values()) totalBytes += item.size || 0;
+  for (const [oldKey, item] of cache) {
+    if (cache.size <= SESSION_PDF_CACHE_MAX_ENTRIES && totalBytes <= SESSION_PDF_CACHE_MAX_BYTES) break;
+    cache.delete(oldKey);
+    totalBytes -= item.size || 0;
+  }
+}
+
+function floorHasSavedPageOrder(rawOrder, floor, asset) {
+  if (!Array.isArray(rawOrder) || !rawOrder.length || !floor?.id) return false;
+  const normFloor = String(floor.id).toLowerCase();
+  const rawAsset = asset?.id ?? floor.active_asset_id ?? null;
+  const normAsset = rawAsset != null && String(rawAsset).trim() !== ''
+    ? String(rawAsset).toLowerCase()
+    : null;
+  return rawOrder.some((entry) => (
+    entry
+    && typeof entry === 'object'
+    && String(entry.floorId || '').toLowerCase() === normFloor
+    && (!normAsset || !entry.assetId || String(entry.assetId).toLowerCase() === normAsset)
+  ));
+}
+
+function toPdfBlob(raw, bytes) {
+  if (typeof Blob === 'function' && raw instanceof Blob) return raw;
+  if (typeof Blob === 'function' && bytes) return new Blob([bytes], { type: 'application/pdf' });
+  if (raw && typeof raw.arrayBuffer === 'function') return raw;
+  if (bytes) {
+    return {
+      arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+      size: bytes.byteLength,
+    };
+  }
+  return null;
+}
 
 function walkthru(supabase) {
   return typeof supabase?.schema === 'function' ? supabase.schema(WALKTHRU_SCHEMA) : null;
@@ -106,7 +178,10 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
       : [],
   ]);
 
-  const downloadAsset = typeof options?.download === 'function'
+  const walkPageOrder = Array.isArray(walks[0].page_order) ? walks[0].page_order : [];
+  const assetById = new Map(assets.map((a) => [a.id, a]));
+  const hasCustomDownload = typeof options?.download === 'function';
+  const downloadAsset = hasCustomDownload
     ? options.download
     : (typeof supabase?.storage?.from === 'function'
         ? (path) => supabase.storage.from(WALKTHRU_BUCKET).download(path)
@@ -114,41 +189,72 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   const loadPdfLib = typeof options?.loadPdfLib === 'function'
     ? options.loadPdfLib
     : () => import('pdf-lib');
+  const clientCache = hasCustomDownload ? null : getClientPdfCache(supabase);
+  const walkPrefetched = new Map();
+
+  // Only download a PDF during preview when the floor has no saved page_order
+  // (floors with saved page data already determine their visible page count).
+  // Cache downloaded bytes in memory so Add walk reuses them without a second fetch.
+  const assetsNeedingPageCount = new Map();
+  for (const floor of floors) {
+    const asset = assetById.get(floor.active_asset_id);
+    if (!asset?.id || !asset?.storage_path) continue;
+    if (String(asset.format || '').toLowerCase() !== 'pdf') continue;
+    const existingCount = Number(floor.page_count ?? floor.pageCount ?? asset.page_count);
+    if (Number.isInteger(existingCount) && existingCount > 0) continue;
+    if (floorHasSavedPageOrder(walkPageOrder, floor, asset)) continue;
+    assetsNeedingPageCount.set(asset.id, asset);
+  }
 
   const pageCountByAssetId = new Map();
-  if (downloadAsset) {
-    const pdfAssets = assets.filter((a) => (
-      a?.id
-      && a?.storage_path
-      && String(a.format || '').toLowerCase() === 'pdf'
-      && !(Number.isInteger(Number(a.page_count)) && Number(a.page_count) > 0)
-    ));
-    if (pdfAssets.length) {
-      let pdfLibPromise = null;
-      await Promise.all(pdfAssets.map(async (asset) => {
+  if (downloadAsset && assetsNeedingPageCount.size > 0) {
+    let pdfLibPromise = null;
+    await Promise.all([...assetsNeedingPageCount.values()].map(async (asset) => {
+      const cacheKey = pdfAssetCacheKey(asset);
+      const cached = readCachedPdf(clientCache, cacheKey);
+      if (cached) {
+        if (Number.isInteger(cached.pageCount) && cached.pageCount > 0) {
+          pageCountByAssetId.set(asset.id, cached.pageCount);
+        }
+        if (cacheKey && cached.blob) {
+          walkPrefetched.set(cacheKey, cached);
+        }
+        return;
+      }
+      try {
+        const res = await downloadAsset(asset.storage_path);
+        if (res?.error) return;
+        const raw = res?.data ?? null;
+        const bytes = await toUint8Array(raw);
+        if (!bytes || !bytes.byteLength) return;
+        const blob = toPdfBlob(raw, bytes);
+        let count = null;
         try {
-          const res = await downloadAsset(asset.storage_path);
-          if (res?.error) return;
-          const bytes = await toUint8Array(res?.data ?? null);
-          if (!bytes || !bytes.byteLength) return;
           if (!pdfLibPromise) pdfLibPromise = loadPdfLib();
           const { PDFDocument } = await pdfLibPromise;
           const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
-          const count = doc.getPageCount();
-          if (Number.isInteger(count) && count > 0) {
-            pageCountByAssetId.set(asset.id, count);
-          }
+          const parsed = doc.getPageCount();
+          if (Number.isInteger(parsed) && parsed > 0) count = parsed;
         } catch {
-          // Best-effort: leave page_count unset if storage or PDF parsing fails.
+          // Best-effort: leave page_count unset if PDF parsing fails.
         }
-      }));
-    }
+        if (count != null) {
+          pageCountByAssetId.set(asset.id, count);
+        }
+        if (cacheKey && blob) {
+          const entry = { blob, pageCount: count, size: bytes.byteLength };
+          writeCachedPdf(clientCache, cacheKey, entry);
+          walkPrefetched.set(cacheKey, entry);
+        }
+      } catch {
+        // Best-effort: leave page_count unset if storage fails.
+      }
+    }));
   }
 
-  const assetById = new Map(assets.map((a) => [a.id, a]));
-  return {
+  const result = {
     walk: walks[0],
-    pageOrder: Array.isArray(walks[0].page_order) ? walks[0].page_order : [],
+    pageOrder: walkPageOrder,
     nodeTypes,
     notes,
     mediaAssets,
@@ -169,6 +275,10 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
       };
     }),
   };
+  if (walkPrefetched.size > 0) {
+    walkPrefetchedPdfByWalk.set(result, walkPrefetched);
+  }
+  return result;
 }
 
 function pdfName(walkName, floor, floorCount) {
@@ -352,9 +462,15 @@ export async function sendWalkToProject({
   supabase, walk, template, moduleId, categoryFor, entityId = null,
   addPdfToProject, pageSizes, openDoc, linkTemplate = null, newId, outlines = null,
   onProgress = null,
-  download = (path) => supabase.storage.from(WALKTHRU_BUCKET).download(path),
+  download = null,
   now = new Date().toISOString(),
 }) {
+  const hasCustomDownload = typeof download === 'function';
+  const downloadAsset = hasCustomDownload
+    ? download
+    : (path) => supabase.storage.from(WALKTHRU_BUCKET).download(path);
+  const clientCache = hasCustomDownload ? null : getClientPdfCache(supabase);
+  const walkCache = walk && typeof walk === 'object' ? (walkPrefetchedPdfByWalk.get(walk) || null) : null;
   const totals = {
     documents: [], added: 0, updated: 0, defaultNodes: 0, unplaced: 0,
     notInModule: [], skippedFloors: [],
@@ -389,14 +505,21 @@ export async function sendWalkToProject({
       continue;
     }
 
-    let blob = null;
+    const cacheKey = pdfAssetCacheKey(asset);
+    const cached = readCachedPdf(walkCache, cacheKey) || readCachedPdf(clientCache, cacheKey);
+    let blob = cached?.blob ?? null;
     let downloadError = null;
-    try {
-      const res = await download(asset.storage_path);
-      blob = res?.data ?? null;
-      downloadError = res?.error ?? null;
-    } catch (err) {
-      downloadError = err;
+    if (!blob) {
+      try {
+        const res = await downloadAsset(asset.storage_path);
+        blob = res?.data ?? null;
+        downloadError = res?.error ?? null;
+        if (!downloadError && blob && clientCache && cacheKey) {
+          writeCachedPdf(clientCache, cacheKey, { blob, size: Number(blob?.size) || 0 });
+        }
+      } catch (err) {
+        downloadError = err;
+      }
     }
     if (downloadError || !blob) {
       const detail = downloadError?.message || (typeof downloadError === 'string' && downloadError) || 'no file';
