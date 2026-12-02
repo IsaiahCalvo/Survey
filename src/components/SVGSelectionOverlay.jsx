@@ -23,7 +23,7 @@ import {
 } from '../utils/selectionHandleVisibility.js';
 import rotateIconSvg from '../assets/rotate-icon.svg';
 import { HANDLE_FILL, HANDLE_RING } from '../utils/handleStyle';
-import { loneCornerHitPadRect, resolveHandleHitPadPageSize } from '../utils/handleHitPad.js';
+import { loneCornerHitPadRect, loneCornerPressMovesMark, resolveHandleHitPadPageSize } from '../utils/handleHitPad.js';
 import useInputModality from '../hooks/useInputModality.js';
 
 const SVGSelectionOverlay = memo(({
@@ -91,6 +91,9 @@ const SVGSelectionOverlay = memo(({
   // group frame turns that way while bbox.angle stays 0 - so each resize
   // grabber's cursor arrow still points the way that grabber pulls on screen.
   cursorRotationOffset = 0,
+  // #1948: the mark's own move press. Given, a press on a lone corner grabber
+  // that lands on the mark's middle moves the mark instead of resizing it.
+  onBodyPress = null,
 }) => {
   // UX 2026-09-16: hit pads grow on a finger (44 pt) and stay tight on a mouse
   // (the grabber + 4 px, min 20 px - w63); a pen gets 32 (touch audit
@@ -284,16 +287,39 @@ const SVGSelectionOverlay = memo(({
   // press as a handle press match on the pad attribute instead (see
   // PdfjsViewerContainer and PDFViewer's long-press guard).
   // #1948: a lone corner grabber (no neighbour to crowd its pad) slides its
-  // pad outward so a press on the middle of a small mark moves it. When the
-  // mark is so small on screen (zoomed out) that the visible dot itself
-  // reaches past a quarter of the frame, the dot lets presses through to the
-  // mark and its outward pad alone resizes.
+  // pad outward so a press on the middle of a small mark moves it. Zoomed out,
+  // the dot itself can still cover the middle, so the pad and the dot also
+  // check where the press landed and hand a press on the mark's middle to
+  // onBodyPress (the mark's own move press) instead of resizing.
   const loneCornerPad = resizeHandleSpacing === undefined;
-  const cornerDotTakesPress = !loneCornerPad
-    || handleMetrics.cornerR <= Math.min(boxW, boxH) / 4;
+  const cornerPressHandler = (id) => {
+    const resize = pressHandler(id);
+    if (!resize || !loneCornerPad || !cornerHandles.includes(id) || typeof onBodyPress !== 'function') return resize;
+    return (e) => {
+      let point = null;
+      try {
+        const m = e.currentTarget?.getScreenCTM?.();
+        if (m) {
+          const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+          point = { x: p.x, y: p.y };
+        }
+      } catch (_) { point = null; }
+      if (loneCornerPressMovesMark({
+        point,
+        corner: handles[id],
+        box: { x: boxX, y: boxY, width: boxW, height: boxH },
+        reach: Math.max(resizeHitPad / 2, handleMetrics.cornerR),
+      })) {
+        e.stopPropagation();
+        onBodyPress(e);
+        return;
+      }
+      resize(e);
+    };
+  };
   const renderHitPad = (id, pos, size, cursor) => {
     const rect = loneCornerPad && cornerHandles.includes(id)
-      ? loneCornerHitPadRect({ id, pos, size, boxWidth: boxW, boxHeight: boxH })
+      ? loneCornerHitPadRect({ id, pos, size, boxWidth: boxW, boxHeight: boxH, minReach: handleMetrics.cornerR })
       : { x: pos.x - size / 2, y: pos.y - size / 2, width: size, height: size };
     return (
     <rect
@@ -312,7 +338,7 @@ const SVGSelectionOverlay = memo(({
         pointerEvents: 'auto',
         touchAction: 'none',
       }}
-      onPointerDown={pressHandler(id)}
+      onPointerDown={cornerPressHandler(id)}
     />
     );
   };
@@ -388,9 +414,9 @@ const SVGSelectionOverlay = memo(({
                 style={{
                   filter: cornerShadow,
                   cursor: resizeHandleCursor(id, cursorAngle),
-                  pointerEvents: cornerDotTakesPress ? 'auto' : 'none',
+                  pointerEvents: 'auto',
                 }}
-                onPointerDown={pressHandler(id)}
+                onPointerDown={cornerPressHandler(id)}
               />
             );
           })}
