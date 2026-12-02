@@ -243,12 +243,15 @@ test('page and every kind of mark show in the same frame: desktop reopen and a p
       // The phone may bring the open tab back by itself; otherwise open it.
       const row = p.getByText(seeded.name, { exact: true }).filter({ visible: true }).first();
       const restored = p.locator(`${PAGE} canvas`).first();
-      await expect(row.or(restored).first()).toBeVisible({ timeout: 60_000 });
-      if (await row.isVisible().catch(() => false)) {
-        await row.tap();
+      // The phone reopens the last drawing by itself (#1723); the row stays
+      // in the page under it, so tap the row only while the drawing is not back.
+      await expect(async () => {
+        if (await restored.isVisible()) return;
+        await row.tap({ timeout: 2_000 });
         const open = p.getByRole('button', { name: 'Open file' });
         if (await open.isVisible().catch(() => false)) await open.tap();
-      }
+        await expect(restored).toBeVisible({ timeout: 10_000 });
+      }).toPass({ timeout: 60_000 });
       await expectTogether(p, 8, 'phone cold open');
     } finally {
       await phone.close();

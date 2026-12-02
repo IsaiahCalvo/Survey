@@ -8886,12 +8886,23 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // edits: record their serialized snapshot in lastSyncedAnnotationsRef so the
   // document_annotations projection effect does not immediately re-upsert them
   // and bump documents.updated_at on a read-only open (#1791).
-  const setSurveyMarkersRaw = useCallback((update) => {
+  // `{ mirror: true }` (the durable store's live changes after open: another
+  // screen, a connector write, an Undo from survey-undo, an erase) keeps the
+  // baseline, so the open editor writes the changed markers to
+  // document_annotations, which connector reads use (#1917). Viewers still
+  // never write (surveySyncViewerRef in the sync effect).
+  const mirrorNextSurveyMarkersRef = useRef(false);
+  const markLiveSurveyMarkers = useCallback(() => { mirrorNextSurveyMarkersRef.current = true; }, []);
+  const setSurveyMarkersRaw = useCallback((update, { mirror: mirrorOption = false } = {}) => {
+    const mirror = mirrorOption || mirrorNextSurveyMarkersRef.current;
+    mirrorNextSurveyMarkersRef.current = false;
     setSurveyMarkersState((prev) => {
       const next = typeof update === 'function' ? update(prev) : update;
-      try {
-        lastSyncedAnnotationsRef.current = JSON.stringify(next || {});
-      } catch (_e) { /* keep prior baseline */ }
+      if (!mirror) {
+        try {
+          lastSyncedAnnotationsRef.current = JSON.stringify(next || {});
+        } catch (_e) { /* keep prior baseline */ }
+      }
       return next;
     });
   }, []);
@@ -22692,6 +22703,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setSpaces,
     surveyMarkers,
     setSurveyMarkers: setSurveyMarkersRaw,
+    onLiveSurveyMarkers: markLiveSurveyMarkers,
     eraseEffectConsumer: consumeEraseOutboxEffect,
     onHistoryQuarantine: handleAnnotationHistoryQuarantine,
     // The unscaled per-page PDF pixel sizes the SVG layer inverts callouts

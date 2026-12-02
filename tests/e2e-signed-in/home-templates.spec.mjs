@@ -91,7 +91,9 @@ for (const layout of LAYOUTS) {
 
         // 3. Back home, Other templates: three groups, pick Cornell notes.
         // Desktop and tablet keep the document as a tab: go back by the Home tab.
-        if (layout.phone) await page.goto(layout.app ? '/?mobileNav=tabs&nativeShell=capacitor' : '/', { waitUntil: 'domcontentloaded' });
+        // A phone reopens the last drawing on reload (#1723), so it goes back
+        // by its Back button, as a person would.
+        if (layout.phone) await press(layout, visible(page.getByRole('button', { name: 'Back to documents' })));
         else await press(layout, visible(page.getByRole('button', { name: 'Home', exact: true })));
         await expect(visible(page.locator(`[data-home-new="${layout.phone ? 'phone' : 'desktop'}"]`))).toBeVisible({ timeout: 45_000 });
         await openNew(page, layout, 'Other templates');
