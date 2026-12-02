@@ -9,6 +9,7 @@ import {
 } from '../src/suite/walkthruHandoff.js';
 import {
   applyWalkFloorPageOrder,
+  readWalk,
   sendWalkToProject,
 } from '../src/suite/walkthruHandoffRun.js';
 
@@ -404,4 +405,101 @@ test('#1907: hiding a source page without adding blank pages matches preview cou
     pageOrder: identityOrder,
   });
   assert.equal(unchanged.blob, srcBlob);
+});
+
+test('#1907 (two drawings): hidden page on drawing 1 + metadata-free 3-page drawing 2 previews as 2 drawings · 5 pages matching import', async () => {
+  const FLOOR_ID_2 = '33333333-3333-4333-8333-333333333333';
+  const ASSET_ID_2 = '44444444-4444-4444-8444-444444444444';
+  const pdf1 = await makeThreePagePdfBlob();
+  const pdf2 = await makeThreePagePdfBlob();
+
+  const pageOrder = [
+    { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 0 },
+    { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 1, hidden: true },
+    { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 2 },
+  ];
+
+  const tables = {
+    walkthroughs: [{ id: 'w-two-drawings', name: 'Two Drawings Walk', page_order: pageOrder }],
+    floors: [
+      { id: FLOOR_ID, name: 'Building A', level_index: 0, active_asset_id: ASSET_ID },
+      { id: FLOOR_ID_2, name: 'Building B', level_index: 1, active_asset_id: ASSET_ID_2 },
+    ],
+    nodes: [],
+    notes: [],
+    media_assets: [],
+    audio_recordings: [],
+    page_locations: [],
+    floor_assets: [
+      { id: ASSET_ID, format: 'pdf', storage_path: 'w/drawing-1.pdf', original_filename: 'drawing-1.pdf' },
+      { id: ASSET_ID_2, format: 'pdf', storage_path: 'w/drawing-2.pdf', original_filename: 'drawing-2.pdf' },
+    ],
+    node_types: [],
+  };
+  const storageFiles = {
+    'w/drawing-1.pdf': pdf1,
+    'w/drawing-2.pdf': pdf2,
+  };
+  const makeQuery = (table) => {
+    const chain = {
+      select: () => chain,
+      eq: () => chain,
+      is: () => chain,
+      in: () => chain,
+      order: () => chain,
+      limit: () => chain,
+      then: (resolve) => resolve({ data: tables[table] || [], error: null }),
+    };
+    return chain;
+  };
+  const supabase = {
+    schema: () => ({ from: (t) => makeQuery(t) }),
+    storage: {
+      from: () => ({
+        download: async (path) => ({ data: storageFiles[path] || null, error: storageFiles[path] ? null : { message: 'not found' } }),
+      }),
+    },
+  };
+
+  const walk = await readWalk(supabase, 'w-two-drawings');
+  assert.equal(walk.floors[0].page_count, 3);
+  assert.equal(walk.floors[1].page_count, 3);
+
+  const preview = summarizeWalkPreview(walk);
+  assert.equal(preview.drawings, 2);
+  assert.equal(preview.pages, 5, 'preview must count 2 visible pages on drawing 1 + 3 real PDF pages on drawing 2');
+
+  const importedFiles = [];
+  let docSeq = 0;
+  await sendWalkToProject({
+    supabase,
+    walk,
+    template: TEMPLATE,
+    moduleId: 'mod-sec',
+    categoryFor: {},
+    addPdfToProject: async (file) => {
+      importedFiles.push(file);
+      return { id: `doc-${++docSeq}` };
+    },
+    pageSizes: async () => () => null,
+    openDoc: async () => ({
+      getSurveyMarkers: () => ({}),
+      applySurveyMarkers: () => {},
+      getMeta: () => null,
+      setMeta: () => {},
+      drain: async () => {},
+      flushSnapshot: async () => {},
+      destroy: async () => {},
+    }),
+    newId: () => 'm-1',
+  });
+
+  assert.equal(importedFiles.length, 2);
+  const importedCounts = [];
+  for (const file of importedFiles) {
+    const pdf = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()));
+    importedCounts.push(pdf.getPageCount());
+  }
+  assert.deepEqual(importedCounts, [2, 3]);
+  assert.equal(importedCounts.reduce((a, b) => a + b, 0), preview.pages);
 });

@@ -59,12 +59,24 @@ export async function listWalks(supabase, { limit = 50 } = {}) {
   );
 }
 
+async function toUint8Array(blob) {
+  if (!blob) return null;
+  if (blob instanceof Uint8Array) return blob;
+  if (ArrayBuffer.isView(blob)) return new Uint8Array(blob.buffer, blob.byteOffset, blob.byteLength);
+  if (blob instanceof ArrayBuffer) return new Uint8Array(blob);
+  if (typeof blob.arrayBuffer === 'function') return new Uint8Array(await blob.arrayBuffer());
+  return null;
+}
+
 /**
  * One walk: its floors with their current PDF, its nodes, Categories, notes,
  * media assets (photos/videos/node audio), walk recordings and page locations.
  * Only PDFs travel; an image floor is reported, not sent.
+ * Reads each PDF floor's real page count from storage when available so the
+ * preview count matches the imported PDFs even for drawings without saved
+ * page_order, devices, or places (#1907).
  */
-export async function readWalk(supabase, walkthroughId) {
+export async function readWalk(supabase, walkthroughId, options = {}) {
   const db = walkthru(supabase);
   if (!db) throw new Error('This copy of Survey cannot read Walkthru walks.');
   const [walks, floors, nodes, notes, mediaAssets, audioRecordings, pageLocations] = await Promise.all([
@@ -93,6 +105,46 @@ export async function readWalk(supabase, walkthroughId) {
       ? rows(db.from('node_types').select('*').in('id', typeIds), 'Categories')
       : [],
   ]);
+
+  const downloadAsset = typeof options?.download === 'function'
+    ? options.download
+    : (typeof supabase?.storage?.from === 'function'
+        ? (path) => supabase.storage.from(WALKTHRU_BUCKET).download(path)
+        : null);
+  const loadPdfLib = typeof options?.loadPdfLib === 'function'
+    ? options.loadPdfLib
+    : () => import('pdf-lib');
+
+  const pageCountByAssetId = new Map();
+  if (downloadAsset) {
+    const pdfAssets = assets.filter((a) => (
+      a?.id
+      && a?.storage_path
+      && String(a.format || '').toLowerCase() === 'pdf'
+      && !(Number.isInteger(Number(a.page_count)) && Number(a.page_count) > 0)
+    ));
+    if (pdfAssets.length) {
+      let pdfLibPromise = null;
+      await Promise.all(pdfAssets.map(async (asset) => {
+        try {
+          const res = await downloadAsset(asset.storage_path);
+          if (res?.error) return;
+          const bytes = await toUint8Array(res?.data ?? null);
+          if (!bytes || !bytes.byteLength) return;
+          if (!pdfLibPromise) pdfLibPromise = loadPdfLib();
+          const { PDFDocument } = await pdfLibPromise;
+          const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+          const count = doc.getPageCount();
+          if (Number.isInteger(count) && count > 0) {
+            pageCountByAssetId.set(asset.id, count);
+          }
+        } catch {
+          // Best-effort: leave page_count unset if storage or PDF parsing fails.
+        }
+      }));
+    }
+  }
+
   const assetById = new Map(assets.map((a) => [a.id, a]));
   return {
     walk: walks[0],
@@ -102,12 +154,20 @@ export async function readWalk(supabase, walkthroughId) {
     mediaAssets,
     audioRecordings,
     pageLocations,
-    floors: floors.map((floor) => ({
-      ...floor,
-      asset: assetById.get(floor.active_asset_id) || null,
-      nodes: nodes.filter((n) => n.floor_id === floor.id),
-      pageLocations: pageLocations.filter((loc) => loc.floor_id === floor.id),
-    })),
+    floors: floors.map((floor) => {
+      const rawAsset = assetById.get(floor.active_asset_id) || null;
+      const pdfPageCount = rawAsset ? (pageCountByAssetId.get(rawAsset.id) ?? null) : null;
+      const asset = rawAsset && pdfPageCount != null
+        ? { ...rawAsset, page_count: pdfPageCount }
+        : rawAsset;
+      return {
+        ...floor,
+        ...(pdfPageCount != null ? { page_count: pdfPageCount } : {}),
+        asset,
+        nodes: nodes.filter((n) => n.floor_id === floor.id),
+        pageLocations: pageLocations.filter((loc) => loc.floor_id === floor.id),
+      };
+    }),
   };
 }
 

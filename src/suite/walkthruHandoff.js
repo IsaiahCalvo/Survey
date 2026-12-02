@@ -276,6 +276,10 @@ function estimatePdfFloorPageCount(floor, floorEntries, floorNodes, floorLocatio
       continue;
     }
     const srcIdx = Number.isInteger(entry.sourcePageIndex) ? entry.sourcePageIndex : idx;
+    if (explicitCount > 0 && (srcIdx < 0 || srcIdx >= explicitCount)) {
+      if (entry.hidden === true && isSourcePageIndex(idx) && idx < explicitCount) hiddenSource.add(idx);
+      continue;
+    }
     if (isSourcePageIndex(srcIdx) && srcIdx > maxSourceIdx) maxSourceIdx = srcIdx;
     if (entry.hidden === true) {
       if (isSourcePageIndex(idx)) hiddenSource.add(idx);
@@ -298,14 +302,16 @@ function estimatePdfFloorPageCount(floor, floorEntries, floorNodes, floorLocatio
     }
   }
 
-  const estimatedSourceCount = Math.max(explicitCount, maxSourceIdx >= 0 ? maxSourceIdx + 1 : 0, 1);
-  if (!floorEntries.length) return estimatedSourceCount;
+  const sourceCount = explicitCount > 0
+    ? explicitCount
+    : Math.max(maxSourceIdx >= 0 ? maxSourceIdx + 1 : 0, 1);
+  if (!floorEntries.length) return sourceCount;
 
   let totalVisible = visiblePlanCount;
-  for (let i = 0; i < estimatedSourceCount; i += 1) {
+  for (let i = 0; i < sourceCount; i += 1) {
     if (!listedSource.has(i) && !hiddenSource.has(i)) totalVisible += 1;
   }
-  return totalVisible > 0 ? totalVisible : estimatedSourceCount;
+  return totalVisible > 0 ? totalVisible : sourceCount;
 }
 
 export function summarizeWalkPreview(walk) {
