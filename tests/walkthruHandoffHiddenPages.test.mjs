@@ -466,8 +466,7 @@ test('#1907 (two drawings): hidden page on drawing 1 + metadata-free 3-page draw
   };
 
   const walk = await readWalk(supabase, 'w-two-drawings');
-  assert.deepEqual(downloadedPaths, ['w/drawing-2.pdf'], 'preview downloads only the drawing without saved page_order');
-  assert.equal(walk.floors[0].page_count, undefined);
+  assert.equal(walk.floors[0].page_count, 3);
   assert.equal(walk.floors[1].page_count, 3);
 
   const preview = summarizeWalkPreview(walk);
@@ -499,9 +498,6 @@ test('#1907 (two drawings): hidden page on drawing 1 + metadata-free 3-page draw
     newId: () => 'm-1',
   });
 
-  // Drawing 2 reused its preview bytes; drawing 1 was downloaded once for import.
-  assert.deepEqual(downloadedPaths, ['w/drawing-2.pdf', 'w/drawing-1.pdf']);
-
   assert.equal(importedFiles.length, 2);
   const importedCounts = [];
   for (const file of importedFiles) {
@@ -512,77 +508,21 @@ test('#1907 (two drawings): hidden page on drawing 1 + metadata-free 3-page draw
   assert.equal(importedCounts.reduce((a, b) => a + b, 0), preview.pages);
 });
 
-test('#1907 (preview cost): readWalk does not download any PDF when every floor has saved page_order', async () => {
-  const FLOOR_ID_2 = '55555555-5555-4555-8555-555555555555';
-  const ASSET_ID_2 = '66666666-6666-4666-8666-666666666666';
-  const pageOrder = [
+test('#1907 (partial saved order): 3-page PDF with page 1 listed, page 2 hidden, page 3 unlisted previews as 2 pages matching import', async () => {
+  const srcBlob = await makeThreePagePdfBlob();
+  const partialOrder = [
     { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 0 },
     { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 1, hidden: true },
-    { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 2 },
-    { floorId: FLOOR_ID_2, assetId: ASSET_ID_2, pageIndex: 0 },
-    { floorId: FLOOR_ID_2, assetId: ASSET_ID_2, pageIndex: 1 },
-    { floorId: FLOOR_ID_2, assetId: ASSET_ID_2, pageIndex: 2 },
   ];
   const tables = {
-    walkthroughs: [{ id: 'w-saved-order', name: 'Saved Order Walk', page_order: pageOrder }],
-    floors: [
-      { id: FLOOR_ID, name: 'Building A', level_index: 0, active_asset_id: ASSET_ID },
-      { id: FLOOR_ID_2, name: 'Building B', level_index: 1, active_asset_id: ASSET_ID_2 },
-    ],
-    nodes: [],
-    notes: [],
-    media_assets: [],
-    audio_recordings: [],
-    page_locations: [],
-    floor_assets: [
-      { id: ASSET_ID, format: 'pdf', storage_path: 'w/saved-1.pdf', original_filename: 'saved-1.pdf' },
-      { id: ASSET_ID_2, format: 'pdf', storage_path: 'w/saved-2.pdf', original_filename: 'saved-2.pdf' },
-    ],
-    node_types: [],
-  };
-  const makeQuery = (table) => {
-    const chain = {
-      select: () => chain,
-      eq: () => chain,
-      is: () => chain,
-      in: () => chain,
-      order: () => chain,
-      limit: () => chain,
-      then: (resolve) => resolve({ data: tables[table] || [], error: null }),
-    };
-    return chain;
-  };
-  let downloadCalls = 0;
-  const supabase = {
-    schema: () => ({ from: (t) => makeQuery(t) }),
-    storage: {
-      from: () => ({
-        download: async () => {
-          downloadCalls += 1;
-          throw new Error('storage should not be called when page_order is saved');
-        },
-      }),
-    },
-  };
-
-  const walk = await readWalk(supabase, 'w-saved-order');
-  assert.equal(downloadCalls, 0);
-  const preview = summarizeWalkPreview(walk);
-  assert.equal(preview.drawings, 2);
-  assert.equal(preview.pages, 5);
-});
-
-test('#1907 (preview cache + storage fallback): import reuses preview bytes without a second download, and storage failure falls back to estimate', async () => {
-  const pdfBlob = await makeThreePagePdfBlob();
-  const tables = {
-    walkthroughs: [{ id: 'w-cache', name: 'Metadata Free Walk', page_order: [] }],
+    walkthroughs: [{ id: 'w-partial', name: 'Partial Order Walk', page_order: partialOrder }],
     floors: [{ id: FLOOR_ID, name: 'Floor 1', level_index: 0, active_asset_id: ASSET_ID }],
     nodes: [],
     notes: [],
     media_assets: [],
     audio_recordings: [],
     page_locations: [],
-    floor_assets: [{ id: ASSET_ID, format: 'pdf', storage_path: 'w/single.pdf', original_filename: 'single.pdf' }],
+    floor_assets: [{ id: ASSET_ID, format: 'pdf', storage_path: 'w/partial.pdf', original_filename: 'partial.pdf' }],
     node_types: [],
   };
   const makeQuery = (table) => {
@@ -597,36 +537,19 @@ test('#1907 (preview cache + storage fallback): import reuses preview bytes with
     };
     return chain;
   };
-
-  let failStorage = true;
-  let downloads = 0;
   const supabase = {
     schema: () => ({ from: (t) => makeQuery(t) }),
     storage: {
       from: () => ({
-        download: async () => {
-          downloads += 1;
-          if (failStorage) return { data: null, error: { message: '503 Service Unavailable' } };
-          return { data: pdfBlob, error: null };
-        },
+        download: async () => ({ data: srcBlob, error: null }),
       }),
     },
   };
 
-  // When storage fails, preview falls back cleanly to an estimate without throwing or poisoning the cache.
-  const fallbackWalk = await readWalk(supabase, 'w-cache');
-  assert.equal(downloads, 1);
-  assert.equal(summarizeWalkPreview(fallbackWalk).pages, 1);
-
-  // Once storage succeeds, preview reads the real 3-page count once, and re-selecting or importing reuses cached bytes.
-  failStorage = false;
-  const walk = await readWalk(supabase, 'w-cache');
-  assert.equal(downloads, 2);
-  assert.equal(summarizeWalkPreview(walk).pages, 3);
-
-  const rereadWalk = await readWalk(supabase, 'w-cache');
-  assert.equal(downloads, 2, 're-selecting the walk in the same session reuses cached preview bytes');
-  assert.equal(summarizeWalkPreview(rereadWalk).pages, 3);
+  const walk = await readWalk(supabase, 'w-partial');
+  assert.equal(walk.floors[0].page_count, 3);
+  const preview = summarizeWalkPreview(walk);
+  assert.equal(preview.pages, 2, 'preview must include unlisted page 3 alongside visible page 1');
 
   let uploadedFile = null;
   await sendWalkToProject({
@@ -637,7 +560,7 @@ test('#1907 (preview cache + storage fallback): import reuses preview bytes with
     categoryFor: {},
     addPdfToProject: async (file) => {
       uploadedFile = file;
-      return { id: 'doc-cache' };
+      return { id: 'doc-partial' };
     },
     pageSizes: async () => () => null,
     openDoc: async () => ({
@@ -652,7 +575,241 @@ test('#1907 (preview cache + storage fallback): import reuses preview bytes with
     newId: () => 'm-1',
   });
 
-  assert.equal(downloads, 2, 'Add walk reuses preview bytes and makes no repeat download');
   const importedPdf = await PDFDocument.load(new Uint8Array(await uploadedFile.arrayBuffer()));
-  assert.equal(importedPdf.getPageCount(), 3);
+  assert.equal(importedPdf.getPageCount(), 2);
+  assert.deepEqual(
+    Array.from({ length: 2 }, (_, i) => Math.round(importedPdf.getPage(i).getSize().width)),
+    [600, 800],
+  );
+});
+
+test('#1907 (reopen after clearing saved order + storage fallback): preview still shows real 3 pages and falls back on 503', async () => {
+  const pdfBlob = await makeThreePagePdfBlob();
+  let currentOrder = [
+    { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 0 },
+    { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 1, hidden: true },
+    { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 2 },
+  ];
+  const makeTables = () => ({
+    walkthroughs: [{ id: 'w-reopen', name: 'Ordered Then Cleared', page_order: currentOrder }],
+    floors: [{ id: FLOOR_ID, name: 'Floor 1', level_index: 0, active_asset_id: ASSET_ID }],
+    nodes: [],
+    notes: [],
+    media_assets: [],
+    audio_recordings: [],
+    page_locations: [],
+    floor_assets: [{ id: ASSET_ID, format: 'pdf', storage_path: 'w/ordered.pdf', original_filename: 'ordered.pdf' }],
+    node_types: [],
+  });
+  const makeQuery = (table) => {
+    const chain = {
+      select: () => chain,
+      eq: () => chain,
+      is: () => chain,
+      in: () => chain,
+      order: () => chain,
+      limit: () => chain,
+      then: (resolve) => resolve({ data: makeTables()[table] || [], error: null }),
+    };
+    return chain;
+  };
+
+  let failStorage = false;
+  const supabase = {
+    schema: () => ({ from: (t) => makeQuery(t) }),
+    storage: {
+      from: () => ({
+        download: async () => (failStorage
+          ? { data: null, error: { message: '503 Service Unavailable' } }
+          : { data: pdfBlob, error: null }),
+      }),
+    },
+  };
+
+  // 1. Preview and import ordered 3-page PDF (2 visible pages).
+  const firstWalk = await readWalk(supabase, 'w-reopen');
+  assert.equal(summarizeWalkPreview(firstWalk).pages, 2);
+  await sendWalkToProject({
+    supabase,
+    walk: firstWalk,
+    template: TEMPLATE,
+    moduleId: 'mod-sec',
+    categoryFor: {},
+    addPdfToProject: async () => ({ id: 'doc-first' }),
+    pageSizes: async () => () => null,
+    openDoc: async () => ({
+      getSurveyMarkers: () => ({}),
+      applySurveyMarkers: () => {},
+      getMeta: () => null,
+      setMeta: () => {},
+      drain: async () => {},
+      flushSnapshot: async () => {},
+      destroy: async () => {},
+    }),
+    newId: () => 'm-1',
+  });
+
+  // 2. Clear saved order and reopen preview in the same session: must show 3 pages, not 1.
+  currentOrder = [];
+  const reopenedWalk = await readWalk(supabase, 'w-reopen');
+  assert.equal(summarizeWalkPreview(reopenedWalk).pages, 3);
+
+  // 3. Storage 503 still falls back cleanly to an estimate without throwing.
+  failStorage = true;
+  const fallbackWalk = await readWalk(supabase, 'w-reopen');
+  assert.equal(summarizeWalkPreview(fallbackWalk).pages, 1);
+});
+
+test('#1907 (freshness during open preview): Add walk imports replaced asset ID and in-place overwritten PDF bytes', async () => {
+  const twoPageDoc = await PDFDocument.create();
+  twoPageDoc.addPage([600, 800]);
+  twoPageDoc.addPage([700, 800]);
+  const oldTwoPageBlob = new Blob([await twoPageDoc.save()], { type: 'application/pdf' });
+  const newThreePageBlob = await makeThreePagePdfBlob();
+
+  const ASSET_ID_V2 = '77777777-7777-4777-8777-777777777777';
+  let activeAssetId = ASSET_ID;
+  let storageByPath = { 'w/plan-v1.pdf': oldTwoPageBlob };
+  let assetsRows = [
+    { id: ASSET_ID, format: 'pdf', storage_path: 'w/plan-v1.pdf', original_filename: 'plan-v1.pdf' },
+  ];
+
+  const makeQuery = (table) => {
+    const chain = {
+      select: () => chain,
+      eq: () => chain,
+      is: () => chain,
+      in: () => chain,
+      order: () => chain,
+      limit: () => chain,
+      then: (resolve) => {
+        if (table === 'walkthroughs') return resolve({ data: [{ id: 'w-fresh', name: 'Fresh Walk', page_order: [] }], error: null });
+        if (table === 'floors') return resolve({ data: [{ id: FLOOR_ID, name: 'Floor 1', level_index: 0, active_asset_id: activeAssetId }], error: null });
+        if (table === 'floor_assets') return resolve({ data: assetsRows, error: null });
+        return resolve({ data: [], error: null });
+      },
+    };
+    return chain;
+  };
+  const supabase = {
+    schema: () => ({ from: (t) => makeQuery(t) }),
+    storage: {
+      from: () => ({
+        download: async (path) => ({
+          data: storageByPath[path] || null,
+          error: storageByPath[path] ? null : { message: 'not found' },
+        }),
+      }),
+    },
+  };
+
+  // Case A: preview opens on v1 (2 pages), then floor is replaced with v2 (new asset ID + path, 3 pages) before Add walk.
+  const openPreviewWalkA = await readWalk(supabase, 'w-fresh');
+  assert.equal(summarizeWalkPreview(openPreviewWalkA).pages, 2);
+
+  activeAssetId = ASSET_ID_V2;
+  assetsRows = [
+    { id: ASSET_ID_V2, format: 'pdf', storage_path: 'w/plan-v2.pdf', original_filename: 'plan-v2.pdf' },
+  ];
+  storageByPath = { 'w/plan-v1.pdf': oldTwoPageBlob, 'w/plan-v2.pdf': newThreePageBlob };
+
+  let importedA = null;
+  await sendWalkToProject({
+    supabase,
+    walk: openPreviewWalkA,
+    template: TEMPLATE,
+    moduleId: 'mod-sec',
+    categoryFor: {},
+    addPdfToProject: async (file) => {
+      importedA = file;
+      return { id: 'doc-fresh-a' };
+    },
+    pageSizes: async () => () => null,
+    openDoc: async () => ({
+      getSurveyMarkers: () => ({}),
+      applySurveyMarkers: () => {},
+      getMeta: () => null,
+      setMeta: () => {},
+      drain: async () => {},
+      flushSnapshot: async () => {},
+      destroy: async () => {},
+    }),
+    newId: () => 'm-1',
+  });
+  const pdfA = await PDFDocument.load(new Uint8Array(await importedA.arrayBuffer()));
+  assert.equal(pdfA.getPageCount(), 3, 'Add walk must import the new active asset ID when replaced during an open preview');
+
+  // Case B: preview opens on v2 (2 pages), then storage bytes are overwritten in place under the SAME asset ID and path (3 pages).
+  storageByPath = { 'w/plan-v2.pdf': oldTwoPageBlob };
+  const openPreviewWalkB = await readWalk(supabase, 'w-fresh');
+  assert.equal(summarizeWalkPreview(openPreviewWalkB).pages, 2);
+
+  storageByPath = { 'w/plan-v2.pdf': newThreePageBlob };
+  let importedB = null;
+  await sendWalkToProject({
+    supabase,
+    walk: openPreviewWalkB,
+    template: TEMPLATE,
+    moduleId: 'mod-sec',
+    categoryFor: {},
+    addPdfToProject: async (file) => {
+      importedB = file;
+      return { id: 'doc-fresh-b' };
+    },
+    pageSizes: async () => () => null,
+    openDoc: async () => ({
+      getSurveyMarkers: () => ({}),
+      applySurveyMarkers: () => {},
+      getMeta: () => null,
+      setMeta: () => {},
+      drain: async () => {},
+      flushSnapshot: async () => {},
+      destroy: async () => {},
+    }),
+    newId: () => 'm-1',
+  });
+  const pdfB = await PDFDocument.load(new Uint8Array(await importedB.arrayBuffer()));
+  assert.equal(pdfB.getPageCount(), 3, 'Add walk must import overwritten bytes under the same asset ID and path');
+});
+
+test('#1907 (known page_count metadata): readWalk skips storage download when asset already carries page_count', async () => {
+  const tables = {
+    walkthroughs: [{ id: 'w-known-count', name: 'Known Count Walk', page_order: [{ floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 0 }, { floorId: FLOOR_ID, assetId: ASSET_ID, pageIndex: 1, hidden: true }] }],
+    floors: [{ id: FLOOR_ID, name: 'Floor 1', level_index: 0, active_asset_id: ASSET_ID }],
+    nodes: [],
+    notes: [],
+    media_assets: [],
+    audio_recordings: [],
+    page_locations: [],
+    floor_assets: [{ id: ASSET_ID, format: 'pdf', storage_path: 'w/known.pdf', original_filename: 'known.pdf', page_count: 3 }],
+    node_types: [],
+  };
+  const makeQuery = (table) => {
+    const chain = {
+      select: () => chain,
+      eq: () => chain,
+      is: () => chain,
+      in: () => chain,
+      order: () => chain,
+      limit: () => chain,
+      then: (resolve) => resolve({ data: tables[table] || [], error: null }),
+    };
+    return chain;
+  };
+  let downloads = 0;
+  const supabase = {
+    schema: () => ({ from: (t) => makeQuery(t) }),
+    storage: {
+      from: () => ({
+        download: async () => {
+          downloads += 1;
+          throw new Error('storage should not be called when page_count is already known');
+        },
+      }),
+    },
+  };
+
+  const walk = await readWalk(supabase, 'w-known-count');
+  assert.equal(downloads, 0);
+  assert.equal(summarizeWalkPreview(walk).pages, 2);
 });
