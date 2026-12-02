@@ -20177,6 +20177,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }));
       if (cloudId) {
         setSelectedTemplate((prev) => (prev && prev.id === newTemplateId ? { ...prev, supabaseId: cloudId } : prev));
+      } else if (await cloudTemplateIdsRef.current.createFailed(newTemplate)) {
+        showToast('Warning: Template was created locally but failed to save to cloud. Your changes may not persist.', 'error');
       }
       // Refetch templates so Dashboard's Templates tab is updated
       if (onRefetchTemplates) {
@@ -20188,6 +20190,25 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
     return newTemplate;
   }, [selectedTemplate, templates, onTemplatesChange, onRefetchTemplates, createSupabaseTemplate, sanitizeTemplateConfig]);
+
+  // #1926: a template whose own create was refused has no cloud row, so an
+  // edit to it makes the create again with the edited template. If that is
+  // refused too, say so instead of dropping the edit with no word.
+  const retryRefusedTemplateCreate = useCallback(async (baseTemplate, nextTemplate, warning) => {
+    const tracker = cloudTemplateIdsRef.current;
+    if (!createSupabaseTemplate || !(await tracker.createFailed(baseTemplate))) return null;
+    const cloudId = await tracker.track(baseTemplate.id, createSupabaseTemplate({
+      name: nextTemplate.name,
+      config: sanitizeTemplateConfig(nextTemplate),
+    }));
+    if (!cloudId) {
+      if (await tracker.createFailed(baseTemplate)) showToast(warning, 'error');
+      return null;
+    }
+    setSelectedTemplate((prev) => (prev && prev.id === baseTemplate.id ? { ...prev, supabaseId: cloudId } : prev));
+    if (onRefetchTemplates) await onRefetchTemplates();
+    return cloudId;
+  }, [createSupabaseTemplate, sanitizeTemplateConfig, onRefetchTemplates]);
 
   // Helper: Modify the current template and persist to Supabase
   const handleModifyCurrentTemplate = useCallback(async (newColumnsByCategory) => {
@@ -20257,6 +20278,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
     // Persist to Supabase
     const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
+    if (updateSupabaseTemplate && !supabaseTemplateId) {
+      await retryRefusedTemplateCreate(selectedTemplate, updatedTemplate, 'Warning: Template was modified locally but failed to save to cloud. Your changes may not persist.');
+    }
     if (updateSupabaseTemplate && supabaseTemplateId) {
       try {
         const configPayload = sanitizeTemplateConfig(updatedTemplate);
@@ -20281,7 +20305,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
 
     return updatedTemplate;
-  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates]);
+  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate]);
 
   // Survey-rail "Create category" plumbing (CreateCategoryModal, opened by the
   // desktop plus button in the Categories heading row).
@@ -20316,6 +20340,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
     // Persist to Supabase
     const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
+    if (updateSupabaseTemplate && !supabaseTemplateId) {
+      await retryRefusedTemplateCreate(selectedTemplate, updatedTemplate, 'Warning: Category was added locally but failed to save to cloud. Your changes may not persist.');
+    }
     if (updateSupabaseTemplate && supabaseTemplateId) {
       try {
         const configPayload = sanitizeTemplateConfig(updatedTemplate);
@@ -20339,7 +20366,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
 
     return updatedTemplate;
-  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates]);
+  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate]);
 
   // KAL-529: the Survey agent's "add this line?" card. Appends one checklist
   // line to a category of the CURRENT template, persisted the same way as a
@@ -20372,6 +20399,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     setSelectedTemplate(updatedTemplate);
 
     const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
+    if (updateSupabaseTemplate && !supabaseTemplateId) {
+      await retryRefusedTemplateCreate(selectedTemplate, updatedTemplate, 'Warning: The line was added locally but failed to save to cloud. Your changes may not persist.');
+    }
     if (updateSupabaseTemplate && supabaseTemplateId) {
       try {
         await updateSupabaseTemplate(supabaseTemplateId, {
@@ -20393,7 +20423,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
 
     return newItem.id;
-  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates]);
+  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate]);
 
   // (b) Clone the current template with the category appended, persist it as a
   //     NEW template, and switch this document to it — mirrors
