@@ -406,7 +406,9 @@ const PDFSidebar = React.forwardRef(({
     // layers and thumbnails wait, and the page's scroll bars stay hidden
     // (utils/viewerMotion.js). Not on the first render.
     if (heldForCollapsedRef.current !== isCollapsed) {
-      if (heldForCollapsedRef.current !== null) holdViewersForLayoutMotion();
+      // Not in a tab behind (its viewers aren't the ones on screen), and not
+      // under reduced motion: nothing glides then, so nothing need wait.
+      if (heldForCollapsedRef.current !== null && tabActive !== false && !prefersReducedMotion()) holdViewersForLayoutMotion();
       heldForCollapsedRef.current = isCollapsed;
     }
     if (!isCollapsed) {

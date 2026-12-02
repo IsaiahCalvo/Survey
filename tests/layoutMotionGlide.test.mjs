@@ -108,3 +108,34 @@ test('search panel: the status row holds its place before the first key press', 
   const src = read('../src/sidebar/SearchTextPanel.jsx');
   assert.doesNotMatch(src, /!typedQuery && <div style=\{\{ height: '12px' \}\} \/>/);
 });
+
+test('review fixes: hold is not cut short by the glide scroll, and is bounded overall', async () => {
+  const src = read('../src/utils/viewerMotion.js');
+  assert.match(src, /const mark = \(\) => \{ motion\.at = Math\.max\(motion\.at, now\(\)\); \};/);
+  assert.match(src, /const deadline = options\.deadline \?\? now\(\) \+ \(options\.maxMs \?\? TEXT_LAYER_STILL_WAIT_MS\);/);
+  assert.match(src, /document\.dispatchEvent\(new CustomEvent\(LAYOUT_MOTION_EVENT\)\)/);
+});
+
+test('review fixes: no hold under reduced motion or in a tab behind; bars already up fade', () => {
+  const sidebar = read('../src/PDFSidebar.jsx');
+  assert.match(sidebar, /heldForCollapsedRef\.current !== null && tabActive !== false && !prefersReducedMotion\(\)\) holdViewersForLayoutMotion\(\)/);
+  const viewer = read('../src/components/PdfjsViewerContainer.jsx');
+  assert.match(viewer, /document\.addEventListener\(LAYOUT_MOTION_EVENT, onLayoutMotion\)/);
+  assert.match(viewer, /document\.removeEventListener\(LAYOUT_MOTION_EVENT, onLayoutMotion\)/);
+});
+
+test('review fixes: a thumbnail cancelled while it waits never renders or lands', () => {
+  const pages = read('../src/sidebar/PagesPanel.jsx');
+  assert.match(pages, /if \(!isMountedRef\.current \|\| cancelled\) return;/);
+  assert.match(pages, /isMountedRef\.current && !cancelled && thumbnailResult/);
+  assert.match(pages, /activeTasksRef\.current\.get\(pageNumber\)\?\.cancel === cancelAuth/);
+});
+
+test('review fixes: reversing mid-glide starts from where things are drawn', () => {
+  const flip = read('../src/sidebar/RailFootFlip.jsx');
+  assert.match(flip, /cancelFlips\(node\);\s*const frames = railFootFlipFrames\(from, node\.getBoundingClientRect\(\)\)/);
+  assert.match(flip, /inset\(-\$\{BAND_CLIP_REACH\}px/);
+  const viewer = read('../src/components/PdfjsViewerContainer.jsx');
+  assert.match(viewer, /const toWidth = flipFrom\.width \* \(s \/ \(before \* flipShownZ\)\);/);
+  assert.match(viewer, /z: \(before \* flipShownZ\) \/ s,/);
+});

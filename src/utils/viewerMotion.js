@@ -18,7 +18,9 @@ function motionOf(scroller) {
   let motion = motionByScroller.get(scroller);
   if (!motion) {
     motion = { at: -Infinity };
-    const mark = () => { motion.at = now(); };
+    // Never earlier than a hold already set (holdViewersForLayoutMotion):
+    // the glide's own scroll must not cut the hold short.
+    const mark = () => { motion.at = Math.max(motion.at, now()); };
     scroller.addEventListener('scroll', mark, { passive: true });
     scroller.addEventListener('wheel', mark, { passive: true });
     motionByScroller.set(scroller, motion);
@@ -46,14 +48,21 @@ export function whenViewerStill(scroller, { quietMs = TEXT_LAYER_QUIET_MS, maxMs
   });
 }
 
-/** Waits until every viewer on the page is still (null when they are). */
-export function whenViewersStill(options) {
+/**
+ * Waits until every viewer on the page is still (null when they are). `maxMs`
+ * bounds the whole wait, across the re-checks, so a viewer that keeps moving
+ * can't hold the caller for good.
+ */
+export function whenViewersStill(options = {}) {
   if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return null;
+  const deadline = options.deadline ?? now() + (options.maxMs ?? TEXT_LAYER_STILL_WAIT_MS);
+  const left = deadline - now();
+  if (left <= 0) return null;
   const scrollers = [...document.querySelectorAll('[data-touch-pdf-surface]')];
-  const waits = scrollers.map((scroller) => whenViewerStill(scroller, options)).filter(Boolean);
+  const waits = scrollers.map((scroller) => whenViewerStill(scroller, { ...options, maxMs: left })).filter(Boolean);
   if (!waits.length) return null;
   // Check again once these settle: one may have started moving meanwhile.
-  return Promise.all(waits).then(() => whenViewersStill(options));
+  return Promise.all(waits).then(() => whenViewersStill({ ...options, deadline }));
 }
 
 // A side panel opening or closing moves the page for a moment (the panel's
@@ -65,10 +74,17 @@ export function whenViewersStill(options) {
 export const LAYOUT_MOTION_HOLD_MS = 450;
 let layoutQuietUntil = -Infinity;
 
+// Fired on document when a hold starts, so scroll bars already showing fade
+// out for the motion too (ViewportScrollbars in PdfjsViewerContainer).
+export const LAYOUT_MOTION_EVENT = 'survey:layout-motion';
+
 export function holdViewersForLayoutMotion(ms = LAYOUT_MOTION_HOLD_MS) {
   const until = now() + ms;
   layoutQuietUntil = Math.max(layoutQuietUntil, until);
   if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+  if (typeof document.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+    document.dispatchEvent(new CustomEvent(LAYOUT_MOTION_EVENT));
+  }
   for (const scroller of document.querySelectorAll('[data-touch-pdf-surface]')) {
     const motion = motionOf(scroller);
     // Moving until `until`: still counts as moving for TEXT_LAYER_QUIET_MS
