@@ -5422,6 +5422,11 @@ button[aria-label="Edit color"]:active > span,
   width: 26px;
   height: calc(var(--sheet-row-h) - 1px);
   color: var(--text-3);
+  /* The chevron turns with the checklist folding under it (Expander), on
+     the same clock, instead of snapping a quarter turn in one frame. */
+  transition:
+    transform var(--motion-collapse) var(--ease-glide),
+    color var(--motion-state) var(--ease-out);
 }
 /* The whole row is the toggle's target now; the chevron needs no pad. */
 .survey-hub .templates-mobile-category-row > .templates-mobile-category-toggle::after { display: none; }
