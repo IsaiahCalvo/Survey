@@ -33,6 +33,7 @@ const STORAGE_PREFIX = 'survey.suiteLibrary.v1:';
 const OP_KEY_INFIX = ':op:';
 const FLUSH_LOCK_SUFFIX = ':flushLock';
 const FLUSH_LEASE_MS = 15_000;
+const FLUSH_RENEW_MS = 5_000;
 const FLUSH_WAIT_MS = 25;
 
 const MISSING_TABLE_CODES = new Set(['42P01', 'PGRST205', 'PGRST204']);
@@ -108,8 +109,15 @@ export function createLibraryStore({
   const tabId = defaultMintId();
   const listeners = new Set();
   const waitWakeups = new Set();
+  // Ops whose per-op storage write failed (e.g. QuotaExceededError) stay queued
+  // in memory so they are never silently dropped or falsely shown as "Synced".
+  const memoryOnlyOps = new Map();
   let flushing = null;
   let localOrder = 0;
+  let localWriteRevision = 0;
+  let memoryServerRows = null;
+  let localReadOrder = 0;
+  let latestCommittedReadOrder = 0;
 
   const opKeyFor = (opId) => `${opPrefix}${opId}`;
 
@@ -134,10 +142,23 @@ export function createLibraryStore({
   };
 
   const writeOpRecord = (record) => {
+    if (!storage) {
+      memoryOnlyOps.set(record.opId, record);
+      return false;
+    }
     try {
-      storage?.setItem(opKeyFor(record.opId), JSON.stringify(record));
-    } catch { /* storage full or blocked: the copy in memory still works */ }
+      storage.setItem(opKeyFor(record.opId), JSON.stringify(record));
+      memoryOnlyOps.delete(record.opId);
+      return true;
+    } catch {
+      // Storage full or blocked: keep the pending op in memory so flush() still
+      // sends it and status never falsely shows "Synced".
+      memoryOnlyOps.set(record.opId, record);
+      return false;
+    }
   };
+
+  const isOpStillCurrent = (opId) => Boolean(memoryOnlyOps.has(opId) || readOpRecord(opId));
 
   const readFlushLock = () => {
     try {
@@ -162,38 +183,68 @@ export function createLibraryStore({
   };
 
   const tryAcquireFlushLock = () => {
-    if (!storage) return true;
+    const token = defaultMintId();
+    if (!storage) return { token, persisted: false };
     const existing = readFlushLock();
-    if (existing && existing.owner !== tabId) return false;
+    if (existing && existing.owner !== tabId) return null;
     try {
-      storage.setItem(lockKey, JSON.stringify({ owner: tabId, expiresAt: Date.now() + FLUSH_LEASE_MS }));
+      storage.setItem(lockKey, JSON.stringify({
+        owner: tabId,
+        token,
+        opId: null,
+        expiresAt: Date.now() + FLUSH_LEASE_MS,
+      }));
       const verify = readFlushLock();
-      return !verify || verify.owner === tabId;
+      if (verify && (verify.owner !== tabId || (verify.token && verify.token !== token))) return null;
+      return { token, persisted: true };
     } catch {
-      return true;
+      // Lock key could not be written (e.g. quota): allow in-memory flush unless
+      // another tab currently holds a valid lock on disk.
+      return isAnotherTabFlushing() ? null : { token, persisted: false };
     }
   };
 
-  const renewFlushLock = () => {
-    if (!storage) return;
+  const ownsFlushLock = (lease) => {
+    if (!lease) return false;
+    if (!storage) return true;
     const existing = readFlushLock();
-    if (existing && existing.owner !== tabId) return;
-    try {
-      storage.setItem(lockKey, JSON.stringify({ owner: tabId, expiresAt: Date.now() + FLUSH_LEASE_MS }));
-    } catch { /* best effort */ }
+    if (!lease.persisted) return !existing || existing.owner === tabId;
+    return Boolean(
+      existing
+      && existing.owner === tabId
+      && existing.token === lease.token,
+    );
   };
 
-  const releaseFlushLock = () => {
-    if (!storage) return;
+  const renewFlushLock = (lease, opId = null) => {
+    if (!storage || !lease || !ownsFlushLock(lease)) return false;
+    if (!lease.persisted) return true;
+    try {
+      storage.setItem(lockKey, JSON.stringify({
+        owner: tabId,
+        token: lease.token,
+        opId,
+        expiresAt: Date.now() + FLUSH_LEASE_MS,
+      }));
+      return ownsFlushLock(lease);
+    } catch {
+      return false;
+    }
+  };
+
+  const releaseFlushLock = (lease) => {
+    if (!storage || !lease || !lease.persisted) return;
     const existing = readFlushLock();
-    if (!existing || existing.owner === tabId) removeStorageKey(lockKey);
+    if (existing && existing.owner === tabId && existing.token === lease.token) {
+      removeStorageKey(lockKey);
+    }
   };
 
   const read = () => {
-    if (!storage) return null;
+    if (!storage && memoryOnlyOps.size === 0 && !memoryServerRows) return null;
     let saved = null;
     try {
-      const raw = storage.getItem(key);
+      const raw = storage?.getItem(key);
       const parsed = raw ? JSON.parse(raw) : null;
       if (parsed && typeof parsed === 'object') saved = parsed;
     } catch { /* a broken copy starts empty; the server fills it again */ }
@@ -202,7 +253,7 @@ export function createLibraryStore({
     // 1. Discover any per-op records directly when storage supports enumeration
     //    (protects against concurrent main-key writes in two browser tabs).
     try {
-      if (typeof storage.length === 'number' && typeof storage.key === 'function') {
+      if (storage && typeof storage.length === 'number' && typeof storage.key === 'function') {
         for (let i = 0; i < storage.length; i += 1) {
           const storageKey = storage.key(i);
           if (typeof storageKey !== 'string' || !storageKey.startsWith(opPrefix)) continue;
@@ -246,7 +297,7 @@ export function createLibraryStore({
           migratedAny = true;
         }
       });
-      if (migratedAny) {
+      if (migratedAny && storage) {
         const mergedIds = [...new Set([
           ...(Array.isArray(saved.outboxIds) ? saved.outboxIds.map(String) : []),
           ...migratedIds,
@@ -258,9 +309,15 @@ export function createLibraryStore({
             outboxIds: mergedIds,
             company: saved.company ?? null,
             status: saved.status ?? null,
+            writeRevision: Number(saved.writeRevision) || 0,
           }));
         } catch { /* ignore migration write failure */ }
       }
+    }
+
+    // 4. Preserve in-memory pending ops whose storage write failed (e.g. quota).
+    for (const [opId, rec] of memoryOnlyOps) {
+      if (!byId.has(opId)) byId.set(opId, rec);
     }
 
     const outbox = [...byId.values()].sort(compareOps);
@@ -268,12 +325,20 @@ export function createLibraryStore({
       if (Number.isFinite(op.order) && op.order > localOrder) localOrder = op.order;
     }
 
+    const diskWriteRevision = Number(saved?.writeRevision) || 0;
+    const useMemoryRows = Boolean(memoryServerRows && localWriteRevision > diskWriteRevision);
+    const writeRevision = useMemoryRows ? localWriteRevision : diskWriteRevision;
+    if (diskWriteRevision > localWriteRevision) localWriteRevision = diskWriteRevision;
+
     return {
-      serverRows: Array.isArray(saved?.serverRows) ? saved.serverRows : [],
+      serverRows: useMemoryRows
+        ? memoryServerRows
+        : (Array.isArray(saved?.serverRows) ? saved.serverRows : []),
       outbox,
       company: saved?.company ?? null,
       sharedStatus: typeof saved?.status === 'string' ? saved.status : null,
-      hasSaved: Boolean(saved || outbox.length > 0),
+      writeRevision,
+      hasSaved: Boolean(saved || outbox.length > 0 || useMemoryRows),
     };
   };
 
@@ -287,7 +352,8 @@ export function createLibraryStore({
     return 'idle';
   };
 
-  const saved = read() || { serverRows: [], outbox: [], company: null, sharedStatus: null };
+  const saved = read() || { serverRows: [], outbox: [], company: null, sharedStatus: null, writeRevision: 0 };
+  localWriteRevision = Math.max(localWriteRevision, Number(saved.writeRevision) || 0);
   let state = {
     serverRows: saved.serverRows,
     outbox: saved.outbox,
@@ -303,8 +369,13 @@ export function createLibraryStore({
     }
   };
 
-  const persistMeta = ({ serverRows, outbox, company, sharedStatus } = state) => {
-    if (!storage) return;
+  const persistMeta = ({ serverRows, outbox, company, sharedStatus, writeRevision } = state) => {
+    const rev = Number.isFinite(writeRevision) ? writeRevision : localWriteRevision;
+    if (rev > localWriteRevision) localWriteRevision = rev;
+    if (!storage) {
+      memoryServerRows = serverRows;
+      return;
+    }
     try {
       const latest = read();
       // Union active opIds with whatever is currently on disk so a stale tab
@@ -315,16 +386,24 @@ export function createLibraryStore({
       const statusToStore = sharedStatus !== undefined
         ? sharedStatus
         : (latest?.sharedStatus ?? null);
+      const revToStore = Math.max(rev, latest?.writeRevision ?? 0);
+      localWriteRevision = Math.max(localWriteRevision, revToStore);
       storage.setItem(key, JSON.stringify({
         serverRows,
         outboxIds,
         company,
         status: statusToStore,
+        writeRevision: revToStore,
       }));
-    } catch { /* storage full or blocked: the copy in memory still works */ }
+      memoryServerRows = null;
+    } catch {
+      // Storage full or blocked: keep the confirmed serverRows in memory so
+      // syncFromStorage() does not revert to stale disk rows.
+      memoryServerRows = serverRows;
+    }
   };
 
-  const set = (patch, { persist = true, sharedStatus } = {}) => {
+  const set = (patch, { persist = true, sharedStatus, writeRevision } = {}) => {
     state = { ...state, ...patch };
     state.entries = mergeServerEntries(state.serverRows, state.outbox);
     if (persist) {
@@ -333,6 +412,7 @@ export function createLibraryStore({
         outbox: state.outbox,
         company: state.company,
         sharedStatus,
+        writeRevision,
       });
     }
     notify();
@@ -410,7 +490,7 @@ export function createLibraryStore({
     order: nextOrder(),
   });
 
-  const queueMany = (ops) => {
+  const enqueueOps = (ops, { startFlush = true } = {}) => {
     if (!Array.isArray(ops) || ops.length === 0) return [];
     syncFromStorage({ silent: true });
     const records = ops.map((op) => {
@@ -434,11 +514,17 @@ export function createLibraryStore({
       { serverRows: nextServerRows, outbox: nextOutbox, company: nextCompany, status: nextStatus, error: '' },
       { sharedStatus: nextStatus === 'offline' || nextStatus === 'not-on-server' ? nextStatus : null },
     );
-    void flush();
+    if (startFlush) void flush();
     return records;
   };
 
+  const queueMany = (ops) => enqueueOps(ops, { startFlush: true });
   const queue = (op) => queueMany([op])[0];
+
+  const currentWriteRevision = () => {
+    const latest = read();
+    return Math.max(localWriteRevision, latest?.writeRevision ?? 0);
+  };
 
   async function refresh() {
     if (!client || !userId) return state;
@@ -450,6 +536,10 @@ export function createLibraryStore({
         set({ company });
       }
     } catch { /* keep the company this device last knew */ }
+    // Snapshot writeRevision before starting the server read so a delayed read
+    // response can never overwrite rows from a newer confirmed write.
+    const startWriteRevision = currentWriteRevision();
+    const readOrder = ++localReadOrder;
     const { data, error } = await client.from(LIBRARY_TABLE)
       .select('id, kind, parent_id, name, scope, company_id, created_by, created_at, updated_at, removed_at')
       .order('created_at', { ascending: true });
@@ -461,11 +551,19 @@ export function createLibraryStore({
       return state;
     }
     syncFromStorage({ silent: true });
+    const latestWriteRevision = currentWriteRevision();
+    const staleRead = latestWriteRevision !== startWriteRevision || readOrder < latestCommittedReadOrder;
     const hasPending = state.outbox.length > 0 || isAnotherTabFlushing();
+    if (staleRead) {
+      notify();
+      if (hasPending) await flush();
+      return state;
+    }
+    latestCommittedReadOrder = readOrder;
     const nextStatus = hasPending ? 'syncing' : 'idle';
     set(
       { serverRows: data || [], status: nextStatus },
-      { sharedStatus: hasPending ? null : 'idle' },
+      { sharedStatus: hasPending ? null : 'idle', writeRevision: latestWriteRevision },
     );
     if (hasPending) await flush();
     return state;
@@ -487,16 +585,59 @@ export function createLibraryStore({
 
   /** Remove only the single finished op from shared storage and merge any accepted row. */
   const commitCompletedOp = (op, { accepted }) => {
+    memoryOnlyOps.delete(op.opId);
     removeStorageKey(opKeyFor(op.opId));
+    // Re-try persisting any remaining memory-only ops now that a key was freed.
+    for (const rec of [...memoryOnlyOps.values()]) writeOpRecord(rec);
     const latest = read();
     const baseRows = latest?.hasSaved ? latest.serverRows : state.serverRows;
     const nextRows = accepted ? serverRowsWith(baseRows, op) : baseRows;
     const remaining = (latest ? latest.outbox : state.outbox).filter((item) => item.opId !== op.opId);
     const nextCompany = latest?.company ?? state.company;
+    const nextWriteRevision = accepted
+      ? Math.max(localWriteRevision, latest?.writeRevision ?? 0) + 1
+      : Math.max(localWriteRevision, latest?.writeRevision ?? 0);
     set(
       { serverRows: nextRows, outbox: remaining, company: nextCompany },
-      { sharedStatus: remaining.length === 0 ? 'idle' : null },
+      { sharedStatus: remaining.length === 0 ? 'idle' : null, writeRevision: nextWriteRevision },
     );
+  };
+
+  /** True if a later queued rename on the same entry supersedes this rename. */
+  const isSupersededRename = (op, outbox) => {
+    if (!op || op.op !== 'rename') return false;
+    return outbox.some((later) => (
+      later.opId !== op.opId
+      && later.op === 'rename'
+      && later.id === op.id
+      && compareOps(op, later) < 0
+    ));
+  };
+
+  /**
+   * If a slow write landed on the server AFTER this tab lost its flush lease,
+   * never commit the stale result locally; if shared storage already holds a
+   * newer confirmed name for that entry (and no queued op already fixes it),
+   * re-queue a repair write so the last confirmed rename wins on the server.
+   */
+  const reconcileStaleWrite = (op, kind) => {
+    syncFromStorage({ silent: true });
+    if (kind !== null || op.op !== 'rename') return false;
+    const hasPendingNameWrite = state.outbox.some((item) => (
+      item.id === op.id && (item.op === 'rename' || item.op === 'remove')
+    ));
+    if (hasPendingNameWrite) return false;
+    const latestRow = state.serverRows.find((row) => row.id === op.id);
+    if (!latestRow) return false;
+    const authoritativeName = normalizeEntryName(latestRow.name);
+    if (!authoritativeName || authoritativeName === normalizeEntryName(op.name)) return false;
+    enqueueOps([{
+      op: 'rename',
+      id: op.id,
+      name: authoritativeName,
+      at: latestRow.updated_at || now(),
+    }], { startFlush: false });
+    return true;
   };
 
   /** Send the queue to the server, one change at a time, in order, coordinated across tabs. */
@@ -509,61 +650,118 @@ export function createLibraryStore({
       return Promise.resolve(state);
     }
     flushing = (async () => {
-      while (!tryAcquireFlushLock()) {
-        syncFromStorage({ silent: true });
-        if (state.outbox.length === 0 && !isAnotherTabFlushing()) {
-          set({ status: 'idle' }, { persist: false });
-          return state;
-        }
-        if (state.status !== 'syncing') set({ status: 'syncing' }, { persist: false });
-        await waitForFlushTurn();
-      }
-      try {
-        syncFromStorage({ silent: true });
-        if (state.outbox.length === 0) {
-          set({ status: 'idle' }, { sharedStatus: 'idle' });
-          return state;
-        }
-        set({ status: 'syncing' }, { persist: false });
-        let refusedAny = '';
-        for (;;) {
+      let refusedAny = '';
+      for (;;) {
+        let lease = tryAcquireFlushLock();
+        while (!lease) {
           syncFromStorage({ silent: true });
-          if (state.outbox.length === 0) break;
-          renewFlushLock();
-          const op = state.outbox[0];
-          let result;
-          try {
-            result = await sendOne(op);
-          } catch (err) {
-            result = { error: err };
-          }
-          const kind = result.error ? classifyLibraryError(result.error) : (result.refusedQuietly ? 'refused' : null);
-          if (kind === 'offline' || kind === 'missing') {
-            const nextStatus = kind === 'missing' ? 'not-on-server' : 'offline';
-            syncFromStorage({ silent: true });
-            set({ status: nextStatus }, { sharedStatus: nextStatus });
+          if (state.outbox.length === 0 && !isAnotherTabFlushing()) {
+            set({ status: 'idle' }, { persist: false });
             return state;
           }
-          // Done (or already on the server): the change becomes part of the
-          // server copy; refused or broken: only this specific op is dropped.
-          const accepted = kind === null || kind === 'duplicate';
-          if (kind === 'refused' || kind === 'other') {
-            refusedAny = kind === 'refused'
-              ? (op.op === 'add' ? LIBRARY_WORDS.refusedAdd : LIBRARY_WORDS.refusedManage)
-              : String(result.error?.message || 'The library could not save that change.');
+          if (state.status !== 'syncing') set({ status: 'syncing' }, { persist: false });
+          await waitForFlushTurn();
+          lease = tryAcquireFlushLock();
+        }
+        let retryWithFreshLease = false;
+        try {
+          syncFromStorage({ silent: true });
+          if (state.outbox.length === 0) {
+            set({ status: 'idle', error: refusedAny }, { sharedStatus: 'idle' });
+            return state;
           }
-          commitCompletedOp(op, { accepted });
+          set({ status: 'syncing' }, { persist: false });
+          for (;;) {
+            syncFromStorage({ silent: true });
+            if (state.outbox.length === 0) break;
+            if (!ownsFlushLock(lease)) {
+              retryWithFreshLease = true;
+              break;
+            }
+            const op = state.outbox[0];
+            if (isSupersededRename(op, state.outbox)) {
+              commitCompletedOp(op, { accepted: false });
+              continue;
+            }
+            const sendWriteRevision = currentWriteRevision();
+            if (!renewFlushLock(lease, op.opId)) {
+              retryWithFreshLease = true;
+              break;
+            }
+            // Keep the lease alive while a slow request is genuinely in flight.
+            const heartbeat = setInterval(() => {
+              if (!renewFlushLock(lease, op.opId)) clearInterval(heartbeat);
+            }, FLUSH_RENEW_MS);
+            heartbeat.unref?.();
+            let result;
+            try {
+              result = await sendOne(op);
+            } catch (err) {
+              result = { error: err };
+            } finally {
+              clearInterval(heartbeat);
+            }
+            const kind = result.error
+              ? classifyLibraryError(result.error)
+              : (result.refusedQuietly ? 'refused' : null);
+
+            // Verify we still hold the lease and the op is still current before
+            // committing its result. If the lease expired without anyone taking
+            // over (e.g. a lone throttled tab), reclaim it if nothing changed.
+            let canCommit = ownsFlushLock(lease) && isOpStillCurrent(op.opId);
+            if (!canCommit && isOpStillCurrent(op.opId) && currentWriteRevision() === sendWriteRevision) {
+              const reclaimed = tryAcquireFlushLock();
+              if (reclaimed && isOpStillCurrent(op.opId) && currentWriteRevision() === sendWriteRevision) {
+                lease = reclaimed;
+                canCommit = true;
+              } else if (reclaimed) {
+                releaseFlushLock(reclaimed);
+              }
+            }
+            if (!canCommit) {
+              reconcileStaleWrite(op, kind);
+              syncFromStorage({ silent: true });
+              if (state.outbox.length > 0 || isAnotherTabFlushing()) {
+                retryWithFreshLease = true;
+              }
+              break;
+            }
+
+            if (kind === 'offline' || kind === 'missing') {
+              const nextStatus = kind === 'missing' ? 'not-on-server' : 'offline';
+              syncFromStorage({ silent: true });
+              set({ status: nextStatus }, { sharedStatus: nextStatus });
+              return state;
+            }
+            // Done (or already on the server): the change becomes part of the
+            // server copy; refused or broken: only this specific op is dropped.
+            const accepted = kind === null || kind === 'duplicate';
+            if (kind === 'refused' || kind === 'other') {
+              refusedAny = kind === 'refused'
+                ? (op.op === 'add' ? LIBRARY_WORDS.refusedAdd : LIBRARY_WORDS.refusedManage)
+                : String(result.error?.message || 'The library could not save that change.');
+            }
+            commitCompletedOp(op, { accepted });
+          }
+          if (!retryWithFreshLease) {
+            syncFromStorage({ silent: true });
+            if (state.outbox.length === 0 && !isAnotherTabFlushing()) {
+              set({ status: 'idle', error: refusedAny }, { sharedStatus: 'idle' });
+              if (refusedAny) {
+                // Bring back the server's copy of whatever was refused.
+                releaseFlushLock(lease);
+                lease = null;
+                flushing = null;
+                await refresh();
+              }
+              return state;
+            }
+            retryWithFreshLease = true;
+          }
+        } finally {
+          releaseFlushLock(lease);
         }
-        set({ status: 'idle', error: refusedAny }, { sharedStatus: 'idle' });
-        if (refusedAny) {
-          // Bring back the server's copy of whatever was refused.
-          releaseFlushLock();
-          flushing = null;
-          await refresh();
-        }
-        return state;
-      } finally {
-        releaseFlushLock();
+        if (!retryWithFreshLease) return state;
       }
     })().finally(() => { flushing = null; });
     return flushing;

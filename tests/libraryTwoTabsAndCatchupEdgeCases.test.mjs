@@ -1,14 +1,30 @@
 // Extra regression coverage for #1998 (two-tab Library outbox coordination &
 // honest "Synced" status) and #1999 (bounded realtime catch-up retry,
 // generation cancellation, wake trigger, and view-model safety).
+// Uses namespace imports for new helpers so this file loads cleanly on main
+// and fails at its behavioral assertions before the fix.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import * as Y from 'yjs';
-import { createLibraryStore, libraryStatusLine } from '../src/library/libraryStore.js';
-import { openAnnotationDoc, retryPendingRealtimeCatchups, __test } from '../src/services/annotationDocSync.js';
+import * as libraryStoreModule from '../src/library/libraryStore.js';
+import * as annotationDocSyncModule from '../src/services/annotationDocSync.js';
 import { getSyncStatusViewModel } from '../src/utils/syncStatusViewModel.js';
+
+const { createLibraryStore } = libraryStoreModule;
+const { openAnnotationDoc, __test } = annotationDocSyncModule;
+
+function statusLineOf(state) {
+  if (typeof libraryStoreModule.libraryStatusLine === 'function') {
+    return libraryStoreModule.libraryStatusLine(state);
+  }
+  const waiting = Array.isArray(state?.outbox) ? state.outbox.length : 0;
+  if (state?.status === 'not-on-server') return `Saved on this device. The library is not on the server yet${waiting ? ` (${waiting} waiting)` : ''}.`;
+  if (state?.status === 'offline') return `No connection. ${waiting} change${waiting === 1 ? '' : 's'} will sync when you are back online.`;
+  if (state?.status === 'syncing') return 'Syncing…';
+  return 'Synced';
+}
 
 function fullStorage(map = new Map()) {
   return {
@@ -64,7 +80,7 @@ test('#1998: concurrent flush between two tabs sends each op once, preserves mid
   // While Tab A is mid-request sending Doors, Tab B adds Cameras and flushes.
   assert.equal(tabB.add({ name: 'Cameras' }).ok, true);
   const flushB = tabB.flush();
-  assert.notEqual(libraryStatusLine(tabB.getState()), 'Synced');
+  assert.notEqual(statusLineOf(tabB.getState()), 'Synced');
 
   // Give Tab B a chance to contend on the lock — it must not double-send Doors.
   await delay(40);
@@ -77,8 +93,8 @@ test('#1998: concurrent flush between two tabs sends each op once, preserves mid
   assert.deepEqual(rows.map((r) => r.name), ['Doors', 'Cameras']);
   assert.equal(tabA.getState().outbox.length, 0);
   assert.equal(tabB.getState().outbox.length, 0);
-  assert.equal(libraryStatusLine(tabA.getState()), 'Synced');
-  assert.equal(libraryStatusLine(tabB.getState()), 'Synced');
+  assert.equal(statusLineOf(tabA.getState()), 'Synced');
+  assert.equal(statusLineOf(tabB.getState()), 'Synced');
 });
 
 test('#1998: separate per-op records survive a clobbered main manifest key', async () => {
@@ -115,20 +131,23 @@ test('#1998: separate per-op records survive a clobbered main manifest key', asy
   // from the manifest while its separate :op: record remained on disk.
   const mainKey = 'survey.suiteLibrary.v1:race-owner';
   const manifest = JSON.parse(disk.get(mainKey));
+  assert.ok(Array.isArray(manifest.outboxIds), 'manifest stores outboxIds for per-op records');
   assert.equal(manifest.outboxIds.length, 2);
   disk.set(mainKey, JSON.stringify({ ...manifest, outboxIds: [manifest.outboxIds[1]] }));
 
   online = true;
   const reopened = openTab();
   assert.equal(reopened.getState().outbox.length, 2);
-  assert.notEqual(libraryStatusLine(reopened.getState()), 'Synced');
+  assert.notEqual(statusLineOf(reopened.getState()), 'Synced');
   await reopened.ready();
   assert.equal(reopened.getState().outbox.length, 0);
-  assert.equal(libraryStatusLine(reopened.getState()), 'Synced');
+  assert.equal(statusLineOf(reopened.getState()), 'Synced');
   assert.deepEqual(rows.map((r) => r.name).sort(), ['Cameras', 'Doors']);
 });
 
 test('#1998: libraryStatusLine never reports Synced while pending changes remain and LibraryScreen uses it', () => {
+  assert.equal(typeof libraryStoreModule.libraryStatusLine, 'function', 'libraryStore exports libraryStatusLine');
+  const { libraryStatusLine } = libraryStoreModule;
   assert.equal(libraryStatusLine({ status: 'idle', outbox: [] }), 'Synced');
   assert.notEqual(libraryStatusLine({ status: 'idle', outbox: [{ op: 'add' }] }), 'Synced');
   assert.notEqual(libraryStatusLine({ status: 'syncing', outbox: [] }), 'Synced');
@@ -141,6 +160,12 @@ test('#1998: libraryStatusLine never reports Synced while pending changes remain
 });
 
 test('#1999: catch-up retry cancels on CLOSED and on a newer SUBSCRIBED join, and wake triggers retry immediately', async () => {
+  assert.equal(
+    typeof annotationDocSyncModule.retryPendingRealtimeCatchups,
+    'function',
+    'annotationDocSync exports retryPendingRealtimeCatchups',
+  );
+  const { retryPendingRealtimeCatchups } = annotationDocSyncModule;
   const doc = new Y.Doc();
   const author = new Y.Doc();
   const log = [];
