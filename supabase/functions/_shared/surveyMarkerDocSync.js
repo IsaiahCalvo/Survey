@@ -12,6 +12,16 @@
 // giant re-serialization of every marker.
 
 export const SURVEY_MARKERS_MAP = 'surveyMarkers';
+// Companion deterministic root Y.Map holding per-leaf / per-attachment deltas
+// keyed by JSON tuple `[markerId, section, ...]` (#1976, #1977). Because a root
+// Y.Map already exists on every peer before any edits occur, concurrent first
+// upgrades of older plain-object markers/fields, concurrent photo uploads
+// (keyed by attachment id/path), and concurrent first writes to a blank
+// checklist line all land on distinct keys and never lose either side to Yjs
+// container-creation or whole-array LWW. `surveyMarkers` continues to hold
+// standard nested Y.Maps and plain media arrays so older readers calling
+// `Y.Map.toJSON()` keep seeing plain objects and arrays.
+export const SURVEY_MARKER_PARTS_MAP = 'surveyMarkerParts';
 
 // Two shapes live under each marker id:
 //   * a plain object (the original shape): the whole marker is one value, so
@@ -55,6 +65,133 @@ function isEmptyPlainObject(value) {
   return true;
 }
 
+// ---------------------------------------------------------------------------
+// Companion root map (`surveyMarkerParts`) helpers
+// ---------------------------------------------------------------------------
+
+export function getSurveyMarkerPartsMap(doc) {
+  return doc.getMap(SURVEY_MARKER_PARTS_MAP);
+}
+
+function existingPartsMap(doc) {
+  if (!doc || !doc.share || !doc.share.has(SURVEY_MARKER_PARTS_MAP)) return null;
+  const map = doc.getMap(SURVEY_MARKER_PARTS_MAP);
+  return map && map.size > 0 ? map : null;
+}
+
+function partKey(...segments) {
+  return JSON.stringify(segments);
+}
+
+function parsePartKey(key) {
+  if (typeof key !== 'string' || key[0] !== '[') return null;
+  try {
+    const parsed = JSON.parse(key);
+    return Array.isArray(parsed) && parsed.length >= 3 && typeof parsed[0] === 'string' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Extract the marker id from a `surveyMarkerParts` key, or null. */
+export function markerIdFromPartKey(key) {
+  const parsed = parsePartKey(key);
+  return parsed ? parsed[0] : null;
+}
+
+function mediaItemKey(item) {
+  if (!item || typeof item !== 'object') return `raw:${stableStringify(item)}`;
+  if (item.id != null && String(item.id) !== '') return `id:${String(item.id)}`;
+  if (item.path != null && String(item.path) !== '') return `path:${String(item.path)}`;
+  return `raw:${stableStringify(item)}`;
+}
+
+function mergeMediaArray(baseMedia, partMediaMap) {
+  if (!partMediaMap || partMediaMap.size === 0) return baseMedia;
+  const order = [];
+  const byKey = new Map();
+  if (Array.isArray(baseMedia)) {
+    for (const item of baseMedia) {
+      const k = mediaItemKey(item);
+      if (!byKey.has(k)) order.push(k);
+      byKey.set(k, item);
+    }
+  }
+  const extraKeys = [];
+  for (const [k, entry] of partMediaMap) {
+    if (entry && entry.del) {
+      byKey.delete(k);
+    } else if (entry && 'v' in entry) {
+      if (!byKey.has(k)) extraKeys.push(k);
+      byKey.set(k, entry.v);
+    }
+  }
+  extraKeys.sort();
+  const out = [];
+  for (const k of [...order, ...extraKeys]) {
+    if (byKey.has(k)) out.push(byKey.get(k));
+  }
+  if (!Array.isArray(baseMedia) && out.length === 0) return undefined;
+  return out;
+}
+
+function deletePartsMatching(doc, predicate) {
+  const parts = existingPartsMap(doc);
+  if (!parts) return;
+  const drop = [];
+  parts.forEach((_v, key) => {
+    const parsed = parsePartKey(key);
+    if (parsed && predicate(parsed)) drop.push(key);
+  });
+  for (const key of drop) parts.delete(key);
+}
+
+function deleteMarkerParts(doc, markerId) {
+  deletePartsMatching(doc, (p) => p[0] === markerId);
+}
+
+function deleteSectionParts(doc, markerId, section) {
+  deletePartsMatching(doc, (p) => p[0] === markerId && p[1] === section);
+}
+
+function deleteChecklistLineParts(doc, markerId, lineId) {
+  deletePartsMatching(doc, (p) => p[0] === markerId && p[1] === 'cl' && p[2] === lineId);
+}
+
+function groupAllPartsByMarker(doc) {
+  const parts = existingPartsMap(doc);
+  if (!parts) return null;
+  const byMarker = new Map();
+  parts.forEach((entry, key) => {
+    const path = parsePartKey(key);
+    if (!path) return;
+    const markerId = path[0];
+    let list = byMarker.get(markerId);
+    if (!list) {
+      list = [];
+      byMarker.set(markerId, list);
+    }
+    list.push({ path, entry, item: parts._map ? parts._map.get(key) : null });
+  });
+  return byMarker;
+}
+
+function collectMarkerParts(doc, markerId) {
+  const parts = existingPartsMap(doc);
+  if (!parts) return null;
+  const list = [];
+  parts.forEach((entry, key) => {
+    const path = parsePartKey(key);
+    if (!path || path[0] !== markerId) return;
+    list.push({ path, entry, item: parts._map ? parts._map.get(key) : null });
+  });
+  return list.length ? list : null;
+}
+
+// ---------------------------------------------------------------------------
+// Reading marker values (combining `surveyMarkers` with `surveyMarkerParts`)
+// ---------------------------------------------------------------------------
+
 function readChecklistLineValue(value) {
   if (!isYMapValue(value)) return value;
   const out = {};
@@ -80,17 +217,155 @@ function readFieldValue(key, value) {
   return value.toJSON();
 }
 
-/** A stored marker value (plain object or nested Y.Map) as a plain object. */
-export function readSurveyMarkerValue(value) {
-  if (!value || typeof value !== 'object') return null;
-  if (!isYMapValue(value)) return value;
+function readRawMarkerMap(fields) {
   const out = {};
-  value.forEach((v, k) => {
+  fields.forEach((v, k) => {
     if (k === 'note' && isYMapValue(v) && v.size === 0) return;
     out[k] = readFieldValue(k, v);
   });
   return out;
 }
+
+function overlayMarkerParts(out, fields, entries) {
+  if (!entries || !entries.length) return out;
+  const clRaw = fields.get('checklistResponses');
+  const noteRaw = fields.get('note');
+  const trackRaw = fields.get('tracking');
+  // Mixed-fleet safety: if an older client wrote a plain object directly over
+  // checklistResponses, note, or tracking, do not overlay stale parts on top.
+  const allowCl = clRaw === undefined || isYMapValue(clRaw);
+  const allowNote = noteRaw === undefined || isYMapValue(noteRaw);
+  const allowTracking = trackRaw === undefined || isYMapValue(trackRaw);
+  const rootItem = fields._item || null;
+
+  const noteParts = new Map();
+  const noteMedia = new Map();
+  const trackParts = new Map();
+  const clByLine = new Map();
+
+  for (const { path, entry, item } of entries) {
+    const section = path[1];
+    if (section === 'field' && path.length === 3) {
+      const fieldKey = path[2];
+      const fieldItem = fields._map ? fields._map.get(fieldKey) : null;
+      const eligible = !fieldItem
+        || (rootItem && fieldItem.id.client === rootItem.id.client && fieldItem.origin === null)
+        || (item && fieldItem.id.client === item.id.client);
+      if (!eligible) continue;
+      if (entry && entry.del) delete out[fieldKey];
+      else if (entry && 'v' in entry) out[fieldKey] = entry.v;
+    } else if (section === 'note' && allowNote) {
+      if (path.length === 4 && path[2] === 'media') {
+        noteMedia.set(path[3], entry);
+      } else if (path.length === 3) {
+        noteParts.set(path[2], entry);
+      }
+    } else if (section === 'tracking' && allowTracking && path.length === 3) {
+      trackParts.set(path[2], entry);
+    } else if (section === 'cl' && allowCl && path.length >= 4) {
+      const lineId = path[2];
+      let bucket = clByLine.get(lineId);
+      if (!bucket) {
+        bucket = { parts: new Map(), media: new Map(), noteParts: new Map(), noteMedia: new Map() };
+        clByLine.set(lineId, bucket);
+      }
+      if (path.length === 4) {
+        bucket.parts.set(path[3], entry);
+      } else if (path.length === 5 && path[3] === 'media') {
+        bucket.media.set(path[4], entry);
+      } else if (path.length === 5 && path[3] === 'note') {
+        bucket.noteParts.set(path[4], entry);
+      } else if (path.length === 6 && path[3] === 'note' && path[4] === 'media') {
+        bucket.noteMedia.set(path[5], entry);
+      }
+    }
+  }
+
+  if (noteParts.size > 0 || noteMedia.size > 0) {
+    const noteObj = isPlainObject(out.note) ? { ...out.note } : {};
+    for (const [k, entry] of noteParts) {
+      if (entry && entry.del) delete noteObj[k];
+      else if (entry && 'v' in entry) noteObj[k] = entry.v;
+    }
+    if (noteMedia.size > 0) {
+      const merged = mergeMediaArray(noteObj.media, noteMedia);
+      if (merged === undefined) delete noteObj.media;
+      else noteObj.media = merged;
+    }
+    if (Object.keys(noteObj).length > 0) out.note = noteObj;
+    else delete out.note;
+  }
+
+  if (trackParts.size > 0) {
+    const trackObj = isPlainObject(out.tracking) ? { ...out.tracking } : {};
+    for (const [k, entry] of trackParts) {
+      if (entry && entry.del) delete trackObj[k];
+      else if (entry && 'v' in entry) trackObj[k] = entry.v;
+    }
+    if (Object.keys(trackObj).length > 0 || 'tracking' in out) out.tracking = trackObj;
+  }
+
+  if (clByLine.size > 0) {
+    const clObj = isPlainObject(out.checklistResponses) ? { ...out.checklistResponses } : {};
+    for (const [lineId, bucket] of clByLine) {
+      const lineObj = isPlainObject(clObj[lineId]) ? { ...clObj[lineId] } : {};
+      for (const [k, entry] of bucket.parts) {
+        if (entry && entry.del) delete lineObj[k];
+        else if (entry && 'v' in entry) lineObj[k] = entry.v;
+      }
+      if (bucket.media.size > 0) {
+        const merged = mergeMediaArray(lineObj.media, bucket.media);
+        if (merged === undefined) delete lineObj.media;
+        else lineObj.media = merged;
+      }
+      if (bucket.noteParts.size > 0 || bucket.noteMedia.size > 0) {
+        const lnObj = isPlainObject(lineObj.note) ? { ...lineObj.note } : {};
+        for (const [k, entry] of bucket.noteParts) {
+          if (entry && entry.del) delete lnObj[k];
+          else if (entry && 'v' in entry) lnObj[k] = entry.v;
+        }
+        if (bucket.noteMedia.size > 0) {
+          const merged = mergeMediaArray(lnObj.media, bucket.noteMedia);
+          if (merged === undefined) delete lnObj.media;
+          else lnObj.media = merged;
+        }
+        if (Object.keys(lnObj).length > 0) lineObj.note = lnObj;
+        else delete lineObj.note;
+      }
+      if (Object.keys(lineObj).length > 0) clObj[lineId] = lineObj;
+      else delete clObj[lineId];
+    }
+    out.checklistResponses = clObj;
+  }
+
+  return out;
+}
+
+function readSurveyMarkerValueWithParts(value, markerId, entries) {
+  if (!value || typeof value !== 'object') return null;
+  if (!isYMapValue(value)) return value;
+  const out = readRawMarkerMap(value);
+  if (!entries || !entries.length) return out;
+  return overlayMarkerParts(out, value, entries);
+}
+
+/** A stored marker value (plain object or nested Y.Map) as a plain object. */
+export function readSurveyMarkerValue(value) {
+  if (!value || typeof value !== 'object') return null;
+  if (!isYMapValue(value)) return value;
+  const out = readRawMarkerMap(value);
+  const doc = value.doc;
+  const markerId = value._item && typeof value._item.parentSub === 'string' ? value._item.parentSub : null;
+  if (doc && markerId != null) {
+    const entries = collectMarkerParts(doc, markerId);
+    if (entries) return overlayMarkerParts(out, value, entries);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Encoding new Y.Maps
+// ---------------------------------------------------------------------------
 
 function encodeFlatMap(Ctor, obj) {
   const map = new Ctor();
@@ -144,6 +419,10 @@ function newFieldMap(rootMap, marker) {
   return fields;
 }
 
+// ---------------------------------------------------------------------------
+// Patching (writes both `surveyMarkers` nested Y.Maps and `surveyMarkerParts`)
+// ---------------------------------------------------------------------------
+
 function isEchoValue(echoVersions, readValue, nextVal) {
   if (!echoVersions || !echoVersions.length) return false;
   const target = stableStringify(nextVal);
@@ -161,24 +440,165 @@ function isDefaultEmptyNoteText(partKey, nextPart, prevPart, nextNoteObj) {
   return Object.keys(nextNoteObj).some((k) => k !== 'text' && nextNoteObj[k] !== undefined);
 }
 
+// Reconcile a `media` array part by attachment key (id, else path, else raw):
+// writes per-attachment add/update/delete entries to `surveyMarkerParts` and
+// keeps a plain array in `targetMap.get('media')` for older readers.
+function patchMediaPart(targetMap, nextMedia, prevMedia, curMergedMedia, doc, mediaPathPrefix) {
+  const parts = doc ? getSurveyMarkerPartsMap(doc) : null;
+  if (!Array.isArray(nextMedia)) {
+    // Non-array media (or deletion of the `media` property itself).
+    if (parts) {
+      if (Array.isArray(prevMedia)) {
+        for (const item of prevMedia) {
+          parts.set(partKey(...mediaPathPrefix, mediaItemKey(item)), { del: true });
+        }
+      } else if (Array.isArray(curMergedMedia)) {
+        for (const item of curMergedMedia) {
+          parts.set(partKey(...mediaPathPrefix, mediaItemKey(item)), { del: true });
+        }
+      }
+    }
+    if (nextMedia === undefined) {
+      if (targetMap.has('media')) { targetMap.delete('media'); return true; }
+      return false;
+    }
+    const cur = targetMap.get('media');
+    if (cur === undefined || stableStringify(cur) !== stableStringify(nextMedia)) {
+      targetMap.set('media', nextMedia);
+      return true;
+    }
+    return false;
+  }
+
+  const baseArr = prevMedia !== null ? (Array.isArray(prevMedia) ? prevMedia : []) : (Array.isArray(curMergedMedia) ? curMergedMedia : []);
+  const prevByKey = new Map();
+  for (const item of baseArr) prevByKey.set(mediaItemKey(item), item);
+  const nextByKey = new Map();
+  for (const item of nextMedia) nextByKey.set(mediaItemKey(item), item);
+
+  const addedOrUpdated = new Map();
+  const removedKeys = new Set();
+  for (const [k, item] of nextByKey) {
+    if (!prevByKey.has(k) || stableStringify(prevByKey.get(k)) !== stableStringify(item)) {
+      addedOrUpdated.set(k, item);
+    }
+  }
+  for (const k of prevByKey.keys()) {
+    if (!nextByKey.has(k)) removedKeys.add(k);
+  }
+
+  let wrote = false;
+  if (parts) {
+    for (const [k, item] of addedOrUpdated) {
+      const pk = partKey(...mediaPathPrefix, k);
+      const curPart = parts.get(pk);
+      if (!curPart || curPart.del || stableStringify(curPart.v) !== stableStringify(item)) {
+        parts.set(pk, { v: item });
+        wrote = true;
+      }
+    }
+    for (const k of removedKeys) {
+      const pk = partKey(...mediaPathPrefix, k);
+      const curPart = parts.get(pk);
+      if (!curPart || !curPart.del) {
+        parts.set(pk, { del: true });
+        wrote = true;
+      }
+    }
+  }
+
+  // Build the plain array for `targetMap.set('media', ...)` by applying this
+  // diff onto `curMergedMedia` so concurrent photos already in the doc stay.
+  let mergedArray;
+  if (prevMedia !== null && Array.isArray(curMergedMedia)) {
+    const order = [];
+    const byKey = new Map();
+    for (const item of curMergedMedia) {
+      const k = mediaItemKey(item);
+      if (!byKey.has(k)) order.push(k);
+      byKey.set(k, item);
+    }
+    for (const k of removedKeys) byKey.delete(k);
+    for (const [k, item] of addedOrUpdated) {
+      if (!byKey.has(k)) order.push(k);
+      byKey.set(k, item);
+    }
+    mergedArray = [];
+    for (const k of order) {
+      if (byKey.has(k)) mergedArray.push(byKey.get(k));
+    }
+  } else {
+    mergedArray = nextMedia;
+  }
+
+  const curStored = targetMap.get('media');
+  if (curStored === undefined || stableStringify(curStored) !== stableStringify(mergedArray)) {
+    targetMap.set('media', mergedArray);
+    wrote = true;
+  }
+  return wrote;
+}
+
 // Patch a flat nested Y.Map (note or tracking) against `nextObj`. When
 // `prevObj` is provided, only keys that changed from `prevObj` -> `nextObj`
 // are written or deleted; keys untouched on this screen stay as they are in
 // the doc.
-function patchFlatNestedMap(map, nextObj, prevObj, { isNote = false, echoVersions = null, readEchoPart = null } = {}) {
+function patchFlatNestedMap(
+  map,
+  nextObj,
+  prevObj,
+  {
+    isNote = false,
+    echoVersions = null,
+    readEchoPart = null,
+    doc = null,
+    partPrefix = null,
+    curMergedObj = null,
+  } = {},
+) {
+  const parts = doc && partPrefix ? getSurveyMarkerPartsMap(doc) : null;
   let wrote = false;
   if (prevObj == null) {
     const drop = [];
     map.forEach((_v, k) => { if (!(k in nextObj) || nextObj[k] === undefined) drop.push(k); });
-    for (const k of drop) { map.delete(k); wrote = true; }
+    if (isPlainObject(curMergedObj)) {
+      for (const k of Object.keys(curMergedObj)) {
+        if (!(k in nextObj) || nextObj[k] === undefined) {
+          if (!drop.includes(k)) drop.push(k);
+        }
+      }
+    }
+    for (const k of drop) {
+      if (isNote && k === 'media') {
+        if (patchMediaPart(map, undefined, null, curMergedObj?.media, doc, [...partPrefix, 'media'])) wrote = true;
+      } else {
+        if (map.has(k)) { map.delete(k); wrote = true; }
+        if (parts) { parts.set(partKey(...partPrefix, k), { del: true }); wrote = true; }
+      }
+    }
     for (const k of Object.keys(nextObj)) {
       const nextPart = nextObj[k];
       if (nextPart === undefined) continue;
+      if (isNote && k === 'media' && partPrefix) {
+        if (patchMediaPart(map, nextPart, null, curMergedObj?.media, doc, [...partPrefix, 'media'])) wrote = true;
+        continue;
+      }
       const curPart = map.get(k);
-      if (isNote && isDefaultEmptyNoteText(k, nextPart, curPart, nextObj)) continue;
-      if (curPart === undefined || stableStringify(curPart) !== stableStringify(nextPart)) {
+      const curMergedPart = isPlainObject(curMergedObj) ? curMergedObj[k] : curPart;
+      if (isNote && isDefaultEmptyNoteText(k, nextPart, curMergedPart, nextObj)) continue;
+      const differsFromMap = curPart === undefined || stableStringify(curPart) !== stableStringify(nextPart);
+      const differsFromMerged = curMergedPart === undefined || stableStringify(curMergedPart) !== stableStringify(nextPart);
+      if (differsFromMap) {
         map.set(k, nextPart);
         wrote = true;
+      }
+      if (parts && (differsFromMerged || differsFromMap)) {
+        const pk = partKey(...partPrefix, k);
+        const curP = parts.get(pk);
+        if (!curP || curP.del || stableStringify(curP.v) !== stableStringify(nextPart)) {
+          parts.set(pk, { v: nextPart });
+          wrote = true;
+        }
       }
     }
     return wrote;
@@ -191,51 +611,89 @@ function patchFlatNestedMap(map, nextObj, prevObj, { isNote = false, echoVersion
     if (stableStringify(prevPart) === stableStringify(nextPart)) continue;
     if (isNote && isDefaultEmptyNoteText(k, nextPart, prevPart, nextObj)) continue;
     if (readEchoPart && isEchoValue(echoVersions, (v) => readEchoPart(v, k), nextPart)) continue;
+    if (isNote && k === 'media' && partPrefix) {
+      if (patchMediaPart(map, nextPart, prevPart, curMergedObj?.media, doc, [...partPrefix, 'media'])) wrote = true;
+      continue;
+    }
     if (nextPart === undefined) {
       if (map.has(k)) { map.delete(k); wrote = true; }
+      if (parts) { parts.set(partKey(...partPrefix, k), { del: true }); wrote = true; }
     } else {
       const curPart = map.get(k);
       if (curPart === undefined || stableStringify(curPart) !== stableStringify(nextPart)) {
         map.set(k, nextPart);
         wrote = true;
       }
+      if (parts) {
+        const pk = partKey(...partPrefix, k);
+        const curP = parts.get(pk);
+        if (!curP || curP.del || stableStringify(curP.v) !== stableStringify(nextPart)) {
+          parts.set(pk, { v: nextPart });
+          wrote = true;
+        }
+      }
     }
   }
   return wrote;
 }
 
-function ensureFlatNestedMap(parentMap, key, Ctor, { acceptStringAsText = false } = {}) {
+function ensureFlatNestedMap(parentMap, key, Ctor, { acceptStringAsText = false, onUpgrade = null } = {}) {
   const cur = parentMap.get(key);
-  if (isYMapValue(cur)) return { map: cur, upgraded: false };
+  if (isYMapValue(cur)) return { map: cur, upgraded: false, oldPlain: null };
   let seed = {};
   if (isPlainObject(cur)) seed = cur;
   else if (acceptStringAsText && typeof cur === 'string') seed = { text: cur };
+  if (onUpgrade && cur !== undefined) onUpgrade();
   const map = encodeFlatMap(Ctor, seed);
   parentMap.set(key, map);
-  return { map, upgraded: true };
+  return { map, upgraded: true, oldPlain: seed };
 }
 
-function clearNoteMap(fields) {
+function clearNoteMap(fields, doc, partPrefix) {
+  let wrote = false;
   const cur = fields.get('note');
   if (isYMapValue(cur)) {
-    if (cur.size === 0) return false;
-    const keys = [];
-    cur.forEach((_v, k) => keys.push(k));
-    for (const k of keys) cur.delete(k);
-    return true;
-  }
-  if (fields.has('note')) {
+    if (cur.size > 0) {
+      const keys = [];
+      cur.forEach((_v, k) => keys.push(k));
+      for (const k of keys) cur.delete(k);
+      wrote = true;
+    }
+  } else if (fields.has('note')) {
     fields.delete('note');
-    return true;
+    wrote = true;
   }
-  return false;
+  if (doc && partPrefix) {
+    const before = existingPartsMap(doc)?.size || 0;
+    deletePartsMatching(doc, (p) => partPrefix.every((seg, i) => p[i] === seg));
+    if ((existingPartsMap(doc)?.size || 0) !== before) wrote = true;
+  }
+  return wrote;
 }
 
-function patchNoteField(parentMap, key, Ctor, nextNote, prevNote, { echoVersions = null, readEchoNote = null } = {}) {
+function patchNoteField(
+  parentMap,
+  key,
+  Ctor,
+  nextNote,
+  prevNote,
+  {
+    echoVersions = null,
+    readEchoNote = null,
+    doc = null,
+    partPrefix = null,
+    curMergedNote = null,
+  } = {},
+) {
   if (nextNote === undefined) {
-    return key === 'note' ? clearNoteMap(parentMap) : (parentMap.has(key) ? (parentMap.delete(key), true) : false);
+    return key === 'note'
+      ? clearNoteMap(parentMap, doc, partPrefix)
+      : (parentMap.has(key) ? (parentMap.delete(key), true) : false);
   }
   if (!isPlainObject(nextNote)) {
+    if (doc && partPrefix) {
+      deletePartsMatching(doc, (p) => partPrefix.every((seg, i) => p[i] === seg));
+    }
     const cur = parentMap.get(key);
     const curRead = isYMapValue(cur) ? cur.toJSON() : cur;
     if (cur === undefined || stableStringify(curRead) !== stableStringify(nextNote)) {
@@ -246,7 +704,7 @@ function patchNoteField(parentMap, key, Ctor, nextNote, prevNote, { echoVersions
   }
   if (prevNote === undefined && isEmptyPlainObject(nextNote)) {
     const cur = parentMap.get(key);
-    if (isYMapValue(cur) && cur.size === 0) return false;
+    if (isYMapValue(cur) && cur.size === 0 && !curMergedNote) return false;
   }
   const prevObj = prevNote === null
     ? null
@@ -267,24 +725,76 @@ function patchNoteField(parentMap, key, Ctor, nextNote, prevNote, { echoVersions
     }
     if (!anyChange) return false;
   }
-  const { map, upgraded } = ensureFlatNestedMap(parentMap, key, Ctor, { acceptStringAsText: true });
-  const wrote = patchFlatNestedMap(map, nextNote, prevObj, {
+  const { map, upgraded, oldPlain } = ensureFlatNestedMap(parentMap, key, Ctor, {
+    acceptStringAsText: true,
+    onUpgrade: doc && partPrefix
+      ? () => deletePartsMatching(doc, (p) => partPrefix.every((seg, i) => p[i] === seg))
+      : null,
+  });
+  const effectivePrev = prevObj !== null ? prevObj : (upgraded && oldPlain ? oldPlain : null);
+  const wrote = patchFlatNestedMap(map, nextNote, effectivePrev, {
     isNote: true,
     echoVersions,
-    readEchoPart: readEchoNote ? (v, partKey) => {
+    readEchoPart: readEchoNote ? (v, partKeyName) => {
       const n = readEchoNote(v);
-      return isPlainObject(n) ? n[partKey] : undefined;
+      return isPlainObject(n) ? n[partKeyName] : undefined;
     } : null,
+    doc,
+    partPrefix,
+    curMergedObj: isPlainObject(curMergedNote) ? curMergedNote : (oldPlain || null),
   });
   return upgraded || wrote;
 }
 
-function patchChecklistLine(clMap, lineId, Ctor, nextLine, prevLine, echoVersions) {
+function writeChecklistLineParts(doc, markerId, lineId, nextLine, prevLine, curMergedLine) {
+  if (!doc || !isPlainObject(nextLine)) return;
+  const parts = getSurveyMarkerPartsMap(doc);
+  const prevObj = isPlainObject(prevLine) ? prevLine : {};
+  for (const k of Object.keys(nextLine)) {
+    const nextPart = nextLine[k];
+    if (nextPart === undefined) continue;
+    const prevPart = prevObj[k];
+    if (prevLine != null && stableStringify(prevPart) === stableStringify(nextPart)) continue;
+    if (k === 'note' && isPlainObject(nextPart)) {
+      const prevNoteObj = isPlainObject(prevPart) ? prevPart : {};
+      for (const nk of Object.keys(nextPart)) {
+        const nv = nextPart[nk];
+        if (nv === undefined) continue;
+        if (prevLine != null && stableStringify(prevNoteObj[nk]) === stableStringify(nv)) continue;
+        if (isDefaultEmptyNoteText(nk, nv, prevNoteObj[nk], nextPart)) continue;
+        if (nk === 'media' && Array.isArray(nv)) {
+          for (const item of nv) {
+            parts.set(partKey(markerId, 'cl', lineId, 'note', 'media', mediaItemKey(item)), { v: item });
+          }
+        } else {
+          parts.set(partKey(markerId, 'cl', lineId, 'note', nk), { v: nv });
+        }
+      }
+    } else if (k === 'media' && Array.isArray(nextPart)) {
+      for (const item of nextPart) {
+        parts.set(partKey(markerId, 'cl', lineId, 'media', mediaItemKey(item)), { v: item });
+      }
+    } else {
+      parts.set(partKey(markerId, 'cl', lineId, k), { v: nextPart });
+    }
+  }
+  void curMergedLine;
+}
+
+function patchChecklistLine(clMap, lineId, Ctor, nextLine, prevLine, echoVersions, doc, markerId, curMergedLine) {
+  const parts = doc ? getSurveyMarkerPartsMap(doc) : null;
   if (nextLine === undefined) {
-    if (clMap.has(lineId)) { clMap.delete(lineId); return true; }
-    return false;
+    let wrote = false;
+    if (clMap.has(lineId)) { clMap.delete(lineId); wrote = true; }
+    if (doc) {
+      const before = existingPartsMap(doc)?.size || 0;
+      deleteChecklistLineParts(doc, markerId, lineId);
+      if ((existingPartsMap(doc)?.size || 0) !== before) wrote = true;
+    }
+    return wrote;
   }
   if (!isPlainObject(nextLine)) {
+    if (doc) deleteChecklistLineParts(doc, markerId, lineId);
     const curLine = clMap.get(lineId);
     const curRead = readChecklistLineValue(curLine);
     if (curLine === undefined || stableStringify(curRead) !== stableStringify(nextLine)) {
@@ -297,8 +807,17 @@ function patchChecklistLine(clMap, lineId, Ctor, nextLine, prevLine, echoVersion
   if (prevLine === null) {
     // Full reconciliation of this line (no base).
     if (!isYMapValue(curLine)) {
+      const oldPlain = isPlainObject(curLine) ? curLine : null;
       if (curLine === undefined || stableStringify(curLine) !== stableStringify(nextLine)) {
         clMap.set(lineId, encodeChecklistLine(Ctor, nextLine));
+        writeChecklistLineParts(doc, markerId, lineId, nextLine, oldPlain, curMergedLine);
+        if (oldPlain && parts) {
+          for (const k of Object.keys(oldPlain)) {
+            if (!(k in nextLine) || nextLine[k] === undefined) {
+              parts.set(partKey(markerId, 'cl', lineId, k), { del: true });
+            }
+          }
+        }
         return true;
       }
       return false;
@@ -309,21 +828,51 @@ function patchChecklistLine(clMap, lineId, Ctor, nextLine, prevLine, echoVersion
       if (k === 'note' && isYMapValue(v) && v.size === 0) return;
       if (!(k in nextLine) || nextLine[k] === undefined) drop.push(k);
     });
+    if (isPlainObject(curMergedLine)) {
+      for (const k of Object.keys(curMergedLine)) {
+        if (!(k in nextLine) || nextLine[k] === undefined) {
+          if (!drop.includes(k)) drop.push(k);
+        }
+      }
+    }
     for (const k of drop) {
-      if (k === 'note') { if (clearNoteMap(curLine)) wrote = true; }
-      else { curLine.delete(k); wrote = true; }
+      if (k === 'note') {
+        if (clearNoteMap(curLine, doc, [markerId, 'cl', lineId, 'note'])) wrote = true;
+      } else if (k === 'media') {
+        if (patchMediaPart(curLine, undefined, null, curMergedLine?.media, doc, [markerId, 'cl', lineId, 'media'])) wrote = true;
+      } else {
+        if (curLine.has(k)) { curLine.delete(k); wrote = true; }
+        if (parts) { parts.set(partKey(markerId, 'cl', lineId, k), { del: true }); wrote = true; }
+      }
     }
     for (const k of Object.keys(nextLine)) {
       const nextPart = nextLine[k];
       if (nextPart === undefined) continue;
       if (k === 'note') {
-        if (patchNoteField(curLine, 'note', Ctor, nextPart, null)) wrote = true;
+        if (patchNoteField(curLine, 'note', Ctor, nextPart, null, {
+          doc,
+          partPrefix: [markerId, 'cl', lineId, 'note'],
+          curMergedNote: curMergedLine?.note,
+        })) wrote = true;
+      } else if (k === 'media') {
+        if (patchMediaPart(curLine, nextPart, null, curMergedLine?.media, doc, [markerId, 'cl', lineId, 'media'])) wrote = true;
       } else {
         const curPart = curLine.get(k);
         const curRead = isYMapValue(curPart) ? curPart.toJSON() : curPart;
-        if (curPart === undefined || stableStringify(curRead) !== stableStringify(nextPart)) {
+        const curMergedPart = isPlainObject(curMergedLine) ? curMergedLine[k] : curRead;
+        const differsFromMap = curPart === undefined || stableStringify(curRead) !== stableStringify(nextPart);
+        const differsFromMerged = curMergedPart === undefined || stableStringify(curMergedPart) !== stableStringify(nextPart);
+        if (differsFromMap) {
           curLine.set(k, nextPart);
           wrote = true;
+        }
+        if (parts && (differsFromMap || differsFromMerged)) {
+          const pk = partKey(markerId, 'cl', lineId, k);
+          const curP = parts.get(pk);
+          if (!curP || curP.del || stableStringify(curP.v) !== stableStringify(nextPart)) {
+            parts.set(pk, { v: nextPart });
+            wrote = true;
+          }
         }
       }
     }
@@ -359,9 +908,15 @@ function patchChecklistLine(clMap, lineId, Ctor, nextLine, prevLine, echoVersion
       if (patchNoteField(target, 'note', Ctor, nextPart, prevPart, {
         echoVersions,
         readEchoNote: (v) => v?.checklistResponses?.[lineId]?.note,
+        doc,
+        partPrefix: [markerId, 'cl', lineId, 'note'],
+        curMergedNote: curMergedLine?.note,
       })) wrote = true;
+    } else if (k === 'media') {
+      if (patchMediaPart(target, nextPart, prevPart, curMergedLine?.media, doc, [markerId, 'cl', lineId, 'media'])) wrote = true;
     } else if (nextPart === undefined) {
       if (target.has(k)) { target.delete(k); wrote = true; }
+      if (parts) { parts.set(partKey(markerId, 'cl', lineId, k), { del: true }); wrote = true; }
     } else {
       const curPart = target.get(k);
       const curRead = isYMapValue(curPart) ? curPart.toJSON() : curPart;
@@ -369,13 +924,22 @@ function patchChecklistLine(clMap, lineId, Ctor, nextLine, prevLine, echoVersion
         target.set(k, nextPart);
         wrote = true;
       }
+      if (parts) {
+        const pk = partKey(markerId, 'cl', lineId, k);
+        const curP = parts.get(pk);
+        if (!curP || curP.del || stableStringify(curP.v) !== stableStringify(nextPart)) {
+          parts.set(pk, { v: nextPart });
+          wrote = true;
+        }
+      }
     }
   }
   return upgraded || wrote;
 }
 
-function patchChecklistResponsesField(fields, Ctor, nextVal, prevVal, echoVersions) {
+function patchChecklistResponsesField(fields, Ctor, nextVal, prevVal, echoVersions, doc, markerId, curMergedCl) {
   if (!isPlainObject(nextVal)) {
+    if (doc) deleteSectionParts(doc, markerId, 'cl');
     const cur = fields.get('checklistResponses');
     const curRead = readFieldValue('checklistResponses', cur);
     if (cur === undefined || stableStringify(curRead) !== stableStringify(nextVal)) {
@@ -390,7 +954,16 @@ function patchChecklistResponsesField(fields, Ctor, nextVal, prevVal, echoVersio
     // Full reconciliation (no base).
     if (!isYMapValue(cur)) {
       if (cur === undefined || stableStringify(cur) !== stableStringify(nextVal)) {
-        fields.set('checklistResponses', encodeFieldValue(Ctor, 'checklistResponses', nextVal));
+        const oldPlain = isPlainObject(cur) ? cur : {};
+        if (doc && cur !== undefined) deleteSectionParts(doc, markerId, 'cl');
+        const clMap = encodeFieldValue(Ctor, 'checklistResponses', oldPlain);
+        fields.set('checklistResponses', clMap);
+        // Diff `oldPlain` -> `nextVal` so only changed lines are written to
+        // `surveyMarkerParts` (safe under concurrent legacy upgrades!).
+        for (const lineId of new Set([...Object.keys(oldPlain), ...Object.keys(nextVal)])) {
+          if (stableStringify(oldPlain[lineId]) === stableStringify(nextVal[lineId])) continue;
+          patchChecklistLine(clMap, lineId, Ctor, nextVal[lineId], oldPlain[lineId], null, doc, markerId, oldPlain[lineId]);
+        }
         return true;
       }
       return false;
@@ -398,10 +971,19 @@ function patchChecklistResponsesField(fields, Ctor, nextVal, prevVal, echoVersio
     let wrote = false;
     const drop = [];
     cur.forEach((_v, lineId) => { if (!(lineId in nextVal) || nextVal[lineId] === undefined) drop.push(lineId); });
-    for (const lineId of drop) { cur.delete(lineId); wrote = true; }
+    if (isPlainObject(curMergedCl)) {
+      for (const lineId of Object.keys(curMergedCl)) {
+        if (!(lineId in nextVal) || nextVal[lineId] === undefined) {
+          if (!drop.includes(lineId)) drop.push(lineId);
+        }
+      }
+    }
+    for (const lineId of drop) {
+      if (patchChecklistLine(cur, lineId, Ctor, undefined, null, null, doc, markerId, curMergedCl?.[lineId])) wrote = true;
+    }
     for (const lineId of Object.keys(nextVal)) {
       if (nextVal[lineId] === undefined) continue;
-      if (patchChecklistLine(cur, lineId, Ctor, nextVal[lineId], null, null)) wrote = true;
+      if (patchChecklistLine(cur, lineId, Ctor, nextVal[lineId], null, null, doc, markerId, curMergedCl?.[lineId])) wrote = true;
     }
     return wrote;
   }
@@ -420,7 +1002,9 @@ function patchChecklistResponsesField(fields, Ctor, nextVal, prevVal, echoVersio
   let upgraded = false;
   if (!isYMapValue(clMap)) {
     // Upgrade a plain-object checklistResponses (old saved marker or mixed
-    // fleet old client) while preserving all existing lines stored in the doc.
+    // fleet old client) while preserving all existing lines stored in the doc
+    // and clearing any pre-existing stale parts from before an old client write.
+    if (doc && cur !== undefined) deleteSectionParts(doc, markerId, 'cl');
     clMap = isPlainObject(cur)
       ? encodeFieldValue(Ctor, 'checklistResponses', cur)
       : new Ctor();
@@ -430,15 +1014,16 @@ function patchChecklistResponsesField(fields, Ctor, nextVal, prevVal, echoVersio
 
   let wrote = false;
   for (const lineId of changedLines) {
-    if (patchChecklistLine(clMap, lineId, Ctor, nextVal[lineId], prevObj[lineId], echoVersions)) {
+    if (patchChecklistLine(clMap, lineId, Ctor, nextVal[lineId], prevObj[lineId], echoVersions, doc, markerId, curMergedCl?.[lineId])) {
       wrote = true;
     }
   }
   return upgraded || wrote;
 }
 
-function patchTrackingField(fields, Ctor, nextVal, prevVal, echoVersions) {
+function patchTrackingField(fields, Ctor, nextVal, prevVal, echoVersions, doc, markerId, curMergedTracking) {
   if (!isPlainObject(nextVal)) {
+    if (doc) deleteSectionParts(doc, markerId, 'tracking');
     const cur = fields.get('tracking');
     const curRead = isYMapValue(cur) ? cur.toJSON() : cur;
     if (cur === undefined || stableStringify(curRead) !== stableStringify(nextVal)) {
@@ -451,12 +1036,24 @@ function patchTrackingField(fields, Ctor, nextVal, prevVal, echoVersions) {
     const cur = fields.get('tracking');
     if (!isYMapValue(cur)) {
       if (cur === undefined || stableStringify(cur) !== stableStringify(nextVal)) {
-        fields.set('tracking', encodeFlatMap(Ctor, nextVal));
+        const oldPlain = isPlainObject(cur) ? cur : {};
+        if (doc && cur !== undefined) deleteSectionParts(doc, markerId, 'tracking');
+        const map = encodeFlatMap(Ctor, oldPlain);
+        fields.set('tracking', map);
+        patchFlatNestedMap(map, nextVal, oldPlain, {
+          doc,
+          partPrefix: [markerId, 'tracking'],
+          curMergedObj: oldPlain,
+        });
         return true;
       }
       return false;
     }
-    return patchFlatNestedMap(cur, nextVal, null);
+    return patchFlatNestedMap(cur, nextVal, null, {
+      doc,
+      partPrefix: [markerId, 'tracking'],
+      curMergedObj: curMergedTracking,
+    });
   }
   const prevObj = isPlainObject(prevVal) ? prevVal : {};
   let anyChange = false;
@@ -467,10 +1064,15 @@ function patchTrackingField(fields, Ctor, nextVal, prevVal, echoVersions) {
     break;
   }
   if (!anyChange) return false;
-  const { map, upgraded } = ensureFlatNestedMap(fields, 'tracking', Ctor);
+  const { map, upgraded } = ensureFlatNestedMap(fields, 'tracking', Ctor, {
+    onUpgrade: doc ? () => deleteSectionParts(doc, markerId, 'tracking') : null,
+  });
   const wrote = patchFlatNestedMap(map, nextVal, prevObj, {
     echoVersions,
     readEchoPart: (v, k) => v?.tracking?.[k],
+    doc,
+    partPrefix: [markerId, 'tracking'],
+    curMergedObj: curMergedTracking,
   });
   return upgraded || wrote;
 }
@@ -478,9 +1080,28 @@ function patchTrackingField(fields, Ctor, nextVal, prevVal, echoVersions) {
 // Set only the fields/lines/parts that differ. When `base` is provided, only
 // changes from `base` -> `marker` are written (untouched fields/lines/parts in
 // the doc stay intact, so a stale whole-marker save never wipes newer data).
-function patchFieldMap(fields, marker, base = null, echoVersions = null) {
+function patchFieldMap(
+  fields,
+  marker,
+  base = null,
+  echoVersions = null,
+  doc = null,
+  markerId = null,
+  { fromWholeUpgrade = false, curMerged = null } = {},
+) {
   const Ctor = fields.constructor;
+  const parts = doc && markerId != null ? getSurveyMarkerPartsMap(doc) : null;
   let wrote = false;
+
+  const syncTopLevelFieldPart = (key, nextVal, isDelete) => {
+    if (!parts) return;
+    const pk = partKey(markerId, 'field', key);
+    if (fromWholeUpgrade) {
+      parts.set(pk, isDelete ? { del: true } : { v: nextVal });
+    } else if (parts.has(pk)) {
+      parts.delete(pk);
+    }
+  };
 
   if (base == null) {
     const drop = [];
@@ -489,23 +1110,44 @@ function patchFieldMap(fields, marker, base = null, echoVersions = null) {
       if (!(key in marker) || marker[key] === undefined) drop.push(key);
     });
     for (const key of drop) {
-      if (key === 'note') { if (clearNoteMap(fields)) wrote = true; }
-      else { fields.delete(key); wrote = true; }
+      if (key === 'note') {
+        if (clearNoteMap(fields, doc, markerId != null ? [markerId, 'note'] : null)) wrote = true;
+      } else if (key === 'checklistResponses') {
+        if (doc && markerId != null) deleteSectionParts(doc, markerId, 'cl');
+        fields.delete(key);
+        wrote = true;
+      } else if (key === 'tracking') {
+        if (doc && markerId != null) deleteSectionParts(doc, markerId, 'tracking');
+        fields.delete(key);
+        wrote = true;
+      } else {
+        fields.delete(key);
+        syncTopLevelFieldPart(key, undefined, true);
+        wrote = true;
+      }
     }
     for (const key of Object.keys(marker)) {
       const next = marker[key];
       if (next === undefined) continue;
       if (key === 'checklistResponses') {
-        if (patchChecklistResponsesField(fields, Ctor, next, null, null)) wrote = true;
+        if (patchChecklistResponsesField(fields, Ctor, next, null, null, doc, markerId, curMerged?.checklistResponses)) wrote = true;
       } else if (key === 'note') {
-        if (patchNoteField(fields, 'note', Ctor, next, null)) wrote = true;
+        if (patchNoteField(fields, 'note', Ctor, next, null, {
+          doc,
+          partPrefix: markerId != null ? [markerId, 'note'] : null,
+          curMergedNote: curMerged?.note,
+        })) wrote = true;
       } else if (key === 'tracking') {
-        if (patchTrackingField(fields, Ctor, next, null, null)) wrote = true;
+        if (patchTrackingField(fields, Ctor, next, null, null, doc, markerId, curMerged?.tracking)) wrote = true;
       } else {
         const cur = fields.get(key);
         const curVal = readFieldValue(key, cur);
-        if (cur === undefined || stableStringify(curVal) !== stableStringify(next)) {
+        const curMergedVal = curMerged && key in curMerged ? curMerged[key] : curVal;
+        const differsFromMap = cur === undefined || stableStringify(curVal) !== stableStringify(next);
+        const differsFromMerged = stableStringify(curMergedVal) !== stableStringify(next);
+        if (differsFromMap || differsFromMerged) {
           fields.set(key, next);
+          syncTopLevelFieldPart(key, next, false);
           wrote = true;
         }
       }
@@ -522,31 +1164,44 @@ function patchFieldMap(fields, marker, base = null, echoVersions = null) {
     if (key === 'checklistResponses') {
       if (next === undefined) {
         if (isEchoValue(echoVersions, (v) => v?.checklistResponses, undefined)) continue;
+        if (doc && markerId != null) deleteSectionParts(doc, markerId, 'cl');
         if (fields.has('checklistResponses')) { fields.delete('checklistResponses'); wrote = true; }
-      } else if (patchChecklistResponsesField(fields, Ctor, next, prev, echoVersions)) {
+      } else if (patchChecklistResponsesField(fields, Ctor, next, prev, echoVersions, doc, markerId, curMerged?.checklistResponses)) {
         wrote = true;
       }
     } else if (key === 'note') {
       if (patchNoteField(fields, 'note', Ctor, next, prev, {
         echoVersions,
         readEchoNote: (v) => v?.note,
+        doc,
+        partPrefix: markerId != null ? [markerId, 'note'] : null,
+        curMergedNote: curMerged?.note,
       })) wrote = true;
     } else if (key === 'tracking') {
       if (next === undefined) {
         if (isEchoValue(echoVersions, (v) => v?.tracking, undefined)) continue;
+        if (doc && markerId != null) deleteSectionParts(doc, markerId, 'tracking');
         if (fields.has('tracking')) { fields.delete('tracking'); wrote = true; }
-      } else if (patchTrackingField(fields, Ctor, next, prev, echoVersions)) {
+      } else if (patchTrackingField(fields, Ctor, next, prev, echoVersions, doc, markerId, curMerged?.tracking)) {
         wrote = true;
       }
     } else {
       if (isEchoValue(echoVersions, (v) => v?.[key], next)) continue;
       if (next === undefined) {
         if (fields.has(key)) { fields.delete(key); wrote = true; }
+        const pk = parts ? partKey(markerId, 'field', key) : null;
+        const hadPart = !!(pk && parts.has(pk));
+        syncTopLevelFieldPart(key, undefined, true);
+        if (fromWholeUpgrade || hadPart) wrote = true;
       } else {
         const cur = fields.get(key);
         const curVal = readFieldValue(key, cur);
-        if (cur === undefined || stableStringify(curVal) !== stableStringify(next)) {
+        const curMergedVal = curMerged && key in curMerged ? curMerged[key] : curVal;
+        const differsFromMap = cur === undefined || stableStringify(curVal) !== stableStringify(next);
+        const differsFromMerged = stableStringify(curMergedVal) !== stableStringify(next);
+        if (differsFromMap || differsFromMerged) {
           fields.set(key, next);
+          syncTopLevelFieldPart(key, next, false);
           wrote = true;
         }
       }
@@ -567,7 +1222,7 @@ export function createSurveyMarkerCaptureState() {
     had: new Set(),           // ids present at the previous capture
     lastDelivered: new Map(), // id -> newest marker object handed to the screen
     deliveries: new Map(),    // id -> [marker] handed out since previous capture
-    nested: new WeakMap(),    // nested object -> { id, marker } newest copy holding it
+    nested: new WeakMap(),    // nested object -> { id, marker, shared } newest copy holding it
     deliveredGone: new Set(), // ids the screen had, handed out as gone since previous capture
   };
 }
@@ -678,9 +1333,10 @@ export function getSurveyMarkersMap(doc) {
 /** Materialize the survey-marker dict { [annotationId]: marker } from the Y.Doc. */
 export function docToSurveyMarkers(doc) {
   const map = getSurveyMarkersMap(doc);
+  const partsByMarker = groupAllPartsByMarker(doc);
   const out = {};
   map.forEach((value, key) => {
-    const marker = readSurveyMarkerValue(value);
+    const marker = readSurveyMarkerValueWithParts(value, key, partsByMarker ? partsByMarker.get(key) : null);
     if (marker) out[key] = marker;
   });
   return out;
@@ -760,7 +1416,13 @@ export function syncSurveyMarkersToDoc(
     }
   }
   if (toDelete.length) {
-    doc.transact(() => { for (const k of toDelete) { map.delete(k); removed += 1; } }, origin);
+    doc.transact(() => {
+      for (const k of toDelete) {
+        map.delete(k);
+        deleteMarkerParts(doc, k);
+        removed += 1;
+      }
+    }, origin);
   }
 
   const changed = [];
@@ -820,13 +1482,20 @@ export function syncSurveyMarkersToDoc(
           map.set(id, next);
           if (isAdd) added += 1; else updated += 1;
         } else if (isYMapValue(cur)) {
-          if (patchFieldMap(cur, next, diffBase, echoVersions)) updated += 1;
-        } else if (cur && typeof cur === 'object' && !Array.isArray(cur) && diffBase != null) {
+          const curMerged = readSurveyMarkerValue(cur);
+          if (patchFieldMap(cur, next, diffBase, echoVersions, doc, id, { curMerged })) updated += 1;
+        } else if (cur && typeof cur === 'object' && !Array.isArray(cur)) {
           // Upgrade an old plain-object marker while preserving any fields or
-          // answers written by others since `diffBase`.
+          // answers written by others, and record the changed leaves in
+          // `surveyMarkerParts` so concurrent first upgrades merge cleanly (#1976).
+          deleteMarkerParts(doc, id);
           const fields = newFieldMap(map, cur);
           map.set(id, fields);
-          patchFieldMap(fields, next, diffBase, echoVersions);
+          const effectiveBase = diffBase != null ? diffBase : cur;
+          patchFieldMap(fields, next, effectiveBase, echoVersions, doc, id, {
+            fromWholeUpgrade: true,
+            curMerged: cur,
+          });
           updated += 1;
         } else {
           map.set(id, newFieldMap(map, next));

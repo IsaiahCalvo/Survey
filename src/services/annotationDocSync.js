@@ -51,11 +51,14 @@ import {
   ERASER_OPS_MAP,
   META_MAP,
   SURVEY_MARKERS_MAP,
+  SURVEY_MARKER_PARTS_MAP,
   deletedPdfAnnotationStorageKey,
   getAnnotationsMap,
   getDeletedPdfAnnotationsMap,
   getEraserOpsMap,
+  getSurveyMarkerPartsMap,
   getSurveyMarkersMap,
+  markerIdFromPartKey,
   extractAnnotationId,
   docToByPage,
   docToDeletedPdfAnnotations,
@@ -253,6 +256,7 @@ const DURABLE_MAP_NAMES = [
   ERASER_OPS_MAP,
   META_MAP,
   SURVEY_MARKERS_MAP,
+  SURVEY_MARKER_PARTS_MAP,
   ERASE_OUTBOX_MAP,
 ];
 const REBASE_MAP_ORDER = [META_MAP, ...DURABLE_MAP_NAMES.filter((mapName) => mapName !== META_MAP)];
@@ -6292,6 +6296,7 @@ function liveTouchedMarks(state, transaction) {
   const laneMarkKeys = new Set();
   // w53: Survey Markers and the spaces list the transaction changed.
   const surveyMarkersMap = getSurveyMarkersMap(state.doc);
+  const surveyMarkerPartsMap = getSurveyMarkerPartsMap(state.doc);
   const metaMap = state.doc.getMap(META_MAP);
   const surveyMarkerKeys = new Set();
   let spacesChanged = false;
@@ -6300,6 +6305,12 @@ function liveTouchedMarks(state, transaction) {
     if (keys.has(null)) return null; // unknown: skip the fast lane
     if (root === surveyMarkersMap) {
       for (const key of keys) surveyMarkerKeys.add(String(key));
+      otherRoots = true;
+    } else if (root === surveyMarkerPartsMap) {
+      for (const key of keys) {
+        const markerId = markerIdFromPartKey(String(key));
+        if (markerId != null) surveyMarkerKeys.add(markerId);
+      }
       otherRoots = true;
     } else if (root === metaMap) {
       if (keys.has(LIVE_SPACES_META_KEY)) spacesChanged = true;
