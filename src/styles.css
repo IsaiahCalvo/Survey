@@ -392,6 +392,20 @@ html.survey-viewer-open:has(.mobile-pdf-sheet:not(.is-collapsed)) .unsupported-a
   outline: none;
 }
 
+/* #1959: under the suite look the top bar's buttons take the suite state
+   time (150ms ease out), as the View card does. A press shows at once and
+   eases back on release. Outside the suite look the 100ms above stays. */
+html[data-look="suite"] .btn {
+  transition:
+    color var(--state-time) var(--state-ease),
+    background-color var(--state-time) var(--state-ease),
+    border-color var(--state-time) var(--state-ease),
+    opacity var(--state-time) var(--state-ease);
+}
+html[data-look="suite"] .btn:active {
+  transition-duration: 0s;
+}
+
 /* UX 2026-09-22 (revision-3 palette): ONE disabled look, from tokens, never an
    opacity. `opacity: 0.5` dimmed the fill AND the label AND the border by the
    same amount, so a disabled gold button stayed unmistakably gold and a
