@@ -518,6 +518,10 @@ export default function CommentsPanel({
   const newPageComment = () => {
     if (pageCommentsOne && requestPageCommentPin()) {
       showToast('Click the page where the comment goes.', 'info');
+      // #1955: on a phone the Comments sheet and its backdrop covered the
+      // page, so the next tap hit the list or just closed the sheet. The
+      // sheet steps aside; the armed Page comment tool stays armed.
+      if (typeof onRequestSheetClose === 'function') onRequestSheetClose();
       return;
     }
     setDraft({ markId: null, pageNumber: pageNum || 1 });

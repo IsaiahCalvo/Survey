@@ -42,7 +42,7 @@ test('a stamp with no appearance is drawn from its name', async ({ page }) => {
     await signIn(page, owner);
     await page.getByText(name, { exact: true }).filter({ visible: true }).first().click();
     await page.getByRole('button', { name: 'Open file' }).click();
-    await expect(page.getByText('Stamped sheet', { exact: true })).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByTestId('pdf-container').getByText('Stamped sheet', { exact: true })).toBeVisible({ timeout: 60_000 });
     const stamp = page.locator('.survey-pdfjs-page-div[data-page-number="1"] svg image[href^="data:image/png"]');
     await expect(stamp).toHaveCount(1, { timeout: 30_000 });
     // 180 x 60 pt on the page, at the stamp's spot (top-right of the title).
