@@ -620,12 +620,16 @@ export default function SelectionQuickBar({
     [items],
   );
   const markerEntityId = markerIds.length ? (surveyMarkers?.[markerIds[0]]?.entityId || null) : null;
-  // Nightly 'marker-tap-card' (owner 2026-11-24): one Survey Marker picked on
-  // the desktop layout shows what it is (Category, Tag, checklist answers)
+  // Nightly 'marker-tap-card' (owner 2026-11-24): one Survey Marker picked
+  // shows what it is (Category, Tag, checklist answers)
   // instead of Comment / Duplicate / Delete, which stay in More, and Expand
   // opens the Survey panel on it, not the shape panel.
   const markerTapCardOn = useMemo(() => isFeatureOn('marker-tap-card'), []);
-  const markerCard = markerTapCardOn && !phone && items.length === 1 && markerIds.length === 1
+  // #1989: the phone shows the card too, with its Expand menu. A phone bar has
+  // room for the Category and Tag and one "+N" button for the checklist,
+  // not the answer chips.
+  const markerLineMax = phone ? 0 : MARKER_CARD_LINE_MAX;
+  const markerCard = markerTapCardOn && items.length === 1 && markerIds.length === 1
     ? markerTapCardModel(surveyMarkers?.[markerIds[0]], surveyTemplate)
     : null;
   const tipSide = look.side === 'above' ? 'above' : 'below';
@@ -961,7 +965,7 @@ export default function SelectionQuickBar({
         </span>
         {markerCard.lines.length > 0 && (
           <span className="selection-quick-bar__marker-lines" role="list" aria-label={`${markerCard.answered} of ${markerCard.lines.length} answered`}>
-            {markerCard.lines.slice(0, MARKER_CARD_LINE_MAX).map((line) => (
+            {markerCard.lines.slice(0, markerLineMax).map((line) => (
               <button
                 key={line.id}
                 type="button"
@@ -977,17 +981,19 @@ export default function SelectionQuickBar({
                 <span className="selection-quick-bar__marker-line-answer">{line.answer ?? '–'}</span>
               </button>
             ))}
-            {markerCard.lines.length > MARKER_CARD_LINE_MAX && (
+            {markerCard.lines.length > markerLineMax && (
               <button
                 type="button"
                 role="listitem"
                 className="selection-quick-bar__marker-line selection-quick-bar__marker-more"
-                aria-label={`${markerCard.lines.length - MARKER_CARD_LINE_MAX} more in the Survey panel`}
+                aria-label={phone
+                  ? `${markerCard.answered} of ${markerCard.lines.length} answered. Open the Survey panel`
+                  : `${markerCard.lines.length - markerLineMax} more in the Survey panel`}
                 {...chromeTip('See every item in the Survey panel', tipSide)}
                 onMouseDown={(event) => event.stopPropagation()}
                 onClick={openMarker}
               >
-                +{markerCard.lines.length - MARKER_CARD_LINE_MAX}
+                {phone ? `${markerCard.answered}/${markerCard.lines.length}` : `+${markerCard.lines.length - markerLineMax}`}
               </button>
             )}
           </span>

@@ -575,6 +575,20 @@ export default function PagePinsHost({
     if (activeTool !== PIN_TOOL_ID && getPagePinsState().draft) setPagePinsState({ draft: null });
   }, [activeTool]);
 
+  // #1988: a press outside an open pin's card closes it, like every other
+  // popover. A press on a pin (it opens its own card) or in a card is left
+  // alone, and so is an unsaved pin, so its words are never lost.
+  useEffect(() => {
+    if (!live) return undefined;
+    const onPointerDown = (event) => {
+      if (!getPagePinsState().openId) return;
+      if (event.target?.closest?.('[data-pin-card], [data-page-pin-anchor], [role="menu"], [role="listbox"]')) return;
+      setPagePinsState({ openId: null });
+    };
+    document.addEventListener('pointerdown', onPointerDown, true);
+    return () => document.removeEventListener('pointerdown', onPointerDown, true);
+  }, [live]);
+
   // N arms the tool; while it is on, M cycles the type (capture, so M's
   // usual "put the tools down" never sees it). Esc closes a card.
   const toolRef = useRef(activeTool);

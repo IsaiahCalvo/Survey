@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import './RailFlyout.css';
 import './ViewStripMenu.css';
 
@@ -19,8 +20,11 @@ import './ViewStripMenu.css';
  * `renderButton({ open, ref, onClick })`; children are the drawer's body.
  * `calm` (Nightly 'suite-match', owner 2026-11-29): the calmer layout in
  * ViewStripMenu.css (`.view-drawer[data-calm='true']`).
+ * `phone` (#1985): the phone has no right rail, so the card drops from the
+ * top bar instead: portalled to <body>, its top 6px under the bar, as wide
+ * as the screen allows, sliding in and fading out on the menu times.
  */
-export default function ViewStripMenu({ renderButton, children, calm = false }) {
+export default function ViewStripMenu({ renderButton, children, calm = false, phone = false }) {
   // 'closed' | 'open' | 'closing' (still drawn while it slides back in).
   const [phase, setPhase] = useState('closed');
   const open = phase === 'open';
@@ -67,6 +71,14 @@ export default function ViewStripMenu({ renderButton, children, calm = false }) 
   useLayoutEffect(() => {
     if (phase === 'closed') return undefined;
     const card = cardRef.current;
+    if (phone) {
+      const bar = buttonRef.current?.closest('header') || buttonRef.current;
+      if (!card || !bar) return undefined;
+      const placeUnder = () => { card.style.top = `${Math.round(bar.getBoundingClientRect().bottom + 6)}px`; };
+      placeUnder();
+      window.addEventListener('resize', placeUnder);
+      return () => window.removeEventListener('resize', placeUnder);
+    }
     const host = card?.offsetParent;
     if (!card || !host) return undefined;
     const rail = host.closest('[data-chrome-rail="true"]') || host;
@@ -85,7 +97,29 @@ export default function ViewStripMenu({ renderButton, children, calm = false }) 
       ro?.disconnect();
       window.removeEventListener('resize', place);
     };
-  }, [phase]);
+  }, [phase, phone]);
+
+  const drawer = phase === 'closed' ? null : (
+    <div
+      ref={cardRef}
+      role="dialog"
+      aria-label="View"
+      data-chrome-rail="true"
+      data-view-card="true"
+      data-phase={phase}
+      data-calm={calm ? 'true' : undefined}
+      data-phone={phone ? 'true' : undefined}
+      className="view-drawer"
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget && phase === 'closing') setPhase('closed');
+      }}
+    >
+      <div className="view-drawer__head">
+        <span className="view-drawer__title">View</span>
+      </div>
+      {children}
+    </div>
+  );
 
   return (
     <div className="page-grid-menu">
@@ -94,26 +128,7 @@ export default function ViewStripMenu({ renderButton, children, calm = false }) 
         ref: buttonRef,
         onClick: () => (open ? close() : setPhase('open')),
       })}
-      {phase !== 'closed' && (
-        <div
-          ref={cardRef}
-          role="dialog"
-          aria-label="View"
-          data-chrome-rail="true"
-          data-view-card="true"
-          data-phase={phase}
-          data-calm={calm ? 'true' : undefined}
-          className="view-drawer"
-          onAnimationEnd={(event) => {
-            if (event.target === event.currentTarget && phase === 'closing') setPhase('closed');
-          }}
-        >
-          <div className="view-drawer__head">
-            <span className="view-drawer__title">View</span>
-          </div>
-          {children}
-        </div>
-      )}
+      {phone && drawer ? createPortal(drawer, document.body) : drawer}
     </div>
   );
 }

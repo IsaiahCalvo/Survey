@@ -68,6 +68,36 @@
   }
 }
 
+/* #1985: the phone's View card drops from the top bar (ViewStripMenu
+   `phone`): fixed under the bar (its top is set in code), 8px in from each
+   side, every corner rounded, as tall as its rows, scrolling if the screen
+   is short. It slides 8px down on the menu time and fades out on the menu's
+   exit time (suite Motion table). */
+.view-drawer[data-phone='true'] {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: auto;
+  width: auto;
+  max-width: 400px;
+  margin: 0 auto;
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+  z-index: 6100;
+}
+.view-drawer[data-phone='true'] .view-drawer__zoom { margin-top: 6px; }
+@media (prefers-reduced-motion: no-preference) {
+  .view-drawer[data-phone='true'][data-phase='open'] {
+    animation: sv-menu-in var(--motion-menu) var(--ease-out);
+  }
+  .view-drawer[data-phone='true'][data-phase='closing'] {
+    animation: sv-fade-out var(--motion-menu-exit) var(--ease-in) forwards;
+  }
+}
+
 .view-drawer__head {
   display: flex;
   align-items: center;
