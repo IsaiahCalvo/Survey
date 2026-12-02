@@ -339,6 +339,11 @@ export function classifyHistoryRow(row) {
   if (eventType === 'survey_marker_deleted') {
     return { ...finish('deleted', 'surveyMarker', row), suffix: payload.origin === 'excel-import' ? 'in Excel' : '' };
   }
+  // #1966: a live sheet round writes these for a change typed in the workbook.
+  if ((eventType === 'survey_marker_updated' || eventType === 'survey_marker_added') && row?.source === 'sheet-sync') {
+    const kind = eventType === 'survey_marker_added' ? 'created' : 'edited';
+    return { ...finish(kind, 'surveyMarker', row), suffix: payload.provider === 'google' ? 'in Google Sheets' : 'in Excel' };
+  }
   if (eventType === 'callout_deleted') return finish('deleted', 'callout', row);
   if (eventType === 'annotations_bulk_deleted') {
     const total = Number(payload.gestureTotalCount || payload.count || (payload.objects || []).length || 0);

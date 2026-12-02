@@ -37,6 +37,7 @@ import {
 } from './msgraphAuth.js';
 import { docToSurveyMarkers, getSurveyMarkersMap, syncSurveyMarkersToDoc } from '../surveyMarkerDocSync.js';
 import { checkWatched, keepWatched, watchWrites } from './concurrent.js';
+import { buildSheetEditHistoryRows } from './historyRows.js';
 import { bytesToPgHex, pgHexToBytes } from '../pgBytea.js';
 import { parseBody, s } from '../inputSchema.js';
 import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../guestSession.js';
@@ -814,6 +815,19 @@ async function initialsFor(ctx, userId) {
 
 // `link` (optional): the values its rounds bring in are watched for app
 // edits made without seeing them (concurrent.js).
+// The survey already holds the change, so a History row that fails to save is
+// logged and the round goes on.
+async function recordSheetEdits(ctx, documentId, provider, before, after) {
+  const rows = buildSheetEditHistoryRows({ documentId, provider, before, after, roundId: crypto.randomUUID() });
+  if (!rows.length) return;
+  try {
+    const { error } = await ctx.service.from('document_history_events').insert(rows);
+    if (error) console.warn('[sheet-sync] history rows not saved:', error.message);
+  } catch (err) {
+    console.warn('[sheet-sync] history rows not saved:', err?.message || err);
+  }
+}
+
 function markerStore(ctx, documentId, link = null) {
   let before = {};
   let pulls = link?.state?.pulls || {};
@@ -842,6 +856,7 @@ function markerStore(ctx, documentId, link = null) {
         p_data: bytesToPgHex(ctx.Y.encodeStateAsUpdate(doc, sv)),
       });
       if (error) throw new SyncError('Could not save the sheet\'s changes to the survey (is it locked?).', 409, 'doc_write');
+      if (link) await recordSheetEdits(ctx, documentId, link.provider, fresh, merged);
       if (link?.layout) pulls = keepWatched(pulls, watchWrites(doc, getSurveyMarkersMap(doc), fresh, merged, link.layout));
     },
   };
