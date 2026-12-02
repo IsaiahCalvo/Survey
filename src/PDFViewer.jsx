@@ -21486,6 +21486,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const [isLoadingRemoteAnnotations, setIsLoadingRemoteAnnotations] = useState(false);
   const documentSyncUnsubscribeRef = useRef(null);
   const syncErrorCountRef = useRef(0); // Track consecutive sync errors
+  // #1964: one marker-copy write at a time, in edit order, so a slow older
+  // write can't land after a newer one and leave document_annotations on the
+  // older answers. And a copy turned off only by repeated network failures
+  // turns back on when the signal returns, instead of staying off.
+  const surveySyncChainRef = useRef(Promise.resolve());
+  const syncNetworkDisabledRef = useRef(false);
   // 2026-04-30 — Audit hardening (finding #10): same flush-on-unload pattern
   // as the annotation cloud-sync seam (now src/hooks/useAnnotationDoc.js; the
   // old useAnnotationCloudSync hook was deleted). SurveyMarkers ride the legacy 2000ms
@@ -21576,9 +21582,21 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     syncStructuralAutoDisabledRef.current = false;
     syncStructuralErrorShownRef.current = false;
     syncErrorCountRef.current = 0;
+    syncNetworkDisabledRef.current = false;
     presenceCheckDocumentIdRef.current = null;
     documentSyncInitInFlightRef.current = false;
   }, [pdfFile?.id]);
+  useEffect(() => {
+    const onOnline = () => {
+      if (!syncNetworkDisabledRef.current) return;
+      if (syncRLSErrorShownRef.current || syncStructuralAutoDisabledRef.current) return;
+      syncNetworkDisabledRef.current = false;
+      syncErrorCountRef.current = 0;
+      setDocumentSyncEnabled(true);
+    };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
+  }, []);
 
   // Load annotations from Supabase when document is opened
   useEffect(() => {
@@ -21972,6 +21990,22 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
     const runSync = async () => {
       if (cancelled || syncStructuralAutoDisabledRef.current || surveySyncViewerRef.current) return;
+      // #1964: wait for the write before this one, so writes land in edit
+      // order. If a newer edit took over meanwhile, its run sends the newer
+      // copy, so this one stops.
+      const priorWrite = surveySyncChainRef.current;
+      let releaseWrite;
+      surveySyncChainRef.current = new Promise((resolve) => { releaseWrite = resolve; });
+      try {
+        await priorWrite;
+        if (cancelled) return;
+        await runSyncWrite();
+      } finally {
+        releaseWrite();
+      }
+    };
+
+    const runSyncWrite = async () => {
       // Bug 2 fix (2026-04-30): pass the last-synced state as priorSurveyMarker-
       // Annotations so the service can detect erases / removals and push DELETE
       // events to the cloud BEFORE the upsert. Without this, peers keep
@@ -22030,6 +22064,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         // After 3 consecutive errors, disable sync to prevent spam
         if (syncErrorCountRef.current >= 3) {
           console.warn('[DocumentSync] Multiple sync failures. Disabling auto-sync.');
+          // #1964: network failures only; the 'online' listener turns it back on.
+          if (!isRLSError && !nonRetryable) syncNetworkDisabledRef.current = true;
           setDocumentSyncEnabled(false);
         }
       }
@@ -22109,11 +22145,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           // Upsert-only projection flush (see runSync) — no delete-diff baseline.
           if (!syncStructuralAutoDisabledRef.current && !surveySyncViewerRef.current) {
             appDebug('[DocumentSync] unmount flush — pushing pending highlight sync');
-            Promise.resolve(
-              syncAnnotationsToSupabase(documentId, user.id, surveyMarkers, {
+            // #1964: in line behind any write still on its way, so this older
+            // copy can't land after the next edit's write.
+            const priorWrite = surveySyncChainRef.current;
+            const flushWrite = Promise.resolve(priorWrite)
+              .then(() => syncAnnotationsToSupabase(documentId, user.id, surveyMarkers, {
                 priorSurveyMarkers: null,
-              })
-            ).catch(() => { /* swallow on unmount path */ });
+              }))
+              .catch(() => { /* swallow on unmount path */ });
+            surveySyncChainRef.current = flushWrite;
           }
         } catch (_e) { /* defensive — never throw from cleanup */ }
       }
