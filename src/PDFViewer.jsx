@@ -40089,8 +40089,10 @@ ${pageBlocks}
 
       {/* Unsupported Annotations Notice — see UnsupportedAnnotationsNotice.jsx
           for the owner-approved UX (friendly names, once per document open,
-          dismissible, non-blocking). */}
-      {showUnsupportedNotice && unsupportedAnnotationCounts && (
+          dismissible, non-blocking). It portals to the body, so it shows only
+          while this drawing is the open tab: Home, Documents and another tab
+          keep the viewer mounted, and a redaction notice never times out (#1934). */}
+      {isActive !== false && showUnsupportedNotice && unsupportedAnnotationCounts && (
         <UnsupportedAnnotationsNotice
           unsupportedCounts={liveUnsupportedAnnotationCounts}
           onDismiss={() => setShowUnsupportedNotice(false)}
