@@ -24,6 +24,8 @@ import { RAIL_FOOT_FLIP_EASE, RAIL_FOOT_FLIP_MS, measureRailFlipBoxes, railFootF
 const FLIP_ID = 'rail-foot-flip';
 // Further than anything in the foot travels on its way into the band.
 const BAND_CLIP_REACH = 400;
+// The desktop panel beside the rail (PDFSidebar panelFrameProps).
+const PANEL_SELECTOR = '.left-rail__panel';
 
 function cancelFlips(node) {
   node.getAnimations?.().forEach((animation) => {
@@ -40,10 +42,15 @@ export default class RailFootFlip extends Component {
     // The open band's box, for the copy that carries it away on a close.
     const band = root?.querySelector?.('[data-presence-footer="expanded"]');
     if (band) boxes.bandRect = band.getBoundingClientRect();
+    // And the open panel's height: it keeps it while it slides away.
+    const panel = this.props.watch ? root?.querySelector?.(PANEL_SELECTOR) : null;
+    if (panel) boxes.panelHeight = panel.getBoundingClientRect().height;
     return boxes;
   }
 
-  componentDidUpdate(_prevProps, _prevState, before) {
+  componentDidUpdate(prevProps, _prevState, before) {
+    if (prevProps.watch !== this.props.watch) this.leavingPanelHeight = this.props.watch ? before?.panelHeight : 0;
+    this.holdPanelHeight();
     if (!before && this.leavingBand) {
       if (this.props.watch) this.drawLeavingBand(this.props.rootRef?.current);
       else this.leavingBand = null;
@@ -86,6 +93,28 @@ export default class RailFootFlip extends Component {
     // still before the frame is painted), so the band's box waits for it.
     this.leavingBand = this.props.watch && before.bandRect ? before.bandRect : null;
     this.drawLeavingBand(root);
+  }
+
+  // Closing: the band leaves the layout in the close's commit, so the column
+  // the panel sits in is a band taller (41px) at once. The leaving panel keeps
+  // the height it had, so its box never stretches mid-slide (Codex, Dec 2);
+  // the band's copy covers the strip under it. Like the copy, the leaving
+  // panel is drawn from the commit after the close's (PDFSidebar renders it
+  // again once panelLeaving is set, in a layout effect, before the frame is
+  // painted), so this runs on every update and holds the first panel it
+  // finds. It drops out of the DOM when its slide ends; a panel that turns
+  // back mid-slide (reopened) fills its column again, under the band that
+  // came back with it.
+  holdPanelHeight() {
+    const panel = this.props.rootRef?.current?.querySelector?.(PANEL_SELECTOR);
+    const height = this.props.watch ? this.leavingPanelHeight : 0;
+    if (height > 0 && panel?.style && panel !== this.heldPanel) {
+      panel.style.height = `${height}px`;
+      this.heldPanel = panel;
+    } else if (!this.props.watch && this.heldPanel) {
+      this.heldPanel.style.height = '';
+      this.heldPanel = null;
+    }
   }
 
   drawLeavingBand(root) {

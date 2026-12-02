@@ -45,3 +45,16 @@ test('the round History plate takes the hover and press fills under one-look', (
   assert.match(css, /\.chrome-icon-btn:not\(:disabled\):active > \.history-round-plate \{\s*background-color: var\(--pressed\) !important;\s*transition-duration: 0s !important;/);
   assert.match(css, /\.chrome-icon-btn > \.history-round-plate \{\s*transition: var\(--state-all\) !important;/);
 });
+
+// Codex browser run (Dec 2): the copy covered the strip, but the leaving
+// panel's own box still grew 41px on the first close frame (690 -> 731 at
+// 1280 wide). It keeps its pre-close height for the slide (mounted check:
+// tests/railPanelKeepsHeight.test.mjs).
+test('RailFootFlip holds the leaving panel at its pre-close height', () => {
+  const flip = read('../src/sidebar/RailFootFlip.jsx');
+  assert.match(flip, /const PANEL_SELECTOR = '\.left-rail__panel';/);
+  assert.match(flip, /const panel = this\.props\.watch \? root\?\.querySelector\?\.\(PANEL_SELECTOR\) : null;\s*if \(panel\) boxes\.panelHeight = panel\.getBoundingClientRect\(\)\.height;/);
+  assert.match(flip, /if \(prevProps\.watch !== this\.props\.watch\) this\.leavingPanelHeight = this\.props\.watch \? before\?\.panelHeight : 0;\s*this\.holdPanelHeight\(\);/);
+  assert.match(flip, /panel\.style\.height = `\$\{height\}px`;/);
+  assert.match(flip, /this\.heldPanel\.style\.height = '';/);
+});
