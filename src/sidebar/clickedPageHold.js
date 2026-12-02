@@ -55,3 +55,12 @@ export function stillCoasting(chain, now) {
   if (!chain?.coasting) return false;
   return now - (chain.lastWheelAt || 0) < WHEEL_COAST_GAP_MS;
 }
+
+/**
+ * The page a phone's Pages panel marks as current: the clicked one while its
+ * hold lasts (a late viewer report must not move the mark, #1913), else the
+ * viewer's current page. `hasKey` drops a held page that is gone.
+ */
+export function shownCurrentKey(heldKey, currentKey, hasKey = () => true) {
+  return heldKey && hasKey(heldKey) ? heldKey : currentKey;
+}
