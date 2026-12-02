@@ -486,6 +486,18 @@ const displayOf = (value) => {
   const t = isCellError(value) ? value.error : cellText(value);
   return t.length > 200 ? `${t.slice(0, 200)}…` : t;
 };
+// A short fingerprint of a cell's whole text. A card shows only the first
+// 200 characters, so a change past them must still read as a new value
+// (Codex, PR 2018: a long note's changed tail passed as the reviewed one).
+export const textSig = (value) => {
+  const t = isCellError(value) ? value.error : cellText(value);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < t.length; i += 1) {
+    h ^= t.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return `${t.length.toString(36)}.${h.toString(36)}`;
+};
 
 /**
  * Plan one sync round.
@@ -1944,6 +1956,8 @@ export async function planSheetRound({
           const sheetShown = displayOf(row[colOfKey.get(k)]);
           if ('app' in shown && shown.app !== appShown) continue;
           if ('sheet' in shown && shown.sheet !== sheetShown) continue;
+          if ('appSig' in shown && shown.appSig !== textSig(getField(appRec, k))) continue;
+          if ('sheetSig' in shown && shown.sheetSig !== textSig(row[colOfKey.get(k)])) continue;
           if (choiceSide === 'sheet') fromSheet.add(k);
           conflicts.delete(k);
         }
@@ -2037,6 +2051,8 @@ export async function planSheetRound({
             header: scope.columns.find((c) => c.key === key)?.header || key,
             app: displayOf(getField(appRec, key)),
             sheet: displayOf(row[colOfKey.get(key)]),
+            appSig: textSig(getField(appRec, key)),
+            sheetSig: textSig(row[colOfKey.get(key)]),
           })),
           at: next.conflicts[markerId]?.at || nowIso,
         };

@@ -709,12 +709,14 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
       // Graph answers with a redirect to a signed download link.
       const response = await fetchWithTimeout(fetchImpl, `${baseUrl}/${fileId}/content`, { headers: { Authorization: `Bearer ${token}` } }, timeoutMs);
       if (!response.ok) throw graphError(response.status, null, response.headers, 'content');
+      // Too big to read: said so, not passed off as "no merges", so the round
+      // holds the blanks it can't tell from merged cells (#2010, #2016).
       if (Number(response.headers.get('content-length')) > MERGES_MAX_BYTES) {
         try { await response.body?.cancel?.(); } catch { /* closed */ }
-        return none;
+        return { ...none, uninspected: true };
       }
       const bytes = new Uint8Array(await response.arrayBuffer());
-      if (bytes.length > MERGES_MAX_BYTES) return none;
+      if (bytes.length > MERGES_MAX_BYTES) return { ...none, uninspected: true };
       return mergesFromXlsx(bytes, sheets, cells);
     },
 

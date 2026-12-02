@@ -955,8 +955,8 @@ export default function SheetSyncButton({ className, phone = false, documentId, 
                 ))}
                 {canEdit && (
                   <div className="sheet-sync-row">
-                    <button type="button" className="sheet-sync-btn" disabled={Boolean(busy)} onClick={() => sync.choose(c.markerId, 'app', c.fields.map(({ key, app, sheet }) => ({ key, app, sheet })))}>Keep mine</button>
-                    <button type="button" className="sheet-sync-btn" disabled={Boolean(busy)} onClick={() => sync.choose(c.markerId, 'sheet', c.fields.map(({ key, app, sheet }) => ({ key, app, sheet })))}>Use sheet’s</button>
+                    <button type="button" className="sheet-sync-btn" disabled={Boolean(busy)} onClick={() => sync.choose(c.markerId, 'app', c.fields.map(({ key, app, sheet, appSig, sheetSig }) => ({ key, app, sheet, appSig, sheetSig })))}>Keep mine</button>
+                    <button type="button" className="sheet-sync-btn" disabled={Boolean(busy)} onClick={() => sync.choose(c.markerId, 'sheet', c.fields.map(({ key, app, sheet, appSig, sheetSig }) => ({ key, app, sheet, appSig, sheetSig })))}>Use sheet’s</button>
                   </div>
                 )}
               </div>

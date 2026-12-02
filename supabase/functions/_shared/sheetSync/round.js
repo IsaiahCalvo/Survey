@@ -292,7 +292,12 @@ export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, 
   // A notice past its time (engine NOTICE_MS) is only dropped by a planned
   // round, so a quiet link runs one to clear it from the panel.
   const noticeDue = (Array.isArray(state.notices) ? state.notices : []).some((n) => now.getTime() - Number(n?.t) >= NOTICE_MS);
-  const mergeCheckPending = Boolean(state.mergeCheckPending || state.fileBehind);
+  // A merge check that still found a stuck cell merged right after a change
+  // may have read an older copy of the file (#2016): checked again, round to
+  // round, for up to FILE_WAIT_MS.
+  const stuckRecheckSince = Number(state.stuckRecheck?.since);
+  const stuckRecheckLive = Number.isFinite(stuckRecheckSince) && now.getTime() - stuckRecheckSince < FILE_WAIT_MS;
+  const mergeCheckPending = Boolean(state.mergeCheckPending || state.fileBehind || stuckRecheckLive);
   if (!force && !noticeDue && !mergeCheckPending && !Object.keys(clashes).length && !pendingChoices && !newScopes.length && version && version === link.remote_version && appHash === link.app_hash) {
     return { status: 'idle' };
   }
@@ -376,7 +381,7 @@ export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, 
     // still shows filled waits, round to round, until the file has it, for
     // up to FILE_WAIT_MS (then it is taken as it reads).
     const hasStuck = Object.keys(state.stuck || {}).length > 0;
-    const checkStuckMerges = hasStuck && (!version || version !== link.remote_version || Boolean(state.mergeCheckPending));
+    const checkStuckMerges = hasStuck && (!version || version !== link.remote_version || Boolean(state.mergeCheckPending) || stuckRecheckLive);
     if ((plan.erasing > 0 || checkStuckMerges) && typeof provider.readMerges === 'function' && !mergesAsked.has(grid)) {
       mergesAsked.add(grid);
       const targets = grid.sheets.filter((s) => !Array.isArray(s.merges));
@@ -385,6 +390,9 @@ export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, 
         ? await provider.readMerges(link.file_id, targets.map((s) => ({ sheetId: s.sheetId, title: s.title })), plan.erased || [])
           .catch(() => { mergeCheckFailed = true; return null; })
         : null;
+      // A file too big to inspect is not a file with no merges: its blanks
+      // are held like a failed check (#2010, #2016).
+      if (found?.uninspected) mergeCheckFailed = true;
       if (mergeCheckFailed) {
         // Merge check failed (e.g., temporary 503): hold any blanked cells
         // rather than erasing saved Survey values, and retry next round (#2010).
@@ -394,7 +402,9 @@ export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, 
         if (wait?.size) {
           plan = await planSheetRound({ ...planArgs, waitCells: wait });
           plan.state.problems = [
-            { message: 'Could not check merged cells in the workbook just now, so cleared cells are waiting for the next sync.' },
+            { message: found?.uninspected
+              ? 'This workbook is too big for Survey to check for merged cells, so cells cleared in it keep their Survey values. Clear them in Survey instead.'
+              : 'Could not check merged cells in the workbook just now, so cleared cells are waiting for the next sync.' },
             ...(plan.state.problems || []),
           ].slice(0, 200);
         }
@@ -411,6 +421,10 @@ export async function runSheetRound({ link, provider, loadMarkers, saveMarkers, 
         const wait = found.filled?.length && waited < FILE_WAIT_MS ? new Set(found.filled) : null;
         if (any || wait) plan = await planSheetRound({ ...planArgs, ...(wait ? { waitCells: wait } : {}) });
         if (wait) plan.state.fileBehind = { since: Number.isFinite(since) ? since : now.getTime() };
+        if (checkStuckMerges && Object.keys(plan.state.stuck || {}).length) {
+          const from = stuckRecheckLive ? stuckRecheckSince : now.getTime();
+          if (now.getTime() - from < FILE_WAIT_MS) plan.state.stuckRecheck = { since: from };
+        }
       }
     }
     // Many filled answers blanked in the sheet at once: planned again with them
