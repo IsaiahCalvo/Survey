@@ -32,3 +32,14 @@
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px var(--border);
 }
+
+/* The rows follow SUITE-RULES "Menu rows" (13px words on a 16px line, 10px
+   side inset, 10px gap), as every action menu does; the chrome's 11px row
+   type was too small here (Codex wave 1 recheck). The popover's min-width
+   lets it grow to fit. */
+.opacity-menu__popover .annotation-dropdown__options > button {
+  padding: 0 var(--menu-item-pad-x);
+  gap: var(--menu-item-gap);
+  font: var(--menu-font);
+  font-variant-numeric: tabular-nums;
+}
