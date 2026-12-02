@@ -139,3 +139,8 @@ test('Home and a phone layout take the panel and its dock away at once', () => {
   assert.match(host, /if \(wasShown === shown \|\| !enabled \|\| !wasEnabled \|\| prefersReducedMotion\(\)\) return;\n\s*holdViewersForLayoutMotion\(\);/);
   assert.match(host, /\}, \[shown, enabled\]\);/);
 });
+
+test('reduced motion clears the docked panel animation names as well', () => {
+  const css = code(read('src/components/SelectionPropertiesPanel.css'));
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.props-panel--glides\.props-panel--docked,\s*\.props-panel--glides\.props-panel--docked\[data-motion-state="closing"\] \{\s*animation: none;/);
+});
