@@ -25,6 +25,11 @@ import {
 
 const WALKTHRU_SCHEMA = 'walkthru';
 const WALKTHRU_BUCKET = 'walkthrough-assets';
+const WALKTHRU_DOWNLOAD_FETCH_PARAMS = { cache: 'no-store' };
+
+function downloadWalkthruAsset(supabase, path) {
+  return supabase.storage.from(WALKTHRU_BUCKET).download(path, {}, WALKTHRU_DOWNLOAD_FETCH_PARAMS);
+}
 
 function walkthru(supabase) {
   return typeof supabase?.schema === 'function' ? supabase.schema(WALKTHRU_SCHEMA) : null;
@@ -59,12 +64,24 @@ export async function listWalks(supabase, { limit = 50 } = {}) {
   );
 }
 
+async function toUint8Array(blob) {
+  if (!blob) return null;
+  if (blob instanceof Uint8Array) return blob;
+  if (ArrayBuffer.isView(blob)) return new Uint8Array(blob.buffer, blob.byteOffset, blob.byteLength);
+  if (blob instanceof ArrayBuffer) return new Uint8Array(blob);
+  if (typeof blob.arrayBuffer === 'function') return new Uint8Array(await blob.arrayBuffer());
+  return null;
+}
+
 /**
  * One walk: its floors with their current PDF, its nodes, Categories, notes,
  * media assets (photos/videos/node audio), walk recordings and page locations.
  * Only PDFs travel; an image floor is reported, not sent.
+ * Reads each PDF floor's real page count from storage when available so the
+ * preview count matches the imported PDFs even for drawings without saved
+ * page_order, devices, or places (#1907).
  */
-export async function readWalk(supabase, walkthroughId) {
+export async function readWalk(supabase, walkthroughId, options = {}) {
   const db = walkthru(supabase);
   if (!db) throw new Error('This copy of Survey cannot read Walkthru walks.');
   const [walks, floors, nodes, notes, mediaAssets, audioRecordings, pageLocations] = await Promise.all([
@@ -93,21 +110,77 @@ export async function readWalk(supabase, walkthroughId) {
       ? rows(db.from('node_types').select('*').in('id', typeIds), 'Categories')
       : [],
   ]);
+
+  const walkPageOrder = Array.isArray(walks[0].page_order) ? walks[0].page_order : [];
   const assetById = new Map(assets.map((a) => [a.id, a]));
+  const downloadAsset = typeof options?.download === 'function'
+    ? options.download
+    : (typeof supabase?.storage?.from === 'function'
+        ? (path) => downloadWalkthruAsset(supabase, path)
+        : null);
+  const loadPdfLib = typeof options?.loadPdfLib === 'function'
+    ? options.loadPdfLib
+    : () => import('pdf-lib');
+
+  // Count pages from each PDF unless a real page_count is already known on the
+  // floor/asset row. Because walkthru.floor_assets does not store page_count,
+  // a saved page_order alone cannot prove no trailing source pages are unlisted
+  // (#1907). Do not cache bytes across preview -> import so replaced or
+  // overwritten files are never imported stale.
+  const assetsNeedingPageCount = new Map();
+  for (const floor of floors) {
+    const asset = assetById.get(floor.active_asset_id);
+    if (!asset?.id || !asset?.storage_path) continue;
+    if (String(asset.format || '').toLowerCase() !== 'pdf') continue;
+    const existingCount = Number(floor.page_count ?? floor.pageCount ?? asset.page_count);
+    if (Number.isInteger(existingCount) && existingCount > 0) continue;
+    assetsNeedingPageCount.set(asset.id, asset);
+  }
+
+  const pageCountByAssetId = new Map();
+  if (downloadAsset && assetsNeedingPageCount.size > 0) {
+    let pdfLibPromise = null;
+    await Promise.all([...assetsNeedingPageCount.values()].map(async (asset) => {
+      try {
+        const res = await downloadAsset(asset.storage_path);
+        if (res?.error) return;
+        const bytes = await toUint8Array(res?.data ?? null);
+        if (!bytes || !bytes.byteLength) return;
+        if (!pdfLibPromise) pdfLibPromise = loadPdfLib();
+        const { PDFDocument } = await pdfLibPromise;
+        const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+        const count = doc.getPageCount();
+        if (Number.isInteger(count) && count > 0) {
+          pageCountByAssetId.set(asset.id, count);
+        }
+      } catch {
+        // Best-effort: leave page_count unset if storage or PDF parsing fails.
+      }
+    }));
+  }
+
   return {
     walk: walks[0],
-    pageOrder: Array.isArray(walks[0].page_order) ? walks[0].page_order : [],
+    pageOrder: walkPageOrder,
     nodeTypes,
     notes,
     mediaAssets,
     audioRecordings,
     pageLocations,
-    floors: floors.map((floor) => ({
-      ...floor,
-      asset: assetById.get(floor.active_asset_id) || null,
-      nodes: nodes.filter((n) => n.floor_id === floor.id),
-      pageLocations: pageLocations.filter((loc) => loc.floor_id === floor.id),
-    })),
+    floors: floors.map((floor) => {
+      const rawAsset = assetById.get(floor.active_asset_id) || null;
+      const pdfPageCount = rawAsset ? (pageCountByAssetId.get(rawAsset.id) ?? null) : null;
+      const asset = rawAsset && pdfPageCount != null
+        ? { ...rawAsset, page_count: pdfPageCount }
+        : rawAsset;
+      return {
+        ...floor,
+        ...(pdfPageCount != null ? { page_count: pdfPageCount } : {}),
+        asset,
+        nodes: nodes.filter((n) => n.floor_id === floor.id),
+        pageLocations: pageLocations.filter((loc) => loc.floor_id === floor.id),
+      };
+    }),
   };
 }
 
@@ -117,12 +190,20 @@ function pdfName(walkName, floor, floorCount) {
   return /\.pdf$/i.test(name) ? name : `${name}.pdf`;
 }
 
+function parsePageIndex(value) {
+  if (value == null || value === '') return null;
+  const idx = Number(value);
+  return Number.isInteger(idx) && idx >= 0 ? idx : null;
+}
+
 /**
- * Materialize any Walkthru blank pages belonging to one floor (from
- * `walkthroughs.page_order`) into the floor's PDF before Survey imports it,
- * remapping each node's `page_index` (and `pageLocations`) to its 0-based index
- * in the assembled PDF (#1755, #1875). Returns `{ blob, nodes, pageLocations }`
- * unchanged when the floor has no blank pages.
+ * Apply Walkthru's per-floor page order (`walkthroughs.page_order`) — blank
+ * pages, hidden pages, reorders, copies, and page rotations — to the floor's
+ * PDF before Survey imports it, remapping each node's `page_index` and
+ * `pageLocations` to its 0-based index in the assembled PDF (#1755, #1875,
+ * #1906, #1907). Hidden pages' locations are dropped so they cannot collide
+ * with shifted visible pages. Returns `{ blob, nodes, pageLocations }`
+ * unchanged when the floor's page order matches the original PDF.
  */
 export async function applyWalkFloorPageOrder({
   blob,
@@ -143,8 +224,39 @@ export async function applyWalkFloorPageOrder({
     && String(entry.floorId || '').toLowerCase() === normFloor
     && (!normAsset || !entry.assetId || String(entry.assetId).toLowerCase() === normAsset)
   ));
+  if (!floorEntries.length) return { blob, nodes, pageLocations };
+
+  const hiddenPageIndices = new Set();
+  for (const entry of floorEntries) {
+    if (entry.hidden === true) {
+      const idx = parsePageIndex(entry.pageIndex);
+      if (idx !== null) hiddenPageIndices.add(idx);
+    }
+  }
   const hasVisibleBlank = floorEntries.some((entry) => entry.blank === true && entry.hidden !== true);
-  if (!hasVisibleBlank) return { blob, nodes, pageLocations };
+  const hasHiddenSource = floorEntries.some((entry) => entry.hidden === true && entry.blank !== true);
+  const hasPageRotation = floorEntries.some((entry) => entry.hidden !== true && (((Number(entry.rotation) || 0) % 360) !== 0));
+  const visibleSourceEntries = floorEntries.filter((entry) => entry.hidden !== true && entry.blank !== true);
+  const hasReorderOrCopy = visibleSourceEntries.some((entry, pos) => {
+    const idx = parsePageIndex(entry.pageIndex);
+    const srcIdx = Number.isInteger(entry.sourcePageIndex) ? entry.sourcePageIndex : idx;
+    return idx === null || idx !== pos || srcIdx !== pos;
+  });
+  const needsPdfRebuild = hasVisibleBlank || hasHiddenSource || hasPageRotation || hasReorderOrCopy;
+  if (!needsPdfRebuild) {
+    if (!hiddenPageIndices.size) return { blob, nodes, pageLocations };
+    const filteredNodes = (nodes || []).map((node) => {
+      if (!node || typeof node !== 'object') return node;
+      const idx = parsePageIndex(node.page_index);
+      return idx !== null && hiddenPageIndices.has(idx) ? { ...node, page_index: null } : node;
+    });
+    const filteredLocations = (pageLocations || []).filter((loc) => {
+      if (!loc || typeof loc !== 'object') return false;
+      const idx = parsePageIndex(loc.page_index ?? loc.pageIndex);
+      return idx !== null && !hiddenPageIndices.has(idx);
+    });
+    return { blob, nodes: filteredNodes, pageLocations: filteredLocations };
+  }
 
   const { PDFDocument, degrees } = await loadPdfLib();
   const srcBytes = new Uint8Array(await blob.arrayBuffer());
@@ -156,10 +268,10 @@ export async function applyWalkFloorPageOrder({
   const hiddenSource = new Set();
   const plan = [];
   for (const entry of floorEntries) {
-    const idx = Number(entry.pageIndex);
-    if (!Number.isInteger(idx) || idx < 0) continue;
+    const idx = parsePageIndex(entry.pageIndex);
+    if (idx === null) continue;
     if (entry.hidden === true) {
-      if (idx < sourceCount) hiddenSource.add(idx);
+      if (entry.blank !== true && idx < sourceCount) hiddenSource.add(idx);
       continue;
     }
     if (entry.blank === true) {
@@ -221,14 +333,53 @@ export async function applyWalkFloorPageOrder({
     ? new Blob([outBytes], { type: 'application/pdf' })
     : { arrayBuffer: async () => outBytes.buffer.slice(outBytes.byteOffset, outBytes.byteOffset + outBytes.byteLength), size: outBytes.byteLength };
   const remappedNodes = (nodes || []).map((node) => {
-    const mapped = pageIndexMap.get(Number(node?.page_index));
-    return mapped === undefined ? node : { ...node, page_index: mapped };
+    if (!node || typeof node !== 'object') return node;
+    const idx = parsePageIndex(node.page_index);
+    if (idx === null) return node;
+    const mapped = pageIndexMap.get(idx);
+    return mapped === undefined ? { ...node, page_index: null } : { ...node, page_index: mapped };
   });
-  const remappedPageLocations = (pageLocations || []).map((loc) => {
-    const mapped = pageIndexMap.get(Number(loc?.page_index ?? loc?.pageIndex));
-    return mapped === undefined ? loc : { ...loc, page_index: mapped };
-  });
+  const remappedPageLocations = [];
+  for (const loc of pageLocations || []) {
+    if (!loc || typeof loc !== 'object') continue;
+    const idx = parsePageIndex(loc.page_index ?? loc.pageIndex);
+    if (idx === null) continue;
+    const mapped = pageIndexMap.get(idx);
+    if (mapped === undefined) continue;
+    remappedPageLocations.push({
+      ...loc,
+      page_index: mapped,
+      ...(Object.prototype.hasOwnProperty.call(loc, 'pageIndex') ? { pageIndex: mapped } : {}),
+    });
+  }
   return { blob: outBlob, nodes: remappedNodes, pageLocations: remappedPageLocations };
+}
+
+async function refreshWalkAssets(supabase, walk) {
+  const db = walkthru(supabase);
+  const walkthroughId = walk?.walk?.id;
+  if (!db || !walkthroughId) return null;
+  const [freshWalks, freshFloors] = await Promise.all([
+    optionalRows(() => db.from('walkthroughs')
+      .select('id, page_order')
+      .eq('id', walkthroughId)
+      .limit(1)),
+    optionalRows(() => db.from('floors')
+      .select('id, active_asset_id')
+      .eq('walkthrough_id', walkthroughId)
+      .is('deleted_at', null)),
+  ]);
+  if (!freshWalks.length && !freshFloors.length) return null;
+  const floorAssetIdByFloorId = new Map(freshFloors.map((f) => [f.id, f.active_asset_id]));
+  const assetIds = [...new Set(freshFloors.map((f) => f.active_asset_id).filter(Boolean))];
+  const freshAssets = assetIds.length
+    ? await optionalRows(() => db.from('floor_assets')
+        .select('id, format, storage_path, original_filename')
+        .in('id', assetIds))
+    : [];
+  const assetById = new Map(freshAssets.map((a) => [a.id, a]));
+  const pageOrder = Array.isArray(freshWalks[0]?.page_order) ? freshWalks[0].page_order : null;
+  return { floorAssetIdByFloorId, assetById, pageOrder };
 }
 
 /**
@@ -241,7 +392,7 @@ export async function sendWalkToProject({
   supabase, walk, template, moduleId, categoryFor, entityId = null,
   addPdfToProject, pageSizes, openDoc, linkTemplate = null, newId, outlines = null,
   onProgress = null,
-  download = (path) => supabase.storage.from(WALKTHRU_BUCKET).download(path),
+  download = (path) => downloadWalkthruAsset(supabase, path),
   now = new Date().toISOString(),
 }) {
   const totals = {
@@ -250,9 +401,11 @@ export async function sendWalkToProject({
   };
   const missing = new Map();
   const floors = walk.floors || [];
-  const walkPageOrder = Array.isArray(walk.pageOrder)
-    ? walk.pageOrder
-    : (Array.isArray(walk.walk?.page_order) ? walk.walk.page_order : []);
+  const refreshed = await refreshWalkAssets(supabase, walk);
+  const walkPageOrder = refreshed?.pageOrder
+    ?? (Array.isArray(walk.pageOrder)
+      ? walk.pageOrder
+      : (Array.isArray(walk.walk?.page_order) ? walk.walk.page_order : []));
   const walkNotes = Array.isArray(walk.notes) ? walk.notes : [];
   const walkMediaAssets = Array.isArray(walk.mediaAssets ?? walk.media_assets)
     ? (walk.mediaAssets ?? walk.media_assets)
@@ -271,7 +424,12 @@ export async function sendWalkToProject({
   let processedFloors = 0;
   for (const floor of floors) {
     processedFloors += 1;
-    const asset = floor.asset;
+    const refreshedAssetId = refreshed?.floorAssetIdByFloorId?.has(floor.id)
+      ? refreshed.floorAssetIdByFloorId.get(floor.id)
+      : undefined;
+    const asset = (refreshedAssetId !== undefined && refreshed.assetById.has(refreshedAssetId))
+      ? refreshed.assetById.get(refreshedAssetId)
+      : (refreshedAssetId === null ? null : floor.asset);
     if (!asset?.storage_path || String(asset.format || '').toLowerCase() !== 'pdf') {
       totals.skippedFloors.push({ floorId: floor.id, name: floor.name, reason: asset ? 'not a PDF' : 'no drawing' });
       countSkippedNodes(floor);
