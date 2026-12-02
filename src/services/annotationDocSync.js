@@ -756,12 +756,23 @@ export async function openAnnotationDoc({
         state.documentId,
         state.actorUserId,
       );
-      for (const record of quarantined || []) {
+      // #1996: a refusal rotates the local copy to a clean generation
+      // (rotateCleanPersistence). Evidence stamped with an older generation
+      // than the copy now in use no longer describes that copy: the copy
+      // holds accepted state plus edits made since, which go through the
+      // normal permission check. Evidence with no stamp, or from this
+      // generation (the rotation never happened), still holds the copy back.
+      const holding = (quarantined || []).filter((record) => (
+        record?.persistenceGeneration == null
+        || !Number.isFinite(Number(record.persistenceGeneration))
+        || Number(record.persistenceGeneration) >= state.persistenceGeneration
+      ));
+      for (const record of holding) {
         if (record?.key) state.openHistoryQuarantineEvidenceKeys.add(record.key);
       }
       state.quarantinedLocalHistory = (
         state.quarantinedLocalHistory
-        || (quarantined?.length || 0) > 0
+        || holding.length > 0
       );
     }
     // --- local instant durability (browser only) ---
@@ -2073,7 +2084,10 @@ async function quarantineRejectedRecords(
   }
   let cleanupFailed = false;
   try {
-    await state.outbox?.markRejected?.(keys, state.documentIncarnation);
+    await state.outbox?.markRejected?.(keys, state.documentIncarnation, {
+      // The local copy generation that may hold the refused bytes (#1996).
+      persistenceGeneration: state.persistenceGeneration,
+    });
   } catch (cleanupError) {
     cleanupFailed = true;
     console.warn('[annotationDocSync] rejected outbox quarantine failed', cleanupError?.message);
