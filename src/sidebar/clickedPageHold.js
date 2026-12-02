@@ -8,15 +8,31 @@
 // only the user's own input ends it.
 
 const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Fn', 'OS']);
+// The document viewer's scroller (PdfjsViewerContainer always sets this).
+export const VIEWER_SCROLLER = '[data-mobile-pdf-surface]';
+// Trackpad coasting sends wheel events a few ms apart; a pause this long
+// means the coast is over and the next wheel is the user's own (#1913).
+export const WHEEL_COAST_GAP_MS = 150;
+
+/** True when a wheel or finger scroll lands on the document viewer. */
+const onViewer = (target) => {
+  if (!target || typeof target.closest !== 'function') return true; // can't tell
+  return Boolean(target.closest(VIEWER_SCROLLER));
+};
 
 /**
  * True when `event` is the user moving on from the clicked page: a wheel or
- * finger scroll anywhere, a key (not a lone modifier, so holding Shift for a
- * Shift-click keeps it), or a press outside the pages panel.
+ * finger scroll on the viewer (not the thumbnails, a chat or a panel, and not
+ * a trackpad still coasting from before the click), a key (not a lone
+ * modifier, so holding Shift for a Shift-click keeps it), or a press outside
+ * the pages panel.
  */
-export function endsClickedPageHold(event, panelRoot = null) {
+export function endsClickedPageHold(event, panelRoot = null, { coasting = false } = {}) {
   if (!event || typeof event.type !== 'string') return false;
-  if (event.type === 'wheel' || event.type === 'touchmove') return true;
+  if (event.type === 'wheel' || event.type === 'touchmove') {
+    if (event.type === 'wheel' && coasting) return false;
+    return onViewer(event.target);
+  }
   if (event.type === 'keydown') return !MODIFIER_KEYS.has(event.key);
   if (event.type === 'pointerdown') {
     const target = event.target;
@@ -28,4 +44,14 @@ export function endsClickedPageHold(event, panelRoot = null) {
 /** While a clicked pick holds, a current-page change that is not it leaves the pick alone. */
 export function holdsClickedPick(clicked, currentKey) {
   return Boolean(clicked && clicked.key && currentKey !== clicked.key);
+}
+
+/**
+ * Whether a wheel at `now` still belongs to a trackpad coast that was going
+ * when the page was clicked: true while wheels keep coming with no pause of
+ * WHEEL_COAST_GAP_MS. `chain` is { coasting, lastWheelAt }, kept by the caller.
+ */
+export function stillCoasting(chain, now) {
+  if (!chain?.coasting) return false;
+  return now - (chain.lastWheelAt || 0) < WHEEL_COAST_GAP_MS;
 }

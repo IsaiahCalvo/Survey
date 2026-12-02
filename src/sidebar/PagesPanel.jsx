@@ -54,7 +54,8 @@ import {
   takePriorityJob,
 } from './pagesPanelThumbnailCache.js';
 import { formatPlaceLabel } from '../suite/walkthruHandoff.js';
-import { endsClickedPageHold, holdsClickedPick } from './clickedPageHold.js';
+import { endsClickedPageHold, holdsClickedPick, stillCoasting, WHEEL_COAST_GAP_MS } from './clickedPageHold.js';
+import PageMarksOverlay from './PageMarksOverlay.jsx';
 
 const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
 const FAST_THUMBNAIL_SCALE = 0.15; // Ultra-fast, low-res (was 0.2)
@@ -182,6 +183,7 @@ function remapThumbnailsToView(previousDoc, nextDoc, previousThumbs) {
 
 const PagesPanel = ({
   pdfDoc,
+  annotationsByPage = null,
   numPages,
   pageNum,
   onNavigateToPage,
@@ -1106,6 +1108,7 @@ const PagesPanel = ({
   // user moves the view themselves (clickedPageHold.js, #1641).
   const clickedPickRef = useRef(null);
   const panelRootRef = useRef(null);
+  const lastWheelAtRef = useRef(0);
   useEffect(() => {
     if (selectMode) return;
     const key = currentKey;
@@ -1127,7 +1130,19 @@ const PagesPanel = ({
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     const endHold = (event) => {
-      if (clickedPickRef.current && endsClickedPageHold(event, panelRootRef.current)) clickedPickRef.current = null;
+      const clicked = clickedPickRef.current;
+      const now = Date.now();
+      let coasting = false;
+      if (event.type === 'wheel') {
+        // A coast from before the click keeps going until the wheels pause.
+        if (clicked) {
+          coasting = stillCoasting(clicked, now);
+          if (!coasting) clicked.coasting = false;
+        }
+        lastWheelAtRef.current = now;
+        if (clicked) clicked.lastWheelAt = now;
+      }
+      if (clicked && endsClickedPageHold(event, panelRootRef.current, { coasting })) clickedPickRef.current = null;
     };
     const opts = { capture: true, passive: true };
     window.addEventListener('wheel', endHold, opts);
@@ -1209,6 +1224,11 @@ const PagesPanel = ({
     }
     const key = cardKeys[pageNumber];
     clickedPickRef.current = key ? { key } : null;
+    if (clickedPickRef.current) {
+      // A trackpad coast going at the click must not end the hold (#1913).
+      const lastWheelAt = lastWheelAtRef.current;
+      Object.assign(clickedPickRef.current, { lastWheelAt, coasting: Date.now() - lastWheelAt < WHEEL_COAST_GAP_MS });
+    }
     setSelection({ keys: key ? [key] : [], anchor: key || null });
     setSelectedPage(pageNumber);
     if (onNavigateToPage) {
@@ -1803,6 +1823,14 @@ const PagesPanel = ({
                     }}
                   />
                 ) : <span className="sk-paper-sweep" aria-hidden="true" />}
+                {thumbnailSrc && annotationsByPage?.[pageNumber] ? (
+                  <PageMarksOverlay
+                    pdfDoc={pdfDoc}
+                    pageNumber={pageNumber}
+                    pageAnnotations={annotationsByPage[pageNumber]}
+                    transform={thumbnailTransform}
+                  />
+                ) : null}
                 {/* Owner 2026-10-01: no "Loading..." text. A page not drawn
                     yet is the plain paper box above, in the page's own shape,
                     with a faint skeleton sweep (owner 2026-10-20); its low-res

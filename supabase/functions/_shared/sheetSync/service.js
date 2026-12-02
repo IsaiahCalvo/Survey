@@ -527,7 +527,11 @@ async function connectMicrosoft(ctx) {
   await requireBeta(ctx);
   const origin = appOrigins(ctx.env).includes(ctx.body.appOrigin) ? ctx.body.appOrigin : appOrigins(ctx.env)[0];
   const state = await signState(ms.clientSecret, { u: ctx.user.id, o: origin, c: ctx.body.client, e: Date.now() + STATE_TTL_MS, n: crypto.randomUUID() });
-  return { url: buildMsgraphAuthorizeUrl(ms, state, { loginHint: ctx.user.email }) };
+  // No login_hint: a Survey email is often not the person's Microsoft sign-in
+  // (a tester, a subcontractor, a company not on Microsoft 365), and hinting
+  // it left Microsoft's page stuck on that address with no way to change it
+  // (#1915). Microsoft picks the signed-in work account or asks for one.
+  return { url: buildMsgraphAuthorizeUrl(ms, state) };
 }
 
 // The address a person sends their company's Microsoft admin when Microsoft
