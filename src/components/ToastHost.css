@@ -79,6 +79,15 @@ html[data-undo-toast-open] .app-toast-host[data-bottom-clear="1"] {
   min-width: 0;
 }
 
+/* #1982: the caution icon leads a warn toast, 8px from its words (the
+   toast's 16px gap less 8px). */
+.app-toast__icon {
+  flex: none;
+  display: inline-flex;
+  margin-right: -8px;
+  color: var(--warning);
+}
+
 /* A password read off the toast stays on one line (it breaks at its hyphens otherwise). */
 .app-toast__keep {
   white-space: nowrap;

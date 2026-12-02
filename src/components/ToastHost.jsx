@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import Icon from '../Icons';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import { exitMs } from '../utils/motion.js';
 import { createToastStore } from '../utils/toastQueue.js';
@@ -176,6 +177,13 @@ export default function ToastHost() {
             onBlur: () => store.resume(t.id),
           })}
         >
+          {/* #1982: a caution shows an icon with its words, never by colour
+              alone (SUITE-RULES: Survey's gold sits close to warn). */}
+          {t.type === 'warn' ? (
+            <span className="app-toast__icon" data-toast-icon="warn" aria-hidden="true">
+              <Icon name="warningTriangle" size={16} color="currentColor" />
+            </span>
+          ) : null}
           <span className="app-toast__message">{t.message}{t.keep ? <> <span className="app-toast__keep">{t.keep}</span></> : null}</span>
           {t.action ? (
             <button
