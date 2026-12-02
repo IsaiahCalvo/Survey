@@ -2842,7 +2842,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     let raf = 0;
     let lastWidth = 0;
     const observed = new Set();
-    const measure = () => {
+    const measure = (now = false) => {
       raf = 0;
       if (isInTabBehind(el) || !el.clientWidth || !el.clientHeight) return;
       const widthChanged = lastWidth > 0 && Math.abs(el.clientWidth - lastWidth) > 0.5;
@@ -2856,12 +2856,22 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       const prev = sideInsetRef.current;
       if (next.left !== prev.left || next.right !== prev.right) {
         sideInsetRef.current = next;
-        syncSideRoom();
         // Desktop/tablet pass 2026-10-21 (item 1): a panel that now covers
         // part of a fitted page re-fits it to the band between the panels
-        // (and a band-driven re-fit grows back when the panel closes). Next
-        // frame, once the side room and its scroll compensation are applied.
-        requestAnimationFrame(() => { refitForBand(); requestCentre(); });
+        // (and a band-driven re-fit grows back when the panel closes), once
+        // the side room and its scroll compensation are applied.
+        if (now) {
+          // A panel opening or closing (its occluder attribute flipped): the
+          // panel starts sliding this frame, so the page must too. Waiting two
+          // frames (this measure's, then the re-fit's) started the page's
+          // glide ~50 ms after the panel's, a beat behind (Codex, Dec 2).
+          flushSync(() => syncSideRoom());
+          refitForBand();
+          requestCentre();
+        } else {
+          syncSideRoom();
+          requestAnimationFrame(() => { refitForBand(); requestCentre(); });
+        }
       } else if (widthChanged) {
         requestCentre();
       }
@@ -2966,7 +2976,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     };
     const ro = new ResizeObserver(schedule);
     ro.observe(el);
-    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(schedule) : null;
+    // The attribute flips in the same commit that starts the panel's slide:
+    // measure at once rather than next frame (see `now` in measure).
+    const measureNow = () => {
+      if (raf) cancelAnimationFrame(raf);
+      measure(true);
+    };
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(measureNow) : null;
     const forget = (node) => {
       ro.unobserve(node);
       node.removeEventListener('transitionend', schedule);
