@@ -8,8 +8,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { paintAnnotationCanvas } from '../utils/annotationCanvasPainter.js';
-import { selectPageMarkup } from '../services/thumbnailRender.js';
-import { pageMarksPaintPlan } from './pageMarksPaintPlan.js';
+import { pageMarksPaintPlan, selectPageThumbnailMarkup } from './pageMarksPaintPlan.js';
 
 export default function PageMarksOverlay({ pdfDoc, pageNumber, pageAnnotations, transform }) {
   const canvasRef = useRef(null);
@@ -28,7 +27,7 @@ export default function PageMarksOverlay({ pdfDoc, pageNumber, pageAnnotations, 
 
   useEffect(() => {
     if (!inView || !pdfDoc) return undefined;
-    const markup = selectPageMarkup(pageAnnotations, [], pageNumber);
+    const markup = selectPageThumbnailMarkup(pageAnnotations, pageNumber);
     if (!markup.objects.length && !markup.callouts.length) { setPainted(false); return undefined; }
     let cancelled = false;
     const timer = setTimeout(async () => {
