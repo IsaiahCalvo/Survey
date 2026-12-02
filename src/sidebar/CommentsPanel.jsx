@@ -517,7 +517,8 @@ export default function CommentsPanel({
   const pageCommentsOne = isFeatureOn('page-comments-one');
   const newPageComment = () => {
     if (pageCommentsOne && requestPageCommentPin()) {
-      showToast('Click the page where the comment goes.', 'info');
+      // #1968: the prompt lets the tap through to the page it points at.
+      showToast('Click the page where the comment goes.', 'info', { passThrough: true });
       // #1955: on a phone the Comments sheet and its backdrop covered the
       // page, so the next tap hit the list or just closed the sheet. The
       // sheet steps aside; the armed Page comment tool stays armed.
