@@ -42,6 +42,10 @@ import { cleanInviteMessage, INVITE_MESSAGE_MAX } from './accessRows.js';
 
 
 const KIND_LABEL = { document: 'document', project: 'project', template: 'template' };
+// Roles a Free account can't hold: accepting such an invite on Free gives
+// Viewer (supabase/migrations/20261109200000_invite_accept_refuses_guest_sessions.sql).
+const FREE_DOWNGRADED_ROLES = new Set(['editor', 'owner']);
+
 // Commenter only where the Nightly flag is on (collaboratorRoles.js).
 const roleOptionsNow = () => roleNamesHighToLow().slice().reverse();
 
@@ -176,7 +180,11 @@ export default function ShareModal({
         : '');
 
   const explicitLinkText = `Anyone with this invite link can join as ${role.toLowerCase()}.`;
-  const freeNote = ' Free recipients enter as viewer until they upgrade.';
+  // #1972: matches the server (accept invite: only an Editor or Owner invite
+  // drops to Viewer on Free). A Viewer or Commenter invite keeps its role.
+  const freeNote = FREE_DOWNGRADED_ROLES.has(role.toLowerCase())
+    ? ' Free recipients enter as viewer until they upgrade.'
+    : '';
 
   const copyLink = async () => {
     setError(''); setSuccess('');
