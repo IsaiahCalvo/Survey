@@ -121,7 +121,7 @@ function footer(current) {
     <div><p class="foot-h">Buy</p><a href="/pricing">Pricing</a><a href="/buy?app=suite">Get the suite</a><a href="${oneAppHref}">Buy one app</a><a href="${MAIL}?subject=Kal%20Voe%20Enterprise">Enterprise</a></div>
     <div><p class="foot-h">Open</p>${ORDER.map((k) => `<a href="${APPS[k].url}">${APPS[k].name} app</a>`).join('')}<a href="https://surveytool.app/tools">Free PDF tools</a></div>
   </div>
-  <div class="legal"><span>&copy; ${YEAR} Kal Voe LLC, New Jersey, United States.</span><span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="${MAIL}">Contact</a></span></div>
+  <div class="legal"><span>&copy; ${YEAR} Kal Voe LLC, New Jersey, United States.</span><span><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="${MAIL}">Contact</a></span></div>
 </div></footer>`;
 }
 
@@ -608,6 +608,57 @@ function thanks() {
   }).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />');
 }
 
+function privacyPage() {
+  return page({
+    path: '/privacy', current: '/privacy',
+    title: 'Privacy Policy | Kal Voe',
+    desc: 'Privacy Policy for Kal Voe LLC and the Kal Voe Suite (Walkthru, Plot and Survey).',
+    body: `<section class="sec" style="padding-top:64px"><div class="wrap"><div class="legal-doc">
+  <p class="eyebrow">Legal</p>
+  <h1 style="font-size:clamp(34px,4vw,48px)">Privacy Policy</h1>
+  <p class="fine">Kal Voe (kalvoe.com) &middot; Effective November 2, 2026 &middot; Last updated November 28, 2026</p>
+
+  <h2>Who we are</h2>
+  <p>Kal Voe is run by Kal Voe LLC, a New Jersey limited liability company in Bergen County, New Jersey, United States (&ldquo;we&rdquo;, &ldquo;us&rdquo;). This policy covers kalvoe.com and the Kal Voe Suite apps: Walkthru, Plot and Survey.</p>
+
+  <h2>What we collect</h2>
+  <p>When you create a Kal Voe account (used across Walkthru and Survey; Plot runs locally in your browser without an account while in early access), we collect your name, email address and the date you agreed to our Terms and this policy. If you sign in with Google or Microsoft, we receive the name, email address and profile details that provider shares for your account.</p>
+  <p>When you use our apps, we store the projects, floor plans, drawings, annotations, photos, videos, recordings, notes and collaborator invitations you choose to save or sync, along with the technical logs needed to keep the service reliable and secure.</p>
+
+  <h2>How we use and share data</h2>
+  <p>We do not sell your personal information or use it for advertising. We share data only with the infrastructure providers that run our services (including Supabase for database, authentication and storage, Cloudflare for hosting and file delivery, Stripe for billing, and email and AI providers when you use those features), and only as needed to provide the service.</p>
+
+  <h2>Your choices and contact</h2>
+  <p>You can export your data or delete your account at any time in your app settings. For privacy questions or deletion requests, email <a href="${MAIL}">${MAIL_TO}</a>.</p>
+</div></div></section>`,
+  });
+}
+
+function termsPage() {
+  return page({
+    path: '/terms', current: '/terms',
+    title: 'Terms of Service | Kal Voe',
+    desc: 'Terms of Service for Kal Voe LLC and the Kal Voe Suite (Walkthru, Plot and Survey).',
+    body: `<section class="sec" style="padding-top:64px"><div class="wrap"><div class="legal-doc">
+  <p class="eyebrow">Legal</p>
+  <h1 style="font-size:clamp(34px,4vw,48px)">Terms of Service</h1>
+  <p class="fine">Kal Voe (kalvoe.com) &middot; Effective November 2, 2026 &middot; Last updated November 28, 2026</p>
+
+  <h2>Who you are agreeing with</h2>
+  <p>These terms are an agreement between you and Kal Voe LLC, a New Jersey limited liability company (&ldquo;we&rdquo;, &ldquo;us&rdquo;), covering kalvoe.com and the Kal Voe Suite apps (Walkthru, Plot and Survey). You must be at least 18 to use paid services or create an account.</p>
+
+  <h2>Your content and responsibilities</h2>
+  <p>You keep all rights in the documents, drawings, photos, recordings and project data you create or upload. You grant us only the rights needed to host, back up, sync and display that content to you and the collaborators you invite. Kal Voe apps are software tools, not licensed engineering, architectural or contracting services; verify all measurements, drawings, schedules and AI outputs before relying on them in the field.</p>
+
+  <h2>Subscriptions, free trials and billing</h2>
+  <p>Paid plans (including single-app Pro plans and the Kal Voe Suite) are billed through Stripe and start with a ${TRIAL} unless stated otherwise. Paid subscriptions renew automatically each billing period until you cancel in your account settings, after which you keep access through the end of the paid period.</p>
+
+  <h2>Availability and contact</h2>
+  <p>The services are provided &ldquo;as is&rdquo; and &ldquo;as available&rdquo; to the extent permitted by law. Keep your own copies of critical project files. Questions about these terms? Email <a href="${MAIL}">${MAIL_TO}</a>.</p>
+</div></div></section>`,
+  });
+}
+
 function notFound() {
   return page({
     path: '/404', title: 'Page not found | Kal Voe', desc: 'This page does not exist.',
@@ -615,7 +666,7 @@ function notFound() {
   }).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />');
 }
 
-export const PAGES = ['/', '/walkthru', '/plot', '/survey', '/pricing', '/buy'];
+export const PAGES = ['/', '/walkthru', '/plot', '/survey', '/pricing', '/buy', '/privacy', '/terms'];
 // Pages that exist but stay out of the sitemap (noindex).
 export const HIDDEN_PAGES = ['/buy/thanks'];
 // Public indexable URLs included in sitemap.xml (excludes transactional /buy and /buy/thanks).
@@ -631,6 +682,8 @@ export function buildAll() {
     'pricing/index.html': pricing(),
     'buy/index.html': buy(),
     'buy/thanks/index.html': thanks(),
+    'privacy/index.html': privacyPage(),
+    'terms/index.html': termsPage(),
     '404.html': notFound(),
     'robots.txt': `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`,
     'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${SITEMAP_PAGES.map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${SITEMAP_LASTMOD}</lastmod></url>`).join('\n')}\n</urlset>\n`,
