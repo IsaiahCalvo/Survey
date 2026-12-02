@@ -2,6 +2,9 @@
 // /flags (can_use_nightly() in the database). Anyone else who signs in here is
 // sent back to surveytool.app. If the check fails or errors, fail closed so
 // unapproved accounts are never admitted on a transient RPC failure (#1599).
+// The one exception is a check that can't reach the server at all (offline,
+// #1941): an account this device last saw approved keeps its offline work,
+// and the check runs again when the connection comes back.
 const GATE_ID = 'survey-nightly-gate';
 const STABLE_URL = 'https://surveytool.app';
 
@@ -61,25 +64,82 @@ export async function signOutFromNightlyGate(supabase, storage = globalThis.loca
   }
 }
 
-export async function checkNightlyAccess(supabase, session) {
-  if (!session?.user) return true;
+const ACCESS_KEY_PREFIX = 'survey.nightlyAccess.';
+const UNREACHABLE = /failed to fetch|fetch failed|network|load failed|timed? ?out|offline/i;
+
+function isOffline(nav = globalThis.navigator) {
+  return nav?.onLine === false;
+}
+
+/**
+ * The tester check as one of 'allowed', 'denied' or 'unreachable' (the
+ * request never got an answer: offline, or the fetch itself failed). A
+ * database error or a non-true answer is 'denied' (#1599).
+ */
+export async function checkNightlyAccessState(supabase, session, { nav } = {}) {
+  if (!session?.user) return 'allowed';
   try {
     const { data, error } = await supabase.rpc('can_use_nightly');
-    if (error) return false;
-    return data === true;
+    if (error) {
+      const noAnswer = !error.code && UNREACHABLE.test(String(error.message || ''));
+      return noAnswer || isOffline(nav) ? 'unreachable' : 'denied';
+    }
+    return data === true ? 'allowed' : 'denied';
   } catch {
-    return false;
+    return 'unreachable';
   }
 }
 
-export function installNightlyGate(supabase, doc = document) {
+export async function checkNightlyAccess(supabase, session) {
+  return (await checkNightlyAccessState(supabase, session)) === 'allowed';
+}
+
+/** The last answer this device got for `userId`: true, false, or null if none. */
+export function lastNightlyAccess(userId, storage = globalThis.localStorage) {
+  if (!userId) return null;
+  try {
+    const value = storage?.getItem?.(`${ACCESS_KEY_PREFIX}${userId}`);
+    return value === '1' ? true : value === '0' ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberNightlyAccess(userId, allowed, storage = globalThis.localStorage) {
+  if (!userId) return;
+  try {
+    storage?.setItem?.(`${ACCESS_KEY_PREFIX}${userId}`, allowed ? '1' : '0');
+  } catch {
+    // Storage may be unavailable in restricted contexts.
+  }
+}
+
+/**
+ * Whether to let the user in for a check result. An unreachable check lets in
+ * only an account this device last saw approved; one never checked, or last
+ * denied, stays behind the gate.
+ */
+export function admitsNightly(state, lastKnown) {
+  if (state === 'allowed') return true;
+  if (state === 'unreachable') return lastKnown === true;
+  return false;
+}
+
+export function installNightlyGate(supabase, doc = document, { storage = globalThis.localStorage, win = globalThis.window } = {}) {
   if (!supabase?.auth) return;
   let latest = 0;
+  let needsRecheck = false;
   const check = async (session) => {
     const run = ++latest;
-    const allowed = await checkNightlyAccess(supabase, session);
+    const state = await checkNightlyAccessState(supabase, session);
     if (run !== latest) return;
-    if (allowed) removeGate(doc);
+    const userId = session?.user?.id;
+    if (state === 'unreachable') needsRecheck = true;
+    else {
+      needsRecheck = false;
+      if (userId) rememberNightlyAccess(userId, state === 'allowed', storage);
+    }
+    if (admitsNightly(state, lastNightlyAccess(userId, storage))) removeGate(doc);
     else showNightlyGate(doc, {
       onSignOut: async () => {
         latest += 1;
@@ -88,7 +148,13 @@ export function installNightlyGate(supabase, doc = document) {
       },
     });
   };
-  supabase.auth.getSession?.().then(({ data }) => check(data?.session)).catch(() => {});
+  const checkCurrent = () => supabase.auth.getSession?.().then(({ data }) => check(data?.session)).catch(() => {});
+  checkCurrent();
+  // A check that couldn't reach the server runs again once the device is back
+  // online, so the gate never waits for a reload (#1941).
+  win?.addEventListener?.('online', () => {
+    if (needsRecheck) checkCurrent();
+  });
   supabase.auth.onAuthStateChange?.((event, session) => {
     if (
       event === 'SIGNED_IN'
