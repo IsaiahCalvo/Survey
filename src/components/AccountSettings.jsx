@@ -93,7 +93,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
   const [subscriptionViewTab, setSubscriptionViewTab] = useState('manage'); // 'manage' or 'usage'
   const dialogRef = useRef(null);
   // #1943: on a phone the tab strip scrolls sideways, so the chosen tab
-  // (Subscription, Company or Privacy when Settings opens on it) may sit past
+  // (Subscription or Company when Settings opens on it, or Privacy once picked) may sit past
   // the edge. Bring it into view; on desktop nothing scrolls, so this is a no-op.
   const tabStripRef = useRef(null);
   useEffect(() => {
