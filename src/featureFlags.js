@@ -47,6 +47,10 @@ export const FEATURE_FLAGS = Object.freeze({
   // 2026-11-28 (KAL-853): mark-library and review-stamps moved to rollout,
   // after #1832 made the library read and listen only while its panel or the
   // Save to library card is open, and the database held through a morning.
+  // 2026-12-02 (owner: wave 1 goes stable once Codex, Gemini and Claude pass
+  // it): one-look (gold look), share-export-one, view-strip, tool-groups-five,
+  // suite-match, page-comments-one and marker-tap-card moved to rollout after
+  // the wave 1 fixes (#1982 to #1989); their /flags rows were turned on.
   // On surveytool.app since 2026-11-09 (owner: "let's deploy it", with a
   // "Beta" tag under its tool icon).
   'smart-fill': Object.freeze({
@@ -235,12 +239,12 @@ export const FEATURE_FLAGS = Object.freeze({
   // This should be some native thing." Trackpad bounce at the page edges done
   // the way Safari and Chrome do it on a Mac (src/utils/elasticEdges.js).
   'native-bounce': Object.freeze({ label: 'Viewer: trackpad bounce at the page edges works like Safari and Chrome on a Mac (springs back the moment your fingers lift, never hits a wall)', stage: 'beta' }),
-  'view-strip': Object.freeze({ label: 'Right rail: Page fit slides out the View drawer with Fit, Pages, Scroll and the view buttons (Paper, Thin PDF lines, Page grid and more)', stage: 'beta' }),
+  'view-strip': Object.freeze({ label: 'Right rail: Page fit slides out the View drawer with Fit, Pages, Scroll and the view buttons (Paper, Thin PDF lines, Page grid and more)', stage: 'rollout' }),
   // Owner 2026-11-26: regroup the top tool bar as Drawboard PDF does (Draw,
   // Shapes, Text, Measure, Insert) instead of a 19-button Text row.
-  'tool-groups-five': Object.freeze({ label: 'Top bar: five tool groups as in Drawboard (Draw, Shapes, Text, Measure, Insert); Measure and Insert get their own rows', stage: 'beta' }),
-  'page-comments-one': Object.freeze({ label: 'Comments: one way to comment on a page. The Comments panel\'s + places a Page comment pin, and pin threads in the panel say what they are and open their card', stage: 'beta' }),
-  'share-export-one': Object.freeze({ label: 'Top bar: Share and Export are one Share button; its menu shares first, then every export', stage: 'beta' }),
+  'tool-groups-five': Object.freeze({ label: 'Top bar: five tool groups as in Drawboard (Draw, Shapes, Text, Measure, Insert); Measure and Insert get their own rows', stage: 'rollout' }),
+  'page-comments-one': Object.freeze({ label: 'Comments: one way to comment on a page. The Comments panel\'s + places a Page comment pin, and pin threads in the panel say what they are and open their card', stage: 'rollout' }),
+  'share-export-one': Object.freeze({ label: 'Top bar: Share and Export are one Share button; its menu shares first, then every export', stage: 'rollout' }),
   'paper-overlays': Object.freeze({ label: 'Viewer: Paper button (rail) lays notebook, graph, isometric, hex or music paper over every page; this sitting only', stage: 'rollout' }),
   // Drawboard Projects parity spec SS-31 / MS-30 (2026-11-10): a subject on
   // any mark, shown in the Markups list and written as the PDF's /Subj.
@@ -541,7 +545,7 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'marker-tap-card': Object.freeze({
     label: 'Marker tap card: a tapped Survey Marker shows its Category, Tag and checklist items; Expand opens the Survey panel on it',
-    stage: 'beta',
+    stage: 'rollout',
   }),
   'stamp-tool': Object.freeze({
     label: "Stamp tool: Drawboard's twelve preset stamps in a Stamp card; pick one, then click the page to drop it",
@@ -751,7 +755,7 @@ export const FEATURE_FLAGS = Object.freeze({
   // Nightly, follow docs/suite/survey-gold-flip.md.
   'one-look': Object.freeze({
     label: 'Suite look: dark grey and gold',
-    stage: 'beta',
+    stage: 'rollout',
   }),
   // Owner 2026-11-23: Survey mode gets its own tools in the pinned tools bar
   // (Rectangle / Freehand / Smart fill markers, entities, modules,
@@ -768,7 +772,7 @@ export const FEATURE_FLAGS = Object.freeze({
   // Ruler under Measure (Walkthru carries the same flag).
   'suite-match': Object.freeze({
     label: 'Match Walkthru: smaller pen menu with whole words, opacity menus for pen, highlighter and shapes, calmer View card, draw tools in order, Ruler under Measure',
-    stage: 'beta',
+    stage: 'rollout',
   }),
 });
 
