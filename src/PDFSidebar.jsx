@@ -145,6 +145,10 @@ const LEFT_RAIL_W = 48;
 // its open width once as a panel opens, and gives it back once the closing
 // slide has finished.
 const PANEL_SLIDE_MS = 200;
+// The phone hub tab fade, on the panel time (SUITE-RULES Motion, --motion-panel).
+const HUB_TAB_FADE_MS = 200;
+const HUB_STANDALONE_TABS = new Set(['spaces', 'history']);
+
 const prefersReducedMotion = () => {
   try {
     return typeof window !== 'undefined'
@@ -330,6 +334,22 @@ const PDFSidebar = React.forwardRef(({
   }
   const [isCollapsed, setIsCollapsed] = useState(() => !initialLayoutRef.current.open);
   const [activeTab, setActiveTab] = useState(() => initialLayoutRef.current.panel); // 'pages' | 'search' | 'bookmarks' | 'spaces' | 'history'
+  // Phone hub tabs (Pages / Search / Bookmarks): the new panel fades in where
+  // the old one was, as a dock switch does (data-sheet-swap), instead of
+  // swapping in one frame (owner 2026-12-02: nothing pops or gets shoved).
+  const hubPanelBodyRef = React.useRef(null);
+  const hubTabShownRef = React.useRef(activeTab);
+  React.useLayoutEffect(() => {
+    const previous = hubTabShownRef.current;
+    if (previous === activeTab) return;
+    hubTabShownRef.current = activeTab;
+    // Only a switch inside the hub's tab row: Spaces and History stand alone,
+    // and a dock switch to or from them already fades the sheet (data-sheet-swap).
+    if (HUB_STANDALONE_TABS.has(previous) || HUB_STANDALONE_TABS.has(activeTab)) return;
+    const body = hubPanelBodyRef.current;
+    if (!mobileMode || !body || typeof body.animate !== 'function' || prefersReducedMotion()) return;
+    body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: HUB_TAB_FADE_MS, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' });
+  }, [activeTab, mobileMode]);
   const [searchPanelMounted, setSearchPanelMounted] = useState(() => initialLayoutRef.current.panel === 'search');
   React.useEffect(() => {
     if (activeTab === 'search' && !searchPanelMounted) {
@@ -1210,7 +1230,7 @@ const PDFSidebar = React.forwardRef(({
           {/* Panel Content */}
           {/* The desktop panel's arrival (fade + 6px slide from the rail) is
               on the frame above, so the title and the body move together. */}
-          <div style={{
+          <div ref={hubPanelBodyRef} style={{
             flex: 1,
             overflow: 'hidden',
             display: 'flex',
