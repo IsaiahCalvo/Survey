@@ -647,9 +647,12 @@ export function setMetaValue(doc, key, value, origin = 'local') {
 // importers.
 export {
   SURVEY_MARKERS_MAP,
+  createSurveyMarkerCaptureState,
   docToSurveyMarkers,
   getSurveyMarkersMap,
   readSurveyMarkerValue,
+  recordSurveyMarkerDelivery,
+  recordSurveyMarkerObject,
   syncSurveyMarkersToDoc,
 } from '../../supabase/functions/_shared/surveyMarkerDocSync.js';
 

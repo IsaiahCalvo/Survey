@@ -56,3 +56,25 @@ export function applyReconcileSwaps(byPage, swaps) {
   return next;
 }
 
+/**
+ * Bring the screen's surveyMarkers dict up to date after a capture (#1963).
+ * Swaps in the document's merged copy only where the screen still holds the
+ * exact marker object the capture saw, so a newer local edit is never
+ * overwritten.
+ */
+export function applySurveyMarkerReconcile(surveyMarkers, swaps) {
+  if (!Array.isArray(swaps) || swaps.length === 0) return surveyMarkers;
+  let next = surveyMarkers;
+  for (const swap of swaps) {
+    if (!swap || swap.id == null) continue;
+    const id = String(swap.id);
+    const current = next?.[id];
+    if (swap.from && current !== swap.from) continue;
+    if (!swap.from && current !== undefined) continue;
+    if (next === surveyMarkers) next = { ...(surveyMarkers || {}) };
+    if (swap.to) next[id] = swap.to;
+    else delete next[id];
+  }
+  return next;
+}
+

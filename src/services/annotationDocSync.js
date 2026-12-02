@@ -66,6 +66,9 @@ import {
   docToSurveyMarkers,
   readSurveyMarkerValue,
   syncSurveyMarkersToDoc,
+  createSurveyMarkerCaptureState,
+  recordSurveyMarkerDelivery,
+  recordSurveyMarkerObject,
   repairStackedInkDuplicates,
   createViewerCaptureState,
   recordViewerDelivery,
@@ -613,6 +616,9 @@ export async function openAnnotationDoc({
     // What the viewer holds, so a capture writes only the viewer's own edits
     // (per-field sync, 2026-09-24 — see createViewerCaptureState).
     viewer: createViewerCaptureState(),
+    // What the screen last showed for Survey Markers (#1963), so a whole-marker
+    // save only writes the fields/lines/parts that changed.
+    surveyMarkerViewer: createSurveyMarkerCaptureState(),
     // Local updates made durable only by a snapshot (their WAL append failed,
     // then a gap-repair checkpoint covered them). Open peers only read the
     // WAL, so these are re-sent through it (exact bytes, same writer/seq).
@@ -7809,18 +7815,28 @@ function buildHandle(state) {
     },
 
     /** Current survey markers as { [annotationId]: marker }. */
-    getSurveyMarkers() { return docToSurveyMarkers(state.doc); },
+    getSurveyMarkers() {
+      const markers = docToSurveyMarkers(state.doc);
+      recordSurveyMarkerDelivery(state.surveyMarkerViewer, markers);
+      return markers;
+    },
 
-    /** Push the survey-marker dict into the doc (minimal per-marker diff → ops). */
+    /** Push the survey-marker dict into the doc (minimal per-field/line/part diff → ops). */
     applySurveyMarkers(markers, opts = {}) {
       assertHandleWritable(state);
-      // survey-marker-fields: one Y.Map entry per field, so concurrent edits
-      // to different fields of one marker merge (surveyMarkerDocSync.js).
-      return syncSurveyMarkersToDoc(state.doc, markers, {
+      // survey-marker-fields: one Y.Map entry per field, with checklistResponses
+      // per line/part and note per part (#1963). Only fields/lines/parts that
+      // changed against what the screen last showed are written.
+      const res = syncSurveyMarkersToDoc(state.doc, markers, {
         origin: 'local',
         fieldMaps: surveyMarkerFieldsOn(),
+        viewer: state.surveyMarkerViewer,
         ...opts,
       });
+      for (const swap of res.reconcile || []) {
+        if (swap.to) recordSurveyMarkerObject(state.surveyMarkerViewer, swap.id, swap.to);
+      }
+      return res;
     },
 
     /**
@@ -7852,20 +7868,24 @@ function buildHandle(state) {
         ),
       });
       if (state.historyQuarantineGeneration !== quarantineGeneration) {
+        const surveyMarkers = docToSurveyMarkers(state.doc);
+        recordSurveyMarkerDelivery(state.surveyMarkerViewer, surveyMarkers);
         return {
           status: 'cancelled',
           reason: 'authoritative-rollback',
           mutationId: intent.mutationId,
           historyQuarantineGeneration: state.historyQuarantineGeneration,
           byPage: docToByPage(state.doc),
-          surveyMarkers: docToSurveyMarkers(state.doc),
+          surveyMarkers,
         };
       }
       if (result.status !== 'committed' && result.status !== 'noop') return result;
       void queueEraseOutboxDrain(state);
       const byPage = docToByPage(state.doc);
+      const surveyMarkers = docToSurveyMarkers(state.doc);
       state.lastByPage = byPage;
       recordViewerDelivery(state.viewer, byPage);
+      recordSurveyMarkerDelivery(state.surveyMarkerViewer, surveyMarkers);
       return {
         ...result,
         outbox: {
@@ -7875,7 +7895,7 @@ function buildHandle(state) {
         },
         historyQuarantineGeneration: quarantineGeneration,
         byPage,
-        surveyMarkers: docToSurveyMarkers(state.doc),
+        surveyMarkers,
       };
     },
 
