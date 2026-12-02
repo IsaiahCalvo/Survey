@@ -86,6 +86,10 @@ const UnsupportedAnnotationsNotice = ({ unsupportedCounts, onDismiss }) => {
 
   const notice = (
     <div
+      // #1945 / #1946: styles.css moves it clear of an open Survey panel on
+      // desktop and hides it under an open phone sheet (it comes back when the
+      // sheet closes).
+      className="unsupported-annotations-notice"
       role={isMobile ? 'button' : undefined}
       tabIndex={isMobile ? 0 : undefined}
       aria-expanded={isMobile ? isExpanded : undefined}
@@ -115,7 +119,7 @@ const UnsupportedAnnotationsNotice = ({ unsupportedCounts, onDismiss }) => {
         gap: isMobile ? 9 : 12,
         opacity: isExiting ? 0 : 1,
         transform: isExiting ? 'translateY(10px)' : 'translateY(0)',
-        transition: 'opacity 0.3s ease, transform 0.3s ease',
+        transition: 'opacity 0.3s ease, transform 0.3s ease, translate var(--motion-panel, 200ms) cubic-bezier(0.33, 1, 0.68, 1)',
         cursor: isMobile ? 'pointer' : 'default',
         fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif',
       }}
