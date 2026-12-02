@@ -93,6 +93,32 @@
   align-items: center;
   gap: 8px;
   background: transparent;
+  position: relative;
+}
+
+/* "< Categories" and the template title crossfade on --motion-state (owner
+   2026-12-02: nothing swaps in one frame). The one leaving is kept a moment
+   by MotionPresence, lifted out of the line at the line's own start so the
+   one arriving takes its place without a shove; the title box gives up its
+   own positioning while its button leaves, so that start is the line's. */
+.mobile-survey-sheet .mobile-survey-head [data-motion-state="closing"] {
+  position: absolute;
+  top: 0;
+  left: 16px;
+}
+
+.mobile-survey-sheet .mobile-survey-head-title:has(> [data-motion-state="closing"]) {
+  position: static;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-survey-sheet .mobile-survey-back,
+  .mobile-survey-sheet .mobile-survey-template-button {
+    animation: sv-fade-in var(--motion-state, 150ms) var(--ease-out);
+  }
+  .mobile-survey-sheet .mobile-survey-head [data-motion-state="closing"] {
+    animation: sv-fade-out var(--motion-dialog-exit, 120ms) var(--ease-in) forwards;
+  }
 }
 
 .mobile-survey-sheet .mobile-survey-head-title {
@@ -1155,7 +1181,7 @@
 .mobile-survey-sheet .mobile-survey-marker-body {
   height: 0;
   overflow: hidden;
-  transition: height 220ms var(--ease-out);
+  transition: height var(--motion-collapse, 300ms) var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {

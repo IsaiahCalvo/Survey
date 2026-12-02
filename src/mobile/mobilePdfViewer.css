@@ -1734,6 +1734,50 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   flex: 0 0 auto;
 }
 
+/* The strip glides (owner 2026-12-02, SUITE-RULES Motion: a second toolbar
+   row is --motion-panel). MobileStripPresence.jsx marks a strip that has just
+   appeared, and keeps the strip that just went as an inert ghost: it slides
+   down from under the header (the header stacks above the work area) and back
+   up, and a tool change crossfades the old strip out over the new one. The
+   slide is a px `translate` so measureStripRect (viewerTopOverlay.js) can take
+   it back out: the room above the page is the strip's resting height at once.
+   The two boxes it adds take no space (display: contents). */
+.mobile-pdf-properties-host,
+.mobile-pdf-properties-ghosts {
+  display: contents;
+}
+
+.mobile-pdf-properties[data-strip-ghost],
+.mobile-pdf-properties[data-strip-ghost] * {
+  pointer-events: none !important;
+}
+
+@keyframes mobile-strip-in {
+  from { opacity: 0; translate: 0 -44px; }
+}
+@keyframes mobile-strip-out {
+  to { opacity: 0; translate: 0 -44px; }
+}
+@keyframes mobile-strip-swap-out {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-pdf-properties[data-strip-motion="enter"] {
+    animation: mobile-strip-in var(--motion-panel, 200ms) var(--ease-out);
+  }
+  .mobile-pdf-properties[data-strip-ghost="exit"] {
+    animation: mobile-strip-out var(--motion-panel, 200ms) var(--ease-out) forwards;
+  }
+  .mobile-pdf-properties[data-strip-ghost="swap"] {
+    animation: mobile-strip-swap-out var(--motion-state, 150ms) var(--ease-out) forwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-pdf-properties[data-strip-ghost] { display: none; }
+}
+
 /* The phone's other top bar - the text-selection action bar, which PDFViewer
    portals into #chrome-sub-toolbar-host (shown on the phone only for text
    select / text markup) - spans edge to edge too, over the tool strip it sits
@@ -4777,7 +4821,10 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   transform: translateX(-50%);
   max-width: calc(100vw - 44px - 24px);
   z-index: 1;
-  transition: top 140ms ease-out;
+  /* Drops below a tool strip with a `translate`, on the strip's own glide
+     (--motion-panel, owner 2026-12-02: nothing jumps; animate transform only). */
+  translate: 0 0;
+  transition: translate var(--motion-panel, 200ms) var(--ease-out);
   /* One chip on this line now (the Survey chip that joined it on 2026-10-07
      left again the same day: the survey strip names Survey itself). */
   display: flex;
@@ -4790,7 +4837,7 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 }
 
 html:has([data-mobile-tool-properties]) .mobile-pdf-header__space {
-  top: calc(100% + 36px + 8px);
+  translate: 0 var(--mobile-strip-band-h, 36px);
 }
 
 .mobile-pdf-header__space .active-space-chip {

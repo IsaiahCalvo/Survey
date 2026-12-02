@@ -10,6 +10,8 @@
 // Accurate rename candidate: SurveyRail.jsx.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { MOTION_MS } from './utils/motion.js';
+import MotionPresence from './components/MotionPresence.jsx';
 import { revealInOwnScroller } from './utils/revealInOwnScroller.js';
 import { createPortal, flushSync } from 'react-dom';
 import Icon from './Icons';
@@ -394,11 +396,18 @@ const SurveyMarkerReviewIndicator = ({
 // mid-way, leaving a blank band under the clipped content.) While it closes
 // it keeps showing what it showed last (the parent stops building the block
 // for a closed marker), then unmounts. Reduced motion: no slide.
-const MOBILE_MARKER_SLIDE_MS = 220;
-const MobileSurveyMarkerCollapse = ({ open, children }) => {
+// Owner 2026-12-02 ("nothing should get pushed or shoved abruptly"): the same
+// fold opens a category's marker list (phone and desktop) and a desktop
+// marker's checklist, on --motion-collapse. `className` names the block's
+// own CSS (the height transition lives there); `instant` folds with no slide,
+// for the desktop's collapse-before-drag, which must be short at once.
+const MOBILE_MARKER_SLIDE_MS = MOTION_MS.collapse;
+const MobileSurveyMarkerCollapse = ({ open, children, className = 'mobile-survey-marker-body', instant = false }) => {
   const [mounted, setMounted] = useState(open);
   const lastChildrenRef = useRef(children);
   const ref = useRef(null);
+  const instantRef = useRef(instant);
+  instantRef.current = instant;
   // Mounted already open (the sheet reopening on an open marker): no slide.
   const skipFirstRef = useRef(open);
   if (open && children) lastChildrenRef.current = children;
@@ -413,7 +422,7 @@ const MobileSurveyMarkerCollapse = ({ open, children }) => {
     el.inert = !open;
     const reduce = typeof window !== 'undefined'
       && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (skipFirstRef.current || reduce) {
+    if (skipFirstRef.current || reduce || instantRef.current) {
       skipFirstRef.current = false;
       if (open) {
         el.style.height = 'auto';
@@ -456,7 +465,7 @@ const MobileSurveyMarkerCollapse = ({ open, children }) => {
   return (
     <div
       ref={ref}
-      className="mobile-survey-marker-body"
+      className={className}
       aria-hidden={open ? undefined : 'true'}
     >
       {open ? children : lastChildrenRef.current}
@@ -2655,17 +2664,22 @@ const SurveySpacesRail = ({
                     {/* Phone, Full screen (owner 2026-10-01): the way back. Closes
                         everything in the accordion, which also returns the sheet
                         to Standard height. */}
-                    {mobileMode && mobileAccordionOpen && (
-                      <button
-                        type="button"
-                        className="mobile-survey-back"
-                        aria-label="Back to categories"
-                        onClick={collapseMobileAccordion}
-                      >
-                        <Icon name="chevronLeft" size={20} color="currentColor" />
-                        <span>Categories</span>
-                      </button>
-                    )}
+                    {/* The two titles crossfade (owner 2026-12-02): the one
+                        leaving stays a moment, out of the flow, and fades
+                        (MotionPresence); the one arriving fades in. */}
+                    <MotionPresence open={Boolean(mobileMode && mobileAccordionOpen)}>
+                      {mobileMode && mobileAccordionOpen ? (
+                        <button
+                          type="button"
+                          className="mobile-survey-back"
+                          aria-label="Back to categories"
+                          onClick={collapseMobileAccordion}
+                        >
+                          <Icon name="chevronLeft" size={20} color="currentColor" />
+                          <span>Categories</span>
+                        </button>
+                      ) : null}
+                    </MotionPresence>
                     <div
                       ref={mobileMode ? undefined : templateSelectorRef}
                       className={mobileMode ? 'mobile-survey-head-title' : undefined}
@@ -2675,7 +2689,8 @@ const SurveySpacesRail = ({
                       style={{ flex: mobileMode ? 1 : '0 1 auto', minWidth: 0 }}
                     >
                       {mobileMode ? (
-                        !mobileAccordionOpen && (
+                        <MotionPresence open={!mobileAccordionOpen}>
+                        {!mobileAccordionOpen ? (
                           <button
                             type="button"
                             ref={templateTitleButtonRef}
@@ -2694,7 +2709,8 @@ const SurveySpacesRail = ({
                             <span>{selectedTemplate.name || 'Survey'}</span>
                             <Icon name="chevronDown" size={14} color="currentColor" />
                           </button>
-                        )
+                        ) : null}
+                        </MotionPresence>
                       ) : (
                         <h2 className="survey-rail__title">
                           <button
@@ -3736,6 +3752,10 @@ const SurveySpacesRail = ({
                                       {mobileMode && isExpanded && surveyMarkerCount === 0 && (
                                         <div className="mobile-survey-item-empty">No Survey Markers yet</div>
                                       )}
+                                      <MobileSurveyMarkerCollapse
+                                        open={Boolean(isExpanded && surveyMarkerCount > 0)}
+                                        className={mobileMode ? 'mobile-survey-marker-body' : 'survey-rail__fold'}
+                                      >
                                       {isExpanded && surveyMarkerCount > 0 && (
                                         <div className={mobileMode ? 'mobile-survey-item-list' : 'survey-rail__marker-list'}>
                                           {/* UX (mobile demo parity): the inline item Select /
@@ -4148,6 +4168,17 @@ const SurveySpacesRail = ({
                                                   );
                                                 })()}
 
+                                                {/* The open marker's detail folds open and shut
+                                                    (owner 2026-12-02), and at once when it is
+                                                    folded to be dragged. */}
+                                                {!mobileMode && (
+                                                <MobileSurveyMarkerCollapse
+                                                  open={Boolean(isSurveyMarkerExpanded)}
+                                                  className="survey-rail__fold"
+                                                  instant={surveyMarkerDragRestoreRef.current?.annotationId === annotationId}
+                                                >
+                                                {isSurveyMarkerExpanded ? (
+                                                <>
                                                 {/* Expanded checklist items — active items only.
                                                     KAL-44: archived items are rendered separately
                                                     below so new markers don't see them as active
@@ -4317,6 +4348,10 @@ const SurveySpacesRail = ({
                                                 {!mobileMode && isSurveyMarkerExpanded && renderSurveyMarkerTracking(annotationId, 'desktop')}
                                                 {!mobileMode && isSurveyMarkerExpanded && renderSurveyMarkerPlace(annotationId, 'desktop')}
                                                 {!mobileMode && isSurveyMarkerExpanded && renderSurveyMarkerNotes(annotationId, 'desktop')}
+                                                </>
+                                                ) : null}
+                                                </MobileSurveyMarkerCollapse>
+                                                )}
                                               </div>
                                               </SwipeActionsRow>
                                                   );
@@ -4328,6 +4363,7 @@ const SurveySpacesRail = ({
                                         </div>
                                       )
                                       }
+                                      </MobileSurveyMarkerCollapse>
                                     </div>
                                         );
                                       }}
