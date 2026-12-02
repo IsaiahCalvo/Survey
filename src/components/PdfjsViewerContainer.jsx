@@ -24,7 +24,7 @@
  * method or callback (PDFViewer assumes the handle never throws).
  */
 import { stepMountWindow } from '../utils/mountWindowStep.js';
-import { isLayoutMotionQuiet, LAYOUT_MOTION_EVENT } from '../utils/viewerMotion.js';
+import { holdViewersForLayoutMotion, isLayoutMotionQuiet, LAYOUT_MOTION_EVENT } from '../utils/viewerMotion.js';
 import { registerAgentViewer } from '../agent/webmcp';
 import '../styles/pageReveal.css';
 import {
@@ -93,7 +93,7 @@ import { getViewportScrollbarAxis } from '../utils/pdfViewportScrollbar';
 import { computeDetailTileBox, resolveDetailTileStyle } from '../utils/pdfDetailTileGeometry.js';
 import { LIVE_ZOOM_EVENT } from '../utils/liveZoomEvents.js';
 import { createZoomGlide, retargetZoomGlide, stepZoomGlide } from '../utils/zoomGlide.js';
-import { startPageGlide } from '../utils/pageScrollGlide.js';
+import { PAGE_GLIDE_MS, startPageGlide } from '../utils/pageScrollGlide.js';
 import { FLY_SCROLL_MS, flyDurationMs, flyPanAt, isPointInBand } from '../utils/viewerFlyTo.js';
 import { isLiveFormWidgetTarget } from '../utils/formWidgetPointerTargets.js';
 import { isSelectionGrabPress } from '../hooks/useSelectionGrabHandoff.js';
@@ -2914,6 +2914,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       const target = bandCentreTarget();
       if (target == null || Math.abs(target - el.scrollLeft) < 0.5) return;
       cancelCentreGlide();
+      // This glide is the tail of a panel's motion and can outlast the
+      // panel's own hold (the one-look-off fit runs later): the page moved,
+      // nobody scrolled it, so its scroll bars stay hidden to the end.
+      holdViewersForLayoutMotion(PAGE_GLIDE_MS + 50);
       let glide = null;
       // The side room is held while it glides (the scroll handler would
       // otherwise shrink it under the glide) and settled once it ends.

@@ -110,7 +110,7 @@ const HistoryButton = ({ isActive, onClick, round = false }) => {
       /* The circle is a child, not the button's own background, so the app's
          glyph-only press rule shrinks the whole circle instead of wiping its
          fill; filled and edged like the sync pill beside it. */
-      <span style={{
+      <span className="history-round-plate" style={{
         width: '24px',
         height: '24px',
         boxSizing: 'border-box',
@@ -1467,6 +1467,23 @@ const PDFSidebar = React.forwardRef(({
           rail and the panel (owner 2026-09-23 layout: faces on the left, sync
           in the middle, History on the right), under a full-width hairline.
           Closed, it is the rail's vertical stack above. */}
+      {/* Closing: the band leaves with the panel instead of in one frame. An
+          empty copy lies over the panel's foot (negative margin: no room
+          taken, so the rail's own stack is already at its resting place) and
+          RailFootFlip sizes it and pulls it back to the rail's edge as the
+          panel slides under the rail; sync, History and the faces glide out of
+          it into the rail. */}
+      {showFooter && isCollapsed && !mobileMode && panelLeaving && (
+        <div data-presence-footer="leaving" aria-hidden="true" inert style={{
+          display: 'none',
+          flex: '0 0 auto',
+          pointerEvents: 'none',
+          borderTop: '1px solid var(--border)',
+          background: 'var(--panel-bg)',
+          position: 'relative',
+          zIndex: 1,
+        }} />
+      )}
       {showFooter && !isCollapsed && (
         <div data-chrome-rail="true" data-presence-footer="expanded" style={{
           flex: '0 0 auto',

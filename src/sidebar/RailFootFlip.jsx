@@ -35,10 +35,19 @@ export default class RailFootFlip extends Component {
   getSnapshotBeforeUpdate(prevProps) {
     if (prevProps.watch === this.props.watch || !this.props.enabled) return null;
     if (prefersReducedMotion()) return null;
-    return measureRailFlipBoxes(this.props.rootRef?.current);
+    const root = this.props.rootRef?.current;
+    const boxes = measureRailFlipBoxes(root);
+    // The open band's box, for the copy that carries it away on a close.
+    const band = root?.querySelector?.('[data-presence-footer="expanded"]');
+    if (band) boxes.bandRect = band.getBoundingClientRect();
+    return boxes;
   }
 
   componentDidUpdate(_prevProps, _prevState, before) {
+    if (!before && this.leavingBand) {
+      if (this.props.watch) this.drawLeavingBand(this.props.rootRef?.current);
+      else this.leavingBand = null;
+    }
     if (!before || before.size === 0) return;
     const root = this.props.rootRef?.current;
     if (!root?.querySelectorAll) return;
@@ -68,6 +77,35 @@ export default class RailFootFlip extends Component {
         ], { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE, id: FLIP_ID });
       }
     }
+    // Closing: the band went in this commit. An empty copy of it
+    // (PDFSidebar, data-presence-footer="leaving") lies where it was, over
+    // the panel's foot only, so the leaving panel never grows taller in one
+    // frame; it shrinks back to the rail's edge with the panel's slide, and
+    // the panel drops it once the slide ends. The copy mounts in the commit
+    // right after this one (PDFSidebar sets panelLeaving in a layout effect,
+    // still before the frame is painted), so the band's box waits for it.
+    this.leavingBand = this.props.watch && before.bandRect ? before.bandRect : null;
+    this.drawLeavingBand(root);
+  }
+
+  drawLeavingBand(root) {
+    const rect = this.leavingBand;
+    const leaving = rect && root?.querySelector?.('[data-presence-footer="leaving"]');
+    if (!leaving) return;
+    this.leavingBand = null;
+    const railW = this.props.railWidth || 48;
+    const { width: w, height: h } = rect;
+    if (!(w > railW && h > 0) || typeof leaving.animate !== 'function') return;
+    Object.assign(leaving.style, {
+      display: 'block',
+      boxSizing: 'border-box',
+      height: `${h}px`,
+      marginTop: `${-h}px`,
+    });
+    leaving.animate([
+      { clipPath: `inset(0px 0px 0px ${railW}px)` },
+      { clipPath: `inset(0px ${Math.round(w - railW)}px 0px ${railW}px)` },
+    ], { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE, id: FLIP_ID, fill: 'forwards' });
   }
 
   render() {
