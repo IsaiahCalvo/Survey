@@ -373,6 +373,17 @@
   text-overflow: clip;
 }
 
+/* The calm card on the phone (wave 1 recheck): it keeps the phone card's
+   width (8px in from each side, at most 400px) instead of 320px, and its
+   view buttons, six with Snapping, sit in two even rows of three. */
+.view-drawer[data-calm='true'][data-phone='true'] {
+  width: auto;
+}
+
+.view-drawer[data-calm='true'][data-phone='true'] .view-drawer__toggles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 @media (pointer: coarse) {
   .view-drawer[data-calm='true'] .view-drawer__toggle { height: 52px; }
 }

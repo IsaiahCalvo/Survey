@@ -28279,16 +28279,17 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (group === 'insert') {
       setToolRowHold(null);
       setActiveCategoryDropdown('insert');
-      const shown = [
+      // A Commenter can only leave Page comments: nothing else is armed.
+      const shown = canRestoreFromHistory ? [
         noteToolEnabled && 'sticky-note',
         pinsDocOn && 'pin',
         linkToolOn && 'hyperlink',
         snapshotToolEnabled && 'snapshot',
-      ].filter(Boolean);
+      ].filter(Boolean) : [pinsDocOn && 'pin'].filter(Boolean);
       const tool = shown.includes(lastInsertTool) ? lastInsertTool : shown[0];
       if (tool) setActiveTool(tool);
     }
-  }, [lastMeasureKind, lastInsertTool, noteToolEnabled, pinsDocOn, linkToolOn, snapshotToolEnabled, suiteMatchOn]);
+  }, [lastMeasureKind, lastInsertTool, noteToolEnabled, pinsDocOn, linkToolOn, snapshotToolEnabled, suiteMatchOn, canRestoreFromHistory]);
 
   // Nightly 'page-comments-one': the Comments panel's + arms the Page comment
   // tool here (a Comment pin), so a page comment always has a spot, as in

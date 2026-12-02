@@ -4158,6 +4158,7 @@ export default function App({ devPreviewReturnTab = null }) {
             // same View card as the desktop rail's Page fit.
             viewCard={viewStripEnabled && bottomToolbarApi ? () => buildRailFooterParts(bottomToolbarApi).viewCardBody({ withSnapping: true }) : null}
             viewCardCalm={viewCardCalm}
+            canShare={Boolean(activeShareDocId && user?.id && !user.is_anonymous)}
           />
         ) : (
         <div
@@ -4722,13 +4723,15 @@ export default function App({ devPreviewReturnTab = null }) {
                   <button
                     type="button"
                     onClick={() => {
-                      if (toolsViewOnly) return;
+                      // A Commenter opens Insert for Page comment (wave 1
+                      // recheck: it moved here from Text with five groups).
+                      if (textViewOnly) return;
                       leaveAreasMode();
                       if (toolBarGroup === 'insert' && bottomToolbarApi.activeCategoryDropdown === 'insert') return;
                       bottomToolbarApi.armToolGroup?.('insert');
                     }}
-                    {...chromeTip(toolsViewOnly ? 'View only' : 'Insert', 'below')}
-                    aria-disabled={toolsViewOnly || undefined}
+                    {...chromeTip(textViewOnly ? 'View only' : 'Insert', 'below')}
+                    aria-disabled={textViewOnly || undefined}
                     className={`btn chrome-control ${toolGroupPressed('insert') ? 'btn-active' : 'btn-default'}`}
                     aria-pressed={toolGroupPressed('insert')}
                     data-tool-group="true"
