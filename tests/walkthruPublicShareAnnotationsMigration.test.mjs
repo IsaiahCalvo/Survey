@@ -36,12 +36,17 @@ test('Walkthru #574 companion migration text satisfies schema guard, transaction
   assert.doesNotMatch(sqlText, /\bregexp_replace\b/i, 'migration must not regex-patch function SQL');
   assert.doesNotMatch(sqlText, /\bpg_get_functiondef\b/i, 'migration must write the function out in full');
 
-  // Guard skips cleanly when schema walkthru is absent.
+  // Guard skips cleanly when schema walkthru is absent, and skips as a true
+  // no-op when walkthru.get_public_share_walkthrough(text) already returns annotations jsonb.
   assert.match(sqlText, /to_regnamespace\('walkthru'\)\s+is\s+null/i);
   assert.match(sqlText, /to_regclass\('walkthru\.walkthroughs'\)\s+is\s+null/i);
   assert.match(sqlText, /to_regclass\('walkthru\.share_links'\)\s+is\s+null/i);
   assert.match(sqlText, /to_regclass\('walkthru\.annotations'\)\s+is\s+null/i);
   assert.match(sqlText, /to_regclass\('walkthru\.floors'\)\s+is\s+null/i);
+  assert.match(
+    sqlText,
+    /position\('annotations jsonb' in pg_catalog\.pg_get_function_result\(v_oid\)\)\s*>\s*0/i,
+  );
 
   // One transaction wrapping DROP FUNCTION then CREATE FUNCTION then REVOKE/GRANT.
   const beginIdx = sqlText.search(/^\s*begin\s*;/im);
@@ -336,18 +341,40 @@ test(
       $$;
     `);
 
-    // 3. Apply the migration TWICE to prove DROP+CREATE upgrade and idempotency.
-    sql(sqlText);
-    sql(sqlText);
-
-    // 4. Verify SECURITY DEFINER and search_path = ''.
-    const meta = JSON.parse(sql(`
-      SELECT json_build_object('prosecdef', p.prosecdef, 'proconfig', p.proconfig)
-      FROM pg_proc p
-      JOIN pg_namespace n ON n.oid = p.pronamespace
-      WHERE n.nspname = 'walkthru' AND p.proname = 'get_public_share_walkthrough';
+    // 3. Apply the migration TWICE: first run upgrades from 11-column stub,
+    //    second run is a true no-op that preserves the function OID and definition.
+    const inspectFn = () => JSON.parse(sql(`
+      SELECT json_build_object(
+        'oid', p.oid::text,
+        'prosecdef', p.prosecdef,
+        'proconfig', p.proconfig,
+        'result_type', pg_catalog.pg_get_function_result(p.oid),
+        'definition', pg_catalog.pg_get_functiondef(p.oid)
+      )
+      FROM pg_catalog.pg_proc p
+      JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+      WHERE n.nspname = 'walkthru'
+        AND p.proname = 'get_public_share_walkthrough'
+        AND pg_catalog.oidvectortypes(p.proargtypes) = 'text';
     `));
-    assert.deepEqual(meta, { prosecdef: true, proconfig: ['search_path=""'] });
+
+    const beforeUpgrade = inspectFn();
+    assert.ok(!beforeUpgrade.result_type.includes('annotations jsonb'));
+
+    sql(sqlText);
+    const afterFirst = inspectFn();
+    assert.notEqual(afterFirst.oid, beforeUpgrade.oid, 'first run must replace the pre-#574 stub');
+    assert.equal(afterFirst.prosecdef, true);
+    assert.deepEqual(afterFirst.proconfig, ['search_path=""']);
+    assert.match(afterFirst.result_type, /\bannotations jsonb\b/);
+
+    sql(sqlText);
+    const afterSecond = inspectFn();
+    assert.equal(afterSecond.oid, afterFirst.oid, 'second run must be a true no-op leaving OID unchanged');
+    assert.equal(afterSecond.definition, afterFirst.definition);
+    assert.equal(afterSecond.result_type, afterFirst.result_type);
+    assert.equal(afterSecond.prosecdef, true);
+    assert.deepEqual(afterSecond.proconfig, ['search_path=""']);
 
     // 5. Seed walkthroughs, floors, share link, and annotations.
     const layers = JSON.stringify({

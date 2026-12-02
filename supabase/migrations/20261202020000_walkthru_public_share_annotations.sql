@@ -15,10 +15,14 @@
 --
 -- Production has schema `walkthru` (KAL-579), but this repo's migrations do
 -- not create it, so a database without schema `walkthru` skips this file
--- cleanly instead of failing. Safe to run twice.
+-- cleanly instead of failing. Guarded by `pg_get_function_result` so a second
+-- run is a true no-op that leaves the function's OID, definition, and grants
+-- unchanged.
 begin;
 
 do $walkthru_public_share_annotations$
+declare
+  v_oid oid;
 begin
   if to_regnamespace('walkthru') is null
      or to_regclass('walkthru.walkthroughs') is null
@@ -26,6 +30,19 @@ begin
      or to_regclass('walkthru.annotations') is null
      or to_regclass('walkthru.floors') is null then
     raise notice 'Walkthru #574 public share annotations skipped: schema walkthru is not in this database';
+    return;
+  end if;
+
+  select p.oid
+    into v_oid
+  from pg_catalog.pg_proc p
+  join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'walkthru'
+    and p.proname = 'get_public_share_walkthrough'
+    and pg_catalog.oidvectortypes(p.proargtypes) = 'text';
+
+  if v_oid is not null
+     and position('annotations jsonb' in pg_catalog.pg_get_function_result(v_oid)) > 0 then
     return;
   end if;
 
