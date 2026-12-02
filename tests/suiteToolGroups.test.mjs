@@ -15,8 +15,8 @@ const DESKTOP_DRAW = [
   { id: 'ruler', toggle: true },
 ];
 
-test('suite-match is a stable (rollout) flag', () => {
-  assert.equal(FEATURE_FLAGS['suite-match']?.stage, 'rollout');
+test('suite-match is a Nightly flag', () => {
+  assert.equal(FEATURE_FLAGS['suite-match']?.stage, 'beta');
 });
 
 test('flag off: the Draw row comes back exactly as given (same array)', () => {
