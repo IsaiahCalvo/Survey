@@ -54,7 +54,7 @@ import {
   takePriorityJob,
 } from './pagesPanelThumbnailCache.js';
 import { formatPlaceLabel } from '../suite/walkthruHandoff.js';
-import { endsClickedPageHold, holdsClickedPick, stillCoasting, WHEEL_COAST_GAP_MS } from './clickedPageHold.js';
+import { endsClickedPageHold, holdsClickedPick, shownCurrentKey, stillCoasting, WHEEL_COAST_GAP_MS } from './clickedPageHold.js';
 import PageMarksOverlay from './PageMarksOverlay.jsx';
 
 const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Ubuntu, "Noto Sans", Arial, sans-serif';
@@ -1107,6 +1107,10 @@ const PagesPanel = ({
   // A clicked thumbnail stays the pick, and the Shift-click anchor, until the
   // user moves the view themselves (clickedPageHold.js, #1641).
   const clickedPickRef = useRef(null);
+  // The phone marks the current page, not a selection, so it needs the held
+  // page as state to keep the mark on it (#1913).
+  const [heldKey, setHeldKey] = useState(null);
+  const phoneCurrentKey = shownCurrentKey(heldKey, currentKey, (key) => pageByCardKey.has(key));
   const panelRootRef = useRef(null);
   const lastWheelAtRef = useRef(0);
   useEffect(() => {
@@ -1142,7 +1146,10 @@ const PagesPanel = ({
         lastWheelAtRef.current = now;
         if (clicked) clicked.lastWheelAt = now;
       }
-      if (clicked && endsClickedPageHold(event, panelRootRef.current, { coasting })) clickedPickRef.current = null;
+      if (clicked && endsClickedPageHold(event, panelRootRef.current, { coasting })) {
+        clickedPickRef.current = null;
+        setHeldKey(null);
+      }
     };
     const opts = { capture: true, passive: true };
     window.addEventListener('wheel', endHold, opts);
@@ -1229,6 +1236,7 @@ const PagesPanel = ({
       const lastWheelAt = lastWheelAtRef.current;
       Object.assign(clickedPickRef.current, { lastWheelAt, coasting: Date.now() - lastWheelAt < WHEEL_COAST_GAP_MS });
     }
+    setHeldKey(key || null);
     setSelection({ keys: key ? [key] : [], anchor: key || null });
     setSelectedPage(pageNumber);
     if (onNavigateToPage) {
@@ -1663,6 +1671,7 @@ const PagesPanel = ({
         {visiblePages.map((pageNumber, slotIndex) => {
           const cardKey = cardKeys[pageNumber];
           const isCurrent = pageNumber === selectedPage;
+          const isShownCurrent = mobileMode ? cardKey === phoneCurrentKey : isCurrent;
           // Selected: a ticked page in the phone's Select mode; on desktop the
           // selection (one page = the current page).
           const isPicked = selectMode
@@ -1708,7 +1717,7 @@ const PagesPanel = ({
                 if (event.button === 0) event.preventDefault();
               }}
               className={mobileMode
-                ? `mobile-page-card${isCurrent && !selectMode ? ' is-active' : ''}${selectMode && isPicked ? ' is-selected' : ''}`
+                ? `mobile-page-card${isShownCurrent && !selectMode ? ' is-active' : ''}${selectMode && isPicked ? ' is-selected' : ''}`
                 : `pages-panel-card${isCurrent ? ' is-active' : ''}${isPicked ? ' is-selected' : ''}${menuOpen ? ' is-menu-open' : ''}`}
               ref={el => { thumbnailRefs.current[pageNumber] = el; setNodeRef(el); }}
               data-page-number={pageNumber}
