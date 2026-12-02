@@ -330,6 +330,17 @@ html:has(.mobile-pdf-sheet:not(.is-collapsed)) .selection-quick-bar {
    this bar's 5700: the bar floated over the sheet and a tap meant for the
    sheet hit Delete (deep test 2026-11-10). Hide it while a sheet is open; it
    comes back when the sheet closes. */
+/* #1989: the marker tap card on the phone: the Category and Tag, and one
+   "+N" button for the checklist, at finger height. */
+.selection-quick-bar[data-phone='true'] .selection-quick-bar__marker-what {
+  max-width: 150px;
+}
+.selection-quick-bar[data-phone='true'] .selection-quick-bar__marker-line {
+  height: 34px;
+  min-width: 40px;
+  justify-content: center;
+}
+
 body:has(.mobile-pdf-sheet:not(.is-collapsed)) .selection-quick-bar[data-phone='true'] {
   visibility: hidden;
   pointer-events: none;

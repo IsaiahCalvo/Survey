@@ -94,10 +94,12 @@ test('desktop and phone are wired to the helpers behind the flag (source)', () =
   assert.doesNotMatch(switchBlock, /\btitle=/);
 
   const phone = read('src/mobile/MobilePdfViewerChrome.jsx');
-  assert.match(phone, /const railToolGroups = useMemo\(\(\) => arrangeToolGroups\(TOOL_GROUPS, \{ suiteMatch: suiteMatchOn \}\), \[suiteMatchOn\]\);/);
+  // #1986: with Nightly 'tool-groups-five' the phone starts from the five
+  // groups (mobileFiveGroups.js) and the Ruler goes to Measure.
+  assert.match(phone, /const railToolGroups = useMemo\(\(\) => arrangeToolGroups\(railGroupsBase, \{ suiteMatch: suiteMatchOn, measureGroup: toolGroupsFiveOn \}\), \[railGroupsBase, suiteMatchOn, toolGroupsFiveOn\]\);/);
   assert.match(phone, /\(railToolGroups\[openCategory\]\?\.tools \|\| \[\]\)/);
   // The Ruler in the Shapes strip takes the switch branch, not a shape pick.
-  assert.match(phone, /openCategory === 'shape' && !tool\.toggle \? \(/);
+  assert.match(phone, /\(openCategory === 'shape' \|\| openCategory === 'measure'\) && !tool\.toggle \? \(/);
 });
 
 test('tool ids are unchanged, so shortcuts and pinned tools still find them', () => {

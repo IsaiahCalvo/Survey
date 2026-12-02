@@ -3396,6 +3396,679 @@ export default function App({ devPreviewReturnTab = null }) {
     />
   ), { canCompact: !pill.mixed, label: OPACITY_LABELS[pill.kind] });
 
+  // The right rail footer's parts (zoom, pages, fit, the view buttons and
+  // the View card body), built from the viewer's toolbar API. #1985: the
+  // phone header builds the same View card from these, so the phone and the
+  // desktop share one card.
+  const buildRailFooterParts = (api) => {
+    const atFirstPage = api.pageNum <= 1;
+    const atLastPage = api.pageNum >= api.numPages;
+    const fitMode = api.zoomMode;
+    // Fall back to fit-page icon when mode is MANUAL or unknown.
+    const fitIconMode = (fitMode === ZOOM_MODES.FIT_WIDTH || fitMode === ZOOM_MODES.FIT_HEIGHT) ? fitMode : ZOOM_MODES.FIT_PAGE;
+    // Shared icon-button chassis.
+    // UX 2026-09-16 (desktop sweep): the BOX is part of the chassis now,
+    // at the shared rail size (--rail-control / RAIL_CONTROL). Variants
+    // used to spread their own width/height on top, which is how one
+    // footer ended up with 28px zoom buttons beside 24px page steppers
+    // beside a 36x28 Fit cell. Intended UX: one control box and one
+    // glyph size for the whole rail footer, the way the Pages tabs above
+    // it are one box and one glyph. Reference behaviour matched:
+    // Drawboard PDF, whose status bar holds one button size end to end.
+    // Only the Fit button, which hangs a caret beside its glyph, takes a
+    // wider box (RAIL_SPLIT_CONTROL_W) — the same exception the top
+    // bar's Select split button takes.
+    const footerBtn = (disabled = false) => ({
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      width: `${RAIL_CONTROL}px`,
+      height: `${RAIL_CONTROL}px`,
+      padding: 0,
+      background: 'transparent',
+      border: 'none',
+      // UX 2026-09-22 (desktop critic round): the house radius is 6
+      // and a rail button is not an exception. This footer ran 4 here,
+      // 3 on its two number fields and 2 on Fit — four corners in one
+      // 48px column, against 6 everywhere else in the chrome.
+      // Colour: a resting chrome icon is --text-2, the same grey the
+      // top bar's tool glyphs and the left rail's tabs now draw.
+      borderRadius: 'var(--chrome-radius)',
+      color: disabled ? 'var(--text-disabled)' : 'var(--text-2)',
+      cursor: disabled ? 'not-allowed' : 'pointer'
+    });
+    // Footer lock (owner 2026-10-02): the zoom and page values and
+    // their edit fields share one box style, so opening a field puts
+    // it exactly where the value was. The zoom reads 11px in the
+    // open panel's row (the rail's smallest text) and 10px in the
+    // collapsed 48px stack. The page box is as wide as this
+    // document's page count ("120" -> 3 digits) for as long as the
+    // document is open, so paging 9 -> 10 -> 100 moves nothing.
+    const footerFieldBoxStyle = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxSizing: 'content-box', height: 'var(--chrome-field-h)', padding: '0 2px', borderRadius: 'var(--chrome-radius)', lineHeight: 1, fontSize: '10px', fontVariantNumeric: 'tabular-nums' };
+    const pageSlotWidest = '0'.repeat(String(Math.max(1, Number(api.numPages) || 0)).length);
+    // Editable zoom % — Walkthru-style: plain "100%" by default,
+    // click swaps to an input (it only mounts while editing so the
+    // resting layout stays a single centered value). The handlers
+    // clamp to 1-4000, the PDF engine's actual zoom range.
+    const zoomValue = isEditingRailZoom ? (
+      <>
+      <span style={{ ...footerFieldBoxStyle, fontFamily: FONT_FAMILY, fontWeight: '500' }}>
+      <FooterSlot widest={FOOTER_ZOOM_WIDEST} field={(
+      <input
+        ref={api.zoomInputRef}
+        type="text"
+        autoFocus
+        /* UX 2026-09-23 (owner: right rail audit): the value you
+           clicked is selected, so typing REPLACES it (the phone page
+           field already did this). With the caret parked at the end,
+           clicking "101%" and typing 150 gave 101150 -> 4000%, and
+           clicking page "1" and typing 17 gave 117 -> nothing. */
+        onFocus={(e) => e.target.select()}
+        /* Uncontrolled while it is open (it mounts fresh per edit):
+           its value comes back from PDFViewer a render late, and a
+           controlled field snapped back to that stale value between
+           fast keystrokes and dropped digits. The DOM value is
+           filtered here and is what Enter / blur commit. */
+        defaultValue={api.zoomInputValue}
+        onChange={(e) => {
+          const clean = sanitizeZoomInput(e.target.value);
+          if (clean !== e.target.value) e.target.value = clean;
+          api.handleZoomInputChange(e);
+        }}
+        onKeyDown={(e) => {
+          api.handleZoomInputKeyDown(e);
+          if (e.key === 'Enter' || e.key === 'Escape') setIsEditingRailZoom(false);
+        }}
+        onBlur={(e) => {
+          api.handleZoomInputBlur(e);
+          setIsEditingRailZoom(false);
+        }}
+        inputMode="numeric"
+        pattern="[0-9]*"
+        aria-label="Zoom percentage"
+        /* UX 2026-09-22: while you type, the box is the same height
+           and the same ink as the value it replaced, so the rail does
+           not twitch when it swaps in. */
+        style={{ ...footerSlotFieldStyle, background: 'transparent', color: 'var(--text-2)', border: 'none', padding: 0, margin: 0, fontSize: 'inherit', fontFamily: FONT_FAMILY, fontWeight: '500', fontVariantNumeric: 'tabular-nums', height: 'var(--chrome-field-h)', textAlign: 'center', outline: 'none', lineHeight: 1 }}
+      />
+      )} />
+      </span>
+      <DismissBarrier active insideRefs={railFieldRefs} mode="typing" onDismiss={dismissRailFields} dismissOnEscape={false} />
+      </>
+    ) : (
+      <button
+        type="button"
+        onClick={() => setIsEditingRailZoom(true)}
+        onDoubleClick={() => setIsEditingRailZoom(true)}
+        data-rail-zoom-button
+        /* Named outright: its text also holds the hidden width
+           sizer, which screen readers would read as "4000%101%". */
+        aria-label={`Zoom ${api.zoomInputValue || Math.round((api.manualZoomScale || 1) * 100)}%`}
+        {...chromeTip('Zoom level — click to type a percentage', 'left')}
+        /* UX 2026-09-22 (desktop critic round): a value you can click
+           into is a FIELD, so it is the chrome's field height (20)
+           and the house radius (6). It measured 12px tall with a 3px
+           corner — a hit target half the size of every other field in
+           the app, in a column that also held a 13px one. */
+        style={{ ...footerFieldBoxStyle, background: 'transparent', border: 'none', color: 'var(--text-2)', fontFamily: FONT_FAMILY, fontWeight: '500', cursor: 'pointer', textAlign: 'center' }}
+      >
+        <FooterSlot widest={FOOTER_ZOOM_WIDEST}>
+          <RailLiveZoomText
+            fallback={api.zoomInputValue || Math.round((api.manualZoomScale || 1) * 100)}
+            viewerId={getLiveZoomViewerId(activeTabId)}
+          />
+        </FooterSlot>
+      </button>
+    );
+    // Editable current page — plain accent-colored number by
+    // default (Walkthru style), click or double-click to jump.
+    const pageValue = isEditingRailPage ? (
+      <>
+      <span style={{ ...footerFieldBoxStyle, fontSize: '11px', fontFamily: FONT_FAMILY, fontWeight: '600' }}>
+      <FooterSlot widest={pageSlotWidest} field={(
+      <input
+        ref={api.pageInputRef}
+        type="text"
+        data-page-number-input
+        autoFocus
+        onFocus={(e) => e.target.select()}
+        /* Uncontrolled while open — same reason as the zoom field. */
+        defaultValue={api.pageInputValue}
+        onChange={(e) => {
+          const clean = e.target.value.replace(/\D/g, '');
+          if (clean !== e.target.value) e.target.value = clean;
+          api.handlePageInputChange(e);
+        }}
+        onKeyDown={(e) => {
+          api.handlePageInputKeyDown(e);
+          if (e.key === 'Enter' || e.key === 'Escape') setIsEditingRailPage(false);
+        }}
+        onBlur={(e) => {
+          api.handlePageInputBlur(e);
+          setIsEditingRailPage(false);
+        }}
+        inputMode="numeric"
+        pattern="[0-9]*"
+        aria-label="Current page"
+        style={{ ...footerSlotFieldStyle, padding: 0, background: 'transparent', color: 'var(--text-1)', border: 'none', fontSize: '11px', fontFamily: FONT_FAMILY, fontWeight: '600', fontVariantNumeric: 'tabular-nums', height: 'var(--chrome-field-h)', textAlign: 'center', outline: 'none', lineHeight: 1 }}
+      />
+      )} />
+      </span>
+      <DismissBarrier active insideRefs={railFieldRefs} mode="typing" onDismiss={dismissRailFields} dismissOnEscape={false} />
+      </>
+    ) : (
+      <button
+        type="button"
+        onClick={() => setIsEditingRailPage(true)}
+        onDoubleClick={() => setIsEditingRailPage(true)}
+        aria-label="Edit page number"
+        {...chromeTip('Page — click to jump', 'left')}
+        /* UX 2026-09-22: the page number is the zoom field's twin —
+           same field height, same house radius.
+           Owner 2026-10-02: --text-1, as on the phone's page pill -
+           gold is for the active tool and the primary button only. */
+        style={{ ...footerFieldBoxStyle, background: 'transparent', border: 'none', color: 'var(--text-1)', fontSize: '11px', fontFamily: FONT_FAMILY, fontWeight: '600', cursor: 'pointer' }}
+      >
+        <FooterSlot widest={pageSlotWidest}>{api.activeSpaceHasNoPages ? 0 : api.pageNum}</FooterSlot>
+      </button>
+    );
+    // Fit-mode popup — one list for both variants; only the anchor
+    // changes (LEFTWARD over the PDF when collapsed, UPWARD above
+    // the footer when expanded). Outside-click close comes from
+    // zoomMenuRef on the wrapper (PDFViewer's zoom-menu machinery).
+    // UX 2026-09-17 (desktop sweep): this menu is the same kind of
+    // thing as the line-style popover and the Select split menu, so it
+    // takes their numbers. It was the outlier of the three: 28px rows
+    // (pad 6px 8px) against their 34, a literal 16px glyph against
+    // --rail-control-glyph 14, and a 2px radius against
+    // --chrome-radius 6 — it met neither token.
+    // Polish 3 (2026-10-04): corner and shadow are now the shared
+    // popup tokens (--radius-md / --shadow-popover) that
+    // AnnotationDropdown's popover uses.
+    // Owner 2026-11-10 ("these pop-ups don't look integrated or
+    // professional"): the fit list is a RailFlyout now - the one
+    // rail card with a title, standing off the rail's edge like the
+    // grid card beside it - with the shared menu rows (the MenuGlide
+    // hover strip) and the current fit in gold ink with its tick at
+    // the row's end. Owner 2026-11-10: no key hints here (they read
+    // as Mac-only, and he never asked for them); the keys stay in
+    // the shortcuts sheet.
+    const fitMenu = () => (
+      <RailFlyout title="Page fit">
+        <div role="menu" aria-label="Fit modes" className="rail-flyout__rows">
+        {/* KAL-66: `menu` - opened from the keyboard, focus goes to
+            the current fit, arrows move, and focus returns to the
+            Fit options button when it closes. */}
+        {/* Focus handling only: PDFViewer's watchLightPopover already closes this
+            menu on an outside press / Escape. A second onDismiss here
+            toggled it back open on the same press. */}
+        <DismissBarrier active insideRefs={railFitMenuRefs} menu />
+        <MenuGlide />
+        {ZOOM_MODE_OPTIONS.filter((option) => option.id !== ZOOM_MODES.MANUAL).map((option, index) => {
+          const isActive = option.id === api.zoomMode;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => api.handleZoomModeSelect(option.id)}
+              data-active={isActive}
+              // A menu row (touch audit 2026-10-13: 44px rows by
+              // finger, styles/touchTargets.css).
+              role="menuitemradio"
+              aria-checked={isActive}
+              /* Owner 2026-10-02 (phone/desktop consistency): a
+                 label, and a tick on the chosen row. No fit glyphs
+                 on either platform. */
+              className="rail-flyout__row"
+              style={{ '--menu-row': index }}
+            >
+              <span className="rail-flyout__label">{option.label}</span>
+              <span className="rail-flyout__tick" aria-hidden="true">
+                {isActive && <Icon name="check" size={RAIL_CONTROL_GLYPH} color="currentColor" />}
+              </span>
+            </button>
+          );
+        })}
+        {/* Nightly 'page-spreads' (Drawboard View settings, row
+            C17): pages one per row, two side by side, page 1
+            alone on the right then pairs, or a Grid of 2 to 6
+            columns (KAL-707). A fit mode re-fits the new row
+            width, as Drawboard does. The phone keeps one column
+            (the viewer forces Single), so it shows none. */}
+        {pageSpreadsOn && !isNarrowShell && (() => {
+          const gridOn = isGridMode(pageSpread);
+          // 'auto' or 2 to 6 while Grid is on (KAL-711: Auto, Drawboard).
+          const columns = gridOn ? pageSpread.slice(5) : null;
+          const refit = () => {
+            const fit = api.zoomMode;
+            if (fit && fit !== ZOOM_MODES.MANUAL) {
+              requestAnimationFrame(() => requestAnimationFrame(() => api.handleZoomModeSelect(fit)));
+            }
+          };
+          const choose = (mode) => { setPageSpreadMode(mode); refit(); };
+          return (
+            <>
+              <div role="separator" className="rail-flyout__divider" />
+              {PAGE_SPREAD_OPTIONS.map((option, index) => {
+                const isActive = option.id === 'grid' ? gridOn : option.id === pageSpread;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={isActive}
+                    data-page-spread={option.id}
+                    className="rail-flyout__row"
+                    style={{ '--menu-row': index + 3 }}
+                    onClick={() => { if (!isActive) choose(option.id); }}
+                  >
+                    <span className="rail-flyout__label">{option.label}</span>
+                    <span className="rail-flyout__tick" aria-hidden="true">
+                      {isActive && <Icon name="check" size={RAIL_CONTROL_GLYPH} color="currentColor" />}
+                    </span>
+                  </button>
+                );
+              })}
+              {gridOn && (
+                <div role="group" aria-labelledby="page-grid-columns" className="rail-flyout__columns">
+                  <span id="page-grid-columns" className="rail-flyout__label">Columns</span>
+                  <span className="rail-flyout__steps">
+                    {['auto', ...GRID_COLUMN_CHOICES.map(String)].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={n === columns}
+                        aria-label={n === 'auto' ? 'Columns from the page count' : `${n} columns`}
+                        data-grid-columns={n}
+                        className={n === 'auto' ? 'rail-flyout__step rail-flyout__step--word' : 'rail-flyout__step'}
+                        onClick={() => { if (n !== columns) choose(`grid-${n}`); }}
+                      >
+                        {n === 'auto' ? 'Auto' : n}
+                      </button>
+                    ))}
+                  </span>
+                </div>
+              )}
+              {/* KAL-712, Drawboard's Continuous mode: off shows
+                  one page or pair at a time and the wheel turns
+                  them. A Grid always scrolls, so it is greyed out
+                  there, as in Drawboard. */}
+              <div role="separator" className="rail-flyout__divider" />
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={gridOn || pageContinuous}
+                aria-disabled={gridOn || undefined}
+                data-page-continuous=""
+                className="rail-flyout__row"
+                style={{ '--menu-row': PAGE_SPREAD_OPTIONS.length + 3 }}
+                onClick={() => { if (!gridOn) { setPageContinuous(!pageContinuous); refit(); } }}
+              >
+                <span className="rail-flyout__label">Continuous</span>
+                <span className="rail-flyout__tick" aria-hidden="true">
+                  {(gridOn || pageContinuous) && <Icon name="check" size={RAIL_CONTROL_GLYPH} color="currentColor" />}
+                </span>
+              </button>
+              {/* KAL-713, Drawboard's Layout direction: Horizontal
+                  runs Single pages left to right. Continuous off
+                  keeps running down (a Grid always scrolls), so
+                  the choice is greyed out there. Double, Cover and
+                  Grid turn on their side with Nightly
+                  'page-direction-all' (KAL-716), else they keep
+                  running down too. */}
+              {(() => {
+                const directionOff = pageSpread === 'single'
+                  ? !pageContinuous
+                  : !isFeatureOn('page-direction-all') || (!pageContinuous && !isGridMode(pageSpread));
+                return (
+                  <div
+                    role="group"
+                    aria-labelledby="page-direction"
+                    aria-disabled={directionOff || undefined}
+                    className="rail-flyout__columns"
+                    data-page-direction-group=""
+                  >
+                    <span id="page-direction" className="rail-flyout__label">Direction</span>
+                    <span className="rail-flyout__steps">
+                      {[['vertical', 'Vertical'], ['horizontal', 'Horizontal']].map(([id, label]) => {
+                        const on = !directionOff && pageDirection === id;
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={on || (directionOff && id === 'vertical')}
+                            aria-disabled={directionOff || undefined}
+                            data-page-direction={id}
+                            className="rail-flyout__step rail-flyout__step--word"
+                            onClick={() => { if (!directionOff && pageDirection !== id) { setPageDirection(id); refit(); } }}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </span>
+                  </div>
+                );
+              })()}
+            </>
+          );
+        })()}
+        </div>
+      </RailFlyout>
+    );
+
+    // The rail's view buttons. In the rail their tips point left;
+    // in the View row (Nightly 'view-strip') they point up, clear of
+    // the row's other buttons.
+    // labelled (the View drawer, owner 2026-11-26: the row of bare
+    // icons "throws me off"): each button shows its name under its
+    // glyph, one even row of view settings only.
+    const viewLook = (labelled, on) => (labelled
+      ? { className: 'view-drawer__toggle', 'data-on': on ? 'true' : undefined }
+      : { style: { ...footerBtn(), color: on ? 'var(--text-1)' : 'var(--text-3)' } });
+    const viewWord = (labelled, word) => (labelled ? <span className="view-drawer__word">{viewToggleWord(word, viewCardCalm)}</span> : null);
+    // withSnapping (#1985): the phone's View card keeps Snapping, since the
+    // phone has no rail to hold it.
+    const viewButtons = (tipSide, labelled = false, { withSnapping = false } = {}) => (
+      <>
+          {/* Nightly 'paper-overlays' (Drawboard Projects VT-46):
+              a paper pattern over every page, beside the grid. */}
+          {paperOverlaysEnabled && (
+            <PaperOverlayMenu renderButton={({ open, ref, onClick, on }) => (
+              <button
+                ref={ref}
+                type="button"
+                onClick={onClick}
+                aria-label="Paper"
+                aria-haspopup="dialog"
+                aria-expanded={open}
+                data-paper-overlay-toggle="true"
+                {...chromeTip(open ? undefined : 'Paper', tipSide)}
+                {...viewLook(labelled, on || open)}
+              >
+                <PaperOverlayGlyph size={RAIL_CONTROL_GLYPH} />
+                {viewWord(labelled, 'Paper')}
+              </button>
+            )} />
+          )}
+          {/* Nightly 'thin-lines' (Drawboard: Enhance thin PDF
+              lines): faint drawing lines made easier to see. */}
+          {thinLinesEnabled && (
+            <ThinLinesMenu glyphSize={RAIL_CONTROL_GLYPH} renderButton={({ open, ref, onClick, on }) => (
+              <button
+                ref={ref}
+                type="button"
+                onClick={onClick}
+                aria-label="Thin PDF lines"
+                aria-haspopup="dialog"
+                aria-expanded={open}
+                data-thin-lines-toggle="true"
+                {...chromeTip(open ? undefined : 'Thin PDF lines', tipSide)}
+                {...viewLook(labelled, on || open)}
+              >
+                <ThinLinesGlyph size={RAIL_CONTROL_GLYPH} />
+                {viewWord(labelled, 'Thin lines')}
+              </button>
+            )} />
+          )}
+          {/* Drawboard gap #10: View > page grid overlay. */}
+          <PageGridToggle render={({ on, toggle }) => (gridSettingsEnabled ? (
+            // Nightly (flag 'grid-settings'): the button opens the
+            // grid card - show or hide, and the spacing.
+            <PageGridMenu on={on} toggle={toggle} renderButton={({ open, ref, onClick }) => (
+              <button
+                ref={ref}
+                type="button"
+                onClick={onClick}
+                aria-label="Page grid"
+                aria-haspopup="dialog"
+                aria-expanded={open}
+                data-page-grid-toggle="true"
+                {...chromeTip(open ? undefined : 'Page grid', tipSide)}
+                {...viewLook(labelled, on || open)}
+              >
+                <PageGridGlyph size={RAIL_CONTROL_GLYPH} />
+                {viewWord(labelled, 'Page grid')}
+              </button>
+            )} />
+          ) : (
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label="Page grid"
+              aria-pressed={on}
+              data-page-grid-toggle="true"
+              {...chromeTip(on ? 'Hide page grid' : 'Show page grid', tipSide)}
+              {...viewLook(labelled, on)}
+            >
+              <PageGridGlyph size={RAIL_CONTROL_GLYPH} />
+              {viewWord(labelled, 'Page grid')}
+            </button>
+          ))} />
+          {/* Owner 2026-10-22: snapping's switch, beside the grid
+              (Bluebeam keeps SNAP and GRID side by side too). The
+              View drawer (labelled) leaves it out, owner 2026-11-26
+              ("a lot of this seems extra"): snapping is a drawing
+              setting, kept in Settings > Annotations and Shift+S. */}
+          {labelled && !withSnapping ? null : snapContentEnabled ? (
+            // Nightly (flag 'snap-content'): the magnet opens the
+            // Snapping card - Marks and Drawing switches.
+            <SnappingMenu renderButton={({ open, ref, onClick, on }) => (
+              <button
+                ref={ref}
+                type="button"
+                onClick={onClick}
+                aria-label="Snapping"
+                aria-haspopup="dialog"
+                aria-expanded={open}
+                data-snapping-toggle="true"
+                {...chromeTip(open ? undefined : 'Snapping', tipSide)}
+                {...viewLook(labelled, on || open)}
+              >
+                <SnappingGlyph size={RAIL_CONTROL_GLYPH} off={!on} />
+                {viewWord(labelled, 'Snapping')}
+              </button>
+            )} />
+          ) : (
+          <SnappingToggle render={({ on, toggle }) => (
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label="Snapping"
+              aria-pressed={on}
+              data-snapping-toggle="true"
+              {...chromeTip(snappingLabel(on), tipSide)}
+              {...viewLook(labelled, on)}
+            >
+              <SnappingGlyph size={RAIL_CONTROL_GLYPH} off={!on} />
+              {viewWord(labelled, 'Snapping')}
+            </button>
+          )} />
+          )}
+          {/* Nightly (flag 'dark-pages'): light-on-dark pages. */}
+          <DarkPagesToggle render={({ on, toggle }) => (
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label="Dark pages"
+              aria-pressed={on}
+              data-dark-pages-toggle="true"
+              {...chromeTip(on ? 'Light pages' : 'Dark pages', tipSide)}
+              {...viewLook(labelled, on)}
+            >
+              <DarkPagesGlyph size={RAIL_CONTROL_GLYPH} />
+              {viewWord(labelled, 'Dark pages')}
+            </button>
+          )} />
+          {hideMarksEnabled && (
+            <button
+              type="button"
+              onClick={() => setMarksHidden(!allMarksHidden)}
+              aria-label="Hide all marks"
+              aria-pressed={allMarksHidden}
+              data-hide-marks-toggle="true"
+              {...chromeTip(allMarksHidden ? 'Show all marks' : 'Hide all marks', tipSide)}
+              {...viewLook(labelled, allMarksHidden)}
+            >
+              <EyeGlyph open={!allMarksHidden} size={RAIL_CONTROL_GLYPH} />
+              {viewWord(labelled, 'Hide marks')}
+            </button>
+          )}
+          {/* Nightly 'comment-pins': the "On the page" card (comments,
+              issues and tasks dropped on the page). The View drawer
+              leaves it out: the Page comment tool's own menu holds
+              the same switches (PinControls.jsx). */}
+          {pinsOn && !labelled && (
+            <PinFilterMenu renderButton={({ open, ref, onClick, on }) => (
+              <button
+                ref={ref}
+                type="button"
+                onClick={onClick}
+                aria-label="Comments, issues and tasks"
+                aria-haspopup="dialog"
+                aria-expanded={open}
+                data-pin-filter-toggle="true"
+                {...chromeTip(open ? undefined : 'Comments, issues and tasks', tipSide)}
+                {...viewLook(labelled, on || open)}
+              >
+                <Icon name="pagePin" size={RAIL_CONTROL_GLYPH} color="currentColor" />
+                {viewWord(labelled, 'On the page')}
+              </button>
+            )} />
+          )}
+      </>
+    );
+    // Nightly 'view-strip' (owner 2026-11-24, drawer 2026-11-25): the
+    // View drawer the rail's Page fit button slides out
+    // (ViewStripMenu.jsx): even rows of choices (Fit, Pages,
+    // Columns, Scroll) spread down the drawer, then the view
+    // settings in one even row on its foot.
+    const viewCardBody = ({ withSnapping = false } = {}) => {
+      const gridOn = isGridMode(pageSpread);
+      const columns = gridOn ? pageSpread.slice(5) : null;
+      const refit = () => {
+        const fit = api.zoomMode;
+        if (fit && fit !== ZOOM_MODES.MANUAL) {
+          requestAnimationFrame(() => requestAnimationFrame(() => api.handleZoomModeSelect(fit)));
+        }
+      };
+      // Scroll folds Continuous and Direction into one choice:
+      // Down and Across scroll all the pages that way; Page by page
+      // shows one page (or pair) at a time. A Grid always scrolls,
+      // so Page by page is greyed out there; Across needs Single,
+      // or Nightly 'page-direction-all' for the other views (KAL-716).
+      const acrossOff = pageSpread !== 'single' && !isFeatureOn('page-direction-all');
+      const scroll = !gridOn && !pageContinuous ? 'page' : (acrossOff ? 'down' : (pageDirection === 'horizontal' ? 'across' : 'down'));
+      const scrollChoices = [
+        ['down', 'Down', false],
+        ['across', 'Across', acrossOff],
+        ['page', 'Page by page', gridOn],
+      ];
+      const chooseScroll = (id) => {
+        if (id === 'page') setPageContinuous(false);
+        else {
+          if (!gridOn) setPageContinuous(true);
+          setPageDirection(id === 'across' ? 'horizontal' : 'vertical');
+        }
+        refit();
+      };
+      // Owner 2026-11-26 ("nothing shifting", "the row of three,
+      // then four, then three throws me off"): every row is the same
+      // shape - its name and the chosen value on the left, one
+      // control of one fixed width on the right - and every row is
+      // always there (Columns greys out unless the pages are a
+      // Grid), so a click never moves anything. The choices are
+      // pictures; each one's name is its tooltip.
+      const cell = ({ key, label, glyph = null, text = null, on, off = false, onPick, ...rest }) => (
+        <button
+          key={key}
+          type="button"
+          role="radio"
+          aria-checked={on}
+          aria-disabled={off || undefined}
+          aria-label={label}
+          className="view-drawer__cell"
+          onClick={() => { if (!on && !off) onPick(); }}
+          {...chromeTip(label, 'above')}
+          {...rest}
+        >
+          {glyph ? <Icon name={glyph} size={18} color="currentColor" /> : text}
+        </button>
+      );
+      const row = (id, label, value, cells, off = false) => (
+        <div className="view-drawer__row" data-off={off || undefined}>
+          <span className="view-drawer__name">
+            <span id={id} className="view-drawer__label">{label}</span>
+            <span className="view-drawer__value">{value}</span>
+          </span>
+          <div role="radiogroup" aria-labelledby={id} aria-disabled={off || undefined} className="view-drawer__seg" style={{ '--cells': cells.length }}>{cells}</div>
+        </div>
+      );
+      const FIT_GLYPHS = { [ZOOM_MODES.FIT_PAGE]: 'fitPage', [ZOOM_MODES.FIT_WIDTH]: 'fitWidth', [ZOOM_MODES.FIT_HEIGHT]: 'fitHeight' };
+      const SPREAD_GLYPHS = { single: 'pagesSingle', double: 'pagesDouble', cover: 'pagesCover', grid: 'pagesGrid' };
+      const SCROLL_GLYPHS = { down: 'scrollDown', across: 'scrollAcross', page: 'scrollPageByPage' };
+      const fitOptions = ZOOM_MODE_OPTIONS.filter((o) => o.id !== ZOOM_MODES.MANUAL);
+      const fitWord = (o) => o.label.replace(/^Fit\s+/i, '').replace(/^./, (c) => c.toUpperCase());
+      const fitNow = fitOptions.find((o) => o.id === api.zoomMode);
+      const spreadNow = PAGE_SPREAD_OPTIONS.find((o) => (o.id === 'grid' ? gridOn : o.id === pageSpread));
+      const scrollNow = scrollChoices.find(([id]) => id === scroll);
+      const columnChoices = ['auto', ...GRID_COLUMN_CHOICES.map(String)];
+      return (
+        <>
+          <div className="view-drawer__rows">
+          {row('view-card-fit', 'Fit', fitNow ? fitWord(fitNow) : 'Custom', fitOptions.map((o) => cell({
+            key: o.id,
+            label: o.label,
+            glyph: FIT_GLYPHS[o.id] || 'fitPage',
+            'data-fit-mode': o.id,
+            on: o.id === api.zoomMode,
+            onPick: () => api.handleZoomModeSelect(o.id),
+          })))}
+          {pageSpreadsOn && !isNarrowShell && (
+            <>
+              {row('view-card-pages', 'Pages', spreadNow?.label || 'Single', PAGE_SPREAD_OPTIONS.map((o) => cell({
+                key: o.id,
+                label: o.label,
+                glyph: SPREAD_GLYPHS[o.id],
+                'data-page-spread': o.id,
+                on: o.id === 'grid' ? gridOn : o.id === pageSpread,
+                onPick: () => { setPageSpreadMode(o.id); refit(); },
+              })))}
+              {row('view-card-columns', 'Columns', gridOn ? (columns === 'auto' ? 'Auto' : `${columns} across`) : 'Grid only', columnChoices.map((n) => cell({
+                key: n,
+                label: n === 'auto' ? 'Columns from the page count' : `${n} columns`,
+                text: n === 'auto' ? 'Auto' : n,
+                'data-grid-columns': n,
+                on: gridOn && n === columns,
+                off: !gridOn,
+                onPick: () => { setPageSpreadMode(`grid-${n}`); refit(); },
+              })), !gridOn)}
+              {row('view-card-scroll', 'Scroll', scrollNow?.[1] || 'Down', scrollChoices.map(([id, label, off]) => cell({
+                key: id,
+                label,
+                glyph: SCROLL_GLYPHS[id],
+                'data-view-scroll': id,
+                on: scroll === id,
+                off,
+                onPick: () => chooseScroll(id),
+              })))}
+            </>
+          )}
+          </div>
+          {/* The view settings, each named, in one even row (owner
+              2026-11-26: the row of bare icons threw him, and
+              Snapping and On the page were extra here). */}
+          <div role="toolbar" aria-label="View options" className="view-drawer__toggles">
+            {viewButtons('above', true, { withSnapping })}
+          </div>
+        </>
+      );
+    };
+    return { atFirstPage, atLastPage, fitMode, fitIconMode, footerBtn, footerFieldBoxStyle, pageSlotWidest, zoomValue, pageValue, fitMenu, viewLook, viewWord, viewButtons, viewCardBody };
+  };
+
   return (
     // KAL-65: one tooltip surface for the whole viewer. Rails and sidebar
     // panels call useTooltip() to opt a control in; the chip itself is
@@ -3468,6 +4141,10 @@ export default function App({ devPreviewReturnTab = null }) {
             activeSpace={(mobileDocumentPanelState.isOpen || mobileSurveyPanelOpen || mobileAuxPanel) ? null : activeSpaceForChip}
             onOpenSpaces={openSpacesFromChip}
             onTurnOffSpace={turnOffSpaceFromChip}
+            // #1985, Nightly 'view-strip': the page pill's chevron opens the
+            // same View card as the desktop rail's Page fit.
+            viewCard={viewStripEnabled && bottomToolbarApi ? () => buildRailFooterParts(bottomToolbarApi).viewCardBody({ withSnapping: true }) : null}
+            viewCardCalm={viewCardCalm}
           />
         ) : (
         <div
@@ -5817,669 +6494,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 dot between current page and total. */}
             {isViewerVisible && !isMobileViewer && bottomToolbarApi && (() => {
               const api = bottomToolbarApi;
-              const atFirstPage = api.pageNum <= 1;
-              const atLastPage = api.pageNum >= api.numPages;
-              const fitMode = api.zoomMode;
-              // Fall back to fit-page icon when mode is MANUAL or unknown.
-              const fitIconMode = (fitMode === ZOOM_MODES.FIT_WIDTH || fitMode === ZOOM_MODES.FIT_HEIGHT) ? fitMode : ZOOM_MODES.FIT_PAGE;
-              // Shared icon-button chassis.
-              // UX 2026-09-16 (desktop sweep): the BOX is part of the chassis now,
-              // at the shared rail size (--rail-control / RAIL_CONTROL). Variants
-              // used to spread their own width/height on top, which is how one
-              // footer ended up with 28px zoom buttons beside 24px page steppers
-              // beside a 36x28 Fit cell. Intended UX: one control box and one
-              // glyph size for the whole rail footer, the way the Pages tabs above
-              // it are one box and one glyph. Reference behaviour matched:
-              // Drawboard PDF, whose status bar holds one button size end to end.
-              // Only the Fit button, which hangs a caret beside its glyph, takes a
-              // wider box (RAIL_SPLIT_CONTROL_W) — the same exception the top
-              // bar's Select split button takes.
-              const footerBtn = (disabled = false) => ({
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: `${RAIL_CONTROL}px`,
-                height: `${RAIL_CONTROL}px`,
-                padding: 0,
-                background: 'transparent',
-                border: 'none',
-                // UX 2026-09-22 (desktop critic round): the house radius is 6
-                // and a rail button is not an exception. This footer ran 4 here,
-                // 3 on its two number fields and 2 on Fit — four corners in one
-                // 48px column, against 6 everywhere else in the chrome.
-                // Colour: a resting chrome icon is --text-2, the same grey the
-                // top bar's tool glyphs and the left rail's tabs now draw.
-                borderRadius: 'var(--chrome-radius)',
-                color: disabled ? 'var(--text-disabled)' : 'var(--text-2)',
-                cursor: disabled ? 'not-allowed' : 'pointer'
-              });
-              // Footer lock (owner 2026-10-02): the zoom and page values and
-              // their edit fields share one box style, so opening a field puts
-              // it exactly where the value was. The zoom reads 11px in the
-              // open panel's row (the rail's smallest text) and 10px in the
-              // collapsed 48px stack. The page box is as wide as this
-              // document's page count ("120" -> 3 digits) for as long as the
-              // document is open, so paging 9 -> 10 -> 100 moves nothing.
-              const footerFieldBoxStyle = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, boxSizing: 'content-box', height: 'var(--chrome-field-h)', padding: '0 2px', borderRadius: 'var(--chrome-radius)', lineHeight: 1, fontSize: '10px', fontVariantNumeric: 'tabular-nums' };
-              const pageSlotWidest = '0'.repeat(String(Math.max(1, Number(api.numPages) || 0)).length);
-              // Editable zoom % — Walkthru-style: plain "100%" by default,
-              // click swaps to an input (it only mounts while editing so the
-              // resting layout stays a single centered value). The handlers
-              // clamp to 1-4000, the PDF engine's actual zoom range.
-              const zoomValue = isEditingRailZoom ? (
-                <>
-                <span style={{ ...footerFieldBoxStyle, fontFamily: FONT_FAMILY, fontWeight: '500' }}>
-                <FooterSlot widest={FOOTER_ZOOM_WIDEST} field={(
-                <input
-                  ref={api.zoomInputRef}
-                  type="text"
-                  autoFocus
-                  /* UX 2026-09-23 (owner: right rail audit): the value you
-                     clicked is selected, so typing REPLACES it (the phone page
-                     field already did this). With the caret parked at the end,
-                     clicking "101%" and typing 150 gave 101150 -> 4000%, and
-                     clicking page "1" and typing 17 gave 117 -> nothing. */
-                  onFocus={(e) => e.target.select()}
-                  /* Uncontrolled while it is open (it mounts fresh per edit):
-                     its value comes back from PDFViewer a render late, and a
-                     controlled field snapped back to that stale value between
-                     fast keystrokes and dropped digits. The DOM value is
-                     filtered here and is what Enter / blur commit. */
-                  defaultValue={api.zoomInputValue}
-                  onChange={(e) => {
-                    const clean = sanitizeZoomInput(e.target.value);
-                    if (clean !== e.target.value) e.target.value = clean;
-                    api.handleZoomInputChange(e);
-                  }}
-                  onKeyDown={(e) => {
-                    api.handleZoomInputKeyDown(e);
-                    if (e.key === 'Enter' || e.key === 'Escape') setIsEditingRailZoom(false);
-                  }}
-                  onBlur={(e) => {
-                    api.handleZoomInputBlur(e);
-                    setIsEditingRailZoom(false);
-                  }}
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  aria-label="Zoom percentage"
-                  /* UX 2026-09-22: while you type, the box is the same height
-                     and the same ink as the value it replaced, so the rail does
-                     not twitch when it swaps in. */
-                  style={{ ...footerSlotFieldStyle, background: 'transparent', color: 'var(--text-2)', border: 'none', padding: 0, margin: 0, fontSize: 'inherit', fontFamily: FONT_FAMILY, fontWeight: '500', fontVariantNumeric: 'tabular-nums', height: 'var(--chrome-field-h)', textAlign: 'center', outline: 'none', lineHeight: 1 }}
-                />
-                )} />
-                </span>
-                <DismissBarrier active insideRefs={railFieldRefs} mode="typing" onDismiss={dismissRailFields} dismissOnEscape={false} />
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setIsEditingRailZoom(true)}
-                  onDoubleClick={() => setIsEditingRailZoom(true)}
-                  data-rail-zoom-button
-                  /* Named outright: its text also holds the hidden width
-                     sizer, which screen readers would read as "4000%101%". */
-                  aria-label={`Zoom ${api.zoomInputValue || Math.round((api.manualZoomScale || 1) * 100)}%`}
-                  {...chromeTip('Zoom level — click to type a percentage', 'left')}
-                  /* UX 2026-09-22 (desktop critic round): a value you can click
-                     into is a FIELD, so it is the chrome's field height (20)
-                     and the house radius (6). It measured 12px tall with a 3px
-                     corner — a hit target half the size of every other field in
-                     the app, in a column that also held a 13px one. */
-                  style={{ ...footerFieldBoxStyle, background: 'transparent', border: 'none', color: 'var(--text-2)', fontFamily: FONT_FAMILY, fontWeight: '500', cursor: 'pointer', textAlign: 'center' }}
-                >
-                  <FooterSlot widest={FOOTER_ZOOM_WIDEST}>
-                    <RailLiveZoomText
-                      fallback={api.zoomInputValue || Math.round((api.manualZoomScale || 1) * 100)}
-                      viewerId={getLiveZoomViewerId(activeTabId)}
-                    />
-                  </FooterSlot>
-                </button>
-              );
-              // Editable current page — plain accent-colored number by
-              // default (Walkthru style), click or double-click to jump.
-              const pageValue = isEditingRailPage ? (
-                <>
-                <span style={{ ...footerFieldBoxStyle, fontSize: '11px', fontFamily: FONT_FAMILY, fontWeight: '600' }}>
-                <FooterSlot widest={pageSlotWidest} field={(
-                <input
-                  ref={api.pageInputRef}
-                  type="text"
-                  data-page-number-input
-                  autoFocus
-                  onFocus={(e) => e.target.select()}
-                  /* Uncontrolled while open — same reason as the zoom field. */
-                  defaultValue={api.pageInputValue}
-                  onChange={(e) => {
-                    const clean = e.target.value.replace(/\D/g, '');
-                    if (clean !== e.target.value) e.target.value = clean;
-                    api.handlePageInputChange(e);
-                  }}
-                  onKeyDown={(e) => {
-                    api.handlePageInputKeyDown(e);
-                    if (e.key === 'Enter' || e.key === 'Escape') setIsEditingRailPage(false);
-                  }}
-                  onBlur={(e) => {
-                    api.handlePageInputBlur(e);
-                    setIsEditingRailPage(false);
-                  }}
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  aria-label="Current page"
-                  style={{ ...footerSlotFieldStyle, padding: 0, background: 'transparent', color: 'var(--text-1)', border: 'none', fontSize: '11px', fontFamily: FONT_FAMILY, fontWeight: '600', fontVariantNumeric: 'tabular-nums', height: 'var(--chrome-field-h)', textAlign: 'center', outline: 'none', lineHeight: 1 }}
-                />
-                )} />
-                </span>
-                <DismissBarrier active insideRefs={railFieldRefs} mode="typing" onDismiss={dismissRailFields} dismissOnEscape={false} />
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setIsEditingRailPage(true)}
-                  onDoubleClick={() => setIsEditingRailPage(true)}
-                  aria-label="Edit page number"
-                  {...chromeTip('Page — click to jump', 'left')}
-                  /* UX 2026-09-22: the page number is the zoom field's twin —
-                     same field height, same house radius.
-                     Owner 2026-10-02: --text-1, as on the phone's page pill -
-                     gold is for the active tool and the primary button only. */
-                  style={{ ...footerFieldBoxStyle, background: 'transparent', border: 'none', color: 'var(--text-1)', fontSize: '11px', fontFamily: FONT_FAMILY, fontWeight: '600', cursor: 'pointer' }}
-                >
-                  <FooterSlot widest={pageSlotWidest}>{api.activeSpaceHasNoPages ? 0 : api.pageNum}</FooterSlot>
-                </button>
-              );
-              // Fit-mode popup — one list for both variants; only the anchor
-              // changes (LEFTWARD over the PDF when collapsed, UPWARD above
-              // the footer when expanded). Outside-click close comes from
-              // zoomMenuRef on the wrapper (PDFViewer's zoom-menu machinery).
-              // UX 2026-09-17 (desktop sweep): this menu is the same kind of
-              // thing as the line-style popover and the Select split menu, so it
-              // takes their numbers. It was the outlier of the three: 28px rows
-              // (pad 6px 8px) against their 34, a literal 16px glyph against
-              // --rail-control-glyph 14, and a 2px radius against
-              // --chrome-radius 6 — it met neither token.
-              // Polish 3 (2026-10-04): corner and shadow are now the shared
-              // popup tokens (--radius-md / --shadow-popover) that
-              // AnnotationDropdown's popover uses.
-              // Owner 2026-11-10 ("these pop-ups don't look integrated or
-              // professional"): the fit list is a RailFlyout now - the one
-              // rail card with a title, standing off the rail's edge like the
-              // grid card beside it - with the shared menu rows (the MenuGlide
-              // hover strip) and the current fit in gold ink with its tick at
-              // the row's end. Owner 2026-11-10: no key hints here (they read
-              // as Mac-only, and he never asked for them); the keys stay in
-              // the shortcuts sheet.
-              const fitMenu = () => (
-                <RailFlyout title="Page fit">
-                  <div role="menu" aria-label="Fit modes" className="rail-flyout__rows">
-                  {/* KAL-66: `menu` - opened from the keyboard, focus goes to
-                      the current fit, arrows move, and focus returns to the
-                      Fit options button when it closes. */}
-                  {/* Focus handling only: PDFViewer's watchLightPopover already closes this
-                      menu on an outside press / Escape. A second onDismiss here
-                      toggled it back open on the same press. */}
-                  <DismissBarrier active insideRefs={railFitMenuRefs} menu />
-                  <MenuGlide />
-                  {ZOOM_MODE_OPTIONS.filter((option) => option.id !== ZOOM_MODES.MANUAL).map((option, index) => {
-                    const isActive = option.id === api.zoomMode;
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        onClick={() => api.handleZoomModeSelect(option.id)}
-                        data-active={isActive}
-                        // A menu row (touch audit 2026-10-13: 44px rows by
-                        // finger, styles/touchTargets.css).
-                        role="menuitemradio"
-                        aria-checked={isActive}
-                        /* Owner 2026-10-02 (phone/desktop consistency): a
-                           label, and a tick on the chosen row. No fit glyphs
-                           on either platform. */
-                        className="rail-flyout__row"
-                        style={{ '--menu-row': index }}
-                      >
-                        <span className="rail-flyout__label">{option.label}</span>
-                        <span className="rail-flyout__tick" aria-hidden="true">
-                          {isActive && <Icon name="check" size={RAIL_CONTROL_GLYPH} color="currentColor" />}
-                        </span>
-                      </button>
-                    );
-                  })}
-                  {/* Nightly 'page-spreads' (Drawboard View settings, row
-                      C17): pages one per row, two side by side, page 1
-                      alone on the right then pairs, or a Grid of 2 to 6
-                      columns (KAL-707). A fit mode re-fits the new row
-                      width, as Drawboard does. The phone keeps one column
-                      (the viewer forces Single), so it shows none. */}
-                  {pageSpreadsOn && !isNarrowShell && (() => {
-                    const gridOn = isGridMode(pageSpread);
-                    // 'auto' or 2 to 6 while Grid is on (KAL-711: Auto, Drawboard).
-                    const columns = gridOn ? pageSpread.slice(5) : null;
-                    const refit = () => {
-                      const fit = api.zoomMode;
-                      if (fit && fit !== ZOOM_MODES.MANUAL) {
-                        requestAnimationFrame(() => requestAnimationFrame(() => api.handleZoomModeSelect(fit)));
-                      }
-                    };
-                    const choose = (mode) => { setPageSpreadMode(mode); refit(); };
-                    return (
-                      <>
-                        <div role="separator" className="rail-flyout__divider" />
-                        {PAGE_SPREAD_OPTIONS.map((option, index) => {
-                          const isActive = option.id === 'grid' ? gridOn : option.id === pageSpread;
-                          return (
-                            <button
-                              key={option.id}
-                              type="button"
-                              role="menuitemradio"
-                              aria-checked={isActive}
-                              data-page-spread={option.id}
-                              className="rail-flyout__row"
-                              style={{ '--menu-row': index + 3 }}
-                              onClick={() => { if (!isActive) choose(option.id); }}
-                            >
-                              <span className="rail-flyout__label">{option.label}</span>
-                              <span className="rail-flyout__tick" aria-hidden="true">
-                                {isActive && <Icon name="check" size={RAIL_CONTROL_GLYPH} color="currentColor" />}
-                              </span>
-                            </button>
-                          );
-                        })}
-                        {gridOn && (
-                          <div role="group" aria-labelledby="page-grid-columns" className="rail-flyout__columns">
-                            <span id="page-grid-columns" className="rail-flyout__label">Columns</span>
-                            <span className="rail-flyout__steps">
-                              {['auto', ...GRID_COLUMN_CHOICES.map(String)].map((n) => (
-                                <button
-                                  key={n}
-                                  type="button"
-                                  role="menuitemradio"
-                                  aria-checked={n === columns}
-                                  aria-label={n === 'auto' ? 'Columns from the page count' : `${n} columns`}
-                                  data-grid-columns={n}
-                                  className={n === 'auto' ? 'rail-flyout__step rail-flyout__step--word' : 'rail-flyout__step'}
-                                  onClick={() => { if (n !== columns) choose(`grid-${n}`); }}
-                                >
-                                  {n === 'auto' ? 'Auto' : n}
-                                </button>
-                              ))}
-                            </span>
-                          </div>
-                        )}
-                        {/* KAL-712, Drawboard's Continuous mode: off shows
-                            one page or pair at a time and the wheel turns
-                            them. A Grid always scrolls, so it is greyed out
-                            there, as in Drawboard. */}
-                        <div role="separator" className="rail-flyout__divider" />
-                        <button
-                          type="button"
-                          role="menuitemcheckbox"
-                          aria-checked={gridOn || pageContinuous}
-                          aria-disabled={gridOn || undefined}
-                          data-page-continuous=""
-                          className="rail-flyout__row"
-                          style={{ '--menu-row': PAGE_SPREAD_OPTIONS.length + 3 }}
-                          onClick={() => { if (!gridOn) { setPageContinuous(!pageContinuous); refit(); } }}
-                        >
-                          <span className="rail-flyout__label">Continuous</span>
-                          <span className="rail-flyout__tick" aria-hidden="true">
-                            {(gridOn || pageContinuous) && <Icon name="check" size={RAIL_CONTROL_GLYPH} color="currentColor" />}
-                          </span>
-                        </button>
-                        {/* KAL-713, Drawboard's Layout direction: Horizontal
-                            runs Single pages left to right. Continuous off
-                            keeps running down (a Grid always scrolls), so
-                            the choice is greyed out there. Double, Cover and
-                            Grid turn on their side with Nightly
-                            'page-direction-all' (KAL-716), else they keep
-                            running down too. */}
-                        {(() => {
-                          const directionOff = pageSpread === 'single'
-                            ? !pageContinuous
-                            : !isFeatureOn('page-direction-all') || (!pageContinuous && !isGridMode(pageSpread));
-                          return (
-                            <div
-                              role="group"
-                              aria-labelledby="page-direction"
-                              aria-disabled={directionOff || undefined}
-                              className="rail-flyout__columns"
-                              data-page-direction-group=""
-                            >
-                              <span id="page-direction" className="rail-flyout__label">Direction</span>
-                              <span className="rail-flyout__steps">
-                                {[['vertical', 'Vertical'], ['horizontal', 'Horizontal']].map(([id, label]) => {
-                                  const on = !directionOff && pageDirection === id;
-                                  return (
-                                    <button
-                                      key={id}
-                                      type="button"
-                                      role="menuitemradio"
-                                      aria-checked={on || (directionOff && id === 'vertical')}
-                                      aria-disabled={directionOff || undefined}
-                                      data-page-direction={id}
-                                      className="rail-flyout__step rail-flyout__step--word"
-                                      onClick={() => { if (!directionOff && pageDirection !== id) { setPageDirection(id); refit(); } }}
-                                    >
-                                      {label}
-                                    </button>
-                                  );
-                                })}
-                              </span>
-                            </div>
-                          );
-                        })()}
-                      </>
-                    );
-                  })()}
-                  </div>
-                </RailFlyout>
-              );
-
-              // The rail's view buttons. In the rail their tips point left;
-              // in the View row (Nightly 'view-strip') they point up, clear of
-              // the row's other buttons.
-              // labelled (the View drawer, owner 2026-11-26: the row of bare
-              // icons "throws me off"): each button shows its name under its
-              // glyph, one even row of view settings only.
-              const viewLook = (labelled, on) => (labelled
-                ? { className: 'view-drawer__toggle', 'data-on': on ? 'true' : undefined }
-                : { style: { ...footerBtn(), color: on ? 'var(--text-1)' : 'var(--text-3)' } });
-              const viewWord = (labelled, word) => (labelled ? <span className="view-drawer__word">{viewToggleWord(word, viewCardCalm)}</span> : null);
-              const viewButtons = (tipSide, labelled = false) => (
-                <>
-                    {/* Nightly 'paper-overlays' (Drawboard Projects VT-46):
-                        a paper pattern over every page, beside the grid. */}
-                    {paperOverlaysEnabled && (
-                      <PaperOverlayMenu renderButton={({ open, ref, onClick, on }) => (
-                        <button
-                          ref={ref}
-                          type="button"
-                          onClick={onClick}
-                          aria-label="Paper"
-                          aria-haspopup="dialog"
-                          aria-expanded={open}
-                          data-paper-overlay-toggle="true"
-                          {...chromeTip(open ? undefined : 'Paper', tipSide)}
-                          {...viewLook(labelled, on || open)}
-                        >
-                          <PaperOverlayGlyph size={RAIL_CONTROL_GLYPH} />
-                          {viewWord(labelled, 'Paper')}
-                        </button>
-                      )} />
-                    )}
-                    {/* Nightly 'thin-lines' (Drawboard: Enhance thin PDF
-                        lines): faint drawing lines made easier to see. */}
-                    {thinLinesEnabled && (
-                      <ThinLinesMenu glyphSize={RAIL_CONTROL_GLYPH} renderButton={({ open, ref, onClick, on }) => (
-                        <button
-                          ref={ref}
-                          type="button"
-                          onClick={onClick}
-                          aria-label="Thin PDF lines"
-                          aria-haspopup="dialog"
-                          aria-expanded={open}
-                          data-thin-lines-toggle="true"
-                          {...chromeTip(open ? undefined : 'Thin PDF lines', tipSide)}
-                          {...viewLook(labelled, on || open)}
-                        >
-                          <ThinLinesGlyph size={RAIL_CONTROL_GLYPH} />
-                          {viewWord(labelled, 'Thin lines')}
-                        </button>
-                      )} />
-                    )}
-                    {/* Drawboard gap #10: View > page grid overlay. */}
-                    <PageGridToggle render={({ on, toggle }) => (gridSettingsEnabled ? (
-                      // Nightly (flag 'grid-settings'): the button opens the
-                      // grid card - show or hide, and the spacing.
-                      <PageGridMenu on={on} toggle={toggle} renderButton={({ open, ref, onClick }) => (
-                        <button
-                          ref={ref}
-                          type="button"
-                          onClick={onClick}
-                          aria-label="Page grid"
-                          aria-haspopup="dialog"
-                          aria-expanded={open}
-                          data-page-grid-toggle="true"
-                          {...chromeTip(open ? undefined : 'Page grid', tipSide)}
-                          {...viewLook(labelled, on || open)}
-                        >
-                          <PageGridGlyph size={RAIL_CONTROL_GLYPH} />
-                          {viewWord(labelled, 'Page grid')}
-                        </button>
-                      )} />
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={toggle}
-                        aria-label="Page grid"
-                        aria-pressed={on}
-                        data-page-grid-toggle="true"
-                        {...chromeTip(on ? 'Hide page grid' : 'Show page grid', tipSide)}
-                        {...viewLook(labelled, on)}
-                      >
-                        <PageGridGlyph size={RAIL_CONTROL_GLYPH} />
-                        {viewWord(labelled, 'Page grid')}
-                      </button>
-                    ))} />
-                    {/* Owner 2026-10-22: snapping's switch, beside the grid
-                        (Bluebeam keeps SNAP and GRID side by side too). The
-                        View drawer (labelled) leaves it out, owner 2026-11-26
-                        ("a lot of this seems extra"): snapping is a drawing
-                        setting, kept in Settings > Annotations and Shift+S. */}
-                    {labelled ? null : snapContentEnabled ? (
-                      // Nightly (flag 'snap-content'): the magnet opens the
-                      // Snapping card - Marks and Drawing switches.
-                      <SnappingMenu renderButton={({ open, ref, onClick, on }) => (
-                        <button
-                          ref={ref}
-                          type="button"
-                          onClick={onClick}
-                          aria-label="Snapping"
-                          aria-haspopup="dialog"
-                          aria-expanded={open}
-                          data-snapping-toggle="true"
-                          {...chromeTip(open ? undefined : 'Snapping', tipSide)}
-                          {...viewLook(labelled, on || open)}
-                        >
-                          <SnappingGlyph size={RAIL_CONTROL_GLYPH} off={!on} />
-                          {viewWord(labelled, 'Snapping')}
-                        </button>
-                      )} />
-                    ) : (
-                    <SnappingToggle render={({ on, toggle }) => (
-                      <button
-                        type="button"
-                        onClick={toggle}
-                        aria-label="Snapping"
-                        aria-pressed={on}
-                        data-snapping-toggle="true"
-                        {...chromeTip(snappingLabel(on), tipSide)}
-                        {...viewLook(labelled, on)}
-                      >
-                        <SnappingGlyph size={RAIL_CONTROL_GLYPH} off={!on} />
-                        {viewWord(labelled, 'Snapping')}
-                      </button>
-                    )} />
-                    )}
-                    {/* Nightly (flag 'dark-pages'): light-on-dark pages. */}
-                    <DarkPagesToggle render={({ on, toggle }) => (
-                      <button
-                        type="button"
-                        onClick={toggle}
-                        aria-label="Dark pages"
-                        aria-pressed={on}
-                        data-dark-pages-toggle="true"
-                        {...chromeTip(on ? 'Light pages' : 'Dark pages', tipSide)}
-                        {...viewLook(labelled, on)}
-                      >
-                        <DarkPagesGlyph size={RAIL_CONTROL_GLYPH} />
-                        {viewWord(labelled, 'Dark pages')}
-                      </button>
-                    )} />
-                    {hideMarksEnabled && (
-                      <button
-                        type="button"
-                        onClick={() => setMarksHidden(!allMarksHidden)}
-                        aria-label="Hide all marks"
-                        aria-pressed={allMarksHidden}
-                        data-hide-marks-toggle="true"
-                        {...chromeTip(allMarksHidden ? 'Show all marks' : 'Hide all marks', tipSide)}
-                        {...viewLook(labelled, allMarksHidden)}
-                      >
-                        <EyeGlyph open={!allMarksHidden} size={RAIL_CONTROL_GLYPH} />
-                        {viewWord(labelled, 'Hide marks')}
-                      </button>
-                    )}
-                    {/* Nightly 'comment-pins': the "On the page" card (comments,
-                        issues and tasks dropped on the page). The View drawer
-                        leaves it out: the Page comment tool's own menu holds
-                        the same switches (PinControls.jsx). */}
-                    {pinsOn && !labelled && (
-                      <PinFilterMenu renderButton={({ open, ref, onClick, on }) => (
-                        <button
-                          ref={ref}
-                          type="button"
-                          onClick={onClick}
-                          aria-label="Comments, issues and tasks"
-                          aria-haspopup="dialog"
-                          aria-expanded={open}
-                          data-pin-filter-toggle="true"
-                          {...chromeTip(open ? undefined : 'Comments, issues and tasks', tipSide)}
-                          {...viewLook(labelled, on || open)}
-                        >
-                          <Icon name="pagePin" size={RAIL_CONTROL_GLYPH} color="currentColor" />
-                          {viewWord(labelled, 'On the page')}
-                        </button>
-                      )} />
-                    )}
-                </>
-              );
-              // Nightly 'view-strip' (owner 2026-11-24, drawer 2026-11-25): the
-              // View drawer the rail's Page fit button slides out
-              // (ViewStripMenu.jsx): even rows of choices (Fit, Pages,
-              // Columns, Scroll) spread down the drawer, then the view
-              // settings in one even row on its foot.
-              const viewCardBody = () => {
-                const gridOn = isGridMode(pageSpread);
-                const columns = gridOn ? pageSpread.slice(5) : null;
-                const refit = () => {
-                  const fit = api.zoomMode;
-                  if (fit && fit !== ZOOM_MODES.MANUAL) {
-                    requestAnimationFrame(() => requestAnimationFrame(() => api.handleZoomModeSelect(fit)));
-                  }
-                };
-                // Scroll folds Continuous and Direction into one choice:
-                // Down and Across scroll all the pages that way; Page by page
-                // shows one page (or pair) at a time. A Grid always scrolls,
-                // so Page by page is greyed out there; Across needs Single,
-                // or Nightly 'page-direction-all' for the other views (KAL-716).
-                const acrossOff = pageSpread !== 'single' && !isFeatureOn('page-direction-all');
-                const scroll = !gridOn && !pageContinuous ? 'page' : (acrossOff ? 'down' : (pageDirection === 'horizontal' ? 'across' : 'down'));
-                const scrollChoices = [
-                  ['down', 'Down', false],
-                  ['across', 'Across', acrossOff],
-                  ['page', 'Page by page', gridOn],
-                ];
-                const chooseScroll = (id) => {
-                  if (id === 'page') setPageContinuous(false);
-                  else {
-                    if (!gridOn) setPageContinuous(true);
-                    setPageDirection(id === 'across' ? 'horizontal' : 'vertical');
-                  }
-                  refit();
-                };
-                // Owner 2026-11-26 ("nothing shifting", "the row of three,
-                // then four, then three throws me off"): every row is the same
-                // shape - its name and the chosen value on the left, one
-                // control of one fixed width on the right - and every row is
-                // always there (Columns greys out unless the pages are a
-                // Grid), so a click never moves anything. The choices are
-                // pictures; each one's name is its tooltip.
-                const cell = ({ key, label, glyph = null, text = null, on, off = false, onPick, ...rest }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    aria-disabled={off || undefined}
-                    aria-label={label}
-                    className="view-drawer__cell"
-                    onClick={() => { if (!on && !off) onPick(); }}
-                    {...chromeTip(label, 'above')}
-                    {...rest}
-                  >
-                    {glyph ? <Icon name={glyph} size={18} color="currentColor" /> : text}
-                  </button>
-                );
-                const row = (id, label, value, cells, off = false) => (
-                  <div className="view-drawer__row" data-off={off || undefined}>
-                    <span className="view-drawer__name">
-                      <span id={id} className="view-drawer__label">{label}</span>
-                      <span className="view-drawer__value">{value}</span>
-                    </span>
-                    <div role="radiogroup" aria-labelledby={id} aria-disabled={off || undefined} className="view-drawer__seg" style={{ '--cells': cells.length }}>{cells}</div>
-                  </div>
-                );
-                const FIT_GLYPHS = { [ZOOM_MODES.FIT_PAGE]: 'fitPage', [ZOOM_MODES.FIT_WIDTH]: 'fitWidth', [ZOOM_MODES.FIT_HEIGHT]: 'fitHeight' };
-                const SPREAD_GLYPHS = { single: 'pagesSingle', double: 'pagesDouble', cover: 'pagesCover', grid: 'pagesGrid' };
-                const SCROLL_GLYPHS = { down: 'scrollDown', across: 'scrollAcross', page: 'scrollPageByPage' };
-                const fitOptions = ZOOM_MODE_OPTIONS.filter((o) => o.id !== ZOOM_MODES.MANUAL);
-                const fitWord = (o) => o.label.replace(/^Fit\s+/i, '').replace(/^./, (c) => c.toUpperCase());
-                const fitNow = fitOptions.find((o) => o.id === api.zoomMode);
-                const spreadNow = PAGE_SPREAD_OPTIONS.find((o) => (o.id === 'grid' ? gridOn : o.id === pageSpread));
-                const scrollNow = scrollChoices.find(([id]) => id === scroll);
-                const columnChoices = ['auto', ...GRID_COLUMN_CHOICES.map(String)];
-                return (
-                  <>
-                    <div className="view-drawer__rows">
-                    {row('view-card-fit', 'Fit', fitNow ? fitWord(fitNow) : 'Custom', fitOptions.map((o) => cell({
-                      key: o.id,
-                      label: o.label,
-                      glyph: FIT_GLYPHS[o.id] || 'fitPage',
-                      'data-fit-mode': o.id,
-                      on: o.id === api.zoomMode,
-                      onPick: () => api.handleZoomModeSelect(o.id),
-                    })))}
-                    {pageSpreadsOn && !isNarrowShell && (
-                      <>
-                        {row('view-card-pages', 'Pages', spreadNow?.label || 'Single', PAGE_SPREAD_OPTIONS.map((o) => cell({
-                          key: o.id,
-                          label: o.label,
-                          glyph: SPREAD_GLYPHS[o.id],
-                          'data-page-spread': o.id,
-                          on: o.id === 'grid' ? gridOn : o.id === pageSpread,
-                          onPick: () => { setPageSpreadMode(o.id); refit(); },
-                        })))}
-                        {row('view-card-columns', 'Columns', gridOn ? (columns === 'auto' ? 'Auto' : `${columns} across`) : 'Grid only', columnChoices.map((n) => cell({
-                          key: n,
-                          label: n === 'auto' ? 'Columns from the page count' : `${n} columns`,
-                          text: n === 'auto' ? 'Auto' : n,
-                          'data-grid-columns': n,
-                          on: gridOn && n === columns,
-                          off: !gridOn,
-                          onPick: () => { setPageSpreadMode(`grid-${n}`); refit(); },
-                        })), !gridOn)}
-                        {row('view-card-scroll', 'Scroll', scrollNow?.[1] || 'Down', scrollChoices.map(([id, label, off]) => cell({
-                          key: id,
-                          label,
-                          glyph: SCROLL_GLYPHS[id],
-                          'data-view-scroll': id,
-                          on: scroll === id,
-                          off,
-                          onPick: () => chooseScroll(id),
-                        })))}
-                      </>
-                    )}
-                    </div>
-                    {/* The view settings, each named, in one even row (owner
-                        2026-11-26: the row of bare icons threw him, and
-                        Snapping and On the page were extra here). */}
-                    <div role="toolbar" aria-label="View options" className="view-drawer__toggles">
-                      {viewButtons('above', true)}
-                    </div>
-                  </>
-                );
-              };
+              const { atFirstPage, atLastPage, fitMode, fitIconMode, footerBtn, footerFieldBoxStyle, pageSlotWidest, zoomValue, pageValue, fitMenu, viewLook, viewWord, viewButtons, viewCardBody } = buildRailFooterParts(api);
               // Owner 2026-10-07 (Drawboard rail): the Survey rail never
               // widens now - its open panel stands BESIDE it - so the footer
               // is always this vertical stack at the foot of the 48px rail

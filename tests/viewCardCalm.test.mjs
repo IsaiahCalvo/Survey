@@ -56,6 +56,6 @@ test('the bar wires the calm card to the flag; names stay tooltips (source)', ()
     assert.match(shell, new RegExp(`aria-label="${name}"`));
   }
   const menu = read('src/components/ViewStripMenu.jsx');
-  assert.match(menu, /export default function ViewStripMenu\(\{ renderButton, children, calm = false \}\)/);
+  assert.match(menu, /export default function ViewStripMenu\(\{ renderButton, children, calm = false, phone = false \}\)/);
   assert.match(menu, /data-calm=\{calm \? 'true' : undefined\}/);
 });

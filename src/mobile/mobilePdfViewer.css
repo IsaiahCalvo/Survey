@@ -401,6 +401,24 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   gap: 0;
 }
 
+/* #1984 (Nightly 'share-export-one'): Share sits at the top bar's right end,
+   as on the desktop (SUITE-RULES "Where things sit"), in its own group; undo
+   and redo move one control plus a 4px gap to its left. Share's hit pad
+   reaches 8px past its right edge only, so it never covers Redo. */
+.mobile-pdf-header__share {
+  position: absolute;
+  right: 7px;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+  z-index: 2;
+}
+.mobile-pdf-header__share .mobile-pdf-header__export { margin-left: 0; }
+.mobile-pdf-header__share .mobile-pdf-header__icon.mobile-pdf-header__export::after { inset-inline: 0 -8px; }
+.mobile-pdf-header[data-share-right='true'] .mobile-pdf-header__history {
+  right: calc(7px + var(--mobile-control-h) + 4px);
+}
+
 .mobile-pdf-header__icon {
   width: var(--mobile-control-h);
   height: var(--mobile-control-h);
@@ -4244,6 +4262,11 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   }
   .mobile-pdf-header__document { left: 4px; max-width: 156px; gap: 2px; }
   .mobile-pdf-header__history { right: 4px; gap: 2px; }
+  /* #1984: with Share on the right the right side holds three controls, so
+     the page cluster moves 14px left to keep clear of Undo. */
+  .mobile-pdf-header__share { right: 4px; }
+  .mobile-pdf-header[data-share-right='true'] .mobile-pdf-header__history { right: calc(4px + var(--mobile-control-h) + 2px); }
+  .mobile-pdf-header[data-share-right='true'] .mobile-pdf-header__pages { left: calc(50% - 14px); }
   .mobile-pdf-header__export { margin-left: 6px; }
   .mobile-pdf-dock {
     padding-left: max(14px, var(--native-safe-area-left, env(safe-area-inset-left, 0px)));

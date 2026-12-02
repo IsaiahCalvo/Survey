@@ -26,6 +26,18 @@ export default function RailFlyout({ title, headerEnd = null, cardRef = null, cl
     const rail = host.closest('[data-chrome-rail="true"]') || host;
     const hostRect = host.getBoundingClientRect();
     const railRect = rail.getBoundingClientRect();
+    // #1985: on the phone the "rail" is the View card, which fills the
+    // screen's width, so there is no room left of it. Then the card centres
+    // in the window and stands above its button (below it if the top would
+    // leave the window).
+    const width = card.offsetWidth;
+    if (railRect.left - gap - width < 8) {
+      const left = Math.max(8, Math.min(window.innerWidth - width - 8, (window.innerWidth - width) / 2));
+      card.style.right = `${Math.round(hostRect.right - (left + width))}px`;
+      const above = hostRect.top - gap - card.offsetHeight >= 8;
+      card.style.bottom = above ? `${Math.round(hostRect.height + gap)}px` : `${Math.round(-(card.offsetHeight + gap))}px`;
+      return;
+    }
     card.style.right = `${Math.round(hostRect.right - railRect.left + gap)}px`;
     // Bottom level with the button; slid down only if the top would leave
     // the window.
