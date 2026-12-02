@@ -25,6 +25,11 @@ import {
 
 const WALKTHRU_SCHEMA = 'walkthru';
 const WALKTHRU_BUCKET = 'walkthrough-assets';
+const WALKTHRU_DOWNLOAD_FETCH_PARAMS = { cache: 'no-store' };
+
+function downloadWalkthruAsset(supabase, path) {
+  return supabase.storage.from(WALKTHRU_BUCKET).download(path, {}, WALKTHRU_DOWNLOAD_FETCH_PARAMS);
+}
 
 function walkthru(supabase) {
   return typeof supabase?.schema === 'function' ? supabase.schema(WALKTHRU_SCHEMA) : null;
@@ -111,7 +116,7 @@ export async function readWalk(supabase, walkthroughId, options = {}) {
   const downloadAsset = typeof options?.download === 'function'
     ? options.download
     : (typeof supabase?.storage?.from === 'function'
-        ? (path) => supabase.storage.from(WALKTHRU_BUCKET).download(path)
+        ? (path) => downloadWalkthruAsset(supabase, path)
         : null);
   const loadPdfLib = typeof options?.loadPdfLib === 'function'
     ? options.loadPdfLib
@@ -387,7 +392,7 @@ export async function sendWalkToProject({
   supabase, walk, template, moduleId, categoryFor, entityId = null,
   addPdfToProject, pageSizes, openDoc, linkTemplate = null, newId, outlines = null,
   onProgress = null,
-  download = (path) => supabase.storage.from(WALKTHRU_BUCKET).download(path),
+  download = (path) => downloadWalkthruAsset(supabase, path),
   now = new Date().toISOString(),
 }) {
   const totals = {

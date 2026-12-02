@@ -813,3 +813,101 @@ test('#1907 (known page_count metadata): readWalk skips storage download when as
   assert.equal(downloads, 0);
   assert.equal(summarizeWalkPreview(walk).pages, 2);
 });
+
+test('#1907 (HTTP cache bypass): preview and Add walk PDF downloads both pass fetch cache: no-store through supabase-js', async () => {
+  const { createClient } = await import('@supabase/supabase-js');
+  const threePageBlob = await makeThreePagePdfBlob();
+  const fourPageDoc = await PDFDocument.create();
+  fourPageDoc.addPage([600, 800]);
+  fourPageDoc.addPage([700, 800]);
+  fourPageDoc.addPage([800, 800]);
+  fourPageDoc.addPage([900, 800]);
+  const fourPageBlob = new Blob([await fourPageDoc.save()], { type: 'application/pdf' });
+
+  let currentBlob = threePageBlob;
+  const fetchCalls = [];
+  const realClient = createClient('https://example.supabase.co', 'anon-key', {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      fetch: async (url, init) => {
+        fetchCalls.push({ url: String(url), method: init?.method, cache: init?.cache });
+        return new Response(currentBlob, {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/pdf',
+            'Cache-Control': 'private, max-age=3600',
+          },
+        });
+      },
+    },
+  });
+
+  const tables = {
+    walkthroughs: [{ id: 'w-nostore', name: 'Cache Bypass Walk', page_order: [] }],
+    floors: [{ id: FLOOR_ID, name: 'Floor 1', level_index: 0, active_asset_id: ASSET_ID }],
+    nodes: [],
+    notes: [],
+    media_assets: [],
+    audio_recordings: [],
+    page_locations: [],
+    floor_assets: [{ id: ASSET_ID, format: 'pdf', storage_path: 'w/same-path.pdf', original_filename: 'same-path.pdf' }],
+    node_types: [],
+  };
+  const makeQuery = (table) => {
+    const chain = {
+      select: () => chain,
+      eq: () => chain,
+      is: () => chain,
+      in: () => chain,
+      order: () => chain,
+      limit: () => chain,
+      then: (resolve) => resolve({ data: tables[table] || [], error: null }),
+    };
+    return chain;
+  };
+  const supabase = {
+    schema: () => ({ from: (t) => makeQuery(t) }),
+    storage: realClient.storage,
+  };
+
+  // Preview fetches the 3-page PDF with cache: 'no-store' (never warms or reads browser HTTP cache).
+  const walk = await readWalk(supabase, 'w-nostore');
+  assert.equal(summarizeWalkPreview(walk).pages, 3);
+  assert.equal(fetchCalls.length, 1);
+  assert.equal(fetchCalls[0].cache, 'no-store');
+  assert.match(fetchCalls[0].url, /\/walkthrough-assets\/w\/same-path\.pdf$/);
+
+  // Overwrite the PDF under the same asset ID and path while the preview is open.
+  currentBlob = fourPageBlob;
+
+  let uploadedFile = null;
+  await sendWalkToProject({
+    supabase,
+    walk,
+    template: TEMPLATE,
+    moduleId: 'mod-sec',
+    categoryFor: {},
+    addPdfToProject: async (file) => {
+      uploadedFile = file;
+      return { id: 'doc-nostore' };
+    },
+    pageSizes: async () => () => null,
+    openDoc: async () => ({
+      getSurveyMarkers: () => ({}),
+      applySurveyMarkers: () => {},
+      getMeta: () => null,
+      setMeta: () => {},
+      drain: async () => {},
+      flushSnapshot: async () => {},
+      destroy: async () => {},
+    }),
+    newId: () => 'm-1',
+  });
+
+  // Add walk fetches with cache: 'no-store' and imports all 4 replacement pages.
+  assert.equal(fetchCalls.length, 2);
+  assert.equal(fetchCalls[1].cache, 'no-store');
+  assert.match(fetchCalls[1].url, /\/walkthrough-assets\/w\/same-path\.pdf$/);
+  const importedPdf = await PDFDocument.load(new Uint8Array(await uploadedFile.arrayBuffer()));
+  assert.equal(importedPdf.getPageCount(), 4);
+});
