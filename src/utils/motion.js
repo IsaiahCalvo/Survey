@@ -15,6 +15,10 @@ export const MOTION_MS = Object.freeze({
   toast: 150,
   toastExit: 120,
   panel: 200,
+  // A side panel leaving (the properties panel): a little faster than it
+  // came, as every exit is. No token of its own: CSS writes it as
+  // calc(var(--motion-panel) * 0.75), so reduced motion still makes it 0.
+  panelExit: 150,
   collapse: 300,
   state: 150,
   // Drag to reorder: the gap opening and the dropped item settling.

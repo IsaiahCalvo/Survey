@@ -716,7 +716,11 @@ const PagesPanel = ({
 
     // Register active task for cancellation
     let cancelRender = null;
+    // Cancelled before its render started (while it waited for the viewers
+    // to be still): it must not render or land in a slot afterwards.
+    let cancelled = false;
     const cancelAuth = () => {
+      cancelled = true;
       if (cancelRender) cancelRender();
     };
     activeTasksRef.current.set(pageNumber, { cancel: cancelAuth, type });
@@ -728,7 +732,7 @@ const PagesPanel = ({
       // keeps its frames (utils/viewerMotion.js).
       const viewersMoving = whenViewersStill({ maxMs: THUMBNAIL_STILL_WAIT_MS });
       if (viewersMoving) await viewersMoving;
-      if (!isMountedRef.current) return;
+      if (!isMountedRef.current || cancelled) return;
 
       if (type === 'fast') {
         thumbnailResult = await seedThumbnailFromViewer(pageNumber).catch(() => null);
@@ -740,7 +744,7 @@ const PagesPanel = ({
         });
       }
 
-      if (isMountedRef.current && thumbnailResult) {
+      if (isMountedRef.current && !cancelled && thumbnailResult) {
         let normalized = normalizeThumbnailResult(thumbnailResult);
         // Decoded before it is shown: the swap never paints an empty box.
         if (normalized?.src) await predecodeImage(normalized.src);
@@ -764,7 +768,8 @@ const PagesPanel = ({
       }
     } finally {
       runningWorkersRef.current--;
-      activeTasksRef.current.delete(pageNumber);
+      // Only its own entry: a newer job for this page may have taken it.
+      if (activeTasksRef.current.get(pageNumber)?.cancel === cancelAuth) activeTasksRef.current.delete(pageNumber);
       pendingRequestsRef.current.delete(pageNumber); // Only remove from pending once fully done or cancelled
       if (isMountedRef.current) {
         processQueue(); // Loop

@@ -82,6 +82,8 @@
     .mobile-survey-detail-menu,
     .sync-status-details,
     .mobile-pdf-tools__sync-details,
+    .mobile-pdf-tools__popover.is-more,
+    .mobile-pdf-lasso-controls,
     [data-presence-list]
   ) {
     animation: sv-menu-in var(--motion-menu) var(--ease-out);
@@ -92,7 +94,9 @@
     [role="menu"].opens-up,
     [role="menu"][data-side="top"],
     .profile-menu-popup,
-    .mobile-styled-select__menu[style*=" bottom:"]
+    .mobile-styled-select__menu[style*=" bottom:"],
+    .mobile-pdf-tools__popover.is-more,
+    .mobile-pdf-lasso-controls
   ) {
     animation-name: sv-menu-in-up;
   }

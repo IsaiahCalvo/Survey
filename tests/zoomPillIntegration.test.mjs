@@ -87,25 +87,27 @@ test('phone: the live zoom % sits between minus and plus, quiet and tabular', ()
 test('phone: the close is the open played backwards', () => {
   const closed = block(phoneCss, '.mobile-pdf-header__zoom-menu');
   const open = block(phoneCss, '.mobile-pdf-header__zoom-menu.is-open');
-  // Open: clip 180ms ease-out, fade over the first 80ms.
-  assert.match(open, /clip-path 180ms cubic-bezier\(0\.2, 0, 0, 1\)/);
-  assert.match(open, /opacity 80ms linear,/);
-  // Close: same properties, same 180ms, the curve reflected through its centre
-  // ((x1, y1, x2, y2) -> (1 - x2, 1 - y2, 1 - x1, 1 - y1)), the fade over the
-  // LAST 80ms, and the menu stays visible until the motion has ended.
-  assert.match(closed, /clip-path 180ms cubic-bezier\(1, 0, 0\.8, 1\)/);
-  assert.match(closed, /opacity 80ms linear 100ms/);
-  assert.match(closed, /visibility 0s linear 180ms/);
+  // DELIBERATE ASSERTION CHANGE (2026-12-02, suite Motion table): the menu
+  // opens on --motion-menu (100ms, ease out) and closes on
+  // --motion-menu-exit (80ms, ease in: --ease-out reflected through its
+  // centre), instead of a 180ms clock of its own. The menu stays visible
+  // until the close has ended.
+  assert.match(open, /clip-path var\(--motion-menu\) var\(--ease-out\)/);
+  assert.match(open, /opacity var\(--motion-menu\) var\(--ease-out\),/);
+  assert.match(closed, /clip-path var\(--motion-menu-exit\) var\(--ease-in\)/);
+  assert.match(closed, /opacity var\(--motion-menu-exit\) var\(--ease-in\)/);
+  assert.match(closed, /visibility 0s linear var\(--motion-menu-exit\)/);
+  assert.doesNotMatch(open + closed, /180ms/);
   // It starts and ends as a zero-tall strip along the pill's bottom edge. The
   // menu is the pill's width, so there is no sideways growth to mirror any
   // more (DELIBERATE ASSERTION CHANGE 2026-10-02: this pinned the clip that
   // widened a 124px menu out of the 96px pill).
   assert.match(closed, /clip-path: inset\(0 -24px 100% -24px\)/);
-  assert.match(block(phoneCss, '.mobile-pdf-header__zoom-menu > *'), /transform 180ms cubic-bezier\(1, 0, 0\.8, 1\)/);
-  assert.match(block(phoneCss, '.mobile-pdf-header__zoom-menu.is-open > *'), /transform 180ms cubic-bezier\(0\.2, 0, 0, 1\)/);
+  assert.match(block(phoneCss, '.mobile-pdf-header__zoom-menu > *'), /transform var\(--motion-menu-exit\) var\(--ease-in\)/);
+  assert.match(block(phoneCss, '.mobile-pdf-header__zoom-menu.is-open > *'), /transform var\(--motion-menu\) var\(--ease-out\)/);
   // The pill's bottom corners square at once on open and round only at the
   // close's end.
-  assert.match(block(phoneCss, '.mobile-pdf-header__page-pill'), /transition: border-radius 0s linear 180ms/);
+  assert.match(block(phoneCss, '.mobile-pdf-header__page-pill'), /transition: border-radius 0s linear var\(--motion-menu-exit\)/);
   assert.match(block(phoneCss, '.mobile-pdf-header__page-pill.is-zoom-open'), /transition: border-radius 0s;/);
   assert.match(phoneCss, /prefers-reduced-motion: reduce\) \{\s*\.mobile-pdf-header__zoom-menu,\s*\.mobile-pdf-header__zoom-menu\.is-open,\s*\.mobile-pdf-header__zoom-menu > \*,\s*\.mobile-pdf-header__page-pill \{\s*transition: visibility 0s !important;/);
 });

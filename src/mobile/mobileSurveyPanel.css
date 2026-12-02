@@ -93,6 +93,32 @@
   align-items: center;
   gap: 8px;
   background: transparent;
+  position: relative;
+}
+
+/* "< Categories" and the template title crossfade on --motion-state (owner
+   2026-12-02: nothing swaps in one frame). The one leaving is kept a moment
+   by MotionPresence, lifted out of the line at the line's own start so the
+   one arriving takes its place without a shove; the title box gives up its
+   own positioning while its button leaves, so that start is the line's. */
+.mobile-survey-sheet .mobile-survey-head [data-motion-state="closing"] {
+  position: absolute;
+  top: 0;
+  left: 16px;
+}
+
+.mobile-survey-sheet .mobile-survey-head-title:has(> [data-motion-state="closing"]) {
+  position: static;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-survey-sheet .mobile-survey-back,
+  .mobile-survey-sheet .mobile-survey-template-button {
+    animation: sv-fade-in var(--motion-state) var(--ease-out);
+  }
+  .mobile-survey-sheet .mobile-survey-head [data-motion-state="closing"] {
+    animation: sv-fade-out var(--motion-dialog-exit) var(--ease-in) forwards;
+  }
 }
 
 .mobile-survey-sheet .mobile-survey-head-title {
@@ -201,7 +227,7 @@
 .mobile-survey-sheet .mobile-survey-template-button > svg {
   flex: 0 0 auto;
   color: var(--text-2);
-  transition: transform 150ms var(--ease-out);
+  transition: transform var(--motion-state) var(--ease-out);
 }
 
 .mobile-survey-sheet .mobile-survey-template-button[aria-expanded="true"] > svg {
@@ -381,11 +407,12 @@
 }
 
 .mobile-survey-sheet .mobile-survey-foot__more > svg {
-  transition: transform 100ms var(--ease-out);
+  transition: transform var(--motion-state) var(--ease-out);
 }
 
 .mobile-survey-sheet .mobile-survey-foot__more:not(:disabled):active > svg {
   transform: scale(0.88);
+  transition-duration: 0s;
 }
 
 /* ---------- THE BODY ----------------------------------------------------- */
@@ -455,7 +482,7 @@
 
 .mobile-survey-sheet .mobile-survey-template-row:active {
   background: var(--pressed);
-  transition: background var(--state-time, 90ms) var(--state-ease, ease-out);
+  transition-duration: 0s;
 }
 
 .mobile-survey-sheet .mobile-survey-template-name {
@@ -811,7 +838,7 @@
   display: grid;
   place-items: center;
   color: var(--text-3);
-  transition: transform 0.2s ease;
+  transition: transform var(--motion-state) var(--ease-out);
 }
 
 .mobile-survey-sheet .survey-marker-category-main[aria-expanded='true'] .mobile-survey-category-chevron {
@@ -840,12 +867,13 @@
   font: var(--sheet-chip);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 100ms var(--ease-out);
+  transition: transform var(--motion-state) var(--ease-out);
 }
 
 .mobile-survey-sheet .mobile-survey-place:active {
   transform: scale(0.94);
   background: var(--pressed);
+  transition-duration: 0s;
 }
 
 .mobile-survey-sheet .mobile-survey-place::after {
@@ -954,7 +982,7 @@
 /* A full-width ROW takes the house pressed fill while the finger is down. */
 .mobile-survey-sheet .mobile-survey-marker-cover:active {
   background: var(--pressed);
-  transition: background var(--state-time, 90ms) var(--state-ease, ease-out);
+  transition-duration: 0s;
 }
 
 /* Closed, the dot, the name and the badges let a tap through to the cover. */
@@ -1000,7 +1028,7 @@
 }
 
 .mobile-survey-sheet .mobile-survey-marker-lead > .mobile-survey-marker-dot {
-  transition: transform 100ms var(--ease-out);
+  transition: transform var(--motion-state) var(--ease-out);
 }
 
 .mobile-survey-sheet .mobile-survey-marker-lead.is-empty > .mobile-survey-marker-dot {
@@ -1014,7 +1042,7 @@
   display: grid;
   place-items: center;
   opacity: 0;
-  transition: opacity 180ms ease-out, transform 150ms var(--ease-out);
+  transition: opacity var(--motion-state) var(--ease-out), transform var(--motion-state) var(--ease-out);
 }
 
 .mobile-survey-sheet .mobile-survey-marker.is-open .mobile-survey-marker-entity-chev {
@@ -1023,6 +1051,7 @@
 
 .mobile-survey-sheet .mobile-survey-marker-lead:active > .mobile-survey-marker-dot {
   transform: scale(0.88);
+  transition-duration: 0s;
 }
 
 .mobile-survey-sheet .mobile-survey-marker-lead[aria-expanded='true'] {
@@ -1047,7 +1076,7 @@
   background: transparent;
   border-radius: 6px;
   font: var(--sheet-row-text);
-  transition: background-color var(--state-time, 200ms) var(--state-ease, ease-out);
+  transition: background-color var(--motion-state) var(--ease-out);
 }
 
 .mobile-survey-sheet .mobile-survey-marker.is-open .mobile-survey-marker-field {
@@ -1120,11 +1149,12 @@
 }
 
 .mobile-survey-sheet .mobile-survey-locate > svg {
-  transition: transform 100ms var(--ease-out);
+  transition: transform var(--motion-state) var(--ease-out);
 }
 
 .mobile-survey-sheet .mobile-survey-locate:active > svg {
   transform: scale(0.88);
+  transition-duration: 0s;
 }
 
 /* The answered count sits between Locate and the chevron in both states. */
@@ -1141,8 +1171,9 @@
   color: var(--text-1);
 }
 
+/* Turns with the fold it opens (.mobile-survey-marker-body, --motion-collapse). */
 .mobile-survey-sheet .mobile-survey-marker-toggle > svg {
-  transition: transform 200ms var(--ease-out);
+  transition: transform var(--motion-collapse) var(--ease-out);
 }
 
 .mobile-survey-sheet .mobile-survey-marker.is-open .mobile-survey-marker-toggle > svg {
@@ -1155,7 +1186,7 @@
 .mobile-survey-sheet .mobile-survey-marker-body {
   height: 0;
   overflow: hidden;
-  transition: height 220ms var(--ease-out);
+  transition: height var(--motion-collapse) var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1366,11 +1397,12 @@
   font: var(--sheet-chip);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 100ms var(--ease-out);
+  transition: transform var(--motion-state) var(--ease-out);
 }
 
 .mobile-survey-sheet .mobile-survey-check-btn:active {
   transform: scale(0.88);
+  transition-duration: 0s;
 }
 
 /* A Viewer reads the answers but can't change them (r5b #20). */
@@ -1426,15 +1458,18 @@
 }
 
 /* ---------- THE GLYPH PRESS ---------------------------------------------- */
-/* Invisible hit areas: the glyph itself shrinks while pressed. */
+/* Invisible hit areas: the glyph itself shrinks while pressed. Suite states
+   (2026-12-02): every press in this sheet lands at once and the release
+   eases back on --motion-state (they were 90-200ms clocks of their own). */
 .mobile-survey-sheet .mobile-survey-close > svg,
 .mobile-survey-sheet .survey-marker-category-arrow svg {
-  transition: transform 100ms var(--ease-out);
+  transition: transform var(--motion-state) var(--ease-out);
 }
 
 .mobile-survey-sheet .mobile-survey-close:active > svg,
 .mobile-survey-sheet .survey-marker-category-arrow:active svg {
   transform: scale(0.88);
+  transition-duration: 0s;
 }
 
 /* Survey audit P1-5 (2026-10-01, phone "Locate on page"): while the Survey

@@ -66,6 +66,7 @@ import useResponsiveToolbar from './hooks/useResponsiveToolbar.js';
 import usePhoneLayout from './hooks/usePhoneLayout.js';
 import { hasTouchInput, isElectronApp } from './utils/layoutMode.js';
 import useLoadoutTransition, { useDropInRow, useLeavingRow, useRowCrossfade } from './hooks/useLoadoutTransition.js';
+import useSurveyRowExit from './hooks/useSurveyRowExit.js';
 import { LOADOUT_MOTION } from './utils/loadoutTransition.js';
 import { placeUnderOpenerAvoiding, slotDefinition, TEXT_ROW_CAPTION_ROOM, TEXT_ROW_PARTS, textRowLook, TIGHT_SPACING } from './utils/responsiveToolbar.js';
 import { recentPressedControl, registerLightPopover } from './components/dismissRules.js';
@@ -76,6 +77,7 @@ import { COUNTER_SIZE_MAX, COUNTER_SIZE_MIN, ANNOTATION_WIDTH_DECIMALS } from '.
 import './surveyRailStyles.js';
 import ActiveSpaceChip from './sidebar/ActiveSpaceChip';
 import SurveyModeChip from './components/SurveyModeChip';
+import MotionPresence from './components/MotionPresence.jsx';
 import TabBar from './TabBar';
 import { RenameModal } from './home/BulkModals';
 import { useConfirmDialog } from './components/dialogPrompts';
@@ -133,7 +135,7 @@ import { CHROME_GLYPH, FONT_FAMILY, RAIL_CARET, RAIL_CONTROL, RAIL_CONTROL_GLYPH
 // Owner 2026-09-22: undo/redo draw at 14 (the phone's HISTORY_GLYPH) - see MobilePdfViewerChrome.
 const HISTORY_GLYPH = 14;
 import { TooltipChipHost, TooltipContext, TooltipProvider, makeTooltipBinding } from './components/Tooltip';
-import { useViewerTopOverlayRef, subscribeViewerTopOverlays } from './utils/viewerTopOverlay.js';
+import { measureStripRect, useViewerTopOverlayRef, subscribeViewerTopOverlays } from './utils/viewerTopOverlay.js';
 import DismissBarrier from './components/DismissBarrier.jsx';
 import PencilModeControl, { usePencilMode } from './components/PencilModeControl.jsx';
 import { PinIcon, getPinnedToolsStore, usePinnedTools } from './pinnedTools/pinnedToolsShared.jsx';
@@ -2858,7 +2860,14 @@ export default function App({ devPreviewReturnTab = null }) {
   useRowCrossfade(formatHolderEl, formatGhostLayerEl, chromeMotion);
   // Row 2 leaves the way it arrives (useLeavingRow): it stays drawn while it
   // fades, never blinks on a one-render gap, and runs back if wanted again.
-  const { leaving: formatRowLeaving, fading: formatRowFading } = useLeavingRow(formatRowEl, formatRowShown, chromeMotion);
+  // The Survey row takes row 2's band: row 2 fades out under it the same way
+  // (laid over the band while it goes) instead of vanishing in one frame.
+  const formatRowOwnsBand = formatRowShown && !surveyRowShown;
+  const { leaving: formatRowLeaving, fading: formatRowFading } = useLeavingRow(formatRowEl, formatRowOwnsBand, chromeMotion);
+  // The Survey row leaves the way it came: a copy fades up and out where it
+  // was (useSurveyRowExit), so the band never empties in one frame.
+  const [surveyRowSlotEl, setSurveyRowSlotEl] = useState(null);
+  useSurveyRowExit(surveyRowSlotEl, { enabled: chromeMotion, tabId: activeTabId });
   // RULED 2026-09-27 owner: rows 2/3 centred (w48). Rows 2 and 3 are centred
   // under the group icons and never move while their controls are unchanged.
   // RULED 2026-09-28 owner: one motion for row 2 (in-place crossfade), row 3
@@ -3185,9 +3194,13 @@ export default function App({ devPreviewReturnTab = null }) {
       // outside the sub-toolbar host, so the notice hung from the header and
       // the strip covered its heading (iPhone walk, Count tool). Hang it
       // under the strip's painted band instead (its box is 8px taller).
+      // The strip slides in and out (MobileStripPresence): measure it where
+      // it comes to rest, never mid-slide, and never count the copy of a
+      // strip that is leaving (data-strip-ghost).
       if (isMobileViewer) {
         document.querySelectorAll('.mobile-pdf-properties').forEach((strip) => {
-          const rect = strip.getBoundingClientRect();
+          if (strip.hasAttribute('data-strip-ghost')) return;
+          const rect = measureStripRect(strip);
           if (rect.height > 0 && rect.top < window.innerHeight / 3) {
             bannerTop = Math.max(bannerTop, rect.bottom - 8);
           }
@@ -4434,14 +4447,21 @@ export default function App({ devPreviewReturnTab = null }) {
             </span>
             {/* Inside the Undo / Redo block, so the tool bar's plan
                 (useResponsiveToolbar) keeps the tools clear of it. */}
-            {surveyModeChipEnabled && bottomToolbarApi?.showSurveyPanel && (
-              <SurveyModeChip
-                toolbar={bottomToolbarApi.surveyToolbar || null}
-                onLeave={bottomToolbarApi.onLeaveSurvey || null}
-                tip={chromeTip}
-                compact={isNarrowShell}
-              />
-            )}
+            {/* It fades and slides in and out (styles.css
+                .survey-mode-chip-motion) instead of popping; MotionPresence
+                keeps it drawn for its exit. */}
+            <MotionPresence open={Boolean(surveyModeChipEnabled && bottomToolbarApi?.showSurveyPanel)} kind="toast">
+              {surveyModeChipEnabled && bottomToolbarApi?.showSurveyPanel ? (
+                <span className="survey-mode-chip-motion">
+                  <SurveyModeChip
+                    toolbar={bottomToolbarApi.surveyToolbar || null}
+                    onLeave={bottomToolbarApi.onLeaveSurvey || null}
+                    tip={chromeTip}
+                    compact={isNarrowShell}
+                  />
+                </span>
+              ) : null}
+            </MotionPresence>
           </div>
 
           {/* UX 2026-05-14: Tools section — Pan / Select / Draw / Shapes /
@@ -6235,7 +6255,7 @@ export default function App({ devPreviewReturnTab = null }) {
               {/* Survey and annotation formatting take turns in this band.
                   Keep the Survey slot for its entity row and touch targets;
                   hide outgoing annotation rows as soon as Survey returns. */}
-              <div id="chrome-survey-row-slot" data-chrome-survey-row-slot="true" />
+              <div ref={setSurveyRowSlotEl} id="chrome-survey-row-slot" data-chrome-survey-row-slot="true" />
               {/* RULED 2026-09-26 owner: fixed centred groups + animated
                   loadouts (w47). Row 2 drops in with the 140ms fade it always
                   had and now also LEAVES that way: for 140ms after it has
@@ -6260,8 +6280,12 @@ export default function App({ devPreviewReturnTab = null }) {
                   data-leaving={formatRowLeaving ? 'true' : undefined}
                   className="chrome-row-drop-in"
                   style={{
-                    display: !surveyRowShown && (formatRowShown || formatRowLeaving) ? 'block' : 'none',
-                    position: 'relative',
+                    display: formatRowOwnsBand || formatRowLeaving ? 'block' : 'none',
+                    // Leaving because the Survey row came: laid over the
+                    // Survey row's band while it fades, so it takes no room.
+                    ...(surveyRowShown && formatRowLeaving
+                      ? { position: 'absolute', top: 0, left: 0 }
+                      : { position: 'relative' }),
                     width: '100%',
                     height: 'var(--chrome-bar-h)',
                     background: 'var(--surface-2)',

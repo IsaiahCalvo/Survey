@@ -88,6 +88,14 @@
   transition: background 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* It fades in when the tabs stop fitting (the tabs beside it glide to make
+   room: tabs/tabStripFlip.js), rather than popping in. */
+@media (prefers-reduced-motion: no-preference) {
+  .tab-strip-overflow {
+    animation: sv-fade-in var(--motion-panel, 200ms) var(--ease-out, cubic-bezier(0.33, 1, 0.68, 1));
+  }
+}
+
 .tab-strip-overflow[aria-expanded='true'] {
   background: var(--hover);
   color: var(--text-1);
@@ -268,4 +276,41 @@
   .tab-strip-overflow {
     transition: none;
   }
+}
+
+/* Tab strip glide (tabs/tabStripFlip.js): a tab that got narrower when a tab
+   opened keeps the room it lost for the glide with a strip of its own fill
+   (same background and top edge, its right edge drawn where its old edge
+   was). The strip folds away to its left (scaleX, a Web Animation on this
+   pseudo-element) while the neighbour slides up to it, so no gap opens. The
+   tab's X rides above it. */
+[data-app-tab][data-tab-filling]::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  bottom: 0;
+  left: 100%;
+  width: calc(var(--tab-flip-fill, 0px) + 1px);
+  box-sizing: border-box;
+  background: inherit;
+  border-top: inherit;
+  border-right: 1px solid var(--border);
+  transform-origin: left center;
+  pointer-events: none;
+}
+[data-app-tab][data-tab-filling] > button {
+  position: relative;
+  z-index: 1;
+}
+
+/* No scroll bar on the tab strip on any system (Firefox, and Windows / Linux
+   set to always show scroll bars): it would cover the tab names. The strip
+   still scrolls by wheel, trackpad and the active tab scrolling into view. */
+[data-tab-strip-scroller] {
+  scrollbar-width: none;
+}
+[data-tab-strip-scroller]::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }

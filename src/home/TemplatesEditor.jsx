@@ -78,6 +78,7 @@ import { HubShell, Icon, Search, EmptyState } from './HubShell';
 import { transferTemplateItems } from './templateItemTransfer';
 import SectionIconButton, { SectionIconActions, SelectModeButtons } from '../components/SectionIconButton.jsx';
 import SwipeActionsRow, { buildSwipeActions } from '../components/SwipeActionsRow.jsx';
+import Expander from '../components/Expander.jsx';
 import {
   resolveTemplatesReload,
   createStableIdMint,
@@ -3851,7 +3852,11 @@ export default function TemplatesEditor({
                                 )}
                               </div>
                               </SwipeActionsRow>
-                              {open ? (
+                              {/* Folds open and shut (--motion-collapse) instead of
+                                  appearing in one frame; opening one category
+                                  closes the last, and both fold at once, so the
+                                  rows below glide once instead of jumping twice. */}
+                              <Expander open={open}>
                                 <div className="templates-mobile-items">
                                   {suiteTypes && (
                                     <CategoryTypesRow phone category={c} types={c.types || []} onAdd={(name) => addCategoryType(ci, name)} onRemove={(typeId) => removeCategoryType(ci, typeId)} />
@@ -3904,7 +3909,7 @@ export default function TemplatesEditor({
                                     </div>
                                   ) : null}
                                 </div>
-                              ) : null}
+                              </Expander>
                             </div>
                           )}
                         </SortableRearrangeRow>

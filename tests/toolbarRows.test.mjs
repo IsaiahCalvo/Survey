@@ -141,7 +141,13 @@ test('AppShell: tools up top, settings in row 2, the Aa bar in row 3', () => {
   // groups + animated loadouts (w47). Row 2 now also stays drawn for its
   // 140ms fade-out after it has nothing to show (formatRowLeaving), instead
   // of vanishing in one frame; it is still hidden the rest of the time.
-  assert.match(appShell, /display: !surveyRowShown && \(formatRowShown \|\| formatRowLeaving\) \? 'block' : 'none'/);
+  // DELIBERATE ASSERTION CHANGE — owner 2026-12-02 ("nothing should get
+  // pushed or shoved abruptly"): row 2 owns its band only while the Survey row
+  // is away, and when the Survey row takes the band row 2 fades out over it
+  // (formatRowLeaving) instead of being hidden in one frame.
+  assert.match(appShell, /const formatRowOwnsBand = formatRowShown && !surveyRowShown;/);
+  assert.match(appShell, /useLeavingRow\(formatRowEl, formatRowOwnsBand, chromeMotion\)/);
+  assert.match(appShell, /display: formatRowOwnsBand \|\| formatRowLeaving \? 'block' : 'none'/);
   const slots = appShell.slice(appShell.indexOf('id="chrome-sub-toolbar-host"'), appShell.indexOf('<Dashboard'));
   assert.ok(slots.indexOf('data-chrome-format-row="true"') > 0);
   assert.ok(slots.indexOf('data-chrome-format-row="true"') < slots.indexOf('data-chrome-text-format-row="true"'),
@@ -286,7 +292,8 @@ test('w47: the loadout and row 2 crossfade through ghost layers; row 2 fades out
   // Leaving (useLeavingRow): the row stays drawn and takes no clicks while it
   // fades; its live settings hide so only their held copy shows; the ghost
   // layer comes AFTER the live settings.
-  assert.match(appShell, /useLeavingRow\(formatRowEl, formatRowShown, chromeMotion\)/);
+  // DELIBERATE ASSERTION CHANGE — owner 2026-12-02: row 2 also leaves when the Survey row takes its band.
+  assert.match(appShell, /useLeavingRow\(formatRowEl, formatRowOwnsBand, chromeMotion\)/);
   assert.match(appShell, /data-leaving=\{formatRowLeaving \? 'true' : undefined\}/);
   assert.match(appShell, /visibility: formatRowFading \? 'hidden' : undefined,/);
   const holderAt = appShell.indexOf('data-chrome-settings-holder="true"');

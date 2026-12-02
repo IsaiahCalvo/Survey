@@ -24,7 +24,7 @@
  * method or callback (PDFViewer assumes the handle never throws).
  */
 import { stepMountWindow } from '../utils/mountWindowStep.js';
-import { isLayoutMotionQuiet } from '../utils/viewerMotion.js';
+import { isLayoutMotionQuiet, LAYOUT_MOTION_EVENT } from '../utils/viewerMotion.js';
 import { registerAgentViewer } from '../agent/webmcp';
 import '../styles/pageReveal.css';
 import {
@@ -1301,6 +1301,15 @@ function ViewportScrollbars({ scrollerRef, previewMetrics, contentKey = null, di
       if (!isLayoutMotionQuiet()) showThenFade();
       requestFrame();
     };
+    // Rails already up when a panel starts moving the page fade out for the
+    // motion, unless the person is holding or pointing at one.
+    const onLayoutMotion = () => {
+      if (dragRef.current || hoveredAxisRef.current || !visibleRef.current) return;
+      if (fadeTimerRef.current) { clearTimeout(fadeTimerRef.current); fadeTimerRef.current = null; }
+      visibleRef.current = false;
+      setVisible(false);
+    };
+    document.addEventListener(LAYOUT_MOTION_EVENT, onLayoutMotion);
     const onScrollbarProximityLeave = () => {
       if (dragRef.current || !hoveredAxisRef.current) return;
       hoveredAxisRef.current = null;
@@ -1336,6 +1345,7 @@ function ViewportScrollbars({ scrollerRef, previewMetrics, contentKey = null, di
       observer.disconnect();
       scroller.removeEventListener('pointerleave', onScrollbarProximityLeave);
       scroller.removeEventListener('scroll', onScroll);
+      document.removeEventListener(LAYOUT_MOTION_EVENT, onLayoutMotion);
     };
   }, [disabled, requestFrame, scrollerRef, showThenFade]);
 
@@ -5724,6 +5734,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       : null;
     const flipFrom = flipFromNode ? flipFromNode.getBoundingClientRect() : null;
     const flipViewLeft = flipFrom ? el.getBoundingClientRect().left : 0;
+    // A glide still running (the panel turned back mid-slide) draws the page
+    // at its old target times the leftover zoom: start from that drawn size,
+    // not the target, or the page snaps before it glides back.
+    const flipShownZ = flipFrom && elasticRef.current?.stallSafe ? (elasticRef.current.z || 1) : 1;
     // Zoom buttons and fits hold the middle of the VISIBLE area still.
     const inset = Math.min(topInsetRef.current, el.clientHeight);
     applyAnchoredScale(newScale, side.left + bandW / 2, inset + (el.clientHeight - inset) / 2);
@@ -5792,7 +5806,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const anchor = pendingAnchorRef.current;
     if (flipFrom?.width > 0 && anchor && Math.abs(s - before) > 1e-4) {
       // The page's new width; a band re-fit centres it in the band.
-      const toWidth = flipFrom.width * (s / before);
+      const toWidth = flipFrom.width * (s / (before * flipShownZ));
       if (toWidth > 0) {
         const pivotX = resolveRefitPivotX({
           fromLeft: flipFrom.left - flipViewLeft,
@@ -5805,7 +5819,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         elasticRef.current = {
           ax: pivotX + anchor.left,
           ay: inset + (el.clientHeight - inset) / 2 + anchor.top,
-          z: before / s,
+          z: (before * flipShownZ) / s,
           tx: 0,
           ty: 0,
           anim: null,

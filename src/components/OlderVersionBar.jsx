@@ -4,18 +4,23 @@
 // read-only (DocumentLockBanner's zero-writes mode, without a lock row), so a
 // mark drawn there can never be lost on a copy nobody opens again. This bar
 // says so under the top chrome and takes you to the current version.
-import { useSyncExternalStore } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
+import useBannerGlide from '../hooks/useBannerGlide.js';
 import { createPortal } from 'react-dom';
 import { chromeInsetVars, getChromeInsets, subscribeChromeInsets } from '../utils/chromeInsets.js';
 import './OlderVersionBar.css';
 
 export default function OlderVersionBar({ versionNumber = null, onOpenCurrent = null }) {
   const insets = useSyncExternalStore(subscribeChromeInsets, getChromeInsets, getChromeInsets);
+  // Glides to a new top edge instead of jumping (hooks/useBannerGlide.js).
+  const barRef = useRef(null);
+  useBannerGlide(barRef, insets.bannerTop);
   const which = versionNumber ? `v${versionNumber}` : 'an older version';
   // On <body>: the phone pins every direct child of the app root to the
   // screen's height (mobilePdfViewer.css), which stretched the bar.
   return createPortal(
     <div
+      ref={barRef}
       className="older-version-bar"
       data-older-version-bar="true"
       role="status"
