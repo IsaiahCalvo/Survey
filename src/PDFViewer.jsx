@@ -39898,11 +39898,19 @@ ${pageBlocks}
           onCancel={() => {
             // Nightly 'suite-match': the row the card came from stays open
             // with nothing armed, so another measure can be picked.
-            const next = planSetupCancel({ suiteMatch: suiteMatchOn, activeCategoryDropdown });
-            setMeasureDepthDialog(null);
-            setMeasureMode(next.measureMode);
-            setActiveTool(next.activeTool);
-            if (next.holdRow) setToolRowHold(next.holdRow);
+            // A phone pick from the Measure strip leaves no dropdown open,
+            // so the strip it came from is named here (wave 1 recheck:
+            // cancelling Wall area shut the phone's Measure strip).
+            const openNow = activeCategoryDropdown;
+            const cancelFrom = (activeCategoryDropdown) => {
+              const next = planSetupCancel({ suiteMatch: suiteMatchOn, activeCategoryDropdown });
+              setMeasureDepthDialog(null);
+              setMeasureMode(next.measureMode);
+              setActiveTool(next.activeTool);
+              if (next.holdRow && !openNow) setActiveCategoryDropdown(next.holdRow);
+              if (next.holdRow) setToolRowHold(next.holdRow);
+            };
+            cancelFrom(openNow || (mobileMode && suiteMatchOn ? 'measure' : null));
           }}
         />
       )}

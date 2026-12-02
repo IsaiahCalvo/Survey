@@ -4477,6 +4477,9 @@ export default function App({ devPreviewReturnTab = null }) {
           {bottomToolbarApi && (
             <div
               data-tool-toolbar="true"
+              // A Commenter's bar stays live for Page comment; each tool they
+              // can't use is aria-disabled and dims on its own (ReadOnlyGate.css).
+              data-can-comment={toolsViewOnly && !textViewOnly ? 'true' : undefined}
               style={{
                 position: 'relative',
                 // RULED 2026-09-26 owner: fixed centred groups + animated
@@ -4680,7 +4683,9 @@ export default function App({ devPreviewReturnTab = null }) {
                   leaveAreasMode();
                   if (bottomToolbarApi.activeCategoryDropdown === 'review') return;
                   bottomToolbarApi.setActiveCategoryDropdown('review');
-                  if (!REVIEW_TOOL_IDS.includes(bottomToolbarApi.activeTool)) {
+                  // A Commenter opens the row for Page comment; Text box and
+                  // Callout stay unarmed, since they can't draw.
+                  if (!toolsViewOnly && !REVIEW_TOOL_IDS.includes(bottomToolbarApi.activeTool)) {
                     bottomToolbarApi.setActiveTool(bottomToolbarApi.lastReviewTool, { source: 'category-tab' });
                   }
                 }}

@@ -2961,6 +2961,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // #1956: a Viewer or Commenter can't draw (the server refuses the write), so
   // the rail's draw tools show disabled, as the desktop bar's groups do. A
   // Commenter keeps Page comment, the one tool here that writes a comment.
+  // A Commenter reads as view-only but may leave Page comments.
+  const commenterOnly = bottomToolbarApi?.canDraw === false && bottomToolbarApi?.canWriteComments === true;
   const railToolViewOnly = (tool) => bottomToolbarApi?.canDraw === false
     && !(tool.id === 'pin' && bottomToolbarApi?.canWriteComments === true);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -3336,7 +3338,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               data-tool-switch="true"
               data-rail-tool-group={groupId}
               // View-only: Draw / Shapes / Text dim and go inert (ReadOnlyGate.css).
-              data-readonly-disabled="true"
+              // A Commenter still opens the group that holds Page comment.
+              data-readonly-disabled={commenterOnly && group.tools?.some((t) => t.id === 'pin') ? undefined : 'true'}
               // Area editing: a drawing group leaves it, keeping the areas,
               // and opens that group (owner 2026-10-26).
               onClick={() => {
