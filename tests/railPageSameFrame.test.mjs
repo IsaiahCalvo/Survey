@@ -41,3 +41,8 @@ test('the viewer keeps its scroll bars hidden for a panel-driven re-fit, however
   // A side panel's flip measured at once holds them too, before the side room moves the page.
   assert.match(src, /if \(now\) \{[\s\S]{0,900}?holdViewersForLayoutMotion\(\);\s*flushSync\(\(\) => syncSideRoom\(\)\);/);
 });
+
+test('a band re-fit at the same zoom leaves the sideways move to the centring glide', () => {
+  assert.match(src, /if \(!band\) el\.scrollLeft = landLeft;/);
+  assert.doesNotMatch(src, /\n\s*el\.scrollLeft = landLeft;/);
+});

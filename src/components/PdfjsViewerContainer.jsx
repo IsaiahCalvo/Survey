@@ -5829,7 +5829,12 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         if (pageGlideRef.current?.isRunning()) pageGlideRef.current.retarget(Math.max(0, landTop));
         else el.scrollTop = Math.max(0, landTop);
       }
-      el.scrollLeft = landLeft;
+      // A band re-fit that keeps the zoom only moves the page sideways, and
+      // the centring glide that follows every band re-fit (centreInBand)
+      // carries it to this same spot; writing it here jumped the page in one
+      // frame (Dec 2: 100 px at 390 wide, opening the panel again after a
+      // Fit page taken with it open).
+      if (!band) el.scrollLeft = landLeft;
       // A zoom that has not laid out yet (the first fit, when a panel was
       // open at load) would land its older anchor over this one on commit and
       // leave the page under the panel.
