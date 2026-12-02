@@ -18367,19 +18367,30 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // intra-run getMarkers() see earlier overlays (correct accumulation for same-marker
   // ops). Each write also fans out to setSurveyMarkers (functional updater → durable
   // via the useAnnotationDoc capture effect).
+  // Excel replay (#2014, Codex PR 2018): markers are read live, not from a
+  // copy taken at the start, so one deleted during the replay stays deleted;
+  // this run's own writes show until the live map has them.
+  const excelMarkersReadyRef = useRef(false);
   const makeMaterializeAccessors = useCallback(() => {
-    const working = { ...(surveyMarkersRef.current || {}) };
+    const written = {};
+    const created = new Set();
     const entities = selectedTemplate?.entities || [];
     return {
-      getMarkers: () => working,
-      writeMarker: (markerId, nextMarker) => {
+      getMarkers: () => {
+        const live = { ...(surveyMarkersRef.current || {}) };
+        for (const [id, m] of Object.entries(written)) if (live[id] || created.has(id)) live[id] = m;
+        return live;
+      },
+      writeMarker: (markerId, nextMarker, { create = false } = {}) => {
         // Re-resolve the entity (id+name+color) from its name so an Excel entity change
         // actually re-colors the marker, not just renames a hidden field (matches the
         // legacy import). Idempotent for non-entity changes.
         const resolved = resolveMarkerEntityFromName(nextMarker, entities);
-        working[markerId] = resolved;
-        setSurveyMarkers((prev) => ({ ...prev, [markerId]: resolved }));
+        written[markerId] = resolved;
+        if (create) created.add(markerId);
+        setSurveyMarkers((prev) => (!create && !prev?.[markerId] ? prev : { ...prev, [markerId]: resolved }));
       },
+      markersReady: () => excelMarkersReadyRef.current,
     };
   }, [selectedTemplate]);
 
@@ -18594,12 +18605,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const { ops: committedOps, error: fetchErr } =
         await fetchSince({ supabaseClient: supabase, documentId, templateId, sinceRevision });
       if (!fetchErr && Array.isArray(committedOps) && committedOps.length > 0) {
-        const { getMarkers, writeMarker } = makeMaterializeAccessors();
+        const { getMarkers, writeMarker, markersReady } = makeMaterializeAccessors();
         await materializeAcceptedOps({
           ops: committedOps,
           templateId,
           getMarkers,
           writeMarker,
+          markersReady,
           getMeta: excelSyncMetaGetStable,
           setMeta: excelSyncMetaSetStable,
           ack: ({ opUuid, status }) =>
@@ -23447,6 +23459,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [applyDurableEraseHistoryTransition, pushHistoryDebugEvent]);
   // KAL-309: publish the durable META accessors to the latest-refs the early
   // import-apply callbacks read through (avoids a forward TDZ reference).
+  excelMarkersReadyRef.current = !cloudSyncEnabled
+    || (normalAnnotationHydration?.ready === true && normalAnnotationHydration?.documentId === (pdfFile?.id || null));
   excelSyncMetaGetRef.current = excelSyncMetaGet;
   excelSyncMetaSetRef.current = excelSyncMetaSet;
 
@@ -23463,12 +23477,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const sinceRevision = readFrontier({ getMeta: excelSyncMetaGet, templateId });
     const { ops, error } = await fetchSince({ supabaseClient: supabase, documentId, templateId, sinceRevision });
     if (error || !Array.isArray(ops) || ops.length === 0) return;
-    const { getMarkers, writeMarker } = makeMaterializeAccessors();
+    const { getMarkers, writeMarker, markersReady } = makeMaterializeAccessors();
     await materializeAcceptedOps({
       ops,
       templateId,
       getMarkers,
       writeMarker,
+      markersReady,
       getMeta: excelSyncMetaGet,
       setMeta: excelSyncMetaSet,
       ack: ({ opUuid, status }) =>

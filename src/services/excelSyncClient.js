@@ -343,6 +343,10 @@ export async function materializeAcceptedOps({
   getMeta,
   setMeta,
   ack = null,
+  // Whether the marker store has loaded. Until it has, a marker that is not
+  // there may only be still loading, so its op waits instead of being taken
+  // for a delete (Codex, PR 2018, #2014).
+  markersReady = () => true,
 }) {
   if (typeof getMarkers !== 'function' || typeof writeMarker !== 'function') {
     throw new Error('materializeAcceptedOps: getMarkers and writeMarker are required');
@@ -430,6 +434,14 @@ export async function materializeAcceptedOps({
 
     // 4) ACCEPTED (or null status for a fresh fetch) → READ-MERGE-WRITE the marker.
     const merge = await mergeOneMarker({ op, getMarkers, writeMarker });
+
+    if (merge.missing && !markersReady()) {
+      // Not loaded yet: this marker waits, unrecorded, so the next replay
+      // applies the edit once the marker is there.
+      waitingMarkers.add(op.markerAnnotationId);
+      halted = true;
+      continue;
+    }
 
     if (merge.missing) {
       // An apply op targeting a marker deleted in Survey must never recreate it (#2014).
@@ -611,7 +623,9 @@ async function mergeOneMarkerLocked({ op, getMarkers, writeMarker }, attempt = 0
     return { missing: true };
   }
 
-  writeMarker(markerId, next);
+  // `create`: only a create op may add a marker; the writer refuses an apply
+  // op whose marker was deleted after this read (#2014).
+  writeMarker(markerId, next, { create: op.opType === 'create' });
   return { merged: true };
 }
 

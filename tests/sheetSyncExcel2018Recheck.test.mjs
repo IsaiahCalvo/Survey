@@ -330,3 +330,61 @@ test('#2015: the early tab save is checked under the lease', () => {
   const service = read('supabase/functions/_shared/sheetSync/service.js');
   assert.match(service, /\.eq\('id', link\.id\)\.eq\('lease_token', token\)\s*\.select\('id'\);\s*if \(saved\?\.error \|\| !Array\.isArray\(saved\?\.data\) \|\| !saved\.data\.length\) \{/);
 });
+
+const acceptedEdit = (revision, markerId, notes) => ({
+  opUuid: `edit-${revision}`, excelRevision: revision, opStatus: 'accepted', opType: 'apply', markerAnnotationId: markerId,
+  patch_payload: { moduleId: 'm1', categoryId: 'doors', changedFieldKeys: ['notes'], fields: { notes } },
+});
+const metaStore = () => { const meta = new Map(); return { getMeta: (k) => meta.get(k), setMeta: (k, v) => meta.set(k, v) }; };
+
+test('#2014: an edit for a marker that is still loading waits, then applies once it loads', async () => {
+  const { materializeAcceptedOps } = await import('../src/services/excelSyncClient.js');
+  const markers = {};
+  let ready = false;
+  const meta = metaStore();
+  const run = () => materializeAcceptedOps({
+    ops: [acceptedEdit(1, 'door-1', 'Edited in Excel')], templateId: 't1', ...meta,
+    getMarkers: () => markers,
+    writeMarker: (id, value, { create = false } = {}) => { if (create || markers[id]) markers[id] = value; },
+    markersReady: () => ready,
+  });
+  const first = await run();
+  assert.equal(first.frontier, 0, 'nothing marked done while the marker may still be loading');
+  assert.deepEqual(Object.keys(markers), []);
+
+  markers['door-1'] = { ...marker('door-1', 'Door 1', 'Old note'), excelSync: {} };
+  ready = true;
+  const second = await run();
+  assert.equal(second.frontier, 1);
+  assert.equal(markers['door-1'].note?.text ?? markers['door-1'].notes, 'Edited in Excel');
+});
+
+test('#2014: a marker deleted while the replay runs is never written back', async () => {
+  const { materializeAcceptedOps } = await import('../src/services/excelSyncClient.js');
+  const live = { 'door-1': { ...marker('door-1', 'Door 1', 'Old note'), excelSync: {} } };
+  const meta = metaStore();
+  let wrote = 0;
+  let told = null;
+  await materializeAcceptedOps({
+    ops: [acceptedEdit(1, 'door-1', 'Edited in Excel')], templateId: 't1', ...meta,
+    getMarkers: () => live,
+    // Deleted between the read and the write: the writer is told it is not a
+    // create, so it keeps the delete.
+    writeMarker: (id, value, opts) => {
+      told = opts;
+      delete live['door-1'];
+      if (opts?.create || live[id]) { live[id] = value; wrote += 1; }
+    },
+  });
+  assert.deepEqual(told, { create: false }, 'the writer is told this op may not add a marker');
+  assert.equal(wrote, 0);
+  assert.deepEqual(Object.keys(live), []);
+});
+
+test('#2014: the viewer reads markers live and waits for them to load', () => {
+  const viewer = read('src/PDFViewer.jsx');
+  assert.match(viewer, /setSurveyMarkers\(\(prev\) => \(!create && !prev\?\.\[markerId\] \? prev : \{ \.\.\.prev, \[markerId\]: resolved \}\)\);/);
+  assert.match(viewer, /const live = \{ \.\.\.\(surveyMarkersRef\.current \|\| \{\}\) \};/);
+  assert.match(viewer, /excelMarkersReadyRef\.current = !cloudSyncEnabled\s*\|\| \(normalAnnotationHydration\?\.ready === true/);
+  assert.equal((viewer.match(/getMarkers, writeMarker, markersReady \} = makeMaterializeAccessors\(\);/g) || []).length, 2);
+});
