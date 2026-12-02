@@ -125,18 +125,35 @@ export function admitsNightly(state, lastKnown) {
   return false;
 }
 
+// After a check that got no answer, try again on a growing wait (the server
+// can come back while the browser never went offline, so 'online' alone
+// misses it). Capped so a long outage costs one request every few minutes.
+export const NIGHTLY_RETRY_DELAYS_MS = [10_000, 20_000, 40_000, 80_000, 160_000, 300_000];
+
 export function installNightlyGate(supabase, doc = document, { storage = globalThis.localStorage, win = globalThis.window } = {}) {
   if (!supabase?.auth) return;
   let latest = 0;
   let needsRecheck = false;
+  let retryTimer = null;
+  let retryCount = 0;
+  const clearRetry = () => {
+    if (retryTimer != null) win?.clearTimeout?.(retryTimer);
+    retryTimer = null;
+  };
   const check = async (session) => {
     const run = ++latest;
     const state = await checkNightlyAccessState(supabase, session);
     if (run !== latest) return;
     const userId = session?.user?.id;
-    if (state === 'unreachable') needsRecheck = true;
-    else {
+    clearRetry();
+    if (state === 'unreachable') {
+      needsRecheck = true;
+      const wait = NIGHTLY_RETRY_DELAYS_MS[Math.min(retryCount, NIGHTLY_RETRY_DELAYS_MS.length - 1)];
+      retryCount += 1;
+      retryTimer = win?.setTimeout?.(() => { retryTimer = null; checkCurrent(); }, wait) ?? null;
+    } else {
       needsRecheck = false;
+      retryCount = 0;
       if (userId) rememberNightlyAccess(userId, state === 'allowed', storage);
     }
     if (admitsNightly(state, lastNightlyAccess(userId, storage))) removeGate(doc);
@@ -150,8 +167,8 @@ export function installNightlyGate(supabase, doc = document, { storage = globalT
   };
   const checkCurrent = () => supabase.auth.getSession?.().then(({ data }) => check(data?.session)).catch(() => {});
   checkCurrent();
-  // A check that couldn't reach the server runs again once the device is back
-  // online, so the gate never waits for a reload (#1941).
+  // A check that couldn't reach the server also runs again the moment the
+  // device is back online, so the gate never waits for a reload (#1941).
   win?.addEventListener?.('online', () => {
     if (needsRecheck) checkCurrent();
   });

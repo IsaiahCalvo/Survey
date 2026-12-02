@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  admitsNightly, checkNightlyAccessState, installNightlyGate, lastNightlyAccess,
+  admitsNightly, checkNightlyAccessState, installNightlyGate, lastNightlyAccess, NIGHTLY_RETRY_DELAYS_MS,
 } from '../src/nightlyGate.js';
 
 const session = { user: { id: 'u1' } };
@@ -107,4 +107,48 @@ test('an account never checked on this device stays behind the gate offline, the
   win.fire('online');
   await tick(); await tick();
   assert.equal(doc.gateShown(), false);
+});
+
+test('the server coming back while the browser stays online is noticed by a timed retry', async () => {
+  const storage = memoryStorage({ 'survey.nightlyAccess.u1': '1' });
+  const doc = fakeDoc();
+  const timers = [];
+  const win = {
+    addEventListener() {},
+    setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
+    clearTimeout: (id) => { if (timers[id - 1]) timers[id - 1].cleared = true; },
+  };
+  let answer = { data: null, error: { message: 'TypeError: Failed to fetch', code: '' } };
+  let calls = 0;
+  const supabase = {
+    rpc: async () => { calls += 1; return answer; },
+    auth: { getSession: async () => ({ data: { session } }), onAuthStateChange() {} },
+  };
+  installNightlyGate(supabase, doc, { storage, win });
+  await tick(); await tick();
+  assert.equal(doc.gateShown(), false, 'last seen approved: the drawing stays open');
+  assert.equal(timers.length, 1);
+  assert.equal(timers[0].ms, NIGHTLY_RETRY_DELAYS_MS[0]);
+  assert.ok(timers[0].ms <= 15_000, 'the first retry comes within 15 s');
+
+  // Still no answer: the next wait is longer.
+  timers[0].fn();
+  await tick(); await tick();
+  assert.equal(timers.length, 2);
+  assert.equal(timers[1].ms, NIGHTLY_RETRY_DELAYS_MS[1]);
+
+  // The server is back and the tester was removed: the gate shows, no more retries.
+  answer = { data: false, error: null };
+  timers[1].fn();
+  await tick(); await tick();
+  assert.equal(calls, 3);
+  assert.equal(doc.gateShown(), true);
+  assert.equal(timers.length, 2);
+});
+
+test('the retry wait stops growing at a few minutes', () => {
+  assert.equal(NIGHTLY_RETRY_DELAYS_MS.at(-1), 300_000);
+  for (let i = 1; i < NIGHTLY_RETRY_DELAYS_MS.length; i += 1) {
+    assert.ok(NIGHTLY_RETRY_DELAYS_MS[i] > NIGHTLY_RETRY_DELAYS_MS[i - 1]);
+  }
 });
