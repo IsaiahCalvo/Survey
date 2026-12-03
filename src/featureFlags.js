@@ -51,8 +51,9 @@ export const FEATURE_FLAGS = Object.freeze({
   // Save to library card is open, and the database held through a morning.
   // 2026-12-02 (owner: finished Nightly pieces go stable once tested):
   // one-look (gold look), view-strip, page-comments-one and marker-tap-card
-  // moved to rollout; their /flags rows were turned on. share-export-one,
-  // tool-groups-five and suite-match follow once their phone fixes land.
+  // moved to rollout; their /flags rows were turned on.
+  // Wave 2 moves share-export-one and tool-groups-five to rollout.
+  // suite-match stays in Nightly until its phone Pen and Opacity menus are fixed.
   // On surveytool.app since 2026-11-09 (owner: "let's deploy it", with a
   // "Beta" tag under its tool icon).
   'smart-fill': Object.freeze({
@@ -776,7 +777,7 @@ export const FEATURE_FLAGS = Object.freeze({
   // Ruler under Measure (Walkthru carries the same flag).
   'suite-match': Object.freeze({
     label: 'Match Walkthru: smaller pen menu with whole words, opacity menus for pen, highlighter and shapes, calmer View card, draw tools in order, Ruler under Measure',
-    stage: 'rollout', defaultOn: true,
+    stage: 'beta',
   }),
 });
 
