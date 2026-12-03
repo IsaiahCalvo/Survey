@@ -61,6 +61,7 @@ export default function OpacityMenu({ kind = 'opacity', value, mixed = false, co
       preview={<OpacityGlyph kind={kind} />}
       width="var(--chrome-field-w-opacity)"
       contentWidth="var(--chrome-field-w-opacity)"
+      contentClassName="opacity-menu__popover"
       options={rows}
       onSelect={(next) => {
         if (next !== current) onChange?.(next);

@@ -478,7 +478,7 @@ import { usePageOperations } from './hooks/usePageOperations.js';
 import { IDLE_REMOTE_PDF_STATE, PAGE_OP_BLOCKED_MESSAGE, PAGE_OP_SYNC_FLAG, clearedPdfVersion, isPageOpBlocked, newPdfVersionToken, framePageChanges, noteFramePageChanges, operationRewritesPdf, pendingPdfVersion, reframeMarks, reframeSurveyMarkers, remotePdfLoaded, remotePdfVersionStep, savedPdfVersion, splitFramePageChanges, notedMarksOnPages, marksInDeletedSlices, stampableOperation } from './utils/pageOpSync.js';
 import { usePageViewDocument } from './hooks/usePageViewDocument.js';
 import { getPageViewBase, pageViewRecords } from './utils/pageViewDocument.js';
-import { PAGE_RECORDS_FLAG, PAGE_RECORDS_META_KEY, isIdentityPageRecords, normalizePageRecords, pageRecordsBaseSha, pageRecordsFitBase, pageRecordsToOperations, pageRecordsValue } from './utils/pageRecords.js';
+import { PAGE_RECORDS_FLAG, PAGE_RECORDS_META_KEY, isIdentityPageRecords, newPageRecordsRev, pageRecordsBaseSha, pageRecordsFitBase, pageRecordsToOperations, pageRecordsValue, resolveIncomingPageRecords } from './utils/pageRecords.js';
 import { SUITE_PAGE_LOCATIONS_META_KEY } from './suite/walkthruHandoff.js';
 import { mutatePdfPagesOffThread } from './utils/pdfPageMutationOffThread.js';
 import { destroyPdfDocument, pdfOrDestroy } from './utils/destroyPdfDocument.js';
@@ -15606,7 +15606,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // kept against the bytes the viewer's document was loaded from.
   const pageRecordsRef = useRef(null);
   if (!pageRecordsRef.current) {
-    pageRecordsRef.current = { on: isFeatureOn(PAGE_RECORDS_FLAG), inUse: false, loadedSha: new WeakMap() };
+    // shared: the last list this window took from the shared document (or
+    // the pages before its first change); mine: the lists it saved since
+    // (#1995: a change made at the same time on another device is merged
+    // back in, or the clash is said, instead of one silently dropping).
+    pageRecordsRef.current = { on: isFeatureOn(PAGE_RECORDS_FLAG), inUse: false, loadedSha: new WeakMap(), shared: { rev: null, pages: null }, mine: { revs: new Map(), last: null } };
   }
   const pageViewBaseDoc = pdfDoc ? getPageViewBase(pdfDoc) : null;
   if (pageViewBaseDoc && !pageRecordsRef.current.loadedSha.has(pageViewBaseDoc)) {
@@ -15625,31 +15629,47 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const rec = pageRecordsRef.current;
     return Boolean((rec.on || rec.inUse) && pagePresentationMetaSetRef.current && pageRecordsBase());
   }, [pageRecordsBase]);
-  const writePageRecords = useCallback(() => {
+  const shownPageRecords = useCallback(() => {
+    const loaded = pageRecordsBase();
+    return loaded ? pageViewRecords(loaded.doc) : null;
+  }, [pageRecordsBase]);
+  const writePageRecords = useCallback((pagesBefore = null) => {
     const setMeta = pagePresentationMetaSetRef.current;
     const loaded = pageRecordsBase();
     if (!setMeta || !loaded) return;
     const file = pageOpSyncRef.current.pdfFile;
-    pageRecordsRef.current.inUse = true;
+    const rec = pageRecordsRef.current;
+    rec.inUse = true;
+    const pages = pageViewRecords(loaded.doc);
+    // The first change since the shared list: what it was made from.
+    if (rec.mine.revs.size === 0 && pagesBefore) rec.shared = { ...rec.shared, pages: pagesBefore };
+    const rev = newPageRecordsRev();
+    const parent = rec.mine.last || rec.shared.rev;
+    rec.mine = { revs: new Map([...rec.mine.revs, [rev, pages]]), last: rev };
     setMeta(PAGE_RECORDS_META_KEY, pageRecordsValue({
       writer: pageOpSyncRef.current.writer,
       sha: loaded.sha,
       path: file?.supabaseFilePath || file?.filePath || null,
-      pages: pageViewRecords(loaded.doc),
+      pages,
+      rev,
+      parent,
     }), 'local');
     // A page change is a change for drive save-back too, though no mark moved.
     if (file?.id) announceLocalMarkEdit(file.id);
   }, [pageRecordsBase]);
   const applyPageViewForPageOps = useCallback((operation) => {
     const records = operation?.type !== 'presentation' && pageRecordsMode();
+    const before = records ? shownPageRecords() : null;
     const previous = applyPageViewOperationToViewer(operation);
-    if (records) writePageRecords();
+    if (records) writePageRecords(before);
     return previous;
-  }, [applyPageViewOperationToViewer, pageRecordsMode, writePageRecords]);
+  }, [applyPageViewOperationToViewer, pageRecordsMode, shownPageRecords, writePageRecords]);
   const restorePageViewForPageOps = useCallback((previous) => {
+    const records = pageRecordsMode();
+    const before = records ? shownPageRecords() : null;
     restorePageViewDocument(previous);
-    if (pageRecordsMode()) writePageRecords();
-  }, [pageRecordsMode, restorePageViewDocument, writePageRecords]);
+    if (records) writePageRecords(before);
+  }, [pageRecordsMode, restorePageViewDocument, shownPageRecords, writePageRecords]);
   const pageOpsBlocked = useCallback(() => (
     isPageOpBlocked(pageOpSyncRef.current.remote, Date.now()) ? PAGE_OP_BLOCKED_MESSAGE : null
   ), []);
@@ -18367,19 +18387,30 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // intra-run getMarkers() see earlier overlays (correct accumulation for same-marker
   // ops). Each write also fans out to setSurveyMarkers (functional updater → durable
   // via the useAnnotationDoc capture effect).
+  // Excel replay (#2014, Codex PR 2018): markers are read live, not from a
+  // copy taken at the start, so one deleted during the replay stays deleted;
+  // this run's own writes show until the live map has them.
+  const excelMarkersReadyRef = useRef(false);
   const makeMaterializeAccessors = useCallback(() => {
-    const working = { ...(surveyMarkersRef.current || {}) };
+    const written = {};
+    const created = new Set();
     const entities = selectedTemplate?.entities || [];
     return {
-      getMarkers: () => working,
-      writeMarker: (markerId, nextMarker) => {
+      getMarkers: () => {
+        const live = { ...(surveyMarkersRef.current || {}) };
+        for (const [id, m] of Object.entries(written)) if (live[id] || created.has(id)) live[id] = m;
+        return live;
+      },
+      writeMarker: (markerId, nextMarker, { create = false } = {}) => {
         // Re-resolve the entity (id+name+color) from its name so an Excel entity change
         // actually re-colors the marker, not just renames a hidden field (matches the
         // legacy import). Idempotent for non-entity changes.
         const resolved = resolveMarkerEntityFromName(nextMarker, entities);
-        working[markerId] = resolved;
-        setSurveyMarkers((prev) => ({ ...prev, [markerId]: resolved }));
+        written[markerId] = resolved;
+        if (create) created.add(markerId);
+        setSurveyMarkers((prev) => (!create && !prev?.[markerId] ? prev : { ...prev, [markerId]: resolved }));
       },
+      markersReady: () => excelMarkersReadyRef.current,
     };
   }, [selectedTemplate]);
 
@@ -18594,12 +18625,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const { ops: committedOps, error: fetchErr } =
         await fetchSince({ supabaseClient: supabase, documentId, templateId, sinceRevision });
       if (!fetchErr && Array.isArray(committedOps) && committedOps.length > 0) {
-        const { getMarkers, writeMarker } = makeMaterializeAccessors();
+        const { getMarkers, writeMarker, markersReady } = makeMaterializeAccessors();
         await materializeAcceptedOps({
           ops: committedOps,
           templateId,
           getMarkers,
           writeMarker,
+          markersReady,
           getMeta: excelSyncMetaGetStable,
           setMeta: excelSyncMetaSetStable,
           ack: ({ opUuid, status }) =>
@@ -23104,11 +23136,23 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const loaded = pageRecordsBase();
       if (!loaded || loaded.base !== pageViewBaseDoc) return;
       if (!pageRecordsFitBase(value, loaded.sha, loaded.base.numPages)) return;
-      const { pages } = normalizePageRecords(value);
-      pageRecordsRef.current.inUse = true;
+      const rec = pageRecordsRef.current;
+      rec.inUse = true;
+      // #1995: a list another device made at the same time as this
+      // window's change is merged with it, or the clash is said.
+      const arrival = resolveIncomingPageRecords({ value, shared: rec.shared, mine: rec.mine, initial });
+      if (!arrival || arrival.ignore) return;
+      if (arrival.conflict) {
+        showToast('The pages were changed on another device at the same time. Their page order was kept: check the pages you just changed and your marks on them.', 'warn', { duration: 12_000 });
+      }
+      rec.shared = arrival.shared;
+      rec.mine = arrival.mine;
+      const { pages, merged } = arrival;
       const shown = pageViewRecords(loaded.doc);
-      if (JSON.stringify(shown) === JSON.stringify(pages.map((p) => ({ src: p.src, rot: p.rot, blank: p.blank })))) return;
-      if (!showPageRecords(pages)) return;
+      const sameAsShown = JSON.stringify(shown) === JSON.stringify(pages.map((p) => ({ src: p.src, rot: p.rot, blank: p.blank })));
+      if (!sameAsShown && !showPageRecords(pages)) return;
+      if (merged) writePageRecords();
+      if (sameAsShown) return;
       setPageNum((current) => Math.min(Math.max(1, current), pages.length));
       if (!initial) {
         // The page steps on this window's Undo name the old page numbers.
@@ -23118,7 +23162,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     };
     apply(excelSyncMetaGet(PAGE_RECORDS_META_KEY), true);
     return subscribeDocumentMeta(PAGE_RECORDS_META_KEY, (value) => apply(value, false));
-  }, [pageViewBaseDoc, normalAnnotationHydration, pdfFile?.id, pageRecordsBase, showPageRecords, resetPageSteps, dropHistoryAfterPageChange, excelSyncMetaGet, subscribeDocumentMeta]);
+  }, [pageViewBaseDoc, normalAnnotationHydration, pdfFile?.id, pageRecordsBase, showPageRecords, writePageRecords, resetPageSteps, dropHistoryAfterPageChange, excelSyncMetaGet, subscribeDocumentMeta]);
   pagePresentationMetaSetRef.current = normalAnnotationHydration?.ready
     && normalAnnotationHydration.documentId === pdfFile?.id
     && canRestoreFromHistory ? excelSyncMetaSet : null;
@@ -23447,6 +23491,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [applyDurableEraseHistoryTransition, pushHistoryDebugEvent]);
   // KAL-309: publish the durable META accessors to the latest-refs the early
   // import-apply callbacks read through (avoids a forward TDZ reference).
+  excelMarkersReadyRef.current = !cloudSyncEnabled
+    || (normalAnnotationHydration?.ready === true && normalAnnotationHydration?.documentId === (pdfFile?.id || null));
   excelSyncMetaGetRef.current = excelSyncMetaGet;
   excelSyncMetaSetRef.current = excelSyncMetaSet;
 
@@ -23463,12 +23509,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const sinceRevision = readFrontier({ getMeta: excelSyncMetaGet, templateId });
     const { ops, error } = await fetchSince({ supabaseClient: supabase, documentId, templateId, sinceRevision });
     if (error || !Array.isArray(ops) || ops.length === 0) return;
-    const { getMarkers, writeMarker } = makeMaterializeAccessors();
+    const { getMarkers, writeMarker, markersReady } = makeMaterializeAccessors();
     await materializeAcceptedOps({
       ops,
       templateId,
       getMarkers,
       writeMarker,
+      markersReady,
       getMeta: excelSyncMetaGet,
       setMeta: excelSyncMetaSet,
       ack: ({ opUuid, status }) =>
@@ -23479,7 +23526,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   reconcileExcelSyncRef.current = reconcileExcelSync;
 
   // Reconcile once when a workbook-capable Survey template becomes active,
-  // without tearing down the document-scoped live hint channel below.
+  // without tearing down the document-scoped live hint channel below. Run it
+  // again once this document's markers finish loading: an accepted edit that
+  // came in before then waited instead of being applied (Grok, PR 2018).
+  const excelMarkersReady = excelMarkersReadyRef.current;
   useEffect(() => {
     if (!pdfFile?.id || !user?.id || !cloudSyncEnabled) return;
     if (!selectedTemplate?.supabaseId && !selectedTemplate?.id) return;
@@ -23490,6 +23540,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     cloudSyncEnabled,
     selectedTemplate?.supabaseId,
     selectedTemplate?.id,
+    excelMarkersReady,
   ]);
 
   useEffect(() => {
@@ -28279,16 +28330,17 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (group === 'insert') {
       setToolRowHold(null);
       setActiveCategoryDropdown('insert');
-      const shown = [
+      // A Commenter can only leave Page comments: nothing else is armed.
+      const shown = canRestoreFromHistory ? [
         noteToolEnabled && 'sticky-note',
         pinsDocOn && 'pin',
         linkToolOn && 'hyperlink',
         snapshotToolEnabled && 'snapshot',
-      ].filter(Boolean);
+      ].filter(Boolean) : [pinsDocOn && 'pin'].filter(Boolean);
       const tool = shown.includes(lastInsertTool) ? lastInsertTool : shown[0];
       if (tool) setActiveTool(tool);
     }
-  }, [lastMeasureKind, lastInsertTool, noteToolEnabled, pinsDocOn, linkToolOn, snapshotToolEnabled, suiteMatchOn]);
+  }, [lastMeasureKind, lastInsertTool, noteToolEnabled, pinsDocOn, linkToolOn, snapshotToolEnabled, suiteMatchOn, canRestoreFromHistory]);
 
   // Nightly 'page-comments-one': the Comments panel's + arms the Page comment
   // tool here (a Comment pin), so a page comment always has a spot, as in
@@ -39897,11 +39949,19 @@ ${pageBlocks}
           onCancel={() => {
             // Nightly 'suite-match': the row the card came from stays open
             // with nothing armed, so another measure can be picked.
-            const next = planSetupCancel({ suiteMatch: suiteMatchOn, activeCategoryDropdown });
-            setMeasureDepthDialog(null);
-            setMeasureMode(next.measureMode);
-            setActiveTool(next.activeTool);
-            if (next.holdRow) setToolRowHold(next.holdRow);
+            // A phone pick from the Measure strip leaves no dropdown open,
+            // so the strip it came from is named here (wave 1 recheck:
+            // cancelling Wall area shut the phone's Measure strip).
+            const openNow = activeCategoryDropdown;
+            const cancelFrom = (activeCategoryDropdown) => {
+              const next = planSetupCancel({ suiteMatch: suiteMatchOn, activeCategoryDropdown });
+              setMeasureDepthDialog(null);
+              setMeasureMode(next.measureMode);
+              setActiveTool(next.activeTool);
+              if (next.holdRow && !openNow) setActiveCategoryDropdown(next.holdRow);
+              if (next.holdRow) setToolRowHold(next.holdRow);
+            };
+            cancelFrom(openNow || (mobileMode && suiteMatchOn ? 'measure' : null));
           }}
         />
       )}
