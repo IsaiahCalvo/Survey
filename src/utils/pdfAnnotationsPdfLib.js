@@ -2720,8 +2720,8 @@ const boundsOfPoints = (points, pad) => {
  */
 // Nightly 'measure-plus': a measurement's reading pill and side captions are
 // part of its appearance box too.
-const plainAppearanceGeometry = (obj, fonts = null) => {
-  const geometry = plainAppearanceInkGeometry(obj, fonts);
+const plainAppearanceGeometry = (obj, fonts = null, pageSize = null) => {
+  const geometry = plainAppearanceInkGeometry(obj, fonts, pageSize);
   if (!geometry?.bounds) return geometry;
   const readings = measureReadingCorners(obj);
   return readings.length
@@ -2729,7 +2729,7 @@ const plainAppearanceGeometry = (obj, fonts = null) => {
     : geometry;
 };
 
-const plainAppearanceInkGeometry = (obj, fonts = null) => {
+const plainAppearanceInkGeometry = (obj, fonts = null, pageSize = null) => {
   const type = String(obj?.type || '').toLowerCase();
   const strokeWidth = plainAppearanceStrokeWidth(obj);
   const halfStroke = strokeWidth / 2 + PLAIN_APPEARANCE_EXTRA_PAD;
@@ -2767,7 +2767,7 @@ const plainAppearanceInkGeometry = (obj, fonts = null) => {
     return { base, bounds: boundsOfPoints(points, pad) };
   }
   if (type === 'line') {
-    const dim = dimensionWorldLayout(obj);
+    const dim = dimensionWorldLayout(obj, { fonts, pageSize });
     if (dim) {
       const line = resolveLineWorldGeometry(obj);
       const inked = [
@@ -2883,9 +2883,9 @@ const buildFlattenedAppearanceForm = (pdfDoc, pageHeight, bounds, draw) => {
  * The single-fabric-object case of buildFlattenedAppearanceForm: the shape the
  * plain writers hand to the flattener.
  */
-const buildFlattenedShapeAppearance = (pdfDoc, fabricObj, pageHeight, bounds, fonts) => (
+const buildFlattenedShapeAppearance = (pdfDoc, fabricObj, pageHeight, bounds, fonts, pageSize = null) => (
   buildFlattenedAppearanceForm(pdfDoc, pageHeight, bounds, (scratch) => (
-    drawFlattenedObject(scratch, fabricObj, pageHeight, fonts || {})
+    drawFlattenedObject(scratch, fabricObj, pageHeight, fonts || {}, { x: 0, y: 0 }, new Map(), pageSize)
   ))
 );
 
@@ -2933,7 +2933,7 @@ const applyPlainShapeAppearanceToDict = (pdfDoc, annotationDict, fabricObj, page
   const tiltable = type === 'rect' || type === 'textbox' || type === 'text' || type === 'i-text';
   const angle = tiltable ? (Number(fabricObj?.angle) || 0) : 0;
   const drawObject = angle ? { ...fabricObj, angle: 0 } : fabricObj;
-  const geometry = plainAppearanceGeometry(drawObject, options.fonts || null);
+  const geometry = plainAppearanceGeometry(drawObject, options.fonts || null, options.pageSize || null);
   if (!geometry || !geometry.bounds || !geometry.base) return false;
   // Text needs real embedded fonts; without them the flattener cannot draw a
   // glyph, so leave the bare /FreeText (its /DA) rather than an empty form.
@@ -2945,6 +2945,7 @@ const applyPlainShapeAppearanceToDict = (pdfDoc, annotationDict, fabricObj, page
     pageHeight,
     geometry.bounds,
     options.fonts,
+    options.pageSize || null,
   );
   if (!appearance) return false;
   if (angle) {
@@ -3921,6 +3922,7 @@ const createLineAnnotation = (pdfDoc, page, fabricObj, pageHeight, options = {})
     if (!options.calloutMetadataJson && !options.isCalloutPart) {
       applyPlainShapeAppearanceToDict(pdfDoc, annotationDict, fabricObj, pageHeight, {
         fonts: options.flattenFonts,
+        pageSize: typeof page?.getSize === 'function' ? page.getSize() : null,
       });
     }
 
@@ -5708,7 +5710,7 @@ const rotateAbout = (p, c, rad) => {
   const dx = p.x - c.x; const dy = p.y - c.y;
   return { x: c.x + dx * cos - dy * sin, y: c.y + dx * sin + dy * cos };
 };
-const dimensionWorldLayout = (obj) => {
+const dimensionWorldLayout = (obj, options = {}) => {
   if (!isDimensionMeasure(obj)) return null;
   const world = resolveLineWorldGeometry(obj);
   if (world.midpoint) return null; // a bent line keeps its plain look
@@ -5717,7 +5719,16 @@ const dimensionWorldLayout = (obj) => {
   const c = { x: (world.x1 + world.x2) / 2, y: (world.y1 + world.y2) / 2 };
   const a = rotateAbout({ x: world.x1, y: world.y1 }, c, -rad);
   const b = rotateAbout({ x: world.x2, y: world.y2 }, c, -rad);
-  const layout = dimensionMarkLayout(obj, { x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+  const regularFont = options?.fonts?.regular || null;
+  const measureText = regularFont
+    ? (text, size) => {
+      try { return regularFont.widthOfTextAtSize(dimensionCaptionPrintText(text), size); } catch { return 0; }
+    }
+    : undefined;
+  const layout = dimensionMarkLayout(obj, { x1: a.x, y1: a.y, x2: b.x, y2: b.y }, {
+    pageSize: options?.pageSize || null,
+    measureText,
+  });
   if (!layout?.geo) return null;
   const turn = (p) => rotateAbout(p, c, rad);
   const { geo } = layout;
@@ -5951,8 +5962,9 @@ const drawFlattenedDimensionLine = (page, obj, pageHeight, dim, fonts) => {
   });
 };
 
-const drawFlattenedLine = (page, obj, pageHeight, fonts = null) => {
-  const dim = dimensionWorldLayout(obj);
+const drawFlattenedLine = (page, obj, pageHeight, fonts = null, pageSize = null) => {
+  const effectivePageSize = pageSize || (typeof page?.getSize === 'function' ? page.getSize() : null);
+  const dim = dimensionWorldLayout(obj, { fonts, pageSize: effectivePageSize });
   if (dim) {
     drawFlattenedDimensionLine(page, obj, pageHeight, dim, fonts);
     return;
@@ -6944,8 +6956,8 @@ const drawFlattenedSymbolStamp = (page, obj, pageHeight) => {
   return 1;
 };
 
-const drawFlattenedObject = (page, obj, pageHeight, fonts, offset = { x: 0, y: 0 }, stampImages = new Map()) => {
-  const drawn = drawFlattenedObjectInk(page, obj, pageHeight, fonts, offset, stampImages);
+const drawFlattenedObject = (page, obj, pageHeight, fonts, offset = { x: 0, y: 0 }, stampImages = new Map(), pageSize = null) => {
+  const drawn = drawFlattenedObjectInk(page, obj, pageHeight, fonts, offset, stampImages, pageSize);
   if (drawn && obj?.data?.hatch) drawFlattenedHatch(page, obj, pageHeight, offset);
   return drawn ? drawn + drawFlattenedMeasureReadings(page, obj, pageHeight, fonts, offset) : drawn;
 };
@@ -6972,7 +6984,7 @@ const drawFlattenedHatch = (page, obj, pageHeight, offset = { x: 0, y: 0 }) => {
   return paint.segments.length;
 };
 
-const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y: 0 }, stampImages = new Map()) => {
+const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y: 0 }, stampImages = new Map(), pageSize = null) => {
   if (!obj || typeof obj !== 'object') return 0;
   // Nightly 'link-tool': a link prints its border only (no fill).
   if (isLinkMark(obj)) {
@@ -7353,7 +7365,7 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
     return 1;
   }
   if (type === 'line') {
-    drawFlattenedLine(page, shifted, pageHeight, fonts);
+    drawFlattenedLine(page, shifted, pageHeight, fonts, pageSize);
     return 1;
   }
   if (type === 'polygon') return drawFlattenedPolygon(page, shifted, pageHeight, true) ? 1 : 0;
@@ -8183,7 +8195,7 @@ export const savePDFWithFlattenedRegularAnnotationsForPrint = async (
           return;
         }
         const drawnCount = drawFlattenedSafely('object', obj, () => drawFlattenedObject(
-          page, obj, pageHeight, fonts, { x: 0, y: 0 }, stampImages,
+          page, obj, pageHeight, fonts, { x: 0, y: 0 }, stampImages, pageSize,
         ));
         flattenedPrintAnnotationsAdded += drawnCount;
         trackEditedImportDraw(pageNumber, obj, drawnCount);
