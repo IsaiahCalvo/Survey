@@ -97,3 +97,40 @@ export function holdViewersForLayoutMotion(ms = LAYOUT_MOTION_HOLD_MS) {
 export function isLayoutMotionQuiet() {
   return now() < layoutQuietUntil;
 }
+
+// The chrome above the viewer folding away or back (the tool bar, KAL-863)
+// moves the viewer's top edge in one commit: the scroller grows or shrinks at
+// its top. The page must stay where it is on screen in that same frame (it
+// dipped half the bar's height for a frame, then landed 18px off, Dec 3).
+// Just before the change every viewer notes where its page sits; right after
+// it, each takes its new height at once (not a frame later, from its
+// ResizeObserver) and scrolls so the page is back on that spot. Call it from
+// outside a React render or effect: the viewers flush a render.
+export const VIEWER_EDGE_HOLD_EVENT = 'survey:viewer-edge-hold';
+export const VIEWER_EDGE_SETTLE_EVENT = 'survey:viewer-edge-settle';
+
+export function holdPagesThroughEdgeChange(change) {
+  const doc = typeof document !== 'undefined' ? document : null;
+  const send = (type) => {
+    try {
+      if (doc && typeof doc.dispatchEvent === 'function' && typeof CustomEvent === 'function') doc.dispatchEvent(new CustomEvent(type));
+    } catch { /* a viewer's handler must not stop the change */ }
+  };
+  send(VIEWER_EDGE_HOLD_EVENT);
+  try {
+    change();
+  } finally {
+    send(VIEWER_EDGE_SETTLE_EVENT);
+  }
+}
+
+/**
+ * Pure: the scroll offset that puts the page back where it was. `anchor` is
+ * the screen y of the content's origin before the change (scroller top +
+ * padTop - scrollTop); `scrollerTop` and `padTop` are the new ones.
+ */
+export function resolveEdgeHoldScrollTop({ anchor, scrollerTop, padTop, maxScrollTop }) {
+  const want = Number(scrollerTop) + Number(padTop) - Number(anchor);
+  if (!Number.isFinite(want)) return 0;
+  return Math.min(Math.max(0, want), Math.max(0, Number(maxScrollTop) || 0));
+}

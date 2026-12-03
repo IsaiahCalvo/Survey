@@ -24,7 +24,7 @@
  * method or callback (PDFViewer assumes the handle never throws).
  */
 import { stepMountWindow } from '../utils/mountWindowStep.js';
-import { holdViewersForLayoutMotion, isLayoutMotionQuiet, LAYOUT_MOTION_EVENT } from '../utils/viewerMotion.js';
+import { holdViewersForLayoutMotion, isLayoutMotionQuiet, LAYOUT_MOTION_EVENT, VIEWER_EDGE_HOLD_EVENT, VIEWER_EDGE_SETTLE_EVENT, resolveEdgeHoldScrollTop } from '../utils/viewerMotion.js';
 import { registerAgentViewer } from '../agent/webmcp';
 import '../styles/pageReveal.css';
 import {
@@ -2693,6 +2693,37 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  // The tool bar folding away or back moves the viewer's top edge
+  // (holdPagesThroughEdgeChange): take the new height in that same frame and
+  // keep the page on its spot, instead of a frame late from the observer.
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return undefined;
+    let anchor = null;
+    const onHold = () => {
+      anchor = isInTabBehind(el) || !el.clientHeight ? null : el.getBoundingClientRect().top + padTopRef.current - el.scrollTop;
+    };
+    const onSettle = () => {
+      if (anchor == null) return;
+      const was = anchor;
+      anchor = null;
+      const h = el.clientHeight;
+      if (h > 0 && h !== containerHRef.current) flushSync(() => setContainerH(h));
+      el.scrollTop = resolveEdgeHoldScrollTop({
+        anchor: was,
+        scrollerTop: el.getBoundingClientRect().top,
+        padTop: padTopRef.current,
+        maxScrollTop: el.scrollHeight - el.clientHeight,
+      });
+    };
+    document.addEventListener(VIEWER_EDGE_HOLD_EVENT, onHold);
+    document.addEventListener(VIEWER_EDGE_SETTLE_EVENT, onSettle);
+    return () => {
+      document.removeEventListener(VIEWER_EDGE_HOLD_EVENT, onHold);
+      document.removeEventListener(VIEWER_EDGE_SETTLE_EVENT, onSettle);
+    };
+  }, [pageSizes?.length || 0]);
 
   // ---- scroll room for the tool strips over the top of the viewer ----------
   // Re-resolve the room from the measured strip height. Growing takes effect at
