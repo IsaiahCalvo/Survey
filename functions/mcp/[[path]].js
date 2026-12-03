@@ -6,9 +6,7 @@ async function proxyMcp(request, suffix = '') {
   for (const [k, v] of incomingUrl.searchParams.entries()) {
     target.searchParams.append(k, v);
   }
-  if (!target.searchParams.has('via')) {
-    target.searchParams.set('via', 'site');
-  }
+  target.searchParams.set('via', incomingUrl.hostname === 'survey.kalvoe.com' ? 'suite' : 'site');
 
   const headers = new Headers(request.headers);
   headers.delete('host');

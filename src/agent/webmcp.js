@@ -3,7 +3,7 @@
 // acts as the signed-in user: every tool passes checkAgentAccess (same role,
 // same plan as the human) and every request carries the human's sign-in, so
 // the database's own rules still apply. Off unless the browser offers
-// document.modelContext (Chrome flag or origin trial) and the user has not
+// a ModelContext API (Chrome flag or origin trial) and the user has not
 // turned it off with localStorage 'survey.webmcp' = 'off'.
 import { checkAgentAccess, planFeatures } from './agentAccess.js';
 import { buildSurveyAgentTools } from '../../supabase/functions/_shared/surveyAgentSpec.js';
@@ -11,6 +11,7 @@ import { createSurveyAgentToolbox } from './surveyAgentTools.js';
 import { ANNOTATION_AGENT_FLAG } from '../../supabase/functions/_shared/annotationAgentSpec.js';
 import { buildAnnotationTools } from './annotationTools.js';
 import { isFeatureOn } from '../featureFlags.js';
+import { WORKSPACE_AGENT_TOOLS } from '../../supabase/functions/_shared/workspaceAgentSpec.js';
 
 // General-annotation agent write tools (text notes, shapes, highlights,
 // callouts) ship behind this flag, off by default; see src/featureFlags.js and
@@ -118,9 +119,35 @@ export function makeAccessReader(supabase, tierLimits) {
       const { data: r } = await supabase.rpc('get_my_document_role', { doc_id: args.document_id });
       role = r || null;
     }
-    return { signedIn: true, userId, tier, features: planFeatures(tier, tierLimits), role };
+    return { signedIn: true, userId, tier, features: planFeatures(tier, tierLimits), role, accessToken: data.session.access_token };
   };
 }
+
+function workspaceTools(supabase) {
+  return WORKSPACE_AGENT_TOOLS.map((tool) => ({
+    ...tool,
+    name: `survey_${tool.name}`,
+    access: { signIn: true },
+    execute: async (args, ctx, options) => {
+      if (!ctx.accessToken) throw new Error('Sign in to Survey first.');
+      const { data, error } = await supabase.functions.invoke('survey-mcp', {
+        signal: options?.signal,
+        headers: { Authorization: `Bearer ${ctx.accessToken}` },
+        body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool.name, arguments: args } },
+      });
+      if (error || data?.error) throw new Error('Could not reach the Survey tool. Try again.');
+      if (data?.result?.isError) throw new Error(data.result.content?.[0]?.text || 'The tool failed.');
+      const result = data?.result?.content;
+      if (!Array.isArray(result)) throw new Error('The Survey tool returned no result.');
+      return { content: result };
+    },
+  }));
+}
+
+const REPLACES_DATA = new Set([
+  'survey_edit_marker', 'survey_delete_marker', 'survey_set_answers', 'survey_set_entity',
+  'survey_edit_text_note', 'survey_delete_annotation', 'survey_edit_callout', 'survey_recolor_highlight',
+]);
 
 export function buildAgentTools({ getViewer = activeViewer, getDocument = activeDocument, supabase = null, readAccess = async () => ({ signedIn: false }), surveyToolbox = createSurveyAgentToolbox(), includeAnnotationTools = false } = {}) {
   const need = () => {
@@ -320,6 +347,7 @@ export function buildAgentTools({ getViewer = activeViewer, getDocument = active
         return `Deleted ${label}. It is in the trash for 30 days, and the last change can be undone.`;
       },
     },
+    ...(supabase ? workspaceTools(supabase) : []),
     ...(includeAnnotationTools ? buildAnnotationTools({ getDocument, text }) : []),
     ...surveyItemTools(surveyToolbox),
   ];
@@ -341,18 +369,44 @@ export function buildAgentTools({ getViewer = activeViewer, getDocument = active
   }));
 }
 
+const webMcpInstallations = new WeakMap();
+
 export function installWebMcp(win = typeof window !== 'undefined' ? window : undefined, deps = {}) {
-  const modelContext = win?.document?.modelContext;
-  if (!modelContext || typeof modelContext.registerTool !== 'function') return null;
+  const installed = webMcpInstallations.get(win);
+  if (installed && !installed.signal.aborted) return installed;
+  const standard = win?.navigator?.modelContext;
+  const modelContext = typeof standard?.registerTool === 'function' ? standard : win?.document?.modelContext;
+  if (typeof modelContext?.registerTool !== 'function') return null;
   try {
     if (win.localStorage?.getItem('survey.webmcp') === 'off') return null;
   } catch { /* storage blocked: stay on */ }
   const readAccess = deps.supabase ? makeAccessReader(deps.supabase, deps.tierLimits) : undefined;
   const controller = new AbortController();
+  webMcpInstallations.set(win, controller);
   const includeAnnotationTools = isFeatureOn(ANNOTATION_AGENT_FLAG);
   for (const { access: _access, documentScoped: _scoped, ...tool } of buildAgentTools({ supabase: deps.supabase, readAccess, includeAnnotationTools })) {
-    Promise.resolve(modelContext.registerTool(tool, { signal: controller.signal }))
-      .catch((err) => console.warn('[webmcp] could not add tool', tool.name, err));
+    const readOnly = tool.annotations?.readOnlyHint === true;
+    const standardTool = {
+      ...tool,
+      annotations: {
+        readOnlyHint: readOnly,
+        idempotentHint: readOnly || tool.name === 'survey_go_to_page',
+        destructiveHint: REPLACES_DATA.has(tool.name),
+        consequentialHint: !readOnly && tool.name !== 'survey_go_to_page',
+        untrustedContentHint: true,
+        ...tool.annotations,
+      },
+      execute: async (args, options) => {
+        const result = await tool.execute(args, options);
+        return Array.isArray(result?.content) ? result : { content: [{ type: 'text', text: text(result) }] };
+      },
+    };
+    const onError = (err) => console.warn('[webmcp] could not add tool', tool.name, err);
+    try {
+      Promise.resolve(modelContext.registerTool(standardTool, { signal: controller.signal })).catch(onError);
+    } catch (error) {
+      onError(error);
+    }
   }
   return controller;
 }

@@ -26,7 +26,10 @@ installNativeDeepLinks();
 // /teams inside Teams; the Teams library is never loaded anywhere else).
 if (isTeamsTab()) startTeamsTab();
 // WebMCP agent tools: loaded only in browsers that offer them.
-if (typeof document !== 'undefined' && document.modelContext) {
+if (typeof window !== 'undefined' && (
+  typeof window.navigator?.modelContext?.registerTool === 'function'
+  || typeof window.document?.modelContext?.registerTool === 'function'
+)) {
   Promise.all([
     import('./agent/webmcp'),
     import('./supabaseClient'),

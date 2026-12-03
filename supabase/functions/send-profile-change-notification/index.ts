@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
-        'api-key': BREVO_API_KEY,
+        'api-key': String(BREVO_API_KEY),
         'content-type': 'application/json',
         'accept': 'application/json',
       },
