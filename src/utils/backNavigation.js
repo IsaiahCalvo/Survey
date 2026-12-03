@@ -76,10 +76,26 @@ const pushMark = (win) => win.history.pushState({ ...(win.history.state || {}), 
 // Backs this module started itself (taking a closed document's entry off).
 // Their popstate is swallowed before any other listener sees it.
 let quietBacks = 0;
+// The address of each entry a quiet back takes off, oldest first. Our entries
+// are pushed with no address of their own, so if the address changed while
+// one was on top (SurveyHub drops an email link's ?project=&item=), the
+// change was meant to stay: it is put on the entry below once the back lands
+// (#2035: the link came back after the sign-in dialog's entry came off).
+const quietHrefs = [];
 let active = null;
 const swallowing = new WeakSet();
 // Told after a quiet back has landed (history.state is the entry below now).
 const quietListeners = new Set();
+
+const hrefOf = (win) => {
+  try { return win.location?.href || null; } catch { return null; }
+};
+
+function quietBack(win) {
+  quietBacks += 1;
+  quietHrefs.push(hrefOf(win));
+  win.history.back();
+}
 
 function installSwallow(win) {
   if (swallowing.has(win)) return;
@@ -88,6 +104,10 @@ function installSwallow(win) {
     if (quietBacks <= 0) return;
     quietBacks -= 1;
     event.stopImmediatePropagation();
+    const href = quietHrefs.shift();
+    if (href && hrefOf(win) && hrefOf(win) !== href && win.history.replaceState) {
+      win.history.replaceState(win.history.state, '', href);
+    }
     // A document opened again before the quiet back finished: give it its
     // entry back.
     if (active && active.win === win && !hasMark(win)) pushMark(win);
@@ -126,10 +146,7 @@ export function installViewerBack(win, onLeave) {
   return () => {
     win.removeEventListener('popstate', onPop);
     if (active === session) active = null;
-    if (hasMark(win)) {
-      quietBacks += 1;
-      win.history.back();
-    }
+    if (hasMark(win)) quietBack(win);
   };
 }
 
@@ -152,8 +169,7 @@ export function installHomeBack(win) {
   let alive = true;
   const takeOff = () => {
     leaving = true;
-    quietBacks += 1;
-    win.history.back();
+    quietBack(win);
   };
   // The entry comes off a moment later, not at once: a document opening from
   // the dialog takes it over instead (installViewerBack), so no back runs.
@@ -219,6 +235,7 @@ export function nativeBackAction({ canGoBack, enabled }) {
 export function resetBackNavigationForTests() {
   layers.length = 0;
   quietBacks = 0;
+  quietHrefs.length = 0;
   active = null;
   quietListeners.clear();
 }
