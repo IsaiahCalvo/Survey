@@ -515,11 +515,10 @@ export default function CommentsPanel({
   // spot (a pin) and shows here like any other thread. Where pins are off
   // (a file on this device, no account) it starts a page thread as before.
   const pageCommentsOne = isFeatureOn('page-comments-one');
-  const newPageComment = (event) => {
+  const newPageComment = () => {
     if (pageCommentsOne && requestPageCommentPin()) {
       // #1968: the prompt lets the press through to the page it points at.
-      const touch = onRequestSheetClose || event?.nativeEvent?.pointerType === 'touch'
-        || window.matchMedia?.('(pointer: coarse)').matches;
+      const touch = typeof onRequestSheetClose === 'function' || window.matchMedia?.('(pointer: coarse)').matches;
       let hint;
       if (touch) {
         hint = showToast('Tap the page where the comment goes.', 'info', { passThrough: true });
