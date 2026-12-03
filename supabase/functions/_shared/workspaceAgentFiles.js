@@ -9,6 +9,7 @@ import { linkDocumentTemplates } from '../../../src/services/sharedTemplates.js'
 import { createWorkspaceTemplate, getWorkspaceTemplate, requireWorkspaceProject, storeWorkspacePdf } from './workspaceAgentData.js';
 import { decodeAgentFile, encodeAgentFile, validateWorkspaceInput, WorkspaceToolError } from './workspaceAgentInputs.js';
 import { AGENT_FILE_LIMIT, WORKSPACE_AGENT_TOOLS } from './workspaceAgentSpec.js';
+import { pdfPageInfo, pdfStreamBudget } from './workspaceAgentPdf.js';
 
 const MAX_UNPACKED_BYTES = 12 * 1024 * 1024;
 const MAX_ZIP_ENTRIES = 512;
@@ -40,25 +41,6 @@ async function checkedArchive(bytes) {
     });
   }
   return zip;
-}
-
-async function pdfPageInfo(bytes) {
-  if (!new TextDecoder().decode(bytes.subarray(0, 1024)).includes('%PDF-')) {
-    throw new WorkspaceToolError('Provide a valid PDF file.');
-  }
-  const { PDFDocument } = await import('pdf-lib');
-  try {
-    const pdf = await PDFDocument.load(bytes, { updateMetadata: false, throwOnInvalidObject: true });
-    const pages = pdf.getPages().map((page) => {
-      const box = page.getCropBox();
-      const rotation = ((page.getRotation().angle % 360) + 360) % 360;
-      return rotation === 90 || rotation === 270
-        ? { width: box.height, height: box.width, rotation }
-        : { width: box.width, height: box.height, rotation };
-    });
-    if (pages.length) return pages;
-  } catch { /* Report a file-specific error below. */ }
-  throw new WorkspaceToolError('Could not read the PDF pages. Check that the PDF opens without a password.');
 }
 
 export async function uploadWorkspacePdf(db, userId, args) {
@@ -103,15 +85,114 @@ export function workbookTemplate(workbook, { name, header_row = 1, module_name =
   return { name, modules: [...modules.values()] };
 }
 
+const MAX_WORKBOOK_SHEETS = 50;
+const MAX_WORKSHEET_ROW = 50_000;
+const MAX_WORKSHEET_COLUMN = 1_024;
+const MAX_WORKSHEET_CELLS = 100_000;
+const reservedSheetNames = new Set(['__proto__', 'constructor', 'prototype']);
+
+function checkWorksheetAddress(address) {
+  const match = /^([A-Z]{1,3})([1-9][0-9]{0,4})$/.exec(address);
+  if (!match) throw new WorkspaceToolError('The workbook has an invalid or out-of-bounds cell address.');
+  let column = 0;
+  for (const letter of match[1]) column = column * 26 + letter.charCodeAt(0) - 64;
+  if (column > MAX_WORKSHEET_COLUMN || Number(match[2]) > MAX_WORKSHEET_ROW) {
+    throw new WorkspaceToolError('The workbook exceeds 50,000 rows or 1,024 columns.');
+  }
+}
+
+function checkWorkbookXml(SaxesParser, xml, checkTag, stripDefinedNames = false) {
+  const parser = new SaxesParser();
+  const kept = [];
+  let cursor = 0;
+  let depth = 0;
+  let skipDepth = 0;
+  let tagStart = 0;
+  parser.on('doctype', () => { throw new WorkspaceToolError('Workbook XML may not use a document type declaration.'); });
+  parser.on('opentagstart', () => { tagStart = xml.lastIndexOf('<', parser.position - 1); });
+  parser.on('opentag', (tag) => {
+    if (++depth > 64) throw new WorkspaceToolError('Workbook XML is nested too deeply.');
+    if (skipDepth) return;
+    if (stripDefinedNames && tag.name.split(':').at(-1) === 'definedNames') {
+      kept.push(xml.slice(cursor, tagStart));
+      skipDepth = depth;
+    } else {
+      checkTag(tag);
+    }
+  });
+  parser.on('closetag', () => {
+    if (depth === skipDepth) {
+      cursor = parser.position;
+      skipDepth = 0;
+    }
+    depth--;
+  });
+  parser.write(xml).close();
+  return kept.length ? kept.join('') + xml.slice(cursor) : xml;
+}
+
+export async function checkedWorkbook(zip) {
+  const [{ default: JSZip }, { SaxesParser }] = await Promise.all([import('jszip'), import('saxes')]);
+  const clean = new JSZip();
+  const workbookPath = 'xl/workbook.xml';
+  if (!zip.file(workbookPath)) throw new WorkspaceToolError('Provide an .xlsx workbook.');
+  let sheets = 0;
+  let worksheets = 0;
+  let cells = 0;
+  for (const file of Object.values(zip.files)) {
+    if (file.dir) continue;
+    const path = file.name;
+    let xml;
+    if (path === workbookPath) {
+      xml = checkWorkbookXml(SaxesParser, await file.async('string'), ({ name, attributes }) => {
+        if (name !== 'sheet') return;
+        if (++sheets > MAX_WORKBOOK_SHEETS) throw new WorkspaceToolError('The workbook has more than 50 sheets.');
+        if (!attributes.name || reservedSheetNames.has(attributes.name)) {
+          throw new WorkspaceToolError('The workbook uses a reserved or empty sheet name.');
+        }
+        if (!/^[1-9][0-9]{0,3}$/.test(attributes.sheetId) || reservedSheetNames.has(attributes['r:id'])) {
+          throw new WorkspaceToolError('The workbook has an invalid sheet identifier.');
+        }
+      }, true);
+    } else if (/^xl\/worksheets\/sheet[0-9]+\.xml$/.test(path)) {
+      if (++worksheets > MAX_WORKBOOK_SHEETS) throw new WorkspaceToolError('The workbook has more than 50 sheets.');
+      xml = checkWorkbookXml(SaxesParser, await file.async('string'), ({ name, attributes }) => {
+        if ((name === 'row' || name === 'c') && ++cells > MAX_WORKSHEET_CELLS) {
+          throw new WorkspaceToolError('The workbook has too many worksheet rows and cells.');
+        }
+        if (name === 'row' && (!/^[1-9][0-9]{0,4}$/.test(attributes.r) || Number(attributes.r) > MAX_WORKSHEET_ROW)) {
+          throw new WorkspaceToolError('The workbook exceeds 50,000 rows or has an invalid row number.');
+        }
+        if (name === 'c') checkWorksheetAddress(attributes.r);
+        if (name === 'dimension' && attributes.ref) {
+          for (const address of attributes.ref.split(':')) checkWorksheetAddress(address);
+        }
+        if (name === 'col' && [attributes.min, attributes.max].some((value) =>
+          !/^[1-9][0-9]{0,3}$/.test(value) || Number(value) > MAX_WORKSHEET_COLUMN)) {
+          throw new WorkspaceToolError('The workbook exceeds 1,024 columns or has an invalid column number.');
+        }
+      });
+    } else if (/^xl\/(?:sharedStrings\.xml|styles\.xml|_rels\/workbook\.xml\.rels|worksheets\/_rels\/sheet[0-9]+\.xml\.rels)$/.test(path)) {
+      xml = checkWorkbookXml(SaxesParser, await file.async('string'), ({ name, attributes }) => {
+        if (name === 'Relationship' && reservedSheetNames.has(attributes.Id)) {
+          throw new WorkspaceToolError('The workbook has a reserved relationship identifier.');
+        }
+      });
+    }
+    if (xml !== undefined) clean.file(path, xml);
+  }
+  return clean.generateAsync({ type: 'uint8array' });
+}
+
 export async function importWorkspaceExcel(db, userId, args) {
   const bytes = decodeAgentFile(args.file_base64);
   const zip = await checkedArchive(bytes);
-  if (!zip.file('xl/workbook.xml')) throw new WorkspaceToolError('Provide an .xlsx workbook.');
   const { Workbook } = (await import('exceljs')).default;
   const workbook = new Workbook();
   try {
-    await workbook.xlsx.load(bytes, { ignoreNodes: ['mergeCells', 'dataValidations', 'conditionalFormatting', 'drawing', 'extLst'] });
-  } catch {
+    await workbook.xlsx.load(await checkedWorkbook(zip), { ignoreNodes: ['mergeCells', 'dataValidations', 'conditionalFormatting', 'drawing', 'extLst'] });
+  } catch (error) {
+    if (error instanceof WorkspaceToolError) throw error;
     throw new WorkspaceToolError('Could not read the .xlsx workbook.');
   }
   const template = workbookTemplate(workbook, args);
@@ -162,16 +243,17 @@ export async function importWorkspaceJob(db, userId, args, openDoc) {
   const download = jobFileDownload(zip);
   const inputs = new Map();
   const sizes = new WeakMap();
+  const budget = pdfStreamBudget();
   const pagesFor = async (blob) => {
     let pages = sizes.get(blob);
     if (!pages) {
-      pages = await pdfPageInfo(new Uint8Array(await blob.arrayBuffer()));
+      pages = await pdfPageInfo(new Uint8Array(await blob.arrayBuffer()), budget);
       sizes.set(blob, pages);
     }
     return pages;
   };
   for (const floor of walk.floors) {
-    if (floor.asset.format !== 'pdf') continue;
+    if (floor.asset.format !== 'pdf' || inputs.has(floor.asset.storage_path)) continue;
     const { data: blob, error } = await download(floor.asset.storage_path);
     if (error || !blob) throw new WorkspaceToolError('A drawing listed in the job is missing.');
     await pagesFor(blob);

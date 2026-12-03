@@ -27,8 +27,8 @@ installNativeDeepLinks();
 if (isTeamsTab()) startTeamsTab();
 // WebMCP agent tools: loaded only in browsers that offer them.
 if (typeof window !== 'undefined' && (
-  typeof window.document?.modelContext?.registerTool === 'function'
-  || typeof window.navigator?.modelContext?.registerTool === 'function'
+  typeof window.navigator?.modelContext?.registerTool === 'function'
+  || typeof window.document?.modelContext?.registerTool === 'function'
 )) {
   Promise.all([
     import('./agent/webmcp'),

@@ -369,15 +369,20 @@ export function buildAgentTools({ getViewer = activeViewer, getDocument = active
   }));
 }
 
+const webMcpInstallations = new WeakMap();
+
 export function installWebMcp(win = typeof window !== 'undefined' ? window : undefined, deps = {}) {
-  const modelContext = [win?.document?.modelContext, win?.navigator?.modelContext]
-    .find((context) => typeof context?.registerTool === 'function');
-  if (!modelContext) return null;
+  const installed = webMcpInstallations.get(win);
+  if (installed && !installed.signal.aborted) return installed;
+  const standard = win?.navigator?.modelContext;
+  const modelContext = typeof standard?.registerTool === 'function' ? standard : win?.document?.modelContext;
+  if (typeof modelContext?.registerTool !== 'function') return null;
   try {
     if (win.localStorage?.getItem('survey.webmcp') === 'off') return null;
   } catch { /* storage blocked: stay on */ }
   const readAccess = deps.supabase ? makeAccessReader(deps.supabase, deps.tierLimits) : undefined;
   const controller = new AbortController();
+  webMcpInstallations.set(win, controller);
   const includeAnnotationTools = isFeatureOn(ANNOTATION_AGENT_FLAG);
   for (const { access: _access, documentScoped: _scoped, ...tool } of buildAgentTools({ supabase: deps.supabase, readAccess, includeAnnotationTools })) {
     const readOnly = tool.annotations?.readOnlyHint === true;

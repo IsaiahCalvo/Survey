@@ -99,6 +99,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "regenerator-runtime": "^0.14.1",
+    "saxes": "5.0.1",
     "tesseract.js": "^7.0.0",
     "utif2": "4.1.0",
     "y-indexeddb": "^9.0.12",

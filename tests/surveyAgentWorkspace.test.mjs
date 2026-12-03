@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import { PDFDocument } from 'pdf-lib';
+import { pdfPageInfo } from '../supabase/functions/_shared/workspaceAgentPdf.js';
 import { installWebMcp } from '../src/agent/webmcp.js';
 import { openJobFile } from '../src/suite/jobPackage.js';
 import { writeSheetMap } from '../src/services/excelSheetMap.js';
@@ -12,7 +13,7 @@ import { WORKSPACE_AGENT_TOOLS } from '../supabase/functions/_shared/workspaceAg
 import { exchangeSurveyDeviceToken } from '../supabase/functions/_shared/surveyDeviceToken.ts';
 import { decodeAgentFile, encodeAgentFile, templatePatch, validateWorkspaceInput } from '../supabase/functions/_shared/workspaceAgentInputs.js';
 import { archiveWorkspaceTemplate, createWorkspaceProject, listWorkspaceTemplates, updateWorkspaceTemplate } from '../supabase/functions/_shared/workspaceAgentData.js';
-import { exportWorkspaceJob, importWorkspaceExcel, importWorkspaceJob, uploadWorkspacePdf } from '../supabase/functions/_shared/workspaceAgentFiles.js';
+import { checkedWorkbook, exportWorkspaceJob, importWorkspaceExcel, importWorkspaceJob, uploadWorkspacePdf } from '../supabase/functions/_shared/workspaceAgentFiles.js';
 
 const userId = '00000000-0000-4000-8000-000000000005';
 const projectId = '00000000-0000-4000-8000-000000000006';
@@ -197,6 +198,77 @@ test('Excel import uses headers, hidden Survey mappings and the templates plan g
   assert.equal(denied.tables.templates.length, 1);
 });
 
+test('Excel workbook parsing drops named ranges before handing XML to ExcelJS', async () => {
+  const book = new ExcelJS.Workbook();
+  book.addWorksheet('Labels').addRow(['Tag', 'Photo']);
+  book.definedNames.add('Labels!$A$1:$B$5', 'LabelsTable');
+  const source = await JSZip.loadAsync(await book.xlsx.writeBuffer());
+  assert.match(await source.file('xl/workbook.xml').async('string'), /<definedName /);
+  const clean = await JSZip.loadAsync(await checkedWorkbook(source));
+  assert.doesNotMatch(await clean.file('xl/workbook.xml').async('string'), /<definedNames\b/);
+  const db = fakeDb();
+  const result = await importWorkspaceExcel(db, userId, {
+    name: 'Labels', file_base64: encodeAgentFile(await source.generateAsync({ type: 'uint8array' })),
+  });
+  assert.equal(result.config.modules[0].categories[0].name, 'Labels');
+});
+
+test('Excel rejects workbooks with more than 50 sheets before saving a template', async () => {
+  const book = new ExcelJS.Workbook();
+  for (let index = 1; index <= 51; index++) book.addWorksheet(`Sheet ${index}`);
+  const db = fakeDb();
+  await assert.rejects(importWorkspaceExcel(db, userId, {
+    name: 'Labels', file_base64: encodeAgentFile(new Uint8Array(await book.xlsx.writeBuffer())),
+  }), /more than 50 sheets/);
+  assert.equal(db.tables.templates.length, 1);
+});
+
+test('Excel rejects reserved sheet names without changing Object.prototype', async () => {
+  const before = Object.getOwnPropertyDescriptors(Object.prototype);
+  for (const sheetName of ['__proto__', 'constructor', 'prototype']) {
+    const book = new ExcelJS.Workbook();
+    book.addWorksheet(sheetName).addRow(['Tag']);
+    const db = fakeDb();
+    await assert.rejects(importWorkspaceExcel(db, userId, {
+      name: 'Labels', file_base64: encodeAgentFile(new Uint8Array(await book.xlsx.writeBuffer())),
+    }), /reserved or empty sheet name/);
+    assert.equal(db.tables.templates.length, 1);
+    assert.deepEqual(Object.getOwnPropertyDescriptors(Object.prototype), before);
+  }
+});
+
+test('PDF admission accepts 200 pages and rejects more in uploads and job packages before writes', async () => {
+  const pdf = await PDFDocument.create();
+  for (let index = 0; index < 200; index++) pdf.addPage([600, 400]);
+  assert.equal((await pdfPageInfo(await pdf.save())).length, 200);
+  pdf.addPage([600, 400]);
+  const bytes = await pdf.save();
+  const db = fakeDb();
+  await assert.rejects(uploadWorkspacePdf(db, userId, {
+    project_id: projectId, filename: 'Plans.pdf', file_base64: encodeAgentFile(bytes),
+  }), /exceeds 200 pages/);
+  const zip = new JSZip();
+  zip.file('package.json', JSON.stringify({
+    format: 'kalvoe.job', version: 1, pages: [{ pageId: 'level1', file: 'pages/1.pdf' }],
+  }));
+  zip.file('pages/1.pdf', bytes);
+  await assert.rejects(importWorkspaceJob(db, userId, {
+    project_id: projectId, template_id: templateId, module_id: 'mod-security', preview: false,
+    file_base64: encodeAgentFile(await zip.generateAsync({ type: 'uint8array' })),
+  }, () => assert.fail('should not open a document')), /exceeds 200 pages/);
+  assert.equal(db.tables.documents.length, 0);
+  assert.equal(db.objects.size, 0);
+});
+
+test('PDF stream admission counts decoded bytes against the budget', async () => {
+  const pdf = await PDFDocument.create();
+  const page = pdf.addPage([600, 400]);
+  page.drawRectangle({ x: 10, y: 10, width: 25, height: 25 });
+  const bytes = await pdf.save({ useObjectStreams: false });
+  assert.equal((await pdfPageInfo(bytes)).length, 1);
+  await assert.rejects(pdfPageInfo(bytes, { remaining: 16 }), /streams expand beyond/);
+});
+
 test('KVJOB preview requests approval for exact names and import and return retain a device id', async () => {
   const zip = new JSZip();
   zip.file('package.json', JSON.stringify({
@@ -316,7 +388,17 @@ test('WebMCP installs once through either API and forwards only the current sign
   } };
   assert.equal(installWebMcp({ navigator: { modelContext: context }, localStorage: { getItem: () => 'off' } }, { supabase: db }), null);
   assert.equal(installed.size, 0);
-  assert.ok(installWebMcp({ document: { modelContext: {} }, navigator: { modelContext: context } }, { supabase: db }));
+  let legacyRegistrations = 0;
+  const win = {
+    document: { modelContext: { registerTool() { legacyRegistrations++; } } },
+    navigator: { modelContext: context },
+  };
+  const controller = installWebMcp(win, { supabase: db });
+  assert.ok(controller);
+  assert.equal(legacyRegistrations, 0);
+  const registrations = [...installed.values()];
+  assert.equal(installWebMcp(win, { supabase: db }), controller);
+  assert.deepEqual([...installed.values()], registrations);
   for (const tool of installed.values()) {
     assert.equal(tool.inputSchema.type, 'object');
     for (const property of ['readOnlyHint', 'idempotentHint', 'destructiveHint', 'consequentialHint']) {
@@ -331,7 +413,8 @@ test('WebMCP installs once through either API and forwards only the current sign
   accessToken = null;
   await assert.rejects(list.execute({}), /Sign in/);
   assert.equal(calls.length, 1);
-  assert.ok(installWebMcp({ document: { modelContext: context }, navigator: { modelContext: { registerTool: () => assert.fail('second API') } } }));
+  assert.ok(installWebMcp({ document: win.document, navigator: { modelContext: {} } }));
+  assert.ok(legacyRegistrations > 0);
 });
 
 test('suite host advertises its own protected resource', () => {
