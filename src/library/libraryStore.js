@@ -103,25 +103,34 @@ export function classifyLibraryError(error) {
   return 'other';
 }
 
-// One tab at a time runs `decide` for a repair. Web Locks give one tab the
+// One tab at a time decides or sends a repair. Web Locks give one tab the
 // turn and free it if that tab dies. Without them (older webviews), a claim
 // note is written, then read back after a short wait: a tab whose claim was
 // overwritten, or that finds another tab's live claim, steps aside.
 const REPAIR_CLAIM_MS = 10_000;
-export async function takeRepairTurn(name, decide, { locks = null, storage = null, tabId, waitMs = FLUSH_WAIT_MS * 2 } = {}) {
+export async function takeRepairTurn(name, decide, {
+  locks = null, storage = null, tabId, waitMs = FLUSH_WAIT_MS * 2, allowUnclaimed = true,
+} = {}) {
   if (locks && typeof locks.request === 'function') {
+    let entered = false;
     try {
-      return await locks.request(name, { mode: 'exclusive' }, async () => decide());
-    } catch { /* lock manager refused: fall through to the claim note */ }
+      return await locks.request(name, { mode: 'exclusive' }, () => {
+        entered = true;
+        return decide();
+      });
+    } catch (error) {
+      if (entered) throw error;
+      // The lock manager refused the request. Fall through to the claim note.
+    }
   }
-  if (!storage) return decide();
+  if (!storage) return allowUnclaimed ? decide() : false;
   const token = defaultMintId();
   try {
     const held = JSON.parse(storage.getItem(name) || 'null');
     if (held && held.tabId !== tabId && Number(held.until) > Date.now()) return false;
     storage.setItem(name, JSON.stringify({ tabId, token, until: Date.now() + REPAIR_CLAIM_MS }));
   } catch {
-    return decide();
+    return allowUnclaimed ? decide() : false;
   }
   await new Promise((resolve) => { setTimeout(resolve, waitMs); });
   try {
@@ -156,6 +165,7 @@ export function createLibraryStore({
   // in memory so they are never silently dropped or falsely shown as "Synced".
   const memoryOnlyOps = new Map();
   let flushing = null;
+  let pageLeaving = false;
   let localOrder = 0;
   let localWriteRevision = 0;
   let memoryServerRows = null;
@@ -250,9 +260,18 @@ export function createLibraryStore({
   };
   // A closing tab drops its note at once, so others need not wait it out.
   if (typeof globalThis.addEventListener === 'function') {
-    globalThis.addEventListener('pagehide', () => { if (inflightBeat) clearRequestInFlight(); });
+    globalThis.addEventListener('pagehide', () => {
+      pageLeaving = true;
+      clearRequestInFlight();
+      for (const wake of waitWakeups) wake();
+    });
+    globalThis.addEventListener('pageshow', (event) => {
+      if (!event.persisted) return;
+      pageLeaving = false;
+      void flush();
+    });
   }
-  const anotherTabRequestInFlight = () => {
+  const anotherTabRequestInFlight = (opId) => {
     if (!storage || typeof storage.length !== 'number' || typeof storage.key !== 'function') return false;
     try {
       for (let i = 0; i < storage.length; i += 1) {
@@ -260,7 +279,7 @@ export function createLibraryStore({
         if (typeof storageKey !== 'string' || !storageKey.startsWith(inflightPrefix)) continue;
         if (storageKey === inflightPrefix + tabId) continue;
         const note = JSON.parse(storage.getItem(storageKey) || 'null');
-        if (note && Date.now() - Number(note.beat) < INFLIGHT_STALE_MS) return true;
+        if (note && (!opId || note.opId === opId) && Date.now() - Number(note.beat) < INFLIGHT_STALE_MS) return true;
       }
     } catch { /* unreadable: treat as none */ }
     return false;
@@ -765,6 +784,7 @@ export function createLibraryStore({
         name: authoritativeName,
         at: latestRow.updated_at || now(),
         from: [current.name, op.name],
+        repair: true,
       }], { startFlush: false });
       return true;
     });
@@ -775,6 +795,7 @@ export function createLibraryStore({
   /** Send the queue to the server, one change at a time, in order, coordinated across tabs. */
   function flush() {
     if (flushing) return flushing;
+    if (pageLeaving) return Promise.resolve(state);
     syncFromStorage();
     if (!client || !userId) return Promise.resolve(state);
     if (state.outbox.length === 0 && !otherTabBusy()) {
@@ -788,11 +809,12 @@ export function createLibraryStore({
         // Nothing of ours to send, but another tab's request is still open:
         // stay "Syncing" until it settles (it may queue a repair).
         syncFromStorage({ silent: true });
-        while (state.outbox.length === 0 && anotherTabRequestInFlight()) {
+        while (!pageLeaving && state.outbox.length === 0 && anotherTabRequestInFlight()) {
           if (state.status !== 'syncing') set({ status: 'syncing' }, { persist: false });
           await waitForFlushTurn();
           syncFromStorage({ silent: true });
         }
+        if (pageLeaving) return state;
         let lease = tryAcquireFlushLock();
         while (!lease) {
           syncFromStorage({ silent: true });
@@ -802,9 +824,11 @@ export function createLibraryStore({
           }
           if (state.status !== 'syncing') set({ status: 'syncing' }, { persist: false });
           await waitForFlushTurn();
+          if (pageLeaving) return state;
           lease = tryAcquireFlushLock();
         }
         let retryWithFreshLease = false;
+        let waitForClaim = false;
         try {
           syncFromStorage({ silent: true });
           if (state.outbox.length === 0 && !anotherTabRequestInFlight()) {
@@ -812,26 +836,21 @@ export function createLibraryStore({
             return state;
           }
           set({ status: 'syncing' }, { persist: false });
-          for (;;) {
-            syncFromStorage({ silent: true });
-            if (state.outbox.length === 0) break;
-            if (!ownsFlushLock(lease)) {
-              retryWithFreshLease = true;
-              break;
-            }
-            const op = state.outbox[0];
-            if (isSupersededRename(op, state.outbox)) {
-              commitCompletedOp(op, { accepted: false });
-              continue;
+          const sendAndCommit = async (op, isRepair) => {
+            if (pageLeaving) return 'stop';
+            if (isRepair) {
+              syncFromStorage({ silent: true });
+              if (state.outbox[0]?.opId !== op.opId || isSupersededRename(op, state.outbox)) return 'continue';
+              // A live note still protects the request if its claim aged out.
+              if (anotherTabRequestInFlight(op.opId)) return false;
             }
             const sendWriteRevision = currentWriteRevision();
             if (!renewFlushLock(lease, op.opId)) {
-              retryWithFreshLease = true;
-              break;
+              return 'retry';
             }
             // Keep the lease alive while a slow request is genuinely in flight.
             const heartbeat = setInterval(() => {
-              if (!renewFlushLock(lease, op.opId)) clearInterval(heartbeat);
+              if (pageLeaving || !renewFlushLock(lease, op.opId)) clearInterval(heartbeat);
             }, FLUSH_RENEW_MS);
             heartbeat.unref?.();
             let result;
@@ -847,10 +866,9 @@ export function createLibraryStore({
               ? classifyLibraryError(result.error)
               : (result.refusedQuietly ? 'refused' : (result.superseded ? 'superseded' : null));
 
-            // Verify we still hold the lease and the op is still current before
-            // committing its result. If the lease expired without anyone taking
-            // over (e.g. a lone throttled tab), reclaim it if nothing changed.
-            let canCommit = ownsFlushLock(lease) && isOpStillCurrent(op.opId);
+            // The repair turn protects this op even if a waiting tab took the
+            // flush lease. For other ops, reclaim an expired lease if safe.
+            let canCommit = (isRepair || ownsFlushLock(lease)) && isOpStillCurrent(op.opId);
             if (!canCommit && isOpStillCurrent(op.opId) && currentWriteRevision() === sendWriteRevision) {
               const reclaimed = tryAcquireFlushLock();
               if (reclaimed && isOpStillCurrent(op.opId) && currentWriteRevision() === sendWriteRevision) {
@@ -866,10 +884,7 @@ export function createLibraryStore({
               // may call it done.
               clearRequestInFlight();
               syncFromStorage({ silent: true });
-              if (state.outbox.length > 0 || otherTabBusy()) {
-                retryWithFreshLease = true;
-              }
-              break;
+              return state.outbox.length > 0 || otherTabBusy() ? 'retry' : 'settle';
             }
 
             if (kind === 'offline' || kind === 'missing') {
@@ -877,7 +892,7 @@ export function createLibraryStore({
               clearRequestInFlight();
               syncFromStorage({ silent: true });
               set({ status: nextStatus }, { sharedStatus: nextStatus });
-              return state;
+              return 'stop';
             }
             // Done (or already on the server): the change becomes part of the
             // server copy; refused or broken: only this specific op is dropped.
@@ -891,6 +906,38 @@ export function createLibraryStore({
             }
             commitCompletedOp(op, { accepted });
             clearRequestInFlight();
+            return 'continue';
+          };
+          for (;;) {
+            if (pageLeaving) return state;
+            syncFromStorage({ silent: true });
+            if (state.outbox.length === 0) break;
+            if (!ownsFlushLock(lease)) {
+              retryWithFreshLease = true;
+              break;
+            }
+            const op = state.outbox[0];
+            if (isSupersededRename(op, state.outbox)) {
+              commitCompletedOp(op, { accepted: false });
+              continue;
+            }
+            // Older queued repairs have a guard with two copies of the
+            // same name. Regular renames deduplicate their guard.
+            const isRepair = op.op === 'rename' && (op.repair || (
+              op.from?.length === 2 && normalizeEntryName(op.from[0]) === normalizeEntryName(op.from[1])
+            ));
+            // Use the operation ID. The repair decision uses a separate lock
+            // for the entry and never waits for a flush.
+            const outcome = isRepair
+              ? await takeRepairTurn(`${lockKey}:send:${op.opId}`, () => sendAndCommit(op, true), {
+                locks, storage, tabId, allowUnclaimed: memoryOnlyOps.has(op.opId),
+              })
+              : await sendAndCommit(op, false);
+            if (pageLeaving || outcome === 'stop') return state;
+            if (outcome === 'continue') continue;
+            retryWithFreshLease = outcome !== 'settle';
+            waitForClaim = outcome === false;
+            break;
           }
           if (!retryWithFreshLease) {
             syncFromStorage({ silent: true });
@@ -911,7 +958,8 @@ export function createLibraryStore({
           clearRequestInFlight();
           releaseFlushLock(lease);
         }
-        if (!retryWithFreshLease) return state;
+        if (!retryWithFreshLease || pageLeaving) return state;
+        if (waitForClaim) await waitForFlushTurn();
       }
     })().finally(() => { flushing = null; });
     return flushing;

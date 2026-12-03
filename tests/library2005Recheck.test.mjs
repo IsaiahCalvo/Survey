@@ -6,7 +6,7 @@
 // does with `.in('name', from)`.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createLibraryStore, libraryStatusLine, takeRepairTurn } from '../src/library/libraryStore.js';
+import { createLibraryStore, libraryStatusLine, libraryStoreFor, takeRepairTurn } from '../src/library/libraryStore.js';
 import { newLibraryEntry, rowFromEntry } from '../src/library/libraryModel.js';
 
 const userId = 'survey-2005-recheck';
@@ -294,4 +294,161 @@ test('#2005 recheck 3: two tabs reaching a repair at once queue it once (no Web 
   assert.equal(queue.length, 1, 'one repair queued');
   assert.equal(results.filter(Boolean).length, 1);
   assert.equal(storage.getItem('repair:cat'), null, 'the claim is cleared after');
+});
+
+for (const useWebLocks of [true, false]) {
+  test(`#2005 recheck 4: two flushes send a queued repair once (${useWebLocks ? 'Web Locks' : 'claim note'})`, { timeout: 2500 }, async () => {
+    const server = fakeServer({ name: 'Gates' });
+    const storage = sharedStorage();
+    const turns = [];
+    const pending = new Map();
+    const locks = useWebLocks ? {
+      request(name, options, callback) {
+        turns.push(name);
+        assert.equal(options.mode, 'exclusive');
+        const run = (pending.get(name) || Promise.resolve()).then(callback);
+        pending.set(name, run.catch(() => {}));
+        return run;
+      },
+    } : null;
+    const a = createLibraryStore({ client: server.client, userId, storage, locks });
+    const b = createLibraryStore({ client: server.client, userId, storage, locks });
+    await a.refresh();
+
+    // Seed the repair left by a late Gates rename, including the old outbox
+    // shape without a repair flag when testing the claim-note fallback.
+    const opId = 'repair-queued-by-one-tab';
+    const opKey = `${key}:op:${opId}`;
+    const lockKey = `${key}:flushLock`;
+    const sendKey = `${lockKey}:send:${opId}`;
+    storage.setItem(opKey, JSON.stringify({
+      op: 'rename', opId, id, name: 'Doors', from: ['Gates', 'Gates'],
+      ...(useWebLocks ? { repair: true } : {}),
+    }));
+    const slow = server.holdNext();
+    let claimReleased = false;
+    const removeItem = storage.removeItem;
+    storage.removeItem = (storageKey) => {
+      if (storageKey === sendKey) claimReleased = true;
+      removeItem(storageKey);
+    };
+    const aDone = a.flush();
+    let bDone;
+    const realNow = Date.now;
+    try {
+      await until(() => server.sent.length > 0);
+      const lease = JSON.parse(storage.getItem(lockKey));
+      // B can take the flush lease while A's repair is still held. In the
+      // fallback path the first claim has also aged out, but A's note is live.
+      Date.now = () => lease.expiresAt + 1;
+      bDone = b.flush();
+      assert.notEqual(JSON.parse(storage.getItem(lockKey)).owner, lease.owner);
+      assert.deepEqual(server.sent, ['Doors'], 'B does not start another PATCH');
+      if (useWebLocks) {
+        assert.deepEqual(turns, [sendKey, sendKey], 'B waits on the same send lock');
+      } else {
+        assert.equal(JSON.parse(storage.getItem(sendKey)).tabId, JSON.parse(storage.getItem(lockKey)).owner);
+        await until(() => claimReleased);
+      }
+      assert.deepEqual(server.sent, ['Doors'], 'only A sends while its request is held');
+      assert.ok(storage.getItem(opKey), 'the repair stays queued until the response');
+    } finally {
+      slow.resolve();
+      try {
+        await Promise.all([aDone, bDone]);
+      } finally {
+        Date.now = realNow;
+      }
+    }
+
+    assert.deepEqual(server.sent, ['Doors'], 'B skips the repair after A removes it');
+    assert.deepEqual(server.landed, ['Doors']);
+    assert.equal(storage.getItem(opKey), null);
+    assert.equal(storage.getItem(sendKey), null);
+    assert.equal(libraryStatusLine(a.getState()), 'Synced');
+    assert.equal(libraryStatusLine(b.getState()), 'Synced');
+  });
+}
+
+function pageEvents(t, storage) {
+  const page = new EventTarget();
+  for (const [name, value] of Object.entries({
+    window: page,
+    addEventListener: page.addEventListener.bind(page),
+    localStorage: storage,
+  })) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { configurable: true, value });
+    t.after(() => {
+      if (original) Object.defineProperty(globalThis, name, original);
+      else delete globalThis[name];
+    });
+  }
+  return page;
+}
+
+test('#2005 recheck 4: pagehide removes this tab’s note even without a timer and blocks a late online flush', async (t) => {
+  const server = fakeServer();
+  const storage = sharedStorage();
+  const page = pageEvents(t, storage);
+  const writtenNotes = [];
+  const setItem = storage.setItem;
+  storage.setItem = (storageKey, value) => {
+    if (storageKey.includes(':inflight:')) writtenNotes.push(storageKey);
+    setItem(storageKey, value);
+  };
+  const store = libraryStoreFor({ client: server.client, userId });
+  assert.equal(store.add({ name: 'Doors' }).ok, true);
+  await store.flush();
+  assert.equal(writtenNotes.length, 1);
+  const ownNote = writtenNotes[0];
+  assert.equal(storage.getItem(ownNote), null, 'the completed request stopped its timer');
+
+  const otherNote = `${key}:flushLock:inflight:other`;
+  const note = JSON.stringify({ opId: 'old-request', beat: Date.now() });
+  setItem(ownNote, note);
+  setItem(otherNote, note);
+  page.dispatchEvent(new Event('pagehide'));
+  assert.equal(storage.getItem(ownNote), null);
+  assert.equal(storage.getItem(otherNote), note);
+  storage.removeItem(otherNote);
+
+  storage.setItem(`${key}:op:waiting`, JSON.stringify({
+    op: 'add', opId: 'waiting', entry: newLibraryEntry({ id: 'waiting', name: 'Cameras', userId }),
+  }));
+  page.dispatchEvent(new Event('online'));
+  await store.flush();
+  assert.deepEqual(server.sent, ['add:Doors']);
+  assert.equal(storage.getItem(ownNote), null);
+  assert.ok(storage.getItem(`${key}:op:waiting`));
+
+  page.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+  await store.flush();
+  assert.deepEqual(server.sent, ['add:Doors', 'add:Cameras']);
+});
+
+test('#2005 recheck 4: an active flush stops before sending the next op after pagehide', async (t) => {
+  const server = fakeServer();
+  const storage = sharedStorage();
+  const page = pageEvents(t, storage);
+  const store = createLibraryStore({ client: server.client, userId, storage, inflightBeatMs: 5 });
+  await store.refresh();
+
+  const slow = server.holdNext();
+  assert.equal(store.rename(id, 'Doors').ok, true);
+  const done = store.flush();
+  const lock = JSON.parse(storage.getItem(`${key}:flushLock`));
+  const note = `${key}:flushLock:inflight:${lock.owner}`;
+  try {
+    assert.equal(store.add({ name: 'Cameras' }).ok, true);
+    assert.ok(storage.getItem(note));
+    page.dispatchEvent(new Event('pagehide'));
+    assert.equal(storage.getItem(note), null);
+  } finally {
+    slow.resolve();
+    await done;
+  }
+  assert.equal(storage.getItem(note), null);
+  assert.deepEqual(server.sent, ['Doors']);
+  assert.equal(store.getState().outbox.length, 1);
 });
