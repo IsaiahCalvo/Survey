@@ -88,10 +88,34 @@ test('commit checks the file landed, points the job at it, and deletes the save 
   const w = world({ objects: new Map([[key, 999]]) });
   const answer = await handlePlotJobFile(w.input({ op: 'commit', jobId: JOB, key }));
   assert.deepEqual(answer.body, { stored: true, key, bytes: 999 });
-  assert.deepEqual(w.calls, [['reserve', null, JOB, 0, 0, 1], ['commit', JOB, key, 999], ['delete', 'jobs/old.plt']]);
+  assert.deepEqual(w.calls, [['reserve', null, JOB, 0, 0, 1], ['reserve', key, JOB, 999, 0, 0], ['commit', JOB, key, 999], ['delete', 'jobs/old.plt']]);
   const missing = world();
   assert.equal((await handlePlotJobFile(missing.input({ op: 'commit', jobId: JOB, key }))).status, 409);
   assert.equal((await handlePlotJobFile(w.input({ op: 'commit', jobId: JOB, key: 'jobs/other/x.plt' }))).status, 400);
+});
+
+test('commit refuses and deletes a file bigger than the cap or the share (#2050)', async () => {
+  // A link reserved for 10 bytes signs only the host, so 50,000 can land.
+  const key = `jobs/${JOB}/r1.plt`;
+  const huge = world({ objects: new Map([[key, MAX_FILE_BYTES + 1]]) });
+  const tooBig = await handlePlotJobFile(huge.input({ op: 'commit', jobId: JOB, key }));
+  assert.deepEqual(tooBig, { status: 413, body: { error: 'too_big', max: MAX_FILE_BYTES } });
+  assert.deepEqual(huge.calls, [['reserve', null, JOB, 0, 0, 1], ['delete', key]]);
+  // Re-reserved at its real size, it doesn't fit Plot's share.
+  const share = world({ objects: new Map([[key, 50000]]) });
+  share.input = ((make) => (body) => {
+    const input = make(body);
+    return { ...input, reserve: async (...args) => { share.calls.push(['reserve', ...args]); return args[0] === null; } };
+  })(share.input);
+  const full = await handlePlotJobFile(share.input({ op: 'commit', jobId: JOB, key }));
+  assert.deepEqual(full.body, { stored: false, reason: 'full' });
+  assert.deepEqual(share.calls, [['reserve', null, JOB, 0, 0, 1], ['reserve', key, JOB, 50000, 0, 0], ['delete', key]]);
+});
+
+test('an expired or anonymous token gets 401, not "unavailable" (#2050)', () => {
+  const src = readFileSync(new URL('../supabase/functions/plot-job-file/index.ts', import.meta.url), 'utf8');
+  assert.match(src, /if \(res\.status === 401 && !asService\) throw new SignInError\(\);/);
+  assert.match(src, /if \(error instanceof SignInError\) return json\(401, \{ error: 'not_signed_in' \}\);/);
 });
 
 test('a download with no file yet says so', async () => {

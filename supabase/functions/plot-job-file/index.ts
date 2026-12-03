@@ -30,6 +30,8 @@ const log = (event: string, fields: Record<string, unknown> = {}) => {
 
 const state: { corsSet?: boolean } = {};
 
+class SignInError extends Error {}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
@@ -48,6 +50,8 @@ Deno.serve(async (req) => {
       headers: { Authorization: asService ? `Bearer ${serviceKey}` : authHeader, apikey: key, 'Content-Type': 'application/json' },
       body: JSON.stringify(args),
     });
+    // An expired or anonymous token: say so, not "unavailable" (#2050).
+    if (res.status === 401 && !asService) throw new SignInError();
     if (!res.ok) throw new Error(`${name} ${res.status}`);
     return res.json();
   };
@@ -84,6 +88,7 @@ Deno.serve(async (req) => {
     log('answer', { status: answer.status, stored: (answer.body as { stored?: boolean }).stored ?? null, reason: (answer.body as { reason?: string; error?: string }).reason ?? (answer.body as { error?: string }).error ?? null });
     return json(answer.status, answer.body);
   } catch (error) {
+    if (error instanceof SignInError) return json(401, { error: 'not_signed_in' });
     log('failed', { message: error instanceof Error ? error.message.slice(0, 120) : 'unknown' });
     // R2 or the ledger failed: Plot keeps the job on its computer.
     return json(200, { stored: false, reason: 'unavailable' });

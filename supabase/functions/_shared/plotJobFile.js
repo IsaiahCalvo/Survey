@@ -71,6 +71,17 @@ export async function handlePlotJobFile({ body, config, roleOf, jobOf, reserve, 
     if (!(await reserve(null, jobId, 0, 0, 1))) return { status: 200, body: { stored: false, reason: 'full' } };
     const head = await r2.headObject(config, key);
     if (!head.exists) return { status: 409, body: { error: 'not_uploaded' } };
+    // An upload link signs only the host, so the file may be bigger than the size
+    // reserved for it (#2050). Check what landed against the cap and Plot's share,
+    // re-reserving at its real size; a file that doesn't fit is deleted (free).
+    if (head.size > MAX_FILE_BYTES) {
+      await r2.deleteObject(config, key);
+      return { status: 413, body: { error: 'too_big', max: MAX_FILE_BYTES } };
+    }
+    if (!(await reserve(key, jobId, head.size, 0, 0))) {
+      await r2.deleteObject(config, key);
+      return { status: 200, body: { stored: false, reason: 'full' } };
+    }
     const replaced = await commit(jobId, key, head.size);
     // Deletes are free; one that fails leaves a counted file, never a lost one.
     await Promise.allSettled(replaced.map((old) => r2.deleteObject(config, old)));
