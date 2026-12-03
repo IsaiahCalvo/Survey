@@ -616,7 +616,6 @@ const SurveySpacesRail = ({
   showSurveyPanel,
   spaces,
   surveyMarkers,
-  surveyMarkersRef,
   surveyMediaHydrationReady,
   surveyTemplates = [],
   surveyReviewByMarkerId = {},
@@ -1680,17 +1679,19 @@ const SurveySpacesRail = ({
         addRef: (markerId, ref) => {
           triedToAttach = true;
           if (cancelled) return false;
-          // React can defer a functional update. Check the committed note
-          // before telling the queue it can discard the local file.
+          let attached = false;
+          // Read the result from the updater because the marker ref can lag.
           flushSync(() => updateSurveyMarkerNote(
             markerId,
             (prev) => {
               const media = normalizeNoteMedia(prev);
-              return media.some((m) => m.id === ref.id) ? prev : buildNoteWithMedia(prev, [...media, ref]);
+              const nextNote = media.some((m) => m.id === ref.id) ? prev : buildNoteWithMedia(prev, [...media, ref]);
+              attached = true;
+              return nextNote;
             },
             { requireExisting: true },
           ));
-          return normalizeNoteMedia(surveyMarkersRef.current?.[markerId]?.note).some((m) => m.id === ref.id);
+          return attached;
         },
         onDropped: (item, error) => showToast(error?.message || `Couldn't upload "${item.name || 'a file'}".`, 'error'),
       });
@@ -1708,7 +1709,7 @@ const SurveySpacesRail = ({
       cancelled = true;
       window.removeEventListener('online', flush);
     };
-  }, [pdfFile?.id, surveyMediaHydrationReady, surveyMarkersRef, updateSurveyMarkerNote]);
+  }, [pdfFile?.id, surveyMediaHydrationReady, updateSurveyMarkerNote]);
 
   // Survey agent (KAL-527): the agent chat (survey_agent flag) and browser
   // agents (WebMCP) write through this panel's own writes, so an agent change

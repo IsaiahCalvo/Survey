@@ -3,6 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+import { createElement, useCallback, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
+import { buildNoteWithMedia, normalizeNoteMedia } from '../src/services/surveyMediaService.js';
 import {
   _resetSurveyMediaQueueForTests,
   flushSurveyMediaUploads,
@@ -129,6 +134,59 @@ test('an error attaching an uploaded reference leaves the file queued', async ()
   assert.deepEqual((await listQueuedSurveyMedia(DOC)).map((item) => item.mediaId), [queued.mediaId]);
 });
 
+test('the rail reports attachment from marker state while the marker ref is stale', (t) => {
+  const rail = readFileSync(new URL('../src/SurveySpacesRail.jsx', import.meta.url), 'utf8');
+  const noteUpdater = rail.match(/^  const updateSurveyMarkerNote = useCallback\([\s\S]*?^  \}, \[[^\n]*\]\);/m)?.[0];
+  const addRefCallback = rail.match(/^        addRef: (\(markerId, ref\) => \{[\s\S]*?^        \}),/m)?.[1];
+  assert.ok(noteUpdater && addRefCallback, 'load the rail note updater and queue callback');
+
+  const ref = { id: 'photo-1', kind: 'photo', path: 'p/photo-1.jpg' };
+  const initialMarkers = { m1: { note: { text: 'Door' } } };
+  // Hold the ref at a prior snapshot while React commits the new state.
+  const surveyMarkersRef = { current: { ...initialMarkers, removed: { note: { media: [ref] } } } };
+  const makeAddRef = new Function(
+    'setSurveyMarkers', 'useCallback', 'markerNoteObject', 'flushSync',
+    'normalizeNoteMedia', 'buildNoteWithMedia', 'surveyMarkersRef',
+    `const pdfFile = null, user = null, cancelled = false;
+     let triedToAttach = false;
+     ${noteUpdater}
+     return ${addRefCallback};`,
+  );
+  const dom = new JSDOM('<div id="root"></div>');
+  const previousWindow = globalThis.window;
+  globalThis.window = dom.window;
+  const container = dom.window.document.getElementById('root');
+  const root = createRoot(container);
+  t.after(async () => {
+    root.unmount();
+    await new Promise(setImmediate);
+    dom.window.close();
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+  });
+
+  let addRef;
+  function MarkerState() {
+    const [markers, setSurveyMarkers] = useState(initialMarkers);
+    addRef = makeAddRef(
+      setSurveyMarkers, useCallback, (note) => note ?? {}, flushSync,
+      normalizeNoteMedia, buildNoteWithMedia, surveyMarkersRef,
+    );
+    return createElement('output', null, JSON.stringify(markers));
+  }
+  flushSync(() => root.render(createElement(MarkerState)));
+
+  const attached = addRef('m1', ref);
+  const committed = JSON.parse(container.textContent);
+  assert.deepEqual(normalizeNoteMedia(committed.m1.note).map((item) => item.id), [ref.id]);
+  assert.equal(committed.m1.note.text, 'Door');
+  assert.deepEqual(normalizeNoteMedia(surveyMarkersRef.current.m1.note), []);
+  assert.equal(attached, true);
+  assert.equal(addRef('m1', ref), true, 'an already attached photo is accepted');
+  assert.equal(addRef('removed', ref), false, 'a stale ref cannot confirm a deleted marker');
+  assert.deepEqual(JSON.parse(container.textContent), committed);
+});
+
 test('the marker notes keep an offline pick, and the rail uploads it when the signal returns', () => {
   const notes = readFileSync(new URL('../src/components/SurveyMarkerNotes.jsx', import.meta.url), 'utf8');
   assert.match(notes, /if \(isWaitForSignalError\(error\)\) \{\s*\/\/[^\n]*\n[^\n]*\n\s*await queueSurveyMediaUpload\(\{ documentId, markerId, file, kind, durationMs \}\);/);
@@ -146,5 +204,5 @@ test('the rail waits for the annotation store to hydrate the open drawing', () =
   assert.match(viewer, /surveyMediaHydrationReady: annotationHydratedForDocument/);
   const rail = readFileSync(new URL('../src/SurveySpacesRail.jsx', import.meta.url), 'utf8');
   assert.match(rail, /if \(!documentId \|\| !surveyMediaHydrationReady\) return undefined;[\s\S]*?flushSurveyMediaUploads\(documentId,/);
-  assert.match(rail, /\}, \[pdfFile\?\.id, surveyMediaHydrationReady, surveyMarkersRef, updateSurveyMarkerNote\]\);/);
+  assert.match(rail, /\}, \[pdfFile\?\.id, surveyMediaHydrationReady, updateSurveyMarkerNote\]\);/);
 });
