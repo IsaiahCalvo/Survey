@@ -616,6 +616,8 @@ const SurveySpacesRail = ({
   showSurveyPanel,
   spaces,
   surveyMarkers,
+  surveyMarkersRef,
+  surveyMediaHydrationReady,
   surveyTemplates = [],
   surveyReviewByMarkerId = {},
   surveyConflictByMarkerId = {},
@@ -1664,27 +1666,49 @@ const SurveySpacesRail = ({
   }, [pdfFile?.id, setSurveyMarkers, user]);
 
   // #1978: media picked on a Survey Marker with no signal waits on the device
-  // (surveyMediaUploadQueue) and goes up when this document is open and the
-  // signal is back, then lands on the marker's note like a live upload.
+  // (surveyMediaUploadQueue) until this document's markers have hydrated and
+  // the signal is back, then lands on the marker's note like a live upload.
   useEffect(() => {
     const documentId = pdfFile?.id;
-    if (!documentId) return undefined;
-    const flush = () => {
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
-      void flushSurveyMediaUploads(documentId, {
+    if (!documentId || !surveyMediaHydrationReady) return undefined;
+    let cancelled = false;
+    const flush = async () => {
+      if (cancelled || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+      let triedToAttach = false;
+      const run = () => flushSurveyMediaUploads(documentId, {
         upload: uploadSurveyMedia,
-        addRef: (markerId, ref) => updateSurveyMarkerNote(
-          markerId,
-          (prev) => (normalizeNoteMedia(prev).some((m) => m.id === ref.id) ? prev : buildNoteWithMedia(prev, [...normalizeNoteMedia(prev), ref])),
-          { requireExisting: true },
-        ),
+        addRef: (markerId, ref) => {
+          triedToAttach = true;
+          if (cancelled) return false;
+          // React can defer a functional update. Check the committed note
+          // before telling the queue it can discard the local file.
+          flushSync(() => updateSurveyMarkerNote(
+            markerId,
+            (prev) => {
+              const media = normalizeNoteMedia(prev);
+              return media.some((m) => m.id === ref.id) ? prev : buildNoteWithMedia(prev, [...media, ref]);
+            },
+            { requireExisting: true },
+          ));
+          return normalizeNoteMedia(surveyMarkersRef.current?.[markerId]?.note).some((m) => m.id === ref.id);
+        },
         onDropped: (item, error) => showToast(error?.message || `Couldn't upload "${item.name || 'a file'}".`, 'error'),
       });
+      try {
+        const result = await run();
+        // A reopened rail can join a flush started by the rail that closed.
+        if (result.attachmentPending && !triedToAttach && !cancelled) await run();
+      } catch (error) {
+        console.warn('[SurveySpacesRail] Could not attach queued media:', error);
+      }
     };
-    flush();
+    void flush();
     window.addEventListener('online', flush);
-    return () => window.removeEventListener('online', flush);
-  }, [pdfFile?.id, updateSurveyMarkerNote]);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('online', flush);
+    };
+  }, [pdfFile?.id, surveyMediaHydrationReady, surveyMarkersRef, updateSurveyMarkerNote]);
 
   // Survey agent (KAL-527): the agent chat (survey_agent flag) and browser
   // agents (WebMCP) write through this panel's own writes, so an agent change

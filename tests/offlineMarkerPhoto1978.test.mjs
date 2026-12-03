@@ -43,9 +43,13 @@ test('a queued photo uploads on reconnect, once, with the same media id, and lan
   const uploads = [];
   const added = [];
   const online = async (args) => { uploads.push(args); return { id: args.mediaId, kind: args.kind, path: `p/${args.mediaId}` }; };
+  const addRef = (markerId, ref) => {
+    added.push([markerId, ref]);
+    return true;
+  };
   const [a, b] = await Promise.all([
-    flushSurveyMediaUploads(DOC, { upload: online, addRef: (markerId, ref) => added.push([markerId, ref]) }),
-    flushSurveyMediaUploads(DOC, { upload: online, addRef: (markerId, ref) => added.push([markerId, ref]) }),
+    flushSurveyMediaUploads(DOC, { upload: online, addRef }),
+    flushSurveyMediaUploads(DOC, { upload: online, addRef }),
   ]);
   assert.equal(a, b, 'a second flush joins the running one');
   assert.equal(uploads.length, 1);
@@ -70,10 +74,59 @@ test('a file storage refuses for good is dropped and reported, the next one stil
     if (n === 1) throw Object.assign(new Error('no'), { code: 'forbidden' });
     return { id: args.mediaId };
   };
-  await flushSurveyMediaUploads(DOC, { upload, addRef: (m) => added.push(m), onDropped: (item) => dropped.push(item.markerId) });
+  const addRef = (markerId) => {
+    added.push(markerId);
+    return true;
+  };
+  await flushSurveyMediaUploads(DOC, { upload, addRef, onDropped: (item) => dropped.push(item.markerId) });
   assert.deepEqual(dropped, ['m1']);
   assert.deepEqual(added, ['m2']);
   assert.equal((await listQueuedSurveyMedia(DOC)).length, 0);
+});
+
+test('a stored photo stays queued until its marker accepts the reference', async () => {
+  _resetSurveyMediaQueueForTests();
+  const first = await queueSurveyMediaUpload({ documentId: DOC, markerId: 'm1', file: photo(), kind: 'photo' });
+  const second = await queueSurveyMediaUpload({ documentId: DOC, markerId: 'm2', file: photo(), kind: 'photo' });
+  const uploads = [];
+  const upload = async ({ mediaId }) => {
+    uploads.push(mediaId);
+    return { id: mediaId };
+  };
+  const dropped = [];
+  const onDropped = (item) => dropped.push(item.mediaId);
+
+  // Storage is reachable, but hydration has yet to supply the marker.
+  const pending = await flushSurveyMediaUploads(DOC, { upload, addRef: () => false, onDropped });
+  assert.deepEqual((await listQueuedSurveyMedia(DOC)).map((item) => item.mediaId), [first.mediaId, second.mediaId]);
+  assert.deepEqual(pending, { uploaded: 0, attachmentPending: true });
+  assert.deepEqual(uploads, [first.mediaId]);
+
+  const notes = new Map([['m1', []], ['m2', []]]);
+  const complete = await flushSurveyMediaUploads(DOC, {
+    upload,
+    addRef: async (markerId, ref) => {
+      notes.get(markerId).push(ref.id);
+      return true;
+    },
+    onDropped,
+  });
+  assert.equal(complete.uploaded, 2);
+  assert.deepEqual(uploads, [first.mediaId, first.mediaId, second.mediaId]);
+  assert.deepEqual([...notes], [['m1', [first.mediaId]], ['m2', [second.mediaId]]]);
+  assert.deepEqual(await listQueuedSurveyMedia(DOC), []);
+  assert.deepEqual(dropped, []);
+});
+
+test('an error attaching an uploaded reference leaves the file queued', async () => {
+  _resetSurveyMediaQueueForTests();
+  const queued = await queueSurveyMediaUpload({ documentId: DOC, markerId: 'm1', file: photo(), kind: 'photo' });
+  await assert.rejects(flushSurveyMediaUploads(DOC, {
+    upload: async ({ mediaId }) => ({ id: mediaId }),
+    addRef: async () => { throw new Error('note write failed'); },
+    onDropped: () => assert.fail('storage accepted the file'),
+  }), /note write failed/);
+  assert.deepEqual((await listQueuedSurveyMedia(DOC)).map((item) => item.mediaId), [queued.mediaId]);
 });
 
 test('the marker notes keep an offline pick, and the rail uploads it when the signal returns', () => {
@@ -84,4 +137,14 @@ test('the marker notes keep an offline pick, and the rail uploads it when the si
   assert.match(rail, /flushSurveyMediaUploads\(documentId, \{\s*upload: uploadSurveyMedia,/);
   assert.match(rail, /window\.addEventListener\('online', flush\)/);
   assert.match(rail, /some\(\(m\) => m\.id === ref\.id\) \? prev/);
+});
+
+test('the rail waits for the annotation store to hydrate the open drawing', () => {
+  const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
+  assert.match(viewer, /initialHydration: normalAnnotationHydration/);
+  assert.match(viewer, /const annotationHydratedForDocument = Boolean\(\s*normalAnnotationHydration\?\.ready === true && normalAnnotationHydration\?\.documentId === pdfFile\?\.id,/);
+  assert.match(viewer, /surveyMediaHydrationReady: annotationHydratedForDocument/);
+  const rail = readFileSync(new URL('../src/SurveySpacesRail.jsx', import.meta.url), 'utf8');
+  assert.match(rail, /if \(!documentId \|\| !surveyMediaHydrationReady\) return undefined;[\s\S]*?flushSurveyMediaUploads\(documentId,/);
+  assert.match(rail, /\}, \[pdfFile\?\.id, surveyMediaHydrationReady, surveyMarkersRef, updateSurveyMarkerNote\]\);/);
 });

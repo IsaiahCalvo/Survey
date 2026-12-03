@@ -129,10 +129,10 @@ function asFile(item) {
 /**
  * Uploads this document's queued files, one at a time.
  *   upload(args)            uploadSurveyMedia
- *   addRef(markerId, ref)   puts the stored file's ref on the marker's note
+ *   addRef(markerId, ref)   returns true once the marker's note holds the ref
  *   onDropped(item, error)  a file storage refused for good (it is removed)
- * Stops at the first file that still can't reach storage. One run per
- * document at a time; a second call joins the running one.
+ * Stops if storage is unreachable or the note cannot accept the ref yet.
+ * One run per document at a time; a second call joins the running one.
  */
 export function flushSurveyMediaUploads(documentId, { upload, addRef, onDropped } = {}) {
   if (!documentId || !upload || !addRef) return Promise.resolve({ uploaded: 0 });
@@ -143,8 +143,9 @@ export function flushSurveyMediaUploads(documentId, { upload, addRef, onDropped 
     for (const item of await listQueuedSurveyMedia(documentId)) {
       const file = asFile(item);
       if (!file) { await removeQueuedSurveyMedia(item); continue; }
+      let ref;
       try {
-        const ref = await upload({
+        ref = await upload({
           documentId,
           markerId: item.markerId,
           file,
@@ -153,14 +154,15 @@ export function flushSurveyMediaUploads(documentId, { upload, addRef, onDropped 
           mediaId: item.mediaId,
           _allowExisting: true,
         });
-        addRef(item.markerId, ref);
-        await removeQueuedSurveyMedia(item);
-        uploaded += 1;
       } catch (error) {
         if (isWaitForSignalError(error)) break;
         await removeQueuedSurveyMedia(item);
         onDropped?.(item, error);
+        continue;
       }
+      if (await addRef(item.markerId, ref) !== true) return { uploaded, attachmentPending: true };
+      await removeQueuedSurveyMedia(item);
+      uploaded += 1;
     }
     return { uploaded };
   })().finally(() => flushing.delete(documentId));
