@@ -44,7 +44,7 @@ function toolbar(overrides = {}) {
 }
 
 test('the flag is a Nightly beta', () => {
-  assert.equal(FEATURE_FLAGS['survey-mode-tools'].stage, 'rollout');
+  assert.equal(FEATURE_FLAGS['survey-mode-tools'].stage, 'beta');
 });
 
 test('survey pins keep what they name, and drop a pin that names nothing', () => {

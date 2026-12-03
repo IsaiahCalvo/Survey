@@ -52,8 +52,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // 2026-12-02 (owner: finished Nightly pieces go stable once tested):
   // one-look (gold look), view-strip, page-comments-one and marker-tap-card
   // moved to rollout; their /flags rows were turned on.
-  // Wave 2 moves share-export-one and tool-groups-five to rollout.
-  // suite-match stays in Nightly until its phone Pen and Opacity menus are fixed.
+  // Wave 2 moves share-export-one to rollout.
+  // tool-groups-five and suite-match stay in Nightly until their menu fixes land.
   // On surveytool.app since 2026-11-09 (owner: "let's deploy it", with a
   // "Beta" tag under its tool icon).
   'smart-fill': Object.freeze({
@@ -245,7 +245,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'view-strip': Object.freeze({ label: 'Right rail: Page fit slides out the View drawer with Fit, Pages, Scroll and the view buttons (Paper, Thin PDF lines, Page grid and more)', stage: 'rollout', defaultOn: true }),
   // Owner 2026-11-26: regroup the top tool bar as Drawboard PDF does (Draw,
   // Shapes, Text, Measure, Insert) instead of a 19-button Text row.
-  'tool-groups-five': Object.freeze({ label: 'Top bar: five tool groups as in Drawboard (Draw, Shapes, Text, Measure, Insert); Measure and Insert get their own rows', stage: 'rollout', defaultOn: true }),
+  'tool-groups-five': Object.freeze({ label: 'Top bar: five tool groups as in Drawboard (Draw, Shapes, Text, Measure, Insert); Measure and Insert get their own rows', stage: 'beta' }),
   'page-comments-one': Object.freeze({ label: 'Comments: one way to comment on a page. The Comments panel\'s + places a Page comment pin, and pin threads in the panel say what they are and open their card', stage: 'rollout', defaultOn: true }),
   'share-export-one': Object.freeze({ label: 'Top bar: Share and Export are one Share button; its menu shares first, then every export', stage: 'rollout', defaultOn: true }),
   'paper-overlays': Object.freeze({ label: 'Viewer: Paper button (rail) lays notebook, graph, isometric, hex or music paper over every page; this sitting only', stage: 'rollout' }),
@@ -655,7 +655,7 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'image-camera': Object.freeze({
     label: 'Camera on Image: take a photo with the camera and drop it on the page',
-    stage: 'rollout', defaultOn: true,
+    stage: 'beta',
   }),
   'ruler-tool': Object.freeze({
     label: 'Ruler: a straight edge you move and turn on the page; pen lines drawn along it come out straight',
@@ -698,7 +698,7 @@ export const FEATURE_FLAGS = Object.freeze({
   // Drawboard's More menu (KAL-718): one mark's look put on other marks.
   'copy-format': Object.freeze({
     label: 'Copy format / Paste format in the mark menu: give marks the line, fill, width, style and arrow heads of another',
-    stage: 'rollout', defaultOn: true,
+    stage: 'beta',
   }),
   // Drawboard's More menu (KAL-720): a copy of the picked marks on other pages.
   'apply-to-pages': Object.freeze({
@@ -769,7 +769,7 @@ export const FEATURE_FLAGS = Object.freeze({
   // replaces the survey bar's "Done").
   'survey-mode-tools': Object.freeze({
     label: 'Survey mode: survey tools in the pinned tools bar, and a Survey chip in the tool bar to see and leave Survey mode',
-    stage: 'rollout', defaultOn: true,
+    stage: 'beta',
   }),
   // Owner 2026-11-29: Survey and Walkthru belong together. Pen menu sized like
   // Walkthru's with no cut-off words, opacity menus for pen, highlighter and

@@ -30,7 +30,7 @@ test('the camera card: back camera, muted inline view, stops the camera when it 
 test('Camera sits beside Image on desktop and phone, behind its flag', () => {
   assert.match(src('PDFViewer.jsx'), /imageCameraEnabled \? \[\{ id: 'camera', label: 'Camera', iconName: 'camera', action: 'camera' \}\]/);
   assert.match(src('mobile/MobilePdfViewerChrome.jsx'), /id: 'camera', label: 'Camera', icon: 'camera', flag: 'image-camera', action: 'camera'/);
-  assert.match(src('featureFlags.js'), /'image-camera': Object\.freeze\(\{[^}]*stage: 'rollout'/);
+  assert.match(src('featureFlags.js'), /'image-camera': Object\.freeze\(\{[^}]*stage: 'beta'/);
   const migration = readFileSync(new URL('../supabase/migrations/20261113200000_drawboard_tool_extras_flags.sql', import.meta.url), 'utf8');
   for (const key of ['text-review-remove', 'image-camera', 'ruler-tool']) assert.match(migration, new RegExp(`'${key}', 'off'`));
 });

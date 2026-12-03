@@ -60,7 +60,7 @@ test('five groups: everything else is as before, and the flag off changes nothin
 });
 
 test('five groups: the flag is beta, seeded, and the bar draws both new groups', () => {
-  assert.match(read('src/featureFlags.js'), /'tool-groups-five': Object\.freeze\(\{[^}]*stage: 'rollout'/);
+  assert.match(read('src/featureFlags.js'), /'tool-groups-five': Object\.freeze\(\{[^}]*stage: 'beta'/);
   assert.match(read('supabase/migrations/20261126020000_tool_groups_five_flag.sql'), /'tool-groups-five', 'off'/);
   const shell = read('src/AppShell.jsx');
   assert.match(shell, /aria-label="Measure"/);
