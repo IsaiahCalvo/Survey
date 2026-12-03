@@ -50,7 +50,7 @@ import { historyAnnotationInkBox } from '../utils/historyGeometry.js';
 import { measureMarkBox } from '../components/revisions/historyPageOverlay.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { PinKindGlyph } from '../components/pins/PinGlyphs.jsx';
-import { requestPageCommentPin, setPagePinsState } from '../services/pagePinsStore.js';
+import { requestPageCommentPin, setPageCommentHint, setPagePinsState } from '../services/pagePinsStore.js';
 import { PIN_KIND_LABELS, pinCode } from '../utils/pagePins.js';
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -515,10 +515,18 @@ export default function CommentsPanel({
   // spot (a pin) and shows here like any other thread. Where pins are off
   // (a file on this device, no account) it starts a page thread as before.
   const pageCommentsOne = isFeatureOn('page-comments-one');
-  const newPageComment = () => {
+  const newPageComment = (event) => {
     if (pageCommentsOne && requestPageCommentPin()) {
-      // #1968: the prompt lets the tap through to the page it points at.
-      showToast('Click the page where the comment goes.', 'info', { passThrough: true });
+      // #1968: the prompt lets the press through to the page it points at.
+      const touch = onRequestSheetClose || event?.nativeEvent?.pointerType === 'touch'
+        || window.matchMedia?.('(pointer: coarse)').matches;
+      let hint;
+      if (touch) {
+        hint = showToast('Tap the page where the comment goes.', 'info', { passThrough: true });
+      } else {
+        hint = showToast('Click the page where the comment goes.', 'info', { passThrough: true });
+      }
+      setPageCommentHint(hint);
       // #1955: on a phone the Comments sheet and its backdrop covered the
       // page, so the next tap hit the list or just closed the sheet. The
       // sheet steps aside; the armed Page comment tool stays armed.

@@ -203,6 +203,8 @@ const openPopovers = [];
  * @param {(target: Element) => boolean} [entry.passes] — R3 exceptions of this
  *   surface: controls that act on the text, which keep working while you type.
  * @param {boolean} [entry.escape=true] — false when the surface owns Escape.
+ * @param {boolean} [entry.blurFieldOnEscape=true] — false to close on the first
+ *   Escape even with a focused field. Outside presses still follow R3.
  * @param {'popover' | 'typing'} [entry.kind='popover'] — a 'typing' surface (the
  *   text editor, a search box) takes part in R3 and R5 only; the R2 bare-page
  *   guard is for open popovers.
@@ -326,7 +328,7 @@ const onWindowKeyDown = (event) => {
   const entry = openPopovers[openPopovers.length - 1];
   if (!entry || !entry.escape) return;
   consumeEvent(event);
-  const field = entry.typingField?.();
+  const field = entry.blurFieldOnEscape === false ? null : entry.typingField?.();
   if (field) {
     if (entry.endTyping) entry.endTyping(event);
     else field.blur?.();

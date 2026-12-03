@@ -15,6 +15,27 @@
 
 export const PIN_TOOL_ID = 'pin';
 export const PIN_SIZE = 26;
+
+const CARD_GUTTER = 12;
+const CARD_GAP = 8;
+
+export function placePinCard({ anchor, width, height, leftEdge, rightEdge, viewportHeight }) {
+  const minLeft = leftEdge + CARD_GUTTER;
+  const maxRight = rightEdge - CARD_GUTTER;
+  const cardWidth = Math.max(0, Math.min(width, maxRight - minLeft));
+  const right = anchor.right + CARD_GAP;
+  const left = anchor.left - CARD_GAP - cardWidth;
+  const besideRight = right >= minLeft && right + cardWidth <= maxRight;
+  const besideLeft = left >= minLeft && left + cardWidth <= maxRight;
+  const x = besideRight ? right : besideLeft ? left
+    : Math.max(minLeft, Math.min(maxRight - cardWidth, anchor.left));
+  const y = besideRight || besideLeft ? anchor.top : anchor.bottom + CARD_GAP;
+  return {
+    left: x,
+    top: Math.max(CARD_GUTTER, Math.min(viewportHeight - CARD_GUTTER - height, y)),
+    width: cardWidth,
+  };
+}
 /** Pin paint: the white glyph on a status circle, the dark pin body, a person-less face. */
 export const PIN_INK = '#ffffff';
 export const PIN_BODY = '#212730';

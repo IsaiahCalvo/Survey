@@ -35,11 +35,13 @@ const canEdit = (role) => role === 'editor' || role === 'owner';
  * @param {(jobId: string) => Promise<{file_key: string|null, file_bytes: number|null}|null>} input.jobOf the job as the caller sees it
  * @param {(key: string|null, jobId: string, bytes: number, a: number, b: number) => Promise<boolean>} input.reserve
  * @param {(jobId: string, key: string, bytes: number) => Promise<string[]>} input.commit
+ * @param {(jobId: string) => Promise<string[]>} [input.retireExpired] old keys that are safe to remove
+ * @param {(jobId: string, key: string) => Promise<unknown>} [input.release] free the quota after R2 confirms deletion
  * @param {object} input.r2 { presignPut, presignGet, headObject, deleteObject, putBucketCors }
  * @param {{ corsSet?: boolean }} [input.state] kept across calls in one function instance
  * @returns {Promise<{ status: number, body: object }>}
  */
-export async function handlePlotJobFile({ body, config, roleOf, jobOf, reserve, commit, r2, state = {} }) {
+export async function handlePlotJobFile({ body, config, roleOf, jobOf, reserve, commit, retireExpired, release, r2, state = {} }) {
   const op = body?.op;
   const jobId = typeof body?.jobId === 'string' ? body.jobId.toLowerCase() : '';
   if (!['upload', 'commit', 'download'].includes(op) || !UUID.test(jobId)) {
@@ -50,6 +52,11 @@ export async function handlePlotJobFile({ body, config, roleOf, jobOf, reserve, 
   if (op !== 'download' && !canEdit(role)) return { status: 403, body: { error: 'not_allowed' } };
   if (!config) return { status: 200, body: { stored: false, reason: 'off' } };
 
+  const removeRetired = (keys) => Promise.allSettled(keys.map(async (key) => {
+    await r2.deleteObject(config, key);
+    await release?.(jobId, key);
+  }));
+
   if (op === 'upload') {
     const bytes = Number(body.bytes);
     if (!Number.isInteger(bytes) || bytes <= 0) return { status: 400, body: { error: 'invalid_request' } };
@@ -57,12 +64,19 @@ export async function handlePlotJobFile({ body, config, roleOf, jobOf, reserve, 
     const key = plotFileKey(jobId, body.revision);
     // The bucket takes browser uploads once its CORS rule is set: once per instance.
     const cors = state.corsSet ? 0 : 1;
-    if (!(await reserve(key, jobId, bytes, 1 + cors, 0))) return { status: 200, body: { stored: false, reason: 'full' } };
+    const now = new Date();
+    if (!(await reserve(key, jobId, bytes, 1 + cors, 0))) {
+      const retired = await retireExpired?.(jobId);
+      if (retired?.length) await removeRetired(retired);
+      if (!retired?.length || !(await reserve(key, jobId, bytes, 1 + cors, 0))) {
+        return { status: 200, body: { stored: false, reason: 'full' } };
+      }
+    }
     if (cors) {
       await r2.putBucketCors(config, { methods: ['GET', 'HEAD', 'PUT'], headers: ['range', 'content-type'] });
       state.corsSet = true;
     }
-    return { status: 200, body: { stored: true, key, url: await r2.presignPut(config, key, { expiresIn: UPLOAD_SECONDS }) } };
+    return { status: 200, body: { stored: true, key, url: await r2.presignPut(config, key, { expiresIn: UPLOAD_SECONDS, reservedBytes: bytes, now }) } };
   }
 
   if (op === 'commit') {
@@ -71,20 +85,22 @@ export async function handlePlotJobFile({ body, config, roleOf, jobOf, reserve, 
     if (!(await reserve(null, jobId, 0, 0, 1))) return { status: 200, body: { stored: false, reason: 'full' } };
     const head = await r2.headObject(config, key);
     if (!head.exists) return { status: 409, body: { error: 'not_uploaded' } };
-    // An upload link signs only the host, so the file may be bigger than the size
-    // reserved for it (#2050). Check what landed against the cap and Plot's share,
-    // re-reserving at its real size; a file that doesn't fit is deleted (free).
+    // Check the stored size independently of the signed length. Zero operation
+    // counts ask the ledger to validate the existing reservation and quota.
     if (head.size > MAX_FILE_BYTES) {
       await r2.deleteObject(config, key);
       return { status: 413, body: { error: 'too_big', max: MAX_FILE_BYTES } };
+    }
+    if (!Number.isSafeInteger(head.size) || head.size <= 0) {
+      return { status: 409, body: { error: 'invalid_size' } };
     }
     if (!(await reserve(key, jobId, head.size, 0, 0))) {
       await r2.deleteObject(config, key);
       return { status: 200, body: { stored: false, reason: 'full' } };
     }
     const replaced = await commit(jobId, key, head.size);
-    // Deletes are free; one that fails leaves a counted file, never a lost one.
-    await Promise.allSettled(replaced.map((old) => r2.deleteObject(config, old)));
+    // Keep counting old files until their links expire and R2 confirms deletion.
+    await removeRetired(replaced);
     return { status: 200, body: { stored: true, key, bytes: head.size } };
   }
 

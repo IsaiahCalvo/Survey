@@ -34,7 +34,7 @@ import {
   setMarkCommentResolved,
   updatePagePin,
 } from '../../services/markComments.js';
-import { getPagePinsState, setPagePinsState, usePagePins } from '../../services/pagePinsStore.js';
+import { getPagePinsState, setPageCommentHint, setPagePinsState, usePagePins } from '../../services/pagePinsStore.js';
 import {
   PIN_KIND_LABELS,
   PIN_KINDS,
@@ -44,6 +44,7 @@ import {
   isPinCycleKey,
   isPinToolKey,
   nextPinKind,
+  placePinCard,
   pinCode,
   pinStatusColor,
   readPinFilter,
@@ -52,8 +53,10 @@ import {
 import { PinFace, PIN_MOVE_EVENT } from './PagePinsLayer.jsx';
 import { PinKindGlyph, PinSendGlyph } from './PinGlyphs.jsx';
 
-const CARD_GAP = 8;
 const GUTTER = 12;
+
+const chromeRects = (selector) => Array.from(document.querySelectorAll(selector), (el) => el.getBoundingClientRect())
+  .filter((rect) => rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.left < window.innerWidth);
 
 const cardStyle = (width) => ({
   position: 'fixed',
@@ -118,17 +121,13 @@ function useBesideAnchor(anchor, width, open) {
       if (r) {
         const vw = window.innerWidth;
         const vh = window.innerHeight;
-        const w = Math.min(width, vw - GUTTER * 2);
         const h = cardRef.current?.offsetHeight || 160;
-        let left = r.right + CARD_GAP;
-        let top = r.top;
-        if (left + w > vw - GUTTER) left = r.left - CARD_GAP - w;
-        if (left < GUTTER) {
-          left = Math.max(GUTTER, Math.min(vw - GUTTER - w, r.left));
-          top = r.bottom + CARD_GAP;
-        }
-        top = Math.max(GUTTER, Math.min(vh - GUTTER - h, top));
-        setPos((p) => (p && p.left === left && p.top === top ? p : { left, top }));
+        const leftChrome = chromeRects('.mobile-pdf-tools, .left-rail__column, [data-pinned-dock-shell="left"]');
+        const rightChrome = chromeRects('[data-pinned-dock-shell="right"]');
+        const leftEdge = Math.max(0, ...leftChrome.map((rect) => rect.right));
+        const rightEdge = Math.min(vw, ...rightChrome.map((rect) => rect.left));
+        const next = placePinCard({ anchor: r, width, height: h, leftEdge, rightEdge, viewportHeight: vh });
+        setPos((p) => (p && p.left === next.left && p.top === next.top && p.width === next.width ? p : next));
       }
       raf = requestAnimationFrame(tick);
     };
@@ -381,7 +380,7 @@ function PinComposer({ draft, people, coarse, onSave, onDiscard }) {
       data-pin-composer={kind}
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onDiscard(); } }}
-      style={{ ...cardStyle(320), left: pos?.left ?? -9999, top: pos?.top ?? -9999 }}
+      style={{ ...cardStyle(pos?.width ?? 320), left: pos?.left ?? -9999, top: pos?.top ?? -9999 }}
     >
       {coarse && <KindSwitch kind={kind} onKind={(k) => setPagePinsState((s) => ({ kind: k, draft: s.draft ? { ...s.draft, kind: k } : null }))} />}
       {kind !== 'comment' && (
@@ -452,7 +451,7 @@ function PinCard({ pin, replies, people, userId, canWrite, panelOn, documentId, 
       data-pin-card-id={pin.id}
       onPointerDown={(e) => e.stopPropagation()}
       onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}
-      style={{ ...cardStyle(360), left: pos?.left ?? -9999, top: pos?.top ?? -9999 }}
+      style={{ ...cardStyle(pos?.width ?? 360), left: pos?.left ?? -9999, top: pos?.top ?? -9999 }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
         <strong style={{ fontSize: 13 }} data-pin-card-title="true">{title}</strong>
@@ -572,8 +571,10 @@ export default function PagePinsHost({
 
   // Putting the tool down drops an unsaved pin.
   useEffect(() => {
-    if (activeTool !== PIN_TOOL_ID && getPagePinsState().draft) setPagePinsState({ draft: null });
-  }, [activeTool]);
+    if (!live || activeTool === PIN_TOOL_ID) return;
+    setPageCommentHint(null);
+    if (getPagePinsState().draft) setPagePinsState({ draft: null });
+  }, [activeTool, live]);
 
   // #1988: a press outside an open pin's card closes it, like every other
   // popover. A press on a pin (it opens its own card) or in a card is left

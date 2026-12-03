@@ -1680,7 +1680,8 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-md)',
           boxShadow: 'var(--shadow-popover)',
-          zIndex: 10000,
+          // The desktop offline notice must not intercept page menu rows.
+          zIndex: ctx.kind === 'page' ? 100001 : 10000,
           minWidth: 160,
           padding: 4,
           // Design review 2026-10-27: the action menu row (tokens.css --menu-*).

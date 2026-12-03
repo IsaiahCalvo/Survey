@@ -103,15 +103,16 @@ export async function presignGet(config, key, { expiresIn = 300, now = new Date(
   return `${url.origin}${url.pathname}?${canonicalQuery(base)}&X-Amz-Signature=${signature}`;
 }
 
-// A link anyone holding it can PUT one object to until it runs out (KAL-581,
-// Plot job files). Only the host is signed, so the browser may send its own
-// Content-Type and Content-Length.
-export async function presignPut(config, key, { expiresIn = 600, now = new Date() } = {}) {
-  const base = { 'X-Amz-Algorithm': 'AWS4-HMAC-SHA256', 'X-Amz-Date': amzDate(now), 'X-Amz-Expires': String(expiresIn), 'X-Amz-SignedHeaders': 'host' };
+// A link anyone holding it can PUT one object to until it runs out. When
+// reservedBytes is set, the HTTP client's Content-Length must match it.
+export async function presignPut(config, key, { expiresIn = 600, now = new Date(), reservedBytes = undefined } = {}) {
+  const headers = reservedBytes === undefined ? {} : { 'content-length': String(reservedBytes) };
+  const signedHeaders = reservedBytes === undefined ? 'host' : 'content-length;host';
+  const base = { 'X-Amz-Algorithm': 'AWS4-HMAC-SHA256', 'X-Amz-Date': amzDate(now), 'X-Amz-Expires': String(expiresIn), 'X-Amz-SignedHeaders': signedHeaders };
   const date = base['X-Amz-Date'].slice(0, 8);
   base['X-Amz-Credential'] = `${config.accessKeyId}/${date}/${config.region}/s3/aws4_request`;
   const { url, signature } = await sign({
-    config, method: 'PUT', base: config.endpoint, key, query: base, headers: {}, payloadHash: UNSIGNED_PAYLOAD, now,
+    config, method: 'PUT', base: config.endpoint, key, query: base, headers, payloadHash: UNSIGNED_PAYLOAD, now,
   });
   return `${url.origin}${url.pathname}?${canonicalQuery(base)}&X-Amz-Signature=${signature}`;
 }
