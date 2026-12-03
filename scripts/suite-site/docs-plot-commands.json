@@ -633,7 +633,7 @@
   },
   {
     "name": "schedule show",
-    "usage": "plot schedule show <job> <schedule> [--site \"Main Campus\"]"
+    "usage": "plot schedule show <job> <schedule> [--site \"De Vries Park\"]"
   },
   {
     "name": "schedule sheets",
