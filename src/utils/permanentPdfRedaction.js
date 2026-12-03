@@ -4,6 +4,7 @@ import {
   PDFDocument,
   PDFName,
   PDFObjectCopier,
+  PDFRef,
   rgb,
 } from 'pdf-lib';
 
@@ -87,10 +88,128 @@ const collectNativeRedactionRects = (source) => source.getPages().map((page) => 
   }).filter(Boolean);
 });
 
+const rectsOverlap = (a, b) => (
+  a.x < b.x + b.width && b.x < a.x + a.width
+  && a.y < b.y + b.height && b.y < a.y + a.height
+);
+
+const refKey = (ref) => (ref?.objectNumber != null ? `${ref.objectNumber} ${ref.generationNumber}` : null);
+
+// Pull a form widget out of the AcroForm tree too, so a field whose only
+// widget sat under a redaction doesn't keep its value in the file.
+function removeWidgetFromForm(doc, widgetRef, widget) {
+  let childRef = widgetRef;
+  let child = widget;
+  while (child) {
+    const parentRef = child.get(PDFName.of('Parent'));
+    const parent = parentRef ? doc.context.lookup(parentRef) : null;
+    const kids = parent instanceof PDFDict ? parent.lookupMaybe(PDFName.of('Kids'), PDFArray) : null;
+    if (!kids) {
+      const fields = doc.catalog.lookupMaybe(PDFName.of('AcroForm'), PDFDict)?.lookupMaybe(PDFName.of('Fields'), PDFArray);
+      if (fields) {
+        const at = fields.asArray().findIndex((item) => refKey(item) === refKey(childRef));
+        if (at >= 0) fields.remove(at);
+      }
+      return;
+    }
+    const at = kids.asArray().findIndex((item) => refKey(item) === refKey(childRef));
+    if (at >= 0) kids.remove(at);
+    if (kids.size() > 0) return;
+    childRef = parentRef;
+    child = parent;
+  }
+}
+
+/**
+ * Drop every annotation that overlaps a redaction box (comments, links, form
+ * widgets, Survey's own saved marks), plus their pop-ups and replies, as
+ * Acrobat's Apply Redactions does. PDFium only rewrites page content, so a
+ * comment under the box would keep the redacted words in its text and draw
+ * on top of the black fill (#2032).
+ */
+function removeAnnotationsUnderRedactions(doc, redactionRectsByPage) {
+  doc.getPages().forEach((page, pageIndex) => {
+    const rects = redactionRectsByPage[pageIndex] || [];
+    if (!rects.length) return;
+    const annots = page.node.lookupMaybe(PDFName.of('Annots'), PDFArray);
+    if (!annots) return;
+    const entries = annots.asArray().map((ref) => ({ ref, dict: doc.context.lookup(ref) }));
+    const removed = new Set();
+    const removedDicts = new Set();
+    const drop = (entry) => {
+      removed.add(entry);
+      if (entry.dict instanceof PDFDict) removedDicts.add(entry.dict);
+    };
+    entries.forEach((entry) => {
+      if (!(entry.dict instanceof PDFDict)) return;
+      const rect = rectFromPoints(readNumberArray(doc.context, entry.dict.get(PDFName.of('Rect'))));
+      if (rect && rects.some((box) => rectsOverlap(rect, box))) drop(entry);
+    });
+    // Pop-ups and replies follow the comment they belong to.
+    let grew = removed.size > 0;
+    while (grew) {
+      grew = false;
+      entries.forEach((entry) => {
+        if (removed.has(entry) || !(entry.dict instanceof PDFDict)) return;
+        const linked = ['Parent', 'IRT']
+          .map((key) => entry.dict.get(PDFName.of(key)))
+          .some((value) => value && removedDicts.has(doc.context.lookup(value)));
+        const popupOfRemoved = [...removedDicts].some((dict) => {
+          const popup = dict.get(PDFName.of('Popup'));
+          return popup && doc.context.lookup(popup) === entry.dict;
+        });
+        if (linked || popupOfRemoved) { drop(entry); grew = true; }
+      });
+    }
+    if (!removed.size) return;
+    entries.forEach((entry) => {
+      if (!removed.has(entry)) return;
+      const subtype = doc.context.lookup(entry.dict?.get?.(PDFName.of('Subtype')));
+      if (subtype?.asString?.() === '/Widget') removeWidgetFromForm(doc, entry.ref, entry.dict);
+    });
+    const kept = entries.filter((entry) => !removed.has(entry)).map((entry) => entry.ref);
+    if (kept.length) page.node.set(PDFName.of('Annots'), doc.context.obj(kept));
+    else page.node.delete(PDFName.of('Annots'));
+  });
+}
+
+/**
+ * Delete every object nothing in the file points to any more. Taking an
+ * annotation off a page only unlinks it: pdf-lib would still write it, so
+ * anyone unpacking the copy could read the redacted words in a removed
+ * comment, its pop-up, its replies or its appearance stream (#2032). The
+ * same goes for anything PDFium left behind.
+ */
+function deleteUnreachableObjects(doc) {
+  const { context } = doc;
+  const reached = new Set();
+  const stack = [context.trailerInfo.Root, context.trailerInfo.Info, context.trailerInfo.Encrypt].filter(Boolean);
+  while (stack.length) {
+    const value = stack.pop();
+    if (value instanceof PDFRef) {
+      const key = refKey(value);
+      if (reached.has(key)) continue;
+      reached.add(key);
+      const target = context.lookup(value);
+      if (target) stack.push(target);
+    } else if (value instanceof PDFDict) {
+      value.values().forEach((item) => stack.push(item));
+    } else if (value instanceof PDFArray) {
+      value.asArray().forEach((item) => stack.push(item));
+    } else if (value?.dict instanceof PDFDict) {
+      stack.push(value.dict);
+    }
+  }
+  context.enumerateIndirectObjects().forEach(([ref]) => {
+    if (!reached.has(refKey(ref))) context.delete(ref);
+  });
+}
+
 async function restoreSelectedRedactionAppearanceAndEmbeddedFiles(sourceBytes, redactedBytes) {
   const source = await PDFDocument.load(asUint8Array(sourceBytes), { updateMetadata: false });
   const output = await PDFDocument.load(asUint8Array(redactedBytes), { updateMetadata: false });
   const redactionRectsByPage = collectNativeRedactionRects(source);
+  removeAnnotationsUnderRedactions(output, redactionRectsByPage);
   output.getPages().forEach((page, pageIndex) => {
     (redactionRectsByPage[pageIndex] || []).forEach((rect) => {
       page.drawRectangle({ ...rect, color: rgb(0, 0, 0), opacity: 1, borderWidth: 0 });
@@ -113,15 +232,17 @@ async function restoreSelectedRedactionAppearanceAndEmbeddedFiles(sourceBytes, r
       output.catalog.set(PDFName.of('AF'), copier.copy(sourceAssociatedFiles));
     }
   }
+  deleteUnreachableObjects(output);
   return output.save({ addDefaultPage: false });
 }
 
 /**
  * Apply the PDF's native /Redact annotations with PDFium.
  *
- * PDFium rewrites only content touched by each redaction. The rest of the PDF
- * stays live: unselected text remains searchable, and links, forms, comments,
- * layers, attachments, and metadata are preserved.
+ * PDFium rewrites only content touched by each redaction. Annotations that
+ * overlap a redaction box are removed. The rest of the PDF stays live:
+ * unselected text remains searchable, and links, forms, comments, layers,
+ * attachments, and metadata outside the boxes are preserved.
  */
 export async function applyPermanentPdfRedactions({
   annotatedPdfBytes,
