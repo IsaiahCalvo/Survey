@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFString, StandardFonts, rgb } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFString, StandardFonts, decodePDFRawStream, rgb } from 'pdf-lib';
 import { init } from '@embedpdf/pdfium';
 import { PdfEngine, PdfiumNative } from '@embedpdf/engines/pdfium';
 import { applyPermanentPdfRedactions } from '../src/utils/permanentPdfRedaction.js';
@@ -80,4 +80,20 @@ test('annotations under a redaction box are removed from the redacted copy (#203
   assert.ok(!fieldNames.includes('secret.field'), 'a form field under the box is removed from the form');
   assert.equal(doc.getForm().getTextField('kept.field').getText(), 'KEEP VALUE');
   assert.doesNotMatch(new TextDecoder('latin1').decode(out), /SECRET VALUE/);
+
+  // Unpacked (object streams opened, every stream decoded), the file holds
+  // none of the removed objects' words: removed means deleted, not unlinked.
+  const hex = (t) => [...t].map((c) => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+  const utf16 = (t) => [...t].map((c) => c.charCodeAt(0).toString(16).padStart(4, '0')).join('');
+  for (const [ref, object] of doc.context.enumerateIndirectObjects()) {
+    let body = object instanceof PDFRawStream ? object.dict.toString() : object.toString();
+    if (object instanceof PDFRawStream) {
+      try { body += new TextDecoder('latin1').decode(decodePDFRawStream(object).decode()); } catch { /* undecodable */ }
+    }
+    const lower = body.toLowerCase();
+    for (const word of ['Interact', 'SECRET VALUE', 'example.com/secret', 'secret.field']) {
+      const forms = [word, hex(word), utf16(word)].filter((form) => lower.includes(form.toLowerCase()));
+      assert.deepEqual(forms, [], `${word} found in object ${ref.toString()}`);
+    }
+  }
 });

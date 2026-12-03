@@ -4,6 +4,7 @@ import {
   PDFDocument,
   PDFName,
   PDFObjectCopier,
+  PDFRef,
   rgb,
 } from 'pdf-lib';
 
@@ -172,6 +173,38 @@ function removeAnnotationsUnderRedactions(doc, redactionRectsByPage) {
   });
 }
 
+/**
+ * Delete every object nothing in the file points to any more. Taking an
+ * annotation off a page only unlinks it: pdf-lib would still write it, so
+ * anyone unpacking the copy could read the redacted words in a removed
+ * comment, its pop-up, its replies or its appearance stream (#2032). The
+ * same goes for anything PDFium left behind.
+ */
+function deleteUnreachableObjects(doc) {
+  const { context } = doc;
+  const reached = new Set();
+  const stack = [context.trailerInfo.Root, context.trailerInfo.Info, context.trailerInfo.Encrypt].filter(Boolean);
+  while (stack.length) {
+    const value = stack.pop();
+    if (value instanceof PDFRef) {
+      const key = refKey(value);
+      if (reached.has(key)) continue;
+      reached.add(key);
+      const target = context.lookup(value);
+      if (target) stack.push(target);
+    } else if (value instanceof PDFDict) {
+      value.values().forEach((item) => stack.push(item));
+    } else if (value instanceof PDFArray) {
+      value.asArray().forEach((item) => stack.push(item));
+    } else if (value?.dict instanceof PDFDict) {
+      stack.push(value.dict);
+    }
+  }
+  context.enumerateIndirectObjects().forEach(([ref]) => {
+    if (!reached.has(refKey(ref))) context.delete(ref);
+  });
+}
+
 async function restoreSelectedRedactionAppearanceAndEmbeddedFiles(sourceBytes, redactedBytes) {
   const source = await PDFDocument.load(asUint8Array(sourceBytes), { updateMetadata: false });
   const output = await PDFDocument.load(asUint8Array(redactedBytes), { updateMetadata: false });
@@ -199,6 +232,7 @@ async function restoreSelectedRedactionAppearanceAndEmbeddedFiles(sourceBytes, r
       output.catalog.set(PDFName.of('AF'), copier.copy(sourceAssociatedFiles));
     }
   }
+  deleteUnreachableObjects(output);
   return output.save({ addDefaultPage: false });
 }
 
