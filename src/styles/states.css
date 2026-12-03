@@ -111,7 +111,7 @@
      fault the gold ladder below exists to prevent. A setting pill
      (`.chrome-pill`) paints its own one-step hover (styles.css), and so
      does a document review chip (documentReview.css). */
-  .survey-hub button:not(:disabled):not([aria-disabled='true']):not([aria-pressed='true']):not(.hub-title-switch):not(.chrome-pill):not(.doc-review-chip):not([title='Edit color']):not([aria-label='Edit color']):not(.hero-swatch):not([aria-label='More']):not([aria-selected='true']):not([aria-current]):not(.active):not(.is-active):not(.is-selected):not(.primary):not(.btn-primary):not(.btn-danger):not(.hub-btn--primary):not(.hub-icon-btn):not(.hub-btn--icon):not([data-glyph-only]):not(.section-icon-btn):not(:has(> svg:only-child)):hover:not(:active),
+  .survey-hub button:not(:disabled):not([aria-disabled='true']):not([aria-pressed='true']):not(.hub-title-switch):not(.chrome-pill):not(.doc-review-chip):not(:where([data-project-export] [aria-checked='true'])):not([title='Edit color']):not([aria-label='Edit color']):not(.hero-swatch):not([aria-label='More']):not([aria-selected='true']):not([aria-current]):not(.active):not(.is-active):not(.is-selected):not(.primary):not(.btn-primary):not(.btn-danger):not(.hub-btn--primary):not(.hub-icon-btn):not(.hub-btn--icon):not([data-glyph-only]):not(.section-icon-btn):not(:has(> svg:only-child)):hover:not(:active),
   .survey-hub [role='button']:not([data-keyboard-control]):not([aria-disabled='true']):not([aria-pressed='true']):not([aria-selected='true']):not([aria-current]):not(.active):not(.is-active):not(.is-selected):not([data-drag-rearrange-handle]):not([data-glyph-only]):hover:not(:active) {
     background-color: var(--hover) !important;
   }
@@ -122,7 +122,7 @@
      plate paints a box that spills over its neighbours (the grip's plate
      covered the file icon beside it). These never paint a plate: the glyph
      brightens and grows a touch instead, matching the swatch hover. */
-  .survey-hub [data-glyph-only]:not(.hero-swatch):not([title='Edit color']):not([aria-label='Edit color']):not(:disabled):not([aria-disabled='true']):hover:not(:active) {
+  .survey-hub [data-glyph-only]:not(:where([data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker)):not(.hero-swatch):not([title='Edit color']):not([aria-label='Edit color']):not(:disabled):not([aria-disabled='true']):hover:not(:active) {
     background-color: transparent !important;
     color: var(--text-1);
   }
@@ -292,8 +292,9 @@ html[data-focus-ring='pointer'] :is(.tab-strip-list__open, .hero-swatch, .docume
    their --surface plate and hairline ARE the button at rest, so wiping them
    under the finger flashed the button away (measured 2026-10-02). So is a
    colour swatch with nothing inside: its fill IS the colour, and wiping it
-   made the dot vanish under the pointer (the template editor's entity dots). */
-[data-glyph-only][data-glyph-only]:not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:is([aria-label='Edit color'], [title='Edit color']):empty):active {
+   made the dot vanish under the pointer (the template editor's entity dots).
+   Photo widths and sheet navigation paint their own pressed fill. */
+[data-glyph-only][data-glyph-only]:not(:where([data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker)):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:is([aria-label='Edit color'], [title='Edit color']):empty):active {
   background-color: transparent !important;
   -webkit-tap-highlight-color: transparent;
 }

@@ -203,6 +203,7 @@ export class ItemDetailErrorBoundary extends React.Component {
         className={`item-detail${phone ? ' is-sheet' : ''}`}
         data-item-detail-error="true"
         role={phone ? 'dialog' : 'region'}
+        aria-modal={phone || undefined}
         aria-label={`${itemCode} error`}
       >
         <div className="item-detail__head">

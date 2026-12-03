@@ -35,6 +35,7 @@ export default function AnnotationDropdown({
   options = [],
   onSelect,
   renderOption,
+  glide = true,
   children,
   footer = null,
   align = 'start',
@@ -226,7 +227,7 @@ export default function AnnotationDropdown({
               thing to read. The accessible name lives on the listbox. */}
           {children ?? (
             <div className="annotation-dropdown__options" role="listbox" aria-label={label}>
-              <MenuGlide />
+              {glide && <MenuGlide />}
               {options.map((option, index) => {
                 const active = option.value === value;
                 return (

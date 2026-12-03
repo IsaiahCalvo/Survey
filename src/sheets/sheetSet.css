@@ -51,11 +51,20 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed), .mobile-pdf-tool-sheet, .mobile-p
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
 }
 .sheet-set-bar.is-phone .sheet-set-bar__btn,
 .sheet-set-bar.is-phone .sheet-set-bar__picker { height: 44px; min-height: 44px; min-width: 44px; }
-.sheet-set-bar__btn:hover:not(:disabled) { background: var(--surface-3); color: var(--text-1); }
-.sheet-set-bar__picker:hover { background: var(--surface-3); }
+@media (hover: hover) and (pointer: fine) {
+  :is(.sheet-set-bar__btn, .sheet-set-bar__picker):not(.is-picked):not(:disabled):hover:not(:is(:active, [data-press])) {
+    background: var(--hover);
+    color: var(--text-1);
+  }
+}
+:is(.sheet-set-bar__btn, .sheet-set-bar__picker):not(:disabled):is(:active, [data-press]) {
+  background: var(--pressed);
+  transition: none;
+}
 .sheet-set-bar__btn:disabled { color: var(--text-disabled); cursor: default; }
 /* Picked: a lifted surface and a strong border, never gold (gold is ink). */
 .sheet-set-bar__btn.is-picked { background: var(--surface-3); border-color: var(--border-strong); color: var(--text-1); }
@@ -242,12 +251,22 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed), .mobile-pdf-tool-sheet, .mobile-p
   text-align: left;
   cursor: pointer;
   overflow: hidden;
+  transition: background-color var(--motion-state) var(--ease-out), border-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
 }
-.sheet-set-view__scroll.is-list .sheet-set-card { max-width: 960px; }
-.sheet-set-card:hover { border-color: var(--border-strong); color: var(--text-1); }
+.sheet-set-view__scroll.is-list .sheet-set-card { flex: none; max-width: 960px; }
+@media (hover: hover) and (pointer: fine) {
+  .sheet-set-card:not(.is-current):hover:not(:is(:active, [data-press])) {
+    background: var(--hover);
+    border-color: var(--border-strong);
+    color: var(--text-1);
+  }
+  .sheet-set-card:not(.is-current):hover:not(:is(:active, [data-press])) .sheet-set-card__label { background: var(--hover); }
+}
+.sheet-set-card:is(:active, [data-press]) { transition: none; }
 /* The current sheet: a strong frame and a lifted strip, never gold (gold is ink). */
 .sheet-set-card.is-current { border-color: var(--text-2); box-shadow: 0 0 0 1px var(--text-2); color: var(--text-1); }
 .sheet-set-card__label {
+  flex: none;
   padding: 5px 8px;
   border-top: 1px solid var(--border);
   background: var(--surface-2);
@@ -256,8 +275,13 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed), .mobile-pdf-tool-sheet, .mobile-p
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: background-color var(--motion-state) var(--ease-out);
 }
 .sheet-set-card.is-current .sheet-set-card__label { background: var(--surface-3); border-top-color: var(--text-2); font-weight: 600; }
+.sheet-set-card:is(:active, [data-press]) .sheet-set-card__label {
+  background: var(--pressed);
+  transition: none;
+}
 .sheet-set-view.is-phone .sheet-set-card__label { padding: 3px 5px; font-size: 11px; }
 .sheet-set-card__page { display: block; width: 100%; aspect-ratio: 11 / 8.5; background: var(--surface-1); overflow: hidden; }
 .sheet-set-view__scroll.is-list .sheet-set-card__page { aspect-ratio: auto; height: min(72vh, 680px); }

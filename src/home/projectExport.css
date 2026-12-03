@@ -1,3 +1,10 @@
+[data-project-export] .xpdf-page {
+  transition: background-color var(--motion-state) var(--ease-out);
+}
+[data-project-export] .xpdf-page:is(:active, [data-press]) {
+  transition: none;
+}
+
 /* Export project (Nightly flag 'project-export'). */
 .project-export__bar {
   height: 4px;

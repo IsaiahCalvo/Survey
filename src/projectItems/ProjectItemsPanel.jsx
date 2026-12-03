@@ -18,6 +18,8 @@ import { Icon, Avatar, EmptyState } from '../home/HubShell';
 import MenuRows from '../components/MenuRows.jsx';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../components/DialogCard.jsx';
 import DismissBarrier from '../components/DismissBarrier';
+import MotionPresence from '../components/MotionPresence.jsx';
+import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import ValueSelect from '../components/ValueSelect.jsx';
 import SectionIconButton from '../components/SectionIconButton.jsx';
 import { presenceInitials } from '../components/presenceIdentity.js';
@@ -250,7 +252,7 @@ function ItemDetail({
   ];
 
   return (
-    <div className={`item-detail${phone ? ' is-sheet' : ''}`} data-item-detail={item.id} role={phone ? 'dialog' : 'region'} aria-label={`${itemCode(item.kind, item.number)} details`}>
+    <div className={`item-detail${phone ? ' is-sheet' : ''}`} data-item-detail={item.id} role={phone ? 'dialog' : 'region'} aria-modal={phone || undefined} aria-label={`${itemCode(item.kind, item.number)} details`}>
       <div className="item-detail__head">
         <span className="item-code" data-item-code>{itemCode(item.kind, item.number)}</span>
         {archived && <span className="item-archived-badge">Archived</span>}
@@ -506,6 +508,9 @@ export default function ProjectItemsPanel({
   const open = listItems.find((i) => i.id === openId) || null;
   const split = !phone && (rootRef.current?.clientWidth || width) >= 860;
   const compact = width < 640;
+  const sheetRef = useRef(null);
+  const closeDetails = () => setOpenId(null);
+  useFocusTrap(sheetRef, Boolean(open && !split), { onEscape: closeDetails, avoidTextFields: true });
 
   const toggle = (setter) => (key) => setter((cur) => { const n = new Set(cur); if (n.has(key)) n.delete(key); else n.add(key); return n; });
 
@@ -651,8 +656,29 @@ export default function ProjectItemsPanel({
   const nothingOpen = nothingYet || (!data.loading && !archived && !filtersOn && listItems.length === archivedCount);
   const clearFilters = () => { setQ(''); setQuick(new Set()); setGroups(new Set()); setTagFilter(new Set()); setAssignee('all'); };
 
+  const detail = open && (
+    <ItemDetail
+      item={open} kind={kind} lookup={lookup} members={members} documents={documents} userId={userId}
+      canEdit={canEdit} canDelete={canDelete} phone={!split} project={project} photosOn={photosOn}
+      onUpdate={data.update} onClose={closeDetails} onDuplicate={duplicateItem}
+      onArchive={archiveIds} onUnarchive={unarchiveIds} onDelete={deleteIds} onOpenDocument={onOpenDocument}
+    />
+  );
+  const detailSheet = (
+    <MotionPresence open={Boolean(open)}>
+      {open && (
+        <div ref={sheetRef} className="survey-hub item-sheet-layer">
+          <div className="item-sheet-scrim" aria-hidden="true" onClick={closeDetails} />
+          <ItemDetailErrorBoundary itemCode={itemCode(open.kind, open.number)} resetKey={open.id} phone onClose={closeDetails}>
+            {detail}
+          </ItemDetailErrorBoundary>
+        </div>
+      )}
+    </MotionPresence>
+  );
+
   return (
-    <div ref={rootRef} className={`project-items${split && open ? ' has-detail' : ''}${phone ? ' is-phone' : ''}${compact ? ' is-compact' : ''}`} data-project-items={kind}>
+    <div ref={rootRef} className={`project-items${split ? ' is-split' : ''}${split && open ? ' has-detail' : ''}${phone ? ' is-phone' : ''}${compact ? ' is-compact' : ''}`} data-project-items={kind}>
       <div ref={listRef} className="project-items__list">
         <div className="project-items__bar">
           {canEdit && !nothingOpen && (
@@ -854,31 +880,17 @@ export default function ProjectItemsPanel({
           })}
         </div>
       </div>
-      {open && (split ? (
-        <ItemDetailErrorBoundary itemCode={itemCode(open.kind, open.number)} resetKey={open.id} phone={false} onClose={() => setOpenId(null)}>
-          <ItemDetail
-            item={open} kind={kind} lookup={lookup} members={members} documents={documents} userId={userId}
-            canEdit={canEdit} canDelete={canDelete} phone={false} project={project} photosOn={photosOn}
-            onUpdate={data.update} onClose={() => setOpenId(null)} onDuplicate={duplicateItem}
-            onArchive={archiveIds} onUnarchive={unarchiveIds} onDelete={deleteIds} onOpenDocument={onOpenDocument}
-          />
-        </ItemDetailErrorBoundary>
-      ) : (() => {
-        const sheet = (
-          <div className="survey-hub item-sheet-layer">
-            <button type="button" className="item-sheet-scrim" aria-label="Close details" onClick={() => setOpenId(null)} />
-            <ItemDetailErrorBoundary itemCode={itemCode(open.kind, open.number)} resetKey={open.id} phone onClose={() => setOpenId(null)}>
-              <ItemDetail
-                item={open} kind={kind} lookup={lookup} members={members} documents={documents} userId={userId}
-                canEdit={canEdit} canDelete={canDelete} phone project={project} photosOn={photosOn}
-                onUpdate={data.update} onClose={() => setOpenId(null)} onDuplicate={duplicateItem}
-                onArchive={archiveIds} onUnarchive={unarchiveIds} onDelete={deleteIds} onOpenDocument={onOpenDocument}
-              />
-            </ItemDetailErrorBoundary>
-          </div>
-        );
-        return typeof document !== 'undefined' && document.body ? createPortal(sheet, document.body) : sheet;
-      })())}
+      {split ? (
+        <MotionPresence open={Boolean(open)} kind="panel">
+          {open && (
+            <div className="item-detail-slot">
+              <ItemDetailErrorBoundary itemCode={itemCode(open.kind, open.number)} resetKey={open.id} phone={false} onClose={closeDetails}>
+                {detail}
+              </ItemDetailErrorBoundary>
+            </div>
+          )}
+        </MotionPresence>
+      ) : (typeof document !== 'undefined' && document.body ? createPortal(detailSheet, document.body) : detailSheet)}
       {menu && <PopMenu anchorRect={menu.rect} items={menu.items} onClose={() => setMenu(null)} />}
       <DialogCard
         open={Boolean(createDraft)}

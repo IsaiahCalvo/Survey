@@ -285,6 +285,7 @@
      Small controls only, for the same reason --accent-soft is: a large warm
      wash is how the rejected brown happened. */
   --danger-soft: rgba(217, 90, 86, 0.16);
+  --status-info: #6ea8e6;     /* an active informational status */
   --info: var(--text-3);      /* "informational" is just subtext */
 
   /* --- The one ring that lifts a USER colour off dark chrome ------------- */

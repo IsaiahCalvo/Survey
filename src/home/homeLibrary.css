@@ -18,6 +18,13 @@
 .survey-hub .nav button.active:has(+ * .home-nav-item.active) { background: transparent; font-weight: 600; }
 .survey-hub .home-nav-empty { padding: 4px 8px 4px 30px; font-size: 11px; color: var(--text-3); }
 
+.survey-hub :is(.nav .home-nav-item, .nav .home-nav-group, [data-home-col]) {
+  transition: var(--state-all, background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out));
+}
+.survey-hub :is(.nav .home-nav-item, .nav .home-nav-group, [data-home-col]):is(:active, [data-press]) {
+  transition: none;
+}
+
 /* Tag chips. */
 .home-tag-chip {
   display: inline-flex; align-items: center; max-width: 100%;

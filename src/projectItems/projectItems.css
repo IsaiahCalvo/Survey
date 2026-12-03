@@ -101,9 +101,33 @@
 
 .item-empty-line { display: block; font-size: 12px; padding: 12px 14px; color: var(--text-3); }
 
+/* Move the list with the panel, clipping the detail at its full width. */
+.project-items.is-split {
+  --item-detail-width: 380px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 0px;
+  grid-template-rows: minmax(0, 1fr);
+  transition: grid-template-columns calc(var(--motion-panel) * 0.75) var(--ease-in);
+}
+.project-items.is-split.has-detail {
+  grid-template-columns: minmax(0, 1fr) var(--item-detail-width);
+  transition: grid-template-columns var(--motion-panel) var(--ease-out);
+}
+.item-detail-slot {
+  display: flex;
+  min-width: 0;
+  overflow: clip;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .item-detail-slot { animation: sv-fade-in var(--motion-panel) var(--ease-out); }
+  .item-detail-slot[data-motion-state="closing"] {
+    animation: sv-fade-out calc(var(--motion-panel) * 0.75) var(--ease-in) forwards;
+  }
+}
+
 /* The detail: beside the list on a wide pane, a sheet on a phone. */
 .item-detail {
-  width: 380px; flex: none; display: flex; flex-direction: column; min-height: 0;
+  width: var(--item-detail-width, 380px); flex: none; display: flex; flex-direction: column; min-height: 0;
   border-left: 1px solid var(--border); background: var(--surface-2);
 }
 .item-detail__head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px 16px; }
@@ -192,6 +216,11 @@
 .survey-hub.item-sheet-layer {
   position: fixed; inset: 0; width: auto; height: auto; z-index: 1200; background: transparent;
   display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .item-sheet-layer:not([data-motion-state="closing"]) .item-sheet-scrim {
+    animation: sv-fade-in var(--motion-dialog) var(--ease-out);
+  }
 }
 .item-sheet-scrim { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(0, 0, 0, 0.5); cursor: default; }
 .item-detail.is-sheet {

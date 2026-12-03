@@ -4,6 +4,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../Icons';
 import Spinner from './Spinner';
+import MotionPresence from './MotionPresence.jsx';
+import './SurveyReportMenu.css';
 import { useTooltip } from './Tooltip';
 
 export const REPORT_FORMATS = Object.freeze([
@@ -18,12 +20,18 @@ export default function SurveyReportMenu({ className, phone = false, disabled, b
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
   const firstRef = useRef(null);
+  const triggerRef = useRef(null);
 
   useEffect(() => {
     if (!open) return undefined;
     firstRef.current?.focus();
     const onDown = (e) => { if (!wrapRef.current?.contains(e.target)) setOpen(false); };
-    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } };
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      triggerRef.current?.focus();
+      setOpen(false);
+    };
     document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey, true);
     return () => {
@@ -33,8 +41,9 @@ export default function SurveyReportMenu({ className, phone = false, disabled, b
   }, [open]);
 
   return (
-    <span ref={wrapRef} style={{ position: 'relative', display: 'inline-flex' }}>
+    <span ref={wrapRef} className="survey-report" style={{ position: 'relative', display: 'inline-flex' }}>
       <button
+        ref={triggerRef}
         type="button"
         className={className}
         aria-haspopup="menu"
@@ -48,39 +57,34 @@ export default function SurveyReportMenu({ className, phone = false, disabled, b
           : <Icon name="document" size={phone ? 16 : 14} color="currentColor" />}
         <span>{busy ? 'Making report…' : 'Report'}</span>
       </button>
-      {open && (
-        <div
-          role="menu"
-          aria-label="Report format"
-          style={{
-            position: 'absolute', bottom: 'calc(100% + 6px)', right: 0, zIndex: 60, minWidth: 210, padding: 4,
-            background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 8, boxShadow: '0 8px 24px rgba(0,0,0,0.22)',
-          }}
-          onKeyDown={(e) => {
-            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-            e.preventDefault();
-            const items = [...e.currentTarget.querySelectorAll('[role="menuitem"]')];
-            const at = items.indexOf(document.activeElement);
-            items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
-          }}
-        >
-          {REPORT_FORMATS.map((f, i) => (
-            <button
-              key={f.id}
-              ref={i === 0 ? firstRef : undefined}
-              type="button"
-              role="menuitem"
-              onClick={() => { setOpen(false); onPick(f.id); }}
-              style={{
-                display: 'block', width: '100%', textAlign: 'left', padding: phone ? '10px 12px' : '7px 10px', border: 0, borderRadius: 6,
-                background: 'transparent', color: 'var(--text-1)', font: 'inherit', fontSize: phone ? 15 : 13, cursor: 'pointer',
-              }}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
-      )}
+      <MotionPresence open={open} kind="menu">
+        {open && (
+          <div
+            className={`survey-report__menu opens-up${phone ? ' is-phone' : ''}`}
+            role="menu"
+            aria-label="Report format"
+            onKeyDown={(e) => {
+              if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+              e.preventDefault();
+              const items = [...e.currentTarget.querySelectorAll('[role="menuitem"]')];
+              const at = items.indexOf(document.activeElement);
+              items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
+            }}
+          >
+            {REPORT_FORMATS.map((f, i) => (
+              <button
+                key={f.id}
+                ref={i === 0 ? firstRef : undefined}
+                type="button"
+                role="menuitem"
+                onClick={() => { triggerRef.current?.focus(); setOpen(false); onPick(f.id); }}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </MotionPresence>
     </span>
   );
 }

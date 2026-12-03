@@ -1,6 +1,6 @@
 // What the spotlight shows over the viewer (Nightly flag 'spotlight'),
 // copied from Drawboard Projects:
-//   presenter — a 1px green frame round the canvas and a green tab in its top
+//   presenter — a 1px accent frame round the canvas and a matching tab in its top
 //               right corner: "N following" and Stop;
 //   follower  — "Name is presenting" with Follow; while following, the same
 //               frame and "Following Name" with Stop; after a pan of their own,
