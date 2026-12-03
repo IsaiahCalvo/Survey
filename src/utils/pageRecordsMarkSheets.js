@@ -1,3 +1,5 @@
+import { remapPageFields } from './pageAnnotationReindex.js';
+
 // Marks stay with their sheet when another device changes the pages
 // (#2044, the open half of #1995; Nightly 'page-records').
 //
@@ -12,19 +14,20 @@
 // kept on this device only (localStorage), so it survives a reload while
 // offline. When a page list arrives, a noted mark whose number now points at
 // another sheet moves to wherever its sheet is. If its sheet was deleted
-// meanwhile, the sheet is put back where it was (a page change, so every
-// other page's marks shift with it), then the mark moves onto it: a page
-// delete never takes a mark its maker had not seen.
+// meanwhile, the sheet is added at the end and the mark moves onto it.
+// Appending leaves other marks in place if this restore loses a page-list
+// conflict to another device, and the missing sheet can then be retried.
 
-const STORAGE_PREFIX = 'survey.markSheets.v1:';
+const STORAGE_PREFIX = 'survey.markSheets.v2:';
 const MAX_NOTES = 500;
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
-/** One key per sheet: `s:<base page>:<copy>` or `b:<blank number>`. */
+/** Stable ids for copies and blanks; the original is keyed by its PDF source. */
 export function sheetKeys(pages) {
   const seen = new Map();
   let blanks = 0;
   return (pages || []).map((record) => {
+    if (record?.sheetId) return `id:${record.sheetId}`;
     if (!record || record.blank || record.src == null) {
       const key = `b:${blanks}`;
       blanks += 1;
@@ -40,6 +43,7 @@ const cleanRecord = (record) => ({
   src: record?.blank ? null : record?.src ?? null,
   rot: Number(record?.rot) || 0,
   blank: record?.blank ? { ...record.blank } : null,
+  ...(record?.sheetId ? { sheetId: record.sheetId } : {}),
 });
 
 /** The note for a mark drawn on page `pageNumber` of `pages`, or null. */
@@ -50,74 +54,59 @@ export function sheetNote(pages, pageNumber, now = Date.now()) {
   return {
     key: keys[index],
     record: cleanRecord(pages[index]),
-    after: index > 0 ? keys[index - 1] : null,
-    index,
     at: now,
   };
 }
 
-/** Where each mark id is now: { id: page number }. */
+// Include every copy so a repeated delivery can be reduced to one mark.
 function markPages(byPage) {
   const where = new Map();
   for (const [page, value] of Object.entries(byPage || {})) {
     for (const obj of Array.isArray(value?.objects) ? value.objects : []) {
       const id = obj?.data?.id;
-      if (id) where.set(id, Number(page));
+      if (id) {
+        if (!where.has(id)) where.set(id, []);
+        where.get(id).push(Number(page));
+      }
     }
   }
   return where;
 }
 
 /**
- * What to do with the noted marks over `pages`:
- *   restores: [{ afterPage, record }] deleted sheets that hold a noted
- *             mark, to put back in this order (each afterPage counts the
- *             ones before it); run them first, then plan again,
- *   pages:    the list once they are back (same array when none),
- *   moves:    { id: { from, to } } page numbers, only when nothing needs
- *             putting back,
- *   notes:    the notes still worth keeping (marks gone are dropped).
+ * Restore missing sheets in one page operation, then plan again from the
+ * remapped marks. A temporarily missing mark may still arrive from sync.
  */
 export function planSheetFixes({ pages, byPage, notes }) {
   const where = markPages(byPage);
-  const kept = {};
-  for (const [id, note] of Object.entries(notes || {})) {
-    if (note?.key && where.has(id)) kept[id] = note;
-  }
-  let list = Array.isArray(pages) ? pages : [];
+  const kept = Object.fromEntries(Object.entries(notes || {}).filter(([, note]) => note?.key));
+  const list = Array.isArray(pages) ? pages : [];
   const restores = [];
-  let keys = sheetKeys(list);
-  // Deleted sheets that hold a noted mark go back where they were, oldest
-  // place first so later ones land after the earlier ones.
+  const keys = sheetKeys(list);
+  const present = new Set(keys);
   const missing = new Map();
-  for (const note of Object.values(kept)) {
-    if (!keys.includes(note.key) && !missing.has(note.key)) missing.set(note.key, note);
-  }
-  const order = [...missing.values()].sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
-  for (const note of order) {
-    // Only base pages can be told apart once gone; a blank page's number
-    // shifts with every blank before it, so it is not put back by guess.
-    if (!note.key.startsWith('s:')) continue;
-    const afterIndex = note.after ? keys.indexOf(note.after) : -1;
-    const at = afterIndex >= 0 ? afterIndex + 1 : Math.min(note.index ?? 0, list.length);
-    list = [...list.slice(0, at), cleanRecord(note.record), ...list.slice(at)];
-    keys = sheetKeys(list);
-    if (!keys.includes(note.key)) {
-      // A later copy of the same base page: the key names another copy now.
-      list = [...list.slice(0, at), ...list.slice(at + 1)];
-      keys = sheetKeys(list);
-      continue;
-    }
-    restores.push({ afterPage: at, record: cleanRecord(note.record) });
-  }
-  if (restores.length) return { restores, pages: list, moves: {}, notes: kept };
-  const moves = {};
   for (const [id, note] of Object.entries(kept)) {
-    const from = where.get(id);
-    if (keys[from - 1] === note.key) continue;
-    const target = keys.indexOf(note.key);
-    if (target < 0) continue;
-    moves[id] = { from, to: target + 1 };
+    if (where.has(id) && !present.has(note.key) && !missing.has(note.key)) {
+      missing.set(note.key, note);
+    }
+  }
+  for (const note of missing.values()) {
+    const record = cleanRecord(note.record);
+    // Legacy ordinal-only blanks and copies have no stable identity.
+    if ((!record.blank && !Number.isInteger(record.src)) || sheetKeys([record])[0] !== note.key) continue;
+    restores.push({ afterPage: list.length + restores.length, record });
+  }
+  if (restores.length) {
+    return { restores, pages: [...list, ...restores.map(({ record }) => record)], moves: {}, notes: kept };
+  }
+  const moves = {};
+  const targetPages = new Map(keys.map((key, index) => [key, index + 1]));
+  for (const [id, note] of Object.entries(kept)) {
+    const locations = where.get(id);
+    if (!locations) continue;
+    const target = targetPages.get(note.key);
+    if (!target || (locations.length === 1 && locations[0] === target)) continue;
+    moves[id] = { from: locations.includes(target) ? target : locations[0], to: target };
   }
   return { restores, pages, moves, notes: kept };
 }
@@ -128,12 +117,16 @@ export function sheetMoveSaves(byPage, moves) {
   if (!ids.size) return [];
   const gain = {};
   const lose = {};
+  const addedIds = new Set();
   for (const [page, value] of Object.entries(byPage || {})) {
     for (const obj of Array.isArray(value?.objects) ? value.objects : []) {
       const move = ids.has(obj?.data?.id) ? moves[obj.data.id] : null;
       if (!move) continue;
-      (gain[move.to] ||= []).push(obj);
       lose[page] = true;
+      if (Number(page) === move.from && !addedIds.has(obj.data.id)) {
+        (gain[move.to] ||= []).push(remapPageFields(obj, () => move.to));
+        addedIds.add(obj.data.id);
+      }
     }
   }
   const objectsOf = (page) => (Array.isArray(byPage?.[page]?.objects) ? byPage[page].objects : []);
@@ -146,6 +139,14 @@ export function sheetMoveSaves(byPage, moves) {
     out.push({ page: Number(page), objects: objectsOf(page).filter((obj) => !ids.has(obj?.data?.id)) });
   }
   return out;
+}
+
+export function applySheetMoveSaves(byPage, moves) {
+  const fixes = sheetMoveSaves(byPage, moves);
+  if (!fixes.length) return byPage;
+  const next = { ...byPage };
+  for (const { page, objects } of fixes) next[page] = { ...byPage[page], objects };
+  return next;
 }
 
 const storageOf = (storage) => {

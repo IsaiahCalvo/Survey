@@ -306,7 +306,10 @@ export function applyPageViewOperation(doc, operation, options = {}) {
     else blank = blankPageSize({ ...(media || {}), rotation: reference.rot || 0 });
     const paper = pagePaper(operation.paper);
     if (paper) blank = { ...blank, paper };
-    entries.splice(after + 1, 0, { src: null, rot: 0, blank, size: { width: blank.width, height: blank.height }, media: { width: blank.width, height: blank.height }, baseRotate: 0 });
+    entries.splice(after + 1, 0, {
+      src: null, rot: 0, blank, size: { width: blank.width, height: blank.height },
+      media: { width: blank.width, height: blank.height }, baseRotate: 0, sheetId: operation.sheetId,
+    });
   } else if (type === 'restore') {
     // Undo of a delete: the removed page goes back as it was (pageViewEntry).
     const after = slotIndexOf(operation.afterPage, count, 'afterPage');
@@ -319,11 +322,12 @@ export function applyPageViewOperation(doc, operation, options = {}) {
       size: entry.size ? { ...entry.size } : null,
       media: entry.media ? { ...entry.media } : null,
       baseRotate: entry.baseRotate ?? null,
+      sheetId: entry.sheetId,
     });
   } else if (type === 'duplicate' || type === 'copy') {
     const source = pageIndexOf(operation.page ?? operation.source, count, 'source');
     const after = slotIndexOf(operation.afterPage ?? operation.page ?? operation.target, count, 'afterPage');
-    entries.splice(after + 1, 0, { ...entries[source] });
+    entries.splice(after + 1, 0, { ...entries[source], sheetId: operation.sheetId });
   } else if (type === 'move' || type === 'reorder') {
     const from = pageIndexOf(operation.from, count, 'from');
     const to = pageIndexOf(operation.to, count, 'to');
@@ -364,6 +368,7 @@ export function pageViewRecords(doc) {
     blank: entry.blank
       ? { width: entry.blank.width, height: entry.blank.height, ...(entry.blank.paper ? { paper: entry.blank.paper } : {}) }
       : null,
+    ...(entry.sheetId ? { sheetId: entry.sheetId } : {}),
   }));
 }
 
@@ -391,7 +396,7 @@ export function pageViewFromRecords(doc, records, options = {}) {
       const box = { width: Number(record.blank.width), height: Number(record.blank.height) };
       const blank = record.blank.paper ? { ...box, paper: String(record.blank.paper) } : box;
       const size = rot % 180 !== 0 ? swapSize(box) : { ...box };
-      return { src: null, rot, blank, size, media: { ...box }, baseRotate: 0 };
+      return { src: null, rot, blank, size, media: { ...box }, baseRotate: 0, sheetId: record.sheetId };
     }
     const src = Number(record?.src);
     if (!Number.isInteger(src) || src < 1 || src > base.numPages) throw new RangeError(`Page ${record?.src} is not in this PDF.`);
@@ -403,6 +408,7 @@ export function pageViewFromRecords(doc, records, options = {}) {
       size: info.size ? (rot % 180 !== 0 ? swapSize(info.size) : { ...info.size }) : null,
       media: info.media ? { ...info.media } : null,
       baseRotate: info.baseRotate,
+      sheetId: record.sheetId,
     };
   });
   return buildView(base, entries);

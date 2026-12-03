@@ -6,8 +6,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  planSheetFixes, readSheetNotes, sheetKeys, sheetMoveSaves, sheetNote, writeSheetNotes,
+  applySheetMoveSaves, planSheetFixes, readSheetNotes, sheetKeys, sheetMoveSaves, sheetNote, writeSheetNotes,
 } from '../src/utils/pageRecordsMarkSheets.js';
+
+import {
+  identifyPageRecords, mergeConcurrentPageRecords, normalizePageRecords, pageRecordsValue,
+} from '../src/utils/pageRecords.js';
+import { applyPageViewOperation, pageViewFromRecords, pageViewRecords } from '../src/utils/pageViewDocument.js';
+import { transformPageState } from '../src/utils/pageAnnotationReindex.js';
 
 const base = (n) => Array.from({ length: n }, (_, i) => ({ src: i + 1, rot: 0, blank: null }));
 const box = (id) => ({ type: 'rect', data: { id } });
@@ -61,18 +67,16 @@ test('case 3: a mark added on a page another device deleted meanwhile: the page 
   // kept number 2.
   const byPage = { 1: { objects: [box('old1')] }, 2: { objects: [box('old3'), box('b1')] }, 3: { objects: [box('old4')] } };
   const plan = planSheetFixes({ pages: after, byPage, notes });
-  assert.deepEqual(plan.restores, [{ afterPage: 1, record: { src: 2, rot: 0, blank: null } }]);
-  assert.deepEqual(plan.pages.map((p) => p.src), [1, 2, 3, 4]);
-  assert.deepEqual(plan.moves, {}, 'nothing moves until the page is back');
-  // The put-back is a page change: every mark after page 1 shifts down one.
-  const shifted = { 1: byPage[1], 3: byPage[2], 4: byPage[3] };
-  const again = planSheetFixes({ pages: plan.pages, byPage: shifted, notes: plan.notes });
+  assert.deepEqual(plan.restores, [{ afterPage: 3, record: { src: 2, rot: 0, blank: null } }]);
+  assert.deepEqual(plan.pages.map((p) => p.src), [1, 3, 4, 2]);
+  assert.deepEqual(plan.moves, {}, 'restore before moving onto the missing page');
+  const again = planSheetFixes({ pages: plan.pages, byPage, notes: plan.notes });
   assert.deepEqual(again.restores, []);
-  assert.deepEqual(again.moves, { b1: { from: 3, to: 2 } });
-  const moved = applyPlan(shifted, again);
-  assert.deepEqual(moved[2].objects.map((o) => o.data.id), ['b1']);
-  assert.deepEqual(moved[3].objects.map((o) => o.data.id), ['old3']);
-  assert.deepEqual(moved[4].objects.map((o) => o.data.id), ['old4']);
+  assert.deepEqual(again.moves, { b1: { from: 2, to: 4 } });
+  const moved = applyPlan(byPage, again);
+  assert.deepEqual(moved[4].objects.map((o) => o.data.id), ['b1']);
+  assert.deepEqual(moved[2].objects.map((o) => o.data.id), ['old3']);
+  assert.deepEqual(moved[3].objects.map((o) => o.data.id), ['old4']);
 });
 
 test('a mark the other device saw and moved is not moved twice', () => {
@@ -83,9 +87,14 @@ test('a mark the other device saw and moved is not moved twice', () => {
   assert.deepEqual(planSheetFixes({ pages: after, byPage, notes }).moves, {});
 });
 
-test('notes for marks that are gone are dropped', () => {
-  const notes = { gone: sheetNote(base(2), 1) };
-  assert.deepEqual(planSheetFixes({ pages: base(2), byPage: {}, notes }).notes, {});
+test('a missing mark is left alone, and its note still works if sync delivers it later', () => {
+  const notes = { late: sheetNote(base(2), 1) };
+  const pages = without(base(2), 1);
+  const pending = planSheetFixes({ pages, byPage: {}, notes });
+  assert.deepEqual(pending.restores, []);
+  assert.deepEqual(pending.notes, notes);
+  const arrived = planSheetFixes({ pages, byPage: { 1: { objects: [box('late')] } }, notes: pending.notes });
+  assert.deepEqual(arrived.restores.map(({ record }) => record.src), [1]);
 });
 
 test('notes are kept per document on this device', () => {
@@ -97,35 +106,14 @@ test('notes are kept per document on this device', () => {
   assert.deepEqual(readSheetNotes('doc-1', { storage, now: 1000 + 31 * 24 * 3600 * 1000 }), {});
 });
 
-test('PDFViewer notes new marks and keeps them with their sheet when a page list arrives', () => {
+test('PDFViewer repairs after render and avoids replacing sheet notes during repair', () => {
   const src = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
-  assert.match(src, /if \(noteSheets && made\.length\) noteSheets\(pageNumber, made\);/);
-  assert.match(src, /noteMarkSheetsRef\.current = \(pageNumber, ids\) => \{/);
-  assert.match(src, /if \(merged\) writePageRecords\(\);[\s\S]{0,200}askKeepMarksWithSheetsRef\.current\?\.\(\);/);
+  assert.match(src, /if \(noteSheets && made\.length\) noteSheets\(pageNumber, made, replaceSheet\);/);
+  assert.match(src, /if \(merged\) writePageRecords\(\);[\s\S]{0,350}keepSheetsRequestRef\.current =/);
+  assert.match(src, /if \(keepSheetsRequestRef\.current !== request\) return;/);
+  assert.match(src, /return \(\) => clearTimeout\(timer\);\n\s+\}, \[keepSheetsTick, pdfDoc, annotationsByPage/);
   assert.match(src, /source: 'page-records:keep-sheet', action: 'move-to-page', applyWithoutOwnedStep: true, skipHistory: true/);
-  assert.match(src, /await restoreSheetRef\.current\?\.\(step\.record, step\.afterPage\)/);
-  const ops = readFileSync(new URL('../src/hooks/usePageOperations.js', import.meta.url), 'utf8');
-  assert.match(ops, /\{ type: 'restore', afterPage: Math\.max\(0, Number\(afterPage\) \|\| 0\), entry, from: \{\}, fromPage: 1 \}/);
-});
-
-test('tester on PR 2048: the move is one store update, run after the list has rendered', () => {
-  const src = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
-  const keep = src.slice(src.indexOf('const keepMarksWithSheets = useCallback(() => {'), src.indexOf('keepMarksWithSheetsRef.current = keepMarksWithSheets;'));
-  // All pages a move touches go in ONE transaction (as a mark dragged to
-  // another page), never one page save after another.
-  assert.match(keep, /const commit = commitTextMarkupDocumentTransactionRef\.current;/);
-  assert.match(keep, /\{ action: \{ type: 'fabric:document-batch', actions \}, nextByPage \}/);
-  assert.equal(keep.includes('handleSaveAnnotationsRef'), false);
-  // A put-back plans again after it renders, not with the marks from before it.
-  assert.match(keep, /finally \{[\s\S]*askKeepMarksWithSheetsRef\.current\?\.\(\);/);
-  assert.equal(/keepMarksWithSheetsRef\.current\?\.\(\)/.test(keep), false);
-  // The plan runs in an effect on the rendered marks, a few times while the
-  // store catches up, and stops once nothing is left to do.
-  const run = src.slice(src.indexOf('const [keepSheetsTick, setKeepSheetsTick] = useState(0);'));
-  assert.match(run.slice(0, 900), /keepSheetsPendingRef\.current = 3;/);
-  assert.match(run.slice(0, 900), /if \(!keepMarksWithSheetsRef\.current\?\.\(\)\) keepSheetsPendingRef\.current = 0;\n\s+\}, \[keepSheetsTick, annotationsByPage\]\);/);
-  // The window that deleted the page is told when it comes back.
-  assert.match(src, /'A page you deleted was put back by another device that had marked it before your delete reached it\. Delete it again if it isn’t needed\.'/);
+  assert.match(src, /if \(saveContext\?\.source !== 'page-records:keep-sheet'\) \{\n\s+const replaceSheet/);
 });
 
 test('tester on PR 2048: moving in one update leaves each mark on exactly one page', () => {
@@ -143,4 +131,107 @@ test('tester on PR 2048: moving in one update leaves each mark on exactly one pa
   assert.deepEqual(where.filter(([id]) => id !== 'm').sort(), [['a', 1], ['b', 2]]);
   // Planned again on the moved marks: nothing left to do, so the runs stop.
   assert.deepEqual(planSheetFixes({ pages, byPage: next, notes: plan.notes }).moves, {});
+});
+
+
+test('identical blank sheets and copies keep distinct ids through move, delete, rotate and reload', () => {
+  const doc = { numPages: 3 };
+  const addBlank = (afterPage, sheetId) => ({ type: 'insert', afterPage, sheetId });
+  let view = applyPageViewOperation(doc, { type: 'batch', operations: [
+    addBlank(1, 'blank-a'),
+    addBlank(2, 'blank-b'),
+    { type: 'duplicate', page: 1, afterPage: 3, sheetId: 'copy-a' },
+    { type: 'duplicate', page: 1, afterPage: 4, sheetId: 'copy-b' },
+  ] });
+  const prior = pageViewRecords(view);
+  const notes = { blank: sheetNote(prior, 3), copy: sheetNote(prior, 5) };
+  view = applyPageViewOperation(view, { type: 'batch', operations: [
+    { type: 'delete', page: 2 },
+    { type: 'delete', page: 3 },
+    { type: 'move', from: 3, to: 1 },
+    { type: 'rotate', page: 2, delta: 90 },
+    addBlank(0, 'blank-c'),
+  ] });
+  const value = pageRecordsValue({ writer: 'peer', sha: 'hash', pages: pageViewRecords(view) });
+  const reloaded = pageViewFromRecords(doc, normalizePageRecords(value).pages);
+  const pages = pageViewRecords(reloaded);
+  assert.deepEqual(sheetKeys(pages), ['id:blank-c', 'id:copy-b', 's:1:0', 'id:blank-b', 's:2:0', 's:3:0']);
+  const byPage = { 3: { objects: [box('blank')] }, 5: { objects: [box('copy')] } };
+  const plan = planSheetFixes({ pages, byPage, notes });
+  assert.deepEqual(plan.restores, []);
+  assert.deepEqual(plan.moves, { blank: { from: 3, to: 4 }, copy: { from: 5, to: 2 } });
+});
+
+test('legacy records get repeatable ids before an edit, and those ids survive the new order', () => {
+  const blank = { src: null, rot: 0, blank: { width: 100, height: 100 } };
+  const [one, two] = base(2);
+  const legacy = [one, blank, one, blank, two];
+  const identified = identifyPageRecords(legacy);
+  assert.deepEqual(identifyPageRecords(legacy), identified);
+  assert.deepEqual(sheetKeys(identified), ['s:1:0', 'id:legacy:blank:0', 'id:legacy:copy:1:1', 'id:legacy:blank:1', 's:2:0']);
+  const reordered = [identified[2], identified[3], two, identified[1]];
+  assert.deepEqual(identifyPageRecords(reordered), reordered);
+});
+
+test('two deleted sheets are recovered in one batch after a reorder and insert, with no duplicate marks', () => {
+  const before = base(5);
+  const blank = { src: null, rot: 0, blank: { width: 300, height: 250 }, sheetId: 'inserted' };
+  const after = [before[4], blank, before[0]];
+  const notes = { two: sheetNote(before, 2), alsoTwo: sheetNote(before, 2), four: sheetNote(before, 4) };
+  const byPage = {
+    1: { objects: [box('known-five')] },
+    2: { objects: [box('two'), box('alsoTwo')] },
+    3: { objects: [box('known-one')] },
+    4: { objects: [box('two'), { type: 'rect', data: { id: 'four', pageNumber: 4 } }] },
+  };
+  const plan = planSheetFixes({ pages: after, byPage, notes });
+  assert.deepEqual(plan.restores.map(({ record, afterPage }) => [record.src, afterPage]), [[2, 3], [4, 4]]);
+  const operation = {
+    type: 'batch',
+    operations: plan.restores.map(({ record, afterPage }) => ({
+      type: 'restore', entry: record, afterPage, from: {}, fromPage: 1,
+    })),
+  };
+  const state = transformPageState({ annotationsByPage: byPage }, operation);
+  const doc = pageViewFromRecords({ numPages: 5 }, after);
+  const pages = pageViewRecords(applyPageViewOperation(doc, operation));
+  assert.deepEqual(pages, plan.pages);
+  const done = planSheetFixes({ pages, byPage: state.annotationsByPage, notes });
+  const result = applySheetMoveSaves(state.annotationsByPage, done.moves);
+  assert.deepEqual(result[1].objects, [box('known-five')]);
+  assert.deepEqual(result[3].objects, [box('known-one')]);
+  assert.deepEqual(result[4].objects.map((o) => o.data.id).sort(), ['alsoTwo', 'two']);
+  assert.deepEqual(result[5].objects, [{ type: 'rect', data: { id: 'four', pageNumber: 5 } }]);
+  assert.deepEqual(Object.values(result).flatMap((page) => page.objects).filter((o) => o.data.id === 'two'), [box('two')]);
+  const repeated = planSheetFixes({ pages, byPage: result, notes });
+  assert.deepEqual(repeated.restores, []);
+  assert.equal(applySheetMoveSaves(result, repeated.moves), result);
+});
+
+test('a deleted marked blank and copy come back with the exact identities and blank dimensions', () => {
+  const [one, two] = base(2);
+  const copy = { ...one, sheetId: 'copy' };
+  const blank = { src: null, rot: 90, blank: { width: 300, height: 250, paper: 'engineering' }, sheetId: 'blank' };
+  const before = [one, copy, blank, two];
+  const pages = [two, one];
+  const notes = { copy: sheetNote(before, 2), blank: sheetNote(before, 3) };
+  const byPage = { 2: { objects: [box('copy')] }, 3: { objects: [box('blank')] } };
+  const plan = planSheetFixes({ pages, byPage, notes });
+  assert.deepEqual(plan.restores.map(({ record }) => record), [copy, blank]);
+  assert.deepEqual(plan.pages, [two, one, copy, blank]);
+  const fixes = planSheetFixes({ pages: plan.pages, byPage, notes });
+  assert.deepEqual(fixes.moves, { copy: { from: 2, to: 3 }, blank: { from: 3, to: 4 } });
+});
+
+
+test('merging an append and an equally long replacement never adds the same recovered sheet twice', () => {
+  const [one, two, three] = base(3);
+  const blank = { src: null, rot: 0, blank: { width: 300, height: 250 }, sheetId: 'returned-blank' };
+  for (const recovered of [two, blank]) {
+    const parent = [one, three];
+    const append = [one, three, recovered];
+    const replace = [one, recovered];
+    assert.deepEqual(mergeConcurrentPageRecords({ parent, mine: replace, theirs: append }), { pages: replace });
+    assert.deepEqual(mergeConcurrentPageRecords({ parent, mine: append, theirs: replace }), { same: true });
+  }
 });

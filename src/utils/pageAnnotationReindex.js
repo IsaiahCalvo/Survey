@@ -25,7 +25,7 @@ const asSlot = (value) => {
   return Number.isInteger(slot) && slot >= 0 ? slot : null;
 };
 
-const remapPageFields = (value, mapPage) => {
+export const remapPageFields = (value, mapPage) => {
   if (!value || typeof value !== 'object') return value;
   const next = { ...value };
   for (const key of ['pageNumber', 'pageId', 'page']) {

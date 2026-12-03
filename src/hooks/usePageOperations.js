@@ -327,7 +327,7 @@ export function usePageOperations({
 
   // `step` (Undo / Redo only): { id, phase, stateOperation, pdfOperation,
   // createdIds } - run that instead of `operation` and record nothing new.
-  const executeMutation = useCallback((requestedOperation, errorVerb, step = null) => {
+  const executeMutation = useCallback((requestedOperation, errorVerb, step = null, finishState = null) => {
     if (!pdfFileRef.current || !onUpdatePDFFile) {
       showToast('PDF file not available for manipulation', 'error');
       return false;
@@ -348,10 +348,16 @@ export function usePageOperations({
         ? { ...single, pageSize: { width: Number(size.width), height: Number(size.height) } }
         : single;
     };
+    const withSheetId = (single) => {
+      if (['insert', 'duplicate', 'copy'].includes(single?.type) && recordsMode?.()) {
+        return { ...single, sheetId: newPageCopyId() };
+      }
+      return sizeTurn(single);
+    };
     const operation = step ? requestedOperation
       : requestedOperation?.type === 'batch'
-        ? { ...requestedOperation, operations: (requestedOperation.operations || []).map(sizeTurn) }
-        : sizeTurn(requestedOperation);
+        ? { ...requestedOperation, operations: (requestedOperation.operations || []).map(withSheetId) }
+        : withSheetId(requestedOperation);
     try {
       // The getter is normally current (PDFViewer's ref is written by the
       // commit itself and by every render). Only when it still returns the
@@ -402,6 +408,7 @@ export function usePageOperations({
         nextState = sourceState ? transformPageState(sourceState, stateOperation, { createId }) : null;
         pdfOperation = step?.pdfOperation || foldRotation(operation, sourceState);
       }
+      if (nextState && finishState) nextState = finishState(nextState);
       // View first, then the remapped state, in the same tick: React renders
       // the moved page and its annotations together.
       const viewBefore = typeof applyPageView === 'function' ? applyPageView(pdfOperation) : undefined;
@@ -626,13 +633,17 @@ export function usePageOperations({
   // had drawn and it had not seen (utils/pageRecordsMarkSheets.js). A page
   // change, so the other pages' marks shift with it; it holds no marks of
   // its own until the noted ones move onto it.
-  const restoreSheet = useCallback((entry, afterPage) => runMutation(
-    { type: 'restore', afterPage: Math.max(0, Number(afterPage) || 0), entry, from: {}, fromPage: 1 },
-    'restoring',
-  ), [runMutation]);
+  const restoreSheets = useCallback((restores, finishState) => {
+    if (!restores.length || !recordsMode?.()) return false;
+    const operations = restores.map(({ record, afterPage }) => (
+      { type: 'restore', afterPage, entry: record, from: {}, fromPage: 1 }
+    ));
+    // No promise between steps: every slot belongs to the same page list.
+    return executeMutation(batchOperation(operations), 'restoring', null, finishState);
+  }, [executeMutation, recordsMode]);
 
   return {
-    restoreSheet,
+    restoreSheets,
     handleDuplicatePage,
     handleRenamePage,
     handleDeletePage,
