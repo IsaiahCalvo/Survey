@@ -3652,6 +3652,9 @@ export default function App({ devPreviewReturnTab = null }) {
           const gridOn = isGridMode(pageSpread);
           // 'auto' or 2 to 6 while Grid is on (KAL-711: Auto, Drawboard).
           const columns = gridOn ? pageSpread.slice(5) : null;
+          // Across (KAL-716) stacks a Grid's pages in columns, so the number
+          // is pages down each column: say so (#2052).
+          const gridAcross = gridOn && pageDirection === 'horizontal' && isFeatureOn('page-direction-all');
           const refit = () => {
             const fit = api.zoomMode;
             if (fit && fit !== ZOOM_MODES.MANUAL) {
@@ -3684,7 +3687,7 @@ export default function App({ devPreviewReturnTab = null }) {
               })}
               {gridOn && (
                 <div role="group" aria-labelledby="page-grid-columns" className="rail-flyout__columns">
-                  <span id="page-grid-columns" className="rail-flyout__label">Columns</span>
+                  <span id="page-grid-columns" className="rail-flyout__label">{gridAcross ? 'Rows' : 'Columns'}</span>
                   <span className="rail-flyout__steps">
                     {['auto', ...GRID_COLUMN_CHOICES.map(String)].map((n) => (
                       <button
@@ -3692,7 +3695,7 @@ export default function App({ devPreviewReturnTab = null }) {
                         type="button"
                         role="menuitemradio"
                         aria-checked={n === columns}
-                        aria-label={n === 'auto' ? 'Columns from the page count' : `${n} columns`}
+                        aria-label={n === 'auto' ? `${gridAcross ? 'Rows' : 'Columns'} from the page count` : `${n} ${gridAcross ? 'rows' : 'columns'}`}
                         data-grid-columns={n}
                         className={n === 'auto' ? 'rail-flyout__step rail-flyout__step--word' : 'rail-flyout__step'}
                         onClick={() => { if (n !== columns) choose(`grid-${n}`); }}
@@ -4035,6 +4038,9 @@ export default function App({ devPreviewReturnTab = null }) {
       const fitNow = fitOptions.find((o) => o.id === api.zoomMode);
       const spreadNow = PAGE_SPREAD_OPTIONS.find((o) => (o.id === 'grid' ? gridOn : o.id === pageSpread));
       const scrollNow = scrollChoices.find(([id]) => id === scroll);
+      // Across (KAL-716) stacks a Grid's pages in columns, so the number is
+      // pages down each column: the row says so (#2052).
+      const gridAcross = gridOn && scroll === 'across';
       const columnChoices = ['auto', ...GRID_COLUMN_CHOICES.map(String)];
       return (
         <>
@@ -4057,9 +4063,9 @@ export default function App({ devPreviewReturnTab = null }) {
                 on: o.id === 'grid' ? gridOn : o.id === pageSpread,
                 onPick: () => { setPageSpreadMode(o.id); refit(); },
               })))}
-              {row('view-card-columns', 'Columns', gridOn ? (columns === 'auto' ? 'Auto' : `${columns} across`) : 'Grid only', columnChoices.map((n) => cell({
+              {row('view-card-columns', gridAcross ? 'Rows' : 'Columns', gridOn ? (columns === 'auto' ? 'Auto' : `${columns} ${gridAcross ? 'down' : 'across'}`) : 'Grid only', columnChoices.map((n) => cell({
                 key: n,
-                label: n === 'auto' ? 'Columns from the page count' : `${n} columns`,
+                label: n === 'auto' ? `${gridAcross ? 'Rows' : 'Columns'} from the page count` : `${n} ${gridAcross ? 'rows' : 'columns'}`,
                 text: n === 'auto' ? 'Auto' : n,
                 'data-grid-columns': n,
                 on: gridOn && n === columns,
