@@ -1,5 +1,5 @@
 // Walkthru invites companion migration test:
-// 1) Static checks on supabase/migrations/20261203060000_walkthru_walkthrough_invites.sql
+// 1) Static checks on supabase/migrations/20261203100000_walkthru_walkthrough_invites.sql
 //    (walkthru schema guard, one transaction, grants, no public.*).
 // 2) Disposable local Postgres: clean skip without schema walkthru; applied
 //    twice over stub walkthru tables, an invite is claimed only by its own
@@ -15,7 +15,7 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const root = resolve(import.meta.dirname, '..');
-const migrationName = '20261203060000_walkthru_walkthrough_invites.sql';
+const migrationName = '20261203100000_walkthru_walkthrough_invites.sql';
 const sqlText = readFileSync(join(root, 'supabase/migrations', migrationName), 'utf8');
 
 const pgBinDirs = ['/usr/lib/postgresql/17/bin', '/usr/lib/postgresql/16/bin', '/usr/lib/postgresql/15/bin']
