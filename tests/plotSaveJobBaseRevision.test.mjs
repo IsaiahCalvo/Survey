@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const sql = readFileSync(new URL('../supabase/migrations/20261202173000_plot_save_job_base_revision.sql', import.meta.url), 'utf8');
+const sql = readFileSync(new URL('../supabase/migrations/20261203060000_plot_save_job_base_revision.sql', import.meta.url), 'utf8');
 const body = sql.slice(sql.indexOf('create or replace function public.plot_save_job('));
 
 test('one plot_save_job: the eight-argument one is replaced, never kept beside the new one', () => {
