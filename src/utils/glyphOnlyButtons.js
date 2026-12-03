@@ -82,9 +82,50 @@ export function installGlyphOnlyButtons(root = typeof document !== 'undefined' ?
   const enableActive = () => {};
   const doc = root.ownerDocument || (typeof document !== 'undefined' ? document : null);
   doc?.addEventListener?.('touchstart', enableActive, { passive: true });
+  const stopPress = installFingerPress(doc);
   return () => {
     observer.disconnect();
     if (frame) cancelAnimationFrame(frame);
     doc?.removeEventListener?.('touchstart', enableActive, { passive: true });
+    stopPress();
+  };
+}
+
+const PRESSABLE = 'button, [role="button"], [role="tab"], [role="option"], .mobile-doc-card, .mobile-project-card';
+
+/**
+ * #1983 phone: a finger press shows at once (SUITE-RULES, Pressed: "at
+ * once"). Browsers set :active on a touched button late (Chrome waits for
+ * its tap gesture) or not at all, so the phone's buttons skipped the pressed
+ * step. This marks the control under a finger or pen with data-press on
+ * pointerdown and clears it on pointerup or pointercancel (a touch that
+ * turns into a scroll cancels). states.css and mobilePdfViewer.css repeat
+ * their press rules for the mark. A mouse keeps using :active.
+ */
+export function installFingerPress(doc) {
+  if (!doc?.addEventListener) return () => {};
+  let pressed = null;
+  const clear = () => {
+    pressed?.removeAttribute?.('data-press');
+    pressed = null;
+  };
+  const down = (event) => {
+    if (event.pointerType === 'mouse') return;
+    const target = event.target;
+    const el = target && typeof target.closest === 'function' ? target.closest(PRESSABLE) : null;
+    clear();
+    if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    pressed = el;
+    el.setAttribute('data-press', '');
+  };
+  const opts = { passive: true, capture: true };
+  doc.addEventListener('pointerdown', down, opts);
+  doc.addEventListener('pointerup', clear, opts);
+  doc.addEventListener('pointercancel', clear, opts);
+  return () => {
+    clear();
+    doc.removeEventListener('pointerdown', down, opts);
+    doc.removeEventListener('pointerup', clear, opts);
+    doc.removeEventListener('pointercancel', clear, opts);
   };
 }

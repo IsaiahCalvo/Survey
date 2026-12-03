@@ -4958,3 +4958,27 @@ html:has([data-mobile-tool-properties]) .mobile-pdf-header__space {
   background: var(--pressed);
   transition-duration: 0s;
 }
+
+/* #1983 phone: the same press for a finger, at once (data-press, set on
+   pointerdown by src/utils/glyphOnlyButtons.js; :active comes late or not
+   at all on touch). Last in the file, as the rule above. */
+.mobile-pdf-tools__button:not([data-glyph-only]):not(:disabled)[data-press],
+.mobile-pdf-header__page-input[data-press],
+.mobile-doc-card[data-press],
+.mobile-project-card[data-press],
+.mobile-pdf-properties__color[data-press],
+.mobile-survey-detail-swatch-btn[data-press],
+.mobile-survey-detail-icon-btn[data-press],
+.mobile-survey-detail-name-dd[data-press],
+.mobile-survey-check-btn[data-press],
+.mobile-survey-notes-attachment > button[data-press],
+.mobile-survey-notes-cancel[data-press],
+.mobile-survey-notes-save[data-press],
+.mobile-bookmark-open[data-press],
+.mobile-bookmark-move:not(:disabled)[data-press],
+.mobile-pdf-tool-sheet__action[data-press],
+.mobile-pdf-header__zoom-menu button[data-press],
+.mobile-spaces-panel .spaces-header-export-menu-button[data-press] {
+  background: var(--pressed);
+  transition-duration: 0s;
+}

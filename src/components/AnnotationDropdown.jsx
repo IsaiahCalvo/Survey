@@ -69,6 +69,21 @@ export default function AnnotationDropdown({
     setFocusedIndex(selectedIndex >= 0 ? selectedIndex : 0);
   }, [open, options.length, selectedIndex]);
 
+  // A press on the page closes an open menu. Radix closes on a press it hears
+  // on the document, and the page's own layers keep a press from getting
+  // there, so a page click left the Pen type and Opacity menus open (Codex
+  // wave 1 recheck). Menus portal to <body>, never into the page, so a
+  // capture listener scoped to the page can't close one from inside itself.
+  useEffect(() => {
+    if (!open || typeof document === 'undefined') return undefined;
+    const onPagePress = (event) => {
+      if (!event.target?.closest?.('[data-mobile-pdf-surface]')) return;
+      onOpenChange?.(false);
+    };
+    document.addEventListener('pointerdown', onPagePress, true);
+    return () => document.removeEventListener('pointerdown', onPagePress, true);
+  }, [open, onOpenChange]);
+
   const moveFocus = (event, currentIndex) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
