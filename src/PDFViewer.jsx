@@ -15595,7 +15595,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // (noteMarkSheetsRef, set below once the page list is known).
   const noteMarkSheetsRef = useRef(null);
   const keepMarksWithSheetsRef = useRef(null);
-  const noteMarksOnOldPages = useCallback((pageNumber, json, replaceSheet = false) => {
+  const noteMarksOnOldPages = useCallback((pageNumber, json) => {
     const frame = pageOpSyncRef.current?.frame;
     const noteSheets = noteMarkSheetsRef.current;
     if ((!frame && !noteSheets) || !Array.isArray(json?.objects)) return;
@@ -15606,7 +15606,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (id && !had.has(id)) made.push(id);
     }
     if (frame) made.forEach((id) => frame.made.add(id));
-    if (noteSheets && made.length) noteSheets(pageNumber, made, replaceSheet);
+    if (noteSheets && made.length) noteSheets(pageNumber, made);
   }, []);
   // Pages as records (Nightly 'page-records', utils/pageRecords.js): page
   // changes save a page list with the marks and never rewrite the PDF. A
@@ -15670,9 +15670,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // changed the pages keeps its old page number. Each new mark notes its
   // sheet on this device; when a page list arrives, a noted mark follows its
   // sheet, and a sheet deleted under it is put back (utils/pageRecordsMarkSheets.js).
-  noteMarkSheetsRef.current = (pageNumber, ids, replaceSheet) => {
+  noteMarkSheetsRef.current = (pageNumber, ids, replaceSheet = false) => {
     const docId = pageOpSyncRef.current.pdfFile?.id;
-    if (!docId || !pageRecordsMode()) return;
+    if (!ids.length || !docId || !pageRecordsMode()) return;
     const loaded = pageRecordsBase();
     // A list notification can update the view ref before React repaints the
     // page where the user is still finishing a mark.
@@ -15681,9 +15681,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!note) return;
     const key = JSON.stringify([docId, loaded.sha]);
     const notes = readSheetNotes(key);
-    for (const id of ids) {
-      if (!notes[id] || replaceSheet) notes[id] = note;
-    }
+    const changed = replaceSheet ? ids : ids.filter((id) => !notes[id]);
+    if (!changed.length) return;
+    for (const id of changed) notes[id] = note;
     writeSheetNotes(key, notes);
   };
   const keepMarksWithSheets = useCallback((request) => {
@@ -30685,11 +30685,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
     // Highlights / underlines / strikeouts skip handleSaveAnnotations: note
     // the new ones too, so they move with another window's page change.
-    if (saveContext?.source !== 'page-records:keep-sheet') {
-      const replaceSheet = saveContext?.source === 'annotation:move-to-page';
-      for (const [pageKey, nextPage] of Object.entries(transaction.nextByPage)) {
-        noteMarksOnOldPages(Number(pageKey), nextPage, replaceSheet);
-      }
+    for (const [pageKey, nextPage] of Object.entries(transaction.nextByPage)) {
+      noteMarksOnOldPages(Number(pageKey), nextPage);
     }
     annotationsByPageRef.current = transaction.nextByPage;
     try {
@@ -30742,6 +30739,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       { source: 'annotation:move-to-page', action: 'move-to-page', applyWithoutOwnedStep: true },
     );
     if (!moved) return false;
+    const movedIds = plan.toIndices.map((index) => plan.toPage.objects[index]?.data?.id).filter(Boolean);
+    noteMarkSheetsRef.current?.(to, movedIds, true);
     // The moved marks stay picked, now on their new page.
     setPendingSvgSelection({ pageNumber: to, annotationIndices: plan.toIndices, surveyMarkerIds: [], exclusive: true, tick: Date.now() });
     return true;

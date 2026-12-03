@@ -108,12 +108,13 @@ test('notes are kept per document on this device', () => {
 
 test('PDFViewer repairs after render and avoids replacing sheet notes during repair', () => {
   const src = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
-  assert.match(src, /if \(noteSheets && made\.length\) noteSheets\(pageNumber, made, replaceSheet\);/);
+  assert.match(src, /if \(noteSheets && made\.length\) noteSheets\(pageNumber, made\);/);
   assert.match(src, /if \(merged\) writePageRecords\(\);[\s\S]{0,350}keepSheetsRequestRef\.current =/);
   assert.match(src, /if \(keepSheetsRequestRef\.current !== request\) return;/);
   assert.match(src, /return \(\) => clearTimeout\(timer\);\n\s+\}, \[keepSheetsTick, pdfDoc, annotationsByPage/);
   assert.match(src, /source: 'page-records:keep-sheet', action: 'move-to-page', applyWithoutOwnedStep: true, skipHistory: true/);
-  assert.match(src, /if \(saveContext\?\.source !== 'page-records:keep-sheet'\) \{\n\s+const replaceSheet/);
+  assert.match(src, /replaceSheet \? ids : ids\.filter\(\(id\) => !notes\[id\]\)/);
+  assert.match(src, /noteMarkSheetsRef\.current\?\.\(to, movedIds, true\);/);
 });
 
 test('tester on PR 2048: moving in one update leaves each mark on exactly one page', () => {
