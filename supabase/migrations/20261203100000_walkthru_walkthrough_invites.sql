@@ -209,6 +209,73 @@ begin
 end;
 $fn$;
 
+-- Keep Walkthru's manager guard for both share tables. The claim RPC can
+-- complete only this one row transition, and direct updates still use RLS.
+create or replace function walkthru_private.enforce_share_owner_owns_walkthrough()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, walkthru, walkthru_private, pg_temp
+as $fn$
+declare
+  v_actor_id uuid := (select auth.uid());
+begin
+  if walkthru_private.is_trusted_audio_server_request() then
+    return new;
+  end if;
+  if exists (
+    select 1 from walkthru_private.walkthrough_upload_scaffolds pending
+    where pending.walkthrough_id = new.walkthrough_id
+      and pending.status = 'pending'
+  ) then
+    raise exception 'pending upload scaffold is server-managed'
+      using errcode = '42501';
+  end if;
+  if v_actor_id is null
+     or not walkthru_private.user_can_manage_walkthrough(v_actor_id, new.walkthrough_id) then
+    if tg_op = 'UPDATE' and tg_relid = 'walkthru.walkthrough_shares'::regclass then
+      if old.invitee_user_id is null
+         and old.accepted_at is null
+         and old.revoked_at is null
+         and old.expires_at > now()
+         and new.invitee_user_id = v_actor_id
+         and new.accepted_at = now()
+         and (to_jsonb(new) - array['invitee_user_id', 'accepted_at'])
+             = (to_jsonb(old) - array['invitee_user_id', 'accepted_at'])
+         and exists (
+           select 1 from auth.users u
+           where u.id = v_actor_id
+             and u.email_confirmed_at is not null
+             and lower(u.email::text) = lower(old.invitee_email::text)
+             and lower(u.email::text) = lower(auth.jwt() ->> 'email')
+         )
+         and exists (
+           select 1 from walkthru.walkthroughs w
+           where w.id = old.walkthrough_id and w.deleted_at is null
+         ) then
+        return new;
+      end if;
+    end if;
+    raise exception 'actor cannot manage walkthrough sharing' using errcode = '42501';
+  end if;
+
+  if tg_op = 'INSERT' then
+    if new.owner_id is distinct from v_actor_id then
+      raise exception 'share owner must match actor' using errcode = '42501';
+    end if;
+  elsif new.id is distinct from old.id
+     or new.walkthrough_id is distinct from old.walkthrough_id
+     or new.owner_id is distinct from old.owner_id then
+    raise exception 'share identity is immutable' using errcode = '42501';
+  end if;
+
+  return new;
+end;
+$fn$;
+
+revoke all on function walkthru_private.enforce_share_owner_owns_walkthrough()
+  from public, anon, authenticated;
+
 create or replace function walkthru.claim_my_walkthrough_shares()
 returns integer
 language plpgsql
@@ -236,14 +303,15 @@ begin
 
   update walkthru.walkthrough_shares s
   set invitee_user_id = v_user_id,
-      accepted_at = coalesce(s.accepted_at, now()),
-      updated_at = now()
+      accepted_at = now()
   where s.revoked_at is null
     and lower(s.invitee_email::text) = v_email
-    and (
-      (s.invitee_user_id is null
-        and coalesce(s.expires_at, '-infinity'::timestamptz) > now())
-      or (s.invitee_user_id = v_user_id and s.accepted_at is null)
+    and s.invitee_user_id is null
+    and s.accepted_at is null
+    and s.expires_at > now()
+    and exists (
+      select 1 from walkthru.walkthroughs w
+      where w.id = s.walkthrough_id and w.deleted_at is null
     );
   get diagnostics v_count = row_count;
   return v_count;
