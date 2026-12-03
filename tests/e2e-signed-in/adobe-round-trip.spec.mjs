@@ -65,6 +65,9 @@ async function upload(page, name, buffer, phone = false) {
   await expect(entry).toBeVisible({ timeout: 60_000 });
   const sheetRow = page.locator('[data-home-new-sheet]').getByRole('menuitem', { name: 'Upload PDF', exact: true });
   const chooserWait = page.waitForEvent('filechooser');
+  // Handled now so a failed click never leaves it unhandled; the awaits
+  // below still see its result.
+  chooserWait.catch(() => {});
   await entry.click();
   // A sheet that never shows resolves 'none' (not a failure): the direct
   // Upload path then waits on the chooser alone, as on main.
