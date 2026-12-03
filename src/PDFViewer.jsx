@@ -28279,16 +28279,17 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (group === 'insert') {
       setToolRowHold(null);
       setActiveCategoryDropdown('insert');
-      const shown = [
+      // A Commenter can only leave Page comments: nothing else is armed.
+      const shown = canRestoreFromHistory ? [
         noteToolEnabled && 'sticky-note',
         pinsDocOn && 'pin',
         linkToolOn && 'hyperlink',
         snapshotToolEnabled && 'snapshot',
-      ].filter(Boolean);
+      ].filter(Boolean) : [pinsDocOn && 'pin'].filter(Boolean);
       const tool = shown.includes(lastInsertTool) ? lastInsertTool : shown[0];
       if (tool) setActiveTool(tool);
     }
-  }, [lastMeasureKind, lastInsertTool, noteToolEnabled, pinsDocOn, linkToolOn, snapshotToolEnabled, suiteMatchOn]);
+  }, [lastMeasureKind, lastInsertTool, noteToolEnabled, pinsDocOn, linkToolOn, snapshotToolEnabled, suiteMatchOn, canRestoreFromHistory]);
 
   // Nightly 'page-comments-one': the Comments panel's + arms the Page comment
   // tool here (a Comment pin), so a page comment always has a spot, as in
@@ -39897,11 +39898,19 @@ ${pageBlocks}
           onCancel={() => {
             // Nightly 'suite-match': the row the card came from stays open
             // with nothing armed, so another measure can be picked.
-            const next = planSetupCancel({ suiteMatch: suiteMatchOn, activeCategoryDropdown });
-            setMeasureDepthDialog(null);
-            setMeasureMode(next.measureMode);
-            setActiveTool(next.activeTool);
-            if (next.holdRow) setToolRowHold(next.holdRow);
+            // A phone pick from the Measure strip leaves no dropdown open,
+            // so the strip it came from is named here (wave 1 recheck:
+            // cancelling Wall area shut the phone's Measure strip).
+            const openNow = activeCategoryDropdown;
+            const cancelFrom = (activeCategoryDropdown) => {
+              const next = planSetupCancel({ suiteMatch: suiteMatchOn, activeCategoryDropdown });
+              setMeasureDepthDialog(null);
+              setMeasureMode(next.measureMode);
+              setActiveTool(next.activeTool);
+              if (next.holdRow && !openNow) setActiveCategoryDropdown(next.holdRow);
+              if (next.holdRow) setToolRowHold(next.holdRow);
+            };
+            cancelFrom(openNow || (mobileMode && suiteMatchOn ? 'measure' : null));
           }}
         />
       )}
