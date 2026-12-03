@@ -67,3 +67,22 @@ test('Pages panel: a page\'s box has its own shape before its picture lands', ()
   assert.match(block, /if \(!live\) return;/);
   assert.match(block, /return \(\) => \{ live = false; \};/);
 });
+
+test('Home: the first visit to Library or Archive keeps the current tab until its code is in', () => {
+  // Measured: the first click on Library showed "Templates . Loading
+  // templates..." and on Archive "Documents . Loading documents..." for
+  // ~300 ms, because each lazy tab mounted its own Suspense boundary with the
+  // tab change, and a new boundary shows its fallback even in a transition.
+  const src = read('../src/home/SurveyHub.jsx');
+  assert.match(src, /startTransition\(\(\) => setTab\(nextTab\)\);/);
+  const open = src.indexOf("<Suspense fallback={<HubLoading {...common} tab={tab === 'library' ? 'templates' : 'documents'} />}>");
+  assert.ok(open > 0, 'one shared boundary');
+  const close = src.indexOf('</Suspense>', open);
+  const inside = src.slice(open, close);
+  assert.match(inside, /\{tab === 'library' && \(\s*<LibraryScreen /);
+  assert.match(inside, /\{tab === 'archive' && \(\s*<ArchiveScreenContainer /);
+  assert.doesNotMatch(inside.slice(1), /<Suspense/, 'no inner boundary mounted by the change');
+  // The boundary itself is not behind a tab condition.
+  const before = src.slice(Math.max(0, open - 200), open);
+  assert.doesNotMatch(before, /tab === '(library|archive)' && \(\s*$/);
+});
