@@ -14,6 +14,7 @@
  *   - Free invitees accepted as viewer; intended_role preserved for upgrade.
  *   - Invites expire after 7 days; resend refreshes the window.
  */
+import { currentInviteLinkOrigin } from '../utils/inviteLinkOrigin';
 import { supabase } from '../supabaseClient';
 import {
   inviteEmailFailureMessage,
@@ -442,6 +443,5 @@ export async function acceptDocumentInvite(token) {
  */
 export function buildInviteUrl(invite) {
   if (!invite?.token) return '';
-  const origin = (typeof window !== 'undefined' && window.location && window.location.origin) || 'https://survey.app';
-  return `${origin}/invite/${invite.token}`;
+  return `${currentInviteLinkOrigin()}/invite/${invite.token}`;
 }

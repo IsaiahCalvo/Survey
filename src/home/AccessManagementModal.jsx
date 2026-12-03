@@ -307,7 +307,14 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
       setError(res?.error || 'Could not revoke invite.');
       return;
     }
-    setStatus('Invite revoked.');
+    // An existing account gets access the moment it is invited, so revoking
+    // the invite alone leaves that access in place. Say so, and point at
+    // Remove, rather than let the owner think the person is gone.
+    const email = String(invite?.target_email || '').toLowerCase();
+    const stillMember = email && members.find((m) => String(m.email || '').toLowerCase() === email);
+    setStatus(stillMember
+      ? `Invite revoked. ${stillMember.email} still has access. Use Remove on their row to take it away.`
+      : 'Invite revoked.');
     refresh();
   };
 

@@ -7,12 +7,12 @@
  * a definite failure or an uncertain outcome to its caller.
  */
 import { supabase } from '../supabaseClient';
+import { currentInviteLinkOrigin } from '../utils/inviteLinkOrigin';
 
+// Same address as the invite emails (desktop and phone builds have no web
+// origin of their own).
 function appOrigin() {
-  if (typeof window !== 'undefined' && window.location && window.location.origin) {
-    return window.location.origin;
-  }
-  return 'https://survey.app';
+  return currentInviteLinkOrigin();
 }
 
 async function invokeSendEmail({ to, subject, template, data }) {
