@@ -423,8 +423,15 @@ const PDFSidebar = React.forwardRef(({
       return undefined;
     }
     setPanelLeaving(true);
-    const timer = window.setTimeout(() => setPanelLeaving(false), PANEL_SLIDE_MS);
-    return () => window.clearTimeout(timer);
+    // The slide's clock starts on the frame that first draws it: a close that
+    // also re-fits the page (Fit width) can hold the main thread past 200 ms
+    // before that frame, and a timer started here then took the panel away
+    // with its slide still at 0 ms (Codex, Dec 3: 390 wide, one-look on).
+    let timer = 0;
+    const frame = window.requestAnimationFrame(() => {
+      timer = window.setTimeout(() => setPanelLeaving(false), PANEL_SLIDE_MS);
+    });
+    return () => { window.cancelAnimationFrame(frame); window.clearTimeout(timer); };
   }, [isCollapsed, mobileMode]);
   // Desktop: the rail is laid out open from the moment a panel opens until
   // its closing slide ends - the one width change at each end of the motion.

@@ -96,6 +96,8 @@ export function stepPageGlide(glide, now) {
  *
  * Options:
  *   el            the scroller
+ *   fromFirstFrame  start the clock on the first frame (that frame shows the
+ *                 start), in step with a CSS transition started in the same task
  *   to            target scrollTop (scrollLeft with axis 'left')
  *   screen        view height (defaults to el.clientHeight; width across)
  *   axis          'top' (default) or 'left': which scroll position it moves
@@ -117,6 +119,7 @@ export function startPageGlide({
   raf = (fn) => window.requestAnimationFrame(fn),
   caf = (id) => window.cancelAnimationFrame(id),
   now = () => performance.now(),
+  fromFirstFrame = false,
 } = {}) {
   if (!el) return null;
   const across = axis === 'left';
@@ -137,6 +140,11 @@ export function startPageGlide({
   let lastWritten = el[pos];
   let frame = 0;
   let running = true;
+  // fromFirstFrame: the glide's clock starts on its first frame, which shows
+  // the start, as a CSS transition's does. A glide that runs beside a panel's
+  // slide (started in the same task) then starts moving on the same frame as
+  // the panel instead of one frame ahead of it (Codex, Dec 3).
+  let waitFirstFrame = Boolean(fromFirstFrame);
 
   const listeners = [];
   const listen = (type, reason, options) => {
@@ -161,6 +169,12 @@ export function startPageGlide({
     if (!running) return;
     if (Math.abs(el[pos] - lastWritten) > EXTERNAL_SCROLL_EPSILON_PX) { stop('external'); return; }
     if (shouldStop?.()) { stop('zoom'); return; }
+    if (waitFirstFrame) {
+      waitFirstFrame = false;
+      glide = { ...glide, t0: now() };
+      frame = raf(tick);
+      return;
+    }
     const { top, done } = stepPageGlide(glide, now());
     el[pos] = top;
     lastWritten = el[pos];

@@ -19,7 +19,7 @@
  */
 import { Component } from 'react';
 import { prefersReducedMotion } from '../surveyRailMorph.js';
-import { RAIL_FOOT_FLIP_EASE, RAIL_FOOT_FLIP_MS, measureRailFlipBoxes, railFootFlipFrames } from './railFootFlip.js';
+import { RAIL_FOOT_FLIP_EASE, RAIL_FOOT_FLIP_MS, keepFlipStartOnScreen, measureRailFlipBoxes, railFootFlipFrames } from './railFootFlip.js';
 
 const FLIP_ID = 'rail-foot-flip';
 // Further than anything in the foot travels on its way into the band.
@@ -67,7 +67,7 @@ export default class RailFootFlip extends Component {
       cancelFlips(node);
       const frames = railFootFlipFrames(from, node.getBoundingClientRect());
       if (!frames) return;
-      node.animate(frames, { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE, id: FLIP_ID });
+      node.animate(keepFlipStartOnScreen(frames, node.getBoundingClientRect(), 0), { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE, id: FLIP_ID });
     });
     // The one-row band arrives with the panel: it opens out from the rail's
     // edge as the panel slides out from under the rail.

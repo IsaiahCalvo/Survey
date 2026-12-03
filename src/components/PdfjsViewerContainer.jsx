@@ -2945,6 +2945,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         el,
         to: target,
         axis: 'left',
+        // In step with the panel's own slide (a CSS transition started in
+        // the same task shows its start on its first frame).
+        fromFirstFrame: true,
         shouldStop: () => Boolean(gestureRef.current || pendingAnchorRef.current || zoomGlideRef.current),
         onEnd: () => {
           if (glide && bandCentreGlideRef.current !== glide) return;
@@ -3593,7 +3596,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       ty0: e.ty,
       vx0: vx,
       vy0: vy,
-      lead: zoomed ? 1000 / 60 : lead,
+      // e.withSlide: a band re-fit beside a panel's slide (a CSS transition
+      // started in the same task, whose first frame shows its start) takes no
+      // frame of lead, so the page and the panel start on the same frame.
+      lead: zoomed ? (e.withSlide ? 0 : 1000 / 60) : lead,
       stallSafe: Boolean(e.stallSafe),
     };
     if (!zoomed && Number.isFinite(now)) {
@@ -5879,6 +5885,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           ty: 0,
           anim: null,
           stallSafe: true,
+          // Beside the panel's slide: start on the same frame (no lead).
+          withSlide: true,
         };
         // The anchor folds any scroll clamp into this leftover (no jump).
         anchor.elastic = true;
