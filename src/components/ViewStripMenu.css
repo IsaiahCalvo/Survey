@@ -240,6 +240,14 @@
   border-top: 1px solid var(--border);
 }
 
+/* Grok review (PR 1994): one row of six view buttons squeezed their names
+   to "Pa…" on a phone. The phone card wraps them into two rows of three,
+   as the calm card already does on the phone. */
+.view-drawer[data-phone='true'] .view-drawer__toggles {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 /* Menu-backed toggles (Paper, Thin lines, Page grid) wrap their button in
    .page-grid-menu; let the wrapper shrink to its grid track and stretch the
    button to fill it so every toggle matches the bare buttons (#1742). */
@@ -371,6 +379,17 @@
 
 .view-drawer[data-calm='true'] .view-drawer__toggle .view-drawer__word {
   text-overflow: clip;
+}
+
+/* The calm card on the phone (wave 1 recheck): it keeps the phone card's
+   width (8px in from each side, at most 400px) instead of 320px, and its
+   view buttons, six with Snapping, sit in two even rows of three. */
+.view-drawer[data-calm='true'][data-phone='true'] {
+  width: auto;
+}
+
+.view-drawer[data-calm='true'][data-phone='true'] .view-drawer__toggles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 @media (pointer: coarse) {
