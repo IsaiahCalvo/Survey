@@ -64,7 +64,7 @@ async function upload(page, name, buffer, phone = false) {
     .first();
   await expect(entry).toBeVisible({ timeout: 60_000 });
   const sheetRow = page.locator('[data-home-new-sheet]').getByRole('menuitem', { name: 'Upload PDF', exact: true });
-  const chooserWait = page.waitForEvent('filechooser', { timeout: 60_000 });
+  const chooserWait = page.waitForEvent('filechooser');
   await entry.click();
   const sheetWait = sheetRow.waitFor({ state: 'visible', timeout: 60_000 }).then(() => 'sheet');
   sheetWait.catch(() => {});
