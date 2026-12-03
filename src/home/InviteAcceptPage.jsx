@@ -43,15 +43,15 @@ function getTokenFromPath() {
 // A Plot job's invite links here with ?app=plot (Plot has no web sign-in of
 // its own). Kept per token through the sign-in round trip, which drops the
 // query.
-const PLOT_INVITE_KEY = 'survey.invite.fromPlot.v1';
+const PLOT_INVITE_STORE = 'survey.invite.fromPlot.v1';
 function inviteFromPlot(token) {
   if (typeof window === 'undefined' || !token) return false;
   try {
     if (new URLSearchParams(window.location.search).get('app') === 'plot') {
-      window.localStorage.setItem(PLOT_INVITE_KEY, token);
+      window.localStorage.setItem(PLOT_INVITE_STORE, token);
       return true;
     }
-    return window.localStorage.getItem(PLOT_INVITE_KEY) === token;
+    return window.localStorage.getItem(PLOT_INVITE_STORE) === token;
   } catch (_e) {
     return false;
   }
