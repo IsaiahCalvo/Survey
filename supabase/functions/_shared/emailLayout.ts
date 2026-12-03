@@ -38,7 +38,7 @@
 // reference CSS variables. Light is the inline base; the dark values are the
 // suite's dark set, applied by the <style> block below.
 // ---------------------------------------------------------------------------
-export const EMAIL_CORAL = '#ba4f2c';         // coral (light): button, rule, badge
+export const EMAIL_CORAL = '#8b6500';         // coral (light): button, rule, badge
 export const EMAIL_ON_CORAL = '#ffffff';      // on-coral (light): words on the button
 export const EMAIL_DANGER = '#b42318';        // danger-text (light): alert headings
 export const EMAIL_DANGER_DARK = '#f87171';   // danger-text (dark)
@@ -51,7 +51,7 @@ export const EMAIL_TILE = '#f5f5f5';          // raised: code block, file card, 
 export const EMAIL_LINE = '#ececec';          // line: rows inside the card
 export const EMAIL_FRAME = '#d4d4d4';         // line-strong: card and tile frames
 // Dark set
-export const EMAIL_D_CORAL = '#e07a5e';
+export const EMAIL_D_CORAL = '#d8a84e';
 export const EMAIL_D_ON_CORAL = '#131315';
 export const EMAIL_D_CANVAS = '#131315';
 export const EMAIL_D_CARD = '#1c1c1e';
@@ -225,6 +225,8 @@ function darkModeStyle(headingDark: string): string {
     sel(`.em-btn`) + `{background-color:${EMAIL_D_CORAL} !important;}`,
     sel(`.em-rule`) + `{background-color:${EMAIL_D_CORAL} !important;}`,
     sel(`.em-badge`) + `{color:${EMAIL_D_CORAL} !important;}`,
+    // A tile led by an accent bar keeps the bright accent on that bar.
+    sel(`.em-tile.em-lead`) + `{border-left-color:${EMAIL_D_CORAL} !important;}`,
     sel(`.em-main a[href] span`) + `{color:${EMAIL_D_ON_CORAL} !important;}`,
   ].join('');
   return (
