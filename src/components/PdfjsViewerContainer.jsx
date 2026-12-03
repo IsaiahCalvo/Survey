@@ -3070,6 +3070,21 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       snapshotScrollTop: snapshot,
     });
     el.scrollLeft = compensateScrollLeftForSideRoom(base, previous.left, sideRoom.left);
+    // A band re-fit's ease still running pivots on a point in the content's
+    // own box. The side room just moved every page in that box, so the pivot
+    // moves with them; left behind, the page jumped by the shift times
+    // (1 - zoom) for a frame (Dec 3: 79 px closing a panel at 390 wide). This
+    // commit already drew the old pivot, so the node gets the new one before
+    // paint too.
+    const ease = elasticRef.current;
+    if (ease && !gestureRef.current) {
+      ease.ax += sideRoom.left - previous.left;
+      const node = contentRef.current;
+      if (node) {
+        const [, y = '0px'] = (node.style.transformOrigin || '').split(' ');
+        node.style.transformOrigin = `${ease.ax}px ${y}`;
+      }
+    }
   }, [sideRoom]);
 
   // Hold the shared centre line still when the column changes width at the

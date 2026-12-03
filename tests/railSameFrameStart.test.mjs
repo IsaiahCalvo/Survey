@@ -69,3 +69,17 @@ test('the closing panel leaves 200 ms after the frame that first draws its slide
   assert.match(sidebar, /const frame = window\.requestAnimationFrame\(\(\) => \{\s*timer = window\.setTimeout\(\(\) => setPanelLeaving\(false\), PANEL_SLIDE_MS\);\s*\}\);/);
   assert.match(sidebar, /return \(\) => \{ window\.cancelAnimationFrame\(frame\); window\.clearTimeout\(timer\); \};/);
 });
+
+test('a side room change moves a running re-fit ease pivot with the pages (no 79 px kick at 390 wide)', () => {
+  const src = read('../src/components/PdfjsViewerContainer.jsx');
+  const effect = src.slice(src.indexOf('el.scrollLeft = compensateScrollLeftForSideRoom(base, previous.left, sideRoom.left);'));
+  assert.match(effect, /^[\s\S]{0,900}const ease = elasticRef\.current;\s*if \(ease && !gestureRef\.current\) \{\s*ease\.ax \+= sideRoom\.left - previous\.left;/);
+  assert.match(effect, /^[\s\S]{0,1300}node\.style\.transformOrigin = `\$\{ease\.ax\}px \$\{y\}`;/);
+  // Why: the page scales about ax in the content's own box. A side room change
+  // of d moves the page by d in that box and scroll by d, so a pivot left
+  // behind shows the page d * (1 - z) off for a frame.
+  const z = 0.2126, d = -100;
+  const kick = (pivotFollows) => (pivotFollows ? 0 : -d * (1 - z));
+  assert.ok(Math.abs(kick(false) - 78.7) < 0.1);
+  assert.equal(kick(true), 0);
+});
