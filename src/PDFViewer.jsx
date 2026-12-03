@@ -22927,17 +22927,18 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     return () => clearTimeout(timer);
   }, [holdPagesForMarksUnbounded, pdfFile?.id]);
 
+  const annotationHydratedForDocument = Boolean(
+    normalAnnotationHydration?.ready === true && normalAnnotationHydration?.documentId === pdfFile?.id,
+  );
+
   // Document review (Nightly, flag 'document-review'; home/documentReview.js):
   // the documents list shows each document's markup count. Sent a few
   // seconds after the marks settle, only once the saved marks are loaded
   // (never the empty start), only by someone who can edit, only on change.
   const [documentReviewEnabled] = useState(() => isFeatureOn('document-review'));
   const reportedMarkupCountRef = useRef(null);
-  const marksLoadedForCount = Boolean(
-    normalAnnotationHydration?.ready === true && normalAnnotationHydration?.documentId === pdfFile?.id,
-  );
   useEffect(() => {
-    if (!documentReviewEnabled || !pdfFile?.id || !user?.id || !marksLoadedForCount) return undefined;
+    if (!documentReviewEnabled || !pdfFile?.id || !user?.id || !annotationHydratedForDocument) return undefined;
     if (yjsDocRole === 'viewer' || yjsAccessRevoked || documentLocked) return undefined;
     const documentId = pdfFile.id;
     const timer = setTimeout(() => {
@@ -22950,7 +22951,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }).catch(() => {});
     }, 3000);
     return () => clearTimeout(timer);
-  }, [documentReviewEnabled, pdfFile?.id, user?.id, marksLoadedForCount, yjsDocRole, yjsAccessRevoked, documentLocked, annotationsByPage, surveyMarkers]);
+  }, [documentReviewEnabled, pdfFile?.id, user?.id, annotationHydratedForDocument, yjsDocRole, yjsAccessRevoked, documentLocked, annotationsByPage, surveyMarkers]);
   // Read by Save: whether the shared document already keeps this work safe
   // (its store on this device, or every change already in the cloud).
   const annotationDocHoldsWorkRef = useRef(() => false);
@@ -39533,6 +39534,8 @@ ${pageBlocks}
       showSurveyPanel,
       spaces,
       surveyMarkers,
+      surveyMarkersRef,
+      surveyMediaHydrationReady: annotationHydratedForDocument,
       surveyReviewByMarkerId,
       surveyConflictByMarkerId,
       surveyUnplacedRows,
@@ -39685,6 +39688,7 @@ ${pageBlocks}
     showSurveyPanel,
     spaces,
     surveyMarkers,
+    annotationHydratedForDocument,
     surveyReviewByMarkerId,
     surveyConflictByMarkerId,
     surveyUnplacedRows,

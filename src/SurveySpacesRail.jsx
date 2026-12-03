@@ -44,6 +44,7 @@ import { EMPTY_TRACKING_FILTER, nextTracking, passesTrackingFilter, todayKey } f
 import { recordAndNotifyDocumentHistoryEvent } from './services/documentHistoryService.js';
 import { buildSurveyMarkerUpdateHistoryRow } from './services/surveyMarkerHistory.js';
 import { buildNoteWithMedia, getSurveyMediaUrl, normalizeNoteMedia, uploadSurveyMedia } from './services/surveyMediaService';
+import { flushSurveyMediaUploads } from './services/surveyMediaUploadQueue.js';
 import SurveyAgentPanel from './components/SurveyAgentPanel.jsx';
 import { isSurveyAgentEnabled } from './agent/surveyAgentFlag.js';
 import { surveyAgentBridge } from './agent/surveyAgentTools.js';
@@ -624,6 +625,7 @@ const SurveySpacesRail = ({
   showSurveyPanel,
   spaces,
   surveyMarkers,
+  surveyMediaHydrationReady,
   surveyTemplates = [],
   surveyReviewByMarkerId = {},
   surveyConflictByMarkerId = {},
@@ -1670,6 +1672,53 @@ const SurveySpacesRail = ({
       };
     });
   }, [pdfFile?.id, setSurveyMarkers, user]);
+
+  // #1978: media picked on a Survey Marker with no signal waits on the device
+  // (surveyMediaUploadQueue) until this document's markers have hydrated and
+  // the signal is back, then lands on the marker's note like a live upload.
+  useEffect(() => {
+    const documentId = pdfFile?.id;
+    if (!documentId || !surveyMediaHydrationReady) return undefined;
+    let cancelled = false;
+    const flush = async () => {
+      if (cancelled || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+      let triedToAttach = false;
+      const run = () => flushSurveyMediaUploads(documentId, {
+        upload: uploadSurveyMedia,
+        addRef: (markerId, ref) => {
+          triedToAttach = true;
+          if (cancelled) return false;
+          let attached = false;
+          // Read the result from the updater because the marker ref can lag.
+          flushSync(() => updateSurveyMarkerNote(
+            markerId,
+            (prev) => {
+              const media = normalizeNoteMedia(prev);
+              const nextNote = media.some((m) => m.id === ref.id) ? prev : buildNoteWithMedia(prev, [...media, ref]);
+              attached = true;
+              return nextNote;
+            },
+            { requireExisting: true },
+          ));
+          return attached;
+        },
+        onDropped: (item, error) => showToast(error?.message || `Couldn't upload "${item.name || 'a file'}".`, 'error'),
+      });
+      try {
+        const result = await run();
+        // A reopened rail can join a flush started by the rail that closed.
+        if (result.attachmentPending && !triedToAttach && !cancelled) await run();
+      } catch (error) {
+        console.warn('[SurveySpacesRail] Could not attach queued media:', error);
+      }
+    };
+    void flush();
+    window.addEventListener('online', flush);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('online', flush);
+    };
+  }, [pdfFile?.id, surveyMediaHydrationReady, updateSurveyMarkerNote]);
 
   // Survey agent (KAL-527): the agent chat (survey_agent flag) and browser
   // agents (WebMCP) write through this panel's own writes, so an agent change

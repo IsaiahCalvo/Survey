@@ -140,11 +140,11 @@ function MediaThumb({ item, variant, canRemove, onOpen, onRemove }) {
 function PendingThumb({ upload }) {
   const pct = Math.round((upload.progress || 0) * 100);
   return (
-    <div className={`survey-media-thumb is-${upload.kind} is-pending`} data-testid="survey-media-pending">
+    <div className={`survey-media-thumb is-${upload.kind} is-pending${upload.waiting ? ' is-waiting' : ''}`} data-testid="survey-media-pending">
       <div
         className="survey-media-tile"
         role="progressbar"
-        aria-label={`Uploading ${upload.name || mediaKindLabel(upload.kind)}`}
+        aria-label={`${upload.waiting ? 'Waiting for a signal to upload' : 'Uploading'} ${upload.name || mediaKindLabel(upload.kind)}`}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
