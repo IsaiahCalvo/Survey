@@ -42,6 +42,9 @@ Deno.serve(async (req) => {
     message: s.string({ max: 4000, optional: true }),
     companyInviteId: s.string({ max: 64, optional: true }),
     appOrigin: s.string({ max: 200, optional: true }),
+    // 'plot' when Plot sends a Project invite: the email says Plot and its
+    // link tells Survey's invite page to point back to Plot.
+    app: s.string({ max: 16, optional: true }),
   }, raw ?? {});
   const body: unknown = parsed.ok ? parsed.value : null;
 

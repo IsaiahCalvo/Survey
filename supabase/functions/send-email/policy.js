@@ -34,11 +34,17 @@ export const USER_TEMPLATES = [
   'permission-changed',
   'access-removed',
   'company-invite',
+  'plot-invite',
+  // Walkthru's server sends these as the signed-in person. Walkthru has its
+  // own plans, so they are not invite-class (no Survey Pro gate); the hourly
+  // cap still applies.
+  'walkthru-invite',
+  'walkthru-company-invite',
 ];
 
 // Invite-class templates additionally require a paid tier ("Free users cannot
 // create invites" — KAL-31 locked spec, previously UI-only).
-export const INVITE_TEMPLATES = ['document-invite', 'document-shared', 'company-invite'];
+export const INVITE_TEMPLATES = ['document-invite', 'document-shared', 'company-invite', 'plot-invite'];
 
 // Per-user sends per rolling hour (see claim_email_send). Generous enough for
 // bulk team invites, far too small for a spam relay.
@@ -87,17 +93,19 @@ export function pickBindingInviteRow(rows, nowMs = Date.now()) {
  * Authorize a user-JWT send request. Service-role callers must NOT be routed
  * through this function.
  *
- * @param {{ template: string, to: string }} request
+ * @param {{ template: string, to: string, data?: Record<string, unknown> }} request
  * @param {{
  *   findInviteRowForRecipient: (email: string) => Promise<{ revokedAt: string|null, acceptedAt: string|null, expiresAt: string|null }|null>,
  *   findActiveCollaboratorForRecipient: (email: string) => Promise<object|null>,
  *   findCompanyInviteForRecipient?: (email: string) => Promise<object|null>,
+ *   findWalkthruInviteForMail?: (inviteId: string) => Promise<{ email: string, walkthroughId: string, walkthroughName: string, role: string }|null>,
+ *   findWalkthruCompanyInviteForMail?: (inviteId: string) => Promise<{ email: string, organizationName: string, role: string, token: string, expiresAt: string|null }|null>,
  *   claimSendBudget: (template: string, recipient: string, isInvite: boolean) => Promise<'allowed'|'rate_limited'|'invite_blocked_free_tier'|'error'>,
  *   now?: () => number,
  * }} deps
- * @returns {Promise<{ ok: true, recipient: string } | { ok: false, status: number, error: string }>}
+ * @returns {Promise<{ ok: true, recipient: string, mailData?: Record<string, unknown> } | { ok: false, status: number, error: string }>}
  */
-export async function authorizeUserSend({ template, to }, deps) {
+export async function authorizeUserSend({ template, to, data = {} }, deps) {
   if (SERVICE_ONLY_TEMPLATES.includes(template)) {
     return { ok: false, status: 403, error: 'This template is not available to app callers' };
   }
@@ -119,12 +127,13 @@ export async function authorizeUserSend({ template, to }, deps) {
     && (!invite.expiresAt || new Date(invite.expiresAt).getTime() > nowMs);
 
   let bound = false;
+  let mailData = null;
   if (template === 'company-invite') {
     // An open company workspace invite to this address that the caller can
     // see (owners and admins of that company only, by RLS).
     bound = typeof deps.findCompanyInviteForRecipient === 'function'
       && !!(await deps.findCompanyInviteForRecipient(recipient));
-  } else if (template === 'document-invite') {
+  } else if (template === 'document-invite' || template === 'plot-invite') {
     // A pending (unrevoked, unaccepted, unexpired) invite must exist.
     bound = inviteIsFresh;
   } else if (template === 'document-shared') {
@@ -137,6 +146,22 @@ export async function authorizeUserSend({ template, to }, deps) {
     // invite (a pending person whose role changed) may get this email.
     bound = !!(await deps.findActiveCollaboratorForRecipient(recipient))
       || (!!invite && !invite.revokedAt);
+  } else if (template === 'walkthru-invite' || template === 'walkthru-company-invite') {
+    // Seeing a Walkthru invite row is not enough: the invited person can see
+    // their own. The database hands back the invite only to someone who
+    // manages it (the walk's manager, or a Company owner or admin), and the
+    // email is built from that record, not from what the caller sent.
+    const lookup = template === 'walkthru-invite'
+      ? deps.findWalkthruInviteForMail
+      : deps.findWalkthruCompanyInviteForMail;
+    const inviteId = typeof data?.inviteId === 'string' && UUID_RE.test(data.inviteId)
+      ? data.inviteId
+      : null;
+    const record = inviteId && typeof lookup === 'function' ? await lookup(inviteId) : null;
+    if (record && normalizeRecipient(record.email) === recipient) {
+      bound = true;
+      mailData = walkthruMailData(template, record, data);
+    }
   } else if (template === 'access-removed') {
     // The collaborator row is hard-deleted BEFORE this email goes out, so the
     // binding leans on the surviving invite rows (email invites persist after
@@ -168,7 +193,44 @@ export async function authorizeUserSend({ template, to }, deps) {
     return { ok: false, status: 503, error: 'Email delivery is temporarily unavailable' };
   }
 
-  return { ok: true, recipient };
+  return mailData ? { ok: true, recipient, mailData } : { ok: true, recipient };
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The Walkthru host the caller is on, if it is one of ours; else live. */
+function walkthruOrigin(inviteUrl) {
+  try {
+    const origin = new URL(String(inviteUrl)).origin;
+    return WALKTHRU_LINK_ORIGINS.has(origin) ? origin : WALKTHRU_ORIGIN;
+  } catch {
+    return WALKTHRU_ORIGIN;
+  }
+}
+
+/**
+ * A Walkthru invite email's contents from the invite record. Only the
+ * inviter's display name and the host (one of Walkthru's own) come from the
+ * caller.
+ */
+export function walkthruMailData(template, record, data = {}) {
+  const inviterName = typeof data?.inviterName === 'string' ? data.inviterName : undefined;
+  const origin = walkthruOrigin(data?.inviteUrl);
+  if (template === 'walkthru-invite') {
+    return {
+      inviterName,
+      walkthroughName: record.walkthroughName || 'a walk',
+      role: record.role === 'editor' ? 'Editor' : 'Viewer',
+      inviteUrl: `${origin}/walkthroughs/${encodeURIComponent(record.walkthroughId)}`,
+    };
+  }
+  return {
+    inviterName,
+    companyName: record.organizationName || 'a Company',
+    role: record.role === 'admin' ? 'an admin' : 'a member',
+    inviteUrl: `${origin}/invites/${encodeURIComponent(record.token)}`,
+    expiresAt: record.expiresAt || null,
+  };
 }
 
 /** Strip header-injection vectors from a caller-supplied subject line. */
@@ -188,6 +250,13 @@ const LINK_ORIGINS = new Set([
   APP_ORIGIN,
   'https://surveytool-nightly.vercel.app',
   'http://localhost:5173',
+]);
+// Walkthru's own emails point at Walkthru, never at Survey.
+export const WALKTHRU_ORIGIN = 'https://walkthru.tools';
+const WALKTHRU_LINK_ORIGINS = new Set([
+  WALKTHRU_ORIGIN,
+  'https://walkthu-nightly.vercel.app',
+  'http://localhost:3000',
 ]);
 
 function subjectName(value, fallback) {
@@ -212,6 +281,12 @@ export function userTemplateSubject(template, data = {}) {
       return `Your access to ${doc} was removed`;
     case 'company-invite':
       return `${subjectName(data?.inviterName, 'A Survey user')} invited you to join ${subjectName(data?.companyName, 'a company')} on Survey`;
+    case 'walkthru-invite':
+      return `${subjectName(data?.inviterName, 'Someone')} shared ${subjectName(data?.walkthroughName, 'a walk')} with you on Walkthru`;
+    case 'walkthru-company-invite':
+      return `${subjectName(data?.inviterName, 'Someone')} invited you to join ${subjectName(data?.companyName, 'a Company')} on Walkthru`;
+    case 'plot-invite':
+      return `${subjectName(data?.inviterName, 'Someone')} shared ${subjectName(data?.projectName, 'a Plot job')} with you on Plot`;
     default:
       return 'Notification from Survey';
   }
@@ -220,7 +295,10 @@ export function userTemplateSubject(template, data = {}) {
 /** Keep a link on our own web origin. Any other origin (an attacker's site, or
  * file:// / capacitor:// from the desktop and phone apps) is moved onto
  * https://surveytool.app with the same query and hash. Unparseable → '#'. */
-export function pinLinkToApp(value) {
+export function pinLinkToApp(value, template = '') {
+  const walkthru = String(template).startsWith('walkthru-');
+  const origins = walkthru ? WALKTHRU_LINK_ORIGINS : LINK_ORIGINS;
+  const home = walkthru ? WALKTHRU_ORIGIN : APP_ORIGIN;
   if (typeof value !== 'string' || !value.trim()) return '#';
   let url;
   try {
@@ -228,8 +306,8 @@ export function pinLinkToApp(value) {
   } catch {
     return '#';
   }
-  if (LINK_ORIGINS.has(url.origin)) return url.href;
+  if (origins.has(url.origin)) return url.href;
   const web = url.protocol === 'https:' || url.protocol === 'http:';
   const pathname = web ? url.pathname : '/';
-  return `${APP_ORIGIN}${pathname}${url.search}${url.hash}`;
+  return `${home}${pathname}${url.search}${url.hash}`;
 }
