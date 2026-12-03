@@ -32,12 +32,33 @@ export default function RailFlyout({ title, headerEnd = null, cardRef = null, cl
     // leave the window).
     const width = card.offsetWidth;
     if (railRect.left - gap - width < 8) {
+      // Fixed to the window, so the View card's scrolling body doesn't clip
+      // it (wave 1 recheck: Paper, Grid, Lines and Snap were cut off).
+      // It stops above the phone's bottom dock, so no tile sits under the
+      // dock's buttons (wave 1 recheck: Paper ran under Pages).
+      const dockRect = document.querySelector('.mobile-pdf-dock')?.getBoundingClientRect();
+      const floor = dockRect && dockRect.height > 0 ? Math.min(window.innerHeight, dockRect.top) : window.innerHeight;
+      const room = Math.max(0, floor - 16);
+      card.style.maxHeight = card.scrollHeight > room ? `${Math.round(room)}px` : '';
+      card.style.overflowY = card.scrollHeight > room ? 'auto' : '';
+      const height = Math.min(card.offsetHeight, room);
       const left = Math.max(8, Math.min(window.innerWidth - width - 8, (window.innerWidth - width) / 2));
-      card.style.right = `${Math.round(hostRect.right - (left + width))}px`;
-      const above = hostRect.top - gap - card.offsetHeight >= 8;
-      card.style.bottom = above ? `${Math.round(hostRect.height + gap)}px` : `${Math.round(-(card.offsetHeight + gap))}px`;
+      const above = hostRect.top - gap - height >= 8;
+      const top = above ? hostRect.top - gap - height : Math.min(hostRect.bottom + gap, floor - height - 8);
+      card.style.position = 'fixed';
+      card.style.zIndex = '6101';
+      card.style.left = `${Math.round(left)}px`;
+      card.style.top = `${Math.round(Math.max(8, top))}px`;
+      card.style.right = 'auto';
+      card.style.bottom = 'auto';
       return;
     }
+    card.style.position = '';
+    card.style.zIndex = '';
+    card.style.maxHeight = '';
+    card.style.overflowY = '';
+    card.style.left = '';
+    card.style.top = '';
     card.style.right = `${Math.round(hostRect.right - railRect.left + gap)}px`;
     // Bottom level with the button; slid down only if the top would leave
     // the window.

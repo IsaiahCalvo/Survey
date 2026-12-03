@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useBackLayer } from '../utils/backNavigation.js';
 import './RailFlyout.css';
 import './ViewStripMenu.css';
 
@@ -37,6 +38,9 @@ export default function ViewStripMenu({ renderButton, children, calm = false, ph
     const still = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     return still ? 'closed' : 'closing';
   });
+
+  // #1985: on the phone, Back closes the card before it leaves the document.
+  useBackLayer(phone && open, close);
 
   useEffect(() => {
     if (!open) return undefined;

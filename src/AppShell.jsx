@@ -4166,6 +4166,7 @@ export default function App({ devPreviewReturnTab = null }) {
             // same View card as the desktop rail's Page fit.
             viewCard={viewStripEnabled && bottomToolbarApi ? () => buildRailFooterParts(bottomToolbarApi).viewCardBody({ withSnapping: true }) : null}
             viewCardCalm={viewCardCalm}
+            canShare={Boolean(activeShareDocId && user?.id && !user.is_anonymous)}
           />
         ) : (
         <div
@@ -4484,6 +4485,9 @@ export default function App({ devPreviewReturnTab = null }) {
           {bottomToolbarApi && (
             <div
               data-tool-toolbar="true"
+              // A Commenter's bar stays live for Page comment; each tool they
+              // can't use is aria-disabled and dims on its own (ReadOnlyGate.css).
+              data-can-comment={toolsViewOnly && !textViewOnly ? 'true' : undefined}
               style={{
                 position: 'relative',
                 // RULED 2026-09-26 owner: fixed centred groups + animated
@@ -4687,7 +4691,9 @@ export default function App({ devPreviewReturnTab = null }) {
                   leaveAreasMode();
                   if (bottomToolbarApi.activeCategoryDropdown === 'review') return;
                   bottomToolbarApi.setActiveCategoryDropdown('review');
-                  if (!REVIEW_TOOL_IDS.includes(bottomToolbarApi.activeTool)) {
+                  // A Commenter opens the row for Page comment; Text box and
+                  // Callout stay unarmed, since they can't draw.
+                  if (!toolsViewOnly && !REVIEW_TOOL_IDS.includes(bottomToolbarApi.activeTool)) {
                     bottomToolbarApi.setActiveTool(bottomToolbarApi.lastReviewTool, { source: 'category-tab' });
                   }
                 }}
@@ -4730,13 +4736,15 @@ export default function App({ devPreviewReturnTab = null }) {
                   <button
                     type="button"
                     onClick={() => {
-                      if (toolsViewOnly) return;
+                      // A Commenter opens Insert for Page comment (wave 1
+                      // recheck: it moved here from Text with five groups).
+                      if (textViewOnly) return;
                       leaveAreasMode();
                       if (toolBarGroup === 'insert' && bottomToolbarApi.activeCategoryDropdown === 'insert') return;
                       bottomToolbarApi.armToolGroup?.('insert');
                     }}
-                    {...chromeTip(toolsViewOnly ? 'View only' : 'Insert', 'below')}
-                    aria-disabled={toolsViewOnly || undefined}
+                    {...chromeTip(textViewOnly ? 'View only' : 'Insert', 'below')}
+                    aria-disabled={textViewOnly || undefined}
                     className={`btn chrome-control ${toolGroupPressed('insert') ? 'btn-active' : 'btn-default'}`}
                     aria-pressed={toolGroupPressed('insert')}
                     data-tool-group="true"
