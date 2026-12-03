@@ -40203,9 +40203,11 @@ ${pageBlocks}
           onClose={() => setPageTemplatePicker(null)}
         />
       )}
-      {libraryPlacementEnabled && (
+      {((markLibraryEnabled || stampToolEnabled || insertImageEnabled || signatureToolEnabled) && (
         <MarkLibraryPlacementLayer active={isActive !== false} rootRef={pdfjsWrapperRef} place={placeLibraryItemAt} />
-      )}
+      )) || (imageCameraEnabled && (
+        <MarkLibraryPlacementLayer active={isActive !== false} rootRef={pdfjsWrapperRef} place={placeLibraryItemAt} />
+      ))}
       {markLibraryEnabled && (
         <MarkLibrarySaveDialog open={Boolean(libraryDraft)} payload={libraryDraft} onClose={() => setLibraryDraft(null)} />
       )}

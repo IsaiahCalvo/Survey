@@ -43,13 +43,26 @@ test('#2067: the orphan sweep keeps formatted rectangles and still removes orpha
   assert.deepEqual(cleaned[1].objects, [formatted, scoped, imported, saved, pending]);
 });
 
-test('#2064: Camera alone enables the placement host and the armed-item effect', () => {
+test('#2064: Camera alone enables the placement host and the armed-item effect', async () => {
   const gate = capture(viewer, /const libraryPlacementEnabled = ([^;]+);/);
   const flags = ['markLibraryEnabled', 'stampToolEnabled', 'insertImageEnabled', 'imageCameraEnabled', 'signatureToolEnabled'];
   const placementEnabled = new Function(...flags, `return ${gate};`);
   assert.equal(placementEnabled(false, false, false, true, false), true);
   assert.equal(placementEnabled(false, false, false, false, false), false);
-  assert.match(viewer, /\{libraryPlacementEnabled && \(\s*<MarkLibraryPlacementLayer\b/);
+  const mount = capture(viewer, /\n      \{([^{}]*?<MarkLibraryPlacementLayer[\s\S]*?)\}\n      \{markLibraryEnabled &&/);
+  const { code } = await transformWithOxc(`const layer = ${mount};`, 'PlacementHost.jsx', {
+    lang: 'jsx',
+    jsx: { runtime: 'classic' },
+  });
+  const PlacementLayer = () => null;
+  const renderLayer = new Function(
+    'React', 'MarkLibraryPlacementLayer', 'isActive', 'pdfjsWrapperRef', 'placeLibraryItemAt', ...flags,
+    `${code}\nreturn layer;`,
+  ).bind(null, React, PlacementLayer, true, {}, () => {});
+  for (const enabled of [[false, false, false, true, false], [true, false, false, true, false]]) {
+    assert.equal(renderLayer(...enabled).type, PlacementLayer);
+  }
+  assert.equal(renderLayer(false, false, false, false, false), false);
   assert.match(viewer, /if \(isActive === false \|\| !libraryPlacementEnabled\) return undefined;[\s\S]*?return subscribeLibraryPlacement\(sync\);\s*\}, \[isActive, libraryPlacementEnabled\]\);/);
   assert.match(viewer, /\{imageCameraEnabled && \(\s*<ImageCameraHost\b/);
 });
