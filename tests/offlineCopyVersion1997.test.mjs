@@ -50,3 +50,26 @@ test('reconnect asks the server for its file before any mark is sent', () => {
   assert.match(hook, /if \(openedFromUnverifiedCopy\(documentId\)\) tryServerAgain\(\);/);
   assert.match(hook, /return answer\.sha === String\(mine\)\.toLowerCase\(\) \? 'ok' : 'stale';/);
 });
+
+// Tester proof (PR 2004): the network is up but the server is out of reach.
+// The file read fails and supabase-js resolves { error }, so the version
+// check answers null at once (no timeout). Nobody vouched for the copy, so it
+// must still open unverified.
+test('#1997: a fast "no answer" from the version check also opens the copy unverified', async () => {
+  const { IDBFactory } = await import('fake-indexeddb');
+  const { createOfflineDocuments, readPdfWithOfflineCopy, openedFromUnverifiedCopy } = await import('../src/services/offlineDocuments.js');
+  const row = { id: 'doc-no-route', name: 'A-201.pdf', file_path: 'user-a/doc-no-route.pdf', page_count: 2, project_id: null };
+  const bytes = new Uint8Array(256); bytes.set([0x25, 0x50, 0x44, 0x46]); bytes.fill(5, 4);
+  const store = createOfflineDocuments({ indexedDb: new IDBFactory(), timeoutMs: 2000 });
+  await store.pin({ actorId: 'a', row, bytes });
+  let told = null;
+  await readPdfWithOfflineCopy({
+    store, actorId: 'a', path: row.file_path, refusal: () => false,
+    navigatorRef: { onLine: true },
+    currentSha: async () => null,
+    read: async () => { throw new TypeError('Failed to fetch'); },
+    onOfflineCopy: (info) => { told = info; },
+  });
+  assert.equal(openedFromUnverifiedCopy(row.id), true);
+  assert.equal(told?.unverified, true);
+});

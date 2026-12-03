@@ -467,13 +467,16 @@ export async function readPdfWithOfflineCopy({
       // rather than fails), but it is marked unverified so the marks open
       // from the device copy too and never load from the database onto what
       // may be an old PDF (useAnnotationDoc reads openedFromUnverifiedCopy).
-      const now = await Promise.resolve().then(() => currentSha(copy.documentId ?? kept.documentId)).catch((err) => {
-        if (err?.code === CURRENT_SHA_TIMEOUT) unverified = true;
-        return null;
-      });
+      // #1997 (tester, PR 2004): no usable answer at all also counts. With the
+      // network up but the server out of reach, supabase-js resolves
+      // { error } rather than throwing, so currentSha returns null fast; and
+      // a document with no stored hash can't vouch for the copy either.
+      const now = await Promise.resolve().then(() => currentSha(copy.documentId ?? kept.documentId)).catch(() => null);
       if (now) {
         const mine = await bytesSha256(copy.bytes).catch(() => null);
         if (mine && mine !== String(now).toLowerCase()) throw fallbackError;
+      } else {
+        unverified = true;
       }
     }
     const docId = copy.documentId ?? kept.documentId;
