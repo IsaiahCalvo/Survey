@@ -101,9 +101,46 @@ test('PDFViewer notes new marks and keeps them with their sheet when a page list
   const src = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
   assert.match(src, /if \(noteSheets && made\.length\) noteSheets\(pageNumber, made\);/);
   assert.match(src, /noteMarkSheetsRef\.current = \(pageNumber, ids\) => \{/);
-  assert.match(src, /if \(merged\) writePageRecords\(\);\n\s+keepMarksWithSheets\(\);\n\s+if \(sameAsShown\) return;/);
-  assert.match(src, /source: 'page-records:keep-sheet', checkpointPolicy: 'skip'/);
+  assert.match(src, /if \(merged\) writePageRecords\(\);[\s\S]{0,200}askKeepMarksWithSheetsRef\.current\?\.\(\);/);
+  assert.match(src, /source: 'page-records:keep-sheet', action: 'move-to-page', applyWithoutOwnedStep: true, skipHistory: true/);
   assert.match(src, /await restoreSheetRef\.current\?\.\(step\.record, step\.afterPage\)/);
   const ops = readFileSync(new URL('../src/hooks/usePageOperations.js', import.meta.url), 'utf8');
   assert.match(ops, /\{ type: 'restore', afterPage: Math\.max\(0, Number\(afterPage\) \|\| 0\), entry, from: \{\}, fromPage: 1 \}/);
+});
+
+test('tester on PR 2048: the move is one store update, run after the list has rendered', () => {
+  const src = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
+  const keep = src.slice(src.indexOf('const keepMarksWithSheets = useCallback(() => {'), src.indexOf('keepMarksWithSheetsRef.current = keepMarksWithSheets;'));
+  // All pages a move touches go in ONE transaction (as a mark dragged to
+  // another page), never one page save after another.
+  assert.match(keep, /const commit = commitTextMarkupDocumentTransactionRef\.current;/);
+  assert.match(keep, /\{ action: \{ type: 'fabric:document-batch', actions \}, nextByPage \}/);
+  assert.equal(keep.includes('handleSaveAnnotationsRef'), false);
+  // A put-back plans again after it renders, not with the marks from before it.
+  assert.match(keep, /finally \{[\s\S]*askKeepMarksWithSheetsRef\.current\?\.\(\);/);
+  assert.equal(/keepMarksWithSheetsRef\.current\?\.\(\)/.test(keep), false);
+  // The plan runs in an effect on the rendered marks, a few times while the
+  // store catches up, and stops once nothing is left to do.
+  const run = src.slice(src.indexOf('const [keepSheetsTick, setKeepSheetsTick] = useState(0);'));
+  assert.match(run.slice(0, 900), /keepSheetsPendingRef\.current = 3;/);
+  assert.match(run.slice(0, 900), /if \(!keepMarksWithSheetsRef\.current\?\.\(\)\) keepSheetsPendingRef\.current = 0;\n\s+\}, \[keepSheetsTick, annotationsByPage\]\);/);
+  // The window that deleted the page is told when it comes back.
+  assert.match(src, /'A page you deleted was put back by another device that had marked it before your delete reached it\. Delete it again if it isn’t needed\.'/);
+});
+
+test('tester on PR 2048: moving in one update leaves each mark on exactly one page', () => {
+  // Case 2a: drawn offline on page 4 of 4, page 1 deleted elsewhere. The
+  // store moved the other device's marks; this one still says page 4.
+  const pages = without(base(4), 1);
+  const notes = { m: sheetNote(base(4), 4) };
+  const byPage = { 1: { objects: [box('a')] }, 2: { objects: [box('b')] }, 4: { objects: [box('m')] } };
+  const plan = planSheetFixes({ pages, byPage, notes });
+  assert.deepEqual(plan.moves, { m: { from: 4, to: 3 } });
+  const next = { ...byPage };
+  for (const { page, objects } of sheetMoveSaves(byPage, plan.moves)) next[page] = { ...(byPage[page] || {}), objects };
+  const where = Object.entries(next).flatMap(([page, v]) => (v.objects || []).map((o) => [o.data.id, Number(page)]));
+  assert.deepEqual(where.filter(([id]) => id === 'm'), [['m', 3]]);
+  assert.deepEqual(where.filter(([id]) => id !== 'm').sort(), [['a', 1], ['b', 2]]);
+  // Planned again on the moved marks: nothing left to do, so the runs stop.
+  assert.deepEqual(planSheetFixes({ pages, byPage: next, notes: plan.notes }).moves, {});
 });
