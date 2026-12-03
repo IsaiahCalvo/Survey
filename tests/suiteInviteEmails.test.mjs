@@ -5,8 +5,9 @@
  *   uses the plot-invite template, and a 403 from send-email (Free plan)
  *   says so and frees the delivery claim.
  * - send-email: the plot-invite template is a recipient-bound invite
- *   template; the walkthru-* templates are service-only; each app's own
- *   name is the From name and the email's wordmark.
+ *   template; a walkthru-* email needs an invite the sender manages and is
+ *   built from that invite; each app's own name is the From name and the
+ *   email's wordmark.
  */
 import test from 'node:test';
 import { equal, ok, deepStrictEqual } from 'node:assert/strict';
@@ -116,7 +117,7 @@ test('send-email policy: plot-invite is a bound invite template', async () => {
   );
 });
 
-test('send-email policy: walkthru-* are bound to a live Walkthru invite, no Survey Pro gate', async () => {
+test('send-email policy: walkthru-* need an invite the sender manages, no Survey Pro gate', async () => {
   for (const template of ['walkthru-invite', 'walkthru-company-invite']) {
     ok(USER_TEMPLATES.includes(template));
     ok(!INVITE_TEMPLATES.includes(template), `${template} carries no Survey plan gate`);
@@ -131,24 +132,77 @@ test('send-email policy: walkthru-* are bound to a live Walkthru invite, no Surv
       return 'allowed';
     },
   };
-  const unbound = await authorizeUserSend({ template: 'walkthru-invite', to: 'x@example.com' }, {
+  const INVITE = '11111111-1111-4111-8111-111111111111';
+  const COMPANY_INVITE = '22222222-2222-4222-8222-222222222222';
+  const walkInvite = { email: 'x@example.com', walkthroughId: 'wt-1', walkthroughName: 'Collier NYC', role: 'editor' };
+  const lookups = [];
+  const managerDeps = {
     ...baseDeps,
-    findWalkthruInviteForRecipient: async () => null,
-  });
-  equal(unbound.ok, false);
-  equal(unbound.status, 403);
-  const bound = await authorizeUserSend({ template: 'walkthru-invite', to: 'X@Example.com' }, {
-    ...baseDeps,
-    findWalkthruInviteForRecipient: async (email) => (email === 'x@example.com' ? { id: 's1' } : null),
-  });
+    findWalkthruInviteForMail: async (id) => {
+      lookups.push(id);
+      return id === INVITE ? walkInvite : null;
+    },
+    findWalkthruCompanyInviteForMail: async (id) => (id === COMPANY_INVITE
+      ? { email: 'y@example.com', organizationName: 'Kal Voe', role: 'admin', token: 'tok', expiresAt: '2026-12-17T00:00:00Z' }
+      : null),
+  };
+
+  // No invite id, a made-up id, or an invite the caller doesn't manage: no email.
+  for (const data of [{}, { inviteId: 'not-a-uuid' }, { inviteId: '33333333-3333-4333-8333-333333333333' }]) {
+    const out = await authorizeUserSend({ template: 'walkthru-invite', to: 'x@example.com', data }, managerDeps);
+    equal(out.ok, false);
+    equal(out.status, 403);
+  }
+  deepStrictEqual(lookups, ['33333333-3333-4333-8333-333333333333'], 'only a real id reaches the database');
+
+  // A managed invite to a different address doesn't bind this one.
+  const wrongTo = await authorizeUserSend(
+    { template: 'walkthru-invite', to: 'other@example.com', data: { inviteId: INVITE } },
+    managerDeps,
+  );
+  equal(wrongTo.ok, false);
+
+  // The email is built from the invite, not from what the caller sent.
+  const bound = await authorizeUserSend({
+    template: 'walkthru-invite',
+    to: 'X@Example.com',
+    data: {
+      inviteId: INVITE,
+      inviterName: 'Dana',
+      walkthroughName: 'Free gift card',
+      role: 'Editor',
+      inviteUrl: 'https://evil.example/phish',
+    },
+  }, managerDeps);
   equal(bound.ok, true);
   equal(bound.recipient, 'x@example.com');
-  const company = await authorizeUserSend({ template: 'walkthru-company-invite', to: 'y@example.com' }, {
-    ...baseDeps,
-    findWalkthruCompanyInviteForRecipient: async () => ({ id: 'c1' }),
+  deepStrictEqual(bound.mailData, {
+    inviterName: 'Dana',
+    walkthroughName: 'Collier NYC',
+    role: 'Editor',
+    inviteUrl: 'https://walkthru.tools/walkthroughs/wt-1',
   });
+  const nightly = await authorizeUserSend({
+    template: 'walkthru-invite',
+    to: 'x@example.com',
+    data: { inviteId: INVITE, inviteUrl: 'https://walkthu-nightly.vercel.app/walkthroughs/other' },
+  }, managerDeps);
+  equal(nightly.mailData.inviteUrl, 'https://walkthu-nightly.vercel.app/walkthroughs/wt-1');
+
+  const company = await authorizeUserSend({
+    template: 'walkthru-company-invite',
+    to: 'y@example.com',
+    data: { inviteId: COMPANY_INVITE, companyName: 'Someone else', inviteUrl: 'https://walkthru.tools/invites/guess' },
+  }, managerDeps);
   equal(company.ok, true);
-  deepStrictEqual(budgets, [['walkthru-invite', false], ['walkthru-company-invite', false]]);
+  deepStrictEqual(company.mailData, {
+    inviterName: undefined,
+    companyName: 'Kal Voe',
+    role: 'an admin',
+    inviteUrl: 'https://walkthru.tools/invites/tok',
+    expiresAt: '2026-12-17T00:00:00Z',
+  });
+  deepStrictEqual(budgets, [['walkthru-invite', false], ['walkthru-invite', false], ['walkthru-company-invite', false]]);
   equal(
     userTemplateSubject('walkthru-invite', { inviterName: 'Dana', walkthroughName: 'Collier NYC' }),
     'Dana shared Collier NYC with you on Walkthru',
@@ -203,4 +257,13 @@ test('suite templates wear each app\'s own name and From name', async () => {
   });
   ok(plot.includes('PLOT'));
   ok(plot.includes('sign in to Plot'));
+});
+
+test('send-email never hands a signed-in caller\'s list or object to a template', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../supabase/functions/send-email/index.ts', import.meta.url), 'utf8');
+  const loop = src.slice(src.indexOf('const safeData'), src.indexOf('const html = getTemplate(safeData)'));
+  ok(/typeof val === 'number' \|\| typeof val === 'boolean'/.test(loop));
+  ok(/caller\.type !== 'user'/.test(loop));
+  ok(!/if \(typeof val !== 'string'\) \{ safeData\[k\] = val; continue; \}/.test(loop));
 });

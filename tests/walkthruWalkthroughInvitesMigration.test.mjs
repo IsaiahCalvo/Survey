@@ -5,6 +5,8 @@
 //    twice over stub walkthru tables, an invite is claimed only by its own
 //    confirmed email, a Viewer invite never writes, a claimed Editor invite
 //    writes through both write checks, and a removed invite stops at once.
+//    An unopened invite ends after 7 days; the invite-email lookups answer
+//    only someone who manages the invite, never the invited person.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, chmodSync } from 'node:fs';
@@ -114,7 +116,7 @@ test(
       CREATE SCHEMA walkthru_private;
       GRANT USAGE ON SCHEMA walkthru TO authenticated;
       CREATE TABLE walkthru.walkthroughs (
-        id uuid PRIMARY KEY, owner_id uuid NOT NULL, organization_id uuid, deleted_at timestamptz
+        id uuid PRIMARY KEY, owner_id uuid NOT NULL, organization_id uuid, deleted_at timestamptz, name text
       );
       CREATE TABLE walkthru.organization_members (
         organization_id uuid, user_id uuid, status text
@@ -135,13 +137,25 @@ test(
       );
       CREATE FUNCTION walkthru_private.user_has_live_guest_grant(p_user_id uuid, p_walkthrough_id uuid)
         RETURNS boolean LANGUAGE sql STABLE AS $$ select false $$;
+      CREATE TABLE walkthru.organizations (id uuid PRIMARY KEY, name text);
+      CREATE TABLE walkthru.organization_invites (
+        id uuid PRIMARY KEY, organization_id uuid, invited_email text, role text,
+        token text, status text, expires_at timestamptz
+      );
+      CREATE FUNCTION walkthru_private.current_user_can_manage_walkthrough(p_walkthrough_id uuid)
+        RETURNS boolean LANGUAGE sql STABLE AS
+        $$ select exists (select 1 from walkthru.walkthroughs w where w.id = p_walkthrough_id and w.owner_id = auth.uid()) $$;
+      CREATE FUNCTION walkthru_private.can_manage_org(p_organization_id uuid)
+        RETURNS boolean LANGUAGE sql STABLE AS
+        $$ select exists (select 1 from walkthru.organization_members m
+             where m.organization_id = p_organization_id and m.user_id = auth.uid() and m.status = 'admin') $$;
 
       INSERT INTO auth.users VALUES
         ('${OWNER}', 'owner@example.com', now()),
         ('${VIEWER}', 'viewer@example.com', now()),
         ('${EDITOR}', 'editor@example.com', now()),
         ('${UNCONFIRMED}', 'late@example.com', null);
-      INSERT INTO walkthru.walkthroughs VALUES ('${WALK}', '${OWNER}', null, null);
+      INSERT INTO walkthru.walkthroughs VALUES ('${WALK}', '${OWNER}', null, null, 'Collier NYC');
       INSERT INTO walkthru.walkthrough_shares (walkthrough_id, owner_id, invitee_email)
         VALUES ('${WALK}', '${OWNER}', 'viewer@example.com');
     `);
@@ -166,6 +180,15 @@ test(
       select set_config('request.jwt.claim.sub', '${uid}', true);
       select set_config('request.jwt.claim.email', '${email}', true);
       ${body}
+      commit;
+    `).split('\n').at(-1);
+
+    // RLS calls the private read check as its owner; run it with the claims only.
+    const reads = (uid, email) => sql(`
+      begin;
+      select set_config('request.jwt.claim.sub', '${uid}', true);
+      select set_config('request.jwt.claim.email', '${email}', true);
+      select walkthru_private.current_user_has_active_walkthrough_share('${WALK}');
       commit;
     `).split('\n').at(-1);
 
@@ -217,5 +240,53 @@ test(
     assert.equal(canWrite(EDITOR), 'f');
     assert.equal(lockWrites(EDITOR), false);
     assert.equal(as(EDITOR, 'editor@example.com', `select coalesce(walkthru.current_user_walkthrough_share_role('${WALK}'), 'none');`), 'none');
+
+    // New invites end after 7 days unless opened.
+    assert.equal(
+      sql(`select round(extract(epoch from (expires_at - now())) / 86400) from walkthru.walkthrough_shares where invitee_email = 'late@example.com';`),
+      '7',
+    );
+    // An ended, unopened invite neither reads nor can be claimed.
+    sql(`
+      update auth.users set email_confirmed_at = now() where id = '${UNCONFIRMED}';
+      update walkthru.walkthrough_shares set expires_at = now() - interval '1 minute' where invitee_email = 'late@example.com';
+    `);
+    assert.equal(reads(UNCONFIRMED, 'late@example.com'), 'f');
+    assert.equal(as(UNCONFIRMED, 'late@example.com', `select coalesce(walkthru.current_user_walkthrough_share_role('${WALK}'), 'none');`), 'none');
+    assert.equal(as(UNCONFIRMED, 'late@example.com', 'select walkthru.claim_my_walkthrough_shares();'), '0');
+    // Sending it again renews it.
+    sql(`update walkthru.walkthrough_shares set expires_at = now() + interval '7 days' where invitee_email = 'late@example.com';`);
+    assert.equal(reads(UNCONFIRMED, 'late@example.com'), 't');
+    // An opened invite keeps working after its date passes.
+    sql(`update walkthru.walkthrough_shares set expires_at = now() - interval '1 day' where invitee_user_id = '${VIEWER}';`);
+    assert.equal(reads(VIEWER, 'viewer@example.com'), 't');
+    assert.equal(as(VIEWER, 'viewer@example.com', `select walkthru.current_user_walkthrough_share_role('${WALK}');`), 'viewer');
+
+    // The invite-email lookup answers the walk's manager, never the invitee.
+    const viewerInvite = sql(`select id from walkthru.walkthrough_shares where invitee_user_id = '${VIEWER}';`);
+    assert.equal(
+      as(OWNER, 'owner@example.com', `select invitee_email || '|' || walkthrough_name || '|' || role from walkthru.walkthrough_invite_mail('${viewerInvite}');`).length > 0,
+      true,
+    );
+    assert.equal(as(VIEWER, 'viewer@example.com', `select count(*) from walkthru.walkthrough_invite_mail('${viewerInvite}');`), '0');
+    sql(`update walkthru.walkthrough_shares set revoked_at = now() where id = '${viewerInvite}';`);
+    assert.equal(as(OWNER, 'owner@example.com', `select count(*) from walkthru.walkthrough_invite_mail('${viewerInvite}');`), '0');
+
+    // The Company one answers an owner or admin while the invite is open.
+    const ORG = '44444444-4444-4444-8444-444444444444';
+    const ORG_INVITE = '55555555-5555-4555-8555-555555555555';
+    sql(`
+      insert into walkthru.organizations values ('${ORG}', 'Kal Voe');
+      insert into walkthru.organization_members values ('${ORG}', '${OWNER}', 'admin');
+      insert into walkthru.organization_invites values
+        ('${ORG_INVITE}', '${ORG}', 'New@Example.com', 'member', 'tok', 'pending', now() + interval '14 days');
+    `);
+    assert.equal(
+      as(OWNER, 'owner@example.com', `select invited_email || '|' || organization_name || '|' || token from walkthru.organization_invite_mail('${ORG_INVITE}');`),
+      'new@example.com|Kal Voe|tok',
+    );
+    assert.equal(as(VIEWER, 'new@example.com', `select count(*) from walkthru.organization_invite_mail('${ORG_INVITE}');`), '0');
+    sql(`update walkthru.organization_invites set status = 'revoked' where id = '${ORG_INVITE}';`);
+    assert.equal(as(OWNER, 'owner@example.com', `select count(*) from walkthru.organization_invite_mail('${ORG_INVITE}');`), '0');
   },
 );

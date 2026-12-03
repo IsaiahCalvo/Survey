@@ -147,30 +147,35 @@ function policyDeps(authHeader: string) {
             }
             return null;
         },
-        // Walkthru invites (walkthru schema). RLS shows a caller only the
-        // invites on walks and Companies they manage.
-        findWalkthruInviteForRecipient: async (email: string) => {
+        // Walkthru invites (walkthru schema). These database functions hand
+        // back an invite only to someone who manages it (seeing the row is
+        // not enough: the invited person can see their own).
+        findWalkthruInviteForMail: async (inviteId: string) => {
             const { data, error } = await caller
                 .schema('walkthru')
-                .from('walkthrough_shares')
-                .select('id')
-                .ilike('invitee_email', escapeLikePattern(email))
-                .is('revoked_at', null)
-                .limit(1);
-            if (error || !data || !data.length) return null;
-            return data[0];
+                .rpc('walkthrough_invite_mail', { p_invite_id: inviteId });
+            const row = Array.isArray(data) ? data[0] : data;
+            if (error || !row) return null;
+            return {
+                email: row.invitee_email,
+                walkthroughId: row.walkthrough_id,
+                walkthroughName: row.walkthrough_name,
+                role: row.role,
+            };
         },
-        findWalkthruCompanyInviteForRecipient: async (email: string) => {
+        findWalkthruCompanyInviteForMail: async (inviteId: string) => {
             const { data, error } = await caller
                 .schema('walkthru')
-                .from('organization_invites')
-                .select('id')
-                .ilike('invited_email', escapeLikePattern(email))
-                .eq('status', 'pending')
-                .gt('expires_at', new Date().toISOString())
-                .limit(1);
-            if (error || !data || !data.length) return null;
-            return data[0];
+                .rpc('organization_invite_mail', { p_invite_id: inviteId });
+            const row = Array.isArray(data) ? data[0] : data;
+            if (error || !row) return null;
+            return {
+                email: row.invited_email,
+                organizationName: row.organization_name,
+                role: row.role,
+                token: row.token,
+                expiresAt: row.expires_at,
+            };
         },
         claimSendBudget: async (template: string, recipient: string, isInvite: boolean) => {
             const { data, error } = await caller.rpc('claim_email_send', {
@@ -242,7 +247,8 @@ Deno.serve(async (req) => {
                 { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
             );
         }
-        const { to, subject, template, data } = parsed.value as { to?: string, subject?: string, template?: string, data?: Record<string, any> };
+        const { to, subject, template } = parsed.value as { to?: string, subject?: string, template?: string };
+        let data = (parsed.value as { data?: Record<string, any> }).data;
 
         if (!to || !subject || !template) {
             return new Response(
@@ -267,7 +273,7 @@ Deno.serve(async (req) => {
                 );
             }
             const verdict = await authorizeUserSend(
-                { template: String(template), to: String(to) },
+                { template: String(template), to: String(to), data: data || {} },
                 policyDeps(caller.authHeader),
             );
             if (!verdict.ok) {
@@ -281,6 +287,8 @@ Deno.serve(async (req) => {
                 );
             }
             recipient = verdict.recipient;
+            // Walkthru invites: the email is built from the invite record.
+            if (verdict.mailData) data = { ...verdict.mailData, ...(data?.message ? { message: data.message } : null) };
         }
         const safeSubject = caller.type === 'user'
             ? userTemplateSubject(String(template), data || {})
@@ -490,7 +498,13 @@ Deno.serve(async (req) => {
         const safeData: Record<string, unknown> = {};
         for (const [k, val] of Object.entries(data || {})) {
             if (k === 'message') { safeData[k] = escapeHtml(inviteMessage(val)); continue; }
-            if (typeof val !== 'string') { safeData[k] = val; continue; }
+            if (typeof val !== 'string') {
+                // Numbers and true/false can't carry markup. A signed-in
+                // caller's lists, objects and nulls never reach a template.
+                if (typeof val === 'number' || typeof val === 'boolean') safeData[k] = val;
+                else if (caller.type !== 'user') safeData[k] = val;
+                continue;
+            }
             if (!URL_FIELDS.has(k)) { safeData[k] = escapeHtml(val); continue; }
             if (caller.type === 'user') { safeData[k] = escapeHtml(pinLinkToApp(val, String(template))); continue; }
             safeData[k] = /^https?:\/\//i.test(val) ? escapeHtml(val) : '#';

@@ -93,17 +93,19 @@ export function pickBindingInviteRow(rows, nowMs = Date.now()) {
  * Authorize a user-JWT send request. Service-role callers must NOT be routed
  * through this function.
  *
- * @param {{ template: string, to: string }} request
+ * @param {{ template: string, to: string, data?: Record<string, unknown> }} request
  * @param {{
  *   findInviteRowForRecipient: (email: string) => Promise<{ revokedAt: string|null, acceptedAt: string|null, expiresAt: string|null }|null>,
  *   findActiveCollaboratorForRecipient: (email: string) => Promise<object|null>,
  *   findCompanyInviteForRecipient?: (email: string) => Promise<object|null>,
+ *   findWalkthruInviteForMail?: (inviteId: string) => Promise<{ email: string, walkthroughId: string, walkthroughName: string, role: string }|null>,
+ *   findWalkthruCompanyInviteForMail?: (inviteId: string) => Promise<{ email: string, organizationName: string, role: string, token: string, expiresAt: string|null }|null>,
  *   claimSendBudget: (template: string, recipient: string, isInvite: boolean) => Promise<'allowed'|'rate_limited'|'invite_blocked_free_tier'|'error'>,
  *   now?: () => number,
  * }} deps
- * @returns {Promise<{ ok: true, recipient: string } | { ok: false, status: number, error: string }>}
+ * @returns {Promise<{ ok: true, recipient: string, mailData?: Record<string, unknown> } | { ok: false, status: number, error: string }>}
  */
-export async function authorizeUserSend({ template, to }, deps) {
+export async function authorizeUserSend({ template, to, data = {} }, deps) {
   if (SERVICE_ONLY_TEMPLATES.includes(template)) {
     return { ok: false, status: 403, error: 'This template is not available to app callers' };
   }
@@ -125,6 +127,7 @@ export async function authorizeUserSend({ template, to }, deps) {
     && (!invite.expiresAt || new Date(invite.expiresAt).getTime() > nowMs);
 
   let bound = false;
+  let mailData = null;
   if (template === 'company-invite') {
     // An open company workspace invite to this address that the caller can
     // see (owners and admins of that company only, by RLS).
@@ -143,15 +146,22 @@ export async function authorizeUserSend({ template, to }, deps) {
     // invite (a pending person whose role changed) may get this email.
     bound = !!(await deps.findActiveCollaboratorForRecipient(recipient))
       || (!!invite && !invite.revokedAt);
-  } else if (template === 'walkthru-invite') {
-    // A live Walkthru invite to this address on a walk the caller manages
-    // (walkthru.walkthrough_shares; RLS shows managers their walks' invites).
-    bound = typeof deps.findWalkthruInviteForRecipient === 'function'
-      && !!(await deps.findWalkthruInviteForRecipient(recipient));
-  } else if (template === 'walkthru-company-invite') {
-    // An open Walkthru Company invite the caller can see (owners and admins).
-    bound = typeof deps.findWalkthruCompanyInviteForRecipient === 'function'
-      && !!(await deps.findWalkthruCompanyInviteForRecipient(recipient));
+  } else if (template === 'walkthru-invite' || template === 'walkthru-company-invite') {
+    // Seeing a Walkthru invite row is not enough: the invited person can see
+    // their own. The database hands back the invite only to someone who
+    // manages it (the walk's manager, or a Company owner or admin), and the
+    // email is built from that record, not from what the caller sent.
+    const lookup = template === 'walkthru-invite'
+      ? deps.findWalkthruInviteForMail
+      : deps.findWalkthruCompanyInviteForMail;
+    const inviteId = typeof data?.inviteId === 'string' && UUID_RE.test(data.inviteId)
+      ? data.inviteId
+      : null;
+    const record = inviteId && typeof lookup === 'function' ? await lookup(inviteId) : null;
+    if (record && normalizeRecipient(record.email) === recipient) {
+      bound = true;
+      mailData = walkthruMailData(template, record, data);
+    }
   } else if (template === 'access-removed') {
     // The collaborator row is hard-deleted BEFORE this email goes out, so the
     // binding leans on the surviving invite rows (email invites persist after
@@ -183,7 +193,44 @@ export async function authorizeUserSend({ template, to }, deps) {
     return { ok: false, status: 503, error: 'Email delivery is temporarily unavailable' };
   }
 
-  return { ok: true, recipient };
+  return mailData ? { ok: true, recipient, mailData } : { ok: true, recipient };
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The Walkthru host the caller is on, if it is one of ours; else live. */
+function walkthruOrigin(inviteUrl) {
+  try {
+    const origin = new URL(String(inviteUrl)).origin;
+    return WALKTHRU_LINK_ORIGINS.has(origin) ? origin : WALKTHRU_ORIGIN;
+  } catch {
+    return WALKTHRU_ORIGIN;
+  }
+}
+
+/**
+ * A Walkthru invite email's contents from the invite record. Only the
+ * inviter's display name and the host (one of Walkthru's own) come from the
+ * caller.
+ */
+export function walkthruMailData(template, record, data = {}) {
+  const inviterName = typeof data?.inviterName === 'string' ? data.inviterName : undefined;
+  const origin = walkthruOrigin(data?.inviteUrl);
+  if (template === 'walkthru-invite') {
+    return {
+      inviterName,
+      walkthroughName: record.walkthroughName || 'a walk',
+      role: record.role === 'editor' ? 'Editor' : 'Viewer',
+      inviteUrl: `${origin}/walkthroughs/${encodeURIComponent(record.walkthroughId)}`,
+    };
+  }
+  return {
+    inviterName,
+    companyName: record.organizationName || 'a Company',
+    role: record.role === 'admin' ? 'an admin' : 'a member',
+    inviteUrl: `${origin}/invites/${encodeURIComponent(record.token)}`,
+    expiresAt: record.expiresAt || null,
+  };
 }
 
 /** Strip header-injection vectors from a caller-supplied subject line. */

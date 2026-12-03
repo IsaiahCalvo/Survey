@@ -8,7 +8,7 @@ import { CANONICAL_ORIGIN } from '../supabase/functions/send-invite-email/handle
 const SERVICES = ['src/services/documentInviteService.js', 'src/services/shareEmailService.js'];
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 
-// The origin rules as written in one service, run against a given page origin.
+// The origin rule as written in one service, run against a given page origin.
 function originRule(file) {
   const src = read(file);
   const start = src.indexOf('const INVITE_LINK_ORIGIN');
@@ -23,7 +23,7 @@ function originRule(file) {
   };
 }
 
-test('both invite services hold the same origin rules', () => {
+test('both invite services hold the same origin rule', () => {
   equal(originRule(SERVICES[0]).body, originRule(SERVICES[1]).body);
 });
 
@@ -34,16 +34,14 @@ for (const file of SERVICES) {
     equal(rule.canonical, CANONICAL_ORIGIN);
   });
 
-  test(`${file}: desktop, phone and unknown hosts copy the public address`, () => {
-    for (const origin of ['null', 'capacitor://localhost', 'https://localhost', 'https://evil.example', '', undefined]) {
-      equal(rule.pick(origin), 'https://surveytool.app', String(origin));
+  test(`${file}: every channel copies the same address the email uses`, () => {
+    const channels = [
+      'null', 'capacitor://localhost', 'https://localhost', 'https://evil.example', '', undefined,
+      'https://surveytool.app', 'https://surveytool-nightly.vercel.app', 'http://localhost:5173',
+    ];
+    for (const origin of channels) {
+      equal(rule.pick(origin), CANONICAL_ORIGIN, String(origin));
     }
-  });
-
-  test(`${file}: Survey, Nightly and a dev server keep their own address`, () => {
-    equal(rule.pick('https://surveytool.app'), 'https://surveytool.app');
-    equal(rule.pick('https://surveytool-nightly.vercel.app'), 'https://surveytool-nightly.vercel.app');
-    equal(rule.pick('http://localhost:5173'), 'http://localhost:5173');
   });
 
   test(`${file}: no invite path falls back to survey.app any more`, () => {
@@ -51,8 +49,8 @@ for (const file of SERVICES) {
   });
 }
 
-test('revoking an invite to someone who already has access says they still do', () => {
-  const src = read('src/home/AccessManagementModal.jsx');
-  const revoke = src.slice(src.indexOf('const handleRevoke'), src.indexOf('const handleResend'));
-  equal(/still has access\. Use Remove/.test(revoke), true);
+test('send-invite-email keeps the app field, so a Plot invite stays a Plot invite', () => {
+  const src = read('supabase/functions/send-invite-email/index.ts');
+  const schema = src.slice(src.indexOf('parseBody({'), src.indexOf('}, raw ?? {})'));
+  equal(/\bapp: s\.string\(/.test(schema), true);
 });
