@@ -24,7 +24,7 @@ import {
   preserveTransientPagePresentationState,
   setMetaValue as setMetaValueOnDoc,
 } from '../services/annotationDocStore.js';
-import { applyReconcileSwaps } from '../utils/annotationReconcile.js';
+import { applyReconcileSwaps, applySurveyMarkerReconcile } from '../utils/annotationReconcile.js';
 import {
   bulkImportSliceSize,
   heldImportMarksGone,
@@ -1153,6 +1153,9 @@ export function useAnnotationDoc({
           ));
         }
         if (hasSurvey) {
+          if (openingBaseline) {
+            handle.applySurveyMarkers(storeSurvey);
+          }
           setSurveyMarkers((previousMarkers) => (
             openingBaseline
               ? mergeOpeningKeyedEdits({ next: storeSurvey, baseline: openingBaseline.surveyMarkers, current: previousMarkers })
@@ -1739,12 +1742,16 @@ export function useAnnotationDoc({
   }, [spaces]);
 
   // Capture survey-marker (highlight) changes into their keyed map (minimal
-  // per-marker diff; no-op when unchanged). The Y.Doc is now the source of truth
-  // for highlights — hydrate, realtime, and durability all flow through here.
+  // per-field/line/part diff against what the screen last showed; no-op when
+  // unchanged). If the doc holds merged fields/answers the screen had not
+  // painted yet, reconcile swaps the screen's stale marker with the merged copy.
   useEffect(() => {
     const h = handleRef.current;
     if (!h || !readyRef.current) return;
-    h.applySurveyMarkers(surveyMarkers);
+    const result = h.applySurveyMarkers(surveyMarkers);
+    if (result?.reconcile?.length) {
+      setSurveyMarkers((previousMarkers) => applySurveyMarkerReconcile(previousMarkers, result.reconcile));
+    }
   }, [surveyMarkers]);
 
   // Cmd/Ctrl+S → drain pending appends + write a fresh snapshot.

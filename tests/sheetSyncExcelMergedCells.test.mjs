@@ -129,7 +129,9 @@ test('a file that cannot be read leaves the round as it was (no crash)', async (
   await ctx.edit([{ row: 4, col: ctx.notesCol, value: '' }]);
   const r = await ctx.round();
   assert.equal(r.status, 'synced');
-  assert.equal(ctx.note('d4'), '');
+  // #2010 (Codex agreed this line pinned the bug; Isaiah's OK Dec 2): a merge
+  // check that fails changes nothing, so the saved note stays.
+  assert.equal(ctx.note('d4'), 'Zed');
 });
 
 test('mergesFromXlsx: deflated parts, parts numbered apart from tab order, odd names, one-cell refs', async () => {

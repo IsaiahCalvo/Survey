@@ -75,7 +75,16 @@
   if (buy && cfgEl) {
     const cfg = JSON.parse(cfgEl.textContent);
     const params = new URLSearchParams(location.search);
-    const want = params.get('app');
+    let want = params.get('app');
+    if (!want && document.referrer) {
+      try {
+        const ref = new URL(document.referrer);
+        if (ref.origin === location.origin) {
+          const slug = ref.pathname.replace(/^\/+|\/+$/g, '');
+          if (slug && Object.prototype.hasOwnProperty.call(cfg.products, slug)) want = slug;
+        }
+      } catch { /* ignore invalid referrer */ }
+    }
     const radio = $$('input[name="plan"]', buy);
     const ready = (r) => { const p = cfg.products[r.value]; return p && p.checkout && !p.soon; };
     const pick = radio.find((r) => r.value === want) || radio.find((r) => r.value === 'suite' && ready(r)) || radio.find(ready) || radio[0];
