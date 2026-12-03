@@ -1,0 +1,37 @@
+// Snapshots of Walkthru's tools.ts (4aab7a68) and Plot's mcp-tools.ts (a90a4630).
+export const WALKTHRU_TOOLS = [
+  ["walkthru_whoami","Read the active Walkthru identity and its access scope.","read"],
+  ["walkthru_list_templates","List templates you can access with pagination.","read"],
+  ["walkthru_get_template","Read a template and its Categories.","read"],
+  ["walkthru_create_template","Create a personal template.","create"],
+  ["walkthru_update_template","Rename a template or change its description.","update"],
+  ["walkthru_delete_template","Delete a template. Its Categories remain in your library.","delete"],
+  ["walkthru_upsert_category","Create or update a template Category. Icon sets its glyph. Fields and defaults are JSON objects.","update"],
+  ["walkthru_delete_category","Delete a Category from its template.","delete"],
+  ["walkthru_list_walkthroughs","List walkthroughs you can access with pagination.","read"],
+  ["walkthru_get_walkthrough","Read a walkthrough and its floors. Use list_nodes to read its nodes.","read"],
+  ["walkthru_create_walkthrough","Create a walkthrough without a floor plan. Add a plan in Walkthru before placing nodes.","create"],
+  ["walkthru_list_nodes","List a walkthrough's nodes with pagination and an optional floor filter.","read"],
+  ["walkthru_create_node","Place an automatically named node on a floor. Page indexes are zero-based and coordinates run from 0 to 1.","create"],
+  ["walkthru_update_node","Edit a node's title, floor, position, Category or Location.","update"],
+  ["walkthru_delete_node","Delete a node and its attached notes and media from the walkthrough.","delete"],
+  ["walkthru_export_kvjob","Get an authenticated download URL for a .kvjob package for Plot or Survey.","read"],
+];
+
+export const PLOT_TOOLS = [
+  ["plot_list_commands","List available Plot commands and how to call them."],
+  ["plot_run_command","Run a Plot command. Discover names and arguments with plot_list_commands."],
+  ["plot_list_typicals","List the Typicals in the project."],
+  ["plot_get_typical","Read a Typical's parts, operation, notes and wiring."],
+  ["plot_create_typical","Add a blank Typical, a library copy, or a Typical drawn from a wiring spec."],
+  ["plot_update_typical","Change a job Typical's fields or replace its wiring."],
+  ["plot_delete_typical","Delete an unused Typical."],
+  ["plot_place_typical","Place a Device of a Block and assign it this Typical."],
+  ["plot_get_project","Read the project summary."],
+  ["plot_list_sheets","List Sheets and their drawing numbers."],
+  ["plot_list_devices","List Devices, optionally filtered by Sheet or Block."],
+  ["plot_list_symbols","List Blocks from the project's stencil."],
+  ["plot_export_kvjob","Download the open project as a .kvjob for Survey."],
+  ["plot_import_kvjob","Import a Walkthru .kvjob as plan Sheets and Devices."],
+  ["plot_apply_field_changes","Preview or accept changes from a returned Survey or Walkthru .kvjob."],
+];

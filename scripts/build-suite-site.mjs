@@ -20,6 +20,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { TOOLS as PDF_TOOLS } from './free-tools-catalog.mjs';
 import { ORG as SURVEY_ORG } from './build-marketing.mjs';
 import * as D from './suite-site/demos.mjs';
+import { esc, renderDocs } from './suite-site/docs-layout.mjs';
+import { hubGuide, plotGuide, surveyGuide, walkthruGuide } from './suite-site/docs-guides.mjs';
+import { agentGuide } from './suite-site/docs-agents.mjs';
+import { compareGuide } from './suite-site/docs-compare.mjs';
 import { APP_PRICES, SUITE_PRICE, ENTERPRISE_PRICE, TRIAL_DAYS, CHECKOUT_ENDPOINT, money, appYearSave, SEPARATE_MONTHLY, SEPARATE_YEARLY, SUITE_SAVE_MONTHLY, SUITE_SAVE_YEARLY, SUITE_YEAR_SAVE } from './pricing.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'kal-voe');
@@ -31,6 +35,8 @@ const STATIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public',
 const ver = (f) => createHash('sha256').update(readFileSync(join(STATIC_DIR, f))).digest('hex').slice(0, 10);
 const CSS_URL = `${S}suite.css?v=${ver('suite.css')}`;
 const JS_URL = `${S}suite.js?v=${ver('suite.js')}`;
+const DOCS_CSS_URL = `${S}docs.css?v=${ver('docs.css')}`;
+const DOCS_JS_URL = `${S}docs.js?v=${ver('docs.js')}`;
 // The contact address the Survey marketing site already publishes.
 const MAIL_TO = SURVEY_ORG.email;
 const MAIL = 'mailto:' + MAIL_TO;
@@ -68,7 +74,7 @@ const separateMonthly = SEPARATE_MONTHLY; // 36
 const suiteSaveMonthly = SUITE_SAVE_MONTHLY; // 12
 const TRIAL = `${TRIAL_DAYS}-day free trial`;
 
-export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export { esc };
 
 // ---------- Small pieces ----------
 const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -92,6 +98,8 @@ function nav(current) {
         <div class="menu-pop">${prod}<div class="menu-foot"><a href="/">The Kal Voe Suite</a><a href="/pricing">Compare plans</a></div></div>
       </div>
       ${ORDER.map((k) => link('/' + k, APPS[k].name)).join('')}
+      ${link('/docs', 'Docs')}
+      ${link('/compare', 'Compare')}
       ${link('/pricing', 'Pricing')}
     </div>
     <div class="nav-end">
@@ -103,7 +111,7 @@ function nav(current) {
       <button class="burger" type="button" aria-expanded="false" aria-label="Menu">${BURGER}</button>
     </div>
   </nav>
-  <div class="mnav">${ORDER.map((k) => `<a href="/${k}">${appIcon(k, 28)}${APPS[k].name}</a>`).join('')}<a href="/pricing">Pricing</a><a href="${APPS.survey.url}/?signin=1">Sign in</a><a class="btn primary" href="/buy">Buy</a></div>
+  <div class="mnav">${ORDER.map((k) => `<a href="/${k}">${appIcon(k, 28)}${APPS[k].name}</a>`).join('')}${link('/docs', 'Docs')}${link('/compare', 'Compare')}${link('/pricing', 'Pricing')}<a href="${APPS.survey.url}/?signin=1">Sign in</a><a class="btn primary" href="/buy">Buy</a></div>
 </div></header>`;
 }
 
@@ -118,14 +126,14 @@ function footer(current) {
   <div class="foot-grid">
     <div><a class="brand" href="/">${appIcon('kalvoe', 28)}<span>Kal Voe</span></a><p>Three apps for building systems teams, from the first site walk to closeout. One account for Walkthru and Survey; Plot accounts are coming soon.</p></div>
     <div><p class="foot-h">Apps</p>${ORDER.map((k) => `<a href="/${k}">${appIcon(k, 20)}${APPS[k].name}</a>`).join('')}</div>
-    <div><p class="foot-h">Buy</p><a href="/pricing">Pricing</a><a href="/buy?app=suite">Get the suite</a><a href="${oneAppHref}">Buy one app</a><a href="${MAIL}?subject=Kal%20Voe%20Enterprise">Enterprise</a></div>
+    <div><p class="foot-h">Resources</p><a href="/docs">Docs</a><a href="/compare">Compare</a><a href="/pricing">Pricing</a><a href="/buy?app=suite">Get the suite</a><a href="${oneAppHref}">Buy one app</a><a href="${MAIL}?subject=Kal%20Voe%20Enterprise">Enterprise</a></div>
     <div><p class="foot-h">Open</p>${ORDER.map((k) => `<a href="${APPS[k].url}">${APPS[k].name} app</a>`).join('')}<a href="https://surveytool.app/tools">Free PDF tools</a></div>
   </div>
   <div class="legal"><span>&copy; ${YEAR} Kal Voe LLC, New Jersey, United States.</span><span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="${MAIL}">Contact</a></span></div>
 </div></footer>`;
 }
 
-function page({ path, title, desc, body, current, schema = [], config }) {
+function page({ path, title, desc, body, current, schema = [], config, docs = false }) {
   const url = SITE + path;
   const graph = [{ '@type': 'Organization', '@id': SITE + '/#org', name: 'Kal Voe', url: SITE + '/', logo: SITE + '/kal-voe/logo-512.png', email: MAIL_TO }, ...schema];
   return `<!doctype html>
@@ -150,7 +158,7 @@ function page({ path, title, desc, body, current, schema = [], config }) {
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="preload" href="${S}figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="${CSS_URL}" />
-<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>
+${docs ? `<link rel="stylesheet" href="${DOCS_CSS_URL}" />\n<script src="${DOCS_JS_URL}" defer></script>\n` : ''}<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>
 ${config ? `<script type="application/json" id="kv-config">${JSON.stringify(config)}</script>\n` : ''}<script src="${JS_URL}" defer></script>
 </head>
 <body>
@@ -429,7 +437,7 @@ function appPage(k) {
 </div></section>
 <nav class="subnav app-${a.color}" aria-label="${a.name}"><div class="wrap">
   <a class="who" href="/${k}">${appIcon(k, 22)}${a.name}</a>
-  <div class="subnav-links"><a class="l" href="#what">Overview</a><a class="l" href="#features">Features</a><a class="l" href="#suite">Suite</a><a class="l" href="#free">Free</a><a class="l" href="#pricing">Pricing</a><a class="l" href="#faq">FAQ</a></div>
+  <div class="subnav-links"><a class="l" href="#what">Overview</a><a class="l" href="#features">Features</a><a class="l" href="#suite">Suite</a><a class="l" href="#free">Free</a><a class="l" href="#pricing">Pricing</a><a class="l" href="#faq">FAQ</a><a class="l" href="/docs/${k}">Docs</a><a class="l" href="/compare">Compare</a></div>
   ${a.checkout ? `<a class="btn app app-${a.color} sm" href="/buy?app=${k}">Buy</a>` : `<a class="btn app app-${a.color} sm" href="${a.url}">Open</a>`}
 </div></nav>
 
@@ -532,6 +540,7 @@ function pricing() {
 <section class="sec band"><div class="wrap">
   <div class="head center"><h2>Compare the plans</h2></div>
   ${table}
+  <p class="center" style="margin:24px 0 0"><a href="/compare">Compare Kal Voe with Adobe, Drawboard, Bluebeam and Autodesk</a></p>
 </div></section>
 <section class="sec"><div class="wrap">
   <div class="head center"><h2>Pricing questions</h2></div>
@@ -615,11 +624,20 @@ function notFound() {
   }).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />');
 }
 
-export const PAGES = ['/', '/walkthru', '/plot', '/survey', '/pricing', '/buy'];
+const DOCS = {
+  '/docs': hubGuide(),
+  '/docs/survey': surveyGuide(APPS.survey),
+  '/docs/walkthru': walkthruGuide(APPS.walkthru),
+  '/docs/plot': plotGuide(APPS.plot),
+  '/docs/agents': agentGuide(APPS),
+  '/compare': compareGuide(SUITE, money),
+};
+export const DOCS_PAGES = Object.keys(DOCS);
+export const PAGES = ['/', '/walkthru', '/plot', '/survey', '/pricing', '/buy', ...DOCS_PAGES];
 // Pages that exist but stay out of the sitemap (noindex).
 export const HIDDEN_PAGES = ['/buy/thanks'];
 // Public indexable URLs included in sitemap.xml (excludes transactional /buy and /buy/thanks).
-export const SITEMAP_PAGES = ['/', '/walkthru', '/plot', '/survey', '/pricing', '/privacy', '/terms'];
+export const SITEMAP_PAGES = ['/', '/walkthru', '/plot', '/survey', '/pricing', ...DOCS_PAGES, '/privacy', '/terms'];
 export const SITEMAP_LASTMOD = '2026-11-28';
 
 export function buildAll() {
@@ -631,6 +649,14 @@ export function buildAll() {
     'pricing/index.html': pricing(),
     'buy/index.html': buy(),
     'buy/thanks/index.html': thanks(),
+    ...Object.fromEntries(DOCS_PAGES.map((path) => [`${path.slice(1)}/index.html`, page({
+      path,
+      title: `${DOCS[path].title} | Kal Voe`,
+      desc: DOCS[path].desc,
+      body: renderDocs(path, DOCS),
+      current: path.startsWith('/docs') ? '/docs' : path,
+      docs: true,
+    })])),
     '404.html': notFound(),
     'robots.txt': `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`,
     'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${SITEMAP_PAGES.map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${SITEMAP_LASTMOD}</lastmod></url>`).join('\n')}\n</urlset>\n`,
