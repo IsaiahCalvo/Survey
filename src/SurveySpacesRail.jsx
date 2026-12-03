@@ -3808,9 +3808,16 @@ const SurveySpacesRail = ({
                                       </div>
                                       </SwipeActionsRow>
 
-                                      {/* Expanded surveyMarkers list */}
-                                      {mobileMode && isExpanded && surveyMarkerCount === 0 && (
-                                        <div className="mobile-survey-item-empty">No Survey Markers yet</div>
+                                      {/* Expanded surveyMarkers list. KAL-863: an empty
+                                          category's "No Survey Markers yet" folds open and
+                                          shut like a full one (it appeared at full height in
+                                          one frame, shoving the rows below 40px). */}
+                                      {mobileMode && (
+                                        <MobileSurveyMarkerCollapse open={Boolean(isExpanded && surveyMarkerCount === 0)}>
+                                          {isExpanded && surveyMarkerCount === 0 && (
+                                            <div className="mobile-survey-item-empty">No Survey Markers yet</div>
+                                          )}
+                                        </MobileSurveyMarkerCollapse>
                                       )}
                                       <MobileSurveyMarkerCollapse
                                         open={Boolean(isExpanded && surveyMarkerCount > 0)}

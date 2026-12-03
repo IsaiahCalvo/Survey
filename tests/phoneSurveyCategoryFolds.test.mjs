@@ -5,6 +5,9 @@
  *     whole list up 36px in one frame. It now folds shut (grid rows 1fr -> 0fr)
  *     and fades on --motion-collapse, the category fold's own clock, and is
  *     hidden and inert while folded;
+ *   - an empty category's "No Survey Markers yet" appeared at full height in
+ *     one frame (40px). It now folds open and shut in the same fold as a full
+ *     category's marker list (MobileSurveyMarkerCollapse).
  * Desktop keeps its copy-mode head line as it was.
  */
 import test from 'node:test';
@@ -37,4 +40,11 @@ test('the phone Categories head line folds shut instead of vanishing', () => {
 
 test('desktop copy mode keeps its own head line with Add category', () => {
   assert.match(rail, /\) : copyModeActive && \(\s*<CategoriesHeadingTag className="survey-rail__cats-head">\s*<span>Categories<\/span>\s*<SectionIconActions className="survey-rail__cats-actions">\s*<SectionIconButton action="add" label="Add category"/);
+});
+
+test('an empty category folds its "No Survey Markers yet" open and shut', () => {
+  assert.match(rail, /<MobileSurveyMarkerCollapse open=\{Boolean\(isExpanded && surveyMarkerCount === 0\)\}>\s*\{isExpanded && surveyMarkerCount === 0 && \(\s*<div className="mobile-survey-item-empty">No Survey Markers yet<\/div>/);
+  assert.doesNotMatch(rail, /\{mobileMode && isExpanded && surveyMarkerCount === 0 && \(/);
+  // The fold it joins eases its height on the collapse clock.
+  assert.match(block('.mobile-survey-sheet .mobile-survey-marker-body'), /transition:\s*height var\(--motion-collapse\) var\(--ease-out\)/);
 });
