@@ -155,7 +155,7 @@ test('#1997 recheck 2: a held copy reads its path into the hold so streaming ski
   releaseOfflineCopy(row.id);
   const db = readFileSync(new URL('../src/hooks/useDatabase.js', import.meta.url), 'utf8');
   const stream = db.slice(db.indexOf('const openDocumentStream = useCallback('));
-  assert.match(stream.slice(0, 900), /heldOfflineCopyPath\(filePath\)\) return null;/);
+  assert.match(stream.slice(0, 900), /await isHeldOfflinePath\(user\?\.id \?\? null, filePath\)\) return null;/);
 });
 
 test('#1997 recheck 2: a held document opens on the device, is checked in every tab, and moves only by choice', () => {
@@ -178,4 +178,36 @@ test('#1997 recheck 2: a held document opens on the device, is checked in every 
   const actions = readFileSync(new URL('../src/home/offlineDocumentActions.js', import.meta.url), 'utf8');
   const toggle = actions.slice(actions.indexOf('const toggle = useCallback('), actions.indexOf('setBusyFor(row.id, true);'));
   assert.ok(toggle.indexOf('heldOfflineCopy(row.id)') > -1 && toggle.indexOf('heldOfflineCopy(row.id)') < toggle.indexOf('.unpin('));
+});
+
+test('#1997 recheck 3: a hold that names only the document still keeps streaming off the new file', async () => {
+  const { IDBFactory } = await import('fake-indexeddb');
+  const { createOfflineDocuments, holdOfflineCopy, heldOfflineCopyPath, isHeldOfflinePath, releaseOfflineCopy } = await import('../src/services/offlineDocuments.js');
+  const row = { id: 'doc-r3', name: 'A-501.pdf', file_path: 'user-a/doc-r3.pdf', page_count: 1, project_id: null };
+  const b = new Uint8Array(64); b.set([0x25, 0x50, 0x44, 0x46]);
+  const s = createOfflineDocuments({ indexedDb: new IDBFactory(), timeoutMs: 2000 });
+  await s.pin({ actorId: 'a', row, bytes: b });
+  // The reconnect check holds by document only (no path yet): the reopen
+  // after it must still skip streaming and open the kept copy.
+  holdOfflineCopy(row.id, 'abc');
+  assert.equal(heldOfflineCopyPath(row.file_path), false);
+  assert.equal(await isHeldOfflinePath('a', row.file_path, s), true);
+  assert.equal(await isHeldOfflinePath('a', 'user-a/other.pdf', s), false);
+  assert.equal(await isHeldOfflinePath(null, row.file_path, s), false);
+  releaseOfflineCopy(row.id);
+  assert.equal(await isHeldOfflinePath('a', row.file_path, s), false);
+});
+
+test('#1997 recheck 3: held with the kept copy gone, the marks are not painted on the newer file', () => {
+  const src = readFileSync(new URL('../src/hooks/useAnnotationDoc.js', import.meta.url), 'utf8');
+  const gate = src.slice(src.indexOf('let heldCopyGone = false;'), src.indexOf('handle = await openAnnotationDoc({'));
+  assert.ok(gate.length > 0 && gate.length < 3000);
+  assert.match(gate, /heldOfflineCopy\(documentId\) && !offlineDocuments\(\)\.isPinned\(userId, documentId\)/);
+  // Nothing opens, so nothing paints or is sent; the store reads unavailable
+  // (read-only) and the notice offers the person's own choice.
+  assert.match(gate, /setAnnotationsByPage\(\{\}\)/);
+  assert.match(gate, /source: ANNOTATION_HYDRATION_UNAVAILABLE_SOURCE/);
+  assert.match(gate, /action: \{ label: 'Move them…', onClick: askMoveHeldMarks \}/);
+  assert.match(gate, /tryServerAgain\(\);\n\s+return;/);
+  assert.equal(gate.includes('openAnnotationDoc'), false);
 });

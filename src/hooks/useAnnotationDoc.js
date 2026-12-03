@@ -657,6 +657,38 @@ export function useAnnotationDoc({
                 || openedFromUnverifiedCopy(documentId)));
         } catch { openLocal = false; }
         if (cancelled) return;
+        // #1997 (Codex recheck3): held, but the copy the marks were drawn on
+        // is gone from this device (removed, or cleared by a sign-out). The PDF
+        // on screen is then the newer file, so the held marks must not paint
+        // on it. Open nothing: the store stays unavailable (read-only, nothing
+        // sent), the notice says why, and Move them… or the server showing the
+        // held file again ends it.
+        let heldCopyGone = false;
+        try {
+          heldCopyGone = heldOfflineCopy(documentId) && !offlineDocuments().isPinned(userId, documentId);
+        } catch { heldCopyGone = false; }
+        if (heldCopyGone) {
+          openInProgressRef.current = false;
+          settleOpenWaiters(false);
+          setAnnotationsByPage({});
+          setInitialHydration({
+            ready: false,
+            source: ANNOTATION_HYDRATION_UNAVAILABLE_SOURCE,
+            count: 0,
+            documentId,
+            error: 'held offline marks: the version they were drawn on is not on this device',
+          });
+          if (!copyNoticeShown) {
+            copyNoticeShown = true;
+            showToast('A newer version of this document is on the server. Your offline marks were drawn on an older version that is no longer on this device, so they are hidden here. Nothing was sent.', 'warn', {
+              duration: 15_000,
+              action: { label: 'Move them…', onClick: askMoveHeldMarks },
+            });
+          }
+          openedLocal = true;
+          if (globalThis.navigator?.onLine !== false) tryServerAgain();
+          return;
+        }
       }
       try {
         handle = await openAnnotationDoc({

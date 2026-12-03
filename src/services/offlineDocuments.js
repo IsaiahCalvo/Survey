@@ -496,6 +496,21 @@ export function heldOfflineCopyPath(path) {
   }
   return false;
 }
+// True when the PDF at `path` must open from its kept copy because a hold is
+// on its document (#1997, Codex recheck3): a hold made by the reconnect check
+// knows only the document, so the kept copy's own entry names the path too.
+export async function isHeldOfflinePath(actorId, path, store = offlineDocuments()) {
+  if (!path) return false;
+  if (heldOfflineCopyPath(path)) return true;
+  if (!actorId || !store) return false;
+  try {
+    await store.load(actorId);
+    const kept = store.pinnedPathEntry(actorId, path);
+    return Boolean(kept && heldOfflineCopy(kept.documentId));
+  } catch {
+    return false;
+  }
+}
 export function releaseOfflineCopy(documentId) {
   const map = readHeldCopies();
   if (!map.delete(documentId)) return;

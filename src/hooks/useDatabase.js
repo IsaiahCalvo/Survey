@@ -22,7 +22,7 @@ import { storageDownloads } from '../services/storageDownloads.js';
 import { replaceDocumentFile } from '../services/documentFileReplace.js';
 import { pdfByteCache, readPdfThroughCache, bindPdfCacheToAuth, seedPdfCacheFromUpload, pdfCacheStamp, pdfCacheKey, pdfCacheInfoSize, isStorageRefusal } from '../services/pdfByteCache.js';
 import { signedUrlCache, bindSignedUrlCacheToAuth } from '../services/signedUrlCache.js';
-import { offlineDocuments, readPdfWithOfflineCopy, bindOfflineDocumentsToAuth, heldOfflineCopyPath, OFFLINE_COPY_OPENED_EVENT, CURRENT_SHA_TIMEOUT } from '../services/offlineDocuments.js';
+import { offlineDocuments, readPdfWithOfflineCopy, bindOfflineDocumentsToAuth, isHeldOfflinePath, OFFLINE_COPY_OPENED_EVENT, CURRENT_SHA_TIMEOUT } from '../services/offlineDocuments.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { STREAM_SIGNED_URL_SECONDS, chooseCloudPdfOpenPath } from '../services/cloudPdfStream.js';
 import { resolveOpenDocumentSource } from '../services/openDocumentStreamSource.js';
@@ -1154,7 +1154,8 @@ export const useStorage = () => {
     if (globalThis.navigator?.onLine === false) return null;
     // #1997 (Codex, PR 2004): held offline marks were drawn on the kept copy,
     // not on the newer file the server streams; the download path opens it.
-    if (isFeatureOn('offline-docs') && heldOfflineCopyPath(filePath)) return null;
+    // The hold may name only the document, so the kept copy's path counts too.
+    if (isFeatureOn('offline-docs') && await isHeldOfflinePath(user?.id ?? null, filePath)) return null;
     await waitForPdfUpload(filePath);
     const actorId = user?.id ?? null;
     const cache = pdfByteCache();
