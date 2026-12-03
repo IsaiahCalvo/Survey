@@ -915,7 +915,20 @@ export async function refreshFeatureFlags(supabase, {
       for (const key of Object.keys(FEATURE_FLAGS)) next[key] = data[key] === true;
       const before = JSON.stringify(readCache(storage) || {});
       const after = JSON.stringify(next);
-      if (before === after) return false;
+      if (before === after) {
+        // Same answer, but it only lives in memory because an earlier save
+        // failed: save it now that storage may take it, so the next visit
+        // can't fall back to an older saved answer (Codex, PR 1994 retest 2).
+        if (unsavedAnswer && storage) {
+          try {
+            storage.setItem(FLAG_CACHE_KEY, after);
+            unsavedAnswer = null;
+          } catch {
+            // still blocked; keep following the answer in memory
+          }
+        }
+        return false;
+      }
       try {
         if (!storage) throw new Error('no storage');
         storage.setItem(FLAG_CACHE_KEY, after);

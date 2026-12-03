@@ -121,3 +121,26 @@ test('the gold look follows a flag answer that arrives after load', () => {
   assert.match(shell, /target\.addEventListener\(FLAGS_CHANGED_EVENT, \(\) => applySuiteLook\(\)\);/);
   assert.match(shell, /if \(!followingFlags && typeof target\?\.addEventListener === 'function'\) \{/);
 });
+
+test('a repeated answer saves itself once storage takes writes again', async () => {
+  const onAnswer = JSON.stringify(Object.fromEntries(STABLE_FOUR.map((k) => [k, true])));
+  const disk = new Map([[FLAG_CACHE_KEY, onAnswer]]);
+  let refuse = true;
+  const flaky = {
+    getItem: (k) => (disk.has(k) ? disk.get(k) : null),
+    setItem: (k, v) => { if (refuse) throw new Error('quota'); disk.set(k, String(v)); },
+  };
+  const off = Object.fromEntries(STABLE_FOUR.map((k) => [k, false]));
+  const supabase = { rpc: async () => ({ data: off, error: null }) };
+  // First save fails: the off answer lives in memory only.
+  assert.equal(await refreshFeatureFlags(supabase, { storage: flaky, force: true }), true);
+  assert.equal(disk.get(FLAG_CACHE_KEY), onAnswer);
+  // Writes work again and the same answer comes back: it is saved now.
+  refuse = false;
+  assert.equal(await refreshFeatureFlags(supabase, { storage: flaky, force: true }), false);
+  const saved = JSON.parse(disk.get(FLAG_CACHE_KEY));
+  for (const key of STABLE_FOUR) assert.equal(saved[key], false, key);
+  // A fresh page that can't reach the server reads the saved off answer.
+  const fresh = { getItem: (k) => (disk.has(k) ? disk.get(k) : null), setItem: () => {} };
+  for (const key of STABLE_FOUR) assert.equal(isFeatureOn(key, { storage: fresh, env: PROD }), false, key);
+});
