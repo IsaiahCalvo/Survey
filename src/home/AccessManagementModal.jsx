@@ -285,6 +285,9 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
       return;
     }
     setStatus(`Removed ${member.email || 'collaborator'}.`);
+    // #2000: the template access this drawing gave them goes too (the
+    // database also does this on its own when the row is deleted).
+    void grantRememberedDocumentTemplates({ client: supabase, documentId, user: currentUser });
     if (member.email) {
       sendAccessRemovedEmail({
         email: member.email,
