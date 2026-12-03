@@ -388,3 +388,15 @@ test('#2014: the viewer reads markers live and waits for them to load', () => {
   assert.match(viewer, /excelMarkersReadyRef\.current = !cloudSyncEnabled\s*\|\| \(normalAnnotationHydration\?\.ready === true/);
   assert.equal((viewer.match(/getMarkers, writeMarker, markersReady \} = makeMaterializeAccessors\(\);/g) || []).length, 2);
 });
+
+// Grok review (PR 2018): an accepted edit that came in while the markers were
+// still loading waits (it is not dropped), so the open replay must run again
+// once this document's markers are ready.
+test('#2014: the open replay runs again when the markers finish loading', () => {
+  const src = read('src/PDFViewer.jsx');
+  const at = src.indexOf('const excelMarkersReady = excelMarkersReadyRef.current;');
+  assert.ok(at > 0, 'the ready state is read for the replay effect');
+  const effect = src.slice(at, src.indexOf(']);', at) + 3);
+  assert.match(effect, /reconcileExcelSyncRef\.current\?\.\(\)/);
+  assert.match(effect, /excelMarkersReady,\s*\]\);$/);
+});

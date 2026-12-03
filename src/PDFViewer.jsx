@@ -23494,7 +23494,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   reconcileExcelSyncRef.current = reconcileExcelSync;
 
   // Reconcile once when a workbook-capable Survey template becomes active,
-  // without tearing down the document-scoped live hint channel below.
+  // without tearing down the document-scoped live hint channel below. Run it
+  // again once this document's markers finish loading: an accepted edit that
+  // came in before then waited instead of being applied (Grok, PR 2018).
+  const excelMarkersReady = excelMarkersReadyRef.current;
   useEffect(() => {
     if (!pdfFile?.id || !user?.id || !cloudSyncEnabled) return;
     if (!selectedTemplate?.supabaseId && !selectedTemplate?.id) return;
@@ -23505,6 +23508,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     cloudSyncEnabled,
     selectedTemplate?.supabaseId,
     selectedTemplate?.id,
+    excelMarkersReady,
   ]);
 
   useEffect(() => {
