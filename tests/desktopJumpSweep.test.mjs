@@ -34,3 +34,19 @@ test('closing a left panel: the scroll clamp waits for the side room to reach th
   assert.match(src, /appliedSideRoomRef\.current = sideRoom;\s*const snapshot = sideScrollSnapshotRef\.current;/);
   assert.match(src, /el\.scrollLeft = compensateScrollLeftForSideRoom\(base, previous\.left, sideRoom\.left\);/);
 });
+
+test('a tab\'s unsaved dot fades in its own 12px slot; the name never moves', () => {
+  // Measured: every edit pulled the tab's name 7px left (a bare 5px dot
+  // replaced the 12px spacer) and ~90 ms later back when it saved.
+  const src = read('../src/TabBar.jsx');
+  const start = src.indexOf('The unsaved dot sits in the same 12px slot');
+  assert.ok(start > 0, 'one slot for both states');
+  const block = src.slice(start, src.indexOf('{tab.name}', start));
+  assert.match(block, /width: '12px',\s*marginRight: '7px',\s*flexShrink: 0,/);
+  assert.match(block, /opacity: tab\.hasUnsavedAnnotations \? 1 : 0,/);
+  assert.match(block, /transition: 'opacity var\(--motion-state, 150ms\) var\(--ease-out, ease-out\)'/);
+  // Saved: no "Unsaved changes" image for assistive tech or the E2E check.
+  assert.match(block, /tab\.hasUnsavedAnnotations \? \{\s*role: 'img',\s*'aria-label': 'Unsaved changes \(Cmd\/Ctrl\+S to save\)'/);
+  assert.match(block, /: \{ 'aria-hidden': 'true' \}\)/);
+  assert.doesNotMatch(src, /\) : tab\.hasUnsavedAnnotations \? \(/, 'no separate dot branch');
+});
