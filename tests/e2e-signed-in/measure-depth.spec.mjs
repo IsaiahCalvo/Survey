@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, pickMeasureTool, signIn, test } from './helpers.mjs';
 
 async function onePagePdf() {
   const pdf = await PDFDocument.create();
@@ -37,17 +37,14 @@ test('volume asks for a depth and reads area x depth; polylength reads an open r
     await expect(page.getByText('Depth test page one')).toBeVisible({ timeout: 60_000 });
     const surface = page.locator('.survey-pdfjs-page-div[data-page-number="1"]');
 
-    await page.getByRole('button', { name: 'Shapes', exact: true }).click();
-    await page.locator('[data-measure-tool="menu"]').click();
-    await page.getByText('Page scale…').click();
+    await pickMeasureTool(page, 'scale');
     const scaleDialog = page.getByRole('dialog', { name: 'Set page scale' });
     await scaleDialog.locator('[data-measure-preset-option="1/4"]').click();
     await scaleDialog.locator('[data-measure-apply]').click();
     await expect(scaleDialog).toBeHidden();
 
     // Volume: the depth card opens first, in the page scale's unit.
-    await page.locator('[data-measure-tool="menu"]').click();
-    await page.locator('[data-measure-tool="volume"]').click();
+    await pickMeasureTool(page, 'volume');
     const depthDialog = page.getByRole('dialog', { name: 'Volume depth' });
     await expect(depthDialog).toBeVisible();
     await expect(depthDialog).toContainText('Depth (ft)');
@@ -68,8 +65,7 @@ test('volume asks for a depth and reads area x depth; polylength reads an open r
     expect(cuFt).toBeGreaterThan(0);
 
     // Polylength: three clicks then Enter leave an open run (no closing edge).
-    await page.locator('[data-measure-tool="menu"]').click();
-    await page.locator('[data-measure-tool="polylength"]').click();
+    await pickMeasureTool(page, 'polylength');
     await expect(page.getByRole('dialog', { name: /depth/i })).toHaveCount(0);
     for (const [x, y] of [[200, 400], [380, 400], [380, 490]]) await page.mouse.click(box.x + x, box.y + y);
     await page.keyboard.press('Enter');
@@ -78,8 +74,7 @@ test('volume asks for a depth and reads area x depth; polylength reads an open r
     await expect(run.locator('text')).toHaveText(/^\d+' \d+"$/);
 
     // Picking Volume again offers the last depth, and Cancel drops the tool.
-    await page.locator('[data-measure-tool="menu"]').click();
-    await page.locator('[data-measure-tool="volume"]').click();
+    await pickMeasureTool(page, 'volume');
     await expect(depthDialog.locator('[data-measure-depth]')).toHaveValue('8');
     await depthDialog.getByRole('button', { name: 'Cancel' }).click();
     await expect(depthDialog).toBeHidden();

@@ -51,8 +51,9 @@ export const FEATURE_FLAGS = Object.freeze({
   // Save to library card is open, and the database held through a morning.
   // 2026-12-02 (owner: finished Nightly pieces go stable once tested):
   // one-look (gold look), view-strip, page-comments-one and marker-tap-card
-  // moved to rollout; their /flags rows were turned on. share-export-one,
-  // tool-groups-five and suite-match follow once their phone fixes land.
+  // moved to rollout; their /flags rows were turned on.
+  // 2026-12-03: Wave 2 and 2b move to rollout with their /flags rows on.
+  // suite-match follows once its phone fixes land.
   // On surveytool.app since 2026-11-09 (owner: "let's deploy it", with a
   // "Beta" tag under its tool icon).
   'smart-fill': Object.freeze({
@@ -169,10 +170,10 @@ export const FEATURE_FLAGS = Object.freeze({
     label: 'Export PDF choices: annotated, flattened or plain, and which pages',
     stage: 'rollout',
   }),
-  // Owner 2026-11-12: back to Nightly only.
   'grid-settings': Object.freeze({
     label: 'Page grid spacing: fine, normal, wide or custom (paper or drawing units)',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'spline-polyline': Object.freeze({
     label: 'Curved polyline: bend smoothly through the clicked corners',
@@ -244,9 +245,9 @@ export const FEATURE_FLAGS = Object.freeze({
   'view-strip': Object.freeze({ label: 'Right rail: Page fit slides out the View drawer with Fit, Pages, Scroll and the view buttons (Paper, Thin PDF lines, Page grid and more)', stage: 'rollout', defaultOn: true }),
   // Owner 2026-11-26: regroup the top tool bar as Drawboard PDF does (Draw,
   // Shapes, Text, Measure, Insert) instead of a 19-button Text row.
-  'tool-groups-five': Object.freeze({ label: 'Top bar: five tool groups as in Drawboard (Draw, Shapes, Text, Measure, Insert); Measure and Insert get their own rows', stage: 'beta' }),
+  'tool-groups-five': Object.freeze({ label: 'Top bar: five tool groups as in Drawboard (Draw, Shapes, Text, Measure, Insert); Measure and Insert get their own rows', stage: 'rollout', defaultOn: true }),
   'page-comments-one': Object.freeze({ label: 'Comments: one way to comment on a page. The Comments panel\'s + places a Page comment pin, and pin threads in the panel say what they are and open their card', stage: 'rollout', defaultOn: true }),
-  'share-export-one': Object.freeze({ label: 'Top bar: Share and Export are one Share button; its menu shares first, then every export', stage: 'beta' }),
+  'share-export-one': Object.freeze({ label: 'Top bar: Share and Export are one Share button; its menu shares first, then every export', stage: 'rollout', defaultOn: true }),
   'paper-overlays': Object.freeze({ label: 'Viewer: Paper button (rail) lays notebook, graph, isometric, hex or music paper over every page; this sitting only', stage: 'rollout' }),
   // Drawboard Projects parity spec SS-31 / MS-30 (2026-11-10): a subject on
   // any mark, shown in the Markups list and written as the PDF's /Subj.
@@ -418,11 +419,13 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'lazy-accepted-shadow': Object.freeze({
     label: 'Open: keep the second copy of the marks only in the background worker until something needs it here',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'open-visible-first': Object.freeze({
     label: 'Open: build the marks of the page on screen first, the pages around it after it has drawn',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'back-button': Object.freeze({
     label: 'Back (browser or Android) closes the open sheet, then the document, instead of leaving Survey',
@@ -654,7 +657,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'image-camera': Object.freeze({
     label: 'Camera on Image: take a photo with the camera and drop it on the page',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'ruler-tool': Object.freeze({
     label: 'Ruler: a straight edge you move and turn on the page; pen lines drawn along it come out straight',
@@ -691,35 +695,42 @@ export const FEATURE_FLAGS = Object.freeze({
   // Drawboard's Horizontal for every view (KAL-716): pairs and Grid columns run left to right.
   'page-direction-all': Object.freeze({
     label: 'Page view: Horizontal for Double, Cover and Grid (pages stack in columns that run left to right)',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'phone-sign': Object.freeze({ label: 'Add signature: Phone tab (scan a QR code, sign on the phone, it lands on the Draw pad)', stage: 'beta' }),
   // Drawboard's More menu (KAL-718): one mark's look put on other marks.
   'copy-format': Object.freeze({
     label: 'Copy format / Paste format in the mark menu: give marks the line, fill, width, style and arrow heads of another',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard's More menu (KAL-720): a copy of the picked marks on other pages.
   'apply-to-pages': Object.freeze({
     label: 'Apply to pages in the mark menu: a copy of the picked marks in the same spot on all pages or the pages typed',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard's Edit Note (KAL-721): a written note on any mark.
   'mark-note': Object.freeze({
     label: 'A note on any mark: Edit note in the mark menu and the properties panel; shown in the Markups list and exported as the PDF comment',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'measure-draw-readout': Object.freeze({
     label: 'Measure: the length and angle beside the pointer while a Length is drawn',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'markup-group-by': Object.freeze({
     label: 'Group the Markups list by kind, page or person',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'flip-marks': Object.freeze({
     label: 'Flip horizontal / vertical in the mark menu: the pick mirrors as one piece, words stay readable',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'group-marks': Object.freeze({
     label: 'Group / Ungroup in the mark menu: a click on any member picks the whole group',
@@ -768,7 +779,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // replaces the survey bar's "Done").
   'survey-mode-tools': Object.freeze({
     label: 'Survey mode: survey tools in the pinned tools bar, and a Survey chip in the tool bar to see and leave Survey mode',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Owner 2026-11-29: Survey and Walkthru belong together. Pen menu sized like
   // Walkthru's with no cut-off words, opacity menus for pen, highlighter and

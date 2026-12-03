@@ -3,7 +3,7 @@
 // scale shows the chip; Set scale opens the scale dialog; once a scale is set
 // the chip goes away. Flag off: no chip.
 import { E2E_ACCOUNTS } from './accounts.mjs';
-import { expect, signIn, test } from './helpers.mjs';
+import { expect, pickMeasureTool, signIn, test } from './helpers.mjs';
 import { seedSheet } from './seedSheet.mjs';
 
 async function openSheet(page, flagOn) {
@@ -21,9 +21,7 @@ async function openSheet(page, flagOn) {
 }
 
 async function armLength(page) {
-  await page.getByRole('button', { name: 'Shapes', exact: true }).click();
-  await page.locator('[data-measure-tool="menu"]').click();
-  await page.locator('[data-measure-tool="length"]').click();
+  await pickMeasureTool(page, 'length');
 }
 
 test('measuring with no scale shows the chip; Set scale clears it', async ({ page }) => {
@@ -53,7 +51,7 @@ test('flag off: no chip', async ({ page }) => {
   const sheet = await openSheet(page, false);
   try {
     await armLength(page);
-    await expect(page.locator('.measure-scale-bar, [data-measure-tool="menu"]').first()).toBeVisible();
+    await expect(page.locator('.measure-scale-bar, [data-measure-tool="length"][aria-pressed="true"]').first()).toBeVisible();
     await expect(page.locator('[data-measure-no-scale]')).toHaveCount(0);
   } finally {
     await sheet.remove();

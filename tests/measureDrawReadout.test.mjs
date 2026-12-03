@@ -29,8 +29,9 @@ test('readout: length in the page scale and the angle, beside the pointer, kept 
   assert.equal(drawReadout({ x: 1, y: 1 }, { x: 1, y: 1 }, null), null);
 });
 
-test('wiring: Nightly flag, drawn in the page layer for a Length only', () => {
-  assert.equal(FEATURE_FLAGS['measure-draw-readout']?.stage, 'beta');
+test('wiring: rollout flag, drawn in the page layer for a Length only', () => {
+  assert.equal(FEATURE_FLAGS['measure-draw-readout']?.stage, 'rollout');
+  assert.equal(FEATURE_FLAGS['measure-draw-readout']?.defaultOn, true);
   const layer = readFileSync(new URL('../src/components/SVGAnnotationLayer.jsx', import.meta.url), 'utf8');
   assert.match(layer, /measureDrawReadoutOn && measureMode === 'length' && shapeCreation && shapeCreation\.tool === 'line'/);
   assert.match(layer, /data-measure-draw-readout/);

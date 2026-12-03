@@ -6,7 +6,7 @@ import { PDFDocument, StandardFonts } from 'pdf-lib';
 import * as Y from 'yjs';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, pickMeasureTool, signIn, test } from './helpers.mjs';
 
 async function threePagePdf() {
   const pdf = await PDFDocument.create();
@@ -56,9 +56,7 @@ test('a scale set on all pages is saved with the document; scale bar and perimet
     const box = await surface.boundingBox();
 
     // Set 1/4" = 1' on all three pages.
-    await page.getByRole('button', { name: 'Shapes', exact: true }).click();
-    await page.locator('[data-measure-tool="menu"]').click();
-    await page.getByText('Page scale…').click();
+    await pickMeasureTool(page, 'scale');
     const dialog = page.getByRole('dialog', { name: 'Set page scale' });
     await dialog.locator('[data-measure-preset-option="1/4"]').click();
     await dialog.locator('[data-measure-apply-to-option="all"]').click();
@@ -71,8 +69,7 @@ test('a scale set on all pages is saved with the document; scale bar and perimet
 
     // Perimeter: the scale bar shows while the tool is armed, and a square
     // reads its outline in feet.
-    await page.locator('[data-measure-tool="menu"]').click();
-    await page.locator('[data-measure-tool="perimeter"]').click();
+    await pickMeasureTool(page, 'perimeter');
     await expect(page.locator('.measure-scale-bar').first()).toBeVisible();
     const pts = [[200, 200], [380, 200], [380, 290], [200, 290]];
     for (const [x, y] of pts) await page.mouse.click(box.x + x, box.y + y);
@@ -87,9 +84,7 @@ test('a scale set on all pages is saved with the document; scale bar and perimet
     await expect(page.getByText('Scale sheet page 3')).toBeAttached({ timeout: 60_000 });
     await page.getByText('Scale sheet page 3').scrollIntoViewIfNeeded();
     await page.locator('.survey-pdfjs-page-div[data-page-number="3"]').hover();
-    await page.getByRole('button', { name: 'Shapes', exact: true }).click();
-    await page.locator('[data-measure-tool="menu"]').click();
-    await page.getByText('Page scale…').click();
+    await pickMeasureTool(page, 'scale');
     await expect(dialog).toContainText('Page 3');
     await expect(dialog).toContainText('now 1/4" = 1\'');
     await expect(dialog.locator('[data-measure-recent-option="0"]')).toHaveText('1/4" = 1\'');

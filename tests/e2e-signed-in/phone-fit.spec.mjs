@@ -75,12 +75,11 @@ for (const phone of PHONES) {
       await openSampleOnPhone(page);
       expect(await spills(page), 'viewer').toEqual([]);
 
-      // Every shape tool's strip, the widest being line / arrow.
+      // Check the property strip for each shape, Counter and Length.
       await visibleButton(page, 'Shapes').tap();
-      for (const tool of ['Rectangle', 'Polyline', 'Line', 'Arrow', 'Counter', 'Measure']) {
+      for (const tool of ['Rectangle', 'Polyline', 'Line', 'Arrow', 'Counter', 'Length']) {
+        if (tool === 'Counter') await visibleButton(page, 'Measure').tap();
         await page.getByRole('button', { name: tool, exact: true }).filter({ visible: true }).last().tap();
-        // Measure asks which measurement first.
-        if (tool === 'Measure') await page.getByText('Length', { exact: true }).filter({ visible: true }).first().tap();
         await expect.poll(() => stripControls(page)).not.toBeNull();
         const controls = await stripControls(page);
         for (const c of controls) {

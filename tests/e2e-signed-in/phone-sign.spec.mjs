@@ -20,7 +20,7 @@ async function openSheet(page, sheet) {
 }
 
 async function openAddDialog(page) {
-  await page.keyboard.press('t');
+  await page.getByRole('button', { name: 'Insert', exact: true }).click();
   await page.getByRole('button', { name: 'Signature', exact: true }).filter({ visible: true }).first().click();
   await expect(page.locator('[data-signature-card]')).toBeVisible();
   await page.locator('[data-signature-add]').click();

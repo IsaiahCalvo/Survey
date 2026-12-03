@@ -3,7 +3,7 @@
 // start on 1:100 and a new blank document start on A4.
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { seedSheet } from './seedSheet.mjs';
-import { expect, profileChip, signIn, test } from './helpers.mjs';
+import { expect, pickMeasureTool, profileChip, signIn, test } from './helpers.mjs';
 
 async function openAnnotationSettings(page) {
   const tab = page.getByRole('tab', { name: 'Annotations' });
@@ -47,9 +47,7 @@ test('Metric units start the page scale on 1:100 and a new document on A4', asyn
     await page.getByText(sheet.name, { exact: true }).filter({ visible: true }).first().click();
     await page.getByRole('button', { name: 'Open file' }).click();
     await expect(page.getByText('Default units sheet')).toBeVisible({ timeout: 60_000 });
-    await page.getByRole('button', { name: 'Shapes', exact: true }).click();
-    await page.locator('[data-measure-tool="menu"]').click();
-    await page.getByText('Page scale…').click();
+    await pickMeasureTool(page, 'scale');
     const dialog = page.getByRole('dialog', { name: 'Set page scale' });
     await expect(dialog.locator('[data-measure-preset-option="1:100"]')).toHaveAttribute('aria-checked', 'true');
     await expect(dialog.locator('[data-measure-preset-option="1/4"]')).toHaveAttribute('aria-checked', 'false');

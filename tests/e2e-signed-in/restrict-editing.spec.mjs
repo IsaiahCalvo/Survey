@@ -248,7 +248,7 @@ test.describe('Restrict editing, Export PDF in the viewer', () => {
       await expect(page.getByText(label, { exact: true })).toBeVisible({ timeout: 60_000 });
       await expect(page.locator('[data-overlay-page="1"] [data-annotation-id]')).not.toHaveCount(0, { timeout: 30_000 });
 
-      await page.getByRole('button', { name: 'More export options' }).click();
+      await page.getByRole('button', { name: 'Share or export', exact: true }).click();
       await page.getByRole('menuitem', { name: /Export PDF…/ }).click();
       const dialog = page.getByRole('dialog', { name: 'Export PDF' });
       await expect(dialog).toBeVisible();

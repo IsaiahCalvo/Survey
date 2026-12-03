@@ -4,7 +4,7 @@
 // Ctrl+Z puts the reading back in one step, and a reload keeps the label.
 // On a phone the popover fits on screen. Flag off: no Measurement button.
 import { E2E_ACCOUNTS } from './accounts.mjs';
-import { expect, signIn, test } from './helpers.mjs';
+import { expect, pickMeasureTool, signIn, test } from './helpers.mjs';
 import { seedSheet } from './seedSheet.mjs';
 
 const SHOTS = process.env.MEASURE_EDIT_SHOTS || null;
@@ -31,9 +31,7 @@ async function openSheet(page, label, { flagOn = true, tap = false } = {}) {
 }
 
 async function setQuarterScale(page) {
-  await page.getByRole('button', { name: 'Shapes', exact: true }).click();
-  await page.locator('[data-measure-tool="menu"]').click();
-  await page.getByText('Page scale…').click();
+  await pickMeasureTool(page, 'scale');
   const dialog = page.getByRole('dialog', { name: 'Set page scale' });
   await dialog.locator('[data-measure-preset-option="1/4"]').click();
   await dialog.locator('[data-measure-apply]').click();
@@ -42,8 +40,7 @@ async function setQuarterScale(page) {
 
 /** Draw a length from (x1, y) to (x2, y2) on the page. */
 async function drawLength(page, pageDiv, x1, x2, y, y2 = y) {
-  await page.locator('[data-measure-tool="menu"]').filter({ visible: true }).first().click();
-  await page.locator('[data-measure-tool="length"]').click();
+  await pickMeasureTool(page, 'length');
   const box = await pageDiv.boundingBox();
   await page.mouse.move(box.x + x1, box.y + y);
   await page.mouse.down();
@@ -139,8 +136,7 @@ test('Measurement on a volume: depth in the page unit changes the reading', asyn
   const { sheet, pageDiv } = await openSheet(page, 'Measure edit depth');
   try {
     await setQuarterScale(page);
-    await page.locator('[data-measure-tool="menu"]').click();
-    await page.locator('[data-measure-tool="volume"]').click();
+    await pickMeasureTool(page, 'volume');
     const depthDialog = page.getByRole('dialog', { name: 'Volume depth' });
     await depthDialog.locator('[data-measure-depth]').fill('8');
     await depthDialog.locator('[data-measure-depth-apply]').click();

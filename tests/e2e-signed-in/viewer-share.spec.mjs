@@ -6,17 +6,19 @@ import { seedSheet } from './seedSheet.mjs';
 import { expect, signIn, test } from './helpers.mjs';
 
 for (const on of [true, false]) {
-  test(`viewer top bar ${on ? 'has' : 'has no'} Share`, async ({ page }) => {
+  test(`viewer Share menu ${on ? 'offers sharing' : 'offers export only'}`, async ({ page }) => {
     test.setTimeout(120_000);
-    if (on) await page.addInitScript(() => localStorage.setItem('survey.flag.viewer-share', '1'));
+    await page.addInitScript((enabled) => localStorage.setItem('survey.flag.viewer-share', enabled ? '1' : '0'), on);
     const sheet = await seedSheet('Viewer share');
     try {
       await signIn(page, E2E_ACCOUNTS.owner);
       await page.getByText(sheet.name, { exact: true }).filter({ visible: true }).first().click();
       await page.getByRole('button', { name: 'Open file' }).click();
       await expect(page.getByText('Viewer share sheet').filter({ visible: true })).toBeVisible({ timeout: 60_000 });
-      const share = page.locator('[data-viewer-share]').filter({ visible: true });
+      await page.getByRole('button', { name: 'Share or export', exact: true }).click();
+      const share = page.getByRole('menuitem', { name: 'Share…', exact: true });
       if (!on) {
+        await expect(page.getByRole('menuitem', { name: 'Export annotated PDF', exact: true })).toBeVisible();
         await expect(share).toHaveCount(0);
         return;
       }
@@ -60,6 +62,7 @@ test.describe('phone', () => {
       for (let i = 1; i < kids.length; i += 1) expect(kids[i][0], JSON.stringify(kids)).toBeGreaterThanOrEqual(kids[i - 1][1] - 0.5);
       expect(kids.at(-1)[1]).toBeLessThanOrEqual(hb.x + hb.width + 0.5);
       await share.tap();
+      await page.getByRole('menuitem', { name: 'Share…', exact: true }).tap();
       const dialog = page.getByRole('dialog').filter({ visible: true }).first();
       await expect(dialog).toBeVisible({ timeout: 10_000 });
       await page.waitForTimeout(400);

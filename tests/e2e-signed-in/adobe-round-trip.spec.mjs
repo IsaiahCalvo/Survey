@@ -135,11 +135,10 @@ test('Acrobat colour change and delete come back with "Upload as new version"', 
     await page.waitForTimeout(2_000);
 
     // Export: readable in Acrobat, with Survey's fingerprint on each mark.
-    if (phone) await page.getByRole('button', { name: 'More document options' }).click();
-    if (phone) await page.waitForTimeout(500);
+    await page.getByRole('button', { name: 'Share or export', exact: true }).click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Export annotated PDF' }).first().click(),
+      page.getByRole('menuitem', { name: 'Export annotated PDF', exact: true }).click(),
     ]);
     const exported = readFileSync(await download.path());
     const doc = await PDFDocument.load(exported);

@@ -182,7 +182,7 @@ test('page changes follow in the other window at once, upload nothing, and expor
     await expect.poll(() => shapes(a), { timeout: 30_000 }).toEqual(['wide', 'square', 'square']);
 
     // 7. Export builds the PDF from the stored one and the page list.
-    await a.getByRole('button', { name: 'More export options' }).click();
+    await a.getByRole('button', { name: 'Share or export', exact: true }).click();
     await a.getByRole('menuitem', { name: /Export PDF…/ }).click();
     const dialog = a.getByRole('dialog', { name: 'Export PDF' });
     await expect(dialog).toBeVisible();
