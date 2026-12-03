@@ -100,7 +100,8 @@ test('Storage out but the database answers: a kept copy of a replaced file is no
   assert.equal((await open(async () => keptSha.toUpperCase())).size, 300);
   assert.equal((await open(async () => null)).size, 300);
   assert.equal((await open(async () => { throw offlineError(); })).size, 300);
-  // #1997 (tester proof, PR 2004): a copy nobody vouched for opens unverified.
+  // #2023: online, Storage read failed and the version lookup gave no usable
+  // answer: a copy nobody vouched for opens unverified (was: as checked).
   assert.equal(openedFromUnverifiedCopy('doc-1'), true);
   // No answer in time: the copy opens, but marked unverified so the marks
   // open from the device copy as well; the next online read clears it.

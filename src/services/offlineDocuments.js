@@ -442,6 +442,44 @@ export function unverifiedCopySha(documentId) {
 export function forgetUnverifiedCopy(documentId) {
   unverifiedCopies.delete(documentId);
 }
+
+// #1997, close and reopen (Codex, PR 2004): once the server showed another
+// file than the kept copy the offline marks were drawn on, the copy is held.
+// The hold outlives the tab, so a reopen keeps opening that same kept copy
+// and its device marks (nothing is sent) instead of laying the marks on the
+// new file's sheets. It is released only when the server shows the held
+// file again (the reconnect verdict is 'ok').
+const HELD_COPIES_KEY = 'survey.offlineHeldCopies.v1';
+const heldCopiesMemory = new Map();
+function readHeldCopies() {
+  try {
+    const raw = globalThis.localStorage?.getItem(HELD_COPIES_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return new Map([...heldCopiesMemory, ...Object.entries(parsed)]);
+    }
+  } catch { /* blocked storage: memory only */ }
+  return new Map(heldCopiesMemory);
+}
+function writeHeldCopies(map) {
+  heldCopiesMemory.clear();
+  for (const [k, v] of map) heldCopiesMemory.set(k, v);
+  try { globalThis.localStorage?.setItem(HELD_COPIES_KEY, JSON.stringify(Object.fromEntries(map))); } catch { /* memory only */ }
+}
+export function holdOfflineCopy(documentId, sha) {
+  if (!documentId) return;
+  const map = readHeldCopies();
+  map.set(documentId, sha ? String(sha).toLowerCase() : '');
+  writeHeldCopies(map);
+}
+export function heldOfflineCopy(documentId) {
+  return Boolean(documentId) && readHeldCopies().has(documentId);
+}
+export function releaseOfflineCopy(documentId) {
+  const map = readHeldCopies();
+  if (!map.delete(documentId)) return;
+  writeHeldCopies(map);
+}
 async function bytesSha256(bytes) {
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) return null;
@@ -491,6 +529,10 @@ export async function readPdfWithOfflineCopy({
   // that very file; a newer file elsewhere (sheets swapped, a new version)
   // keeps them on the device instead of landing on the wrong sheet.
   if (navigatorRef?.onLine === false) return openCopy(new TypeError('Failed to fetch'), { unverifiedOpen: true });
+  // Held (the server has another file than the one these offline marks were
+  // drawn on): keep opening the kept copy, unverified, so the reconnect check
+  // runs again and the marks never land on the new file's sheets.
+  if (heldOfflineCopy(kept.documentId)) return openCopy(new TypeError('Failed to fetch'), { unverifiedOpen: true });
   let blob;
   try {
     blob = await read();

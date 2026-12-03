@@ -65,7 +65,7 @@ import {
 } from '../services/annotationStoreCompaction.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { showToast } from '../utils/toast';
-import { offlineDocuments, isNetworkFailure, openedFromUnverifiedCopy, unverifiedCopySha, forgetUnverifiedCopy, OFFLINE_COPY_OPENED_EVENT } from '../services/offlineDocuments.js';
+import { offlineDocuments, isNetworkFailure, openedFromUnverifiedCopy, unverifiedCopySha, forgetUnverifiedCopy, holdOfflineCopy, heldOfflineCopy, releaseOfflineCopy, OFFLINE_COPY_OPENED_EVENT } from '../services/offlineDocuments.js';
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
 import { sealCutoverIfCovered } from '../services/legacyCutoverSeal.js';
 import { loadAllNonSurveyMarkerAnnotations } from '../services/annotationCloudSync.js';
@@ -547,6 +547,7 @@ export function useAnnotationDoc({
       if (cancelled) return;
       offlineOpenRef.current = { ...offlineOpenRef.current, documentId, networkFailed: false, reopening: true };
       forgetUnverifiedCopy(documentId);
+      releaseOfflineCopy(documentId);
       setOpenRetryTick((tick) => tick + 1);
     };
     // Ask the server; reconnect only once it answers (and, for an unverified
@@ -561,13 +562,15 @@ export function useAnnotationDoc({
         if (!answer) return scheduleOfflineRetry();
         const verdict = unverifiedCopyVerdict(documentId, answer);
         if (verdict !== 'ok') {
-          // Server marks must not land on a PDF that may be old. Stay on
-          // the device copy and say how to get the latest.
+          // Server marks must not land on a PDF that may be old, and the
+          // offline marks must not land on a newer PDF's sheets, now or after
+          // a reopen (#1997): hold the copy they were drawn on, on this device.
+          holdOfflineCopy(documentId, unverifiedCopySha(documentId));
           if (!copyNoticeShown) {
             copyNoticeShown = true;
             showToast(verdict === 'stale'
-              ? 'A newer version of this document is on the server. Close and reopen it to get it; your marks stay on this device until then.'
-              : 'This offline copy couldn’t be checked against the server. Close and reopen the document to sync; your marks stay on this device until then.', 'warn', { duration: 12_000 });
+              ? 'A newer version of this document is on the server. Your offline marks stay with the version they were drawn on, on this device, so they never land on the wrong sheet.'
+              : 'This offline copy couldn’t be checked against the server. Your offline marks stay with it on this device until the server can check it.', 'warn', { duration: 12_000 });
           }
           return undefined;
         }
@@ -622,7 +625,7 @@ export function useAnnotationDoc({
           await offlineDocuments().load(userId);
           openLocal = offlineDocuments().isPinned(userId, documentId)
             && (globalThis.navigator?.onLine === false || offlineOpenRef.current.networkFailed
-              || openedFromUnverifiedCopy(documentId));
+              || openedFromUnverifiedCopy(documentId) || heldOfflineCopy(documentId));
         } catch { openLocal = false; }
         if (cancelled) return;
       }

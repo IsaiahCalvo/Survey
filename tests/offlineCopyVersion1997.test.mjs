@@ -73,3 +73,42 @@ test('#1997: a fast "no answer" from the version check also opens the copy unver
   assert.equal(openedFromUnverifiedCopy(row.id), true);
   assert.equal(told?.unverified, true);
 });
+
+// Codex recheck (PR 2004): after the server showed another file, a close and
+// reopen must not lay the offline marks on the new file's sheets. The kept
+// copy is held across reopens until the server shows that same file again.
+test('#1997: a held copy keeps opening on reopen, and the new file is not read', async () => {
+  const { IDBFactory } = await import('fake-indexeddb');
+  const { createOfflineDocuments, readPdfWithOfflineCopy, openedFromUnverifiedCopy, holdOfflineCopy, heldOfflineCopy, releaseOfflineCopy } = await import('../src/services/offlineDocuments.js');
+  const row = { id: 'doc-held', name: 'A-301.pdf', file_path: 'user-a/doc-held.pdf', page_count: 2, project_id: null };
+  const bytes = new Uint8Array(300); bytes.set([0x25, 0x50, 0x44, 0x46]); bytes.fill(7, 4);
+  const store = createOfflineDocuments({ indexedDb: new IDBFactory(), timeoutMs: 2000 });
+  await store.pin({ actorId: 'a', row, bytes });
+  holdOfflineCopy(row.id, 'abc');
+  assert.equal(heldOfflineCopy(row.id), true);
+  let readCalls = 0;
+  const open = () => readPdfWithOfflineCopy({
+    store, actorId: 'a', path: row.file_path, refusal: () => false,
+    navigatorRef: { onLine: true },
+    currentSha: async () => 'f'.repeat(64),
+    read: async () => { readCalls += 1; return new Blob([new Uint8Array(10)]); },
+  });
+  const held = await open();
+  assert.equal(held.size, 300, 'the kept copy the marks were drawn on opens');
+  assert.equal(readCalls, 0, 'the new file is not read while the copy is held');
+  assert.equal(openedFromUnverifiedCopy(row.id), true, 'it opens unverified, so the reconnect check runs again');
+  releaseOfflineCopy(row.id);
+  assert.equal(heldOfflineCopy(row.id), false);
+  const fresh = await open();
+  assert.equal(fresh.size, 10);
+  assert.equal(readCalls, 1);
+});
+
+test('#1997: the reconnect holds the copy on a mismatch and releases it only on a match', () => {
+  const src = readFileSync(new URL('../src/hooks/useAnnotationDoc.js', import.meta.url), 'utf8');
+  const notOk = src.slice(src.indexOf("if (verdict !== 'ok') {"), src.indexOf('return reopenOnline();'));
+  assert.match(notOk, /holdOfflineCopy\(documentId, unverifiedCopySha\(documentId\)\)/);
+  const reopen = src.slice(src.indexOf('const reopenOnline = () => {'), src.indexOf('setOpenRetryTick', src.indexOf('const reopenOnline = () => {')));
+  assert.match(reopen, /releaseOfflineCopy\(documentId\)/);
+  assert.match(src, /openedFromUnverifiedCopy\(documentId\) \|\| heldOfflineCopy\(documentId\)/);
+});
