@@ -84,7 +84,8 @@ test('docs include responsive navigation, portable assets and direct app links',
 
 test('Survey tool listings match the shipped browser, workspace and remote registries', () => {
   const document = new JSDOM(read('/docs/agents')).window.document;
-  const listed = new Set([...document.querySelectorAll('#tool-catalog ~ * code')].map((el) => el.textContent));
+  const catalog = document.getElementById('tool-catalog').closest('section');
+  const listed = new Set([...catalog.querySelectorAll('code')].map((el) => el.textContent));
   const browser = buildAgentTools({ supabase: {}, includeAnnotationTools: true });
   const remoteSource = readFileSync(new URL('../supabase/functions/survey-mcp/index.ts', import.meta.url), 'utf8');
   const remote = remoteSource.slice(remoteSource.indexOf('const READ_TOOLS'), remoteSource.indexOf('function encodeChange'));

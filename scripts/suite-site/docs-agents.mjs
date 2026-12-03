@@ -10,7 +10,7 @@ const DEVICE_AUTH = 'https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/agent
 const PLOT_ENTRY = '/absolute/path/to/Plot/bin/plot.mjs';
 
 const SURVEY_BROWSER = [
-  ['survey_whoami', 'Check signed-in status and plan.'],
+  ['survey_whoami', 'Read whether the current user is signed in, their plan and their enabled features.'],
   ['survey_list_projects', 'List accessible Projects.'],
   ['survey_list_documents', 'List accessible documents, optionally by Project.'],
   ['survey_get_document_role', 'Look up access to a document.'],
