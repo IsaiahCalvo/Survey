@@ -32,3 +32,18 @@ export function railFootFlipFrames(from, to) {
   return [start, end];
 }
 
+/**
+ * Never start a flip left of `minLeft` (the window's edge): the sync dot
+ * growing into the pill started 45 px off screen, centre to centre (Codex,
+ * Dec 3). It starts unseen (opacity 0), so only its path changes. Returns the
+ * frames, with the first one's x moved in when it would start off the edge.
+ */
+export function keepFlipStartOnScreen(frames, to, minLeft = 0) {
+  if (!frames || !to) return frames;
+  const m = /^translate\((-?[\d.]+)px, (-?[\d.]+)px\)$/.exec(frames[0]?.transform || '');
+  if (!m) return frames;
+  const dx = Number(m[1]);
+  if (to.left + dx >= minLeft) return frames;
+  const kept = Math.round((minLeft - to.left) * 10) / 10;
+  return [{ ...frames[0], transform: `translate(${kept}px, ${m[2]}px)` }, ...frames.slice(1)];
+}

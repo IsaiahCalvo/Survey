@@ -1,0 +1,36 @@
+/**
+ * KAL-863 desktop sweep (owner: nothing in the app may jump or shove; every
+ * layout change animates). Each test below pins one jump that was measured
+ * frame by frame in a production build at 1024-1920 wide, Nightly flags on.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+// Body of a `const name = useCallback(() => { ... }, [...])` in a source file.
+function callbackBody(source, name) {
+  const start = source.indexOf(`const ${name} = useCallback(`);
+  assert.ok(start >= 0, `${name} found`);
+  const end = source.indexOf('}, [', start);
+  assert.ok(end > start, `${name} ends`);
+  return source.slice(start, end);
+}
+
+test('closing a left panel: the scroll clamp waits for the side room to reach the DOM', () => {
+  // Measured: closing Search at 1440 drew the page 110 px to the RIGHT for one
+  // frame (388 -> 498 -> 314) before it glided left. The scroll handler's
+  // syncSideRoom set the new (smaller) room in the ref, and recomputeWindow's
+  // clamp then cut scrollLeft to that room's max while the content still had
+  // the old room laid out.
+  const src = read('../src/components/PdfjsViewerContainer.jsx');
+  const body = callbackBody(src, 'clampHorizontalScroll');
+  const guard = body.indexOf('if (appliedSideRoomRef.current !== sideRoomRef.current) return;');
+  assert.ok(guard > 0, 'the clamp skips a pending side room change');
+  assert.ok(guard < body.indexOf('el.scrollLeft = nextLeft'), 'before any scroll write');
+  // The room's own layout effect still moves scrollLeft with the room, and
+  // marks the room as applied, so the clamp runs again on the next pass.
+  assert.match(src, /appliedSideRoomRef\.current = sideRoom;\s*const snapshot = sideScrollSnapshotRef\.current;/);
+  assert.match(src, /el\.scrollLeft = compensateScrollLeftForSideRoom\(base, previous\.left, sideRoom\.left\);/);
+});

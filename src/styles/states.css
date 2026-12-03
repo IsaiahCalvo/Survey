@@ -432,6 +432,22 @@ html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar
   transition-duration: 0s;
 }
 
+/* The round History button in the left rail's band (PDFSidebar.jsx) wears an
+   opaque plate the size of the button itself, which covered the button's own
+   hover and press fills. The plate takes them instead. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-look="suite"] .chrome-icon-btn:not(:disabled):hover:not(:active) > .history-round-plate {
+    background-color: var(--hover) !important;
+  }
+}
+html[data-look="suite"] .chrome-icon-btn > .history-round-plate {
+  transition: var(--state-all) !important;
+}
+html[data-look="suite"] .chrome-icon-btn:not(:disabled):active > .history-round-plate {
+  background-color: var(--pressed) !important;
+  transition-duration: 0s !important;
+}
+
 /* WORD BUTTONS PRESS LIKE THE ICONS (owner 2026-10-26: "most buttons have an
    animation when you click down on them. They get bigger and smaller ... The
    A and A for text formatting don't have that, and the eraser for ...

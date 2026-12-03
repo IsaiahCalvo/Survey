@@ -1647,9 +1647,17 @@ export function useMobileSheetMotion(onClose, options = {}) {
     // swap inside the fade restarts it. data-sheet-keyboard says how the
     // keyboard treats the sheet (mobilePdfViewer.css): a browse panel stays put
     // and pads its content ('pad'), a one-height sheet stands on it ('lift').
+    // A closing sheet is on its way out: hidden and inert while it slides,
+    // so the viewer's open-modal key gate (PDFViewer, "Only a closing /
+    // hidden / inert exit copy is ignored") lets shortcuts such as Ctrl/Cmd+=
+    // through at once instead of swallowing them for the whole slide. Not
+    // data-motion-state="closing": motion.css would run the dialog fade and
+    // scale on it, which would fight the slide's own transform.
     sheetProps: {
       ref: sheetRef,
       'data-mobile-sheet': 'true',
+      'aria-hidden': closing ? 'true' : undefined,
+      inert: closing || undefined,
       'data-sheet-keyboard': expandable ? 'pad' : 'lift',
       'data-sheet-swap': enterPhase === 'swap' ? (swapSeq % 2 ? 'a' : 'b') : undefined,
     },
