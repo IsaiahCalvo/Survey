@@ -3437,22 +3437,32 @@ const SurveySpacesRail = ({
                             {/* Phone: an h2 (owner 2026-10-02, UI consistency audit) - the
                                 sheet's first heading under the page's h1, which skipped
                                 from h1 to h3 for screen readers. Its look is the class's. */}
-                            {(mobileMode || copyModeActive) && (
-                            <CategoriesHeadingTag className={mobileMode ? 'mobile-survey-categories-heading' : 'survey-rail__cats-head'}>
-                              {/* Owner 2026-10-01: no "Tap category to place" hint on the
-                                  phone any more - a tap opens the category, and each row
-                                  carries its own "+ Place". */}
+                            {/* KAL-863: on the phone the head line folds shut (grid rows,
+                                --motion-collapse) while a category is open, with the
+                                category's own fold, instead of display: none shoving
+                                the list up 36px in one frame (mobileSurveyPanel.css). */}
+                            {mobileMode ? (
+                              <div className="mobile-survey-categories-fold" {...(mobileAccordionOpen ? { 'aria-hidden': 'true', inert: true } : {})}>
+                                <div className="mobile-survey-categories-fold__inner">
+                                  <CategoriesHeadingTag className="mobile-survey-categories-heading">
+                                    {/* Owner 2026-10-01: no "Tap category to place" hint on the
+                                        phone any more - a tap opens the category, and each row
+                                        carries its own "+ Place". */}
+                                    <span>Categories</span>
+                                    {surveyAgentButton && (
+                                      <SectionIconActions phone className="survey-rail__cats-actions">
+                                        {surveyAgentButton}
+                                      </SectionIconActions>
+                                    )}
+                                  </CategoriesHeadingTag>
+                                </div>
+                              </div>
+                            ) : copyModeActive && (
+                            <CategoriesHeadingTag className="survey-rail__cats-head">
                               <span>Categories</span>
-                              {!mobileMode && (
-                                <SectionIconActions className="survey-rail__cats-actions">
-                                  <SectionIconButton action="add" label="Add category" disabled={!canEditSurveyCategories} onClick={openCreateCategoryModal} />
-                                </SectionIconActions>
-                              )}
-                              {mobileMode && surveyAgentButton && (
-                                <SectionIconActions phone className="survey-rail__cats-actions">
-                                  {surveyAgentButton}
-                                </SectionIconActions>
-                              )}
+                              <SectionIconActions className="survey-rail__cats-actions">
+                                <SectionIconButton action="add" label="Add category" disabled={!canEditSurveyCategories} onClick={openCreateCategoryModal} />
+                              </SectionIconActions>
                             </CategoriesHeadingTag>
                             )}
 
