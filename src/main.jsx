@@ -55,7 +55,12 @@ if (typeof window !== 'undefined') {
       });
       return refresh();
     })
-    .catch((err) => console.warn('[flags] not loaded', err));
+    .catch((err) => console.warn('[flags] not loaded', err))
+    // A brand-new browser has no saved flags when the look is put on at the
+    // top of this file, so it is put on again once the server's first answer
+    // is in (wave 1 recheck: one-look was on in the code but not on the page).
+    // The first render waits on this chain (waitForFirstFlags).
+    .then(() => installSuiteLook());
 }
 // Crash reports (Settings -> Crash reports): the full record stays on this device...
 installCrashLog({

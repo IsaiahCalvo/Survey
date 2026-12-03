@@ -47,6 +47,20 @@ body[data-readonly="true"] [data-readonly-disabled="true"] {
   cursor: not-allowed;
 }
 
+/* A Commenter reads as view-only but may leave Page comments (owner
+ * 2026-11-24), so their tool bar stays live and each tool they can't use
+ * (aria-disabled, "View only") dims and goes inert on its own. */
+body[data-readonly="true"] [data-tool-toolbar="true"][data-can-comment="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: auto;
+}
+body[data-readonly="true"] [data-tool-toolbar="true"][data-can-comment="true"] [aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
 /* UX: Cmd+S still works at the keyboard level (ReadOnlyGate.jsx explicitly
  * passes Cmd+S through). Save UI affordances — if any exist at button level
  * — need to remain interactive too. Class escape hatch: any element that

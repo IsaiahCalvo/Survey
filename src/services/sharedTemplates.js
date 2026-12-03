@@ -300,18 +300,31 @@ export function documentMembers({ me, documentOwnerId = null, documentRows = [],
   return [...members.values()];
 }
 
+/** template_collaborators.status for a row whose drawings no longer give it (#2000). */
+export const DOCUMENT_REMOVED_STATUS = 'document_removed';
+
 /**
  * The rows to add and the roles to change so every member has each template
  * with the role their document role gives. `existing` are the
  * template_collaborators rows already there. A role is raised to match, and
  * lowered from editor to viewer only for a row that did not come from a
  * template invite (`invitedKeys`: "templateId|userId" of accepted invites).
+ *
+ * #2000: a row the database switched off because its person left every
+ * drawing that uses the template ('document_removed') comes back on
+ * (`reactivations`) when that person is a member again. An active row for
+ * someone who is no longer a member of this drawing is listed in `removals`;
+ * the caller hands those to the database (resync_template_grants), which
+ * alone can see whether another drawing still gives them the template.
  */
 export function planTemplateGrants({ templateRowIds = [], templateOwners = new Map(), members = [], existing = [], grantedBy = null, invitedKeys = new Set() } = {}) {
   const inserts = [];
   const upgrades = [];
   const downgrades = [];
+  const reactivations = [];
+  const removals = [];
   const byKey = new Map((existing || []).map((row) => [`${row.template_id}|${row.user_id}`, row]));
+  const memberIds = new Set((members || []).map((member) => member?.userId).filter(Boolean));
   for (const templateId of templateRowIds) {
     const ownerId = templateOwners.get?.(templateId) ?? null;
     for (const member of members) {
@@ -328,8 +341,10 @@ export function planTemplateGrants({ templateRowIds = [], templateOwners = new M
           status: 'active',
           invited_by: grantedBy,
         });
+      } else if (row.status === DOCUMENT_REMOVED_STATUS) {
+        reactivations.push({ id: row.id, template_id: templateId, user_id: member.userId, role });
       } else if ((row.status ?? 'active') !== 'active') {
-        // switched off: leave it
+        // switched off by hand: leave it
       } else if (roleRank(role) > roleRank(row.role)) {
         upgrades.push({ id: row.id, template_id: templateId, user_id: member.userId, role });
       } else if (role === 'viewer' && String(row.role || '').toLowerCase() === 'editor'
@@ -338,7 +353,17 @@ export function planTemplateGrants({ templateRowIds = [], templateOwners = new M
       }
     }
   }
-  return { inserts, upgrades, downgrades };
+  const templateIds = new Set(templateRowIds);
+  for (const row of existing || []) {
+    if (!row?.user_id || !templateIds.has(row.template_id)) continue;
+    if ((row.status ?? 'active') !== 'active') continue;
+    if (row.user_id === (templateOwners.get?.(row.template_id) ?? null)) continue;
+    if (!['viewer', 'editor'].includes(String(row.role || '').toLowerCase())) continue;
+    if (memberIds.has(row.user_id) || row.user_id === grantedBy) continue;
+    if (invitedKeys.has(`${row.template_id}|${row.user_id}`)) continue;
+    removals.push({ id: row.id, template_id: row.template_id, user_id: row.user_id });
+  }
+  return { inserts, upgrades, downgrades, reactivations, removals };
 }
 
 const inFlight = new Map();
@@ -347,7 +372,7 @@ const inFlight = new Map();
  * Give every member of `documentId` the templates in `templateRowIds` that I
  * own, with the role their document role gives. Safe to call often: it reads
  * first and writes only what is missing or different.
- * Returns { granted, upgraded, downgraded, skipped } (skipped: a reason).
+ * Returns { granted, upgraded, downgraded, removed, skipped } (skipped: a reason).
  */
 export function grantDocumentTemplates(args) {
   const key = `${args?.documentId}|${[...(args?.templateRowIds || [])].sort().join(',')}`;
@@ -404,7 +429,6 @@ async function runGrant({ client, documentId, userId, ownerName = null, template
   // table simply refuses and the grant below still covers everyone who is a
   // member now.
   await linkDocumentTemplates({ client, documentId, userId, templateRowIds: mineIds });
-  if (members.length === 0) return { granted: 0, upgraded: 0, skipped: 'not shared' };
 
   const { data: existing, error: existingError } = await client
     .from('template_collaborators').select('id, template_id, user_id, role, status').in('template_id', mineIds);
@@ -430,6 +454,18 @@ async function runGrant({ client, documentId, userId, ownerName = null, template
     plan = invitesError ? { ...plan, downgrades: [] } : planTemplateGrants({ ...planArgs, invitedKeys });
   }
 
+  // #2000: someone with one of my templates is no longer on this drawing.
+  // The database lowers or switches off what no drawing backs any more
+  // (it also does so on its own when a member is removed); it keeps template
+  // invites and any other drawing that still gives them the template.
+  let removed = 0;
+  if (plan.removals.length && typeof client.rpc === 'function') {
+    const removalTemplateIds = [...new Set(plan.removals.map((row) => row.template_id))].sort();
+    const { data: resynced, error: resyncError } = await client.rpc('resync_template_grants', { p_template_ids: removalTemplateIds });
+    if (!resyncError) removed = Number(resynced) || 0;
+  }
+  if (members.length === 0) return { granted: 0, upgraded: 0, removed, skipped: 'not shared' };
+
   let granted = 0;
   let upgraded = 0;
   let downgraded = 0;
@@ -446,6 +482,11 @@ async function runGrant({ client, documentId, userId, ownerName = null, template
     const { error } = await client.from('template_collaborators').update({ role: down.role }).eq('id', down.id);
     if (!error) downgraded += 1;
   }
+  // A member again after the database switched their row off (#2000).
+  for (const back of plan.reactivations) {
+    const { error } = await client.from('template_collaborators').update({ role: back.role, status: 'active' }).eq('id', back.id);
+    if (!error) granted += 1;
+  }
 
   // The people I share with see my name on the template (initials + colour).
   if (ownerName) {
@@ -455,7 +496,7 @@ async function runGrant({ client, documentId, userId, ownerName = null, template
       await client.from('templates').update({ config: { ...config, ownerName } }).eq('id', row.id).eq('user_id', userId);
     }
   }
-  return { granted, upgraded, downgraded, skipped: null };
+  return { granted, upgraded, downgraded, removed, skipped: null };
 }
 
 /**
