@@ -43,9 +43,7 @@ test('desktop: every mark and Survey Marker, clicked with a mouse and a pen unde
     // mode (panel closed: the marks).
     for (const mode of ['survey mode', 'regular mode']) {
       if (mode === 'regular mode') {
-        // The Survey button brings the survey bar back; its Done leaves Survey.
-        await button(page, 'Survey').click();
-        await button(page, 'Leave Survey').click();
+        await button(page, 'Exit Survey mode').click();
         await page.waitForTimeout(800);
       }
       await page.keyboard.press('v');

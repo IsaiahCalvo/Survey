@@ -22,7 +22,7 @@ async function openSheet(page, sheet) {
 }
 
 const openCard = async (page) => {
-  await page.keyboard.press('t');
+  await page.getByRole('button', { name: 'Insert', exact: true }).click();
   await page.getByRole('button', { name: 'Signature', exact: true }).filter({ visible: true }).first().click();
   await expect(page.locator('[data-signature-card]')).toBeVisible();
 };
@@ -114,6 +114,7 @@ test.describe('desktop', () => {
       await openSheet(page, sheet);
       await page.keyboard.press('t');
       await expect(page.getByRole('button', { name: 'Callout', exact: true }).filter({ visible: true }).first()).toBeVisible();
+      await page.getByRole('button', { name: 'Insert', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Signature', exact: true })).toHaveCount(0);
     } finally {
       await sheet.remove();
@@ -125,7 +126,7 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
   test.describe(`signature tool, ${layout.name}`, () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-    test('the Text group has Signature; type one, a tap on it signs mid-page', async ({ page }) => {
+    test('the Insert group has Signature; type one, a tap on it signs mid-page', async ({ page }) => {
       test.setTimeout(150_000);
       await page.addInitScript((native) => {
         localStorage.setItem('survey.flag.signature-tool', '1');
@@ -143,7 +144,7 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
         await page.waitForTimeout(1200);
         const before = (await markIds(page)).length;
 
-        await page.getByRole('button', { name: 'Text', exact: true }).filter({ visible: true }).first().tap();
+        await page.getByRole('button', { name: 'Insert', exact: true }).filter({ visible: true }).first().tap();
         await page.getByRole('button', { name: 'Signature', exact: true }).filter({ visible: true }).last().tap();
         await expect(page.locator('[data-signature-card]')).toBeVisible();
         await page.locator('[data-signature-add]').tap();

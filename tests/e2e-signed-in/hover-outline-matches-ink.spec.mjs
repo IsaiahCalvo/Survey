@@ -15,7 +15,7 @@
 import { PNG } from 'pngjs';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { seedSheet } from './seedSheet.mjs';
-import { expect, signIn, test } from './helpers.mjs';
+import { expect, pickMeasureTool, signIn, test } from './helpers.mjs';
 
 const LAYOUTS = [
   { name: 'desktop', viewport: { width: 1400, height: 900 } },
@@ -275,9 +275,7 @@ for (const layout of LAYOUTS) {
         },
         {
           kind: 'length', key: null, wide: true, draw: async (at) => {
-            await toolButton(page, 'Shapes').click();
-            await page.locator('[data-measure-tool="menu"]').filter({ visible: true }).first().click();
-            await page.locator('[data-measure-tool="length"]').filter({ visible: true }).first().click();
+            await pickMeasureTool(page, 'length');
             await drag(page, [at(0.15, 0.6), at(0.85, 0.6)]);
           },
           // On its line, not its label.

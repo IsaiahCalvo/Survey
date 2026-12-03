@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, pickMeasureTool, signIn, test } from './helpers.mjs';
 
 async function twoPagePdf() {
   const pdf = await PDFDocument.create();
@@ -64,6 +64,13 @@ test('the Markups list shows, opens, follows and saves the marks', async ({ page
     await expect(rows.first()).toContainText('You');
     await expect(rows.first()).toContainText('p. 1');
 
+    const groupBy = panel.getByRole('button', { name: 'Group by', exact: true });
+    await groupBy.click();
+    await page.getByRole('listbox', { name: 'Group by' }).getByRole('option', { name: 'Page', exact: true }).click();
+    await expect(panel.getByRole('button', { name: /Page 1\s*2/ })).toBeVisible();
+    await expect(panel.getByRole('button', { name: /Rectangles\s*2/ })).toHaveCount(0);
+    await expect(rows).toHaveCount(2);
+
     // Words narrow the list; "p2" finds nothing on this sheet.
     await panel.getByRole('searchbox', { name: 'Search annotations' }).fill('p2');
     await expect(rows).toHaveCount(0);
@@ -89,10 +96,10 @@ test('the Markups list shows, opens, follows and saves the marks', async ({ page
     expect(download.suggestedFilename()).toMatch(/_markups\.csv$/);
     const text = await (await download.createReadStream()).toArray().then((parts) => Buffer.concat(parts).toString('utf8'));
     const lines = text.trim().split(/\r\n/);
-    expect(lines[0]).toBe('Page,Kind,Text,Colour,Author,Created,Quantity,Unit,Layer');
+    expect(lines[0]).toBe('Page,Kind,Text,Note,Colour,Author,Created,Quantity,Unit,Layer');
     expect(lines).toHaveLength(2);
     // A saved list goes to other people, so it names the author, never "You".
-    expect(lines[1]).toMatch(/^1,Rectangle,,("[^"]*"|[^,]*),(?!You,)[^,]+,/);
+    expect(lines[1]).toMatch(/^1,Rectangle,,,("[^"]*"|[^,]*),(?!You,)[^,]+,/);
   } finally {
     await admin.from('documents').delete().eq('id', id);
     await admin.storage.from('documents').remove([`${user.id}/${id}.pdf`]);
@@ -152,15 +159,12 @@ test('the Markups list totals measurements, shows only them, and saves their qua
     await signIn(page, E2E_ACCOUNTS.owner);
     const box = await openOnePage(page, name);
     // 1/4" = 1', then a perimeter and a rectangle.
-    await page.getByRole('button', { name: 'Shapes', exact: true }).click();
-    await page.locator('[data-measure-tool="menu"]').click();
-    await page.getByText('Page scale…').click();
+    await pickMeasureTool(page, 'scale');
     const dialog = page.getByRole('dialog', { name: 'Set page scale' });
     await dialog.locator('[data-measure-preset-option="1/4"]').click();
     await dialog.locator('[data-measure-apply]').click();
     await expect(dialog).toBeHidden();
-    await page.locator('[data-measure-tool="menu"]').click();
-    await page.locator('[data-measure-tool="perimeter"]').click();
+    await pickMeasureTool(page, 'perimeter');
     const pts = [[200, 200], [380, 200], [380, 290], [200, 290]];
     for (const [x, y] of pts) await page.mouse.click(box.x + x, box.y + y);
     await page.mouse.click(box.x + pts[0][0], box.y + pts[0][1]);

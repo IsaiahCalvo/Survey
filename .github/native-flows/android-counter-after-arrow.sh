@@ -19,6 +19,7 @@ pick Shapes
 pick Arrow
 adb shell input stylus swipe $((X - 120)) $((Y + 200)) $((X + 60)) $((Y + 40)) 300
 sleep 1
+pick Measure
 pick Counter
 adb shell input stylus tap $((X - 100)) $((Y - 200))
 sleep 2
@@ -27,10 +28,9 @@ size=$(ev "(() => { const g = [...document.querySelectorAll('g[data-annotation-i
 echo "counter size after arrow: ${size}px"
 [ "$size" != "none" ] && [ "$size" -ge 12 ] || { echo "::error::Counter after Arrow is not a full marker (${size}px)"; exit 1; }
 echo "Counter check passed."
-# #1055: revision cloud in the Shapes row, and the Measure menu. The Shapes
-# strip may still be open from the Counter pick, and tapping Shapes again
-# closes it, so open it only if Cloud is not showing.
-( pick Cloud ) || { pick Shapes; pick Cloud; }
+# #1055: revision cloud in Shapes and the separate Measure strip.
+pick Shapes
+pick Cloud
 adb shell input stylus swipe $((X - 150)) $((Y + 300)) $((X + 100)) $((Y + 450)) 300
 sleep 2
 clouds=$(ev "document.querySelectorAll('g[data-annotation-index]').length")
@@ -38,7 +38,7 @@ echo "annotations after cloud: $clouds"
 adb exec-out screencap -p > "$OUT/09-revision-cloud.png"
 pick Measure
 sleep 1
-adb exec-out screencap -p > "$OUT/10-measure-menu.png"
+adb exec-out screencap -p > "$OUT/10-measure-strip.png"
 echo "Cloud and Measure check passed."
 # #1087: a Length measure shows a readable label right after drawing.
 pick Length

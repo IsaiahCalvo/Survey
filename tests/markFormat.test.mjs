@@ -143,8 +143,9 @@ test('callouts: copy from one, paste one style patch onto another', () => {
   assert.equal(markFormatCalloutPatch(null, format), null);
 });
 
-test('wiring: Nightly flag, menu rows on the mark, callout and group menus', () => {
-  assert.equal(FEATURE_FLAGS['copy-format']?.stage, 'beta');
+test('wiring: rollout flag, menu rows on the mark, callout and group menus', () => {
+  assert.equal(FEATURE_FLAGS['copy-format']?.stage, 'rollout');
+  assert.equal(FEATURE_FLAGS['copy-format']?.defaultOn, true);
   const menu = readFileSync(new URL('../src/hooks/useAnnotationContextMenu.jsx', import.meta.url), 'utf8');
   assert.match(menu, /item\('Copy format', 'copyFormat'/);
   assert.match(menu, /item\('Paste format', 'pasteFormat'.*Boolean\(markFormat\)\)/);

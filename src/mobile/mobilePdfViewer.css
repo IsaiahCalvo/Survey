@@ -4327,9 +4327,11 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 }
 
 @media (max-width: 340px) {
-  /* 320px phones: the line / arrow strip measured 328px of controls and the
-     live text strip put its alignment button past the right edge. Tighter
-     divider air and a narrower font pill bring both inside the screen. */
+  /* Keep the Length settings inside a 320px screen by closing the gaps
+     between controls. Keep the same control sizes and touch targets. */
+  .mobile-pdf-properties { --mobile-strip-gap: 2px; }
+  /* The line / arrow strip and the live text alignment button also need
+     tighter divider space and a narrower font pill on these screens. */
   :root {
     --mobile-strip-divider-inset: 2px;
     --mobile-strip-font-w: 82px;

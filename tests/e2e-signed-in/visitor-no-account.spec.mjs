@@ -61,8 +61,9 @@ test.describe('desktop', () => {
     await expect.poll(() => pageCount(page)).toBe(7);
 
     // Export: the PDF that leaves has the seven pages and the mark.
+    await page.getByRole('button', { name: 'Share or export', exact: true }).click();
     const download = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Export annotated PDF' }).click();
+    await page.getByRole('menuitem', { name: 'Export annotated PDF', exact: true }).click();
     const exported = await PDFDocument.load(fs.readFileSync(await (await download).path()));
     expect(exported.getPageCount()).toBe(7);
     expect(exported.getPage(0).node.Annots()?.size() ?? 0).toBe(1);

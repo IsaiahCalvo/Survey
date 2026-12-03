@@ -282,7 +282,7 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
   test.describe(`page pins, ${layout.name}`, () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-    test('Pin in the Text group, a tap, Task from the composer, saved', async ({ page }) => {
+    test('Pin in the Insert group, a tap, Task from the composer, saved', async ({ page }) => {
       test.setTimeout(150_000);
       await flagOn(page, true);
       if (layout.native) {
@@ -293,7 +293,7 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
       const sheet = await seedSheet(`Pins ${layout.native ? 'app' : 'web'}`);
       try {
         const { surface, pins } = await openSheet(page, sheet, { tap: true });
-        await page.getByRole('button', { name: 'Text', exact: true }).filter({ visible: true }).first().tap();
+        await page.getByRole('button', { name: 'Insert', exact: true }).filter({ visible: true }).first().tap();
         await page.getByRole('button', { name: 'Page comment', exact: true }).filter({ visible: true }).last().tap();
         await page.waitForTimeout(300);
         const box = await surface.boundingBox();
