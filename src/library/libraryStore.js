@@ -36,9 +36,12 @@ const FLUSH_LEASE_MS = 15_000;
 const FLUSH_RENEW_MS = 5_000;
 // A request another tab still has open can change the saved name even after
 // its lease ran out (a throttled tab stops renewing). Each sending tab leaves
-// an in-flight note; others stay "Syncing" while one is fresh. Past this age a
-// note counts as gone (a closed or crashed tab never clears it).
-const INFLIGHT_MAX_MS = 60_000;
+// an in-flight note and beats on it while the request is open; others stay
+// "Syncing" while the beat is alive, however long the request takes. A note
+// counts as gone only when its tab stops beating (closed or crashed): Chrome
+// runs a hidden tab's timers about once a minute, so the window is wider.
+const INFLIGHT_BEAT_MS = 5_000;
+const INFLIGHT_STALE_MS = 180_000;
 const FLUSH_WAIT_MS = 25;
 
 const MISSING_TABLE_CODES = new Set(['42P01', 'PGRST205', 'PGRST204']);
@@ -100,6 +103,39 @@ export function classifyLibraryError(error) {
   return 'other';
 }
 
+// One tab at a time runs `decide` for a repair. Web Locks give one tab the
+// turn and free it if that tab dies. Without them (older webviews), a claim
+// note is written, then read back after a short wait: a tab whose claim was
+// overwritten, or that finds another tab's live claim, steps aside.
+const REPAIR_CLAIM_MS = 10_000;
+export async function takeRepairTurn(name, decide, { locks = null, storage = null, tabId, waitMs = FLUSH_WAIT_MS * 2 } = {}) {
+  if (locks && typeof locks.request === 'function') {
+    try {
+      return await locks.request(name, { mode: 'exclusive' }, async () => decide());
+    } catch { /* lock manager refused: fall through to the claim note */ }
+  }
+  if (!storage) return decide();
+  const token = defaultMintId();
+  try {
+    const held = JSON.parse(storage.getItem(name) || 'null');
+    if (held && held.tabId !== tabId && Number(held.until) > Date.now()) return false;
+    storage.setItem(name, JSON.stringify({ tabId, token, until: Date.now() + REPAIR_CLAIM_MS }));
+  } catch {
+    return decide();
+  }
+  await new Promise((resolve) => { setTimeout(resolve, waitMs); });
+  try {
+    const mine = JSON.parse(storage.getItem(name) || 'null');
+    if (!mine || mine.token !== token) return false;
+    return await decide();
+  } finally {
+    try {
+      const mine = JSON.parse(storage.getItem(name) || 'null');
+      if (mine?.token === token) storage.removeItem(name);
+    } catch { /* leave it to expire */ }
+  }
+}
+
 export function createLibraryStore({
   client,
   userId,
@@ -107,6 +143,8 @@ export function createLibraryStore({
   mintId = defaultMintId,
   now = () => new Date().toISOString(),
   loadCompany = null,
+  locks = (typeof navigator !== 'undefined' ? navigator.locks : null) || null,
+  inflightBeatMs = INFLIGHT_BEAT_MS,
 } = {}) {
   const key = `${STORAGE_PREFIX}${userId || 'signed-out'}`;
   const opPrefix = `${key}${OP_KEY_INFIX}`;
@@ -189,13 +227,31 @@ export function createLibraryStore({
 
   // Codex, PR 2005 recheck 2: B said "Synced" while A's stale rename was
   // still in flight and could still land.
+  // Codex, PR 2005 recheck 3: a note that expired by age let B say "Synced"
+  // while A's slow request could still land. The note now lives as long as
+  // A's tab beats on it.
   const inflightPrefix = `${lockKey}:inflight:`;
-  const markRequestInFlight = (opId) => {
+  let inflightBeat = null;
+  const writeInFlightNote = (opId) => {
     try {
-      storage?.setItem(inflightPrefix + tabId, JSON.stringify({ opId, until: Date.now() + INFLIGHT_MAX_MS }));
+      storage?.setItem(inflightPrefix + tabId, JSON.stringify({ opId, beat: Date.now() }));
     } catch { /* storage full or blocked: other tabs fall back to the lease */ }
   };
-  const clearRequestInFlight = () => removeStorageKey(inflightPrefix + tabId);
+  const clearRequestInFlight = () => {
+    if (inflightBeat) clearInterval(inflightBeat);
+    inflightBeat = null;
+    removeStorageKey(inflightPrefix + tabId);
+  };
+  const markRequestInFlight = (opId) => {
+    if (inflightBeat) clearInterval(inflightBeat);
+    writeInFlightNote(opId);
+    inflightBeat = setInterval(() => writeInFlightNote(opId), inflightBeatMs);
+    inflightBeat.unref?.();
+  };
+  // A closing tab drops its note at once, so others need not wait it out.
+  if (typeof globalThis.addEventListener === 'function') {
+    globalThis.addEventListener('pagehide', () => { if (inflightBeat) clearRequestInFlight(); });
+  }
   const anotherTabRequestInFlight = () => {
     if (!storage || typeof storage.length !== 'number' || typeof storage.key !== 'function') return false;
     try {
@@ -204,7 +260,7 @@ export function createLibraryStore({
         if (typeof storageKey !== 'string' || !storageKey.startsWith(inflightPrefix)) continue;
         if (storageKey === inflightPrefix + tabId) continue;
         const note = JSON.parse(storage.getItem(storageKey) || 'null');
-        if (note && Number(note.until) > Date.now()) return true;
+        if (note && Date.now() - Number(note.beat) < INFLIGHT_STALE_MS) return true;
       }
     } catch { /* unreadable: treat as none */ }
     return false;
@@ -697,17 +753,24 @@ export function createLibraryStore({
     const current = await readServerName(op.id);
     if (current.error || current.name == null) return false;
     if (normalizeEntryName(current.name) !== normalizeEntryName(op.name)) return false;
-    syncFromStorage({ silent: true });
-    if (state.outbox.some((item) => item.id === op.id && (item.op === 'rename' || item.op === 'remove'))) return false;
-    enqueueOps([{
-      op: 'rename',
-      id: op.id,
-      name: authoritativeName,
-      at: latestRow.updated_at || now(),
-      from: [current.name, op.name],
-    }], { startFlush: false });
-    return true;
+    // Codex, PR 2005 recheck 3: the check and the queueing were a separate
+    // read then write, so two tabs could both queue the repair. One tab at a
+    // time decides, and a tab that finds a repair already queued sends none.
+    return withRepairTurn(op.id, () => {
+      syncFromStorage({ silent: true });
+      if (state.outbox.some((item) => item.id === op.id && (item.op === 'rename' || item.op === 'remove'))) return false;
+      enqueueOps([{
+        op: 'rename',
+        id: op.id,
+        name: authoritativeName,
+        at: latestRow.updated_at || now(),
+        from: [current.name, op.name],
+      }], { startFlush: false });
+      return true;
+    });
   };
+
+  const withRepairTurn = (entryId, decide) => takeRepairTurn(`${lockKey}:repair:${entryId}`, decide, { locks, storage, tabId });
 
   /** Send the queue to the server, one change at a time, in order, coordinated across tabs. */
   function flush() {

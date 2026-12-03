@@ -6,7 +6,7 @@
 // does with `.in('name', from)`.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createLibraryStore, libraryStatusLine } from '../src/library/libraryStore.js';
+import { createLibraryStore, libraryStatusLine, takeRepairTurn } from '../src/library/libraryStore.js';
 import { newLibraryEntry, rowFromEntry } from '../src/library/libraryModel.js';
 
 const userId = 'survey-2005-recheck';
@@ -203,4 +203,95 @@ test('#2005 recheck: with browser storage blocked, an add and a rename send once
   assert.equal(server.name, 'Cameras - L1');
   assert.equal(store.getState().outbox.length, 0);
   assert.equal(libraryStatusLine(store.getState()), 'Synced');
+});
+
+// Codex recheck 3 of PR #2005 at d8493901 (survey-2005-codex-recheck3.md):
+// 1. The in-flight note expired by age, so B said "Synced" while A's request,
+//    open for over a minute, could still land. It now lives while A beats.
+// 2. The repair was a read then a write, so two tabs could both queue it.
+
+test('#2005 recheck 3: a request open for many minutes keeps the other tab pending while its tab beats', async () => {
+  const server = fakeServer();
+  const storage = sharedStorage();
+  const a = createLibraryStore({ client: server.client, userId, storage, inflightBeatMs: 5 });
+  const b = createLibraryStore({ client: server.client, userId, storage });
+  await a.refresh();
+  await b.refresh();
+
+  const slow = server.holdNext();
+  assert.equal(a.rename(id, 'First edit').ok, true);
+  const lock = JSON.parse(storage.getItem(`${key}:flushLock`));
+  const realNow = Date.now;
+  // Ten minutes on: far past any fixed age, but A's tab is still alive.
+  Date.now = () => lock.expiresAt + 10 * 60_000;
+  try {
+    // A's tab beats on its note in that time (here every 5 ms).
+    await new Promise((r) => { setTimeout(r, 30); });
+    assert.equal(b.rename(id, 'Last edit').ok, true);
+    const bDone = b.flush();
+    await until(() => server.name === 'Last edit');
+    await new Promise((r) => { setTimeout(r, 60); });
+    assert.notEqual(libraryStatusLine(b.getState()), 'Synced', 'B stays pending while A still beats on its open request');
+
+    slow.resolve();
+    await a.flush();
+    await bDone;
+    for (const store of [a, b]) {
+      store.syncFromStorage();
+      assert.equal(nameIn(store), 'Last edit');
+      assert.equal(libraryStatusLine(store.getState()), 'Synced');
+    }
+    assert.equal([...Array(storage.length).keys()].map((i) => storage.key(i)).some((k) => k.includes(':inflight:')), false, 'no in-flight note is left');
+  } finally {
+    Date.now = realNow;
+    slow.resolve();
+  }
+});
+
+test('#2005 recheck 3: a note left by a tab that stopped beating does not hold the others', async () => {
+  const server = fakeServer({ name: 'Cameras' });
+  const storage = sharedStorage();
+  storage.setItem(`${key}:flushLock:inflight:closed-tab`, JSON.stringify({ opId: 'gone', beat: Date.now() - 10 * 60_000 }));
+  const store = createLibraryStore({ client: server.client, userId, storage });
+  await store.refresh();
+  assert.equal(store.rename(id, 'Cameras - L1').ok, true);
+  await store.flush();
+  assert.equal(server.name, 'Cameras - L1');
+  assert.equal(libraryStatusLine(store.getState()), 'Synced');
+});
+
+function racingTabs(options) {
+  const queue = [];
+  const decideFor = (tab) => () => {
+    if (queue.length) return false;
+    queue.push(tab);
+    return true;
+  };
+  return Promise.all(['A', 'B'].map((tab) => takeRepairTurn('repair:cat', decideFor(tab), { ...options, tabId: tab })))
+    .then((results) => ({ queue, results }));
+}
+
+test('#2005 recheck 3: two tabs reaching a repair at once queue it once (Web Locks)', async () => {
+  let chain = Promise.resolve();
+  const requested = [];
+  const locks = {
+    request: (name, _opts, fn) => {
+      requested.push(name);
+      const run = chain.then(fn);
+      chain = run.catch(() => {});
+      return run;
+    },
+  };
+  const { queue, results } = await racingTabs({ locks });
+  assert.deepEqual(requested, ['repair:cat', 'repair:cat']);
+  assert.equal(queue.length, 1, 'one repair queued');
+  assert.deepEqual(results.filter(Boolean).length, 1);
+});
+
+test('#2005 recheck 3: two tabs reaching a repair at once queue it once (no Web Locks)', async () => {
+  const storage = sharedStorage();
+  const { queue, results } = await racingTabs({ storage, waitMs: 5 });
+  assert.equal(queue.length, 1, 'one repair queued');
+  assert.equal(results.filter(Boolean).length, 1);
+  assert.equal(storage.getItem('repair:cat'), null, 'the claim is cleared after');
 });
