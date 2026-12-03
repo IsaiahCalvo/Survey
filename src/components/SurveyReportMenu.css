@@ -25,7 +25,7 @@
   cursor: pointer;
 }
 
-.survey-report__menu.is-phone > button { padding: 10px 12px; font-size: 15px; }
+.survey-report__menu.is-phone > button { padding: 10px 12px; font-size: var(--font-size-xl); }
 .survey-report > button[aria-haspopup="menu"]:not(:disabled),
 .survey-report__menu > button {
   transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
