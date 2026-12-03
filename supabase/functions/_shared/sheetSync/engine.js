@@ -486,6 +486,18 @@ const displayOf = (value) => {
   const t = isCellError(value) ? value.error : cellText(value);
   return t.length > 200 ? `${t.slice(0, 200)}…` : t;
 };
+// A short fingerprint of a cell's whole text. A card shows only the first
+// 200 characters, so a change past them must still read as a new value
+// (Codex, PR 2018: a long note's changed tail passed as the reviewed one).
+export const textSig = (value) => {
+  const t = isCellError(value) ? value.error : cellText(value);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < t.length; i += 1) {
+    h ^= t.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return `${t.length.toString(36)}.${h.toString(36)}`;
+};
 
 /**
  * Plan one sync round.
@@ -659,7 +671,8 @@ export async function planSheetRound({
       return shown != null && !isCellError(raw) ? shown : raw;
     };
     // Cells hidden under a merged area (all but its top-left), when the host says.
-    const merges = Array.isArray(sheet.merges) ? sheet.merges : [];
+    const hasMerges = Array.isArray(sheet.merges);
+    const merges = hasMerges ? sheet.merges : [];
     const coveredByMerge = (r, c) => merges.some((m) => r >= m.r0 && r < m.r1 && c >= m.c0 && c < m.c1 && (r !== m.r0 || c !== m.c0));
     const remembered = next.headers[scope.scopeId] || {};
     // The heading row sorted into the list: nothing else is read or written
@@ -1609,6 +1622,9 @@ export async function planSheetRound({
       nextBaseline[id] = { scopeId: scope.scopeId, fields: fieldPrintsOf(rec) };
       // The row gets its Row ID, and the app's own cells (dates, tidied values).
       plan.verify.push({ sheetId: sheet.sheetId, title: sheet.title, row: r, col: rowIdCol, token });
+      if (!recreate && itemCol != null) {
+        plan.verify.push({ sheetId: sheet.sheetId, title: sheet.title, row: r, col: itemCol, expect: row[itemCol] ?? null });
+      }
       if (!recreate) writeCell(r, 'rowId', await tokenFor(id, scope.scopeId), row[rowIdCol]);
       seenMarkers.add(id);
       for (const column of scope.columns) {
@@ -1698,6 +1714,10 @@ export async function planSheetRound({
       // two Notes cells wiped the lower note in the app): the same, from the
       // first round, without waiting for a write to bounce off it.
       const stuckKeys = new Set();
+      // Cells that were stuck under a merge and are now confirmed unmerged by
+      // the merge map: their leftover blank is not a sheet clear, so Survey
+      // writes its saved value back into the now-writable cell (#2016).
+      const unstuckKeys = new Set();
       // `waitCells`: blanks the file itself does not show yet (round.js
       // readMerges: Excel's saved file can trail what Graph reads by a minute
       // or two), so whether they were cleared or merged away is not known:
@@ -1713,14 +1733,22 @@ export async function planSheetRound({
         }
         if (col != null && coveredByMerge(r, col)) next.stuck[flag] = true;
         if (!next.stuck[flag]) continue;
-        if (colOfKey.has(key) && isBlankCell(row[colOfKey.get(key)])) stuckKeys.add(key);
-        else delete next.stuck[flag];
+        if (colOfKey.has(key) && isBlankCell(row[colOfKey.get(key)])) {
+          if (hasMerges && col != null && !coveredByMerge(r, col)) {
+            delete next.stuck[flag];
+            unstuckKeys.add(key);
+          } else {
+            stuckKeys.add(key);
+          }
+        } else {
+          delete next.stuck[flag];
+        }
       }
       for (const key of keys) {
         const column = scope.columns.find((c) => c.key === key);
         const errored = colOfKey.has(key) && isCellError(row[colOfKey.get(key)]);
         if (errored) errorKeys.add(key);
-        if (stuckKeys.has(key)) {
+        if (stuckKeys.has(key) || unstuckKeys.has(key)) {
           setFp(sheetSide, key, base ? getFp(base, key) : getFp(appFps, key));
           continue;
         }
@@ -1749,7 +1777,7 @@ export async function planSheetRound({
       if (base) {
         for (const key of keys) {
           const column = scope.columns.find((c) => c.key === key);
-          if (stuckKeys.has(key) || errorKeys.has(key) || addedKeys.has(key) || !columnIsEditable(column) || !colOfKey.has(key)) continue;
+          if (stuckKeys.has(key) || unstuckKeys.has(key) || errorKeys.has(key) || addedKeys.has(key) || !columnIsEditable(column) || !colOfKey.has(key)) continue;
           if (!isBlankCell(row[colOfKey.get(key)]) || isBlankCell(cellValueFor(scope, key, appRec))) continue;
           if (getFp(appFps, key) !== getFp(base, key) || getFp(sheetSide, key) === getFp(base, key)) continue;
           // A blank Item cell is never a rename to nothing: the app's name
@@ -1910,12 +1938,31 @@ export async function planSheetRound({
         if (appSide && sheetSideChanged && appFps[k] !== sheetSide[k]) conflictFields.push(k);
       }
       const appChangedSet = new Set(appChangedFields);
-      const choice = next.choices[markerId];
+      const rawChoice = next.choices[markerId];
+      const choiceSide = typeof rawChoice === 'string' ? rawChoice : rawChoice?.side;
+      // Bind a conflict choice to the exact field keys and values shown on the
+      // card so an unseen or changed conflict stays open for review (#2013).
+      const chosenFields = Array.isArray(rawChoice?.fields)
+        ? rawChoice.fields
+        : (Array.isArray(state.conflicts?.[markerId]?.fields) ? state.conflicts[markerId].fields : null);
       const conflicts = new Set(conflictFields.filter((k) => keys.includes(k)));
       const fromSheet = new Set(excelChangedFields.filter((k) => keys.includes(k) && !conflicts.has(k)));
-      if (choice === 'sheet') conflicts.forEach((k) => fromSheet.add(k));
-      if (choice === 'app' || choice === 'sheet') conflicts.clear();
-      if (choice) delete next.choices[markerId]; // a 'putBack' is done once the row is here
+      if (choiceSide === 'app' || choiceSide === 'sheet') {
+        const reviewed = new Map((chosenFields || []).filter((f) => f && typeof f.key === 'string').map((f) => [f.key, f]));
+        for (const k of [...conflicts]) {
+          const shown = reviewed.get(k);
+          if (!shown) continue;
+          const appShown = displayOf(getField(appRec, k));
+          const sheetShown = displayOf(row[colOfKey.get(k)]);
+          if ('app' in shown && shown.app !== appShown) continue;
+          if ('sheet' in shown && shown.sheet !== sheetShown) continue;
+          if ('appSig' in shown && shown.appSig !== textSig(getField(appRec, k))) continue;
+          if ('sheetSig' in shown && shown.sheetSig !== textSig(row[colOfKey.get(k)])) continue;
+          if (choiceSide === 'sheet') fromSheet.add(k);
+          conflicts.delete(k);
+        }
+      }
+      if (rawChoice) delete next.choices[markerId]; // a 'putBack' is done once the row is here
 
       const updated = JSON.parse(JSON.stringify(marker));
       const bad = new Set();
@@ -2004,6 +2051,8 @@ export async function planSheetRound({
             header: scope.columns.find((c) => c.key === key)?.header || key,
             app: displayOf(getField(appRec, key)),
             sheet: displayOf(row[colOfKey.get(key)]),
+            appSig: textSig(getField(appRec, key)),
+            sheetSig: textSig(row[colOfKey.get(key)]),
           })),
           at: next.conflicts[markerId]?.at || nowIso,
         };
