@@ -1546,6 +1546,99 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
 }
 
 export function MobileToolProperties({ api, onOpenSurveyList }) {
+  const topOverlayRef = useViewerTopOverlayRef();
+  const survey = api?.showSurveyPanel && !api.regionEditing ? api.surveyToolbar : null;
+  const showSurveyPlacement = Boolean(survey
+    && ['survey-marker', 'pan', 'select'].includes(api.activeTool)
+    && (!api.contextTool || api.contextTool === api.activeTool));
+
+  return (
+    <div className="mobile-pdf-properties-stack" ref={survey ? topOverlayRef : null}>
+      <MobileStripPresence api={api}>
+        {survey && <MobileSurveyProperties survey={survey} onOpenSurveyList={onOpenSurveyList} />}
+      </MobileStripPresence>
+      <MobileStripPresence api={api}>
+        <MobileActiveToolProperties api={api} showSurveyPlacement={showSurveyPlacement} />
+      </MobileStripPresence>
+    </div>
+  );
+}
+
+function MobileSurveyProperties({ survey, onOpenSurveyList }) {
+  const topOverlayRef = useViewerTopOverlayRef();
+  return (
+    <div className="mobile-pdf-properties mobile-pdf-properties--survey" data-mobile-tool-properties="true" role="toolbar" aria-label="Survey placement" ref={topOverlayRef}>
+      {/* App-styled dropdown (OWNER DECISION 3) replaces the OS module roller. */}
+      {/* Owner 2026-09-30 (survey bar design, decided after a design review):
+            [ Module v ]   (centred)
+          - The pill is exactly as wide as its LONGEST module name
+            (fitOptions: every name sits invisibly in one grid cell), so
+            switching module never moves anything; it shrinks and
+            ellipsises only when the row runs out of room.
+          - (The "Reuse" switch is gone, owner 2026-10-26: the category
+            always stays picked, the first one by default.)
+          Owner 2026-10-07 (survey bar round, after a debate - the floating
+          Survey chip under the top bar is gone): the strip names the mode
+          itself and is the way out, the desktop bar's twin:
+            [glyph template v]  [ Module v ]   Done
+          The template is a menu (switch template); it is the one item
+          that gives way when the strip runs out of room (ellipsis). "Done"
+          leaves Survey with an Undo toast; 44px finger target. */}
+      {/* From 15 templates (lead decision 2026-10-13, long lists) the menu
+          is the phone's list sheet - "Find a template" and the 3 most
+          recently used on top - like the desktop template menu; the trigger
+          looks the same. */}
+      {onOpenSurveyList && (survey.templates || []).length >= SURVEY_LIST_SEARCH_FROM ? (
+        <div className="mobile-styled-select mobile-pdf-properties__survey-template">
+          <button
+            type="button"
+            className="mobile-styled-select__trigger"
+            aria-haspopup="dialog"
+            aria-label={`Survey template: ${survey.templateName || 'Survey'}`}
+            data-survey-template-menu="sheet"
+            onClick={() => onOpenSurveyList('templates')}
+          >
+            <span className="mobile-styled-select__preview" aria-hidden="true"><Icon name="survey" size={14} color="var(--accent)" /></span>
+            <span>{survey.templateName || 'Survey'}</span>
+            <Icon name="chevronDown" size={9} color="currentColor" />
+          </button>
+        </div>
+      ) : (
+        <MobileStyledSelect
+          className="mobile-pdf-properties__survey-template"
+          ariaLabel="Survey template"
+          leading={<Icon name="survey" size={14} color="var(--accent)" />}
+          value={survey.templateId || ''}
+          placeholder={survey.templateName || 'Survey'}
+          options={(survey.templates || []).map((template) => ({ value: template.id, label: template.name }))}
+          onChange={(value) => survey.onSelectTemplate?.(value)}
+        />
+      )}
+      <MobileStyledSelect
+        className="mobile-pdf-properties__survey-module"
+        ariaLabel="Survey module"
+        fitOptions
+        disabled={!survey.modules?.length}
+        placeholder="No modules"
+        value={survey.selectedModuleId || ''}
+        options={(survey.modules || []).map((module) => ({ value: module.id, label: module.name || 'Untitled Module' }))}
+        onChange={(value) => survey.onSelectModule?.(value)}
+      />
+      {/* A rule keeps the module and "Done" from reading as one phrase. */}
+      <span aria-hidden="true" className="mobile-pdf-properties__divider mobile-pdf-properties__done-rule" />
+      <button
+        type="button"
+        className="mobile-pdf-properties__done"
+        aria-label="Leave Survey"
+        onClick={() => survey.onExit?.()}
+      >
+        Done
+      </button>
+    </div>
+  );
+}
+
+function MobileActiveToolProperties({ api, showSurveyPlacement }) {
   const tip = useTooltip();
   const polylineCurve = usePolylineCurve();
   // 2026-07-12 (Phase E, demo parity): which colour control has the shared
@@ -1636,84 +1729,7 @@ export function MobileToolProperties({ api, onOpenSurveyList }) {
     );
   }
 
-  if (
-    api.showSurveyPanel
-    && api.surveyToolbar
-    && ['survey-marker', 'pan', 'select'].includes(api.activeTool)
-    && (!api.contextTool || api.contextTool === api.activeTool)
-  ) {
-    const survey = api.surveyToolbar;
-    return (
-      <div className="mobile-pdf-properties mobile-pdf-properties--survey" data-mobile-tool-properties="true" role="toolbar" aria-label="Survey placement" ref={topOverlayRef}>
-        {/* App-styled dropdown (OWNER DECISION 3) replaces the OS module roller. */}
-        {/* Owner 2026-09-30 (survey bar design, decided after a design review):
-              [ Module v ]   (centred)
-            - The pill is exactly as wide as its LONGEST module name
-              (fitOptions: every name sits invisibly in one grid cell), so
-              switching module never moves anything; it shrinks and
-              ellipsises only when the row runs out of room.
-            - (The "Reuse" switch is gone, owner 2026-10-26: the category
-              always stays picked, the first one by default.)
-            Owner 2026-10-07 (survey bar round, after a debate - the floating
-            Survey chip under the top bar is gone): the strip names the mode
-            itself and is the way out, the desktop bar's twin:
-              [glyph template v]  [ Module v ]   Done
-            The template is a menu (switch template); it is the one item
-            that gives way when the strip runs out of room (ellipsis). "Done"
-            leaves Survey with an Undo toast; 44px finger target. */}
-        {/* From 15 templates (lead decision 2026-10-13, long lists) the menu
-            is the phone's list sheet - "Find a template" and the 3 most
-            recently used on top - like the desktop template menu; the trigger
-            looks the same. */}
-        {onOpenSurveyList && (survey.templates || []).length >= SURVEY_LIST_SEARCH_FROM ? (
-          <div className="mobile-styled-select mobile-pdf-properties__survey-template">
-            <button
-              type="button"
-              className="mobile-styled-select__trigger"
-              aria-haspopup="dialog"
-              aria-label={`Survey template: ${survey.templateName || 'Survey'}`}
-              data-survey-template-menu="sheet"
-              onClick={() => onOpenSurveyList('templates')}
-            >
-              <span className="mobile-styled-select__preview" aria-hidden="true"><Icon name="survey" size={14} color="var(--accent)" /></span>
-              <span>{survey.templateName || 'Survey'}</span>
-              <Icon name="chevronDown" size={9} color="currentColor" />
-            </button>
-          </div>
-        ) : (
-          <MobileStyledSelect
-            className="mobile-pdf-properties__survey-template"
-            ariaLabel="Survey template"
-            leading={<Icon name="survey" size={14} color="var(--accent)" />}
-            value={survey.templateId || ''}
-            placeholder={survey.templateName || 'Survey'}
-            options={(survey.templates || []).map((template) => ({ value: template.id, label: template.name }))}
-            onChange={(value) => survey.onSelectTemplate?.(value)}
-          />
-        )}
-        <MobileStyledSelect
-          className="mobile-pdf-properties__survey-module"
-          ariaLabel="Survey module"
-          fitOptions
-          disabled={!survey.modules?.length}
-          placeholder="No modules"
-          value={survey.selectedModuleId || ''}
-          options={(survey.modules || []).map((module) => ({ value: module.id, label: module.name || 'Untitled Module' }))}
-          onChange={(value) => survey.onSelectModule?.(value)}
-        />
-        {/* A rule keeps the module and "Done" from reading as one phrase. */}
-        <span aria-hidden="true" className="mobile-pdf-properties__divider mobile-pdf-properties__done-rule" />
-        <button
-          type="button"
-          className="mobile-pdf-properties__done"
-          aria-label="Leave Survey"
-          onClick={() => survey.onExit?.()}
-        >
-          Done
-        </button>
-      </div>
-    );
-  }
+  if (showSurveyPlacement) return null;
 
   if (api.richTextEditor) {
     const editor = api.richTextEditor;
@@ -3886,12 +3902,10 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
         closeKey={auxCloseRequestKey}
         onClose={() => setSurveyListKind(null)}
       />
-      <MobileStripPresence api={bottomToolbarApi}>
-        <MobileToolProperties
-          api={bottomToolbarApi}
-          onOpenSurveyList={(kind) => { setPresenceOpen(false); setMoreOpen(false); setSurveyListKind(kind); }}
-        />
-      </MobileStripPresence>
+      <MobileToolProperties
+        api={bottomToolbarApi}
+        onOpenSurveyList={(kind) => { setPresenceOpen(false); setMoreOpen(false); setSurveyListKind(kind); }}
+      />
     </>
   );
 }

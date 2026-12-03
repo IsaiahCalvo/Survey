@@ -1767,6 +1767,30 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   display: contents;
 }
 
+/* An active tool keeps its own strip below Survey. Reserve the full height
+   above the rail and register the stack so the PDF can scroll clear of both. */
+html:has(.mobile-pdf-properties-stack > .mobile-pdf-properties-host > .mobile-pdf-properties--survey):has(.mobile-pdf-properties-stack > .mobile-pdf-properties-host > [data-mobile-tool-properties]:not(.mobile-pdf-properties--survey)) {
+  --mobile-survey-extra-band: var(--mobile-strip-band-h);
+}
+
+html:has(.mobile-pdf-properties-stack > .mobile-pdf-properties-host > .mobile-pdf-properties--survey) .mobile-pdf-tools {
+  padding-top: calc(7px + var(--mobile-strip-band-h) + var(--mobile-survey-extra-band, 0px));
+}
+
+.mobile-pdf-properties-stack {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: calc(44px + var(--mobile-survey-extra-band, 0px));
+  z-index: 5760;
+  pointer-events: none;
+}
+
+.mobile-pdf-properties-stack:has(> .mobile-pdf-properties-host > .mobile-pdf-properties--survey) .mobile-pdf-properties:not(.mobile-pdf-properties--survey) {
+  top: var(--mobile-strip-band-h);
+}
+
 .mobile-pdf-properties[data-strip-ghost],
 .mobile-pdf-properties[data-strip-ghost] * {
   pointer-events: none !important;
@@ -4868,7 +4892,7 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 }
 
 html:has([data-mobile-tool-properties]) .mobile-pdf-header__space {
-  translate: 0 var(--mobile-strip-band-h, 36px);
+  translate: 0 calc(var(--mobile-strip-band-h, 36px) + var(--mobile-survey-extra-band, 0px));
 }
 
 .mobile-pdf-header__space .active-space-chip {

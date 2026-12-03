@@ -23260,18 +23260,19 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const [textReviewRemoveEnabled] = useState(() => isFeatureOn('text-review-remove'));
   const textDragToolsOn = textHighlightToolEnabled || textMarkupToolsEnabled || textReviewRemoveEnabled;
   const [insertImageEnabled] = useState(() => isFeatureOn('insert-image'));
+  const libraryPlacementEnabled = markLibraryEnabled || stampToolEnabled || insertImageEnabled || imageCameraEnabled || signatureToolEnabled;
   // Markups list (Nightly 'markup-list'): every mark in one rail panel.
   const [markupListEnabled] = useState(() => isFeatureOn('markup-list'));
   const [libraryDraft, setLibraryDraft] = useState(null);
-  // Round 4: while a stamp, signature or library item is armed, the page's
+  // While an item is armed for placement, the page's
   // own tool steps aside for Select. A tap on the iPad then places the item
   // instead of opening a text box, and the placed item's handles can be grabbed.
   useEffect(() => {
-    if (isActive === false || !(markLibraryEnabled || stampToolEnabled || insertImageEnabled || signatureToolEnabled)) return undefined;
+    if (isActive === false || !libraryPlacementEnabled) return undefined;
     const sync = () => { if (getArmedLibraryItem()) setActiveTool((tool) => (tool === 'select' ? tool : 'select')); };
     sync();
     return subscribeLibraryPlacement(sync);
-  }, [isActive, markLibraryEnabled, stampToolEnabled, insertImageEnabled, signatureToolEnabled]);
+  }, [isActive, libraryPlacementEnabled]);
   useEffect(() => {
     if (!markLibraryEnabled || isActive === false) return;
     markLibraryStore.setContext({ userId: user?.id || null, projectId: pdfFile?.projectId || null });
@@ -28328,7 +28329,6 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       return;
     }
     if (group === 'insert') {
-      setToolRowHold(null);
       setActiveCategoryDropdown('insert');
       // A Commenter can only leave Page comments: nothing else is armed.
       const shown = canRestoreFromHistory ? [
@@ -28338,9 +28338,21 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         snapshotToolEnabled && 'snapshot',
       ].filter(Boolean) : [pinsDocOn && 'pin'].filter(Boolean);
       const tool = shown.includes(lastInsertTool) ? lastInsertTool : shown[0];
+      if (!tool && canRestoreFromHistory && (
+        imageCameraEnabled || insertImageEnabled || audioNoteEnabled || equationToolEnabled || signatureToolEnabled || stampToolEnabled
+      )) {
+        setMeasureMode(null);
+        setActiveTool('pan');
+        setToolRowHold('insert');
+        return;
+      }
+      setToolRowHold(null);
       if (tool) setActiveTool(tool);
     }
-  }, [lastMeasureKind, lastInsertTool, noteToolEnabled, pinsDocOn, linkToolOn, snapshotToolEnabled, suiteMatchOn, canRestoreFromHistory]);
+  }, [
+    lastMeasureKind, lastInsertTool, noteToolEnabled, pinsDocOn, linkToolOn, snapshotToolEnabled, suiteMatchOn, canRestoreFromHistory,
+    imageCameraEnabled, insertImageEnabled, audioNoteEnabled, equationToolEnabled, signatureToolEnabled, stampToolEnabled,
+  ]);
 
   // Nightly 'page-comments-one': the Comments panel's + arms the Page comment
   // tool here (a Comment pin), so a page comment always has a spot, as in
@@ -37789,6 +37801,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         const filteredObjects = pageAnnotations.objects.filter(obj => {
           // Only check rect objects with highlight-like fill colors
           if (obj.type !== 'rect') return true;
+          // Plain shapes can have translucent fills and belong to a module too.
+          if (obj.annotationId == null && obj.needsEntity !== true) return true;
           if (!obj.fill || typeof obj.fill !== 'string') return true;
           if (!obj.fill.includes('rgba')) return true;
           // UX: never treat PDF-imported annotations (e.g. Square / Cloud
@@ -40189,8 +40203,7 @@ ${pageBlocks}
           onClose={() => setPageTemplatePicker(null)}
         />
       )}
-      {/* Nightly 'stamp-tool' and 'signature-tool' place their items the same way. */}
-      {(markLibraryEnabled || stampToolEnabled || insertImageEnabled || signatureToolEnabled) && (
+      {libraryPlacementEnabled && (
         <MarkLibraryPlacementLayer active={isActive !== false} rootRef={pdfjsWrapperRef} place={placeLibraryItemAt} />
       )}
       {markLibraryEnabled && (
