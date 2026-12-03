@@ -44,11 +44,37 @@ async function expectPageDrawn(page) {
   await expect(pageDiv.locator('[data-svg-annotation-layer="1"]').first()).toBeAttached();
 }
 
-async function upload(page, name, buffer) {
-  const [chooser] = await Promise.all([
-    page.waitForEvent('filechooser'),
-    page.getByRole('button', { name: 'Upload', exact: true }).filter({ visible: true }).first().click(),
-  ]);
+async function upload(page, name, buffer, phone = false) {
+  if (!phone) {
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.getByRole('button', { name: 'Upload', exact: true }).filter({ visible: true }).first().click(),
+    ]);
+    await chooser.setFiles({ name, mimeType: 'application/pdf', buffer });
+    return;
+  }
+  // Phone (#2046): the Documents header shows New, with Upload PDF first in
+  // its sheet, when the person can create or open from Drive; otherwise a
+  // bare Upload. The header can switch while it loads, so the click takes
+  // whichever is there at that moment, then follows what opened.
+  const header = page.locator('.documents-mobile-search-actions').filter({ visible: true }).first();
+  const entry = header.getByRole('button', { name: 'Upload', exact: true })
+    .or(header.locator('[data-home-new="phone"]'))
+    .filter({ visible: true })
+    .first();
+  await expect(entry).toBeVisible({ timeout: 60_000 });
+  const sheetRow = page.locator('[data-home-new-sheet]').getByRole('menuitem', { name: 'Upload PDF', exact: true });
+  const chooserWait = page.waitForEvent('filechooser');
+  // Handled now so a failed click never leaves it unhandled; the awaits
+  // below still see its result.
+  chooserWait.catch(() => {});
+  await entry.click();
+  // A sheet that never shows resolves 'none' (not a failure): the direct
+  // Upload path then waits on the chooser alone, as on main.
+  const sheetWait = sheetRow.waitFor({ state: 'visible', timeout: 60_000 }).then(() => 'sheet', () => 'none');
+  const opened = await Promise.race([chooserWait.then(() => 'chooser'), sheetWait]);
+  if (opened === 'sheet') await sheetRow.click();
+  const chooser = await chooserWait;
   await chooser.setFiles({ name, mimeType: 'application/pdf', buffer });
 }
 
@@ -84,7 +110,7 @@ test('Acrobat colour change and delete come back with "Upload as new version"', 
       try { localStorage.setItem('survey.flag.outside-edits', '1'); } catch { /* */ }
     });
     await signIn(page, E2E_ACCOUNTS.owner);
-    await upload(page, name, await sourcePdf(`Round trip ${size}`));
+    await upload(page, name, await sourcePdf(`Round trip ${size}`), phone);
     await expectPageDrawn(page);
     await page.waitForTimeout(1_500);
 
@@ -145,7 +171,7 @@ test('Acrobat colour change and delete come back with "Upload as new version"', 
 
     // Back as a new version of the same file.
     await page.getByRole('button', { name: phone ? 'Back to documents' : `Close ${name}` }).first().click();
-    await upload(page, name, edited);
+    await upload(page, name, edited, phone);
     await page.getByRole('dialog', { name: 'You already have this file name' })
       .getByRole('button', { name: 'Upload as new version' }).click();
     await openIfClosed(page, name, phone);
