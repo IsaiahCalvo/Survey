@@ -43,6 +43,7 @@ import Icon from './Icons';
 import { useTooltip } from './components/Tooltip';
 import DismissBarrier from './components/DismissBarrier';
 import { canRenameTab } from './tabs/tabStrip.js';
+import { cancelTabFlip, playTabFlip, snapshotTabs } from './tabs/tabStripFlip.js';
 import './TabBar.css';
 import { dragGlide } from './reorder/dragMotion.js';
 import useDropSettle from './reorder/useDropSettle.js';
@@ -145,6 +146,7 @@ function TabItem({
       {...sortableAttributes}
       {...sortableListeners}
       data-pdf-tab-id={!isHome ? tab.id : undefined}
+      data-home-tab={isHome ? '' : undefined}
       data-app-tab=""
       aria-label={tab.name}
       data-tab-active={isActive ? 'true' : undefined}
@@ -682,6 +684,23 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
 
   const menuTab = menu ? pdfTabs.find((tab) => tab.id === menu.tabId) : null;
 
+  // A tab opening or closing (or the Home tab narrowing, or the "N" button
+  // arriving) resizes every tab in one frame; the strip glides there instead
+  // (tabs/tabStripFlip.js). Reordering by drag is not a change here: the
+  // drag glides itself. Where the tabs are drawn is read during the render
+  // that changes them, before React commits it.
+  const tabSetKey = [compactHome ? 'c' : 'w', overflowing ? 'o' : '', ...pdfTabs.map((tab) => tab.id).sort()].join('|');
+  const tabFlipRef = useRef({ key: tabSetKey, before: null });
+  if (tabFlipRef.current.key !== tabSetKey) {
+    tabFlipRef.current = { key: tabSetKey, before: snapshotTabs(scrollerRef.current) };
+  }
+  useLayoutEffect(() => {
+    const { before } = tabFlipRef.current;
+    if (!before) return;
+    tabFlipRef.current.before = null;
+    playTabFlip(scrollerRef.current, before);
+  }, [tabSetKey]);
+
   // The list closes itself once the last document is gone.
   useEffect(() => {
     if (listAnchor && pdfTabs.length === 0) setListAnchor(null);
@@ -690,6 +709,9 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
   return (
     <div
       style={{
+        // The frame a closed tab's exit copy lies in (tabs/tabStripFlip.js),
+        // outside the scroller so it never adds to the scroll width.
+        position: 'relative',
         display: 'flex',
         background: TAB_BAR_BG,
         borderBottom: `1px solid ${TAB_BORDER}`,
@@ -721,8 +743,8 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
           minWidth: 0,
           overflowX: 'auto',
           overflowY: 'hidden',
-          scrollbarWidth: 'thin',
-          scrollbarColor: `${TAB_BORDER} ${TAB_BAR_BG}`
+          // No scroll bar on any system (TabBar.css): it covered the names.
+          scrollbarWidth: 'none',
         }}
       >
         <div
@@ -750,6 +772,8 @@ const TabBar = ({ tabs, activeTabId, onTabClick, onTabClose, onTabReorder, onTab
             collisionDetection={closestCenter}
             modifiers={tabModifiers}
             autoScroll={CALM_STRIP_AUTO_SCROLL}
+            // A tab picked up mid-glide follows the pointer at once.
+            onDragStart={() => cancelTabFlip(scrollerRef.current)}
             onDragEnd={handleTabDragEnd}
           >
             <SortableContext items={pdfTabs.map((tab) => tab.id)} strategy={horizontalListSortingStrategy}>

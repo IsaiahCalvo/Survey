@@ -206,7 +206,10 @@ test('Pin to side panel: pinned implies open, is remembered, and docks into AppS
   assert.equal(store.isPropertiesPanelPinned(), false);
   assert.equal(store.isPropertiesPanelOpen(), true);
   const panel = read('src/components/SelectionPropertiesPanel.jsx');
-  assert.match(panel, /docked \? dockEl : document\.body/);
+  // Docked it goes into the dock host, floating into the body (one presence
+  // each, so the one leaving can play its exit while the other arrives).
+  assert.match(panel, /<MotionPresence open=\{Boolean\(aside && docked\)\}[\s\S]*?dockEl,/);
+  assert.match(panel, /<MotionPresence open=\{Boolean\(aside && !docked\)\}[\s\S]*?document\.body,/);
   assert.match(panel, /export function PropertiesPanelDockHost/);
   assert.match(panel, /'Select'/);
   assert.match(read('src/AppShell.jsx'), /<PropertiesPanelDockHost enabled=\{Boolean\(isViewerVisible && !isMobileViewer\)\} \/>/);

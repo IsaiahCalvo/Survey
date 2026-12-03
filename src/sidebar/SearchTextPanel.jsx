@@ -1962,7 +1962,8 @@ const SearchTextPanel = ({
 
         {/* Status line: one fixed-height row that is always there once you
             start typing, so the count appearing, changing or going away never
-            shoves the list up or down. */}
+            shoves the list up or down. Before the first key press it holds
+            its place hidden (searchTextPanel.css), so the list never hops. */}
         <div
           className="search-text-panel__status"
           aria-live="polite"
@@ -1996,7 +1997,6 @@ const SearchTextPanel = ({
             </button>
           </span>
         </div>
-        {!typedQuery && <div style={{ height: '12px' }} />}
       </div>
 
       {/* Search Results */}

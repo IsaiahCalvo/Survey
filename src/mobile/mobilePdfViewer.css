@@ -401,6 +401,24 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   gap: 0;
 }
 
+/* #1984 (Nightly 'share-export-one'): Share sits at the top bar's right end,
+   as on the desktop (SUITE-RULES "Where things sit"), in its own group; undo
+   and redo move one control plus a 4px gap to its left. Share's hit pad
+   reaches 8px past its right edge only, so it never covers Redo. */
+.mobile-pdf-header__share {
+  position: absolute;
+  right: 7px;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+  z-index: 2;
+}
+.mobile-pdf-header__share .mobile-pdf-header__export { margin-left: 0; }
+.mobile-pdf-header__share .mobile-pdf-header__icon.mobile-pdf-header__export::after { inset-inline: 0 -8px; }
+.mobile-pdf-header[data-share-right='true'] .mobile-pdf-header__history {
+  right: calc(7px + var(--mobile-control-h) + 4px);
+}
+
 .mobile-pdf-header__icon {
   width: var(--mobile-control-h);
   height: var(--mobile-control-h);
@@ -520,9 +538,10 @@ html[data-native-shell="expo"] .mobile-pdf-header {
      sitting above them. 5px before. */
   border-radius: 10px;
   /* The bottom corners round again only after the zoom menu has rolled all
-     the way back up into the pill (see .is-zoom-open below): the 180ms delay
-     is the close's full length, the mirror of the open squaring them at 0. */
-  transition: border-radius 0s linear 180ms;
+     the way back up into the pill (see .is-zoom-open below): the delay is
+     the close's full length (--motion-menu-exit), the mirror of the open
+     squaring them at 0. */
+  transition: border-radius 0s linear var(--motion-menu-exit);
   /* RULED CHANGE 2026-09-22 (owner: "the page pill looks too large"). The
      strip's own face - 600 11px with the strip's tabular numerals and -0.01em -
      in place of the header's 800. Same box, quieter numbers. */
@@ -637,16 +656,17 @@ html[data-native-shell="expo"] .mobile-pdf-header {
    is sized so every row fits (--mobile-page-menu-w), so the menu never needs
    to be wider than it.
 
-   Motion. Open: the menu unrolls DOWN out of the pill (a clip that opens from
-   the top, the pill's own width all the way), while its rows slide 6px down
-   into place and it fades in over the first 80ms - 180ms, ease-out.
+   Motion (suite Motion table, 2026-12-02: a menu opens on --motion-menu,
+   100ms ease out, and closes on --motion-menu-exit, 80ms ease in; it was a
+   180ms clock of its own). Open: the menu unrolls DOWN out of the pill (a
+   clip that opens from the top, the pill's own width all the way), while its
+   rows slide 6px down into place and it fades in.
    Close (owner 2026-10-02: "in reverse it's not [okay]. It needs to be
-   smoother"): the exact mirror. The same properties animate back over the
-   same 180ms on the same curve reversed - cubic-bezier(0.2, 0, 0, 1)
-   reflected through its centre is (1, 0, 0.8, 1) - and the fade runs over
-   the LAST 80ms (100ms delay), so every frame t of the close is frame
-   180 - t of the open. The menu stays visible until the very end
-   (visibility flips at 180ms) and the pill's bottom corners round only then.
+   smoother"): the mirror. The same properties animate back on the curve
+   reversed - --ease-in is --ease-out reflected through its centre - a
+   little faster, as every exit is. The menu stays visible until the very
+   end (visibility flips at the exit's end) and the pill's bottom corners
+   round only then.
    The clip reaches past the sides and bottom when open so the shadow is not
    cut. prefers-reduced-motion: instant, both ways. */
 .mobile-pdf-header__zoom-menu {
@@ -681,9 +701,9 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   visibility: hidden;
   pointer-events: none;
   transition:
-    clip-path 180ms cubic-bezier(1, 0, 0.8, 1),
-    opacity 80ms linear 100ms,
-    visibility 0s linear 180ms;
+    clip-path var(--motion-menu-exit) var(--ease-in),
+    opacity var(--motion-menu-exit) var(--ease-in),
+    visibility 0s linear var(--motion-menu-exit);
 }
 
 .mobile-pdf-header__zoom-menu.is-open {
@@ -692,18 +712,18 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   visibility: visible;
   pointer-events: auto;
   transition:
-    clip-path 180ms cubic-bezier(0.2, 0, 0, 1),
-    opacity 80ms linear,
+    clip-path var(--motion-menu) var(--ease-out),
+    opacity var(--motion-menu) var(--ease-out),
     visibility 0s;
 }
 
 .mobile-pdf-header__zoom-menu > * {
   transform: translateY(-6px);
-  transition: transform 180ms cubic-bezier(1, 0, 0.8, 1);
+  transition: transform var(--motion-menu-exit) var(--ease-in);
 }
 .mobile-pdf-header__zoom-menu.is-open > * {
   transform: none;
-  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1);
+  transition: transform var(--motion-menu) var(--ease-out);
 }
 
 /* With the page grid on, the spacing card (Fine / Normal / Wide, slider,
@@ -722,7 +742,7 @@ html[data-native-shell="expo"] .mobile-pdf-header {
 
 /* While the menu is out, the pill's bottom corners square off so pill and
    menu join edge to edge; they round again only after the menu has rolled
-   back up (the pill's own 180ms delay above matches the close). */
+   back up (the pill's own delay above matches the close). */
 .mobile-pdf-header__page-pill.is-zoom-open {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
@@ -1003,7 +1023,7 @@ html[data-native-shell="expo"] .mobile-pdf-header {
     pointer-events: none;
     background: linear-gradient(to bottom, transparent, var(--surface-2));
     opacity: 0;
-    transition: opacity var(--motion-state, 150ms) cubic-bezier(0.33, 1, 0.68, 1);
+    transition: opacity var(--motion-state) var(--ease-out);
   }
   .mobile-pdf-tools[data-more-below='true']::after {
     opacity: 1;
@@ -1151,9 +1171,9 @@ html[data-native-shell="expo"] .mobile-pdf-header {
 .mobile-pdf-tools__subtools {
   /* UX 2026-09-16: the rail's sub-tool strip used to pop in with no
      transition. It now fades and slides in 6px from the rail it hangs off
-     over 150ms, matching the zoom menu's in-motion (Drawboard: 100ms fade +
+     on the zoom menu's in-motion, --motion-menu (Drawboard: 100ms fade +
      grow in). It unmounts on close, so only the "in" half exists. */
-  animation: mobilePdfStripIn 150ms var(--ease-out);
+  animation: mobilePdfStripIn var(--motion-menu) var(--ease-out);
   width: var(--mobile-rail-sub-w);
   padding: var(--rail-sub-pad, 3px) 0;
   display: flex;
@@ -1732,6 +1752,50 @@ html[data-native-shell="expo"] .mobile-pdf-header {
 .mobile-pdf-properties > * {
   pointer-events: auto;
   flex: 0 0 auto;
+}
+
+/* The strip glides (owner 2026-12-02, SUITE-RULES Motion: a second toolbar
+   row is --motion-panel). MobileStripPresence.jsx marks a strip that has just
+   appeared, and keeps the strip that just went as an inert ghost: it slides
+   down from under the header (the header stacks above the work area) and back
+   up, and a tool change crossfades the old strip out over the new one. The
+   slide is a px `translate` so measureStripRect (viewerTopOverlay.js) can take
+   it back out: the room above the page is the strip's resting height at once.
+   The two boxes it adds take no space (display: contents). */
+.mobile-pdf-properties-host,
+.mobile-pdf-properties-ghosts {
+  display: contents;
+}
+
+.mobile-pdf-properties[data-strip-ghost],
+.mobile-pdf-properties[data-strip-ghost] * {
+  pointer-events: none !important;
+}
+
+@keyframes mobile-strip-in {
+  from { opacity: 0; translate: 0 -44px; }
+}
+@keyframes mobile-strip-out {
+  to { opacity: 0; translate: 0 -44px; }
+}
+@keyframes mobile-strip-swap-out {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-pdf-properties[data-strip-motion="enter"] {
+    animation: mobile-strip-in var(--motion-panel) var(--ease-out);
+  }
+  .mobile-pdf-properties[data-strip-ghost="exit"] {
+    animation: mobile-strip-out var(--motion-panel) var(--ease-out) forwards;
+  }
+  .mobile-pdf-properties[data-strip-ghost="swap"] {
+    animation: mobile-strip-swap-out var(--motion-state) var(--ease-out) forwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-pdf-properties[data-strip-ghost] { display: none; }
 }
 
 /* The phone's other top bar - the text-selection action bar, which PDFViewer
@@ -3400,7 +3464,9 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
    used to be rgba(0,0,0,0.01) — invisible — so a raised sheet read as part of
    the page instead of something laid over it, and there was no signal that a
    tap outside would dismiss it. 30% black is the same weight Drawboard PDF
-   puts behind its phone sheets. Fades in over the sheet's own 180ms entrance.
+   puts behind its phone sheets. Fades in as a dialog's scrim does,
+   --motion-dialog (it was 180ms of its own). Its fade out goes with the
+   sheet's own close (useMobileSheetMotion sets it inline).
    (The shared colour picker keeps its own never-dim overlay: it sits ABOVE a
    sheet, and dimming twice would black the page out.) */
 .mobile-pdf-sheet-backdrop {
@@ -3412,7 +3478,7 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
   background: rgba(0, 0, 0, 0.3);
   border: 0;
   z-index: 6400;
-  animation: mobilePdfBackdropIn 180ms ease-out;
+  animation: mobilePdfBackdropIn var(--motion-dialog) var(--ease-out);
 }
 
 @keyframes mobilePdfBackdropIn {
@@ -3898,12 +3964,14 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   position: absolute;
   inset: -6px -5px;
 }
+/* Suite states: the press lands at once, the release eases back on
+   --motion-state. */
 .mobile-pdf-hub-tabs .mobile-pdf-hub-tab > :is(svg, span[aria-hidden="true"]) {
-  transition: scale 120ms var(--ease-out);
+  transition: scale var(--motion-state) var(--ease-out);
 }
 .mobile-pdf-hub-tabs .mobile-pdf-hub-tab:not(:disabled):active > :is(svg, span[aria-hidden="true"]) {
   scale: 0.92;
-  transition-duration: 80ms;
+  transition-duration: 0s;
 }
 @media (prefers-reduced-motion: reduce) {
   .mobile-pdf-hub-tabs .mobile-pdf-hub-tab > :is(svg, span[aria-hidden="true"]) {
@@ -4244,6 +4312,11 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   }
   .mobile-pdf-header__document { left: 4px; max-width: 156px; gap: 2px; }
   .mobile-pdf-header__history { right: 4px; gap: 2px; }
+  /* #1984: with Share on the right the right side holds three controls, so
+     the page cluster moves 14px left to keep clear of Undo. */
+  .mobile-pdf-header__share { right: 4px; }
+  .mobile-pdf-header[data-share-right='true'] .mobile-pdf-header__history { right: calc(4px + var(--mobile-control-h) + 2px); }
+  .mobile-pdf-header[data-share-right='true'] .mobile-pdf-header__pages { left: calc(50% - 14px); }
   .mobile-pdf-header__export { margin-left: 6px; }
   .mobile-pdf-dock {
     padding-left: max(14px, var(--native-safe-area-left, env(safe-area-inset-left, 0px)));
@@ -4536,7 +4609,7 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   display: grid;
   place-items: center;
   color: var(--text-3);
-  transition: transform 160ms ease;
+  transition: transform var(--motion-state) var(--ease-out);
 }
 
 .mobile-bookmark-caret.is-open {
@@ -4608,12 +4681,13 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 
 .mobile-bookmark-grip svg,
 .mobile-bookmark-move svg {
-  transition: transform 90ms ease-out;
+  transition: transform var(--motion-state) var(--ease-out);
 }
 
 .mobile-bookmark-grip:active svg,
 .mobile-bookmark-move:active svg {
   transform: scale(0.84);
+  transition-duration: 0s;
 }
 
 .mobile-bookmark-open:active .mobile-bookmark-title,
@@ -4758,11 +4832,12 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   font: var(--sheet-action);
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 90ms ease-out;
+  transition: opacity var(--motion-state) var(--ease-out);
 }
 
 .mobile-spaces-panel .spaces-panel__done:active {
   opacity: 0.6;
+  transition-duration: 0s;
 }
 
 /* Active-space chip (chunk B): floats centred over the page area just under
@@ -4777,7 +4852,10 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   transform: translateX(-50%);
   max-width: calc(100vw - 44px - 24px);
   z-index: 1;
-  transition: top 140ms ease-out;
+  /* Drops below a tool strip with a `translate`, on the strip's own glide
+     (--motion-panel, owner 2026-12-02: nothing jumps; animate transform only). */
+  translate: 0 0;
+  transition: translate var(--motion-panel) var(--ease-out);
   /* One chip on this line now (the Survey chip that joined it on 2026-10-07
      left again the same day: the survey strip names Survey itself). */
   display: flex;
@@ -4790,7 +4868,7 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 }
 
 html:has([data-mobile-tool-properties]) .mobile-pdf-header__space {
-  top: calc(100% + 36px + 8px);
+  translate: 0 var(--mobile-strip-band-h, 36px);
 }
 
 .mobile-pdf-header__space .active-space-chip {
@@ -4851,8 +4929,9 @@ html:has([data-mobile-tool-properties]) .mobile-pdf-header__space {
 
    One value, --pressed, for as long as the finger is down. No gold: a gold
    flash would collide with the selected state (owner ruling: selected is a
-   gold glyph, nothing else). The transition is the phone's 90ms so the press
-   registers instantly and the release eases back.
+   gold glyph, nothing else). The press lands at once (suite states,
+   2026-12-02; it was a 90ms fade in), and the release goes back on the
+   control's own transition.
 
    Every rule here is last in the file on purpose, so it wins over the resting
    fill of the control it names without needing !important. A control that is
@@ -4877,5 +4956,5 @@ html:has([data-mobile-tool-properties]) .mobile-pdf-header__space {
 .mobile-pdf-header__zoom-menu button:active,
 .mobile-spaces-panel .spaces-header-export-menu-button:active {
   background: var(--pressed);
-  transition: background var(--state-time, 90ms) var(--state-ease, ease-out);
+  transition-duration: 0s;
 }

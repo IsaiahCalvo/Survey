@@ -8,6 +8,7 @@ import AnchoredPopover from './AnchoredPopover';
 import Icon from '../Icons';
 import MenuGlide from './MenuGlide.jsx';
 import { useTooltip } from './Tooltip';
+import { exitMs } from '../utils/motion.js';
 
 // Nightly 'share-export-one': with `triggerIcon`, the trigger is the top
 // bar's one Share button (a full-size glyph, its own label) instead of the
@@ -20,6 +21,18 @@ export default function ExportMenu({ items = [], tooltip = {}, glyphSize = 10, t
   const buttonRef = useRef(null);
   const menuRef = useRef(null);
   const getAnchor = useCallback(() => buttonRef.current, []);
+  // #1984: the card stays a moment after it closes so it can fade out
+  // (motion.css, --motion-menu-exit), as MotionPresence does for a menu whose
+  // root is its own element; here the root is the popover's portal.
+  const [presence, setPresence] = useState('closed');
+  if (open && presence !== 'open') setPresence('open');
+  else if (!open && presence === 'open') setPresence(exitMs('menu') > 0 ? 'closing' : 'closed');
+  useEffect(() => {
+    if (presence !== 'closing') return undefined;
+    const timer = setTimeout(() => setPresence('closed'), exitMs('menu'));
+    return () => clearTimeout(timer);
+  }, [presence]);
+  const closing = !open && presence === 'closing';
 
   useEffect(() => {
     if (!open) return undefined;
@@ -66,11 +79,12 @@ export default function ExportMenu({ items = [], tooltip = {}, glyphSize = 10, t
       >
         <Icon name={triggerIcon || 'chevronDown'} size={glyphSize} />
       </button>
-      {open && (
+      {(open || closing) && (
         <AnchoredPopover getAnchor={getAnchor} gap={6}>
           <div
             ref={menuRef}
             role="menu"
+            {...(closing ? { 'data-motion-state': 'closing', 'data-motion-kind': 'menu', 'aria-hidden': 'true', inert: true } : {})}
             aria-label="Export"
             data-export-menu="true"
             // Design review 2026-10-27: an action menu, so it wears the shared

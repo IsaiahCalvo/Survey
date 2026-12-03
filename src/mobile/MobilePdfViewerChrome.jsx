@@ -23,6 +23,7 @@ import { pickImageToInsert } from '../components/InsertImage.jsx';
 import { IMAGE_CAMERA_OPEN_EVENT } from '../components/ImageCameraHost.jsx';
 import { toggleRuler, useRulerOn } from '../utils/ruler.js';
 import { arrangeToolGroups } from '../utils/suiteToolGroups.js';
+import { phoneActiveGroup, phoneFiveGroups, toolToGroup } from './mobileFiveGroups.js';
 import { phoneGroupForHeldRow } from '../utils/toolSetupStep.js';
 import { quickColoursForTool } from '../utils/quickStylePresets.js';
 import SnappingToggle, { SnapContentToggle } from '../components/SnappingToggle.jsx';
@@ -45,6 +46,9 @@ import { useMobileSheetMotion } from './useMobileSheetMotion';
 import { useSheetFocus } from './useSheetFocus';
 import { commitPanelTyping } from './keyboardViewport.js';
 import useRailGroupMotion from './useRailGroupMotion.js';
+import MobileStripPresence from './MobileStripPresence.jsx';
+import MotionPresence from '../components/MotionPresence.jsx';
+import useRailSurveyMotion from './useRailSurveyMotion.js';
 import { useViewerTopOverlayRef } from '../utils/viewerTopOverlay.js';
 import { isAreaEditing, REGION_TOOLBAR_OPENING_STATE } from '../utils/toolbarRows.js';
 import { SURVEY_LIST_SEARCH_FROM, planPhoneSurveyRail } from '../utils/surveyPickLists.js';
@@ -62,6 +66,7 @@ import './mobilePdfViewer.css';
 import { useTooltip } from '../components/Tooltip';
 import { SECTION_DONE_ICON } from '../components/SectionIconButton.jsx';
 import { OPEN_EXPORT_PDF_EVENT } from '../utils/exportPdfModes.js';
+import ViewStripMenu from '../components/ViewStripMenu.jsx';
 import ExportMenu from '../components/ExportMenu.jsx';
 import { OPEN_VIEWER_SHARE_EVENT } from '../utils/viewerShare.js';
 import { RENAME_OPEN_DOCUMENT_EVENT } from '../tabs/tabStrip.js';
@@ -1073,7 +1078,7 @@ function MobileTextSizeRow({ value, onCommit }) {
 // the pdf.js viewer: zoomController FIT_HEIGHT + PDFViewer handleZoomModeSelect).
 const ZOOM_FIT_OPTIONS = ZOOM_MODE_OPTIONS.filter((option) => option.id !== 'manual');
 
-export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi, bottomToolbarApi, activeSpace = null, onOpenSpaces = null, onTurnOffSpace = null, driveSync = null, onOpenDriveSync = null }) {
+export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi, bottomToolbarApi, activeSpace = null, onOpenSpaces = null, onTurnOffSpace = null, driveSync = null, onOpenDriveSync = null, viewCard = null, viewCardCalm = false, canShare = false }) {
   const tip = useTooltip();
   // OWNER DECISION 2 (2026-07-12): the page pill has two tap zones — the
   // fraction opens an inline page-jump input (type-to-jump), the chevron opens
@@ -1109,7 +1114,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
        page cluster and undo/redo into each other; the name is on the document
        list you came from, and it stays here as this bar's accessible name so a
        screen reader still announces which document is open. */
-    <header id={id} className="mobile-pdf-header" data-mobile-pdf-header="true" aria-label={title}>
+    <header id={id} className="mobile-pdf-header" data-mobile-pdf-header="true" data-share-right={shareExportOne ? 'true' : undefined} aria-label={title}>
       <DismissBarrier
         active={pageEditing || zoomOpen}
         insideRefs={dismissInsideRefs}
@@ -1133,34 +1138,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
         }}>
           <Icon name="chevronLeft" size={HEADER_GLYPH} color="currentColor" />
         </button>
-        {/* #1961, Nightly 'share-export-one': one Share button, as on the
-            desktop top bar. Its menu shares first, then every export. */}
-        {shareExportOne ? (
-          <ExportMenu
-            triggerIcon="share"
-            triggerLabel="Share or export"
-            triggerClassName="mobile-pdf-header__icon mobile-pdf-header__export"
-            glyphSize={HEADER_GLYPH}
-            triggerProps={{ 'data-mobile-header-export': 'true', 'data-viewer-share': 'true' }}
-            tooltip={tip('Share or export', 'left')}
-            items={[
-              isFeatureOn('viewer-share')
-                ? { label: 'Share…', icon: 'share', title: 'Invite people or copy a link to this document.', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_VIEWER_SHARE_EVENT)); } }
-                : null,
-              isFeatureOn('export-modes') && bottomToolbarApi?.exportPdfWithOptions
-                ? { separatorBefore: true, label: 'Export PDF…', icon: 'download', title: 'Annotated, flattened or plain, and which pages.', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_EXPORT_PDF_EVENT)); } }
-                : bottomToolbarApi?.exportAnnotatedPdf
-                  ? { separatorBefore: true, label: 'Export annotated PDF', icon: 'download', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportAnnotatedPdf(); } }
-                  : null,
-              bottomToolbarApi?.exportXfdf
-                ? { label: 'Export annotations (XFDF)', icon: 'download', title: 'Your marks in a separate file for Acrobat or Bluebeam. Your PDF stays the same.', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportXfdf(); } }
-                : null,
-              bottomToolbarApi?.exportReviewBundle
-                ? { label: 'Export review package (ZIP)', icon: 'download', title: 'Your marks, a log of changes and page pictures in one ZIP file. Your PDF stays the same.', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportReviewBundle(); } }
-                : null,
-            ].filter(Boolean)}
-          />
-        ) : (
+        {!shareExportOne && (
         <>
         {/* First-run walk #7: export was only reachable through the rail's
             unlabeled kebab. Same action as its "Export annotated PDF" row;
@@ -1280,6 +1258,53 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
               pill's second tap zone is the bare chevron again, as it was
               before the zoom % was folded into the pill. The live zoom number
               lives in the menu, between minus and plus. */}
+          {/* #1985, Nightly 'view-strip': the chevron opens the View card,
+              the same card as the desktop rail's Page fit (AppShell builds
+              its body), with the zoom steps on top since the phone has no
+              rail to hold them. */}
+          {viewCard ? (
+            <ViewStripMenu
+              phone
+              calm={viewCardCalm}
+              renderButton={({ open, ref, onClick }) => (
+                <button
+                  ref={ref}
+                  type="button"
+                  className="mobile-pdf-header__page-chevron"
+                  aria-label="View"
+                  aria-haspopup="dialog"
+                  aria-expanded={open}
+                  data-view-strip-toggle="true"
+                  onClick={() => { setPageEditing(false); onClick(); }}
+                >
+                  <Icon name="chevronDown" size={11} color="currentColor" />
+                </button>
+              )}
+            >
+              {bottomToolbarApi && (
+                <div className="mobile-pdf-header__zoom-steppers view-drawer__zoom" role="group" aria-label="Zoom level">
+                  <button
+                    type="button"
+                    aria-label="Zoom out"
+                    disabled={zoomPercent <= MOBILE_ZOOM_MIN_PERCENT}
+                    onClick={() => bottomToolbarApi.zoomOut?.()}
+                  >
+                    <Icon name="minus" size={HEADER_GLYPH} color="currentColor" />
+                  </button>
+                  <span className="mobile-pdf-header__zoom-percent" aria-live="polite">{`${zoomPercent}%`}</span>
+                  <button
+                    type="button"
+                    aria-label="Zoom in"
+                    disabled={zoomPercent >= MOBILE_ZOOM_MAX_PERCENT}
+                    onClick={() => bottomToolbarApi.zoomIn?.()}
+                  >
+                    <Icon name="plus" size={HEADER_GLYPH} color="currentColor" />
+                  </button>
+                </div>
+              )}
+              {viewCard()}
+            </ViewStripMenu>
+          ) : (
           <button
             type="button"
             className="mobile-pdf-header__page-chevron"
@@ -1290,6 +1315,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
           >
             <Icon name="chevronDown" size={11} color="currentColor" />
           </button>
+          )}
 
           {/* The zoom menu hangs off the pill itself (it is the pill's child):
               it shares the pill's surface, border and radius and opens
@@ -1299,7 +1325,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
               visibility flips off only once the close has finished, so it
               leaves the tab order when closed. prefers-reduced-motion drops
               the motion. */}
-          {bottomToolbarApi && (
+          {bottomToolbarApi && !viewCard && (
             <div
               className={`mobile-pdf-header__zoom-menu${zoomOpen ? ' is-open' : ''}`}
               aria-hidden={!zoomOpen}
@@ -1461,6 +1487,43 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
           <Icon name="redo" size={HISTORY_GLYPH} color="currentColor" />
         </button>
       </div>
+      {/* #1961, Nightly 'share-export-one': one Share button, as on the
+          desktop top bar. Its menu shares first, then every export.
+          #1984: it sits at the top bar's right end, as on the desktop
+          (SUITE-RULES "Where things sit"), in its own group so a viewer's
+          dimmed undo and redo never dim it. */}
+      {shareExportOne ? (
+        <div className="mobile-pdf-header__share">
+          <ExportMenu
+            triggerIcon="share"
+            triggerLabel="Share or export"
+            triggerClassName="mobile-pdf-header__icon mobile-pdf-header__export"
+            glyphSize={HEADER_GLYPH}
+            triggerProps={{ 'data-mobile-header-export': 'true', 'data-viewer-share': 'true' }}
+            tooltip={tip('Share or export', 'left')}
+            items={[
+              // Signed in, not a guest, and a saved document, as the desktop
+              // menu (wave 1 recheck: a guest got a Share row that did nothing).
+              isFeatureOn('viewer-share') && canShare
+                ? { label: 'Share…', icon: 'share', title: 'Invite people or copy a link to this document.', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_VIEWER_SHARE_EVENT)); } }
+                : null,
+              isFeatureOn('export-modes') && bottomToolbarApi?.exportPdfWithOptions
+                ? { separatorBefore: true, label: 'Export PDF…', icon: 'download', title: 'Annotated, flattened or plain, and which pages.', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_EXPORT_PDF_EVENT)); } }
+                : bottomToolbarApi?.exportAnnotatedPdf
+                  ? { separatorBefore: true, label: 'Export annotated PDF', icon: 'download', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportAnnotatedPdf(); } }
+                  : null,
+              bottomToolbarApi?.exportXfdf
+                ? { label: 'Export annotations (XFDF)', icon: 'download', title: 'Your marks in a separate file for Acrobat or Bluebeam. Your PDF stays the same.', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportXfdf(); } }
+                : null,
+              bottomToolbarApi?.exportReviewBundle
+                ? { label: 'Export review package (ZIP)', icon: 'download', title: 'Your marks, a log of changes and page pictures in one ZIP file. Your PDF stays the same.', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportReviewBundle(); } }
+                : null,
+            ].filter(Boolean)}
+          />
+        </div>
+      ) : (
+        null
+      )}
       {/* Spaces chunk B: the active space, floating just under the top bar
           (and under a tool strip when one is open - see the CSS). The words
           open the Spaces sheet; x turns the space off. Hidden while drawing
@@ -2886,13 +2949,26 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // Eraser, Tape, Laser pointer; the Ruler sits beside the Shapes strip's
   // Measure button (utils/suiteToolGroups.js). Flag off: TOOL_GROUPS as is.
   const [suiteMatchOn] = useState(() => isFeatureOn('suite-match'));
-  const railToolGroups = useMemo(() => arrangeToolGroups(TOOL_GROUPS, { suiteMatch: suiteMatchOn }), [suiteMatchOn]);
+  // #1986, Nightly 'tool-groups-five': the desktop's five groups (Draw,
+  // Shapes, Text, Measure, Insert) on the phone rail too, with the Ruler last
+  // in Measure under 'suite-match' (mobileFiveGroups.js).
+  const [toolGroupsFiveOn] = useState(() => isFeatureOn('tool-groups-five'));
+  const railGroupsBase = useMemo(() => (toolGroupsFiveOn
+    ? phoneFiveGroups(TOOL_GROUPS, { depth: isFeatureOn('measure-depth'), angle: isFeatureOn('measure-angle') })
+    : TOOL_GROUPS), [toolGroupsFiveOn]);
+  const railToolToGroup = useMemo(() => toolToGroup(railGroupsBase), [railGroupsBase]);
+  const railToolGroups = useMemo(() => arrangeToolGroups(railGroupsBase, { suiteMatch: suiteMatchOn, measureGroup: toolGroupsFiveOn }), [railGroupsBase, suiteMatchOn, toolGroupsFiveOn]);
   // #1956: a Viewer or Commenter can't draw (the server refuses the write), so
   // the rail's draw tools show disabled, as the desktop bar's groups do. A
   // Commenter keeps Page comment, the one tool here that writes a comment.
+  // A Commenter reads as view-only but may leave Page comments.
+  const commenterOnly = bottomToolbarApi?.canDraw === false && bottomToolbarApi?.canWriteComments === true;
   const railToolViewOnly = (tool) => bottomToolbarApi?.canDraw === false
     && !(tool.id === 'pin' && bottomToolbarApi?.canWriteComments === true);
   const [moreOpen, setMoreOpen] = useState(false);
+  // #1984, Nightly 'share-export-one': every export lives in the header's
+  // Share menu, so the More menu stops listing them.
+  const [exportsInShare] = useState(() => isFeatureOn('share-export-one'));
   const allMarksHidden = useMarksHidden();
   const [presenceOpen, setPresenceOpen] = useState(false);
   // Phone survey round (2026-10-13): the long-list sheet ('categories' |
@@ -2975,7 +3051,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   };
 
   const activeTool = bottomToolbarApi?.activeTool || 'pan';
-  const activeGroup = TOOL_TO_GROUP[activeTool] || null;
+  const activeGroup = phoneActiveGroup(activeTool, { fiveGroups: toolGroupsFiveOn, measureMode: bottomToolbarApi?.measureMode, map: railToolToGroup });
   // Owner 2026-10-01 (Spaces toolbar): while a Space's areas are edited the
   // rail's own Select picks areas (no second Select), the area tools are the
   // open group's tools (so they morph in like a group switch), and a drawing
@@ -3007,15 +3083,20 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // was cancelled (Wall area's depth) stays open with nothing armed
   // (utils/toolSetupStep.js); toolRowHold is only ever set with the flag.
   const heldRailGroup = phoneGroupForHeldRow(bottomToolbarApi?.toolRowHold);
+  // #1986: with five groups the measures have their own Measure strip, so a
+  // held Measure row keeps that strip open, not Shapes.
+  const heldMeasureStrip = Boolean(toolGroupsFiveOn && bottomToolbarApi?.toolRowHold === 'measure' && railGroupsBase.measure);
   useEffect(() => {
     if (activeGroup) {
       setOpenCategory(activeGroup);
+    } else if (heldMeasureStrip) {
+      setOpenCategory('measure');
     } else if (heldRailGroup) {
       setOpenCategory(heldRailGroup);
     } else {
       setOpenCategory(null);
     }
-  }, [activeGroup, activeTool, heldRailGroup]);
+  }, [activeGroup, activeTool, heldMeasureStrip, heldRailGroup]);
 
   const [groupToolsEl, setGroupToolsEl] = useState(null);
   const [groupBoxEl, setGroupBoxEl] = useState(null);
@@ -3035,6 +3116,9 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   const surveyEntities = surveyRailOn ? (surveyToolbar.entities || []) : [];
   const [railMainEl, setRailMainEl] = useState(null);
   const [surveyAnchorEl, setSurveyAnchorEl] = useState(null);
+  // Entering / leaving Survey: the survey chips fade and grow in (and out)
+  // and anything they move glides (owner 2026-12-02).
+  useRailSurveyMotion(railMainEl, surveyRailOn);
   // When an open tool group (Shapes on an iPhone SE) runs the column past the
   // rail, the rail scrolls (owner rule: scroll, never compress). Mark it so
   // CSS can fade the bottom edge as a hint that more tools sit below.
@@ -3147,8 +3231,29 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
     arm();
   };
 
+  // #1986 (five groups): Measure arms the last measure used and Insert the
+  // last Insert tool that stays armed, as the desktop's group buttons do
+  // (PDFViewer handleArmToolGroup). Opening Shapes or Text skips a last tool
+  // that now sits in Measure or Insert (the Counter, a Note): railToolToGroup.
+  // A Measure arm that holds the row open (a last Wall area or Volume, Nightly
+  // 'suite-match') keeps the 'measure' dropdown the viewer set: clearing it
+  // ends the hold and shuts the strip at once. The effect below clears it
+  // once a measure is armed, as for every other phone pick.
+  const armFiveGroup = (groupId) => {
+    if (activeGroup === groupId) return;
+    bottomToolbarApi?.armToolGroup?.(groupId);
+    if (groupId !== 'measure') bottomToolbarApi?.setActiveCategoryDropdown?.(null);
+  };
+  const measureDropdownLeft = toolGroupsFiveOn
+    && bottomToolbarApi?.activeCategoryDropdown === 'measure'
+    && !bottomToolbarApi?.toolRowHold;
+  const setCategoryDropdown = bottomToolbarApi?.setActiveCategoryDropdown;
+  useEffect(() => {
+    if (measureDropdownLeft) setCategoryDropdown?.(null);
+  }, [measureDropdownLeft, setCategoryDropdown]);
+
   const toggleCategory = (groupId) => {
-    const group = TOOL_GROUPS[groupId];
+    const group = railGroupsBase[groupId];
     // UX 2026-09-16 (phone chrome pass): a second tap on the group that is
     // already open closes its strip and gives the rail its height back. The
     // armed tool is deliberately left alone — closing the strip is a view
@@ -3167,12 +3272,14 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
       return;
     }
     setOpenCategory(groupId);
+    if (group?.armsGroup) { armFiveGroup(groupId); return; }
     if (activeGroup !== groupId) {
-      const preferred = groupId === 'draw'
+      const lastUsed = groupId === 'draw'
         ? bottomToolbarApi?.lastDrawTool
         : groupId === 'shape'
           ? bottomToolbarApi?.lastShapeTool
           : bottomToolbarApi?.lastReviewTool;
+      const preferred = railToolToGroup[lastUsed] === groupId ? lastUsed : null;
       selectTool(preferred && TOOL_TO_GROUP[preferred] === groupId ? preferred : group.fallback);
     }
   };
@@ -3222,7 +3329,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
             <Icon name="selectGroup" size={RAIL_GLYPH} color="currentColor" />
           </RailButton>
           <div className="mobile-pdf-tools__divider" />
-          {Object.entries(TOOL_GROUPS).map(([groupId, group]) => (
+          {Object.entries(railGroupsBase).map(([groupId, group]) => (
             <RailButton
               key={groupId}
               active={!regionApi && (activeGroup === groupId || openCategory === groupId)}
@@ -3231,7 +3338,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               data-tool-switch="true"
               data-rail-tool-group={groupId}
               // View-only: Draw / Shapes / Text dim and go inert (ReadOnlyGate.css).
-              data-readonly-disabled="true"
+              // A Commenter still opens the group that holds Page comment.
+              data-readonly-disabled={commenterOnly && group.tools?.some((t) => t.id === 'pin') ? undefined : 'true'}
               // Area editing: a drawing group leaves it, keeping the areas,
               // and opens that group (owner 2026-10-26).
               onClick={() => {
@@ -3304,21 +3412,31 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     />
                   </>
                 )}
-                {!regionApi && (railToolGroups[openCategory]?.tools || []).filter((tool) => (!tool.flag || isFeatureOn(tool.flag)) && (!tool.cloudOnly || bottomToolbarApi?.pinsAvailable)).map((tool) => (openCategory === 'shape' && !tool.toggle ? (
+                {!regionApi && (railToolGroups[openCategory]?.tools || []).filter((tool) => (!tool.flag || isFeatureOn(tool.flag)) && (!tool.cloudOnly || bottomToolbarApi?.pinsAvailable)).map((tool) => ((openCategory === 'shape' || openCategory === 'measure') && !tool.toggle ? (
                   <RailButton
                     key={tool.id}
-                    active={isMobileShapeToolActive(tool.id, { activeTool, lineBorderStyle: bottomToolbarApi?.lineBorderStyle, measureMode: bottomToolbarApi?.measureMode, measureScaleDialogOpen: bottomToolbarApi?.measureScaleDialogOpen })}
+                    // #1986: in the Measure group (Nightly 'tool-groups-five')
+                    // each measure kind is its own button, as on the desktop's
+                    // Measure strip; Page scale opens its card.
+                    active={tool.measureKind
+                      ? (tool.measureKind === 'scale' ? !!bottomToolbarApi?.measureScaleDialogOpen : bottomToolbarApi?.measureMode === tool.measureKind)
+                      : isMobileShapeToolActive(tool.id, { activeTool, lineBorderStyle: bottomToolbarApi?.lineBorderStyle, measureMode: bottomToolbarApi?.measureMode, measureScaleDialogOpen: bottomToolbarApi?.measureScaleDialogOpen })}
                     icon={tool.icon}
                     glyph={SUBTOOL_GLYPH}
                     label={tool.label}
                     data-morph-icon={tool.icon}
                     data-tool-switch="true"
-                    data-measure-tool={tool.measure ? 'menu' : undefined}
+                    data-measure-tool={tool.measure ? 'menu' : tool.measureKind}
                     aria-haspopup={tool.measure ? 'menu' : undefined}
                     aria-expanded={tool.measure ? !!measureMenuRect : undefined}
                     disabled={railToolViewOnly(tool)}
                     onClick={(e) => {
                       if (railToolViewOnly(tool)) return;
+                      if (tool.measureKind) {
+                        applyMobileMeasurePick(tool.measureKind, bottomToolbarApi);
+                        bottomToolbarApi?.setActiveCategoryDropdown?.(null);
+                        return;
+                      }
                       if (tool.measure) {
                         const r = e.currentTarget.getBoundingClientRect();
                         setMeasureMenuRect((open) => (open ? null : { left: r.right + 6, top: r.top }));
@@ -3519,8 +3637,13 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
             )}
           </div>
 
-          {moreOpen && (
+          {/* Opens and closes on the menu motion (motion.css); MotionPresence
+              keeps it for its exit (owner 2026-12-02). */}
+          <MotionPresence open={moreOpen} kind="menu">
+          {moreOpen ? (
             <div className="mobile-pdf-tools__popover is-more" role="group" aria-label="More document options">
+              {!exportsInShare && (
+              <>
               <button
                 type="button"
                 disabled={!bottomToolbarApi?.exportAnnotatedPdf}
@@ -3556,6 +3679,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                 <Icon name="download" size={16} color="currentColor" />
                 Export review package (ZIP)
               </button>
+              </>
+              )}
               {/* Merge, split, compress, OCR... on this document; AppShell
                   listens and opens the Documents dialog (PdfToolsDialog). */}
               <button
@@ -3649,11 +3774,13 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                   on native) instead of a second zoom control. Guarded by
                   tests/mobilePhoneSheetAndMoreMenuGuard.test.mjs. */}
             </div>
-          )}
+          ) : null}
+          </MotionPresence>
 
         </div>
       </aside>
-      {hasTouchPointer && activeTool === 'select' && bottomToolbarApi?.selectionMode === 'lasso' && (
+      <MotionPresence open={Boolean(hasTouchPointer && activeTool === 'select' && bottomToolbarApi?.selectionMode === 'lasso')} kind="menu">
+      {hasTouchPointer && activeTool === 'select' && bottomToolbarApi?.selectionMode === 'lasso' ? (
         // UX: touch has no Shift, Alt, or Space key. This small group gives
         // phone and tablet users the same lasso choices before they draw.
         <div className="mobile-pdf-lasso-controls" role="group" aria-label="Lasso options" data-mobile-lasso-controls="true">
@@ -3683,7 +3810,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               : bottomToolbarApi?.lassoTouchMode === 'fence' ? 'Fence' : 'Window'}
           </button>
         </div>
-      )}
+      ) : null}
+      </MotionPresence>
       {syncDetailsOpen && sync.state !== 'synced' && syncDetailsPosition && typeof document !== 'undefined' && createPortal(
         <div
           ref={syncDetailsRef}
@@ -3758,10 +3886,12 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
         closeKey={auxCloseRequestKey}
         onClose={() => setSurveyListKind(null)}
       />
-      <MobileToolProperties
-        api={bottomToolbarApi}
-        onOpenSurveyList={(kind) => { setPresenceOpen(false); setMoreOpen(false); setSurveyListKind(kind); }}
-      />
+      <MobileStripPresence api={bottomToolbarApi}>
+        <MobileToolProperties
+          api={bottomToolbarApi}
+          onOpenSurveyList={(kind) => { setPresenceOpen(false); setMoreOpen(false); setSurveyListKind(kind); }}
+        />
+      </MobileStripPresence>
     </>
   );
 }

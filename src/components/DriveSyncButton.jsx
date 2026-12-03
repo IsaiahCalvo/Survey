@@ -63,10 +63,24 @@ export default function DriveSyncButton({ state, tip, onOpen }) {
       onClick={onOpen}
       style={{ width: 'auto', padding: '0 8px', gap: 6, display: 'inline-flex', alignItems: 'center' }}
     >
-      {state.phase === 'saving' ? <Spinner size={14} color="currentColor" /> : <Icon name={driveIcon(state.link)} size={16} />}
-      {(warn || state.dirty) && (
-        <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 3, background: warn ? 'var(--danger, #e5484d)' : 'var(--warning, #f5a524)' }} />
-      )}
+      {/* The spinner sits in the icon's 16px box, and the dot is always
+          drawn (only its opacity changes), so the button never changes width
+          and the buttons beside it never shift (owner 2026-12-02). */}
+      <span style={{ width: 16, height: 16, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+        {state.phase === 'saving' ? <Spinner size={14} color="currentColor" /> : <Icon name={driveIcon(state.link)} size={16} />}
+      </span>
+      <span
+        aria-hidden="true"
+        style={{
+          width: 6,
+          height: 6,
+          borderRadius: 3,
+          flexShrink: 0,
+          background: warn ? 'var(--danger, #e5484d)' : 'var(--warning, #f5a524)',
+          opacity: warn || state.dirty ? 1 : 0,
+          transition: 'opacity var(--motion-state, 150ms) var(--ease-out, ease-out), background-color var(--motion-state, 150ms) var(--ease-out, ease-out)',
+        }}
+      />
     </button>
   );
 }

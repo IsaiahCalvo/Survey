@@ -17,11 +17,15 @@
 // it after the exit time. Under reduced motion the exit time is 0: it goes at
 // once, exactly as before. The root child must be a DOM element (a div /
 // section), which is how every modal here is built.
+//
+// `closingProps` are laid on the closing copy as well, for a root that carries
+// a hook other code finds it by (data-…): set it to undefined there, so a
+// finder never picks the copy that is leaving over the live one.
 
 import { cloneElement, isValidElement, useEffect, useRef, useState } from 'react';
 import { exitMs } from '../utils/motion.js';
 
-export default function MotionPresence({ open, kind = 'dialog', children }) {
+export default function MotionPresence({ open, kind = 'dialog', closingProps = null, children }) {
   const lastRef = useRef(null);
   const [phase, setPhase] = useState(open ? 'open' : 'closed');
   if (open && children) lastRef.current = children;
@@ -45,6 +49,7 @@ export default function MotionPresence({ open, kind = 'dialog', children }) {
   if (open) return children ?? null;
   if (phase !== 'closing' || !isValidElement(lastRef.current)) return null;
   return cloneElement(lastRef.current, {
+    ...closingProps,
     'data-motion-state': 'closing',
     'data-motion-kind': kind,
     'aria-hidden': 'true',
