@@ -195,7 +195,7 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
 
   const open = versions.find((v) => v.id === documentId) || null;
 
-  const openVersion = useCallback(async (version) => {
+  const openVersion = useCallback(async (version, { replaceOpen = false } = {}) => {
     const { data: row, error } = await supabase.from('documents').select('*').eq('id', version.id).single();
     if (error || !row?.file_path) {
       showToast('That version couldn’t be opened.');
@@ -209,7 +209,7 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
       projectId: row.project_id,
       user_id: row.user_id || null,
       contentSha256: row.content_sha256 ?? null,
-    }, row.file_path);
+    }, row.file_path, replaceOpen ? { replaceOpen: true } : undefined);
   }, [onOpenVersion]);
 
   // The version goes to the Archive and the chain closes over the gap. When
@@ -226,7 +226,7 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
     }
     const before = versions;
     const standIn = receipt.current || receipt.next || receipt.previous[receipt.previous.length - 1] || null;
-    if (wasOpen && standIn) await openVersion({ id: standIn });
+    if (wasOpen && standIn) await openVersion({ id: standIn }, { replaceOpen: true });
     else loadRef.current?.();
     showToast(versionDeletedText(before, receipt), 'success', {
       duration: 8000,
@@ -239,7 +239,7 @@ export function useDocumentVersions(documentId, onOpenVersion, onSuperseded = nu
             showToast(err?.message || 'That version couldn’t be put back.');
             return;
           }
-          if (wasOpen && openIdRef.current === standIn) await openVersion({ id: receipt.documentId });
+          if (wasOpen && openIdRef.current === standIn) await openVersion({ id: receipt.documentId }, { replaceOpen: true });
           else loadRef.current?.();
         },
       },

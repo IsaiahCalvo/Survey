@@ -1603,8 +1603,21 @@ export default function App({ devPreviewReturnTab = null }) {
       return;
     }
 
-    // Check if this file is already open in a tab (excluding home tab)
-    const existingTab = tabs.find(tab => isSameDocumentTab(tab, file, filePath));
+    // Check if this file is already open in a tab (excluding home tab).
+    // replaceOpen comes from a toast's Undo, whose callback holds the tabs of
+    // an older render (the deleted copy's tab still listed): read the
+    // current ones, or Undo closed the only real tab (#2031 recheck).
+    const openTabs = options?.replaceOpen ? (tabsRef.current || tabs) : tabs;
+    const existingTab = openTabs.find(tab => isSameDocumentTab(tab, file, filePath));
+    // replaceOpen (a deleted open version, or its Undo): the copy that takes
+    // its place gets the open tab, so the strip never shows two tabs of one
+    // file (#2031). Already open elsewhere: the gone copy's tab closes.
+    const replaceOpenTabId = options?.replaceOpen && activeTabIdRef.current !== HOME_TAB_ID
+      ? activeTabIdRef.current
+      : null;
+    if (existingTab && replaceOpenTabId && existingTab.id !== replaceOpenTabId) {
+      setTimeout(() => closeTabsNowRef.current?.([replaceOpenTabId]), 0);
+    }
 
     if (existingTab) {
       // Clear the opening flag in case it was set (shouldn't happen, but just in case)
@@ -1656,7 +1669,7 @@ export default function App({ devPreviewReturnTab = null }) {
     // in the strip instead of adding a tab.
     // Decided on the newest strip (not this render's), so overlapping opens
     // never replace a tab that is already gone.
-    const replaceTabId = options?.replaceTabId;
+    const replaceTabId = options?.replaceTabId || replaceOpenTabId;
     setTabs(prev => (replaceTabId && replaceTabId !== HOME_TAB_ID && prev.some((tab) => tab.id === replaceTabId)
       ? prev.map((tab) => (tab.id === replaceTabId ? newTab : tab))
       : [...prev, newTab]));
