@@ -45,10 +45,10 @@ function parseJson(text, what) {
  * Open a job file. Accepts a File, Blob, ArrayBuffer or Uint8Array.
  * @returns {Promise<{manifest:object, library:Array<object>, zip:JSZip}>}
  */
-export async function openJobFile(input) {
+export async function openJobFile(input, loadZip = () => import('jszip')) {
   // jszip loads when a job file opens: jobLeftOut here is read by the
   // Walkthru hand-off, which is part of the first load (size budget, KAL-652).
-  const { default: JSZip } = await import('jszip');
+  const { default: JSZip } = await loadZip();
   let zip;
   try {
     zip = await JSZip.loadAsync(input);
