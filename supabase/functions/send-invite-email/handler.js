@@ -163,7 +163,7 @@ export async function handleSendInviteEmail(input, deps) {
     console.error(`[send-invite-email] ${transport} delivery outcome is uncertain; retaining claim`);
     return json(502, { sent: false, retryable: false, error: 'Delivery outcome unknown' });
   };
-  const completeConfirmedDelivery = async () => {
+  const completeConfirmedDelivery = async (body = { sent: true }) => {
     try {
       const completed = await deps.completeInviteDelivery(claimId);
       if (!completed) {
@@ -176,7 +176,7 @@ export async function handleSendInviteEmail(input, deps) {
     } catch (completeError) {
       console.error('[send-invite-email] confirmed send completion failed:', completeError);
     }
-    return json(200, { sent: true });
+    return json(200, body);
   };
 
   // Canonical, server-built — the only allowlisted origin; never client input.
@@ -216,7 +216,7 @@ export async function handleSendInviteEmail(input, deps) {
       }
       return releaseFailedClaim();
     }
-    return completeConfirmedDelivery();
+    return completeConfirmedDelivery({ sent: true, app: 'plot' });
   }
 
   // The auth mailer sends with the service role, so it skips send-email's

@@ -76,7 +76,7 @@ test('a Plot project invite goes through plot-invite with a ?app=plot link, neve
     deps,
   );
   equal(out.status, 200);
-  deepStrictEqual(out.body, { sent: true });
+  deepStrictEqual(out.body, { sent: true, app: 'plot' });
   equal(calls.invite.length, 0);
   equal(calls.budget, 0, 'send-email charges the caller; nothing is charged twice');
   equal(calls.fallback.length, 1);
