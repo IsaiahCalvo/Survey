@@ -37,9 +37,9 @@ function fakeDoc() {
   };
 }
 
-test('suite look: the flag is a beta flag, so it reaches Nightly first', () => {
+test('suite look: the flag left Nightly, so it is no longer a beta flag', () => {
   assert.ok(FEATURE_FLAGS[SUITE_LOOK_FLAG], 'flag is listed');
-  assert.equal(isBetaFlag(SUITE_LOOK_FLAG), true);
+  assert.equal(isBetaFlag(SUITE_LOOK_FLAG), false);
 });
 
 test('suite look: off leaves the page alone and clears the first-paint key', () => {

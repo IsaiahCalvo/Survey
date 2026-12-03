@@ -13,7 +13,7 @@
 // index.html reads the saved look key before the first paint, so a reload
 // never flashes the old colours. Keep the key name here and there the same
 // (tests/suiteLook.test.mjs checks).
-import { isFeatureOn } from './featureFlags.js';
+import { FLAGS_CHANGED_EVENT, isFeatureOn } from './featureFlags.js';
 
 export const SUITE_LOOK_FLAG = 'one-look';
 // The old Appearance setting's key. Nothing reads it now; it is cleared.
@@ -62,7 +62,15 @@ export function applySuiteLook({
   return 'dark';
 }
 
-// Called once at load (src/main.jsx).
-export function installSuiteLook() {
+// Called at load (src/main.jsx). The look follows the flag for the whole
+// visit: a server answer that turns 'one-look' on or off (a stale saved
+// "off" on a first load, a rollback) puts it on or takes it off at once,
+// not on the next reload (Codex, PR 1994).
+let followingFlags = false;
+export function installSuiteLook({ target = globalThis } = {}) {
+  if (!followingFlags && typeof target?.addEventListener === 'function') {
+    followingFlags = true;
+    target.addEventListener(FLAGS_CHANGED_EVENT, () => applySuiteLook());
+  }
   return applySuiteLook();
 }

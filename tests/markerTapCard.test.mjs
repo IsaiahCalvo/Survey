@@ -46,8 +46,8 @@ test('finds the Category in its own Module first, then anywhere; unknown is plai
   assert.equal(markerCategory({ categoryId: 'cam-i' }, { spaces: template.modules }).name, 'Camera', 'older templates keep Modules under spaces');
 });
 
-test('a beta flag with its migration; the quick bar and viewer are wired', () => {
-  assert.equal(FEATURE_FLAGS['marker-tap-card']?.stage, 'beta');
+test('a stable (rollout) flag with its migration; the quick bar and viewer are wired', () => {
+  assert.equal(FEATURE_FLAGS['marker-tap-card']?.stage, 'rollout');
   assert.match(read('supabase/migrations/20261124213000_marker_tap_card_flag.sql'), /\('marker-tap-card', 'off'/);
   const bar = read('src/components/SelectionQuickBar.jsx');
   assert.match(bar, /isFeatureOn\('marker-tap-card'\)/);

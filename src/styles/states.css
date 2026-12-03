@@ -742,3 +742,39 @@ html[data-look="suite"] .chrome-icon-btn:not(:disabled):active > .history-round-
   color: var(--text-3);
   opacity: 1;
 }
+
+/* #1983 phone: a FINGER press shows at once. Browsers put :active on a
+   touched button late or not at all (Chrome waits for its tap gesture; iOS
+   needs a touchstart listener), so the phone's buttons skipped the pressed
+   step. src/utils/glyphOnlyButtons.js marks the button under a finger with
+   data-press on pointerdown and clears it on pointerup or pointercancel;
+   these rules repeat the press rules above for that mark, with the same
+   exclusions. A mouse never sets it. */
+:where(button, [role='button'], [role='tab'], [role='option'])[data-press]:not(:disabled):not([aria-disabled='true']):not([data-quick-colour-preset]):not([data-quick-colour-custom]):not([data-quick-paint-swatch]):not([data-ink-swatch]):not([data-color-picker-hue]):not([data-color-picker-opacity]):not([data-color-picker-spectrum]):not([data-text-markup-link]):not([data-drag-rearrange-handle]):not([data-keyboard-control]):not([aria-roledescription='sortable']):not([aria-roledescription='sortable'] *):not([title='Edit color']):not([aria-label='Edit color']):not([aria-label='More']):not(.hub-icon-btn):not(.hub-btn--icon):not(.hero-swatch):not(:has(> svg:only-child)):not([data-glyph-only]):not(.section-icon-btn):not(.mobile-pdf-header__icon):not(.mobile-pdf-tools__button):not(.mobile-pdf-tools__sync):not(.hub-title-switch):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(.mobile-pdf-hub-tab):not(.mobile-pdf-header__page-chevron):not(.chrome-history):not(.chrome-control):not(.primary):not(.btn-primary):not(.btn-danger):not(.hub-btn--primary):not(.hub-btn--tertiary):not(.tertiary):not(.ghost):not(.btn-ink):not(.auth-submit-btn):not(.account-btn-primary):not(.account-btn-danger):not(.account-btn-purple):not(.re-signin-modal__cta):not(.space-add-pages-icon-button):not(.mobile-survey-notes-save):not(.chrome-pill):not(.home-filter-chip.is-on):not(.doc-review-chip):not(.mobile-styled-select__trigger):not([data-app-tab]) {
+  transition-duration: 0s;
+  background-color: var(--pressed) !important;
+}
+:where(button, [role='button'], [role='tab'], [role='option']):is([aria-selected='true'], [aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false']), .is-selected, .is-active, .active)[data-press]:not(:disabled):not([aria-disabled='true']):not([data-quick-colour-preset]):not([data-quick-colour-custom]):not([data-quick-paint-swatch]):not([data-ink-swatch]):not([data-color-picker-hue]):not([data-color-picker-opacity]):not([data-color-picker-spectrum]):not([data-text-markup-link]):not([data-drag-rearrange-handle]):not([data-keyboard-control]):not([aria-roledescription='sortable']):not([aria-roledescription='sortable'] *):not([title='Edit color']):not([aria-label='Edit color']):not([aria-label='More']):not(.hub-icon-btn):not(.hub-btn--icon):not(.hero-swatch):not(:has(> svg:only-child)):not([data-glyph-only]):not(.section-icon-btn):not(.mobile-pdf-header__icon):not(.mobile-pdf-tools__button):not(.mobile-pdf-tools__sync):not(.hub-title-switch):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(.mobile-pdf-hub-tab):not(.mobile-pdf-header__page-chevron):not(.chrome-history):not(.chrome-control):not(.primary):not(.btn-primary):not(.btn-danger):not(.hub-btn--primary):not(.hub-btn--tertiary):not(.tertiary):not(.ghost):not(.btn-ink):not(.auth-submit-btn):not(.account-btn-primary):not(.account-btn-danger):not(.account-btn-purple):not(.re-signin-modal__cta):not(.space-add-pages-icon-button):not(.mobile-survey-notes-save):not(.chrome-pill):not(.home-filter-chip.is-on):not(.doc-review-chip):not(.mobile-styled-select__trigger):not([data-app-tab]) {
+  transition-duration: 0s;
+  background-color: var(--pressed-2, var(--pressed)) !important;
+}
+:where(.primary, .btn-primary, .hub-btn--primary, .btn-ink, .auth-submit-btn, .account-btn-primary, .account-btn-purple, .re-signin-modal__cta, .space-add-pages-icon-button, .mobile-survey-notes-save, .home-filter-chip.is-on)[data-press]:not(:disabled):not([aria-disabled='true']) {
+  background-color: var(--accent-press) !important;
+  border-color: var(--accent-press);
+  transition-duration: 0s;
+}
+.btn-primary:not(:disabled)[data-press],
+.btn.primary:not(:disabled)[data-press],
+.hub-btn.hub-btn--primary:not(.is-danger):not(:disabled)[data-press] {
+  background-color: var(--accent-press) !important;
+  transition-duration: 0s;
+}
+.btn-danger:not(:disabled)[data-press],
+.hub-btn.hub-btn--primary.is-danger:not(:disabled)[data-press] {
+  background-color: var(--danger-press) !important;
+  transition-duration: 0s;
+}
+html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar, [data-chrome-rail], .survey-rail__head, .mobile-pdf-header, .mobile-pdf-tools, .mobile-pdf-dock) :is([data-glyph-only], .chrome-icon-btn):not(.hero-swatch):not(.quick-style__dot):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:disabled):not([aria-disabled='true'])[data-press] {
+  transition-duration: 0s;
+  background-color: var(--pressed) !important;
+}

@@ -33,10 +33,13 @@ function hasExtension(pathname) {
 
 // Cloudflare Pages Pretty URLs redirects `.html` requests (e.g. /privacy.html -> 308 /privacy,
 // /kal-voe/404.html -> 308 /kal-voe/404) and serves the file at the extensionless path.
-// Ask for the extensionless path first, then fall back to `.html` (following one same-origin
+// Ask for the extensionless path first using a clean unconditional GET/HEAD request (so
+// browser If-None-Match / If-Modified-Since headers never turn an asset hit into 304 and
+// leak back into Pages' 308 redirect), then fall back to `.html` (following one same-origin
 // asset redirect if needed) so both live Pages and unit-test asset mocks work cleanly.
 async function fetchHtmlAsset(env, origin, prettyPath, htmlPath, request) {
-  const reqFor = (p) => new Request(new URL(p, origin).toString(), request);
+  const method = request?.method === 'HEAD' ? 'HEAD' : 'GET';
+  const reqFor = (p) => new Request(new URL(p, origin).toString(), { method });
   const prettyRes = await env.ASSETS.fetch(reqFor(prettyPath));
   if (prettyRes.ok) return prettyRes;
 
@@ -174,8 +177,22 @@ export async function onRequest(context) {
   const legalPage = (request.method === 'GET' || request.method === 'HEAD') ? LEGAL_PAGES.get(pathname) : null;
   if (legalPage && env?.ASSETS?.fetch) {
     const [prettyPath, htmlPath] = legalPage;
-    const legalRes = await fetchHtmlAsset(env, url.origin, prettyPath, htmlPath, request);
-    if (legalRes.ok) {
+    let legalRes = null;
+    if (url.hostname === KAL_VOE_HOST) {
+      const suiteLegal = await fetchHtmlAsset(
+        env,
+        url.origin,
+        `${KAL_VOE_ROOT}${prettyPath}/`,
+        `${KAL_VOE_ROOT}${prettyPath}`,
+        request,
+      );
+      if (suiteLegal.ok) legalRes = suiteLegal;
+    }
+    if (!legalRes) {
+      const fallbackLegal = await fetchHtmlAsset(env, url.origin, prettyPath, htmlPath, request);
+      if (fallbackLegal.ok) legalRes = fallbackLegal;
+    }
+    if (legalRes) {
       return applySecurityHeaders(
         new Response(legalRes.body, { status: 200, statusText: 'OK', headers: legalRes.headers }),
         htmlPath,
