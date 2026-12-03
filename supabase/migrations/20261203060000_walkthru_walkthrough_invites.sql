@@ -1,0 +1,269 @@
+-- Walkthru invites by email (schema walkthru).
+--
+-- Walkthru's Share dialog had an "Invite by email" box that only wrote a
+-- `walkthrough_shares` row: no email went out, the owner never saw the
+-- invite again, and the invitee opened a full editor whose every change
+-- failed (Walkthru #645). This makes an invite a real grant, the same way
+-- Survey's document invites work:
+--   - an invite is Viewer or Editor (`role`);
+--   - the owner sees when it was last sent and whether the person has opened
+--     it (`last_sent_at`, `send_count`, `accepted_at`);
+--   - the invitee claims their invites once signed in with the invited email
+--     (`walkthru.claim_my_walkthrough_shares()`), which ties the row to their
+--     account;
+--   - `walkthru.current_user_walkthrough_share_role(uuid)` tells the app
+--     whether the signed-in person reaches a walk through an invite, and as
+--     what;
+--   - an Editor invite writes like a Company member: both write checks
+--     (`user_can_write_walkthrough` and `lock_actor_walkthrough_write_access`)
+--     accept a live, claimed Editor invite. A Viewer invite still only reads.
+--
+-- Read access is unchanged: `current_user_has_active_walkthrough_share`
+-- already lets the invited email read the walk.
+--
+-- Companion to the Walkthru repo's
+-- `supabase/migrations/20261203060000_walkthrough_invites.sql`. Live
+-- Walkthru runs on Survey's database in schema `walkthru`, so migrations in
+-- the Walkthru repo never reach live on their own.
+--
+-- A database without schema `walkthru` skips this file cleanly. Every step
+-- can run twice.
+begin;
+
+do $walkthru_walkthrough_invites$
+begin
+  if to_regnamespace('walkthru') is null
+     or to_regnamespace('walkthru_private') is null
+     or to_regclass('walkthru.walkthroughs') is null
+     or to_regclass('walkthru.walkthrough_shares') is null
+     or to_regclass('walkthru.organization_members') is null
+     or to_regclass('walkthru.walkthrough_guests') is null
+     or to_regclass('walkthru.walkthrough_guest_links') is null
+     or to_regprocedure('walkthru_private.user_has_live_guest_grant(uuid,uuid)') is null then
+    raise notice 'Walkthru invites skipped: schema walkthru is not in this database';
+    return;
+  end if;
+
+  alter table walkthru.walkthrough_shares
+    add column if not exists last_sent_at timestamptz,
+    add column if not exists send_count integer not null default 0,
+    add column if not exists accepted_at timestamptz;
+
+  alter table walkthru.walkthrough_shares
+    drop constraint if exists walkthrough_shares_role_check;
+  alter table walkthru.walkthrough_shares
+    add constraint walkthrough_shares_role_check
+    check (role in ('viewer', 'editor'));
+
+  execute $sql$
+create or replace function walkthru_private.user_has_walkthrough_edit_invite(
+  p_user_id uuid,
+  p_walkthrough_id uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, walkthru
+as $fn$
+  select p_user_id is not null
+    and p_walkthrough_id is not null
+    and exists (
+      select 1
+      from walkthru.walkthrough_shares s
+      where s.walkthrough_id = p_walkthrough_id
+        and s.invitee_user_id = p_user_id
+        and s.role = 'editor'
+        and s.revoked_at is null
+    );
+$fn$;
+
+revoke all on function walkthru_private.user_has_walkthrough_edit_invite(uuid, uuid)
+  from public, anon, authenticated;
+
+create or replace function walkthru_private.user_can_write_walkthrough(
+  p_user_id uuid,
+  p_walkthrough_id uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, walkthru
+as $fn$
+  select p_user_id is not null
+    and p_walkthrough_id is not null
+    and exists (
+      select 1
+      from walkthru.walkthroughs w
+      where w.id = p_walkthrough_id
+        and w.deleted_at is null
+        and (
+          (w.organization_id is null and w.owner_id = p_user_id)
+          or (w.organization_id is not null and exists (
+            select 1
+            from walkthru.organization_members m
+            where m.organization_id = w.organization_id
+              and m.user_id = p_user_id
+              and m.status = 'active'
+          ))
+          or walkthru_private.user_has_live_guest_grant(p_user_id, w.id)
+          or walkthru_private.user_has_walkthrough_edit_invite(p_user_id, w.id)
+        )
+    );
+$fn$;
+
+create or replace function walkthru_private.lock_actor_walkthrough_write_access(
+  p_actor_id uuid,
+  p_walkthrough_id uuid
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = pg_catalog, walkthru, walkthru_private, pg_temp
+as $fn$
+declare
+  v_owner_id uuid;
+  v_organization_id uuid;
+begin
+  select w.owner_id, w.organization_id
+    into v_owner_id, v_organization_id
+  from walkthru.walkthroughs w
+  where w.id = p_walkthrough_id and w.deleted_at is null
+  for share;
+  if not found then
+    raise exception 'walkthrough write authorization failed'
+      using errcode = '42501';
+  end if;
+
+  -- A live guest of this walkthrough writes like a member; the link row is
+  -- locked so turning it off waits for this write.
+  perform 1
+  from walkthru.walkthrough_guests g
+  join walkthru.walkthrough_guest_links l on l.id = g.link_id
+  where g.user_id = p_actor_id
+    and g.walkthrough_id = p_walkthrough_id
+    and l.walkthrough_id = p_walkthrough_id
+    and l.revoked_at is null
+    and l.expires_at > now()
+  for share of l;
+  if found then
+    return v_organization_id;
+  end if;
+
+  -- A live Editor invite writes like a member too; the invite row is locked
+  -- so removing it or making it Viewer waits for this write.
+  perform 1
+  from walkthru.walkthrough_shares s
+  where s.walkthrough_id = p_walkthrough_id
+    and s.invitee_user_id = p_actor_id
+    and s.role = 'editor'
+    and s.revoked_at is null
+  for share of s;
+  if found then
+    return v_organization_id;
+  end if;
+
+  if v_organization_id is null then
+    if v_owner_id is distinct from p_actor_id then
+      raise exception 'walkthrough write authorization failed'
+        using errcode = '42501';
+    end if;
+  else
+    perform 1
+    from walkthru.organization_members m
+    where m.organization_id = v_organization_id
+      and m.user_id = p_actor_id
+      and m.status = 'active'
+    for share;
+    if not found then
+      raise exception 'walkthrough write authorization failed'
+        using errcode = '42501';
+    end if;
+  end if;
+
+  return v_organization_id;
+end;
+$fn$;
+
+create or replace function walkthru.claim_my_walkthrough_shares()
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $fn$
+declare
+  v_user_id uuid := auth.uid();
+  v_email text := lower(nullif(auth.jwt() ->> 'email', ''));
+  v_count integer := 0;
+begin
+  if v_user_id is null or v_email is null then
+    return 0;
+  end if;
+  -- Only a confirmed email can claim an invite sent to it.
+  if not exists (
+    select 1 from auth.users u
+    where u.id = v_user_id
+      and lower(u.email::text) = v_email
+      and u.email_confirmed_at is not null
+  ) then
+    return 0;
+  end if;
+
+  update walkthru.walkthrough_shares s
+  set invitee_user_id = v_user_id,
+      accepted_at = coalesce(s.accepted_at, now()),
+      updated_at = now()
+  where s.revoked_at is null
+    and lower(s.invitee_email::text) = v_email
+    and (s.invitee_user_id is null
+      or (s.invitee_user_id = v_user_id and s.accepted_at is null));
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$fn$;
+
+revoke all on function walkthru.claim_my_walkthrough_shares() from public, anon;
+grant execute on function walkthru.claim_my_walkthrough_shares() to authenticated;
+
+create or replace function walkthru.current_user_walkthrough_share_role(
+  p_walkthrough_id uuid
+)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $fn$
+  select case
+      when bool_or(s.role = 'editor' and s.invitee_user_id = auth.uid()) then 'editor'
+      when count(*) > 0 then 'viewer'
+      else null
+    end
+  from walkthru.walkthrough_shares s
+  join walkthru.walkthroughs w on w.id = s.walkthrough_id
+  where s.walkthrough_id = p_walkthrough_id
+    and w.deleted_at is null
+    and s.revoked_at is null
+    and auth.uid() is not null
+    and (
+      s.invitee_user_id = auth.uid()
+      or lower(s.invitee_email::text) = lower(auth.jwt() ->> 'email')
+    );
+$fn$;
+
+revoke all on function walkthru.current_user_walkthrough_share_role(uuid) from public, anon;
+grant execute on function walkthru.current_user_walkthrough_share_role(uuid) to authenticated;
+
+comment on function walkthru.claim_my_walkthrough_shares() is
+  'Walkthru invites: ties live invites sent to the caller''s confirmed email to their account.';
+comment on function walkthru.current_user_walkthrough_share_role(uuid) is
+  'Walkthru invites: viewer or editor when the caller reaches the walk through an invite, else null. Editor needs a claimed invite.';
+  $sql$;
+end
+$walkthru_walkthrough_invites$;
+
+notify pgrst, 'reload schema';
+
+commit;

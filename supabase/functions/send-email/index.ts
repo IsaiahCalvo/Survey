@@ -12,6 +12,7 @@ import {
     EMAIL_LIST_STYLE as LIST,
 } from '../_shared/emailLayout.ts';
 import { resolveBrevoApiKey } from './config.ts';
+import { SUITE_TEMPLATES, senderNameFor } from './suiteTemplates.ts';
 import { parseBody, s } from '../_shared/inputSchema.js';
 import { inviteMessage } from '../_shared/inviteMessage.js';
 import { agentOverLimit, AGENT_RATE_LIMITED_MESSAGE } from '../_shared/agentSession.ts';
@@ -265,6 +266,9 @@ Deno.serve(async (req) => {
         // docs/design/email-style-guide.md. Reskins preserve each message's
         // information and links; copy is sentence case per the copy style guide.
         const templates = {
+            // Walkthru and Plot invites: same frame, each app's own name.
+            ...SUITE_TEMPLATES,
+
             // Sent when a plan starts: the trial end, price, billing period,
             // automatic renewal and how to cancel, as auto-renewal law wants.
             'subscription-started': (data: any) => renderEmailLayout({
@@ -478,7 +482,7 @@ Deno.serve(async (req) => {
                 'accept': 'application/json',
             },
             body: JSON.stringify({
-                sender: EMAIL_SENDER,
+                sender: { ...EMAIL_SENDER, name: senderNameFor(String(template)) },
                 to: [{ email: recipient }],
                 subject: safeSubject,
                 htmlContent: html,

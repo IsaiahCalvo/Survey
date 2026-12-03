@@ -25,6 +25,9 @@ export const SERVICE_ONLY_TEMPLATES = [
   'payment-failed',
   'subscription-canceled',
   'payment-succeeded',
+  // Walkthru's server sends these with the service role key.
+  'walkthru-invite',
+  'walkthru-company-invite',
 ];
 
 // Sharing emails a signed-in user may trigger — every one recipient-bound.
@@ -34,11 +37,12 @@ export const USER_TEMPLATES = [
   'permission-changed',
   'access-removed',
   'company-invite',
+  'plot-invite',
 ];
 
 // Invite-class templates additionally require a paid tier ("Free users cannot
 // create invites" — KAL-31 locked spec, previously UI-only).
-export const INVITE_TEMPLATES = ['document-invite', 'document-shared', 'company-invite'];
+export const INVITE_TEMPLATES = ['document-invite', 'document-shared', 'company-invite', 'plot-invite'];
 
 // Per-user sends per rolling hour (see claim_email_send). Generous enough for
 // bulk team invites, far too small for a spam relay.
@@ -124,7 +128,7 @@ export async function authorizeUserSend({ template, to }, deps) {
     // see (owners and admins of that company only, by RLS).
     bound = typeof deps.findCompanyInviteForRecipient === 'function'
       && !!(await deps.findCompanyInviteForRecipient(recipient));
-  } else if (template === 'document-invite') {
+  } else if (template === 'document-invite' || template === 'plot-invite') {
     // A pending (unrevoked, unaccepted, unexpired) invite must exist.
     bound = inviteIsFresh;
   } else if (template === 'document-shared') {
@@ -212,6 +216,8 @@ export function userTemplateSubject(template, data = {}) {
       return `Your access to ${doc} was removed`;
     case 'company-invite':
       return `${subjectName(data?.inviterName, 'A Survey user')} invited you to join ${subjectName(data?.companyName, 'a company')} on Survey`;
+    case 'plot-invite':
+      return `${subjectName(data?.inviterName, 'Someone')} shared ${subjectName(data?.projectName, 'a Plot job')} with you on Plot`;
     default:
       return 'Notification from Survey';
   }
