@@ -62,6 +62,7 @@ import { attachAuthSessionBridge } from '../../lib/collab/authSessionBridge.js';
 import { buildOrigin } from '../../lib/collab/originBuilder.js';
 import { getDeviceId } from '../../lib/collab/deviceId.js';
 import { getSupabaseSession, supabase } from '../../supabaseClient.js';
+import { retryPendingRealtimeCatchups } from '../../services/realtimeCatchupWake.js';
 // Phase 29 — per-user Y.UndoManager mount. createUndoManager memoizes the origin
 // reference (Pitfall 7 mitigation) so the bridge and the undo manager use the same
 // frozen object — trackedOrigins.has() identity check holds across both call sites.
@@ -636,6 +637,14 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
         // eslint-disable-next-line no-console
         ydocTransportDebug('[YDocProvider] wake revive connect failed: ' + (err?.message || String(err)));
       }
+      // If the socket is already healthy while a post-subscribe catch-up read
+      // is waiting on retry backoff (#1999), trigger a retry immediately.
+      try {
+        retryPendingRealtimeCatchups(docId);
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        ydocTransportDebug('[YDocProvider] wake catch-up retry failed: ' + (err?.message || String(err)));
+      }
     };
     window.addEventListener('focus', reviveTransport);
     window.addEventListener('online', reviveTransport);
@@ -645,7 +654,7 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
       window.removeEventListener('online', reviveTransport);
       document.removeEventListener('visibilitychange', reviveTransport);
     };
-  }, []);
+  }, [docId]);
 
   // Phase 29 — Per-user UndoManager mount effect (additive — Plan 29-04 narrow waiver).
   //

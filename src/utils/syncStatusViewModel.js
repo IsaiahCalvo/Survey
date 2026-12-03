@@ -60,7 +60,7 @@ export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = fa
     };
   }
 
-  if (stage === 'error') {
+  if (stage === 'error' || status?.healthy === false) {
     let detail = 'Cloud backup could not finish. Your changes are safe on this device.';
     if (/timed[_ -]?out|timeout/.test(errorText)) {
       detail = 'The connection to cloud backup timed out. Your changes are safe on this device.';
@@ -114,7 +114,7 @@ export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = fa
     };
   }
 
-  if (stage === 'hydrating' || stage === 'migrating' || stage === 'syncing') {
+  if (stage === 'hydrating' || stage === 'migrating' || stage === 'syncing' || stage === 'catching-up' || stage === 'connecting') {
     return {
       state: 'syncing',
       label: 'Syncing...',
@@ -155,7 +155,7 @@ export function getCompactSyncStatusMessage(status, queueSize = 0, { offline = b
   if (stage === 'blocked') return BLOCKED_DETAIL[status?.reason] || BLOCKED_DETAIL.denied;
   if (stage === 'offline-copy') return 'Offline copy: changes are saved on this device and sync when you are back online.';
 
-  if (stage === 'error') {
+  if (stage === 'error' || status?.healthy === false) {
     if (offline) return 'You are offline; changes are safe on this device and sync when you are back.';
     if (/timed[_ -]?out|timeout/.test(errorText)) {
       return 'Cloud backup timed out; changes are safe and retrying.';
@@ -179,7 +179,7 @@ export function getCompactSyncStatusMessage(status, queueSize = 0, { offline = b
     return `${count} are safe locally and waiting to back up.`;
   }
   if (stage === 'pending') return 'Changes are saved locally and backing up now.';
-  if (stage === 'hydrating' || stage === 'migrating' || stage === 'syncing') {
+  if (stage === 'hydrating' || stage === 'migrating' || stage === 'syncing' || stage === 'catching-up' || stage === 'connecting') {
     return errorText.includes('checking whether')
       ? 'Checking this document’s cloud backup status.'
       : 'Loading and backing up this document.';

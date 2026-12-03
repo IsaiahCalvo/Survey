@@ -155,6 +155,7 @@ import {
   registerCheckpointBody,
   releaseCheckpointBody,
 } from './checkpointBodyFetch.js';
+import { setRealtimeCatchupRetry } from './realtimeCatchupWake.js';
 
 // The flat annotation store gets its OWN registry-managed Y.Doc, keyed apart
 // from the legacy CRDT doc so the two never share a map. (The applyUpdate-only
@@ -558,7 +559,10 @@ export async function openAnnotationDoc({
     snapshotGeneration: 0,
     catchupChain: Promise.resolve(), // serializes catch-up reads across reconnects
     realtimePhase: useRealtime ? 'connecting' : 'ready',
+    realtimeSubscribed: false,
     realtimeCatchupGeneration: 0,
+    realtimeCatchupRetryTimer: null,
+    realtimeCatchupRetryAttempt: 0,
     authoritativeChain: Promise.resolve(),
     outboxReplayChain: Promise.resolve(),
     outboxReplayScheduled: false,
@@ -6070,43 +6074,119 @@ function subscribeRealtime(state) {
           state.liveBus = null;
           acquireLiveChannel(state);
         }
+        clearRealtimeCatchupRetry(state);
+        state.realtimeSubscribed = true;
         const catchupGeneration = ++state.realtimeCatchupGeneration;
-        state.realtimePhase = 'catching-up';
-        notifySyncStatus(state);
-        return catchUpTail(state).then(async (caughtUp) => {
-          if (state.destroyed || catchupGeneration !== state.realtimeCatchupGeneration) return;
-          if (!caughtUp) {
-            state.realtimePhase = 'connecting';
-            markSyncHealth(state, false, new Error('realtime catch-up failed'));
-            return;
-          }
-          // Keep the reconnect lifecycle open through repair. A catch-up that
-          // found every remote row is not complete while a known local WAL gap
-          // is still awaiting its authoritative checkpoint (or rollback).
-          const hadDurabilityGap = state.durabilityGap;
-          if (hadDurabilityGap) {
-            const result = await writeSnapshot(state, captureSnapshotOptions(state));
-            await finalizeSnapshotResult(state, result);
-          }
-          if (state.destroyed || catchupGeneration !== state.realtimeCatchupGeneration) return;
-          state.realtimePhase = 'ready';
-          // Gap finalization owns health: success repairs it; denial/failure
-          // must stay red. A plain catch-up can safely recover transport health.
-          if (!hadDurabilityGap) markSyncHealth(state, true);
-          notifySyncStatus(state);
-          // Back online: anything only a snapshot carried goes out live now.
-          scheduleLiveResend(state);
-        });
+        return runRealtimeCatchup(state, catchupGeneration);
       } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
         // Invalidate any catch-up that started under the channel we just lost.
         // Otherwise its delayed success can race this callback and turn the
         // status green even though Realtime is still offline.
+        clearRealtimeCatchupRetry(state);
+        state.realtimeSubscribed = false;
         state.realtimeCatchupGeneration += 1;
         state.realtimePhase = 'connecting';
         markSyncHealth(state, false, new Error(`realtime ${String(status).toLowerCase()}`));
       }
     });
 }
+
+// #1999: if a post-subscribe catch-up read fails transiently while the channel
+// stays subscribed, retry with bounded exponential backoff under the same
+// channel generation. Cancel on close, teardown, or a newer SUBSCRIBED join.
+const REALTIME_CATCHUP_RETRY_BASE_MS = 250;
+
+function clearRealtimeCatchupRetry(state) {
+  if (state.realtimeCatchupRetryTimer) clearTimeout(state.realtimeCatchupRetryTimer);
+  state.realtimeCatchupRetryTimer = null;
+  state.realtimeCatchupRetryAttempt = 0;
+}
+
+function scheduleRealtimeCatchupRetry(state, catchupGeneration) {
+  if (
+    state.destroyed
+    || state.closePromise
+    || !state.realtimeSubscribed
+    || catchupGeneration !== state.realtimeCatchupGeneration
+    || state.realtimeCatchupRetryTimer
+  ) return;
+  const attempt = Number(state.realtimeCatchupRetryAttempt) || 0;
+  const delayMs = Math.min(
+    GAP_REPAIR_RETRY_MAX_MS,
+    REALTIME_CATCHUP_RETRY_BASE_MS * (2 ** Math.min(attempt, 7)),
+  );
+  state.realtimeCatchupRetryAttempt = attempt + 1;
+  state.realtimeCatchupRetryTimer = setTimeout(() => {
+    state.realtimeCatchupRetryTimer = null;
+    if (
+      state.destroyed
+      || state.closePromise
+      || !state.realtimeSubscribed
+      || catchupGeneration !== state.realtimeCatchupGeneration
+    ) return;
+    void runRealtimeCatchup(state, catchupGeneration);
+  }, delayMs);
+}
+
+function runRealtimeCatchup(state, catchupGeneration) {
+  if (
+    state.destroyed
+    || state.closePromise
+    || !state.realtimeSubscribed
+    || catchupGeneration !== state.realtimeCatchupGeneration
+  ) return Promise.resolve();
+  state.realtimePhase = 'catching-up';
+  notifySyncStatus(state);
+  return catchUpTail(state).then(async (caughtUp) => {
+    if (state.destroyed || state.closePromise || catchupGeneration !== state.realtimeCatchupGeneration) return;
+    if (!caughtUp) {
+      state.realtimePhase = 'connecting';
+      markSyncHealth(state, false, new Error('realtime catch-up failed'));
+      scheduleRealtimeCatchupRetry(state, catchupGeneration);
+      return;
+    }
+    clearRealtimeCatchupRetry(state);
+    // Keep the reconnect lifecycle open through repair. A catch-up that
+    // found every remote row is not complete while a known local WAL gap
+    // is still awaiting its authoritative checkpoint (or rollback).
+    const hadDurabilityGap = state.durabilityGap;
+    if (hadDurabilityGap) {
+      const result = await writeSnapshot(state, captureSnapshotOptions(state));
+      await finalizeSnapshotResult(state, result);
+    }
+    if (state.destroyed || state.closePromise || catchupGeneration !== state.realtimeCatchupGeneration) return;
+    state.realtimePhase = 'ready';
+    // Gap finalization owns health: success repairs it; denial/failure
+    // must stay red. A plain catch-up can safely recover transport health.
+    if (!hadDurabilityGap) markSyncHealth(state, true);
+    notifySyncStatus(state);
+    // Back online: anything only a snapshot carried goes out live now.
+    scheduleLiveResend(state);
+  });
+}
+
+/** Kick off an immediate retry for any active doc waiting on catch-up backoff (e.g. on wake/online). */
+export function retryPendingRealtimeCatchups(documentId = null) {
+  const groups = documentId
+    ? [ACTIVE_STATES.get(documentId) || []]
+    : [...ACTIVE_STATES.values()];
+  for (const activeStates of groups) {
+    for (const state of activeStates) {
+      if (
+        state.destroyed
+        || state.closePromise
+        || !state.realtimeSubscribed
+        || state.realtimePhase === 'ready'
+        || !state.realtimeCatchupRetryTimer
+      ) continue;
+      const catchupGeneration = state.realtimeCatchupGeneration;
+      clearRealtimeCatchupRetry(state);
+      void runRealtimeCatchup(state, catchupGeneration);
+    }
+  }
+}
+
+setRealtimeCatchupRetry(retryPendingRealtimeCatchups);
 
 // A Realtime row that could not be applied (no data, or the apply failed) is
 // read back from the log, from THAT row on — not the whole tail from the
@@ -8152,6 +8232,8 @@ function buildHandle(state) {
         state.outboxReplayTimer = null;
       }
       clearGapRepairTimer(state);
+      clearRealtimeCatchupRetry(state);
+      state.realtimeSubscribed = false;
       clearRealtimeRowRecovery(state);
       if (state.onPageHide && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
         window.removeEventListener('pagehide', state.onPageHide);
@@ -8243,6 +8325,8 @@ export async function purgeAnnotationDoc(documentId) {
       state.outboxReplayTimer = null;
     }
     clearGapRepairTimer(state);
+    clearRealtimeCatchupRetry(state);
+    state.realtimeSubscribed = false;
     clearRealtimeRowRecovery(state);
     if (state.onDocUpdate) {
       try { state.doc.off('update', state.onDocUpdate); } catch { /* already detached */ }
