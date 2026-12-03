@@ -8,8 +8,12 @@
 // working: people who added the old address are not cut off.
 export const SITE_MCP_URL = 'https://surveytool.app/mcp';
 
+export const SUITE_MCP_URL = 'https://survey.kalvoe.com/mcp';
+
 export function mcpPublicUrl(requestUrl, functionUrl) {
-  return new URL(requestUrl).searchParams.get('via') === 'site' ? SITE_MCP_URL : functionUrl;
+  const via = new URL(requestUrl).searchParams.get('via');
+  if (via === 'suite') return SUITE_MCP_URL;
+  return via === 'site' ? SITE_MCP_URL : functionUrl;
 }
 
 export const mcpMetadataUrl = (publicUrl) => `${publicUrl}/.well-known/oauth-protected-resource`;

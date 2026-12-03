@@ -1,4 +1,11 @@
 {
   "nodeModulesDir": "auto",
-  "lock": false
+  "lock": false,
+  "imports": {
+    "exceljs": "npm:exceljs@4.4.0",
+    "jszip": "npm:jszip@3.10.2",
+    "pdf-lib": "npm:pdf-lib@1.17.1",
+    "react": "npm:react@19.3.1",
+    "yjs": "npm:yjs@13.6.30"
+  }
 }
