@@ -31,9 +31,9 @@ describe('suite plans', () => {
     assert.equal(planIncludesSurvey('walkthru'), false);
   });
 
-  it('does not sell Plot on its own while it has no paid features', () => {
-    assert.deepEqual(SELLABLE_PLANS, ['survey']);
-    assert.deepEqual(PENDING_PLANS, ['walkthru', 'suite']);
+  it('sells Survey Pro, Walkthru Pro and the Suite while Plot is free', () => {
+    assert.deepEqual(SELLABLE_PLANS, ['survey', 'walkthru', 'suite']);
+    assert.deepEqual(PENDING_PLANS, []);
   });
 
   it('only returns buyers to our own sites', () => {

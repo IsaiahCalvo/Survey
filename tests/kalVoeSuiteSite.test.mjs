@@ -76,6 +76,7 @@ test('Each app page shows the free tiers, then sells that app alone and in the s
   for (const id of ['suite', 'walkthru', 'survey']) {
     const product = config.products[id];
     assert.equal(product.checkout, true, `${id} has real checkout`);
+    assert.ok(!product.soon, `${id} can continue to checkout`);
     assert.ok(product.monthly > 0 && product.yearly > 0, `${id} has monthly and yearly prices`);
   }
   assert.ok(config.products.plot.free && config.products.plot.fallback, 'plot opens the app for free');
@@ -166,14 +167,16 @@ test('Suite pages on other hosts send visitors to kalvoe.com, matching vercel.js
   assert.ok(!vercel.rewrites.some((r) => r.source === '/kal-voe'), 'old /kal-voe rewrite removed');
 });
 
-test('App subdomains open each app', async () => {
-  const get = (u) => middleware({ request: new Request(u), env: {}, next: async () => new Response('x') });
-  const own = await get('https://survey.kalvoe.com/projects?id=7');
-  assert.notEqual(own.status, 302, 'survey.kalvoe.com serves Survey itself');
-  for (const [host, target] of [['walkthru.kalvoe.com', 'https://walkthru.tools'], ['plot.kalvoe.com', APPS.plot.url]]) {
-    const res = await get(`https://${host}/projects?id=7`);
-    assert.equal(res.status, 302, host);
-    assert.equal(res.headers.get('location'), `${target}/projects?id=7`, host);
+test('Suite links use the app domains directly and middleware leaves app requests alone', async () => {
+  assert.equal(APPS.walkthru.url, 'https://walkthru.kalvoe.com');
+  assert.equal(APPS.plot.url, 'https://plot.kalvoe.com');
+  assert.equal(APPS.survey.url, 'https://surveytool.app');
+
+  for (const origin of ['https://survey.kalvoe.com', APPS.walkthru.url, APPS.plot.url]) {
+    const request = new Request(`${origin}/projects?id=7`);
+    const res = await middleware({ request, env: {}, next: async () => new Response(request.url) });
+    assert.equal(res.status, 200, origin);
+    assert.equal(await res.text(), request.url);
   }
 });
 

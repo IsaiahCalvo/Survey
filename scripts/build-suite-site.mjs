@@ -41,14 +41,14 @@ const YEAR = 2026;
 export const APPS = {
   walkthru: {
     id: 'walkthru', name: 'Walkthru', role: 'Walk', color: 'walkthru',
-    url: 'https://walkthru.tools', open: 'Open Walkthru',
+    url: 'https://walkthru.kalvoe.com', open: 'Open Walkthru',
     short: 'Walk the site with the customer and capture everything.',
     tagline: 'Walk the site. Capture every detail.',
     ...APP_PRICES.walkthru,
   },
   plot: {
     id: 'plot', name: 'Plot', role: 'Design', color: 'plot',
-    url: 'https://plot-taupe-eight.vercel.app', open: 'Open Plot',
+    url: 'https://plot.kalvoe.com', open: 'Open Plot',
     short: 'Turn the walk into shop drawings, schedules and issued PDFs.',
     tagline: 'Draw the plan your installers build from.',
     ...APP_PRICES.plot,
@@ -548,8 +548,8 @@ function pricing() {
 
 // ---------- Buy ----------
 export const BUY_PRODUCTS = {
-  suite: { name: SUITE.name, monthly: SUITE.monthly, yearly: SUITE.yearly, perSeat: false, saveYear: SUITE_YEAR_SAVE, note: `All three apps for one flat price. ${TRIAL} at checkout.`, checkout: true, soon: true, fallback: MAIL, fallbackLabel: 'Email us to get it', fallbackHow: 'Checkout for the suite opens soon. Email us and we’ll set it up for you. Survey Pro can be bought now.' },
-  walkthru: { name: 'Walkthru Pro', monthly: APPS.walkthru.monthly, yearly: APPS.walkthru.yearly, saveYear: appYearSave('walkthru'), note: `${TRIAL} at checkout.`, checkout: true, soon: true, fallback: MAIL, fallbackLabel: 'Email us to get it', fallbackHow: 'Checkout for Walkthru Pro opens soon. Email us and we’ll set it up for you. Survey Pro can be bought now.' },
+  suite: { name: SUITE.name, monthly: SUITE.monthly, yearly: SUITE.yearly, perSeat: false, saveYear: SUITE_YEAR_SAVE, note: `All three apps for one flat price. ${TRIAL} at checkout.`, checkout: true },
+  walkthru: { name: 'Walkthru Pro', monthly: APPS.walkthru.monthly, yearly: APPS.walkthru.yearly, saveYear: appYearSave('walkthru'), note: `${TRIAL} at checkout.`, checkout: true },
   plot: { name: 'Plot', free: true, fallback: APPS.plot.url, fallbackLabel: 'Open Plot, free', fallbackHow: 'Plot is free while in early access, so there is nothing to buy. It is also part of the Kal Voe Suite.' },
   survey: { name: 'Survey Pro', monthly: APPS.survey.monthly, yearly: APPS.survey.yearly, saveYear: appYearSave('survey'), note: `${TRIAL} at checkout.`, checkout: true },
 };

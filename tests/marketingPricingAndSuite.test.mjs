@@ -46,7 +46,7 @@ test('Kal Voe Suite page covers Walkthru -> Plot -> Survey workflow, 4 tiers, 58
   assert.match(html, /Walkthru/);
   assert.match(html, /Plot/);
   assert.match(html, /Survey/);
-  assert.match(html, /https:\/\/walkthru\.tools/);
+  assert.match(html, /https:\/\/walkthru\.kalvoe\.com/);
   assert.match(html, /Kal Voe Suite/);
   assert.match(html, /\$24/);
   assert.match(html, /free PDF tools/i);
