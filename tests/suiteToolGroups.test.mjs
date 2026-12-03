@@ -16,7 +16,7 @@ const DESKTOP_DRAW = [
 ];
 
 test('suite-match is a Nightly flag', () => {
-  assert.equal(FEATURE_FLAGS['suite-match']?.stage, 'beta');
+  assert.equal(FEATURE_FLAGS['suite-match']?.stage, 'rollout');
 });
 
 test('flag off: the Draw row comes back exactly as given (same array)', () => {

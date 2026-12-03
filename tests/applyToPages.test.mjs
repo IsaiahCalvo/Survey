@@ -58,8 +58,8 @@ test('a copy lands at the same spot with a new id on each page', () => {
   assert.ok(!ids.includes('r1'));
 });
 
-test('wiring: Nightly flag, menu row, one document transaction', () => {
-  assert.equal(FEATURE_FLAGS['apply-to-pages']?.stage, 'beta');
+test('wiring: stable flag, menu row, one document transaction', () => {
+  assert.equal(FEATURE_FLAGS['apply-to-pages']?.stage, 'rollout');
   const menu = readFileSync(new URL('../src/hooks/useAnnotationContextMenu.jsx', import.meta.url), 'utf8');
   assert.match(menu, /item\('Apply to pages…', 'applyToPages'/);
   for (const sel of ['\\{ calloutIds: \\[ctx\\.calloutId\\] \\}', '\\{ indices: \\[ctx\\.annotationIndex\\] \\}', 'familySelection']) {

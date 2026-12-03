@@ -33,9 +33,9 @@ function pillFixedWidth(previewPx) {
     + token('--chrome-gap') + 9 + token('--chrome-field-pad-x');
 }
 
-test('the flag is a Nightly (beta) flag and is off unless turned on', () => {
-  assert.equal(FEATURE_FLAGS['suite-match']?.stage, 'beta');
-  assert.equal(isFeatureOn('suite-match', { storage: null, env: {} }), false);
+test('the flag is a stable (rollout) flag and is on unless turned off', () => {
+  assert.equal(FEATURE_FLAGS['suite-match']?.stage, 'rollout');
+  assert.equal(isFeatureOn('suite-match', { storage: null, env: {} }), true);
   const store = (value) => ({ getItem: (key) => (key === 'survey.flag.suite-match' ? value : null) });
   assert.equal(isFeatureOn('suite-match', { storage: store('1'), env: { DEV: true } }), true);
   assert.equal(isFeatureOn('suite-match', { storage: store('0'), env: { VITE_RELEASE_CHANNEL: 'nightly' } }), false);

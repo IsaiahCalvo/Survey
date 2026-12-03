@@ -39,7 +39,7 @@ test('by kind stays the default', () => {
 });
 
 test('wiring: Nightly flag, the pick in the panel, kept on the device', () => {
-  assert.equal(FEATURE_FLAGS['markup-group-by']?.stage, 'beta');
+  assert.equal(FEATURE_FLAGS['markup-group-by']?.stage, 'rollout');
   const panel = readFileSync(new URL('../src/sidebar/MarkupsPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /isFeatureOn\('markup-group-by'\)/);
   assert.match(panel, /groupMarkupRows\(shown, \{ by: groupBy, labelFor \}\)/);

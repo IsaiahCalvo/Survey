@@ -128,8 +128,8 @@ test('a callout: the arrow mirrors, the box moves over at its own size', () => {
   assert.equal(flipCallout({ id: 'x' }, 'horizontal', centre, page), null);
 });
 
-test('wiring: Nightly flag, Flip submenu on every mark menu, one save', () => {
-  assert.equal(FEATURE_FLAGS['flip-marks']?.stage, 'beta');
+test('wiring: stable flag, Flip submenu on every mark menu, one save', () => {
+  assert.equal(FEATURE_FLAGS['flip-marks']?.stage, 'rollout');
   assert.deepEqual(FLIP_MENU_ROWS.map((row) => row.label), ['Horizontal', 'Vertical']);
   const menu = readFileSync(new URL('../src/hooks/useAnnotationContextMenu.jsx', import.meta.url), 'utf8');
   assert.match(menu, /key: 'flip',\n\s+label: 'Flip',/);
