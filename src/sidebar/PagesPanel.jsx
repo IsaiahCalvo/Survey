@@ -184,6 +184,10 @@ function remapThumbnailsToView(previousDoc, nextDoc, previousThumbs) {
   return { thumbnails, ratios };
 }
 
+// The phone Pages sheet's row / bar that is not in use (Select mode or not):
+// still drawn for the cross-fade, but hidden from touch, focus and readers.
+const awayProps = (away) => (away ? { 'aria-hidden': 'true', inert: true } : {});
+
 const PagesPanel = ({
   pdfDoc,
   annotationsByPage = null,
@@ -1638,8 +1642,13 @@ const PagesPanel = ({
       fontFamily: FONT_FAMILY,
       background: 'var(--panel-bg)'
     }}>
-      {mobileMode && (selectMode ? (
-        <div className="mobile-pages-counter is-selecting">
+      {/* KAL-863: both header rows (and both action bars below) stay drawn in
+          one slot and cross-fade when Select / Done is tapped; the one not in
+          use is hidden and inert. Swapping them in one render made the bar pill
+          jump ~98px wider or narrower in one frame. */}
+      {mobileMode && (
+        <div className="mobile-pages-swap mobile-pages-counter-slot">
+        <div className={`mobile-pages-counter is-selecting${selectMode ? '' : ' is-away'}`} {...awayProps(!selectMode)}>
           <button
             type="button"
             onClick={() => {
@@ -1652,12 +1661,12 @@ const PagesPanel = ({
           <strong aria-live="polite">{selectedPages.length} selected</strong>
           <button type="button" onClick={leaveSelectMode}>Done</button>
         </div>
-      ) : (
-        <div className="mobile-pages-counter">
+        <div className={`mobile-pages-counter${selectMode ? ' is-away' : ''}`} {...awayProps(selectMode)}>
           <span>{pageNum}</span>
           <strong>/ {numPages} pages</strong>
         </div>
-      ))}
+        </div>
+      )}
       {/* Thumbnail List */}
       <DndContext
         sensors={sensors}
@@ -1993,8 +2002,9 @@ const PagesPanel = ({
       )}
       </DndContext>
 
-      {mobileMode && !selectMode && (
-        <div className="mobile-pages-actions" role="toolbar" aria-label="Page actions">
+      {mobileMode && (
+        <div className="mobile-pages-swap mobile-pages-actions-slot">
+        <div className={`mobile-pages-actions${selectMode ? ' is-away' : ''}`} role="toolbar" aria-label="Page actions" {...awayProps(selectMode)}>
           <button
             type="button"
             onClick={() => onInsertBlankPage?.(pageNum)}
@@ -2026,11 +2036,9 @@ const PagesPanel = ({
             <span>Select</span>
           </button>
         </div>
-      )}
-      {/* Phone Select mode: the bar acts on the ticked pages (More holds the
-          rest of the page menu: cut, paste, rotate). */}
-      {mobileMode && selectMode && (
-        <div className="mobile-pages-actions" role="toolbar" aria-label="Selected pages actions">
+        {/* Phone Select mode: the bar acts on the ticked pages (More holds the
+            rest of the page menu: cut, paste, rotate). */}
+        <div className={`mobile-pages-actions${selectMode ? '' : ' is-away'}`} role="toolbar" aria-label="Selected pages actions" {...awayProps(!selectMode)}>
           <button type="button" disabled={selectedPages.length === 0 || !onCopyPage} onClick={() => runOnSelection('copy')}>
             <Icon name="copy" size={15} color="currentColor" />
             <span>Copy</span>
@@ -2069,6 +2077,7 @@ const PagesPanel = ({
             <Icon name="moreHorizontal" size={16} color="currentColor" />
             <span>More</span>
           </button>
+        </div>
         </div>
       )}
 
