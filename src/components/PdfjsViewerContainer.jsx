@@ -1158,7 +1158,9 @@ const VIEWPORT_SCROLLBAR_HOLD_MS = 700;
 // scroller, so the scroller's own pointer/wheel listeners never see them: a
 // thumb drag or a rail wheel would otherwise write scrollTop every pointermove
 // while a coast wrote it every frame, and the two would fight each other.
-function ViewportScrollbars({ scrollerRef, previewMetrics, contentKey = null, disabled = false, onScrollbarGrab }) {
+function ViewportScrollbars({
+  scrollerRef, previewMetrics, contentKey = null, disabled = false, onScrollbarGrab, isBandMotionActive,
+}) {
   const scrollbarGrabRef = useRef(onScrollbarGrab);
   scrollbarGrabRef.current = onScrollbarGrab;
   const takeScrollerFromGlide = useCallback(() => { scrollbarGrabRef.current?.(); }, []);
@@ -1298,8 +1300,10 @@ function ViewportScrollbars({ scrollerRef, previewMetrics, contentKey = null, di
     const onScroll = () => {
       // A side panel's open/close moves the page; that is not a scroll the
       // user made, so the rails stay hidden (utils/viewerMotion.js).
-      if (!isLayoutMotionQuiet()) showThenFade();
       requestFrame();
+      // A busy render can outlast the timed hold before the glide paints.
+      if (isBandMotionActive()) return;
+      if (!isLayoutMotionQuiet()) showThenFade();
     };
     // Rails already up when a panel starts moving the page fade out for the
     // motion, unless the person is holding or pointing at one.
@@ -1333,7 +1337,7 @@ function ViewportScrollbars({ scrollerRef, previewMetrics, contentKey = null, di
       // ResizeObserver runs before paint; commit the measured axes in this frame.
       flushSync(() => {
         setMeasuredMetrics(metrics);
-        if (resized && maxScroll > 0 && !isLayoutMotionQuiet()) showThenFade();
+        if (resized && maxScroll > 0 && !isLayoutMotionQuiet() && !isBandMotionActive()) showThenFade();
       });
       lastBox = { width: box.width, height: box.height };
       requestFrame();
@@ -1347,7 +1351,7 @@ function ViewportScrollbars({ scrollerRef, previewMetrics, contentKey = null, di
       scroller.removeEventListener('scroll', onScroll);
       document.removeEventListener(LAYOUT_MOTION_EVENT, onLayoutMotion);
     };
-  }, [disabled, requestFrame, scrollerRef, showThenFade]);
+  }, [disabled, isBandMotionActive, requestFrame, scrollerRef, showThenFade]);
 
   useLayoutEffect(() => {
     if (!previewMetrics || disabled) return;
@@ -1898,6 +1902,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // tx/ty (px), plus `anim` while it eases/springs back to identity.
   // panExcessRef is the one-finger pan's finger travel past an edge.
   const elasticRef = useRef(null);
+  const isBandMotionActive = useCallback(() => Boolean(
+    bandCentreGlideRef.current || elasticRef.current?.stallSafe,
+  ), []);
   const elasticRafRef = useRef(0);
   // Desktop wheel/trackpad edge overscroll (screen px), owned by the wheel
   // controller alone and drawn on top of any other live transform.
@@ -7490,6 +7497,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       contentKey={`${layout.contentW}|${layout.contentHeight}|${layout.padTop}|${renderedLiveZoom}|${liveTranslateX}|${liveTranslateY}|${numPages}`}
       disabled={isMobileSurface}
       onScrollbarGrab={stopGlideForScrollbar}
+      isBandMotionActive={isBandMotionActive}
     />
     </>
   );

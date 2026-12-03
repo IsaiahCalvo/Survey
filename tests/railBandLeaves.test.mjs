@@ -58,3 +58,11 @@ test('RailFootFlip holds the leaving panel at its pre-close height', () => {
   assert.match(flip, /panel\.style\.height = `\$\{height\}px`;/);
   assert.match(flip, /this\.heldPanel\.style\.height = '';/);
 });
+
+test('scrollbar reveals wait for the active band glide even if the timed hold expired', () => {
+  const src = read('../src/components/PdfjsViewerContainer.jsx');
+  assert.match(src, /bandCentreGlideRef\.current \|\| elasticRef\.current\?\.stallSafe/);
+  assert.match(src, /if \(isBandMotionActive\(\)\) return;\s*if \(!isLayoutMotionQuiet\(\)\) showThenFade\(\);/);
+  assert.match(src, /if \(resized && maxScroll > 0 && !isLayoutMotionQuiet\(\) && !isBandMotionActive\(\)\) showThenFade\(\);/);
+  assert.match(src, /isBandMotionActive=\{isBandMotionActive\}/);
+});
