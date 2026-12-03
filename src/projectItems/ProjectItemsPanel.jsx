@@ -668,7 +668,15 @@ export default function ProjectItemsPanel({
     <MotionPresence open={Boolean(open)}>
       {open && (
         <div ref={sheetRef} className="survey-hub item-sheet-layer">
-          <div className="item-sheet-scrim" aria-hidden="true" onClick={closeDetails} />
+          <button
+            type="button"
+            className="item-sheet-scrim"
+            aria-hidden="true"
+            tabIndex={-1}
+            data-glyph-only=""
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={closeDetails}
+          />
           <ItemDetailErrorBoundary itemCode={itemCode(open.kind, open.number)} resetKey={open.id} phone onClose={closeDetails}>
             {detail}
           </ItemDetailErrorBoundary>

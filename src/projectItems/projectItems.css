@@ -222,7 +222,8 @@
     animation: sv-fade-in var(--motion-dialog) var(--ease-out);
   }
 }
-.item-sheet-scrim { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(0, 0, 0, 0.5); cursor: default; }
+.item-sheet-scrim { position: absolute; inset: 0; border: 0; padding: 0; background: transparent; cursor: default; }
+.item-sheet-scrim::before { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.5); }
 .item-detail.is-sheet {
   position: relative; width: auto; max-height: calc(100% - 48px); height: calc(100% - 48px); border-left: 0;
   border-radius: 16px 16px 0 0; padding-bottom: env(safe-area-inset-bottom);

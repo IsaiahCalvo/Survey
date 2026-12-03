@@ -80,6 +80,10 @@
   padding-block: 4px;
   transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
 }
+/* Keep the selected fill above the glide on hover and keyboard focus. */
+.value-select__menu .annotation-dropdown__options > button.is-active:not(:is(:active, [data-press])) {
+  background: var(--surface-3) !important;
+}
 .value-select__menu .annotation-dropdown__options > button:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -2px;

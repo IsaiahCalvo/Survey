@@ -4,13 +4,12 @@ import { test } from 'node:test';
 
 const read = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
 
-test('grey pickers use raised-2 on hover and ValueSelect rows keep their own fill', () => {
-  const valueSelect = read('components/ValueSelect.jsx');
-  assert.match(valueSelect, /glide=\{false\}/);
-  assert.match(read('components/AnnotationDropdown.jsx'), /\{glide && <MenuGlide \/>\}/);
+test('grey pickers use raised-2 on hover and ValueSelect keeps the selected fill with the glide', () => {
+  assert.match(read('components/AnnotationDropdown.jsx'), /role="listbox" aria-label=\{label\}>\s*<MenuGlide \/>/);
   const css = read('components/ValueSelect.css');
   assert.match(css, /\.value-select \.chrome-pill[^{}]*:hover[^{}]*\{\s*background: var\(--surface-3\)/);
   assert.match(css, /\.value-select__menu \.annotation-dropdown__options > button \{[^}]*transition: background-color var\(--motion-state\)/);
+  assert.match(css, /\.value-select__menu \.annotation-dropdown__options > button\.is-active:not\(:is\(:active, \[data-press\]\)\) \{\s*background: var\(--surface-3\) !important;/);
   const dropdown = read('components/AnnotationDropdown.css');
   assert.match(dropdown, /button:not\(\.is-active\):hover,[^{]+\{[^}]*background: var\(--hover\)/);
   assert.match(dropdown, /button\.is-active,[^{]+\{[^}]*background: var\(--surface-3\)/);

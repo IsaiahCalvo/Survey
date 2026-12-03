@@ -83,7 +83,6 @@ export default function ValueSelect({
       triggerContent={picked ? undefined : (placeholder ?? '')}
       // data-value: the picked value, for tests and for reading the DOM.
       triggerProps={{ 'data-value': value ?? '', ...(hint ? tip(hint, 'below') : {}) }}
-      glide={false}
       onSelect={(next) => { if (next !== value) onChange?.(next); }}
       triggerRef={triggerRef}
       width={width}
