@@ -47,7 +47,7 @@ test('reconnect asks the server for its file before any mark is sent', () => {
   // verdict compares the server's content_sha256 with this hash and stays on
   // the device copy when they differ.
   const hook = readFileSync(new URL('../src/hooks/useAnnotationDoc.js', import.meta.url), 'utf8');
-  assert.match(hook, /if \(openedFromUnverifiedCopy\(documentId\)\) tryServerAgain\(\);/);
+  assert.match(hook, /if \(openedFromUnverifiedCopy\(documentId\) \|\| heldOfflineCopy\(documentId\)\) tryServerAgain\(\);/);
   assert.match(hook, /return answer\.sha === String\(mine\)\.toLowerCase\(\) \? 'ok' : 'stale';/);
 });
 
@@ -107,8 +107,75 @@ test('#1997: a held copy keeps opening on reopen, and the new file is not read',
 test('#1997: the reconnect holds the copy on a mismatch and releases it only on a match', () => {
   const src = readFileSync(new URL('../src/hooks/useAnnotationDoc.js', import.meta.url), 'utf8');
   const notOk = src.slice(src.indexOf("if (verdict !== 'ok') {"), src.indexOf('return reopenOnline();'));
-  assert.match(notOk, /holdOfflineCopy\(documentId, unverifiedCopySha\(documentId\)\)/);
+  assert.match(notOk, /holdOfflineCopy\(documentId, heldOfflineCopySha\(documentId\) \|\| unverifiedCopySha\(documentId\)\)/);
   const reopen = src.slice(src.indexOf('const reopenOnline = () => {'), src.indexOf('setOpenRetryTick', src.indexOf('const reopenOnline = () => {')));
   assert.match(reopen, /releaseOfflineCopy\(documentId\)/);
-  assert.match(src, /openedFromUnverifiedCopy\(documentId\) \|\| heldOfflineCopy\(documentId\)/);
+});
+
+// Codex recheck 2 (PR 2004): a hold must survive every way back in (a new
+// tab, a streamed open, a removed copy, a sign-out) and nothing is sent onto
+// the newer file until the person picks Move them….
+test('#1997 recheck 2: a hold keeps its file hash and path, old holds still read', async () => {
+  const { holdOfflineCopy, heldOfflineCopy, heldOfflineCopySha, heldOfflineCopyPath, releaseOfflineCopy } = await import('../src/services/offlineDocuments.js');
+  holdOfflineCopy('doc-p', 'ABC', 'user-a/doc-p.pdf');
+  assert.equal(heldOfflineCopySha('doc-p'), 'abc');
+  assert.equal(heldOfflineCopyPath('user-a/doc-p.pdf'), true);
+  assert.equal(heldOfflineCopyPath('user-a/other.pdf'), false);
+  // A later hold with no hash keeps the first one (the file the marks were drawn on).
+  holdOfflineCopy('doc-p', null, 'user-a/doc-p.pdf');
+  assert.equal(heldOfflineCopySha('doc-p'), 'abc');
+  releaseOfflineCopy('doc-p');
+  assert.equal(heldOfflineCopy('doc-p'), false);
+  assert.equal(heldOfflineCopyPath('user-a/doc-p.pdf'), false);
+  // A hold saved by the previous build (the bare hash) still counts.
+  globalThis.localStorage = globalThis.localStorage || (() => {
+    const m = new Map();
+    return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+  })();
+  globalThis.localStorage.setItem('survey.offlineHeldCopies.v1', JSON.stringify({ 'doc-old': 'DEF' }));
+  assert.equal(heldOfflineCopy('doc-old'), true);
+  assert.equal(heldOfflineCopySha('doc-old'), 'def');
+  releaseOfflineCopy('doc-old');
+});
+
+test('#1997 recheck 2: a held copy reads its path into the hold so streaming skips it', async () => {
+  const { IDBFactory } = await import('fake-indexeddb');
+  const { createOfflineDocuments, readPdfWithOfflineCopy, holdOfflineCopy, heldOfflineCopyPath, releaseOfflineCopy } = await import('../src/services/offlineDocuments.js');
+  const row = { id: 'doc-s', name: 'A-401.pdf', file_path: 'user-a/doc-s.pdf', page_count: 2, project_id: null };
+  const b = new Uint8Array(120); b.set([0x25, 0x50, 0x44, 0x46]);
+  const s = createOfflineDocuments({ indexedDb: new IDBFactory(), timeoutMs: 2000 });
+  await s.pin({ actorId: 'a', row, bytes: b });
+  holdOfflineCopy(row.id, 'abc');
+  await readPdfWithOfflineCopy({
+    store: s, actorId: 'a', path: row.file_path, refusal: () => false,
+    navigatorRef: { onLine: true }, currentSha: async () => null,
+    read: async () => { throw new Error('must not read'); },
+  });
+  assert.equal(heldOfflineCopyPath(row.file_path), true);
+  releaseOfflineCopy(row.id);
+  const db = readFileSync(new URL('../src/hooks/useDatabase.js', import.meta.url), 'utf8');
+  const stream = db.slice(db.indexOf('const openDocumentStream = useCallback('));
+  assert.match(stream.slice(0, 900), /heldOfflineCopyPath\(filePath\)\) return null;/);
+});
+
+test('#1997 recheck 2: a held document opens on the device, is checked in every tab, and moves only by choice', () => {
+  const src = readFileSync(new URL('../src/hooks/useAnnotationDoc.js', import.meta.url), 'utf8');
+  // Opens on the device whenever held, even with the kept copy gone.
+  assert.match(src, /openLocal = heldOfflineCopy\(documentId\)\n\s+\|\| \(offlineDocuments\(\)\.isPinned/);
+  // A tab that did not open from the kept copy still asks the server, never just releases.
+  const reconnect = src.slice(src.indexOf('const reconnectNow = () => {'), src.indexOf('let blockedReason'));
+  assert.match(reconnect, /openedFromUnverifiedCopy\(documentId\) \|\| heldOfflineCopy\(documentId\)\) tryServerAgain\(\)/);
+  // The verdict compares the server's file with the held file's hash.
+  const verdict = src.slice(src.indexOf('function unverifiedCopyVerdict('), src.indexOf('function isPermanentOpenFailure('));
+  assert.match(verdict, /if \(!held && !openedFromUnverifiedCopy\(documentId\)\) return 'ok';/);
+  assert.match(verdict, /\(held && heldOfflineCopySha\(documentId\)\) \|\| unverifiedCopySha\(documentId\)/);
+  // The notice offers the person's own choice; only that choice releases the hold early.
+  const move = src.slice(src.indexOf('const askMoveHeldMarks = () => {'), src.indexOf('const tryServerAgain = () => {'));
+  assert.match(move, /label: 'Put them on'/);
+  assert.match(move, /releaseOfflineCopy\(documentId\)/);
+  assert.match(src, /action: \{ label: 'Move them…', onClick: askMoveHeldMarks \}/);
+  // Remove offline copy can't drop a held copy.
+  const actions = readFileSync(new URL('../src/home/offlineDocumentActions.js', import.meta.url), 'utf8');
+  const toggle = actions.slice(actions.indexOf('const toggle = useCallback('), actions.indexOf('setBusyFor(row.id, true);'));
+  assert.ok(toggle.indexOf('heldOfflineCopy(row.id)') > -1 && toggle.indexOf('heldOfflineCopy(row.id)') < toggle.indexOf('.unpin('));
 });

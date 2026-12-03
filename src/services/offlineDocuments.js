@@ -466,14 +466,35 @@ function writeHeldCopies(map) {
   for (const [k, v] of map) heldCopiesMemory.set(k, v);
   try { globalThis.localStorage?.setItem(HELD_COPIES_KEY, JSON.stringify(Object.fromEntries(map))); } catch { /* memory only */ }
 }
-export function holdOfflineCopy(documentId, sha) {
+// A hold is { sha, path }: the kept file's own SHA-256 and its storage path,
+// so the PDF open (which knows only the path) keeps to the held copy too.
+// Older holds were the bare SHA string.
+function heldEntry(value) {
+  if (value && typeof value === 'object') return { sha: value.sha ? String(value.sha).toLowerCase() : '', path: value.path || '' };
+  return { sha: value ? String(value).toLowerCase() : '', path: '' };
+}
+export function holdOfflineCopy(documentId, sha, path = '') {
   if (!documentId) return;
   const map = readHeldCopies();
-  map.set(documentId, sha ? String(sha).toLowerCase() : '');
+  const before = heldEntry(map.get(documentId));
+  map.set(documentId, { sha: sha ? String(sha).toLowerCase() : before.sha, path: path || before.path });
   writeHeldCopies(map);
 }
 export function heldOfflineCopy(documentId) {
   return Boolean(documentId) && readHeldCopies().has(documentId);
+}
+// The SHA-256 of the file the held offline marks were drawn on ('' if unknown).
+export function heldOfflineCopySha(documentId) {
+  if (!documentId) return '';
+  const map = readHeldCopies();
+  return map.has(documentId) ? heldEntry(map.get(documentId)).sha : '';
+}
+export function heldOfflineCopyPath(path) {
+  if (!path) return false;
+  for (const value of readHeldCopies().values()) {
+    if (heldEntry(value).path === path) return true;
+  }
+  return false;
 }
 export function releaseOfflineCopy(documentId) {
   const map = readHeldCopies();
@@ -532,7 +553,10 @@ export async function readPdfWithOfflineCopy({
   // Held (the server has another file than the one these offline marks were
   // drawn on): keep opening the kept copy, unverified, so the reconnect check
   // runs again and the marks never land on the new file's sheets.
-  if (heldOfflineCopy(kept.documentId)) return openCopy(new TypeError('Failed to fetch'), { unverifiedOpen: true });
+  if (heldOfflineCopy(kept.documentId)) {
+    holdOfflineCopy(kept.documentId, null, path);
+    return openCopy(new TypeError('Failed to fetch'), { unverifiedOpen: true });
+  }
   let blob;
   try {
     blob = await read();
