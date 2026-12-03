@@ -71,7 +71,11 @@ test('number and text lines take a typed answer in the Survey rail', async ({ pa
   // The pick-one line keeps its buttons; the other two get boxes.
   await expect(page.getByRole('group', { name: door }).getByRole('button', { name: 'Y', exact: true })).toBeVisible();
   await expect(box(page, cable)).toBeVisible();
-  // An answer's "means" line is its hint.
+  // An answer's "means" line is its hint. The marker's detail folds open
+  // (KAL-863): hover once it has finished, or the pointer lands while Y is
+  // still clipped and no hover reaches it until the mouse moves again.
+  await page.waitForFunction(() => [...document.querySelectorAll('.survey-rail__fold')]
+    .every((fold) => fold.getAttribute('aria-hidden') === 'true' || fold.style.height === 'auto'));
   await page.getByRole('group', { name: door }).getByRole('button', { name: 'Y', exact: true }).hover();
   await expect(page.getByText('Y: fully in and working')).toBeVisible();
   await expect(page.getByText('ft', { exact: true })).toBeVisible();

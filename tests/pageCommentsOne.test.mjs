@@ -7,8 +7,8 @@ import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
-test('page-comments-one is a Nightly (beta) flag with a seed row', () => {
-  assert.equal(FEATURE_FLAGS['page-comments-one']?.stage, 'beta');
+test('page-comments-one is a stable (rollout) flag with a seed row', () => {
+  assert.equal(FEATURE_FLAGS['page-comments-one']?.stage, 'rollout');
   assert.match(read('../supabase/migrations/20261126050000_page_comments_one_flag.sql'), /'page-comments-one', 'off'/);
 });
 

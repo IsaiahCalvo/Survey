@@ -73,6 +73,103 @@ function deletedValueOf(item) {
   return out;
 }
 
+// Max clock per client across all items in a nested Y.Map (recursively),
+// excluding keys in `skipKeys` at the top level of that map.
+function seenOfNestedMap(ymap, skipKeys = null) {
+  const seen = {};
+  const walk = (map, isTop) => {
+    for (const [k, item] of map._map) {
+      if (isTop && skipKeys && skipKeys.has(k)) continue;
+      for (const it of writesOf(item)) {
+        seen[it.id.client] = Math.max(seen[it.id.client] || 0, it.id.clock + it.length);
+      }
+      const child = map.get(k);
+      if (isYMap(child)) walk(child, false);
+    }
+  };
+  walk(ymap, true);
+  return seen;
+}
+
+function hasFreshInSeen(current, prev) {
+  for (const [client, clock] of Object.entries(current || {})) {
+    if (clock > (prev?.[client] || 0)) return true;
+  }
+  return false;
+}
+
+// Collect watches for keys written by `clientID` inside a nested Y.Map
+// (note, checklistResponses, tracking).
+function collectNestedWatches(ymap, clientID) {
+  const nested = {};
+  for (const [k, item] of ymap._map) {
+    if (!item) continue;
+    const child = ymap.get(k);
+    if (item.id.client === clientID) {
+      nested[k] = { at: [item.id.client, item.id.clock], seen: seenOf(writesOf(item)) };
+    } else if (isYMap(child)) {
+      const sub = collectNestedWatches(child, clientID);
+      if (Object.keys(sub).length) {
+        nested[k] = { mapAt: [item.id.client, item.id.clock], nested: sub };
+      }
+    }
+  }
+  return nested;
+}
+
+// Check a watched nested Y.Map (field or sub-map) for blind writes.
+function checkNestedWatch(parentMap, key, fw, currentObj, { checkSiblings = false } = {}) {
+  const item = isYMap(parentMap) ? parentMap._map.get(key) : null;
+  if (!item) return null;
+  if (Array.isArray(fw.mapAt) && !covers(item, fw.mapAt[0], fw.mapAt[1])) {
+    // Container Y.Map was replaced whole (e.g. an old client wrote a plain
+    // object over the field): treat as a clash on this field and stop watching.
+    return { next: null, clash: true, theirs: undefined };
+  }
+  const subMap = parentMap.get(key);
+  if (!isYMap(subMap)) return null;
+  const nextNested = {};
+  let anyClash = false;
+  let theirsObj = null;
+  for (const [subKey, sw] of Object.entries(fw.nested || {})) {
+    if (sw.nested) {
+      const subRes = checkNestedWatch(subMap, subKey, sw, currentObj?.[subKey]);
+      if (!subRes) continue;
+      if (subRes.next) nextNested[subKey] = subRes.next;
+      if (subRes.clash) {
+        anyClash = true;
+        if (subRes.theirs !== undefined) {
+          theirsObj = { ...(theirsObj || currentObj || {}), [subKey]: subRes.theirs };
+        }
+      }
+    } else {
+      const res = checkWrite(subMap._map.get(subKey), sw);
+      if (!res) continue;
+      nextNested[subKey] = { ...sw, seen: res.seen };
+      if (!res.clash) continue;
+      anyClash = true;
+      if (res.clash.oursShown && res.clash.theirs !== undefined) {
+        theirsObj = { ...(theirsObj || currentObj || {}), [subKey]: res.clash.theirs };
+      }
+    }
+  }
+  let nextSiblingSeen = fw.siblingSeen;
+  if (checkSiblings) {
+    const watchedKeys = new Set(Object.keys(fw.nested || {}));
+    const curSib = seenOfNestedMap(subMap, watchedKeys);
+    if (hasFreshInSeen(curSib, fw.siblingSeen)) anyClash = true;
+    nextSiblingSeen = curSib;
+  }
+  const next = Object.keys(nextNested).length
+    ? {
+      ...fw,
+      nested: nextNested,
+      ...(nextSiblingSeen ? { siblingSeen: nextSiblingSeen } : {}),
+    }
+    : null;
+  return { next, clash: anyClash, theirs: theirsObj ?? undefined };
+}
+
 /**
  * Check one remembered write against what the key holds now.
  * @returns {null | {seen:object, clash?:{oursShown:boolean, theirs:any}}}
@@ -140,6 +237,17 @@ export function checkWatched(markersMap, watched, markers, now = Date.now()) {
       const fieldsMap = markersMap?.get?.(markerId);
       next.fields = {};
       for (const [field, fw] of Object.entries(w.fields)) {
+        if (fw?.nested) {
+          const res = checkNestedWatch(fieldsMap, field, fw, marker?.[field], {
+            checkSiblings: field === 'checklistResponses',
+          });
+          if (!res) continue;
+          if (res.next) next.fields[field] = res.next;
+          if (!res.clash) continue;
+          if (clash !== 'all') clash = [...(clash || []), field];
+          if (res.theirs !== undefined) theirs = { ...(theirs || marker), [field]: res.theirs };
+          continue;
+        }
         const res = isYMap(fieldsMap) ? checkWrite(fieldsMap._map.get(field), fw) : null;
         if (!res) continue;
         next.fields[field] = { ...fw, seen: res.seen };
@@ -226,8 +334,22 @@ export function watchWrites(doc, markersMap, fresh, written, layout, now = Date.
       entry.fieldCells = {};
       for (const field of changed) {
         const item = fieldsMap._map.get(field);
-        if (!item || item.id.client !== doc.clientID) continue;
-        entry.fields[field] = { at: [item.id.client, item.id.clock], seen: seenOf(writesOf(item)) };
+        if (!item) continue;
+        if (item.id.client === doc.clientID) {
+          entry.fields[field] = { at: [item.id.client, item.id.clock], seen: seenOf(writesOf(item)) };
+        } else {
+          const subMap = fieldsMap.get(field);
+          if (!isYMap(subMap)) continue;
+          const nested = collectNestedWatches(subMap, doc.clientID);
+          if (!Object.keys(nested).length) continue;
+          entry.fields[field] = {
+            mapAt: [item.id.client, item.id.clock],
+            nested,
+            ...(field === 'checklistResponses'
+              ? { siblingSeen: seenOfNestedMap(subMap, new Set(Object.keys(nested))) }
+              : {}),
+          };
+        }
         const c = changedCells(scope, layout, { ...after, [field]: before[field] }, after);
         if (Object.keys(c).length) entry.fieldCells[field] = c;
       }
@@ -250,15 +372,32 @@ const sameAt = (a, b) => Array.isArray(a) && Array.isArray(b) && a[0] === b[0] &
 // offline edit to a field written two rounds ago is still caught. A newer
 // whole-marker write, another scope or a marker written over in between
 // starts the watch afresh.
+function mergeFieldWatch(oldFw, addFw) {
+  if (!oldFw || !addFw || !oldFw.nested || !addFw.nested || !sameAt(oldFw.mapAt, addFw.mapAt)) return addFw;
+  const nested = { ...oldFw.nested };
+  for (const [k, v] of Object.entries(addFw.nested)) {
+    nested[k] = mergeFieldWatch(oldFw.nested[k], v);
+  }
+  return { ...oldFw, ...addFw, nested };
+}
+
 function mergeWatch(old, add) {
   if (!old || !add.fields || !old.fields || add.root) return add;
   if (old.scopeId !== add.scopeId || !sameAt(old.rootAt, add.rootAt)) return add;
+  const fields = { ...old.fields };
+  const fieldCells = { ...(old.fieldCells || {}) };
+  for (const [f, fw] of Object.entries(add.fields)) {
+    fields[f] = mergeFieldWatch(old.fields[f], fw);
+  }
+  for (const [f, fc] of Object.entries(add.fieldCells || {})) {
+    fieldCells[f] = mergeCells(fieldCells[f], fc);
+  }
   return {
     ...old,
     ...add,
     cells: mergeCells(old.cells, add.cells),
-    fields: { ...old.fields, ...add.fields },
-    fieldCells: { ...(old.fieldCells || {}), ...(add.fieldCells || {}) },
+    fields,
+    fieldCells,
   };
 }
 

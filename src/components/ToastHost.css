@@ -22,7 +22,9 @@
   gap: 8px;
   max-width: min(92vw, 420px);
   pointer-events: none;
-  transition: bottom var(--motion-toast) var(--ease-out);
+  /* No transition on `bottom` (never animate a box's place): when the stack
+     is lifted or a toast comes or goes, ToastHost glides each toast there
+     with a transform instead. */
 }
 
 /* Desktop: the viewer / Home "Undo" toast (UndoToast) sits at the bottom
@@ -148,9 +150,6 @@ html[data-undo-toast-open] .app-toast-host[data-bottom-clear="1"] {
   .app-toast,
   .app-toast[data-state="closing"] {
     animation: none;
-  }
-  .app-toast-host {
-    transition: none;
   }
 }
 

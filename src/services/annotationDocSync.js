@@ -51,11 +51,14 @@ import {
   ERASER_OPS_MAP,
   META_MAP,
   SURVEY_MARKERS_MAP,
+  SURVEY_MARKER_PARTS_MAP,
   deletedPdfAnnotationStorageKey,
   getAnnotationsMap,
   getDeletedPdfAnnotationsMap,
   getEraserOpsMap,
+  getSurveyMarkerPartsMap,
   getSurveyMarkersMap,
+  markerIdFromPartKey,
   extractAnnotationId,
   docToByPage,
   docToDeletedPdfAnnotations,
@@ -66,6 +69,9 @@ import {
   docToSurveyMarkers,
   readSurveyMarkerValue,
   syncSurveyMarkersToDoc,
+  createSurveyMarkerCaptureState,
+  recordSurveyMarkerDelivery,
+  recordSurveyMarkerObject,
   repairStackedInkDuplicates,
   createViewerCaptureState,
   recordViewerDelivery,
@@ -251,6 +257,7 @@ const DURABLE_MAP_NAMES = [
   ERASER_OPS_MAP,
   META_MAP,
   SURVEY_MARKERS_MAP,
+  SURVEY_MARKER_PARTS_MAP,
   ERASE_OUTBOX_MAP,
 ];
 const REBASE_MAP_ORDER = [META_MAP, ...DURABLE_MAP_NAMES.filter((mapName) => mapName !== META_MAP)];
@@ -617,6 +624,9 @@ export async function openAnnotationDoc({
     // What the viewer holds, so a capture writes only the viewer's own edits
     // (per-field sync, 2026-09-24 — see createViewerCaptureState).
     viewer: createViewerCaptureState(),
+    // What the screen last showed for Survey Markers (#1963), so a whole-marker
+    // save only writes the fields/lines/parts that changed.
+    surveyMarkerViewer: createSurveyMarkerCaptureState(),
     // Local updates made durable only by a snapshot (their WAL append failed,
     // then a gap-repair checkpoint covered them). Open peers only read the
     // WAL, so these are re-sent through it (exact bytes, same writer/seq).
@@ -760,12 +770,23 @@ export async function openAnnotationDoc({
         state.documentId,
         state.actorUserId,
       );
-      for (const record of quarantined || []) {
+      // #1996: a refusal rotates the local copy to a clean generation
+      // (rotateCleanPersistence). Evidence stamped with an older generation
+      // than the copy now in use no longer describes that copy: the copy
+      // holds accepted state plus edits made since, which go through the
+      // normal permission check. Evidence with no stamp, or from this
+      // generation (the rotation never happened), still holds the copy back.
+      const holding = (quarantined || []).filter((record) => (
+        record?.persistenceGeneration == null
+        || !Number.isFinite(Number(record.persistenceGeneration))
+        || Number(record.persistenceGeneration) >= state.persistenceGeneration
+      ));
+      for (const record of holding) {
         if (record?.key) state.openHistoryQuarantineEvidenceKeys.add(record.key);
       }
       state.quarantinedLocalHistory = (
         state.quarantinedLocalHistory
-        || (quarantined?.length || 0) > 0
+        || holding.length > 0
       );
     }
     // --- local instant durability (browser only) ---
@@ -2077,7 +2098,10 @@ async function quarantineRejectedRecords(
   }
   let cleanupFailed = false;
   try {
-    await state.outbox?.markRejected?.(keys, state.documentIncarnation);
+    await state.outbox?.markRejected?.(keys, state.documentIncarnation, {
+      // The local copy generation that may hold the refused bytes (#1996).
+      persistenceGeneration: state.persistenceGeneration,
+    });
   } catch (cleanupError) {
     cleanupFailed = true;
     console.warn('[annotationDocSync] rejected outbox quarantine failed', cleanupError?.message);
@@ -6366,6 +6390,7 @@ function liveTouchedMarks(state, transaction) {
   const laneMarkKeys = new Set();
   // w53: Survey Markers and the spaces list the transaction changed.
   const surveyMarkersMap = getSurveyMarkersMap(state.doc);
+  const surveyMarkerPartsMap = getSurveyMarkerPartsMap(state.doc);
   const metaMap = state.doc.getMap(META_MAP);
   const surveyMarkerKeys = new Set();
   let spacesChanged = false;
@@ -6374,6 +6399,12 @@ function liveTouchedMarks(state, transaction) {
     if (keys.has(null)) return null; // unknown: skip the fast lane
     if (root === surveyMarkersMap) {
       for (const key of keys) surveyMarkerKeys.add(String(key));
+      otherRoots = true;
+    } else if (root === surveyMarkerPartsMap) {
+      for (const key of keys) {
+        const markerId = markerIdFromPartKey(String(key));
+        if (markerId != null) surveyMarkerKeys.add(markerId);
+      }
       otherRoots = true;
     } else if (root === metaMap) {
       if (keys.has(LIVE_SPACES_META_KEY)) spacesChanged = true;
@@ -6411,7 +6442,7 @@ function sendLiveMarkerUpdate(state, record, touched) {
   if (touched.surveyMarkerKeys.size > 0) {
     const map = getSurveyMarkersMap(state.doc);
     for (const key of touched.surveyMarkerKeys) {
-      markers.set(key, readSurveyMarkerValue(map.get(key)));
+      markers.set(key, readSurveyMarkerValue(map.get(key), state.doc, key));
     }
   }
   let spaces;
@@ -7889,18 +7920,28 @@ function buildHandle(state) {
     },
 
     /** Current survey markers as { [annotationId]: marker }. */
-    getSurveyMarkers() { return docToSurveyMarkers(state.doc); },
+    getSurveyMarkers() {
+      const markers = docToSurveyMarkers(state.doc);
+      recordSurveyMarkerDelivery(state.surveyMarkerViewer, markers);
+      return markers;
+    },
 
-    /** Push the survey-marker dict into the doc (minimal per-marker diff → ops). */
+    /** Push the survey-marker dict into the doc (minimal per-field/line/part diff → ops). */
     applySurveyMarkers(markers, opts = {}) {
       assertHandleWritable(state);
-      // survey-marker-fields: one Y.Map entry per field, so concurrent edits
-      // to different fields of one marker merge (surveyMarkerDocSync.js).
-      return syncSurveyMarkersToDoc(state.doc, markers, {
+      // survey-marker-fields: one Y.Map entry per field, with checklistResponses
+      // per line/part and note per part (#1963). Only fields/lines/parts that
+      // changed against what the screen last showed are written.
+      const res = syncSurveyMarkersToDoc(state.doc, markers, {
         origin: 'local',
         fieldMaps: surveyMarkerFieldsOn(),
+        viewer: state.surveyMarkerViewer,
         ...opts,
       });
+      for (const swap of res.reconcile || []) {
+        if (swap.to) recordSurveyMarkerObject(state.surveyMarkerViewer, swap.id, swap.to);
+      }
+      return res;
     },
 
     /**
@@ -7932,20 +7973,24 @@ function buildHandle(state) {
         ),
       });
       if (state.historyQuarantineGeneration !== quarantineGeneration) {
+        const surveyMarkers = docToSurveyMarkers(state.doc);
+        recordSurveyMarkerDelivery(state.surveyMarkerViewer, surveyMarkers);
         return {
           status: 'cancelled',
           reason: 'authoritative-rollback',
           mutationId: intent.mutationId,
           historyQuarantineGeneration: state.historyQuarantineGeneration,
           byPage: docToByPage(state.doc),
-          surveyMarkers: docToSurveyMarkers(state.doc),
+          surveyMarkers,
         };
       }
       if (result.status !== 'committed' && result.status !== 'noop') return result;
       void queueEraseOutboxDrain(state);
       const byPage = docToByPage(state.doc);
+      const surveyMarkers = docToSurveyMarkers(state.doc);
       state.lastByPage = byPage;
       recordViewerDelivery(state.viewer, byPage);
+      recordSurveyMarkerDelivery(state.surveyMarkerViewer, surveyMarkers);
       return {
         ...result,
         outbox: {
@@ -7955,7 +8000,7 @@ function buildHandle(state) {
         },
         historyQuarantineGeneration: quarantineGeneration,
         byPage,
-        surveyMarkers: docToSurveyMarkers(state.doc),
+        surveyMarkers,
       };
     },
 

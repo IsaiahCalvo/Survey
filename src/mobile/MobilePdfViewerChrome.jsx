@@ -46,6 +46,9 @@ import { useMobileSheetMotion } from './useMobileSheetMotion';
 import { useSheetFocus } from './useSheetFocus';
 import { commitPanelTyping } from './keyboardViewport.js';
 import useRailGroupMotion from './useRailGroupMotion.js';
+import MobileStripPresence from './MobileStripPresence.jsx';
+import MotionPresence from '../components/MotionPresence.jsx';
+import useRailSurveyMotion from './useRailSurveyMotion.js';
 import { useViewerTopOverlayRef } from '../utils/viewerTopOverlay.js';
 import { isAreaEditing, REGION_TOOLBAR_OPENING_STATE } from '../utils/toolbarRows.js';
 import { SURVEY_LIST_SEARCH_FROM, planPhoneSurveyRail } from '../utils/surveyPickLists.js';
@@ -1075,7 +1078,7 @@ function MobileTextSizeRow({ value, onCommit }) {
 // the pdf.js viewer: zoomController FIT_HEIGHT + PDFViewer handleZoomModeSelect).
 const ZOOM_FIT_OPTIONS = ZOOM_MODE_OPTIONS.filter((option) => option.id !== 'manual');
 
-export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi, bottomToolbarApi, activeSpace = null, onOpenSpaces = null, onTurnOffSpace = null, driveSync = null, onOpenDriveSync = null, viewCard = null, viewCardCalm = false }) {
+export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi, bottomToolbarApi, activeSpace = null, onOpenSpaces = null, onTurnOffSpace = null, driveSync = null, onOpenDriveSync = null, viewCard = null, viewCardCalm = false, canShare = false }) {
   const tip = useTooltip();
   // OWNER DECISION 2 (2026-07-12): the page pill has two tap zones — the
   // fraction opens an inline page-jump input (type-to-jump), the chevron opens
@@ -1499,7 +1502,9 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
             triggerProps={{ 'data-mobile-header-export': 'true', 'data-viewer-share': 'true' }}
             tooltip={tip('Share or export', 'left')}
             items={[
-              isFeatureOn('viewer-share')
+              // Signed in, not a guest, and a saved document, as the desktop
+              // menu (wave 1 recheck: a guest got a Share row that did nothing).
+              isFeatureOn('viewer-share') && canShare
                 ? { label: 'Share…', icon: 'share', title: 'Invite people or copy a link to this document.', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_VIEWER_SHARE_EVENT)); } }
                 : null,
               isFeatureOn('export-modes') && bottomToolbarApi?.exportPdfWithOptions
@@ -2956,6 +2961,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // #1956: a Viewer or Commenter can't draw (the server refuses the write), so
   // the rail's draw tools show disabled, as the desktop bar's groups do. A
   // Commenter keeps Page comment, the one tool here that writes a comment.
+  // A Commenter reads as view-only but may leave Page comments.
+  const commenterOnly = bottomToolbarApi?.canDraw === false && bottomToolbarApi?.canWriteComments === true;
   const railToolViewOnly = (tool) => bottomToolbarApi?.canDraw === false
     && !(tool.id === 'pin' && bottomToolbarApi?.canWriteComments === true);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -3076,15 +3083,20 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // was cancelled (Wall area's depth) stays open with nothing armed
   // (utils/toolSetupStep.js); toolRowHold is only ever set with the flag.
   const heldRailGroup = phoneGroupForHeldRow(bottomToolbarApi?.toolRowHold);
+  // #1986: with five groups the measures have their own Measure strip, so a
+  // held Measure row keeps that strip open, not Shapes.
+  const heldMeasureStrip = Boolean(toolGroupsFiveOn && bottomToolbarApi?.toolRowHold === 'measure' && railGroupsBase.measure);
   useEffect(() => {
     if (activeGroup) {
       setOpenCategory(activeGroup);
+    } else if (heldMeasureStrip) {
+      setOpenCategory('measure');
     } else if (heldRailGroup) {
       setOpenCategory(heldRailGroup);
     } else {
       setOpenCategory(null);
     }
-  }, [activeGroup, activeTool, heldRailGroup]);
+  }, [activeGroup, activeTool, heldMeasureStrip, heldRailGroup]);
 
   const [groupToolsEl, setGroupToolsEl] = useState(null);
   const [groupBoxEl, setGroupBoxEl] = useState(null);
@@ -3104,6 +3116,9 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   const surveyEntities = surveyRailOn ? (surveyToolbar.entities || []) : [];
   const [railMainEl, setRailMainEl] = useState(null);
   const [surveyAnchorEl, setSurveyAnchorEl] = useState(null);
+  // Entering / leaving Survey: the survey chips fade and grow in (and out)
+  // and anything they move glides (owner 2026-12-02).
+  useRailSurveyMotion(railMainEl, surveyRailOn);
   // When an open tool group (Shapes on an iPhone SE) runs the column past the
   // rail, the rail scrolls (owner rule: scroll, never compress). Mark it so
   // CSS can fade the bottom edge as a hint that more tools sit below.
@@ -3220,11 +3235,22 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // last Insert tool that stays armed, as the desktop's group buttons do
   // (PDFViewer handleArmToolGroup). Opening Shapes or Text skips a last tool
   // that now sits in Measure or Insert (the Counter, a Note): railToolToGroup.
+  // A Measure arm that holds the row open (a last Wall area or Volume, Nightly
+  // 'suite-match') keeps the 'measure' dropdown the viewer set: clearing it
+  // ends the hold and shuts the strip at once. The effect below clears it
+  // once a measure is armed, as for every other phone pick.
   const armFiveGroup = (groupId) => {
     if (activeGroup === groupId) return;
     bottomToolbarApi?.armToolGroup?.(groupId);
-    bottomToolbarApi?.setActiveCategoryDropdown?.(null);
+    if (groupId !== 'measure') bottomToolbarApi?.setActiveCategoryDropdown?.(null);
   };
+  const measureDropdownLeft = toolGroupsFiveOn
+    && bottomToolbarApi?.activeCategoryDropdown === 'measure'
+    && !bottomToolbarApi?.toolRowHold;
+  const setCategoryDropdown = bottomToolbarApi?.setActiveCategoryDropdown;
+  useEffect(() => {
+    if (measureDropdownLeft) setCategoryDropdown?.(null);
+  }, [measureDropdownLeft, setCategoryDropdown]);
 
   const toggleCategory = (groupId) => {
     const group = railGroupsBase[groupId];
@@ -3312,7 +3338,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               data-tool-switch="true"
               data-rail-tool-group={groupId}
               // View-only: Draw / Shapes / Text dim and go inert (ReadOnlyGate.css).
-              data-readonly-disabled="true"
+              // A Commenter still opens the group that holds Page comment.
+              data-readonly-disabled={commenterOnly && group.tools?.some((t) => t.id === 'pin') ? undefined : 'true'}
               // Area editing: a drawing group leaves it, keeping the areas,
               // and opens that group (owner 2026-10-26).
               onClick={() => {
@@ -3610,7 +3637,10 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
             )}
           </div>
 
-          {moreOpen && (
+          {/* Opens and closes on the menu motion (motion.css); MotionPresence
+              keeps it for its exit (owner 2026-12-02). */}
+          <MotionPresence open={moreOpen} kind="menu">
+          {moreOpen ? (
             <div className="mobile-pdf-tools__popover is-more" role="group" aria-label="More document options">
               {!exportsInShare && (
               <>
@@ -3744,11 +3774,13 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                   on native) instead of a second zoom control. Guarded by
                   tests/mobilePhoneSheetAndMoreMenuGuard.test.mjs. */}
             </div>
-          )}
+          ) : null}
+          </MotionPresence>
 
         </div>
       </aside>
-      {hasTouchPointer && activeTool === 'select' && bottomToolbarApi?.selectionMode === 'lasso' && (
+      <MotionPresence open={Boolean(hasTouchPointer && activeTool === 'select' && bottomToolbarApi?.selectionMode === 'lasso')} kind="menu">
+      {hasTouchPointer && activeTool === 'select' && bottomToolbarApi?.selectionMode === 'lasso' ? (
         // UX: touch has no Shift, Alt, or Space key. This small group gives
         // phone and tablet users the same lasso choices before they draw.
         <div className="mobile-pdf-lasso-controls" role="group" aria-label="Lasso options" data-mobile-lasso-controls="true">
@@ -3778,7 +3810,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               : bottomToolbarApi?.lassoTouchMode === 'fence' ? 'Fence' : 'Window'}
           </button>
         </div>
-      )}
+      ) : null}
+      </MotionPresence>
       {syncDetailsOpen && sync.state !== 'synced' && syncDetailsPosition && typeof document !== 'undefined' && createPortal(
         <div
           ref={syncDetailsRef}
@@ -3853,10 +3886,12 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
         closeKey={auxCloseRequestKey}
         onClose={() => setSurveyListKind(null)}
       />
-      <MobileToolProperties
-        api={bottomToolbarApi}
-        onOpenSurveyList={(kind) => { setPresenceOpen(false); setMoreOpen(false); setSurveyListKind(kind); }}
-      />
+      <MobileStripPresence api={bottomToolbarApi}>
+        <MobileToolProperties
+          api={bottomToolbarApi}
+          onOpenSurveyList={(kind) => { setPresenceOpen(false); setMoreOpen(false); setSurveyListKind(kind); }}
+        />
+      </MobileStripPresence>
     </>
   );
 }

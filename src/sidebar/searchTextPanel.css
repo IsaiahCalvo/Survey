@@ -78,7 +78,11 @@
 }
 
 .search-text-panel__status[hidden] {
-  display: none;
+  /* Kept in the flow before the first key press too, so typing never drops
+     the list down by the row's height (owner 2026-12-02: nothing gets
+     shoved). Hidden rows take no taps and no focus. */
+  display: flex;
+  visibility: hidden;
 }
 
 .search-text-panel__count {

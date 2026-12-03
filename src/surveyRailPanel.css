@@ -1022,6 +1022,20 @@
   color: var(--danger-text);
 }
 
+/* A category's marker list and an open marker's detail fold open and shut
+   (owner 2026-12-02): MobileSurveyMarkerCollapse in SurveySpacesRail.jsx eases
+   the height from 0 to the content's own, clipped while it moves, then lets
+   it be (height auto, overflow visible) so a menu inside is never cut off. */
+.survey-rail .survey-rail__fold {
+  height: 0;
+  overflow: hidden;
+  transition: height var(--motion-collapse, 300ms) var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .survey-rail .survey-rail__fold { transition: none; }
+}
+
 /* ---- an open Survey Marker's detail: lines indented under its name ---- */
 .survey-rail .survey-rail__detail-line {
   min-height: var(--sv-line-h);

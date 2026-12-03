@@ -15,6 +15,8 @@
    without a DOM.
 */
 import { useCallback, useMemo, useRef, useState } from 'react';
+import useStaysForExit from '../hooks/useStaysForExit.js';
+import { MOTION_MS, prefersReducedMotion } from '../utils/motion.js';
 import { useTooltip } from '../components/Tooltip';
 import { HubShell, Icon, EmptyState, PdfThumb, AvatarStack, Search } from './HubShell';
 import { countLabel } from './countLabel.js';
@@ -219,6 +221,8 @@ export default function ArchiveScreen({
     [rows, previewId],
   );
   const showPreview = previewOpen && !selectMode && Boolean(previewItem);
+  // The pane glides shut like the Documents one (hub.css, --motion-panel).
+  const previewPaneShown = useStaysForExit(showPreview, prefersReducedMotion() ? 0 : MOTION_MS.panel) && Boolean(previewItem);
 
   /* Avatar slots for the previewed item — owners, then editors, then viewers,
      with the last slot turning into "+N" when more people exist than fit. */
@@ -1068,8 +1072,8 @@ export default function ArchiveScreen({
         templatesLocked={templatesLocked}
       >
         <div className="archive-body" style={{ padding: '0 8px 8px 8px', flex: 1, minHeight: 0 }}>
-          <div className="card archive-desktop-card" style={{ display: 'grid', gridTemplateColumns: showPreview ? '2.2fr 1fr' : '1fr', height: '100%', overflow: 'hidden' }}>
-            <div className="slim-scroll" style={{ overflow: 'auto', height: '100%', borderRight: showPreview ? '1px solid var(--ink-500)' : 0 }}>
+          <div className="card archive-desktop-card" style={{ display: 'grid', gridTemplateColumns: showPreview ? 'minmax(0, 2.2fr) minmax(0, 1fr)' : 'minmax(0, 1fr) minmax(0, 0fr)', height: '100%', overflow: 'hidden' }}>
+            <div className="slim-scroll" style={{ overflow: 'auto', height: '100%', borderRight: previewPaneShown ? '1px solid var(--ink-500)' : 0 }}>
               <div>
                 {!archiveEmpty && <div style={{ ...ledgerHeader, display: 'grid', gridTemplateColumns: grid, position: 'sticky', top: 0, zIndex: 3 }}>
                   <span></span>
@@ -1091,13 +1095,13 @@ export default function ArchiveScreen({
                 {!error && !loading && rows.map(renderRow)}
               </div>
             </div>
-            {showPreview && (
+            {previewPaneShown && (
               /* Preview pane — same shape as the Documents ledger's. You are
                  deciding whether to rescue or destroy this thing, so it has to
                  be identifiable without leaving Archive. A document shows its
                  real first page; a project and a template have no page, so
                  they show what is inside them as a tree instead. */
-              <aside style={{ padding: 18, position: 'relative', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+              <aside inert={!showPreview} style={{ padding: 18, position: 'relative', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flex: 'none' }}>
                   <div className="section-label">Preview</div>
                   <button onClick={() => setPreviewOpen(false)} aria-label="Close preview" {...tip('Close preview')} className="hub-icon-btn">

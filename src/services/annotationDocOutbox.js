@@ -247,6 +247,14 @@ function normalizePendingRecord(record) {
   };
 }
 
+// #1996: which local copy generation a refused record may sit in. An open
+// on a newer (clean) generation is no longer held back by it.
+function withRejectedGeneration(record, persistenceGeneration) {
+  const generation = Number(persistenceGeneration);
+  if (persistenceGeneration == null || !Number.isFinite(generation)) return record;
+  return { ...record, persistenceGeneration: generation };
+}
+
 export function createMemoryAnnotationOutbox() {
   const pending = new Map();
   const accepted = new Map();
@@ -299,7 +307,7 @@ export function createMemoryAnnotationOutbox() {
         pending.delete(key);
       }
     },
-    async markRejected(keys, expectedIncarnation = null) {
+    async markRejected(keys, expectedIncarnation = null, { persistenceGeneration = null } = {}) {
       for (const key of keys) {
         const record = pending.get(key);
         if (
@@ -308,7 +316,7 @@ export function createMemoryAnnotationOutbox() {
           && (Number(record.incarnation) || 0) !== (Number(expectedIncarnation) || 0)
         ) continue;
         if (record) {
-          const rejected = { ...record, status: 'rejected' };
+          const rejected = withRejectedGeneration({ ...record, status: 'rejected' }, persistenceGeneration);
           pending.set(key, rejected);
           quarantined.set(key, rejected);
         }
@@ -555,7 +563,7 @@ export async function createAnnotationOutbox({
         }
       });
     },
-    async markRejected(keys, expectedIncarnation = null) {
+    async markRejected(keys, expectedIncarnation = null, { persistenceGeneration = null } = {}) {
       if (!keys?.length) return;
       await run(
         [PENDING_STORE, QUARANTINE_STORE],
@@ -572,7 +580,7 @@ export async function createAnnotationOutbox({
               expectedIncarnation != null
               && (Number(record.incarnation) || 0) !== (Number(expectedIncarnation) || 0)
             ) continue;
-            const rejected = { ...record, status: 'rejected' };
+            const rejected = withRejectedGeneration({ ...record, status: 'rejected' }, persistenceGeneration);
             await requestResult(
               stores[PENDING_STORE].put(rejected),
               transaction,
