@@ -2081,6 +2081,12 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   const clampHorizontalScroll = useCallback(() => {
     const el = scrollerRef.current;
     if (!el || zoomInteractionRef.current || mobileTouchRef.current?.mode === 'pinch') return;
+    // A side room change not yet in the DOM (syncSideRoom just ran, its
+    // commit is pending): the max below is for the new room while the content
+    // still has the old one, so a clamp now dropped the page sideways for a
+    // frame (KAL-863: 110 px right on closing Search). The room's own layout
+    // effect moves scrollLeft with it.
+    if (appliedSideRoomRef.current !== sideRoomRef.current) return;
     const maxLeft = getHorizontalScrollMax(scaleRef.current);
     const nextLeft = Math.min(Math.max(0, el.scrollLeft), maxLeft);
     if (Math.abs(el.scrollLeft - nextLeft) > 0.5) el.scrollLeft = nextLeft;
