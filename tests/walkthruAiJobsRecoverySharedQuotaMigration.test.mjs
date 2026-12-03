@@ -14,7 +14,7 @@ import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const root = resolve(import.meta.dirname, '..');
-const migrationName = '20261202223000_walkthru_ai_jobs_recovery_shared_quota.sql';
+const migrationName = '20261203080000_walkthru_ai_jobs_recovery_shared_quota.sql';
 const sqlText = readFileSync(join(root, 'supabase/migrations', migrationName), 'utf8');
 
 // Debian keeps the server tools off PATH; look there too.
