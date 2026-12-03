@@ -2,11 +2,10 @@
    Type, scale and spacing follow drawboard.com: one geometric sans (Figtree),
    a 64 / 44 / 22 heading scale set tight, a 21px lede, 17px body, 6px buttons,
    wide rounded tinted panels, a dark hero and a dark footer.
-   Colours are the suite's grey and coral (docs/suite/SUITE-RULES.md, "One
-   colour set", KAL-663): coral is for filled buttons and the hero eyebrow
-   only; links are ink. The deep coral takes white words; the bright coral
-   (dark theme, and on the dark hero) takes dark words. Nothing "selected"
-   gets a coral fill, border or ring (the app's rule). */
+   Survey uses the suite's greys and its gold accent (docs/suite/SUITE-RULES.md).
+   Filled buttons and the hero eyebrow use gold. Links use the ink color.
+   Use white text on deep gold and dark text on bright gold in the dark theme
+   and on the dark hero. Selected states use neutral fills, borders and rings. */
 :root{
   --paper:#ffffff;--sheet:#f4f4f6;--ink:#131313;--soft:#666666;--rule:#ececec;
   --accent:#131313;--accent-fill:#8b6500;--accent-ink:#ffffff;--accent-on-navy:#d8a84e;--red:#d9442f;
