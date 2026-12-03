@@ -50,3 +50,20 @@ test('a tab\'s unsaved dot fades in its own 12px slot; the name never moves', ()
   assert.match(block, /: \{ 'aria-hidden': 'true' \}\)/);
   assert.doesNotMatch(src, /\) : tab\.hasUnsavedAnnotations \? \(/, 'no separate dot branch');
 });
+
+test('Pages panel: a page\'s box has its own shape before its picture lands', () => {
+  // Measured: on a landscape sheet the first open drew the page box as a
+  // letter page (155 x 200), then 200 x 129 when the thumbnail arrived
+  // ~800 ms later, moving every card below it up 71 px.
+  const src = read('../src/sidebar/PagesPanel.jsx');
+  const start = src.indexOf('// Generate aspect ratios for all pages');
+  assert.ok(start > 0);
+  const block = src.slice(start, src.indexOf('}, [pdfDoc, numPages, getThumbnail]);', start));
+  assert.match(block, /if \(!pdfDoc\) return undefined;/);
+  assert.doesNotMatch(block, /typeof getThumbnail === 'function'\) return/, 'no longer skipped with a thumbnail provider');
+  // With a provider, a shape its picture already brought wins.
+  assert.match(block, /if \(provider\) setPageAspectRatios\(\(prev\) => \(\{ \.\.\.ratios, \.\.\.prev \}\)\);/);
+  // A document swapped mid-read drops the old answer.
+  assert.match(block, /if \(!live\) return;/);
+  assert.match(block, /return \(\) => \{ live = false; \};/);
+});

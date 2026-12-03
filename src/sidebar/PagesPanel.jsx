@@ -461,7 +461,14 @@ const PagesPanel = ({
 
   // Generate aspect ratios for all pages (lightweight, runs once)
   useEffect(() => {
-    if (!pdfDoc || typeof getThumbnail === 'function') return;
+    if (!pdfDoc) return undefined;
+    // With a thumbnail provider the shapes used to come only with each image,
+    // so a landscape sheet's box opened as a letter page (155 x 200) and
+    // changed to 200 x 129 when its picture landed, moving every card under
+    // it (KAL-863). The page sizes are already read (the viewer laid them
+    // out), so read them here too; a shape a picture brought stays.
+    const provider = typeof getThumbnail === 'function';
+    let live = true;
 
     const getAspectRatios = async () => {
       const ratios = {};
@@ -471,14 +478,18 @@ const PagesPanel = ({
           const viewport = page.getViewport({ scale: 1 });
           ratios[i] = (viewport.height / viewport.width) * 100; // percentage for paddingBottom
         } catch (error) {
+          if (provider) continue;
           console.error(`Error getting aspect ratio for page ${i}:`, error);
           ratios[i] = 129; // default to letter size ratio
         }
       }
-      setPageAspectRatios(ratios);
+      if (!live) return;
+      if (provider) setPageAspectRatios((prev) => ({ ...ratios, ...prev }));
+      else setPageAspectRatios(ratios);
     };
 
     getAspectRatios();
+    return () => { live = false; };
   }, [pdfDoc, numPages, getThumbnail]);
 
   // Owner 2026-10-01 (instant page operations): a page operation swaps in a
