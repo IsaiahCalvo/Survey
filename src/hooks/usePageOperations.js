@@ -622,7 +622,17 @@ export function usePageOperations({
     return runMutation(operation, 'inserting');
   }, [runMutation]);
 
+  // #2044: put back a page another device deleted under a mark this window
+  // had drawn and it had not seen (utils/pageRecordsMarkSheets.js). A page
+  // change, so the other pages' marks shift with it; it holds no marks of
+  // its own until the noted ones move onto it.
+  const restoreSheet = useCallback((entry, afterPage) => runMutation(
+    { type: 'restore', afterPage: Math.max(0, Number(afterPage) || 0), entry, from: {}, fromPage: 1 },
+    'restoring',
+  ), [runMutation]);
+
   return {
+    restoreSheet,
     handleDuplicatePage,
     handleRenamePage,
     handleDeletePage,

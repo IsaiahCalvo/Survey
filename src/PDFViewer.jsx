@@ -475,6 +475,7 @@ import { chooseCloudPdfOpenPath, shouldRetryStreamedOpenWithDownload, tryOpenClo
 import { getAnnotationBBox, getAnnotationWorldAABB, getGroupBBox } from './utils/svgBoundingBox.js';
 import { useAnnotationContextMenu, renderAnnotationContextMenu } from './hooks/useAnnotationContextMenu.jsx';
 import { usePageOperations } from './hooks/usePageOperations.js';
+import { planSheetFixes, readSheetNotes, sheetMoveSaves, sheetNote, writeSheetNotes } from './utils/pageRecordsMarkSheets.js';
 import { IDLE_REMOTE_PDF_STATE, PAGE_OP_BLOCKED_MESSAGE, PAGE_OP_SYNC_FLAG, clearedPdfVersion, isPageOpBlocked, newPdfVersionToken, framePageChanges, noteFramePageChanges, operationRewritesPdf, pendingPdfVersion, reframeMarks, reframeSurveyMarkers, remotePdfLoaded, remotePdfVersionStep, savedPdfVersion, splitFramePageChanges, notedMarksOnPages, marksInDeletedSlices, stampableOperation } from './utils/pageOpSync.js';
 import { usePageViewDocument } from './hooks/usePageViewDocument.js';
 import { getPageViewBase, pageViewRecords } from './utils/pageViewDocument.js';
@@ -15590,14 +15591,24 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // Another window changed the pages and this one has not reloaded yet: a
   // mark new to a page was drawn on the old pages (handleSaveAnnotations
   // calls this; the marks move with the pages after the reload).
+  // #2044: with page records, each new mark also notes its sheet
+  // (noteMarkSheetsRef, set below once the page list is known).
+  const noteMarkSheetsRef = useRef(null);
+  const keepMarksWithSheetsRef = useRef(null);
+  const restoreSheetRef = useRef(null);
+  const restoringSheetsRef = useRef(false);
   const noteMarksOnOldPages = useCallback((pageNumber, json) => {
     const frame = pageOpSyncRef.current?.frame;
-    if (!frame || !Array.isArray(json?.objects)) return;
+    const noteSheets = noteMarkSheetsRef.current;
+    if ((!frame && !noteSheets) || !Array.isArray(json?.objects)) return;
     const had = new Set((annotationsByPageRef.current?.[pageNumber]?.objects || []).map((obj) => obj?.data?.id));
+    const made = [];
     for (const obj of json.objects) {
       const id = obj?.data?.id;
-      if (id && !had.has(id)) frame.made.add(id);
+      if (id && !had.has(id)) made.push(id);
     }
+    if (frame) made.forEach((id) => frame.made.add(id));
+    if (noteSheets && made.length) noteSheets(pageNumber, made);
   }, []);
   // Pages as records (Nightly 'page-records', utils/pageRecords.js): page
   // changes save a page list with the marks and never rewrite the PDF. A
@@ -15657,6 +15668,51 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // A page change is a change for drive save-back too, though no mark moved.
     if (file?.id) announceLocalMarkEdit(file.id);
   }, [pageRecordsBase]);
+  // #2044: a mark this window drew that another device had not seen when it
+  // changed the pages keeps its old page number. Each new mark notes its
+  // sheet on this device; when a page list arrives, a noted mark follows its
+  // sheet, and a sheet deleted under it is put back (utils/pageRecordsMarkSheets.js).
+  noteMarkSheetsRef.current = (pageNumber, ids) => {
+    const docId = pageOpSyncRef.current.pdfFile?.id;
+    if (!docId || !pageRecordsMode()) return;
+    const note = sheetNote(shownPageRecords(), pageNumber);
+    if (!note) return;
+    const notes = readSheetNotes(docId);
+    for (const id of ids) notes[id] = note;
+    writeSheetNotes(docId, notes);
+  };
+  const keepMarksWithSheets = useCallback(() => {
+    const docId = pageOpSyncRef.current.pdfFile?.id;
+    const pages = docId ? shownPageRecords() : null;
+    if (!pages) return;
+    const notes = readSheetNotes(docId);
+    if (!Object.keys(notes).length) return;
+    const byPage = annotationsByPageRef.current || {};
+    const plan = planSheetFixes({ pages, byPage, notes });
+    writeSheetNotes(docId, plan.notes);
+    if (plan.restores.length) {
+      if (!pageRecordsMode() || restoringSheetsRef.current) return;
+      restoringSheetsRef.current = true;
+      void (async () => {
+        try {
+          for (const step of plan.restores) {
+            if (!(await restoreSheetRef.current?.(step.record, step.afterPage))) return;
+          }
+          showToast('Another device deleted a page you had marked before your marks reached it. The page was put back with your marks. Delete it again if you don’t need them.', 'warn', { duration: 12_000 });
+        } finally {
+          restoringSheetsRef.current = false;
+        }
+        keepMarksWithSheetsRef.current?.();
+      })();
+      return;
+    }
+    const save = handleSaveAnnotationsRef.current;
+    if (typeof save !== 'function') return;
+    for (const { page, objects } of sheetMoveSaves(byPage, plan.moves)) {
+      save(page, { ...(byPage[page] || {}), objects }, { source: 'page-records:keep-sheet', checkpointPolicy: 'skip' });
+    }
+  }, [pageRecordsMode, shownPageRecords]);
+  keepMarksWithSheetsRef.current = keepMarksWithSheets;
   const applyPageViewForPageOps = useCallback((operation) => {
     const records = operation?.type !== 'presentation' && pageRecordsMode();
     const before = records ? shownPageRecords() : null;
@@ -15809,6 +15865,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     redoPageOperation,
     flushPageOperations,
     resetPageSteps,
+    restoreSheet,
   } = usePageOperations({
     pdfFile,
     readPdfBytes: readPageMutationPdfBytes,
@@ -15827,6 +15884,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     blocked: pageOpSyncRef.current.on ? pageOpsBlocked : null,
     recordsMode: pageRecordsMode,
   });
+  restoreSheetRef.current = restoreSheet;
   // Export, print and redaction writers read bytes with source.arrayBuffer().
   // A cloud document's pdfFile is only metadata (filePath, no bytes), so
   // download it first; a local File or a page-edited file passes through.
@@ -23153,6 +23211,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const sameAsShown = JSON.stringify(shown) === JSON.stringify(pages.map((p) => ({ src: p.src, rot: p.rot, blank: p.blank })));
       if (!sameAsShown && !showPageRecords(pages)) return;
       if (merged) writePageRecords();
+      keepMarksWithSheets();
       if (sameAsShown) return;
       setPageNum((current) => Math.min(Math.max(1, current), pages.length));
       if (!initial) {
@@ -23163,7 +23222,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     };
     apply(excelSyncMetaGet(PAGE_RECORDS_META_KEY), true);
     return subscribeDocumentMeta(PAGE_RECORDS_META_KEY, (value) => apply(value, false));
-  }, [pageViewBaseDoc, normalAnnotationHydration, pdfFile?.id, pageRecordsBase, showPageRecords, writePageRecords, resetPageSteps, dropHistoryAfterPageChange, excelSyncMetaGet, subscribeDocumentMeta]);
+  }, [pageViewBaseDoc, normalAnnotationHydration, pdfFile?.id, pageRecordsBase, showPageRecords, writePageRecords, keepMarksWithSheets, resetPageSteps, dropHistoryAfterPageChange, excelSyncMetaGet, subscribeDocumentMeta]);
   pagePresentationMetaSetRef.current = normalAnnotationHydration?.ready
     && normalAnnotationHydration.documentId === pdfFile?.id
     && canRestoreFromHistory ? excelSyncMetaSet : null;
