@@ -1,4 +1,4 @@
-import { categoriesOf, checklistOf, entitiesOf, itemText, modulesOf } from '../../../src/services/templateConfigShape.js';
+import { categoriesOf, checklistOf, entitiesOf, itemText, modulesOf } from './services/templateConfigShape.js';
 import { AGENT_FILE_LIMIT } from './workspaceAgentSpec.js';
 
 export class WorkspaceToolError extends Error {}

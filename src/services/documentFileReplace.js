@@ -27,14 +27,12 @@
 // the fingerprint of the saved bytes.
 
 import { computeContentSha256 } from './contentHash.js';
+import { ownDocumentObjectPath } from '../../supabase/functions/_shared/services/documentObjectPath.js';
+
+export { ownDocumentObjectPath };
 
 const BUCKET = 'documents';
 export const FORK_DOCUMENT_FILE_RPC = 'fork_document_file';
-
-/** The object a document owns outright: named by its row id, not its bytes. */
-export function ownDocumentObjectPath(userId, documentId) {
-  return `${userId}/${documentId}.pdf`;
-}
 
 // PostgREST answers PGRST202 when the function is not in its schema cache;
 // Postgres itself says 42883 (undefined_function).

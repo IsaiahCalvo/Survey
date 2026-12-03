@@ -1,6 +1,6 @@
-import { computeContentSha256 } from '../../../src/services/contentHash.js';
-import { ownDocumentObjectPath } from '../../../src/services/documentFileReplace.js';
-import { createOrReuseDocumentRow } from '../../../src/services/documentRowDedupe.js';
+import { computeContentSha256 } from './services/contentHash.js';
+import { ownDocumentObjectPath } from './services/documentObjectPath.js';
+import { createOrReuseDocumentRow } from './services/documentRowDedupe.js';
 import { templatePatch, WorkspaceToolError } from './workspaceAgentInputs.js';
 
 const TEMPLATE_FIELDS = 'id, name, user_id, config, updated_at';

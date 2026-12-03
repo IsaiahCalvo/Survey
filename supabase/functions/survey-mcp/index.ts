@@ -590,7 +590,7 @@ async function requireWorkspaceWrite(db: SupabaseClient, actor: Actor) {
 }
 
 async function appendWorkspaceJobDelta(db: SupabaseClient, documentId: string, doc: Y.Doc, before: Uint8Array) {
-  const { splitYjsUpdate } = await import('../../../src/services/annotationUpdateSplit.js');
+  const { splitYjsUpdate } = await import('../_shared/services/annotationUpdateSplit.js');
   const delta = Y.encodeStateAsUpdate(doc, before);
   if (delta.length === 2) return;
   const updates = splitYjsUpdate(delta);
@@ -620,7 +620,7 @@ async function callWorkspaceTool(db: SupabaseClient, name: string, args: Record<
   const files = await import('../_shared/workspaceAgentFiles.js');
   if (name === 'upload_pdf') return files.uploadWorkspacePdf(db, actor.userId, args);
   if (name === 'import_excel') return files.importWorkspaceExcel(db, actor.userId, args);
-  const { docToByPage, getMetaValue, setMetaValue } = await import('../../../src/services/annotationDocStore.js');
+  const { docToByPage, getMetaValue, setMetaValue } = await import('../_shared/services/annotationDocStore.js');
   if (name === 'import_kvjob') {
     const { data, error } = await db.rpc('get_my_feature_flags', {}, { get: true });
     if (error || data?.suite !== true) throw new WorkspaceToolError('Job handoffs require Survey’s suite beta.');

@@ -32,6 +32,10 @@
  * (a download), never to a broken open.
  */
 
+import { isStorageRefusal, pdfCacheInfoSize, pdfCacheStamp } from '../../supabase/functions/_shared/services/pdfCacheMetadata.js';
+
+export { isStorageRefusal, pdfCacheInfoSize, pdfCacheStamp };
+
 const DB_NAME = 'survey-pdf-cache-v1';
 const DB_VERSION = 1;
 const FILE_STORE = 'files';
@@ -55,26 +59,6 @@ export const PDF_CACHE_MAX_ENTRY_BYTES = 48 * 1024 * 1024;
 
 const SEP = '\u0000';
 export const pdfCacheKey = (actorId, path) => (actorId && path ? `${actorId}${SEP}${path}` : null);
-
-/**
- * The version stamp of a stored object, from Storage's `info` answer. It must
- * change whenever the bytes change: `version` is a fresh id per upload (an
- * upsert of the same path gets a new one), `etag` is the content hash, `size`
- * and `lastModified` are belt and braces. With neither version nor etag there
- * is nothing trustworthy to compare, so the file is not cached.
- */
-export function pdfCacheStamp(info) {
-  if (!info || typeof info !== 'object') return null;
-  const version = info.version ?? null;
-  const etag = info.etag ?? info.eTag ?? info.metadata?.eTag ?? null;
-  const size = Number(info.size ?? info.metadata?.size);
-  if (!version && !etag) return null;
-  if (!Number.isFinite(size) || size <= 0) return null;
-  const modified = info.lastModified ?? info.last_modified ?? info.updatedAt ?? info.updated_at ?? '';
-  return JSON.stringify([version || '', etag || '', size, String(modified || '')]);
-}
-
-export const pdfCacheInfoSize = (info) => Number(info?.size ?? info?.metadata?.size);
 
 function requestResult(request, transaction, timeoutMs) {
   return new Promise((resolve, reject) => {
@@ -468,16 +452,6 @@ export function createPdfByteCache({
     },
     get isDisabled() { return disabled; },
   };
-}
-
-// Storage answers "not found" for both a missing object and one the caller may
-// not read (RLS), so both drop the cached copy.
-const REFUSED_STATUSES = new Set([400, 401, 403, 404]);
-export function isStorageRefusal(error) {
-  if (!error) return false;
-  const status = Number(error.status ?? error.statusCode ?? error.originalError?.status);
-  if (REFUSED_STATUSES.has(status)) return true;
-  return /not[\s_-]?found|not authorized|unauthorized|permission|denied|row-level security/i.test(String(error.message || ''));
 }
 
 const isPdfPath = (path) => typeof path === 'string' && /\.pdf$/i.test(path);

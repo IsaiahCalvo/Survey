@@ -1,6 +1,6 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { isGuestUser } from './guestSession.js';
-import { computeContentSha256 } from '../../../src/services/contentHash.js';
+import { computeContentSha256 } from './services/contentHash.js';
 
 export const DEVICE_ACCESS_TOKEN = /^sat_[0-9a-f]{64}$/;
 const encoder = new TextEncoder();
