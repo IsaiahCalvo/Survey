@@ -7,7 +7,22 @@
  * a definite failure or an uncertain outcome to its caller.
  */
 import { supabase } from '../supabaseClient';
-import { currentInviteLinkOrigin } from '../utils/inviteLinkOrigin';
+
+// Copied invite links use the same site as the invite emails
+// (send-invite-email's CANONICAL_ORIGIN). The desktop app (file://) and
+// phones (capacitor://) have no web address of their own. Nightly and a local
+// dev server keep theirs so testers stay where they are. Kept inline, not
+// imported, because tests load this file on its own; the other invite
+// service holds the same lines and tests/inviteLinkOrigin.test.mjs checks
+// both.
+const INVITE_LINK_ORIGIN = 'https://surveytool.app';
+const INVITE_KEEP_OWN_ORIGIN = ['https://surveytool.app', 'https://surveytool-nightly.vercel.app'];
+const INVITE_DEV_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+function currentInviteLinkOrigin() {
+  const origin = typeof window !== 'undefined' && window.location ? window.location.origin : '';
+  if (INVITE_KEEP_OWN_ORIGIN.includes(origin) || INVITE_DEV_ORIGIN.test(origin)) return origin;
+  return INVITE_LINK_ORIGIN;
+}
 
 // Same address as the invite emails (desktop and phone builds have no web
 // origin of their own).

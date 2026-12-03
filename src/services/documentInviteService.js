@@ -14,12 +14,27 @@
  *   - Free invitees accepted as viewer; intended_role preserved for upgrade.
  *   - Invites expire after 7 days; resend refreshes the window.
  */
-import { currentInviteLinkOrigin } from '../utils/inviteLinkOrigin';
 import { supabase } from '../supabaseClient';
 import {
   inviteEmailFailureMessage,
   sendInviteEmailSmart,
 } from './shareEmailService';
+
+// Copied invite links use the same site as the invite emails
+// (send-invite-email's CANONICAL_ORIGIN). The desktop app (file://) and
+// phones (capacitor://) have no web address of their own. Nightly and a local
+// dev server keep theirs so testers stay where they are. Kept inline, not
+// imported, because tests load this file on its own; the other invite
+// service holds the same lines and tests/inviteLinkOrigin.test.mjs checks
+// both.
+const INVITE_LINK_ORIGIN = 'https://surveytool.app';
+const INVITE_KEEP_OWN_ORIGIN = ['https://surveytool.app', 'https://surveytool-nightly.vercel.app'];
+const INVITE_DEV_ORIGIN = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+function currentInviteLinkOrigin() {
+  const origin = typeof window !== 'undefined' && window.location ? window.location.origin : '';
+  if (INVITE_KEEP_OWN_ORIGIN.includes(origin) || INVITE_DEV_ORIGIN.test(origin)) return origin;
+  return INVITE_LINK_ORIGIN;
+}
 
 // 'commenter': owner 2026-11-24, offered by the Nightly pickers only.
 const ROLE_SET = new Set(['viewer', 'commenter', 'editor', 'owner']);
