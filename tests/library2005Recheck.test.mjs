@@ -66,6 +66,13 @@ function sharedStorage() {
 }
 
 const nameIn = (store) => store.getState().entries.find((e) => e.id === id)?.name;
+const until = async (check, ms = 2000) => {
+  const stop = performance.now() + ms;
+  while (!check()) {
+    if (performance.now() > stop) throw new Error('timed out waiting');
+    await new Promise((r) => { setTimeout(r, 5); });
+  }
+};
 
 test('#2005 recheck: a late older rename never lands over the later one, and each rename is sent once', async () => {
   const server = fakeServer();
@@ -82,14 +89,14 @@ test('#2005 recheck: a late older rename never lands over the later one, and eac
   Date.now = () => lock.expiresAt + 1;
   try {
     assert.equal(b.rename(id, 'Last edit').ok, true);
-    await b.flush();
-    // B may say Synced here: the server holds the later name, and the older
-    // request can no longer change it.
-    assert.equal(server.name, 'Last edit');
-    assert.equal(libraryStatusLine(b.getState()), 'Synced');
+    const bDone = b.flush();
+    await until(() => server.name === 'Last edit');
+    // Codex recheck 2: A's older request is still open, so B is not done yet.
+    assert.notEqual(libraryStatusLine(b.getState()), 'Synced', 'B stays pending while A\'s request is open');
 
     slow.resolve();
     await a.flush();
+    await bDone;
     b.syncFromStorage();
 
     assert.equal(server.name, 'Last edit', 'the older rename did not overwrite the later one');
@@ -121,13 +128,17 @@ test('#2005 recheck: renaming back to the first name still ends on the later nam
   Date.now = () => lock.expiresAt + 1;
   try {
     assert.equal(b.rename(id, 'Doors').ok, true);
-    await b.flush();
+    const bDone = b.flush();
+    await until(() => server.sent.length === 2);
     assert.equal(server.name, 'Doors');
+    // A's request can still land over "Doors": B must not say Synced yet.
+    assert.notEqual(libraryStatusLine(b.getState()), 'Synced', 'B stays pending while A\'s request is open');
 
     // The old request still matches "Doors" and lands; the repair puts the
     // later name back once.
     slow.resolve();
     await a.flush();
+    await bDone;
     await b.flush();
     assert.equal(server.name, 'Doors');
     assert.deepEqual(server.sent, ['Gates', 'Doors', 'Doors']);

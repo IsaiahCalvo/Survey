@@ -34,6 +34,11 @@ const OP_KEY_INFIX = ':op:';
 const FLUSH_LOCK_SUFFIX = ':flushLock';
 const FLUSH_LEASE_MS = 15_000;
 const FLUSH_RENEW_MS = 5_000;
+// A request another tab still has open can change the saved name even after
+// its lease ran out (a throttled tab stops renewing). Each sending tab leaves
+// an in-flight note; others stay "Syncing" while one is fresh. Past this age a
+// note counts as gone (a closed or crashed tab never clears it).
+const INFLIGHT_MAX_MS = 60_000;
 const FLUSH_WAIT_MS = 25;
 
 const MISSING_TABLE_CODES = new Set(['42P01', 'PGRST205', 'PGRST204']);
@@ -181,6 +186,30 @@ export function createLibraryStore({
     const lock = readFlushLock();
     return Boolean(lock && lock.owner !== tabId);
   };
+
+  // Codex, PR 2005 recheck 2: B said "Synced" while A's stale rename was
+  // still in flight and could still land.
+  const inflightPrefix = `${lockKey}:inflight:`;
+  const markRequestInFlight = (opId) => {
+    try {
+      storage?.setItem(inflightPrefix + tabId, JSON.stringify({ opId, until: Date.now() + INFLIGHT_MAX_MS }));
+    } catch { /* storage full or blocked: other tabs fall back to the lease */ }
+  };
+  const clearRequestInFlight = () => removeStorageKey(inflightPrefix + tabId);
+  const anotherTabRequestInFlight = () => {
+    if (!storage || typeof storage.length !== 'number' || typeof storage.key !== 'function') return false;
+    try {
+      for (let i = 0; i < storage.length; i += 1) {
+        const storageKey = storage.key(i);
+        if (typeof storageKey !== 'string' || !storageKey.startsWith(inflightPrefix)) continue;
+        if (storageKey === inflightPrefix + tabId) continue;
+        const note = JSON.parse(storage.getItem(storageKey) || 'null');
+        if (note && Number(note.until) > Date.now()) return true;
+      }
+    } catch { /* unreadable: treat as none */ }
+    return false;
+  };
+  const otherTabBusy = () => isAnotherTabFlushing() || anotherTabRequestInFlight();
 
   const tryAcquireFlushLock = () => {
     const token = defaultMintId();
@@ -352,7 +381,7 @@ export function createLibraryStore({
       if (sharedStatus === 'offline' || sharedStatus === 'not-on-server') return sharedStatus;
       return 'syncing';
     }
-    if (isAnotherTabFlushing()) return 'syncing';
+    if (otherTabBusy()) return 'syncing';
     if (sharedStatus === 'offline' || sharedStatus === 'not-on-server') return sharedStatus;
     return 'idle';
   };
@@ -442,7 +471,7 @@ export function createLibraryStore({
       } else {
         nextStatus = 'syncing';
       }
-    } else if (isAnotherTabFlushing()) {
+    } else if (otherTabBusy()) {
       nextStatus = 'syncing';
     } else if (latest.sharedStatus === 'offline' || latest.sharedStatus === 'not-on-server') {
       nextStatus = latest.sharedStatus;
@@ -558,7 +587,7 @@ export function createLibraryStore({
     syncFromStorage({ silent: true });
     const latestWriteRevision = currentWriteRevision();
     const staleRead = latestWriteRevision !== startWriteRevision || readOrder < latestCommittedReadOrder;
-    const hasPending = state.outbox.length > 0 || isAnotherTabFlushing();
+    const hasPending = state.outbox.length > 0 || otherTabBusy();
     if (staleRead) {
       notify();
       if (hasPending) await flush();
@@ -685,7 +714,7 @@ export function createLibraryStore({
     if (flushing) return flushing;
     syncFromStorage();
     if (!client || !userId) return Promise.resolve(state);
-    if (state.outbox.length === 0 && !isAnotherTabFlushing()) {
+    if (state.outbox.length === 0 && !otherTabBusy()) {
       if (state.status === 'syncing') set({ status: 'idle' }, { sharedStatus: 'idle' });
       return Promise.resolve(state);
     }
@@ -693,10 +722,18 @@ export function createLibraryStore({
       let refusedAny = '';
       let reloadAfter = false;
       for (;;) {
+        // Nothing of ours to send, but another tab's request is still open:
+        // stay "Syncing" until it settles (it may queue a repair).
+        syncFromStorage({ silent: true });
+        while (state.outbox.length === 0 && anotherTabRequestInFlight()) {
+          if (state.status !== 'syncing') set({ status: 'syncing' }, { persist: false });
+          await waitForFlushTurn();
+          syncFromStorage({ silent: true });
+        }
         let lease = tryAcquireFlushLock();
         while (!lease) {
           syncFromStorage({ silent: true });
-          if (state.outbox.length === 0 && !isAnotherTabFlushing()) {
+          if (state.outbox.length === 0 && !otherTabBusy()) {
             set({ status: 'idle' }, { persist: false });
             return state;
           }
@@ -707,7 +744,7 @@ export function createLibraryStore({
         let retryWithFreshLease = false;
         try {
           syncFromStorage({ silent: true });
-          if (state.outbox.length === 0) {
+          if (state.outbox.length === 0 && !anotherTabRequestInFlight()) {
             set({ status: 'idle', error: refusedAny }, { sharedStatus: 'idle' });
             return state;
           }
@@ -735,6 +772,7 @@ export function createLibraryStore({
             }, FLUSH_RENEW_MS);
             heartbeat.unref?.();
             let result;
+            markRequestInFlight(op.opId);
             try {
               result = await sendOne(op);
             } catch (err) {
@@ -761,8 +799,11 @@ export function createLibraryStore({
             }
             if (!canCommit) {
               await reconcileStaleWrite(op, kind, result);
+              // Cleared only now, so any repair is queued before other tabs
+              // may call it done.
+              clearRequestInFlight();
               syncFromStorage({ silent: true });
-              if (state.outbox.length > 0 || isAnotherTabFlushing()) {
+              if (state.outbox.length > 0 || otherTabBusy()) {
                 retryWithFreshLease = true;
               }
               break;
@@ -770,6 +811,7 @@ export function createLibraryStore({
 
             if (kind === 'offline' || kind === 'missing') {
               const nextStatus = kind === 'missing' ? 'not-on-server' : 'offline';
+              clearRequestInFlight();
               syncFromStorage({ silent: true });
               set({ status: nextStatus }, { sharedStatus: nextStatus });
               return state;
@@ -785,10 +827,11 @@ export function createLibraryStore({
                 : String(result.error?.message || 'The library could not save that change.');
             }
             commitCompletedOp(op, { accepted });
+            clearRequestInFlight();
           }
           if (!retryWithFreshLease) {
             syncFromStorage({ silent: true });
-            if (state.outbox.length === 0 && !isAnotherTabFlushing()) {
+            if (state.outbox.length === 0 && !otherTabBusy()) {
               set({ status: 'idle', error: refusedAny }, { sharedStatus: 'idle' });
               if (refusedAny || reloadAfter) {
                 // Bring back the server's copy of whatever was refused or replaced.
@@ -802,6 +845,7 @@ export function createLibraryStore({
             retryWithFreshLease = true;
           }
         } finally {
+          clearRequestInFlight();
           releaseFlushLock(lease);
         }
         if (!retryWithFreshLease) return state;

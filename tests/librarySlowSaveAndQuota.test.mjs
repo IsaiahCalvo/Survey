@@ -95,15 +95,21 @@ test('#2005-1: a slow Library save outliving the 15s lease does not resend or ov
   Date.now = () => lock.expiresAt + 1;
   try {
     assert.equal(b.rename(id, lastName).ok, true);
-    await b.flush();
+    const bDone = b.flush();
+    for (let i = 0; i < 400 && serverRow.name !== lastName; i += 1) {
+      await new Promise((r) => { setTimeout(r, 5); });
+    }
 
     // First edit must not be sent a second time once superseded by Last edit.
     assert.equal(sent.filter((name) => name === firstName).length, 1, 'superseded first rename is only sent once');
     assert.equal(serverRow.name, lastName);
+    // Codex recheck 2: B waits for A's open request before saying Synced.
+    assert.notEqual(statusLine(b.getState()), 'Synced', 'B stays pending while the slow request is open');
 
     // Now the slow original request finally lands on the server.
     slow.resolve();
     await a.flush();
+    await bDone;
     b.syncFromStorage?.();
 
     assert.equal(serverRow.name, lastName, 'server keeps the last rename after the slow request settles');
