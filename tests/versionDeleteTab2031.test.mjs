@@ -27,3 +27,12 @@ test('#2031: the shell replaces the open tab, or closes it when the stand-in is 
   assert.match(fn, /if \(existingTab && replaceOpenTabId && existingTab\.id !== replaceOpenTabId\) \{\s+setTimeout\(\(\) => closeTabsNowRef\.current\?\.\(\[replaceOpenTabId\]\), 0\);/);
   assert.match(fn, /const replaceTabId = options\?\.replaceTabId \|\| replaceOpenTabId;/);
 });
+
+test('#2031 recheck: Undo reads the tabs open now, not the ones its toast saw', () => {
+  const shell = read('src/AppShell.jsx');
+  const fn = shell.slice(shell.indexOf('const handleDocumentSelect = ('), shell.indexOf('// Clear the opening flag after a short delay'));
+  assert.match(fn, /const openTabs = options\?\.replaceOpen \? \(tabsRef\.current \|\| tabs\) : tabs;/);
+  assert.match(fn, /const existingTab = openTabs\.find\(tab => isSameDocumentTab\(tab, file, filePath\)\);/);
+  // The ref is the live tab list.
+  assert.match(shell, /const tabsRef = useRef\(tabs\);\n\s+tabsRef\.current = tabs;/);
+});
