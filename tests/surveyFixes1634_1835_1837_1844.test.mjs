@@ -152,12 +152,17 @@ test('#1634: dimension measure label and length export side-by-side at a readabl
     globalThis.window = origWin;
   }
 
-  // 1) Flattened export on 36"x24" sheet: label and length sit side-by-side on one readable line (>= 18 pt).
+  // What the screen draws for this mark (no page size, no PDF font): the
+  // export must use the same size and the same lines (tester, PR 2009).
+  const screenLayout = dimensionMarkLayout(namedDim, { x1: -290, y1: 0, x2: 290, y2: 0 });
+  assert.equal(screenLayout.lines.length, 1, 'the screen joins label and length on one line');
+
+  // 1) Flattened export on 36"x24" sheet: label and length sit side-by-side on one line, at the screen's size.
   const flatDoc = await PDFDocument.load(flatBytes);
   const flatOps = extractTextOps(decodePageStreams(flatDoc, 0));
   assert.equal(flatOps.length, 1, `expected label and length on one side-by-side line, got ${JSON.stringify(flatOps)}`);
   assert.ok(flatOps[0].text.includes('QA6-edit2') && /32'-/.test(flatOps[0].text), `caption must contain both label and length: ${flatOps[0].text}`);
-  assert.ok(flatOps[0].fontSize >= 18, `caption on 36x24 architectural sheet must be readable (>= 18 pt), got ${flatOps[0].fontSize}`);
+  assert.equal(flatOps[0].fontSize, screenLayout.fontPt, `export caption must match the screen size (${screenLayout.fontPt} pt), got ${flatOps[0].fontSize}`);
 
   // 2) Annotated PDF /AP export on 36"x24" sheet matches flattened export.
   const annotDoc = await PDFDocument.load(annotBytes);
@@ -166,7 +171,7 @@ test('#1634: dimension measure label and length export side-by-side at a readabl
   const apContent = Buffer.from(decodePDFRawStream(lineAnnot.lookup(PDFName.of('AP'), PDFDict).lookup(PDFName.of('N'))).decode()).toString('latin1');
   const apOps = extractTextOps(apContent);
   assert.equal(apOps.length, 1, `annotated /AP should render label and length side-by-side: ${JSON.stringify(apOps)}`);
-  assert.ok(apOps[0].fontSize >= 18, `annotated /AP fontSize should be >= 18 pt on 36x24 sheet, got ${apOps[0].fontSize}`);
+  assert.equal(apOps[0].fontSize, screenLayout.fontPt, `annotated /AP caption must match the screen size (${screenLayout.fontPt} pt), got ${apOps[0].fontSize}`);
 
   // 3) Wide uppercase label: the dimension line break gap must clear the real Helvetica width.
   const wideDoc = await PDFDocument.load(wideAnnotBytes);
@@ -241,18 +246,41 @@ test('#1835: kalvoe.com Privacy and Terms serve HTTP 200 Kal Voe pages with no r
     assert.ok(body.includes(expectedTitle), `kalvoe.com${p} must serve Kal Voe legal page`);
   }
 
-  // 2) Built kalvoe.com legal pages exist and are branded Kal Voe, and footer links use clean /privacy & /terms.
-  const privacyHtml = readSite('privacy/index.html');
-  const termsHtml = readSite('terms/index.html');
-  assert.match(privacyHtml, /<title>Privacy Policy \| Kal Voe<\/title>/);
-  assert.match(termsHtml, /<title>Terms of Service \| Kal Voe<\/title>/);
-  assert.ok(!privacyHtml.includes('Privacy Policy — Survey'), 'kalvoe.com privacy must be branded Kal Voe');
-  assert.ok(!termsHtml.includes('Terms of Service — Survey'), 'kalvoe.com terms must be branded Kal Voe');
+  // 2) No Kal Voe legal text ships yet (new legal wording waits for the
+  //    owner), so kalvoe.com falls back to Survey's approved pages: still 200,
+  //    still no redirect loop, even with If-None-Match. Footer links stay on
+  //    /privacy.html and /terms.html, which the middleware serves directly.
+  const noSuiteLegalEnv = {
+    ASSETS: {
+      fetch: async (req) => {
+        if (req.headers.get('if-none-match')) return new Response(null, { status: 304 });
+        const p = new URL(req.url).pathname;
+        if (p.startsWith('/kal-voe/privacy') || p.startsWith('/kal-voe/terms')) return new Response('missing', { status: 404 });
+        return prettyConditionalEnv.ASSETS.fetch(req);
+      },
+    },
+  };
+  for (const [p, expectedTitle] of [
+    ['/privacy', 'Privacy Policy — Survey'],
+    ['/privacy.html', 'Privacy Policy — Survey'],
+    ['/terms', 'Terms of Service — Survey'],
+    ['/terms.html', 'Terms of Service — Survey'],
+  ]) {
+    const res = await middleware({
+      request: new Request(`https://kalvoe.com${p}`, { headers: { 'If-None-Match': '"stale-etag"' } }),
+      env: noSuiteLegalEnv,
+      next: async () => new Response(null, { status: 308, headers: { Location: p.replace('.html', '') } }),
+    });
+    assert.equal(res.status, 200, `kalvoe.com${p} falls back to Survey's page with no redirect`);
+    assert.ok((await res.text()).includes(expectedTitle), `kalvoe.com${p} serves Survey's approved legal page`);
+  }
+  assert.ok(!fs.existsSync(path.join(root, 'public', 'kal-voe', 'privacy', 'index.html')), 'no unapproved Kal Voe privacy text is built');
+  assert.ok(!fs.existsSync(path.join(root, 'public', 'kal-voe', 'terms', 'index.html')), 'no unapproved Kal Voe terms text is built');
 
   const homeHtml = readSite('index.html');
   const footer = homeHtml.match(/<footer[\s\S]*?<\/footer>/)[0];
-  assert.match(footer, /href="\/privacy">Privacy<\/a>/);
-  assert.match(footer, /href="\/terms">Terms<\/a>/);
+  assert.match(footer, /href="\/privacy\.html">Privacy<\/a>/);
+  assert.match(footer, /href="\/terms\.html">Terms<\/a>/);
 });
 
 function runBuyPageScript({ search = '', referrer = '' } = {}) {

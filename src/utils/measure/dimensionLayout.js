@@ -23,7 +23,7 @@ const INLINE_GAP_PAD_PT = 3;
 export function dimensionMarkLayout(obj, { x1, y1, x2, y2 }, options = {}) {
   const label = buildMeasureLabel(obj, obj.data?.measure?.scale || null);
   const rawLines = label ? (Array.isArray(label.lines) ? label.lines : [String(label.text)]) : [];
-  const fontPt = dimensionCaptionPt(obj, options);
+  const fontPt = dimensionCaptionPt(obj);
   const measureWidth = (text) => {
     const est = dimensionCaptionWidth(text, fontPt);
     if (typeof options?.measureText === 'function') {
@@ -37,10 +37,13 @@ export function dimensionMarkLayout(obj, { x1, y1, x2, y2 }, options = {}) {
   // Keep a dimension measure's name/label and length side-by-side on one line
   // whenever they fit cleanly between the chevrons (or above the line), rather
   // than stacking two lines across the middle of the dimension line (#1634).
+  // The choice uses the shared estimate only, so the screen (no measureText)
+  // and the PDF writer (real Helvetica widths) always pick the same lines; the
+  // real width still sizes the gap in the line below.
   let lines = rawLines;
   if (rawLines.length === 2 && obj?.data?.measure?.label && !dimensionCaptionTurn(obj)) {
     const joined = `${rawLines[0]} · ${rawLines[1]}`;
-    const joinedWidth = measureWidth(joined);
+    const joinedWidth = dimensionCaptionWidth(joined, fontPt);
     const fitsInline = joinedWidth / 2 + INLINE_GAP_PAD_PT + DIMENSION_CHEVRON_LENGTH_PT < spanLen / 2;
     if (place === 'above' || fitsInline) {
       lines = [joined];

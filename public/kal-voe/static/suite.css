@@ -326,10 +326,6 @@ p{margin:0 0 1em}
   .summary .row{flex-wrap:wrap}
   .summary .btn{white-space:normal;padding:12px 16px;text-align:center}
 }
-.legal-doc{max-width:740px}
-.legal-doc h2{font-size:22px;margin:34px 0 10px}
-.legal-doc p,.legal-doc li{color:var(--text-2)}
-.legal-doc ul{margin:0 0 1em;padding-left:22px}
 
 /* Footer */
 .foot{border-top:1px solid var(--line);padding:64px 0 40px;background:var(--panel);font-size:15px}
