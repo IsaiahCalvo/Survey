@@ -119,7 +119,7 @@ import {
   subscribeViewerTopOverlays,
 } from '../utils/viewerTopOverlay.js';
 import { buildVisiblePageStack, pagedRowIndex, pagedRows, pagedRowSpread } from '../utils/visiblePageLayout.js';
-import { gridColumns, isGridMode, rowMembers, steppedSpreadPage, stripSpreadMode } from '../utils/pageSpreads.js';
+import { gridColumns, isGridMode, rowMembers, steppedSpreadPage, stripColumnBox, stripColumnPageCount, stripSpreadMode } from '../utils/pageSpreads.js';
 import { usePageContinuous, usePageDirection, usePageSpreadMode } from '../utils/pageSpreadSetting.js';
 import { computeFitScale, pickCurrentPage, pickCurrentPageInColumns, resolveFitPageLanding } from '../utils/pageNavigationMath.js';
 import { createPageRasterQueue } from '../utils/pageRasterQueue.js';
@@ -2245,9 +2245,16 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         // A Grid view fits N of page 1's width (the other pages' sizes come later).
         const gridN = gridColumns(spreadModeRef.current, pdf.numPages);
         const firstPair = spreadModeRef.current === 'double' ? sizes[1] || firstSize : firstSize;
-        const firstRowW = gridN ? gridN * firstSize.w + (gridN - 1) * metrics.gap
+        let firstRowW = gridN ? gridN * firstSize.w + (gridN - 1) * metrics.gap
           : spreadModeRef.current === 'single' ? firstSize.w : firstSize.w + metrics.gap + firstPair.w;
-        const firstRowH = spreadModeRef.current === 'double' ? Math.max(firstSize.h, firstPair.h) : firstSize.h;
+        let firstRowH = spreadModeRef.current === 'double' ? Math.max(firstSize.h, firstPair.h) : firstSize.h;
+        // Across (Horizontal Double, Cover or Grid) fits the first column:
+        // its pages one above the other (#2052).
+        const columnN = stripViewRef.current ? stripColumnPageCount(stripSpreadMode(spreadModeRef.current), pdf.numPages) : 0;
+        if (columnN) {
+          firstRowW = firstSize.w;
+          firstRowH = columnN * firstSize.h + (columnN - 1) * metrics.gap;
+        }
         const fitPageScale = hasViewport ? computeFitScale({
           mode: 'fitPage',
           pageW: firstRowW,
@@ -5692,9 +5699,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     if (isFit) {
       const metrics = layoutMetricsRef.current;
       // A spread view fits the whole row (both pages), as Drawboard does.
-      // Horizontal's one row is the whole document: it fits the page.
+      // Horizontal's one row is the whole document: it fits the page, or
+      // in Double, Cover and Grid the page's column (#2052).
       const rowDim = spreadPlaceRef.current && !spreadPlaceRef.current.strip ? stackPtRef.current[rowLeader(pageIndex)] : null;
-      const pageDim = (rowDim && !rowDim.hidden ? rowDim : dimsPtRef.current[pageIndex]) || { w: 612, h: 792 };
+      const columnDim = stripColumnBox(spreadPlaceRef.current, dimsPtRef.current, pageIndex);
+      const pageDim = columnDim || (rowDim && !rowDim.hidden ? rowDim : dimsPtRef.current[pageIndex]) || { w: 612, h: 792 };
       const d = { ...pageDim, w: resolveFitPageWidth({ phone: phoneLayout, mode: target, pageWidth: pageDim.w, widestPageWidth: widestPagePtRef.current }) };
       const fitRecord = {
         mode: target,
@@ -5759,8 +5768,12 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // In a spread view the fit lands the whole row, centred in the band.
     const box = rowBoxAtScaleRef.current(pageIndex, s);
     if (!box) return;
+    // A column fit (Across Double, Cover or Grid) lands the column's top.
+    const columnLift = stripColumnBox(spreadPlaceRef.current, dimsPtRef.current, pageIndex)
+      ? (spreadPlaceRef.current.offsetY?.[pageIndex] || 0) * s
+      : 0;
     const landing = resolveFitPageLanding({
-      pageTop: topAt(pageIndex, s),
+      pageTop: topAt(pageIndex, s) - columnLift,
       pageLeft: box.left,
       pageWidth: box.width,
       gap: layoutMetricsRef.current.gap * s,
