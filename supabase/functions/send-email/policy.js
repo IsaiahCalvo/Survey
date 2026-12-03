@@ -25,9 +25,6 @@ export const SERVICE_ONLY_TEMPLATES = [
   'payment-failed',
   'subscription-canceled',
   'payment-succeeded',
-  // Walkthru's server sends these with the service role key.
-  'walkthru-invite',
-  'walkthru-company-invite',
 ];
 
 // Sharing emails a signed-in user may trigger — every one recipient-bound.
@@ -38,6 +35,11 @@ export const USER_TEMPLATES = [
   'access-removed',
   'company-invite',
   'plot-invite',
+  // Walkthru's server sends these as the signed-in person. Walkthru has its
+  // own plans, so they are not invite-class (no Survey Pro gate); the hourly
+  // cap still applies.
+  'walkthru-invite',
+  'walkthru-company-invite',
 ];
 
 // Invite-class templates additionally require a paid tier ("Free users cannot
@@ -141,6 +143,15 @@ export async function authorizeUserSend({ template, to }, deps) {
     // invite (a pending person whose role changed) may get this email.
     bound = !!(await deps.findActiveCollaboratorForRecipient(recipient))
       || (!!invite && !invite.revokedAt);
+  } else if (template === 'walkthru-invite') {
+    // A live Walkthru invite to this address on a walk the caller manages
+    // (walkthru.walkthrough_shares; RLS shows managers their walks' invites).
+    bound = typeof deps.findWalkthruInviteForRecipient === 'function'
+      && !!(await deps.findWalkthruInviteForRecipient(recipient));
+  } else if (template === 'walkthru-company-invite') {
+    // An open Walkthru Company invite the caller can see (owners and admins).
+    bound = typeof deps.findWalkthruCompanyInviteForRecipient === 'function'
+      && !!(await deps.findWalkthruCompanyInviteForRecipient(recipient));
   } else if (template === 'access-removed') {
     // The collaborator row is hard-deleted BEFORE this email goes out, so the
     // binding leans on the surviving invite rows (email invites persist after
@@ -193,6 +204,13 @@ const LINK_ORIGINS = new Set([
   'https://surveytool-nightly.vercel.app',
   'http://localhost:5173',
 ]);
+// Walkthru's own emails point at Walkthru, never at Survey.
+export const WALKTHRU_ORIGIN = 'https://walkthru.tools';
+const WALKTHRU_LINK_ORIGINS = new Set([
+  WALKTHRU_ORIGIN,
+  'https://walkthu-nightly.vercel.app',
+  'http://localhost:3000',
+]);
 
 function subjectName(value, fallback) {
   const clean = typeof value === 'string'
@@ -216,6 +234,10 @@ export function userTemplateSubject(template, data = {}) {
       return `Your access to ${doc} was removed`;
     case 'company-invite':
       return `${subjectName(data?.inviterName, 'A Survey user')} invited you to join ${subjectName(data?.companyName, 'a company')} on Survey`;
+    case 'walkthru-invite':
+      return `${subjectName(data?.inviterName, 'Someone')} shared ${subjectName(data?.walkthroughName, 'a walk')} with you on Walkthru`;
+    case 'walkthru-company-invite':
+      return `${subjectName(data?.inviterName, 'Someone')} invited you to join ${subjectName(data?.companyName, 'a Company')} on Walkthru`;
     case 'plot-invite':
       return `${subjectName(data?.inviterName, 'Someone')} shared ${subjectName(data?.projectName, 'a Plot job')} with you on Plot`;
     default:
@@ -226,7 +248,10 @@ export function userTemplateSubject(template, data = {}) {
 /** Keep a link on our own web origin. Any other origin (an attacker's site, or
  * file:// / capacitor:// from the desktop and phone apps) is moved onto
  * https://surveytool.app with the same query and hash. Unparseable → '#'. */
-export function pinLinkToApp(value) {
+export function pinLinkToApp(value, template = '') {
+  const walkthru = String(template).startsWith('walkthru-');
+  const origins = walkthru ? WALKTHRU_LINK_ORIGINS : LINK_ORIGINS;
+  const home = walkthru ? WALKTHRU_ORIGIN : APP_ORIGIN;
   if (typeof value !== 'string' || !value.trim()) return '#';
   let url;
   try {
@@ -234,8 +259,8 @@ export function pinLinkToApp(value) {
   } catch {
     return '#';
   }
-  if (LINK_ORIGINS.has(url.origin)) return url.href;
+  if (origins.has(url.origin)) return url.href;
   const web = url.protocol === 'https:' || url.protocol === 'http:';
   const pathname = web ? url.pathname : '/';
-  return `${APP_ORIGIN}${pathname}${url.search}${url.hash}`;
+  return `${home}${pathname}${url.search}${url.hash}`;
 }

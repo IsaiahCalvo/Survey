@@ -3,8 +3,9 @@
  * Survey is the suite's sign-in server and holds the only verified sender
  * (no-reply@surveytool.app). Walkthru's server and Plot reach these through
  * send-email:
- *   - Walkthru's server calls with the service role key (trusted), so the
- *     user-template allowlist in policy.js never offers these to a browser.
+ *   - Walkthru's server calls as the signed-in person; policy.js binds the
+ *     recipient to a live Walkthru invite that person manages and pins the
+ *     button to a Walkthru origin.
  *   - Plot's project invite goes through send-invite-email, which loads the
  *     invite row under the caller's own rights first.
  * Every value reaching these templates is already HTML-escaped by

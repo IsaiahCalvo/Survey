@@ -147,6 +147,31 @@ function policyDeps(authHeader: string) {
             }
             return null;
         },
+        // Walkthru invites (walkthru schema). RLS shows a caller only the
+        // invites on walks and Companies they manage.
+        findWalkthruInviteForRecipient: async (email: string) => {
+            const { data, error } = await caller
+                .schema('walkthru')
+                .from('walkthrough_shares')
+                .select('id')
+                .ilike('invitee_email', escapeLikePattern(email))
+                .is('revoked_at', null)
+                .limit(1);
+            if (error || !data || !data.length) return null;
+            return data[0];
+        },
+        findWalkthruCompanyInviteForRecipient: async (email: string) => {
+            const { data, error } = await caller
+                .schema('walkthru')
+                .from('organization_invites')
+                .select('id')
+                .ilike('invited_email', escapeLikePattern(email))
+                .eq('status', 'pending')
+                .gt('expires_at', new Date().toISOString())
+                .limit(1);
+            if (error || !data || !data.length) return null;
+            return data[0];
+        },
         claimSendBudget: async (template: string, recipient: string, isInvite: boolean) => {
             const { data, error } = await caller.rpc('claim_email_send', {
                 p_template: template,
@@ -467,7 +492,7 @@ Deno.serve(async (req) => {
             if (k === 'message') { safeData[k] = escapeHtml(inviteMessage(val)); continue; }
             if (typeof val !== 'string') { safeData[k] = val; continue; }
             if (!URL_FIELDS.has(k)) { safeData[k] = escapeHtml(val); continue; }
-            if (caller.type === 'user') { safeData[k] = escapeHtml(pinLinkToApp(val)); continue; }
+            if (caller.type === 'user') { safeData[k] = escapeHtml(pinLinkToApp(val, String(template))); continue; }
             safeData[k] = /^https?:\/\//i.test(val) ? escapeHtml(val) : '#';
         }
         const html = getTemplate(safeData);

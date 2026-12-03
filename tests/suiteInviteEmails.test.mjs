@@ -107,22 +107,61 @@ test('app plot only changes project invites; a Survey project invite is unchange
   equal(calls.invite[0][1], `${CANONICAL_ORIGIN}/invite/ptok`);
 });
 
-test('send-email policy: plot-invite is a bound invite template, walkthru-* are service-only', async () => {
+test('send-email policy: plot-invite is a bound invite template', async () => {
   ok(USER_TEMPLATES.includes('plot-invite'));
   ok(INVITE_TEMPLATES.includes('plot-invite'));
-  ok(SERVICE_ONLY_TEMPLATES.includes('walkthru-invite'));
-  ok(SERVICE_ONLY_TEMPLATES.includes('walkthru-company-invite'));
-  ok(!USER_TEMPLATES.includes('walkthru-invite'));
-  const verdict = await authorizeUserSend(
-    { template: 'walkthru-invite', to: 'x@example.com' },
-    {},
-  );
-  equal(verdict.ok, false);
-  equal(verdict.status, 403);
   equal(
     userTemplateSubject('plot-invite', { inviterName: 'Dana', projectName: 'Lobby' }),
     'Dana shared Lobby with you on Plot',
   );
+});
+
+test('send-email policy: walkthru-* are bound to a live Walkthru invite, no Survey Pro gate', async () => {
+  for (const template of ['walkthru-invite', 'walkthru-company-invite']) {
+    ok(USER_TEMPLATES.includes(template));
+    ok(!INVITE_TEMPLATES.includes(template), `${template} carries no Survey plan gate`);
+    ok(!SERVICE_ONLY_TEMPLATES.includes(template));
+  }
+  const budgets = [];
+  const baseDeps = {
+    findInviteRowForRecipient: async () => null,
+    findActiveCollaboratorForRecipient: async () => null,
+    claimSendBudget: async (template, recipient, isInvite) => {
+      budgets.push([template, isInvite]);
+      return 'allowed';
+    },
+  };
+  const unbound = await authorizeUserSend({ template: 'walkthru-invite', to: 'x@example.com' }, {
+    ...baseDeps,
+    findWalkthruInviteForRecipient: async () => null,
+  });
+  equal(unbound.ok, false);
+  equal(unbound.status, 403);
+  const bound = await authorizeUserSend({ template: 'walkthru-invite', to: 'X@Example.com' }, {
+    ...baseDeps,
+    findWalkthruInviteForRecipient: async (email) => (email === 'x@example.com' ? { id: 's1' } : null),
+  });
+  equal(bound.ok, true);
+  equal(bound.recipient, 'x@example.com');
+  const company = await authorizeUserSend({ template: 'walkthru-company-invite', to: 'y@example.com' }, {
+    ...baseDeps,
+    findWalkthruCompanyInviteForRecipient: async () => ({ id: 'c1' }),
+  });
+  equal(company.ok, true);
+  deepStrictEqual(budgets, [['walkthru-invite', false], ['walkthru-company-invite', false]]);
+  equal(
+    userTemplateSubject('walkthru-invite', { inviterName: 'Dana', walkthroughName: 'Collier NYC' }),
+    'Dana shared Collier NYC with you on Walkthru',
+  );
+});
+
+test('send-email policy: Walkthru buttons stay on Walkthru, Survey buttons on Survey', async () => {
+  const { pinLinkToApp } = await import('../supabase/functions/send-email/policy.js');
+  equal(pinLinkToApp('https://walkthru.tools/walkthroughs/w1', 'walkthru-invite'), 'https://walkthru.tools/walkthroughs/w1');
+  equal(pinLinkToApp('https://walkthu-nightly.vercel.app/invites/t', 'walkthru-company-invite'), 'https://walkthu-nightly.vercel.app/invites/t');
+  equal(pinLinkToApp('https://evil.example/walkthroughs/w1', 'walkthru-invite'), 'https://walkthru.tools/walkthroughs/w1');
+  equal(pinLinkToApp('https://walkthru.tools/x', 'document-invite'), 'https://surveytool.app/x');
+  equal(pinLinkToApp('https://walkthru.tools/x'), 'https://surveytool.app/x');
 });
 
 test('suite templates wear each app\'s own name and From name', async () => {
