@@ -96,8 +96,8 @@ export function stepPageGlide(glide, now) {
  *
  * Options:
  *   el            the scroller
- *   fromFirstFrame  start the clock on the first frame (that frame shows the
- *                 start), in step with a CSS transition started in the same task
+ *   fromFirstFrame  use the frame clock, starting at the first frame
+ *   pairedAnimation  CSS animation whose start time drives the glide's start
  *   to            target scrollTop (scrollLeft with axis 'left')
  *   screen        view height (defaults to el.clientHeight; width across)
  *   axis          'top' (default) or 'left': which scroll position it moves
@@ -120,6 +120,7 @@ export function startPageGlide({
   caf = (id) => window.cancelAnimationFrame(id),
   now = () => performance.now(),
   fromFirstFrame = false,
+  pairedAnimation = null,
 } = {}) {
   if (!el) return null;
   const across = axis === 'left';
@@ -140,11 +141,7 @@ export function startPageGlide({
   let lastWritten = el[pos];
   let frame = 0;
   let running = true;
-  // fromFirstFrame: the glide's clock starts on its first frame, which shows
-  // the start, as a CSS transition's does. A glide that runs beside a panel's
-  // slide (started in the same task) then starts moving on the same frame as
-  // the panel instead of one frame ahead of it (Codex, Dec 3).
-  let waitFirstFrame = Boolean(fromFirstFrame);
+  let waitFirstFrame = fromFirstFrame;
 
   const listeners = [];
   const listen = (type, reason, options) => {
@@ -164,18 +161,21 @@ export function startPageGlide({
     detach();
     onEnd?.(reason);
   }
-  const tick = () => {
+  const tick = (frameTime) => {
     frame = 0;
     if (!running) return;
     if (Math.abs(el[pos] - lastWritten) > EXTERNAL_SCROLL_EPSILON_PX) { stop('external'); return; }
     if (shouldStop?.()) { stop('zoom'); return; }
+    const time = fromFirstFrame && Number.isFinite(frameTime) ? frameTime : now();
     if (waitFirstFrame) {
+      if (pairedAnimation?.pending && pairedAnimation.startTime == null) {
+        frame = raf(tick);
+        return;
+      }
       waitFirstFrame = false;
-      glide = { ...glide, t0: now() };
-      frame = raf(tick);
-      return;
+      glide.t0 = pairedAnimation?.startTime ?? time;
     }
-    const { top, done } = stepPageGlide(glide, now());
+    const { top, done } = stepPageGlide(glide, time);
     el[pos] = top;
     lastWritten = el[pos];
     if (done) { stop('done'); return; }

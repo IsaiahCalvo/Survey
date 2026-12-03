@@ -45,8 +45,43 @@ test('a glide beside a panel shows its start on its first frame, like a CSS tran
   assert.ok(run(false).seen[0] > 0);
 });
 
-test('the band centring glide uses it', () => {
-  assert.match(read('../src/components/PdfjsViewerContainer.jsx'), /axis: 'left',\s*\/\/[^\n]*\n[^\n]*\n\s*fromFirstFrame: true,/);
+test('centring and changing-size re-fits share the left rail slide clock', () => {
+  const src = read('../src/components/PdfjsViewerContainer.jsx');
+  assert.match(src, /axis: 'left',\s*fromFirstFrame: true,\s*pairedAnimation: slide,/);
+  assert.match(src, /a\.t0 = a\.slide\?\.startTime \?\? now - \(a\.lead \|\| 0\);/);
+});
+
+test('a paired glide stays put while the CSS animation is pending and moves on its first advancing frame', () => {
+  const el = scroller();
+  const animation = { pending: true, startTime: null };
+  const frames = [];
+  startPageGlide({
+    el, to: 100, axis: 'left', reducedMotion: false, fromFirstFrame: true, pairedAnimation: animation,
+    raf: (fn) => frames.push(fn),
+    now: () => 1000,
+  });
+  frames.shift()(800);
+  assert.equal(el.scrollLeft, 0, 'a busy render before the CSS start does not move the PDF');
+
+  animation.pending = false;
+  animation.startTime = 960;
+  frames.shift()(960);
+  assert.equal(el.scrollLeft, 0, 'both animations paint their initial position');
+  frames.shift()(976);
+  assert.ok(el.scrollLeft > 1 && el.scrollLeft < 100, 'the first advancing paint moves past scroll rounding');
+  frames.shift()(1210);
+  assert.equal(el.scrollLeft, 100);
+});
+
+test('reduced motion lands immediately even when the panel clock is pending', () => {
+  const el = scroller();
+  const glide = startPageGlide({
+    el, to: 100, axis: 'left', reducedMotion: true, fromFirstFrame: true,
+    pairedAnimation: { pending: true, startTime: null },
+    raf: () => assert.fail('reduced motion must not schedule a frame'),
+  });
+  assert.equal(glide, null);
+  assert.equal(el.scrollLeft, 100);
 });
 
 test('the sync dot growing into the pill never starts left of the window', () => {

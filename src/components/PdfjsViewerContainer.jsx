@@ -2853,8 +2853,12 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       if (isInTabBehind(el) || !el.clientWidth || !el.clientHeight) return;
       const widthChanged = lastWidth > 0 && Math.abs(el.clientWidth - lastWidth) > 0.5;
       lastWidth = el.clientWidth;
-      const panels = getViewerSideOccluders()
-        .filter((node) => node?.isConnected && node.getAttribute?.('data-viewer-occluder') === 'side');
+      const registered = getViewerSideOccluders().filter((node) => node?.isConnected);
+      const leftRail = registered.find((node) => node.classList.contains('left-rail') && node.getClientRects().length);
+      // The leaving rail keeps its full layout box while it slides out.
+      // Fit to its resting state; other consumers still see its occluder.
+      const panels = registered.filter((node) => node.getAttribute('data-viewer-occluder') === 'side'
+        && !node.matches('.left-rail.is-collapsed'));
       const next = computeSideOverlayInsets(
         el.getBoundingClientRect(),
         panels.map(occluderRestingRect),
@@ -2871,13 +2875,16 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           // panel starts sliding this frame, so the page must too. Waiting two
           // frames (this measure's, then the re-fit's) started the page's
           // glide ~50 ms after the panel's, a beat behind (Codex, Dec 2).
-          // The page moves now because of the panel, so its scroll bars stay
-          // hidden from here, however late the flip came (one-look off: at
-          // the slide's end, past the hold the close started).
+          const leftRailChanged = Boolean(leftRail && next.left !== prev.left);
+          const slide = leftRailChanged
+            ? leftRail.querySelector('.left-rail__panel')?.getAnimations?.().find(
+              (animation) => animation.animationName === 'leftRailPanelIn' || animation.animationName === 'leftRailPanelOut',
+            )
+            : undefined;
           holdViewersForLayoutMotion();
           flushSync(() => syncSideRoom());
-          refitForBand();
-          centreNow();
+          refitForBand({ leftRailChanged, slide });
+          centreNow(slide);
         } else {
           syncSideRoom();
           requestAnimationFrame(() => { refitForBand(); requestCentre(); });
@@ -2919,7 +2926,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         maxScrollLeft: el.scrollWidth - el.clientWidth,
       });
     };
-    const centreInBand = () => {
+    const centreInBand = (slide) => {
       centreRaf = 0;
       if (!el.isConnected || isInTabBehind(el) || !(el.clientWidth > 0)) return;
       // Wait out the side room commit, a zoom (its anchor or glide) and a
@@ -2928,15 +2935,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         || appliedSideRoomRef.current !== sideRoomRef.current;
       quietFrames = busy ? 0 : quietFrames + 1;
       if (quietFrames < 2) {
-        if (centreTries++ < 60) centreRaf = requestAnimationFrame(centreInBand);
+        if (centreTries++ < 60) centreRaf = requestAnimationFrame(() => centreInBand());
         return;
       }
       const target = bandCentreTarget();
       if (target == null || Math.abs(target - el.scrollLeft) < 0.5) return;
       cancelCentreGlide();
-      // This glide is the tail of a panel's motion and can outlast the
-      // panel's own hold (the one-look-off fit runs later): the page moved,
-      // nobody scrolled it, so its scroll bars stay hidden to the end.
+      // The scroll bars stay hidden through the end of the centring glide.
       holdViewersForLayoutMotion(PAGE_GLIDE_MS + 50);
       let glide = null;
       // The side room is held while it glides (the scroll handler would
@@ -2945,9 +2950,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         el,
         to: target,
         axis: 'left',
-        // In step with the panel's own slide (a CSS transition started in
-        // the same task shows its start on its first frame).
         fromFirstFrame: true,
+        pairedAnimation: slide,
         shouldStop: () => Boolean(gestureRef.current || pendingAnchorRef.current || zoomGlideRef.current),
         onEnd: () => {
           if (glide && bandCentreGlideRef.current !== glide) return;
@@ -2960,21 +2964,21 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const requestCentre = () => {
       centreTries = 0;
       quietFrames = 0;
-      if (!centreRaf) centreRaf = requestAnimationFrame(centreInBand);
+      if (!centreRaf) centreRaf = requestAnimationFrame(() => centreInBand());
     };
     // A panel's flip, measured at once: the side room is already applied
     // (flushSync), so when no re-fit is on its way the centring glide starts
     // now, with the panel's slide, instead of after two still frames (Fit page
     // on a wide window, where the page keeps its size: 3 frames behind the
     // panel on every open, Dec 2). A re-fit under way still waits as before.
-    const centreNow = () => {
+    const centreNow = (slide) => {
       if (centreRaf) cancelAnimationFrame(centreRaf);
       centreRaf = 0;
       centreTries = 0;
       quietFrames = 1;
-      centreInBand();
+      centreInBand(slide);
     };
-    const refitForBand = () => {
+    const refitForBand = ({ leftRailChanged = false, slide } = {}) => {
       const lastFit = lastFitRef.current;
       if (!lastFit || !(lastFit.scale > 0) || gestureRef.current || !el.isConnected) return;
       const s = scaleRef.current;
@@ -2994,7 +2998,12 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // this self-run re-fit as a manual zoom (onZoomChanged fitMode).
       autoFitModeRef.current = lastFit.mode;
       holdViewersForLayoutMotion();
-      zoomToScaleRef.current?.(lastFit.mode, { auto: true, band: true });
+      zoomToScaleRef.current?.(lastFit.mode, {
+        auto: true,
+        band: true,
+        bandRefitGlides: leftRailChanged || bandRefitGlides,
+        slide,
+      });
       if (Math.abs(scaleRef.current - s) <= 1e-4) autoFitModeRef.current = null;
       // The new scale lays out on a later commit, which on a big set can land
       // after the hold above has run out; its scroll writes would then show
@@ -3052,7 +3061,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     };
     // pageCount: the scroller only mounts once the document has pages (see the
     // strip measurer above).
-  }, [syncSideRoom, pageSizes?.length || 0]);
+  }, [syncSideRoom, pageSizes?.length || 0, bandRefitGlides]);
 
   // Hold the page still when the LEFT room changes (right room is added after
   // the content and moves nothing).
@@ -3507,7 +3516,15 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     if (!e?.anim) return;
     const a = e.anim;
     // A release's first frame already moves one frame's worth (see `lead`).
-    if (!Number.isFinite(a.t0)) a.t0 = now - (a.lead || 0);
+    if (!Number.isFinite(a.t0)) {
+      // The CSS slide can still be pending on the first rAF after a busy
+      // layout. Keep the old PDF box until its clock starts.
+      if (a.slide?.pending && a.slide.startTime == null) {
+        elasticRafRef.current = requestAnimationFrame(stepElastic);
+        return;
+      }
+      a.t0 = a.slide?.startTime ?? now - (a.lead || 0);
+    }
     // A side panel's glide (stallSafe) runs while the panel mounts and the
     // page redraws: a frame that comes late does not skip the glide ahead,
     // it carries on from where it was, so the move always shows instead of
@@ -3616,6 +3633,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // frame of lead, so the page and the panel start on the same frame.
       lead: zoomed ? (e.withSlide ? 0 : 1000 / 60) : lead,
       stallSafe: Boolean(e.stallSafe),
+      slide: e.slide,
     };
     if (!zoomed && Number.isFinite(now)) {
       if (elasticRafRef.current) cancelAnimationFrame(elasticRafRef.current);
@@ -5800,6 +5818,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const before = scaleRef.current;
     // KAL-819: where the page is on screen before a band re-fit (see the end).
     // Read from the page itself: the side room is not in the layout's row box.
+    const { bandRefitGlides } = options ?? {};
     const flipFromNode = band && bandRefitGlides && !prefersReducedMotion()
       ? el.querySelector(`.survey-pdfjs-page-div[data-page-number="${pageIndex + 1}"]`)
       : null;
@@ -5873,7 +5892,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         };
       }
     }
-    // KAL-819 (Nightly; owner 2026-11-17: every app must feel right, motion
+    // KAL-819 (owner 2026-11-17: every app must feel right, motion
     // included): a panel opening or closing re-fits the page in one commit,
     // as before, but it no longer snaps. The new layout is drawn from where
     // the page was (the same leftover transform a zoom-limit ease uses) and
@@ -5902,13 +5921,14 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           stallSafe: true,
           // Beside the panel's slide: start on the same frame (no lead).
           withSlide: true,
+          slide: options?.slide,
         };
         // The anchor folds any scroll clamp into this leftover (no jump).
         anchor.elastic = true;
         releaseElastic();
       }
     }
-  }, [applyAnchoredScale, bandRefitGlides, getPageLeftAtScale, getHorizontalScrollMax, phoneLayout, releaseElastic, stopElastic]);
+  }, [applyAnchoredScale, getPageLeftAtScale, getHorizontalScrollMax, phoneLayout, releaseElastic, stopElastic]);
   zoomToScaleRef.current = zoomToScale;
 
   // Nightly 'zoom-to-area' (Drawboard PDF Pro trial audit 2026-11-09):
