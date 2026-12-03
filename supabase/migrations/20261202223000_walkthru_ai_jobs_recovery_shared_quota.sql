@@ -1,7 +1,7 @@
 -- Walkthru #626, #628, #630 companion migration (schema walkthru): AI job
 -- recovery, one job per take, and cloud transcription minute holds.
 --
--- Companion to IsaiahCalvo/Walkthu PR #637
+-- Companion to IsaiahCalvo/Walkthu PR #640 (replaces #637)
 -- (`supabase/migrations/20261202050000_ai_jobs_recovery_shared_quota.sql`),
 -- with the Codex recheck fixes. Live Walkthru runs on Survey's database in
 -- schema `walkthru`, so migrations in the Walkthru repo never reach live on
@@ -18,8 +18,10 @@
 --   - #630: table `walkthru.cloud_transcription_minute_reservations` and the
 --     reserve / attach / settle / release functions, all under one advisory
 --     lock per account and month. A hold is linked to its job only by the
---     claim winner, is never closed without its usage row, and a succeeded
---     job's unposted hold is posted as usage when it expires.
+--     claim winner, only pays for a job of its own account, and is never
+--     closed without its usage row. A job that succeeded on cloud has its
+--     unposted hold posted as usage when it expires; a running job's hold
+--     stays counted only while its lease is live.
 -- Every function is SECURITY DEFINER with a fixed search_path, and only
 -- service_role may run it.
 --
@@ -38,6 +40,11 @@ begin
   end if;
 
   execute $sql$
+-- Every "never charge twice" path below relies on this index (first added by
+-- 20260530104500). Make sure it exists; a no-op where it already does.
+create unique index if not exists billing_usage_events_owner_feature_ai_job_uidx
+  on walkthru.billing_usage_events (owner_id, feature, ai_job_id)
+  where ai_job_id is not null;
 
 -- ── #628: Safe duplicate cleanup before unique index creation ────────────────
 -- Keep the completed or newest active row; soft-mark duplicates `superseded`
@@ -499,9 +506,10 @@ begin
     hashtextextended('cloud_transcription_minutes:' || p_owner_id::text || ':' || v_billing_month::text, 0)
   );
 
-  -- A hold whose job already succeeded but never got its usage row (both
-  -- settlement paths failed) is the durable record of that charge: post it as
-  -- usage once it expires instead of dropping it.
+  -- A hold whose job already succeeded on cloud but never got its usage row
+  -- (both settlement paths failed) is the durable record of that charge: post
+  -- it as usage once it expires instead of dropping it. A job that finished
+  -- offline (Auto fell back, or reused offline output) owes nothing.
   with unposted as (
     select r.id, r.owner_id, r.ai_job_id, r.reserved_seconds,
            j.organization_id, j.source_id, j.source_table, j.provider_profile
@@ -512,6 +520,8 @@ begin
       and r.status = 'reserved'
       and r.expires_at <= v_now
       and j.status = 'succeeded'
+      and j.owner_id = r.owner_id
+      and j.result ->> 'transcriptionProvider' = 'cloud'
   ),
   posted_usage as (
     insert into walkthru.billing_usage_events (
@@ -534,8 +544,9 @@ begin
   from unposted u
   where r.id = u.id;
 
-  -- Release expired holds ONLY when they are not linked to an active job.
-  -- A still-running job remains counted even past its initial hold TTL.
+  -- Release expired holds ONLY when they are not linked to a live job. A
+  -- running job renews its lease while the provider works, so one whose lease
+  -- lapsed is dead and its hold stops counting; a retry reserves afresh.
   update walkthru.cloud_transcription_minute_reservations r
   set
     status = 'released',
@@ -551,7 +562,14 @@ begin
         select 1
         from walkthru.ai_jobs j
         where j.id = r.ai_job_id
-          and j.status in ('queued', 'running', 'retrying')
+          and (
+            j.status in ('queued', 'retrying')
+            or (
+              j.status = 'running'
+              and j.locked_at is not null
+              and j.locked_at > v_now - interval '300 seconds'
+            )
+          )
       )
     );
 
@@ -592,7 +610,13 @@ begin
       )
       and (
         r.expires_at > v_now
-        or (j.id is not null and j.status in ('queued', 'running', 'retrying'))
+        or (j.id is not null and j.status in ('queued', 'retrying'))
+        or (
+          j.id is not null
+          and j.status = 'running'
+          and j.locked_at is not null
+          and j.locked_at > v_now - interval '300 seconds'
+        )
       )
       and (
         r.ai_job_id is null
@@ -702,6 +726,7 @@ begin
       on a.job_id = j.id
      and a.attempt_number = j.attempts
     where j.id = p_ai_job_id
+      and j.owner_id = v_owner_id
       and j.status = 'running'
       and a.id = p_attempt_id
       and a.status = 'running'
@@ -787,6 +812,16 @@ begin
 
   if v_res.status = 'settled' then
     return query select true, true, true, null::text;
+    return;
+  end if;
+
+  -- A hold only ever pays for a job of its own account.
+  if v_job_id is not null and not exists (
+    select 1 from walkthru.ai_jobs j
+    where j.id = v_job_id and j.owner_id = v_res.owner_id
+  ) then
+    return query select false, false, false,
+      'This hold belongs to another account''s transcription.'::text;
     return;
   end if;
 
@@ -902,7 +937,6 @@ grant execute on function walkthru.settle_cloud_transcription_minutes(uuid, inte
 
 revoke all on function walkthru.release_cloud_transcription_minutes(uuid) from public, anon, authenticated;
 grant execute on function walkthru.release_cloud_transcription_minutes(uuid) to service_role;
-
 $sql$;
 end;
 $walkthru_ai_jobs_quota$;

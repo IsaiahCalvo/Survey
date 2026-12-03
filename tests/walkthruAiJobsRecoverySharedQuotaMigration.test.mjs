@@ -49,6 +49,14 @@ test('Walkthru #626/#628/#630 companion migration text: schema guard, transactio
   assert.match(sqlText, /to_regclass\('walkthru\.ai_jobs'\)\s+is\s+null/i);
   assert.match(sqlText, /^\s*begin\s*;/im);
   assert.match(sqlText, /^\s*commit\s*;/im);
+  // Every "never charge twice" path relies on this unique index.
+  assert.match(
+    sqlText,
+    /create unique index if not exists billing_usage_events_owner_feature_ai_job_uidx\s+on walkthru\.billing_usage_events \(owner_id, feature, ai_job_id\)/i,
+  );
+  // A job that finished offline never posts cloud usage; holds pay only their own account.
+  assert.match(sqlText, /j\.result ->> 'transcriptionProvider' = 'cloud'/);
+  assert.match(sqlText, /j\.owner_id = v_owner_id/);
   assert.doesNotMatch(sqlText, /\bsecurity\s+invoker\b/i);
   for (const [name, args] of FUNCTIONS) {
     const escapedArgs = args.replace(/,\s*/g, ',\\s*');
