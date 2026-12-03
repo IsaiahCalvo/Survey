@@ -4,14 +4,6 @@ const KAL_VOE_HOST = 'kalvoe.com';
 const KAL_VOE_PAGE = '/kal-voe/';
 const KAL_VOE_ROOT = '/kal-voe';
 
-// Other apps' subdomains, if ever attached to this Pages project, send visitors
-// to that app. survey.kalvoe.com is not here: it serves Survey itself, as it does
-// on Vercel today, so sign-ins and saved work on that address keep working.
-const KAL_VOE_APP_HOSTS = new Map([
-  ['walkthru.kalvoe.com', 'https://walkthru.tools'],
-  ['plot.kalvoe.com', 'https://plot-taupe-eight.vercel.app'],
-]);
-
 // Paths on kalvoe.com that keep their normal Survey handling.
 function isKalVoePassthrough(pathname) {
   return (
@@ -156,12 +148,6 @@ export async function onRequest(context) {
     url.hostname = KAL_VOE_HOST;
     url.port = '';
     return applySecurityHeaders(Response.redirect(url.toString(), 308), pathname);
-  }
-
-  const appHost = KAL_VOE_APP_HOSTS.get(url.hostname);
-  if (appHost) {
-    const target = new URL(pathname + url.search, appHost);
-    return applySecurityHeaders(Response.redirect(target.toString(), 302), pathname);
   }
 
   if (url.hostname === KAL_VOE_HOST && (request.method === 'GET' || request.method === 'HEAD')) {
