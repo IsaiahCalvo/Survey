@@ -9,7 +9,7 @@
    gets a coral fill, border or ring (the app's rule). */
 :root{
   --paper:#ffffff;--sheet:#f4f4f6;--ink:#131313;--soft:#666666;--rule:#ececec;
-  --accent:#131313;--accent-fill:#ba4f2c;--accent-ink:#ffffff;--accent-on-navy:#e07a5e;--red:#d9442f;
+  --accent:#131313;--accent-fill:#8b6500;--accent-ink:#ffffff;--accent-on-navy:#d8a84e;--red:#d9442f;
   --tint:#f4f4f6;--tint2:#ebebeb;--navy:#131315;--navy-2:#1c1c1e;--on-navy:#e8e7e2;--on-navy-soft:#9a9a97;
   --shadow:0 30px 70px -30px rgba(19,19,21,.45),0 1px 0 rgba(19,19,21,.06);
   --card:#ffffff;--card-line:#ececec;--lift:0 1px 2px rgba(19,19,21,.05),0 12px 32px -20px rgba(19,19,21,.28);
@@ -21,7 +21,7 @@
 }
 :root[data-theme="dark"]{
   --paper:#131315;--sheet:#1c1c1e;--ink:#e8e7e2;--soft:#9a9a97;--rule:#2c2c2f;
-  --accent:#e8e7e2;--accent-fill:#e07a5e;--accent-ink:#131315;--accent-on-navy:#e07a5e;--red:#ff6f5c;
+  --accent:#e8e7e2;--accent-fill:#d8a84e;--accent-ink:#131315;--accent-on-navy:#d8a84e;--red:#ff6f5c;
   --tint:#1c1c1e;--tint2:#242426;--navy:#1c1c1e;--navy-2:#242426;--on-navy:#e8e7e2;--on-navy-soft:#9a9a97;
   --shadow:0 30px 70px -30px rgba(0,0,0,.8);
   --card:#1c1c1e;--card-line:#2c2c2f;--lift:0 1px 2px rgba(0,0,0,.3),0 16px 36px -22px rgba(0,0,0,.9);

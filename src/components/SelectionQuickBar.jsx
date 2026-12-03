@@ -394,6 +394,17 @@ export default function SelectionQuickBar({
   useLayoutEffect(() => {
     place();
   }, [place, items, active, api?.contextTool, api?.selectionCount, docked]);
+  // The bar's own width can change with the pick unchanged (the marker tap
+  // card fills in once the template loads, an answer changes): place it
+  // again so it stays centred and inside the page area (Gemini review of
+  // PR 1994).
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!active || !bar || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => schedule());
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [active, schedule]);
   useEffect(() => {
     if (!active) return undefined;
     const onAny = () => schedule();
@@ -629,7 +640,9 @@ export default function SelectionQuickBar({
   // room for the Category and Tag and one "+N" button for the checklist,
   // not the answer chips.
   const markerLineMax = phone ? 0 : MARKER_CARD_LINE_MAX;
-  const markerCard = markerTapCardOn && items.length === 1 && markerIds.length === 1
+  // No template loaded: nothing to name or open, so the bar stays as for any
+  // mark (Comment, Duplicate, Delete; Expand opens the shape panel).
+  const markerCard = markerTapCardOn && items.length === 1 && markerIds.length === 1 && Boolean(surveyTemplate)
     ? markerTapCardModel(surveyMarkers?.[markerIds[0]], surveyTemplate)
     : null;
   const tipSide = look.side === 'above' ? 'above' : 'below';
@@ -1001,7 +1014,10 @@ export default function SelectionQuickBar({
       </span>,
     );
   }
-  if (!markerCard) groups.push(
+  // The phone keeps Duplicate and Delete beside the card when it has no More
+  // menu to hold them (phone-mark-more off).
+  const markerActionsHidden = Boolean(markerCard) && !(phone && !phoneMoreOn);
+  if (!markerActionsHidden) groups.push(
     <span key="actions" className="selection-quick-bar__group">
       {onComment && items.length === 1 && button('Comment', 'comment', () => onComment(items[0]), { 'data-selection-quick-comment': 'true' })}
       {plan?.duplicate && button('Duplicate', 'duplicate', () => runKey('duplicate'))}
