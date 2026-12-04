@@ -535,26 +535,18 @@ export async function readPdfWithOfflineCopy({
   const openCopy = async (fallbackError, { checkCurrent = false, unverifiedOpen = false } = {}) => {
     const copy = await store.readByPath(actorId, path);
     if (!copy) throw fallbackError;
-    let unverified = unverifiedOpen;
-    if (checkCurrent && typeof currentSha === 'function') {
-      // No answer in time: the copy opens (a server out of reach often hangs
-      // rather than fails), but it is marked unverified so the marks open
-      // from the device copy too and never load from the database onto what
-      // may be an old PDF (useAnnotationDoc reads openedFromUnverifiedCopy).
-      // #1997 (tester, PR 2004): no usable answer at all also counts. With the
-      // network up but the server out of reach, supabase-js resolves
-      // { error } rather than throwing, so currentSha returns null fast; and
-      // a document with no stored hash can't vouch for the copy either.
-      const now = await Promise.resolve().then(() => currentSha(copy.documentId ?? kept.documentId)).catch(() => null);
-      if (now) {
-        const mine = await bytesSha256(copy.bytes).catch(() => null);
-        if (mine && mine !== String(now).toLowerCase()) throw fallbackError;
-      } else {
-        unverified = true;
-      }
-    }
     const docId = copy.documentId ?? kept.documentId;
-    if (unverified) unverifiedCopies.set(docId, await bytesSha256(copy.bytes).catch(() => null));
+    const verify = checkCurrent && typeof currentSha === 'function';
+    const [mine, now] = await Promise.all([
+      unverifiedOpen || verify ? bytesSha256(copy.bytes).catch(() => null) : null,
+      verify ? Promise.resolve().then(() => currentSha(docId)).catch(() => null) : null,
+    ]);
+    // A failed lookup, a malformed hash, or an unreadable local hash leaves
+    // the copy unverified. Hold its marks until the server confirms the PDF.
+    const usable = typeof now === 'string' && /^[0-9a-f]{64}$/i.test(now);
+    if (usable && mine && mine !== now.toLowerCase()) throw fallbackError;
+    const unverified = unverifiedOpen || (verify && (!usable || !mine));
+    if (unverified) unverifiedCopies.set(docId, mine);
     else unverifiedCopies.delete(docId);
     try { onOfflineCopy?.({ path, documentId: copy.documentId, ...(unverified ? { unverified: true } : {}) }); } catch { /* listener */ }
     return new Blob([copy.bytes], { type: 'application/pdf' });

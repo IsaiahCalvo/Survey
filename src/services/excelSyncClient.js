@@ -296,7 +296,9 @@ export function readReviewSet({ getMeta, templateId }) {
 
 /** Persist the durable review set for a mirror. */
 export function writeReviewSet({ setMeta, templateId, reviewSet }) {
-  setMeta(REVIEW_KEY(templateId), reviewSet || {}, IMPORT_ORIGIN);
+  // Yjs holds the value by reference. Keep later edits to the batch's
+  // review set from mutating the value its metadata setter compares against.
+  setMeta(REVIEW_KEY(templateId), { ...reviewSet }, IMPORT_ORIGIN);
 }
 
 // ===========================================================================

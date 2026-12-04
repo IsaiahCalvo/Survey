@@ -82,6 +82,9 @@ Deno.serve(async (req) => {
         (await rpc('plot_r2_reserve', { p_key: key, p_job_id: jobId, p_bytes: bytes, p_class_a: a, p_class_b: b }, true)) === true,
       commit: async (jobId: string, key: string, bytes: number) =>
         ((await rpc('plot_r2_commit', { p_job_id: jobId, p_key: key, p_bytes: bytes }, true)) ?? []) as string[],
+      retireExpired: async (jobId: string) =>
+        ((await rpc('plot_r2_retire_expired', { p_job_id: jobId }, true)) ?? []) as string[],
+      release: (jobId: string, key: string) => rpc('plot_r2_release', { p_job_id: jobId, p_key: key }, true),
       r2: { presignPut, presignGet, headObject, deleteObject, putBucketCors },
       state,
     });

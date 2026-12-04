@@ -6,6 +6,7 @@
 // threading props through the page render loop.
 import { useSyncExternalStore } from 'react';
 import { DEFAULT_PIN_FILTER, pinsFromComments } from '../utils/pagePins.js';
+import { dismissToast } from '../utils/toast.js';
 
 const EMPTY = Object.freeze([]);
 
@@ -27,6 +28,12 @@ let state = {
   moving: null,
 };
 const listeners = new Set();
+let pageCommentHint = null;
+
+export function setPageCommentHint(id) {
+  dismissToast(pageCommentHint);
+  pageCommentHint = id;
+}
 
 // Fired on window (cancelable) to arm the Page comment tool from outside the
 // viewer, such as the Comments panel's + (Nightly 'page-comments-one'). The
@@ -56,6 +63,7 @@ export function setPagePinsState(patch) {
   }
   if (!changed) return;
   state = { ...state, ...next };
+  if (state.draft || !state.enabled) setPageCommentHint(null);
   if ('comments' in next) state.pins = pinsFromComments(state.comments);
   listeners.forEach((fn) => fn());
 }
@@ -72,6 +80,7 @@ export function usePagePins(selector) {
 
 /** Tests: back to the starting state. */
 export function resetPagePinsState() {
+  setPageCommentHint(null);
   state = { ...state, enabled: false, documentId: null, comments: EMPTY, people: EMPTY, pins: EMPTY, draft: null, openId: null, moving: null, kind: 'comment' };
   listeners.forEach((fn) => fn());
 }

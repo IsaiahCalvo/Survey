@@ -64,7 +64,7 @@ export function TagPopover({ anchorRect, docs, tagsByDoc, onAdd, onRemove, onClo
   const title = docs.length === 1 ? docs[0].name : `${docs.length} documents`;
   return createPortal(
     <>
-      <DismissBarrier insideRefs={[ref]} onDismiss={onClose} />
+      <DismissBarrier insideRefs={[ref]} onDismiss={onClose} blurFieldOnEscape={false} />
       <div
         ref={ref}
         role="dialog"
@@ -72,7 +72,6 @@ export function TagPopover({ anchorRect, docs, tagsByDoc, onAdd, onRemove, onClo
         className="home-tag-popover"
         data-home-tag-popover=""
         style={pos ? { top: pos.top, left: pos.left } : { top: -9999, left: -9999 }}
-        onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}
       >
         <div className="home-tag-popover__title">{title}</div>
         <form
