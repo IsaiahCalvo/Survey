@@ -17,7 +17,7 @@ import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { TOOLS as PDF_TOOLS } from './free-tools-catalog.mjs';
+import { TOOLS as PDF_TOOLS, TOOL_PATHS } from './free-tools-catalog.mjs';
 import { ORG as SURVEY_ORG } from './build-marketing.mjs';
 import * as D from './suite-site/demos.mjs';
 import { esc, renderDocs } from './suite-site/docs-layout.mjs';
@@ -95,7 +95,7 @@ function nav(current) {
     <a class="brand" href="/">${appIcon('kalvoe', 30)}<span>Kal Voe</span></a>
     <div class="nav-links">
       <div class="menu" data-menu><button type="button" aria-expanded="false" aria-haspopup="true">Products ${CHEV}</button>
-        <div class="menu-pop">${prod}<div class="menu-foot"><a href="/">The Kal Voe Suite</a><a href="/pricing">Compare plans</a></div></div>
+        <div class="menu-pop">${prod}<div class="menu-foot"><a href="/">The Kal Voe Suite</a><a href="/pricing">Compare plans</a><a href="/tools">Free PDF tools</a></div></div>
       </div>
       ${ORDER.map((k) => link('/' + k, APPS[k].name)).join('')}
       ${link('/docs', 'Docs')}
@@ -111,7 +111,7 @@ function nav(current) {
       <button class="burger" type="button" aria-expanded="false" aria-label="Menu">${BURGER}</button>
     </div>
   </nav>
-  <div class="mnav">${ORDER.map((k) => `<a href="/${k}">${appIcon(k, 28)}${APPS[k].name}</a>`).join('')}${link('/docs', 'Docs')}${link('/compare', 'Compare')}${link('/pricing', 'Pricing')}<a href="${APPS.survey.url}/?signin=1">Sign in</a><a class="btn primary" href="/buy">Buy</a></div>
+  <div class="mnav">${ORDER.map((k) => `<a href="/${k}">${appIcon(k, 28)}${APPS[k].name}</a>`).join('')}${link('/docs', 'Docs')}${link('/tools', 'Free PDF tools')}${link('/compare', 'Compare')}${link('/pricing', 'Pricing')}<a href="${APPS.survey.url}/?signin=1">Sign in</a><a class="btn primary" href="/buy">Buy</a></div>
 </div></header>`;
 }
 
@@ -127,7 +127,7 @@ function footer(current) {
     <div><a class="brand" href="/">${appIcon('kalvoe', 28)}<span>Kal Voe</span></a><p>Three apps for building systems teams, from the first site walk to closeout. One account for Walkthru and Survey; Plot accounts are coming soon.</p></div>
     <div><p class="foot-h">Apps</p>${ORDER.map((k) => `<a href="/${k}">${appIcon(k, 20)}${APPS[k].name}</a>`).join('')}</div>
     <div><p class="foot-h">Resources</p><a href="/docs">Docs</a><a href="/compare">Compare</a><a href="/pricing">Pricing</a><a href="/buy?app=suite">Get the suite</a><a href="${oneAppHref}">Buy one app</a><a href="${MAIL}?subject=Kal%20Voe%20Enterprise">Enterprise</a></div>
-    <div><p class="foot-h">Open</p>${ORDER.map((k) => `<a href="${APPS[k].url}">${APPS[k].name} app</a>`).join('')}<a href="https://surveytool.app/tools">Free PDF tools</a></div>
+    <div><p class="foot-h">Open</p>${ORDER.map((k) => `<a href="${APPS[k].url}">${APPS[k].name} app</a>`).join('')}<a href="/tools">Free PDF tools</a></div>
   </div>
   <div class="legal"><span>&copy; ${YEAR} Kal Voe LLC, New Jersey, United States.</span><span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="${MAIL}">Contact</a></span></div>
 </div></footer>`;
@@ -308,7 +308,7 @@ function home() {
 </div></section>
 
 <section class="sec tight"><div class="wrap">
-  <div class="tools-strip"><div><h3>${PDF_TOOLS.length} free PDF tools, no sign-up</h3><p>Merge, split, compress, OCR, compare, sign and convert PDFs in your browser. Your files never leave your device.</p></div><a class="btn ghost" href="https://surveytool.app/tools">Open the free tools</a></div>
+  <div class="tools-strip"><div><h3>${PDF_TOOLS.length} free PDF tools, no sign-up</h3><p>Merge, split, compress, OCR, compare, sign and convert PDFs in your browser. Your files never leave your device.</p></div><a class="btn ghost" href="/tools">Open the free tools</a></div>
 </div></section>
 
 <section class="sec tight" id="account"><div class="wrap" style="max-width:820px">
@@ -637,7 +637,7 @@ export const PAGES = ['/', '/walkthru', '/plot', '/survey', '/pricing', '/buy', 
 // Pages that exist but stay out of the sitemap (noindex).
 export const HIDDEN_PAGES = ['/buy/thanks'];
 // Public indexable URLs included in sitemap.xml (excludes transactional /buy and /buy/thanks).
-export const SITEMAP_PAGES = ['/', '/walkthru', '/plot', '/survey', '/pricing', ...DOCS_PAGES, '/privacy', '/terms'];
+export const SITEMAP_PAGES = ['/', '/walkthru', '/plot', '/survey', '/pricing', ...DOCS_PAGES, ...TOOL_PATHS, '/privacy', '/terms'];
 export const SITEMAP_LASTMOD = '2026-11-28';
 
 export function buildAll() {

@@ -4,7 +4,7 @@
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { TOOLS as PDF_TOOLS, TOOL_PATHS } from './free-tools-catalog.mjs';
+import { TOOLS as PDF_TOOLS } from './free-tools-catalog.mjs';
 import { WHATS_NEW } from './whats-new.mjs';
 import { toolIcon } from './free-tool-icons.mjs';
 import { APP_PRICES, SUITE_PRICE, ENTERPRISE_PRICE, TRIAL_DAYS, money, appYearSave, SEPARATE_MONTHLY, SEPARATE_YEARLY, SUITE_SAVE_MONTHLY, SUITE_SAVE_YEARLY, SUITE_YEAR_SAVE } from './pricing.mjs';
@@ -14,6 +14,7 @@ const ICONS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 export const ORIGIN = 'https://surveytool.app';
+export const SUITE_ORIGIN = 'https://kalvoe.com';
 // Inlined so first paint doesn't wait on a stylesheet request.
 const CSS = readFileSync(join(root, 'welcome', 'site.css'), 'utf8').replace(/\/\*[^]*?\*\//g, '').replace(/\n+/g, '');
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -303,14 +304,25 @@ const SOFTWARE = {
   ],
 };
 
-export function page({ path, title, desc, body, schema = [], crumb, crumbs, scripts = '' }) {
-  const url = ORIGIN + path;
-  const graph = [ORG, ...schema];
+export function page({ path, title, desc, body, schema = [], crumb, crumbs, scripts = '', suiteTools = false }) {
+  const origin = suiteTools ? SUITE_ORIGIN : ORIGIN;
+  const url = origin + path;
+  const brand = suiteTools ? 'Kal Voe' : 'Survey';
+  const home = suiteTools ? '/' : '/welcome';
+  const logo = suiteTools ? '/kal-voe/static/kalvoe.svg' : '/logo192.png';
+  const favicon = suiteTools ? logo : '/favicon.svg';
+  const socialImage = suiteTools ? '/kal-voe/static/og.png' : '/welcome/og.jpg';
+  const survey = suiteTools ? ORIGIN : '';
+  const org = suiteTools ? { ...ORG, '@id': origin + '/#org', logo: origin + logo } : ORG;
+  const links = suiteTools
+    ? [[SUITE_ORIGIN + '/survey', 'Survey'], [SUITE_ORIGIN + '/walkthru', 'Walkthru'], [SUITE_ORIGIN + '/plot', 'Plot'], ['/tools', 'Free PDF tools']]
+    : NAV;
+  const graph = [org, ...schema];
   const trail = crumbs || (crumb ? [[crumb, path]] : null);
-  if (trail) graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Home', '/welcome'], ...trail].map(([name, p], i) => (
-    { '@type': 'ListItem', position: i + 1, name, item: ORIGIN + p }
+  if (trail) graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Home', home], ...trail].map(([name, p], i) => (
+    { '@type': 'ListItem', position: i + 1, name, item: origin + p }
   )) });
-  const nav = NAV.map(([h, l]) => `<a href="${h}"${h === path || path.startsWith(h + '/') ? ' aria-current="page"' : ''}>${l}</a>`).join('');
+  const nav = links.map(([h, l]) => `<a href="${h}"${h === path || path.startsWith(h + '/') ? ' aria-current="page"' : ''}>${l}</a>`).join('');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -321,16 +333,16 @@ export function page({ path, title, desc, body, schema = [], crumb, crumbs, scri
 <link rel="canonical" href="${url}" />
 <meta name="theme-color" content="#131315" />
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="Survey" />
+<meta property="og:site_name" content="${brand}" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(desc)}" />
 <meta property="og:url" content="${url}" />
-<meta property="og:image" content="${ORIGIN}/welcome/og.jpg" />
+<meta property="og:image" content="${origin}${socialImage}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(desc)}" />
-<meta name="twitter:image" content="${ORIGIN}/welcome/og.jpg" />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<meta name="twitter:image" content="${origin}${socialImage}" />
+<link rel="icon" href="${favicon}" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" media="print" data-font-css />
@@ -341,7 +353,7 @@ export function page({ path, title, desc, body, schema = [], crumb, crumbs, scri
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap nav">
-  <a class="brand" href="/welcome"><img src="/logo192.png" alt="" width="28" height="28" />Survey</a>
+  <a class="brand" href="${suiteTools ? SUITE_ORIGIN : ''}${home}"><img src="${logo}" alt="" width="28" height="28" />${brand}</a>
   <nav class="links" aria-label="Main">${nav}</nav>
   <div class="right">
     <button class="theme" type="button" aria-label="Dark theme" aria-pressed="false">${ICON_THEME}</button>
@@ -357,13 +369,13 @@ ${body}
 </main>
 <footer class="foot"><div class="wrap">
   <div class="fgrid">
-    <div><a class="brand" href="/welcome"><img src="/logo192.png" alt="" width="28" height="28" />Survey</a><p>PDF markup for construction drawings. Every tool free. Site surveys you can export as data.</p></div>
-    <div><h2 class="fh">Product</h2><a href="/features">Features</a><a href="/devices">Devices</a><a href="/pricing">Pricing</a><a href="/faq">FAQ</a><a href="/use-with-ai">Use with AI</a><a href="/whats-new">What's new</a></div>
-    <div><h2 class="fh">Use cases</h2>${USES.map((u) => `<a href="/use-cases/${u.slug}">${u.name}</a>`).join('')}</div>
-    <div><h2 class="fh">Compare</h2>${COMPARE.map((c) => `<a href="/compare/${c.slug}">Survey vs ${c.them.split(' ')[0]}</a>`).join('')}</div>${TOOL_LINKS.length ? `
+    <div><a class="brand" href="${suiteTools ? SUITE_ORIGIN : ''}${home}"><img src="${logo}" alt="" width="28" height="28" />${brand}</a><p>${suiteTools ? 'Walkthru, Plot, and Survey for building systems teams.' : 'PDF markup for construction drawings. Every tool free. Site surveys you can export as data.'}</p></div>
+    <div><h2 class="fh">Product</h2><a href="${survey}/features">Features</a><a href="${survey}/devices">Devices</a><a href="${survey}/pricing">Pricing</a><a href="${survey}/faq">FAQ</a><a href="${survey}/use-with-ai">Use with AI</a><a href="${survey}/whats-new">What's new</a></div>
+    <div><h2 class="fh">Use cases</h2>${USES.map((u) => `<a href="${survey}/use-cases/${u.slug}">${u.name}</a>`).join('')}</div>
+    <div><h2 class="fh">Compare</h2>${COMPARE.map((c) => `<a href="${survey}/compare/${c.slug}">Survey vs ${c.them.split(' ')[0]}</a>`).join('')}</div>${TOOL_LINKS.length ? `
     <div><h2 class="fh">Free PDF tools</h2>${TOOL_LINKS.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div>` : ''}
-    <div><h2 class="fh">Get started</h2><a href="${APP}">Log in</a><a href="${SIGNUP}">Start free</a><a href="${MAIL}">Contact</a><a href="/status">Status</a></div>
-    <div><h2 class="fh">Legal</h2><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/delete-account">Delete account</a><a href="https://kalvoe.com/">Kal Voe</a></div>
+    <div><h2 class="fh">Get started</h2><a href="${APP}">Log in</a><a href="${SIGNUP}">Start free</a><a href="${MAIL}">Contact</a><a href="${survey}/status">Status</a></div>
+    <div><h2 class="fh">Legal</h2><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="${survey}/delete-account">Delete account</a><a href="https://kalvoe.com/">Kal Voe</a></div>
   </div>
   <p class="copy">© <span class="yr">2026</span> Kal Voe LLC. Survey is made by Kal Voe LLC, New Jersey, United States.</p>
 </div></footer>
@@ -911,7 +923,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     writeFileSync(f, html);
   }
 
-  const urls = ['/welcome', '/features', '/devices', '/pricing', '/faq', '/use-cases', '/use-with-ai', '/status', '/delete-account', '/whats-new', ...USES.map((u) => '/use-cases/' + u.slug), ...COMPARE.map((c) => '/compare/' + c.slug), ...TOOL_PATHS, '/privacy.html', '/terms.html'];
+  const urls = ['/welcome', '/features', '/devices', '/pricing', '/faq', '/use-cases', '/use-with-ai', '/status', '/delete-account', '/whats-new', ...USES.map((u) => '/use-cases/' + u.slug), ...COMPARE.map((c) => '/compare/' + c.slug), '/privacy.html', '/terms.html'];
   writeFileSync(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${ORIGIN}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
@@ -942,8 +954,8 @@ Pricing:
 - [Use Survey with your AI](${ORIGIN}/use-with-ai): connect Claude or ChatGPT to read your drawings as you, with your plan and role (read-only); what it can and cannot do, and how to turn it off. MCP server: ${MCP_URL}
 ${USES.map((u) => `- [${u.name}](${ORIGIN}/use-cases/${u.slug}): ${u.desc}`).join('\n')}
 ${COMPARE.map((c) => `- [Survey vs ${c.them}](${ORIGIN}/compare/${c.slug}): ${c.desc}`).join('\n')}
-- [Free PDF tools](${ORIGIN}/tools): ${PDF_TOOLS.length} tools to merge, split, compress, OCR scans, compare two PDFs, sign, lock and convert PDFs in the browser, several files at once; no sign-in, files never leave the device
-${PDF_TOOLS.map((t) => `- [${t.name}](${ORIGIN}/tools/${t.id}): ${t.short}`).join('\n')}
+- [Free PDF tools](${SUITE_ORIGIN}/tools): ${PDF_TOOLS.length} tools to merge, split, compress, OCR scans, compare two PDFs, sign, lock and convert PDFs in the browser, several files at once; no sign-in, files never leave the device
+${PDF_TOOLS.map((t) => `- [${t.name}](${SUITE_ORIGIN}/tools/${t.id}): ${t.short}`).join('\n')}
 
 ## Optional
 

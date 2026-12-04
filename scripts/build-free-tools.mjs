@@ -6,7 +6,7 @@
 import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ORIGIN, SIGNUP, page, faqList, faqSchema } from './build-marketing.mjs';
+import { SUITE_ORIGIN, SIGNUP, page, faqList, faqSchema } from './build-marketing.mjs';
 import { GROUPS, TOOLS, POPULAR } from './free-tools-catalog.mjs';
 import { BATCH } from './free-tools-faq.mjs';
 import { TOOL_ICONS } from './free-tool-icons.mjs';
@@ -152,12 +152,12 @@ function toolPage(t) {
     step: t.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })),
   };
   const app = {
-    '@type': 'WebApplication', name: `${t.name} by Survey`, url: ORIGIN + path, applicationCategory: 'UtilitiesApplication',
+    '@type': 'WebApplication', name: `${t.name} by Kal Voe`, url: SUITE_ORIGIN + path, applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Any (runs in the browser)', browserRequirements: 'Requires JavaScript', isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: t.desc, publisher: { '@id': ORIGIN + '/#org' },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: t.desc, publisher: { '@id': SUITE_ORIGIN + '/#org' },
   };
   return page({
-    path, title: t.title, desc: t.desc,
+    path, title: t.title.replace(/\| Survey$/, '| Kal Voe'), desc: t.desc, suiteTools: true,
     crumbs: [['Free PDF tools', '/tools'], [t.name, path]],
     schema: [app, howTo, faqSchema(faq)],
     scripts: SCRIPT,
@@ -200,14 +200,14 @@ const HUB_FAQ = [
   ['Are these PDF tools really free?', 'Yes. Every tool is free with no sign-up, no watermark and no daily limit.'],
   ['Are my files uploaded?', 'No. The tools run in your browser, so your files never leave your device.'],
   ['Do they work on a phone?', 'Yes. They work in Chrome, Edge and Safari on phones, tablets and computers.'],
-  ['What is Survey?', `Survey is a PDF markup app for construction drawings. The free tools are a small part of it. <a href="/features">See what the full app does</a>.`],
+  ['What is Survey?', `Survey is a PDF markup app for construction drawings. Survey is part of the Kal Voe Suite. <a href="https://kalvoe.com/survey">See what Survey does</a>.`],
 ];
 
 const hub = page({
-  path: '/tools', crumb: 'Free PDF tools',
-  title: 'Free PDF tools: merge, compress, OCR, convert | Survey',
+  path: '/tools', crumb: 'Free PDF tools', suiteTools: true,
+  title: 'Free PDF tools: merge, compress, OCR, convert | Kal Voe',
   desc: `${TOOLS.length} free PDF tools that run in your browser: merge, split, compress, OCR, compare, sign, lock and convert Word or images to PDF. No sign-up, no upload.`,
-  schema: [{ '@type': 'ItemList', name: 'Free PDF tools', itemListElement: TOOLS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${ORIGIN}/tools/${t.id}` })) }, faqSchema(HUB_FAQ)],
+  schema: [{ '@type': 'ItemList', name: 'Free PDF tools', itemListElement: TOOLS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SUITE_ORIGIN}/tools/${t.id}` })) }, faqSchema(HUB_FAQ)],
   body: `<section class="page-head hub-head"><div class="wrap">
   <h1>Every PDF tool you need, free</h1>
   <p class="lede">${TOOLS.length} tools that run in your browser. No sign-up, and your files never leave your device.</p>
@@ -242,7 +242,23 @@ for (const t of TOOLS) {
 }
 
 rmSync(root, { recursive: true, force: true });
-const out = { 'index.html': hub, ...Object.fromEntries(TOOLS.map((t) => [`${t.id}/index.html`, toolPage(t)])) };
+const out = {
+  'index.html': hub,
+  ...Object.fromEntries(TOOLS.map((t) => [`${t.id}/index.html`, toolPage(t)])),
+  'open-in-survey/index.html': `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Open PDF in Survey</title>
+<script type="module" src="/src/tools/openInSurvey.js"></script>
+</head>
+<body><main><h1>Open PDF in Survey</h1><p>Waiting for the file from Kal Voe.</p>
+<p><a href="/">Open Survey</a></p></main></body>
+</html>
+`,
+};
 for (const [p, html] of Object.entries(out)) {
   const f = join(root, p);
   mkdirSync(dirname(f), { recursive: true });

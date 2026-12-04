@@ -130,6 +130,7 @@ import { tabWrapperHiding } from './utils/tabBehind.js';
 import FileDropOverlay from './components/FileDropOverlay.jsx';
 import { useMSGraph } from './contexts/MSGraphContext';
 import { startsInSignUp, useOptionalAuth } from './components/OptionalAuthPrompt';
+import { FREE_TOOL_RESULT_PARAM, noteFreeToolResultFromLink } from './tools/funnel.js';
 import { useStorage, useTemplates } from './hooks/useDatabase';
 import { composeTextColor, splitTextColor } from './utils/textColorOpacity';
 
@@ -1701,10 +1702,16 @@ export default function App({ devPreviewReturnTab = null }) {
   useEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.get('open') !== 'tools') return;
+    const toolFile = url.searchParams.get('toolFile');
     url.searchParams.delete('open');
+    url.searchParams.delete('toolFile');
     window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
     import('./tools/handoff.js')
-      .then(({ takeHandoff }) => takeHandoff())
+      .then(async ({ takeHandoff }) => {
+        if (!toolFile) return takeHandoff();
+        const { isToolHandoffId } = await import('./tools/surveyHandoff.js');
+        return isToolHandoffId(toolFile) ? takeHandoff(toolFile) : null;
+      })
       .then((file) => { if (file) handleDocumentSelect(file); })
       .catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1712,6 +1719,12 @@ export default function App({ devPreviewReturnTab = null }) {
   // A free tool (/tools) used before signing in or signing up: report which
   // one, once, now that analytics can take the event (src/tools/funnel.js).
   useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has(FREE_TOOL_RESULT_PARAM)) {
+      noteFreeToolResultFromLink(url.searchParams.get(FREE_TOOL_RESULT_PARAM));
+      url.searchParams.delete(FREE_TOOL_RESULT_PARAM);
+      window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    }
     if (!user?.id) return;
     Promise.all([import('./tools/funnel.js'), import('./utils/surveyAnalytics')])
       .then(([{ takeFreeToolFunnel }, { trackSurveyAnalyticsEvent }]) => {

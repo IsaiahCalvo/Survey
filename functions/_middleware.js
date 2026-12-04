@@ -11,6 +11,8 @@ function isKalVoePassthrough(pathname) {
     pathname.startsWith('/api/') ||
     pathname.startsWith('/.well-known/') ||
     pathname.startsWith('/assets/') ||
+    pathname.startsWith('/ocr/') ||
+    pathname === '/welcome/site.js' ||
     pathname === '/mcp' ||
     pathname.startsWith('/mcp/') ||
     pathname === '/privacy' ||
@@ -83,7 +85,9 @@ async function serveKalVoe(url, request, env) {
   }
 
   if (!env?.ASSETS?.fetch) return null;
-  const assetPath = hasExtension(pathname)
+  // The tool pages are Vite entry points, so they live next to the Survey app.
+  const toolPage = /^\/tools(?:\/[a-z0-9-]+)?$/.test(pathname) && pathname !== '/tools/open-in-survey';
+  const assetPath = toolPage ? `${pathname}/` : hasExtension(pathname)
     ? `${KAL_VOE_ROOT}${pathname}`
     : `${KAL_VOE_ROOT}${pathname === '/' ? '/' : `${pathname}/`}`;
   const res = await env.ASSETS.fetch(new Request(new URL(assetPath, url.origin).toString(), request));

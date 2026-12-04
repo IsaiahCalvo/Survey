@@ -8,7 +8,9 @@ import { onRequest as middleware } from '../functions/_middleware.js';
 import { APPS, DOCS_PAGES, HIDDEN_PAGES, PAGES, SITE, SUITE } from '../scripts/build-suite-site.mjs';
 
 const publicDir = new URL('../public/', import.meta.url);
-const fileFor = (route) => new URL(
+const fileFor = (route) => route === '/tools'
+  ? new URL('../tools/index.html', publicDir)
+  : new URL(
   route === '/privacy.html' || route === '/terms.html' ? route.slice(1) : `kal-voe${route === '/' ? '' : route}/index.html`,
   publicDir,
 );
