@@ -14,6 +14,7 @@ Deno.test('checkout, agent auth and Plot enforce their public request bounds', a
     SUPABASE_ANON_KEY: 'test-anon-key',
     SUPABASE_SERVICE_ROLE_KEY: 'test-service-key',
     SURVEY_DEVICE_TOKEN_JWT_SECRET: 'test-signing-key',
+    SUITE_ENTITLEMENT_KEY: 'test-suite-key',
     STRIPE_SECRET_KEY: 'sk_test_fake',
   };
   const previous = new Map(Object.keys(settings).map((key) => [key, Deno.env.get(key)]));
@@ -23,7 +24,8 @@ Deno.test('checkout, agent auth and Plot enforce their public request bounds', a
     await import('../supabase/functions/suite-checkout/index.ts');
     await import('../supabase/functions/agent-auth/index.ts');
     await import('../supabase/functions/plot-job-file/index.ts');
-    const [checkout, agentAuth, plot] = handlers;
+    await import('../supabase/functions/suite-entitlement/index.ts');
+    const [checkout, agentAuth, plot, entitlement] = handlers;
     const request = (body: object, token?: string) => new Request(dbUrl, {
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -62,17 +64,27 @@ Deno.test('checkout, agent auth and Plot enforce their public request bounds', a
     await t.step('agent auth hashes missing IP and returns a retry delay', async () => {
       const { sha256Hex } = await import('../supabase/functions/_shared/requestRateLimit.js');
       let ipHash;
+      let requestedApps;
       let retry = 0;
       let pendingCap = false;
       globalThis.fetch = async (input, init) => {
         const req = new Request(input, init);
         if (req.url.includes('consume_edge_rate_limit')) return Response.json(retry);
         if (req.method === 'DELETE') return new Response(null, { status: 204 });
-        ipHash = (await req.json()).client_ip_hash;
+        const body = await req.json();
+        ipHash = body.client_ip_hash;
+        requestedApps = body.requested_apps;
         if (pendingCap) return Response.json({ message: 'agent_link_ip_limit' }, { status: 400 });
         return new Response(null, { status: 201 });
       };
       assert.equal((await agentAuth(request({ action: 'start', agent_name: 'Test' }))).status, 200);
+      assert.deepEqual(requestedApps, ['survey']);
+      const start = { action: 'start', agent_name: 'Test' };
+      assert.equal((await agentAuth(request({ ...start, apps: ['survey', 'walkthru'] }))).status, 200);
+      assert.deepEqual(requestedApps, ['survey', 'walkthru']);
+      for (const apps of [[], ['survey', 'survey'], ['other']]) {
+        assert.equal((await agentAuth(request({ ...start, apps }))).status, 400);
+      }
       assert.equal(ipHash, await sha256Hex('agent-start:unknown-ip'));
       pendingCap = true;
       const cap = await agentAuth(request({ action: 'start', agent_name: 'Test' }));
@@ -87,13 +99,14 @@ Deno.test('checkout, agent auth and Plot enforce their public request bounds', a
 
     await t.step('Plot keeps the exchanged JWT server-side and checks write scope', async () => {
       let scopes = ['read'];
+      let allowedApps = ['survey'];
       const auth: (string | null)[] = [];
       globalThis.fetch = async (input, init) => {
         const req = new Request(input, init);
         const path = new URL(req.url).pathname;
         if (path.endsWith('/agent_links')) {
           if (req.method === 'PATCH') return new Response(null, { status: 204 });
-          return Response.json({ id: jobId, user_id: jobId, scopes, token_expires_at: new Date(Date.now() + 60000).toISOString() });
+          return Response.json({ id: jobId, user_id: jobId, scopes, allowed_apps: allowedApps, token_expires_at: new Date(Date.now() + 60000).toISOString() });
         }
         if (path.includes('/auth/v1/admin/users/')) return Response.json({ id: jobId, email: 'tester@example.com' });
         if (path.endsWith('/rpc/plot_job_role')) {
@@ -102,6 +115,10 @@ Deno.test('checkout, agent auth and Plot enforce their public request bounds', a
         }
         throw new Error(`Unexpected request ${path}`);
       };
+      const wrongApp = await plot(request({ op: 'download', jobId }, sat));
+      assert.equal(wrongApp.status, 403);
+      assert.equal((await wrongApp.json()).error, 'invalid_audience');
+      allowedApps = ['plot'];
       const denied = await plot(request({ op: 'upload', jobId }, sat));
       assert.equal(denied.status, 403);
       assert.match(denied.headers.get('WWW-Authenticate')!, /insufficient_scope/);
@@ -113,6 +130,33 @@ Deno.test('checkout, agent auth and Plot enforce their public request bounds', a
       scopes = ['read', 'write'];
       assert.equal((await plot(request({ op: 'upload', jobId }, sat))).status, 200);
       assert.match(auth[1]!, /^Bearer eyJ/);
+
+      const exchange = (key?: string) => entitlement(new Request(dbUrl + '/functions/v1/suite-entitlement/exchange', {
+        method: 'POST',
+        headers: key ? { 'x-kalvoe-suite-key': key } : {},
+        body: JSON.stringify({ token: sat, app: 'walkthru' }),
+      }));
+      assert.equal((await exchange()).status, 401);
+      assert.equal((await exchange('wrong')).status, 401);
+      const wrongAudience = await exchange(settings.SUITE_ENTITLEMENT_KEY);
+      assert.equal(wrongAudience.status, 403);
+      assert.equal((await wrongAudience.json()).error, 'invalid_audience');
+      allowedApps = ['plot', 'walkthru'];
+      const exchanged = await exchange(settings.SUITE_ENTITLEMENT_KEY);
+      assert.equal(exchanged.status, 200);
+      assert.equal(exchanged.headers.get('Cache-Control'), 'no-store');
+      const result = await exchanged.json();
+      assert.equal(result.userId, jobId);
+      assert.equal(result.access, 'write');
+      assert.deepEqual(result.allowedApps, allowedApps);
+      const { Buffer } = await import('node:buffer');
+      const claims = JSON.parse(Buffer.from(result.jwt.split('.')[1], 'base64url').toString());
+      assert.equal(claims.app_audience, 'walkthru');
+      assert.equal(claims.role, 'authenticated');
+      assert.equal(claims.sub, jobId);
+      assert.equal(result.expiresIn, claims.exp - claims.iat);
+      assert.ok(result.expiresIn > 0 && result.expiresIn <= 120);
+
       assert.equal((await plot(request({ op: 'download', jobId }, 'existing-user-jwt'))).status, 200);
       assert.equal(auth[2], 'Bearer existing-user-jwt');
     });

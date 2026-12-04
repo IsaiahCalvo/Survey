@@ -1,5 +1,6 @@
 import { callerIp, edgeRateLimit, rateLimitResponse } from '../_shared/requestRateLimit.js';
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
+import { AGENT_APPS } from '../_shared/surveyDeviceToken.ts';
 import { parseBody, s } from '../_shared/inputSchema.js';
 
 const corsHeaders = {
@@ -59,6 +60,7 @@ async function newKeys() {
 const BODY_SCHEMA = {
   action: s.string({ max: 40, optional: true }),
   scope: s.enum(['read', 'read write', 'write'], { optional: true }),
+  apps: s.array(s.enum([...AGENT_APPS]), { max: AGENT_APPS.length, optional: true }),
   agent_name: s.string({ max: 400, optional: true }),
   device_code: s.string({ max: 200, optional: true }),
   refresh_token: s.string({ max: 200, optional: true }),
@@ -96,6 +98,10 @@ Deno.serve(async (req) => {
   const action = String(body.action || '');
 
   if (action === 'start') {
+    const requestedApps = (body.apps ?? ['survey']) as string[];
+    if (!requestedApps.length || new Set(requestedApps).size !== requestedApps.length) {
+      return json(400, { error: 'invalid_request', detail: 'Choose one or more distinct apps.' });
+    }
     const agentName = String(body.agent_name || '').trim().slice(0, 80);
     if (!agentName) return json(400, { error: 'agent_name_required' });
     // Old unclaimed codes are useless; drop them so the table stays small.
@@ -107,6 +113,7 @@ Deno.serve(async (req) => {
     const userCode = randomCode(8);
     const { error } = await admin.from('agent_links').insert({
       agent_name: agentName,
+      requested_apps: requestedApps,
       requested_write: body.scope === 'read write' || body.scope === 'write',
       user_code: userCode,
       device_code_hash: await sha256(deviceCode),

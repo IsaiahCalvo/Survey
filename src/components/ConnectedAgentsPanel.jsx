@@ -1,3 +1,4 @@
+import { AGENT_APP_LABELS } from '../utils/agentAppLabels.js';
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient';
 
@@ -48,6 +49,11 @@ export default function ConnectedAgentsPanel() {
           <div className="account-pref-copy">
             <strong className="account-pref-title">{agent.agent_name}</strong>
             <div>{agent.scopes?.includes('write') ? 'Read and write' : 'Read only'}</div>
+            <div aria-label="Approved apps">
+              {agent.allowed_apps?.map((app) => (
+                <span key={app} className="account-agent-app">{AGENT_APP_LABELS[app]}</span>
+              ))}
+            </div>
             <div>Created {dateLabel(agent.created_at)}</div>
             <div>Last used {dateLabel(agent.last_used_at)}</div>
           </div>

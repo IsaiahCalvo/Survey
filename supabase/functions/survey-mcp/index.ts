@@ -1141,8 +1141,9 @@ Deno.serve(async (req) => {
   if (DEVICE_ACCESS_TOKEN.test(token)) {
     const secret = Deno.env.get('SURVEY_DEVICE_TOKEN_JWT_SECRET') || Deno.env.get('SUPABASE_JWT_SECRET');
     if (!secret) return unauthorized(publicUrl);
-    const exchanged = await exchangeSurveyDeviceToken(admin, token, secret);
+    const exchanged = await exchangeSurveyDeviceToken(admin, token, secret, { requiredApp: 'survey' });
     if (!exchanged) return unauthorized(publicUrl);
+    if ('error' in exchanged) return jsonResponse(403, exchanged);
     db = dbFor(exchanged.jwt);
     actor = { userId: exchanged.userId, clientId: exchanged.clientId };
   } else {

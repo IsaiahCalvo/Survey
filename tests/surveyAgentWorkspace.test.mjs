@@ -334,10 +334,11 @@ test('KVJOB rejects unsafe archive paths, duplicate page ids and missing drawing
 test('device exchange binds a short-lived read session to an approved grant and active account', async () => {
   const token = 'sat_' + 'a'.repeat(64);
   const now = Date.parse(stamp);
+  const options = { requiredApp: 'survey', now };
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
   const tokenHash = Buffer.from(hash).toString('hex');
   const never = () => assert.fail('should not fetch an account');
-  let link = { id: 'device-link', user_id: userId, scopes: ['read'], token_expires_at: new Date(now + 60_000).toISOString() };
+  let link = { id: 'device-link', user_id: userId, scopes: ['read'], allowed_apps: ['survey'], token_expires_at: new Date(now + 60_000).toISOString() };
   const admin = {
     from(table) {
       assert.equal(table, 'agent_links');
@@ -361,24 +362,27 @@ test('device exchange binds a short-lived read session to an approved grant and 
     },
     auth: { admin: { getUserById: never } },
   };
-  assert.equal(await exchangeSurveyDeviceToken(admin, 'invalid', 'test-secret', now), null);
+  assert.equal(await exchangeSurveyDeviceToken(admin, 'invalid', 'test-secret', options), null);
   const approved = link;
   for (const denied of [null, { ...approved, scopes: ['write'] }, { ...approved, token_expires_at: stamp }]) {
     link = denied;
-    assert.equal(await exchangeSurveyDeviceToken(admin, token, 'test-secret', now), null);
+    assert.equal(await exchangeSurveyDeviceToken(admin, token, 'test-secret', options), null);
   }
   link = approved;
   admin.auth.admin.getUserById = async () => ({ data: { user: { is_anonymous: true } } });
-  assert.equal(await exchangeSurveyDeviceToken(admin, token, 'test-secret', now), null);
+  assert.equal(await exchangeSurveyDeviceToken(admin, token, 'test-secret', options), null);
   admin.auth.admin.getUserById = async () => ({ data: { user: { banned_until: approved.token_expires_at } } });
-  assert.equal(await exchangeSurveyDeviceToken(admin, token, 'test-secret', now), null);
+  assert.equal(await exchangeSurveyDeviceToken(admin, token, 'test-secret', options), null);
   admin.auth.admin.getUserById = async (id) => {
     assert.equal(id, userId);
     return { data: { user: { id, is_anonymous: false } } };
   };
-  const session = await exchangeSurveyDeviceToken(admin, token, 'test-secret', now);
+  const wrongApp = await exchangeSurveyDeviceToken(admin, token, 'test-secret', { ...options, requiredApp: 'plot' });
+  assert.equal(wrongApp.error, 'invalid_audience');
+  const session = await exchangeSurveyDeviceToken(admin, token, 'test-secret', options);
   assert.equal(session.clientId, 'sat:device-link');
-  const { role, sub, client_id, survey_device_token_hash, exp } = JSON.parse(Buffer.from(session.jwt.split('.')[1], 'base64url'));
+  const { role, sub, client_id, survey_device_token_hash, exp, app_audience } = JSON.parse(Buffer.from(session.jwt.split('.')[1], 'base64url'));
+  assert.equal(app_audience, 'survey');
   assert.deepEqual({ role, sub, client_id, survey_device_token_hash, exp },
     { role: 'authenticated', sub: userId, client_id: session.clientId, survey_device_token_hash: tokenHash, exp: now / 1000 + 60 });
 });
