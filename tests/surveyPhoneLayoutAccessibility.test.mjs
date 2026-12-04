@@ -11,6 +11,13 @@ test('the Survey and tool strips use separate 44px hit bands', () => {
   assert.match(css, /\.mobile-pdf-properties \{\s*clip-path: inset\(0\)/);
 });
 
+test('the Expo sub-toolbar clears the mobile header', () => {
+  assert.match(
+    source('mobile/mobilePdfViewer.css'),
+    /html\[data-native-shell="expo"\] \.mobile-pdf-work-area #chrome-sub-toolbar-host \{\s*top: max\(44px, var\(--app-chrome-top, 44px\)\) !important;/,
+  );
+});
+
 test('narrow phones use a smaller page pill and coarse pointers get taller View choices', () => {
   assert.match(source('mobile/mobilePdfViewer.css'), /@media \(max-width: 360px\) \{\s*\.mobile-pdf-header \{\s*--mobile-page-pill-w: 96px/);
   assert.match(source('components/ViewStripMenu.css'), /@media \(pointer: coarse\) \{\s*\.view-drawer__cell \{ min-height: 44px/);

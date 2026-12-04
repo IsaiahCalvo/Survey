@@ -1714,7 +1714,7 @@ html:has(.mobile-pdf-properties-stack > .mobile-pdf-properties-host > .mobile-pd
 }
 
 html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
-  top: 34px !important;
+  top: max(44px, var(--app-chrome-top, 44px)) !important;
 }
 
 /* The one narrow-screen step (see the base rule): 375px phones get 4px of side
