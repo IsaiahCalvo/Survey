@@ -29,6 +29,8 @@ test('AuthModal enforces >= 44px touch targets at @media (max-width: 767px)', ()
 
   // Close button box itself is 44x44
   assert.match(block, /\.auth-modal-close\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px;/s);
+  assert.match(block, /\.auth-modal-close\s*\{[^}]*top: calc\(env\(safe-area-inset-top, 0px\) \+ 8px\);/);
+  assert.match(block, /\.auth-modal-close\s*\{[^}]*right: calc\(env\(safe-area-inset-right, 0px\) \+ 8px\);/);
   // Email / password / SSO inputs >= 44px tall
   assert.match(block, /\.auth-form-group input\s*\{[^}]*min-height:\s*44px;/s);
   // Forgot password? link >= 44px tall

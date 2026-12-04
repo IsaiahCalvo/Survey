@@ -130,29 +130,15 @@ test('every dock button sits inside the bar, centred, at one size', () => {
   assert.doesNotMatch(block(css, '.mobile-pdf-dock__side,\n.mobile-pdf-dock__center', 1), /transform: translateY/);
 });
 
-test('the header row is one height and one glyph size, and undo/redo do not move', () => {
-  // RULED CHANGE 2026-09-21 (pass 7, board 1: "Header 34px WITHOUT the PDF
-  // name"). .mobile-pdf-header__title is gone from the list because the title is
-  // gone from the phone header - the document name is the bar's accessible name
-  // now, not a pill competing with the page cluster for room.
-  for (const selector of [
-    '.mobile-pdf-header__icon',
-    '.mobile-pdf-header__page-nav',
-  ]) assert.match(block(css, selector), /height: var\(--mobile-control-h\)/);
-  // RULED CHANGE 2026-09-22 (owner, second header pass: "the dropdown height
-  // could be more narrow"): the page pill is 22px (--mobile-page-pill-h), not
-  // the 28px chip height, so it no longer reads as the biggest thing in the bar.
-  assert.match(block(css, '.mobile-pdf-header__page-pill'), /height: var\(--mobile-page-pill-h\)/);
-  assert.match(css, /--mobile-page-pill-h: 22px;/);
-  assert.doesNotMatch(css, /\.mobile-pdf-header__title \{/, 'the phone header shows no PDF name');
-
-  // RULED CHANGE 2026-09-21: all three header groups sit 4px above the bar's
-  // bottom rule, not 6px, because the board's control is 28px in a 34px bar; and
-  // the history group's inset is 7px, mirroring the document group's 7px on the
-  // left. They still share ONE baseline, which is what this guards.
-  assert.match(block(css, '.mobile-pdf-header__document,\n.mobile-pdf-header__history'), /bottom: 4px/);
-  assert.match(block(css, '.mobile-pdf-header__pages'), /bottom: 4px/);
-  assert.match(block(css, '.mobile-pdf-header__history', 1), /right: 7px/);
+test('header controls have full touch targets and retain the shared glyph sizes', () => {
+  for (const selector of ['.mobile-pdf-header__icon', '.mobile-pdf-header__page-nav']) {
+    assert.match(block(css, selector), /width: 44px/);
+    assert.match(block(css, selector), /height: 44px/);
+  }
+  assert.match(block(css, '.mobile-pdf-header__page-pill'), /height: 46px/);
+  assert.match(block(css, '.mobile-pdf-header__page-frac'), /min-width: 44px/);
+  assert.match(block(css, '.mobile-pdf-header__page-chevron'), /min-width: 44px/);
+  assert.doesNotMatch(css, /\.mobile-pdf-header__title \{/);
 
   // RULED CHANGE 2026-09-21 (pass 7, board 1: "chips 28px / icon 17px", and the
   // same 17 on every header action). It was 15-in-26 from the 2026-09-16 sweep;

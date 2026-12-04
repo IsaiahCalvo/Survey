@@ -11,8 +11,11 @@ export function useLibraryListCache({ enabled, userId, kind, scopeKey, loadedSco
     if (!enabled || !userId) return;
     const cached = readLibraryListCache(userId, kind);
     if (cached) {
-      setRows((current) => (current.length ? current : cached));
+      setRows(cached);
       setCachedScopeKey(scopeKey);
+    } else {
+      setRows([]);
+      setCachedScopeKey(null);
     }
   }, [enabled, userId, kind, scopeKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {

@@ -17,6 +17,7 @@ import {
   readStartupSession,
   recoverSupabaseAuthSession,
 } from '../supabaseClient';
+import { readStoredAuthUser } from '../utils/storedAuthUser.js';
 import { requestAccountDeletion, unlinkOAuthProvider } from '../utils/accountPlatform';
 import { tierAfterFailedRead, writeLastKnownTier } from '../services/lastKnownTier.js';
 import { retryAuthServerHiccups } from '../components/authFlow.js';
@@ -187,6 +188,7 @@ const inFlightTierByUser = new Map();
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [session, setSession] = useState(null);
+  const [restoringStoredSession, setRestoringStoredSession] = useState(false);
   const [loading, setLoading] = useState(true);
   const [subscriptionTier, setSubscriptionTier] = useState('free');
   const [loadingTier, setLoadingTier] = useState(true);
@@ -462,6 +464,7 @@ export const AuthProvider = ({ children }) => {
       // (b) `getUser()` rejects the cached token as expired/invalid.
       session = await runDevAutoLoginIfNeeded(session);
 
+      setRestoringStoredSession(false);
       setSession(session);
       setUserIfIdentityChanged(session?.user ?? null);
       setLoading(false);
@@ -477,12 +480,17 @@ export const AuthProvider = ({ children }) => {
     // Get initial session. If the cached refresh token is corrupted, clear it
     // and continue boot instead of leaving the app stuck half-signed-out.
     //
-    // 2026-10-07 (phone loading): a saved sign-in whose refresh could not
-    // reach the network is NOT a signed-out start. `loading` stays true (the
-    // home keeps its quiet "Loading documents…") and the read is tried again
-    // when the connection returns, the app comes back to the front, or with
-    // exponential backoff (5 s -> 10 s -> 20 s -> 40 s -> 60 s max, #1773)
-    // so an Auth 504 outage does not hammer /auth/v1/token every 5 s.
+    // Let the device library open while Supabase validates the saved session.
+    // Keep the cloud list reads paused until validation returns a real session.
+    const storedUser = readStoredAuthUser(supabase.auth.storageKey);
+    if (storedUser) {
+      setRestoringStoredSession(true);
+      setUserIfIdentityChanged(storedUser);
+      setLoading(false);
+    }
+
+    // Retry failed auth refreshes when the API comes back, including outages
+    // where the phone still has network connectivity.
     const AUTH_BOOT_RETRY_BASE_MS = 5_000;
     const AUTH_BOOT_RETRY_MAX_MS = 60_000;
     let bootDone = false;
@@ -593,7 +601,7 @@ export const AuthProvider = ({ children }) => {
       // A real auth event (the token refresh that finally got through, a
       // sign-in, a sign-out) settles a start-up that was waiting for the
       // network; the handler below then sets the user and ends `loading`.
-      if (bootWaitingForRetry || bootRetryTimer) {
+      if (!bootDone) {
         bootDone = true;
         stopBootRetry();
       }
@@ -602,6 +610,7 @@ export const AuthProvider = ({ children }) => {
       // identity actually changed — a TOKEN_REFRESHED event carries a new
       // session object with an identical user, and churning `user` would
       // re-resolve / re-download an already-open document for no reason.
+      setRestoringStoredSession(false);
       setSession(session);
       setUserIfIdentityChanged(session?.user ?? null);
       setLoading(false);
@@ -988,6 +997,7 @@ export const AuthProvider = ({ children }) => {
   const value = {
     user,
     session,
+    restoringStoredSession,
     // db-sync #8: first paint gates on auth readiness ONLY, never the
     // subscription-tier SELECT. `subscriptionTier` initializes to the safe
     // 'free' default (above) and the tier SELECT resolves asynchronously,

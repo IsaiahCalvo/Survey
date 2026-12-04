@@ -2,8 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { pxToken } from './helpers/cssTokens.mjs';
-
 const css = readFileSync(new URL('../src/mobile/mobilePdfViewer.css', import.meta.url), 'utf8')
   .replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -21,8 +19,7 @@ const css = readFileSync(new URL('../src/mobile/mobilePdfViewer.css', import.met
  *    full height: document.elementFromPoint(20.5, 95) - the chip's exact centre
  *    - returned "Selection mode", and a probe grid found the caret owning 16 of
  *    the chip's 30px at every y. Now the chip owns its centre and its left 18px.
- * 3. The title group and the centred page cluster meet with a gutter instead of
- *    overlapping by 1px. Measured gap: -1px before, 7px after.
+ * 3. The document group and page navigation occupy separate layout boxes.
  */
 
 const rulesFor = (selector) => {
@@ -85,51 +82,9 @@ test('the Select chip is a plain rail chip - no wrapper, no caret, no gold box',
   );
 });
 
-// The first declaration, which is the base rule - the @media (max-width: 340px)
-// branch further down overrides both of these with a fixed pair of its own and
-// is a separate, unmeasured case.
-const declaredBase = (selector, property) => {
-  for (const body of rulesFor(selector)) {
-    const match = new RegExp(`(?:^|[;\\s])${property}:\\s*([^;]+);`).exec(body);
-    if (match) return match[1].trim();
-  }
-  return null;
-};
-
-/*
- * DELIBERATE ASSERTION CHANGE (2026-09-17, phone header pass). Owner ruling,
- * testing the phone build: "The page navigation, '2 / 99', doesn't fit
- * properly; it needs to fit 3 digits, a slash, and 3 digits perfectly." The
- * page pill is now sized from "999 / 999" rather than from 68px, so the cluster
- * this test measures against is 152px wide, not the 124px the old constant
- * named - and the title cap is a calc over the cluster token rather than a
- * literal, precisely so the two can never disagree again.
- *
- * What the test guards is unchanged and is now stricter: a clamped title must
- * still stop short of the cluster's left edge, AT WHATEVER WIDTH the pill is,
- * because the cluster half and the cap are both resolved from the stylesheet's
- * own tokens instead of being repeated here. The literal-only shape of the cap
- * is the one assertion that had to go; it was never the contract.
- */
-test('the title group stops short of the centred page cluster', () => {
-  const root = /:root\s*\{([^}]*)\}/.exec(css)[1];
-  // prev + gap + pill + gap + next, centred, so its left edge is 50% - half.
-  const clusterHalf = pxToken(root, '--mobile-page-cluster-w') / 2;
-  const left = Number(/^(\d+(?:\.\d+)?)px$/.exec(declaredBase('.mobile-pdf-header__document', 'left'))?.[1]);
-  const cap = String(declaredBase('.mobile-pdf-header__document', 'max-width'));
-
-  // calc(50% - <inset>), where the inset may itself be a calc over tokens.
-  const insetSource = /^calc\(50% - (.+)\)$/.exec(cap)?.[1];
-  assert.notEqual(insetSource, undefined, `the title cap must be calc(50% - <inset>) (got ${cap})`);
-  const inset = pxToken(`--probe: ${insetSource};\n${root}`, '--probe');
-
-  const gap = inset - left - clusterHalf;
-  assert.ok(
-    gap >= 0,
-    `a clamped title ends ${-gap}px INSIDE the page cluster, which paints over it (z 3 vs 2). `
-    + `The cap resolves to 50% - ${inset}px and the group starts at ${left}px, against a cluster `
-    + `whose left edge is 50% - ${clusterHalf}px.`,
-  );
-  // The gutter the owner asked for is the group's own left inset, both sides.
-  assert.equal(gap, left, `the title should keep a ${left}px gutter before the cluster, not ${gap}px`);
+test('document controls and page navigation take separate space in the header', () => {
+  assert.equal(declared('.mobile-pdf-header', 'display'), 'flex');
+  assert.equal(declared('.mobile-pdf-header', 'flex-wrap'), 'wrap');
+  assert.equal(declared('.mobile-pdf-header__document', 'position'), null);
+  assert.equal(declared('.mobile-pdf-header__pages', 'position'), null);
 });

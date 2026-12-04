@@ -13,23 +13,8 @@
      shell pin for what consumes it. */
   --keyboard-inset: 0px;
 
-  /* UX 2026-09-17 (owner ruling: "the dock icons sit too high against the
-     painted bar on web mobile and iOS"). The dock reserves clearance for the
-     home indicator, and the indicator's OWN footprint is what needs reserving -
-     not the whole safe-area inset. On an iPhone 17 Pro the inset is 34pt while
-     the indicator itself lives in the bottom ~21pt, and in a browser there is
-     no indicator at all: the raw inset is 0 there and --mobile-bottom-inset is
-     showing its 10px floor, which is padding, not clearance.
-     So: reserve = min(21px, the RAW inset). 0 on the web (the whole painted bar
-     is the bar the user sees, and the chips centre in all of it), 21px on iOS
-     (the chips centre in the bar ABOVE the indicator). Everything that must
-     still clear the physical inset - sheets, the rail's bottom padding, the
-     dock box itself - keeps using --mobile-bottom-inset. */
-  --mobile-dock-reserve: min(21px, var(--native-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
-  /* How far a dock chip drops once the band is the perceived bar rather than
-     its top 36px: half the reserve the dock stopped honouring. 5px on the web,
-     6.5px at a 34px inset, 0 on a phone whose inset is 21px or less. The hit
-     pads below subtract it back out so the finger target does not move. */
+  --mobile-dock-reserve: var(--native-safe-area-bottom, env(safe-area-inset-bottom, 0px));
+  /* Center the controls in the part of the dock above the safe area. */
   --mobile-dock-band-drop: calc((var(--mobile-bottom-inset) - var(--mobile-dock-reserve)) / 2);
 
   /* PHONE SIZE TOKENS (owner ruling 2026-09-16 — "everything is a little big;
@@ -152,7 +137,6 @@
      = 40px of chrome. 52.622 + 40 = 92.622px, and the slack below rounds that
      to a whole 96px - 3.4px of headroom for metric drift between WebKit and
      Blink, verified in the pane at 375 and 390. */
-  --mobile-page-pill-h: 22px;
   --mobile-page-digit-w: 7.286px;
   --mobile-page-input-w: calc((3 * var(--mobile-page-digit-w)) + 0.5px);
   --mobile-page-pill-text: calc(var(--mobile-page-input-w) + 2px + 3.531px + 2.875px + (3 * var(--mobile-page-digit-w)));
@@ -173,10 +157,6 @@
   --mobile-page-menu-w: 112px;
   --mobile-page-pill-w: max(calc(var(--mobile-page-pill-text) + var(--mobile-page-pill-chrome) + var(--mobile-page-pill-slack)), var(--mobile-page-menu-w));
 
-  /* The centred page cluster: prev chevron, pill, next chevron, 2px apart.
-     Everything that has to clear the cluster reads it from here, so growing
-     the pill can never leave a neighbour overlapping it again. */
-  --mobile-page-cluster-w: calc((2 * var(--mobile-control-h)) + 4px + var(--mobile-page-pill-w));
 }
 
 /* UX 2026-09-17 (revision-2 palette, owner approved). The #2a2218 brown is
@@ -284,11 +264,15 @@ html.survey-viewer-open #root {
      consumer in the mobile viewer (#root env() padding is zeroed while the
      mobile viewer is open — see index.html). var-first so a native shell can
      publish the device-reported inset; env() is the PWA fallback. */
-  height: calc(34px + var(--native-safe-area-top, env(safe-area-inset-top, 0px)));
-  min-height: calc(34px + var(--native-safe-area-top, env(safe-area-inset-top, 0px)));
-  padding: 0;
+  min-height: 44px;
+  padding: var(--native-safe-area-top, env(safe-area-inset-top, 0px))
+    var(--native-safe-area-right, env(safe-area-inset-right, 0px))
+    0 var(--native-safe-area-left, env(safe-area-inset-left, 0px));
   box-sizing: border-box;
-  display: block;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
   flex: 0 0 auto;
   color: var(--text-1);
   /* Docked chrome: --panel-bg, as the desktop toolbar (owner 2026-10-02). */
@@ -300,8 +284,7 @@ html.survey-viewer-open #root {
 }
 
 html[data-native-shell="expo"] .mobile-pdf-header {
-  height: 34px;
-  min-height: 34px;
+  padding-top: 0;
 }
 
 /* PHONE CANVAS INSIDE THE BARS.
@@ -346,82 +329,20 @@ html[data-native-shell="expo"] .mobile-pdf-header {
 }
 
 .mobile-pdf-header__document,
-.mobile-pdf-header__history {
-  position: absolute;
-  /* RULED CHANGE 2026-09-21 (pass 7, board 1: every header group sits 4px above
-     the bar's bottom rule, with a 28px control in a 34px bar). It was 6px for a
-     26px control; the board's taller control needs the extra two. */
-  bottom: 4px;
-  display: flex;
-  align-items: center;
-  z-index: 2;
-}
-
-/* UX 2026-09-16 (sizing pass): all three header groups share one baseline —
-   6px above the header's bottom rule — so the back button, the title, the page
-   cluster and undo/redo read as one row. 6px is where undo and redo already
-   sat, so the pair the owner asked to leave alone does not move at all. */
-.mobile-pdf-header__document {
-  left: 7px;
-  /* Pass 7 (board 1): this group is the Back chevron alone — the PDF name is
-     gone from the phone header — so it no longer needs a cap that stops it
-     short of the centred page cluster. The cap below is harmless and kept
-     because the derivation it documents is still the rule any future group in
-     this slot must follow. */
-  /* UX 2026-07-12 (matrix §9 title-pill overlap fix): cap the title group so it
-     stops short of the centred page cluster (its left edge is ~50% - 60px), no
-     matter the device width. Prevents the title colliding with "1 / 1" at 390px.
-     2026-09-17 (phone sweep): 76, not 68. The cap was one pixel too generous, so
-     with a long filename the two groups did not meet - they OVERLAPPED, and the
-     page cluster (z 3) painted over the title's last column. The cluster is
-     124px wide and centred, so its left edge is 50% - 62; the title group starts
-     at 7px, so a cap of 50% - 68 put its right edge at 50% - 61, a 1px overlap
-     at every width. Measured at 402: title x 7..140 against a cluster starting
-     at 139; at 375: 7..126.5 against 125.5. 69 buys zero overlap; the extra 7
-     gives a gutter matching the group's own 7px left inset. Only the clamped
-     long-filename case changes. */
-  /* 2026-09-17: derived, not a literal. The cluster is centred, so its left
-     edge is 50% - cluster/2; this group starts at 7px and keeps a 7px gutter
-     before that edge, which is exactly 50% - (cluster/2 + 14). With the old
-     68px pill the cluster was 124px and this read `calc(50% - 76px)` - the
-     same number this calc produces for a 124px cluster. Now that the pill is
-     sized from "999 / 999" the cluster is 152px and the cap follows it, so the
-     title still stops 7px short of the page chevron instead of sliding under
-     it. Only the already-clamped long-filename case is affected. */
-  max-width: calc(50% - (var(--mobile-page-cluster-w) / 2 + 14px));
-  gap: 4px;
-}
-
-.mobile-pdf-header__history {
-  /* RULED CHANGE 2026-09-21 (pass 7, board 1): 7px, matching this group's
-     mirror-image inset on the left, and 4px above the bottom rule like every
-     other header group. Was right 8px / bottom 6px. */
-  right: 7px;
-  bottom: 4px;
-  gap: 0;
-}
-
-/* #1984 (Nightly 'share-export-one'): Share sits at the top bar's right end,
-   as on the desktop (SUITE-RULES "Where things sit"), in its own group; undo
-   and redo move one control plus a 4px gap to its left. Share's hit pad
-   reaches 8px past its right edge only, so it never covers Redo. */
+.mobile-pdf-header__history,
 .mobile-pdf-header__share {
-  position: absolute;
-  right: 7px;
-  bottom: 4px;
   display: flex;
   align-items: center;
   z-index: 2;
 }
-.mobile-pdf-header__share .mobile-pdf-header__export { margin-left: 0; }
-.mobile-pdf-header__share .mobile-pdf-header__icon.mobile-pdf-header__export::after { inset-inline: 0 -8px; }
-.mobile-pdf-header[data-share-right='true'] .mobile-pdf-header__history {
-  right: calc(7px + var(--mobile-control-h) + 4px);
+
+.mobile-pdf-header__share {
+  margin-left: auto;
 }
 
 .mobile-pdf-header__icon {
-  width: var(--mobile-control-h);
-  height: var(--mobile-control-h);
+  width: 44px;
+  height: 44px;
   padding: 0;
   display: grid;
   place-items: center;
@@ -434,66 +355,22 @@ html[data-native-shell="expo"] .mobile-pdf-header {
 }
 
 
-/* First-run walk #7: the export button sits 8px right of Back and its hit
-   pad reaches 8px sideways too, so it is 44x44 without covering Back. */
-.mobile-pdf-header__export { margin-left: 4px; }
-.mobile-pdf-header__icon.mobile-pdf-header__export::after { inset-inline: -8px; }
-
 .mobile-pdf-header__icon:disabled { color: var(--text-disabled);
   cursor: not-allowed;
 }
 /* Press: no plate. The glyph tightens - src/styles/states.css section 5,
    CHROME ICON BUTTONS (owner 2026-10-02: one press for every icon). */
 
-/* UX 2026-09-21 (pass 7): every header control paints 28px and is HIT at 44px,
-   the same painted-28/box-44 trick the strip and the dock use. The pad reaches
-   8px past the control in each direction and is transparent, so the bar still
-   looks 34px tall. Sideways it stays at 0: Back stands alone, and undo/redo sit
-   flush against each other, so a pad that reached sideways would cover its
-   neighbour and the two would steal each other's taps.
-   Each control carries its own `position: relative` in its own rule (see above
-   and below) rather than a grouped one here, because a grouped selector ending
-   in a control's name is the first `<name> {` in the file and shadows that
-   control's real rule for anything reading this stylesheet as text. */
-.mobile-pdf-header__icon::after,
-.mobile-pdf-header__page-nav::after,
-.mobile-pdf-header__page-frac::after,
-.mobile-pdf-header__page-chevron::after {
-  content: '';
-  position: absolute;
-  inset-block: -8px;
-  inset-inline: 0;
-}
-
-/* The two controls INSIDE the pill are 20px tall (the 22px pill,
-   --mobile-page-pill-h, minus its 1px border), so the shared -8px reached only
-   36. -12px puts them on the same 44px as every other header control (owner
-   2026-09-22: "keep 44px hit boxes"). -9px was sized for the old 28px pill and
-   left a 38px box once the pill shrank to 22. */
-.mobile-pdf-header__page-frac::after,
-.mobile-pdf-header__page-chevron::after {
-  inset-block: -12px;
-}
-
-/* OWNER DECISION 2 (2026-07-12): centred page cluster = prev-page ‹ + split
-   pill (fraction | chevron) + next-page ›. Prev/next are the keeper superset
-   (demo has none in the bar); they flank the pill so they read as page nav and
-   never crowd the title/undo groups. */
 .mobile-pdf-header__pages {
-  position: absolute;
-  left: 50%;
-  /* The same 4px baseline as the other two header groups (pass 7, board 1). */
-  bottom: 4px;
   display: flex;
   align-items: center;
-  gap: 2px;
-  transform: translateX(-50%);
+  margin-inline: auto;
   z-index: 3;
 }
 
 .mobile-pdf-header__page-nav {
-  width: var(--mobile-control-h);
-  height: var(--mobile-control-h);
+  width: 44px;
+  height: 44px;
   padding: 0;
   display: grid;
   place-items: center;
@@ -517,14 +394,8 @@ html[data-native-shell="expo"] .mobile-pdf-header {
      wrap. */
   position: relative;
   width: var(--mobile-page-pill-w);
+  height: 46px;
   min-width: var(--mobile-page-pill-w);
-  /* RULED CHANGE 2026-09-22 (owner, second pass): the pill is shorter than
-     the 28px header chips - 22px, two more than the strip's 20px pills so the
-     11px fraction has air - because at 28 it read as the biggest thing in the
-     header. Its 44px hit box is unchanged (::after). */
-  height: var(--mobile-page-pill-h);
-  /* 3 a side, not 4: the chevron section grew by 2 to the board's 24, and the
-     pill's own box is fixed at 96, so the two pay for each other. */
   padding: 0 3px;
   display: flex;
   align-items: center;
@@ -565,6 +436,7 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   position: relative;
   flex: 1;
   height: 100%;
+  min-width: 44px;
   padding: 0 2px 0 4px;
   display: flex;
   align-items: center;
@@ -630,7 +502,7 @@ html[data-native-shell="expo"] .mobile-pdf-header {
 .mobile-pdf-header__page-chevron {
   position: relative;
   height: 100%;
-  min-width: 27px;
+  min-width: 44px;
   margin-right: -3px;
   padding: 0 4px;
   display: grid;
@@ -1836,7 +1708,7 @@ html:has(.mobile-pdf-properties-stack > .mobile-pdf-properties-host > .mobile-pd
    `!important` beats the host's inline position in AppShell.jsx. */
 .mobile-pdf-work-area #chrome-sub-toolbar-host {
   position: fixed !important;
-  top: calc(34px + var(--native-safe-area-top, env(safe-area-inset-top, 0px))) !important;
+  top: var(--app-chrome-top, calc(44px + var(--native-safe-area-top, env(safe-area-inset-top, 0px)))) !important;
   left: 0 !important;
   right: 0 !important;
 }
@@ -1976,29 +1848,8 @@ html[data-native-shell="expo"] .mobile-pdf-work-area #chrome-sub-toolbar-host {
 
 /* ONE finger target for every compact control on the bar, whatever variant the
    bar is: painted 20px (the board's control height), HIT at 44px.
-   RULED CHANGE 2026-09-21 (pass 7: "Each control keeps a transparent 44px hit
-   box - the app already uses the painted-36/box-44 trick"). It was -8px, capped
-   at 36px by a clip-path the scrolling bar needed. The bar does not scroll any
-   more, so it takes no pointer events at all and its children take them back
-   (base rule): a pad can reach the full 44px inside the 44px box without the bar
-   stealing the page's taps in the lanes between controls.
-   MEASURED 2026-09-22 (phone, 390 and 375, by hit-testing every strip control
-   with elementFromPoint): the pads were SYMMETRIC (-12px each way) and every
-   control answered over 37-40px, not 44. Two reasons, and neither shows in the
-   CSS on its own. (1) The header's own controls carry the same 44px pads, and
-   theirs reach 8px BELOW the 34px header - to y=37 - and win the overlap, so
-   everything a strip pad claims above 37 is the header's. (2) A 20px control
-   centred in the painted 36px band sits at y=42..62, so a symmetric -12px asked
-   for 30..74 and was answered 37..74.
-   So the pads are measured from y=37 DOWN: 37..81 is the 44px the ruling asks
-   for, and each control's pair of numbers is its own distance to those two lines
-   (a 20px control -5/-19, a 22px disc -4/-18, a 16px segment -7/-21, a bordered
-   20px button -6/-20, because a 1px border moves the padding box the pad is
-   measured from). The bottom 3px lie over the page just past the bar's own 44px
-   box, which is what the base rule's pointer-events dance already allows for.
-   Sideways the pads stop at half the 4px gap. Two pads that overlap steal each
-   other's taps, and at this gap the bar is already a continuous run of targets -
-   there is no dead lane between two controls to miss into. */
+   The strip has its own raised targets. Its position follows the
+   measured header when the phone needs a second row. */
 .mobile-pdf-properties__color,
 .mobile-pdf-properties__format,
 .mobile-pdf-properties__align,
@@ -4331,12 +4182,10 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 }
 
 @media (max-width: 360px) {
-  .mobile-pdf-header {
-    --mobile-page-pill-w: 96px;
-    --mobile-page-cluster-w: calc((2 * var(--mobile-control-h)) + 4px + var(--mobile-page-pill-w));
-  }
-  .mobile-pdf-header[data-share-right='true'] .mobile-pdf-header__pages {
-    left: calc(50% - 14px);
+  .mobile-pdf-header__pages {
+    order: 1;
+    flex-basis: 100%;
+    justify-content: center;
   }
 }
 
@@ -4350,11 +4199,6 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
     --mobile-strip-divider-inset: 2px;
     --mobile-strip-font-w: 82px;
   }
-  .mobile-pdf-header__document { left: 4px; max-width: 156px; gap: 2px; }
-  .mobile-pdf-header__history { right: 4px; gap: 2px; }
-  .mobile-pdf-header__share { right: 4px; }
-  .mobile-pdf-header[data-share-right='true'] .mobile-pdf-header__history { right: calc(4px + var(--mobile-control-h) + 2px); }
-  .mobile-pdf-header__export { margin-left: 6px; }
   .mobile-pdf-dock {
     padding-left: max(14px, var(--native-safe-area-left, env(safe-area-inset-left, 0px)));
     padding-right: max(14px, var(--native-safe-area-right, env(safe-area-inset-right, 0px)));

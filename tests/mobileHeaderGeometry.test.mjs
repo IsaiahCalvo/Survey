@@ -113,22 +113,10 @@ test('the page pill is sized from "999 / 999", not from the document in front of
   assert.match(block(css, '.mobile-pdf-header__page-total'), /white-space: nowrap/);
 });
 
-test('the title cap follows the page cluster instead of naming a pixel', () => {
-  const root = block(css, ':root');
-  // prev + gap + pill + gap + next.
-  assert.match(
-    root,
-    /--mobile-page-cluster-w: calc\(\(2 \* var\(--mobile-control-h\)\) \+ 4px \+ var\(--mobile-page-pill-w\)\)/,
-  );
-
-  // The cluster is centred, the title group starts at 7px, and it keeps a 7px
-  // gutter before the cluster's left edge: 50% - (cluster / 2 + 14).
-  const documentGroup = block(css, '.mobile-pdf-header__document');
-  assert.match(documentGroup, /left: 7px/);
-  assert.match(documentGroup, /max-width: calc\(50% - \(var\(--mobile-page-cluster-w\) \/ 2 \+ 14px\)\)/);
-  // The old literal was correct only for a 124px cluster; a wider pill slid the
-  // page chevron under the title.
-  assert.doesNotMatch(css, /max-width: calc\(50% - 76px\)/);
+test('header groups stay in flow and page navigation gets its own row on narrow phones', () => {
+  assert.match(block(css, '.mobile-pdf-header'), /flex-wrap: wrap/);
+  assert.match(block(css, '.mobile-pdf-header__pages'), /display: flex/);
+  assert.match(css, /@media \(max-width: 360px\) \{\s*\.mobile-pdf-header__pages \{[^}]*flex-basis: 100%/);
 });
 
 test('every text-format glyph sits on one square envelope, centred on the grid', () => {
@@ -192,7 +180,7 @@ test('every icon button in the header and the rich-text strip centres its glyph 
   const pillPad = Number(/padding: 0 (\d+)px;/.exec(block(css, '.mobile-pdf-header__page-pill'))?.[1]);
   assert.match(chevron, new RegExp(`margin-right: -${pillPad}px;`), 'the button runs over the pill\'s right padding to its border');
   const chevronWidth = Number(/min-width:\s*(\d+(?:\.\d+)?)px/.exec(chevron)?.[1]);
-  assert.equal(chevronWidth, 24 + pillPad, 'the board\'s 24px section plus the pill padding it now covers');
+  assert.ok(chevronWidth >= 44, 'the zoom button provides a full touch target');
   const CARET = 11;
   const caretCentre = 1 + 4 + ((chevronWidth - 1 - 4 - 4) - CARET) / 2 + CARET / 2;
   const segmentCentre = 1 + (chevronWidth - 1) / 2;

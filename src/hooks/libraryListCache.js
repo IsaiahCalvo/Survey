@@ -1,3 +1,5 @@
+import { readStoredAuthUser } from '../utils/storedAuthUser.js';
+
 /**
  * Device copy of the home lists (Documents, Projects, Templates, Archive) so a
  * repeat visit paints the last known list at once and refreshes from the
@@ -87,7 +89,7 @@ export function bindLibraryListCacheToAuth(client, { storage = defaultStorage() 
   if (!client?.auth?.onAuthStateChange) return;
   client.auth.onAuthStateChange((event, session) => {
     const actor = session?.user?.id ?? null;
-    if (event === 'SIGNED_OUT' || (event === 'INITIAL_SESSION' && !actor)) {
+    if (event === 'SIGNED_OUT' || (event === 'INITIAL_SESSION' && !actor && !readStoredAuthUser(client.auth.storageKey, storage))) {
       clearLibraryListCache({ storage });
       return;
     }

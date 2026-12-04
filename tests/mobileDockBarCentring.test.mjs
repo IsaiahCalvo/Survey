@@ -162,28 +162,15 @@ const geometry = (rawSafeAreaBottom) => {
 };
 
 const DEVICES = [
-  { what: 'web mobile / the pane at 375x812 (no safe area, the 10px floor shows)', raw: 0, reserve: [0, 0] },
-  { what: 'an iPhone 17 Pro at 402x874 (34px safe area)', raw: 34, reserve: [15, 21] },
+  { what: 'web mobile / the pane at 375x812 (no safe area, the 10px floor shows)', raw: 0 },
+  { what: 'an iPhone 17 Pro at 402x874 (34px safe area)', raw: 34 },
 ];
 
-test('the dock reserves the home indicator\'s own footprint, not the whole inset', () => {
-  for (const { what, raw, reserve: [low, high] } of DEVICES) {
+test('the dock reserves the full device safe-area inset', () => {
+  for (const { what, raw } of DEVICES) {
     const g = geometry(raw);
-    assert.ok(
-      g.reserve >= low && g.reserve <= high,
-      `on ${what} the dock reserves ${g.reserve}px for the home indicator, outside the `
-      + `${low}..${high}px this contract allows. In a browser there is no indicator at all `
-      + '(the 10px --mobile-bottom-inset floor is padding, not clearance) and on iOS the '
-      + "indicator lives in the bottom ~21pt of a 34pt inset, not all of it.",
-    );
-    assert.equal(
-      g.reserved,
-      g.reserve,
-      `on ${what} .mobile-pdf-dock pads out ${g.reserved}px at the bottom while the home `
-      + `indicator only needs ${g.reserve}px. Every pixel of that difference pushes the chips `
-      + 'above the centre of the bar the user sees - which is exactly what the owner ruled '
-      + 'out on 2026-09-17.',
-    );
+    assert.equal(g.reserve, raw, what);
+    assert.equal(g.reserved, raw, what);
   }
 });
 

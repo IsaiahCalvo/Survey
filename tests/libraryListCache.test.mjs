@@ -65,3 +65,27 @@ test('auth binding clears on sign-out and drops other accounts on sign-in', () =
   listener('INITIAL_SESSION', null);
   assert.equal(readLibraryListCache('u3', 'templates', { storage }), null);
 });
+
+test('cold startup keeps the saved account’s document rows through an unreachable auth API', () => {
+  const storage = memoryStorage();
+  const key = 'sb-local-auth-token';
+  const user = { id: 'owner' };
+  const drawing = { id: 'drawing', name: 'E2E Sample Drawing' };
+  storage.setItem(key, JSON.stringify({ user, access_token: 'expired', refresh_token: 'saved' }));
+  writeLibraryListCache(user.id, 'documents:all', [drawing], { storage });
+
+  let authEvent;
+  bindLibraryListCacheToAuth({
+    auth: { storageKey: key, onAuthStateChange: (listener) => { authEvent = listener; } },
+  }, { storage });
+
+  // Supabase sends this event when a saved token cannot be refreshed.
+  authEvent('INITIAL_SESSION', null);
+  assert.deepEqual(readLibraryListCache(user.id, 'documents:all', { storage }), [drawing]);
+
+  authEvent('TOKEN_REFRESHED', { user });
+  assert.deepEqual(readLibraryListCache(user.id, 'documents:all', { storage }), [drawing]);
+
+  authEvent('SIGNED_OUT', null);
+  assert.equal(readLibraryListCache(user.id, 'documents:all', { storage }), null);
+});

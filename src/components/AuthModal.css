@@ -586,8 +586,8 @@
   .auth-modal-close {
     width: 44px;
     height: 44px;
-    top: 4px;
-    right: 4px;
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    right: calc(env(safe-area-inset-right, 0px) + 8px);
   }
 
   .auth-modal-close::after {
