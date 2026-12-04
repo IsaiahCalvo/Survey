@@ -32,7 +32,7 @@ function repair(doc, pages, notes, rev) {
   let byPage = previous;
   if (plan.restores.length) {
     const batch = { type: 'batch', operations: plan.restores.map(({ record, afterPage }) => ({
-      type: 'restore', entry: record, afterPage, from: {}, fromPage: 1,
+      type: 'restore', entry: record, afterPage, appendOnly: true,
     })) };
     const state = transformPageState({ annotationsByPage: previous }, batch);
     const view = pageViewFromRecords(base, pages);

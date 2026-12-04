@@ -311,8 +311,9 @@ export function applyPageViewOperation(doc, operation, options = {}) {
       media: { width: blank.width, height: blank.height }, baseRotate: 0, sheetId: operation.sheetId,
     });
   } else if (type === 'restore') {
-    // Undo of a delete: the removed page goes back as it was (pageViewEntry).
+    // Restore a removed page as it was (pageViewEntry).
     const after = slotIndexOf(operation.afterPage, count, 'afterPage');
+    if (operation.appendOnly && after + 1 !== count) throw new Error('A recovered sheet must be appended.');
     const entry = operation.entry;
     if (!entry || (!entry.blank && !Number.isInteger(entry.src))) throw new Error('restore requires the removed page');
     entries.splice(after + 1, 0, {

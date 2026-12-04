@@ -353,6 +353,7 @@ export function transformPageState(model = {}, op, { createId = fallbackId } = {
     return (op.operations || []).reduce((state, step) => transformPageState(state, step, { createId }), model);
   }
   if (type === 'restore') {
+    if (op.appendOnly) return model;
     // Undo of a delete: { afterPage, from: state before the delete, fromPage }.
     const afterPage = asSlot(op.afterPage);
     const fromPage = asPage(op.fromPage);
@@ -442,7 +443,7 @@ export function pageNumberAfterOperation(currentPage, operation, resultingPageCo
   if (type === 'delete') {
     const removed = asPage(operation.page);
     next = page < removed ? page : page === removed ? removed : page - 1;
-  } else if (type === 'insert' || type === 'restore') {
+  } else if (type === 'insert' || (type === 'restore' && !operation.appendOnly)) {
     const after = asSlot(operation.afterPage);
     next = page <= after ? page : page + 1;
   } else if (type === 'duplicate' || type === 'copy') {

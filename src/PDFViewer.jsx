@@ -475,7 +475,7 @@ import { chooseCloudPdfOpenPath, shouldRetryStreamedOpenWithDownload, tryOpenClo
 import { getAnnotationBBox, getAnnotationWorldAABB, getGroupBBox } from './utils/svgBoundingBox.js';
 import { useAnnotationContextMenu, renderAnnotationContextMenu } from './hooks/useAnnotationContextMenu.jsx';
 import { usePageOperations } from './hooks/usePageOperations.js';
-import { applySheetMoveSaves, planSheetFixes, readSheetNotes, sheetKeys, sheetNote, writeSheetNotes } from './utils/pageRecordsMarkSheets.js';
+import { applySheetMoveSaves, applySheetMovesToPageState, planSheetFixes, readSheetNotes, sheetKeys, sheetNote, writeSheetNotes } from './utils/pageRecordsMarkSheets.js';
 import { IDLE_REMOTE_PDF_STATE, PAGE_OP_BLOCKED_MESSAGE, PAGE_OP_SYNC_FLAG, clearedPdfVersion, isPageOpBlocked, newPdfVersionToken, framePageChanges, noteFramePageChanges, operationRewritesPdf, pendingPdfVersion, reframeMarks, reframeSurveyMarkers, remotePdfLoaded, remotePdfVersionStep, savedPdfVersion, splitFramePageChanges, notedMarksOnPages, marksInDeletedSlices, stampableOperation } from './utils/pageOpSync.js';
 import { usePageViewDocument } from './hooks/usePageViewDocument.js';
 import { getPageViewBase, pageViewRecords } from './utils/pageViewDocument.js';
@@ -15697,9 +15697,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (plan.restores.length) {
       // Work against this exact page view. The batch inserts every missing
       // sheet and puts the marks on them before the page state is published.
-      const fix = planSheetFixes({ pages: plan.pages, byPage, notes });
-      const annotationsByPage = applySheetMoveSaves(byPage, fix.moves);
-      const restored = restoreSheetsRef.current?.(plan.restores, (next) => ({ ...next, annotationsByPage }));
+      const restored = restoreSheetsRef.current?.(plan.restores, (next) => {
+        const fix = planSheetFixes({ pages: plan.pages, byPage: next.annotationsByPage, notes });
+        return applySheetMovesToPageState(next, fix.moves);
+      });
       if (restored) {
         showToast('Another device deleted a page you had marked before your marks reached it. The page was put back at the end with your marks. Delete it again if you don’t need them.', 'warn', { duration: 12_000 });
       }

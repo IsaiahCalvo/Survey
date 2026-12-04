@@ -83,17 +83,28 @@ export function pageRecordsValue({ writer, sha, path = null, pages, at = Date.no
   return value;
 }
 
+export function legacySheetId(record, occurrence) {
+  if (record.blank) return `legacy:blank:${occurrence}`;
+  return occurrence ? `legacy:copy:${record.src}:${occurrence}` : null;
+}
+
 // Give old lists stable ids before the first edit. Original PDF pages keep
 // their source number. Blanks and extra copies need their own identity.
 export function identifyPageRecords(pages) {
+  const used = new Set(pages.map((record) => record?.sheetId).filter(Boolean));
   const sources = new Map();
   let blanks = 0;
   return pages.map((record) => {
-    if (record.sheetId) return record;
-    if (record.blank) return { ...record, sheetId: `legacy:blank:${blanks++}` };
-    const copy = sources.get(record.src) || 0;
-    sources.set(record.src, copy + 1);
-    return copy ? { ...record, sheetId: `legacy:copy:${record.src}:${copy}` } : record;
+    if (!record || record.sheetId) return record;
+    let occurrence = record.blank ? blanks : (sources.get(record.src) || 0);
+    let id = legacySheetId(record, occurrence);
+    while (used.has(id)) {
+      occurrence += 1;
+      id = legacySheetId(record, occurrence);
+    }
+    if (record.blank) blanks = occurrence + 1;
+    else sources.set(record.src, occurrence + 1);
+    return id ? { ...record, sheetId: id } : record;
   });
 }
 
@@ -111,16 +122,32 @@ const sameSlot = (a, b) => Boolean(a && b)
 const sameRecord = (a, b) => sameSlot(a, b) && normRotation(a.rot || 0) === normRotation(b.rot || 0);
 const sameList = (a, b) => a.length === b.length && a.every((record, index) => sameRecord(record, b[index]));
 const sheetIdentity = (record) => record.sheetId ? `id:${record.sheetId}`
-  : record.blank ? null : `s:${record.src}`;
+  : record.blank ? `b:${JSON.stringify(record.blank)}` : `s:${record.src}`;
 
 function appendDistinctSheets(parent, kept, appended) {
   const known = new Set(kept.map(sheetIdentity));
   const oldSources = new Set(parent.map(sheetIdentity));
+  // Untagged blanks can be identical. Match only occurrences newly added
+  // by both edits, leaving any blanks inherited from the parent alone.
+  const addedBlanks = new Map();
+  for (const pages of [parent, kept]) {
+    const change = pages === parent ? -1 : 1;
+    for (const record of pages) {
+      if (!record.blank || record.sheetId) continue;
+      const id = sheetIdentity(record);
+      addedBlanks.set(id, (addedBlanks.get(id) || 0) + change);
+    }
+  }
   return [...kept, ...appended.filter((record) => {
     const id = sheetIdentity(record);
-    // Old clients did not give copies ids. An untagged source from the
-    // parent could be a copy, but an absent source is a recovered original.
-    return !known.has(id) || (!record.sheetId && (record.blank || oldSources.has(id)));
+    if (!record.sheetId && record.blank) {
+      const overlap = addedBlanks.get(id) || 0;
+      if (overlap <= 0) return true;
+      addedBlanks.set(id, overlap - 1);
+      return false;
+    }
+    // An untagged source from the parent could be an extra copy.
+    return !known.has(id) || (!record.sheetId && oldSources.has(id));
   })];
 }
 // Only pages added at the end; the pages before them untouched.

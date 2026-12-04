@@ -630,13 +630,12 @@ export function usePageOperations({
   }, [runMutation]);
 
   // #2044: put back a page another device deleted under a mark this window
-  // had drawn and it had not seen (utils/pageRecordsMarkSheets.js). A page
-  // change, so the other pages' marks shift with it; it holds no marks of
-  // its own until the noted ones move onto it.
+  // had drawn and it had not seen (utils/pageRecordsMarkSheets.js). Append
+  // it without shifting any page data, then move the noted marks onto it.
   const restoreSheets = useCallback((restores, finishState) => {
     if (!restores.length || !recordsMode?.()) return false;
     const operations = restores.map(({ record, afterPage }) => (
-      { type: 'restore', afterPage, entry: record, from: {}, fromPage: 1 }
+      { type: 'restore', afterPage, entry: record, appendOnly: true }
     ));
     // No promise between steps: every slot belongs to the same page list.
     return executeMutation(batchOperation(operations), 'restoring', null, finishState);

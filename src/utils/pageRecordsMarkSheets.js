@@ -1,4 +1,5 @@
 import { remapPageFields } from './pageAnnotationReindex.js';
+import { identifyPageRecords, legacySheetId } from './pageRecords.js';
 
 // Marks stay with their sheet when another device changes the pages
 // (#2044, the open half of #1995; Nightly 'page-records').
@@ -73,6 +74,22 @@ function markPages(byPage) {
   return where;
 }
 
+// Notes from older lists use an occurrence number. Resolve it to the
+// same stable id that the page list gets when it is loaded.
+function resolveSheetNote(note) {
+  const record = cleanRecord(note.record);
+  if (!record.blank && (!Number.isInteger(record.src) || record.src < 1)) return null;
+  if (record.sheetId) return note.key === `id:${record.sheetId}` ? { key: note.key, record } : null;
+  const prefix = record.blank ? 'b:' : `s:${record.src}:`;
+  if (typeof note.key !== 'string' || !note.key.startsWith(prefix)) return null;
+  const occurrence = note.key.slice(prefix.length);
+  if (!/^(0|[1-9]\d*)$/.test(occurrence)) return null;
+  const index = Number(occurrence);
+  if (!Number.isSafeInteger(index)) return null;
+  const sheetId = legacySheetId(record, index);
+  return sheetId ? { key: `id:${sheetId}`, record: { ...record, sheetId } } : { key: note.key, record };
+}
+
 /**
  * Restore missing sheets in one page operation, then plan again from the
  * remapped marks. A temporarily missing mark may still arrive from sync.
@@ -82,31 +99,27 @@ export function planSheetFixes({ pages, byPage, notes }) {
   const kept = Object.fromEntries(Object.entries(notes || {}).filter(([, note]) => note?.key));
   const list = Array.isArray(pages) ? pages : [];
   const restores = [];
-  const keys = sheetKeys(list);
-  const present = new Set(keys);
-  const missing = new Map();
-  for (const [id, note] of Object.entries(kept)) {
-    if (where.has(id) && !present.has(note.key) && !missing.has(note.key)) {
-      missing.set(note.key, note);
-    }
-  }
-  for (const note of missing.values()) {
-    const record = cleanRecord(note.record);
-    // Legacy ordinal-only blanks and copies have no stable identity.
-    if ((!record.blank && !Number.isInteger(record.src)) || sheetKeys([record])[0] !== note.key) continue;
-    restores.push({ afterPage: list.length + restores.length, record });
-  }
-  if (restores.length) {
-    return { restores, pages: [...list, ...restores.map(({ record }) => record)], moves: {}, notes: kept };
-  }
-  const moves = {};
+  const keys = sheetKeys(identifyPageRecords(list));
   const targetPages = new Map(keys.map((key, index) => [key, index + 1]));
+  const missing = new Set();
+  const moves = {};
   for (const [id, note] of Object.entries(kept)) {
     const locations = where.get(id);
     if (!locations) continue;
-    const target = targetPages.get(note.key);
-    if (!target || (locations.length === 1 && locations[0] === target)) continue;
-    moves[id] = { from: locations.includes(target) ? target : locations[0], to: target };
+    const sheet = resolveSheetNote(note);
+    if (!sheet) continue;
+    const target = targetPages.get(sheet.key);
+    if (!target) {
+      if (!missing.has(sheet.key)) {
+        missing.add(sheet.key);
+        restores.push({ afterPage: list.length + restores.length, record: sheet.record });
+      }
+    } else if (locations.length > 1 || locations[0] !== target) {
+      moves[id] = { from: locations.includes(target) ? target : locations[0], to: target };
+    }
+  }
+  if (restores.length) {
+    return { restores, pages: [...list, ...restores.map(({ record }) => record)], moves: {}, notes: kept };
   }
   return { restores, pages, moves, notes: kept };
 }
@@ -147,6 +160,31 @@ export function applySheetMoveSaves(byPage, moves) {
   const next = { ...byPage };
   for (const { page, objects } of fixes) next[page] = { ...byPage[page], objects };
   return next;
+}
+
+// A put-back keeps page metadata in place. Any flat entry for a noted mark
+// follows that mark by id, without moving other entries that share its page.
+export function applySheetMovesToPageState(state, moves) {
+  const annotationsByPage = applySheetMoveSaves(state.annotationsByPage, moves);
+  if (annotationsByPage === state.annotationsByPage) return state;
+  const moveEntries = (entries) => {
+    let next = entries;
+    for (const [id, entry] of Object.entries(entries || {})) {
+      const markId = entry?.annotationId;
+      const move = Object.hasOwn(moves, id) ? moves[id]
+        : markId != null && Object.hasOwn(moves, markId) ? moves[markId] : null;
+      if (!move) continue;
+      if (next === entries) next = { ...entries };
+      next[id] = remapPageFields(entry, () => move.to);
+    }
+    return next;
+  };
+  return {
+    ...state,
+    annotationsByPage,
+    annotations: moveEntries(state.annotations),
+    surveyMarkers: moveEntries(state.surveyMarkers),
+  };
 }
 
 const storageOf = (storage) => {

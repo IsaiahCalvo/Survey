@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  applySheetMoveSaves, planSheetFixes, readSheetNotes, sheetKeys, sheetMoveSaves, sheetNote, writeSheetNotes,
+  applySheetMoveSaves, applySheetMovesToPageState, planSheetFixes, readSheetNotes, sheetKeys, sheetMoveSaves, sheetNote, writeSheetNotes,
 } from '../src/utils/pageRecordsMarkSheets.js';
 
 import {
@@ -108,6 +108,9 @@ test('notes are kept per document on this device', () => {
 
 test('PDFViewer repairs after render and avoids replacing sheet notes during repair', () => {
   const src = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
+  const hook = readFileSync(new URL('../src/hooks/usePageOperations.js', import.meta.url), 'utf8');
+  assert.match(hook, /type: 'restore', afterPage, entry: record, appendOnly: true/);
+  assert.match(src, /applySheetMovesToPageState\(next, fix\.moves\)/);
   assert.match(src, /if \(noteSheets && made\.length\) noteSheets\(pageNumber, made\);/);
   assert.match(src, /if \(merged\) writePageRecords\(\);[\s\S]{0,350}keepSheetsRequestRef\.current =/);
   assert.match(src, /if \(keepSheetsRequestRef\.current !== request\) return;/);
@@ -190,7 +193,7 @@ test('two deleted sheets are recovered in one batch after a reorder and insert, 
   const operation = {
     type: 'batch',
     operations: plan.restores.map(({ record, afterPage }) => ({
-      type: 'restore', entry: record, afterPage, from: {}, fromPage: 1,
+      type: 'restore', entry: record, afterPage, appendOnly: true,
     })),
   };
   const state = transformPageState({ annotationsByPage: byPage }, operation);
@@ -235,4 +238,92 @@ test('merging an append and an equally long replacement never adds the same reco
     assert.deepEqual(mergeConcurrentPageRecords({ parent, mine: replace, theirs: append }), { pages: replace });
     assert.deepEqual(mergeConcurrentPageRecords({ parent, mine: append, theirs: replace }), { same: true });
   }
+});
+
+test('a put-back append keeps unrelated page metadata and moves only the noted annotation', () => {
+  const [one, two, three] = base(3);
+  const pages = [one, three];
+  const notes = { recovered: sheetNote([one, two, three], 2) };
+  const mark = { ...box('recovered'), pageNumber: 2 };
+  const state = {
+    annotationsByPage: { 2: { objects: [mark] }, 4: { objects: [box('unrelated')] } },
+    annotations: { recovered: mark, unrelated: { pageNumber: 4 } },
+    surveyMarkers: { linked: { annotationId: 'recovered', pageNumber: 2 }, unrelated: { pageNumber: 4 } },
+    pageNames: { 2: 'Sheet three', 4: 'Pending name' },
+    bookmarks: [{ pageIds: [2, 4], children: [{ targetPage: 4 }] }],
+  };
+  const plan = planSheetFixes({ pages, byPage: state.annotationsByPage, notes });
+  const [restore] = plan.restores;
+  const operation = { type: 'restore', appendOnly: true, afterPage: restore.afterPage, entry: restore.record };
+  const view = pageViewFromRecords({ numPages: 3 }, pages);
+  assert.deepEqual(pageViewRecords(applyPageViewOperation(view, operation)), plan.pages);
+  const appended = transformPageState(state, operation);
+  assert.equal(appended, state);
+  assert.throws(() => applyPageViewOperation(view, { ...operation, afterPage: 1 }), /must be appended/);
+
+  const moves = planSheetFixes({ pages: plan.pages, byPage: appended.annotationsByPage, notes }).moves;
+  const moved = applySheetMovesToPageState(appended, moves);
+  assert.deepEqual(moved.annotationsByPage[2].objects, []);
+  assert.deepEqual(moved.annotationsByPage[3].objects, [{ ...mark, pageNumber: 3 }]);
+  assert.equal(moved.annotations.recovered.pageNumber, 3);
+  assert.equal(moved.annotations.unrelated, state.annotations.unrelated);
+  assert.equal(moved.annotationsByPage[4], state.annotationsByPage[4]);
+  assert.equal(moved.surveyMarkers.linked.pageNumber, 3);
+  assert.equal(moved.surveyMarkers.unrelated, state.surveyMarkers.unrelated);
+  assert.equal(moved.pageNames, state.pageNames);
+  assert.equal(moved.bookmarks, state.bookmarks);
+});
+
+test('merging untagged blanks deduplicates overlap and keeps additional blank occurrences', () => {
+  const [one, two, three] = base(3);
+  const blank = { src: null, rot: 0, blank: { width: 300, height: 250 } };
+  const differentBlank = { ...blank, blank: { ...blank.blank, paper: 'engineering' } };
+  const parent = [one, two, three];
+  const replace = [one, three, blank];
+  const append = [...parent, blank];
+  assert.deepEqual(mergeConcurrentPageRecords({ parent, mine: replace, theirs: append }), { pages: replace });
+  assert.deepEqual(mergeConcurrentPageRecords({ parent, mine: append, theirs: replace }), { same: true });
+  assert.deepEqual(mergeConcurrentPageRecords({ parent, mine: replace, theirs: [...append, blank, differentBlank] }), {
+    pages: [...replace, blank, differentBlank],
+  });
+  const withBlank = [one, blank, three];
+  const withTurn = [one, blank, { ...three, rot: 90 }];
+  assert.deepEqual(mergeConcurrentPageRecords({ parent: withBlank, mine: withTurn, theirs: [...withBlank, blank] }), {
+    pages: [...withTurn, blank],
+  });
+});
+
+test('second untagged copy and blank notes follow the full list, including after IDs are assigned', () => {
+  const [one, two] = base(2);
+  const firstBlank = { src: null, rot: 0, blank: { width: 300, height: 250 } };
+  const secondBlank = { ...firstBlank, blank: { width: 250, height: 300 } };
+  const before = [one, firstBlank, one, secondBlank, two];
+  const notes = { copy: sheetNote(before, 3), blank: sheetNote(before, 4) };
+  assert.deepEqual([notes.copy.key, notes.blank.key], ['s:1:1', 'b:1']);
+  const byPage = { 3: { objects: [box('copy')] }, 4: { objects: [box('blank')] } };
+  const reordered = [two, one, firstBlank, one, secondBlank];
+  for (const pages of [reordered, identifyPageRecords(reordered)]) {
+    const plan = planSheetFixes({ pages, byPage, notes });
+    assert.deepEqual(plan.restores, []);
+    assert.deepEqual(plan.moves, { copy: { from: 3, to: 4 }, blank: { from: 4, to: 5 } });
+  }
+
+  const remaining = [one, firstBlank, two];
+  const plan = planSheetFixes({ pages: remaining, byPage, notes });
+  assert.deepEqual(plan.restores.map(({ afterPage, record }) => [afterPage, record.src, record.blank]), [
+    [3, 1, null], [4, null, secondBlank.blank],
+  ]);
+  for (const pages of [plan.pages, identifyPageRecords(plan.pages)]) {
+    const fixed = planSheetFixes({ pages, byPage, notes });
+    assert.deepEqual(fixed.restores, []);
+    assert.deepEqual(fixed.moves, { copy: { from: 3, to: 4 }, blank: { from: 4, to: 5 } });
+  }
+});
+
+test('assigning IDs to a mixed legacy list keeps a recovered blank distinct from the untagged blank', () => {
+  const blank = { src: null, rot: 0, blank: { width: 300, height: 250 } };
+  const recovered = identifyPageRecords([blank])[0];
+  assert.deepEqual(sheetKeys(identifyPageRecords([blank, recovered])), [
+    'id:legacy:blank:1', 'id:legacy:blank:0',
+  ]);
 });
