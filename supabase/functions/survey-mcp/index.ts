@@ -192,11 +192,22 @@ const mediaCount = (notes: unknown) => {
 
 async function surveyItems(db: SupabaseClient, documentId: string) {
   if (!UUID.test(documentId)) throw new ToolError('document_id must be a document id from list_documents.');
-  const { data, error } = await db.from('document_annotations')
-    .select('annotation_id, name, category_id, entity_id, entity_name, checklist_responses, notes, page_number, annotation_data')
-    .eq('document_id', documentId).eq('annotation_type', 'survey-marker').limit(5000);
-  if (error) throw new ToolError('Could not read that document. Check the id and that you can see it.');
-  return data || [];
+  const rows = [];
+  const cap = 5000;
+  let total = 0;
+  while (rows.length < cap) {
+    const { data, count, error } = await db.from('document_annotations')
+      .select('annotation_id, name, category_id, entity_id, entity_name, checklist_responses, notes, page_number, annotation_data',
+        rows.length === 0 ? { count: 'exact' } : undefined)
+      .eq('document_id', documentId).eq('annotation_type', 'survey-marker')
+      .order('annotation_id').range(rows.length, rows.length + 499);
+    if (error) throw new ToolError('Could not read that document. Check the id and that you can see it.');
+    total = count ?? total;
+    if (!data?.length) break;
+    rows.push(...data);
+    if (rows.length >= total) break;
+  }
+  return Object.assign(rows, { total, truncated: total > rows.length });
 }
 
 const READ_TOOLS = [
@@ -247,10 +258,10 @@ const READ_TOOLS = [
   {
     name: 'find_survey_items',
     title: 'Find survey items',
-    description: 'Find items in one document by name, forgiving of spelling ("door one seventeen" finds D-117). Up to 5 matches.',
+    description: 'Find items in one document by name, forgiving of spelling ("door one seventeen" finds D-117). Returns 5 matches by default, with limit and offset for more.',
     inputSchema: {
       type: 'object',
-      properties: { document_id: { type: 'string' }, query: { type: 'string' } },
+      properties: { document_id: { type: 'string' }, query: { type: 'string' }, limit: { type: 'integer' }, offset: { type: 'integer' } },
       required: ['document_id', 'query'],
     },
     annotations: { readOnlyHint: true },
@@ -359,7 +370,7 @@ const WRITE_TOOLS = [
       properties: {
         document_id: { type: 'string' },
         item_id: { type: 'string', description: 'The item id from list_survey_items or find_survey_items.' },
-        entity_id: { description: 'An entity id from get_survey_context, or null to clear the entity.' },
+        entity_id: { type: ['string', 'null'], description: 'An entity id from get_survey_context, or null to clear the entity.' },
       },
       required: ['document_id', 'item_id'],
     },
@@ -581,7 +592,10 @@ const workspaceTools = new Map(WORKSPACE_AGENT_TOOLS.map((tool) => [tool.name, t
 const workspaceWrites = WORKSPACE_AGENT_TOOLS.filter((tool) => !tool.annotations.readOnlyHint);
 
 async function requireWorkspaceWrite(db: SupabaseClient, actor: Actor) {
-  if (actor.clientId) return requireWrite(db);
+  const { data: access, error: accessError } = await db.rpc('my_agent_access', {}, { get: true });
+  if (accessError || access !== (actor.clientId ? 'write' : 'person')) {
+    throw new WorkspaceToolError('This session does not have workspace write access.');
+  }
   // WebMCP uses the signed-in person's browser JWT. Connector permissions
   // apply to tokens issued to an agent. The person's session still uses RLS.
   const { data, error } = await db.rpc('get_my_feature_flags', {}, { get: true });
@@ -614,7 +628,9 @@ async function callWorkspaceTool(db: SupabaseClient, name: string, args: Record<
     case 'get_template': return publicTemplate(await getWorkspaceTemplate(db, template_id));
     case 'create_template': return createWorkspaceTemplate(db, actor.userId, args);
     case 'update_template': return updateWorkspaceTemplate(db, actor.userId, args as { template_id: string; expected_updated_at: string });
-    case 'delete_template': return archiveWorkspaceTemplate(db, template_id);
+    case 'delete_template':
+      if (args.confirm !== true) throw new WorkspaceToolError('Confirm before archiving the template.');
+      return archiveWorkspaceTemplate(db, template_id);
     case 'create_project': return createWorkspaceProject(db, actor.userId, label);
   }
   const files = await import('../_shared/workspaceAgentFiles.js');
@@ -622,8 +638,6 @@ async function callWorkspaceTool(db: SupabaseClient, name: string, args: Record<
   if (name === 'import_excel') return files.importWorkspaceExcel(db, actor.userId, args);
   const { docToByPage, getMetaValue, setMetaValue } = await import('../_shared/services/annotationDocStore.js');
   if (name === 'import_kvjob') {
-    const { data, error } = await db.rpc('get_my_feature_flags', {}, { get: true });
-    if (error || data?.suite !== true) throw new WorkspaceToolError('Job handoffs require Survey’s suite beta.');
     return files.importWorkspaceJob(db, actor.userId, args, async (documentId: string) => {
       const doc = await loadAnnotationDoc(db, documentId);
       let before: Uint8Array | null = Y.encodeStateVector(doc);
@@ -640,8 +654,6 @@ async function callWorkspaceTool(db: SupabaseClient, name: string, args: Record<
       };
     });
   }
-  const { data, error } = await db.rpc('get_my_feature_flags', {}, { get: true });
-  if (error || data?.suite !== true) throw new WorkspaceToolError('Job handoffs require Survey’s suite beta.');
   return files.exportWorkspaceJob(db, args, async (documentId: string) => {
     const doc = await loadAnnotationDoc(db, documentId);
     try { return { markers: docToSurveyMarkers(doc), byPage: docToByPage(doc) }; }
@@ -653,25 +665,25 @@ async function callTool(db: SupabaseClient, name: string, args: Record<string, u
   if (actor && workspaceTools.has(name)) return text(await callWorkspaceTool(db, name, args, actor));
   if (name === 'list_projects') {
     const { limit, offset } = pageArgs(args, 100, 200);
-    const { data, error } = await db.from('projects').select('id, name, updated_at')
-      .eq('archived', false).is('user_archived_at', null).order('updated_at', { ascending: false })
+    const { data, count, error } = await db.from('projects').select('id, name, updated_at', { count: 'exact' })
+      .eq('archived', false).is('user_archived_at', null).order('updated_at', { ascending: false }).order('id')
       .range(offset, offset + limit - 1);
     if (error) throw new ToolError('Could not list projects.');
     const rows = data || [];
-    return text({ count: rows.length, offset, next_offset: rows.length === limit ? offset + limit : null, items: rows });
+    return text({ count: rows.length, total: count, offset, next_offset: offset + rows.length < (count ?? 0) ? offset + rows.length : null, items: rows });
   }
   if (name === 'list_documents') {
     const { limit, offset } = pageArgs(args, 100, 200);
-    let q = db.from('documents').select('id, name, project_id, page_count, updated_at')
+    let q = db.from('documents').select('id, name, project_id, page_count, updated_at', { count: 'exact' })
       .eq('archived', false).is('user_archived_at', null).is('superseded_by', null);
     if (args.project_id) {
       if (!UUID.test(String(args.project_id))) throw new ToolError('project_id must be a project id from list_projects.');
       q = q.eq('project_id', String(args.project_id));
     }
-    const { data, error } = await q.order('updated_at', { ascending: false }).range(offset, offset + limit - 1);
+    const { data, count, error } = await q.order('updated_at', { ascending: false }).order('id').range(offset, offset + limit - 1);
     if (error) throw new ToolError('Could not list documents.');
     const rows = data || [];
-    return text({ count: rows.length, offset, next_offset: rows.length === limit ? offset + limit : null, items: rows });
+    return text({ count: rows.length, total: count, offset, next_offset: offset + rows.length < (count ?? 0) ? offset + rows.length : null, items: rows });
   }
   const documentId = String(args.document_id || '');
   if (name === 'list_survey_items' || name === 'find_survey_items') {
@@ -700,9 +712,12 @@ async function callTool(db: SupabaseClient, name: string, args: Record<string, u
       items = items
         .map((i) => ({ ...i, score: Math.round(scoreItemName(query, i.name, i.category || '') * 100) / 100 }))
         .filter((i) => i.score >= 0.5)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 5);
-      return text({ document_id: documentId, count: items.length, items });
+        .sort((a, b) => b.score - a.score);
+      const { limit, offset } = pageArgs(args, 5, 500);
+      const page = items.slice(offset, offset + limit);
+      return text({ document_id: documentId, count: page.length, total: items.length, offset,
+        next_offset: offset + page.length < items.length ? offset + page.length : null,
+        truncated: rows.truncated, item_cap: 5000, items: page });
     }
     items.sort((a, b) => String(a.category).localeCompare(String(b.category)) || a.name.localeCompare(b.name, undefined, { numeric: true }));
     // Page the full matched set so a big document doesn't return thousands of
@@ -712,6 +727,9 @@ async function callTool(db: SupabaseClient, name: string, args: Record<string, u
     return text({
       document_id: documentId,
       count: items.length,
+      total: want ? items.length : rows.total,
+      truncated: rows.truncated,
+      item_cap: 5000,
       returned: page.length,
       offset,
       next_offset: offset + page.length < items.length ? offset + page.length : null,
@@ -921,6 +939,14 @@ async function callTool(db: SupabaseClient, name: string, args: Record<string, u
     if (!bounds || Object.values(bounds).some((n) => Number.isNaN(n)) || bounds.width <= 0 || bounds.height <= 0) {
       throw new ToolError('bounds needs numeric x, y, width and height (width and height > 0), in PDF points.');
     }
+    const { data: drawing, error: drawingError } = await db.from('documents')
+      .select('page_count, agent_page_sizes').eq('id', documentId).single();
+    if (drawingError || !drawing) throw new ToolError('Could not read the drawing.');
+    if (drawing.page_count > 0 && page > drawing.page_count) throw new ToolError('That page is not in the drawing.');
+    const size = drawing.agent_page_sizes?.[page - 1];
+    if (bounds.x < 0 || bounds.y < 0 || (size && (bounds.x + bounds.width > size.width || bounds.y + bounds.height > size.height))) {
+      throw new ToolError('The box must fit inside the page.');
+    }
     // The in-app create_item takes a plan-search match so the model can't invent
     // coordinates; the connector has no plan-search session, so it takes an
     // explicit page + box, validated here. The category and any entity must be
@@ -1033,7 +1059,7 @@ async function handle(db: SupabaseClient, raw: Record<string, unknown>, actor?: 
         if ((flags as Record<string, boolean> | null)?.[CONNECTOR_WRITES_FLAG] === true) {
           tools = [...READ_TOOLS, ...WRITE_TOOLS];
           tools.push(...workspaceWrites);
-        } else if (actor && access === 'person') {
+        } else if (actor) {
           tools = [...READ_TOOLS, ...workspaceWrites];
         }
       }

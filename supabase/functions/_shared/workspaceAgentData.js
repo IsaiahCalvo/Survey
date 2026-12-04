@@ -94,7 +94,7 @@ export function pdfFilename(name) {
   return trimmed;
 }
 
-export async function storeWorkspacePdf(db, userId, projectId, filename, bytes, pageCount) {
+export async function storeWorkspacePdf(db, userId, projectId, filename, bytes, pageCount, pages) {
   const id = crypto.randomUUID();
   let stored;
   try {
@@ -104,6 +104,7 @@ export async function storeWorkspacePdf(db, userId, projectId, filename, bytes, 
         id, name: pdfFilename(filename), project_id: projectId,
         file_path: ownDocumentObjectPath(userId, id),
         file_size: bytes.byteLength, page_count: pageCount,
+        ...(pages ? { agent_page_sizes: pages } : {}),
         content_sha256: await computeContentSha256(bytes),
       },
     });
@@ -118,6 +119,11 @@ export async function storeWorkspacePdf(db, userId, projectId, filename, bytes, 
   const { error } = await db.storage.from('documents').upload(row.file_path, bytes, { upsert: false, contentType: 'application/pdf' });
   if (error && !['Duplicate', 'ResourceAlreadyExists'].includes(error.error) && String(error.statusCode) !== '409') {
     throw new WorkspaceToolError(`Could not store PDF bytes (document ${row.id}). Retry with the same file to finish the upload.`);
+  }
+  if (reused && pages) {
+    const { error: sizeError } = await db.from('documents').update({ agent_page_sizes: pages })
+      .eq('id', row.id).eq('user_id', userId).is('agent_page_sizes', null);
+    if (sizeError) throw new WorkspaceToolError('Could not save the page sizes. Retry with the same PDF.');
   }
   return { id: row.id, name: row.name, project_id: projectId, page_count: row.page_count, reused };
 }

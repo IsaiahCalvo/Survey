@@ -137,9 +137,10 @@
       open.hidden = true;
       $('#buy-how').textContent = 'You’ll pay on a secure Stripe checkout page. Cancel before the trial ends and you won’t be charged.';
     };
-    const fail = () => {
+    const fail = (message = 'Could not open checkout. Try again.') => {
       go.disabled = false;
       go.textContent = 'Continue to checkout';
+      err.textContent = message;
       err.hidden = false;
     };
     buy.addEventListener('submit', async (e) => {
@@ -158,10 +159,10 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
         });
-        const data = res.ok ? await res.json() : null;
+        const data = await res.json();
         const url = data && typeof data.url === 'string' ? data.url : '';
         if (url.startsWith('https://checkout.stripe.com/')) location.assign(url);
-        else fail();
+        else fail(typeof data?.error === 'string' ? data.error : undefined);
       } catch {
         fail();
       }

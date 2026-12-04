@@ -581,8 +581,8 @@ function buy() {
       <fieldset style="border:0;padding:0;margin:0"><legend class="eyebrow">Product</legend><div class="choice">${choice}</div></fieldset>
       <div style="margin-top:36px"><p class="eyebrow" style="display:flex">Billing</p>${cycleToggle()}</div>
       <div class="email-field" style="margin-top:36px">
-        <label class="eyebrow" for="buy-email" style="display:flex">Email (optional)</label>
-        <input type="email" id="buy-email" name="email" autocomplete="email" inputmode="email" placeholder="you@company.com" />
+        <label class="eyebrow" for="buy-email" style="display:flex">Billing email</label>
+        <input type="email" id="buy-email" name="email" autocomplete="email" inputmode="email" placeholder="you@company.com" required />
         <p class="note">Use the email you sign in to the apps with, so your plan turns on there.</p>
       </div>
     </div>

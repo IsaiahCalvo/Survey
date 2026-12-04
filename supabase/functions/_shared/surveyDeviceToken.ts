@@ -28,7 +28,6 @@ export async function exchangeSurveyDeviceToken(admin: SupabaseClient, token: st
   })}`;
   const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const signature = new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(payload)));
-  // The internal JWT never leaves the edge. It can only run read-only queries
-  // as this user and the backing grant must still be live on each query.
+  // The internal JWT stays on the edge. RLS checks the live grant on each request.
   return { jwt: `${payload}.${base64url(signature)}`, userId: link.user_id as string, clientId };
 }

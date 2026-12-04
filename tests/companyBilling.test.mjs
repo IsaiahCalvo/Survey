@@ -27,7 +27,7 @@ test("Stripe's status maps onto the company's billing status", () => {
   assert.equal(companyBillingStatus('active'), 'active');
   assert.equal(companyBillingStatus('trialing'), 'trialing');
   assert.equal(companyBillingStatus('past_due'), 'past_due');
-  assert.equal(companyBillingStatus('unpaid'), 'past_due');
+  assert.equal(companyBillingStatus('unpaid'), 'canceled');
   assert.equal(companyBillingStatus('canceled'), 'canceled');
   assert.equal(companyBillingStatus('incomplete_expired'), 'canceled');
   assert.equal(companyBillingStatus('incomplete'), 'none');
@@ -39,7 +39,7 @@ test('the listener routes company events before the personal plan code and check
   assert.match(WEBHOOK, /getTierFromPriceId\(item\.price\?\.id \|\| ''\) !== 'enterprise'/);
   assert.ok(WEBHOOK.includes("failWrite('updating company billing'"));
   // A late event from an older plan cannot end the one bought since.
-  assert.match(WEBHOOK, /current\.stripe_subscription_id !== subscription\.id/);
+  assert.match(WEBHOOK, /acceptsCompanySubscription\(current, subscription\.id\)/);
 });
 
 test('checkout sells seats only to a company owner, never fewer than are taken', () => {

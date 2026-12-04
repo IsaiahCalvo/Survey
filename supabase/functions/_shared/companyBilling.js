@@ -12,7 +12,12 @@ export function companyIdOf(event) {
 // Stripe's subscription status as the company's billing_status.
 export function companyBillingStatus(status) {
   if (status === 'active' || status === 'trialing') return status;
-  if (status === 'past_due' || status === 'unpaid') return 'past_due';
-  if (status === 'canceled' || status === 'incomplete_expired') return 'canceled';
+  if (status === 'past_due') return 'past_due';
+  if (['canceled', 'incomplete_expired', 'unpaid', 'paused'].includes(status)) return 'canceled';
   return 'none';
+}
+
+export function acceptsCompanySubscription(current, subscriptionId) {
+  return !current.stripe_subscription_id || current.stripe_subscription_id === subscriptionId
+    || current.billing_status === 'canceled';
 }

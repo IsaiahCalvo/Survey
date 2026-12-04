@@ -26,8 +26,8 @@ describe('subscriptionDbStatus', () => {
   });
 
   it('maps the Stripe statuses our enum lacks onto ones it has', () => {
-    assert.equal(subscriptionDbStatus('unpaid'), 'past_due');
-    assert.equal(subscriptionDbStatus('paused'), 'past_due');
+    assert.equal(subscriptionDbStatus('unpaid'), 'canceled');
+    assert.equal(subscriptionDbStatus('paused'), 'canceled');
     assert.equal(subscriptionDbStatus('incomplete_expired'), 'canceled');
   });
 

@@ -431,13 +431,31 @@ function manifestFileGroups(manifest) {
   });
 }
 
+// Decode each source PDF once. A missing or unreadable source still has the
+// manifest dimensions as a fallback for older packages.
+const returnPageSize = Symbol('returnPageSize');
+
+export async function withReturnPageSizes(manifest, readPages) {
+  const sizes = new Map();
+  for (const group of manifestFileGroups(manifest)) {
+    const pages = await readPages(group.file);
+    group.pages.forEach((page, index) => sizes.set(page.pageId, pages?.[index]));
+  }
+  return { ...manifest, pages: list(manifest.pages).map((page) => {
+    const size = sizes.get(page.pageId);
+    if (!size) return page;
+    return { ...page, [returnPageSize]: size };
+  }) };
+}
+
 function fallbackPageSize(page, doc, pageNumber) {
   const fromDoc = doc?.pageSizes?.[pageNumber];
   if (fromDoc && Number(fromDoc.width) > 0 && Number(fromDoc.height) > 0) return fromDoc;
+  if (page?.[returnPageSize]) return page[returnPageSize];
   const width = Number(page?.widthPt);
   const height = Number(page?.heightPt);
   return Number.isFinite(width) && width > 0 && Number.isFinite(height) && height > 0
-    ? { width, height, rotation: 0 }
+    ? { width, height, rotation: normalizeRotation(page?.rotation) }
     : null;
 }
 

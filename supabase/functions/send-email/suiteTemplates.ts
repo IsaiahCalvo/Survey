@@ -25,7 +25,7 @@ import {
 export const WALKTHRU_BRAND = {
   name: 'Walkthru',
   logoUrl: null,
-  link: { href: 'https://walkthru.tools', label: 'walkthru.tools' },
+  link: { href: 'https://walkthru.kalvoe.com', label: 'walkthru.kalvoe.com' },
 };
 
 export const PLOT_BRAND = {

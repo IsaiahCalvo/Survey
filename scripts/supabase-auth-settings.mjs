@@ -31,6 +31,10 @@ export const WATCHED = [
 export const WALKTHRU_REDIRECTS = [
   'walkthrough://**',
   'exp://**',
+  'https://walkthru.kalvoe.com/**',
+  'https://www.walkthru.kalvoe.com/**',
+  'https://plot.kalvoe.com/**',
+  'https://survey.kalvoe.com/**',
   'https://walkthru.tools/**',
   'https://www.walkthru.tools/**',
   'https://walkthrough-ashen.vercel.app/**',

@@ -248,6 +248,7 @@ export function sanitizeSubject(subject, fallback) {
 export const APP_ORIGIN = 'https://surveytool.app';
 const LINK_ORIGINS = new Set([
   APP_ORIGIN,
+  'https://survey.kalvoe.com',
   'https://surveytool-nightly.vercel.app',
   'http://localhost:5173',
 ]);
@@ -255,6 +256,7 @@ const LINK_ORIGINS = new Set([
 export const WALKTHRU_ORIGIN = 'https://walkthru.tools';
 const WALKTHRU_LINK_ORIGINS = new Set([
   WALKTHRU_ORIGIN,
+  'https://walkthru.kalvoe.com',
   'https://walkthu-nightly.vercel.app',
   'http://localhost:3000',
 ]);
@@ -306,6 +308,7 @@ export function pinLinkToApp(value, template = '') {
   } catch {
     return '#';
   }
+  if (template === 'plot-invite' && url.origin === 'https://plot.kalvoe.com') return url.href;
   if (origins.has(url.origin)) return url.href;
   const web = url.protocol === 'https:' || url.protocol === 'http:';
   const pathname = web ? url.pathname : '/';
