@@ -14,12 +14,17 @@ test('#1972: the server drops only Editor and Owner invites to Viewer on Free', 
   for (const rule of rules) assert.match(rule, /IN \('editor', 'owner'\)/);
 });
 
-test('#1972: the helper adds the Free note only for those same roles', () => {
+test('#1972: the helper and copy confirmation explain what Free recipients get', () => {
   const src = read('../src/home/ShareModal.jsx');
-  assert.match(src, /const FREE_DOWNGRADED_ROLES = new Set\(\['editor', 'owner'\]\);/);
-  assert.match(src, /const freeNote = FREE_DOWNGRADED_ROLES\.has\(role\.toLowerCase\(\)\)\s*\? ' Free recipients enter as viewer until they upgrade\.'\s*: '';/);
-  const note = (role) => (new Set(['editor', 'owner']).has(role.toLowerCase()) ? ' Free recipients enter as viewer until they upgrade.' : '');
-  assert.equal(note('Commenter'), '');
+  const roles = src.match(/const FREE_DOWNGRADED_ROLES = ([^;]+);/)[1];
+  const expression = src.match(/const freeNote = ([^;]+);/)[1];
+  const note = new Function('role', `const FREE_DOWNGRADED_ROLES = ${roles}; return ${expression};`);
+  assert.equal(note('Commenter'), ' Free recipients can comment too.');
   assert.equal(note('Viewer'), '');
-  assert.notEqual(note('Editor'), '');
+  for (const role of ['Editor', 'Owner']) {
+    assert.equal(note(role), ' Free recipients enter as viewer until they upgrade.');
+  }
+  assert.match(src, /const inviteLinkText = explicitLinkText \+ freeNote;/);
+  assert.match(src, /Link copied\. \$\{inviteLinkText\}/);
+  assert.match(src, />\{inviteLinkText\}<\/div>/);
 });

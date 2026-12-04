@@ -1,22 +1,35 @@
-// Survey #1601: after "+ New project" the new Project must be the open one,
-// so "From a job file" imports into it, not the project open before.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const src = readFileSync(new URL('../src/home/ProjectsFolderTree.jsx', import.meta.url), 'utf8');
+const read = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+const tree = read('home/ProjectsFolderTree.jsx');
 
-test('New project remembers the projects that were there before the host flow runs', () => {
-  const start = src.indexOf('const handleNewProject = useCallback');
-  const body = src.slice(start, src.indexOf('onCreateProject();', start));
-  assert.match(body, /pendingNewProjectRef\.current = \{ ids: new Set\(localProjects/);
+test('#1601: the create result reaches the project list and its import actions', () => {
+  const dashboard = read('Dashboard.jsx');
+  assert.match(dashboard, /const project = await persistProject\(trimmedProjectName, projectFiles\);\s*setCreatedProjectId\(project.id\)/);
+  for (const source of [dashboard, read('home/SurveyHub.jsx')]) {
+    assert.match(source, /createdProjectId=\{createdProjectId\}/);
+  }
+  assert.match(tree, /onAddFromJobFile\(open\)/);
+  assert.match(tree, /onAddFromWalkthru\(open\)/i);
 });
 
-test('the first project that was not there before is opened', () => {
-  const start = src.indexOf('const pendingNewProjectRef = useRef(null);');
-  assert.ok(start > 0);
-  const effect = src.slice(start, src.indexOf('const handleNewProject', start));
-  assert.match(effect, /!pending\.ids\.has\(p\.id\)/);
-  assert.match(effect, /setOpenId\(added\.id\)/);
-  assert.match(effect, /10 \* 60 \* 1000/);
+test('#1601: only the project returned by creation opens, even if another arrives first', () => {
+  const body = tree.match(/\/\/ Wait for the created project[^\n]+\n  useEffect\(\(\) => \{([\s\S]*?)\n  \},/)[1];
+  const openCreated = new Function('createdProjectId', 'localProjects', 'setSearch', 'setShowClosed',
+    'setOpenId', 'isPhoneLayout', 'setMobileDrillOpenId', 'onCreatedProjectOpened', body);
+  const calls = [];
+  const track = (name) => (value) => calls.push([name, value]);
+  const run = (id, projects) => openCreated(id, projects, track('search'), track('closed'),
+    track('desktop'), () => true, track('phone'), (update) => track('consume')(update(id)));
+
+  const projects = [{ id: 'old' }, { id: 'unrelated' }];
+  run(null, projects);
+  run('new', projects);
+  assert.deepEqual(calls, []);
+  run('new', [...projects, { id: 'new' }]);
+  assert.deepEqual(calls, [
+    ['search', ''], ['closed', false], ['desktop', 'new'], ['phone', 'new'], ['consume', null],
+  ]);
 });

@@ -1213,7 +1213,7 @@
 #chrome-right-host .survey-rail .survey-rail__foot > button:not(:disabled):active,
 #chrome-right-host .survey-rail .survey-rail__foot .survey-rail__foot-more:not(:disabled):active,
 #chrome-right-host .survey-rail .survey-rail__tabs button:not(:disabled):active,
-#chrome-right-host .survey-rail .survey-rail__list button:not(.survey-marker-entity-option):not(:disabled):active {
+#chrome-right-host .survey-rail .survey-rail__list button:not(.survey-marker-entity-option, .survey-tracking-chip):not(:disabled):active {
   background-color: transparent !important;
 }
 
@@ -1225,7 +1225,7 @@
   #chrome-right-host .survey-rail .survey-rail__foot.survey-rail__foot > button:not(:disabled):not([aria-disabled='true']):hover:not(:active),
   #chrome-right-host .survey-rail .survey-rail__foot.survey-rail__foot .survey-rail__foot-more:not(:disabled):not([aria-disabled='true']):hover:not(:active),
   #chrome-right-host .survey-rail .survey-rail__tabs.survey-rail__tabs button:not(:disabled):not([aria-disabled='true']):hover:not(:active),
-  #chrome-right-host .survey-rail .survey-rail__list button:not(.survey-marker-entity-option):not(:disabled):not([aria-disabled='true']):hover:not(:active) {
+  #chrome-right-host .survey-rail .survey-rail__list button:not(.survey-marker-entity-option, .survey-tracking-chip):not(:disabled):not([aria-disabled='true']):hover:not(:active) {
     background-color: transparent !important;
   }
 }

@@ -357,6 +357,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     setTimeout(() => onTemplatesChange?.(next), 0);
   }, [onTemplatesChange]);
 
+  const [createdProjectId, setCreatedProjectId] = useState(null);
   const [selectedProjectId, setSelectedProjectId] = useState(null);
 
   // Documents hook - must be called after selectedProjectId is declared
@@ -1720,6 +1721,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       console.error('Error refetching data:', err);
       // Don't throw here - the project was created successfully, just refresh failed
     }
+    return newProject;
   };
 
   // A second click or Enter can land before React re-renders with busy=true,
@@ -1758,7 +1760,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return;
     }
     try {
-      await persistProject(trimmedProjectName, projectFiles);
+      const project = await persistProject(trimmedProjectName, projectFiles);
+      setCreatedProjectId(project.id);
       setIsProjectModalOpen(false);
       setProjectName('');
       setProjectFiles([]);
@@ -3610,6 +3613,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         onDropFiles={handleDroppedFiles}
         uploadBusy={activeUploads > 0 || uploadInFlight}
         onCreateProject={handleCreateProjectClick}
+        createdProjectId={createdProjectId}
+        onCreatedProjectOpened={setCreatedProjectId}
         onRenameProject={hubRenameProject}
         onProjectsChanged={refetchProjects}
         onCreateTemplate={openTemplateModal}

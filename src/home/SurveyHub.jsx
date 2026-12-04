@@ -82,6 +82,8 @@ export default function SurveyHub({
   onDropFiles,
   uploadBusy = false,
   onCreateProject,
+  createdProjectId,
+  onCreatedProjectOpened,
   onRenameProject,
   onProjectsChanged,
   onCreateTemplate,
@@ -334,6 +336,8 @@ export default function SurveyHub({
             initialMobileOpen={initialMobileDetailOpen}
             onOpenDocument={(document) => onOpenDocument?.(document, 'projects')}
             onCreateProject={onCreateProject}
+            createdProjectId={createdProjectId}
+            onCreatedProjectOpened={onCreatedProjectOpened}
             onRenameProject={onRenameProject}
             onProjectsChanged={onProjectsChanged}
             onAddFromDrive={onAddFromDrive}
