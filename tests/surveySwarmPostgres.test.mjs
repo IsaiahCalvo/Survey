@@ -57,9 +57,9 @@ test('Walkthru quota, confirmed email transfer, and device write grants in Postg
         $$ select nullif(auth.jwt()->>'client_id', '') is not null $$;
       create function public.is_guest_session() returns boolean language sql as $$ select false $$;
       ${migration('20261203211621_survey_mcp_device_token_rls')}
-      ${migration('20261204010000_walkthru_r2_namespace')}
-      ${migration('20261204010000_walkthru_r2_namespace')}
-      ${migration('20261204010100_suite_subscription_transfer')}
+      ${migration('20261204010400_walkthru_r2_namespace')}
+      ${migration('20261204010400_walkthru_r2_namespace')}
+      ${migration('20261204010500_suite_subscription_transfer')}
       ${migration('20261204010200_survey_agent_workspace_consent')}
       create function public.r2_limits() returns bigint language sql as $$ select 5000000000::bigint $$;
     `);
