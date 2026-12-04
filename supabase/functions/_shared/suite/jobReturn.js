@@ -209,7 +209,19 @@ export function buildReturnManifest({ manifest, documents = [], libraryOf = () =
   const pageIds = new Set(list(manifest.pages).map((p) => clean(p?.pageId)).filter(Boolean));
   const importedKeys = new Set(documents.flatMap((doc) => importedJobMarkups(doc, manifest).map((entry) => entry.key)));
   const seen = new Set();
-  const annotations = [...list(manifest.annotations).filter((mark) => mark?.kind !== 'markup' || !importedKeys.has(jobMarkupKey(mark)))];
+  const annotations = [];
+  const inspectedMarkups = new Map();
+  for (const mark of list(manifest.annotations)) {
+    if (mark?.kind !== 'markup' || !importedKeys.has(jobMarkupKey(mark))) {
+      annotations.push(mark);
+      continue;
+    }
+    const id = clean(mark.id);
+    const pageId = clean(mark.pageId);
+    if (id && pageIds.has(pageId)) {
+      inspectedMarkups.set(JSON.stringify([pageId, id]), { pageId, id });
+    }
+  }
   for (const mark of annotations) {
     if (mark?.kind === 'markup' && clean(mark.id)) seen.add(jobMarkupKey(mark));
   }
@@ -230,6 +242,7 @@ export function buildReturnManifest({ manifest, documents = [], libraryOf = () =
       exportedAt: now,
       items: [...outItems, ...added],
       annotations: [...annotations, ...outMarkups],
+      inspectedMarkups: [...inspectedMarkups.values()],
     },
     counts,
   };

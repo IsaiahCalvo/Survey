@@ -439,11 +439,17 @@ test('Plot markup opens as native marks and returns edits, new marks and deletio
   const note = markup('field-mark-note', 'text', [origin], 'Check the ceiling');
   const pin = markup('field-mark-pin', 'text', [end], 'Pin');
   const callout = markup('field-mark-callout', 'callout', [origin, { x: 0.3, y: 0.5 }, end], 'Door');
+  const { text: _unusedText, ...uninspected } = { ...line, pageId: 'B03' };
   const source = {
     ...manifest,
-    pages: [manifest.pages[0], { ...manifest.pages[0], pageId: 'B02', pageIndex: 1 }],
+    inspectedMarkups: [{ pageId: 'B03', id: line.id }],
+    pages: [
+      manifest.pages[0],
+      { ...manifest.pages[0], pageId: 'B02', pageIndex: 1 },
+      { ...manifest.pages[0], pageId: 'B03', file: 'pages/B03.pdf' },
+    ],
     items: [],
-    annotations: [legacy, line, note, pin, callout],
+    annotations: [legacy, line, note, pin, callout, { ...line }, uninspected],
   };
   const zip = new JSZip();
   zip.file('package.json', JSON.stringify(source));
@@ -451,7 +457,7 @@ test('Plot markup opens as native marks and returns edits, new marks and deletio
   const opened = await openJobFile(await zip.generateAsync({ type: 'arraybuffer' }));
   const walk = jobToWalk(opened.manifest);
   assert.equal(walk.floors[0].nodes.length, 1);
-  assert.deepEqual(walk.floors[0].markups.map((m) => m.pageNumber), [2, 2, 2, 2]);
+  assert.deepEqual(walk.floors[0].markups.map((m) => m.pageNumber), [2, 2, 2, 2, 2]);
 
   const ydoc = new Y.Doc();
   const handle = {
@@ -466,7 +472,10 @@ test('Plot markup opens as native marks and returns edits, new marks and deletio
   const rotatedPage = { width: 500, height: 1000, rotation: 90 };
   const run = () => sendWalkToProject({
     walk, template, moduleId: 'm1', importMarkups: importJobMarkups,
-    download: async (path) => ({ data: await opened.zip.file(path).async('blob') }),
+    download: async (path) => {
+      const file = opened.zip.file(path);
+      return file ? { data: await file.async('blob') } : { error: { message: 'Missing PDF' } };
+    },
     addPdfToProject: async () => ({ id: 'doc' }),
     pageSizes: async () => (pageNumber) => pageNumber === 2 ? rotatedPage : PAGE,
     openDoc: async () => handle, newId: () => 'native-' + ++nextId,
@@ -494,11 +503,51 @@ test('Plot markup opens as native marks and returns edits, new marks and deletio
   const blob = await writeReturnJob(opened.zip, back);
   const { manifest: returned } = await openJobFile(await blob.arrayBuffer());
   assert.deepEqual(returned.annotations[0], legacy);
-  assert.deepEqual(returned.annotations.slice(1).map((mark) => mark.id).sort(),
+  assert.deepEqual(returned.annotations[1], uninspected);
+  assert.deepEqual(returned.inspectedMarkups,
+    [line, note, pin, callout].map(({ pageId, id }) => ({ pageId, id })));
+  assert.deepEqual(returned.annotations.slice(2).map((mark) => mark.id).sort(),
     [line.id, note.id, callout.id, 'new-line'].sort());
-  assert.deepEqual(returned.annotations.find((mark) => mark.id === line.id).points,
+  assert.deepEqual(returned.annotations.find((mark) => mark.id === line.id && mark.pageId === line.pageId).points,
     [{ x: 0.3, y: 0.3 }, { x: 0.5, y: 0.5 }]);
   assert.equal(returned.annotations.find((mark) => mark.id === note.id).text, 'Ceiling checked');
   assert.deepEqual(returned.annotations.find((mark) => mark.id === callout.id), callout);
   ydoc.destroy();
+});
+
+test('a job with one redline and no pins opens an editable annotation document', async () => {
+  const { sendWalkToProject } = await import('../src/suite/walkthruHandoffRun.js');
+  const { importJobMarkups } = await import('../src/suite/jobMarkupImport.js');
+  const { JOB_MARKUPS_META } = await import('../src/suite/jobReturn.js');
+  const line = {
+    kind: 'markup', id: 'field-mark-only', shape: 'line', pageId: 'B01',
+    points: [{ x: 0.1, y: 0.2 }, { x: 0.3, y: 0.4 }], color: '#ff0000',
+  };
+  const walk = jobToWalk({ ...manifest, items: [], annotations: [line] });
+  assert.deepEqual(walk.floors[0].nodes, []);
+  let byPage = {};
+  const meta = new Map();
+  const opened = [];
+  const result = await sendWalkToProject({
+    walk, template, moduleId: 'm1', importMarkups: importJobMarkups,
+    download: async () => ({ data: new Blob(['%PDF-1.4 one']) }),
+    addPdfToProject: async () => ({ id: 'redline-document' }),
+    pageSizes: async () => (pageNumber) => pageNumber === 1 ? PAGE : null,
+    openDoc: async (id) => {
+      opened.push(id);
+      return {
+        getByPage: () => byPage,
+        applyByPage: (next) => { byPage = next; },
+        getMeta: (key) => meta.get(key),
+        setMeta: (key, value) => meta.set(key, value),
+      };
+    },
+    newId: () => 'native-line',
+  });
+  assert.deepEqual(opened, ['redline-document']);
+  assert.equal(result.documents[0].added, 0);
+  assert.equal(byPage[1].objects.length, 1);
+  assert.equal(byPage[1].objects[0].type, 'Line');
+  assert.equal(byPage[1].objects[0].data.id, 'native-line');
+  assert.equal(meta.get(JOB_MARKUPS_META)[0].sourceId, line.id);
 });
