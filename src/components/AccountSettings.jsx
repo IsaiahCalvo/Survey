@@ -27,6 +27,7 @@ import {
   deleteAccountButtonState,
   isAccountDeletionConfirmed,
 } from './accountDeletionConfirm';
+import ConnectedAgentsPanel from './ConnectedAgentsPanel.jsx';
 import CrashReportsPanel from './CrashReportsPanel';
 import CompanyPanel from './company/CompanyPanel.jsx';
 import { isFeatureOn } from '../featureFlags.js';
@@ -859,6 +860,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
 
                 {!isEditing && (
                   <>
+                <ConnectedAgentsPanel key={user.id} />
                 {/* Account actions: one row each, words on the left and the
                     button on the right, as the Annotations tab lays out its
                     settings. Delete sits last, away from the everyday ones. */}

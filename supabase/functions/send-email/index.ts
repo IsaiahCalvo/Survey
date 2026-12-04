@@ -12,7 +12,7 @@ import {
     EMAIL_LIST_STYLE as LIST,
 } from '../_shared/emailLayout.ts';
 import { resolveBrevoApiKey } from './config.ts';
-import { SUITE_TEMPLATES, senderNameFor } from './suiteTemplates.ts';
+import { SUITE_TEMPLATES, emailSenderFor } from './suiteTemplates.ts';
 import { parseBody, s } from '../_shared/inputSchema.js';
 import { inviteMessage } from '../_shared/inviteMessage.js';
 import { agentOverLimit, AGENT_RATE_LIMITED_MESSAGE } from '../_shared/agentSession.ts';
@@ -29,7 +29,7 @@ import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../_shared/guestSession.js';
 // Transactional email via Brevo. Consolidated 2026-07-05 so the whole app uses
 // ONE email service — Brevo also sends the Supabase Auth login/reset emails.
 const BREVO_API_KEY = resolveBrevoApiKey(Deno.env.get('BREVO_API_KEY'));
-const EMAIL_SENDER = { name: 'Survey', email: 'no-reply@surveytool.app' };
+const EMAIL_FROM = Deno.env.get('KALVOE_EMAIL_FROM');
 
 type CallerContext =
     | { type: 'service' }
@@ -521,7 +521,7 @@ Deno.serve(async (req) => {
                 'accept': 'application/json',
             },
             body: JSON.stringify({
-                sender: { ...EMAIL_SENDER, name: senderNameFor(String(template)) },
+                sender: emailSenderFor(String(template), EMAIL_FROM),
                 to: [{ email: recipient }],
                 subject: safeSubject,
                 htmlContent: html,

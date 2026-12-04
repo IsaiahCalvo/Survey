@@ -30,7 +30,7 @@ import { parseBody, s } from '../_shared/inputSchema.js';
 import { APP_ONLY_KINDS, itemAnswerFor, itemAnswerHint, itemAnswerSpec } from '../_shared/kitShape.js';
 import { agentClientId } from '../_shared/agentSession.ts';
 import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../_shared/guestSession.js';
-import { mcpMetadataUrl, mcpPublicUrl } from '../_shared/mcpPublicUrl.js';
+import { hasMcpJwtAudience, mcpAuthHeaders, mcpPublicUrl } from '../_shared/mcpPublicUrl.js';
 
 import { WORKSPACE_AGENT_TOOLS } from '../_shared/workspaceAgentSpec.js';
 import { validateWorkspaceInput, WorkspaceToolError } from '../_shared/workspaceAgentInputs.js';
@@ -70,9 +70,7 @@ const jsonResponse = (status: number, body: unknown, extra: Record<string, strin
 );
 
 // publicUrl: the address this request came through (mcpPublicUrl.js).
-const unauthorized = (publicUrl: string) => jsonResponse(401, { error: 'sign_in_required' }, {
-  'WWW-Authenticate': `Bearer resource_metadata="${mcpMetadataUrl(publicUrl)}"`,
-});
+const unauthorized = (publicUrl: string) => jsonResponse(401, { error: 'sign_in_required' }, mcpAuthHeaders(publicUrl));
 
 class ToolError extends Error {}
 
@@ -590,6 +588,7 @@ async function recordChange(
 
 const workspaceTools = new Map(WORKSPACE_AGENT_TOOLS.map((tool) => [tool.name, tool]));
 const workspaceWrites = WORKSPACE_AGENT_TOOLS.filter((tool) => !tool.annotations.readOnlyHint);
+const writeToolNames = new Set([...WRITE_TOOLS, ...workspaceWrites].map((tool) => tool.name));
 
 async function requireWorkspaceWrite(db: SupabaseClient, actor: Actor) {
   const { data: access, error: accessError } = await db.rpc('my_agent_access', {}, { get: true });
@@ -1104,12 +1103,12 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   const url = new URL(req.url);
   const publicUrl = mcpPublicUrl(req.url, functionUrl());
-  if (req.method === 'GET' && url.pathname.endsWith('/.well-known/oauth-protected-resource')) {
+  if (req.method === 'GET' && (url.pathname.endsWith('/.well-known/oauth-protected-resource') || url.pathname === '/.well-known/oauth-protected-resource/mcp')) {
     return jsonResponse(200, {
       resource: publicUrl,
       authorization_servers: [`${supabaseUrl()}/auth/v1`],
       bearer_methods_supported: ['header'],
-      scopes_supported: ['email'],
+      scopes_supported: ['email', 'read', 'write'],
       resource_name: 'Survey',
       resource_documentation: 'https://surveytool.app/auth.md',
     });
@@ -1137,7 +1136,7 @@ Deno.serve(async (req) => {
   } else {
     db = dbFor(token);
     const { data: userData, error: userError } = await db.auth.getUser(token);
-    if (userError || !userData?.user || isGuestUser(userData.user)) return unauthorized(publicUrl);
+    if (userError || !userData?.user || isGuestUser(userData.user) || !hasMcpJwtAudience(token, publicUrl)) return unauthorized(publicUrl);
     actor = { userId: userData.user.id, clientId: agentClientId(`Bearer ${token}`) || '' };
   }
 
@@ -1147,6 +1146,18 @@ Deno.serve(async (req) => {
   } catch (error) {
     if (error instanceof WorkspaceToolError) return jsonResponse(413, rpcError(null, -32600, error.message));
     return jsonResponse(400, rpcError(null, -32700, 'Parse error'));
+  }
+  const messages = Array.isArray(body) ? body : [body];
+  if (messages.length <= MAX_BATCH && actor.clientId && messages.some((message) =>
+    message?.method === 'tools/call' && writeToolNames.has(message.params?.name))) {
+    const { data: access } = await db.rpc('my_agent_access', {}, { get: true });
+    if (access === 'read') {
+      return jsonResponse(403, {
+        error: 'insufficient_scope',
+        error_description: 'Reconnect this agent and approve write access to use this tool.',
+        scope: 'write',
+      }, mcpAuthHeaders(publicUrl, true));
+    }
   }
   if (Array.isArray(body)) {
     if (body.length === 0 || body.length > MAX_BATCH) return jsonResponse(400, rpcError(null, -32600, 'Invalid request'));

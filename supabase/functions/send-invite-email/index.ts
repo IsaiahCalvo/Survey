@@ -8,7 +8,9 @@
  *     decide visibility — NEVER the service role;
  *   - service-role client ONLY for auth.admin.inviteUserByEmail;
  *   - caller-JWT fetch to the deployed send-email function for the
- *     existing-account branch. The payload remains fully server-derived.
+ *     existing-account branch. send-email applies KALVOE_EMAIL_FROM and the
+ *     template’s app name. Supabase Auth controls the From address for new
+ *     accounts. The fallback payload remains fully server-derived.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { handleSendInviteEmail, CORS_HEADERS } from './handler.js';

@@ -11,7 +11,7 @@ const FN = 'https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/survey-mcp';
 test('a request through the site rewrite is answered with the site address', () => {
   assert.equal(mcpPublicUrl(`${FN}?via=site`, FN), SITE_MCP_URL);
   assert.equal(mcpPublicUrl(`${FN}/.well-known/oauth-protected-resource?via=site`, FN), SITE_MCP_URL);
-  assert.equal(mcpMetadataUrl(SITE_MCP_URL), 'https://surveytool.app/mcp/.well-known/oauth-protected-resource');
+  assert.equal(mcpMetadataUrl(SITE_MCP_URL), 'https://surveytool.app/.well-known/oauth-protected-resource/mcp');
 });
 
 test('the old function address keeps its own address', () => {
