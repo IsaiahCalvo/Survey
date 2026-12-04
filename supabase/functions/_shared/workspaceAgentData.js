@@ -60,7 +60,8 @@ export async function updateWorkspaceTemplate(db, userId, { template_id, expecte
   return publicTemplate(data);
 }
 
-export async function archiveWorkspaceTemplate(db, id) {
+export async function archiveWorkspaceTemplate(db, id, confirm) {
+  if (confirm !== true) throw new WorkspaceToolError('Confirm before archiving the template.');
   const { data, error } = await db.rpc('archive_template', { p_template_id: id });
   if (error || !data?.ok) throw new WorkspaceToolError('Template not found or you do not have permission to archive it.');
   return { template_id: id, archived: true, expires_at: data.expires_at ?? null };

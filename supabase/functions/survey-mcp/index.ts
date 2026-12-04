@@ -628,9 +628,7 @@ async function callWorkspaceTool(db: SupabaseClient, name: string, args: Record<
     case 'get_template': return publicTemplate(await getWorkspaceTemplate(db, template_id));
     case 'create_template': return createWorkspaceTemplate(db, actor.userId, args);
     case 'update_template': return updateWorkspaceTemplate(db, actor.userId, args as { template_id: string; expected_updated_at: string });
-    case 'delete_template':
-      if (args.confirm !== true) throw new WorkspaceToolError('Confirm before archiving the template.');
-      return archiveWorkspaceTemplate(db, template_id);
+    case 'delete_template': return archiveWorkspaceTemplate(db, template_id, args.confirm);
     case 'create_project': return createWorkspaceProject(db, actor.userId, label);
   }
   const files = await import('../_shared/workspaceAgentFiles.js');
