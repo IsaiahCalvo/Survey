@@ -43,7 +43,7 @@ test('MCP challenges use the canonical host and request write approval', () => {
 });
 
 test('agent management only lists active grants owned by the caller and revokes by caller and ID', () => {
-  const list = readFileSync('supabase/migrations/20261204010300_agent_link_last_used.sql', 'utf8');
+  const list = readFileSync('supabase/migrations/20261204020000_agent_link_last_used.sql', 'utf8');
   const revoke = readFileSync('supabase/migrations/20261020220000_agent_link_refresh.sql', 'utf8');
   assert.match(list, /link\.user_id = auth\.uid\(\)/);
   assert.match(list, /link\.status = 'approved'/);
