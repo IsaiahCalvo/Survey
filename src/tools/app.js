@@ -5,7 +5,7 @@ import { ToolError } from './errors.js';
 import { protectPdf, unlockPdf, looksEncrypted } from './qpdf.js';
 import { parsePageSet, parseRangeGroups, formatPageSet, everyN } from './ranges.js';
 import { makeZipBlob } from './zip.js';
-import { noteFreeToolStep } from './funnel.js';
+import { FREE_TOOL_RESULT_PARAM, noteFreeToolStep } from './funnel.js';
 import { sendToolPdf, SURVEY_ORIGIN, TOOL_ORIGIN } from './surveyHandoff.js';
 import {
   canvasCodec, openPdfjs, closePdfjs, renderPage, renderScan, prepareImage, gifToImages, saveFile, canvasToBytes, releaseCanvas, runQpdf,
@@ -960,6 +960,14 @@ async function run() {
     S.result = outputs[0];
     remember();
     noteFreeToolStep('result', TOOL_ID);
+    if (onSuite) {
+      // The account links leave this origin. Carry the tool id without the PDF.
+      for (const link of document.querySelectorAll('a[href="/?signup=1"], a[href="/?signin=1"]')) {
+        const destination = new URL(link.href);
+        destination.searchParams.set(FREE_TOOL_RESULT_PARAM, TOOL_ID);
+        link.href = destination.toString();
+      }
+    }
   } catch (err) {
     if (!(err instanceof ToolError)) console.error(err);
     S.error = err instanceof ToolError ? err.message : 'Something went wrong with this file. Try again, or try a different file.';
