@@ -406,11 +406,13 @@ test('WebMCP installs once through either API and forwards only the current sign
     }
   }
   const list = installed.get('survey_list_templates');
-  assert.deepEqual(await list.execute({ limit: 2 }), { content: [{ type: 'text', text: 'result' }] });
+  assert.equal(await list.execute({ limit: 2 }), 'result');
   assert.equal(calls[0][0], 'survey-mcp');
   assert.equal(calls[0][1].headers.Authorization, 'Bearer signed-in-token');
   assert.deepEqual(calls[0][1].body.params, { name: 'list_templates', arguments: { limit: 2 } });
   accessToken = null;
+  const identity = await installed.get('survey_whoami').execute({});
+  assert.deepEqual(JSON.parse(identity), { signedIn: false, plan: null, features: [] });
   await assert.rejects(list.execute({}), /Sign in/);
   assert.equal(calls.length, 1);
   assert.ok(installWebMcp({ document: win.document, navigator: { modelContext: {} } }));
