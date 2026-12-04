@@ -23,6 +23,7 @@
 // Pure apart from jszip, so the Node tests run it as it is.
 
 import JSZip from 'jszip';
+import { collectNodePlainNote } from './walkthruHandoff.js';
 import { JOB_FORMAT } from './jobPackage.js';
 import { historyAnnotationBox } from '../utils/historyGeometry.js';
 import { createInkPathAffine } from '../utils/inkGeometryTransform.js';
@@ -48,7 +49,7 @@ function importedJobMarkups(doc, manifest) {
 }
 
 function fieldEvidence(marker, labelOf) {
-  const notes = clean(marker.notes) || clean(typeof marker.note === 'string' ? marker.note : marker.note?.text);
+  const notes = clean(typeof marker.note === 'string' ? marker.note : marker.note?.text) || clean(marker.notes);
   const description = clean(marker.description);
   const checklistAnswers = [];
   for (const [id, response] of Object.entries(marker.checklistResponses || {})) {
@@ -169,9 +170,13 @@ export function buildReturnManifest({ manifest, documents = [], libraryOf = () =
           : origin ? spotNow(marker, origin) : null;
         const tag = clean(marker.name) || sent.tag;
         const location = clean(marker.location);
+        const evidence = fieldEvidence(marker, checklistLabelOf);
+        // Keep the original wire values when the displayed text was untouched.
+        if (evidence.notes === collectNodePlainNote({ notes: sent.notes })) delete evidence.notes;
+        if (evidence.description === clean(sent.description)) delete evidence.description;
         const item = {
           ...sent,
-          ...fieldEvidence(marker, checklistLabelOf),
+          ...evidence,
           tag,
           ...(where?.pageId ? { pageId: where.pageId } : {}),
           ...(where ? { position: where.spot } : {}),

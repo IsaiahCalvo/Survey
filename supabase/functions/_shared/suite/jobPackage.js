@@ -172,6 +172,7 @@ export function jobToWalk(manifest, library = []) {
       });
     }
     const suiteId = tracked ? clean(raw.suiteId) : null;
+    const description = tracked ? clean(raw.description) : null;
     floorFor(page).nodes.push({
       id: clean(raw.source?.nativeId) || suiteId || null,
       page_index: pageInFile.get(page) ?? 0,
@@ -181,6 +182,8 @@ export function jobToWalk(manifest, library = []) {
       library_type_entry_id: tracked ? clean(raw.library?.typeEntryId) : null,
       library_type_name: tracked ? clean(raw.library?.typeName) : null,
       title: tracked ? clean(raw.tag) : null,
+      ...(tracked && (typeof raw.notes === 'string' || Array.isArray(raw.notes)) ? { notes: raw.notes } : {}),
+      ...(description ? { description } : {}),
       suite_device_id: suiteId,
       // The item's own place wins; the page gives the rest.
       building: clean(raw.building) || clean(page.building),

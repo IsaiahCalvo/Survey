@@ -124,7 +124,7 @@ export function buildPageLocationsMeta(pageLocations) {
   return out;
 }
 
-function collectNodePlainNote(node, notesByNodeId) {
+export function collectNodePlainNote(node, notesByNodeId = new Map()) {
   const pieces = [];
   const seen = new Set();
   const push = (raw) => {
@@ -757,6 +757,7 @@ export function buildWalkMarkers(input) {
       wing: clean(node.wing) || pageLoc?.wing || null,
       floor: clean(node.floor_label ?? node.floor) || pageLoc?.floor || null,
       location: clean(node.location),
+      ...(clean(node.description) ? { description: clean(node.description) } : {}),
       changedDate: now,
     };
 
@@ -774,6 +775,7 @@ export function buildWalkMarkers(input) {
         ...prior.marker,
         ...fromWalk,
         ...merged,
+        ...(prior.marker.description != null ? { description: prior.marker.description } : {}),
         ...(nextNote !== undefined ? { note: nextNote } : {}),
         suiteWalkBaseline,
         checklistResponses: prior.marker.checklistResponses || {},

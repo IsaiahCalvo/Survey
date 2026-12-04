@@ -580,3 +580,41 @@ test('a job with one redline and no pins opens an editable annotation document',
   assert.equal(byPage[1].objects[0].data.id, 'native-line');
   assert.equal(meta.get(JOB_MARKUPS_META)[0].sourceId, line.id);
 });
+
+test('job notes and descriptions hydrate on editable markers and survive a return', async () => {
+  const { buildSurveyMarkerRow, mapSurveyMarkerRowToLocalAnnotation } = await import('../src/services/documentSurveyMarkerMapper.js');
+  for (const [sourceApp, notes, text] of [
+    ['plot', 'Original audio note', 'Original audio note'],
+    ['walkthru', ['Line 1', 'Line 2'], 'Line 1\n\nLine 2'],
+  ]) {
+    const original = structuredClone(manifest);
+    original.sourceApp = sourceApp;
+    const item = original.items[0];
+    item.notes = notes;
+    item.description = '  Mount above the door.  ';
+    const zip = new JSZip();
+    zip.file('package.json', JSON.stringify(original));
+    zip.file('pages/B01.pdf', 'test PDF contents');
+    const opened = await openJobFile(await zip.generateAsync({ type: 'uint8array' }));
+    const markers = arrive(opened.manifest);
+    const hydrated = byId(markers, item.suiteId);
+    const row = buildSurveyMarkerRow({ annotationId: hydrated.id, annotation: hydrated });
+    const camera = mapSurveyMarkerRowToLocalAnnotation(row);
+    markers[hydrated.id] = camera;
+    assert.equal(camera.note.text, text);
+    assert.equal(camera.description, 'Mount above the door.');
+
+    const returned = () => buildReturnManifest({
+      manifest: opened.manifest,
+      documents: [{ markers }],
+    }).manifest;
+    assert.deepEqual(returned().items[0], item);
+
+    camera.notes = text;
+    camera.note = { ...camera.note, text: camera.note.text + '\nField tech note' };
+    const blob = await writeReturnJob(opened.zip, returned());
+    const reopened = await openJobFile(new Uint8Array(await blob.arrayBuffer()));
+    assert.equal(reopened.manifest.items[0].notes, text + '\nField tech note');
+    assert.equal(reopened.manifest.items[0].description, item.description);
+  }
+});
