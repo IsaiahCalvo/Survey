@@ -235,7 +235,11 @@ test('Muse audit: no leaked ${...} templates, honest Suite math & 100GB storage,
   ];
   for (const rel of filesToCheck) {
     const text = fs.readFileSync(path.join(root, rel), 'utf8');
-    assert.ok(!/\$\{[A-Za-z0-9_]+\}/.test(text), `${rel} contains uninterpolated template literal`);
+    // MCP config examples intentionally contain a client-side environment reference.
+    const checked = rel === 'public/kal-voe/docs/agents/index.html'
+      ? text.replaceAll('Bearer ${KALVOE_SAT}', 'Bearer ENV_TOKEN')
+      : text;
+    assert.ok(!/\$\{[A-Za-z0-9_]+\}/.test(checked), `${rel} contains uninterpolated template literal`);
     assert.ok(!/50GB/i.test(text), `${rel} still contains contradicted 50GB storage claim`);
     assert.ok(!/so all three would be \$36\. The suite is \$24, so you/i.test(text), `${rel} still makes false immediate $12 savings claim`);
   }
@@ -321,4 +325,20 @@ test('Plot pages list cable runs, risers and a bill of materials as available, a
   assert.match(plot, /bill of materials/i);
   assert.match(plot, /slack, ceiling drop and floor height/);
   assert.match(fs.readFileSync(path.join(root, 'public', 'kal-voe', 'pricing', 'index.html'), 'utf8'), /free while in early access/);
+});
+
+
+test('Docs and Compare are linked from the main nav, mobile menu, footer, app pages and pricing', () => {
+  for (const route of PAGES) {
+    const html = read(pageFile(route));
+    for (const section of [/<nav class="nav"[\s\S]*?<\/nav>/, /<div class="mnav">[^\n]*/, /<footer[\s\S]*?<\/footer>/]) {
+      const markup = html.match(section)?.[0];
+      assert.match(markup, /href="\/docs"/, route);
+      assert.match(markup, /href="\/compare"/, route);
+    }
+  }
+  for (const app of Object.keys(APPS)) {
+    assert.match(read(pageFile(`/${app}`)), new RegExp(`href="/docs/${app}"`));
+  }
+  assert.match(read('pricing/index.html'), /href="\/compare">Compare Kal Voe with/);
 });
