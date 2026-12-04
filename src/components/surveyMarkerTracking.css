@@ -121,7 +121,12 @@
   border: 0;
   border-radius: var(--radius-pill);
   cursor: pointer;
+  transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
 }
+@media (hover: hover) and (pointer: fine) {
+  .survey-tracking-chip[aria-pressed="false"]:hover:not(:is(:active, [data-press])) { background: var(--hover); }
+}
+.survey-tracking-chip:is(:active, [data-press]) { transition: none; }
 
 .survey-tracking-filters--phone .survey-tracking-chip {
   height: 36px;
@@ -132,7 +137,6 @@
 .survey-tracking-chip[aria-pressed="true"] {
   color: var(--text-1);
   background: var(--surface-3);
-  font-weight: 600;
 }
 
 /* Desktop due date pill (DueDatePill): looks like the Status / Assigned to

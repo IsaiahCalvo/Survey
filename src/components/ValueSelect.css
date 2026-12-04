@@ -29,6 +29,19 @@
   margin-left: auto;
 }
 
+.value-select .chrome-pill {
+  transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  html[data-look='suite'] .value-select .chrome-pill:not(:disabled):not([aria-disabled='true']):hover:not(:is(:active, [data-press])) {
+    background: var(--surface-3);
+  }
+}
+.value-select .chrome-pill:not(:disabled):not([aria-disabled='true']):is(:active, [data-press]) {
+  background-color: var(--pressed-2, var(--pressed)) !important;
+  transition: none;
+}
+
 /* A long pick ends in an ellipsis, so it reads as cut, not chopped (#1890).
    The shared trigger label is an inline-flex box, and text-overflow does
    nothing on a flex box, so here it is a plain block line. */
@@ -65,6 +78,18 @@
 .value-select__menu .annotation-dropdown__options > button {
   height: auto;
   padding-block: 4px;
+  transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
+}
+/* Keep the selected fill above the glide on hover and keyboard focus. */
+.value-select__menu .annotation-dropdown__options > button.is-active:not(:is(:active, [data-press])) {
+  background: var(--surface-3) !important;
+}
+.value-select__menu .annotation-dropdown__options > button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.value-select__menu .annotation-dropdown__options > button:is(:active, [data-press]) {
+  transition: none;
 }
 .value-select__menu:not(.value-select__menu--detailed) .value-select__option-label {
   display: -webkit-box;

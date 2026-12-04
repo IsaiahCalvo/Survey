@@ -6871,22 +6871,24 @@ export default function App({ devPreviewReturnTab = null }) {
           onClose={() => setExportPdfDialogOpen(false)}
         />
       )}
-      {viewerShareEnabled && viewerShare && (
+      {viewerShareEnabled && (
         // Over the open document, whose viewer sits at z-index 5000 (the
         // Home dialogs' own 1300 only ever covers Home).
         <div data-viewer-share-dialogs="" style={{ position: 'absolute', top: 0, left: 0, width: 0, zIndex: 6500 }}>
         <Suspense fallback={null}>
-          <ShareModal
-            open={!viewerShare.manage}
-            kind="document"
-            name={viewerShare.name}
-            item={viewerShare.item}
-            onClose={() => setViewerShare(null)}
-          />
+          {viewerShare && !viewerShare.manage && (
+            <ShareModal
+              open
+              kind="document"
+              name={viewerShare.name}
+              item={viewerShare.item}
+              onClose={() => setViewerShare(null)}
+            />
+          )}
           <AccessManagementModal
-            open={viewerShare.manage}
+            open={!!viewerShare?.manage}
             kind="document"
-            item={viewerShare.item}
+            item={viewerShare?.item}
             user={user}
             onClose={() => setViewerShare(null)}
           />

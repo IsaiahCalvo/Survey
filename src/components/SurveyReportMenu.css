@@ -1,0 +1,43 @@
+.survey-report__menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  min-width: 210px;
+  padding: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-popover);
+}
+
+.survey-report__menu > button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.survey-report__menu.is-phone > button { padding: 10px 12px; font-size: var(--font-size-xl); }
+.survey-report > button[aria-haspopup="menu"]:not(:disabled),
+.survey-report__menu > button {
+  transition: background-color var(--motion-state) var(--ease-out), color var(--motion-state) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .survey-report > button[aria-haspopup="menu"]:not(:disabled):hover:not(:is(:active, [data-press])),
+  .survey-report__menu > button:hover:not(:is(:active, [data-press])) {
+    background: var(--hover);
+  }
+}
+.survey-report > button[aria-haspopup="menu"]:not(:disabled):is(:active, [data-press]),
+.survey-report__menu > button:is(:active, [data-press]) {
+  background: var(--pressed);
+  transition: none;
+}
