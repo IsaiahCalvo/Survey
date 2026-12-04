@@ -175,6 +175,7 @@ const NOT_SWEPT = {
   ai_credit_budgets: 'service only', ai_credit_spend: 'service only',
   analytics_ingestion_daily_counters: 'service only', archive_purge_failures: 'service only',
   archive_purge_runs: 'service only', auth_change_intents: 'service only', client_errors: 'service only',
+  edge_rate_limits: 'Edge Function rate-limit buckets with access revoked from anon and authenticated',
   email_send_events: 'service only', excel_sync_audit: 'service only', excel_sync_changesets: 'service only',
   excel_sync_head: 'service only', excel_sync_ops: 'service only', excel_sync_state: 'service only',
   integration_test_bytea_roundtrip: 'service only', invite_email_deliveries: 'service only',

@@ -63,13 +63,17 @@ async function seedMarker(itemId) {
 }
 
 // One JSON-RPC call to the survey-mcp function with a Bearer token.
-async function mcp(token, method, params) {
-  const res = await fetch(functionUrl('survey-mcp'), {
+function mcpResponse(token, method, params) {
+  return fetch(functionUrl('survey-mcp'), {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
   });
-  return res.json();
+}
+
+async function mcp(token, method, params) {
+  const response = await mcpResponse(token, method, params);
+  return response.json();
 }
 const toolText = (reply) => String(reply?.result?.content?.[0]?.text ?? '');
 const toolNames = (reply) => (reply?.result?.tools || []).map((t) => t.name);
@@ -265,12 +269,16 @@ test('a read-only agent is refused the write, and never sees the tool', async ({
 
   const names = toolNames(await mcp(tok.access_token, 'tools/list'));
   for (const t of ['set_answers', 'add_note', 'set_entity', 'create_item', 'undo_change']) expect(names).not.toContain(t);
-  const reply = await mcp(tok.access_token, 'tools/call', {
+  const response = await mcpResponse(tok.access_token, 'tools/call', {
     name: 'set_answers',
     arguments: { document_id: E2E_DOCUMENT.id, item_id: itemId, answers: [{ checklist_item_id: `cl-${RUN}`, value: 'N' }] },
   });
-  expect(reply?.result?.isError).toBe(true);
-  expect(toolText(reply)).toMatch(/can only read/i);
+  expect(response.status).toBe(403);
+  const challenge = response.headers.get('www-authenticate');
+  expect(challenge).toMatch(/^Bearer /i);
+  expect(challenge).toMatch(/(?:^|,\s*)error="insufficient_scope"(?:,|$)/);
+  expect(challenge).toMatch(/(?:^|,\s*)scope="write"(?:,|$)/);
+  expect(await response.json()).toMatchObject({ error: 'insufficient_scope', scope: 'write' });
 
   // Nothing was written.
   const { data } = await adminClient().from('document_annotations')
