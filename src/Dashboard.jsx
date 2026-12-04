@@ -794,7 +794,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       hiddenAt = null;
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('online', notifyLibraryChanged);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('online', notifyLibraryChanged);
+    };
   }, [user]);
 
   // Sync Supabase documents with parent component state. A layout effect so
@@ -3512,6 +3516,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     projectsInitialLoading: projectsInitialLoading && !projectsShowingCached,
     templatesInitialLoading: templatesInitialLoading && !templatesShowingCached,
     authLoading,
+    hasCachedDocuments: documentsShowingCached && documents.length > 0,
     documentsAwaitingSync: (supabaseDocuments?.length || 0) > 0 && (documents?.length || 0) === 0,
   });
 

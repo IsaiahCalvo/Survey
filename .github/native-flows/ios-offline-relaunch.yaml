@@ -6,6 +6,12 @@ name: ios-offline-relaunch
 - stopApp
 - launchApp
 - extendedWaitUntil:
+    visible: "Documents|Back to documents|.*E2E Sample Drawing.*"
+    timeout: 60000
+- tapOn:
+    text: "Back to documents"
+    optional: true
+- extendedWaitUntil:
     visible: ".*E2E Sample Drawing.*"
     timeout: 60000
 - takeScreenshot: 07-offline-relaunch-documents

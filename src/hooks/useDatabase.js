@@ -7,7 +7,7 @@
  * plus getOtherSurveysUsingTemplate and DEFAULT_TOOL_PREFERENCES / tool capability
  * tables. Each hook returns data + loading/error + create/update/delete + refetch.
  */
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { supabase, isSupabaseAvailable, isSchemaError, isConnectedServicesAvailable, setConnectedServicesAvailable } from '../supabaseClient';
 import { useAuth } from '../contexts/AuthContext';
 import { buildDocumentProvenance } from '../utils/documentProvenance.js';
@@ -22,7 +22,7 @@ import { storageDownloads } from '../services/storageDownloads.js';
 import { replaceDocumentFile } from '../services/documentFileReplace.js';
 import { pdfByteCache, readPdfThroughCache, bindPdfCacheToAuth, seedPdfCacheFromUpload, pdfCacheStamp, pdfCacheKey, pdfCacheInfoSize, isStorageRefusal } from '../services/pdfByteCache.js';
 import { signedUrlCache, bindSignedUrlCacheToAuth } from '../services/signedUrlCache.js';
-import { offlineDocuments, readPdfWithOfflineCopy, bindOfflineDocumentsToAuth, isHeldOfflinePath, OFFLINE_COPY_OPENED_EVENT, CURRENT_SHA_TIMEOUT } from '../services/offlineDocuments.js';
+import { isNetworkFailure, OFFLINE_DOCS_CHANGED_EVENT, offlineDocuments, readPdfWithOfflineCopy, bindOfflineDocumentsToAuth, isHeldOfflinePath, OFFLINE_COPY_OPENED_EVENT, CURRENT_SHA_TIMEOUT } from '../services/offlineDocuments.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { STREAM_SIGNED_URL_SECONDS, chooseCloudPdfOpenPath } from '../services/cloudPdfStream.js';
 import { resolveOpenDocumentSource } from '../services/openDocumentStreamSource.js';
@@ -174,7 +174,7 @@ const isSupabaseNotFoundError = (error) => {
 // ============================================
 
 export const useProjects = ({ listCache = false } = {}) => {
-  const { user } = useAuth();
+  const { user, restoringStoredSession } = useAuth();
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const projectScopeKey = user?.id || 'anonymous';
@@ -190,6 +190,7 @@ export const useProjects = ({ listCache = false } = {}) => {
   });
 
   useEffect(() => {
+    if (restoringStoredSession) return;
     if (!user || !isSupabaseAvailable()) {
       projectRequestRef.current += 1;
       setProjects([]);
@@ -200,7 +201,7 @@ export const useProjects = ({ listCache = false } = {}) => {
     }
 
     void fetchProjects({ initialScopeKey: projectScopeKey }).catch(() => undefined);
-  }, [user]);
+  }, [user, restoringStoredSession]);
 
   // KAL-280 — restoring a project from Archive puts it back in this list. The
   // Archive screen is a sibling of the hub, not a parent, so it announces the
@@ -210,9 +211,10 @@ export const useProjects = ({ listCache = false } = {}) => {
     return subscribeLibraryChange(() => {
       fetchProjects({ initialScopeKey: projectScopeKeyRef.current }).catch(() => {});
     });
-  }, [user]);
+  }, [user, restoringStoredSession]);
 
   const fetchProjects = async ({ initialScopeKey = null } = {}) => {
+    if (restoringStoredSession) return [];
     const requestScopeKey = initialScopeKey || projectScopeKey;
     const requestId = ++projectRequestRef.current;
     const isCurrentRequest = () => isScopedRequestCurrent({
@@ -365,7 +367,7 @@ export const useProjects = ({ listCache = false } = {}) => {
 // Mutation-only consumers can opt out of library reads and invalidation events.
 // Existing callers retain the full query behavior by default.
 export const useDocuments = (projectId = null, { enabled = true, listCache = false } = {}) => {
-  const { user, tier } = useAuth();
+  const { user, tier, restoringStoredSession } = useAuth();
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(enabled);
   const documentScopeKey = `${user?.id || 'anonymous'}:${projectId ?? 'all'}:${enabled ? 'enabled' : 'disabled'}`;
@@ -382,6 +384,7 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
   });
 
   useEffect(() => {
+    if (restoringStoredSession) return;
     if (!enabled || !user || !isSupabaseAvailable()) {
       documentRequestRef.current += 1;
       setDocuments([]);
@@ -399,7 +402,36 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
     // so consume that rejection after state is updated instead of leaking an
     // unhandled promise rejection into Expo/WebView.
     void loadDocuments({ coalesce: true, initialScopeKey: documentScopeKey }).catch(() => undefined);
-  }, [user, projectId, enabled]);
+  }, [user, projectId, enabled, restoringStoredSession]);
+
+  const [kept, setKept] = useState(null);
+  const [networkUnavailable, setNetworkUnavailable] = useState(false);
+  const useKeptRows = enabled && listCache && user?.id
+    && (initialLoading || networkUnavailable) && isFeatureOn('offline-docs');
+
+  useEffect(() => {
+    if (!useKeptRows) return undefined;
+    let active = true;
+    const refresh = () => {
+      offlineDocuments().list(user.id).then((rows) => {
+        if (active) setKept({ scope: documentScopeKey, rows });
+      }).catch(() => {});
+    };
+    refresh();
+    window.addEventListener(OFFLINE_DOCS_CHANGED_EVENT, refresh);
+    return () => {
+      active = false;
+      window.removeEventListener(OFFLINE_DOCS_CHANGED_EVENT, refresh);
+    };
+  }, [useKeptRows, documentScopeKey]);
+
+  const keptRows = useKeptRows && kept?.scope === documentScopeKey ? kept.rows : null;
+  const visibleDocuments = useMemo(() => {
+    if (!keptRows?.length) return documents;
+    const listed = new Set(documents.map(({ id }) => id));
+    return [...documents, ...keptRows.filter((row) =>
+      !listed.has(row.id) && (!projectId || row.project_id === projectId))];
+  }, [documents, keptRows, projectId]);
 
   // KAL-280 — same as projects: a document restored from Archive reappears
   // here without waiting for a remount. Not coalesced, because the archive
@@ -409,7 +441,7 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
     return subscribeLibraryChange(() => {
       void loadDocuments({ initialScopeKey: documentScopeKeyRef.current }).catch(() => undefined);
     });
-  }, [user, projectId, enabled]);
+  }, [user, projectId, enabled, restoringStoredSession]);
 
   // A rename made anywhere (another list, a tab menu, another screen) shows
   // in this list at once (documentNameBus.js).
@@ -567,6 +599,7 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
   // with `coalesce:false` so a deliberate post-mutation refetch ALWAYS hits the
   // network and is never served a coalesced promise that predates the mutation.
   const loadDocuments = async ({ coalesce = false, initialScopeKey = null } = {}) => {
+    if (restoringStoredSession) return [];
     if (!enabled || !user || !isSupabaseAvailable()) return [];
     const requestScopeKey = initialScopeKey || documentScopeKey;
     const requestId = ++documentRequestRef.current;
@@ -591,10 +624,12 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
       const merged = withRenamesSince(read, renameSeqAtStart);
       setDocuments(merged);
       setError(null);
+      setNetworkUnavailable(false);
       return merged;
     } catch (err) {
       if (!isCurrentRequest()) return [];
       setError(err.message);
+      setNetworkUnavailable(isNetworkFailure(err));
       throw err;
     } finally {
       if (isCurrentRequest()) {
@@ -682,10 +717,10 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
   };
 
   return {
-    documents,
+    documents: visibleDocuments,
     loading,
     initialLoading,
-    showingCached,
+    showingCached: showingCached || visibleDocuments.length > documents.length,
     error,
     createDocument,
     updateDocument,
@@ -700,7 +735,7 @@ export const useDocuments = (projectId = null, { enabled = true, listCache = fal
 // ============================================
 
 export const useTemplates = ({ listCache = false } = {}) => {
-  const { user } = useAuth();
+  const { user, restoringStoredSession } = useAuth();
   const [templates, setTemplates] = useState([]);
   const templatesStateRef = useRef(templates);
   templatesStateRef.current = templates;
@@ -718,6 +753,7 @@ export const useTemplates = ({ listCache = false } = {}) => {
   });
 
   useEffect(() => {
+    if (restoringStoredSession) return;
     if (!user || !isSupabaseAvailable()) {
       templateRequestRef.current += 1;
       setTemplates([]);
@@ -732,7 +768,7 @@ export const useTemplates = ({ listCache = false } = {}) => {
     // Preserve loadTemplates' rejecting refetch contract while consuming the
     // boot-only rejection after it has populated the hook's error state.
     void loadTemplates({ coalesce: true, initialScopeKey: templateScopeKey }).catch(() => undefined);
-  }, [user]);
+  }, [user, restoringStoredSession]);
 
   // KAL-280 — a template restored from (or permanently deleted in) Archive has
   // to leave/rejoin this list without a reload, same as documents and projects.
@@ -746,7 +782,7 @@ export const useTemplates = ({ listCache = false } = {}) => {
       void loadTemplates({ initialScopeKey: templateScopeKeyRef.current }).catch(() => undefined);
     });
     return () => { offLibrary(); offTemplates(); };
-  }, [user]);
+  }, [user, restoringStoredSession]);
 
   // My own templates, then the ones shared with me (owner 2026-10-07: people
   // a document is shared with get its survey template). Same shape as the
@@ -797,6 +833,7 @@ export const useTemplates = ({ listCache = false } = {}) => {
   };
 
   const loadTemplates = async ({ coalesce = false, initialScopeKey = null } = {}) => {
+    if (restoringStoredSession) return [];
     if (!user || !isSupabaseAvailable()) return [];
     const requestScopeKey = initialScopeKey || templateScopeKey;
     const requestId = ++templateRequestRef.current;

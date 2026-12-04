@@ -3216,17 +3216,18 @@ export default function App({ devPreviewReturnTab = null }) {
       if (subHost && subHost.style.display !== 'none') {
         const subRect = subHost.getBoundingClientRect();
         if (subRect.height > 0) {
-          chromeBottom = Math.max(chromeBottom, subRect.bottom);
+          chromeBottom = isMobileViewer
+            ? topRect.bottom + subRect.height
+            : Math.max(chromeBottom, subRect.bottom);
         }
       }
 
-      // Published for the few things hung from the top bar (chromeInsets.js),
-      // not on :root: a custom property there restyles the whole document, and
-      // tabs with and without the Survey row would pay it on every switch.
-      // Phone-only CSS still reads it from :root; there only the front tab's
-      // chrome exists.
-      const chromeTopPx = `${Math.round(chromeBottom)}px`;
-      publishChromeInset('top', chromeTopPx);
+      // Scoped consumers and banners need the whole chrome stack. The mobile
+      // sub-toolbar positions itself from the root inset, so that inset must
+      // end at the header. Including the sub-toolbar would move it down each
+      // time its contents change and the observer measures it again.
+      publishChromeInset('top', `${Math.round(chromeBottom)}px`);
+      const chromeTopPx = `${Math.round(topRect.bottom)}px`;
       if (isMobileViewer && document.documentElement.style.getPropertyValue('--app-chrome-top') !== chromeTopPx) {
         document.documentElement.style.setProperty('--app-chrome-top', chromeTopPx);
       }
