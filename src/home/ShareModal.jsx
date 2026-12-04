@@ -184,7 +184,8 @@ export default function ShareModal({
   // drops to Viewer on Free). A Viewer or Commenter invite keeps its role.
   const freeNote = FREE_DOWNGRADED_ROLES.has(role.toLowerCase())
     ? ' Free recipients enter as viewer until they upgrade.'
-    : '';
+    : role.toLowerCase() === 'commenter' ? ' Free recipients can comment too.' : '';
+  const inviteLinkText = explicitLinkText + freeNote;
 
   const copyLink = async () => {
     setError(''); setSuccess('');
@@ -201,7 +202,7 @@ export default function ShareModal({
       return;
     }
     setCopied(true);
-    setSuccess(`Link copied. ${explicitLinkText}`);
+    setSuccess(`Link copied. ${inviteLinkText}`);
     setTimeout(() => setCopied(false), 1800);
   };
 
@@ -327,7 +328,7 @@ export default function ShareModal({
               <div style={{ minWidth: 0, boxSizing: 'border-box', background: C.deep, border: `1px solid ${C.rule}`, borderRadius: 6, padding: '0 11px', height: 30, lineHeight: '28px', fontSize: 12, color: activeInvite ? C.inkSoft : C.muted, fontFamily: activeInvite ? 'var(--font-mono)' : 'inherit', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{linkText}</div>
               <button onClick={copyLink} disabled={busy || !!blockedReason} className="hub-btn share-dialog-touch-pad">{copied ? 'Copied' : 'Copy link'}</button>
             </div>
-            <div style={{ fontSize: 11, color: C.muted, marginTop: 8, lineHeight: 1.4 }}>{explicitLinkText}{freeNote}</div>
+            <div style={{ fontSize: 11, color: C.muted, marginTop: 8, lineHeight: 1.4 }}>{inviteLinkText}</div>
           </div>
 
           <div>

@@ -228,6 +228,8 @@ export default function ProjectsFolderTree({
   onNav,
   onOpenDocument,
   onCreateProject,
+  createdProjectId,
+  onCreatedProjectOpened,
   onRenameProject,
   onUpload,
   onDropFiles,
@@ -724,29 +726,20 @@ export default function ProjectsFolderTree({
 
   /* ---- Project-list mutations (local state) ---------------------------- */
 
-  // The host's create flow (a dialog, then the database) adds the project
-  // later. Remember which projects were here when New project was pressed,
-  // and open the first new one that arrives, so an import that follows goes
-  // into it, not the project open before (Survey #1601). Forgotten after
-  // 10 minutes so an unrelated project arriving later is never picked.
-  const pendingNewProjectRef = useRef(null);
+  // Wait for the created project to reach the list before opening it.
   useEffect(() => {
-    const pending = pendingNewProjectRef.current;
-    if (!pending) return;
-    if (Date.now() - pending.at > 10 * 60 * 1000) { pendingNewProjectRef.current = null; return; }
-    const added = localProjects.find((p) => p?.id != null && !pending.ids.has(p.id));
-    if (!added) return;
-    pendingNewProjectRef.current = null;
+    if (!createdProjectId || !localProjects.some((project) => project.id === createdProjectId)) return;
     setSearch('');
-    setOpenId(added.id);
-    if (isPhoneLayout()) setMobileDrillOpenId(added.id);
-  }, [localProjects]);
+    setShowClosed(false);
+    setOpenId(createdProjectId);
+    if (isPhoneLayout()) setMobileDrillOpenId(createdProjectId);
+    onCreatedProjectOpened?.((currentId) => currentId === createdProjectId ? null : currentId);
+  }, [createdProjectId, localProjects, onCreatedProjectOpened]);
 
   const handleNewProject = useCallback(() => {
     // Defer to the host flow if provided, otherwise create a local project so
     // the button is never a dead no-op.
     if (onCreateProject) {
-      pendingNewProjectRef.current = { ids: new Set(localProjects.map((p) => p?.id)), at: Date.now() };
       onCreateProject();
       return;
     }
