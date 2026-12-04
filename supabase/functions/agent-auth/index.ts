@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
     });
     // A trigger allows five unclaimed codes per address (agent_link_ip_limit
     // migration); it locks per address, so parallel calls cannot slip past.
-    if (error?.message?.includes('agent_link_ip_limit')) return rateLimitResponse(corsHeaders, 60);
+    if (error?.message?.includes('agent_link_ip_limit')) return rateLimitResponse(corsHeaders, 60, 'slow_down');
     if (error) return json(500, { error: 'could_not_start' });
     return json(200, {
       device_code: deviceCode,

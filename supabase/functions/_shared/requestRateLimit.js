@@ -19,8 +19,8 @@ export async function edgeRateLimit(db, namespace, value, limit) {
   return data;
 }
 
-export function rateLimitResponse(cors, retryAfter) {
-  return new Response(JSON.stringify({ error: 'rate_limited' }), {
+export function rateLimitResponse(cors, retryAfter, error = 'rate_limited') {
+  return new Response(JSON.stringify({ error }), {
     status: 429,
     headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store',
       'Retry-After': String(retryAfter), 'Access-Control-Expose-Headers': 'Retry-After' },

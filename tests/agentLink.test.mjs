@@ -50,7 +50,7 @@ test('refresh keys: hashed, one use, cleared on remove', () => {
 
 test('agent-auth start caps pending codes per caller address, storing only a hash', () => {
   const fn = read('supabase/functions/agent-auth/index.ts');
-  assert.match(fn, /includes\('agent_link_ip_limit'\)\) return json\(429, \{ error: 'slow_down' \}\)/);
+  assert.match(fn, /includes\('agent_link_ip_limit'\)\) return rateLimitResponse\(corsHeaders, 60, 'slow_down'\)/);
   assert.match(fn, /client_ip_hash: ipHash/);
   assert.doesNotMatch(fn, /client_ip:/);
   const sql = read('supabase/migrations/20261021190100_agent_link_ip_limit.sql');

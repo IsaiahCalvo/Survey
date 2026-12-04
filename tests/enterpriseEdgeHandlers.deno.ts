@@ -63,15 +63,22 @@ Deno.test('checkout, agent auth and Plot enforce their public request bounds', a
       const { sha256Hex } = await import('../supabase/functions/_shared/requestRateLimit.js');
       let ipHash;
       let retry = 0;
+      let pendingCap = false;
       globalThis.fetch = async (input, init) => {
         const req = new Request(input, init);
         if (req.url.includes('consume_edge_rate_limit')) return Response.json(retry);
         if (req.method === 'DELETE') return new Response(null, { status: 204 });
         ipHash = (await req.json()).client_ip_hash;
+        if (pendingCap) return Response.json({ message: 'agent_link_ip_limit' }, { status: 400 });
         return new Response(null, { status: 201 });
       };
       assert.equal((await agentAuth(request({ action: 'start', agent_name: 'Test' }))).status, 200);
       assert.equal(ipHash, await sha256Hex('agent-start:unknown-ip'));
+      pendingCap = true;
+      const cap = await agentAuth(request({ action: 'start', agent_name: 'Test' }));
+      assert.equal(cap.status, 429);
+      assert.equal(cap.headers.get('Retry-After'), '60');
+      assert.deepEqual(await cap.json(), { error: 'slow_down' });
       retry = 7;
       const response = await agentAuth(request({ action: 'start', agent_name: 'Test' }));
       assert.equal(response.status, 429);
