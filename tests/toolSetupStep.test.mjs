@@ -75,7 +75,8 @@ test('the held row shows in the tool bar and its group button stays lit', () => 
   assert.equal(isGroupButtonLit({ pressed: true, group: 'draw', toolRowHold: null, toolBarGroup: 'draw' }), true);
 });
 
-test('on the phone a held Measure or Shapes row keeps the Shapes strip open', () => {
+test('on the phone a held Measure row uses the Measure strip when five groups are shown', () => {
+  assert.equal(phoneGroupForHeldRow('measure', true), 'measure');
   assert.equal(phoneGroupForHeldRow('measure'), 'shape');
   assert.equal(phoneGroupForHeldRow('shape'), 'shape');
   assert.equal(phoneGroupForHeldRow(null), null);
@@ -173,6 +174,6 @@ test('the viewer and the bar are wired to the helpers (source)', () => {
   const shell = read('src/AppShell.jsx');
   assert.match(shell, /\|\| isGroupButtonLit\(\{ group, toolRowHold: bottomToolbarApi\.toolRowHold, toolBarGroup \}\);/);
   const phone = read('src/mobile/MobilePdfViewerChrome.jsx');
-  assert.match(phone, /const heldRailGroup = phoneGroupForHeldRow\(bottomToolbarApi\?\.toolRowHold\);/);
+  assert.match(phone, /const heldRailGroup = phoneGroupForHeldRow\(bottomToolbarApi\?\.toolRowHold, toolGroupsFiveOn && Boolean\(railGroupsBase\.measure\)\);/);
   assert.match(phone, /\} else if \(heldRailGroup\) \{\s*setOpenCategory\(heldRailGroup\);\s*\} else \{\s*setOpenCategory\(null\);/);
 });

@@ -818,9 +818,7 @@ export const renderTextMarkup = (obj, index) => {
   // UX: authored weights must survive import, including strokes below our default.
   const lineWidth = Number.isFinite(data.lineWidth) ? Math.max(0, data.lineWidth) : 1.2;
 
-  const isUnappliedImportedRedaction = type === 'redact'
-    && obj?.isPdfImported
-    && data.applied !== true;
+  const isUnappliedImportedRedaction = type === 'redact' && data.applied !== true;
   if (type === 'highlight' || type === 'redact') {
     // A highlight made here reaches a little past its first and last letters
     // (owner 2026-11-25); imported ones keep the quads their app wrote.

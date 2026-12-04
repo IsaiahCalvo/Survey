@@ -64,6 +64,10 @@ export function ImageCameraDialog({ open, onCancel, onPlaced, onChooseFile }) {
   const [error, setError] = useState('');
   const [photo, setPhoto] = useState(null); // { url, blob }
   const [busy, setBusy] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
+  const updateVideoReady = ({ currentTarget: video }) => {
+    setVideoReady(video.videoWidth > 0 && video.videoHeight > 0);
+  };
 
   const stop = useCallback(() => {
     stopStream(streamRef.current);
@@ -73,6 +77,7 @@ export function ImageCameraDialog({ open, onCancel, onPlaced, onChooseFile }) {
 
   const start = useCallback(async () => {
     stop();
+    setVideoReady(false);
     setState('starting');
     setError('');
     try {
@@ -107,17 +112,32 @@ export function ImageCameraDialog({ open, onCancel, onPlaced, onChooseFile }) {
     const video = videoRef.current;
     const width = video?.videoWidth || 0;
     const height = video?.videoHeight || 0;
-    if (!width || !height) return;
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    canvas.getContext('2d').drawImage(video, 0, 0, width, height);
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      stop();
-      setPhoto({ url: URL.createObjectURL(blob), blob });
-      setState('taken');
-    }, 'image/jpeg', 0.9);
+    const failure = 'The photo could not be captured. Try again.';
+    setError('');
+    try {
+      if (!width || !height) {
+        setVideoReady(false);
+        setError(failure);
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(video, 0, 0, width, height);
+      const stream = streamRef.current;
+      canvas.toBlob((blob) => {
+        if (stream !== streamRef.current) return;
+        if (!blob) {
+          setError(failure);
+          return;
+        }
+        stop();
+        setPhoto({ url: URL.createObjectURL(blob), blob });
+        setState('taken');
+      }, 'image/jpeg', 0.9);
+    } catch {
+      setError(failure);
+    }
   };
 
   const retake = () => {
@@ -153,7 +173,7 @@ export function ImageCameraDialog({ open, onCancel, onPlaced, onChooseFile }) {
           {state === 'taken' ? (
             <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" data-image-camera-insert="" disabled={busy} onClick={insert}>Insert</button>
           ) : state !== 'error' && (
-            <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" data-image-camera-take="" disabled={state !== 'live'} onClick={take}>
+            <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" data-image-camera-take="" disabled={state !== 'live' || !videoReady} onClick={take}>
               <Icon name="camera" size={16} color="currentColor" />
               <span>Take photo</span>
             </button>
@@ -163,10 +183,10 @@ export function ImageCameraDialog({ open, onCancel, onPlaced, onChooseFile }) {
     >
       <div className="image-camera-dialog__frame">
         {/* Muted and inline: the live view never makes a sound and never goes full screen. */}
-        <video ref={videoRef} muted playsInline autoPlay hidden={state !== 'live' && state !== 'starting'} />
+        <video ref={videoRef} muted playsInline autoPlay onLoadedMetadata={updateVideoReady} onResize={updateVideoReady} hidden={state !== 'live' && state !== 'starting'} />
         {photo && <img src={photo.url} alt="Photo taken" />}
         {state === 'starting' && <span className="image-camera-dialog__hint">Starting the camera…</span>}
-        {state === 'error' && <span role="alert" className="image-camera-dialog__error">{error}</span>}
+        {error && <span role="alert" className="image-camera-dialog__error">{error}</span>}
       </div>
     </DialogCard>
   );
