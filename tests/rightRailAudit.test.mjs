@@ -150,7 +150,7 @@ test('rail glyph buttons: no hover plate, the glyph grows and brightens instead'
   // CHANGED 2026-11-25 (owner: the View card is a drawer now, KAL-841): the
   // View drawer's choices are skipped too, so a chosen choice keeps its
   // selected fill under the pointer (suite states table).
-  assert.match(states, /#chrome-right-host button:not\(:disabled\):not\(\[aria-disabled='true'\]\):not\(\[data-glyph-only\]\):not\(\.chrome-icon-btn\):not\(\.rail-flyout \*\):not\(\.view-drawer \*\):hover:not\(:active\) \{\n\s*background-color: var\(--hover\) !important;/);
+  assert.match(states, /#chrome-right-host button:not\(:disabled\):not\(\[aria-disabled='true'\]\):not\(\[data-glyph-only\]\):not\(\.chrome-icon-btn\):not\(\.rail-flyout \*\):not\(\.view-drawer \*\):not\(\.survey-tracking-chip\):hover:not\(:active\) \{\n\s*background-color: var\(--hover\) !important;/);
   // DELIBERATE ASSERTION CHANGE (owner 2026-10-02, test plan U2: "the left
   // rail and right rail: those are different. There's no consistency"): the
   // rail's glyphs grew to 112% by a rule of their own, the tool bar not at
