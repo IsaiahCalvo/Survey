@@ -29,10 +29,12 @@ import { createInkPathAffine } from '../utils/inkGeometryTransform.js';
 
 // A marker this far (page points) from where it arrived was moved.
 const MOVE_PT = 1;
+const MAX_CHECKLIST_ANSWERS = 200;
+const MAX_CHECKLIST_TEXT = 1000;
 
 const clean = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
 const list = (value) => (Array.isArray(value) ? value : []);
-const clamp01 = (n) => Math.min(1, Math.max(0, Number(n.toFixed(5))));
+const clamp01 = (n) => Math.min(1, Math.max(0, Number(n.toFixed(8))));
 
 export const JOB_MARKUPS_META = 'suite.jobMarkups';
 
@@ -48,13 +50,26 @@ function importedJobMarkups(doc, manifest) {
 function fieldEvidence(marker, labelOf) {
   const notes = clean(marker.notes) || clean(typeof marker.note === 'string' ? marker.note : marker.note?.text);
   const description = clean(marker.description);
+  const checklistAnswers = [];
+  for (const [id, response] of Object.entries(marker.checklistResponses || {})) {
+    const value = response?.selection;
+    if (typeof value === 'number' ? !Number.isFinite(value)
+      : typeof value !== 'boolean' && (typeof value !== 'string' || value === '')) continue;
+    checklistAnswers.push({
+      id,
+      label: (labelOf(marker, id) || id).slice(0, MAX_CHECKLIST_TEXT),
+      selection: typeof value === 'string' ? value.slice(0, MAX_CHECKLIST_TEXT) : value,
+    });
+    if (checklistAnswers.length === MAX_CHECKLIST_ANSWERS) break;
+  }
   const checklist = clean(marker.checklist) || clean(marker.checklist?.summary)
-    || Object.entries(marker.checklistResponses || {}).flatMap(([id, response]) => {
-      const value = response?.selection;
-      if (value == null || !['number', 'boolean', 'string'].includes(typeof value) || value === '') return [];
-      return [`${labelOf(marker, id) || id}: ${value}`];
-    }).slice(0, 20).join('; ').slice(0, 1000);
-  return { ...(notes ? { notes } : {}), ...(description ? { description } : {}), ...(checklist ? { checklist } : {}) };
+    || checklistAnswers.map(({ label, selection }) => `${label}: ${selection}`).join('; ');
+  return {
+    ...(notes ? { notes } : {}),
+    ...(description ? { description } : {}),
+    ...(checklist ? { checklist } : {}),
+    ...(checklistAnswers.length ? { checklistAnswers } : {}),
+  };
 }
 
 function normalizeRotation(value) {
@@ -82,7 +97,9 @@ export function pointToPage(px, py, page) {
     case 270: nx = natW - py; ny = px; break;
     default: nx = px; ny = py;
   }
-  return { x: nx / natW, y: ny / natH };
+  const x = nx / natW;
+  const y = ny / natH;
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
 }
 
 const centerOf = (bounds) => {
@@ -105,7 +122,10 @@ function spotNow(marker, origin) {
   const a = pointToPage(then.x, then.y, origin.page);
   const b = pointToPage(now.x, now.y, origin.page);
   if (!a || !b) return { spot: sent, moved: false };
-  return { spot: { x: clamp01(sent.x + b.x - a.x), y: clamp01(sent.y + b.y - a.y) }, moved: true };
+  const x = sent.x + (b.x - a.x);
+  const y = sent.y + (b.y - a.y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return { spot: sent, moved: false };
+  return { spot: { x: clamp01(x), y: clamp01(y) }, moved: true };
 }
 
 /**

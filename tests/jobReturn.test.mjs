@@ -97,6 +97,34 @@ test('sent back: moves, retags and Locations change; nothing else does', () => {
   assert.deepEqual(back.annotations, manifest.annotations);
 });
 
+test('a job return preserves 25 checklist answer IDs and eight coordinate decimals', async () => {
+  const markers = arrive();
+  const camera = byId(markers, 'cam-1');
+  camera.bounds = shift(camera.bounds, 12.34567, 0);
+  const answers = Array.from({ length: 25 }, (_, index) => ({
+    id: `check-${index + 1}`,
+    label: `Inspection item ${index + 1}`,
+    selection: `Verified at station ${index + 1}`,
+  }));
+  camera.checklistResponses = Object.fromEntries(answers.map(({ id, selection }) => [id, { selection }]));
+  const labels = new Map(answers.map(({ id, label }) => [id, label]));
+  const { manifest: returned, counts } = buildReturnManifest({
+    manifest,
+    documents: [{ documentId: 'doc-1', markers }],
+    checklistLabelOf: (_marker, id) => labels.get(id),
+  });
+
+  const zip = new JSZip();
+  zip.file('pages/B01.pdf', '%PDF-1.4 one');
+  const blob = await writeReturnJob(zip, returned);
+  const { manifest: reopened } = await openJobFile(await blob.arrayBuffer());
+  const item = reopened.items.find(({ suiteId }) => suiteId === 'cam-1');
+  assert.equal(counts.moved, 1);
+  assert.deepEqual(item.position, { x: 0.11234567, y: 0.2 });
+  assert.deepEqual(item.checklistAnswers, answers);
+  assert.equal(item.checklist, answers.map(({ label, selection }) => `${label}: ${selection}`).join('; '));
+});
+
 test('red lines go in annotations as markup, only on the job\'s pages', () => {
   const line = { kind: 'markup', shape: 'line', pageId: 'B01', points: [{ x: 0.1, y: 0.1 }, { x: 0.2, y: 0.2 }], color: '#ff0000' };
   const { manifest: back, counts } = buildReturnManifest({ manifest, documents: [{ documentId: 'd', markers: arrive() }], markups: [line, { ...line, pageId: 'ZZ' }] });
@@ -135,6 +163,7 @@ test('two job returns preserve field evidence, marker edits and redline IDs', as
     notes: 'Existing conduit is blocked.',
     description: 'Use the west wall mount.',
     checklist: 'Cable path: Verified',
+    checklistAnswers: [{ id: 'cablePath', label: 'Cable path', selection: 'Verified' }],
   };
   const redlines = [
     {
