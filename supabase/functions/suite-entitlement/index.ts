@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
     if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405);
 
     const expected = Deno.env.get('SUITE_ENTITLEMENT_KEY') ?? '';
-    if (!sameSecret(req.headers.get('x-kalvoe-suite-key') ?? '', expected)) {
+    if (!await sameSecret(req.headers.get('x-kalvoe-suite-key') ?? '', expected)) {
         return json({ error: 'Not allowed.' }, 401);
     }
 

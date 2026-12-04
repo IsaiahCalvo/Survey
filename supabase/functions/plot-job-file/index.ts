@@ -1,3 +1,5 @@
+import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
+import { exchangeSurveyDeviceToken } from '../_shared/surveyDeviceToken.ts';
 // plot-job-file (KAL-581): short-lived R2 links for a shared Plot job's file.
 // Plot asks for an upload link after it shares or saves a job, says when the
 // upload landed, and asks for a download link to open a job shared from
@@ -14,9 +16,9 @@ const corsHeaders = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
 
-const json = (status: number, body: unknown) => new Response(JSON.stringify(body), {
+const json = (status: number, body: unknown, extra: Record<string, string> = {}) => new Response(JSON.stringify(body), {
   status,
-  headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+  headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra },
 });
 
 // Counts and outcomes only: never a key, a name or a user id.
@@ -36,7 +38,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
 
-  const authHeader = req.headers.get('Authorization');
+  let authHeader = req.headers.get('Authorization');
   if (!authHeader) return json(401, { error: 'missing_authorization' });
   const supabaseUrl = (Deno.env.get('SUPABASE_URL') ?? '').replace(/\/+$/, '');
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
@@ -47,7 +49,7 @@ Deno.serve(async (req) => {
     const key = asService ? serviceKey : anonKey;
     const res = await fetch(`${supabaseUrl}/rest/v1/rpc/${name}`, {
       method: 'POST',
-      headers: { Authorization: asService ? `Bearer ${serviceKey}` : authHeader, apikey: key, 'Content-Type': 'application/json' },
+      headers: { Authorization: asService ? `Bearer ${serviceKey}` : authHeader!, apikey: key, 'Content-Type': 'application/json' },
       body: JSON.stringify(args),
     });
     // An expired or anonymous token: say so, not "unavailable" (#2050).
@@ -68,6 +70,20 @@ Deno.serve(async (req) => {
 
   const config = r2ConfigFromEnv(plotR2Env((name: string) => Deno.env.get(name)));
   try {
+    const deviceToken = authHeader.match(/^Bearer\s+(sat_\S+)$/i)?.[1];
+    if (deviceToken) {
+      const secret = Deno.env.get('SURVEY_DEVICE_TOKEN_JWT_SECRET') || Deno.env.get('SUPABASE_JWT_SECRET') || '';
+      const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+      const grant = await exchangeSurveyDeviceToken(admin, deviceToken, secret);
+      if (!grant) return json(401, { error: 'not_signed_in' });
+      if (parsed.value.op !== 'download' && !grant.scopes.includes('write')) {
+        return json(403, { error: 'insufficient_scope' }, {
+          'WWW-Authenticate': 'Bearer error="insufficient_scope", scope="write"',
+          'Access-Control-Expose-Headers': 'WWW-Authenticate',
+        });
+      }
+      authHeader = `Bearer ${grant.jwt}`;
+    }
     const answer = await handlePlotJobFile({
       body: parsed.value,
       config,

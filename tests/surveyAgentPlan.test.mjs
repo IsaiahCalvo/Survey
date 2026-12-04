@@ -263,3 +263,19 @@ test('text recognition words in the stored quad shape (x1..y4) get boxes too', (
   const words = ocrWordsToWords([{ text: 'PS-2-03', quad: { x1: 10, y1: 20, x2: 50, y2: 20, x3: 10, y3: 30, x4: 50, y4: 30 } }]);
   assert.deepEqual(words, [{ text: 'PS-2-03', box: { x: 10, y: 20, width: 40, height: 10 } }]);
 });
+
+test('agent places by coordinates and can rename and move a marker', async () => {
+  const { bridge, markers, created } = planBridge();
+  bridge.patchItem = (id, patch) => { Object.assign(markers[id], patch); return { ok: true }; };
+  const toolbox = createSurveyAgentToolbox({ getBridge: () => bridge });
+  const args = { name: 'D-120', category_id: 'cat-door', page: 1, x: 30, y: 40 };
+  assert.equal((await toolbox.run('create_item', args)).isError, false);
+  assert.deepEqual(created[0].bounds, { x: 30, y: 40, width: 24, height: 24 });
+  await toolbox.run('rename_item', { item_id: 'new-1', tag: 'D-121', description: 'North door' });
+  assert.equal(markers['new-1'].name, 'D-121');
+  assert.equal(markers['new-1'].description, 'North door');
+  await toolbox.run('move_item', { item_id: 'new-1', page: 2, x: 50, y: 60 });
+  assert.equal(markers['new-1'].pageNumber, 2);
+  assert.equal(markers['new-1'].bounds.x, 50);
+  assert.equal((await toolbox.run('move_item', { item_id: 'new-1', page: 2, x: 790, y: 60 })).isError, true);
+});

@@ -34,6 +34,18 @@ const clean = (value) => (typeof value === 'string' && value.trim() ? value.trim
 const list = (value) => (Array.isArray(value) ? value : []);
 const clamp01 = (n) => Math.min(1, Math.max(0, Number(n.toFixed(5))));
 
+function fieldEvidence(marker, labelOf) {
+  const notes = clean(marker.notes) || clean(typeof marker.note === 'string' ? marker.note : marker.note?.text);
+  const description = clean(marker.description);
+  const checklist = clean(marker.checklist) || clean(marker.checklist?.summary)
+    || Object.entries(marker.checklistResponses || {}).flatMap(([id, response]) => {
+      const value = response?.selection;
+      if (value == null || !['number', 'boolean', 'string'].includes(typeof value) || value === '') return [];
+      return [`${labelOf(marker, id) || id}: ${value}`];
+    }).slice(0, 20).join('; ').slice(0, 1000);
+  return { ...(notes ? { notes } : {}), ...(description ? { description } : {}), ...(checklist ? { checklist } : {}) };
+}
+
 function normalizeRotation(value) {
   const n = ((Math.round(Number(value) / 90) * 90) % 360 + 360) % 360;
   return Number.isFinite(n) ? n : 0;
@@ -97,7 +109,7 @@ function spotNow(marker, origin) {
  * @param {string} [input.now]
  * @returns {{ manifest: object, counts: { moved:number, retagged:number, relocated:number, added:number, unchanged:number, notInSurvey:number, markups:number, notPlaced:number } }}
  */
-export function buildReturnManifest({ manifest, documents = [], libraryOf = () => null, markups = [], now = new Date().toISOString() }) {
+export function buildReturnManifest({ manifest, documents = [], libraryOf = () => null, checklistLabelOf = () => null, markups = [], now = new Date().toISOString() }) {
   if (manifest?.format !== JOB_FORMAT) throw new Error('This is not a Kal Voe job file.');
   const items = list(manifest.items);
   const sentById = new Map(items.filter((i) => clean(i?.suiteId)).map((i) => [clean(i.suiteId), i]));
@@ -118,12 +130,19 @@ export function buildReturnManifest({ manifest, documents = [], libraryOf = () =
         // One real device: the first marker with its id speaks for it.
         if (back.has(suiteId)) continue;
         const origin = marker.suiteOrigin && marker.suiteOrigin.pageId === sent.pageId ? marker.suiteOrigin : null;
-        const where = origin ? spotNow(marker, origin) : null;
+        const at = pageOf.get(`${doc.documentId || ''}\0${marker.pageNumber}`);
+        const center = centerOf(marker.bounds);
+        const otherPage = origin && at && at.pageId !== sent.pageId && center ? pointToPage(center.x, center.y, at.page) : null;
+        const where = otherPage
+          ? { pageId: at.pageId, spot: { x: clamp01(otherPage.x), y: clamp01(otherPage.y) }, moved: true }
+          : origin ? spotNow(marker, origin) : null;
         const tag = clean(marker.name) || sent.tag;
         const location = clean(marker.location);
         const item = {
           ...sent,
+          ...fieldEvidence(marker, checklistLabelOf),
           tag,
+          ...(where?.pageId ? { pageId: where.pageId } : {}),
           ...(where ? { position: where.spot } : {}),
         };
         if (location) item.location = location;
@@ -147,6 +166,7 @@ export function buildReturnManifest({ manifest, documents = [], libraryOf = () =
       const names = libraryOf(marker) || {};
       added.push({
         suiteId,
+        ...fieldEvidence(marker, checklistLabelOf),
         tag: clean(marker.name) || '',
         library: {
           ...(clean(marker.libraryEntryId) ? { categoryEntryId: clean(marker.libraryEntryId) } : {}),
@@ -472,9 +492,10 @@ export function jobPagesOf(documents, manifest = null) {
     for (const marker of Object.values(doc?.markers || {})) {
       const origin = marker?.suiteOrigin;
       if (!origin?.pageId || !origin.page || marker.pageNumber == null) continue;
-      const key = `${docId}\0${marker.pageNumber}`;
+      const originPage = origin.surveyPageNumber ?? marker.pageNumber;
+      const key = `${docId}\0${originPage}`;
       if (!pages.has(key)) {
-        pages.set(key, { documentId: docId, pageNumber: Number(marker.pageNumber), pageId: origin.pageId, page: origin.page });
+        pages.set(key, { documentId: docId, pageNumber: Number(originPage), pageId: origin.pageId, page: origin.page });
       }
       if (!docOriginPageIds.has(docId)) docOriginPageIds.set(docId, new Set());
       docOriginPageIds.get(docId).add(clean(origin.pageId));

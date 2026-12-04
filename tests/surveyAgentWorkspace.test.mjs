@@ -309,7 +309,7 @@ test('KVJOB preview requests approval for exact names and import and return reta
 test('base64 jobs reject archives whose actual expansion exceeds the budget', async () => {
   const zip = new JSZip();
   zip.file('package.json', '{}');
-  zip.file('media/huge.txt', 'z'.repeat(13 * 1024 * 1024));
+  zip.file('media/huge.txt', 'z'.repeat(65 * 1024 * 1024));
   const args = { project_id: projectId, file_base64: encodeAgentFile(await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' })) };
   await assert.rejects(exportWorkspaceJob(fakeDb(), args, () => assert.fail('should not open any document')), /expands beyond/);
 });
@@ -433,4 +433,55 @@ test('suite host advertises its own protected resource', () => {
   assert.equal(mcpMetadataUrl(mcpPublicUrl(`${upstream}?via=suite`, upstream)), 'https://survey.kalvoe.com/.well-known/oauth-protected-resource/mcp');
   const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
   assert.equal(config.rewrites.find((rule) => rule.source === '/mcp' && rule.has?.[0].value === 'survey.kalvoe.com').destination.endsWith('?via=suite'), true);
+});
+
+test('large storage-backed jobs preview and return through signed storage', async () => {
+  const zip = new JSZip();
+  zip.file('package.json', JSON.stringify({
+    format: 'kalvoe.job', version: 1, sourceApp: 'plot', job: { name: 'Large job' },
+    pages: [{ pageId: 'page', file: 'pages/1.pdf', widthPt: 600, heightPt: 400 }],
+    items: [{ suiteId: 'camera-1', pageId: 'page', tag: 'CAM-01', position: { x: 0.2, y: 0.2 },
+      library: { categoryName: 'Camera' } }],
+  }));
+  zip.file('pages/1.pdf', await pdfBytes());
+  const bytes = Buffer.alloc(4 * 1024 * 1024);
+  const { randomFillSync } = await import('node:crypto');
+  zip.file('media/attachment.bin', randomFillSync(bytes));
+  const blob = new Blob([await zip.generateAsync({ type: 'uint8array' })]);
+  const db = fakeDb();
+  const inputPath = `${userId}/input/${projectId}.kvjob`;
+  const inputStorage = db.storage.from;
+  db.storage.from = (bucket) => bucket === 'survey-agent-kvjobs' ? {
+    download: async (path) => ({ data: path === inputPath ? blob : null }),
+  } : inputStorage(bucket);
+  const args = { project_id: projectId, template_id: templateId, module_id: 'mod-security', storage_path: inputPath };
+  let markers = {};
+  const open = async () => ({ getSurveyMarkers: () => markers, applySurveyMarkers: (next) => { markers = next; } });
+  assert.equal((await importWorkspaceJob(db, userId, args, open)).drawings, 1);
+  await importWorkspaceJob(db, userId, { ...args, preview: false, confirm_name_matches: true }, open);
+  Object.assign(Object.values(markers)[0], { note: { text: 'Field note' }, description: 'Updated description', checklist: 'Power: pass' });
+  let uploaded;
+  const storage = {
+    upload: async (_path, file) => { uploaded = file; return {}; },
+    createSignedUrl: async (_path, seconds) => {
+      assert.equal(seconds, 600);
+      return { data: { signedUrl: 'https://example.com/short-lived' } };
+    },
+  };
+  const result = await exportWorkspaceJob(db, args, async () => ({ markers, byPage: {} }), {
+    userId, admin: { storage: { from: () => storage } },
+  });
+  assert.equal(result.download_url, 'https://example.com/short-lived');
+  assert.equal(result.file_base64, undefined);
+  const { manifest } = await openJobFile(new Uint8Array(await uploaded.arrayBuffer()));
+  assert.equal(manifest.items[0].notes, 'Field note');
+  assert.equal(manifest.items[0].description, 'Updated description');
+  assert.equal(manifest.items[0].checklist, 'Power: pass');
+});
+
+test('job archives reject more than 1,000 entries', async () => {
+  const zip = new JSZip();
+  for (let i = 0; i <= 1000; i++) zip.file(String(i), '');
+  const file_base64 = encodeAgentFile(await zip.generateAsync({ type: 'uint8array' }));
+  await assert.rejects(exportWorkspaceJob(fakeDb(), { project_id: projectId, file_base64 }, () => {}), /too many entries/);
 });

@@ -1,3 +1,4 @@
+import { callerIp, edgeRateLimit, rateLimitResponse } from '../_shared/requestRateLimit.js';
 // survey-mcp: Survey as a remote MCP server for outside agents (Claude and
 // ChatGPT connectors, scripts). Free: a Supabase edge function on the plan we
 // already have; the agent's own AI plan pays for its thinking.
@@ -631,6 +632,7 @@ async function callWorkspaceTool(db: SupabaseClient, name: string, args: Record<
     case 'create_project': return createWorkspaceProject(db, actor.userId, label);
   }
   const files = await import('../_shared/workspaceAgentFiles.js');
+  if (name === 'prepare_kvjob_upload') return files.prepareWorkspaceJobUpload(db, actor.userId, args);
   if (name === 'upload_pdf') return files.uploadWorkspacePdf(db, actor.userId, args);
   if (name === 'import_excel') return files.importWorkspaceExcel(db, actor.userId, args);
   const { docToByPage, getMetaValue, setMetaValue } = await import('../_shared/services/annotationDocStore.js');
@@ -651,11 +653,14 @@ async function callWorkspaceTool(db: SupabaseClient, name: string, args: Record<
       };
     });
   }
+  const transferAdmin = createClient(supabaseUrl(), Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
   return files.exportWorkspaceJob(db, args, async (documentId: string) => {
     const doc = await loadAnnotationDoc(db, documentId);
     try { return { markers: docToSurveyMarkers(doc), byPage: docToByPage(doc) }; }
     finally { doc.destroy(); }
-  });
+  }, { admin: transferAdmin, userId: actor.userId });
 }
 
 async function callTool(db: SupabaseClient, name: string, args: Record<string, unknown>, actor?: Actor) {
@@ -1117,6 +1122,15 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return jsonResponse(405, { error: 'method_not_allowed' });
 
   const token = (req.headers.get('Authorization') || '').match(/^Bearer\s+(\S+)$/i)?.[1];
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!serviceKey) return jsonResponse(503, { error: 'rate_limit_unavailable' });
+  const admin = createClient(supabaseUrl(), serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  try {
+    const retry = await edgeRateLimit(admin, 'survey-mcp-ip', callerIp(req), token ? 240 : 60);
+    if (retry) return rateLimitResponse(corsHeaders, retry);
+  } catch {
+    return jsonResponse(503, { error: 'rate_limit_unavailable' });
+  }
   if (!token) return unauthorized(publicUrl);
   const dbFor = (jwt: string) => createClient(supabaseUrl(), Deno.env.get('SUPABASE_ANON_KEY')!, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -1126,9 +1140,7 @@ Deno.serve(async (req) => {
   let actor: Actor;
   if (DEVICE_ACCESS_TOKEN.test(token)) {
     const secret = Deno.env.get('SURVEY_DEVICE_TOKEN_JWT_SECRET') || Deno.env.get('SUPABASE_JWT_SECRET');
-    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    if (!secret || !serviceKey) return unauthorized(publicUrl);
-    const admin = createClient(supabaseUrl(), serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    if (!secret) return unauthorized(publicUrl);
     const exchanged = await exchangeSurveyDeviceToken(admin, token, secret);
     if (!exchanged) return unauthorized(publicUrl);
     db = dbFor(exchanged.jwt);
@@ -1138,6 +1150,13 @@ Deno.serve(async (req) => {
     const { data: userData, error: userError } = await db.auth.getUser(token);
     if (userError || !userData?.user || isGuestUser(userData.user) || !hasMcpJwtAudience(token, publicUrl)) return unauthorized(publicUrl);
     actor = { userId: userData.user.id, clientId: agentClientId(`Bearer ${token}`) || '' };
+  }
+
+  try {
+    const retry = await edgeRateLimit(admin, 'survey-mcp-token', token, 120);
+    if (retry) return rateLimitResponse(corsHeaders, retry);
+  } catch {
+    return jsonResponse(503, { error: 'rate_limit_unavailable' });
   }
 
   let body: unknown;

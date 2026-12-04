@@ -31,5 +31,5 @@ export async function exchangeSurveyDeviceToken(admin: SupabaseClient, token: st
   // The internal JWT stays on the edge. RLS checks the live grant on each request.
   await admin.from('agent_links').update({ last_used_at: new Date(now).toISOString() })
     .eq('id', link.id).eq('token_hash', hash).eq('status', 'approved');
-  return { jwt: `${payload}.${base64url(signature)}`, userId: link.user_id as string, clientId };
+  return { jwt: `${payload}.${base64url(signature)}`, userId: link.user_id as string, clientId, scopes: link.scopes as string[] };
 }

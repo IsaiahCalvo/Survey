@@ -4,7 +4,7 @@ import { matchCategories } from './suite/walkthruHandoff.js';
 import { sendWalkToProject } from './suite/walkthruHandoffRun.js';
 import { withFreeProjectName } from './suite/projectFileName.js';
 import { readColumnMap, readSheetMap } from './services/excelSheetMap.js';
-import { categoriesOf, modulesOf } from './services/templateConfigShape.js';
+import { categoriesOf, checklistOf, itemText, modulesOf } from './services/templateConfigShape.js';
 import { linkDocumentTemplates } from './services/linkDocumentTemplates.js';
 import { createWorkspaceTemplate, getWorkspaceTemplate, requireWorkspaceProject, storeWorkspacePdf } from './workspaceAgentData.js';
 import { decodeAgentFile, encodeAgentFile, validateWorkspaceInput, WorkspaceToolError } from './workspaceAgentInputs.js';
@@ -13,15 +13,40 @@ import { pdfPageInfo, pdfStreamBudget } from './workspaceAgentPdf.js';
 
 const MAX_UNPACKED_BYTES = 12 * 1024 * 1024;
 const MAX_ZIP_ENTRIES = 512;
+const JOB_BYTES = 64 * 1024 * 1024;
+const JOB_ENTRIES = 1000;
+const TRANSFER_BUCKET = 'survey-agent-kvjobs';
+
+// Count central directory records before JSZip can collapse duplicate names.
+function checkJobEntryCount(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const first = Math.max(0, bytes.length - 22 - 65535);
+  for (let end = bytes.length - 22; end >= first; end--) {
+    if (view.getUint32(end, true) !== 0x06054b50 || end + 22 + view.getUint16(end + 20, true) !== bytes.length) continue;
+    const total = view.getUint16(end + 10, true);
+    const offset = view.getUint32(end + 16, true);
+    const size = view.getUint32(end + 12, true);
+    if (total > JOB_ENTRIES) throw new WorkspaceToolError('The archive has too many entries.');
+    if (offset + size !== end || view.getUint32(end + 4, true) !== 0 || view.getUint16(end + 8, true) !== total) break;
+    let cursor = offset;
+    for (let count = 0; count < total; count++) {
+      if (cursor + 46 > end || view.getUint32(cursor, true) !== 0x02014b50) break;
+      cursor += 46 + view.getUint16(cursor + 28, true) + view.getUint16(cursor + 30, true) + view.getUint16(cursor + 32, true);
+      if (count === total - 1 && cursor === end) return;
+    }
+    break;
+  }
+  throw new WorkspaceToolError('Could not read the job archive directory.');
+}
 
 // Limit actual expansion, not the byte counts advertised in the ZIP.
-async function checkedArchive(bytes) {
+export async function checkedArchive(bytes, maxBytes = MAX_UNPACKED_BYTES, maxEntries = MAX_ZIP_ENTRIES) {
   const { default: JSZip } = await import('jszip');
   let zip;
   try { zip = await JSZip.loadAsync(bytes); }
   catch { throw new WorkspaceToolError('Could not read the archive.'); }
   const entries = Object.values(zip.files);
-  if (entries.length > MAX_ZIP_ENTRIES) throw new WorkspaceToolError('The archive has too many entries.');
+  if (entries.length > maxEntries) throw new WorkspaceToolError('The archive has too many entries.');
   let unpacked = 0;
   for (const file of entries) {
     const path = file.dir ? file.name.slice(0, -1) : file.unsafeOriginalName;
@@ -32,9 +57,9 @@ async function checkedArchive(bytes) {
       const stream = file.internalStream('uint8array');
       stream.on('data', (chunk) => {
         unpacked += chunk.length;
-        if (unpacked > MAX_UNPACKED_BYTES) {
+        if (unpacked > maxBytes) {
           stream.pause();
-          reject(new WorkspaceToolError('The archive expands beyond 12 MiB.'));
+          reject(new WorkspaceToolError(`The archive expands beyond ${maxBytes / (1024 * 1024)} MiB.`));
         }
       }).on('error', () => reject(new WorkspaceToolError('Could not decompress the archive.')))
         .on('end', resolve).resume();
@@ -210,9 +235,32 @@ export async function importWorkspaceExcel(db, userId, args) {
   return createWorkspaceTemplate(db, userId, template);
 }
 
-async function readJob(input) {
-  const bytes = decodeAgentFile(input);
-  await checkedArchive(bytes);
+export async function prepareWorkspaceJobUpload(db, userId, args) {
+  await requireWorkspaceProject(db, args.project_id, 'editor');
+  const path = `${userId}/input/${crypto.randomUUID()}.kvjob`;
+  const { data, error } = await db.storage.from(TRANSFER_BUCKET).createSignedUploadUrl(path);
+  if (error || !data?.signedUrl) throw new WorkspaceToolError('Could not prepare the job upload.');
+  return { storage_path: path, upload_url: data.signedUrl, upload_token: data.token };
+}
+
+async function readJob(db, args) {
+  if (Boolean(args.file_base64) === Boolean(args.storage_path)) {
+    throw new WorkspaceToolError('Give either file_base64 or storage_path.');
+  }
+  let bytes;
+  if (args.storage_path) {
+    if (!/^[0-9a-f-]{36}\/input\/[0-9a-f-]{36}\.kvjob$/.test(args.storage_path)) {
+      throw new WorkspaceToolError('Use the storage_path from prepare_kvjob_upload.');
+    }
+    const { data, error } = await db.storage.from(TRANSFER_BUCKET).download(args.storage_path);
+    if (error || !data) throw new WorkspaceToolError('Could not download the uploaded job.');
+    if (data.size > JOB_BYTES) throw new WorkspaceToolError('The job exceeds 64 MiB.');
+    bytes = new Uint8Array(await data.arrayBuffer());
+  } else {
+    bytes = decodeAgentFile(args.file_base64);
+  }
+  checkJobEntryCount(bytes);
+  await checkedArchive(bytes, JOB_BYTES, JOB_ENTRIES);
   try {
     const data = await openJobFile(bytes);
     const { pages, items } = data.manifest;
@@ -237,7 +285,7 @@ export async function importWorkspaceJob(db, userId, args, openDoc) {
   const template = { ...row.config, modules: modulesOf(row.config) };
   const module = template.modules.find((entry) => entry.id === args.module_id);
   if (!module) throw new WorkspaceToolError('Choose a module id from get_template.');
-  const { manifest, library, zip } = await readJob(args.file_base64);
+  const { manifest, library, zip } = await readJob(db, args);
   const walk = jobToWalk(manifest, library);
   const mapping = matchCategories(walk.nodeTypes, template, args.module_id);
   const preview = { ...mapping, source: walk.source, drawings: walk.floors.length, extras: walk.extras };
@@ -297,9 +345,9 @@ export async function importWorkspaceJob(db, userId, args, openDoc) {
   return { ...result, source: walk.source, extras: walk.extras, categories };
 }
 
-export async function exportWorkspaceJob(db, args, readDoc) {
+export async function exportWorkspaceJob(db, args, readDoc, transfer) {
   await requireWorkspaceProject(db, args.project_id, 'viewer');
-  const { manifest: sourceManifest, zip } = await readJob(args.file_base64);
+  const { manifest: sourceManifest, zip } = await readJob(db, args);
   const jobPageIds = new Set(sourceManifest.pages.map(({ pageId }) => pageId.trim()));
   const jobItemIds = new Set((sourceManifest.items ?? []).map((item) => item?.suiteId?.trim?.()).filter(Boolean));
   const { data: rows, error } = await db.from('documents').select('id, name, agent_page_sizes').eq('project_id', args.project_id)
@@ -345,6 +393,10 @@ export async function exportWorkspaceJob(db, args, readDoc) {
   }
   const { manifest: result, counts } = buildReturnManifest({
     manifest, documents, markups,
+    checklistLabelOf: (marker, id) => {
+      const line = checklistOf(categories.get(marker.categoryId)).find((entry) => entry.id === id);
+      return line ? itemText(line) : null;
+    },
     libraryOf: (marker) => {
       const category = categories.get(marker.categoryId);
       return category ? {
@@ -354,6 +406,20 @@ export async function exportWorkspaceJob(db, args, readDoc) {
     },
   });
   const blob = await writeReturnJob(zip, result);
-  if (blob.size > AGENT_FILE_LIMIT) throw new WorkspaceToolError('The return package exceeds 3 MiB. Export the file from Survey.');
-  return { filename: returnFileName(manifest), file_base64: encodeAgentFile(new Uint8Array(await blob.arrayBuffer())), counts };
+  const filename = returnFileName(manifest);
+  if (blob.size <= AGENT_FILE_LIMIT) {
+    return { filename, file_base64: encodeAgentFile(new Uint8Array(await blob.arrayBuffer())), counts };
+  }
+  if (!transfer || blob.size > JOB_BYTES) throw new WorkspaceToolError('Could not transfer the return package.');
+  const storage = transfer.admin.storage.from(TRANSFER_BUCKET);
+  const path = `${transfer.userId}/return/${crypto.randomUUID()}.kvjob`;
+  const { error: uploadError } = await storage.upload(path, blob, { contentType: 'application/octet-stream', upsert: false });
+  if (uploadError) throw new WorkspaceToolError('Could not store the return package.');
+  const expiresIn = 600;
+  const { data, error: signError } = await storage.createSignedUrl(path, expiresIn, { download: filename });
+  if (signError || !data?.signedUrl) {
+    await storage.remove([path]);
+    throw new WorkspaceToolError('Could not sign the return download.');
+  }
+  return { filename, download_url: data.signedUrl, expires_in: expiresIn, counts };
 }
