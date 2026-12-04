@@ -18,6 +18,14 @@ test('the Expo sub-toolbar clears the mobile header', () => {
   );
 });
 
+test('the mobile text-mark toolbar is positioned from the header edge', () => {
+  const shell = source('AppShell.jsx');
+  assert.match(shell, /const chromeTopPx = `\$\{Math\.round\(topRect\.bottom\)\}px`;/);
+  assert.match(shell, /setProperty\('--app-chrome-top', chromeTopPx\)/);
+  const css = source('mobile/mobilePdfViewer.css');
+  assert.match(css, /\.mobile-pdf-work-area #chrome-sub-toolbar-host \{[^}]*top: var\(--app-chrome-top,/);
+});
+
 test('narrow phones use a smaller page pill and coarse pointers get taller View choices', () => {
   assert.match(source('mobile/mobilePdfViewer.css'), /@media \(max-width: 360px\) \{\s*\.mobile-pdf-header \{\s*--mobile-page-pill-w: 96px/);
   assert.match(source('components/ViewStripMenu.css'), /@media \(pointer: coarse\) \{\s*\.view-drawer__cell \{ min-height: 44px/);
