@@ -75,7 +75,7 @@ export default function TextSelectionActionBar({
   const hasSelection = Boolean(selection?.pages?.length);
   if (!hasSelection) return null;
   const linkActive = activeMarkupTypes.includes('link');
-  const redactActive = activeMarkupTypes.includes('redact');
+  const redactActive = !selection.pendingRedaction && activeMarkupTypes.includes('redact');
   const moveToolbarFocus = (event) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     const buttons = Array.from(event.currentTarget.querySelectorAll('button:not(:disabled)'));

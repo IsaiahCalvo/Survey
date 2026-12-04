@@ -203,7 +203,7 @@ const TOOL_GROUPS = {
       { id: 'camera', label: 'Camera', icon: 'camera', flag: 'image-camera', action: 'camera' },
       // Nightly 'link-tool': drag a box, then say where it links.
       { id: 'hyperlink', label: 'Hyperlink', icon: 'hyperlink', flag: 'link-tool' },
-      // Nightly 'area-redact': drag a box to black out that part of the page.
+      // Nightly 'area-redact': drag a box to mark part of the page for redaction.
       { id: 'area-redact', label: 'Redact area', icon: 'areaRedactTool', flag: 'area-redact' },
       // Pins save on a cloud document: hidden on a device file or signed out.
       { id: 'pin', label: 'Page comment', icon: 'pagePin', flag: 'comment-pins', cloudOnly: true },
@@ -3098,21 +3098,16 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // Nightly 'suite-match': a strip the viewer holds open after a setup card
   // was cancelled (Wall area's depth) stays open with nothing armed
   // (utils/toolSetupStep.js); toolRowHold is only ever set with the flag.
-  const heldRailGroup = phoneGroupForHeldRow(bottomToolbarApi?.toolRowHold);
-  // #1986: with five groups the measures have their own Measure strip, so a
-  // held Measure row keeps that strip open, not Shapes.
-  const heldMeasureStrip = Boolean(toolGroupsFiveOn && bottomToolbarApi?.toolRowHold === 'measure' && railGroupsBase.measure);
+  const heldRailGroup = phoneGroupForHeldRow(bottomToolbarApi?.toolRowHold, toolGroupsFiveOn && Boolean(railGroupsBase.measure));
   useEffect(() => {
     if (activeGroup) {
       setOpenCategory(activeGroup);
-    } else if (heldMeasureStrip) {
-      setOpenCategory('measure');
     } else if (heldRailGroup) {
       setOpenCategory(heldRailGroup);
     } else {
       setOpenCategory(null);
     }
-  }, [activeGroup, activeTool, heldMeasureStrip, heldRailGroup]);
+  }, [activeGroup, activeTool, heldRailGroup]);
 
   const [groupToolsEl, setGroupToolsEl] = useState(null);
   const [groupBoxEl, setGroupBoxEl] = useState(null);

@@ -36944,6 +36944,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         height: bounds.height * scaleY,
       },
       selectedMarkup: true,
+      pendingRedaction: annotation.data.markupType === 'redact' && annotation.data.applied === false && !annotation.isPdfImported,
       sourceMarks: rangeMarks.map((entry) => entry.annotation),
       activeMarkupTypes: getTextMarkupRangeTypes(
         annotationsByPageRef.current || {},
@@ -37058,6 +37059,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const selectedMarkup = !options.preferLiveSelection && ['select', 'text-select'].includes(activeTool)
       ? selectedToolbarAnnotationRef.current?.annotation
       : null;
+    if (action === 'redact' && selectedTextMarkupActionSelection?.pendingRedaction && selectedMarkup) {
+      queuePermanentRedactionConfirmation({
+        nextByPage: annotationsByPageRef.current || {},
+        created: [{ annotation: selectedMarkup }],
+      });
+      return;
+    }
     const selection = resolveTextSelectionForAction({
       preferLive: Boolean(options.preferLiveSelection),
       selectedMarkup,
@@ -37354,6 +37362,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       selectionGroupId: generateUUID(),
       markupType: 'redact',
       selectedText: '',
+      applied: false,
       quads: [areaRedactQuad(box)],
       overlapMode: textMarkupOverlapMode,
       authorId: user?.id || null,
@@ -37370,8 +37379,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }),
       activeRegionId,
     });
-    queuePermanentRedactionConfirmation(buildTextMarkupGroupCreateTransaction(annotationsByPageRef.current || {}, [scoped]));
-  }, [textMarkupOverlapMode, user?.id, selectedModuleId, activeRegionId, annotationSpaceId, spaces, isRegionOverlayEnabled, queuePermanentRedactionConfirmation]);
+    const transaction = buildTextMarkupGroupCreateTransaction(annotationsByPageRef.current || {}, [scoped]);
+    if (commitTextMarkupDocumentTransaction(transaction, {
+      source: 'text-markup:area-redact',
+      action: 'text-markup-create',
+      selectionGroupId: mark.data.selectionGroupId,
+    })) queuePermanentRedactionConfirmation(transaction);
+  }, [textMarkupOverlapMode, user?.id, selectedModuleId, activeRegionId, annotationSpaceId, spaces, isRegionOverlayEnabled, commitTextMarkupDocumentTransaction, queuePermanentRedactionConfirmation]);
   const textDragKind = typeof textHighlightMode === 'string' ? textHighlightMode : 'highlight';
   useTextHighlightMode({
     on: textDragToolsOn && Boolean(textHighlightMode) && activeTool === 'text-select',
@@ -43337,7 +43351,7 @@ ${pageBlocks}
                     { id: 'text-strikeout', label: 'Strike through text', iconName: 'textStrikeTool', highlightMode: 'strikeout' },
                     { id: 'text-redact', label: 'Redact text', iconName: 'textRedactTool', highlightMode: 'redact' },
                   ] : []),
-                  // Nightly 'area-redact': drag a box over any part of the page to black it out.
+                  // Nightly 'area-redact': drag a box to mark part of the page for redaction.
                   ...(areaRedactEnabled ? [{ id: 'area-redact', label: 'Redact area', iconName: 'areaRedactTool' }] : []),
                   // Nightly 'text-review-remove': drag over words to take their marks off.
                   ...(textReviewRemoveEnabled ? [{ id: 'text-remove', label: 'Remove text marks', iconName: 'textRemoveTool', highlightMode: 'remove' }] : []),
@@ -45836,7 +45850,7 @@ ${pageBlocks}
             setApplyRedactionsModalOpen(false);
             setPendingRedactionRequest(null);
             setApplyRedactionsError('');
-            showToast('Redaction cancelled — nothing was changed.', 'info');
+            showToast('Permanent redaction cancelled.', 'info');
           }}
           onConfirm={handleApplyPermanentRedactions}
         />,

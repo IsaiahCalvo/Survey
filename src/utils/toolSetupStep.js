@@ -93,10 +93,11 @@ export function isGroupButtonLit({ pressed = false, group, toolRowHold = null, t
   return Boolean(pressed) || Boolean(toolRowHold && toolRowHold === group && toolBarGroup === group);
 }
 
-/** The phone rail group for a held desktop row: on the phone, measures live
- * in the Shapes strip's Measure menu. */
-export function phoneGroupForHeldRow(toolRowHold) {
-  if (toolRowHold === 'measure' || toolRowHold === 'shape') return 'shape';
+/** The phone rail group for a held desktop row. In the legacy layout,
+ * measures live in the Shapes strip's Measure menu. */
+export function phoneGroupForHeldRow(toolRowHold, toolGroupsFive = false) {
+  if (toolRowHold === 'measure') return toolGroupsFive ? 'measure' : 'shape';
+  if (toolRowHold === 'shape') return 'shape';
   if (toolRowHold === 'draw' || toolRowHold === 'review') return toolRowHold;
   return null;
 }

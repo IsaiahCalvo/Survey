@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+const source = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+
+test('the Survey and tool strips use separate 44px hit bands', () => {
+  const css = source('mobile/mobilePdfViewer.css');
+  assert.match(css, /--mobile-survey-extra-band: 44px/);
+  assert.match(css, /\.mobile-pdf-properties:not\(\.mobile-pdf-properties--survey\) \{\s*top: 44px/);
+  assert.match(css, /\.mobile-pdf-properties \{\s*clip-path: inset\(0\)/);
+});
+
+test('narrow phones use a smaller page pill and coarse pointers get taller View choices', () => {
+  assert.match(source('mobile/mobilePdfViewer.css'), /@media \(max-width: 360px\) \{\s*\.mobile-pdf-header \{\s*--mobile-page-pill-w: 96px/);
+  assert.match(source('components/ViewStripMenu.css'), /@media \(pointer: coarse\) \{\s*\.view-drawer__cell \{ min-height: 44px/);
+});
+
+test('the full-screen media dialog traps focus and opens on Close', () => {
+  const viewer = source('components/SurveyMediaStrip.jsx');
+  assert.match(viewer, /useFocusTrap\(dialogRef, Boolean\(item\), \{ onEscape: onClose \}\)/);
+  assert.match(viewer, /ref=\{dialogRef\}[^>]+role="dialog" aria-modal="true"/);
+  assert.match(viewer, /data-autofocus=""[^>]+aria-label="Close viewer"/);
+});

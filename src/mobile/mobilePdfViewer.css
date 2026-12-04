@@ -1770,7 +1770,7 @@ html[data-native-shell="expo"] .mobile-pdf-header {
 /* An active tool keeps its own strip below Survey. Reserve the full height
    above the rail and register the stack so the PDF can scroll clear of both. */
 html:has(.mobile-pdf-properties-stack > .mobile-pdf-properties-host > .mobile-pdf-properties--survey):has(.mobile-pdf-properties-stack > .mobile-pdf-properties-host > [data-mobile-tool-properties]:not(.mobile-pdf-properties--survey)) {
-  --mobile-survey-extra-band: var(--mobile-strip-band-h);
+  --mobile-survey-extra-band: 44px;
 }
 
 html:has(.mobile-pdf-properties-stack > .mobile-pdf-properties-host > .mobile-pdf-properties--survey) .mobile-pdf-tools {
@@ -1788,7 +1788,11 @@ html:has(.mobile-pdf-properties-stack > .mobile-pdf-properties-host > .mobile-pd
 }
 
 .mobile-pdf-properties-stack:has(> .mobile-pdf-properties-host > .mobile-pdf-properties--survey) .mobile-pdf-properties:not(.mobile-pdf-properties--survey) {
-  top: var(--mobile-strip-band-h);
+  top: 44px;
+}
+
+.mobile-pdf-properties-stack:has(> .mobile-pdf-properties-host > .mobile-pdf-properties--survey):has(> .mobile-pdf-properties-host > [data-mobile-tool-properties]:not(.mobile-pdf-properties--survey)) .mobile-pdf-properties {
+  clip-path: inset(0);
 }
 
 .mobile-pdf-properties[data-strip-ghost],
@@ -4326,6 +4330,16 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   to { opacity: 1; translate: 0 0; }
 }
 
+@media (max-width: 360px) {
+  .mobile-pdf-header {
+    --mobile-page-pill-w: 96px;
+    --mobile-page-cluster-w: calc((2 * var(--mobile-control-h)) + 4px + var(--mobile-page-pill-w));
+  }
+  .mobile-pdf-header[data-share-right='true'] .mobile-pdf-header__pages {
+    left: calc(50% - 14px);
+  }
+}
+
 @media (max-width: 340px) {
   /* Keep the Length settings inside a 320px screen by closing the gaps
      between controls. Keep the same control sizes and touch targets. */
@@ -4338,11 +4352,8 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   }
   .mobile-pdf-header__document { left: 4px; max-width: 156px; gap: 2px; }
   .mobile-pdf-header__history { right: 4px; gap: 2px; }
-  /* #1984: with Share on the right the right side holds three controls, so
-     the page cluster moves 14px left to keep clear of Undo. */
   .mobile-pdf-header__share { right: 4px; }
   .mobile-pdf-header[data-share-right='true'] .mobile-pdf-header__history { right: calc(4px + var(--mobile-control-h) + 2px); }
-  .mobile-pdf-header[data-share-right='true'] .mobile-pdf-header__pages { left: calc(50% - 14px); }
   .mobile-pdf-header__export { margin-left: 6px; }
   .mobile-pdf-dock {
     padding-left: max(14px, var(--native-safe-area-left, env(safe-area-inset-left, 0px)));

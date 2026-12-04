@@ -320,7 +320,7 @@
 }
 
 @media (pointer: coarse) {
-  .view-drawer__cell { height: 40px; }
+  .view-drawer__cell { min-height: 44px; }
   .view-drawer__toggle { height: 52px; }
 }
 

@@ -34,3 +34,12 @@ test('Camera sits beside Image on desktop and phone, behind its flag', () => {
   const migration = readFileSync(new URL('../supabase/migrations/20261113200000_drawboard_tool_extras_flags.sql', import.meta.url), 'utf8');
   for (const key of ['text-review-remove', 'image-camera', 'ruler-tool']) assert.match(migration, new RegExp(`'${key}', 'off'`));
 });
+
+test('Take photo waits for video dimensions and exposes capture errors', () => {
+  const host = src('components/ImageCameraHost.jsx');
+  assert.match(host, /video\.videoWidth > 0 && video\.videoHeight > 0/);
+  assert.match(host, /onLoadedMetadata=\{updateVideoReady\} onResize=\{updateVideoReady\}/);
+  assert.match(host, /disabled=\{state !== 'live' \|\| !videoReady\}/);
+  assert.match(host, /if \(!blob\) \{\s*setError\(failure\)/);
+  assert.match(host, /\{error && <span role="alert" className="image-camera-dialog__error">\{error\}/);
+});

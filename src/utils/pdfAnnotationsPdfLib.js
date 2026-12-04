@@ -7003,6 +7003,7 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
     // Imported links have no app-side paint. Count the no-op as handled so the
     // native border can be removed without sending it through the underline path.
     if (markupType === 'link' && obj.isPdfImported) return 1;
+    if (markupType === 'redact' && obj.data.applied !== true) return 1;
     let count = 0;
     obj.data.quads.forEach((quad) => {
       const left = Math.min(Number(quad.x1), Number(quad.x2), Number(quad.x3), Number(quad.x4));
@@ -7018,15 +7019,11 @@ const drawFlattenedObjectInk = (page, obj, pageHeight, fonts, offset = { x: 0, y
           { x: quad.x3, y: quad.y3 },
         ];
         const path = `${points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ')} Z`;
-        const unappliedRedaction = markupType === 'redact' && obj?.data?.applied !== true;
         drawSvgPathLinear(page, path, {
           x: 0,
           y: pageHeight,
-          color: unappliedRedaction ? undefined : (markupType === 'redact' ? rgb(0, 0, 0) : color.color),
-          opacity: unappliedRedaction ? undefined : (markupType === 'redact' ? 1 : opacity),
-          borderColor: unappliedRedaction ? color.color : undefined,
-          borderOpacity: unappliedRedaction ? opacity : undefined,
-          borderWidth: unappliedRedaction ? Math.max(1, Number(obj?.data?.lineWidth) || 1.2) : 0,
+          color: markupType === 'redact' ? rgb(0, 0, 0) : color.color,
+          opacity: markupType === 'redact' ? 1 : opacity,
           blendMode: markupType === 'highlight' ? BlendMode.Multiply : undefined,
         });
       } else if (markupType === 'squiggly') {
@@ -8545,7 +8542,7 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
           const markupType = String(obj?.data?.markupType || obj?.exportType || '').toLowerCase();
           const writer = obj?.data?.type === 'text-markup' ? markupWriters[markupType] : null;
           if (writer) {
-            annotRef = writer(obj, { pdfDoc, page, pageHeight });
+            annotRef = writer(obj, { pdfDoc, page, pageHeight, actionType });
             writesPageFrameDirectly = true;
             // The mark's own appearance, so a viewer paints what the print
             // paints instead of improvising from /QuadPoints - or, in Quick
@@ -8791,7 +8788,7 @@ export const savePDFWithAnnotationsPdfLib = async (pdfFile, annotationsByPage, p
     // Save the PDF. updateFieldAppearances is off because the form writer above
     // already regenerated appearances inside its own try/catch — letting save()
     // redo it would let one awkward field throw the whole export away.
-    const redactionsSanitized = sanitizeUnappliedRedactionsForExport(pdfDoc);
+    const redactionsSanitized = actionType === 'pdf-apply-redactions-source' ? 0 : sanitizeUnappliedRedactionsForExport(pdfDoc);
     if (redactionsSanitized > 0) options?.onRedactionsSanitized?.(redactionsSanitized);
     await reflectPdfPagePresentations(pdfDoc, options?.pageTransformations || source.presentations || {});
     const pdfBytes = await pdfDoc.save({ updateFieldAppearances: false, useObjectStreams: !Object.values(options?.pageTransformations || source.presentations || {}).some(state => state?.mirrorH || state?.mirrorV) });
