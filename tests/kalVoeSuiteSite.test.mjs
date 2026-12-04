@@ -5,6 +5,7 @@ import path from 'node:path';
 import { MARKETING_CSP } from '../functions/_lib/securityHeaders.js';
 import { onRequest as middleware } from '../functions/_middleware.js';
 import { buildAll, PAGES, HIDDEN_PAGES, BUY_PRODUCTS, APPS, SUITE, ENTERPRISE } from '../scripts/build-suite-site.mjs';
+import { TOOL_PATHS } from '../scripts/free-tools-catalog.mjs';
 import { CHECKOUT_ENDPOINT, TRIAL_DAYS } from '../scripts/pricing.mjs';
 
 const root = path.resolve(process.cwd());
@@ -38,7 +39,7 @@ test('Every suite page has its own canonical URL, the Kal Voe icons and no inlin
 });
 
 test('Suite pages only link to pages that exist', () => {
-  const known = new Set([...PAGES, ...HIDDEN_PAGES, '/privacy.html', '/terms.html']);
+  const known = new Set([...PAGES, ...HIDDEN_PAGES, ...TOOL_PATHS, '/privacy.html', '/terms.html']);
   for (const p of [...PAGES, ...HIDDEN_PAGES]) {
     const html = read(pageFile(p));
     for (const [, href] of html.matchAll(/href="(\/[^"#]*)"/g)) {
@@ -130,6 +131,38 @@ test('kalvoe.com serves each suite page from public/kal-voe at the root', async 
   assert.equal(missing.status, 404);
   assert.equal(await missing.text(), 'not found');
   assert.ok(seen.includes('/kal-voe/does-not-exist/'));
+});
+
+test('the suite serves the existing PDF tool bundles from the apex', async () => {
+  const { env, seen } = assetsFor({
+    '/tools/': 'tools hub',
+    '/tools/merge-pdf/': 'merge tool',
+    '/kal-voe/404.html': 'not found',
+  });
+  const get = (url, method = 'GET') => middleware({
+    request: new Request(url, { method }), env, next: async () => new Response('Survey fallback'),
+  });
+
+  for (const [route, body] of [['/tools', 'tools hub'], ['/tools/merge-pdf', 'merge tool']]) {
+    const res = await get(`https://kalvoe.com${route}?q=merge`);
+    assert.equal(res.status, 200);
+    assert.equal(await res.text(), body);
+    assert.equal(res.headers.get('Content-Security-Policy'), MARKETING_CSP);
+    assert.equal((await get(`https://kalvoe.com${route}`, 'HEAD')).status, 200);
+
+    const slug = route.slice('/tools'.length);
+    const toolHtml = fs.readFileSync(path.join(root, 'tools', slug, 'index.html'), 'utf8');
+    assert.ok(toolHtml.includes(`<link rel="canonical" href="https://kalvoe.com${route}" />`));
+    assert.ok(read('sitemap.xml').includes(`<loc>https://kalvoe.com${route}</loc>`));
+  }
+
+  assert.ok(seen.includes('/tools/'));
+  assert.ok(seen.includes('/tools/merge-pdf/'));
+  assert.equal((await get('https://kalvoe.com/tools/no-such-tool')).status, 404);
+  assert.equal((await get('https://kalvoe.com/tools/open-in-survey')).status, 404);
+
+  const previous = await get('https://survey.kalvoe.com/tools/merge-pdf');
+  assert.equal(await previous.text(), 'Survey fallback');
 });
 
 test('kalvoe.com keeps one URL per page and moves old /kal-voe paths to the root', async () => {

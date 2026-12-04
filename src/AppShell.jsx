@@ -1701,10 +1701,16 @@ export default function App({ devPreviewReturnTab = null }) {
   useEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.get('open') !== 'tools') return;
+    const toolFile = url.searchParams.get('toolFile');
     url.searchParams.delete('open');
+    url.searchParams.delete('toolFile');
     window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
     import('./tools/handoff.js')
-      .then(({ takeHandoff }) => takeHandoff())
+      .then(async ({ takeHandoff }) => {
+        if (!toolFile) return takeHandoff();
+        const { isToolHandoffId } = await import('./tools/surveyHandoff.js');
+        return isToolHandoffId(toolFile) ? takeHandoff(toolFile) : null;
+      })
       .then((file) => { if (file) handleDocumentSelect(file); })
       .catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

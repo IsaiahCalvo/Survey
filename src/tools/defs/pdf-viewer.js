@@ -160,6 +160,6 @@ export default {
       },
     };
   },
-  // The main button opens the file in the Survey app on this site.
+  // The main button opens the file in the Survey app.
   act: (file, { openInSurvey }) => openInSurvey(file),
 };

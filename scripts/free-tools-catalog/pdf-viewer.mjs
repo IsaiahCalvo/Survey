@@ -18,7 +18,7 @@ export default {
   faq: [
     ['Can it open big drawing sets?', 'Yes. Only the pages you are looking at are drawn, so a set of large sheets scrolls smoothly. Very big files depend on how much memory your device has.'],
     ['How do I zoom?', 'Use the + and - buttons, Fit width or Actual size. On a computer you can also hold Ctrl (or Cmd) and scroll, or pinch on a trackpad.'],
-    ['Can I add notes or markups?', 'Press Open in Survey. The PDF opens in the Survey app on this site, where you can add pens, shapes, clouds, text and counts for free.'],
+    ['Can I add notes or markups?', 'Press Open in Survey. The PDF opens in the Survey app, where you can add pens, shapes, clouds, text and counts for free.'],
     PRIVATE, FREE, LIMIT,
   ],
 };
