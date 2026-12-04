@@ -139,7 +139,7 @@ function workspaceTools(supabase) {
       if (data?.result?.isError) throw new Error(data.result.content?.[0]?.text || 'The tool failed.');
       const result = data?.result?.content;
       if (!Array.isArray(result)) throw new Error('The Survey tool returned no result.');
-      return { content: result };
+      return result.map((item) => item?.text ?? '').filter(Boolean).join('\n');
     },
   }));
 }
@@ -398,7 +398,7 @@ export function installWebMcp(win = typeof window !== 'undefined' ? window : und
       },
       execute: async (args, options) => {
         const result = await tool.execute(args, options);
-        return Array.isArray(result?.content) ? result : { content: [{ type: 'text', text: text(result) }] };
+        return typeof result === 'string' ? result : text(result);
       },
     };
     const onError = (err) => console.warn('[webmcp] could not add tool', tool.name, err);
