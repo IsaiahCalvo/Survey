@@ -74,8 +74,9 @@ Deno.serve(async (req) => {
     if (deviceToken) {
       const secret = Deno.env.get('SURVEY_DEVICE_TOKEN_JWT_SECRET') || Deno.env.get('SUPABASE_JWT_SECRET') || '';
       const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
-      const grant = await exchangeSurveyDeviceToken(admin, deviceToken, secret);
+      const grant = await exchangeSurveyDeviceToken(admin, deviceToken, secret, { requiredApp: 'plot' });
       if (!grant) return json(401, { error: 'not_signed_in' });
+      if ('error' in grant) return json(403, grant);
       if (parsed.value.op !== 'download' && !grant.scopes.includes('write')) {
         return json(403, { error: 'insufficient_scope' }, {
           'WWW-Authenticate': 'Bearer error="insufficient_scope", scope="write"',
