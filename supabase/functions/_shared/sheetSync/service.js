@@ -68,6 +68,7 @@ const CLAIM_MAX_TRIES = 5;
 const CLAIM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DEFAULT_APP_ORIGINS = [
+  'https://walkthru.kalvoe.com', 'https://plot.kalvoe.com', 'https://survey.kalvoe.com',
   'https://surveytool.app', 'https://surveytool-nightly.vercel.app',
   'http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5199', 'http://127.0.0.1:5199',
   // Walkthru shares this database and its users, and opens plans from the same

@@ -14,6 +14,7 @@ import CounterSeriesMenu, { counterSeriesMenuWidth } from './components/CounterS
 // in PDFViewer's publisher effects, not here — preserve that contract.
 // (Note: CLAUDE.md still says the guard lives in AppShell; that line is stale.)
 
+import { registerAgentDocumentOpener } from './agent/webmcp.js';
 import PageGridToggle, { PageGridGlyph } from './components/PageGridToggle';
 import DarkPagesToggle, { DarkPagesGlyph } from './components/DarkPagesToggle';
 import { applyDarkPages, loadDarkPages } from './utils/darkPages';
@@ -2272,6 +2273,37 @@ export default function App({ devPreviewReturnTab = null }) {
 
   // Stable identities for the memoised home screen and tab strip.
   const stableDocumentSelect = useStableHandler(handleDocumentSelect);
+  const agentRailRef = useRef(rightRailApi);
+  agentRailRef.current = rightRailApi;
+  useEffect(() => registerAgentDocumentOpener(async (documentId, templateId, ctx, signal) => {
+    if (templateId && !ctx.features?.some((feature) => feature === 'survey_tools' || feature === 'all')) {
+      throw new Error('Survey templates require a plan with advanced Survey.');
+    }
+    const { data: drawing, error } = await supabase.from('documents')
+      .select('*').eq('id', documentId).eq('archived', false)
+      .is('user_archived_at', null).is('superseded_by', null).single();
+    if (error || !drawing?.file_path) throw new Error('Could not open that drawing.');
+    signal?.throwIfAborted();
+    stableDocumentSelect({ ...drawing, filePath: drawing.file_path, supabaseFilePath: drawing.file_path }, drawing.file_path);
+    if (!templateId) return;
+    const deadline = Date.now() + 10000;
+    let requested = false;
+    while (Date.now() < deadline) {
+      signal?.throwIfAborted();
+      const rail = agentRailRef.current;
+      if (rail?.pdfFile?.id === documentId) {
+        const template = rail.surveyTemplates?.find((entry) => entry.id === templateId || entry.supabaseId === templateId);
+        if (template && rail.selectedTemplate?.id === template.id && rail.showSurveyPanel) return;
+        if (template && !requested) {
+          rail.onSelectSurveyTemplate(template);
+          requested = true;
+        }
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    throw new Error('The drawing opened, but Survey mode could not start with that template.');
+  }), [stableDocumentSelect]);
+
   const stableDocumentOpenStart = useStableHandler((doc) => {
     setPendingDocumentOpen({ name: doc?.name || '' });
   });

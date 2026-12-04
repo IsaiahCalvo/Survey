@@ -1,5 +1,5 @@
 import { openJobFile, jobFileDownload, jobToWalk } from './suite/jobPackage.js';
-import { buildReturnManifest, jobPagesOf, markupsFromPage, returnFileName, writeReturnJob } from './suite/jobReturn.js';
+import { buildReturnManifest, jobPagesOf, markupsFromPage, returnFileName, withReturnPageSizes, writeReturnJob } from './suite/jobReturn.js';
 import { matchCategories } from './suite/walkthruHandoff.js';
 import { sendWalkToProject } from './suite/walkthruHandoffRun.js';
 import { withFreeProjectName } from './suite/projectFileName.js';
@@ -47,7 +47,15 @@ export async function uploadWorkspacePdf(db, userId, args) {
   await requireWorkspaceProject(db, args.project_id, 'editor');
   const bytes = decodeAgentFile(args.file_base64);
   const pages = await pdfPageInfo(bytes);
-  return storeWorkspacePdf(db, userId, args.project_id, args.filename, bytes, pages.length);
+  const template = args.template_id ? await getWorkspaceTemplate(db, args.template_id) : null;
+  if (template && template.user_id !== userId) {
+    throw new WorkspaceToolError('Choose a template you own to link to the PDF.');
+  }
+  const stored = await storeWorkspacePdf(db, userId, args.project_id, args.filename, bytes, pages.length, pages);
+  if (template && !await linkDocumentTemplates({ client: db, documentId: stored.id, userId, templateRowIds: [template.id] })) {
+    throw new WorkspaceToolError('Could not link the template. Retry with the same PDF to finish linking it.');
+  }
+  return { ...stored, pages: pages.map(({ width, height }, index) => ({ page: index + 1, width, height })) };
 }
 
 export function workbookTemplate(workbook, { name, header_row = 1, module_name = 'Imported' }) {
@@ -66,15 +74,17 @@ export function workbookTemplate(workbook, { name, header_row = 1, module_name =
     const mappedColumns = columns.get(sheet.name);
     const checklist = [];
     sheet.getRow(header_row).eachCell((cell) => {
-      // The template uses headers only. Formulae, hyperlinks and other cell
-      // objects are irrelevant as checklist text.
-      if (typeof cell.value !== 'string') return;
-      const text = cell.value.trim();
+      const value = cell.result ?? cell.value;
+      const header = value instanceof Date ? value.toISOString()
+        : Array.isArray(value?.richText) ? value.richText.map((part) => part.text).join('')
+        : ['string', 'number', 'boolean'].includes(typeof value) ? String(value) : '';
+      const text = header.trim();
       if (!text) return;
       const itemId = mappedColumns?.get(text);
       if (!mappedColumns) checklist.push(text);
       else if (itemId) checklist.push(text);
     });
+    if (!checklist.length) throw new WorkspaceToolError(`Sheet "${sheet.name}" has no usable checklist headers in row ${header_row}.`);
     module.categories.push({
       name: mapping ? categoryName : sheet.name,
       checklist,
@@ -289,10 +299,10 @@ export async function importWorkspaceJob(db, userId, args, openDoc) {
 
 export async function exportWorkspaceJob(db, args, readDoc) {
   await requireWorkspaceProject(db, args.project_id, 'viewer');
-  const { manifest, zip } = await readJob(args.file_base64);
-  const jobPageIds = new Set(manifest.pages.map(({ pageId }) => pageId.trim()));
-  const jobItemIds = new Set((manifest.items ?? []).map((item) => item?.suiteId?.trim?.()).filter(Boolean));
-  const { data: rows, error } = await db.from('documents').select('id, name').eq('project_id', args.project_id)
+  const { manifest: sourceManifest, zip } = await readJob(args.file_base64);
+  const jobPageIds = new Set(sourceManifest.pages.map(({ pageId }) => pageId.trim()));
+  const jobItemIds = new Set((sourceManifest.items ?? []).map((item) => item?.suiteId?.trim?.()).filter(Boolean));
+  const { data: rows, error } = await db.from('documents').select('id, name, agent_page_sizes').eq('project_id', args.project_id)
     .eq('archived', false).is('user_archived_at', null).is('superseded_by', null).limit(101);
   if (error) throw new WorkspaceToolError('Could not read the Project drawings.');
   if (rows.length > 100) throw new WorkspaceToolError('This Project has more than 100 drawings. Use Survey’s Project return flow.');
@@ -305,15 +315,23 @@ export async function exportWorkspaceJob(db, args, readDoc) {
       if (!originId) return true;
       return jobPageIds.has(originId);
     }));
-    documents.push({ documentId: row.id, name: row.name, markers: matchingMarkers });
+    const pageSizes = Object.fromEntries((Array.isArray(row.agent_page_sizes) ? row.agent_page_sizes : [])
+      .map((size, index) => [index + 1, size]));
+    documents.push({ documentId: row.id, name: row.name, pageSizes, markers: matchingMarkers });
     marksByDoc.set(row.id, byPage);
   }
-  const pages = jobPagesOf(documents, manifest);
-  if (!pages.size && !documents.some(({ markers }) => Object.values(markers).some((marker) => jobItemIds.has(marker?.suiteId)))) {
+  const matchedPages = jobPagesOf(documents, sourceManifest);
+  if (!matchedPages.size && !documents.some(({ markers }) => Object.values(markers).some((marker) => jobItemIds.has(marker?.suiteId)))) {
     throw new WorkspaceToolError('No drawings in this Project match the original job.');
   }
+  const budget = pdfStreamBudget();
+  const manifest = await withReturnPageSizes(sourceManifest, async (path) => {
+    const file = zip.file(path);
+    if (!file) return null;
+    return pdfPageInfo(await file.async('uint8array'), budget);
+  });
   const markups = [];
-  for (const page of pages.values()) {
+  for (const page of jobPagesOf(documents, manifest).values()) {
     const pageMarks = marksByDoc.get(page.documentId)?.[page.pageNumber];
     markups.push(...markupsFromPage(Array.isArray(pageMarks) ? pageMarks : pageMarks?.objects || [], { pageId: page.pageId, page: page.page }));
   }

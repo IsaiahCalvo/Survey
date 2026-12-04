@@ -60,7 +60,8 @@ export async function updateWorkspaceTemplate(db, userId, { template_id, expecte
   return publicTemplate(data);
 }
 
-export async function archiveWorkspaceTemplate(db, id) {
+export async function archiveWorkspaceTemplate(db, id, confirm) {
+  if (confirm !== true) throw new WorkspaceToolError('Confirm before archiving the template.');
   const { data, error } = await db.rpc('archive_template', { p_template_id: id });
   if (error || !data?.ok) throw new WorkspaceToolError('Template not found or you do not have permission to archive it.');
   return { template_id: id, archived: true, expires_at: data.expires_at ?? null };
@@ -94,7 +95,7 @@ export function pdfFilename(name) {
   return trimmed;
 }
 
-export async function storeWorkspacePdf(db, userId, projectId, filename, bytes, pageCount) {
+export async function storeWorkspacePdf(db, userId, projectId, filename, bytes, pageCount, pages) {
   const id = crypto.randomUUID();
   let stored;
   try {
@@ -104,6 +105,7 @@ export async function storeWorkspacePdf(db, userId, projectId, filename, bytes, 
         id, name: pdfFilename(filename), project_id: projectId,
         file_path: ownDocumentObjectPath(userId, id),
         file_size: bytes.byteLength, page_count: pageCount,
+        ...(pages ? { agent_page_sizes: pages } : {}),
         content_sha256: await computeContentSha256(bytes),
       },
     });
@@ -118,6 +120,11 @@ export async function storeWorkspacePdf(db, userId, projectId, filename, bytes, 
   const { error } = await db.storage.from('documents').upload(row.file_path, bytes, { upsert: false, contentType: 'application/pdf' });
   if (error && !['Duplicate', 'ResourceAlreadyExists'].includes(error.error) && String(error.statusCode) !== '409') {
     throw new WorkspaceToolError(`Could not store PDF bytes (document ${row.id}). Retry with the same file to finish the upload.`);
+  }
+  if (reused && pages) {
+    const { error: sizeError } = await db.from('documents').update({ agent_page_sizes: pages })
+      .eq('id', row.id).eq('user_id', userId).is('agent_page_sizes', null);
+    if (sizeError) throw new WorkspaceToolError('Could not save the page sizes. Retry with the same PDF.');
   }
   return { id: row.id, name: row.name, project_id: projectId, page_count: row.page_count, reused };
 }

@@ -97,7 +97,7 @@ flows are not supported yet.
 
 Scope `read` grants the remote MCP read tools. The user can revoke the
 grant at any time. Send the access token to either MCP URL as
-`Authorization: Bearer <sat_…>`. Use OAuth with write approval for changes.
+`Authorization: Bearer <sat_…>`. Request `scope: "read write"` at device start to ask for workspace changes. The person must approve write access on the link screen.
 
 Endpoint: `POST https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/agent-auth`
 with a JSON body.
@@ -209,7 +209,7 @@ works. Each endpoint reports its own address in the sign-in metadata.
 - **Antigravity** — add a Survey entry under `mcpServers` in
   `mcp_config.json` with `serverUrl` set to either Survey MCP URL. Complete
   the client's OAuth flow when offered, or configure the entry's
-  `headers.Authorization` with an approved read-only bearer token.
+  `headers.Authorization` with an approved device bearer token.
   [Antigravity MCP setup](https://antigravity.google/docs/mcp/)
 - **Claude** — in Settings → Connectors → Add custom connector, paste
   either URL and sign in. In Claude Code, run
@@ -233,12 +233,16 @@ works. Each endpoint reports its own address in the sign-in metadata.
 ### Workspace tools and example prompts
 
 HTTP names are shown below. In a Survey tab, WebMCP names have a `survey_`
-prefix. Remote writes require the Survey connector-writes flag and a
-write-approved OAuth connection. WebMCP workspace tools use the person's
-browser session. Survey checks Project roles and plan limits in both cases.
-Job import and return require the suite beta. Upload and import require
-Project editor access. Return export requires viewer access and can use a
-read-only connector.
+prefix. Workspace changes require an approved write grant for remote agents.
+WebMCP uses the person's browser session. Survey checks Project roles and
+plan limits. Upload and import require Project editor access. Return export
+requires viewer access and is available to read-only agents.
+
+In WebMCP, `survey_open_document` opens a drawing and accepts an optional
+`template_id` to enter Survey mode. Use `survey_read_scanned_pages` for OCR,
+`survey_find_described` to locate plan tags, and `survey_add_all_from_plan`
+to place matching items. `survey_add_marker` accepts a category and a name
+and returns the created marker id.
 
 | Task | Tools | Try asking |
 | --- | --- | --- |
@@ -256,7 +260,8 @@ confirmation. Creating a template or importing Excel requires Pro.
 
 Encode file bytes mechanically as standard base64 in `file_base64`. Agent
 file calls accept up to 3 MiB. The PDF must open without a password. A retry
-with the same PDF in the same Project reuses its document. Excel import
+with the same PDF in the same Project reuses its document. Pass `template_id`
+to link an owned template on upload. The response includes per-page dimensions. Excel import
 reads .xlsx worksheet headers to create checklists and uses Survey's
 embedded sheet and column maps when present. Use the app to attach a
 larger PDF or move a larger job.

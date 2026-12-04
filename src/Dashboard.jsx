@@ -2243,7 +2243,18 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           import('./suite/jobReturn.js'),
           import('./services/annotationDocSync.js'),
         ]);
-        const { manifest, zip } = await open(file);
+        const { manifest: sourceManifest, zip } = await open(file);
+        const [{ readPdfPageSizes }, { loadPdfjs }] = await Promise.all([
+          import('./suite/walkthruHandoffRun.js'), import('./utils/pdfWorkerConfig.js'),
+        ]);
+        const manifest = await ret.withReturnPageSizes(sourceManifest, async (path) => {
+          const file = zip.file(path);
+          if (!file) return null;
+          const pageSize = await readPdfPageSizes(await file.async('blob'), loadPdfjs);
+          const sizes = [];
+          for (let page = 1; pageSize(page); page++) sizes.push(pageSize(page));
+          return sizes;
+        });
         const { data: rows, error } = await supabase.from('documents').select('id, name').eq('project_id', project.id).eq('archived', false);
         if (error) throw new Error('Could not read the Project\'s drawings.');
         const documents = [];

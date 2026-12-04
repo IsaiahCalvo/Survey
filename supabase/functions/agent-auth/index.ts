@@ -57,6 +57,7 @@ async function newKeys() {
 
 const BODY_SCHEMA = {
   action: s.string({ max: 40, optional: true }),
+  scope: s.enum(['read', 'read write', 'write'], { optional: true }),
   agent_name: s.string({ max: 400, optional: true }),
   device_code: s.string({ max: 200, optional: true }),
   refresh_token: s.string({ max: 200, optional: true }),
@@ -102,6 +103,7 @@ Deno.serve(async (req) => {
     const userCode = randomCode(8);
     const { error } = await admin.from('agent_links').insert({
       agent_name: agentName,
+      requested_write: body.scope === 'read write' || body.scope === 'write',
       user_code: userCode,
       device_code_hash: await sha256(deviceCode),
       client_ip_hash: ipHash,

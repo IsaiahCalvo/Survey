@@ -342,7 +342,7 @@ export async function handleSendInviteEmail(input, deps) {
 // Where a company invite email sends people. The company workspace is a beta
 // on Survey Nightly, so an invite made there links back there; anything else
 // goes to the live app.
-export const COMPANY_INVITE_ORIGINS = [CANONICAL_ORIGIN, 'https://surveytool-nightly.vercel.app'];
+export const COMPANY_INVITE_ORIGINS = [CANONICAL_ORIGIN, 'https://survey.kalvoe.com', 'https://surveytool-nightly.vercel.app'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function companyInviteUrl(appOrigin) {

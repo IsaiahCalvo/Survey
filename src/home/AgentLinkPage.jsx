@@ -254,7 +254,7 @@ function AgentLinkScreen() {
   const loadLinks = useCallback(async () => {
     if (!user) return;
     const { data } = await supabase.from('agent_links')
-      .select('id, agent_name, status, token_expires_at, approved_at')
+      .select('id, agent_name, status, token_expires_at, approved_at, scopes')
       .neq('status', 'revoked')
       .order('approved_at', { ascending: false });
     setLinks(data || []);
@@ -298,15 +298,15 @@ function AgentLinkScreen() {
     return () => { live = false; };
   }, [user, consentId]);
 
-  const approve = async () => {
+  const approve = async (write) => {
     if (code.length !== 8) { setMessage('The code has 8 letters and numbers.'); return; }
     setBusy(true);
-    const { data, error } = await supabase.rpc('approve_agent_link', { p_user_code: code });
+    const { data, error } = await supabase.rpc('approve_agent_link', { p_user_code: code, p_write: write });
     setBusy(false);
     if (error) setMessage('Could not check that code. Try again.');
     else if (!data) setMessage('That code is wrong, used, or more than 10 minutes old. Ask the agent for a new one.');
     else {
-      setMessage(`Done. "${data}" can now read your Survey data. Remove it below at any time.`);
+      setMessage(`Done. "${data}" can now access your Survey data. Remove it below at any time.`);
       setCode('');
       try { clearPendingAgentCode(window.localStorage); } catch { /* storage blocked */ }
       loadLinks();
@@ -372,7 +372,7 @@ function AgentLinkScreen() {
         lastActive[g.client?.id] && `last active ${when(lastActive[g.client?.id])}`,
       ].filter(Boolean).join(', '),
     })),
-    ...links.map((l) => ({ key: `l:${l.id}`, name: l.agent_name, remove: () => revoke(l.id), note: l.approved_at ? `allowed ${when(l.approved_at)}, read only` : 'read only' })),
+    ...links.map((l) => ({ key: `l:${l.id}`, name: l.agent_name, remove: () => revoke(l.id), note: l.approved_at ? `allowed ${when(l.approved_at)}, ${l.scopes?.includes('write') ? 'read and write' : 'read only'}` : 'pending' })),
   ];
   const agentName = (clientId) => grants.find((g) => g.client?.id === clientId)?.client?.name || 'Removed agent';
 
@@ -383,7 +383,7 @@ function AgentLinkScreen() {
         <Consent authorizationId={consentId} />
       ) : (
         <>
-          <p style={{ fontSize: 14, margin: '8px 0 16px', color: C.inkSoft }}>Type the code your agent showed you. It gets read-only access to your account until you remove it (at most 30 days without being used). Only enter codes from agents you started.</p>
+          <p style={{ fontSize: 14, margin: '8px 0 16px', color: C.inkSoft }}>Type the code your agent showed you. Choose read access, or allow workspace changes if the agent requested them. Access lasts until you remove it (at most 30 days without being used). Only enter codes from agents you started.</p>
           <div style={{ display: 'flex', gap: 8 }}>
             <input
               aria-label="Agent code"
@@ -392,7 +392,8 @@ function AgentLinkScreen() {
               placeholder="ABCD2345"
               style={{ flex: 1, minWidth: 0, padding: 10, fontSize: 18, letterSpacing: 2, borderRadius: 8, border: `1px solid ${C.ruleStrong}`, background: C.bg, color: C.ink }}
             />
-            <button style={btn} disabled={busy} onClick={approve}>Allow</button>
+            <button style={btn} disabled={busy} onClick={() => approve(false)}>Allow reading</button>
+            <button style={btn} disabled={busy} onClick={() => approve(true)}>Allow workspace changes</button>
           </div>
           {message && <p style={{ fontSize: 14 }}>{message}</p>}
         </>

@@ -36,7 +36,8 @@ test('template schemas accept canonical and legacy trees, preserve ids and rejec
   assert.equal(result.entities[0].id, 'entity-4');
   assert.throws(() => validateWorkspaceInput(schema('create_template'), { name: 'x', modules: {} }), /modules/);
   assert.throws(() => validateWorkspaceInput(schema('create_template'), { name: 'x', user_id: userId }), /user_id/);
-  assert.throws(() => validateWorkspaceInput(schema('delete_template'), { template_id: templateId, confirm: false }), /confirm/);
+  validateWorkspaceInput(schema('delete_template'), { template_id: templateId, confirm: false });
+  assert.throws(() => validateWorkspaceInput(schema('delete_template'), { template_id: templateId, confirm: 'true' }), /confirm/);
   assert.throws(() => templatePatch({ ...input, modules: [] }), /either modules or spaces/);
   assert.throws(() => templatePatch({ modules: [{ name: 'x', id: '__proto__' }] }), /reserved/);
   assert.throws(() => templatePatch({ entities: [{ name: 'a', id: 'same' }, { name: 'b', id: 'same' }] }), /unique/);
@@ -126,8 +127,9 @@ test('template listing, optimistic updates, and Archive use the ordinary databas
   assert.equal(saved.config.linkedExcelPath, undefined);
   assert.equal(db.tables.templates[0].config.linkedExcelPath, '/owner/path.xlsx');
   await assert.rejects(updateWorkspaceTemplate(db, userId, { template_id: templateId, expected_updated_at: stamp, name: 'Stale' }), /changed/);
-  assert.deepEqual(await archiveWorkspaceTemplate(db, templateId), { template_id: templateId, archived: true, expires_at: stamp });
-  await assert.rejects(archiveWorkspaceTemplate(db, projectId), /permission/);
+  await assert.rejects(archiveWorkspaceTemplate(db, templateId, false), /Confirm/);
+  assert.deepEqual(await archiveWorkspaceTemplate(db, templateId, true), { template_id: templateId, archived: true, expires_at: stamp });
+  await assert.rejects(archiveWorkspaceTemplate(db, projectId, true), /permission/);
 });
 
 test('project creation checks active names and creates rows under the authenticated user', async () => {
