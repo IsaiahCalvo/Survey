@@ -41,7 +41,7 @@ export function compareGuide(suite, money) {
       ['pricing', 'Compare published prices', table('Example US list prices', ['Product or plan', 'Published price'], [
         [link('/pricing', 'Kal Voe Suite'), `<strong>${money(suite.monthly)}/month</strong> or ${money(suite.yearly)}/year for the suite. Plot is free in early access.`],
         [link(SOURCES.adobe, 'Adobe Acrobat Pro'), '$19.99/month on an annual individual plan, billed monthly.'],
-        [link(SOURCES.drawboard, 'Drawboard Projects'), 'Published Team and Growth examples of $29 and $39 per user per month. Check the billing cycle and tier on Drawboard’s page.'],
+        [link(SOURCES.drawboard, 'Drawboard Projects'), 'With monthly billing, Team costs USD 29 and Growth costs USD 39 per user per month.'],
         [link(SOURCES.bluebeam, 'Bluebeam Revu Core / Max'), `$${core}/user/year for Core. $${max}/user/year for Max at introductory pricing.`],
         [link(SOURCES.autocad, 'Autodesk AutoCAD'), `$2,095/year or $260 on a monthly subscription.`],
         [link(SOURCES.autodeskPricing, 'Autodesk Forma'), 'Get a quote for the configuration your team needs.'],
