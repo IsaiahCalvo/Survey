@@ -219,13 +219,23 @@ test('send-email policy: Walkthru buttons stay on Walkthru, Survey buttons on Su
 });
 
 test('suite templates wear each app\'s own name and From name', async () => {
-  const { SUITE_TEMPLATES, senderNameFor } = await import(
+  const { SUITE_TEMPLATES, emailSenderFor, senderNameFor } = await import(
     new URL('../supabase/functions/send-email/suiteTemplates.ts', import.meta.url).href
   );
-  equal(senderNameFor('walkthru-invite'), 'Walkthru');
-  equal(senderNameFor('walkthru-company-invite'), 'Walkthru');
-  equal(senderNameFor('plot-invite'), 'Plot');
-  equal(senderNameFor('document-invite'), 'Survey');
+  equal(senderNameFor('walkthru-invite'), 'Kal Voe — Walkthru');
+  equal(senderNameFor('walkthru-company-invite'), 'Kal Voe — Walkthru');
+  equal(senderNameFor('plot-invite'), 'Kal Voe — Plot');
+  equal(senderNameFor('document-invite'), 'Kal Voe — Survey');
+  for (const [template, name] of [
+    ['document-invite', 'Kal Voe — Survey'],
+    ['walkthru-invite', 'Kal Voe — Walkthru'],
+    ['plot-invite', 'Kal Voe — Plot'],
+  ]) {
+    equal(emailSenderFor(template).email, 'no-reply@surveytool.app');
+    equal(emailSenderFor(template, '  ').email, 'no-reply@surveytool.app');
+    equal(emailSenderFor(template, ' noreply@kalvoe.com ').email, 'noreply@kalvoe.com');
+    equal(emailSenderFor(template, 'noreply@kalvoe.com').name, name);
+  }
 
   const walk = SUITE_TEMPLATES['walkthru-invite']({
     inviterName: 'Dana',

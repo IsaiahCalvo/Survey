@@ -36,9 +36,13 @@ export const PLOT_BRAND = {
 
 /** The From name for a template: each app's own invites come from that app. */
 export function senderNameFor(template: string): string {
-  if (template.startsWith('walkthru-')) return 'Walkthru';
-  if (template.startsWith('plot-')) return 'Plot';
-  return 'Survey';
+  if (template.startsWith('walkthru-')) return 'Kal Voe — Walkthru';
+  if (template.startsWith('plot-')) return 'Kal Voe — Plot';
+  return 'Kal Voe — Survey';
+}
+
+export function emailSenderFor(template: string, from?: string) {
+  return { name: senderNameFor(template), email: from?.trim() || 'no-reply@surveytool.app' };
 }
 
 type Data = Record<string, any>;

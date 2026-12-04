@@ -1082,7 +1082,9 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
         const top = await call('GET', `${target.base}?$select=name`, { where: 'folder' }).catch(() => null);
         folderLabel = [top?.name || 'SharePoint', ...target.sub.split('/').filter(Boolean)].join(' › ');
       }
-      return { fileId, url: created.webUrl, sheetIds, folder: String(folder || ''), ...(folderLabel ? { folderLabel } : {}), title: String(created.name || '').replace(/\.xlsx$/i, '') || undefined };
+      // Read the drive item after upload instead of relying on the upload response's link.
+      const canonical = await call('GET', `${fileId}?$select=webUrl`, { where: 'item' }).catch(() => null);
+      return { fileId, url: canonical?.webUrl || created.webUrl, sheetIds, folder: String(folder || ''), ...(folderLabel ? { folderLabel } : {}), title: String(created.name || '').replace(/\.xlsx$/i, '') || undefined };
     },
 
     /** `scopes` from the layout (a third `layout` argument is no longer needed). */

@@ -170,14 +170,17 @@ Deno.serve(async (req) => {
   if (action === 'whoami') {
     const match = (req.headers.get('Authorization') || '').match(/^Bearer\s+(sat_[0-9a-f]{64})$/);
     if (!match) return json(401, { error: 'invalid_token' });
+    const hash = await sha256(match[1]);
     const { data: link } = await admin.from('agent_links')
       .select('user_id, agent_name, scopes, status, token_expires_at')
-      .eq('token_hash', await sha256(match[1]))
+      .eq('token_hash', hash)
       .maybeSingle();
     if (!link || link.status !== 'approved' || !link.token_expires_at
       || new Date(link.token_expires_at) < new Date()) {
       return json(401, { error: 'invalid_token' });
     }
+    await admin.from('agent_links').update({ last_used_at: new Date().toISOString() })
+      .eq('token_hash', hash).eq('status', 'approved');
     return json(200, {
       user_id: link.user_id,
       agent_name: link.agent_name,

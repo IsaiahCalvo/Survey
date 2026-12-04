@@ -13,6 +13,7 @@
 // account owns is deleted before and after the run, so a failed run never
 // piles up files. Exit 0 = healthy, 1 = a step failed (the reason is printed).
 
+import { exportMarkedUpPdf } from './live-journey-export.mjs';
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { chromium } from '@playwright/test';
@@ -122,7 +123,7 @@ async function journey(page, userId) {
   step('export the marked-up PDF');
   const [download] = await Promise.all([
     page.waitForEvent('download', { timeout: STEP_TIMEOUT_MS }),
-    page.getByRole('button', { name: 'Export annotated PDF' }).first().click(),
+    exportMarkedUpPdf(page),
   ]);
   const exported = readFileSync(await download.path());
   if (exported.subarray(0, 5).toString() !== '%PDF-') throw new Error('the export is not a PDF');

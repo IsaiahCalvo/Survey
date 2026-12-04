@@ -113,6 +113,9 @@ function fakeGraph({ driveType = 'business' } = {}) {
     const file = state.files.get(m[2]);
     if (!file) return json(404, { error: { code: 'itemNotFound' } });
     const rest = m[3];
+    if (method === 'GET' && rest === '?$select=webUrl') {
+      return json(200, { webUrl: `https://x.sharepoint.com/Doc.aspx?sourcedoc=${m[2]}` });
+    }
     if (method === 'GET' && rest.startsWith('?$select')) {
       return json(200, { id: m[2], name: file.name, cTag: `"c:{${m[2]}},${state.cTag}"`, parentReference: { driveId: m[1], driveType } });
     }
@@ -410,16 +413,16 @@ test('creates a workbook in the Survey folder with one sheet per scope', async (
     { value: 'Pass', argb: 'FFCEEED0' }, { value: 'Fail', argb: 'FFF6C9CE' }, { value: 'N/A', argb: 'FFA6A6A6' },
   ] });
   assert.match(made.fileId, /^drives\/b!drive\/items\/NEW-1$/);
-  assert.match(made.url, /Fire-Level%201|Fire-Level 1/);
+  assert.equal(made.url, 'https://x.sharepoint.com/Doc.aspx?sourcedoc=NEW-1');
   assert.equal(made.title, 'Fire-Level 1 1', 'the name OneDrive really gave it, shown in the panel');
   const file = graph.files.get('NEW-1');
   assert.deepEqual(file.sheets.map((s) => s.name), ['Fire - L1', 'Fire - L2']);
   assert.deepEqual(file.sheets[0].cells[0], ['Row ID', 'Item', 'Entity', 'Works?', 'Note']);
   assert.deepEqual(file.sheets[1].cells[0], ['Row ID', 'Notes']);
   assert.deepEqual(made.sheetIds, { 'm:cat1': '{Fire - L1-id}', 'm:cat2': '{Fire - L2-id}' });
-  // One upload and one look-up: no per-sheet set-up calls (owner: "needs to be nearly instant").
+  // One upload and two look-ups: no per-sheet set-up calls (owner: "needs to be nearly instant").
   assert.deepEqual(graph.calls.filter((c) => !c.startsWith('POST') || !c.endsWith('createSession')).map((c) => c.split('?')[0].replace(/drives\/[^ ]+\/workbook\//, 'workbook/')),
-    ['GET me/drive', 'PUT me/drive/root:/Survey/Fire-Level 1.xlsx:/content', 'GET workbook/worksheets']);
+    ['GET me/drive', 'PUT me/drive/root:/Survey/Fire-Level 1.xlsx:/content', 'GET workbook/worksheets', 'GET drives/b!drive/items/NEW-1']);
   // Formatted like the app's Export data workbook.
   const ws = file.book.worksheets[0];
   assert.equal(ws.getColumn(1).hidden, true, 'Row ID column hidden');

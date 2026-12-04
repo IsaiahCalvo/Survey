@@ -1,6 +1,6 @@
 const MCP_UPSTREAM_BASE = 'https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/survey-mcp';
 
-async function proxyMcp(request, suffix = '') {
+export async function proxyMcp(request, suffix = '') {
   const incomingUrl = new URL(request.url);
   const target = new URL(`${MCP_UPSTREAM_BASE}${suffix}`);
   for (const [k, v] of incomingUrl.searchParams.entries()) {

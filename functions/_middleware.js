@@ -1,3 +1,4 @@
+import { proxyMcp } from './mcp/[[path]].js';
 import { applySecurityHeaders } from './_lib/securityHeaders.js';
 
 const KAL_VOE_HOST = 'kalvoe.com';
@@ -142,6 +143,10 @@ export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   const { pathname } = url;
+
+  if (pathname === '/.well-known/oauth-protected-resource/mcp') {
+    return proxyMcp(request, '/.well-known/oauth-protected-resource');
+  }
 
   if (url.hostname === `www.${KAL_VOE_HOST}`) {
     url.protocol = 'https:';

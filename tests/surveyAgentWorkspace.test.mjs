@@ -342,8 +342,15 @@ test('device exchange binds a short-lived read session to an approved grant and 
     from(table) {
       assert.equal(table, 'agent_links');
       const conditions = [];
+      let patch;
       return {
         select() { return this; },
+        update(values) { patch = values; return this; },
+        then(resolve) {
+          assert.deepEqual(patch, { last_used_at: stamp });
+          assert.deepEqual(conditions, [['id', 'device-link'], ['token_hash', tokenHash], ['status', 'approved']]);
+          resolve({ error: null });
+        },
         eq(key, val) { conditions.push([key, val]); return this; },
         gt(key, val) { conditions.push([key, val]); return this; },
         async maybeSingle() {
@@ -423,7 +430,7 @@ test('WebMCP installs once through either API and forwards only the current sign
 
 test('suite host advertises its own protected resource', () => {
   const upstream = 'https://example.test/functions/v1/survey-mcp';
-  assert.equal(mcpMetadataUrl(mcpPublicUrl(`${upstream}?via=suite`, upstream)), `${SUITE_MCP_URL}/.well-known/oauth-protected-resource`);
+  assert.equal(mcpMetadataUrl(mcpPublicUrl(`${upstream}?via=suite`, upstream)), 'https://survey.kalvoe.com/.well-known/oauth-protected-resource/mcp');
   const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
   assert.equal(config.rewrites.find((rule) => rule.source === '/mcp' && rule.has?.[0].value === 'survey.kalvoe.com').destination.endsWith('?via=suite'), true);
 });
