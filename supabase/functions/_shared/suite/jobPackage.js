@@ -193,8 +193,17 @@ export function jobToWalk(manifest, library = []) {
     });
   };
   for (const item of list(manifest?.items)) addNode(item, { tracked: true });
-  // Default nodes and Blocks with no Category: counted, never sent.
-  for (const mark of list(manifest?.annotations)) addNode(mark, { tracked: false });
+  // Plot redlines use the annotation editor. Legacy devices still count as Default nodes.
+  for (const mark of list(manifest?.annotations)) {
+    if (mark?.kind !== 'markup') {
+      addNode(mark, { tracked: false });
+      continue;
+    }
+    const page = pageById.get(clean(mark.pageId));
+    if (!page) { noPage += 1; continue; }
+    const floor = floorFor(page);
+    (floor.markups ??= []).push({ mark, pageNumber: (pageInFile.get(page) ?? 0) + 1 });
+  }
 
   const schedules = list(manifest?.plot?.schedules).length;
   return {

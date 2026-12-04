@@ -34,6 +34,17 @@ const clean = (value) => (typeof value === 'string' && value.trim() ? value.trim
 const list = (value) => (Array.isArray(value) ? value : []);
 const clamp01 = (n) => Math.min(1, Math.max(0, Number(n.toFixed(5))));
 
+export const JOB_MARKUPS_META = 'suite.jobMarkups';
+
+export function jobMarkupKey(mark) {
+  return JSON.stringify([mark.pageId, clean(mark.id) || [mark.shape, mark.points, mark.text ?? mark.label]]);
+}
+
+function importedJobMarkups(doc, manifest) {
+  const jobId = clean(manifest?.job?.suiteJobId);
+  return list(doc?.importedMarkups).filter((entry) => entry.jobId === jobId);
+}
+
 function fieldEvidence(marker, labelOf) {
   const notes = clean(marker.notes) || clean(typeof marker.note === 'string' ? marker.note : marker.note?.text);
   const description = clean(marker.description);
@@ -196,7 +207,32 @@ export function buildReturnManifest({ manifest, documents = [], libraryOf = () =
     return item;
   });
   const pageIds = new Set(list(manifest.pages).map((p) => clean(p?.pageId)).filter(Boolean));
-  const outMarkups = list(markups).filter((m) => m && pageIds.has(m.pageId));
+  const importedKeys = new Set(documents.flatMap((doc) => importedJobMarkups(doc, manifest).map((entry) => entry.key)));
+  const seen = new Set();
+  const annotations = [];
+  const inspectedMarkups = new Map();
+  for (const mark of list(manifest.annotations)) {
+    if (mark?.kind !== 'markup' || !importedKeys.has(jobMarkupKey(mark))) {
+      annotations.push(mark);
+      continue;
+    }
+    const id = clean(mark.id);
+    const pageId = clean(mark.pageId);
+    if (id && pageIds.has(pageId)) {
+      inspectedMarkups.set(JSON.stringify([pageId, id]), { pageId, id });
+    }
+  }
+  for (const mark of annotations) {
+    if (mark?.kind === 'markup' && clean(mark.id)) seen.add(jobMarkupKey(mark));
+  }
+  const outMarkups = list(markups).filter((mark) => {
+    if (!mark || !pageIds.has(mark.pageId)) return false;
+    if (!clean(mark.id)) return true;
+    const key = jobMarkupKey(mark);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
   counts.markups = outMarkups.length;
 
   return {
@@ -205,7 +241,8 @@ export function buildReturnManifest({ manifest, documents = [], libraryOf = () =
       sourceApp: 'survey',
       exportedAt: now,
       items: [...outItems, ...added],
-      annotations: [...list(manifest.annotations), ...outMarkups],
+      annotations: [...annotations, ...outMarkups],
+      inspectedMarkups: [...inspectedMarkups.values()],
     },
     counts,
   };
@@ -394,19 +431,27 @@ export function markupsFromPage(annotations, { pageId, page, author = null }) {
     const type = typeOf(a);
     const tool = toolOf(a);
     if (!type || type.includes('surveymarker') || type.includes('marker') || type.includes('highlight') || tool.includes('highlight') || type.includes('image') || type.includes('measure')) continue;
-    const shape = markShape(a, type);
-    const pointSets = shape === 'pen' ? (centerlinePointRuns(a) || [markPoints(a, type)]) : [markPoints(a, type)];
-    const text = shape === 'text' || type.includes('callout') ? textOf(a) : null;
-    const color = colorOf(a);
+    const callout = typeOf(a.data) === 'callout' ? a.data.legacyCallout : null;
+    const shape = callout ? 'callout' : markShape(a, type);
+    const calloutPoints = callout && [callout.arrowTip, callout.knee, callout.textBoxPosition]
+      .filter((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y))
+      .filter((p, i, points) => i !== 1 || points.length !== 3 || p.x !== points[2].x || p.y !== points[2].y)
+      .map((p) => [p.x * page.width, p.y * page.height]);
+    const pointSets = shape === 'pen' ? (centerlinePointRuns(a) || [markPoints(a, type)]) : [calloutPoints || (shape === 'text' ? [[num(a.left), num(a.top)]] : markPoints(a, type))];
+    const text = callout ? clean(callout.text) : shape === 'text' ? textOf(a) : null;
+    const color = callout ? parseCssColor(callout.style?.lineColor || callout.style?.borderColor)
+      : (shape === 'text' && parseCssColor(a.fill)) || colorOf(a);
+    const id = clean(a.data?.id) || clean(a.id) || clean(a.annotationId);
     const who = clean(a.author) || clean(a.data?.author) || clean(author);
     const when = clean(a.createdAt) || clean(a.data?.createdAt);
-    for (const rawPoints of pointSets) {
+    for (const [index, rawPoints] of pointSets.entries()) {
       const points = rawPoints
         .map(([x, y]) => pointToPage(x, y, page))
         .filter(Boolean)
         .map((p) => ({ x: clamp01(p.x), y: clamp01(p.y) }));
       if (!points.length) continue;
       const mark = { kind: 'markup', shape, pageId, points };
+      if (id) mark.id = index === 0 ? id : id + ':run:' + index;
       if (text) mark.text = text;
       if (color) mark.color = color;
       if (who) mark.author = who;
@@ -489,6 +534,11 @@ export function jobPagesOf(documents, manifest = null) {
   const docOriginPageIds = new Map();
   for (const doc of list(documents)) {
     const docId = doc?.documentId || '';
+    for (const entry of importedJobMarkups(doc, manifest)) {
+      pages.set(`${docId}\0${entry.pageNumber}`, { documentId: docId, ...entry });
+      if (!docOriginPageIds.has(docId)) docOriginPageIds.set(docId, new Set());
+      docOriginPageIds.get(docId).add(entry.pageId);
+    }
     for (const marker of Object.values(doc?.markers || {})) {
       const origin = marker?.suiteOrigin;
       if (!origin?.pageId || !origin.page || marker.pageNumber == null) continue;
@@ -536,6 +586,16 @@ export function jobPagesOf(documents, manifest = null) {
     if (matches.length === 1) registerGroup(doc, matches[0]);
   }
   return pages;
+}
+
+export function collectJobMarkups(documents, manifest, marksByDoc, matchedPages = jobPagesOf(documents, manifest)) {
+  const importedById = new Map(documents.flatMap((doc) =>
+    importedJobMarkups(doc, manifest).map((entry) => [entry.id, entry.sourceId])));
+  return [...matchedPages.values()].flatMap((at) =>
+    markupsFromPage(marksByDoc.get(at.documentId)?.[at.pageNumber], at).map((mark) => {
+      const originalId = importedById.get(mark.id);
+      return originalId ? { ...mark, id: originalId } : mark;
+    }));
 }
 
 /** The file to send back: the job Plot sent, with the new package.json. */

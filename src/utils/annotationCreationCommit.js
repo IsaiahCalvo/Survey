@@ -158,6 +158,7 @@ export function buildBoundaryShapeCommitJSON({
   strokeWidth,
   lineBorderStyle,
   cloudIntensity,
+  minimumSize = 2,
   selectedModuleId,
   stampRegionId,
   activeRegionId,
@@ -176,7 +177,7 @@ export function buildBoundaryShapeCommitJSON({
     pointerY: end.y,
     strokeWidth: isCloud ? 0 : strokeWidth,
   });
-  if (!(geometry.outerBounds.width > 2 && geometry.outerBounds.height > 2)) return null;
+  if (!(geometry.outerBounds.width > minimumSize && geometry.outerBounds.height > minimumSize)) return null;
 
   let json;
   if (tool === 'ellipse') {
@@ -318,6 +319,7 @@ export function buildLineCommitJSON({
   strokeColor,
   strokeOpacity,
   strokeWidth,
+  minimumLength = 3,
   arrowheadStyle,
   arrowStartStyle = null,
   // Nightly 'line-endings': 'drawboard' stamps both ends (Line and Arrow
@@ -331,7 +333,7 @@ export function buildLineCommitJSON({
 }) {
   const dx = end.x - start.x;
   const dy = end.y - start.y;
-  if (!(Math.hypot(dx, dy) > 3)) return null;
+  if (!(Math.hypot(dx, dy) > minimumLength)) return null;
   const width = Math.abs(dx);
   const height = Math.abs(dy);
   const left = Math.min(start.x, end.x);

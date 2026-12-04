@@ -2181,13 +2181,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const sendJobFile = async ({ walk, template, moduleId, categoryFor, links = [] }) => {
     const project = jobTargetProject;
     if (!project?.id || !user?.id) throw new Error('Sign in and pick a Project first.');
-    const [{ sendWalkToProject, readPdfPageSizes }, { readJobOutlines }, { openAnnotationDoc }, { linkDocumentTemplates }, { loadPdfjs }, { saveJobCategoryLinks }] = await Promise.all([
+    const [{ sendWalkToProject, readPdfPageSizes }, { readJobOutlines }, { openAnnotationDoc }, { linkDocumentTemplates }, { loadPdfjs }, { saveJobCategoryLinks }, { importJobMarkups }] = await Promise.all([
       import('./suite/walkthruHandoffRun.js'),
       import('./suite/jobOutlines.js'),
       import('./services/annotationDocSync.js'),
       import('./services/sharedTemplates.js'),
       import('./utils/pdfWorkerConfig.js'),
       import('./suite/categoryLinks.js'),
+      import('./suite/jobMarkupImport.js'),
     ]);
     const templateRowId = resolveSupabaseTemplateId(template);
     const result = await sendWalkToProject({
@@ -2197,6 +2198,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       moduleId,
       categoryFor,
       download: walk.download,
+      importMarkups: importJobMarkups,
       newId: () => crypto.randomUUID(),
       pageSizes: (blob) => readPdfPageSizes(blob, loadPdfjs),
       outlines: (blob, nodes) => readJobOutlines(blob, nodes, loadPdfjs),
@@ -2265,19 +2267,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         for (const row of rows || []) {
           const handle = await openAnnotationDoc({ documentId: row.id, supabase, actorUserId: user.id, enableRealtime: false });
           try {
-            documents.push({ documentId: row.id, name: row.name || '', markers: handle.getSurveyMarkers() || {} });
+            documents.push({ documentId: row.id, name: row.name || '', markers: handle.getSurveyMarkers() || {}, importedMarkups: handle.getMeta(ret.JOB_MARKUPS_META) });
             marksByDoc.set(row.id, handle.getByPage() || {});
           } finally {
             if (typeof handle.destroy === 'function') await handle.destroy();
           }
         }
-        const markups = [];
         const matchedPages = ret.jobPagesOf(documents, manifest);
-        for (const at of matchedPages.values()) {
-          const pageMarks = marksByDoc.get(at.documentId)?.[at.pageNumber];
-          const marks = Array.isArray(pageMarks) ? pageMarks : (pageMarks?.objects || []);
-          markups.push(...ret.markupsFromPage(marks, { pageId: at.pageId, page: at.page }));
-        }
+        const markups = ret.collectJobMarkups(documents, manifest, marksByDoc, matchedPages);
         const categoryName = (marker) => {
           for (const t of templates || []) {
             for (const mod of t?.modules || t?.config?.modules || []) {
