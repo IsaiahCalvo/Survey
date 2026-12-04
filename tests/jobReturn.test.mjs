@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import JSZip from 'jszip';
-import { jobToWalk } from '../src/suite/jobPackage.js';
+import { jobToWalk, openJobFile } from '../src/suite/jobPackage.js';
 import { buildWalkMarkers, pageToPoint } from '../src/suite/walkthruHandoff.js';
 import { buildReturnManifest, pointToPage, returnFileName, writeReturnJob } from '../src/suite/jobReturn.js';
 
@@ -27,8 +27,8 @@ const manifest = {
 const template = { id: 't1', modules: [{ id: 'm1', categories: [{ id: 'c-cam', name: 'Camera', libraryEntryId: 'e-cam' }] }] };
 const PAGE = { width: 1000, height: 500, rotation: 0 };
 
-function arrive() {
-  const walk = jobToWalk(manifest, []);
+function arrive(jobManifest = manifest, library = []) {
+  const walk = jobToWalk(jobManifest, library);
   let n = 0;
   const outline = { type: 'Polygon', coordinates: [[[90, 90], [130, 90], [130, 110], [90, 110]]] };
   const out = buildWalkMarkers({
@@ -109,7 +109,9 @@ test('the file is Plot\'s job with the new package.json', async () => {
   zip.file('package.json', JSON.stringify(manifest));
   zip.file('pages/B01.pdf', '%PDF-1.4 one');
   const { manifest: back } = buildReturnManifest({ manifest, documents: [] });
-  const out = await JSZip.loadAsync(await writeReturnJob(zip, back));
+  const blob = await writeReturnJob(zip, back);
+  assert.ok(blob instanceof Blob);
+  const out = await JSZip.loadAsync(await blob.arrayBuffer());
   assert.equal(JSON.parse(await out.file('package.json').async('string')).sourceApp, 'survey');
   assert.equal(await out.file('pages/B01.pdf').async('string'), '%PDF-1.4 one');
   assert.equal(returnFileName(manifest, new Date('2026-11-18T09:00:00Z')), 'Hoboken field changes 2026-11-18.kvjob');
@@ -122,6 +124,67 @@ test('the file is Plot\'s job with the new package.json', async () => {
   };
   assert.equal(returnFileName(manifest, fakeLocalDate), 'Hoboken field changes 2026-11-26.kvjob');
   assert.throws(() => buildReturnManifest({ manifest: { format: 'x' } }), /not a Kal Voe job file/);
+});
+
+test('two job returns preserve field evidence, marker edits and redline IDs', async () => {
+  const zip = new JSZip();
+  zip.file('package.json', JSON.stringify(manifest));
+  zip.file('pages/B01.pdf', '%PDF-1.4 one');
+
+  const evidence = {
+    notes: 'Existing conduit is blocked.',
+    description: 'Use the west wall mount.',
+    checklist: 'Cable path: Verified',
+  };
+  const redlines = [
+    {
+      id: 'redline-1', kind: 'markup', shape: 'line', pageId: 'B01',
+      points: [{ x: 0.1, y: 0.2 }, { x: 0.2, y: 0.3 }], color: '#ff0000',
+    },
+    {
+      id: 'redline-2', kind: 'markup', shape: 'arrow', pageId: 'B01',
+      points: [{ x: 0.2, y: 0.3 }, { x: 0.3, y: 0.4 }], color: '#ff0000',
+    },
+  ];
+  const edits = [
+    { tag: 'C-1-01A', position: { x: 0.2, y: 0.3 } },
+    { tag: 'C-1-01B', position: { x: 0.3, y: 0.4 } },
+  ];
+
+  let opened = await openJobFile(await zip.generateAsync({ type: 'arraybuffer' }));
+  for (const [hop, edit] of edits.entries()) {
+    const markers = arrive(opened.manifest, opened.library);
+    const camera = byId(markers, 'cam-1');
+    assert.equal(camera.name, hop === 0 ? manifest.items[0].tag : edits[hop - 1].tag);
+    camera.name = edit.tag;
+    camera.bounds = shift(camera.bounds, 100, 50);
+    if (hop === 0) {
+      camera.note = { text: evidence.notes };
+      camera.description = evidence.description;
+      camera.checklistResponses = { cablePath: { selection: 'Verified' } };
+    }
+
+    const { manifest: returned, counts } = buildReturnManifest({
+      manifest: opened.manifest,
+      documents: [{ documentId: 'doc-1', markers }],
+      checklistLabelOf: () => 'Cable path',
+      markups: [redlines[hop]],
+    });
+    assert.equal(counts.moved, 1);
+    assert.equal(counts.retagged, 1);
+    assert.equal(counts.markups, 1);
+
+    const blob = await writeReturnJob(opened.zip, returned);
+    opened = await openJobFile(await blob.arrayBuffer());
+    assert.deepEqual(opened.manifest.items, [
+      { ...manifest.items[0], ...evidence, ...edit },
+      ...manifest.items.slice(1),
+    ]);
+    assert.deepEqual(opened.manifest.annotations, [
+      ...manifest.annotations,
+      ...redlines.slice(0, hop + 1),
+    ]);
+  }
 });
 
 test('a page\'s drawn marks become markup; markers and highlights stay out', async () => {
