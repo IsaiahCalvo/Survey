@@ -343,7 +343,9 @@ args = [&quot;/absolute/path/to/Plot/bin/plot.mjs&quot;,&quot;mcp&quot;,&quot;--
 <tr><th scope="row"><code>survey_find_described</code></th><td>Find a device by its kind, number and location.</td></tr>
 <tr><th scope="row"><code>survey_add_all_from_plan</code></th><td>Add matching plan tags as items in a Category.</td></tr>
 <tr><th scope="row"><code>survey_find_on_plan</code></th><td>Find a location or text on the plan.</td></tr>
-<tr><th scope="row"><code>survey_create_item</code></th><td>Create a Survey item in a Category.</td></tr>
+<tr><th scope="row"><code>survey_create_item</code></th><td>Place a Survey item at a plan match or explicit page coordinates.</td></tr>
+<tr><th scope="row"><code>survey_rename_item</code></th><td>Update an item’s name, tag or description.</td></tr>
+<tr><th scope="row"><code>survey_move_item</code></th><td>Move an item to the given page and coordinates.</td></tr>
 <tr><th scope="row"><code>survey_add_photo</code></th><td>Attach a photo from base64 bytes.</td></tr>
 <tr><th scope="row"><code>survey_export</code></th><td>Read a text summary of counts and status.</td></tr></tbody>
   </table>
@@ -379,8 +381,9 @@ args = [&quot;/absolute/path/to/Plot/bin/plot.mjs&quot;,&quot;mcp&quot;,&quot;--
 <tr><th scope="row"><code>create_project</code></th><td><code>survey_create_project</code></td><td><strong>Write.</strong> Create an empty Survey Project within your plan limits.</td></tr>
 <tr><th scope="row"><code>upload_pdf</code></th><td><code>survey_upload_pdf</code></td><td><strong>Write.</strong> Attach a base64 PDF to a Survey Project. Identical content already in that Project is reused.</td></tr>
 <tr><th scope="row"><code>import_excel</code></th><td><code>survey_import_excel</code></td><td><strong>Write.</strong> Create a Pro template from an .xlsx workbook. Each visible worksheet becomes a category and its column headers become checklist lines. On a Survey export, use the embedded module, category and checklist mapping.</td></tr>
+<tr><th scope="row"><code>prepare_kvjob_upload</code></th><td><code>survey_prepare_kvjob_upload</code></td><td><strong>Write.</strong> Get a signed upload URL for a .kvjob up to 64 MiB. Upload the file, then pass storage_path to import_kvjob or export_kvjob_return.</td></tr>
 <tr><th scope="row"><code>import_kvjob</code></th><td><code>survey_import_kvjob</code></td><td><strong>Write.</strong> Import a Walkthru or Plot .kvjob into a Survey Project using an existing template and module. Preview mapping first. Library links match automatically and exact-name matches need confirmation.</td></tr>
-<tr><th scope="row"><code>export_kvjob_return</code></th><td><code>survey_export_kvjob_return</code></td><td><strong>Read.</strong> Create a .kvjob return from the original job and the current Survey Project. Save file_base64 using the returned filename and reopen it in Plot.</td></tr></tbody>
+<tr><th scope="row"><code>export_kvjob_return</code></th><td><code>survey_export_kvjob_return</code></td><td><strong>Read.</strong> Create a .kvjob return from the original job and the current Survey Project. Save file_base64 or fetch download_url, then reopen the file in Plot.</td></tr></tbody>
   </table>
 </div><div class="docs-table-scroll" tabindex="0" role="region" aria-label="Walkthru · browser and HTTP">
   <table class="docs-table"><caption>Walkthru · browser and HTTP</caption>
