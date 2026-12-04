@@ -3516,6 +3516,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     projectsInitialLoading: projectsInitialLoading && !projectsShowingCached,
     templatesInitialLoading: templatesInitialLoading && !templatesShowingCached,
     authLoading,
+    hasCachedDocuments: documentsShowingCached && documents.length > 0,
     documentsAwaitingSync: (supabaseDocuments?.length || 0) > 0 && (documents?.length || 0) === 0,
   });
 
@@ -3588,7 +3589,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         documents={documents}
         projects={projects}
         templates={templates}
-        documentsInitialLoading={hubInitialLoading.documents && !(documentsShowingCached && documents.length > 0)}
+        documentsInitialLoading={hubInitialLoading.documents}
         projectsInitialLoading={hubInitialLoading.projects}
         templatesInitialLoading={hubInitialLoading.templates}
         projectPreferences={projectPreferences}

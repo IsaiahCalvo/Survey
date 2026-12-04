@@ -116,7 +116,7 @@ test('the page pill is sized from "999 / 999", not from the document in front of
 test('header groups stay in flow and page navigation gets its own row on narrow phones', () => {
   assert.match(block(css, '.mobile-pdf-header'), /flex-wrap: wrap/);
   assert.match(block(css, '.mobile-pdf-header__pages'), /display: flex/);
-  assert.match(css, /@media \(max-width: 360px\) \{\s*\.mobile-pdf-header__pages \{[^}]*flex-basis: 100%/);
+  assert.match(css, /@media \(max-width: 360px\) \{\s*\.mobile-pdf-header \{[^}]*\}\s*\.mobile-pdf-header__pages \{[^}]*flex-basis: 100%/);
 });
 
 test('every text-format glyph sits on one square envelope, centred on the grid', () => {

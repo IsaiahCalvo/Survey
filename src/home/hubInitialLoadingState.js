@@ -17,10 +17,11 @@ export function resolveHubInitialLoading({
   templatesInitialLoading,
   authLoading = false,
   documentsAwaitingSync = false,
+  hasCachedDocuments = false,
 }) {
   const documentsLoading = documentsInitialLoading || documentsAwaitingSync;
   return {
-    documents: authLoading || documentsLoading || projectsInitialLoading,
+    documents: !hasCachedDocuments && (authLoading || documentsLoading || projectsInitialLoading),
     projects: authLoading || projectsInitialLoading || documentsLoading,
     templates: authLoading || templatesInitialLoading,
   };
