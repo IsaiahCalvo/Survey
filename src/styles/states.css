@@ -294,9 +294,12 @@ html[data-focus-ring='pointer'] :is(.tab-strip-list__open, .hero-swatch, .docume
    colour swatch with nothing inside: its fill IS the colour, and wiping it
    made the dot vanish under the pointer (the template editor's entity dots).
    Photo widths and sheet navigation paint their own pressed fill. */
-[data-glyph-only][data-glyph-only]:not(:where([data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker)):not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:is([aria-label='Edit color'], [title='Edit color']):empty):active {
+[data-glyph-only][data-glyph-only]:not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:is([aria-label='Edit color'], [title='Edit color']):empty):active {
   background-color: transparent !important;
   -webkit-tap-highlight-color: transparent;
+}
+[data-glyph-only][data-glyph-only]:not(.mobile-pdf-dock__side):not(.mobile-pdf-dock__center):not(:is([aria-label='Edit color'], [title='Edit color']):empty):active:is([data-photo-width], .sheet-set-bar__btn, .sheet-set-bar__picker):not(:disabled) {
+  background-color: var(--pressed) !important;
 }
 [data-glyph-only] { -webkit-tap-highlight-color: transparent; }
 [data-glyph-only]:where(:not(#chrome-top-host *, #chrome-sub-toolbar-host *, .tab-bar *, [data-chrome-rail] *, .survey-rail__head *, .mobile-pdf-header *, .mobile-pdf-tools *, .mobile-pdf-dock *, .section-icon-btn)) > * { transition: transform 100ms var(--ease-out); }
