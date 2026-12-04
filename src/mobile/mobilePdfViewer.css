@@ -4338,9 +4338,6 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   .mobile-pdf-header[data-share-right='true'] .mobile-pdf-header__pages {
     left: calc(50% - 14px);
   }
-  .mobile-pdf-header__zoom-menu {
-    min-width: var(--mobile-page-menu-w);
-  }
 }
 
 @media (max-width: 340px) {

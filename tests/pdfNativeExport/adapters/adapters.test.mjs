@@ -259,7 +259,7 @@ test('adaptRedact writes a non-concealing mark without selected text', async () 
   }, ctx);
   const dict = readDict(ctx.pdfDoc, ref);
   assert.equal(dict.get(PDFName.of('Subtype')).decodeText(), 'Redact');
-  assert.deepEqual(readNumberArray(dict, 'IC'), [0, 0, 0]);
+  assert.equal(dict.get(PDFName.of('IC')), undefined);
   assert.equal(dict.get(PDFName.of('Contents')), undefined);
   const appearance = dict.lookup(PDFName.of('AP')).lookup(PDFName.of('N'));
   const appearanceSource = new TextDecoder().decode(decodePDFRawStream(appearance).decode());

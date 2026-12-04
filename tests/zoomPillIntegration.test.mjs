@@ -45,6 +45,7 @@ test('phone: the pill is the page reading and the chevron; the menu hangs off th
   assert.match(menu, /left: -1px;/, 'its left edge is the pill\'s left edge');
   assert.match(menu, /width: calc\(100% \+ 2px\);/, 'exactly the pill\'s border-box width');
   assert.doesNotMatch(menu, /max-content|min-width|translateX|left: 50%/, 'never wider than, or centred under, the pill');
+  assert.doesNotMatch(phoneCss, /\.mobile-pdf-header__zoom-menu[^{}]*\{[^{}]*\bmin-width:/, 'no rule widens the menu beyond the pill');
   assert.match(menu, /border-top: 0;/, 'the pill\'s bottom border is the hairline');
   assert.match(menu, /background: var\(--panel-bg\)/, 'same surface as the pill');
   assert.match(menu, /border-radius: 0 0 10px 10px/, 'the pill\'s radius, on the bottom corners only');
