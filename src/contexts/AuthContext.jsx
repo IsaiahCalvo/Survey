@@ -26,6 +26,7 @@ import { loadAccountExportKits } from '../services/exportFormats/accountKits.js'
 import { isFeatureOn } from '../featureFlags.js';
 import { clearCompanySignInRequired, markCompanySignInRequired } from '../utils/companySignIn.js';
 import { createBackoffState } from '../utils/pollingBackoff.js';
+import { isNativeAppleSignInAvailable, requestNativeAppleCredential } from '../utils/nativeAppleSignIn.js';
 
 // Where Supabase sends the browser back after a Google or company sign-in.
 // In Electron window.location.origin may be file://, which can't take a
@@ -805,6 +806,16 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const signInWithApple = async () => {
+    if (!isSupabaseAvailable() || !isNativeAppleSignInAvailable()) {
+      throw new Error('Apple sign-in is unavailable.');
+    }
+    const { cancelled, token, nonce } = await requestNativeAppleCredential();
+    if (cancelled) return;
+    const { error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token, nonce });
+    if (error) throw error;
+  };
+
   // Sign in with Microsoft (Supabase's "azure" provider). Work, school and
   // personal Microsoft accounts all work when the Azure app allows them.
   const signInWithMicrosoft = async () => {
@@ -1012,6 +1023,7 @@ export const AuthProvider = ({ children }) => {
     signIn,
     signInWithGoogle,
     signInWithMicrosoft,
+    signInWithApple,
     signInWithSSO,
     signOut,
     unlinkProvider,

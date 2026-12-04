@@ -319,6 +319,34 @@
   margin-top: 8px;
 }
 
+.auth-apple-btn {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.auth-apple-btn img {
+  display: block;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.auth-apple-btn:active:not(:disabled) {
+  opacity: 0.85;
+}
+
+.auth-apple-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 /* Centered like the footer's links (design review 2026-10-27: it was the
    one left-aligned link on the card). */
 .auth-sso-link {

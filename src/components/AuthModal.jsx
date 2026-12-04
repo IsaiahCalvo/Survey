@@ -23,6 +23,8 @@ import { companyDomainFrom, companySignInErrorMessage, clearCompanySignInRequire
 import { companySignInForEmail, ssoRequiredForEmail } from '../services/companyService.js';
 import { termsAcceptance } from '../legal/legalVersions';
 import { SUITE_ACCOUNT_NAME, SUITE_APPS_LINE } from '../suite/suiteName.js';
+import appleSignInButton from '../assets/brand/apple-sign-in.png';
+import { isNativeAppleSignInAvailable } from '../utils/nativeAppleSignIn.js';
 
 export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' }) => {
   const [mode, setMode] = useState(initialMode); // 'login', 'signup', 'confirm', 'sso', 'reset'
@@ -49,11 +51,11 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const modalRef = useRef(null);
 
-  const { signIn, signUp, signInWithGoogle, signInWithMicrosoft, signInWithSSO, resetPassword, resendConfirmation } = useAuth();
-  // Beta (Nightly). Hidden in the iPhone and Android apps like Google, so
-  // the stores never ask for Sign in with Apple.
+  const { signIn, signUp, signInWithGoogle, signInWithMicrosoft, signInWithApple, signInWithSSO, resetPassword, resendConfirmation } = useAuth();
+  // Microsoft browser sign-in is unavailable in the store builds.
   const [microsoftOn] = useState(() => isFeatureOn('microsoft-sign-in'));
   const showMicrosoft = microsoftOn && !isGoogleSignInHidden() && typeof signInWithMicrosoft === 'function';
+  const showApple = isNativeAppleSignInAvailable() && typeof signInWithApple === 'function';
 
   const handleClose = useCallback(() => {
     // If onDismiss is available (for non-authenticated users), use it
@@ -265,6 +267,19 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
     } catch (err) {
       console.error('Microsoft sign-in error:', err);
       setError(authErrorMessage(err) || 'Could not sign in with Microsoft. Please try again.');
+      setLoading(false);
+    }
+  };
+
+  const handleAppleSignIn = async () => {
+    setError('');
+    setMessage('');
+    setLoading(true);
+    try {
+      await signInWithApple();
+    } catch {
+      setError('Could not sign in with Apple. Please try again.');
+    } finally {
       setLoading(false);
     }
   };
@@ -529,7 +544,7 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
         </form>
         )}
 
-        {(mode === 'login' || (mode === 'signup' && !isGoogleSignInHidden())) && (
+        {(mode === 'login' || (mode === 'signup' && (showApple || !isGoogleSignInHidden()))) && (
           <>
             <div className="auth-divider">
               <span>or</span>
@@ -557,6 +572,20 @@ export const AuthModal = ({ isOpen, onClose, onDismiss, initialMode = 'login' })
                 <Icon name="microsoft" size={18} />
                 Continue with Microsoft
               </button>
+            )}
+
+            {showApple && (
+              <>
+                <button type="button" className="auth-apple-btn" onClick={handleAppleSignIn} disabled={loading}>
+                  <img src={appleSignInButton} alt="Continue with Apple" width="280" height="44" />
+                </button>
+                <p className="auth-terms-note">
+                  By continuing with Apple you agree to the{' '}
+                  <a href="/terms.html" target="_blank" rel="noreferrer">Terms of Service</a>
+                  {' '}and{' '}
+                  <a href="/privacy.html" target="_blank" rel="noreferrer">Privacy Policy</a>.
+                </p>
+              </>
             )}
 
             {!isGoogleSignInHidden() && (
