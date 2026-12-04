@@ -2,8 +2,8 @@
 // newest one on the base branch, or `supabase db push` blocks deploys.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
-import { BASELINE_MIGRATION, findOutOfOrderMigrations } from '../scripts/check-migration-order.mjs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { BASELINE_MIGRATION, findOutOfOrderMigrations, isSharedMigration } from '../scripts/check-migration-order.mjs';
 
 const base = [
   'supabase/migrations/20261020230000_outside_agent_limits.sql',
@@ -51,5 +51,15 @@ test('migration order: no two migrations in the tree share a timestamp', () => {
     const v = n.slice(0, 14);
     assert.ok(!seen.has(v), `${n} and ${seen.get(v)} share version ${v}`);
     seen.set(v, n);
+  }
+});
+
+test('allows the exact already-applied shared migrations', () => {
+  const dir = new URL('../supabase/migrations/', import.meta.url);
+  for (const version of ['20261204010000_', '20261204010100_']) {
+    const file = readdirSync(dir).find((name) => name.startsWith(version));
+    const bytes = readFileSync(new URL(file, dir));
+    assert.equal(isSharedMigration(file, bytes), true);
+    assert.equal(isSharedMigration(file, Buffer.concat([bytes, Buffer.from(' ')])), false);
   }
 });

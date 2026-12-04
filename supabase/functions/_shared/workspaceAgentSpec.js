@@ -53,8 +53,10 @@ export const WORKSPACE_AGENT_TOOLS = [
     object({ project_id: projectId, filename: label, file_base64: file, template_id: templateId }, ['project_id', 'filename', 'file_base64']), { idempotentHint: true }),
   tool('import_excel', 'Create a Pro template from an .xlsx workbook. Each visible worksheet becomes a category and its column headers become checklist lines. On a Survey export, use the embedded module, category and checklist mapping.',
     object({ name: label, file_base64: file, header_row: { type: 'integer', minimum: 1, maximum: 100, default: 1 }, module_name: label }, ['name', 'file_base64'])),
+  tool('prepare_kvjob_upload', 'Get a signed upload URL for a .kvjob up to 64 MiB. Upload the file, then pass storage_path to import_kvjob or export_kvjob_return.',
+    object({ project_id: projectId }, ['project_id'])),
   tool('import_kvjob', 'Import a Walkthru or Plot .kvjob into a Survey Project using an existing template and module. Preview mapping first. Library links match automatically and exact-name matches need confirmation.',
-    object({ project_id: projectId, template_id: templateId, module_id: nestedId, file_base64: file, preview: { type: 'boolean', default: true }, confirm_name_matches: { type: 'boolean' } }, ['project_id', 'template_id', 'module_id', 'file_base64'])),
-  tool('export_kvjob_return', 'Create a .kvjob return from the original job and the current Survey Project. Save file_base64 using the returned filename and reopen it in Plot.',
-    object({ project_id: projectId, file_base64: file }, ['project_id', 'file_base64']), read),
+    object({ project_id: projectId, template_id: templateId, module_id: nestedId, file_base64: file, storage_path: { type: 'string', maxLength: 128 }, preview: { type: 'boolean', default: true }, confirm_name_matches: { type: 'boolean' } }, ['project_id', 'template_id', 'module_id'])),
+  tool('export_kvjob_return', 'Create a .kvjob return from the original job and the current Survey Project. Save file_base64 or fetch download_url, then reopen the file in Plot.',
+    object({ project_id: projectId, file_base64: file, storage_path: { type: 'string', maxLength: 128 } }, ['project_id']), read),
 ];

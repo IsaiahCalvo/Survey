@@ -32,7 +32,9 @@ const SURVEY_BROWSER = [
   ['survey_find_described', 'Find a device by its kind, number and location.'],
   ['survey_add_all_from_plan', 'Add matching plan tags as items in a Category.'],
   ['survey_find_on_plan', 'Find a location or text on the plan.'],
-  ['survey_create_item', 'Create a Survey item in a Category.'],
+  ['survey_create_item', 'Place a Survey item at a plan match or explicit page coordinates.'],
+  ['survey_rename_item', 'Update an item’s name, tag or description.'],
+  ['survey_move_item', 'Move an item to the given page and coordinates.'],
   ['survey_add_photo', 'Attach a photo from base64 bytes.'],
   ['survey_export', 'Read a text summary of counts and status.'],
 ];

@@ -1,11 +1,9 @@
+import { callerIp, edgeRateLimit, rateLimitResponse, sha256Hex } from '../_shared/requestRateLimit.js';
 // Checkout for the Kal Voe suite (KAL-856): Survey Pro, Walkthru Pro or the
 // Kal Voe Suite, monthly or yearly, from kalvoe.com/buy or from inside an app.
 //
-// No sign-in: the plan belongs to the email the buyer pays with, and each app
-// turns it on for the account with that confirmed email (see the migration
-// 20261128030000_suite_entitlements.sql and stripe-webhook). When an app knows
-// the person's email it passes it, and Stripe shows it fixed on the page so the
-// plan lands on that account.
+// The app can prefill the checkout email. Entitlement follows the email
+// recorded on the completed subscription.
 import { stripeCheckoutHistory, suiteCheckoutHistory } from '../_shared/stripeCheckoutHistory.js';
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import Stripe from 'npm:stripe@20.4.1';
@@ -33,6 +31,9 @@ Deno.serve(async (req) => {
     if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405);
 
     try {
+        const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+        const ipRetry = await edgeRateLimit(db, 'checkout-ip', callerIp(req), 15);
+        if (ipRetry) return rateLimitResponse(corsHeaders, ipRetry);
         const parsed = parseBody({
             plan: s.enum(['survey', 'walkthru', 'plot', 'suite']),
             cycle: s.enum(['monthly', 'yearly'], { optional: true }),
@@ -53,6 +54,8 @@ Deno.serve(async (req) => {
         const email = cleanEmail(rawEmail);
         if (!email) return json({ error: 'Enter a valid email address to check trial eligibility.' }, 400);
 
+        const emailRetry = await edgeRateLimit(db, 'checkout-email', email, 5);
+        if (emailRetry) return rateLimitResponse(corsHeaders, emailRetry);
         const secretKey = Deno.env.get('STRIPE_SECRET_KEY');
         if (!secretKey) throw new Error('STRIPE_SECRET_KEY is not set');
         const stripe = new Stripe(secretKey, {
@@ -60,7 +63,6 @@ Deno.serve(async (req) => {
             httpClient: Stripe.createFetchHttpClient(),
         });
 
-        const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
         const stored = await suiteCheckoutHistory(db, email);
         const history = await stripeCheckoutHistory(stripe, email, stored.liveCustomerId);
         if (stored.liveCustomerId || history.liveCustomerId) {
@@ -82,14 +84,13 @@ Deno.serve(async (req) => {
         cancel.searchParams.set('billing', 'cancelled');
 
         const metadata = { kalvoe_plan: plan, kalvoe_cycle: cycle };
-        // A new Customer fixes the checked email on the Stripe page without
-        // exposing saved payment methods from a prior customer to this guest.
-        const customer = await stripe.customers.create({ email });
+        const hour = Math.floor(Date.now() / 3_600_000);
+        const idempotencyKey = `suite-checkout:${await sha256Hex(JSON.stringify([email, plan, cycle, hour]))}`;
         const session = await stripe.checkout.sessions.create({
             mode: 'subscription',
             payment_method_types: ['card', 'link'],
             line_items: [{ price: price.id, quantity: 1 }],
-            customer: customer.id,
+            customer_email: email,
             billing_address_collection: 'auto',
             success_url: success.toString(),
             cancel_url: cancel.toString(),
@@ -101,7 +102,7 @@ Deno.serve(async (req) => {
                         : `Your ${PLAN_NAMES[plan]} subscription renews each billing period at the price shown until you cancel.`,
                 },
             },
-        });
+        }, { idempotencyKey });
 
         if (!session.url) throw new Error('Stripe returned no checkout address');
         return json({ url: session.url });

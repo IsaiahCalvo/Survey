@@ -33677,6 +33677,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         [annotationId]: {
           ...existing,
           pageNumber,
+          ...(existing.suiteOrigin && existing.pageNumber !== pageNumber ? {
+            suiteOrigin: { ...existing.suiteOrigin, surveyPageNumber: existing.suiteOrigin.surveyPageNumber ?? existing.pageNumber },
+          } : {}),
           // Owner 2026-10-13: a freehand / smart-fill marker keeps its outline
           // (drawn in the old box, mapped onto the new one — survey/markerShapes).
           bounds: carryMarkerShape({
@@ -36020,6 +36023,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   agentMarkerStateRef.current = {
     handleSurveyMarkerCreated,
     handleSurveyMarkerBoundsChange,
+    setSurveyMarkers,
     handleDeleteSurveyMarker,
     surveyReady: Boolean(showSurveyPanel && selectedTemplate),
     pageSizes,
@@ -36147,6 +36151,21 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }
         recordAnnotationCommit({ surface: 'webmcp', source: 'survey-marker:bounds', action: 'survey-marker-agent-edit', pageNumber: marker.pageNumber });
         agentMarkerStateRef.current.handleSurveyMarkerBoundsChange(marker.pageNumber, id, bounds, { action: 'agent-edit' });
+        return { ok: true };
+      },
+      patchSurveyMarker: (id, patch) => {
+        const state = agentMarkerStateRef.current;
+        const marker = state.getMarkers()[id];
+        if (!state.surveyReady || !marker || isUserLocked(marker)) return { ok: false };
+        if (state.viewerId && state.documentOwnerId && !canModifySurveyMarker({
+          surveyMarker: marker, viewerId: state.viewerId, documentOwnerId: state.documentOwnerId,
+        })) return { ok: false };
+        if (patch.bounds) {
+          state.handleSurveyMarkerBoundsChange(patch.pageNumber, id, patch.bounds, { action: 'agent-move' });
+        } else {
+          state.addHistoryCheckpoint('survey-marker:agent-rename', { annotationId: id, pageNumber: marker.pageNumber });
+          state.setSurveyMarkers((prev) => prev?.[id] ? { ...prev, [id]: { ...prev[id], ...patch } } : prev);
+        }
         return { ok: true };
       },
       // Delete through the same gated path as the UI (ownership gate, 30-day

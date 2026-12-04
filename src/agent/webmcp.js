@@ -37,6 +37,8 @@ const SURVEY_ITEM_TOOLS = {
   read_scanned_pages: { name: 'survey_read_scanned_pages', access: { minRole: 'viewer' }, readOnly: true },
   find_described: { name: 'survey_find_described', access: { minRole: 'viewer' }, readOnly: true },
   add_all_from_plan: { name: 'survey_add_all_from_plan', access: { signIn: true, minRole: 'editor' } },
+  rename_item: { name: 'survey_rename_item', access: { signIn: true, minRole: 'editor' } },
+  move_item: { name: 'survey_move_item', access: { signIn: true, minRole: 'editor' } },
   create_item: { name: 'survey_create_item', access: { signIn: true, minRole: 'editor' } },
   add_photo: { name: 'survey_add_photo', access: { signIn: true, minRole: 'editor' } },
   export_summary: { name: 'survey_export', access: { minRole: 'viewer' }, readOnly: true },
@@ -160,7 +162,7 @@ function workspaceTools(supabase) {
 }
 
 const REPLACES_DATA = new Set([
-  'survey_add_all_from_plan', 'survey_edit_marker', 'survey_delete_marker', 'survey_set_answers', 'survey_set_entity',
+  'survey_add_all_from_plan', 'survey_edit_marker', 'survey_delete_marker', 'survey_rename_item', 'survey_move_item', 'survey_set_answers', 'survey_set_entity',
   'survey_edit_text_note', 'survey_delete_annotation', 'survey_edit_callout', 'survey_recolor_highlight',
 ]);
 

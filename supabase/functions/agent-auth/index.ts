@@ -1,3 +1,4 @@
+import { callerIp, edgeRateLimit, rateLimitResponse } from '../_shared/requestRateLimit.js';
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { parseBody, s } from '../_shared/inputSchema.js';
 
@@ -63,15 +64,6 @@ const BODY_SCHEMA = {
   refresh_token: s.string({ max: 200, optional: true }),
 };
 
-// Prefer the headers the edge proxy sets itself over x-forwarded-for, whose
-// first entry a caller can write.
-function callerIp(req: Request) {
-  return (req.headers.get('cf-connecting-ip')
-    || req.headers.get('x-real-ip')
-    || (req.headers.get('x-forwarded-for') || '').split(',')[0]
-    || '').trim();
-}
-
 const siteUrl = () => (Deno.env.get('SITE_URL') || 'https://surveytool.app').replace(/\/$/, '');
 
 Deno.serve(async (req) => {
@@ -83,6 +75,18 @@ Deno.serve(async (req) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     { auth: { persistSession: false } },
   );
+
+  const bearer = req.headers.get('Authorization')?.match(/^Bearer (sat_[0-9a-f]{64})$/i)?.[1];
+  try {
+    const ipRetry = await edgeRateLimit(admin, 'agent-auth-ip', callerIp(req), bearer ? 240 : 60);
+    if (ipRetry) return rateLimitResponse(corsHeaders, ipRetry);
+    if (bearer) {
+      const retry = await edgeRateLimit(admin, 'agent-auth-token', bearer, 120);
+      if (retry) return rateLimitResponse(corsHeaders, retry);
+    }
+  } catch {
+    return json(503, { error: 'rate_limit_unavailable' });
+  }
 
   let raw: unknown = {};
   try { raw = await req.json(); } catch { /* empty body */ }
@@ -98,7 +102,7 @@ Deno.serve(async (req) => {
     await admin.from('agent_links').delete()
       .eq('status', 'pending').lt('code_expires_at', new Date().toISOString());
     const ip = callerIp(req);
-    const ipHash = ip ? await sha256(`agent-start:${ip}`) : null;
+    const ipHash = await sha256(`agent-start:${ip}`);
     const deviceCode = randomSecret('sdc_');
     const userCode = randomCode(8);
     const { error } = await admin.from('agent_links').insert({
@@ -110,7 +114,7 @@ Deno.serve(async (req) => {
     });
     // A trigger allows five unclaimed codes per address (agent_link_ip_limit
     // migration); it locks per address, so parallel calls cannot slip past.
-    if (error?.message?.includes('agent_link_ip_limit')) return json(429, { error: 'slow_down' });
+    if (error?.message?.includes('agent_link_ip_limit')) return rateLimitResponse(corsHeaders, 60, 'slow_down');
     if (error) return json(500, { error: 'could_not_start' });
     return json(200, {
       device_code: deviceCode,

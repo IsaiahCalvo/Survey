@@ -1849,6 +1849,7 @@ const SurveySpacesRail = ({
       showPlace: (page, box) => handleLocateItemOnPDF({ pageNumber: page, bounds: box }),
       getCurrentPage: () => activeAgentDocument()?.getCurrentPage?.() || null,
       getPageSize: (page) => activeAgentDocument()?.getPageSize?.(page) || null,
+      patchItem: (id, patch) => activeAgentDocument()?.patchSurveyMarker?.(id, patch),
       createItem: (spec) => activeAgentDocument()?.createSurveyMarker?.(spec) || null,
       deleteMarker: (annotationId) => handleDeleteSurveyMarkerItem(annotationId),
     };

@@ -133,11 +133,11 @@ test('migration: pooled storage only for paid seats, one lock per company, non-g
   assert.match(MIGRATION, /revoke all on function public\._company_storage_used\(uuid, text, text\) from public, anon, authenticated/);
 });
 
-test('migration: the sign-in hook can only say no to non-SSO tokens at required domains, and never fails closed', () => {
-  const hook = MIGRATION.slice(MIGRATION.indexOf('create or replace function public.custom_access_token_hook'));
-  assert.match(hook, /exception when others then\s+return event;/);
-  assert.match(hook, /if not public\._sso_required_for_email\(v_email\) then\s+return event;/);
-  assert.match(hook, /if public\._amr_has_sso\(event->'claims'->'amr'\) then\s+return event;/);
+test('migration: the original hook grants access and the replacement fails closed', () => {
+  const hardening = readFileSync(new URL('../supabase/migrations/20261204020100_sso_fail_closed_and_agent_ip_limit.sql', import.meta.url), 'utf8');
+  assert.match(hardening, /exception when others then\s+return v_denied;/);
+  assert.match(hardening, /'http_code', 403/);
+  assert.match(hardening, /auth\.sso_domains/);
   assert.match(MIGRATION, /revoke all on function public\.custom_access_token_hook\(jsonb\) from public, anon, authenticated/);
   assert.match(MIGRATION, /grant execute on function public\.custom_access_token_hook\(jsonb\) to supabase_auth_admin/);
   // Turning it on needs connected SSO + a proved domain, and an SSO session
