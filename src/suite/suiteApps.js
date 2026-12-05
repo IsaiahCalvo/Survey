@@ -1,8 +1,8 @@
 // Where the other Kal Voe apps live (KAL-648). Nightly opens the other app's
 // Nightly, so a tester stays on the copies that carry the suite parts.
 const WALKTHRU_URLS = {
-  stable: 'https://walkthru.tools',
-  nightly: 'https://walkthu-nightly.vercel.app',
+  stable: 'https://walkthru.kalvoe.com',
+  nightly: 'https://walkthru-nightly.kalvoe.com',
 };
 
 export function walkthruAppUrl(channel) {
