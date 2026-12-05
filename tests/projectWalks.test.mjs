@@ -42,9 +42,9 @@ test('an empty or missing bundle gives empty folders', () => {
 test('the walk opens in Walkthru: Nightly opens Walkthru Nightly', () => {
   assert.equal(
     projectWalkUrl('nightly', 'p 1', 'w1'),
-    'https://walkthu-nightly.vercel.app/survey-projects/p%201/walks/w1',
+    'https://walkthru-nightly.kalvoe.com/survey-projects/p%201/walks/w1',
   );
-  assert.match(projectWalkUrl('stable', 'p', 'w'), /^https:\/\/walkthru\.tools\/survey-projects\/p\/walks\/w$/);
+  assert.equal(projectWalkUrl('stable', 'p', 'w'), 'https://walkthru.kalvoe.com/survey-projects/p/walks/w');
 });
 
 test('durations read as minutes and seconds', () => {
