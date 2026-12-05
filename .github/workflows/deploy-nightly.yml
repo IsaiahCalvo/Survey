@@ -11,8 +11,8 @@ name: Deploy nightly
 # Stable people see only flags turned on at /flags; nightly people see
 # everything. How work moves from nightly to stable: docs/RELEASE-CHANNELS.md.
 #
-# Address: https://surveytool-nightly.vercel.app (a preview deployment of the
-# production Vercel project, aliased; no new domain).
+# Both Nightly addresses point to the same preview deployment of the Survey
+# project. Keep the legacy alias for existing links.
 #
 # GitHub runs this repo's cron schedules only now and then (one scheduled run
 # of any workflow on 2026-10-21 while ~350 others ran), so every finished
@@ -91,6 +91,7 @@ jobs:
     timeout-minutes: 30
     env:
       NIGHTLY_HOST: surveytool-nightly.vercel.app
+      NIGHTLY_BRANDED_HOST: survey-nightly.kalvoe.com
       VERCEL_SCOPE: team_uLSMMTmD4LhtDBm9qJ8DV59v
 
     steps:
@@ -152,14 +153,16 @@ jobs:
           api="https://api.vercel.com"
           auth="Authorization: Bearer $VERCEL_TOKEN"
           id="$(curl --fail --silent --show-error -H "$auth" "$api/v13/deployments/${url#https://}?teamId=$VERCEL_SCOPE" | jq -r '.id')"
-          jq -n --arg alias "$NIGHTLY_HOST" '{alias: $alias}' \
-            | curl --fail-with-body --silent --show-error -X POST -H "$auth" -H 'Content-Type: application/json' \
-                --data @- "$api/v2/deployments/$id/aliases?teamId=$VERCEL_SCOPE"
-          echo
+          for host in "$NIGHTLY_HOST" "$NIGHTLY_BRANDED_HOST"; do
+            jq -n --arg alias "$host" '{alias: $alias}' \
+              | curl --fail-with-body --silent --show-error -X POST -H "$auth" -H 'Content-Type: application/json' \
+                  --data @- "$api/v2/deployments/$id/aliases?teamId=$VERCEL_SCOPE"
+            echo
+          done
 
       - name: Let sign-in links come back to nightly
         if: steps.current.outputs.same != 'true'
-        # Adds the nightly address to Supabase Auth's redirect allow list once,
+        # Add both Nightly addresses to Supabase Auth's redirect allow list,
         # so Google sign-in and email links return to nightly, not production.
         shell: bash
         env:
@@ -168,16 +171,19 @@ jobs:
         run: |
           api="https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/config/auth"
           current="$(curl --fail --silent --show-error -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$api" | jq -r '.uri_allow_list // ""')"
-          entry="https://$NIGHTLY_HOST/**"
-          case ",$current," in
-            *",$entry,"*) echo "Already allowed: $entry"; exit 0 ;;
-          esac
           next="$(printf '%s' "$current" | sed 's/,*$//')"
-          next="${next:+$next,}$entry"
+          for host in "$NIGHTLY_HOST" "$NIGHTLY_BRANDED_HOST"; do
+            entry="https://$host/**"
+            case ",$next," in
+              *",$entry,"*) ;;
+              *) next="${next:+$next,}$entry" ;;
+            esac
+          done
+          [ "$next" != "$current" ] || exit 0
           jq -n --arg list "$next" '{uri_allow_list: $list}' \
             | curl --fail --silent --show-error -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
                 -H 'Content-Type: application/json' --data @- "$api" > /dev/null
-          echo "Allowed: $entry"
+          echo "Both Nightly sign-in addresses are allowed."
 
       - name: Verify nightly serves this revision
         if: steps.current.outputs.same != 'true'
