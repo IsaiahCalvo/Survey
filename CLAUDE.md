@@ -8,6 +8,8 @@ start from the newest default branch.
 
 @docs/suite/SUITE-RULES.md
 
+**PR checks:** Follow [the free check fallback](docs/suite/CI-FALLBACK.md) when GitHub cannot run.
+
 ## Phase Discipline — ENFORCED
 
 This project uses the global GSD phase discipline rules from `~/.claude/CLAUDE.md`
