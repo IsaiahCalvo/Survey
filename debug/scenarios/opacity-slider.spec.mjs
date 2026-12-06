@@ -1,11 +1,18 @@
 import { expect, test } from '@playwright/test';
+import { PDFDocument } from 'pdf-lib';
 
 async function openSheet(page) {
   await page.addInitScript(() => {
     localStorage.setItem('survey.flag.suite-match', '1');
     localStorage.setItem('survey.flag.tool-quick-colours', '1');
   });
-  await page.goto('/?testPdf=clickable-link-test.pdf');
+  const pdf = await PDFDocument.create();
+  pdf.addPage([612, 792]);
+  const body = Buffer.from(await pdf.save());
+  await page.route('**/debug-fixtures/opacity-slider.pdf', (route) => (
+    route.fulfill({ contentType: 'application/pdf', body })
+  ));
+  await page.goto('/?testPdf=opacity-slider.pdf');
   const sheet = page.locator('.survey-pdfjs-page-div[data-page-number="1"]').first();
   await expect(sheet.locator('canvas').first()).toBeVisible();
   return sheet;
@@ -123,7 +130,7 @@ test('Escape restores mixed ink after a live drag and key repeat commits once', 
 test('shape fill previews down to 1% while its border stays intact', async ({ page }) => {
   const sheet = await openSheet(page);
   await page.keyboard.press('r');
-  const customColor = pill(page, 'Custom color');
+  const customColor = pill(page, 'Border and fill colors');
   await customColor.click();
   await page.getByRole('tab', { name: 'Fill', exact: true }).click();
   const percent = page.getByRole('textbox', { name: 'Opacity percentage' });
