@@ -10,6 +10,11 @@ import { installNativeDeepLinks } from './mobile/nativeDeepLinks';
 import { isTeamsTab, startTeamsTab } from './teams/teamsHost';
 import { installDialogDragGuard } from './utils/dialogDragGuard';
 import { installSuiteLook } from './suiteLook';
+import { moveToNewAddressIfSafe } from './utils/addressMove';
+
+// KAL-899: a web visit to surveytool.app moves to survey.kalvoe.com when
+// nothing would be stranded here. Settles at once on every other address.
+const addressMove = moveToNewAddressIfSafe().catch(() => false);
 
 // The suite look (dark grey and gold; Nightly flag 'one-look'):
 // set before anything renders, so no screen shows the old colours first.
@@ -691,7 +696,9 @@ if (!devRouteActive && isKitsRoute) {
 
 // Features read their flag once at load: a brand-new browser waits (briefly)
 // for the server's first flag answer before the first render.
-if (!devRouteActive) waitForFirstFlags(firstFlagsAnswer).then(() => {
+if (!devRouteActive) Promise.all([waitForFirstFlags(firstFlagsAnswer), addressMove]).then(([, moved]) => {
+  // The page is on its way to survey.kalvoe.com: don't start the app here.
+  if (moved) return;
   createRoot(document.getElementById('root')).render(
     <ErrorBoundary>
       <AuthProvider>

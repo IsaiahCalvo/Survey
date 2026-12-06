@@ -64,7 +64,7 @@ async function serveKalVoe(url, request, env) {
   if (isKalVoePassthrough(pathname)) return null;
 
   if (pathname === '/' && (url.searchParams.has('signin') || url.searchParams.has('signup'))) {
-    const surveyUrl = new URL('/', 'https://surveytool.app');
+    const surveyUrl = new URL('/', 'https://survey.kalvoe.com');
     surveyUrl.search = url.search;
     return applySecurityHeaders(Response.redirect(surveyUrl.toString(), 302), KAL_VOE_PAGE);
   }

@@ -61,7 +61,7 @@ export const APPS = {
   },
   survey: {
     id: 'survey', name: 'Survey', role: 'Verify', color: 'survey',
-    url: 'https://surveytool.app', open: 'Open Survey',
+    url: 'https://survey.kalvoe.com', open: 'Open Survey',
     short: 'Mark up drawings, run site surveys and track every install.',
     tagline: 'Verify the build, device by device.',
     ...APP_PRICES.survey,

@@ -14,6 +14,7 @@ import {
     cleanMicrosoftReturnUrl,
     microsoftRedirectUriFor,
     microsoftReturnUrlFor,
+    microsoftStateFor,
 } from '../utils/microsoftOAuthRouting';
 
 export { microsoftRedirectUriFor, microsoftReturnUrlFor } from '../utils/microsoftOAuthRouting';
@@ -804,7 +805,7 @@ export const MSGraphProvider = ({ children }) => {
                 .replace(/\//g, '_')
                 .replace(/=+$/, '');
 
-            const state = crypto.randomUUID();
+            const state = microsoftStateFor(crypto.randomUUID());
             const redirectUri = microsoftRedirectUriFor();
 
             // Store PKCE verifier for later use
