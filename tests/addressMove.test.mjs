@@ -152,8 +152,8 @@ test('a Microsoft return started on the new address moves without a data check',
   assert.equal(isNewAddressMicrosoftReturn(new URL('https://surveytool.app/?code=c1&state=abc')), false);
 });
 
-test('Microsoft state is tagged only for sign-ins started on the new address', () => {
-  assert.equal(microsoftStateFor('s1', new URL('https://survey.kalvoe.com/projects')), `s1${MS_STATE_TAG}`);
+test('Microsoft state needs no tag now that the new address is registered', () => {
+  assert.equal(microsoftStateFor('s1', new URL('https://survey.kalvoe.com/projects')), 's1');
   assert.equal(microsoftStateFor('s1', new URL('https://surveytool.app/')), 's1');
   assert.equal(microsoftStateFor('s1', new URL('http://localhost:5173/')), 's1');
 });

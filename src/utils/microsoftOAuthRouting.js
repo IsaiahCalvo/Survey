@@ -6,6 +6,9 @@ const PRODUCTION_ORIGIN = 'https://surveytool.app';
 const REGISTERED_REDIRECT_ORIGINS = new Map([
   [PRODUCTION_ORIGIN, PRODUCTION_ORIGIN],
   ['https://www.surveytool.app', PRODUCTION_ORIGIN],
+  // Registered in Survey's Microsoft app on 2026-12-06 (KAL-899), so a
+  // sign-in started here comes straight back here.
+  [NEW_ORIGIN, NEW_ORIGIN],
   ['http://localhost:5173', 'http://localhost:5173'],
 ]);
 
@@ -20,11 +23,14 @@ export const microsoftRedirectUriFor = (location = currentLocation()) => {
   return new URL(path, registeredOriginFor(location)).toString();
 };
 
-// A sign-in started on survey.kalvoe.com returns to surveytool.app (the
-// address registered with Microsoft). The tag tells surveytool.app to send
-// that return on to the new address, where the PKCE keys were saved (KAL-899).
+// If a sign-in started on survey.kalvoe.com ever had to return through
+// surveytool.app, the tag tells surveytool.app to send that return on to the
+// new address, where the PKCE keys were saved (KAL-899). The new address is
+// now registered with Microsoft, so it returns to itself and needs no tag.
 export const microsoftStateFor = (state, location = currentLocation()) => (
-  location?.origin === NEW_ORIGIN ? `${state}${MS_STATE_TAG}` : state
+  location?.origin === NEW_ORIGIN && registeredOriginFor(location) !== NEW_ORIGIN
+    ? `${state}${MS_STATE_TAG}`
+    : state
 );
 
 export const microsoftReturnUrlFor = (location = currentLocation()) => {
