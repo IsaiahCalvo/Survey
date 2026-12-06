@@ -3846,10 +3846,12 @@ export default function App({ devPreviewReturnTab = null }) {
     const viewLook = (labelled, on) => (labelled
       ? { className: 'view-drawer__toggle', 'data-on': on ? 'true' : undefined }
       : { style: { ...footerBtn(), color: on ? 'var(--text-1)' : 'var(--text-3)' } });
-    const viewWord = (labelled, word) => (labelled ? <span className="view-drawer__word">{viewToggleWord(word, viewCardCalm)}</span> : null);
     // withSnapping (#1985): the phone's View card keeps Snapping, since the
     // phone has no rail to hold it.
     const viewButtons = (tipSide, labelled = false, { withSnapping = false } = {}) => {
+      const viewWord = (word) => (labelled
+        ? <span className="view-drawer__word">{viewToggleWord(word, viewCardCalm || !withSnapping)}</span>
+        : null);
       const pinFilterButton = ({ open, ref, onClick, on }) => (
         <button
           ref={ref}
@@ -3863,7 +3865,7 @@ export default function App({ devPreviewReturnTab = null }) {
           {...viewLook(labelled, on || open)}
         >
           <Icon name="pagePin" size={RAIL_CONTROL_GLYPH} color="currentColor" />
-          {viewWord(labelled, 'On the page')}
+          {viewWord('On the page')}
         </button>
       );
       return (
@@ -3884,7 +3886,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 {...viewLook(labelled, on || open)}
               >
                 <PaperOverlayGlyph size={RAIL_CONTROL_GLYPH} />
-                {viewWord(labelled, 'Paper')}
+                {viewWord('Paper')}
               </button>
             )} />
           )}
@@ -3904,7 +3906,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 {...viewLook(labelled, on || open)}
               >
                 <ThinLinesGlyph size={RAIL_CONTROL_GLYPH} />
-                {viewWord(labelled, 'Thin lines')}
+                {viewWord('Thin lines')}
               </button>
             )} />
           )}
@@ -3925,7 +3927,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 {...viewLook(labelled, on || open)}
               >
                 <PageGridGlyph size={RAIL_CONTROL_GLYPH} />
-                {viewWord(labelled, 'Page grid')}
+                {viewWord('Page grid')}
               </button>
             )} />
           ) : (
@@ -3939,7 +3941,7 @@ export default function App({ devPreviewReturnTab = null }) {
               {...viewLook(labelled, on)}
             >
               <PageGridGlyph size={RAIL_CONTROL_GLYPH} />
-              {viewWord(labelled, 'Page grid')}
+              {viewWord('Page grid')}
             </button>
           ))} />
           {/* Owner 2026-10-22: snapping's switch, beside the grid
@@ -3963,7 +3965,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 {...viewLook(labelled, on || open)}
               >
                 <SnappingGlyph size={RAIL_CONTROL_GLYPH} off={!on} />
-                {viewWord(labelled, 'Snapping')}
+                {viewWord('Snapping')}
               </button>
             )} />
           ) : (
@@ -3978,7 +3980,7 @@ export default function App({ devPreviewReturnTab = null }) {
               {...viewLook(labelled, on)}
             >
               <SnappingGlyph size={RAIL_CONTROL_GLYPH} off={!on} />
-              {viewWord(labelled, 'Snapping')}
+              {viewWord('Snapping')}
             </button>
           )} />
           )}
@@ -3994,7 +3996,7 @@ export default function App({ devPreviewReturnTab = null }) {
               {...viewLook(labelled, on)}
             >
               <DarkPagesGlyph size={RAIL_CONTROL_GLYPH} />
-              {viewWord(labelled, 'Dark pages')}
+              {viewWord('Dark pages')}
             </button>
           )} />
           {hideMarksEnabled && (
@@ -4008,7 +4010,7 @@ export default function App({ devPreviewReturnTab = null }) {
               {...viewLook(labelled, allMarksHidden)}
             >
               <EyeGlyph open={!allMarksHidden} size={RAIL_CONTROL_GLYPH} />
-              {viewWord(labelled, 'Hide marks')}
+              {viewWord('Hide marks')}
             </button>
           )}
           {/* Nightly 'comment-pins': the "On the page" card (comments,
@@ -4155,7 +4157,7 @@ export default function App({ devPreviewReturnTab = null }) {
         </>
       );
     };
-    return { atFirstPage, atLastPage, fitMode, fitIconMode, footerBtn, footerFieldBoxStyle, pageSlotWidest, zoomValue, pageValue, fitMenu, viewLook, viewWord, viewButtons, viewCardBody };
+    return { atFirstPage, atLastPage, fitMode, fitIconMode, footerBtn, footerFieldBoxStyle, pageSlotWidest, zoomValue, pageValue, fitMenu, viewLook, viewButtons, viewCardBody };
   };
 
   return (
@@ -6602,7 +6604,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 dot between current page and total. */}
             {isViewerVisible && !isMobileViewer && bottomToolbarApi && (() => {
               const api = bottomToolbarApi;
-              const { atFirstPage, atLastPage, fitMode, fitIconMode, footerBtn, footerFieldBoxStyle, pageSlotWidest, zoomValue, pageValue, fitMenu, viewLook, viewWord, viewButtons, viewCardBody } = buildRailFooterParts(api);
+              const { atFirstPage, atLastPage, fitMode, fitIconMode, footerBtn, footerFieldBoxStyle, pageSlotWidest, zoomValue, pageValue, fitMenu, viewLook, viewButtons, viewCardBody } = buildRailFooterParts(api);
               // Owner 2026-10-07 (Drawboard rail): the Survey rail never
               // widens now - its open panel stands BESIDE it - so the footer
               // is always this vertical stack at the foot of the 48px rail
@@ -6693,11 +6695,10 @@ export default function App({ devPreviewReturnTab = null }) {
                           aria-haspopup="dialog"
                           aria-expanded={open}
                           data-view-strip-toggle="true"
-                          {...chromeTip(open ? undefined : `View: ${api.zoomDropdownLabel}`, 'left')}
+                          {...chromeTip(open ? undefined : 'View', 'left')}
                           style={{ ...footerBtn(), position: 'relative', width: `${RAIL_SPLIT_CONTROL_W}px`, color: open ? 'var(--text-1)' : (fitMode !== ZOOM_MODES.MANUAL ? 'var(--text-2)' : 'var(--text-3)') }}
                         >
-                          {/* The caret points left: the drawer slides out over
-                              the page. The glyph is the current fit's. */}
+                          {/* The caret points toward the card. The glyph shows the fit mode. */}
                           <Icon name="chevronLeft" size={RAIL_CARET} color="currentColor" style={{ position: 'absolute', left: '2px', top: 0, bottom: 0, margin: 'auto 0' }} />
                           <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             {renderFitIcon(fitIconMode, RAIL_CONTROL_GLYPH)}

@@ -31,11 +31,13 @@ test('#1759: every Insert row tool (including Signature and Stamp) defines a lab
   assert.match(pinControls, /export function PinToolButton[\s\S]*?aria-label=\{label\}/);
 });
 
-test('#1742: View drawer widens to fit all five view toggles evenly without shrinking menu-wrapped buttons', () => {
+test('#1742: Compact View drawer fits all five view toggles evenly without shrinking menu-wrapped buttons', () => {
   const css = read('src/components/ViewStripMenu.css');
   const widthMatch = css.match(/\.view-drawer\s*\{[\s\S]*?\bwidth:\s*(\d+)px;/);
   assert.ok(widthMatch, '.view-drawer must define an explicit px width');
-  assert.ok(Number(widthMatch[1]) >= 360, `.view-drawer width (${widthMatch[1]}px) should be >= 360px for 5 toggles`);
+  assert.equal(Number(widthMatch[1]), 304, 'desktop View drawer stays 304px wide');
+  assert.match(css, /\.view-drawer__toggles\s*\{[^}]*grid-auto-columns:\s*minmax\(0, 1fr\);/);
+  assert.match(css, /\.view-drawer\[data-calm='true'\] \.view-drawer__toggles\s*\{[^}]*grid-template-columns:\s*repeat\(5, minmax\(0, 1fr\)\);/);
 
   // Menu-wrapped toggles (.page-grid-menu around Paper, Thin lines, Page grid) must stretch to fill their 1fr cell.
   assert.match(css, /\.view-drawer__toggles\s*>\s*\.page-grid-menu\s*\{[^}]*min-width:\s*0;/);
