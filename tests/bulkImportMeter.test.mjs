@@ -104,7 +104,7 @@ test('an erase and its undo or redo store the held marks before they read the st
   assert.match(hook, /storeHeldImportMarks\(\);\s*const result = ownerHandle\.restoreEraseDeletion\(/);
   // A drain stores every held mark, even while a slider drag holds the capture.
   assert.match(hook, /captureIntoStoreRef\.current\?\.\(byPageRef\.current, \{ drain: true \}\)/);
-  assert.match(hook, /if \(!drain && capturePauseRef\?\.current\?\.until/);
+  assert.match(hook, /if \(!drain && \(pause\?\.held \|\| Date\.now\(\) < \(pause\?\.until \|\| 0\)\)\)/);
 });
 
 test('a held mark the user deleted is found, so the import is stored before the delete', () => {

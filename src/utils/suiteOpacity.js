@@ -1,22 +1,5 @@
-// Nightly 'suite-match' (owner 2026-11-29): opacity menus beside the width
-// pill, as Walkthru has them. "If we have a drop down for the pen type and
-// the stroke width, we probably should just have a drop down for opacity as
-// well" - and the same for the highlighter; shapes get two, Border opacity
-// and Fill opacity (Bluebeam has both).
-//
-// Lines and arrows get one Opacity pill too (owner 2026-11-29: "lines and
-// arrows have no opacity pill in either app"), writing the stroke opacity.
-//
-// Pure helpers, so the rules are unit tested (tests/suiteOpacity.test.mjs).
-// The pills write the very same values the colour picker's opacity slider
-// writes (strokeOpacity / fillOpacity, 0-100), so the slider and the pill can
-// never disagree.
-
 import { markToolForAnnotation } from './markToolGroup.js';
 import { getMeasureKind } from './measure/measureScale.js';
-
-/** The menu's quick picks, the same in Walkthru and Survey (percent). */
-export const OPACITY_PRESETS = Object.freeze([100, 75, 50, 25, 10]);
 
 /** The pill's name: its tooltip, and the start of its aria-label. */
 export const OPACITY_LABELS = Object.freeze({
@@ -39,39 +22,22 @@ export function opacityPillText(value, { mixed = false } = {}) {
   return `${pct == null ? 100 : pct}%`;
 }
 
-/**
- * The menu's rows: 100, 75, 50, 25 and 10%. A current value that is none of
- * these (63% from the colour picker's slider) shows as its own row at the
- * top, checked. Picked marks that differ check no row.
- * @returns {{ value: number, label: string, active: boolean, extra: boolean }[]}
- */
-export function opacityMenuRows(value, { mixed = false } = {}) {
-  const current = mixed ? null : (opacityPercent(value) ?? 100);
-  const rows = OPACITY_PRESETS.map((preset) => ({
-    value: preset,
-    label: `${preset}%`,
-    active: preset === current,
-    extra: false,
-  }));
-  if (current != null && !OPACITY_PRESETS.includes(current)) {
-    rows.unshift({ value: current, label: `${current}%`, active: true, extra: true });
-  }
-  return rows;
+// Fill at zero means "no fill" in the toolbar. Keep the fill slider available
+// throughout the gesture without changing that existing no-fill behavior.
+export const opacitySliderMinimum = (kind) => kind === 'fill' ? 1 : 0;
+
+export function opacitySliderKey(key, value, minimum, shiftKey) {
+  if (key === 'Home') return minimum;
+  if (key === 'End') return 100;
+  const step = shiftKey ? 10 : 1;
+  if (key === 'ArrowLeft' || key === 'ArrowDown') return Math.max(minimum, value - step);
+  if (key === 'ArrowRight' || key === 'ArrowUp') return Math.min(100, value + step);
+  return null;
 }
 
-/**
- * The highlighter's ink opacity (percent) for a NEW stroke, from the picked
- * opacity. Today (and with the flag off) the highlighter caps it at 60% and
- * reads an unset or 0% opacity as 50%: its default is 50%, so a highlighter
- * nobody has touched draws as before. With 'suite-match' the Opacity menu's
- * value is what it draws (no 60% cap), still 50% when unset or 0%.
- * Strokes already drawn keep the colour they were saved with, so they render
- * exactly as before either way.
- */
 export function highlighterInkOpacity(strokeOpacity, suiteMatch = false) {
   if (!suiteMatch) return Math.min(Number(strokeOpacity) || 50, 60);
-  const pct = opacityPercent(strokeOpacity);
-  return pct ? pct : 50;
+  return opacityPercent(strokeOpacity) ?? 50;
 }
 
 const isVisiblePaint = (value) => {
@@ -136,7 +102,9 @@ export function suiteOpacityPills(api, { quickColours = true } = {}) {
     slot: 'opacity',
     kind,
     channel: 'stroke',
-    value: opacityPercent(api.strokeOpacity) ?? 100,
+    value: tool === 'highlighter' && api.activeTool === 'highlighter'
+      ? highlighterInkOpacity(api.strokeOpacity, true)
+      : (opacityPercent(api.strokeOpacity) ?? 100),
     mixed: !!mixed.strokeOpacity,
     color: api.strokeColor || '#000000',
   });
@@ -155,7 +123,14 @@ export function suiteOpacityPills(api, { quickColours = true } = {}) {
   }
   if (!SHAPE_TOOLS.has(tool)) return [];
   const pills = [];
-  if (!caps || caps.stroke !== false) pills.push(stroke('border'));
+  if (!caps || caps.stroke !== false) {
+    const border = stroke('border');
+    const visibleFill = !mixed.fillOpacity && !mixed.fillColor
+      && isVisiblePaint(api.fillColor) && (opacityPercent(api.fillOpacity) ?? 100) > 0;
+    // A shape without a visible fill needs a border. Keep a saved zero
+    // representable even if the shape predates that rule.
+    pills.push({ ...border, minimum: visibleFill || (!border.mixed && border.value === 0) ? 0 : 1 });
+  }
   const hasFill = !!mixed.fillOpacity
     || (isVisiblePaint(api.fillColor) && (opacityPercent(api.fillOpacity) ?? 100) > 0);
   if ((!caps || caps.fill !== false) && hasFill) {

@@ -74,10 +74,10 @@ test('#1983 phone: the press rules repeat for the finger mark, at once', () => {
   assert.match(read('src/utils/glyphOnlyButtons.js'), /const stopPress = installFingerPress\(doc\);/);
 });
 
-test('opacity rows follow the suite menu rows', () => {
+test('the opacity slider keeps the shared popover and menu font', () => {
   assert.match(read('src/components/OpacityMenu.jsx'), /contentClassName="opacity-menu__popover"/);
   const css = read('src/components/OpacityMenu.css');
-  assert.match(css, /\.opacity-menu__popover \.annotation-dropdown__options > button \{[^}]*padding: 0 var\(--menu-item-pad-x\);[^}]*gap: var\(--menu-item-gap\);[^}]*font: var\(--menu-font\);/);
+  assert.match(css, /\.opacity-menu__value \{[^}]*font: var\(--menu-font\);/);
 });
 
 test('a press on the page closes an open annotation menu', () => {

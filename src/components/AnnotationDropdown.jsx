@@ -28,6 +28,7 @@ export default function AnnotationDropdown({
   open,
   onOpenChange,
   label,
+  dialogLabel,
   value,
   triggerContent,
   triggerRef,
@@ -157,6 +158,7 @@ export default function AnnotationDropdown({
       {renderContent(
         <Popover.Content
           className={`annotation-dropdown__popover ${contentClassName}`.trim()}
+          aria-label={dialogLabel}
           data-annotation-dropdown-popover="true"
           {...markerProps}
           {...(preserveFocus ? { 'data-rich-text-toolbar': 'true' } : {})}

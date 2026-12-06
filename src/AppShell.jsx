@@ -3463,11 +3463,11 @@ export default function App({ devPreviewReturnTab = null }) {
       kind={pill.kind}
       value={pill.value}
       mixed={pill.mixed}
+      minimum={pill.minimum}
       color={pill.color}
-      onChange={(next) => {
-        if (pill.channel === 'fill') bottomToolbarApi?.handleFillOpacityChange?.(next);
-        else bottomToolbarApi?.handleStrokeOpacityChange?.(next);
-      }}
+      onChange={pill.channel === 'fill'
+        ? bottomToolbarApi?.handleFillOpacityChange
+        : bottomToolbarApi?.handleStrokeOpacityChange}
     />
   ), { canCompact: !pill.mixed, label: OPACITY_LABELS[pill.kind] });
 
