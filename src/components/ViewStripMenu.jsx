@@ -4,29 +4,10 @@ import { useBackLayer } from '../utils/backNavigation.js';
 import './RailFlyout.css';
 import './ViewStripMenu.css';
 
-/**
- * Nightly 'view-strip'. Owner 2026-11-24: the Page fit list stood almost as
- * tall as the rail; he wanted one card that holds the fits, the page views
- * and the view buttons (Paper, Thin PDF lines, Page grid ...).
- *
- * Owner 2026-11-25 (asked more than once): not a pop-up. It is a drawer that
- * slides out from behind the rail's left edge and back in, as tall as the
- * rail's lower block: its top level with the line over Zoom in, its foot on
- * the viewer's foot. The rows spread evenly down that height.
- *
- * The drawer is itself a rail (data-chrome-rail): a card one of its buttons
- * opens stands off the drawer's left edge, never over it, as the rail's own
- * cards stand off the rail.
- *
- * `renderButton({ open, ref, onClick })`; children are the drawer's body.
- * `calm` (Nightly 'suite-match', owner 2026-11-29): the calmer layout in
- * ViewStripMenu.css (`.view-drawer[data-calm='true']`).
- * `phone` (#1985): the phone has no right rail, so the card drops from the
- * top bar instead: portalled to <body>, its top 6px under the bar, as wide
- * as the screen allows, sliding in and fading out on the menu times.
- */
+// The desktop View card sits beside the zoom rail. On phones it drops
+// below the top bar. Both hold fit, layout and other page view controls.
 export default function ViewStripMenu({ renderButton, children, calm = false, phone = false }) {
-  // 'closed' | 'open' | 'closing' (still drawn while it slides back in).
+  // Keep the card mounted through its exit fade.
   const [phase, setPhase] = useState('closed');
   const open = phase === 'open';
   const buttonRef = useRef(null);
@@ -34,7 +15,7 @@ export default function ViewStripMenu({ renderButton, children, calm = false, ph
 
   const close = () => setPhase((p) => {
     if (p !== 'open') return p;
-    // With "Reduce motion" there is no slide, so no animationend to wait for.
+    // Reduced motion skips the animation and unmounts the card at once.
     const still = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     return still ? 'closed' : 'closing';
   });
@@ -69,9 +50,6 @@ export default function ViewStripMenu({ renderButton, children, calm = false, ph
     };
   }, [open]);
 
-  // Fit the drawer to the rail's lower block: flush with the rail's left
-  // edge, top on the block's top line, foot on its foot. Taller content (the
-  // Columns row of a Grid) grows it upward instead of spilling.
   useLayoutEffect(() => {
     if (phase === 'closed') return undefined;
     const card = cardRef.current;
@@ -89,9 +67,9 @@ export default function ViewStripMenu({ renderButton, children, calm = false, ph
     const place = () => {
       const hostRect = host.getBoundingClientRect();
       const railRect = rail.getBoundingClientRect();
-      card.style.right = `${Math.round(hostRect.right - railRect.left)}px`;
-      card.style.bottom = `${Math.round(hostRect.bottom - railRect.bottom)}px`;
-      card.style.minHeight = `${Math.round(railRect.height)}px`;
+      const gap = 8;
+      card.style.right = `${Math.round(hostRect.right - railRect.left + gap)}px`;
+      card.style.bottom = `${Math.round(hostRect.bottom - railRect.bottom + gap)}px`;
     };
     place();
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null;
@@ -108,6 +86,8 @@ export default function ViewStripMenu({ renderButton, children, calm = false, ph
       ref={cardRef}
       role="dialog"
       aria-label="View"
+      aria-hidden={phase === 'closing' || undefined}
+      inert={phase === 'closing'}
       data-chrome-rail="true"
       data-view-card="true"
       data-phase={phase}

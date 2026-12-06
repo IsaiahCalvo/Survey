@@ -15,6 +15,9 @@ import { JSDOM } from 'jsdom';
 import { createMarkWrapperCache, mapMarkWrappers, markWrapperIsLive } from '../src/utils/markWrapperCache.js';
 
 const require = createRequire(import.meta.url);
+import { buildPolyShapeCommitJSON } from '../src/utils/annotationCreationCommit.js';
+import { stampMeasure } from '../src/utils/measure/measureScale.js';
+
 const LAYER_PATH = new URL('../src/components/SVGAnnotationLayer.jsx', import.meta.url);
 
 // ---------------------------------------------------------------------------
@@ -125,7 +128,7 @@ let mounted = null;
 before(async () => {
   dom = new JSDOM('<!doctype html><div id="root"></div>', { pretendToBeVisual: true, url: 'http://localhost/' });
   Object.assign(globalThis, {
-    window: dom.window, document: dom.window.document,
+    window: dom.window, document: dom.window.document, localStorage: dom.window.localStorage,
     HTMLElement: dom.window.HTMLElement, Element: dom.window.Element,
     SVGElement: dom.window.SVGElement, Node: dom.window.Node,
     MouseEvent: dom.window.MouseEvent, KeyboardEvent: dom.window.KeyboardEvent,
@@ -196,13 +199,13 @@ const reactPropsOf = (node) => {
 const MARKS = 12;
 const grid = () => Array.from({ length: MARKS }, (_, n) => rect(`m${n}`, 20 + (n % 4) * 90, 20 + Math.floor(n / 4) * 90));
 
-async function mountLayer() {
+async function mountLayer(objects = grid()) {
   document.body.innerHTML = '<div id="root"></div>';
   const root = createRoot(document.getElementById('root'));
   mounted = root;
   const saves = [];
   const props = {
-    pageNumber: 1, width: 400, height: 400, annotations: { objects: grid() },
+    pageNumber: 1, width: 400, height: 400, annotations: { objects },
     callouts: [], surveyMarkers: [],
     onSaveAnnotations: (next, context) => saves.push({ next, context }),
     activeTool: 'select', selectedCalloutIds: new Set(),
@@ -302,3 +305,51 @@ test('the viewer warms the marks of the pages past the mounted window in idle ti
   assert.match(effect, /deadline\.timeRemaining\(\)/);
   assert.match(effect, /cancelIdleCallback\(idleId\)/);
 });
+
+
+for (const [tool, kind] of [['polyline', 'polylength'], ['polygon', 'perimeter']]) {
+  test(`${kind} segment captions follow the moving vertex before release`, async () => {
+    window.localStorage.setItem('survey.flag.measure-plus', '1');
+    try {
+      const points = [{ x: 80, y: 80 }, { x: 160, y: 80 }, { x: 160, y: 170 }];
+      const shape = stampMeasure(buildPolyShapeCommitJSON({
+        id: kind, tool, points, strokeWidth: 2, strokeColor: '#111827',
+      }), kind);
+      shape.data.measure.segments = 'inline';
+      const { svg, saves } = await mountLayer([shape]);
+      const hit = svg.querySelector(`[data-shape-hit-target="${tool}"]`);
+      await act(async () => {
+        hit.dispatchEvent(pointer('pointerdown', 120, 80));
+        hit.dispatchEvent(pointer('pointerup', 120, 80));
+      });
+
+      const vertex = () => svg.querySelector('[data-poly-vertex-index="2"]:not([data-handle-hit-pad])');
+      const segment = () => svg.querySelector('[data-segment-caption="1"]');
+      const total = () => svg.querySelector('[data-measure-label-for="0"] text').textContent;
+      assert.ok(vertex());
+      const oldSegment = segment().textContent;
+      const oldTotal = total();
+      await act(async () => vertex().dispatchEvent(pointer('pointerdown', 160, 170)));
+      await act(async () => svg.dispatchEvent(pointer('pointermove', 240, 200)));
+
+      assert.equal(saves.length, 0, 'measurements update before the drag is saved');
+      const x = Number(vertex().getAttribute('cx'));
+      const y = Number(vertex().getAttribute('cy'));
+      assert.equal(x, 240);
+      assert.equal(y, 200);
+      assert.equal(Number(segment().getAttribute('x')), (160 + x) / 2);
+      assert.equal(Number(segment().getAttribute('y')), (80 + y) / 2);
+      assert.notEqual(segment().textContent, oldSegment);
+      assert.notEqual(total(), oldTotal);
+      if (tool === 'polygon') {
+        const closing = svg.querySelector('[data-segment-caption="2"]');
+        assert.equal(Number(closing.getAttribute('x')), (80 + x) / 2);
+        assert.equal(Number(closing.getAttribute('y')), (80 + y) / 2);
+      }
+      await act(async () => svg.dispatchEvent(pointer('pointerup', x, y)));
+      assert.equal(saves.length, 1, 'release saves the new shape once');
+    } finally {
+      window.localStorage.removeItem('survey.flag.measure-plus');
+    }
+  });
+}

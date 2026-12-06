@@ -461,7 +461,6 @@ test('segment captions: one per Polylength segment, upright, on the line; the to
 test('segment captions are drawn by the SVG layer only under measure-plus', () => {
   const src = read('src/components/SVGAnnotationLayer.jsx');
   assert.match(src, /import \{ measureSegmentCaptions, polylengthTotalPlace \} from '\.\.\/utils\/measure\/segmentCaptions\.js'/);
-  assert.match(src, /label && plusOn \? polylengthTotalPlace\(obj, effectiveMeasureScale\) : null/);
   assert.match(src, /segmentCaptionMarks = useMemo\(\(\) => \{\s*if \(!isFeatureOn\('measure-plus'\)\) return \[\];/);
   assert.match(src, /data-segment-caption=\{c\.index\}/);
 });

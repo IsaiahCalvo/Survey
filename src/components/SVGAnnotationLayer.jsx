@@ -599,6 +599,7 @@ import {
   stampMeasure,
   isPolyMeasureFor,
   markMeasureScale,
+  segmentCaptionPlace,
   ANGLE_MEASURE_POINTS,
 } from '../utils/measure/measureScale.js';
 import { drawReadout } from '../utils/measure/drawReadout.js';
@@ -614,6 +615,14 @@ import { useTooltip } from './Tooltip';
 // Kept per viewer, not per layer, so a layer that remounts with nothing picked
 // still clears the pick an earlier copy of it reported.
 const pagesWithReportedPick = new WeakMap();
+
+function displayedMeasureLabel(obj, scale) {
+  const label = buildMeasureLabel(obj, scale);
+  const totalAt = label && isFeatureOn('measure-plus')
+    ? polylengthTotalPlace(obj, markMeasureScale(obj, scale))
+    : null;
+  return totalAt ? { ...label, ...totalAt } : label;
+}
 
 // Measure label (Length / Area): a white pill at a fixed SCREEN size (12 px
 // text). Sizes are page units multiplied by inverseScale, so the viewBox still
@@ -1040,16 +1049,12 @@ const SVGAnnotationLayerBody = memo(({
   const measureLabels = useMemo(() => {
     const objects = Array.isArray(annotations?.objects) ? annotations.objects : [];
     const labels = [];
-    const plusOn = isFeatureOn('measure-plus');
     objects.forEach((obj, index) => {
       if (!obj?.data?.measure || obj.visible === false || isOnHiddenLayer(obj, hiddenLayerIds)) return;
       // A dimension line ('measure-plus') draws its own inline caption.
       if (isDimensionMeasure(obj)) return;
-      let label = buildMeasureLabel(obj, effectiveMeasureScale);
-      // With segment captions ('measure-plus') the total moves above the last segment.
-      const totalAt = label && plusOn ? polylengthTotalPlace(obj, effectiveMeasureScale) : null;
-      if (totalAt) label = { ...label, ...totalAt };
-      if (label) labels.push({ key: obj.id || obj.data?.id || `m${index}`, index, label, layerId: obj?.layerId || 'default' });
+      const label = displayedMeasureLabel(obj, effectiveMeasureScale);
+      labels.push({ key: obj.id || obj.data?.id || `m${index}`, index, label, layerId: obj.layerId || 'default' });
     });
     return labels;
   }, [annotations, effectiveMeasureScale, hiddenLayerIds]);
@@ -1061,8 +1066,14 @@ const SVGAnnotationLayerBody = memo(({
     const out = [];
     objects.forEach((obj, index) => {
       if (!obj?.data?.measure || obj.visible === false || isOnHiddenLayer(obj, hiddenLayerIds)) return;
-      const captions = measureSegmentCaptions(obj, markMeasureScale(obj, effectiveMeasureScale));
-      if (captions.length) out.push({ key: obj.id || obj.data?.id || `m${index}`, color: obj.stroke || 'black', captions });
+      if (segmentCaptionPlace(obj) === 'off') return;
+      out.push({
+        key: obj.id || obj.data?.id || `m${index}`,
+        index,
+        layerId: obj.layerId || 'default',
+        color: obj.stroke || 'black',
+        captions: measureSegmentCaptions(obj, markMeasureScale(obj, effectiveMeasureScale)),
+      });
     });
     return out;
   }, [annotations, effectiveMeasureScale, hiddenLayerIds]);
@@ -7077,9 +7088,16 @@ const SVGAnnotationLayerBody = memo(({
       ? `translate(${-(visualTransform.dx || 0)}, ${-(visualTransform.dy || 0)})`
       : null;
     if (obj?.data?.measure && (renderObj !== obj || computedTransform)) {
+      // Lay out rotated captions at the new angle so they stay readable
+      // throughout a turn, just as they do once the angle is saved.
+      const turn = visualTransform?.id === i && visualTransform.rotate;
+      const measureObj = turn ? { ...renderObj, angle: turn.angle } : renderObj;
       liveMeasureLabels.set(i, {
-        label: buildMeasureLabel(renderObj, effectiveMeasureScale),
-        transform: computedTransform,
+        label: displayedMeasureLabel(measureObj, effectiveMeasureScale),
+        captions: measureObj !== obj && isFeatureOn('measure-plus')
+          ? measureSegmentCaptions(measureObj, markMeasureScale(measureObj, effectiveMeasureScale))
+          : null,
+        transform: turn ? undefined : computedTransform,
       });
     }
 
@@ -9112,31 +9130,36 @@ const SVGAnnotationLayerBody = memo(({
           vertex. */}
       {segmentCaptionMarks.length > 0 && (
         <g className="measure-segment-captions" style={{ pointerEvents: 'none' }}>
-          {segmentCaptionMarks.map(({ key, color, captions }) => (
-            <g key={key} data-segment-captions-for={key}>
-              {captions.map((c) => (
-                <text
-                  key={c.index}
-                  data-segment-caption={c.index}
-                  x={c.x}
-                  y={c.y}
-                  transform={`rotate(${c.angle} ${c.x} ${c.y})`}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fontSize={c.fontPt}
-                  fontFamily="Helvetica"
-                  fill={color}
-                  stroke="white"
-                  strokeWidth={c.fontPt * 0.4}
-                  strokeLinejoin="round"
-                  paintOrder="stroke"
-                  style={{ userSelect: 'none' }}
-                >
-                  {c.text}
-                </text>
-              ))}
-            </g>
-          ))}
+          {segmentCaptionMarks.map(({ key, index, layerId, color, captions }) => {
+            const live = liveMeasureLabels.get(index);
+            const displayed = live?.captions ?? captions;
+            if (!displayed.length) return null;
+            return (
+              <g key={key} data-segment-captions-for={key} data-mark-layer={layerId} transform={live?.transform}>
+                {displayed.map((c) => (
+                  <text
+                    key={c.index}
+                    data-segment-caption={c.index}
+                    x={c.x}
+                    y={c.y}
+                    transform={`rotate(${c.angle} ${c.x} ${c.y})`}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fontSize={c.fontPt}
+                    fontFamily="Helvetica"
+                    fill={color}
+                    stroke="white"
+                    strokeWidth={c.fontPt * 0.4}
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
+                    style={{ userSelect: 'none' }}
+                  >
+                    {c.text}
+                  </text>
+                ))}
+              </g>
+            );
+          })}
         </g>
       )}
       {measureLabels.length > 0 && (
