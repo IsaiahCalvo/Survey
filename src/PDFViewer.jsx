@@ -219,6 +219,8 @@ import {
   inkPenTypeOf,
   isFilledInkPath,
   planGroupUpdate,
+  recordDragBaseline,
+  restoreDragBaseline,
   resolveGroupWrite,
   resolveGroupPaintWrite,
   rebuildInkAsPenType,
@@ -3784,8 +3786,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // holds off: the drag's in-between values stay on this screen and only the
   // released value is written — one write instead of one per frame, and no
   // late echo of an in-between value can land after the release. The hold is
-  // time-boxed: if a release never arrives, it lifts itself after 1.5s and
-  // captures whatever is on screen, so nothing can be left unsaved.
+  // time-boxed for the color picker. The opacity dialog owns pointer capture
+  // and explicitly ends its hold on commit, cancel, or unmount.
   const annotationCapturePauseRef = useRef({ until: 0, timer: null });
   // The hold belongs to one open document and one mounted viewer.
   useEffect(() => () => {
@@ -9640,7 +9642,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
   }, [pickBarTool, focusedTextMarkupPaint, handlePatchSelectedAnnotation, pdfId, updateToolPreference]);
 
-  const handleStrokeOpacityChange = useCallback((opacity) => {
+  const handleStrokeOpacityChange = useCallback((opacity, options) => {
     const previousStrokeOpacity = strokeOpacityStateRef.current;
     strokeOpacityStateRef.current = opacity;
     setStrokeOpacity(opacity);
@@ -9662,7 +9664,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (isJustDrawnMarkSelected() && isEditableShapeSelected()) patchSelectedStroke(nextNumberColor);
       return;
     }
-    if (writeGroupPaint('strokeOpacity', opacity, previousStrokeOpacity)) return;
+    if (writeGroupPaint('strokeOpacity', opacity, options?.force ? null : previousStrokeOpacity)) return;
     if (isCalloutSelected()) {
       handlePatchSelectedCallout({ borderOpacity: Math.max(0, Math.min(1, (Number(opacity) || 0) / 100)) });
     } else if (selectedToolbarAnnotationRef.current?.annotation?.data?.type === 'text-markup') {
@@ -9709,7 +9711,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
   }, [pickBarTool, counterSeriesList, pdfId, updateToolPreference, handlePatchSelectedAnnotation, composeColorForPatch, handlePatchSelectedCallout]);
 
-  const handleFillOpacityChange = useCallback((opacity) => {
+  const handleFillOpacityChange = useCallback((opacity, options) => {
     const previousFillOpacity = fillOpacityStateRef.current;
     fillOpacityStateRef.current = opacity;
     setFillOpacity(opacity);
@@ -9731,7 +9733,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (isJustDrawnMarkSelected() && isFillableShapeSelected()) patchSelectedFill(nextFillColor);
       return;
     }
-    if (writeGroupPaint('fillOpacity', opacity, previousFillOpacity)) return;
+    if (writeGroupPaint('fillOpacity', opacity, options?.force ? null : previousFillOpacity)) return;
     if (isCalloutSelected()) {
       handlePatchSelectedCallout({ fillOpacity: Math.max(0, Math.min(1, (Number(opacity) || 0) / 100)) });
     } else if (isFillableShapeSelected()) {
@@ -9739,13 +9741,31 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
   }, [pickBarTool, counterSeriesList, pdfId, updateToolPreference, handlePatchSelectedAnnotation, composeColorForPatch, handlePatchSelectedCallout]);
 
+  const restoreOpacityPreview = () => {
+    const byPage = annotationsByPageRef.current || {};
+    const baseline = groupDragBaselineRef.current;
+    const nextByPage = restoreDragBaseline(byPage, Object.keys(byPage), baseline);
+    const action = buildTextMarkupDocumentAction(byPage, nextByPage);
+    if (action) {
+      commitTextMarkupDocumentTransactionRef.current?.({ action, nextByPage }, {
+        source: 'toolbar:opacity-cancel',
+        applyWithoutOwnedStep: true,
+        skipHistory: true,
+      });
+    }
+  };
+
   // The paint handlers as the toolbars see them: the same writes, plus the
   // colour picker's optional drag phase (see paintPhaseRef). The phase is set
   // only for the synchronous duration of the write it belongs to.
   const runWithPaintPhase = (options, write) => {
     const phase = options?.phase;
     const pause = annotationCapturePauseRef.current;
-    if (phase === 'preview' || phase === 'settle') {
+    if (phase === 'preview' && options?.hold) {
+      clearTimeout(pause.timer);
+      pause.timer = null;
+      pause.held = true;
+    } else if (phase === 'preview' || phase === 'settle') {
       pause.until = Date.now() + 1500;
       clearTimeout(pause.timer);
       pause.timer = setTimeout(() => {
@@ -9756,6 +9776,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }, 1600);
     } else if (phase === 'commit') {
       // Lift the hold BEFORE the commit's write, so its render is captured.
+      pause.held = false;
       pause.until = 0;
       clearTimeout(pause.timer);
       pause.timer = null;
@@ -9782,7 +9803,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         });
         paintDragTouchedByPageRef.current.clear();
       }
-      if (phase === 'commit') {
+      if (phase === 'cancel') pause.held = false;
+      if (phase === 'commit' || phase === 'cancel') {
         // The released value always reaches the shared document, even when
         // the commit itself changed nothing on screen (the last preview was
         // already the released value, or the selection went away mid-drag):
@@ -9795,14 +9817,28 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     runWithPaintPhase(options, () => handleStrokeColorChange(color))
   ), [handleStrokeColorChange]);
   const handleStrokeOpacityChangePhased = useCallback((opacity, options) => (
-    runWithPaintPhase(options, () => handleStrokeOpacityChange(opacity))
-  ), [handleStrokeOpacityChange]);
+    runWithPaintPhase(options, () => {
+      if (options?.phase !== 'cancel') return handleStrokeOpacityChange(opacity, options);
+      if (pickBarToolRef.current === pickBarTool) {
+        strokeOpacityStateRef.current = opacity;
+        setStrokeOpacity(opacity);
+      }
+      restoreOpacityPreview();
+    })
+  ), [handleStrokeOpacityChange, pickBarTool]);
   const handleFillColorChangePhased = useCallback((color, options) => (
     runWithPaintPhase(options, () => handleFillColorChange(color))
   ), [handleFillColorChange]);
   const handleFillOpacityChangePhased = useCallback((opacity, options) => (
-    runWithPaintPhase(options, () => handleFillOpacityChange(opacity))
-  ), [handleFillOpacityChange]);
+    runWithPaintPhase(options, () => {
+      if (options?.phase !== 'cancel') return handleFillOpacityChange(opacity, options);
+      if (pickBarToolRef.current === pickBarTool) {
+        fillOpacityStateRef.current = opacity;
+        setFillOpacity(opacity);
+      }
+      restoreOpacityPreview();
+    })
+  ), [handleFillOpacityChange, pickBarTool]);
   const handleTextMarkupPaintChangePhased = useCallback((color, opacity, options) => (
     runWithPaintPhase(options, () => handleTextMarkupPaintChange(color, opacity))
   ), [handleTextMarkupPaintChange]);
@@ -30096,6 +30132,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // undo never reverts a collaborator's change that landed mid-drag (see
     // utils/paintDragHistory.js).
     const paintPhaseNow = paintPhaseRef.current;
+    if (paintPhaseNow === 'preview' && annotationCapturePauseRef.current.held) {
+      recordDragBaseline(
+        groupDragBaselineRef.current,
+        { [interactionPageKey]: normalizedCurrentAnnotations },
+        new Map([[interactionPageKey, normalizedIncomingAnnotations]]),
+      );
+    }
     if (paintPhaseNow) {
       const touched = paintDragTouchedByPageRef.current.get(interactionPageKey) || new Set();
       collectChangedObjectKeys(normalizedCurrentAnnotations, normalizedIncomingAnnotations)

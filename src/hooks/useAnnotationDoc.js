@@ -1327,7 +1327,8 @@ export function useAnnotationDoc({
     importTurnRef.current = turn;
     nextImportTurn().then(() => {
       if (importTurnRef.current !== turn) return; // another document, or none
-      const pausedFor = (capturePauseRef?.current?.until || 0) - Date.now();
+      const pause = capturePauseRef?.current;
+      const pausedFor = pause?.held ? 1500 : (pause?.until || 0) - Date.now();
       if (pausedFor > 0) {
         setTimeout(() => {
           if (importTurnRef.current !== turn) return;
@@ -1391,7 +1392,8 @@ export function useAnnotationDoc({
   captureIntoStoreRef.current = (annotationsByPage, { importTurn = false, drain = false } = {}) => {
     const h = handleRef.current;
     if (!h || !readyRef.current) return;
-    if (!drain && capturePauseRef?.current?.until && Date.now() < capturePauseRef.current.until) {
+    const pause = capturePauseRef?.current;
+    if (!drain && (pause?.held || Date.now() < (pause?.until || 0))) {
       if (importTurn && heldImportKeysRef.current.size > 0) scheduleImportTurn();
       return;
     }

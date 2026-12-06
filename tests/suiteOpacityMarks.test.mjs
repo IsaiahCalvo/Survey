@@ -26,9 +26,10 @@ const highlighter = (highlightColor, id = 'hl') => buildFreehandCommitJSON({
 });
 
 test('a new highlighter stroke at its default opacity is identical with the flag on', () => {
-  for (const opacity of [undefined, 0, 50, 60]) {
+  for (const opacity of [undefined, 50, 60]) {
     assert.deepEqual(highlighter(suiteColour('#ffff00', opacity)), highlighter(todayColour('#ffff00', opacity)), `opacity ${opacity}`);
   }
+  assert.equal(highlighter(suiteColour('#ffff00', 0)).fill, 'rgba(255, 255, 0, 0)');
   assert.equal(highlighter(suiteColour('#ffff00', 50)).fill, 'rgba(255, 255, 0, 0.5)');
   // The menu's 75% is now drawn as 75% (it was capped at 60%).
   assert.equal(highlighter(suiteColour('#ffff00', 75)).fill, 'rgba(255, 255, 0, 0.75)');
@@ -37,7 +38,7 @@ test('a new highlighter stroke at its default opacity is identical with the flag
 
 test('a picked highlighter stroke shows its own opacity and the menu changes only that', () => {
   const mark = highlighter('rgba(255, 193, 7, 0.3)');
-  assert.equal(readRestyleStyle(mark).strokeOpacity, 30, 'the old fixed amber reads 30% (an extra row in the menu)');
+  assert.equal(readRestyleStyle(mark).strokeOpacity, 30, 'the old fixed amber reads 30% in the slider');
   const next = applyRestyleChange(mark, { kind: 'strokeOpacity', opacity: 75 });
   assert.equal(next.fill, 'rgba(255, 193, 7, 0.75)');
   assert.deepEqual({ ...next, fill: mark.fill }, mark, 'nothing else on the stroke changes');
@@ -82,4 +83,16 @@ test('Fill opacity on a picked shape changes only its fill; Border opacity only 
   assert.equal(bordered.stroke, 'rgba(255, 0, 0, 0.5)');
   assert.equal(bordered.fill, shape.fill);
   assert.equal(applyRestyleChange(shape, { kind: 'fillOpacity', opacity: 40 }), null);
+});
+
+test('stroke at zero and fill at 1% keep the exact RGB through a custom 37% edit', () => {
+  const original = rect({ strokeColor: '#123456', fillColor: '#654321' });
+  const lowStroke = applyRestyleChange(original, { kind: 'strokeOpacity', opacity: 0 });
+  const lowFill = applyRestyleChange(lowStroke, { kind: 'fillOpacity', opacity: 1 });
+  assert.equal(lowFill.stroke, 'rgba(18, 52, 86, 0)');
+  assert.equal(lowFill.fill, 'rgba(101, 67, 33, 0.01)');
+  assert.equal(readRestyleStyle(lowFill).strokeOpacity, 0);
+  assert.equal(readRestyleStyle(lowFill).fillOpacity, 1);
+  assert.equal(applyRestyleChange(lowFill, { kind: 'strokeOpacity', opacity: 37 }).stroke, 'rgba(18, 52, 86, 0.37)');
+  assert.equal(applyRestyleChange(lowFill, { kind: 'fillOpacity', opacity: 37 }).fill, 'rgba(101, 67, 33, 0.37)');
 });

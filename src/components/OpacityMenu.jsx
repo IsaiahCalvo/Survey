@@ -1,15 +1,6 @@
-// Nightly 'suite-match' (owner 2026-11-29): the opacity pill and its menu,
-// as Walkthru draws them (markup-style-controls.tsx OpacityPill). A 12px mark
-// (a half-filled circle for the pen and highlighter, a hollow square for a
-// shape's border, a filled one for its fill), the percent and a chevron. The
-// menu lists 100, 75, 50, 25 and 10%, each with the colour at that opacity
-// over a checkerboard; a value set with the colour picker's slider shows as
-// its own checked row at the top (utils/suiteOpacity.js). The outlines are
-// the house weight (1.5 on the 24 grid, so 0.75 on this 12 grid; Walkthru
-// draws them at 1.5 on 12).
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AnnotationDropdown from './AnnotationDropdown.jsx';
-import { OPACITY_LABELS, opacityMenuRows, opacityPercent, opacityPillText } from '../utils/suiteOpacity.js';
+import { OPACITY_LABELS, opacityPercent, opacityPillText, opacitySliderKey, opacitySliderMinimum } from '../utils/suiteOpacity.js';
 import './OpacityMenu.css';
 
 export function OpacityGlyph({ kind = 'opacity' }) {
@@ -29,52 +20,138 @@ export function OpacityGlyph({ kind = 'opacity' }) {
   );
 }
 
-/** The mark's colour at one opacity, over a small checkerboard. */
-export function OpacitySwatch({ color, opacity }) {
-  return (
-    <span className="opacity-swatch" aria-hidden="true">
-      <span style={{ background: color, opacity: Math.max(0, Math.min(1, opacity / 100)) }} />
-    </span>
-  );
-}
-
-/**
- * `value` is 0-100. `onChange(next)` runs only when a different value is
- * picked, so picking the value already set adds no undo step.
- */
-export default function OpacityMenu({ kind = 'opacity', value, mixed = false, color = 'currentColor', onChange, compact = false }) {
+export default function OpacityMenu({
+  kind = 'opacity', value, mixed = false, color = 'currentColor', onChange, compact = false,
+  minimum = opacitySliderMinimum(kind),
+}) {
   const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(null);
+  const gestureRef = useRef(null);
   const label = OPACITY_LABELS[kind] || OPACITY_LABELS.opacity;
-  const current = mixed ? null : (opacityPercent(value) ?? 100);
-  const text = opacityPillText(value, { mixed });
-  const rows = opacityMenuRows(value, { mixed });
+  const activeMinimum = gestureRef.current?.minimum ?? minimum;
+  const current = Math.max(activeMinimum, opacityPercent(value) ?? 100);
+  const sliderValue = draft ?? current;
+  const text = opacityPillText(draft ?? value, { mixed: mixed && draft == null });
+
+  const finish = (phase) => {
+    const gesture = gestureRef.current;
+    if (!gesture) return;
+    gestureRef.current = null;
+    if (gesture.pointerId != null && gesture.slider.hasPointerCapture(gesture.pointerId)) {
+      gesture.slider.releasePointerCapture(gesture.pointerId);
+    }
+    setDraft(null);
+    if (!gesture.changed) return;
+    const cancel = phase === 'cancel' || (!gesture.mixed && gesture.value === gesture.start);
+    gesture.write?.(cancel ? gesture.start : gesture.value, { phase: cancel ? 'cancel' : 'commit' });
+  };
+
+  useEffect(() => () => {
+    const gesture = gestureRef.current;
+    gestureRef.current = null;
+    if (gesture?.changed) queueMicrotask(() => gesture.write?.(gesture.start, { phase: 'cancel' }));
+  }, []);
+
+  const begin = (slider, pointerId = null, key = null) => {
+    gestureRef.current = {
+      slider, pointerId, key, start: value, minimum, value: sliderValue, mixed, changed: false, write: onChange,
+    };
+  };
+
+  const preview = (next) => {
+    const gesture = gestureRef.current;
+    if (next === gesture.value && (!gesture.mixed || gesture.changed)) return;
+    const force = gesture.mixed && !gesture.changed;
+    gesture.value = next;
+    gesture.changed = true;
+    setDraft(next);
+    gesture.write?.(next, { phase: 'preview', force, hold: true });
+  };
+
+  const previewAtPointer = (event) => {
+    const { left, width } = event.currentTarget.getBoundingClientRect();
+    if (!width) return;
+    const min = gestureRef.current.minimum;
+    const fraction = Math.max(0, Math.min(1, (event.clientX - left) / width));
+    preview(Math.round(min + fraction * (100 - min)));
+  };
+
   return (
     <AnnotationDropdown
       compact={compact}
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(next) => {
+        if (!next) finish('cancel');
+        setOpen(next);
+      }}
       label={label}
-      value={current ?? 'mixed'}
+      dialogLabel={label}
       triggerContent={text}
       triggerProps={{ 'aria-label': `${label}: ${text}` }}
       dataMarker="data-opacity-menu"
       preview={<OpacityGlyph kind={kind} />}
       width="var(--chrome-field-w-opacity)"
-      contentWidth="var(--chrome-field-w-opacity)"
       contentClassName="opacity-menu__popover"
-      options={rows}
-      onSelect={(next) => {
-        if (next !== current) onChange?.(next);
-      }}
-      renderOption={(option) => (
-        <>
-          <span className="annotation-dropdown__sample" aria-hidden="true">
-            <OpacitySwatch color={color} opacity={option.value} />
-          </span>
-          <span>{option.label}</span>
-        </>
-      )}
       className={`opacity-menu opacity-menu--${kind}`}
-    />
+    >
+      <div className="opacity-menu__controls">
+        <div
+          className="opacity-menu__slider"
+          role="slider"
+          tabIndex={0}
+          aria-label={label}
+          aria-valuemin={activeMinimum}
+          aria-valuemax={100}
+          aria-valuenow={sliderValue}
+          aria-valuetext={mixed && draft == null ? `Mixed, slider at ${sliderValue}%` : `${sliderValue}%`}
+          style={{ '--opacity-paint': color, '--opacity-position': `${(sliderValue - activeMinimum) / (100 - activeMinimum) * 100}%` }}
+          onPointerDown={(event) => {
+            if (event.button !== 0 || gestureRef.current) return;
+            const slider = event.currentTarget;
+            slider.focus({ preventScroll: true });
+            slider.setPointerCapture(event.pointerId);
+            begin(slider, event.pointerId);
+            previewAtPointer(event);
+          }}
+          onPointerMove={(event) => {
+            if (gestureRef.current?.pointerId === event.pointerId) previewAtPointer(event);
+          }}
+          onPointerUp={(event) => {
+            if (gestureRef.current?.pointerId !== event.pointerId) return;
+            previewAtPointer(event);
+            finish('commit');
+          }}
+          onPointerCancel={(event) => {
+            if (gestureRef.current?.pointerId === event.pointerId) finish('cancel');
+          }}
+          onLostPointerCapture={(event) => {
+            if (gestureRef.current?.pointerId === event.pointerId) finish('cancel');
+          }}
+          onKeyDown={(event) => {
+            const gesture = gestureRef.current;
+            if (event.key === 'Enter' && gesture?.key) {
+              event.preventDefault();
+              event.stopPropagation();
+              finish('commit');
+              return;
+            }
+            const next = opacitySliderKey(event.key, gesture?.value ?? sliderValue, activeMinimum, event.shiftKey);
+            if (next == null) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (gesture?.pointerId != null) return;
+            if (!gesture) begin(event.currentTarget, null, event.key);
+            preview(next);
+          }}
+          onKeyUp={(event) => {
+            if (gestureRef.current?.key === event.key) finish('commit');
+          }}
+        >
+          <span className="opacity-menu__track" aria-hidden="true" />
+          <span className="opacity-menu__thumb" aria-hidden="true" />
+        </div>
+        <span className="opacity-menu__value" aria-hidden="true">{sliderValue}%</span>
+      </div>
+    </AnnotationDropdown>
   );
 }
