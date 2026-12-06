@@ -203,7 +203,7 @@ test('Suite pages on other hosts send visitors to kalvoe.com, matching vercel.js
 test('Suite links use the app domains directly and middleware leaves app requests alone', async () => {
   assert.equal(APPS.walkthru.url, 'https://walkthru.kalvoe.com');
   assert.equal(APPS.plot.url, 'https://plot.kalvoe.com');
-  assert.equal(APPS.survey.url, 'https://surveytool.app');
+  assert.equal(APPS.survey.url, 'https://survey.kalvoe.com');
 
   for (const origin of ['https://survey.kalvoe.com', APPS.walkthru.url, APPS.plot.url]) {
     const request = new Request(`${origin}/projects?id=7`);

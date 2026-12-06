@@ -1,3 +1,5 @@
+import { MS_STATE_TAG, NEW_ORIGIN } from './addressMove.js';
+
 const currentLocation = () => (typeof window === 'undefined' ? null : window.location);
 
 const PRODUCTION_ORIGIN = 'https://surveytool.app';
@@ -17,6 +19,13 @@ export const microsoftRedirectUriFor = (location = currentLocation()) => {
   const path = /^\/mobile(?:\/|$)/.test(location.pathname || '') ? '/mobile' : '/';
   return new URL(path, registeredOriginFor(location)).toString();
 };
+
+// A sign-in started on survey.kalvoe.com returns to surveytool.app (the
+// address registered with Microsoft). The tag tells surveytool.app to send
+// that return on to the new address, where the PKCE keys were saved (KAL-899).
+export const microsoftStateFor = (state, location = currentLocation()) => (
+  location?.origin === NEW_ORIGIN ? `${state}${MS_STATE_TAG}` : state
+);
 
 export const microsoftReturnUrlFor = (location = currentLocation()) => {
   if (!location) return '/';

@@ -47,5 +47,7 @@ test('main.jsx holds the app\'s first render on the first flag answer', () => {
   const main = readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8');
   assert.match(main, /firstFlagsAnswer = Promise\.all\(\[import\('\.\/featureFlags'\), import\('\.\/supabaseClient'\)\]\)/);
   assert.match(main, /return refresh\(\);/);
-  assert.match(main, /if \(!devRouteActive\) waitForFirstFlags\(firstFlagsAnswer\)\.then\(\(\) => \{\s*createRoot/);
+  // KAL-899: the render also waits for the surveytool.app address move, and
+  // skips it when the page is leaving for survey.kalvoe.com.
+  assert.match(main, /if \(!devRouteActive\) Promise\.all\(\[waitForFirstFlags\(firstFlagsAnswer\), addressMove\]\)\.then\(\(\[, moved\]\) => \{[^}]*if \(moved\) return;\s*createRoot/);
 });

@@ -147,7 +147,7 @@ test('Kal Voe redirects www and the old suite path, and sends sign-up to Survey'
 
   const signUp = await fetchRoute('https://kalvoe.com/?signup=1');
   assert.equal(signUp.status, 302);
-  assert.equal(signUp.headers.get('location'), 'https://surveytool.app/?signup=1');
+  assert.equal(signUp.headers.get('location'), 'https://survey.kalvoe.com/?signup=1');
 });
 
 test('Cloudflare Pages /api/onedrive-open redirects valid Microsoft Graph items with 303', async () => {
