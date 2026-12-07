@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Audit-AI watch 9 — cost per session vs $150 / $50</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 1200px; margin: 24px auto; color: #111; }
+  h1 { font-size: 22px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: 14px; }
+  th { background: #f4f4f4; }
+  .over { color: #b00; font-weight: 700; }
+  .ok { color: #0a5; }
+</style>
+<h1>Watch 9 — cost per Talk session and walk summary</h1>
+<p>No live key. Prices and prompt sizes from the product files. Pockets: $150 Survey / $50 Walkthru.</p>
+<p>One OpenAI Talk turn: <strong>$0.0017</strong>. One gpt-6-luna summary: <strong>$0.0007</strong>. One 15 min gpt-transcribe: <strong>$0.0675</strong>. One 10 min live Talk: <strong>$1.00</strong> (hold $1.50).</p>
+<table>
+  <tr><th>Walks</th><th>Survey Groq clips</th><th>Survey OpenAI clips</th><th>Survey live 10 min</th><th>Survey live hold</th><th>Walkthru summary only</th><th>Walkthru STT + summary</th></tr>
+  <tr><td>10</td><td class="ok">$0.01</td><td class="ok">$0.40</td><td class="ok">$10</td><td class="ok">$15</td><td class="ok">$0.007</td><td class="ok">$0.68</td></tr>
+  <tr><td>100</td><td class="ok">$0.14</td><td class="ok">$4.02</td><td class="ok">$100</td><td>$150</td><td class="ok">$0.07</td><td class="ok">$6.82</td></tr>
+  <tr><td>1,000</td><td class="ok">$1.44</td><td class="ok">$40.15</td><td class="over">$1,000 over $150</td><td class="over">$1,500 over $150</td><td class="ok">$0.73</td><td class="over">$68.23 over $50</td></tr>
+</table>
+<p>3 users at the Walkthru 3-hour/day cap = $24.30 × 3 = $72.90 of gpt-transcribe, over $50. Survey Talk’s OpenAI cap defaults to $200/user, above the $150 pocket.</p>

@@ -1,0 +1,91 @@
+{
+  "ran": "2026-12-07T08:11:10.558Z",
+  "live_key": false,
+  "pockets": {
+    "survey": 150,
+    "walkthru": 50
+  },
+  "session": {
+    "talk_system_chars": 6834,
+    "talk_system_tokens": 1709,
+    "talk_turn_in_tokens": 3789,
+    "talk_turn_out_tokens": 120,
+    "notes_prompt_head_chars": 1494,
+    "notes_15min_in_tokens": 3319,
+    "notes_out_tokens": 800
+  },
+  "openai_turn_usd": 0.001708,
+  "openai_notes_usd": 0.000732,
+  "per": {
+    "survey_clip_session_groq": {
+      "what": "40 × 3 s clips, Groq STT + Groq turns (free)",
+      "usd": 0.00144
+    },
+    "survey_clip_session_openai": {
+      "what": "40 × 3 s clips, OpenAI STT + 20 model turns (grammar takes half)",
+      "usd": 0.040152
+    },
+    "survey_clip_session_openai_spoken": {
+      "what": "Same + OpenAI TTS on 20 replies (~80 chars)",
+      "usd": 0.07015199999999999
+    },
+    "survey_live_10min": {
+      "what": "One live Talk session, 10 min, settle at $0.10/min ceiling",
+      "usd": 1
+    },
+    "survey_live_15min_hold": {
+      "what": "One live Talk session, hold never settled down (15 min cap)",
+      "usd": 1.5
+    },
+    "walkthru_stt_15min": {
+      "what": "15 min gpt-transcribe (default cloud)",
+      "usd": 0.06749999999999999
+    },
+    "walkthru_summary_only": {
+      "what": "gpt-6-luna notes on a 15 min transcript (prompt + JSON)",
+      "usd": 0.0007319
+    },
+    "walkthru_walk": {
+      "what": "15 min STT + gpt-6-luna summary (default walk)",
+      "usd": 0.06823189999999998
+    }
+  },
+  "scale": [
+    {
+      "walks": 10,
+      "survey_groq": 0.0144,
+      "survey_openai_clips": 0.40152,
+      "survey_live_10min": 10,
+      "survey_live_hold": 15,
+      "walkthru_summary_only": 0.007319,
+      "walkthru_stt_plus_summary": 0.682319
+    },
+    {
+      "walks": 100,
+      "survey_groq": 0.144,
+      "survey_openai_clips": 4.0152,
+      "survey_live_10min": 100,
+      "survey_live_hold": 150,
+      "walkthru_summary_only": 0.07319,
+      "walkthru_stt_plus_summary": 6.82319
+    },
+    {
+      "walks": 1000,
+      "survey_groq": 1.44,
+      "survey_openai_clips": 40.152,
+      "survey_live_10min": 1000,
+      "survey_live_hold": 1500,
+      "walkthru_summary_only": 0.7319,
+      "walkthru_stt_plus_summary": 68.2319
+    }
+  ],
+  "findings": {
+    "survey_live_hits_pocket_at": 150,
+    "survey_live_hold_hits_pocket_at": 100,
+    "walkthru_stt_hits_pocket_at": 732,
+    "walkthru_per_user_daily_cap_usd_per_month": 24.3,
+    "users_at_daily_cap_to_blow_50": 3,
+    "survey_openai_user_cap_usd": 200,
+    "survey_openai_request_cap": 3000
+  }
+}
