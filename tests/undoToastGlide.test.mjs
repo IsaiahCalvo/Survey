@@ -1,7 +1,8 @@
 // KAL-863 desktop sweep: the Undo toast lifts 40px when the Survey panel's
 // footer comes up (UndoToast.css), and it jumped there in one frame
 // (measured at 1440: top 853 -> 813 in one frame). It now glides there over
-// --motion-toast, like the app toasts; a window resize only takes the place,
+// --motion-toast (watchFixedPlace, the same glide as the phone's sheet
+// lift); a window resize only takes the place,
 // and reduced motion moves it at once.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -67,10 +68,10 @@ test('the Undo toast glides 40px when its place moves under it', async () => {
     await act(async () => frames(3));
     assert.equal(state.animations.length, 1);
     const [anim] = state.animations;
-    assert.deepEqual(anim.frames, [{ transform: 'translateY(40px)' }, { transform: 'translateY(0px)' }]);
+    // The glide keeps the toast's translateX(-50%) centring (watchFixedPlace,
+    // shared with the phone's sheet lift).
+    assert.deepEqual(anim.frames, [{ transform: 'translateX(-50%) translateY(40px)' }, { transform: 'translateX(-50%) translateY(0px)' }]);
     assert.equal(anim.options.duration, 150);
-    assert.equal(anim.options.composite, 'add', 'keeps its translateX(-50%) centring');
-    assert.equal(anim.id, 'undo-toast-glide');
     // A window resize only takes the new place.
     window.dispatchEvent(new window.Event('resize'));
     state.top = 700;
