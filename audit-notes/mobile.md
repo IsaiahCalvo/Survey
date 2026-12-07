@@ -28,3 +28,27 @@ After pinch, zoom menu showed **159%** with plus/minus and Fit page/width/height
 Walkthru vs Survey pictures: Walkthru `qa-evidence` `evidence/audit-mobile/pass2/comparison.md` (`75961e30`). Survey copy of the table: `qa-evidence` `742544e7`.
 
 Do not re-file KAL-906 layout. Do not grow `mobile-expo-go`.
+
+## Pass 3 (7 Dec 2026)
+
+One-app spec: [`one-mobile-app.md`](one-mobile-app.md) (canonical on Walkthru `audit/mobile`).
+
+### Pinch profile
+
+Not already filed (closest `#2121`, no live FPS). Local Chromium:
+
+- Pass 2 video: 22.4 / 32.9 / 28.8 FPS vs Walkthru ~40.
+- Pass 3: 390 = 39.2 FPS with a 650 ms hitch; 430 = 33.2 FPS with an 884 ms hitch at pinch-start.
+- Trace (430): JS `FunctionCall` 1299 ms + `FireAnimationFrame` 912 ms. Paint 4.7 ms, Layout 1 ms. `setLiveZoom` + `setLiveGestureFrame` every rAF in `PdfjsViewerContainer.jsx`.
+
+Evidence on Walkthru `qa-evidence` `evidence/audit-mobile/pass3/` and pass-2 `video-mp4/survey-390x844-gestures.mp4`.
+
+### Field
+
+- Gloves: 21/31 viewer controls under 44 px; Draw/Pan/Shapes **28×28**.
+- Reach: left rail is hard-reach for a right thumb. Pages is in the thumb zone.
+- Sun: cream home/sign-in wash to grey.
+- Offline: keep-working banner, then “Your changes are syncing.” Marks kept.
+- Background freeze→active: 4 canvases still there.
+
+`#2145` stays closed. `#2146` polygon touch-finish unchanged.
