@@ -1,0 +1,1 @@
+Pass 4b probe 27 (10:14 UTC). Survey Duplicate 2547 ms → Files 2 and a second 23183-byte storage object. Plot/Walkthru live tabs still one file; reload lists both (Plot 15 s, Walkthru 2.8 s). Copy archived. Comment #2207. No new issue.
