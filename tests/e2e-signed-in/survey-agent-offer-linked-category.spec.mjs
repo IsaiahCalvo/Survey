@@ -96,15 +96,15 @@ test('a Category linked to the library after the drawing used the template: Yes 
   await openSurvey(page);
   await linkDoorCategory();
   await page.reload();
-  await page.locator('.survey-pdfjs-page-div[data-page-number="1"]:visible').first().waitFor({ timeout: 60_000 }).catch(() => {});
-  if (!(await page.locator('.survey-pdfjs-page-div[data-page-number="1"]:visible').first().isVisible().catch(() => false))) {
-    await openSurvey(page);
-  } else {
-    const category = page.getByRole('button', { name: `Show Survey Markers in ${E2E_SURVEY.categoryName}` });
-    if (!(await category.isVisible().catch(() => false))) await page.getByRole('button', { name: 'Survey', exact: true }).click();
-    await page.getByRole('button', { name: 'Use latest version' }).click({ timeout: 5_000 }).catch(() => {});
-    await expect(category).toBeVisible({ timeout: 30_000 });
-  }
+  const pageOne = page.locator('.survey-pdfjs-page-div[data-page-number="1"]:visible').first();
+  if (!(await pageOne.waitFor({ timeout: 60_000 }).then(() => true, () => false))) await openSurvey(page);
+  const category = page.getByRole('button', { name: `Show Survey Markers in ${E2E_SURVEY.categoryName}` });
+  if (!(await category.isVisible().catch(() => false))) await page.getByRole('button', { name: 'Survey', exact: true }).click().catch(() => {});
+  // A library link is not a new version of the template: nothing to choose.
+  const choose = page.getByRole('button', { name: 'Keep previous version' });
+  const asked = await choose.waitFor({ timeout: 5_000 }).then(() => true, () => false);
+  if (asked) await choose.click();
+  await expect(category).toBeVisible({ timeout: 30_000 });
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   const input = panel.getByRole('textbox', { name: 'Message the Survey agent' });
@@ -119,6 +119,7 @@ test('a Category linked to the library after the drawing used the template: Yes 
   await card.getByRole('button', { name: 'Yes' }).click();
   await expect(card).toContainText('Added to the template', { timeout: 15_000 });
   await expect(card).not.toContainText('Could not add it');
+  expect(asked, 'no "Survey template updated" choice for a library link').toBe(false);
   await expect.poll(async () => {
     const { data } = await adminClient().from('templates').select('config').eq('id', E2E_SURVEY.templateId).single();
     const door = data.config.modules[0].categories.find((c) => c.id === E2E_SURVEY.categoryId);
