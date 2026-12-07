@@ -43,7 +43,7 @@ const MAIL = 'mailto:' + MAIL_TO;
 const YEAR = 2026;
 
 // ---------- Products and prices ----------
-// Prices come from scripts/pricing.mjs, shared with surveytool.app.
+// Prices come from scripts/pricing.mjs, shared with survey.kalvoe.com.
 export const APPS = {
   walkthru: {
     id: 'walkthru', name: 'Walkthru', role: 'Walk', color: 'walkthru',

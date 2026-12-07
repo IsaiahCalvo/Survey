@@ -254,7 +254,7 @@ test('where a marker arrived survives live editing, the row copy and a reload', 
   const row = buildSurveyMarkerRow({ documentId: 'd', userId: 'u', annotationId: cam.id, annotation: cam });
   assert.deepEqual(mapSurveyMarkerRowToLocalAnnotation({ ...row, id: 'r1' }).suiteOrigin, cam.suiteOrigin);
   const dash = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
-  assert.match(dash, /onSendBackToPlot=\{suiteOn && user \? sendBackToPlot : null\}/);
+  assert.match(dash, /onSendBackToPlot=\{user && !user\.is_anonymous \? sendBackToPlot : null\}/);
   const tree = readFileSync(new URL('../src/home/ProjectsFolderTree.jsx', import.meta.url), 'utf8');
   assert.match(tree, /data-project-send-plot/);
 });
@@ -271,7 +271,7 @@ test('KAL-779: the header offers Send back to Plot only on a Project a job came 
   assert.equal(isJobProject('p3', storage), false);
   assert.deepEqual(JSON.parse(data.get('survey.suite.jobProjects')), ['p1', 'p2']);
   const tree = readFileSync(new URL('../src/home/ProjectsFolderTree.jsx', import.meta.url), 'utf8');
-  assert.match(tree, /onSendBackToPlot && isJobProject\(open\?\.id\)/);
+  assert.match(tree, /onSendBackToPlot && projectRoleFor\(open\) !== \'viewer\' && isJobProject\(open\?\.id\)/);
 });
 
 test('#1594: field-added markers on a job page with no Plot-origin marker are included, not dropped as notPlaced', async () => {

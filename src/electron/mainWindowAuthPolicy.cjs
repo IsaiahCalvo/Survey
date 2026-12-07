@@ -42,6 +42,7 @@ const PROVIDER_HOSTS = Object.freeze([
 // Where Supabase may land the window after sign-in when it can't use the
 // desktop file:// address: its Site URL.
 const WEB_CALLBACK_ORIGINS = Object.freeze([
+  'https://survey.kalvoe.com',
   'https://surveytool.app',
   'https://www.surveytool.app',
 ]);

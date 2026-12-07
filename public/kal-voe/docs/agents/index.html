@@ -142,10 +142,10 @@
 <section class="docs-section" aria-labelledby="remote-mcp"><h2 id="remote-mcp" tabindex="-1">Remote MCP and shared device sign-in</h2><div class="docs-table-scroll" tabindex="0" role="region" aria-label="Hosted endpoints">
   <table class="docs-table"><caption>Hosted endpoints</caption>
     <thead><tr><th scope="col">App</th><th scope="col">Streamable HTTP URL</th><th scope="col">Sign-in</th></tr></thead>
-    <tbody><tr><th scope="row">Survey</th><td><a href="https://surveytool.app/mcp">https://surveytool.app/mcp</a> or <a href="https://survey.kalvoe.com/mcp">https://survey.kalvoe.com/mcp</a></td><td>Use OAuth with PKCE in a compatible client, or pass an approved read-only device token.</td></tr>
+    <tbody><tr><th scope="row">Survey</th><td><a href="https://survey.kalvoe.com/mcp">https://survey.kalvoe.com/mcp</a> or <a href="https://survey.kalvoe.com/mcp">https://survey.kalvoe.com/mcp</a></td><td>Use OAuth with PKCE in a compatible client, or pass an approved read-only device token.</td></tr>
 <tr><th scope="row">Walkthru</th><td><code>https://walkthru.kalvoe.com/api/mcp</code></td><td>Use the same approved device token. Walkthru also accepts a user access token issued for its own Supabase project.</td></tr></tbody>
   </table>
-</div><p class="docs-note">Walkthru’s HTTP MCP endpoint is in the release source. On December 3, 2026, the public URL still returned a web page to an MCP request. Enable this connection once the host serves an MCP response.</p><p>The Survey device-code flow grants read access. Walkthru limits this shared token to records the token holder owns. Survey item writes need the connector-writes flag, a write-approved connection and the right document role. Use <a href="https://surveytool.app/agent-link">Survey agent access settings</a> to revoke a grant.</p><ol><li>POST a start request to <code>https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/agent-auth</code> with a JSON body and <code>Content-Type: application/json</code>.</li><li>Show the person the returned <code>user_code</code> and open their <code>verification_uri_complete</code>. Keep the <code>device_code</code> private.</li><li>Poll with the token request at the returned interval. Use the approved <code>sat_</code> access token in the bearer header on every call. It lasts one hour.</li><li>Use the refresh action with the <code>srt_</code> refresh token to get a new pair. Refresh tokens are single use and expire after 30 days.</li></ol><figure class="docs-code">
+</div><p class="docs-note">Walkthru’s HTTP MCP endpoint is in the release source. On December 3, 2026, the public URL still returned a web page to an MCP request. Enable this connection once the host serves an MCP response.</p><p>The Survey device-code flow grants read access. Walkthru limits this shared token to records the token holder owns. Survey item writes need the connector-writes flag, a write-approved connection and the right document role. Use <a href="https://survey.kalvoe.com/agent-link">Survey agent access settings</a> to revoke a grant.</p><ol><li>POST a start request to <code>https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/agent-auth</code> with a JSON body and <code>Content-Type: application/json</code>.</li><li>Show the person the returned <code>user_code</code> and open their <code>verification_uri_complete</code>. Keep the <code>device_code</code> private.</li><li>Poll with the token request at the returned interval. Use the approved <code>sat_</code> access token in the bearer header on every call. It lasts one hour.</li><li>Use the refresh action with the <code>srt_</code> refresh token to get a new pair. Refresh tokens are single use and expire after 30 days.</li></ol><figure class="docs-code">
   <figcaption><span>Start the Survey device-code flow</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
   <pre tabindex="0" aria-label="Start the Survey device-code flow"><code>curl -X POST 'https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/agent-auth' \
   -H 'Content-Type: application/json' \
@@ -154,7 +154,7 @@
   <figcaption><span>Exchange or refresh a device credential</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
   <pre tabindex="0" aria-label="Exchange or refresh a device credential"><code>{&quot;action&quot;:&quot;token&quot;,&quot;device_code&quot;:&quot;&lt;device_code&gt;&quot;}
 {&quot;action&quot;:&quot;refresh&quot;,&quot;refresh_token&quot;:&quot;&lt;srt_ refresh_token&gt;&quot;}</code></pre>
-</figure><p>Clients should send <code>initialize</code>, then <code>notifications/initialized</code>, before discovering tools. For raw HTTP use <code>Accept: application/json, text/event-stream</code> and send the negotiated <code>MCP-Protocol-Version</code> on later calls. <a href="https://surveytool.app/auth.md">Survey authentication reference</a></p></section>
+</figure><p>Clients should send <code>initialize</code>, then <code>notifications/initialized</code>, before discovering tools. For raw HTTP use <code>Accept: application/json, text/event-stream</code> and send the negotiated <code>MCP-Protocol-Version</code> on later calls. <a href="https://survey.kalvoe.com/auth.md">Survey authentication reference</a></p></section>
 <section class="docs-section" aria-labelledby="plot-stdio"><h2 id="plot-stdio" tabindex="-1">Plot local stdio MCP</h2><p>The Plot CLI, including <code>plot mcp</code>, and WebMCP ship on Plot’s current release branch <code>claude/gallant-brahmagupta-12ilw6</code>. The web build is live at <a href="https://plot-66z.pages.dev">plot-66z.pages.dev</a> and rolling out to <a href="https://plot.kalvoe.com">plot.kalvoe.com</a>.</p><p>Install dependencies in the Plot checkout with <code>npm ci</code> and use Node 22.18 or later. Point the MCP client at the local entry script and a saved .plt. Use the same executable as the <a href="/docs/plot#cli">Plot CLI</a>, with the <code>mcp</code> command.</p><figure class="docs-code">
   <figcaption><span>Start Plot MCP with a local file</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
   <pre tabindex="0" aria-label="Start Plot MCP with a local file"><code>plot mcp --file /absolute/path/Job.plt</code></pre>
@@ -180,7 +180,7 @@
   <pre tabindex="0" aria-label="Antigravity MCP JSON"><code>{
   &quot;mcpServers&quot;: {
     &quot;survey&quot;: {
-      &quot;serverUrl&quot;: &quot;https://surveytool.app/mcp&quot;
+      &quot;serverUrl&quot;: &quot;https://survey.kalvoe.com/mcp&quot;
     },
     &quot;walkthru&quot;: {
       &quot;serverUrl&quot;: &quot;https://walkthru.kalvoe.com/api/mcp&quot;,
@@ -205,7 +205,7 @@
   &quot;mcpServers&quot;: {
     &quot;survey&quot;: {
       &quot;type&quot;: &quot;http&quot;,
-      &quot;url&quot;: &quot;https://surveytool.app/mcp&quot;
+      &quot;url&quot;: &quot;https://survey.kalvoe.com/mcp&quot;
     },
     &quot;walkthru&quot;: {
       &quot;type&quot;: &quot;http&quot;,
@@ -228,7 +228,7 @@
 }</code></pre>
 </figure><p>In Claude Desktop, add Survey and Walkthru as separate custom connectors. Use the Survey URL below with OAuth. For Walkthru use its URL and a private request header named <code>Authorization</code>, with the value <code>Bearer &lt;approved sat_ access token&gt;</code>. Choose <strong>No sign in</strong> for the header-based Walkthru setup where your connector settings support it. <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude remote connectors</a></p><figure class="docs-code">
   <figcaption><span>Claude Desktop connector URLs</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
-  <pre tabindex="0" aria-label="Claude Desktop connector URLs"><code>Survey:   https://surveytool.app/mcp
+  <pre tabindex="0" aria-label="Claude Desktop connector URLs"><code>Survey:   https://survey.kalvoe.com/mcp
 Walkthru: https://walkthru.kalvoe.com/api/mcp</code></pre>
 </figure><p>For local Plot, add this to <code>claude_desktop_config.json</code> from Desktop’s developer settings and restart the app. <a href="https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop">Claude Desktop local setup</a></p><figure class="docs-code">
   <figcaption><span>Claude Desktop local Plot JSON</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
@@ -248,7 +248,7 @@ Walkthru: https://walkthru.kalvoe.com/api/mcp</code></pre>
 </figure><h3>Codex</h3><p>Add these entries to <code>~/.codex/config.toml</code>. Run <code>codex mcp login survey</code> for OAuth, then <code>codex mcp list</code> to check the entries. <a href="https://developers.openai.com/codex/mcp">Codex MCP help</a></p><figure class="docs-code">
   <figcaption><span>Codex MCP TOML</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
   <pre tabindex="0" aria-label="Codex MCP TOML"><code>[mcp_servers.survey]
-url = &quot;https://surveytool.app/mcp&quot;
+url = &quot;https://survey.kalvoe.com/mcp&quot;
 
 [mcp_servers.walkthru]
 url = &quot;https://walkthru.kalvoe.com/api/mcp&quot;
@@ -260,7 +260,7 @@ args = [&quot;/absolute/path/to/Plot/bin/plot.mjs&quot;,&quot;mcp&quot;,&quot;--
 </figure><h3>Grok Build</h3><p>In the Grok Build CLI, add the entries to <code>~/.grok/config.toml</code>. Start sign-in for Survey from the MCP controls. <a href="https://docs.grok.com/build/features/mcp-servers">Grok Build MCP help</a></p><figure class="docs-code">
   <figcaption><span>Grok Build CLI MCP TOML</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
   <pre tabindex="0" aria-label="Grok Build CLI MCP TOML"><code>[mcp_servers.survey]
-url = &quot;https://surveytool.app/mcp&quot;
+url = &quot;https://survey.kalvoe.com/mcp&quot;
 
 [mcp_servers.walkthru]
 url = &quot;https://walkthru.kalvoe.com/api/mcp&quot;
@@ -274,7 +274,7 @@ args = [&quot;/absolute/path/to/Plot/bin/plot.mjs&quot;,&quot;mcp&quot;,&quot;--
   <pre tabindex="0" aria-label="Grok Build Agents Window MCP JSON"><code>{
   &quot;mcpServers&quot;: {
     &quot;survey&quot;: {
-      &quot;url&quot;: &quot;https://surveytool.app/mcp&quot;
+      &quot;url&quot;: &quot;https://survey.kalvoe.com/mcp&quot;
     },
     &quot;walkthru&quot;: {
       &quot;url&quot;: &quot;https://walkthru.kalvoe.com/api/mcp&quot;,
@@ -298,7 +298,7 @@ args = [&quot;/absolute/path/to/Plot/bin/plot.mjs&quot;,&quot;mcp&quot;,&quot;--
   <pre tabindex="0" aria-label="Cursor MCP JSON"><code>{
   &quot;mcpServers&quot;: {
     &quot;survey&quot;: {
-      &quot;url&quot;: &quot;https://surveytool.app/mcp&quot;
+      &quot;url&quot;: &quot;https://survey.kalvoe.com/mcp&quot;
     },
     &quot;walkthru&quot;: {
       &quot;url&quot;: &quot;https://walkthru.kalvoe.com/api/mcp&quot;,

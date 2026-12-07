@@ -477,7 +477,7 @@ async function handleSubscriptionUpdate(supabase: any, subscription: Stripe.Subs
                     {
                         firstName: user.user.user_metadata?.firstName || user.user.user_metadata?.first_name,
                         endDate,
-                        portalUrl: 'https://surveytool.app',
+                        portalUrl: 'https://survey.kalvoe.com',
                     }
                 );
             }
@@ -635,7 +635,7 @@ async function sendSubscriptionStarted(supabase: any, session: Stripe.Checkout.S
             'subscription-started',
             to,
             trialEndDate ? `Your ${planName} trial has started` : `Your ${planName} subscription has started`,
-            { firstName, planName, amount, interval, trialEndDate, portalUrl: 'https://surveytool.app' },
+            { firstName, planName, amount, interval, trialEndDate, portalUrl: 'https://survey.kalvoe.com' },
         );
     } catch (error) {
         console.error('Could not send the subscription confirmation:', error);
@@ -673,7 +673,7 @@ async function handleTrialWillEnd(supabase: any, subscription: Stripe.Subscripti
                     firstName: user.user.user_metadata?.firstName || user.user.user_metadata?.first_name,
                     daysLeft: daysLeft,
                     trialEndDate: trialEndDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-                    portalUrl: 'https://surveytool.app'
+                    portalUrl: 'https://survey.kalvoe.com'
                 }
             );
         }
@@ -721,7 +721,7 @@ async function handlePaymentSucceeded(supabase: any, invoice: Stripe.Invoice) {
                     amount: (invoice.amount_paid / 100).toFixed(2),
                     planName: 'Pro Monthly',
                     nextBillingDate: invoice.period_end ? new Date(invoice.period_end * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '',
-                    portalUrl: 'https://surveytool.app'
+                    portalUrl: 'https://survey.kalvoe.com'
                 }
             );
         }
@@ -759,7 +759,7 @@ async function handlePaymentFailed(supabase: any, invoice: Stripe.Invoice) {
                 invoice.customer_email,
                 'Payment Failed - Action Required',
                 {
-                    portalUrl: 'https://surveytool.app'
+                    portalUrl: 'https://survey.kalvoe.com'
                 }
             );
         }

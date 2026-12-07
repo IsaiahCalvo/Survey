@@ -1,6 +1,6 @@
 # Survey: sign-in for AI agents
 
-Survey (https://surveytool.app) lets AI agents act for a signed-in user.
+Survey (https://survey.kalvoe.com) lets AI agents act for a signed-in user.
 
 ## In the browser (WebMCP)
 
@@ -120,7 +120,7 @@ with a JSON body.
 4. Check the token: `{"action": "whoami"}` with header
    `Authorization: Bearer <access_token>`.
 
-Users see and remove agents at https://surveytool.app/agent-link.
+Users see and remove agents at https://survey.kalvoe.com/agent-link.
 
 ## Outside the browser: act as the person (OAuth 2.1)
 
@@ -131,7 +131,7 @@ the database itself.
 
 - Discovery: `https://cvamwtpsuvxvjdnotbeg.supabase.co/.well-known/oauth-authorization-server/auth/v1`
 - Authorize: `https://cvamwtpsuvxvjdnotbeg.supabase.co/auth/v1/oauth/authorize`
-  (the person lands on `https://surveytool.app/oauth/consent`; they can create
+  (the person lands on `https://survey.kalvoe.com/oauth/consent`; they can create
   a free account there first)
 - Token: `https://cvamwtpsuvxvjdnotbeg.supabase.co/auth/v1/oauth/token`
 - Scope: leave it out or ask for `email`. Don't ask for `openid`.
@@ -139,7 +139,7 @@ the database itself.
   `Authorization: Bearer <access_token>` and
   `apikey: sb_publishable_TbwXDm3ybv24oQMBMxlUfQ_kcJ_Byrx` (Survey's public key).
 
-The person sees and removes agents at https://surveytool.app/agent-link.
+The person sees and removes agents at https://survey.kalvoe.com/agent-link.
 Removing one takes effect at once: its next request gets HTTP 403 and its
 refresh token stops working. Start over to be let in again.
 

@@ -180,7 +180,7 @@ test('send-email policy: walkthru-* need an invite the sender manages, no Survey
     inviterName: 'Dana',
     walkthroughName: 'Collier NYC',
     role: 'Editor',
-    inviteUrl: 'https://walkthru.tools/walkthroughs/wt-1',
+    inviteUrl: 'https://walkthru.kalvoe.com/walkthroughs/wt-1',
   });
   const nightly = await authorizeUserSend({
     template: 'walkthru-invite',
@@ -199,7 +199,7 @@ test('send-email policy: walkthru-* need an invite the sender manages, no Survey
     inviterName: undefined,
     companyName: 'Kal Voe',
     role: 'an admin',
-    inviteUrl: 'https://walkthru.tools/invites/tok',
+    inviteUrl: 'https://walkthru.kalvoe.com/invites/tok',
     expiresAt: '2026-12-17T00:00:00Z',
   });
   deepStrictEqual(budgets, [['walkthru-invite', false], ['walkthru-invite', false], ['walkthru-company-invite', false]]);
@@ -211,11 +211,11 @@ test('send-email policy: walkthru-* need an invite the sender manages, no Survey
 
 test('send-email policy: Walkthru buttons stay on Walkthru, Survey buttons on Survey', async () => {
   const { pinLinkToApp } = await import('../supabase/functions/send-email/policy.js');
-  equal(pinLinkToApp('https://walkthru.tools/walkthroughs/w1', 'walkthru-invite'), 'https://walkthru.tools/walkthroughs/w1');
+  equal(pinLinkToApp('https://walkthru.tools/walkthroughs/w1', 'walkthru-invite'), 'https://walkthru.kalvoe.com/walkthroughs/w1');
   equal(pinLinkToApp('https://walkthu-nightly.vercel.app/invites/t', 'walkthru-company-invite'), 'https://walkthu-nightly.vercel.app/invites/t');
-  equal(pinLinkToApp('https://evil.example/walkthroughs/w1', 'walkthru-invite'), 'https://walkthru.tools/walkthroughs/w1');
-  equal(pinLinkToApp('https://walkthru.tools/x', 'document-invite'), 'https://surveytool.app/x');
-  equal(pinLinkToApp('https://walkthru.tools/x'), 'https://surveytool.app/x');
+  equal(pinLinkToApp('https://evil.example/walkthroughs/w1', 'walkthru-invite'), 'https://walkthru.kalvoe.com/walkthroughs/w1');
+  equal(pinLinkToApp('https://walkthru.tools/x', 'document-invite'), 'https://survey.kalvoe.com/x');
+  equal(pinLinkToApp('https://walkthru.tools/x'), 'https://survey.kalvoe.com/x');
 });
 
 test('suite templates wear each app\'s own name and From name', async () => {

@@ -48,7 +48,7 @@ function importedJobMarkups(doc, manifest) {
   return list(doc?.importedMarkups).filter((entry) => entry.jobId === jobId);
 }
 
-function fieldEvidence(marker, labelOf) {
+export function fieldEvidence(marker, labelOf = () => null) {
   const notes = clean(typeof marker.note === 'string' ? marker.note : marker.note?.text) || clean(marker.notes);
   const description = clean(marker.description);
   const checklistAnswers = [];

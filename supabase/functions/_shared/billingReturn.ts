@@ -1,4 +1,4 @@
-const CANONICAL_RETURN_URL = 'https://surveytool.app/';
+const CANONICAL_RETURN_URL = 'https://survey.kalvoe.com/';
 
 const isAllowedProductionHost = (host: string) => (
   host === 'surveytool.app' || host === 'www.surveytool.app' || host === 'survey.kalvoe.com'

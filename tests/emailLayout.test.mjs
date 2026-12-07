@@ -24,13 +24,13 @@ test('emailLayout frame invariants', async () => {
     bodyHtml:
       '<p>Alex shared <strong>Site Plan.pdf</strong> with you on Survey.</p>' +
       emailFileCard('Site Plan.pdf', 'Shared by Alex') +
-      emailButton('Open document', 'https://surveytool.app/doc/123'),
+      emailButton('Open document', 'https://survey.kalvoe.com/doc/123'),
   });
 
   // Logo: absolute hosted URL, explicit dimensions, EMPTY alt (the live-text
   // wordmark beside it already says "Survey"; non-empty alt would read twice).
-  assert.equal(EMAIL_LOGO_URL, 'https://surveytool.app/logo192.png');
-  assert.ok(html.includes('src="https://surveytool.app/logo192.png"'), 'logo img src');
+  assert.equal(EMAIL_LOGO_URL, 'https://survey.kalvoe.com/logo192.png');
+  assert.ok(html.includes('src="https://survey.kalvoe.com/logo192.png"'), 'logo img src');
   assert.ok(/img [^>]*alt=""[^>]*width="30" height="30"/.test(html), 'logo alt + attribute dimensions');
   assert.ok(html.includes('>SURVEY<'), 'hardcoded uppercase wordmark (Outlook ignores text-transform)');
 
@@ -57,9 +57,9 @@ test('emailLayout frame invariants', async () => {
   // Bulletproof button: bgcolor'd td + padded link, never a <button> element,
   // text color re-declared on an inner span (Gmail dark-mode armor).
   assert.ok(!html.includes('<button'), 'no <button> element');
-  assert.ok(/<td bgcolor="#8b6500"[^>]*><a href="https:\/\/surveytool\.app\/doc\/123"/.test(html),
+  assert.ok(/<td bgcolor="#8b6500"[^>]*><a href="https:\/\/survey\.kalvoe\.com\/doc\/123"/.test(html),
     'CTA is a coral bgcolor td wrapping the link');
-  assert.ok(/<a href="https:\/\/surveytool\.app\/doc\/123"[^>]*background-color:#8b6500[^>]*><span style="color:#ffffff;">/.test(html),
+  assert.ok(/<a href="https:\/\/survey\.kalvoe\.com\/doc\/123"[^>]*background-color:#8b6500[^>]*><span style="color:#ffffff;">/.test(html),
     'button link carries background + span-redeclared text color');
 
   // Plain-URL fallback under the button (auth emails need it; all get it).

@@ -8,3 +8,5 @@ const WALKTHRU_URLS = {
 export function walkthruAppUrl(channel) {
   return WALKTHRU_URLS[channel] || WALKTHRU_URLS.stable;
 }
+
+export const plotAppUrl = 'https://plot.kalvoe.com';

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+import { isSurveyOrigin } from '../mobile-expo/src/nativeShellProtocol.js';
 import { createSafeNavigatorLock } from '../src/utils/safeNavigatorLock.js';
 import { installBlobArrayBufferPolyfill, readBlobAsArrayBuffer } from '../src/utils/blobArrayBuffer.js';
 import { getMobileSyncPresentation, normalizeMobilePresence } from '../src/mobile/mobilePdfViewerModel.js';
@@ -128,7 +129,7 @@ test('Expo shell publishes native safe areas and keeps controls above the home i
   assert.match(EXPO_APP_SOURCE, /--native-safe-area-bottom/);
   assert.match(EXPO_APP_SOURCE, /injectedJavaScriptBeforeContentLoaded/);
   assert.match(EXPO_APP_SOURCE, /process\.env\.EXPO_PUBLIC_SURVEY_URL/);
-  assert.match(EXPO_APP_SOURCE, /DEFAULT_SURVEY_URL = 'https:\/\/surveytool\.app\/mobile'/);
+  assert.match(EXPO_APP_SOURCE, /DEFAULT_SURVEY_URL = 'https:\/\/survey\.kalvoe\.com\/mobile'/);
   assert.match(EXPO_APP_SOURCE, /url\.searchParams\.set\('mobileNav', 'tabs'\)/);
   assert.match(EXPO_APP_SOURCE, /url\.searchParams\.set\('nativeShell', 'expo'\)/);
   assert.match(HUB_CSS_SOURCE, /\.survey-hub\.hub-native-shell-expo \.mobile-home-tabs \{/);
@@ -279,7 +280,13 @@ test('Survey development build owns Google sign-in without exposing the Supabase
   assert.match(EXPO_APP_SOURCE, /survey-native-google-auth-result/);
   assert.match(EXPO_APP_SOURCE, /ExecutionEnvironment\.StoreClient/);
   assert.match(EXPO_APP_SOURCE, /Google sign-in is not available in Expo Go\. Open the Survey app to continue\./);
-  assert.match(EXPO_APP_SOURCE, /new URL\(event\.nativeEvent\.url\)\.origin !== SURVEY_ORIGIN/);
+  assert.match(EXPO_APP_SOURCE, /if \(!isSurveyOrigin\(new URL\(event\.nativeEvent\.url\)\.origin, SURVEY_ORIGIN\)\) return;/);
+  const configuredOrigin = 'http://127.0.0.1:5177';
+  assert.equal(isSurveyOrigin(configuredOrigin, configuredOrigin), true);
+  assert.equal(isSurveyOrigin('https://survey.kalvoe.com', configuredOrigin), true);
+  assert.equal(isSurveyOrigin('https://surveytool.app', configuredOrigin), true);
+  assert.equal(isSurveyOrigin('https://external.example', configuredOrigin), false);
+  assert.equal(isSurveyOrigin('https://project.supabase.co', configuredOrigin), false);
   assert.match(EXPO_APP_SOURCE, /onMessage=\{handleWebMessage\}/);
   assert.match(AUTH_CONTEXT_SOURCE, /window\.ReactNativeWebView\.postMessage/);
   assert.match(AUTH_CONTEXT_SOURCE, /supabase\.auth\.signInWithIdToken/);

@@ -25,7 +25,7 @@
  */
 
 import { inviteMessage } from '../_shared/inviteMessage.js';
-export const CANONICAL_ORIGIN = 'https://surveytool.app';
+export const CANONICAL_ORIGIN = 'https://survey.kalvoe.com';
 
 // Lookup order mirrors InviteAcceptPage.acceptAnyInvite (document is the
 // common case). All three tables share the same column shape.

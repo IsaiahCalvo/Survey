@@ -1,6 +1,6 @@
 # Kal Voe & Survey
 
-> Kal Voe makes three connected apps for building systems teams — Walkthru (site walks), Plot (contractor shop drawings and schedules, currently free with no account while in early access; Plot accounts coming soon), and Survey (PDF markup and site surveys at https://surveytool.app) — with one shared account for Walkthru and Survey.
+> Kal Voe makes three connected apps for building systems teams — Walkthru (site walks), Plot (contractor shop drawings and schedules, currently free with no account while in early access; Plot accounts coming soon), and Survey (PDF markup and site surveys at https://survey.kalvoe.com) — with one shared account for Walkthru and Survey.
 
 Every markup tool in Survey is free: pen with pressure, highlighter, partial eraser, rectangle, ellipse, polygon, cloud, polyline, line, arrow, count markers with running totals, measuring, text, callouts, text markup, OCR and page tools (Drawboard PDF charges for callouts, measuring, OCR, merge and split). Three things no other PDF app does: site surveys on the plan (checklist templates, markers with Y/N/N/A answers, notes, photos and voice notes) that export as a spreadsheet (.xlsx, one sheet per category plus a summary, opens in Excel, Google Sheets, Numbers or LibreOffice) and sync back from a linked Microsoft 365 workbook; spaces and regions (a named set of pages with a region on each, everything outside dims, markups inside belong to the space); and survey templates reused across projects.
 
@@ -14,17 +14,17 @@ Pricing:
 ## Pages
 
 - [Kal Voe Suite](https://kalvoe.com/): Walkthru, Plot and Survey workflow and unified account
-- [Survey Home](https://surveytool.app/welcome): what Survey is and who it is for
-- [Features](https://surveytool.app/features): site surveys with data export, spaces and regions, templates, every markup tool free, count markers, Survey vs Drawboard PDF
-- [Devices](https://surveytool.app/devices): desktop, tablet and phone
-- [Pricing](https://surveytool.app/pricing): free with no sign-up, free account, Pro, Kal Voe Suite and Enterprise
-- [FAQ](https://surveytool.app/faq): common questions
-- [Use Survey with your AI](https://surveytool.app/use-with-ai): connect Claude or ChatGPT to read your drawings as you, with your plan and role (read-only); what it can and cannot do, and how to turn it off. MCP server: https://surveytool.app/mcp
-- [Field surveys](https://surveytool.app/use-cases/field-surveys): Walk a site with the plans on a tablet, count what is there, tag what needs work and export the totals as data.
-- [Punch lists](https://surveytool.app/use-cases/punch-lists): Mark punch items right on the floor plan with numbered markers and notes, then share the marked-up set with your team.
-- [As-builts](https://surveytool.app/use-cases/as-builts): Red-line the drawings with what was really built: moved walls, rerouted runs, added fixtures. Keep it with the project.
-- [Survey vs Bluebeam Revu](https://surveytool.app/compare/bluebeam): An honest look at Survey and Bluebeam Revu for marking up and counting on construction drawings: what each does best and who each one fits.
-- [Survey vs Drawboard PDF](https://surveytool.app/compare/drawboard): Survey and Drawboard PDF side by side: the same markup tools, which ones cost money in each, and what Survey does that Drawboard does not.
+- [Survey Home](https://survey.kalvoe.com/welcome): what Survey is and who it is for
+- [Features](https://survey.kalvoe.com/features): site surveys with data export, spaces and regions, templates, every markup tool free, count markers, Survey vs Drawboard PDF
+- [Devices](https://survey.kalvoe.com/devices): desktop, tablet and phone
+- [Pricing](https://survey.kalvoe.com/pricing): free with no sign-up, free account, Pro, Kal Voe Suite and Enterprise
+- [FAQ](https://survey.kalvoe.com/faq): common questions
+- [Use Survey with your AI](https://survey.kalvoe.com/use-with-ai): connect Claude or ChatGPT to read your drawings as you, with your plan and role (read-only); what it can and cannot do, and how to turn it off. MCP server: https://survey.kalvoe.com/mcp
+- [Field surveys](https://survey.kalvoe.com/use-cases/field-surveys): Walk a site with the plans on a tablet, count what is there, tag what needs work and export the totals as data.
+- [Punch lists](https://survey.kalvoe.com/use-cases/punch-lists): Mark punch items right on the floor plan with numbered markers and notes, then share the marked-up set with your team.
+- [As-builts](https://survey.kalvoe.com/use-cases/as-builts): Red-line the drawings with what was really built: moved walls, rerouted runs, added fixtures. Keep it with the project.
+- [Survey vs Bluebeam Revu](https://survey.kalvoe.com/compare/bluebeam): An honest look at Survey and Bluebeam Revu for marking up and counting on construction drawings: what each does best and who each one fits.
+- [Survey vs Drawboard PDF](https://survey.kalvoe.com/compare/drawboard): Survey and Drawboard PDF side by side: the same markup tools, which ones cost money in each, and what Survey does that Drawboard does not.
 - [Free PDF tools](https://kalvoe.com/tools): 58 tools to merge, split, compress, OCR scans, compare two PDFs, sign, lock and convert PDFs in the browser, several files at once; no sign-in, files never leave the device
 - [Merge PDF](https://kalvoe.com/tools/merge-pdf): Combine several PDFs into one file.
 - [Split PDF](https://kalvoe.com/tools/split-pdf): Break one PDF into several files.
@@ -87,5 +87,5 @@ Pricing:
 
 ## Optional
 
-- [Privacy policy](https://surveytool.app/privacy.html)
-- [Terms of service](https://surveytool.app/terms.html)
+- [Privacy policy](https://survey.kalvoe.com/privacy.html)
+- [Terms of service](https://survey.kalvoe.com/terms.html)

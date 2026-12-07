@@ -32,6 +32,7 @@
  * (a download), never to a broken open.
  */
 
+import { readAuthStorageItem } from '../utils/kalvoeSharedAuthStorage.js';
 import { isStorageRefusal, pdfCacheInfoSize, pdfCacheStamp } from '../../supabase/functions/_shared/services/pdfCacheMetadata.js';
 
 export { isStorageRefusal, pdfCacheInfoSize, pdfCacheStamp };
@@ -544,7 +545,7 @@ function storedSessionExists(storage, storageKey) {
   try {
     // This client's own key only (w36 review C: another project's leftover
     // token must not keep a signed-out device's cache).
-    if (storageKey) return Boolean(storage.getItem(storageKey));
+    if (storageKey) return Boolean(readAuthStorageItem(storageKey, storage));
     for (let index = 0; index < storage.length; index += 1) {
       const key = storage.key(index);
       if (key && /^sb-.*-auth-token$/.test(key) && storage.getItem(key)) return true;

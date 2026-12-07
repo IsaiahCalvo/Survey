@@ -1,17 +1,21 @@
-// The MCP connector answers at its function address and at surveytool.app/mcp
-// (vercel.json rewrite with ?via=site). Agents refuse sign-in metadata whose
-// resource is not the address they connected to, so each must get its own.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mcpMetadataUrl, mcpPublicUrl, SITE_MCP_URL } from '../supabase/functions/_shared/mcpPublicUrl.js';
+import { mcpMetadataUrl, mcpPublicUrl, SITE_MCP_URL, SUITE_MCP_URL } from '../supabase/functions/_shared/mcpPublicUrl.js';
 
 const FN = 'https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/survey-mcp';
 
 test('a request through the site rewrite is answered with the site address', () => {
   assert.equal(mcpPublicUrl(`${FN}?via=site`, FN), SITE_MCP_URL);
   assert.equal(mcpPublicUrl(`${FN}/.well-known/oauth-protected-resource?via=site`, FN), SITE_MCP_URL);
+  assert.equal(mcpPublicUrl('https://surveytool.app/mcp', FN), SITE_MCP_URL);
   assert.equal(mcpMetadataUrl(SITE_MCP_URL), 'https://surveytool.app/.well-known/oauth-protected-resource/mcp');
+});
+
+test('the Kal Voe rewrite and origin keep their own resource URL', () => {
+  assert.equal(mcpPublicUrl(`${FN}?via=suite`, FN), SUITE_MCP_URL);
+  assert.equal(mcpPublicUrl('https://survey.kalvoe.com/mcp', FN), SUITE_MCP_URL);
+  assert.equal(mcpMetadataUrl(SUITE_MCP_URL), 'https://survey.kalvoe.com/.well-known/oauth-protected-resource/mcp');
 });
 
 test('the old function address keeps its own address', () => {

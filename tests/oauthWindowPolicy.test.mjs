@@ -29,6 +29,7 @@ test('a legitimate Microsoft auth URL and registered redirect are accepted', () 
 });
 
 test('every registered redirect origin is accepted', () => {
+  assert.ok(ALLOWED_REDIRECT_ORIGINS.includes('https://survey.kalvoe.com'));
   for (const origin of ALLOWED_REDIRECT_ORIGINS) {
     const result = validateOAuthWindowRequest({ authUrl: AUTH_URL, redirectUri: `${origin}/` });
     assert.equal(result.ok, true, `${origin} must be allowed`);

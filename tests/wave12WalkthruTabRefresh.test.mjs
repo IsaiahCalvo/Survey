@@ -17,8 +17,8 @@ test('#1600: SurveyHub forwards walkthruTabOn from Dashboard into ProjectsFolder
   const panel = read('src/projectItems/ProjectWalkthruPanel.jsx');
   const tabs = read('src/projectItems/ProjectItemsPanel.jsx');
 
-  // Dashboard passes walkthruTabOn into SurveyHub
-  assert.match(dash, /<SurveyHub[\s\S]*?walkthruTabOn=\{suiteOn && Boolean\(user\)\}/);
+  // Dashboard enables the Walkthru tab for signed-in, non-anonymous users
+  assert.match(dash, /<SurveyHub[\s\S]*?walkthruTabOn=\{Boolean\(user && !user\.is_anonymous\)\}/);
   // SurveyHub accepts walkthruTabOn and forwards it into ProjectsFolderTree
   assert.match(hub, /walkthruTabOn = false,/);
   assert.match(hub, /<ProjectsFolderTree[\s\S]*?walkthruTabOn=\{walkthruTabOn\}/);

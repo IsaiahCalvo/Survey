@@ -10,8 +10,10 @@ const css = readFileSync(new URL('../src/components/AccountSettings.css', import
 test('Connect is a grey button; only Reconnect keeps the coral, with no one-off warning fill', () => {
   assert.match(settings, /className=\{msNeedsReconnect \? "account-btn-primary" : "account-btn-secondary"\}/);
   assert.doesNotMatch(settings, /backgroundColor: 'var\(--warning\)'/);
-  const google = settings.slice(settings.indexOf('Connect to sign in with Google too.'));
-  assert.match(google.slice(0, 1200), /className="account-btn-secondary"/);
+  const signInMethodsStart = settings.indexOf('Connected Sign-In Methods</h3>');
+  assert.ok(signInMethodsStart >= 0);
+  const signInMethods = settings.slice(signInMethodsStart, settings.indexOf('</section>', signInMethodsStart));
+  assert.match(signInMethods, /<button type="button" className="account-btn-secondary"[^]*?\{identity \? 'Unlink' : `Link \$\{label\}`\}/);
 });
 
 test('connected services speak plainly', () => {

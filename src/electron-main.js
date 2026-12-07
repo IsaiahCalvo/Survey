@@ -21,8 +21,8 @@ const SURVEY_ANALYTICS_PROXY_URL = 'https://surveytool.app/api/analytics/track';
 const SURVEY_ANALYTICS_MAX_BYTES = 32 * 1024;
 let surveyMainWindow = null;
 
-// KAL-369: the sign-in pages the main window may show, and the sign-in
-// callback it hands to the app, come from src/electron/mainWindowAuthPolicy.cjs.
+// KAL-369: main-window sign-in and callback rules live in
+// src/electron/mainWindowAuthPolicy.cjs, including both Survey web origins.
 // Only Survey's own Supabase project is trusted, not every *.supabase.co site.
 const TRUSTED_SUPABASE_ORIGIN = resolveTrustedSupabaseOrigin(process.env);
 

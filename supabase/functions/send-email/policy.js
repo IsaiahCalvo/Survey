@@ -245,18 +245,16 @@ export function sanitizeSubject(subject, fallback) {
 // must not choose their subject line or where their buttons point: that would
 // make the app a phishing sender. User-template subjects are rebuilt here from
 // the template, and every link is pinned to one of our own web origins.
-export const APP_ORIGIN = 'https://surveytool.app';
+export const APP_ORIGIN = 'https://survey.kalvoe.com';
 const LINK_ORIGINS = new Set([
   APP_ORIGIN,
-  'https://survey.kalvoe.com',
   'https://surveytool-nightly.vercel.app',
   'http://localhost:5173',
 ]);
 // Walkthru's own emails point at Walkthru, never at Survey.
-export const WALKTHRU_ORIGIN = 'https://walkthru.tools';
+export const WALKTHRU_ORIGIN = 'https://walkthru.kalvoe.com';
 const WALKTHRU_LINK_ORIGINS = new Set([
   WALKTHRU_ORIGIN,
-  'https://walkthru.kalvoe.com',
   'https://walkthu-nightly.vercel.app',
   'http://localhost:3000',
 ]);
@@ -296,7 +294,7 @@ export function userTemplateSubject(template, data = {}) {
 
 /** Keep a link on our own web origin. Any other origin (an attacker's site, or
  * file:// / capacitor:// from the desktop and phone apps) is moved onto
- * https://surveytool.app with the same query and hash. Unparseable → '#'. */
+ * https://survey.kalvoe.com with the same query and hash. Unparseable → '#'. */
 export function pinLinkToApp(value, template = '') {
   const walkthru = String(template).startsWith('walkthru-');
   const origins = walkthru ? WALKTHRU_LINK_ORIGINS : LINK_ORIGINS;

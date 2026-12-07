@@ -25,3 +25,25 @@ export function rememberJobProject(projectId, storage = globalThis.localStorage)
 export function isJobProject(projectId, storage = globalThis.localStorage) {
   return Boolean(projectId) && read(storage).includes(String(projectId));
 }
+
+const TRANSFER_KEY = 'survey.suite.importedTransfers';
+
+function importedTransfers(storage) {
+  try {
+    const rows = JSON.parse(storage?.getItem(TRANSFER_KEY) || '[]');
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+}
+
+export function rememberImportedTransfer(transfer, storage = globalThis.localStorage) {
+  const rows = importedTransfers(storage).filter((row) => row?.transferId !== transfer.transferId);
+  rows.unshift(transfer);
+  try { storage?.setItem(TRANSFER_KEY, JSON.stringify(rows.slice(0, MAX))); } catch { /* storage blocked */ }
+}
+
+export function findImportedTransfer(filter, storage = globalThis.localStorage) {
+  return importedTransfers(storage).find((row) => row && Object.entries(filter)
+    .every(([key, value]) => row[key] === value)) || null;
+}
