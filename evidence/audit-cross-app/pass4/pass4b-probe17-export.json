@@ -1,0 +1,30 @@
+{
+  "startedAt": "2026-12-07T09:00:00.000Z",
+  "finishedAt": "2026-12-07T09:04:45.000Z",
+  "heads": {
+    "survey": "ae1e379ef76f5acfb8cf746ef52c351c3ab67024",
+    "plot": "85c5d4a",
+    "walkthu": "ea1562f"
+  },
+  "didNotDelete": true,
+  "survey": {
+    "exportCopy": "One ZIP file with your documents, annotations, survey photos and audio, and account details.",
+    "deleteCopy": "This permanently removes your account, your documents, projects, survey photos and audio. Documents other people own stay with them.",
+    "gatheringMs": 45020,
+    "zipSaved": false,
+    "coversWalkthru": false,
+    "coversPlot": false
+  },
+  "walkthru": {
+    "export": false,
+    "deleteCopy": "Permanently removes your account and personal content. Shared Company content passes to another member when there is one.",
+    "deletesSharedAuthUser": true,
+    "cancelled": true
+  },
+  "plot": {
+    "export": false,
+    "delete": false,
+    "settingsCopy": "Sign out of Plot. Your Project files stay on this computer.",
+    "build": "85c5d4a"
+  }
+}
