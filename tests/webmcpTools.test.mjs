@@ -291,11 +291,11 @@ const fakeAnnoDoc = () => {
     recolorHighlight: (id, patch) => { editedNotes.push({ kind: 'highlight', id, ...patch }); return { ok: true }; },
   };
 };
-const annoTools = (role, doc) => {
+const annoTools = (role, doc, confirmAnnotationDelete) => {
   const sb = fakeSupabase({ role });
-  return buildAgentTools({ supabase: sb, getDocument: () => doc, readAccess: makeAccessReader(sb, TIERS), includeAnnotationTools: true });
+  return buildAgentTools({ supabase: sb, getDocument: () => doc, readAccess: makeAccessReader(sb, TIERS), includeAnnotationTools: true, confirmAnnotationDelete });
 };
-const annoTool = (role, doc, name) => tool(annoTools(role, doc), name);
+const annoTool = (role, doc, name, approve = () => true) => tool(annoTools(role, doc, approve), name);
 
 test('annotation tools are absent unless the flag turns them on', () => {
   const off = buildAgentTools({ getDocument: () => fakeAnnoDoc(), readAccess: open });
@@ -354,14 +354,13 @@ test('editor can change a note; refusals come through, not false success', async
   await assert.rejects(annoTool('editor', notText, 'survey_edit_text_note').execute({ annotation_id: 'a1', text: 'x' }), /not a text note/);
 });
 
-test('delete annotation needs confirm:true and editor access', async () => {
+test('delete annotation needs app approval and editor access', async () => {
   const doc = fakeAnnoDoc();
-  const del = (args) => annoTool('editor', doc, 'survey_delete_annotation').execute(args);
-  assert.match(await del({ annotation_id: 'a1' }), /Not deleted.*confirm: true/s);
+  const declined = annoTool('editor', doc, 'survey_delete_annotation', () => false);
+  assert.match(await declined.execute({ annotation_id: 'a1', confirm: true }), /Not deleted/);
   assert.equal(doc.deletedNotes.length, 0);
-  assert.match(await del({ annotation_id: 'a1', confirm: false }), /Not deleted/);
-  assert.equal(doc.deletedNotes.length, 0);
-  assert.match(await del({ annotation_id: 'a1', confirm: true }), /Deleted annotation a1/);
+  const approved = annoTool('editor', doc, 'survey_delete_annotation');
+  assert.match(await approved.execute({ annotation_id: 'a1' }), /Deleted annotation a1/);
   assert.deepEqual(doc.deletedNotes, ['a1']);
   await assert.rejects(annoTool('editor', fakeAnnoDoc(), 'survey_delete_annotation').execute({ annotation_id: 'gone', confirm: true }), /No annotation/);
   await assert.rejects(annoTool('viewer', fakeAnnoDoc(), 'survey_delete_annotation').execute({ annotation_id: 'a1', confirm: true }), /viewer.*needs editor/);

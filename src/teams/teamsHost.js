@@ -13,6 +13,7 @@
    tab that opens it (teamsPin.js). */
 
 import { TEAMS_CONFIG_PATH } from './teamsPin.js';
+import { teamsMicrosoftPopupUrl } from './teamsMicrosoftAuth.js';
 
 export const TEAMS_PATH = '/teams';
 
@@ -107,4 +108,19 @@ export async function connectTeamsConfig() {
       pages.config.setValidityState(Boolean(current));
     },
   };
+}
+
+/** Keep Graph consent inside the Teams popup while Survey stays signed in. */
+export async function authenticateTeamsMicrosoft(location, authorizationUrl) {
+  const url = teamsMicrosoftPopupUrl(location, authorizationUrl);
+  const ready = teamsReady ? await teamsReady : null;
+  if (!ready?.lib?.authentication) {
+    throw new Error('Teams did not finish loading. Reopen this tab and try again.');
+  }
+  try {
+    const result = await ready.lib.authentication.authenticate({ url, width: 600, height: 620 });
+    return JSON.parse(result);
+  } catch {
+    throw new Error('Microsoft sign-in did not finish. Try connecting again.');
+  }
 }

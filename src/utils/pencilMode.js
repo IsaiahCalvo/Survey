@@ -9,8 +9,7 @@
  *   Surface/Wacom pen) runs the active tool. A finger always navigates: one
  *   finger pans, two fingers pan/pinch, a finger tap does nothing on the page,
  *   and a finger resting on the glass while the pen is down is ignored.
- * - The setting is offered only once a pen has been used on this device
- *   (`penSeen`, remembered). The first pen press on the page also switches
+ * - The first pen press on the page switches
  *   to Pencil only (remembered like a hand-picked mode) unless a mode was
  *   already stored; that press still draws. Pen-less devices keep touch.
  *
@@ -27,6 +26,7 @@
  * wrapped, and the in-memory value still works when storage is blocked.
  */
 import '../components/dismissRules.js';
+import { createStylusPalmRejection } from './stylusPalmRejection.js';
 import { isLiveFormWidgetTarget } from './formWidgetPointerTargets.js';
 
 export const DRAW_MODE_STORAGE_KEY = 'surveyDrawMode';
@@ -35,7 +35,7 @@ export const PEN_AUTO_SWITCH_STORAGE_KEY = 'surveyPenAutoSwitched';
 export const DRAW_MODES = Object.freeze({ TOUCH: 'touch', PEN: 'pen' });
 export const DRAW_MODE_OPTIONS = Object.freeze([
   Object.freeze({ mode: DRAW_MODES.TOUCH, label: 'Annotate with Pencil or Touch', short: 'Pencil or Touch', icon: 'touchDraw' }),
-  Object.freeze({ mode: DRAW_MODES.PEN, label: 'Annotate with Pencil only', short: 'Pencil only', icon: 'pencilOnly' }),
+  Object.freeze({ mode: DRAW_MODES.PEN, label: 'Stylus / Apple Pencil only', short: 'Stylus only', icon: 'pencilOnly' }),
 ]);
 
 const isDrawMode = (mode) => mode === DRAW_MODES.TOUCH || mode === DRAW_MODES.PEN;
@@ -50,9 +50,6 @@ export function loadPencilModeState(storage = globalThis?.localStorage) {
     penSeen = storage?.getItem?.(PEN_SEEN_STORAGE_KEY) === 'true';
     autoSwitchDone = storage?.getItem?.(PEN_AUTO_SWITCH_STORAGE_KEY) === 'true';
   } catch (_) { /* storage blocked: defaults */ }
-  // A device that never showed a pen has no way to turn Pencil-only off
-  // again, so the mode only holds where the control is offered.
-  if (!penSeen) drawMode = DRAW_MODES.TOUCH;
   return { drawMode, penSeen, autoSwitchDone };
 }
 
@@ -85,13 +82,11 @@ const hasStoredDrawMode = (storage = globalThis?.localStorage) => {
 };
 
 /**
- * The first pen press on this device reveals the setting. On the page
- * (`onPage`) it also switches to Pencil only, unless a mode is already stored
+ * The first pen press on the page switches to Pencil only, unless a mode is already stored
  * (a hand-made choice is never overwritten). Rule P4.
  */
 export function notePenSeen({ onPage = false } = {}) {
-  // A first pen press off the page (toolbar, menus) only reveals the setting;
-  // the switch still happens on the first pen press that lands on the page.
+  // A toolbar press records pen use. Auto-switch waits for a press on the page.
   const switchNow = onPage && !state.autoSwitchDone;
   if (state.penSeen && !switchNow) return;
   const autoPen = switchNow && !hasStoredDrawMode();
@@ -109,6 +104,7 @@ export function notePenSeen({ onPage = false } = {}) {
 
 /** Test seam: reset the in-memory state (e.g. after swapping storage). */
 export function __resetPencilModeForTests(next = loadPencilModeState()) {
+  gate.reset({ preserveGrace: false });
   state = { ...next };
   emit();
 }
@@ -174,7 +170,7 @@ export function resolveTouchStartRoute({ touches = [], changedTouches = [], draw
 const VIEWER_SELECTOR = '[data-mobile-pdf-surface]';
 // Controls inside the viewer keep working with a finger (the same list the
 // selection grab never claims, plus the toolbars layered on the page).
-const FINGER_CONTROL_SELECTOR = 'button, input, textarea, select, a[href], [contenteditable]:not([contenteditable="false"]), [role="menu"], [role="dialog"], [role="toolbar"], [data-pan-interactive="true"], [data-counter-caret-popup], [data-text-edit-overlay], [data-rich-text-toolbar], [data-mini-toolbar]';
+const FINGER_CONTROL_SELECTOR = 'button, input, textarea, select, a[href], [contenteditable]:not([contenteditable="false"]), [role="menu"], [role="dialog"], [role="toolbar"], [data-pan-interactive="true"]:not([data-svg-annotation-layer]), [data-counter-caret-popup], [data-text-edit-overlay], [data-rich-text-toolbar], [data-mini-toolbar]';
 const CLICK_AFTER_GATED_TAP_MS = 700;
 
 const elementOf = (target) => (target && target.nodeType === 3 ? target.parentElement : target);
@@ -191,11 +187,13 @@ export function isGatedFingerTarget(target, drawMode = state.drawMode, penDown =
 }
 
 const gatedPointers = new Set();
-const penPointers = new Set();
+const palmPointers = new Set();
+const palmRejection = createStylusPalmRejection();
+const { penPointers } = palmRejection;
 const gatedListeners = new Set();
-let lastGatedUpAt = -Infinity;
+let lastGatedUp = null;
 
-export const isPenDown = () => penPointers.size > 0;
+export const { isPenDown, isPalm: isStylusPalm } = palmRejection;
 export const isGatedFingerPointer = (pointerId) => gatedPointers.has(pointerId);
 
 /**
@@ -215,43 +213,52 @@ const now = () => (typeof performance !== 'undefined' ? performance.now() : Date
 function onPointer(event) {
   const type = event.type;
   if (event.pointerType === 'pen') {
+    palmRejection.update(event);
     if (type === 'pointerdown') {
-      penPointers.add(event.pointerId);
       const el = elementOf(event.target);
       notePenSeen({ onPage: Boolean(el?.closest?.(VIEWER_SELECTOR)) });
       tellGated(event, 'pen-down');
-    } else if (type === 'pointerup' || type === 'pointercancel') {
-      penPointers.delete(event.pointerId);
     }
     return;
   }
   if (event.pointerType !== 'touch') return;
   if (type === 'pointerdown') {
-    // While a pen is down a finger never reaches the tools in either mode (P3).
-    if (!isGatedFingerTarget(event.target, state.drawMode, penPointers.size > 0)) return;
+    // Keep a rejected contact out of tools and pan until that pointer lifts.
+    const palm = isStylusPalm(event);
+    if (!isGatedFingerTarget(event.target, state.drawMode, palm)) return;
+    if (palm) palmPointers.add(event.pointerId);
     gatedPointers.add(event.pointerId);
   } else if (!gatedPointers.has(event.pointerId)) {
     return;
   }
+  const palm = palmPointers.has(event.pointerId);
   if (type === 'pointerup' || type === 'pointercancel') {
+    palmPointers.delete(event.pointerId);
     gatedPointers.delete(event.pointerId);
-    lastGatedUpAt = now();
+    if (type === 'pointerup') lastGatedUp = { at: now(), target: event.target, pointerId: event.pointerId };
   }
   event.stopImmediatePropagation();
-  tellGated(event, 'finger');
+  if (!palm) tellGated(event, 'finger');
 }
 
 // The click a finger tap makes after a gated press must not reach a tool
 // either (a Text-tool or Survey-marker click, a select pick).
 function onClick(event) {
-  if (now() - lastGatedUpAt > CLICK_AFTER_GATED_TAP_MS) return;
+  if (!lastGatedUp || now() - lastGatedUp.at > CLICK_AFTER_GATED_TAP_MS) return;
+  if (typeof event.pointerId === 'number' ? event.pointerId !== lastGatedUp.pointerId
+    : event.target !== lastGatedUp.target) return;
   const fromTouch = event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents === true;
-  if (!fromTouch || !isGatedFingerTarget(event.target)) return;
+  if (!fromTouch || !isGatedFingerTarget(event.target, state.drawMode, true)) return;
   event.preventDefault();
   event.stopImmediatePropagation();
 }
 
-const gate = { onPointer, onClick };
+const gate = { onPointer, onClick, reset(options) {
+  palmRejection.reset(options);
+  lastGatedUp = null;
+  gatedPointers.clear();
+  palmPointers.clear();
+} };
 
 /** Installs once; thin forwarders so a dev hot-reload swaps the logic. */
 export function installPencilModeGate(win) {
@@ -263,6 +270,7 @@ export function installPencilModeGate(win) {
   ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach((type) => {
     win.addEventListener(type, forward, { capture: true, passive: true });
   });
+  win.addEventListener('blur', () => win.__surveyPencilModeGate?.reset());
   ['click', 'dblclick'].forEach((type) => {
     win.addEventListener(type, (event) => win.__surveyPencilModeGate?.onClick(event), true);
   });

@@ -3,10 +3,11 @@
 // Vite pages: each loads src/tools/main.js, which vite.config.js bundles.
 // Run `node scripts/build-free-tools.mjs` after editing the catalog; the output
 // HTML is committed.
+import { footer, nav, shellHead } from './suite-site/site-shell.mjs';
 import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SUITE_ORIGIN, SIGNUP, page, faqList, faqSchema } from './build-marketing.mjs';
+import { ORIGIN, SUITE_ORIGIN, SIGNUP, page, faqList, faqSchema } from './build-marketing.mjs';
 import { GROUPS, TOOLS, POPULAR } from './free-tools-catalog.mjs';
 import { BATCH } from './free-tools-faq.mjs';
 import { TOOL_ICONS } from './free-tool-icons.mjs';
@@ -209,8 +210,8 @@ const hub = page({
   desc: `${TOOLS.length} free PDF tools that run in your browser: merge, split, compress, OCR, compare, sign, lock and convert Word or images to PDF. No sign-up, no upload.`,
   schema: [{ '@type': 'ItemList', name: 'Free PDF tools', itemListElement: TOOLS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SUITE_ORIGIN}/tools/${t.id}` })) }, faqSchema(HUB_FAQ)],
   body: `<section class="page-head hub-head"><div class="wrap">
-  <h1>Every PDF tool you need, free</h1>
-  <p class="lede">${TOOLS.length} tools that run in your browser. No sign-up, and your files never leave your device.</p>
+  <h1>Free PDF tools</h1>
+  <p class="lede">${TOOLS.length} tools to merge, split, compress and convert PDFs. Your files stay on your device.</p>
 </div></section>
 <section class="hub-sec"><div class="wrap">
   <div class="hub-find" data-hub hidden>
@@ -252,10 +253,16 @@ const out = {
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex" />
 <title>Open PDF in Survey</title>
+${shellHead}
 <script type="module" src="/src/tools/openInSurvey.js"></script>
 </head>
-<body><main><h1>Open PDF in Survey</h1><p>Waiting for the file from Kal Voe.</p>
-<p><a href="/">Open Survey</a></p></main></body>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+${nav('/tools/open-in-survey', ORIGIN)}
+<main id="main" class="wrap"><h1>Open PDF in Survey</h1><p>Waiting for the file from Kal Voe.</p>
+<p><a href="/">Open Survey</a></p></main>
+${footer('/tools/open-in-survey', ORIGIN)}
+</body>
 </html>
 `,
 };

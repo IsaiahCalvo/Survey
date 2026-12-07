@@ -32,6 +32,7 @@ import {
   bindWorkbookLocation,
   capabilityTierForDriveType,
   exportCapabilityTier,
+  workbookLinkDriveFields,
   workbookLocationFromDriveItem,
 } from '../src/services/workbookRegistration.js';
 
@@ -411,4 +412,19 @@ test('bindWorkbookLocation calls kal307_bind_workbook_location', async () => {
     location: { driveId: 'drv-1', itemId: 'item-1', capabilityTier: null }, supabaseClient: client });
   assert.equal(missing.ok, false);
   assert.equal(client.calls.length, 1, 'no call without a tier');
+});
+
+test('workbook links retain shared OneDrive drive IDs without treating them as SharePoint', () => {
+  const shared = workbookLinkDriveFields({ type: 'shared', driveId: 'personal-drive' });
+  assert.equal(shared.sharePointDriveId, 'personal-drive');
+  assert.equal(shared.graphDriveId, 'personal-drive');
+  assert.equal(shared.isSharePoint, false);
+  assert.equal(exportCapabilityTier({ ...shared, isOneDrive: true }), 'personal');
+
+  const sharePoint = workbookLinkDriveFields({ type: 'sharepoint', driveId: 'site-drive' });
+  assert.equal(sharePoint.isSharePoint, true);
+  assert.equal(exportCapabilityTier({ ...sharePoint, isOneDrive: true }), 'business');
+
+  const library = workbookLinkDriveFields({ type: 'shared', driveId: 'site-drive', graphDriveType: 'documentLibrary' });
+  assert.equal(library.isSharePoint, true);
 });

@@ -248,6 +248,7 @@ export default function ProjectsFolderTree({
   onShareDocument,
   onProjectsChanged,
   onAddFromDrive = null,
+  onImportOffice = null,
   onAddFromWalkthru = null,
   onAddFromJobFile = null,
   onSendBackToPlot = null,
@@ -297,7 +298,7 @@ export default function ProjectsFolderTree({
   const [moveMode, setMoveMode] = useState('move');
   const [moveIds, setMoveIds] = useState([]);
   const openMoveCopy = (files, mode) => {
-    if (!files.length) return;
+    if (!canTransferOpenFiles || !files.length) return;
     setMoveIds(files.map((f) => f.id));
     setMoveMode(mode);
     setMoveOpen(true);
@@ -657,6 +658,7 @@ export default function ProjectsFolderTree({
     const row = (collabByProject.get(proj.id) || []).find((r) => r?.user_id === user.id && (r.status == null || r.status === 'active'));
     return row?.role === 'owner' || row?.role === 'editor' ? row.role : 'viewer';
   };
+  const canTransferOpenFiles = projectRoleFor(open) !== 'viewer';
   const sendButtons = (project) => onSendProjectTransfer && projectRoleFor(project) !== 'viewer' && (
     <>
       <button type="button" className="btn" onClick={() => onSendProjectTransfer(project, 'plot')}>Send to Plot</button>
@@ -911,7 +913,7 @@ export default function ProjectsFolderTree({
   }, [localProjects, user]);
 
   const duplicateFiles = useCallback(async (docIds) => {
-    if (!open) return;
+    if (!canTransferOpenFiles) return;
     const targets = pickByIds(openFiles, docIds);
     if (onDuplicateDocuments && targets.length > 0) {
       await onDuplicateDocuments(targets, open.id);
@@ -923,7 +925,7 @@ export default function ProjectsFolderTree({
       return { ...file, id: cloneId, name: `${file.name} (copy)`, updated_at: new Date().toISOString() };
     });
     if (clones.length) setLocalDocs((prev) => [...prev, ...clones]);
-  }, [open, openFiles, onDuplicateDocuments]);
+  }, [canTransferOpenFiles, open, openFiles, onDuplicateDocuments]);
 
   const deleteFiles = useCallback((docIds) => {
     const targets = pickByIds(openFiles, docIds);
@@ -967,7 +969,7 @@ export default function ProjectsFolderTree({
   // project's current files — a stale id (doc deleted/moved meanwhile) is a
   // silent no-op, never a wrong target.
   const moveCopyFiles = useCallback(async (docIds, destId, mode) => {
-    if (!open || destId == null) return;
+    if (!canTransferOpenFiles || destId == null) return;
     const targets = pickByIds(openFiles, docIds);
     const ids = new Set(targets.map((d) => d.id));
     if (ids.size === 0) return;
@@ -993,11 +995,11 @@ export default function ProjectsFolderTree({
       ));
     });
     setSelFiles(new Set());
-  }, [open, openFiles, onMoveCopyDocuments]);
+  }, [canTransferOpenFiles, openFiles, onMoveCopyDocuments]);
 
-  const copyFile = useCallback((f) => { if (f) setClipboard(f); }, []);
+  const copyFile = useCallback((f) => { if (canTransferOpenFiles && f) setClipboard(f); }, [canTransferOpenFiles]);
   const pasteFile = useCallback(async () => {
-    if (!clipboard || !open) return;
+    if (!clipboard || !canTransferOpenFiles) return;
     if (onDuplicateDocuments) {
       await onDuplicateDocuments([clipboard], open.id);
       return;
@@ -1006,7 +1008,7 @@ export default function ProjectsFolderTree({
       ...prev,
       { ...clipboard, id: nextLocalId(), project_id: open.id, name: `${clipboard.name} (copy)`, updated_at: new Date().toISOString() },
     ]);
-  }, [clipboard, open, onDuplicateDocuments]);
+  }, [clipboard, canTransferOpenFiles, open, onDuplicateDocuments]);
 
   /* ---- Render ---------------------------------------------------------- */
 
@@ -1104,9 +1106,9 @@ export default function ProjectsFolderTree({
               allSelected={allSel}
               total={mobileDrillFiles.length}
               onToggleAll={() => setSelFiles(allSel ? new Set() : new Set(mobileDrillFiles.map((f) => f.id)))}
-              onDuplicate={() => { duplicateFiles(selectedFiles.map((f) => f.id)); setSelFiles(new Set()); }}
-              onMove={() => openMoveCopy(selectedFiles, 'move')}
-              onCopy={() => openMoveCopy(selectedFiles, 'copy')}
+              onDuplicate={canTransferOpenFiles ? () => { duplicateFiles(selectedFiles.map((f) => f.id)); setSelFiles(new Set()); } : undefined}
+              onMove={canTransferOpenFiles ? () => openMoveCopy(selectedFiles, 'move') : undefined}
+              onCopy={canTransferOpenFiles ? () => openMoveCopy(selectedFiles, 'copy') : undefined}
               can={manageCan(selectedFiles, mobileDrillProject, user?.id)}
               onShare={() => onShare && onShare(mobileDrillProject)}
               onDelete={() => deleteFiles(selectedFiles.map((f) => f.id))}
@@ -1208,11 +1210,12 @@ export default function ProjectsFolderTree({
     const project = projectById.get(f.project_id) || null;
     const manage = canManageProjectFile(f, project, user?.id) || 'Only the uploader or project owner can do this';
     const inOpen = Boolean(open && f.project_id === open.id);
+    const canTransfer = inOpen && canTransferOpenFiles;
     return buildSwipeActions({
       lead: 'share',
-      onDuplicate: inOpen ? () => duplicateFiles([f.id]) : undefined,
-      onMove: inOpen ? () => openMoveCopy([f], 'move') : undefined,
-      onCopy: inOpen ? () => openMoveCopy([f], 'copy') : undefined,
+      onDuplicate: canTransfer ? () => duplicateFiles([f.id]) : undefined,
+      onMove: canTransfer ? () => openMoveCopy([f], 'move') : undefined,
+      onCopy: canTransfer ? () => openMoveCopy([f], 'copy') : undefined,
       onShare: onShareDocument ? () => onShareDocument([f]) : (onShare ? () => onShare(project || open) : undefined),
       onDelete: inOpen ? () => deleteFiles([f.id]) : (onDeleteDocuments ? () => onDeleteDocuments([f]) : undefined),
       can: { share: manage, delete: manage },
@@ -1484,7 +1487,10 @@ export default function ProjectsFolderTree({
                     <button className="btn" onClick={() => addFiles(open)}><Icon name="upload" size={12} />Add files</button>
                   ) : null}
                   {onAddFromDrive && projectRoleFor(open) !== 'viewer' ? (
-                    <button className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(open)}><Icon name="oneDrive" size={12} />From OneDrive</button>
+                    <button className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(open)}><Icon name="oneDrive" size={12} />Link PDF from OneDrive</button>
+                  ) : null}
+                  {onImportOffice && projectRoleFor(open) !== 'viewer' ? (
+                    <button type="button" className="btn" onClick={() => onImportOffice(open)}><Icon name="oneDrive" size={12} />From OneDrive / SharePoint</button>
                   ) : null}
                   {/* Kal Voe suite (KAL-594, Nightly flag 'suite'): a Walkthru
                       walk's plan and nodes, as Survey Markers. */}
@@ -1589,9 +1595,9 @@ export default function ProjectsFolderTree({
                             allSelected={allSel}
                             total={openFiles.length}
                             onToggleAll={() => setSelFiles(allSel ? new Set() : new Set(openFiles.map((f) => f.id)))}
-                            onDuplicate={() => { duplicateFiles(selectedFiles.map((f) => f.id)); setSelFiles(new Set()); }}
-                            onMove={() => openMoveCopy(selectedFiles, 'move')}
-                            onCopy={() => openMoveCopy(selectedFiles, 'copy')}
+                            onDuplicate={canTransferOpenFiles ? () => { duplicateFiles(selectedFiles.map((f) => f.id)); setSelFiles(new Set()); } : undefined}
+                            onMove={canTransferOpenFiles ? () => openMoveCopy(selectedFiles, 'move') : undefined}
+                            onCopy={canTransferOpenFiles ? () => openMoveCopy(selectedFiles, 'copy') : undefined}
                             can={manageCan(selectedFiles, open, user?.id)}
                             onShare={() => onShare && onShare(open)}
                             onDelete={() => deleteFiles(selectedFiles.map((f) => f.id))}
@@ -1843,7 +1849,7 @@ export default function ProjectsFolderTree({
                     </SectionIconActions>
                   </div>
                   {(
-                    (projectRoleFor(mobileDrillProject) !== 'viewer' && (onAddFromWalkthru || onAddFromJobFile || onAddFromDrive || onSendProjectTransfer
+                    (projectRoleFor(mobileDrillProject) !== 'viewer' && (onAddFromWalkthru || onAddFromJobFile || onAddFromDrive || onImportOffice || onSendProjectTransfer
                       || (onSendBackToPlot && isJobProject(mobileDrillProject?.id))))
                   ) ? (
                     <div className="projects-mobile-handoff-actions" data-mobile-project-handoff="">
@@ -1859,7 +1865,12 @@ export default function ProjectsFolderTree({
                       ) : null}
                       {projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromDrive ? (
                         <button type="button" className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(mobileDrillProject)}>
-                          <Icon name="oneDrive" size={12} />From OneDrive
+                          <Icon name="oneDrive" size={12} />Link PDF from OneDrive
+                        </button>
+                      ) : null}
+                      {projectRoleFor(mobileDrillProject) !== 'viewer' && onImportOffice ? (
+                        <button type="button" className="btn" onClick={() => onImportOffice(mobileDrillProject)}>
+                          <Icon name="oneDrive" size={12} />From OneDrive / SharePoint
                         </button>
                       ) : null}
                       {sendButtons(mobileDrillProject)}
@@ -2528,6 +2539,7 @@ export default function ProjectsFolderTree({
               // project, linked so marks save back (Drawboard Projects'
               // New drawing > OneDrive).
               ...(onAddFromDrive ? [{ icon: 'oneDrive', label: 'Add from OneDrive', reason: viewerBlocked, onClick: () => onAddFromDrive(proj) }] : []),
+              ...(onImportOffice ? [{ icon: 'oneDrive', label: 'Import from OneDrive / SharePoint', reason: viewerBlocked, onClick: () => onImportOffice(proj) }] : []),
               ...(onAddFromWalkthru ? [{ icon: 'pagePin', label: 'Add a Walkthru walk', reason: viewerBlocked, onClick: () => onAddFromWalkthru(proj) }] : []),
               ...(onAddFromJobFile ? [{ icon: 'upload', label: 'Add a job file', reason: viewerBlocked, onClick: () => onAddFromJobFile(proj) }] : []),
               ...(onSendBackToPlot ? [{ icon: 'download', label: 'Send back to Plot', reason: viewerBlocked, onClick: () => onSendBackToPlot(proj) }] : []),
@@ -2566,12 +2578,14 @@ export default function ProjectsFolderTree({
             minWidth={168}
             items={[
               ...(onRenameDocument ? [{ label: 'Rename', reason: manageSelectionBlock([f], user?.id, 'rename'), onClick: () => setRenameTarget({ kind: 'file', id: f.id, name: f.name || '' }) }] : []),
-              { label: 'Duplicate', onClick: () => duplicateFiles([f.id]) },
-              menuGroupLine('place'),
-              { label: 'Move to project', onClick: () => openMoveCopy([f], 'move') },
-              { label: 'Copy to project', onClick: () => openMoveCopy([f], 'copy') },
-              { label: 'Copy', onClick: () => copyFile(f) },
-              { label: 'Paste', disabled: !clipboard, onClick: () => pasteFile() },
+              ...(canTransferOpenFiles ? [
+                { label: 'Duplicate', onClick: () => duplicateFiles([f.id]) },
+                menuGroupLine('place'),
+                { label: 'Move to project', onClick: () => openMoveCopy([f], 'move') },
+                { label: 'Copy to project', onClick: () => openMoveCopy([f], 'copy') },
+                { label: 'Copy', onClick: () => copyFile(f) },
+                { label: 'Paste', disabled: !clipboard, onClick: () => pasteFile() },
+              ] : []),
               menuGroupLine('tools'),
               ...(onPdfTools ? [{ label: 'PDF tools…', onClick: () => onPdfTools([f]) }] : []),
               ...(onSendProjectTransfer && projectRoleFor(open) !== 'viewer' ? [

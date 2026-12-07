@@ -1091,7 +1091,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
   const dismissInsideRefs = useMemo(() => [pagesRef], []);
   const title = documentName || 'Document';
   // Live scale, straight off the same state the desktop zoom field shows.
-  const rawZoomPercent = Number.parseInt(bottomToolbarApi?.zoomInputValue, 10);
+  const rawZoomPercent = Math.round(bottomToolbarApi?.zoomScale * 100);
   const zoomPercent = Number.isFinite(rawZoomPercent) && rawZoomPercent > 0 ? rawZoomPercent : 100;
 
   const openPageEdit = () => {
@@ -1152,8 +1152,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
           disabled={!bottomToolbarApi?.exportAnnotatedPdf}
           onClick={() => {
             commitPanelTyping();
-            // Nightly (flag 'export-modes'): the choices dialog AppShell owns.
-            if (isFeatureOn('export-modes') && bottomToolbarApi?.exportPdfWithOptions) {
+            if (bottomToolbarApi?.exportPdfWithOptions) {
               window.dispatchEvent(new CustomEvent(OPEN_EXPORT_PDF_EVENT));
               return;
             }
@@ -1507,7 +1506,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
               isFeatureOn('viewer-share') && canShare
                 ? { label: 'Share…', icon: 'share', title: 'Invite people or copy a link to this document.', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_VIEWER_SHARE_EVENT)); } }
                 : null,
-              isFeatureOn('export-modes') && bottomToolbarApi?.exportPdfWithOptions
+              bottomToolbarApi?.exportPdfWithOptions
                 ? { separatorBefore: true, label: 'Export PDF…', icon: 'download', title: 'Annotated, flattened or plain, and which pages.', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_EXPORT_PDF_EVENT)); } }
                 : bottomToolbarApi?.exportAnnotatedPdf
                   ? { separatorBefore: true, label: 'Export annotated PDF', icon: 'download', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportAnnotatedPdf(); } }
@@ -3585,9 +3584,6 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               never turns gold (gold = the active tool, owner 2026-10-02). The
               trigger says it is open (aria-expanded) and its glyph lights to
               --text-1, as the Spaces export icon does (styles.css). */}
-          {/* drawboardAudit C2: the Pencil-only switch, at the utility end of
-              the rail as Drawboard has it beside its More button. It renders
-              nothing until a pen has been used on this device. */}
           <PencilModeControl
             surface="phone"
             className="mobile-pdf-tools__button"

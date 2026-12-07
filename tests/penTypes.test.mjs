@@ -73,7 +73,7 @@ test('the variable outline is one clean ring that covers each point at its own r
   assert.ok(set.length >= 1 && set[0][0].length > 8);
 });
 
-test('a Pro or Calligraphy pen commit stores its width factors; Basic and the highlighter do not', () => {
+test('a Pro or Calligraphy pen commit stores its width factors; Basic and a mouse highlighter do not', () => {
   const points = Array.from({ length: 30 }, (_, i) => ({ x: 10, y: 10 + i * 2 }));
   const common = { id: 'p1', points, strokeColor: '#ff0000', strokeOpacity: 100, strokeWidth: 4 };
   const cal = buildFreehandCommitJSON({ ...common, tool: 'pen', penType: 'calligraphy' });
@@ -88,12 +88,18 @@ test('a Pro or Calligraphy pen commit stores its width factors; Basic and the hi
   assert.equal(basic.data.penType, undefined);
   const hl = buildFreehandCommitJSON({ ...common, tool: 'highlighter', highlightColor: '#ff0', penType: 'calligraphy' });
   assert.equal(hl.data.penWidths, undefined);
+  const penHighlight = buildFreehandCommitJSON({
+    ...common, tool: 'highlighter', highlightColor: '#ff0', penType: 'pro',
+    points: points.map((point, i) => ({ ...point, k: 'pen', p: i < 15 ? 0.2 : 0.8 })),
+  });
+  assert.ok(penHighlight.data.penWidths[0] < penHighlight.data.penWidths.at(-1));
+  assert.equal(penHighlight.globalCompositeOperation, 'multiply');
 });
 
 test('wired: the layer passes the pen type, width restyle keeps the factors, both pickers sit behind the flag', () => {
   const layer = read('src/components/SVGAnnotationLayer.jsx');
-  assert.match(layer, /penType: activePenType\(\),/);
-  assert.match(layer, /variablePenRef\.current = tool === 'pen' && activePenType\(\) !== 'basic';/);
+  assert.match(layer, /penType: variablePenRef\.current \|\| \(tool === .pen. \? activePenType\(\) : .basic.\),/);
+  assert.match(layer, /penType === 'basic' && e\.pointerType === 'pen' \? 'pro'/);
   assert.match(read('src/utils/selectionRestyle.js'), /createVariableInk\(annotation\.paperCenterline, penWidths/);
   assert.match(read('src/AppShell.jsx'), /isFeatureOn\('pen-types'\) && bottomToolbarApi\.activeTool === 'pen' && toolbarSlot\('pen'/);
   assert.match(read('src/mobile/MobilePdfViewerChrome.jsx'), /isFeatureOn\('pen-types'\) && \(\s*<SheetSection>\s*<PenTypeTiles/);

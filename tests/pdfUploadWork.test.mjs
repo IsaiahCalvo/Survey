@@ -16,7 +16,7 @@ function parser(failures = 0) {
           const current = attempt++;
           events.push(['load', current, options]);
           return {
-            promise: current < failures ? Promise.reject(new Error(`parse-${current}`)) : Promise.resolve({ numPages: 8 }),
+            promise: current < failures ? Promise.reject(new Error(`parse-${current}`)) : Promise.resolve({ numPages: 8, getPage: async () => ({}) }),
             destroy: async () => { events.push(['destroy', current]); },
           };
         },
@@ -72,7 +72,9 @@ test('empty batches do not start workers', async () => {
 
 test('all dashboard page-count paths use resource cleanup and batch awaits outstanding parsers', async () => {
   const source = await readFile(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
-  assert.equal((source.match(/readPdfPageCount\(file,/g) || []).length, 3);
+  assert.equal((source.match(/readPdfPageCount\(/g) || []).length, 3);
+  assert.match(source, /const pageCount = await readPdfPageCount\(fileData,[\s\S]*?if \(!pageCount\)[\s\S]*?page_count: pageCount/);
+  assert.match(source, /const pageCount = await readPdfPageCount\(bytes,[\s\S]*?if \(!pageCount\)[\s\S]*?page_count: pageCount/);
   assert.equal(source.includes('pdfjsLib.getDocument('), false);
   assert.match(source, /await mapUploadsBounded\(batchEntries/);
   assert.match(source, /finally\s*\{\s*await pageCountPromise;/);
@@ -99,7 +101,7 @@ test('real dashboard batch keeps failed uploads in their slot until parser clean
         activeParsers++;
         peakParsers = Math.max(peakParsers, activeParsers);
         return {
-          promise: new Promise(resolve => setTimeout(() => resolve({ numPages: 2 }), 4)),
+          promise: new Promise(resolve => setTimeout(() => resolve({ numPages: 2, getPage: async () => ({}) }), 4)),
           destroy: async () => { activeParsers--; destroys++; },
         };
       },

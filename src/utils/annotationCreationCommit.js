@@ -400,10 +400,12 @@ export function buildFreehandCommitJSON({
   penType = 'basic',
 }) {
   const variablePen = tool === 'pen' && (penType === 'pro' || penType === 'calligraphy');
+  const stylusHighlight = tool === 'highlighter' && penType === 'pro';
+  const width = tool === 'highlighter' ? Math.max(strokeWidth, 8) : strokeWidth;
   // #1620: a variable pen reads the pixel staircase of a slow mouse curve as
   // direction changes; smooth it first (the live preview does the same).
-  const penPoints = variablePen ? smoothPenInputPoints(points) : points;
-  const factors = variablePen ? penWidthFactors(penPoints, penType, strokeWidth) : null;
+  const penPoints = variablePen || stylusHighlight ? smoothPenInputPoints(points) : points;
+  const factors = variablePen || stylusHighlight ? penWidthFactors(penPoints, penType, width) : null;
   const inkPoints = factors ? penPoints.map((p, i) => ({ x: p.x, y: p.y, f: factors[i] })) : points;
   // Tape (beta 'tape-tool') is pen ink in an opaque pastel at its own width,
   // marked data.tape so it draws with a shadow, a Pan tap reveals what is
@@ -427,8 +429,8 @@ export function buildFreehandCommitJSON({
     // At 100% the plain hex is kept so full-strength ink saves as before.
     color: tool === 'highlighter' ? highlightColor
       : ((strokeOpacity ?? 100) >= 100 ? strokeColor : composeAnnotationColor(strokeColor, strokeOpacity)),
-    width: tool === 'highlighter' ? Math.max(strokeWidth, 8) : strokeWidth,
-    data: tape ? { id, tape: true } : (factors ? { id, penType } : { id }),
+    width,
+    data: tape ? { id, tape: true } : (variablePen ? { id, penType } : { id }),
   });
   if (!json) return null;
   applyScope(json, { selectedModuleId, stampRegionId, activeRegionId });

@@ -1,4 +1,4 @@
-/* Export PDF with choices (Nightly, flag 'export-modes'; owner 2026-10-26).
+/* Export selected PDF pages to a PDF or PowerPoint deck.
    Marks: annotated (editable), flattened (burned in) or plain (none).
    Pages: every page, this page, pages with marks, or a typed list.
    The same card, head and foot as the PDF tools dialog, so it reads as one
@@ -23,9 +23,16 @@ import MotionPresence from './MotionPresence.jsx';
 import { C } from '../uiPalette';
 import { EXPORT_MARK_MODES, parsePageList } from '../utils/exportPdfModes.js';
 import './PdfToolsDialog.css';
+import ValueSelect from './ValueSelect.jsx';
 import ButtonGroup from './ButtonGroup.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import './ExportPdfDialog.css';
+import DialogCard from './DialogCard.jsx';
+import OneDriveFileSaveModal from './OneDriveFileSaveModal.jsx';
+import { checkOfficeDestination, safeHttpsUrl, saveOfficeExport } from '../services/officeDriveExport.js';
+import { showToast } from '../utils/toast';
+
+const CLOUD = 'OneDrive / SharePoint';
 
 // A small page picture for each mark choice: editable marks carry handles,
 // flattened marks are part of the page, plain is the bare drawing.
@@ -89,7 +96,7 @@ function MarkModePreview({ mode }) {
   );
 }
 
-export default function ExportPdfDialog({ open, api, fileName = '', onClose }) {
+export default function ExportPdfDialog({ open, api, fileName = '', onClose, graphClient, ensureFreshToken, connectMicrosoft }) {
   const cardRef = useRef(null);
   const [mode, setMode] = useState('annotated');
   const [pages, setPages] = useState('all');
@@ -102,17 +109,27 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose }) {
   const [withComments, setWithComments] = useState(false);
   const [restrictOn] = useState(() => isFeatureOn('restrict-editing'));
   const [restrict, setRestrict] = useState(false);
-  useFocusTrap(cardRef, open, { onEscape: busy ? undefined : onClose });
+  const [destination, setDestination] = useState('pdf');
+  const [pending, setPending] = useState(null);
+  const [conflict, setConflict] = useState(null);
+  useFocusTrap(cardRef, open && !pending, { onEscape: busy ? undefined : onClose });
 
   useEffect(() => {
-    if (!open) return undefined;
-    let live = true;
+    if (!open) return;
     setError('');
     setInfo(null);
+    setDestination('pdf');
+    setPending(null);
+    setConflict(null);
     setOffAuthors(new Set());
     setOffLayers(new Set());
     setWithComments(false);
     setRestrict(false);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    let live = true;
     Promise.resolve(api?.exportPageInfo?.()).then((next) => { if (live) setInfo(next || null); }).catch(() => {});
     return () => { live = false; };
   }, [open, api]);
@@ -132,7 +149,11 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose }) {
     : pages === 'current' ? 1
       : pages === 'marked' ? marked.length
         : customCheck?.pages?.length || 0;
-  const modeLabel = { annotated: 'editable marks', flattened: 'marks burned in', plain: 'no marks' }[mode] || '';
+  const powerpoint = destination.startsWith('pptx');
+  const cloud = destination.endsWith('-cloud');
+  // Burn marks into the PDF before PowerPoint rasterizes each page.
+  const exportMode = powerpoint && mode !== 'plain' ? 'flattened' : mode;
+  const modeLabel = { annotated: 'editable marks', flattened: 'marks burned in', plain: 'no marks' }[exportMode] || '';
   const authors = Array.isArray(info?.authors) ? info.authors : [];
   const layers = Array.isArray(info?.layers) ? info.layers : [];
   const showFilters = mode !== 'plain';
@@ -147,8 +168,8 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose }) {
   const filterBits = [
     filter.authors && `${authorsOn.length} of ${authors.length} people`,
     filter.layers && `${layersOn.length} of ${layers.length} layers`,
-    withComments && 'comments CSV',
-    restrict && 'editing locked',
+    !cloud && !powerpoint && withComments && 'comments CSV',
+    !cloud && !powerpoint && restrict && 'editing locked',
   ].filter(Boolean);
   const summaryText = [pageCount ? `${pageCount} page${pageCount === 1 ? '' : 's'}` : '', modeLabel, ...filterBits].filter(Boolean).join(' · ');
   // Before the page count arrives the line starts with the mode ("editable marks").
@@ -159,22 +180,111 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose }) {
     setBusy(true);
     setError('');
     try {
+      if (cloud && !graphClient) {
+        await connectMicrosoft();
+        return;
+      }
       const result = await api.exportPdfWithOptions({
-        mode,
+        mode: exportMode,
+        deliver: !cloud && !powerpoint,
         pages,
         custom,
         ...(info?.authors ? { filter, commentsCsv: withComments && info.commentCount > 0 } : {}),
-        ...(restrictOn && restrict ? { restrict: true } : {}),
+        ...(restrictOn && restrict && !cloud && !powerpoint ? { restrict: true } : {}),
       });
+      if (result?.ok && (cloud || powerpoint)) {
+        let exported = { bytes: result.bytes, fileName: result.fileName, extension: 'pdf', contentType: 'application/pdf' };
+        if (powerpoint) {
+          const { pdfToPowerPoint, PPTX_MIME } = await import('../utils/pptxExport.js');
+          exported = {
+            bytes: await pdfToPowerPoint(result.bytes, fileName),
+            fileName: result.fileName.replace(/\.pdf$/i, '.pptx'),
+            extension: 'pptx',
+            contentType: PPTX_MIME,
+          };
+        }
+        if (cloud) {
+          setPending(exported);
+        } else {
+          const { deliverExportFile } = await import('../utils/exportPdfBytes.js');
+          const outcome = await deliverExportFile(exported.bytes, exported.fileName, {
+            extension: exported.extension,
+            contentType: exported.contentType,
+            title: 'Export PowerPoint',
+          });
+          if (outcome !== 'canceled') onClose();
+        }
+        return;
+      }
       if (result?.ok || result?.canceled) {
         if (result?.ok) onClose();
         return;
       }
       setError(result?.error || 'Export failed.');
+    } catch (err) {
+      setError(err?.message || 'Export failed.');
     } finally {
       setBusy(false);
     }
   };
+
+  const save = async (selection, choice) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (ensureFreshToken && !await ensureFreshToken()) throw new Error('Reconnect Microsoft and try again.');
+      if (!choice) {
+        const existing = await checkOfficeDestination(graphClient, selection);
+        if (existing.exists) {
+          setConflict({ selection, existing });
+          return;
+        }
+      }
+      const saved = await saveOfficeExport(graphClient, selection, pending, choice);
+      const url = safeHttpsUrl(saved?.webUrl);
+      showToast(`Saved ${saved?.name || selection.fileName} to ${CLOUD}.`, 'success', url ? {
+        action: { label: `Open in ${CLOUD}`, onClick: () => window.open(url, '_blank', 'noopener,noreferrer') },
+      } : {});
+      setPending(null);
+      setConflict(null);
+      onClose();
+    } catch (err) {
+      showToast(err?.message || 'The file could not be saved.', 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (pending && conflict) return (
+    <DialogCard
+      title="A file with this name already exists"
+      message={conflict.selection.fileName}
+      onClose={() => setConflict(null)}
+      busy={busy}
+      atRoot
+      zIndex={10000}
+      footer={(
+        <>
+          <button type="button" className="hub-btn" disabled={busy} onClick={() => setConflict(null)}>Back</button>
+          <button type="button" className="hub-btn" disabled={busy || !conflict.existing.isFile || !conflict.existing.eTag} onClick={() => save(conflict.selection, { existing: conflict.existing })}>Overwrite</button>
+          <button type="button" className="hub-btn hub-btn--primary" disabled={busy} onClick={() => save(conflict.selection, { copy: true })}>Save as copy</button>
+        </>
+      )}
+    />
+  );
+  if (pending) return (
+    <OneDriveFileSaveModal
+      isOpen
+      atRoot
+      busy={busy}
+      graphClient={graphClient}
+      defaultFileName={pending.fileName.replace(/[<>:"/\\|?*]/g, '_')}
+      extension={`.${pending.extension}`}
+      title={`Save ${powerpoint ? 'PowerPoint' : 'PDF'} to ${CLOUD}`}
+      onClose={() => setPending(null)}
+      onSave={save}
+    />
+  );
 
   return (
     <MotionPresence open>
@@ -190,6 +300,23 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose }) {
           </div>
           <div className="pdft-body xpdf-body">
             <div className="xpdf-section">
+              <span className="xpdf-label">Export as</span>
+              <ValueSelect
+                label="Export as"
+                value={destination}
+                disabled={busy}
+                onChange={(value) => { setDestination(value); setError(''); }}
+                options={[
+                  { value: 'pdf', label: 'Download PDF' },
+                  { value: 'pptx', label: 'Download PowerPoint (.pptx)' },
+                  ...(connectMicrosoft ? [
+                    { value: 'pdf-cloud', label: 'Save PDF to OneDrive / SharePoint' },
+                    { value: 'pptx-cloud', label: 'Save PowerPoint to OneDrive / SharePoint' },
+                  ] : []),
+                ]}
+              />
+            </div>
+            <div className="xpdf-section">
               <span className="xpdf-label" id="export-pdf-marks">Marks</span>
               <ButtonGroup
                 labelledBy="export-pdf-marks"
@@ -202,7 +329,7 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose }) {
               {/* What the chosen way looks like on the page, and what it means. */}
               <div className="xpdf-mode-detail" data-export-mode-detail={mode}>
                 <MarkModePreview mode={mode} />
-                <p>{EXPORT_MARK_MODES.find((m) => m.id === mode)?.short}</p>
+                <p>{powerpoint && exportMode === 'flattened' ? 'Marks are burned into the slides.' : EXPORT_MARK_MODES.find((m) => m.id === mode)?.short}</p>
               </div>
             </div>
             <div className="xpdf-section">
@@ -249,7 +376,7 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose }) {
             {showLayers && (
               <FilterList id="layers" label="Layers" rows={layers} off={offLayers} onToggle={(id) => setOffLayers((s) => toggleIn(s, id))} />
             )}
-            {info?.commentCount > 0 && (
+            {!cloud && !powerpoint && info?.commentCount > 0 && (
               <div className="xpdf-section">
                 <div className="xpdf-pages">
                   <button
@@ -270,7 +397,7 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose }) {
                 </p>
               </div>
             )}
-            {restrictOn && (
+            {!cloud && !powerpoint && restrictOn && (
               <div className="xpdf-section">
                 <div className="xpdf-pages">
                   <button
@@ -292,12 +419,12 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose }) {
           </div>
           <div className="pdft-foot">
             {busy
-              ? <span className="pdft-busy" role="status"><Spinner size={14} color="currentColor" /> Making the PDF…</span>
+              ? <span className="pdft-busy" role="status"><Spinner size={14} color="currentColor" /> Preparing export…</span>
               : <span className="xpdf-summary" aria-live="polite">{summary}</span>}
             <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose} disabled={busy}>Cancel</button>
             <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad xpdf-go" onClick={run} disabled={busy || (pages === 'custom' && !customCheck?.pages)}>
               <Icon name="download" size={14} />
-              <span>Export</span>
+              <span>{cloud ? graphClient ? 'Choose destination' : 'Connect Microsoft' : 'Export'}</span>
             </button>
           </div>
         </div>

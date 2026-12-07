@@ -5,6 +5,7 @@ import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { TOOLS as PDF_TOOLS } from './free-tools-catalog.mjs';
+import { MAIL, MAIL_TO, SITE as SUITE_ORIGIN, footer, nav, shellHead } from './suite-site/site-shell.mjs';
 import { WHATS_NEW } from './whats-new.mjs';
 import { toolIcon } from './free-tool-icons.mjs';
 import { APP_PRICES, SUITE_PRICE, ENTERPRISE_PRICE, TRIAL_DAYS, money, appYearSave, SEPARATE_MONTHLY, SEPARATE_YEARLY, SUITE_SAVE_MONTHLY, SUITE_SAVE_YEARLY, SUITE_YEAR_SAVE } from './pricing.mjs';
@@ -14,7 +15,7 @@ const ICONS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 export const ORIGIN = 'https://survey.kalvoe.com';
-export const SUITE_ORIGIN = 'https://kalvoe.com';
+export { SUITE_ORIGIN };
 // Inlined so first paint doesn't wait on a stylesheet request.
 const CSS = readFileSync(join(root, 'welcome', 'site.css'), 'utf8').replace(/\/\*[^]*?\*\//g, '').replace(/\n+/g, '');
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -30,23 +31,6 @@ const SUITE_Y = money(SUITE_PRICE.yearly);
 const ENT_M = money(ENTERPRISE_PRICE.monthly);
 const TRIAL = `${TRIAL_DAYS}-day free trial`;
 const BUY = 'https://kalvoe.com/buy';
-const MAIL = 'mailto:isaiahcalvo123@gmail.com';
-
-// Free PDF tools live at /tools/* (scripts/build-free-tools.mjs builds them).
-// The footer lists the most used ones; the nav links the /tools hub.
-const TOOL_LINKS = [
-  ...['merge-pdf', 'split-pdf', 'compress-pdf', 'jpg-to-pdf', 'pdf-to-jpg'].map((id) => [`/tools/${id}`, PDF_TOOLS.find((t) => t.id === id).name]),
-  ['/tools', 'All free tools'],
-];
-
-const NAV = [
-  ['https://kalvoe.com/', 'Kal Voe Suite'],
-  ['/features', 'Features'],
-  ['/pricing', 'Pricing'],
-  ...(TOOL_LINKS.length ? [['/tools', 'Free PDF tools']] : []),
-  ['/faq', 'FAQ'],
-];
-
 const USES = [
   { slug: 'field-surveys', name: 'Field surveys', title: 'Field surveys on drawings',
     desc: 'Walk a site with the plans on a tablet, count what is there, tag what needs work and export the totals as data.',
@@ -282,11 +266,7 @@ const PLANS = [
 ];
 const enterpriseLine = () => `<p class="center note" style="margin-top:24px">Enterprise is ${ENT_M} per user a month and adds seat management, 1TB shared team storage, an audit log, priority support, and company single sign-on (SSO, coming soon). <a href="${MAIL}">Contact us</a> to set it up.</p>`;
 
-// One glyph that morphs: the sun's core grows while a masked "bite" slides in to
-// carve a crescent, and the rays spin and shrink away (site.css drives it).
-const ICON_THEME = '<svg class="sm" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><mask id="sm-cut"><rect width="24" height="24" fill="#fff"/><circle class="sm-bite" cx="12" cy="12" r="8" fill="#000"/></mask><circle class="sm-core" cx="12" cy="12" r="5" mask="url(#sm-cut)"/><g class="sm-rays"><path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></g></svg>';
-
-export const ORG = { '@type': 'Organization', '@id': ORIGIN + '/#org', name: 'Kal Voe', url: 'https://kalvoe.com/', logo: ORIGIN + '/logo512.png', email: 'isaiahcalvo123@gmail.com' };
+export const ORG = { '@type': 'Organization', '@id': ORIGIN + '/#org', name: 'Kal Voe', url: 'https://kalvoe.com/', logo: ORIGIN + '/logo512.png', email: MAIL_TO };
 const SOFTWARE = {
   '@type': 'SoftwareApplication', '@id': ORIGIN + '/#app', name: 'Survey by Kal Voe', url: ORIGIN + '/',
   applicationCategory: 'BusinessApplication', operatingSystem: 'Web browser, macOS, Windows, iPadOS, Android',
@@ -309,20 +289,14 @@ export function page({ path, title, desc, body, schema = [], crumb, crumbs, scri
   const url = origin + path;
   const brand = suiteTools ? 'Kal Voe' : 'Survey';
   const home = suiteTools ? '/' : '/welcome';
-  const logo = suiteTools ? '/kal-voe/static/kalvoe.svg' : '/logo192.png';
-  const favicon = suiteTools ? logo : '/favicon.svg';
+  const favicon = suiteTools ? '/kal-voe/static/kalvoe.svg' : '/favicon.svg';
   const socialImage = suiteTools ? '/kal-voe/static/og.png' : '/welcome/og.jpg';
-  const survey = suiteTools ? ORIGIN : '';
-  const org = suiteTools ? { ...ORG, '@id': origin + '/#org', logo: origin + logo } : ORG;
-  const links = suiteTools
-    ? [[SUITE_ORIGIN + '/survey', 'Survey'], [SUITE_ORIGIN + '/walkthru', 'Walkthru'], [SUITE_ORIGIN + '/plot', 'Plot'], ['/tools', 'Free PDF tools']]
-    : NAV;
+  const org = suiteTools ? { ...ORG, '@id': origin + '/#org', logo: origin + favicon } : ORG;
   const graph = [org, ...schema];
   const trail = crumbs || (crumb ? [[crumb, path]] : null);
   if (trail) graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Home', home], ...trail].map(([name, p], i) => (
     { '@type': 'ListItem', position: i + 1, name, item: origin + p }
   )) });
-  const nav = links.map(([h, l]) => `<a href="${h}"${h === path || path.startsWith(h + '/') ? ' aria-current="page"' : ''}>${l}</a>`).join('');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -331,7 +305,7 @@ export function page({ path, title, desc, body, schema = [], crumb, crumbs, scri
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}" />
 <link rel="canonical" href="${url}" />
-<meta name="theme-color" content="#131315" />
+${shellHead}
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="${brand}" />
 <meta property="og:title" content="${esc(title)}" />
@@ -343,42 +317,16 @@ export function page({ path, title, desc, body, schema = [], crumb, crumbs, scri
 <meta name="twitter:description" content="${esc(desc)}" />
 <meta name="twitter:image" content="${origin}${socialImage}" />
 <link rel="icon" href="${favicon}" type="image/svg+xml" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" media="print" data-font-css />
 <style>${CSS}</style>
-<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap nav">
-  <a class="brand" href="${suiteTools ? SUITE_ORIGIN : ''}${home}"><img src="${logo}" alt="" width="28" height="28" />${brand}</a>
-  <nav class="links" aria-label="Main">${nav}</nav>
-  <div class="right">
-    <button class="theme" type="button" aria-label="Dark theme" aria-pressed="false">${ICON_THEME}</button>
-    <a class="login" href="${APP}">Log in</a>
-    <a class="btn primary" href="${SIGNUP}">Start free</a>
-    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
-  </div>
-</div>
-<nav class="mnav" id="mnav" aria-label="Mobile" hidden>${nav}<a href="${APP}">Log in</a></nav>
-</header>
+${nav(path, origin)}
 <main id="main">
 ${body}
 </main>
-<footer class="foot"><div class="wrap">
-  <div class="fgrid">
-    <div><a class="brand" href="${suiteTools ? SUITE_ORIGIN : ''}${home}"><img src="${logo}" alt="" width="28" height="28" />${brand}</a><p>${suiteTools ? 'Walkthru, Plot, and Survey for building systems teams.' : 'PDF markup for construction drawings. Every tool free. Site surveys you can export as data.'}</p></div>
-    <div><h2 class="fh">Product</h2><a href="${survey}/features">Features</a><a href="${survey}/devices">Devices</a><a href="${survey}/pricing">Pricing</a><a href="${survey}/faq">FAQ</a><a href="${survey}/use-with-ai">Use with AI</a><a href="${survey}/whats-new">What's new</a></div>
-    <div><h2 class="fh">Use cases</h2>${USES.map((u) => `<a href="${survey}/use-cases/${u.slug}">${u.name}</a>`).join('')}</div>
-    <div><h2 class="fh">Compare</h2>${COMPARE.map((c) => `<a href="${survey}/compare/${c.slug}">Survey vs ${c.them.split(' ')[0]}</a>`).join('')}</div>${TOOL_LINKS.length ? `
-    <div><h2 class="fh">Free PDF tools</h2>${TOOL_LINKS.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div>` : ''}
-    <div><h2 class="fh">Get started</h2><a href="${APP}">Log in</a><a href="${SIGNUP}">Start free</a><a href="${MAIL}">Contact</a><a href="${survey}/status">Status</a></div>
-    <div><h2 class="fh">Legal</h2><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="${survey}/delete-account">Delete account</a><a href="https://kalvoe.com/">Kal Voe</a></div>
-  </div>
-  <p class="copy">© <span class="yr">2026</span> Kal Voe LLC. Survey is made by Kal Voe LLC, New Jersey, United States.</p>
-</div></footer>
+${footer(path, origin)}
 <script src="/welcome/site.js" defer></script>${scripts}
 </body>
 </html>
@@ -525,8 +473,8 @@ const home = page({
   schema: [SOFTWARE, { '@type': 'WebSite', '@id': ORIGIN + '/#site', name: 'Survey', url: ORIGIN + '/welcome', publisher: { '@id': ORIGIN + '/#org' } }],
   body: `<section class="hero hero-c"><div class="wrap">
   <div class="hero-copy">
-    <h1>Mark up the plans. Survey the site. Export the data.</h1>
-    <p class="lede">PDF markup and site surveys for construction drawings, on every screen your crew uses. Every markup tool is free, and surveys done on the plan come back as a spreadsheet the office can use the same day.</p>
+    <h1>PDF markup and field surveys for construction</h1>
+    <p class="lede">Mark up drawings for free on web, desktop or mobile. Run surveys on the plan and export the answers to a spreadsheet.</p>
     <div class="cta"><a class="btn primary lg" href="${SIGNUP}">Start free</a><a class="btn ghost lg" href="#how">See how it works</a></div>
     <p class="fine">No card. Nothing to install. Computer, tablet and phone.</p>
   </div>
@@ -593,7 +541,7 @@ const features = page({
   desc: 'Site surveys on the plan that export as a spreadsheet, spaces and regions, templates, count markers, pen, partial eraser, polygon, callouts, measuring and OCR. All markup tools free.',
   schema: [SOFTWARE],
   body: `<section class="page-head"><div class="wrap">
-  <h1>Everything you do on a drawing set, in one app</h1>
+  <h1>Markup, measurements and counts on PDF plans</h1>
   <p class="lede">Three things no other PDF app does, then every markup tool you would expect, free.</p>
   <nav class="jump" aria-label="On this page">${[...ONLY.map((f) => [f.id, f.kicker || f.name]), ['tools', 'Markup tools'], ['count', 'Count markers'], ['compare', 'Survey vs Drawboard'], ['free-pdf-tools', 'Free PDF tools']].map(([id, n]) => `<a href="#${id}">${n}</a>`).join('')}</nav>
 </div></section>
@@ -629,7 +577,7 @@ const devices = page({
   title: 'Survey on computer, tablet and phone | Survey',
   desc: 'Survey runs in the browser on a computer, tablet or phone. Your projects and markups sync to every device.',
   body: `<section class="page-head"><div class="wrap">
-  <h1>One project on every screen</h1>
+  <h1>Survey on web, desktop and mobile</h1>
   <p class="lede">Survey runs in your browser, so there is nothing to install. Sign in on any device and your drawings and markups are there.</p>
 </div></section>
 <section class="sec"><div class="wrap dev-rows">
@@ -678,7 +626,7 @@ const pricing = page({
   desc: `Mark up a PDF with no sign-up, or start a free account with every markup tool. Survey Pro is ${PRO_M}/mo or ${PRO_Y}/yr with a ${TRIAL}. The Kal Voe Suite has all 3 apps for ${SUITE_M}/mo (${SUITE_Y}/yr), flat. Enterprise is ${ENT_M}/user/mo.`,
   schema: [SOFTWARE, faqSchema(PRICE_FAQ)],
   body: `<section class="page-head"><div class="wrap">
-  <h1>Start free. Pick one app or the full suite.</h1>
+  <h1>Survey pricing</h1>
   <p class="lede">Mark up a PDF with no sign-up, or make a free account and get every markup tool with no time limit. When you need more, Survey Pro is ${PRO_M} a month or ${PRO_Y} a year, and the Kal Voe Suite has Walkthru, Plot and Survey for ${SUITE_M} a month, flat. Both start with a ${TRIAL}.</p>
 </div></section>
 <section class="sec tight"><div class="wrap">${billing()}${plans()}${enterpriseLine()}</div></section>

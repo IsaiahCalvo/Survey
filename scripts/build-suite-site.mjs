@@ -6,70 +6,35 @@
 // full /kal-voe/static/ path so they load on any host.
 //
 // Patterns borrowed from suite makers:
-//  - Google Workspace: suite home on its own domain, a page per app, an app launcher.
 //  - Adobe Creative Cloud: buy a single app or all apps, "included in the suite"
 //    callouts on each app page, a sticky local nav on product pages.
 //  - Microsoft 365 / Autodesk collections: the bundle is shown first, with the
 //    saving against buying apps one by one worked out.
 //
 // Run: node scripts/build-suite-site.mjs
-import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { TOOLS as PDF_TOOLS, TOOL_PATHS } from './free-tools-catalog.mjs';
-import { ORG as SURVEY_ORG } from './build-marketing.mjs';
+import { APPS, MAIL, MAIL_TO, ORDER, S, SITE, appIcon, footer, nav, shellHead, ver } from './suite-site/site-shell.mjs';
 import * as D from './suite-site/demos.mjs';
 import { esc, renderDocs } from './suite-site/docs-layout.mjs';
 import { hubGuide, plotGuide, surveyGuide, walkthruGuide } from './suite-site/docs-guides.mjs';
 import { agentGuide } from './suite-site/docs-agents.mjs';
 import { compareGuide } from './suite-site/docs-compare.mjs';
-import { APP_PRICES, SUITE_PRICE, ENTERPRISE_PRICE, TRIAL_DAYS, CHECKOUT_ENDPOINT, money, appYearSave, SEPARATE_MONTHLY, SEPARATE_YEARLY, SUITE_SAVE_MONTHLY, SUITE_SAVE_YEARLY, SUITE_YEAR_SAVE } from './pricing.mjs';
+import { SUITE_PRICE, ENTERPRISE_PRICE, TRIAL_DAYS, CHECKOUT_ENDPOINT, money, appYearSave, SEPARATE_MONTHLY, SEPARATE_YEARLY, SUITE_SAVE_MONTHLY, SUITE_SAVE_YEARLY, SUITE_YEAR_SAVE } from './pricing.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'kal-voe');
-export const SITE = 'https://kalvoe.com';
-const S = '/kal-voe/static/';
-// suite.css and suite.js keep one name, so each page asks for them with a
-// short hash of the file: a new deploy is picked up at once, not from a cache.
-const STATIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'kal-voe', 'static');
-const ver = (f) => createHash('sha256').update(readFileSync(join(STATIC_DIR, f))).digest('hex').slice(0, 10);
 const CSS_URL = `${S}suite.css?v=${ver('suite.css')}`;
-const JS_URL = `${S}suite.js?v=${ver('suite.js')}`;
 const DOCS_CSS_URL = `${S}docs.css?v=${ver('docs.css')}`;
 const DOCS_JS_URL = `${S}docs.js?v=${ver('docs.js')}`;
-// The contact address the Survey marketing site already publishes.
-const MAIL_TO = SURVEY_ORG.email;
-const MAIL = 'mailto:' + MAIL_TO;
-const YEAR = 2026;
+
+export { SITE, APPS };
 
 // ---------- Products and prices ----------
 // Prices come from scripts/pricing.mjs, shared with survey.kalvoe.com.
-export const APPS = {
-  walkthru: {
-    id: 'walkthru', name: 'Walkthru', role: 'Walk', color: 'walkthru',
-    url: 'https://walkthru.kalvoe.com', open: 'Open Walkthru',
-    short: 'Walk the site with the customer and capture everything.',
-    tagline: 'Walk the site. Capture every detail.',
-    ...APP_PRICES.walkthru,
-  },
-  plot: {
-    id: 'plot', name: 'Plot', role: 'Design', color: 'plot',
-    url: 'https://plot.kalvoe.com', open: 'Open Plot',
-    short: 'Turn the walk into shop drawings, schedules and issued PDFs.',
-    tagline: 'Draw the plan your installers build from.',
-    ...APP_PRICES.plot,
-  },
-  survey: {
-    id: 'survey', name: 'Survey', role: 'Verify', color: 'survey',
-    url: 'https://survey.kalvoe.com', open: 'Open Survey',
-    short: 'Mark up drawings, run site surveys and track every install.',
-    tagline: 'Verify the build, device by device.',
-    ...APP_PRICES.survey,
-  },
-};
 export const SUITE = { name: 'Kal Voe Suite', ...SUITE_PRICE, storage: '100GB' };
 export const ENTERPRISE = { name: 'Enterprise', ...ENTERPRISE_PRICE };
-const ORDER = ['walkthru', 'plot', 'survey'];
 const separateMonthly = SEPARATE_MONTHLY; // 36
 const suiteSaveMonthly = SUITE_SAVE_MONTHLY; // 12
 const TRIAL = `${TRIAL_DAYS}-day free trial`;
@@ -78,62 +43,11 @@ export { esc };
 
 // ---------- Small pieces ----------
 const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const CHEV = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ARROW = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const WAFFLE = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">' + [3, 10, 17].flatMap((y) => [3, 10, 17].map((x) => `<circle cx="${x}" cy="${y}" r="2" fill="currentColor"/>`)).join('') + '</svg>';
-const BURGER = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-const appIcon = (id, size = 40, alt = '') => `<img src="${S}${id}.svg" width="${size}" height="${size}" alt="${alt}" />`;
 const checks = (items) => `<ul class="checks">${items.map((t) => `<li>${CHECK}<span>${t}</span></li>`).join('')}</ul>`;
 const li = (items) => items.map((t) => `<li>${CHECK}<span>${t}</span></li>`).join('');
 
-function nav(current) {
-  const prod = ORDER.map((k) => `<a href="/${k}">${appIcon(k, 40)}<b>${APPS[k].name}</b><small>${APPS[k].short}</small></a>`).join('');
-  const launch = ORDER.map((k) => `<a href="${APPS[k].url}">${appIcon(k, 44)}${APPS[k].name}</a>`).join('');
-  const link = (href, label) => `<a href="${href}"${current === href ? ' aria-current="page"' : ''}>${label}</a>`;
-  return `<header class="top"><div class="wrap">
-  <nav class="nav" aria-label="Main">
-    <a class="brand" href="/">${appIcon('kalvoe', 30)}<span>Kal Voe</span></a>
-    <div class="nav-links">
-      <div class="menu" data-menu><button type="button" aria-expanded="false" aria-haspopup="true">Products ${CHEV}</button>
-        <div class="menu-pop">${prod}<div class="menu-foot"><a href="/">The Kal Voe Suite</a><a href="/pricing">Compare plans</a><a href="/tools">Free PDF tools</a></div></div>
-      </div>
-      ${ORDER.map((k) => link('/' + k, APPS[k].name)).join('')}
-      ${link('/docs', 'Docs')}
-      ${link('/compare', 'Compare')}
-      ${link('/pricing', 'Pricing')}
-    </div>
-    <div class="nav-end">
-      <div class="launcher" data-menu><button type="button" aria-expanded="false" aria-label="Open an app">${WAFFLE}</button>
-        <div class="menu-pop"><p>Open an app</p>${launch}</div>
-      </div>
-      <a class="btn ghost sm hide-sm" href="${APPS.survey.url}/?signin=1">Sign in</a>
-      <a class="btn primary sm hide-sm" href="/buy">Buy</a>
-      <button class="burger" type="button" aria-expanded="false" aria-label="Menu">${BURGER}</button>
-    </div>
-  </nav>
-  <div class="mnav">${ORDER.map((k) => `<a href="/${k}">${appIcon(k, 28)}${APPS[k].name}</a>`).join('')}${link('/docs', 'Docs')}${link('/tools', 'Free PDF tools')}${link('/compare', 'Compare')}${link('/pricing', 'Pricing')}<a href="${APPS.survey.url}/?signin=1">Sign in</a><a class="btn primary" href="/buy">Buy</a></div>
-</div></header>`;
-}
-
-function footer(current) {
-  // Match the current app page for "Buy one app" so Walkthru/Plot never link to Survey (#1837).
-  const oneAppHref = current === '/walkthru'
-    ? '/buy?app=walkthru'
-    : current === '/survey'
-      ? '/buy?app=survey'
-      : '/buy';
-  return `<footer class="foot"><div class="wrap">
-  <div class="foot-grid">
-    <div><a class="brand" href="/">${appIcon('kalvoe', 28)}<span>Kal Voe</span></a><p>Three apps for building systems teams, from the first site walk to closeout. One account for Walkthru and Survey; Plot accounts are coming soon.</p></div>
-    <div><p class="foot-h">Apps</p>${ORDER.map((k) => `<a href="/${k}">${appIcon(k, 20)}${APPS[k].name}</a>`).join('')}</div>
-    <div><p class="foot-h">Resources</p><a href="/docs">Docs</a><a href="/compare">Compare</a><a href="/pricing">Pricing</a><a href="/buy?app=suite">Get the suite</a><a href="${oneAppHref}">Buy one app</a><a href="${MAIL}?subject=Kal%20Voe%20Enterprise">Enterprise</a></div>
-    <div><p class="foot-h">Open</p>${ORDER.map((k) => `<a href="${APPS[k].url}">${APPS[k].name} app</a>`).join('')}<a href="/tools">Free PDF tools</a></div>
-  </div>
-  <div class="legal"><span>&copy; ${YEAR} Kal Voe LLC, New Jersey, United States.</span><span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="${MAIL}">Contact</a></span></div>
-</div></footer>`;
-}
-
-function page({ path, title, desc, body, current, schema = [], config, docs = false }) {
+function page({ path, title, desc, body, current = path, schema = [], config, docs = false }) {
   const url = SITE + path;
   const graph = [{ '@type': 'Organization', '@id': SITE + '/#org', name: 'Kal Voe', url: SITE + '/', logo: SITE + '/kal-voe/logo-512.png', email: MAIL_TO }, ...schema];
   return `<!doctype html>
@@ -144,8 +58,7 @@ function page({ path, title, desc, body, current, schema = [], config, docs = fa
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}" />
 <link rel="canonical" href="${url}" />
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#131315" media="(prefers-color-scheme: dark)" />
+${shellHead}
 <link rel="icon" href="${S}kalvoe.svg" type="image/svg+xml" />
 <link rel="icon" href="${S}favicon.ico" sizes="32x32" />
 <link rel="apple-touch-icon" href="${S}apple-touch-icon.png" />
@@ -156,10 +69,9 @@ function page({ path, title, desc, body, current, schema = [], config, docs = fa
 <meta property="og:url" content="${url}" />
 <meta property="og:image" content="${SITE}${S}og.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="preload" href="${S}figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="${CSS_URL}" />
 ${docs ? `<link rel="stylesheet" href="${DOCS_CSS_URL}" />\n<script src="${DOCS_JS_URL}" defer></script>\n` : ''}<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>
-${config ? `<script type="application/json" id="kv-config">${JSON.stringify(config)}</script>\n` : ''}<script src="${JS_URL}" defer></script>
+${config ? `<script type="application/json" id="kv-config">${JSON.stringify(config)}</script>\n` : ''}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -282,25 +194,25 @@ function home() {
   ].map(([k, p, items]) => `<div class="flow-step app-${APPS[k].color}"><header>${appIcon(k, 34)}<b>${APPS[k].name}</b></header><p>${p}</p><ul>${items.map((t) => `<li>${t}</li>`).join('')}</ul></div>`).join(`<div class="flow-arrow">${ARROW}</div>`);
   const body = `<section class="hero center"><div class="wrap">
   <div class="suite-icons">${ORDER.map((k) => appIcon(k, 52, APPS[k].name)).join('')}</div>
-  <h1>Walk the site. Draw the plan.<br />Verify the build.</h1>
-  <p class="lede">Kal Voe is a suite of three apps for building systems teams. Walkthru and Survey share one Kal Voe account (Plot runs in your browser with no account yet — Plot accounts are coming soon), so a job moves from the first site walk to closeout without anyone retyping it.</p>
+  <h1>Site walks, shop drawings and field verification</h1>
+  <p class="lede">Record site conditions in Walkthru, draw and schedule devices in Plot, then track installation and testing in Survey.</p>
   <div class="ctas"><a class="btn primary lg" href="/buy?app=suite">Get the suite</a><a class="btn ghost lg" href="#apps">Explore the apps</a></div>
   <p class="fine">Use each app on its own, or all three together. Every app can be tried free with no sign-up.</p>
   <div class="hero-stage win-frame">${D.homeFlow()}</div>
 </div></section>
 
 <section class="sec band" id="apps"><div class="wrap">
-  <div class="head center"><p class="eyebrow">The apps</p><h2>Three apps. One job.</h2><p class="lede">Each app does one part of the work. Pick the one you need, or get all three.</p></div>
+  <div class="head center"><h2>Explore the apps</h2></div>
   <div class="tiles">${tiles}</div>
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="head"><p class="eyebrow">How it fits together</p><h2>From the first walk to closeout</h2><p class="lede">What you capture on the walk becomes the drawing, and the drawing becomes the checklist on site.</p></div>
+  <div class="head"><h2>From site walk to closeout</h2><p class="lede">Project handoff is available in Walkthru and Survey Nightly and in Plot early access. <a href="/docs#suite-workflow">See how to move a job between apps</a>.</p></div>
   <div class="flow">${flow}</div>
 </div></section>
 
 <section class="sec band" id="buy"><div class="wrap center">
-  <div class="head center"><p class="eyebrow">Pricing</p><h2>Buy one app, or the whole suite</h2><p class="lede">Start with the app you need. Add the others any time, or bundle all three in the suite.</p></div>
+  <div class="head center"><h2>Plans and pricing</h2></div>
   ${cycleToggle()}
   <div class="plans suite-row">${suitePlan()}</div>
   <div class="plans apps-row" style="margin-top:20px">${ORDER.map(appPlan).join('')}</div>
@@ -337,9 +249,9 @@ const APP_PAGES = {
   walkthru: {
     title: 'Walkthru by Kal Voe: site walks with photos, audio and AI summaries',
     desc: 'Walkthru is for walking the site with your customer. Drop nodes on the floor plan, capture photos, video, notes and audio, and get an AI summary you can share or send to Plot.',
-    h1: 'Walk the site with your customer. Miss nothing.',
+    h1: 'Record site walks on the floor plan',
     ctaTitle: 'Take Walkthru on your next site walk',
-    lede: 'Walkthru is the app you take on a site walk. Drop a node on the floor plan wherever something goes, and capture photos, video, notes and the conversation as you go. You leave with a summary instead of a notebook.',
+    lede: 'Pin photos, video and notes to the floor plan as you walk. Record the conversation and share a summary with the office.',
     hero: D.walkthruHero,
     for: [
       ['Who it’s for', 'Sales engineers, estimators and project managers who walk a site before anything is designed.'],
@@ -364,9 +276,9 @@ const APP_PAGES = {
   plot: {
     title: 'Plot by Kal Voe: shop drawings, cable runs, risers and schedules',
     desc: 'Plot turns a site walk into contractor shop drawings: devices and tags on the floor plan, cable runs, riser diagrams, schedules and a bill of materials in Excel, and issued PDFs with title blocks.',
-    h1: 'Turn the site walk into shop drawings.',
+    h1: 'Shop drawings for building systems',
     ctaTitle: 'Draw your next shop drawing set in Plot',
-    lede: 'Plot is where the design happens. Place devices on the floor plan, tag them, run the cabling, build the riser, and issue a PDF set with schedules your installers can follow.',
+    lede: 'Place and tag devices, route cables, draw risers and issue a PDF set with schedules for the installers.',
     hero: D.plotHero,
     for: [
       ['Who it’s for', 'Designers, engineers and project managers who produce shop drawings for low-voltage and building systems work.'],
@@ -392,9 +304,9 @@ const APP_PAGES = {
   survey: {
     title: 'Survey by Kal Voe: PDF markup, site surveys and install tracking',
     desc: 'Survey is for the field: mark up construction drawings with every tool free, count devices, run site surveys that export to Excel, and track each device from installed to commissioned.',
-    h1: 'Mark it up, count it, check it off.',
+    h1: 'PDF markup and install tracking',
     ctaTitle: 'Take Survey to the job site',
-    lede: 'Survey is the app you take to site once the drawings are out. Mark them up, count what’s there, and check off every device as it’s installed, tested and commissioned. The office gets a spreadsheet, and Plot gets your as-built notes.',
+    lede: 'Mark up the drawings, count devices and track installation, testing and commissioning. Export field results as a spreadsheet.',
     hero: D.surveyHero,
     for: [
       ['Who it’s for', 'Field techs, foremen and project managers who install, test and close out the job.'],
@@ -442,23 +354,23 @@ function appPage(k) {
 </div></nav>
 
 <section class="sec app-${a.color}" id="what"><div class="wrap">
-  <div class="head"><p class="eyebrow">What ${a.name} is for</p><h2>${a.tagline}</h2></div>
+  <div class="head"><h2>${a.tagline}</h2></div>
   <div class="cols3">${p.for.map(([h, t]) => `<div><span class="k">${h}</span><p>${t}</p></div>`).join('')}</div>
 </div></section>
 
 <section class="sec band app-${a.color}" id="features" style="padding-top:72px;padding-bottom:64px"><div class="wrap">
-  <div class="head" style="margin-bottom:8px"><p class="eyebrow">Features</p><h2>What you can do in ${a.name}</h2></div>
+  <div class="head" style="margin-bottom:8px"><h2>${a.name} features</h2></div>
   ${features}
 </div></section>
 
 <section class="sec app-${a.color}" id="suite"><div class="wrap">
-  <div class="head"><p class="eyebrow">In the Kal Voe Suite</p><h2>${a.name} is one step of the job</h2><p class="lede">${suiteLede}</p></div>
+  <div class="head"><h2>Using ${a.name} with the suite</h2><p class="lede">${suiteLede}</p></div>
   <div class="flow">${steps}</div>
   ${p.next ? `<div style="max-width:760px;margin:48px auto 0">${p.next[2]()}</div>` : ''}
 </div></section>
 
 <section class="sec" id="free"><div class="wrap center">
-  <div class="head center"><p class="eyebrow">Start free</p><h2>Try ${a.name} before you sign up</h2><p class="lede">Start with no account, make a free account when you want to keep your work, and go Pro when you need more.</p></div>
+  <div class="head center"><h2>Try ${a.name} before you sign up</h2><p class="lede">Start with no account, make a free account when you want to keep your work, and go Pro when you need more.</p></div>
   ${ladder(k, { heading: false })}
 </div></section>
 
@@ -525,7 +437,7 @@ function pricing() {
   </tbody></table></div>`;
   const body = `<section class="hero center" style="padding-bottom:24px"><div class="wrap">
   <h1>Pricing</h1>
-  <p class="lede">Try every app free with no sign-up. Then buy the one app you need, or all three in the Kal Voe Suite. Walkthru and Survey share one Kal Voe account; Plot runs without accounts while in early access (Plot accounts are coming soon).</p>
+  <p class="lede">Try each app without signing up. Choose a single plan or get all three apps with the Kal Voe Suite.</p>
   ${cycleToggle()}
 </div></section>
 <section class="sec" style="padding-top:8px"><div class="wrap center">
@@ -654,7 +566,6 @@ export function buildAll() {
       title: `${DOCS[path].title} | Kal Voe`,
       desc: DOCS[path].desc,
       body: renderDocs(path, DOCS),
-      current: path.startsWith('/docs') ? '/docs' : path,
       docs: true,
     })])),
     '404.html': notFound(),

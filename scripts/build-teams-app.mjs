@@ -3,7 +3,7 @@
 // teams-app/manifest.json + its two icons, zipped, with the site filled in.
 //   node scripts/build-teams-app.mjs [nightly|stable] [out.zip]
 // Nightly (the default) points the tab at Survey Nightly; stable at
-// surveytool.app. A Teams admin uploads the zip (Teams admin center >
+// survey.kalvoe.com. A Teams admin uploads the zip (Teams admin center >
 // Manage apps > Upload new app), or a person with custom-app upload allowed
 // uses Apps > Manage your apps > Upload an app.
 import fs from 'node:fs';
@@ -12,7 +12,7 @@ import JSZip from 'jszip';
 
 export const TEAMS_SITES = Object.freeze({
   nightly: 'https://surveytool-nightly.vercel.app',
-  stable: 'https://surveytool.app',
+  stable: 'https://survey.kalvoe.com',
 });
 
 export function teamsManifest(channel = 'nightly', root = process.cwd()) {

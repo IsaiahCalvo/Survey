@@ -105,3 +105,24 @@ test('signed out, a file from the Upload picker opens on the device at once, wit
   const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
   assert.match(dashboard, /if \(uploadCheckOn\(\) && user\) \{\n\s+event\.target\.value = '';\n\s+const checked = await askUploadCheck\(\[file\]/);
 });
+
+test('corrupt and oversized PDFs get a blocking row error, while a readable blank page can upload', async () => {
+  const { getDocument, VerbosityLevel } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const { PDFDocument } = await import('pdf-lib');
+  const { readUploadPage, UPLOAD_REVIEW_MAX_BYTES } = await import('../src/home/readUploadTitleBlock.js');
+  const pdf = await PDFDocument.create();
+  pdf.addPage();
+  const loadPdfjs = async () => ({ getDocument, VerbosityLevel });
+  const [invalid, large, valid] = await Promise.all([
+    readUploadPage({ bytes: new TextEncoder().encode('%PDF-1.4 junk'), loadPdfjs, crop: false }),
+    readUploadPage({ bytes: { byteLength: UPLOAD_REVIEW_MAX_BYTES + 1 }, loadPdfjs, crop: false }),
+    readUploadPage({ bytes: await pdf.save(), loadPdfjs, crop: false }),
+  ]);
+  const rows = reviewRows(['Corrupt.pdf', 'Large.pdf', 'Blank.pdf'].map((name) => ({ name })))
+    .map((row, index) => withReviewReading(row, [invalid, large, valid][index]));
+  const { errors } = reviewProblems(rows);
+  assert.match(errors[rows[0].key], /could not read this PDF/);
+  assert.match(errors[rows[1].key], /60 MB/);
+  assert.equal(errors[rows[2].key], undefined);
+  assert.equal(rows[2].crop, null);
+});

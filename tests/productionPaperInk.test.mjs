@@ -134,7 +134,7 @@ test('the production drawing surface commits captured pointer points through pap
   assert.match(commitSource, /createProductionPaperInk\s*\(/);
   // The layer feeds the commit builder its captured raw points (coalesced,
   // page-space) — the successor of rawInkGestureRef.current.points.
-  assert.match(layerSource, /getCoalescedEvents/);
+  assert.match(layerSource, /pointerSamples\(nativeEvent\)/);
   assert.match(layerSource, /const points = freehandPointsRef\.current;/);
   assert.match(layerSource, /buildFreehandCommitJSON\s*\(/);
   // Never a return to raw fabric brush-path serialization on the live surface.

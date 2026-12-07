@@ -384,19 +384,23 @@ export async function keepOnlyPages(src, pages) {
  * Hands the bytes to the person: the desktop app's Save As, else a download.
  * Returns 'saved' | 'downloaded' | 'canceled'.
  */
-export async function deliverPdf(bytes, fileName, { title = 'Export PDF', electronAPI = typeof window !== 'undefined' ? window.electronAPI : null } = {}) {
+export async function deliverPdf(bytes, fileName, { title = 'Export PDF', electronAPI } = {}) {
+  return deliverExportFile(bytes, fileName, { title, electronAPI });
+}
+
+export async function deliverExportFile(bytes, fileName, { title, extension = 'pdf', contentType = 'application/pdf', electronAPI = typeof window !== 'undefined' ? window.electronAPI : null } = {}) {
   if (electronAPI?.saveFile) {
     const result = await electronAPI.saveFile({
       title,
       defaultPath: fileName,
-      filters: [{ name: 'PDF files', extensions: ['pdf'] }],
+      filters: [{ name: `${extension.toUpperCase()} files`, extensions: [extension] }],
       data: Array.from(new Uint8Array(bytes)),
     });
     if (result?.canceled) return 'canceled';
     if (result?.error) throw new Error(result.error);
     return 'saved';
   }
-  const blob = new Blob([bytes], { type: 'application/pdf' });
+  const blob = new Blob([bytes], { type: contentType });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

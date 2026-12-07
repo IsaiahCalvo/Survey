@@ -33,7 +33,7 @@ test('Every suite page has its own canonical URL, the Kal Voe icons and no inlin
       assert.ok(/\bsrc="/.test(tag) || /type="application\/(?:ld\+)?json"/.test(tag), `${p} has inline script ${tag}`);
     }
   }
-  for (const f of ['static/suite.css', 'static/suite.js', 'static/kalvoe.svg', 'static/og.png', 'static/favicon.ico', 'favicon.ico', 'apple-touch-icon.png']) {
+  for (const f of ['static/site-shell.css', 'static/suite.css', 'static/suite.js', 'static/kalvoe.svg', 'static/og.png', 'static/favicon.ico', 'favicon.ico', 'apple-touch-icon.png']) {
     assert.ok(fs.existsSync(path.join(site, f)), `missing public/kal-voe/${f}`);
   }
 });
@@ -305,10 +305,11 @@ test('Muse audit: yearly toggle updates pricing compare table and /buy radio lab
 
 test('Muse audit: accessible focus-visible ring, opaque mobile header/subnav, unique H2s, non-H2 footer headings, and sitemap', () => {
   const css = read('static/suite.css');
-  assert.match(css, /--focus:#0062e6/);
-  assert.match(css, /:focus-visible[^{]*\{[^}]*outline:2px solid var\(--focus\);outline-offset:2px/);
+  const shell = read('static/site-shell.css');
+  assert.match(shell, /--focus:#0062e6/);
+  assert.match(shell, /:focus-visible[^{]*\{[^}]*outline:2px solid var\(--focus\);outline-offset:2px/);
   assert.match(css, /\.choice label:has\(input:focus-visible\)\{[^}]*outline:2px solid var\(--focus\)/);
-  assert.match(css, /@media \(max-width:900px\)\{[^}]*\.top\{background:var\(--panel\);backdrop-filter:none/);
+  assert.match(shell, /@media \(max-width:900px\)\{[^}]*\.top\{background:var\(--panel\);backdrop-filter:none/);
   assert.match(css, /@media \(max-width:900px\)\{[^}]*\.subnav\{background:var\(--panel\);backdrop-filter:none/);
 
   for (const p of PAGES) {
@@ -338,7 +339,7 @@ test('kalvoe.com pages load their font from kalvoe.com, not a second host', () =
   // until two extra connections opened, so the page showed blank for a moment.
   assert.ok(!pricing.includes('fonts.googleapis.com'), 'no Google Fonts stylesheet');
   assert.ok(pricing.includes('<link rel="preload" href="/kal-voe/static/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />'));
-  const css = fs.readFileSync(path.join(kv, 'static', 'suite.css'), 'utf8');
+  const css = fs.readFileSync(path.join(kv, 'static', 'site-shell.css'), 'utf8');
   assert.match(css, /@font-face\{font-family:"Figtree"[^}]*url\(\/kal-voe\/static\/figtree-latin\.woff2\)/);
   const font = fs.readFileSync(path.join(kv, 'static', 'figtree-latin.woff2'));
   assert.equal(font.subarray(0, 4).toString('latin1'), 'wOF2');
@@ -361,15 +362,21 @@ test('Plot pages list cable runs, risers and a bill of materials as available, a
 });
 
 
-test('Docs and Compare are linked from the main nav, mobile menu, footer, app pages and pricing', () => {
+test('Suite navigation keeps Pricing and Free Tools together with one product menu', () => {
   for (const route of PAGES) {
     const html = read(pageFile(route));
-    for (const section of [/<nav class="nav"[\s\S]*?<\/nav>/, /<div class="mnav">[^\n]*/, /<footer[\s\S]*?<\/footer>/]) {
-      const markup = html.match(section)?.[0];
-      assert.match(markup, /href="\/docs"/, route);
-      assert.match(markup, /href="\/compare"/, route);
-    }
+    const header = html.match(/<header class="top">[\s\S]*?<\/header>/)?.[0];
+    const products = header.match(/<div class="menu-pop"[^>]*>(.*?)<\/div>/)?.[1];
+    assert.equal((header.match(/aria-controls="products-menu"/g) || []).length, 1, route);
+    assert.deepEqual([...products.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), ['/walkthru', '/plot', '/survey'], route);
+    assert.equal((header.match(/href="\/pricing"[^>]*>Pricing<\/a><a href="\/tools"[^>]*>Free Tools<\/a>/g) || []).length, 2, route);
+    assert.doesNotMatch(header, /launcher|Open an app|href="\/compare"/, route);
+    assert.match(header, /href="\/docs"/, route);
+    assert.match(html.match(/<footer[\s\S]*?<\/footer>/)?.[0], /href="\/compare"/, route);
   }
+  assert.match(read('static/site-shell.css'), /html,body\{[^}]*overscroll-behavior:none\}/);
+  assert.match(read('static/docs.css'), /html, body\s*\{\s*overscroll-behavior: none/);
+  assert.match(read('static/site-shell.css'), /\.top\{position:sticky;top:0;z-index:100/);
   for (const app of Object.keys(APPS)) {
     assert.match(read(pageFile(`/${app}`)), new RegExp(`href="/docs/${app}"`));
   }

@@ -101,12 +101,29 @@ test('password requirements checklist reflects each rule', () => {
   assert.equal(passwordMeetsRequirements('weak'), false);
 });
 
-test('Turnstile can be disabled locally with an explicit empty env value', () => {
-  assert.equal(resolveTurnstileSiteKey({}), DEFAULT_TURNSTILE_SITE_KEY);
-  assert.equal(resolveTurnstileSiteKey({ VITE_TURNSTILE_SITE_KEY: '' }), '');
-  assert.equal(resolveTurnstileSiteKey({ VITE_TURNSTILE_SITE_KEY: '   ' }), '');
-  assert.equal(isTurnstileEnabled(''), false);
-  assert.equal(isTurnstileEnabled(DEFAULT_TURNSTILE_SITE_KEY), true);
+test('Turnstile uses the production key by default and the test key on Nightly', () => {
+  for (const channel of [undefined, 'stable', 'production', 'preview']) {
+    const siteKey = resolveTurnstileSiteKey({ VITE_RELEASE_CHANNEL: channel });
+    assert.equal(siteKey, DEFAULT_TURNSTILE_SITE_KEY);
+    assert.equal(isTurnstileEnabled(siteKey), true);
+  }
+  for (const channel of ['nightly', ' Nightly ']) {
+    const siteKey = resolveTurnstileSiteKey({ VITE_RELEASE_CHANNEL: channel });
+    assert.equal(siteKey, '1x00000000000000000000AA');
+    assert.equal(isTurnstileEnabled(siteKey), true);
+  }
+});
+
+test('an explicit Turnstile key overrides either channel and a blank key disables it', () => {
+  for (const channel of [undefined, 'stable', 'nightly']) {
+    const env = { VITE_RELEASE_CHANNEL: channel };
+    assert.equal(resolveTurnstileSiteKey({ ...env, VITE_TURNSTILE_SITE_KEY: ' custom-key ' }), 'custom-key');
+    for (const value of ['', '   ']) {
+      const siteKey = resolveTurnstileSiteKey({ ...env, VITE_TURNSTILE_SITE_KEY: value });
+      assert.equal(siteKey, '');
+      assert.equal(isTurnstileEnabled(siteKey), false);
+    }
+  }
 });
 
 test('dev auth bootstrap is machine-persistent, exact-owner-only, and server-side', () => {
