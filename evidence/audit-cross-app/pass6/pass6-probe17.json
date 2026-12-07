@@ -1,0 +1,84 @@
+{
+  "startedAt": "2026-12-07T16:01:01.393Z",
+  "steps": [
+    {
+      "step": "before",
+      "at": "2026-12-07T16:01:23.101Z",
+      "survey": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Wal",
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P14LiveWrite Open in Plot Send from Plot to import",
+      "hasSeedWalk": false,
+      "walkCount": 2
+    },
+    {
+      "step": "walk-offline",
+      "at": "2026-12-07T16:01:26.522Z",
+      "ms": 1
+    },
+    {
+      "step": "walk-offline-new",
+      "at": "2026-12-07T16:01:29.054Z",
+      "ms": 2524,
+      "alert": "Failed to fetch",
+      "hasMark": false,
+      "hasFetch": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Failed to fetch Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P14LiveWrite Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "others-still-online-during-walk-offline",
+      "at": "2026-12-07T16:01:29.270Z",
+      "surveyHasMark": false,
+      "plotHasMark": false,
+      "surveyOlive": true,
+      "survey": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Wal",
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Plot couldn't reach its online file store. It tries again later. Name Project Saved P14LiveWrite P12 Surv"
+    },
+    {
+      "step": "walk-reconnect",
+      "at": "2026-12-07T16:01:36.759Z",
+      "ms": 4003,
+      "alert": "Failed to fetch",
+      "hasMark": false,
+      "hasSeed": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Failed to fetch Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P14LiveWrite Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "others-live-after-reconnect",
+      "at": "2026-12-07T16:01:37.711Z",
+      "surveyHasMark": false,
+      "plotHasMark": false,
+      "survey": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Wal",
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Plot couldn't reach its online file store. It tries again later. Name Project Saved P14LiveWrite P12 Surv"
+    },
+    {
+      "step": "survey-reload",
+      "at": "2026-12-07T16:01:42.293Z",
+      "ms": 4285,
+      "hasMark": false,
+      "hasOrig": true,
+      "olive": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-29266"
+    },
+    {
+      "step": "plot-reload",
+      "at": "2026-12-07T16:01:48.519Z",
+      "ms": 5018,
+      "hasMark": false,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM"
+    },
+    {
+      "step": "walk-reload",
+      "at": "2026-12-07T16:01:52.733Z",
+      "hasMark": false,
+      "hasSeed": false,
+      "noneLinked": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P14LiveWrite Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "final",
+      "at": "2026-12-07T16:01:52.858Z",
+      "olive": true,
+      "hasOrig": true
+    }
+  ]
+}
