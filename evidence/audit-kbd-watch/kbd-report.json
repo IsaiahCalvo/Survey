@@ -1,0 +1,31 @@
+{
+  "utc": "2026-12-07T14:05:26.267Z",
+  "findings": [],
+  "checked": [
+    "time open: 3679ms",
+    "Keyboard shortcuts button: 1",
+    "time ? opens sheet: 34ms",
+    "? opens: true",
+    "sheet chars: 1227",
+    "sheet preview: Keyboard shortcuts | To change a shortcut, click it, then press the new keys. | Tools | Pan | Rectangle Select | Lasso Select | Text Select | Pen | Highlighter | Eraser | Partial erase | Rectangle | Ellipse | Polygon | Polyline | Line | Arrow | Counter | Text | Callout | View | Zoom in | Zoom out | Fit page | Fit width | Fit height | Keep this zoom (stop fitting) | Hold to pan | Space | Scroll up one screen | Page Up | Scroll down one screen | Page Down | First page | Last page | Turn snapping on or off | Search | Search text | Next match | Enter",
+    "undo/save/search/print: true/true/true/true",
+    "chord Control+f: {\"urlSame\":true,\"search\":1,\"dialog\":0,\"ms\":498}",
+    "chord Control+s: {\"urlSame\":true,\"search\":1,\"dialog\":0,\"ms\":444}",
+    "chord Control+p: {\"urlSame\":true,\"search\":1,\"dialog\":0,\"ms\":427}",
+    "chord Control+k: {\"urlSame\":true,\"search\":1,\"dialog\":0,\"ms\":413}",
+    "chord Control+t: {\"urlSame\":true,\"search\":1,\"dialog\":0,\"ms\":413}",
+    "chord Control+w: {\"urlSame\":true,\"search\":1,\"dialog\":0,\"ms\":418}",
+    "chord Control+n: {\"urlSame\":true,\"search\":1,\"dialog\":0,\"ms\":411}",
+    "on-screen hint without sheet: false"
+  ],
+  "timings": [
+    {
+      "name": "open",
+      "ms": 3679
+    },
+    {
+      "name": "? opens sheet",
+      "ms": 34
+    }
+  ]
+}

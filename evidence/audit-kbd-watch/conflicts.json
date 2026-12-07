@@ -1,0 +1,79 @@
+[
+  {
+    "chord": "Control+f",
+    "ms": 498,
+    "before": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "dialog": 0,
+    "search": 1,
+    "print": 0,
+    "body": "Home clickable-link-test.pdf Search text Type a word to search DU Syncing... Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K OneDrive Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking",
+    "expect": "in-app Search text, not browser find"
+  },
+  {
+    "chord": "Control+s",
+    "ms": 444,
+    "before": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "dialog": 0,
+    "search": 1,
+    "print": 0,
+    "body": "Home clickable-link-test.pdf Search text Type a word to search DU Syncing... Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K OneDrive Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking",
+    "expect": "in-app Save, not browser save"
+  },
+  {
+    "chord": "Control+p",
+    "ms": 427,
+    "before": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "dialog": 0,
+    "search": 1,
+    "print": 0,
+    "body": "Home clickable-link-test.pdf Search text Type a word to search DU Syncing... Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K OneDrive Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking",
+    "expect": "in-app Print, not browser print"
+  },
+  {
+    "chord": "Control+k",
+    "ms": 413,
+    "before": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "dialog": 0,
+    "search": 1,
+    "print": 0,
+    "body": "Home clickable-link-test.pdf Search text Type a word to search DU Syncing... Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K OneDrive Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking",
+    "expect": "home search / command; in editor?"
+  },
+  {
+    "chord": "Control+t",
+    "ms": 413,
+    "before": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "dialog": 0,
+    "search": 1,
+    "print": 0,
+    "body": "Home clickable-link-test.pdf Search text Type a word to search DU Syncing... Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K OneDrive Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking",
+    "expect": "browser new tab — should stay or be unused"
+  },
+  {
+    "chord": "Control+w",
+    "ms": 418,
+    "before": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "dialog": 0,
+    "search": 1,
+    "print": 0,
+    "body": "Home clickable-link-test.pdf Search text Type a word to search DU Syncing... Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K OneDrive Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking",
+    "expect": "browser close tab — Playwright may ignore"
+  },
+  {
+    "chord": "Control+n",
+    "ms": 411,
+    "before": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "dialog": 0,
+    "search": 1,
+    "print": 0,
+    "body": "Home clickable-link-test.pdf Search text Type a word to search DU Syncing... Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K OneDrive Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking",
+    "expect": "browser new window vs Page comment N"
+  }
+]
