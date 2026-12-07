@@ -1,0 +1,48 @@
+{
+  "startedAt": "2026-12-07T13:02:27.093Z",
+  "steps": [
+    {
+      "step": "plot-wait",
+      "at": "2026-12-07T13:02:42.439Z",
+      "wait": 8000,
+      "n": 0,
+      "w": 0,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet."
+    },
+    {
+      "step": "plot-wait",
+      "at": "2026-12-07T13:02:50.451Z",
+      "wait": 8000,
+      "n": 1,
+      "w": 0,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "plot-hrefs",
+      "at": "2026-12-07T13:02:50.715Z",
+      "hrefs": [
+        {
+          "text": "Open in Survey",
+          "href": "https://survey.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871&doc=19726118-dcb5-4e3e-b292-4c5596dcb156",
+          "target": ""
+        }
+      ]
+    },
+    {
+      "step": "plot-open-survey",
+      "at": "2026-12-07T13:03:00.685Z",
+      "ms": 9949,
+      "before": "https://plot.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871",
+      "after": "https://survey.kalvoe.com/",
+      "afterBack": "https://plot.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871",
+      "popup": false,
+      "hist": {
+        "length": 3,
+        "href": "https://survey.kalvoe.com/"
+      },
+      "backReturned": true,
+      "snippet": "Home P15-once-292665.pdf OO Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree 96% 1 1 NIGHTLY",
+      "backSnippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet."
+    }
+  ]
+}

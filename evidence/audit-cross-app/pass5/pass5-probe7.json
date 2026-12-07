@@ -1,0 +1,194 @@
+{
+  "startedAt": "2026-12-07T13:00:56.222Z",
+  "links": [
+    {
+      "where": "survey-account",
+      "tag": "a",
+      "text": "Open Walkthru",
+      "href": "https://walkthru-nightly.kalvoe.com",
+      "target": "_blank"
+    },
+    {
+      "where": "walk-p12",
+      "tag": "a",
+      "text": "Open in Survey",
+      "href": "https://survey.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871&doc=19726118-dcb5-4e3e-b292-4c5596dcb156",
+      "target": null
+    },
+    {
+      "where": "walk-account",
+      "tag": "a",
+      "text": "Open in Survey",
+      "href": "https://survey.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871&doc=19726118-dcb5-4e3e-b292-4c5596dcb156",
+      "target": null
+    }
+  ],
+  "clicks": [
+    {
+      "name": "survey-open-walkthru",
+      "ms": 2903,
+      "before": "https://survey.kalvoe.com/",
+      "after": "https://walkthru-nightly.kalvoe.com/",
+      "afterBack": "https://walkthru-nightly.kalvoe.com/",
+      "popup": true,
+      "hist": {
+        "length": 1,
+        "href": "https://walkthru-nightly.kalvoe.com/"
+      },
+      "backReturned": false,
+      "snippet": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Pol",
+      "backSnippet": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs b"
+    },
+    {
+      "name": "walk-open-survey-menu",
+      "ms": 3125,
+      "before": "https://walkthru.kalvoe.com/?section=projects",
+      "after": "https://vercel.com/login?next=%2Fsso-api%3Furl%3Dhttps%253A%252F%252Fsurvey-nightly.kalvoe.com%252F%26nonce%3D96fc276ccf63743e21f8ac1bf8fd45d6ef028869c44196611fe763f2afeec739",
+      "afterBack": "https://vercel.com/login?next=%2Fsso-api%3Furl%3Dhttps%253A%252F%252Fsurvey-nightly.kalvoe.com%252F%26nonce%3D96fc276ccf63743e21f8ac1bf8fd45d6ef028869c44196611fe763f2afeec739",
+      "popup": true,
+      "hist": {
+        "length": 1,
+        "href": "https://vercel.com/login?next=%2Fsso-api%3Furl%3Dhttps%253A%252F%252Fsurvey-nightly.kalvoe.com%252F%26nonce%3D96fc276ccf63743e21f8ac1bf8fd45d6ef028869c44196611fe763f2afeec739"
+      },
+      "backReturned": false,
+      "snippet": "Skip to content Sign Up Log in to Vercel Continue with Email Continue with Google Continue with GitHub Continue with ChatGPT Continue with SAML SSO Continue with Passkey Show other options Don't have an account? Sign Up Terms Privacy Policy",
+      "backSnippet": "Skip to content Sign Up Log in to Vercel Continue with Email Continue with Google Continue with GitHub Continue with ChatGPT Continue with SAML SSO Continue with Passkey Show other options Don't have an account? Sign Up Terms Privacy Policy"
+    },
+    {
+      "name": "walk-open-in-survey",
+      "ms": 6524,
+      "before": "https://walkthru.kalvoe.com/?section=projects",
+      "after": "https://survey.kalvoe.com/",
+      "afterBack": "https://walkthru.kalvoe.com/?section=projects",
+      "popup": false,
+      "hist": {
+        "length": 3,
+        "href": "https://survey.kalvoe.com/"
+      },
+      "backReturned": true,
+      "snippet": "Home P15-once-292665.pdf OO Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-",
+      "backSnippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects P12 Survey 292665 Probe5 Delete Me E2E Sample Project"
+    }
+  ],
+  "steps": [
+    {
+      "step": "signed",
+      "at": "2026-12-07T13:01:01.443Z",
+      "url": "https://survey.kalvoe.com/"
+    },
+    {
+      "step": "links",
+      "at": "2026-12-07T13:01:17.797Z",
+      "where": "survey-p12",
+      "count": 0,
+      "rows": []
+    },
+    {
+      "step": "links",
+      "at": "2026-12-07T13:01:18.243Z",
+      "where": "survey-account",
+      "count": 1,
+      "rows": [
+        {
+          "tag": "a",
+          "text": "Open Walkthru",
+          "href": "https://walkthru-nightly.kalvoe.com",
+          "target": "_blank"
+        }
+      ]
+    },
+    {
+      "step": "click",
+      "at": "2026-12-07T13:01:23.266Z",
+      "name": "survey-open-walkthru",
+      "ms": 2903,
+      "before": "https://survey.kalvoe.com/",
+      "after": "https://walkthru-nightly.kalvoe.com/",
+      "afterBack": "https://walkthru-nightly.kalvoe.com/",
+      "popup": true,
+      "hist": {
+        "length": 1,
+        "href": "https://walkthru-nightly.kalvoe.com/"
+      },
+      "backReturned": false,
+      "snippet": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Pol",
+      "backSnippet": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs b"
+    },
+    {
+      "step": "links",
+      "at": "2026-12-07T13:01:23.727Z",
+      "where": "survey-file-menu",
+      "count": 0,
+      "rows": []
+    },
+    {
+      "step": "links",
+      "at": "2026-12-07T13:01:48.149Z",
+      "where": "plot-p12",
+      "count": 0,
+      "rows": []
+    },
+    {
+      "step": "links",
+      "at": "2026-12-07T13:01:55.157Z",
+      "where": "walk-p12",
+      "count": 1,
+      "rows": [
+        {
+          "tag": "a",
+          "text": "Open in Survey",
+          "href": "https://survey.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871&doc=19726118-dcb5-4e3e-b292-4c5596dcb156",
+          "target": null
+        }
+      ]
+    },
+    {
+      "step": "links",
+      "at": "2026-12-07T13:01:55.579Z",
+      "where": "walk-account",
+      "count": 1,
+      "rows": [
+        {
+          "tag": "a",
+          "text": "Open in Survey",
+          "href": "https://survey.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871&doc=19726118-dcb5-4e3e-b292-4c5596dcb156",
+          "target": null
+        }
+      ]
+    },
+    {
+      "step": "click",
+      "at": "2026-12-07T13:02:00.355Z",
+      "name": "walk-open-survey-menu",
+      "ms": 3125,
+      "before": "https://walkthru.kalvoe.com/?section=projects",
+      "after": "https://vercel.com/login?next=%2Fsso-api%3Furl%3Dhttps%253A%252F%252Fsurvey-nightly.kalvoe.com%252F%26nonce%3D96fc276ccf63743e21f8ac1bf8fd45d6ef028869c44196611fe763f2afeec739",
+      "afterBack": "https://vercel.com/login?next=%2Fsso-api%3Furl%3Dhttps%253A%252F%252Fsurvey-nightly.kalvoe.com%252F%26nonce%3D96fc276ccf63743e21f8ac1bf8fd45d6ef028869c44196611fe763f2afeec739",
+      "popup": true,
+      "hist": {
+        "length": 1,
+        "href": "https://vercel.com/login?next=%2Fsso-api%3Furl%3Dhttps%253A%252F%252Fsurvey-nightly.kalvoe.com%252F%26nonce%3D96fc276ccf63743e21f8ac1bf8fd45d6ef028869c44196611fe763f2afeec739"
+      },
+      "backReturned": false,
+      "snippet": "Skip to content Sign Up Log in to Vercel Continue with Email Continue with Google Continue with GitHub Continue with ChatGPT Continue with SAML SSO Continue with Passkey Show other options Don't have an account? Sign Up Terms Privacy Policy",
+      "backSnippet": "Skip to content Sign Up Log in to Vercel Continue with Email Continue with Google Continue with GitHub Continue with ChatGPT Continue with SAML SSO Continue with Passkey Show other options Don't have an account? Sign Up Terms Privacy Policy"
+    },
+    {
+      "step": "click",
+      "at": "2026-12-07T13:02:08.722Z",
+      "name": "walk-open-in-survey",
+      "ms": 6524,
+      "before": "https://walkthru.kalvoe.com/?section=projects",
+      "after": "https://survey.kalvoe.com/",
+      "afterBack": "https://walkthru.kalvoe.com/?section=projects",
+      "popup": false,
+      "hist": {
+        "length": 3,
+        "href": "https://survey.kalvoe.com/"
+      },
+      "backReturned": true,
+      "snippet": "Home P15-once-292665.pdf OO Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-",
+      "backSnippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects P12 Survey 292665 Probe5 Delete Me E2E Sample Project"
+    }
+  ]
+}
