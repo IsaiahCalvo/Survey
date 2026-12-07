@@ -689,6 +689,21 @@ Product `planOfflineTurn` after filler-strip. **53/100** handled (52 grammar + 1
 
 Concrete additions (not shipping): hedge FILLER; leftover-note; `/^(?:no,?\s+)?(?:make that|wait|i mean|scratch that|cancel that)\b/i`; implied-yes `is (mounted|aimed|installed|locked)`; long-tag digit-tail snap; confirm→FILLER; show/go to strip. Comment on [#2157](https://github.com/IsaiahCalvo/Survey/issues/2157). `watch4-e-corpus.md`.
 
+### (e) rescore — rewriteTalkTurn sketch (16:28Z)
+
+Sketch `audit-notes/ai-harness/spec/talkGrammar.mjs`. Product `planOfflineTurn` **unchanged**. Rewrite then product:
+
+| | n |
+| --- | ---: |
+| Product baseline | **53/100** |
+| Sketch + product | **97/100** |
+| Δ | **+44** |
+| Leftover | 3 |
+
+Leftover is the right 3: Cat6A with no drawing item (64, 86) and CDM-2-40 refuse (83). `node --test audit-notes/ai-harness/spec/*.test.mjs` 28/28. Spend **$0**. `watch4-e-rescore.md`.
+
+Olive owns paid UI. Live-kit for that run: `qa-evidence` [`evidence/audit-ai/live-kit/`](https://github.com/IsaiahCalvo/Survey/tree/qa-evidence/evidence/audit-ai/live-kit).
+
 ### (f) Live → local VAD + whisper + grammar + TTS
 
 Energy VAD 400 ms hangover → whisper.cpp → `runOfflineTurn` → espeak-ng. This VM:
