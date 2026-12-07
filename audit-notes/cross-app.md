@@ -251,14 +251,21 @@ Probe 5 (`.kvjob` Walkthru → Plot → Survey, 07:13 UTC, no new product commit
 - Survey From a job file into E2E Sample Project, Template **E2E Doors**, Module Installation: preview **From Plot · 8 drawings · 1 device**, Cameras **Not in this Module**. Add job still enabled. Result: **No markers added. 1 device not in this Module.** **Not brought in yet: 1 media file.** Eight PDFs land (A01–A03, B01, B02, C01, G01, O01).
 - Related: #2186 (From Walkthru, no drawing), #2109 (media counted not attached). Do not refile #1596.
 
-Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/pass3-kvjob-rt3.json`, `pass3-from-walkthru.kvjob`, `pass3-from-plot-rt3.kvjob`, `pass3-kvjob-walk-seeded.png`, `pass3-kvjob-survey-preview-rt3.png`, `pass3-kvjob-survey-result-rt3.png`.
+Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/pass3-kvjob-rt3.json`, `pass3-from-walkthru.kvjob`, `pass3-from-plot-rt3.kvjob`, `pass3-kvjob-walk-seeded.png`, `pass3-kvjob-survey-preview-rt3.png`, `pass3-kvjob-survey-result-rt3.png`. Filed https://github.com/IsaiahCalvo/Survey/issues/2189. Comments on #2186 and #2109.
 
-Next unused probe: (6) switcher nightly vs stable hosts.
+Probe 6 (switcher nightly vs stable hosts, 07:16 UTC): hrefs only; did not click `*-nightly.kalvoe.com` (would leave this local Caddy map).
+
+- Survey Nightly **Open Walkthru** → `https://walkthru-nightly.kalvoe.com` (channel-correct). Still no **Open Plot** (#2107).
+- Walkthru Nightly **Open Survey** → `https://survey-nightly.kalvoe.com/` (channel-correct). No Open Plot.
+- Plot: email + Sign out, no switcher (Plot #740).
+- Product host bug: `suiteTransferUrl` calls `walkthruAppUrl()` with no channel, so **Send to Walkthru** would open stable `walkthru.kalvoe.com` even from Nightly. Survey origin in that helper is hardcoded stable. Plot never gets `?nightly=1`.
+
+Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/pass3-switcher.json`, `pass3-switcher-walk-menu.png`, `pass3-switcher-plot.png`. Commented #2107.
+
+The ordered watch-probe list is complete. Watch ticks until 08:17 UTC recheck commits only.
 
 ## Next (uncovered)
 
-- Walkthru signed-in canvas once Node trusts the local issuer (or a real HTTPS cert).
-- Plot sheet canvas after Open a Project actually loads Pass2 Job.
 - Hardware pinch / trackpad.
 - `suite-transfer` on an edge runtime that can create the worker isolate.
 
