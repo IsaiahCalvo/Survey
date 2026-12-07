@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Survey AI audit — proof (made-up site walk)</title>
+<style>
+  body { font-family: Georgia, serif; margin: 32px; background: #0e1116; color: #eee; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  .sub { color: #bbb; margin-bottom: 28px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 18px 20px; margin: 0 0 18px; }
+  h2 { font-size: 18px; margin: 0 0 10px; }
+  .sev { display: inline-block; font-family: ui-sans-serif, system-ui; font-size: 12px; padding: 2px 8px; border-radius: 999px; margin-left: 8px; }
+  .high { background: #7f1d1d; color: #fecaca; }
+  .med { background: #78350f; color: #fde68a; }
+  .low { background: #1e3a5f; color: #bfdbfe; }
+  .box { background: #0b0b0b; border-radius: 8px; padding: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; line-height: 1.45; white-space: pre-wrap; }
+  .lab { font-family: ui-sans-serif, system-ui; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #888; margin-bottom: 6px; }
+  .note { font-family: ui-sans-serif, system-ui; font-size: 14px; color: #ccc; margin-top: 10px; }
+  .chat { max-width: 420px; background: #0d1117; border-radius: 16px; padding: 16px; border: 1px solid #30363d; }
+  .bubble { background: #21262d; border-radius: 12px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; }
+  .spin { width: 14px; height: 14px; border: 2px solid #8b949e; border-top-color: #58a6ff; border-radius: 50%; }
+  .shim { color: #8b949e; font-family: ui-sans-serif, system-ui; font-size: 14px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+</style>
+</head>
+<body>
+  <h1>Survey agent AI — what went wrong</h1>
+  <p class="sub">No OpenAI or Groq key in this VM. Proof is the running unit tests plus the real rules on made-up speech. 7 Dec 2026.</p>
+
+  <div class="card">
+    <h2>The computer’s own speech engine is trusted even with no score <span class="sev high">High</span></h2>
+    <div class="row">
+      <div><div class="lab">Safari / some Chrome hearings</div><div class="box">text: “dee one eighty power no”
+confidence: 0</div></div>
+      <div><div class="lab">App decision (isSureHearing)</div><div class="box">sure = true
+→ skip Whisper
+→ skip the hint list of real tags (D-118, 310H-R1409)
+→ agent hears the wrong door</div></div>
+    </div>
+    <p class="note">The unit test currently requires confidence 0 to count as sure. On a desktop that means the cheaper, worse engine wins for tags and part numbers.</p>
+  </div>
+
+  <div class="card">
+    <h2>Live talk does not check “did I actually do it?” <span class="sev high">High</span></h2>
+    <p class="note">Typed and tap-to-talk turns refuse a reply that claims a write or a show when no tool ran. Live talk (the phone-call style voice) has no such check. The voice can say “Door 117 is marked installed” while the checklist never changed.</p>
+    <div class="box">Typed turn: unbackedClaim() → one retry → then “I did not change anything.”
+Live talk: response.output_audio_transcript.done is shown as-is. No claim check.</div>
+  </div>
+
+  <div class="card">
+    <h2>Waiting copy says “Listening back...” <span class="sev low">Low</span></h2>
+    <div class="chat">
+      <div class="bubble">
+        <div class="spin"></div>
+        <div class="shim">Listening back...</div>
+      </div>
+    </div>
+    <p class="note">The person just spoke. The app is sending the clip to speech-to-text. “Listening back” sounds like playback. “Hearing that…” or “Writing that down…” would match what is happening.</p>
+  </div>
+
+  <div class="card">
+    <h2>Photo look and chat turns are not locked to a schema <span class="sev med">Medium</span></h2>
+    <p class="note">Chat uses temperature 0.2 and tool_choice auto. Photo look uses temperature 0.1 and free text, with only a prompt saying “never guess a label.” The same clip can pick a different door, and a blurry nameplate can still get a made-up number.</p>
+  </div>
+</body>
+</html>

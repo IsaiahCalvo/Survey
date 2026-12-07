@@ -1,0 +1,106 @@
+[
+  {
+    "id": "S1",
+    "title": "Survey treats a 0 confidence hearing as sure (Safari), so Whisper with tag hints is skipped",
+    "input": {
+      "text": "dee one eighty power no",
+      "confidence": 0
+    },
+    "got": true,
+    "pass": true,
+    "note": "Expected by current tests, but it means junk tags never get the better cloud pass."
+  },
+  {
+    "id": "S2",
+    "title": "Survey spoken reply keeps only two sentences and 220 characters",
+    "input": "Door D-117: cables yes, reader no, lock no, power yes, labeled no. Note: hit by a ladder on floor 4. Also the camera on the stair is not aimed.",
+    "got": "Door D 117: cables yes, reader no, lock no, power yes, labeled no. Note: hit by a ladder on floor 4.",
+    "pass": true,
+    "note": "Third fact is dropped. D-117 is spoken as D 117."
+  },
+  {
+    "id": "W1",
+    "title": "Walkthru Polished transcript deletes the word \"like\" inside a real sentence",
+    "input": "It looks like the HID reader at 310H-R1409 is missing. We should replace it.",
+    "got": "It looks the HID reader at 310H-R1409 is missing. We should replace it.",
+    "pass": true,
+    "note": "Construction people say “looks like” all day."
+  },
+  {
+    "id": "W1b",
+    "title": "Walkthru Polished transcript also deletes \"kind of\"",
+    "input": "It is a kind of HID iCLASS reader on floor 4.",
+    "got": "It is a HID iCLASS reader on floor 4.",
+    "pass": true,
+    "note": "A device description is gutted."
+  },
+  {
+    "id": "W2",
+    "title": "Fallback notes split \"Rev. A\" as the end of a sentence",
+    "input": "See Rev. A of sheet A1.2. Check the voltage at panel MDP-2. We should replace reader 310H-R1409. Looks like camera 6 on floor 4 is not aimed.",
+    "got": [
+      "See Rev.",
+      "A of sheet A1.2.",
+      "Check the voltage at panel MDP-2.",
+      "We should replace reader 310H-R1409.",
+      "Looks like camera 6 on floor 4 is not aimed."
+    ],
+    "pass": true,
+    "note": "Period in Rev. A is treated as a sentence end."
+  },
+  {
+    "id": "W3",
+    "title": "Fallback action items: \"Check the voltage…\" is treated as a task, \"we should replace…\" is missed",
+    "input": "See Rev. A of sheet A1.2. Check the voltage at panel MDP-2. We should replace reader 310H-R1409. Looks camera 6 on floor 4 is not aimed.",
+    "got": [
+      "Check the voltage at panel MDP-2"
+    ],
+    "pass": true,
+    "note": "Heuristic only matches sentences that start with a verb."
+  },
+  {
+    "id": "W4",
+    "title": "OpenAI transcripts (no line times by default) spread words evenly across the whole recording",
+    "input": "10 minute walk, 4 spoken lines, last line is the wrap-up at the roof",
+    "got": [
+      {
+        "start": "0.0s",
+        "end": "104.3s",
+        "text": "Started at the lobby."
+      },
+      {
+        "start": "104.3s",
+        "end": "260.9s",
+        "text": "Door 4.2 is missing a reader."
+      },
+      {
+        "start": "260.9s",
+        "end": "469.6s",
+        "text": "Camera 6 on floor 4 is not aimed."
+      },
+      {
+        "start": "469.6s",
+        "end": "600.0s",
+        "text": "Wrap up at the roof."
+      }
+    ],
+    "pass": true,
+    "note": "Tapping “Door 4.2 is missing a reader” jumps minutes into the file even if it was said at 0:20."
+  },
+  {
+    "id": "W5",
+    "title": "Summary JSON wrapped in markdown fences is rejected, so the app falls back to the first two sentences with no warning",
+    "input": "```json { summary } ```",
+    "got": "Unexpected token '`', \"```json\n{\"\"... is not valid JSON",
+    "pass": true,
+    "note": "Gemini/Ollama junk or a truncated 2048-token answer becomes a silent first-two-sentences summary."
+  },
+  {
+    "id": "W6",
+    "title": "Summary prompt asks for Zoom-style notes including Marketing Strategy and Customer Feedback",
+    "input": "site-walk transcript about a door and a camera",
+    "got": true,
+    "pass": true,
+    "note": "Wrong shape for a construction walk."
+  }
+]
