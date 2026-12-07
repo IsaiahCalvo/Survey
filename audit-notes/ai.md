@@ -261,9 +261,13 @@ Walkthru has **no in-app chat or Ask**. TTS is a job with no speaker. Polish is 
 
 See Walkthru `audit-notes/ai-harness/results/surfaces.md`.
 
+## Watch 7 (2026-12-07T07:24Z)
+
+Still no Talk/STT commit. Walkthru fallback-chain probe (mocked): OpenAI empty JSON bills the hold then Deepgram still runs; all-fail jobs are tagged `unknown` so timeout/429 copy is the generic job line. Walkthru notes: `ai-harness/results/fallback-chain.md`.
+
 ## What is next
 
-- Idle ticks: default-branch SHA recheck only (`next_probes` empty).
+- Idle ticks: paid-ai-guard, cost model, latency, local-model swap, Survey STT robustness.
 - Tester: live hinted Whisper / Groq on the same 24 real clips (`harness.mjs --stt`).
 - Spanish path (`lang=es`) still not live-tested.
 - Watch until 08:35 UTC.
