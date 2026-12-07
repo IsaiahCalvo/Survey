@@ -3,7 +3,7 @@
 Auditor pass. Notes only. No product code. No PR.
 
 Branch: `audit/arch`
-Evidence: `qa-evidence` → [pass 1](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/MEASUREMENTS.md), [pass 2](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/pass2/MEASUREMENTS.md), [pass 3](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/pass3/MEASUREMENTS.md), [pass 4](https://github.com/IsaiahCalvo/Survey/blob/ff7106625b5288de7c2a2b9f1ef52166da1d557a/evidence/audit-arch/pass4/MEASUREMENTS.md)
+Evidence: `qa-evidence` → [pass 1](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/MEASUREMENTS.md), [pass 2](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/pass2/MEASUREMENTS.md), [pass 3](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/pass3/MEASUREMENTS.md), [pass 4](https://github.com/IsaiahCalvo/Survey/blob/ff7106625b5288de7c2a2b9f1ef52166da1d557a/evidence/audit-arch/pass4/MEASUREMENTS.md), [pass 5](https://github.com/IsaiahCalvo/Survey/blob/f47fff865e84033696a5a5a1a0833a4de4c8b8d2/evidence/audit-arch/pass5/MEASUREMENTS.md)
 Date: 2026-12-07
 
 ## Top 15 savings (for Claude)
@@ -12,7 +12,7 @@ Effort: low = hours in one file; medium = a few files + a test; high = split a g
 
 | Order | Issue | Saving | Effort |
 | ---: | --- | --- | --- |
-| 1 | [#2176](https://github.com/IsaiahCalvo/Survey/issues/2176) dense-ink tab crash | Tab survives past ~624 real pen strokes (today: 600 lives at **3902 MB** JS heap, stroke 624 `Target crashed`). Stop `deepClone` of the full mark array + full-tree `renderPath` / `jsxDEV` on every commit. Heap at 500 should be tens of MB, not 3 GB. | medium |
+| 1 | [#2176](https://github.com/IsaiahCalvo/Survey/issues/2176) dense-ink tab crash | DEV still dies at stroke **624** (`jsxDEV`). Production hashed preview **survives 5,000** (GC'd heap **1658 MB**, **0.325 MB/stroke** after undo cap 50). Stop `getAnnotationPageHistorySnapshot` `deepClone(pageState)` (`PDFViewer.jsx` **13067**) kept in `undoHistory` (~13386). Heap at 500 should be tens of MB, not 608 MB (prod) / 3 GB (DEV). | medium |
 | 2 | [#2121](https://github.com/IsaiahCalvo/Survey/issues/2121) in-page SVG cull + overlay mount | Off-screen marks stop paying paint/hit-test. Overlay canvases exist only for the zoom proxy. Helps #2176 and #2177 but does not replace the clone fix. | medium |
 | 3 | [#2177](https://github.com/IsaiahCalvo/Survey/issues/2177) eraser arm/drag | **~450 ms → &lt;100 ms** to arm; **~850 ms → &lt;200 ms** per erase drag on a 500-stroke page. Do not warm the hidden overlay bitmap for eraser. | medium |
 | 4 | [#2119](https://github.com/IsaiahCalvo/Survey/issues/2119) [#2120](https://github.com/IsaiahCalvo/Survey/issues/2120) split PDFViewer, lazy Fabric | ~2.8 MB viewer parse off first open; Fabric out of the viewer chunk; safer diffs on a 46k-line file. | high |
@@ -174,9 +174,23 @@ New issues:
 
 Comment on #2121: crash is #2176, not this cull ticket.
 
+## Pass 5 report (2026-12-07)
+
+Evidence: https://github.com/IsaiahCalvo/Survey/blob/f47fff865e84033696a5a5a1a0833a4de4c8b8d2/evidence/audit-arch/pass5/MEASUREMENTS.md
+
+Hashed `vite preview` `:4178` (`index-BmRASeOv.js`). `?testPdf=` is DEV-only; production opened a seeded guest PDF via tools IndexedDB + `/?open=tools`.
+
+- **No crash through 5,000** real pen strokes (5008 SVG marks). DEV crash at 624 is `jsxDEV`.
+- Heap after GC: 23 → 684 (2000) → 1009 (3000) → 1333 (4000) → **1658 MB (5000)**. Slope after undo cap 50: **0.325 MB/stroke**.
+- Filling undo 0→50 (no GC): **1.16 MB/stroke** (26 → 608 MB at 500).
+- `performance.memory` 2790 / 3760 at 5000. Extrapolated OOM **~8–11k**, not 624 / 2000.
+- Root-cause line: `PDFViewer.jsx` **13067** `deepClone(pageState)` in `getAnnotationPageHistorySnapshot`, kept in `undoHistory` ~13386 (cap 50). Caller: `addHistoryCheckpoint` fast path ~13349 from `handleSaveAnnotations` `path:created` ~30499. Live commit in `commitShapeCreation` ~3025 is a **shallow** append. `useSVGInteraction.cloneAnnotations` is **not** on this path. Local-history `cloneJson` of the new stroke (cap 100) is cheap.
+
+Watch timer `audit-arch-watch-3h` still running (`sub_fec769fb-7d02-49e2-9c14-d188b73eb851`). No product PR.
+
 ## Prioritized savings list
 
-Moved to the **top** of this file (`## Top 15 savings`). Pass 4 re-ranked: crash #2176 first, then cull #2121, then eraser #2177.
+Moved to the **top** of this file (`## Top 15 savings`). Pass 4 re-ranked: crash #2176 first, then cull #2121, then eraser #2177. Pass 5: production does not crash at 2000; the clone holder is still row 1.
 
 ## Do not do
 
