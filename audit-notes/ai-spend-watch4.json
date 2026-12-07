@@ -100,6 +100,34 @@
       "when": "2026-12-07T16:08:00Z",
       "engine": "whisper.cpp medium timestamps + fallback/1.5B",
       "openai_usd": 0
+    },
+    {
+      "probe": "e",
+      "name": "talk-grammar-corpus-100",
+      "when": "2026-12-07T16:11:00Z",
+      "engine": "planOfflineTurn filler-strip on 100 utterances",
+      "openai_usd": 0
+    },
+    {
+      "probe": "f",
+      "name": "live-swap-vad-whisper-grammar-tts",
+      "when": "2026-12-07T16:15:00Z",
+      "engine": "whisper.cpp tiny/medium + runOfflineTurn + espeak-ng",
+      "openai_usd": 0
+    },
+    {
+      "probe": "g",
+      "name": "summary-prompt-injection",
+      "when": "2026-12-07T16:14:00Z",
+      "engine": "fallback + ollama qwen2.5:3b",
+      "openai_usd": 0
+    },
+    {
+      "probe": "h",
+      "name": "spec-extractTags-fallbackSummary",
+      "when": "2026-12-07T16:16:00Z",
+      "engine": "node:test 16/16",
+      "openai_usd": 0
     }
   ]
 }
