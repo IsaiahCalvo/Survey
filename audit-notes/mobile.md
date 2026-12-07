@@ -162,4 +162,19 @@ State kept (strokes + Draw) on both. Survey landscape clip remains `#2131`. iPad
 
 New: Walkthru [#888](https://github.com/IsaiahCalvo/Walkthu/issues/888) 360 node clip. Comments `#2131` `#2191`. Walkthru `#842` `#860`.
 
-Next: **W3 probe 3** accessibility (OS 200%, SR labels, 44 px, contrast).
+### W3 probe 3 DONE (~17:45 UTC)
+
+Accessibility. **10522 ms**. Evidence Walkthru `qa-evidence` `864be495` `evidence/audit-mobile/w3/a11y/`. Guest path, no password.
+
+| Check | Survey | Walkthru |
+| --- | --- | --- |
+| OS 200% | ignored, html 16px (`#2251`) | ignored (`#870`) |
+| Visible toolbar SR names | **0 unnamed** | **0 unnamed** |
+| Hits <44 | plan 26, rail 28×28 (`#2168`) | Account/New 28, Record 82×30 (`#823`) |
+| Contrast | computed pass | painted white-on-dark |
+
+Icons with no accessible name (visible chrome): **none**. Select still looks like List (`#2245`).
+
+Comments `#2251` `#2168` `#2245`. No new issue.
+
+Next: **W3 probe 4** stylus / pen parity.
