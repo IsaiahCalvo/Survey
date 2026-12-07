@@ -11,6 +11,6 @@ Running HEADs unchanged: Survey `ae1e379ef`, Plot `85c5d4a`, Walkthu `ea1562f`.
 | 15 | Survey switch Olive→Vera 2290 ms. Live Plot still Olive email + P12. Live Walkthru still E2E Sample Walk. Reload Plot is Vera; Walkthru tester gate. No write. Olive restored. | Vera in 2290 ms; Plot reload ~8.7 s | [#2254](https://github.com/IsaiahCalvo/Survey/issues/2254) [#2180](https://github.com/IsaiahCalvo/Survey/issues/2180) |
 | 16 | Survey Activity is Survey-only. Plot/Walkthru have no bell. Live others keep old name. Walkthru reload lists new filename. Restore ok. | rename 5341 ms; restore 5292 ms | [#2256](https://github.com/IsaiahCalvo/Survey/issues/2256) [#2213](https://github.com/IsaiahCalvo/Survey/issues/2213) [#2239](https://github.com/IsaiahCalvo/Survey/issues/2239) |
 | 17 | Walkthru-only offline. New Walkthrough Failed to fetch; no queue. Reconnect toast stays. Survey/Plot never see it. | offline 2524 ms; reconnect 4003 ms; Survey reload 4285 ms | [#2208](https://github.com/IsaiahCalvo/Survey/issues/2208) |
-| 18 | | | |
+| 18 | Projects=folder all three. Files vs Documents vs Survey documents. Plot job=Document vs Plot drawings. Issues only Survey; Nodes only Walkthru. | Survey 11062 ms; Plot 6162 ms; Walk 1922 ms | [#2212](https://github.com/IsaiahCalvo/Survey/issues/2212) |
 | 19 | | | |
 | 20 | | | |

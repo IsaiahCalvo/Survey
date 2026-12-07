@@ -1,0 +1,346 @@
+{
+  "startedAt": "2026-12-07T16:20:37.475Z",
+  "steps": [
+    {
+      "step": "survey-p12",
+      "at": "2026-12-07T16:20:53.957Z",
+      "ms": 11062,
+      "vocab": {
+        "nav": [
+          {
+            "label": "Documents",
+            "icon": ""
+          },
+          {
+            "label": "Projects",
+            "icon": ""
+          },
+          {
+            "label": "Templates",
+            "icon": ""
+          },
+          {
+            "label": "Library",
+            "icon": ""
+          },
+          {
+            "label": "Archive",
+            "icon": ""
+          },
+          {
+            "label": "Open account menu",
+            "icon": ""
+          }
+        ],
+        "tabs": [
+          "Files",
+          "Issues",
+          "Tasks",
+          "Activity",
+          "Photos"
+        ],
+        "buttons": [
+          "Documents",
+          "Projects",
+          "New project",
+          "E2E Sample Project O E V 3",
+          "Project settings",
+          "Add files",
+          "From Walkthru",
+          "From a job file",
+          "Send to Walkthru",
+          "Files",
+          "Issues",
+          "Tasks",
+          "Photos",
+          "E2E Sample ProjectOEV3"
+        ],
+        "headings": [
+          "Projects",
+          "Projects"
+        ]
+      },
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "survey-issues",
+      "at": "2026-12-07T16:20:58.546Z",
+      "vocab": {
+        "nav": [
+          {
+            "label": "Documents",
+            "icon": ""
+          },
+          {
+            "label": "Projects",
+            "icon": ""
+          },
+          {
+            "label": "Templates",
+            "icon": ""
+          },
+          {
+            "label": "Library",
+            "icon": ""
+          },
+          {
+            "label": "Archive",
+            "icon": ""
+          },
+          {
+            "label": "Open account menu",
+            "icon": ""
+          }
+        ],
+        "tabs": [
+          "Files",
+          "Issues",
+          "Tasks",
+          "Activity",
+          "Photos"
+        ],
+        "buttons": [
+          "Documents",
+          "Projects",
+          "New project",
+          "E2E Sample Project O E V 3",
+          "Project settings",
+          "Add files",
+          "From Walkthru",
+          "From a job file",
+          "Send to Walkthru",
+          "Files",
+          "Issues",
+          "Tasks",
+          "Photos",
+          "New issue",
+          "Issues list options",
+          "ISS-1 P8 tags notes photo p8-probe-tag Draft Unassigned — —",
+          "E2E Sample ProjectOEV3",
+          "Show archived issues (0)"
+        ],
+        "headings": [
+          "Projects",
+          "Projects"
+        ]
+      },
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 Done 0 p8-probe-tag Any assignee ID Summary Status Assignee Links Due ISS-1 P8 tags notes photo p8-probe-tag Draft Unassigned — — NIGHTLY Show archived issues (0) Export CSV"
+    },
+    {
+      "step": "plot-p12",
+      "at": "2026-12-07T16:21:05.129Z",
+      "ms": 6162,
+      "vocab": {
+        "nav": [
+          {
+            "label": "Projects",
+            "icon": "ic"
+          },
+          {
+            "label": "Documents",
+            "icon": "ic"
+          },
+          {
+            "label": "Templates",
+            "icon": "ic"
+          },
+          {
+            "label": "Blocks",
+            "icon": "ic"
+          },
+          {
+            "label": "Typicals",
+            "icon": "ic"
+          }
+        ],
+        "tabs": [],
+        "buttons": [
+          "New Document",
+          "Projects",
+          "Documents",
+          "All projects"
+        ],
+        "headings": [
+          "P12 Survey 292665"
+        ]
+      },
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM"
+    },
+    {
+      "step": "plot-home",
+      "at": "2026-12-07T16:21:10.027Z",
+      "vocab": {
+        "nav": [
+          {
+            "label": "Projects",
+            "icon": "ic"
+          },
+          {
+            "label": "Documents",
+            "icon": "ic"
+          },
+          {
+            "label": "Templates",
+            "icon": "ic"
+          },
+          {
+            "label": "Blocks",
+            "icon": "ic"
+          },
+          {
+            "label": "Typicals",
+            "icon": "ic"
+          }
+        ],
+        "tabs": [],
+        "buttons": [
+          "New Project",
+          "Projects",
+          "Documents",
+          "P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM",
+          "Local drawings 2 documents Dec 7, 2026, 8:48 AM",
+          "E2E Sample Project 0 documents",
+          "Probe5 Delete Me 0 documents"
+        ],
+        "headings": [
+          "Projects"
+        ]
+      },
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "walk-home",
+      "at": "2026-12-07T16:21:12.320Z",
+      "ms": 1922,
+      "vocab": {
+        "nav": [
+          {
+            "label": "Walkthroughs 1",
+            "icon": ""
+          },
+          {
+            "label": "Projects",
+            "icon": ""
+          },
+          {
+            "label": "Templates 0",
+            "icon": ""
+          },
+          {
+            "label": "Settings",
+            "icon": ""
+          },
+          {
+            "label": "General",
+            "icon": ""
+          },
+          {
+            "label": "Nodes",
+            "icon": ""
+          },
+          {
+            "label": "Capture & Audio",
+            "icon": ""
+          },
+          {
+            "label": "Subscription",
+            "icon": ""
+          }
+        ],
+        "tabs": [],
+        "buttons": [
+          "Walkthroughs 1",
+          "Projects",
+          "Nodes",
+          "Show recipient email + walkthrough name",
+          "E2E Sample Walk PNG · 1 plan Draft 57 55 — 11h ago",
+          "More actions for E2E Sample Walk"
+        ],
+        "headings": [
+          "Settings",
+          "General",
+          "Profile",
+          "Sharing defaults",
+          "Sessions",
+          "Danger zone",
+          "Delete account",
+          "Connected Sign-In Methods",
+          "Walkthroughs",
+          "E2E Sample Walk"
+        ]
+      },
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 11h ago"
+    },
+    {
+      "step": "walk-p12",
+      "at": "2026-12-07T16:21:14.529Z",
+      "vocab": {
+        "nav": [
+          {
+            "label": "Walkthroughs 1",
+            "icon": ""
+          },
+          {
+            "label": "Projects",
+            "icon": ""
+          },
+          {
+            "label": "Templates 0",
+            "icon": ""
+          },
+          {
+            "label": "Settings",
+            "icon": ""
+          },
+          {
+            "label": "General",
+            "icon": ""
+          },
+          {
+            "label": "Nodes",
+            "icon": ""
+          },
+          {
+            "label": "Capture & Audio",
+            "icon": ""
+          },
+          {
+            "label": "Subscription",
+            "icon": ""
+          }
+        ],
+        "tabs": [],
+        "buttons": [
+          "Walkthroughs 1",
+          "Projects",
+          "All projects",
+          "New Walkthrough in Project",
+          "Nodes",
+          "Show recipient email + walkthrough name",
+          "More actions for E2E Sample Walk"
+        ],
+        "headings": [
+          "P12 Survey 292665",
+          "Walkthroughs",
+          "Survey documents",
+          "Plot drawings",
+          "Settings",
+          "General",
+          "Profile",
+          "Sharing defaults",
+          "Sessions",
+          "Danger zone",
+          "Delete account",
+          "Connected Sign-In Methods"
+        ]
+      },
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P14LiveWrite Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "final",
+      "at": "2026-12-07T16:21:14.675Z",
+      "olive": true,
+      "hasOrig": false
+    }
+  ]
+}
