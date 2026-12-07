@@ -1,0 +1,43 @@
+{
+  "editor": {
+    "rest": {
+      "walksHttp": 200,
+      "walks": [
+        {
+          "id": "e2e00000-0000-4000-8000-000000000201",
+          "name": "E2E Sample Walk",
+          "owner_id": "7a846ec4-e0db-45b9-b18f-9013f7af8081"
+        }
+      ],
+      "sharesHttp": 200,
+      "shares": [
+        {
+          "walkthrough_id": "e2e00000-0000-4000-8000-000000000201",
+          "invitee_email": "e2e-editor@example.com",
+          "invitee_user_id": "756dc3db-339d-4230-9f6f-2000308b8dcb",
+          "revoked_at": null
+        }
+      ]
+    },
+    "manage": {
+      "enabled": true,
+      "dialog": true,
+      "canTypeInvite": true,
+      "snippet": "Home\nSurvey Nightly\nDocuments\nProjects\nTemplates\nLibrary\nArchive\nEE\nEddie Editor\nSynced · Free\nProjects\n1 project\nCtrl K\nNew\n project\nE2E Sample Project\nO\nE\nV\n3\nSeeded by scripts/e2e-local-supabase.mjs\nAdd files\nFrom OneDrive\nFrom Walkthru\nFrom a job file\nSend to Plot\nSend to Walkthru\nManage team\nOpen all\nFiles\nIssues\nTasks\nActivity\nPhotos\nFiles\n14\nName\nLast edited by\nEdited\nE2E Sample Drawing.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - O01 Camera Details.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - G01 Schedules.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - C01 Video System Diagram.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - B02 First floor.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - B01 First Floor Plan.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - A03 Drawing List.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - A02 Legend.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - A01 Cover Page.pdf\nOO\nOlive\nToday\nPass3 kvjob - B01 First Floor Plan.pdf\nOO\nOlive\nToday\nPass"
+    }
+  },
+  "viewer": {
+    "rest": {
+      "walksHttp": 200,
+      "walks": [],
+      "sharesHttp": 200,
+      "shares": []
+    },
+    "manage": {
+      "enabled": true,
+      "dialog": true,
+      "canTypeInvite": true,
+      "snippet": "Home\nSurvey Nightly\nDocuments\nProjects\nTemplates\nLibrary\nArchive\nVV\nVera Viewer\nSynced · Free\nProjects\n1 project\nCtrl K\nNew\n project\nE2E Sample Project\nO\nE\nV\n3\nSeeded by scripts/e2e-local-supabase.mjs\nManage team\nOpen all\nFiles\nIssues\nTasks\nActivity\nPhotos\nFiles\n14\nName\nLast edited by\nEdited\nE2E Sample Drawing.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - O01 Camera Details.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - G01 Schedules.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - C01 Video System Diagram.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - B02 First floor.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - B01 First Floor Plan.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - A03 Drawing List.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - A02 Legend.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - A01 Cover Page.pdf\nOO\nOlive\nToday\nPass3 kvjob - B01 First Floor Plan.pdf\nOO\nOlive\nToday\nPass3 kvjob - A03 Drawing List.pdf\nOO\nOlive\nToday\nPass3 kvjob - A02 Legend.pdf\nOO\nOlive\nT"
+    }
+  }
+}
