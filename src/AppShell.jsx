@@ -140,7 +140,7 @@ const HISTORY_GLYPH = 14;
 import { TooltipChipHost, TooltipContext, TooltipProvider, makeTooltipBinding } from './components/Tooltip';
 import { measureStripRect, useViewerTopOverlayRef, subscribeViewerTopOverlays } from './utils/viewerTopOverlay.js';
 import DismissBarrier from './components/DismissBarrier.jsx';
-import PencilModeControl, { usePencilMode } from './components/PencilModeControl.jsx';
+import PencilModeControl from './components/PencilModeControl.jsx';
 import { PinIcon, getPinnedToolsStore, usePinnedTools } from './pinnedTools/pinnedToolsShared.jsx';
 import { FLAGS_CHANGED_EVENT, isFeatureOn } from './featureFlags.js';
 import { quickColoursForTool } from './utils/quickStylePresets.js';
@@ -993,7 +993,6 @@ export default function App({ devPreviewReturnTab = null }) {
   );
   // drawboardAudit C2: the right rail's Pencil-only switch (shown once a pen
   // has been used on this device).
-  const { penSeen: pencilModeSeen, drawMode: pencilModeDrawMode } = usePencilMode();
 
   // UX 2026-07-14 (rail-footer redesign): page-fit mode glyphs shared by the
   // rail footer's fit trigger and its popup options. Hoisted to component
@@ -6772,21 +6771,13 @@ export default function App({ devPreviewReturnTab = null }) {
                         <Icon name={isFullscreen ? 'focusModeExit' : 'focusMode'} size={RAIL_CONTROL_GLYPH} color="currentColor" />
                       </button>
                     )}
-                    {/* drawboardAudit C2: the Pencil-only switch sits where
-                        Drawboard keeps it - the utility end of the bar holding
-                        the page controls. Nothing renders (no rule either)
-                        until a pen has been used on this device. */}
-                    {pencilModeSeen && (
-                      <>
-                        <div style={{ width: '24px', height: '1px', background: 'var(--surface-3)', margin: '4px 0' }} />
-                        <PencilModeControl
-                          surface="desktop"
-                          glyph={RAIL_CONTROL_GLYPH}
-                          style={footerBtn()}
-                          buttonProps={chromeTip(pencilModeDrawMode === 'pen' ? 'Annotate with Pencil only' : 'Annotate with Pencil or Touch', 'left')}
-                        />
-                      </>
-                    )}
+                    <div style={{ width: '24px', height: '1px', background: 'var(--surface-3)', margin: '4px 0' }} />
+                    <PencilModeControl
+                      surface="desktop"
+                      glyph={RAIL_CONTROL_GLYPH}
+                      style={footerBtn()}
+                      buttonProps={chromeTip('Drawing preferences', 'left')}
+                    />
                   </div>
                 );
             })()}

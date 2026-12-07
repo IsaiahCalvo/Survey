@@ -309,7 +309,7 @@ import { fromFabricGroup, toFabricGroup } from './utils/calloutEditAdapter';
 import { getActivePageRegionId, getPageAnnotationVisibilityState, isAnnotationVisibleInSurveyMode, isSurveyVisibilityContext, normalizePageRegions, normalizeRegionVisibility, shouldStampActiveRegionId } from './utils/annotationVisibilityRules';
 // KAL-88 — shared creation scope stamp (Decision 11 companion); used by the
 // counter drop so counters scope exactly like pen/shape/text creations.
-import { applyScope as applyAnnotationCreationScope, applyPasteScope, buildBoundaryShapeCommitJSON, buildLineCommitJSON, buildPolyShapeCommitJSON, isTapeMark, toggleTapeRevealed } from './utils/annotationCreationCommit';
+import { applyScope as applyAnnotationCreationScope, applyPasteScope, buildBoundaryShapeCommitJSON, buildLineCommitJSON, buildPolyShapeCommitJSON, composeAnnotationColor, isTapeMark, toggleTapeRevealed } from './utils/annotationCreationCommit';
 import { dashForLineStyle, isDashLineStyle } from './utils/lineStyleOptions.js';
 import { createCallout as makeCalloutDraft, defaultCalloutStyle } from './components/Callout/types';
 import { shouldAutoSelectAfterCommit } from './utils/autoSelectAfterCommit';
@@ -41733,7 +41733,7 @@ ${pageBlocks}
                                   strokeOpacity={newMarkStyle.strokeOpacity}
                                   fillColor={newMarkStyle.fillColor}
                                   fillOpacity={newMarkStyle.fillOpacity}
-                                  highlightColor="rgba(255, 193, 7, 0.3)"
+                                  highlightColor={composeAnnotationColor(newMarkStyle.strokeColor, newMarkStyle.strokeOpacity)}
                                   strokeWidth={newMarkStyle.strokeWidth}
                                   arrowheadStyle={newMarkStyle.arrowheadStyle}
                                 arrowStartStyle={newMarkStyle.arrowBothEnds ? newMarkStyle.arrowheadStyle : null}
