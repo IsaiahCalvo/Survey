@@ -140,6 +140,7 @@ jobs:
           notify-comment-mentions
           pdf-file-url
           plot-job-file
+          qa-session-link
           send-profile-change-notification
           sheet-sync
           stripe-webhook
