@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `92bb99365` audit-share-watch.
+Evidence: `qa-evidence` latest `a1c70a8e8` audit-slow-watch.
 
 ## Existing GitHub state
 
@@ -82,6 +82,7 @@ Evidence: `qa-evidence` latest `92bb99365` audit-share-watch.
 | [2221](https://github.com/IsaiahCalvo/Survey/issues/2221) | [Audit-A11y] PDF name field has no accessible name and no focus ring | medium |
 | [2226](https://github.com/IsaiahCalvo/Survey/issues/2226) | [Audit-UX] Invited Free editor is told Survey is Pro while they can still walk the sheet | medium |
 | [2229](https://github.com/IsaiahCalvo/Survey/issues/2229) | [Audit-UX] Making an open editor a Viewer leaves Draw tools on that tab | high |
+| [2230](https://github.com/IsaiahCalvo/Survey/issues/2230) | [Audit-UX] Opening a 23 KB drawing takes 3.7 s; 2.6 s of that is after JS has arrived | medium |
 
 ## Checked and OK (do not re-file)
 
@@ -421,3 +422,17 @@ Evidence: `qa-evidence` `0638684ba` `evidence/audit-multi/`.
 | Manage team Remove | Select path did not enable Remove (Eddie still on project). Skip |
 
 Evidence: `qa-evidence` `92bb99365` `evidence/audit-share-watch/`. Seed restored editor role after the probe.
+
+## Editor open slowness (watch 12:05 UTC, probe 3)
+
+Local Nightly Vite `?testPdf=clickable-link-test.pdf` (23 KB) and local e2e Open file. Distinct from #2120 (production gzip bytes).
+
+| Run | JS lastEnd | FCP | `pdf_loaded` | Draw ready |
+| --- | ---: | ---: | ---: | ---: |
+| testPdf cold | 659 | 1388 | 3309 | **3715** |
+| testPdf warm | 429 | 1092 | 3220 | **3681** |
+| Signed-in Open file | 1603 | 2284 | — | **3627** |
+
+HTML TTFB 19 ms. 247 Vite modules, 13.8 MB decoded. After JS arrives there are still **~2.6 s** to `pdf_loaded`. Long tasks 729 ms. Heap 146 MB. Warm cache does not help. Filed **#2230**.
+
+Evidence: `qa-evidence` `a1c70a8e8` `evidence/audit-slow-watch/`.
