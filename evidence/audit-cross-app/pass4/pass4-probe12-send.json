@@ -1,0 +1,178 @@
+{
+  "startedAt": "2026-12-07T08:37:59.897Z",
+  "steps": [
+    {
+      "step": "send-plot",
+      "at": "2026-12-07T08:38:03.741Z",
+      "ms": 49,
+      "url": "https://survey.kalvoe.com/",
+      "body": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 1 project Ctrl K New project E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 14 Name Last edited by Edited E2E Sample Drawing.pdf OO Olive Today Pass3 walk rt3 - O01 Camera Details.pdf OO Olive Today Pass3 walk rt3 - G01 Schedules.pdf OO Olive Today Pass3 walk rt3 - C01 Video System Diagram.pdf OO Olive Today Pass3 walk rt3 - B02 First floor.pdf OO Olive Today Pass3 walk rt3 - B01 First Floor Plan.pdf OO Olive Today Pass3 walk rt3 - A03 Drawing List.pdf OO Olive Today Pass3 walk rt3 - A02 Legend.pdf OO Olive Today Pass3 walk rt3 - A01 Cover Page.pdf OO Olive Today Pass3 kvjob - B01 First Floor Plan.pdf OO Olive Today Pass3 k"
+    },
+    {
+      "step": "plot-after",
+      "at": "2026-12-07T08:38:05.944Z",
+      "hasE2e": true,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects E2E Sample Project 0 documents"
+    },
+    {
+      "step": "send-walkthru",
+      "at": "2026-12-07T08:38:48.892Z",
+      "ms": 41845,
+      "url": "https://survey.kalvoe.com/",
+      "body": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 1 project Ctrl K New project E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 14 Name Last edited by Edited E2E Sample Drawing.pdf OO Olive Today Pass3 walk rt3 - O01 Camera Details.pdf OO Olive Today Pass3 walk rt3 - G01 Schedules.pdf OO Olive Today Pass3 walk rt3 - C01 Video System Diagram.pdf OO Olive Today Pass3 walk rt3 - B02 First floor.pdf OO Olive Today Pass3 walk rt3 - B01 First Floor Plan.pdf OO Olive Today Pass3 walk rt3 - A03 Drawing List.pdf OO Olive Today Pass3 walk rt3 - A02 Legend.pdf OO Olive Today Pass3 walk rt3 - A01 Cover Page.pdf OO Olive Today Pass3 kvjob - B01 First Floor Plan.pdf OO Olive Today Pass3 k"
+    },
+    {
+      "step": "walk-after",
+      "at": "2026-12-07T08:38:53.206Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 3h ago"
+    }
+  ],
+  "net": [
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/e2e00000-0000-4000-8000-000000000101.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/e2e00000-0000-4000-8000-000000000101.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/e2e00000-0000-4000-8000-000000000102.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/e2e00000-0000-4000-8000-000000000102.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/ce3ce5e6-7d24-4824-975b-578ed6910bc9.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/ce3ce5e6-7d24-4824-975b-578ed6910bc9.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/16059cb3-6371-4f42-bd26-7426c4f435e8.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/16059cb3-6371-4f42-bd26-7426c4f435e8.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/5021e2cf-2271-48eb-aedd-08fb20952198.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/5021e2cf-2271-48eb-aedd-08fb20952198.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/62684cb1-e638-4737-a41d-4321e027856e.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/62684cb1-e638-4737-a41d-4321e027856e.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/7b7b1b68-3d88-4a01-a2b4-21331a6e3cd9.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/7b7b1b68-3d88-4a01-a2b4-21331a6e3cd9.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/4e4d4ef5-37f4-4198-8f01-9c4a8223c6f7.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/4e4d4ef5-37f4-4198-8f01-9c4a8223c6f7.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/8ccc20ac-c2eb-4b8b-978d-9b5b7cac2d76.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/8ccc20ac-c2eb-4b8b-978d-9b5b7cac2d76.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/79f54612-ea98-49d5-b7c1-5f22221c85b1.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/79f54612-ea98-49d5-b7c1-5f22221c85b1.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/f10415ab-170b-47bd-9655-381b95e304d9.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/f10415ab-170b-47bd-9655-381b95e304d9.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/27d99887-0e03-4c85-b5a2-d6faa2132a91.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/27d99887-0e03-4c85-b5a2-d6faa2132a91.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/754ef662-9252-49b7-9aed-a49b72288018.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/754ef662-9252-49b7-9aed-a49b72288018.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/96897888-0f4f-4d61-9841-d8265702a41b.pdf"
+    },
+    {
+      "status": 200,
+      "responseEndMs": -1,
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/96897888-0f4f-4d61-9841-d8265702a41b.pdf"
+    },
+    {
+      "status": 503,
+      "responseEndMs": -1,
+      "url": "/functions/v1/suite-transfer"
+    }
+  ],
+  "finishedAt": "2026-12-07T08:38:53.447Z"
+}

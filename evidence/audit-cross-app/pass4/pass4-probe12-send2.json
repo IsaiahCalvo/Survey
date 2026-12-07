@@ -1,0 +1,31 @@
+{
+  "startedAt": "2026-12-07T08:39:59.322Z",
+  "steps": [
+    {
+      "step": "preparing",
+      "at": "2026-12-07T08:40:02.995Z",
+      "ms": 33
+    },
+    {
+      "step": "send-plot-done",
+      "at": "2026-12-07T08:42:37.314Z",
+      "ms": 154344,
+      "url": "https://survey.kalvoe.com/",
+      "errVisible": true,
+      "net": [
+        {
+          "status": 504,
+          "url": "/functions/v1/suite-transfer"
+        }
+      ],
+      "body": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 1 project Ctrl K New project E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 14 Name Last edited by Edited E2E Sample Drawing.pdf OO Olive Today Pass3 walk rt3 - O01 Camera Details.pdf OO Olive Today Pass3 walk rt3 - G01 Schedules.pdf OO Olive Today Pass3 walk rt3 - C01 Video System Diagram.pdf OO Olive Today Pass3 walk rt3 - B02 First floor.pdf OO Olive Today Pass3 walk rt3 - B01 First Floor Plan.pdf OO Olive Today Pass3 walk rt3 - A03 Drawing List.pdf OO Olive Today Pass3 walk rt3 - A02 Legend.pdf OO Olive Today Pass3 walk rt3 - A01 Cover Page.pdf OO Olive Today Pass3 kvjob - B01 First Floor Plan.pdf OO Olive Today Pass3 k"
+    }
+  ],
+  "net": [
+    {
+      "status": 504,
+      "url": "/functions/v1/suite-transfer"
+    }
+  ],
+  "finishedAt": "2026-12-07T08:42:37.644Z"
+}
