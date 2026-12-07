@@ -25,7 +25,9 @@ Evidence: `qa-evidence` commit `f0b1d6dc8` under `evidence/audit-*`
 | 4 | Export dialog, text highlight, pages, PDF tools | done | XFDF empty toast |
 | 5 | Import, real share, multi-user | blocked without local accounts | menus only |
 | 6 | Calibrate + every measure kind drawing for real | queued | |
-| 7 | Library, stamps, snapshot, signature, hyperlink, arrange | queued | |
+| 7 | Stamp presets + leftover panel; calibrate card | done | leftover Stamp panel |
+| 8 | Arrange / align / group, snapshot, signature, hyperlink | queued | |
+| 9 | Library without Pages covering the rail | queued | |
 
 ## Issues filed this run
 
@@ -44,6 +46,7 @@ Evidence: `qa-evidence` commit `f0b1d6dc8` under `evidence/audit-*`
 | [2141](https://github.com/IsaiahCalvo/Survey/issues/2141) | [Audit-Compare] No camera coverage, DORI, or catalog BOM like System Surveyor | medium |
 | [2140](https://github.com/IsaiahCalvo/Survey/issues/2140) | [Audit-Compare] Issues and tasks are a project list, not punch pins on the sheet like Fieldwire | medium |
 | [2143](https://github.com/IsaiahCalvo/Survey/issues/2143) | [Audit-Feature] Export annotations says there are no marks while the page is full of them | high |
+| [2144](https://github.com/IsaiahCalvo/Survey/issues/2144) | [Audit-UX] Stamp picker stays open after you switch to Measure | medium |
 
 ## Checked and OK (do not re-file)
 
@@ -64,6 +67,8 @@ Evidence: `qa-evidence` commit `f0b1d6dc8` under `evidence/audit-*`
 - PDF tools: Split, Organize, Rotate, Compress, OCR, Flatten forms, Add password. Footer honestly says Survey marks are not included in those tools.
 - Highlight text: drag on “Interactive” worked (2 clicks + drag).
 - Pages rail: thumbnail + overflow on the page.
+- Stamp presets: Draft issue, For review, Check print, Approved, etc. Clear in 2 clicks.
+- Page scale card: architectural presets + Calibrate instead. 2 clicks from Measure.
 
 ## False positives from pass 1 (do not file)
 
@@ -79,4 +84,4 @@ Evidence: `qa-evidence` commit `f0b1d6dc8` under `evidence/audit-*`
 
 ## Next
 
-Calibrate a length for real (dismiss the scale card first). Stamp / snapshot / signature / hyperlink. Arrange / align / group on a selected mark. Library without the Pages panel covering the rail. Phone 430 Measure overflow (likely same as 390). Import (Upload PDF on guest home). Do not re-file Export PDF (that dialog is fine).
+Place a stamp on the page (picker is good; placement untested). Finish calibrate by drawing a known length. Arrange / align / group on a selected mark. Snapshot, signature, hyperlink, audio note. Library without Pages covering the rail. Import (Upload PDF on guest home). Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets.
