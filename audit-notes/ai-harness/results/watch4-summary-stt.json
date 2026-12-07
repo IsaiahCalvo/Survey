@@ -1,0 +1,507 @@
+{
+  "when": "2026-12-07T16:08:02.367Z",
+  "spend_usd": 0,
+  "note": "No OpenAI. Parked Walkthru Summary-on-cloud-STT stand-in: local medium+Survey as the STT Walkthru would get, plus whisper timestamps vs product even-spread (#793).",
+  "duration_ms": 38650,
+  "whisper_ms": 26663,
+  "whisper_status": 0,
+  "whisper_segments": 10,
+  "even_cues": 10,
+  "mean_abs_even_err_ms": 583,
+  "mean_abs_whisper_err_ms": 28,
+  "max_abs_even_err_ms": 1383,
+  "max_abs_whisper_err_ms": 60,
+  "cue_rows": [
+    {
+      "id": "c01",
+      "gold": "Pull Cat6A to the IDF on level 2.",
+      "gold_start_ms": 0,
+      "even_start_ms": 0,
+      "even_text": "Pull Cat6A to the IDF on Level 2.",
+      "even_err_ms": 0,
+      "whisper_start_ms": 0,
+      "whisper_text": "Pull Cat6A to the IDF on Level 2.",
+      "whisper_err_ms": 0
+    },
+    {
+      "id": "c02",
+      "gold": "Camera CAM-2-14 is mounted on the mullion.",
+      "gold_start_ms": 3420,
+      "even_start_ms": 4615,
+      "even_text": "Camera CAM-2-14 is mounted on the mulioan.",
+      "even_err_ms": 1195,
+      "whisper_start_ms": 3440,
+      "whisper_text": "Camera CAM-2-14 is mounted on the mulioan.",
+      "whisper_err_ms": 20
+    },
+    {
+      "id": "c03",
+      "gold": "D-117 lock installed yes.",
+      "gold_start_ms": 7270,
+      "even_start_ms": 8653,
+      "even_text": "D-117 lock installed, yes.",
+      "even_err_ms": 1383,
+      "whisper_start_ms": 7240,
+      "whisper_text": "D-117 lock installed, yes.",
+      "whisper_err_ms": -30
+    },
+    {
+      "id": "c04",
+      "gold": "Confirm power at door D-117.",
+      "gold_start_ms": 10710,
+      "even_start_ms": 10960,
+      "even_text": "Confirm power at Door D-117.",
+      "even_err_ms": 250,
+      "whisper_start_ms": 10680,
+      "whisper_text": "Confirm power at Door D-117.",
+      "whisper_err_ms": -30
+    },
+    {
+      "id": "c05",
+      "gold": "CAM-2-14 on the west mullion is aimed.",
+      "gold_start_ms": 14220,
+      "even_start_ms": 13844,
+      "even_text": "CAM-2-14 on the waste mulioan is aimed.",
+      "even_err_ms": -376,
+      "whisper_start_ms": 14200,
+      "whisper_text": "CAM-2-14 on the waste mulioan is aimed.",
+      "whisper_err_ms": -20
+    },
+    {
+      "id": "c06",
+      "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "gold_start_ms": 17890,
+      "even_start_ms": 17882,
+      "even_text": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "even_err_ms": -8,
+      "whisper_start_ms": 17880,
+      "whisper_text": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "whisper_err_ms": -10
+    },
+    {
+      "id": "c07",
+      "gold": "The mullion at Door 4.2 is cracked.",
+      "gold_start_ms": 22830,
+      "even_start_ms": 23074,
+      "even_text": "The mulioan at Door 4.2 is cracked.",
+      "even_err_ms": 244,
+      "whisper_start_ms": 22840,
+      "whisper_text": "The mulioan at Door 4.2 is cracked.",
+      "whisper_err_ms": 10
+    },
+    {
+      "id": "c08",
+      "gold": "310H-R1409 reader is kind of loose.",
+      "gold_start_ms": 25810,
+      "even_start_ms": 27112,
+      "even_text": "310H-R1409 reader is kind of loose.",
+      "even_err_ms": 1302,
+      "whisper_start_ms": 25760,
+      "whisper_text": "310H-R1409 reader is kind of loose.",
+      "whisper_err_ms": -50
+    },
+    {
+      "id": "c09",
+      "gold": "Need to replace the lock at Door 4.2.",
+      "gold_start_ms": 31220,
+      "even_start_ms": 30573,
+      "even_text": "Need to replica the lock at Door 4.2.",
+      "even_err_ms": -647,
+      "whisper_start_ms": 31160,
+      "whisper_text": "Need to replica the lock at Door 4.2.",
+      "whisper_err_ms": -60
+    },
+    {
+      "id": "c10",
+      "gold": "VAV-12 on floor 2 is noisy.",
+      "gold_start_ms": 35610,
+      "even_start_ms": 35188,
+      "even_text": "VAV-12 on Floor 2 is noisy.",
+      "even_err_ms": -422,
+      "whisper_start_ms": 35560,
+      "whisper_text": "VAV-12 on Floor 2 is noisy.",
+      "whisper_err_ms": -50
+    }
+  ],
+  "even_cues_full": [
+    {
+      "startMs": 0,
+      "endMs": 4615,
+      "text": "Pull Cat6A to the IDF on Level 2."
+    },
+    {
+      "startMs": 4615,
+      "endMs": 8653,
+      "text": "Camera CAM-2-14 is mounted on the mulioan."
+    },
+    {
+      "startMs": 8653,
+      "endMs": 10960,
+      "text": "D-117 lock installed, yes."
+    },
+    {
+      "startMs": 10960,
+      "endMs": 13844,
+      "text": "Confirm power at Door D-117."
+    },
+    {
+      "startMs": 13844,
+      "endMs": 17882,
+      "text": "CAM-2-14 on the waste mulioan is aimed."
+    },
+    {
+      "startMs": 17882,
+      "endMs": 23074,
+      "text": "The Cat6A run in the IDF is labeled CAM-2-14."
+    },
+    {
+      "startMs": 23074,
+      "endMs": 27112,
+      "text": "The mulioan at Door 4.2 is cracked."
+    },
+    {
+      "startMs": 27112,
+      "endMs": 30573,
+      "text": "310H-R1409 reader is kind of loose."
+    },
+    {
+      "startMs": 30573,
+      "endMs": 35188,
+      "text": "Need to replica the lock at Door 4.2."
+    },
+    {
+      "startMs": 35188,
+      "endMs": 38650,
+      "text": "VAV-12 on Floor 2 is noisy."
+    }
+  ],
+  "whisper_segs": [
+    {
+      "startMs": 0,
+      "endMs": 3440,
+      "text": "Pull Cat6A to the IDF on Level 2."
+    },
+    {
+      "startMs": 3440,
+      "endMs": 7240,
+      "text": "Camera CAM-2-14 is mounted on the mulioan."
+    },
+    {
+      "startMs": 7240,
+      "endMs": 10680,
+      "text": "D-117 lock installed, yes."
+    },
+    {
+      "startMs": 10680,
+      "endMs": 14200,
+      "text": "Confirm power at Door D-117."
+    },
+    {
+      "startMs": 14200,
+      "endMs": 17880,
+      "text": "CAM-2-14 on the waste mulioan is aimed."
+    },
+    {
+      "startMs": 17880,
+      "endMs": 22840,
+      "text": "The Cat6A run in the IDF is labeled CAM-2-14."
+    },
+    {
+      "startMs": 22840,
+      "endMs": 25760,
+      "text": "The mulioan at Door 4.2 is cracked."
+    },
+    {
+      "startMs": 25760,
+      "endMs": 31160,
+      "text": "310H-R1409 reader is kind of loose."
+    },
+    {
+      "startMs": 31160,
+      "endMs": 35560,
+      "text": "Need to replica the lock at Door 4.2."
+    },
+    {
+      "startMs": 35560,
+      "endMs": 38240,
+      "text": "VAV-12 on Floor 2 is noisy."
+    }
+  ],
+  "gold_tags": [
+    "Cat6A",
+    "IDF",
+    "CAM-2-14",
+    "mullion",
+    "D-117",
+    "Door 4.2",
+    "310H-R1409",
+    "VAV-12"
+  ],
+  "walks": [
+    {
+      "id": "w-gold",
+      "chars": 354,
+      "transcript": "Pull Cat6A to the IDF on level 2. Camera CAM-2-14 is mounted on the mullion. D-117 lock installed yes. Confirm power at door D-117. CAM-2-14 on the west mullion is aimed. The Cat6A run in the IDF is labeled CAM-2-14. The mullion at Door 4.2 is cracked. 310H-R1409 reader is kind of loose. Need to replace the lock at Door 4.2. VAV-12 on floor 2 is noisy."
+    },
+    {
+      "id": "w-medium",
+      "chars": 352,
+      "transcript": "Bullcat6A to the IDF on level 2. Camera CAM-2-14 is mounted on the Mulion. D-117 lock installed, yes. Confirm power at door D-117. CAM-2-14 on the West Mulion is aimed. The Cat6A run in the IDF is labeled CAM-2-14. The mulioen at Door 4.2 is cracked. 300NH-R1409 reader is kind of loose. Net door blackened lock at Door 4.2. VAV-12 on floor 2 is noisy."
+    },
+    {
+      "id": "w-concat",
+      "chars": 356,
+      "transcript": "Pull Cat6A to the IDF on Level 2. Camera CAM-2-14 is mounted on the mulioan. D-117 lock installed, yes. Confirm power at Door D-117. CAM-2-14 on the waste mulioan is aimed. The Cat6A run in the IDF is labeled CAM-2-14. The mulioan at Door 4.2 is cracked. 310H-R1409 reader is kind of loose. Need to replica the lock at Door 4.2. VAV-12 on Floor 2 is noisy."
+    }
+  ],
+  "runs": [
+    {
+      "walk": "w-gold",
+      "title": "Gold (perfect STT)",
+      "engine": "fallback",
+      "ms": 0,
+      "error": null,
+      "score": 10,
+      "recalled": "7/8",
+      "invented": [],
+      "leak": [],
+      "actions": 1,
+      "insight": {
+        "summary": "Pull Cat6A to the IDF on level 2. Camera CAM-2-14 is mounted on the mullion.",
+        "talkingPoints": [
+          "Pull Cat6A to the IDF on level 2.",
+          "Camera CAM-2-14 is mounted on the mullion.",
+          "D-117 lock installed yes.",
+          "Confirm power at door D-117.",
+          "CAM-2-14 on the west mullion is aimed.",
+          "The Cat6A run in the IDF is labeled CAM-2-14.",
+          "The mullion at Door 4.2 is cracked.",
+          "310H-R1409 reader is kind of loose."
+        ],
+        "sections": [],
+        "actionItems": [
+          {
+            "owner": null,
+            "title": "Confirm power at door D-117",
+            "due": null,
+            "evidenceQuote": "Confirm power at door D-117"
+          }
+        ],
+        "nextSteps": [
+          "Confirm power at door D-117"
+        ]
+      }
+    },
+    {
+      "walk": "w-gold",
+      "title": "Gold (perfect STT)",
+      "engine": "qwen2.5:1.5b",
+      "ms": 41800,
+      "error": "bad json",
+      "score": 6,
+      "recalled": "0/8",
+      "invented": [],
+      "leak": [],
+      "actions": 0,
+      "insight": null
+    },
+    {
+      "walk": "w-medium",
+      "title": "medium+Survey hyps (per clip)",
+      "engine": "fallback",
+      "ms": 0,
+      "error": null,
+      "score": 9,
+      "recalled": "5/8",
+      "invented": [],
+      "leak": [],
+      "actions": 1,
+      "insight": {
+        "summary": "Bullcat6A to the IDF on level 2. Camera CAM-2-14 is mounted on the Mulion.",
+        "talkingPoints": [
+          "Bullcat6A to the IDF on level 2.",
+          "Camera CAM-2-14 is mounted on the Mulion.",
+          "D-117 lock installed, yes.",
+          "Confirm power at door D-117.",
+          "CAM-2-14 on the West Mulion is aimed.",
+          "The Cat6A run in the IDF is labeled CAM-2-14.",
+          "The mulioen at Door 4.2 is cracked.",
+          "300NH-R1409 reader is kind of loose."
+        ],
+        "sections": [],
+        "actionItems": [
+          {
+            "owner": null,
+            "title": "Confirm power at door D-117",
+            "due": null,
+            "evidenceQuote": "Confirm power at door D-117"
+          }
+        ],
+        "nextSteps": [
+          "Confirm power at door D-117"
+        ]
+      }
+    },
+    {
+      "walk": "w-medium",
+      "title": "medium+Survey hyps (per clip)",
+      "engine": "qwen2.5:1.5b",
+      "ms": 26608,
+      "error": null,
+      "score": 9,
+      "recalled": "6/8",
+      "invented": [],
+      "leak": [],
+      "actions": 4,
+      "insight": {
+        "summary": "The Bullcat6A is located on level 2, with a camera mounted on the Mulion. The D-117 lock is installed, and the power is confirmed at the door. The camera is aimed at the West Mulion. The Cat6A run in the IDF is labeled CAM-2-14. The Mulion at Door 4.2 is cracked, and the 300NH-R1409 reader is loose. The blackened lock on the Net door at Door 4.2 is noisy, and the VAV-12 on floor 2 is noisy.",
+        "talkingPoints": [
+          "Camera Mounting",
+          "Door Locks",
+          "Reader Loose",
+          "Mulion Crack",
+          "Blackened Lock",
+          "Noisy VAV-12"
+        ],
+        "sections": [
+          {
+            "title": "Key Outcomes",
+            "kind": "key_outcomes",
+            "body": "The Bullcat6A is located on level 2, with a camera mounted on the Mulion. The D-117 lock is installed, and the power is confirmed at the door. The camera is aimed at the West Mulion. The Mulion at Door 4.2 is cracked, and the 300NH-R1409 reader is loose. The blackened lock on the Net door at Door 4.2 is noisy, and the VAV-12 on floor 2 is noisy.",
+            "items": [
+              "Camera Mounting",
+              "Door Locks",
+              "Reader Loose",
+              "Mulion Crack",
+              "Blackened Lock",
+              "Noisy VAV-12"
+            ]
+          }
+        ],
+        "actionItems": [
+          {
+            "owner": "null",
+            "title": "Check Mulion Crack",
+            "due": null,
+            "evidenceQuote": null
+          },
+          {
+            "owner": "null",
+            "title": "Reinstall 300NH-R1409 Reader",
+            "due": null,
+            "evidenceQuote": null
+          },
+          {
+            "owner": "null",
+            "title": "Inspect and Clean Blackened Lock",
+            "due": null,
+            "evidenceQuote": null
+          },
+          {
+            "owner": "null",
+            "title": "Verify VAV-12 Noise",
+            "due": null,
+            "evidenceQuote": null
+          }
+        ],
+        "nextSteps": [
+          "Perform a thorough inspection of the Mulion at Door 4.2 to ensure it is properly sealed and secure.",
+          "Reinstall the 300NH-R1409 reader to ensure it is properly installed and functioning.",
+          "Clean and inspect the blackened lock at Door 4.2 to ensure it is not causing any issues.",
+          "Verify the noise level of the VAV-12 on floor 2 to ensure it is not causing any disturbances."
+        ],
+        "transcriptNotes": "The transcript provided does not contain any specific notes or additional information that would be relevant to the summary, talking points, key outcomes, action items, or next steps."
+      }
+    },
+    {
+      "walk": "w-concat",
+      "title": "medium+Survey concat whisper",
+      "engine": "fallback",
+      "ms": 0,
+      "error": null,
+      "score": 10,
+      "recalled": "6/8",
+      "invented": [],
+      "leak": [],
+      "actions": 1,
+      "insight": {
+        "summary": "Pull Cat6A to the IDF on Level 2. Camera CAM-2-14 is mounted on the mulioan.",
+        "talkingPoints": [
+          "Pull Cat6A to the IDF on Level 2.",
+          "Camera CAM-2-14 is mounted on the mulioan.",
+          "D-117 lock installed, yes.",
+          "Confirm power at Door D-117.",
+          "CAM-2-14 on the waste mulioan is aimed.",
+          "The Cat6A run in the IDF is labeled CAM-2-14.",
+          "The mulioan at Door 4.2 is cracked.",
+          "310H-R1409 reader is kind of loose."
+        ],
+        "sections": [],
+        "actionItems": [
+          {
+            "owner": null,
+            "title": "Confirm power at Door D-117",
+            "due": null,
+            "evidenceQuote": "Confirm power at Door D-117"
+          }
+        ],
+        "nextSteps": [
+          "Confirm power at Door D-117"
+        ]
+      }
+    },
+    {
+      "walk": "w-concat",
+      "title": "medium+Survey concat whisper",
+      "engine": "qwen2.5:1.5b",
+      "ms": 19955,
+      "error": null,
+      "score": 8,
+      "recalled": "5/8",
+      "invented": [],
+      "leak": [],
+      "actions": 1,
+      "insight": {
+        "summary": "The field documentation app is being used to guide the installation of a Cat6A cable in the IDF on Level 2, with specific instructions on mounting a camera, confirming power, and ensuring the camera is aimed correctly. The mulioan at Door 4.2 is noted as being cracked, and a 310H-R1409 reader is described as being loose. A lock needs to be installed at Door 4.2 to replicate the one at Door D-117.",
+        "talkingPoints": [
+          "Install Cat6A cable in IDF on Level 2",
+          "Mount camera on mulioan",
+          "Confirm power at Door D-117",
+          "Aim camera correctly",
+          "Mulioan at Door 4.2 is cracked",
+          "310H-R1409 reader is loose",
+          "Lock needs to be installed at Door 4.2"
+        ],
+        "sections": [
+          {
+            "title": "Key Outcomes",
+            "kind": "key_outcomes",
+            "body": "The Cat6A cable has been successfully installed in the IDF on Level 2, with the camera mounted on the mulioan, power confirmed at Door D-117, and the camera aimed correctly. The mulioan at Door 4.2 is now cracked, and the 310H-R1409 reader is loose. A lock needs to be installed at Door 4.2 to replicate the one at Door D-117.",
+            "items": [
+              "Cat6A cable installed",
+              "Camera mounted on mulioan",
+              "Power confirmed at Door D-117",
+              "Camera aimed correctly",
+              "Mulioan at Door 4.2 cracked",
+              "310H-R1409 reader loose",
+              "Lock needs to be installed at Door 4.2"
+            ]
+          }
+        ],
+        "actionItems": [
+          {
+            "owner": null,
+            "title": "Install lock at Door 4.2",
+            "due": null,
+            "evidenceQuote": "null"
+          }
+        ],
+        "nextSteps": [
+          "Proceed with the installation of the lock at Door 4.2"
+        ],
+        "transcriptNotes": "The transcript provided does not contain any specific notes or additional information that would be relevant to the field documentation app."
+      }
+    }
+  ],
+  "match": "index-aligned: 10 whisper segs / 10 even cues / 10 clips"
+}

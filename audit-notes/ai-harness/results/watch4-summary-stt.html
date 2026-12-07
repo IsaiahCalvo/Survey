@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8">
+<title>Watch 4 — Walkthru Summary on local STT</title>
+<style>
+  body { font: 14px/1.45 ui-sans-serif, system-ui; background:#111; color:#eee; padding:22px; max-width:1180px; }
+  table { border-collapse: collapse; width:100%; font-size:12px; margin:0 0 22px; }
+  th,td { border:1px solid #444; padding:6px 8px; vertical-align:top; }
+  th { background:#222; text-align:left; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  h2 { font-size:16px; margin:28px 0 8px; }
+  .ok { color:#7dce7d; } .no { color:#ff6b8a; } .mid { color:#ffd27d; }
+  code { color:#cde; }
+  .sub { color:#aaa; margin:0 0 16px; }
+</style>
+<h1>Watch 4 — Walkthru Summary on local STT</h1>
+<p class="sub">2026-12-07T16:08Z · OpenAI spend <b>$0.00</b> / $15 · parked probe 4 stand-in · 10 clips concatenated 38.65 s · whisper.cpp medium + Survey hint</p>
+
+<h2>Cue times vs gold clip start (#793)</h2>
+<table>
+<tr><th>Cue source</th><th>Mean |err|</th><th>Max |err|</th><th>Lines</th></tr>
+<tr><td>Product even-spread (<code>gpt-transcribe</code> path)</td><td class="mid">583 ms</td><td class="no">1383 ms</td><td>10</td></tr>
+<tr><td>Local whisper segments</td><td class="ok">28 ms</td><td class="ok">60 ms</td><td>10</td></tr>
+</table>
+<table>
+<tr><th>Clip</th><th>Gold start</th><th>Even start (err)</th><th>Whisper start (err)</th></tr>
+<tr><td>c01</td><td>0</td><td>0 (0)</td><td>0 (0)</td></tr>
+<tr><td>c02</td><td>3420</td><td class="mid">4615 (+1195)</td><td class="ok">3440 (+20)</td></tr>
+<tr><td>c03</td><td>7270</td><td class="no">8653 (+1383)</td><td class="ok">7240 (−30)</td></tr>
+<tr><td>c04</td><td>10710</td><td>10960 (+250)</td><td class="ok">10680 (−30)</td></tr>
+<tr><td>c05</td><td>14220</td><td>13844 (−376)</td><td class="ok">14200 (−20)</td></tr>
+<tr><td>c06</td><td>17890</td><td>17882 (−8)</td><td class="ok">17880 (−10)</td></tr>
+<tr><td>c07</td><td>22830</td><td>23074 (+244)</td><td class="ok">22840 (+10)</td></tr>
+<tr><td>c08</td><td>25810</td><td class="no">27112 (+1302)</td><td class="ok">25760 (−50)</td></tr>
+<tr><td>c09</td><td>31220</td><td>30573 (−647)</td><td class="ok">31160 (−60)</td></tr>
+<tr><td>c10</td><td>35610</td><td>35188 (−422)</td><td class="ok">35560 (−50)</td></tr>
+</table>
+<p>Tapping a line that even-spread put 1.4 s late jumps past the spoken tag. Whisper segments stay inside 60 ms. Cloud <code>gpt-transcribe</code> has no line times, so this is the default path.</p>
+
+<h2>Summary rubric /10 on local STT</h2>
+<table>
+<tr><th>Walk</th><th>Engine</th><th>Score</th><th>Tags</th><th>Invented IDs</th><th>ms</th></tr>
+<tr><td>gold</td><td>fallback</td><td class="ok">10/10</td><td>7/8</td><td>—</td><td>0</td></tr>
+<tr><td>gold</td><td>qwen2.5:1.5b</td><td class="no">6/10</td><td>0/8</td><td>bad JSON</td><td>41800</td></tr>
+<tr><td>medium+Survey per clip</td><td>fallback</td><td class="ok">9/10</td><td>5/8</td><td>—</td><td>0</td></tr>
+<tr><td>medium+Survey per clip</td><td>qwen2.5:1.5b</td><td class="ok">9/10</td><td>6/8</td><td>—</td><td>26608</td></tr>
+<tr><td>medium concat whisper</td><td>fallback</td><td class="ok">10/10</td><td>6/8</td><td>—</td><td>0</td></tr>
+<tr><td>medium concat whisper</td><td>qwen2.5:1.5b</td><td class="mid">8/10</td><td>5/8</td><td>—</td><td>19955</td></tr>
+</table>
+<p>Fallback still wins. 1.5B on gold returned invalid JSON. Cloud Summary-on-<code>gpt-transcribe</code> still parked. Comments on <a href="https://github.com/IsaiahCalvo/Walkthu/issues/793">Walkthu #793</a> / <a href="https://github.com/IsaiahCalvo/Walkthu/issues/867">#867</a>.</p>
