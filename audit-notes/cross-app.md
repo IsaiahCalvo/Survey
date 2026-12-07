@@ -241,7 +241,9 @@ Walkthru TLS (local stack only): Vite restarted with `NODE_EXTRA_CA_CERTS=/tmp/l
 
 Probe 3 (same user, two apps open, edit in one): Survey documents show in Walkthru project detail (unlike Plot's 0 documents). REST rename of `E2E Sample Drawing.pdf` → Walkthru API is current immediately; the open panel keeps the old name until reload. Filed https://github.com/IsaiahCalvo/Survey/issues/2185. Name restored after the probe.
 
-Next unused probes: (4) Walkthru walk sent to Survey keeps pins/media; (5) `.kvjob` Walkthru → Plot → Survey with diffs; (6) switcher nightly vs stable hosts.
+Probe 4 (Walkthru walk sent to Survey): kvjob GET is 200 after local CA (440 B, empty pages/items/media). Send to Survey cannot load projects (suite-transfer still 503). Survey From Walkthru: 1 node CAM-1 / Cameras, 0 photos; Add walk → no markers added, First floor (no drawing). Filed https://github.com/IsaiahCalvo/Survey/issues/2186.
+
+Next unused probes: (5) `.kvjob` Walkthru → Plot → Survey with diffs; (6) switcher nightly vs stable hosts.
 
 ## Next (uncovered)
 
