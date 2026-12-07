@@ -362,6 +362,10 @@ The ~8 s number from pass 3 was the probe's `filechooser` 8 s timeout. **From a 
 
 Slowest real cross-app step still Plot sign-in ~5.4 s (probe 7). Local suite-transfer 10 s then 503, not reopened (#2172).
 
+### Probe 12 — Send to Plot (08:40 UTC)
+
+Survey **Send to Plot** on the 14-file seed project: Preparing toast at 33 ms, then **154 s**, toast **The project transfer could not be completed.** `POST /functions/v1/suite-transfer` **504**. Plot still 0 documents. Same closed [#2172](https://github.com/IsaiahCalvo/Survey/issues/2172) local worker. Not reopened. Line: `sendProjectTransfer` → `uploadSuiteTransfer` → `functions.invoke('suite-transfer')`.
+
 ## Access notes
 
 - `gh` as the cloud `cursor` identity could not view Walkthu/Plot until RequestAccess. After grant, git clone worked. Composio GitHub is IsaiahCalvo for filing issues.
