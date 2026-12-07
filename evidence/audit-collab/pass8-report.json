@@ -1,0 +1,63 @@
+{
+  "findings": [],
+  "checked": [
+    "owner sign-in: 2711ms gated=false",
+    "editor sign-in: 3320ms gated=false",
+    "viewer sign-in: 2756ms gated=false",
+    "Live sync owner: no offline banner",
+    "Live sync editor: no offline banner",
+    "Realtime WS owner: [{\"opened\":true,\"closed\":null,\"error\":null,\"url\":\"ws://127.0.0.1:5199/?token=KGoBVif6l-Pn\"},{\"opened\":true,\"closed\":null,\"error\":null,\"url\":\"ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOi\"}]",
+    "Presence: group=true text=OO +2 faces=1",
+    "Stroke to editor: 58ms (36->39)",
+    "Stroke to viewer: 13ms (36->39)",
+    "Rect to editor: 36ms",
+    "Conflict dual-drag: no conflict copy (last write / CRDT merge)",
+    "Viewer draw: no Draw control (locator.click: Timeout 4000ms exceeded.)"
+  ],
+  "timings": [
+    {
+      "name": "owner-sign-in",
+      "ms": 2711
+    },
+    {
+      "name": "editor-sign-in",
+      "ms": 3320
+    },
+    {
+      "name": "viewer-sign-in",
+      "ms": 2756
+    },
+    {
+      "name": "owner-pdf-open",
+      "ms": 2597
+    },
+    {
+      "name": "editor-pdf-open",
+      "ms": 1917
+    },
+    {
+      "name": "viewer-pdf-open",
+      "ms": 1858
+    },
+    {
+      "name": "owner-pen-commit",
+      "ms": 876
+    },
+    {
+      "name": "stroke-appear-editor",
+      "ms": 58
+    },
+    {
+      "name": "stroke-appear-viewer",
+      "ms": 13
+    },
+    {
+      "name": "rect-appear-editor",
+      "ms": 36
+    },
+    {
+      "name": "conflict-dual-drag",
+      "ms": 383
+    }
+  ]
+}

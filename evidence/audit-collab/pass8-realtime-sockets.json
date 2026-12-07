@@ -1,0 +1,46 @@
+{
+  "owner": {
+    "sockets": [
+      {
+        "url": "ws://127.0.0.1:5199/?token=KGoBVif6l-Pn",
+        "opened": true,
+        "closed": null,
+        "error": null,
+        "t": 1796619743929,
+        "openMs": 6
+      },
+      {
+        "url": "ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni4",
+        "opened": true,
+        "closed": null,
+        "error": null,
+        "t": 1796619746527,
+        "openMs": 9
+      }
+    ],
+    "liveOffline": false,
+    "reconnect": false
+  },
+  "editor": {
+    "sockets": [
+      {
+        "url": "ws://127.0.0.1:5199/?token=KGoBVif6l-Pn",
+        "opened": true,
+        "closed": null,
+        "error": null,
+        "t": 1796619746636,
+        "openMs": 2
+      },
+      {
+        "url": "ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni4",
+        "opened": true,
+        "closed": null,
+        "error": null,
+        "t": 1796619749850,
+        "openMs": 8
+      }
+    ],
+    "liveOffline": false,
+    "reconnect": false
+  }
+}
