@@ -18,7 +18,7 @@ export function hubGuide() {
   return {
     nav: 'Overview',
     title: 'Kal Voe Documentation',
-    desc: 'Learn to capture site walks, draw building systems and verify work in the field. Set up agents or move a job through all three apps.',
+    desc: 'Find setup and workflow guides for Survey, Walkthru and Plot, plus references for the Plot CLI and AI integrations.',
     sections: [
       ['quick-start', 'Quick start', `<div class="docs-cards">${cards.map(([id, href, name, text]) =>
         `<a class="docs-card app-${id}" href="${href}"><img src="/kal-voe/static/${id}.svg" alt="" width="38" height="38" /><strong>${esc(name)}</strong><span>${esc(text)}</span></a>`,
@@ -90,7 +90,7 @@ export function walkthruGuide(app) {
   return {
     nav: 'Walkthru',
     title: 'Walkthru guide',
-    desc: 'Walk a site with a plan in hand. Capture where work is needed, what was said and what the office needs next.',
+    desc: 'Add photos, notes and recordings to a floor plan, then share the site walk with your team.',
     action: app,
     sections: [
       ['start', 'Start a floor plan walk', list([

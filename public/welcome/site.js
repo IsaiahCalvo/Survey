@@ -45,12 +45,34 @@
 
   var menu = document.querySelector('.menu');
   var mnav = document.getElementById('mnav');
-  if (menu && mnav) menu.addEventListener('click', function () {
-    var open = mnav.hidden;
+  var products = document.querySelector('.products');
+  function setMenu(open) {
     mnav.hidden = !open;
     menu.setAttribute('aria-expanded', String(open));
-  });
-
+  }
+  if (menu && mnav) {
+    menu.addEventListener('click', function () { setMenu(mnav.hidden); });
+    document.addEventListener('click', function (event) {
+      if (!menu.contains(event.target) && (!mnav.contains(event.target) || event.target.closest('a'))) setMenu(false);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !mnav.hidden) {
+        setMenu(false);
+        menu.focus();
+      }
+    });
+  }
+  if (products) {
+    document.addEventListener('click', function (event) {
+      if (!products.contains(event.target)) products.open = false;
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && products.open) {
+        products.open = false;
+        products.querySelector('summary').focus();
+      }
+    });
+  }
 
   // Tabbed showcase: click or arrow keys pick a tab; while the block is on
   // screen and nobody has touched it, the active tab's bar fills and the next
@@ -124,18 +146,6 @@
     });
   }
 
-
-  // Header tightens once the page has scrolled.
-  var top = document.querySelector('.top');
-  if (top) {
-    var tick = false;
-    var onScroll = function () {
-      if (tick) return; tick = true;
-      requestAnimationFrame(function () { tick = false; top.classList.toggle('scrolled', window.scrollY > 8); });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-  }
 
   // Monthly / yearly switch: the white pill slides to the picked side and
   // every price with a yearly form blurs out and back in with the new words.

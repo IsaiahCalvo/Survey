@@ -1,4 +1,4 @@
-// Kal Voe suite site. One small file: menus, the app launcher, the mobile nav,
+// Kal Voe suite site. One small file: the product and mobile menus,
 // the monthly/yearly switch, the buy page, and the demo timelines.
 // The marketing CSP only allows 'self' scripts, so nothing here is inline.
 (() => {
@@ -7,47 +7,32 @@
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  /* ---------- Menus (Products, app launcher, mobile nav) ---------- */
-  const closeAll = (except) => {
-    $$('[data-menu][data-open]').forEach((m) => {
-      if (m === except) return;
-      m.removeAttribute('data-open');
-      const b = $('button[aria-expanded]', m);
-      if (b) b.setAttribute('aria-expanded', 'false');
-    });
-  };
-  $$('[data-menu]').forEach((menu) => {
-    const btn = $(':scope > button', menu);
-    if (!btn) return;
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const open = !menu.hasAttribute('data-open');
-      closeAll(menu);
-      menu.toggleAttribute('data-open', open);
-      btn.setAttribute('aria-expanded', String(open));
-    });
-  });
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('[data-menu]')) closeAll();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    const open = $('[data-menu][data-open]');
-    closeAll();
-    const top = $('.top[data-open]');
-    if (top) top.removeAttribute('data-open');
-    const b = open && $('button[aria-expanded]', open);
-    if (b) b.focus();
-  });
+  /* ---------- Menus ---------- */
+  const menu = $('[data-menu]');
+  const products = $('button', menu);
   const burger = $('.burger');
-  if (burger) {
-    burger.addEventListener('click', () => {
-      const top = burger.closest('.top');
-      const open = !top.hasAttribute('data-open');
-      top.toggleAttribute('data-open', open);
-      burger.setAttribute('aria-expanded', String(open));
-    });
-  }
+  const top = burger.closest('.top');
+  const setOpen = (panel, button, open) => {
+    panel.toggleAttribute('data-open', open);
+    button.setAttribute('aria-expanded', String(open));
+  };
+  products.addEventListener('click', () => setOpen(menu, products, !menu.hasAttribute('data-open')));
+  burger.addEventListener('click', () => setOpen(top, burger, !top.hasAttribute('data-open')));
+  document.addEventListener('click', (event) => {
+    if (!menu.contains(event.target)) setOpen(menu, products, false);
+    if (!top.contains(event.target) || event.target.closest('.mnav a')) setOpen(top, burger, false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    if (menu.hasAttribute('data-open')) {
+      setOpen(menu, products, false);
+      products.focus();
+    }
+    if (top.hasAttribute('data-open')) {
+      setOpen(top, burger, false);
+      burger.focus();
+    }
+  });
 
   /* ---------- Monthly / yearly switch ---------- */
   const setCycle = (cycle) => {
