@@ -1,0 +1,71 @@
+{
+  "startedAt": "2026-12-07T08:44:16.202Z",
+  "id": "85346bce-b321-4b60-8546-6835251210b3",
+  "name": "Probe5 Delete Me",
+  "steps": [
+    {
+      "step": "plot-before",
+      "at": "2026-12-07T08:44:22.421Z",
+      "hasProbe5": false,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects E2E Sample Project 0 documents"
+    },
+    {
+      "step": "walk-before",
+      "at": "2026-12-07T08:44:30.656Z",
+      "hasProbe5": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects E2E Sample Project"
+    },
+    {
+      "step": "archive-open",
+      "at": "2026-12-07T08:44:32.946Z",
+      "hasProbe5": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Archive 2 items All types Ctrl K Name Type Archived ↓ Days remaining Probe5 Delete Me Project Dec 7, 2026 30 days Renamed UI 06:22 Project Dec 7, 2026 30 days NIGHTLY"
+    },
+    {
+      "step": "restore-click",
+      "at": "2026-12-07T08:44:35.246Z",
+      "inArchive": true,
+      "restored": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Archive 1 item All Restore Delete forever All types Ctrl K Name Type Archived ↓ Days remaining Renamed UI 06:22 Project Dec 7, 2026 30 days NIGHTLY Restored 1 item."
+    },
+    {
+      "step": "plot-noreload",
+      "at": "2026-12-07T08:44:36.085Z",
+      "hasProbe5": false,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 1 document Dec 7, 2026, 5:00 AM E2E Sample Project 0 documents"
+    },
+    {
+      "step": "plot-reload",
+      "at": "2026-12-07T08:44:37.461Z",
+      "hasProbe5": true,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "walk-noreload",
+      "at": "2026-12-07T08:44:38.802Z",
+      "hasProbe5": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects E2E Sample Project"
+    },
+    {
+      "step": "walk-reload",
+      "at": "2026-12-07T08:44:44.073Z",
+      "hasProbe5": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects Probe5 Delete Me E2E Sample Project"
+    },
+    {
+      "step": "deep-link",
+      "at": "2026-12-07T08:44:47.604Z",
+      "url": "https://survey.kalvoe.com/",
+      "hasProbe5": true,
+      "hasE2e": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 2 projects Ctrl K New project Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "survey-projects",
+      "at": "2026-12-07T08:44:48.616Z",
+      "hasProbe5": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 2 projects Ctrl K New project Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner NIGHTLY"
+    }
+  ],
+  "finishedAt": "2026-12-07T08:44:49.108Z"
+}

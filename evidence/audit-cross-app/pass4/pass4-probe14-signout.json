@@ -1,0 +1,52 @@
+{
+  "startedAt": "2026-12-07T08:45:14.271Z",
+  "steps": [
+    {
+      "step": "before",
+      "at": "2026-12-07T08:45:20.354Z",
+      "cookies": [
+        {
+          "name": "kv_sb_auth.0",
+          "domain": ".kalvoe.com",
+          "valueLen": 3000,
+          "expires": 1831193115.7769
+        },
+        {
+          "name": "kv_sb_auth.1",
+          "domain": ".kalvoe.com",
+          "valueLen": 833,
+          "expires": 1831193115.777092
+        }
+      ],
+      "survey": "Home Survey Nightly Documents All files 14 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 14 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels E2E Sample Drawing.pdf 16 marks E2E Sample Project 12 mins ago 7:21 AM Dec 7, 2026 Add label Pass3 walk rt3 - O01 Camera Details.pdf O-01 Operations E2E Sample Project — 7:13 AM Dec 7, 2026 Add label Pass3 walk rt3 - G01 Schedules.pdf G-01 General E2E Sample Project — 7:13 AM Dec 7, 2026 Add label Pass3 walk rt3 - C01 Video System Diagr",
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 1 document Dec 7, 2026, 5:00 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 3h ago"
+    },
+    {
+      "step": "walk-after-signout",
+      "at": "2026-12-07T08:45:32.100Z",
+      "url": "https://walkthru.kalvoe.com/auth",
+      "cookies": [],
+      "snippet": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in or Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey, United States. NIGHTLY"
+    },
+    {
+      "step": "others-noreload",
+      "at": "2026-12-07T08:45:32.606Z",
+      "surveyOlive": true,
+      "surveyWelcome": false,
+      "plotSignOut": true,
+      "plotSignIn": false,
+      "survey": "Home Survey Nightly Documents All files 14 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 14 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels E2E Sample Drawing.pdf 16 marks E2E Sample Project 12 mins ago 7:21 AM Dec 7, 2026 Add label Pass3 walk rt3 - O01 Camera Details.pdf O-01 Operations E2E Sample Project — 7:13 AM Dec 7, 2026 Add label Pass3 walk rt3 - G01 Schedules.pdf G-01 General E2E Sample Project — 7:13 AM Dec 7, 2026 Add label Pass3 walk rt3 - C01 Video System Diagr",
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 1 document Dec 7, 2026, 5:00 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "after-reload",
+      "at": "2026-12-07T08:45:43.132Z",
+      "cookies": [],
+      "survey": "Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. Upload PDF Try a sample drawing Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an account NIGHTLY",
+      "plot": "Plot Sign in Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 1 document Dec 7, 2026, 5:00 AM",
+      "walk": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in or Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey, United States. NIGHTLY"
+    }
+  ],
+  "finishedAt": "2026-12-07T08:45:44.839Z"
+}
