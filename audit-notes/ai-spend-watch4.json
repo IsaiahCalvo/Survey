@@ -79,6 +79,20 @@
       "when": "2026-12-07T15:43:00Z",
       "engine": "planOfflineTurn strip fillers",
       "openai_usd": 0
+    },
+    {
+      "probe": "talk-mix",
+      "name": "typical-mix-talk-dollars",
+      "when": "2026-12-07T15:45:00Z",
+      "engine": "arithmetic on 8/20 leftover",
+      "openai_usd": 0
+    },
+    {
+      "probe": "filler-drop",
+      "name": "leftover-single-word-drop",
+      "when": "2026-12-07T15:45:00Z",
+      "engine": "planOfflineTurn drop-one-token",
+      "openai_usd": 0
     }
   ]
 }

@@ -665,3 +665,5 @@ Parked probe 3 stand-in. Spend **$0**. Product `runOfflineTurn` on a fake drawin
 | compactHistory | turn 16 | **did not fire** (58 msgs) |
 
 Leftover POST prefix overlap 97–99%. Leftover-only would compact at turn 15. qwen2.5:1.5b on leftovers 2–3 set the **wrong item**. Ablation: strip fillers / say `note` → **10/10** leftover/ask become grammar. Grammar skip is the Talk bill, not prefix cache. Comment on [#2243](https://github.com/IsaiahCalvo/Survey/issues/2243). Cloud 20-turn still parked. `watch4-talk-local.md` / `watch4-leftover-ablation.md`.
+
+Typical mix (400 Talk turns): leftover 8/20 → Talk **$0.44**/user vs $1.104 all-billed. Survey **$6.44** with Live kept → **23** users on $150 (today 22). Drop Live: leftover Talk alone **340** users. Single-word drop never recovers leftover (needs an explicit Y/N or the word `note`). `watch4-talk-mix.md` / `watch4-filler-drop.md`.
