@@ -154,6 +154,10 @@ export function penWidthFactors(points, type, width = 2) {
       while (b < n - 1 && Math.hypot(points[b].x - pt.x, points[b].y - pt.y) < w) b += 1;
       const dx = points[b].x - points[a].x;
       const dy = points[b].y - points[a].y;
+      if (pt.k === 'pen' && Number.isFinite(pt.tiltX) && Number.isFinite(pt.tiltY)
+        && Math.hypot(pt.tiltX, pt.tiltY) >= 5) {
+        return calligraphyFactor((Math.atan2(pt.tiltY, pt.tiltX) * 180) / Math.PI);
+      }
       if (dx === 0 && dy === 0) return null;
       return calligraphyFactor((Math.atan2(dy, dx) * 180) / Math.PI);
     });
@@ -163,9 +167,15 @@ export function penWidthFactors(points, type, width = 2) {
     return smoothAlong(points, filled, w * 0.75);
   }
   // Pro.
-  const pens = points.filter((pt) => pt.k === 'pen' && Number(pt.p) > 0).length;
-  if (pens > n / 2) {
-    return smoothAlong(points, points.map((pt) => proPressureFactor(pt.p)), w * 0.5);
+  const pressures = points.filter((pt) => pt.k === 'pen' && pt.p > 0 && pt.p !== 0.5);
+  if (pressures.length) {
+    let last = pressures[0].p;
+    return smoothAlong(points, points.map((pt) => {
+      if (pt.k === 'pen' && pt.p > 0 && pt.p !== 0.5) last = pt.p;
+      // A tilted nib lays down a slightly wider stroke.
+      const tilt = Math.min(60, Math.hypot(pt.tiltX || 0, pt.tiltY || 0));
+      return proPressureFactor(last) * (1 + tilt / 400);
+    }), w * 0.5);
   }
   const timed = points.every((pt) => Number.isFinite(pt.t));
   const raw = points.map((pt, i) => {

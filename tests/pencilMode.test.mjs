@@ -15,7 +15,7 @@ const dom = new JSDOM(`<!doctype html><body>
     <div data-pdfjs-content="true" id="content">
       <div class="survey-pdfjs-page-div" id="v_pageDiv_0" data-page-number="1">
         <canvas id="page-canvas"></canvas>
-        <svg id="layer"><g data-annotation-index="3"><rect id="anno" width="10" height="10"></rect></g></svg>
+        <svg id="layer" data-svg-annotation-layer="1" data-pan-interactive="true"><g data-annotation-index="3"><rect id="anno" width="10" height="10"></rect></g></svg>
         <div data-mini-toolbar><button id="mini">Delete</button></div>
         <section class="annotationLayer"><section data-annotation-id="w1" class="textWidgetAnnotation"><input id="field" /></section></section>
       </div>
@@ -63,11 +63,11 @@ function toolSpy() {
   return { seen, stop: () => types.forEach((type) => $('layer').removeEventListener(type, onTool)) };
 }
 
-test('P0: the setting is offered only after a pen was used; Pencil-only never sticks without it', () => {
+test('P0: a manual mode choice persists before a pen is used', () => {
   storage.clear();
   assert.deepEqual(loadPencilModeState(fakeStorage), { drawMode: 'touch', penSeen: false, autoSwitchDone: false });
   storage.set(DRAW_MODE_STORAGE_KEY, 'pen');
-  assert.equal(loadPencilModeState(fakeStorage).drawMode, 'touch', 'no pen seen: mode stays touch');
+  assert.equal(loadPencilModeState(fakeStorage).drawMode, 'pen');
   storage.set(PEN_SEEN_STORAGE_KEY, 'true');
   assert.deepEqual(loadPencilModeState(fakeStorage), { drawMode: 'pen', penSeen: true, autoSwitchDone: false });
   storage.set(DRAW_MODE_STORAGE_KEY, 'garbage');
@@ -236,16 +236,16 @@ test('P3 in Pencil-or-Touch mode: while the pen writes, a finger never reaches t
   pointer('pointerup', $('anno'), { pointerId: 22 });
   pointer('pointerup', $('anno'), { pointerType: 'pen', pointerId: 21 });
   assert.deepEqual(spy.seen, ['pointerdown:pen', 'pointerup:pen']);
-  // Pen lifted: the finger runs the tool again.
+  // A finger immediately after pen lift stays out of the tools.
   pointer('pointerdown', $('anno'), { pointerId: 23 });
   pointer('pointerup', $('anno'), { pointerId: 23 });
-  assert.deepEqual(spy.seen.slice(2), ['pointerdown:touch', 'pointerup:touch']);
+  assert.deepEqual(spy.seen.slice(2), []);
   spy.stop();
 });
 
 test('the viewer wires the rules in (source contract)', async () => {
   const viewerSrc = await readFile(new URL('../src/components/PdfjsViewerContainer.jsx', import.meta.url), 'utf8');
-  assert.match(viewerSrc, /if \(isPencilOnly\(\) \|\| isPenDown\(\) \|\| hasStylusTouch\(event\.touches\)\) \{/,
+  assert.match(viewerSrc, /if \(isPencilOnly\(\) \|\| isPenDown\(\) \|\| hasStylusTouch\(touches\)\) \{/,
     'a pen on the glass routes touchstart in Pencil-or-Touch mode too (no pinch/pan from a resting finger)');
   const src = await readFile(new URL('../src/components/PdfjsViewerContainer.jsx', import.meta.url), 'utf8');
   assert.match(src, /resolveViewerPressRoute\(\{/, 'desktop onPointerDown routes through the shared rule');

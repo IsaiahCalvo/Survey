@@ -153,6 +153,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'pinned-tools': Object.freeze({
     label: 'Pinned tools dock (favourite tools with their own colour and width)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'counter-list': Object.freeze({
     label: 'Counts list: rename, recolour and reorder counts in one place',
@@ -310,11 +311,6 @@ export const FEATURE_FLAGS = Object.freeze({
   // Drawboard phone apps (2026-11-10): night / glare reading.
   'dark-pages': Object.freeze({
     label: 'Dark pages: show PDF pages light-on-dark (marks keep their colours)',
-    stage: 'rollout',
-  }),
-  // Drawboard (2026-11-10): rest the pen at the end of a stroke to straighten it.
-  'smart-ink': Object.freeze({
-    label: 'Smart ink: hold the pen still at the end of a stroke to snap it to a line, rectangle or ellipse',
     stage: 'rollout',
   }),
   // Drawboard (2026-11-10): every mark in one list, with search, filters,

@@ -43,7 +43,6 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import pdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { extractPdfOutlineBookmarks } from '../utils/bookmarkOutline';
 import { resolvePinchCommitCursor, resolvePinchEndTransition } from '../utils/mobilePinchGesture';
-import { isPalmContact, withoutPalmTouches } from '../utils/touchContact';
 import { isSpaceTap, isSpaceTapBlockedTarget } from '../utils/spaceTapToggle';
 import { createFocusModalityTracker, spaceBelongsToFocusedControl } from '../utils/spaceKeyControls';
 import { createPanMomentumRunner, createPanVelocityTracker, isGlideSlowEnoughToSharpen, PAN_MOMENTUM_DEFAULTS, panEventTime } from '../utils/panMomentum';
@@ -98,7 +97,7 @@ import { FLY_SCROLL_MS, flyDurationMs, flyPanAt, isPointInBand } from '../utils/
 import { isLiveFormWidgetTarget } from '../utils/formWidgetPointerTargets.js';
 import { isSelectionGrabPress } from '../hooks/useSelectionGrabHandoff.js';
 import {
-  DRAW_MODES, hasStylusTouch, isPenDown, isPencilOnly, resolveTouchStartRoute, resolveViewerPressRoute, subscribeGatedPointers,
+  DRAW_MODES, hasStylusTouch, isPenDown, isPencilOnly, isStylusPalm, resolveTouchStartRoute, resolveViewerPressRoute, subscribeGatedPointers,
 } from '../utils/pencilMode.js';
 import {
   PAN_TEXT_CLICK_SLOP_PX, PAN_TEXT_HOVER_MS, PAN_TEXT_LEAVE_GRACE_MS, hasLivePdfTextSelection, isPanTextTarget,
@@ -5193,7 +5192,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // seam: stamp it on anything that must eat the gesture instead of
       // panning. Never on an annotation carrier — Drawboard pans from an
       // unselected annotation, so that drag has to reach the scroller.
-      if (nativeTarget?.closest?.('[data-pan-interactive="true"]')) return true;
+      const interactive = nativeTarget?.closest?.('[data-pan-interactive="true"]');
+      if (interactive && !(fingerActsAsPan(event) && interactive.hasAttribute('data-svg-annotation-layer'))) return true;
       // Pencil-only mode: a finger is the Pan tool, so the Text Select layer
       // is not its native target (an Apple Pencil still selects text).
       if (fingerActsAsPan(event)) return false;
@@ -5235,22 +5235,24 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       startPanInertia(release.vx, release.vy, { elastic: release.elastic, touch: true });
     };
 
-    // Drawboard audit C1 (palm rejection): a contact wider than 120 px is a
-    // resting hand, not a finger (utils/touchContact.js). A touch event that
-    // only reports palms changes nothing - no stroke, no pan, no pinch, and a
-    // stroke or pinch already under way carries on. Every finger count below
-    // leaves palms out, so a palm beside a pen or a finger is not a 2nd finger.
+    // Keep rejected contacts out of pan and pinch until they leave the glass.
+    const rejectedTouches = new Set();
+    const acceptedTouches = (list) => Array.from(list || []).filter((touch) => !rejectedTouches.has(touch.identifier));
     const isPalmOnlyChange = (event) => {
       const changed = event.changedTouches;
-      return Boolean(changed && changed.length > 0 && withoutPalmTouches(changed).length === 0);
+      return Boolean(changed?.length && acceptedTouches(changed).length === 0);
     };
 
     const onTouchStart = (event) => {
+      for (const touch of Array.from(event.changedTouches || [])) {
+        if (isStylusPalm(touch)) rejectedTouches.add(touch.identifier);
+        else rejectedTouches.delete(touch.identifier);
+      }
       if (isPalmOnlyChange(event)) {
         event.preventDefault();
         return;
       }
-      const touches = withoutPalmTouches(event.touches);
+      const touches = acceptedTouches(event.touches);
       widgetTapCandidate = null;
       widgetTapPromotedToPan = false;
       // Owner 2026-10-07 ("it's panning and dragging it at the same time"): a
@@ -5278,10 +5280,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         }
         return;
       }
-      if (isPencilOnly() || isPenDown() || hasStylusTouch(event.touches)) {
+      if (isPencilOnly() || isPenDown() || hasStylusTouch(touches)) {
         const route = resolveTouchStartRoute({
-          touches: event.touches,
-          changedTouches: event.changedTouches,
+          touches,
+          changedTouches: acceptedTouches(event.changedTouches),
           penDown: isPenDown(),
           toolIsPan: interactionModeRef.current === 'Pan',
         });
@@ -5346,7 +5348,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         event.preventDefault();
         return;
       }
-      const touches = withoutPalmTouches(event.touches);
+      const touches = acceptedTouches(event.touches);
       if (widgetTapCandidate) {
         if (touches.length !== 1) { widgetTapCandidate = null; return; }
         const touch = touches[0];
@@ -5486,10 +5488,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     };
 
     const onTouchEnd = (event) => {
-      const touches = withoutPalmTouches(event.touches);
-      // A palm lifting changes nothing - unless it was the last contact of a
-      // gesture (a finger that spread into palm size): that gesture still ends.
-      if (isPalmOnlyChange(event) && (touches.length > 0 || !mobileTouchRef.current)) {
+      const touches = acceptedTouches(event.touches);
+      const palmOnly = isPalmOnlyChange(event);
+      for (const touch of Array.from(event.changedTouches || [])) rejectedTouches.delete(touch.identifier);
+      if (palmOnly) {
         event.preventDefault();
         return;
       }
@@ -5566,6 +5568,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // shade, focus loss), end the gesture like a cancel, so a pull past an
     // edge or a pinch past a limit springs home instead of hanging there.
     const abortTouch = () => {
+      rejectedTouches.clear();
       if (!mobileTouchRef.current) return;
       onTouchEnd({ touches: [], target: el, preventDefault() {}, stopPropagation() {} });
     };
@@ -5701,7 +5704,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       if (onHandle(event.target)) { press.cancel(); return; }
       const t = event.touches[0];
       // A resting palm never opens the page menu (Drawboard audit C1).
-      if (isPalmContact(t)) { press.cancel(); return; }
+      if (isStylusPalm(t)) { press.cancel(); return; }
       const input = hasStylusTouch(event.touches) ? 'pen' : 'touch';
       if (!longPressMayArm(input, drawMode())) { press.cancel(); return; }
       press.start(t.clientX, t.clientY, input);

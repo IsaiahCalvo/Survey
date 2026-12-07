@@ -139,7 +139,7 @@ import {
   buildPolyShapeCommitJSON,
   composeAnnotationColor,
 } from '../utils/annotationCreationCommit.js';
-import { SMART_INK_HOLD_MS, SMART_INK_STILL_PX, fitStroke, fittedPreviewPoints } from '../utils/smartInk.js';
+import { SMART_INK_HOLD_MS, SMART_INK_STILL_PX, fitStroke, fittedPreviewPoints, isHoldToShapeEnabled } from '../utils/holdToShape.js';
 import { highlighterInkOpacity } from '../utils/suiteOpacity.js';
 import { getRulerPlace, projectOntoEdge, rulerEdgeNear } from '../utils/ruler.js';
 import {
@@ -272,7 +272,8 @@ import {
   SurveyMarkerShapePaint,
   surveyMarkerShapeHitProps,
 } from '../survey/markerShapeSvg.jsx';
-import { isPalmContact } from '../utils/touchContact.js';
+import { isStylusPalm } from '../utils/pencilMode.js';
+import { pointerSamples, penSampleFields } from '../utils/stylusPalmRejection.js';
 import { hasPassedShapeDragThreshold } from '../utils/dragThreshold.js';
 import { hasPressTravelled, pressStartFacts } from '../utils/moveCommit.js';
 import SnapGuidesLayer from './SnapGuidesLayer.jsx';
@@ -1706,8 +1707,6 @@ const SVGAnnotationLayerBody = memo(({
   // Smart ink (Nightly, flag 'smart-ink'; src/utils/smartInk.js): a pen or
   // highlighter stroke that rests for SMART_INK_HOLD_MS snaps to the shape it
   // looks like. fit: the snapped shape (cleared when the pen moves on).
-  const smartInkOnRef = useRef(null);
-  if (smartInkOnRef.current === null) smartInkOnRef.current = isFeatureOn('smart-ink');
   const smartInkRef = useRef({ fit: null, timer: 0, anchor: null });
   // The Arrow tool's head and width, read by the drag preview (its effect does
   // not re-run on a toolbar change) to keep the head on the page.
@@ -1733,12 +1732,11 @@ const SVGAnnotationLayerBody = memo(({
 
   // Coalesced page-space sampling with the fabric canvas's exact 0.2-page-px
   // dedupe (FabricDrawingCanvas.appendPointerSamples parity).
-  const variablePenRef = useRef(false);
+  const variablePenRef = useRef(null);
   const rulerEdgeRef = useRef(null);
   const appendCoalescedPagePoints = useCallback((nativeEvent) => {
     if (!svgRef.current) return;
-    const coalesced = nativeEvent.getCoalescedEvents?.() || [];
-    const events = coalesced.length ? coalesced : [nativeEvent];
+    const events = pointerSamples(nativeEvent);
     // Nightly 'ruler-tool' (utils/ruler.js): a pen or highlighter line that
     // starts just outside the ruler's edge runs along that edge.
     if (freehandPointsRef.current.length === 0) {
@@ -1758,7 +1756,7 @@ const SVGAnnotationLayerBody = memo(({
         // Pen types (Nightly): Pro reads speed or pressure, so keep the time,
         // pressure and pointer kind with each point (never saved).
         freehandPointsRef.current.push(variablePenRef.current
-          ? { ...point, t: sample.timeStamp, p: sample.pressure, k: sample.pointerType }
+          ? { ...point, ...penSampleFields(sample, nativeEvent.pointerType) }
           : point);
       }
     }
@@ -3003,7 +3001,7 @@ const SVGAnnotationLayerBody = memo(({
     const id = state.liveId || ((typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
       ? crypto.randomUUID()
       : `anno-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
-    const dispatchCommit = (rawJson) => {
+    const dispatchCommit = (rawJson, committedTool = tool) => {
       const json = stampAnnotationCreationIdentity(rawJson, { authorId: viewerId });
       updateAnnotationGesture(state.gestureId, { annotationId: id });
       const current = annotationsRef.current;
@@ -3014,7 +3012,7 @@ const SVGAnnotationLayerBody = memo(({
       // index. Free-form ink is excluded on purpose (see autoSelectAfterCommit).
       // The selection is set in the same React batch as the save, so the layer
       // paints the committed shape and its handles in one frame.
-      if (shouldAutoSelectAfterCommit(tool)) {
+      if (shouldAutoSelectAfterCommit(committedTool)) {
         justDrawnRef.current = { id: getAnnotationRenderIdentity(json).annotationId, tool: activeTool };
         selectAnnotation((current?.objects?.length || 0));
       }
@@ -3024,7 +3022,7 @@ const SVGAnnotationLayerBody = memo(({
       // old preview-canvas handoff needed flushSync tricks to hide.
       onSaveAnnotations(
         { ...(current || {}), objects: [...(current?.objects || []), json] },
-        { source: 'path:created', tool },
+        { source: 'path:created', tool: committedTool },
       );
       recordAnnotationCommit({
         surface: 'SVGAnnotationLayer',
@@ -3066,25 +3064,31 @@ const SVGAnnotationLayerBody = memo(({
       }
       const snapped = smartInkRef.current.fit;
       resetSmartInk();
-      if (snapped && (tool === 'pen' || tool === 'highlighter')) {
-        // One real Line / Rectangle / Ellipse in the pen's colour and width
-        // (the highlighter keeps its ink, drawn straight). One Undo step.
+      if (snapped && isHoldToShapeEnabled() && (tool === 'pen' || tool === 'highlighter')) {
+        const highlighter = tool === 'highlighter';
         const width = Number(strokeWidth) || 3;
         const common = {
-          id, start: snapped.start, end: snapped.end, strokeColor, strokeOpacity, strokeWidth: width,
+          id, start: snapped.start, end: snapped.end,
+          strokeColor: highlighter ? highlightColor : strokeColor,
+          strokeOpacity: highlighter ? 100 : strokeOpacity,
+          strokeWidth: highlighter ? Math.max(width, 8) : width,
+          fillColor: 'transparent', fillOpacity: 0,
           lineBorderStyle: 'solid', cloudIntensity, selectedModuleId, stampRegionId, activeRegionId,
         };
-        const shapeJson = tool === 'highlighter'
-          ? buildFreehandCommitJSON({
-            tool, id, authorId: viewerId, points: fittedPreviewPoints(snapped), strokeColor, highlightColor,
-            strokeWidth: width, selectedModuleId, stampRegionId, activeRegionId,
-          })
-          : snapped.kind === 'line'
-            ? buildLineCommitJSON({ ...common, tool: 'line', arrowheadStyle: 'none', arrowStartStyle: null })
-            : buildBoundaryShapeCommitJSON({ ...common, tool: snapped.kind, fillColor: 'transparent', fillOpacity: 0 });
+        let shapeJson;
+        if (snapped.kind === 'triangle') {
+          shapeJson = buildPolyShapeCommitJSON({ ...common, tool: 'polygon', points: snapped.vertices });
+        } else if (snapped.kind === 'line' || snapped.kind === 'arrow') {
+          shapeJson = buildLineCommitJSON({
+            ...common, tool: snapped.kind, ...lineEndingCreateOptions(snapped.kind),
+          });
+        } else {
+          shapeJson = buildBoundaryShapeCommitJSON({ ...common, tool: snapped.kind });
+        }
         if (shapeJson) {
+          if (highlighter) shapeJson.globalCompositeOperation = 'multiply';
           endLiveStroke(true, points);
-          dispatchCommit(shapeJson);
+          dispatchCommit(shapeJson, snapped.kind === 'triangle' ? 'polygon' : snapped.kind);
           return;
         }
       }
@@ -3100,7 +3104,7 @@ const SVGAnnotationLayerBody = memo(({
         selectedModuleId,
         stampRegionId,
         activeRegionId,
-        penType: activePenType(),
+        penType: variablePenRef.current || (tool === 'pen' ? activePenType() : 'basic'),
       });
       endLiveStroke(Boolean(json), points);
       if (json) dispatchCommit(json);
@@ -3621,21 +3625,22 @@ const SVGAnnotationLayerBody = memo(({
         appendCoalescedPagePoints(e);
         liveStrokeRef.current?.push(freehandPointsRef.current);
         const inkTool = shapeCreationRef.current?.tool;
-        if (smartInkOnRef.current && (inkTool === 'pen' || inkTool === 'highlighter')) {
+        if (isHoldToShapeEnabled() && !rulerEdgeRef.current && (inkTool === 'pen' || inkTool === 'highlighter')) {
           // Smart ink: each real move (past SMART_INK_STILL_PX) un-snaps and
           // restarts the rest timer; a rest that lasts snaps the stroke.
           const ink = smartInkRef.current;
-          if (!ink.anchor || Math.hypot(e.clientX - ink.anchor.x, e.clientY - ink.anchor.y) > SMART_INK_STILL_PX) {
+          if (!ink.anchor || Math.hypot(e.clientX - ink.anchor.x, e.clientY - ink.anchor.y) >= SMART_INK_STILL_PX) {
             if (ink.timer) clearTimeout(ink.timer);
             ink.anchor = { x: e.clientX, y: e.clientY };
             ink.fit = null;
             ink.timer = setTimeout(() => {
               ink.timer = 0;
-              if (!shapeCreationRef.current || shapeCreationRef.current.tool !== inkTool) return;
-              const fit = fitStroke(freehandPointsRef.current, { lineOnly: inkTool === 'highlighter' });
+              if (smartInkRef.current !== ink || shapeCreationRef.current?.gestureId !== draft?.gestureId
+                || !isHoldToShapeEnabled()) return;
+              const fit = fitStroke(freehandPointsRef.current);
               if (!fit) return;
               ink.fit = fit;
-              setShapeCreation((prev) => (prev ? { ...prev, tick: (prev.tick || 0) + 1, smartInk: fit.kind } : prev));
+              setShapeCreation((prev) => (prev ? { ...prev, tick: (prev.tick || 0) + 1 } : prev));
             }, SMART_INK_HOLD_MS);
           }
         }
@@ -3738,6 +3743,10 @@ const SVGAnnotationLayerBody = memo(({
       }
       if (!isGesturePointer(e)) return;
       if (isFreehand) {
+        const anchor = smartInkRef.current.anchor;
+        if (anchor && Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y) >= SMART_INK_STILL_PX) {
+          smartInkRef.current.fit = null;
+        }
         appendCoalescedPagePoints(e);
         commitShapeCreationRef.current(null);
         return;
@@ -3750,7 +3759,7 @@ const SVGAnnotationLayerBody = memo(({
       const placing = clickPlace();
       if (!placing || placing.endPointerId != null) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (isPalmContact(e)) return; // a resting palm never places the end
+      if (isStylusPalm(e)) return; // a resting palm never places the end
       const svg = svgRef.current;
       if (!svg) return;
       const ownPage = svg.closest?.('[data-page-number]') || svg;
@@ -8524,7 +8533,7 @@ const SVGAnnotationLayerBody = memo(({
       // the capture phase so no mark's own handler sees it either; a stroke
       // already under way ignores it (its listeners follow its own pointerId).
       onPointerDownCapture={(e) => {
-        if (isPalmContact(e)) { e.stopPropagation(); e.preventDefault(); return; }
+        if (isStylusPalm(e)) { e.stopPropagation(); e.preventDefault(); return; }
         // A pen / finger press near a selected poly's side belongs to that
         // side even when the browser hit-tests it onto the mark beneath the
         // side band (Android stylus): see claimPolyEdgePress.
@@ -8727,8 +8736,12 @@ const SVGAnnotationLayerBody = memo(({
                 pageNumber,
               });
               if (isFreehandCreationTool) {
+                resetSmartInk();
                 freehandPointsRef.current = [];
-                variablePenRef.current = tool === 'pen' && activePenType() !== 'basic';
+                const penType = activePenType();
+                variablePenRef.current = tool === 'pen'
+                  ? (penType === 'basic' && e.pointerType === 'pen' ? 'pro' : penType === 'basic' ? null : penType)
+                  : tool === 'highlighter' && e.pointerType === 'pen' ? 'pro' : null;
                 appendCoalescedPagePoints(e.nativeEvent);
                 // w32: other screens see this stroke grow while it is drawn.
                 const liveId = (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function')
@@ -9385,26 +9398,28 @@ const SVGAnnotationLayerBody = memo(({
       )}
       {/* Pen types (Nightly): a Pro or Calligraphy stroke draws its varying
           width as it goes, from the same factors the saved ink uses. */}
-      {shapeCreation && shapeCreation.tool === 'pen' && variablePenRef.current && !smartInkRef.current.fit
+      {shapeCreation && variablePenRef.current && !smartInkRef.current.fit
         && freehandPointsRef.current.length > 0 && (() => {
-        const w = Number(strokeWidth) || 3;
+        const highlighter = shapeCreation.tool === 'highlighter';
+        const width = Number(strokeWidth) || 3;
+        const w = highlighter ? Math.max(width, 8) : width;
         const pts = smoothPenInputPoints(freehandPointsRef.current);
-        const factors = penWidthFactors(pts, activePenType(), w) || pts.map(() => 1);
+        const factors = penWidthFactors(pts, variablePenRef.current, w) || pts.map(() => 1);
         return (
           <path
             className="freehand-creation-preview"
             data-preview-tick={shapeCreation.tick}
-            data-pen-type={activePenType()}
+            data-pen-type={variablePenRef.current}
             d={variableWidthPreviewD(pts, factors.map((f) => Math.max(0.25, (w * f) / 2)))}
-            fill={strokeColor}
-            fillOpacity={Math.max(0, Math.min(1, (strokeOpacity ?? 100) / 100))}
+            fill={highlighter ? highlightColor : strokeColor}
+            fillOpacity={highlighter ? undefined : Math.max(0, Math.min(1, (strokeOpacity ?? 100) / 100))}
             fillRule="nonzero"
-            style={{ pointerEvents: 'none' }}
+            style={{ pointerEvents: 'none', mixBlendMode: highlighter ? 'multiply' : undefined }}
           />
         );
       })()}
       {shapeCreation && FREEHAND_CREATION_TOOLS.includes(shapeCreation.tool)
-        && !(shapeCreation.tool === 'pen' && variablePenRef.current && !smartInkRef.current.fit)
+        && (!variablePenRef.current || smartInkRef.current.fit)
         && freehandPointsRef.current.length > 0 && (
         <polyline
           className="freehand-creation-preview"
