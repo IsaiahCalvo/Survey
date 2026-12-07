@@ -651,3 +651,17 @@ Do not swap Summary to 1–3B. Fallback invents 0 IDs. Walkthu [#795](https://gi
 Cumulative: today 22 users on $150 → pin+batch still 22 → **drop Live 208** → local STT 234 → rules **3018**. Walkthru 45 → local STT **5617** → rules unlimited. Talk cache and notes batching do not move the pocket. No new issue (#2231, #2243, #2195). `watch4-cache-plan.md`.
 
 Probes 3–4 (live Talk 20-turn, cloud Summary on real STT) still parked.
+
+## Watch 4 — local Talk 20-turn (15:42Z)
+
+Parked probe 3 stand-in. Spend **$0**. Product `runOfflineTurn` on a fake drawing (D-117 / Door 4.2 / CAM-2-14 / 310H-R1409 / VAV-12). No OpenAI POST.
+
+| | Watch 3 all-billed | This mixed walk |
+| --- | ---: | ---: |
+| Grammar / ask | 0 | **12/20** |
+| Leftover | 20 | **8/20** |
+| Tokens if leftover posted | 133755 | **52478** (0.392×) |
+| $ if leftover posted | $0.0552 | **$0.022** |
+| compactHistory | turn 16 | **did not fire** (58 msgs) |
+
+Leftover POST prefix overlap 97–99%. Leftover-only would compact at turn 15. qwen2.5:1.5b on leftovers 2–3 set the **wrong item**. Ablation: strip fillers / say `note` → **10/10** leftover/ask become grammar. Grammar skip is the Talk bill, not prefix cache. Comment on [#2243](https://github.com/IsaiahCalvo/Survey/issues/2243). Cloud 20-turn still parked. `watch4-talk-local.md` / `watch4-leftover-ablation.md`.

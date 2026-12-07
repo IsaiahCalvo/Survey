@@ -65,6 +65,20 @@
       "when": "2026-12-07T15:21:00Z",
       "engine": "token arithmetic vs $150/$50",
       "openai_usd": 0
+    },
+    {
+      "probe": "talk-local-20",
+      "name": "talk-session-e2e-local",
+      "when": "2026-12-07T15:42:00Z",
+      "engine": "runOfflineTurn + leftover POST bodies + qwen2.5:1.5b x2",
+      "openai_usd": 0
+    },
+    {
+      "probe": "talk-ablation",
+      "name": "leftover-word-ablation",
+      "when": "2026-12-07T15:43:00Z",
+      "engine": "planOfflineTurn strip fillers",
+      "openai_usd": 0
     }
   ]
 }

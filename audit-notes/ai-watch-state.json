@@ -2,20 +2,19 @@
   "watch": 4,
   "started_at": "2026-12-07T14:29:00Z",
   "stop_at": "2026-12-07T17:29:00Z",
-  "last_check": "2026-12-07T15:26:00Z",
+  "last_check": "2026-12-07T15:43:00Z",
   "survey_main": "ae1e379ef76f5acfb8cf746ef52c351c3ab67024",
   "walkthu_master": "e2712a0f736bc6ff2bd3678ecaf1e6fb377c7857",
   "watch_issues": {
     "survey": [2151, 2184, 2187, 2195, 2205, 2206, 2214, 2215, 2216, 2218, 2220, 2223, 2228, 2231, 2234, 2235, 2238, 2243, 2250],
     "walkthu": [836, 837, 839, 843, 857, 858, 859, 867, 869]
   },
-  "last_probe": "watch4 $0 probes a-d (tags, callsites, local-summary, cache-plan)",
+  "last_probe": "watch4 local Talk 20-turn + leftover ablation",
   "next_probes": [
-    "talk-session-e2e",
     "walkthru-summary-real-stt"
   ],
   "spend_usd": 0,
   "spend_jobs": [],
   "status": "running",
-  "cloud": "no OpenAI/Groq in env; probes 3-4 parked; a-d done locally"
+  "cloud": "no OpenAI/Groq in env; cloud Talk/Summary still parked; local Talk 20-turn done"
 }

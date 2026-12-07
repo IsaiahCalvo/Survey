@@ -1,0 +1,169 @@
+{
+  "when": "2026-12-07T15:43:25.643Z",
+  "spend_usd": 0,
+  "recovered": 10,
+  "of": 10,
+  "rows": [
+    {
+      "id": 2,
+      "original": "Confirm power at door D-117.",
+      "stripped": "D-117 power at the door yes",
+      "before": {
+        "path": "leftover",
+        "tools": []
+      },
+      "after": {
+        "path": "grammar",
+        "tools": [
+          "set_answers"
+        ]
+      },
+      "recovered": true
+    },
+    {
+      "id": 3,
+      "original": "Camera CAM-2-14 is mounted on the mullion.",
+      "stripped": "CAM-2-14 mounted yes",
+      "before": {
+        "path": "leftover",
+        "tools": []
+      },
+      "after": {
+        "path": "grammar",
+        "tools": [
+          "set_answers"
+        ]
+      },
+      "recovered": true
+    },
+    {
+      "id": 5,
+      "original": "The mullion at Door 4.2 is cracked.",
+      "stripped": "Door 4.2 note mullion cracked",
+      "before": {
+        "path": "leftover",
+        "tools": []
+      },
+      "after": {
+        "path": "grammar",
+        "tools": [
+          "add_note"
+        ]
+      },
+      "recovered": true
+    },
+    {
+      "id": 6,
+      "original": "310H-R1409 reader is kind of loose.",
+      "stripped": "310H-R1409 note reader loose",
+      "before": {
+        "path": "leftover",
+        "tools": []
+      },
+      "after": {
+        "path": "grammar",
+        "tools": [
+          "add_note"
+        ]
+      },
+      "recovered": true
+    },
+    {
+      "id": 7,
+      "original": "Need to replace the lock at Door 4.2.",
+      "stripped": "Door 4.2 lock installed no",
+      "before": {
+        "path": "leftover",
+        "tools": []
+      },
+      "after": {
+        "path": "grammar",
+        "tools": [
+          "set_answers"
+        ]
+      },
+      "recovered": true
+    },
+    {
+      "id": 8,
+      "original": "VAV-12 on floor 2 is noisy.",
+      "stripped": "VAV-12 no unusual noise no",
+      "before": {
+        "path": "leftover",
+        "tools": []
+      },
+      "after": {
+        "path": "grammar",
+        "tools": [
+          "set_answers"
+        ]
+      },
+      "recovered": true
+    },
+    {
+      "id": 11,
+      "original": "Pull Cat6A to the IDF on level 2.",
+      "stripped": "D-117 note pull Cat6A to the IDF",
+      "before": {
+        "path": "leftover",
+        "tools": []
+      },
+      "after": {
+        "path": "grammar",
+        "tools": [
+          "add_note"
+        ]
+      },
+      "recovered": true
+    },
+    {
+      "id": 12,
+      "original": "CAM-2-14 on the west mullion is aimed.",
+      "stripped": "CAM-2-14 aimed yes",
+      "before": {
+        "path": "leftover",
+        "tools": []
+      },
+      "after": {
+        "path": "grammar",
+        "tools": [
+          "set_answers"
+        ]
+      },
+      "recovered": true
+    },
+    {
+      "id": 16,
+      "original": "mark D-117 complete",
+      "stripped": "mark D-117 Installed",
+      "before": {
+        "path": "ask",
+        "tools": [],
+        "ask": "Which is \"complete\" for D-117: Installed or Commissioned? Nothing changed."
+      },
+      "after": {
+        "path": "grammar",
+        "tools": [
+          "set_entity"
+        ]
+      },
+      "recovered": true
+    },
+    {
+      "id": 18,
+      "original": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "stripped": "CAM-2-14 note Cat6A run in the IDF",
+      "before": {
+        "path": "leftover",
+        "tools": []
+      },
+      "after": {
+        "path": "grammar",
+        "tools": [
+          "add_note"
+        ]
+      },
+      "recovered": true
+    }
+  ]
+}

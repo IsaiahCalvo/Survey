@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8">
+<title>Watch 4 — local Talk 20-turn</title>
+<style>
+  body { font: 14px/1.45 ui-sans-serif, system-ui; background:#111; color:#eee; padding:22px; max-width:1180px; }
+  table { border-collapse: collapse; width:100%; font-size:12px; margin:0 0 22px; }
+  th,td { border:1px solid #444; padding:6px 8px; vertical-align:top; }
+  th { background:#222; text-align:left; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  h2 { font-size:16px; margin:28px 0 8px; }
+  .ok { color:#7dce7d; } .no { color:#ff6b8a; } .mid { color:#ffd27d; }
+  code { color:#cde; }
+  .sub { color:#aaa; margin:0 0 16px; }
+</style>
+<h1>Watch 4 — local Talk 20-turn</h1>
+<p class="sub">2026-12-07T15:42Z · OpenAI spend <b>$0.00</b> / $15 · product <code>runOfflineTurn</code> + leftover POST bodies · two leftovers sampled on qwen2.5:1.5b</p>
+
+<h2>Vs watch-3 all-billed estimate (#2243)</h2>
+<table>
+<tr><th></th><th>Watch 3 (every turn billed)</th><th>This mixed walk</th></tr>
+<tr><td>Grammar / ask (no POST)</td><td>0</td><td class="ok">12/20</td></tr>
+<tr><td>Model leftover</td><td>20</td><td class="mid">8/20</td></tr>
+<tr><td>Tokens billed if leftover posted</td><td>133755</td><td class="ok">52478 (0.392×)</td></tr>
+<tr><td>OpenAI $ if leftover posted</td><td>$0.0552</td><td class="ok">$0.022</td></tr>
+<tr><td>compactHistory</td><td>turn 16</td><td class="ok">did not fire (58 msgs &lt; 60)</td></tr>
+<tr><td>Leftover POST prefix overlap</td><td>—</td><td>97–99%</td></tr>
+</table>
+<p>Static system+tools ≈ 5520 tok. Leftover-only (4 msgs/turn) would compact at <b>turn 15</b>. Mixed grammar+model never hits <code>maxMessages: 60</code> on a 20-turn walk. Grammar skip is the Talk bill, not prefix cache.</p>
+
+<h2>Turn log</h2>
+<table>
+<tr><th>#</th><th>Path</th><th>Text</th><th>Tools / leftover</th><th>Tok</th></tr>
+<tr><td>1</td><td class="ok">grammar</td><td>D-117 lock installed yes</td><td>set_answers</td><td>0</td></tr>
+<tr><td>2</td><td class="mid">leftover</td><td>Confirm power at door D-117.</td><td>1.5B: set_answers D-117 Y, line null — <span class="no">wrong</span></td><td>6122</td></tr>
+<tr><td>3</td><td class="mid">leftover</td><td>Camera CAM-2-14 is mounted on the mullion.</td><td>1.5B: set_answers <span class="no">D-117</span> N, placeholder line</td><td>6229</td></tr>
+<tr><td>4</td><td class="ok">grammar</td><td>D-118 lock installed yes, card reader installed no</td><td>set_answers</td><td>0</td></tr>
+<tr><td>5</td><td class="mid">leftover</td><td>The mullion at Door 4.2 is cracked.</td><td>would POST gpt-4.1-mini</td><td>6384</td></tr>
+<tr><td>6</td><td class="mid">leftover</td><td>310H-R1409 reader is kind of loose.</td><td>would POST gpt-4.1-mini</td><td>6477</td></tr>
+<tr><td>7</td><td class="mid">leftover</td><td>Need to replace the lock at Door 4.2.</td><td>would POST gpt-4.1-mini</td><td>6571</td></tr>
+<tr><td>8</td><td class="mid">grammar-ask</td><td>VAV-12 on floor 2 is noisy.</td><td>ask: noisy → Installed or Commissioned?</td><td>0</td></tr>
+<tr><td>9</td><td class="ok">grammar</td><td>D-119 all yes</td><td>set_answers</td><td>0</td></tr>
+<tr><td>10</td><td class="ok">grammar</td><td>D-120 lock installed no</td><td>set_answers</td><td>0</td></tr>
+<tr><td>11</td><td class="mid">leftover</td><td>Pull Cat6A to the IDF on level 2.</td><td>would POST gpt-4.1-mini</td><td>6756</td></tr>
+<tr><td>12</td><td class="mid">leftover</td><td>CAM-2-14 on the west mullion is aimed.</td><td>would POST gpt-4.1-mini</td><td>6851</td></tr>
+<tr><td>13</td><td class="ok">grammar</td><td>D-121</td><td>show_item</td><td>0</td></tr>
+<tr><td>14</td><td class="ok">grammar</td><td>undo</td><td>undo_last_turn</td><td>0</td></tr>
+<tr><td>15</td><td class="ok">grammar</td><td>D-122 lock installed yes</td><td>set_answers</td><td>0</td></tr>
+<tr><td>16</td><td class="mid">grammar-ask</td><td>mark D-117 complete</td><td>ask: complete is not an entity here</td><td>0</td></tr>
+<tr><td>17</td><td class="ok">grammar</td><td>D-123 cables pulled yes</td><td>set_answers</td><td>0</td></tr>
+<tr><td>18</td><td class="mid">leftover</td><td>The Cat6A run in the IDF is labeled CAM-2-14.</td><td>would POST gpt-4.1-mini</td><td>7088</td></tr>
+<tr><td>19</td><td class="ok">grammar</td><td>Door 4.2 lock installed yes</td><td>set_answers</td><td>0</td></tr>
+<tr><td>20</td><td class="ok">grammar</td><td>D-124 all N/A</td><td>set_answers</td><td>0</td></tr>
+</table>
+<h2>Leftover ablation — strip extra words</h2>
+<p>Product <code>planOfflineTurn</code> on the 10 leftover/ask lines, then again after stripping fillers / saying <code>note</code>. Spend $0.</p>
+<table>
+<tr><th>#</th><th>Original</th><th>Stripped</th><th>Recovered</th></tr>
+<tr><td>2</td><td>leftover</td><td>D-117 power at the door yes → grammar</td><td class="ok">yes</td></tr>
+<tr><td>3</td><td>leftover</td><td>CAM-2-14 mounted yes → grammar</td><td class="ok">yes</td></tr>
+<tr><td>5</td><td>leftover</td><td>Door 4.2 note mullion cracked → grammar</td><td class="ok">yes</td></tr>
+<tr><td>6</td><td>leftover</td><td>310H-R1409 note reader loose → grammar</td><td class="ok">yes</td></tr>
+<tr><td>7</td><td>leftover</td><td>Door 4.2 lock installed no → grammar</td><td class="ok">yes</td></tr>
+<tr><td>8</td><td>leftover*</td><td>VAV-12 no unusual noise no → grammar</td><td class="ok">yes</td></tr>
+<tr><td>11</td><td>leftover</td><td>D-117 note pull Cat6A to the IDF → grammar</td><td class="ok">yes</td></tr>
+<tr><td>12</td><td>leftover</td><td>CAM-2-14 aimed yes → grammar</td><td class="ok">yes</td></tr>
+<tr><td>16</td><td>ask</td><td>mark D-117 Installed → grammar</td><td class="ok">yes</td></tr>
+<tr><td>18</td><td>leftover</td><td>CAM-2-14 note Cat6A run in the IDF → grammar</td><td class="ok">yes</td></tr>
+</table>
+<p><b>10/10</b> recovered. Extra fillers (<code>confirm</code>, <code>mullion</code>, <code>kind of</code>, <code>west</code>) and notes without the word <code>note</code> are the Talk bill. Do not swap leftover Talk to 1.5B. Cloud 20-turn still parked. Comment on <a href="https://github.com/IsaiahCalvo/Survey/issues/2243">#2243</a>.</p>
+<p class="sub">*Turn 8 is grammar-ask in <code>runOfflineTurn</code> (described / entity), leftover in <code>planOfflineTurn</code> alone.</p>
