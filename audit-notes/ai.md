@@ -463,3 +463,11 @@ The hole is STT, not replies: every `transcribe` POST sends `lang: en`, so Whisp
 **Leftover (still true, not refiled):** #2147 desktop STT, #2149 live claim check, #2150 T/schema, #2151 30 s timeout, #2157 grammar 24/48, Walkthu #793 even cues, #796 like/kind of, #797 Ollama timeout, #843 $50 vs 1000 jobs.
 
 **Total AI spend this watch: $0.00.**
+
+## Watch 3 start (2026-12-07T11:39Z)
+
+Until **14:39 UTC**. Same rules. Spend log `ai-spend-watch3.json` starts at **$0**. Recheck open AI issues only if a SHA moves.
+
+### Probe 1 — deterministic replacement map
+
+Every cloud call site classified. **Live is the only Survey call that needs a frontier model** (and only if duplex stays). Talk 40/48, Look tags, Walkthru notes, and STT can be rules or local Whisper. Busy OpenAI user / month ~**$7.90 → ~$0.40**. Heavy bill is Live **$150** (#2195) + Walkthru STT **~$68** (#843). Groq Talk/Look/STT save **$0** (#2210). See `audit-notes/contracts/replacement-map.md`. Commented on #2157 #2195.

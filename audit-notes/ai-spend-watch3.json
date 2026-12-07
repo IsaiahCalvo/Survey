@@ -1,0 +1,8 @@
+{
+  "watch": 3,
+  "started_at": "2026-12-07T11:39:00Z",
+  "budget_usd": { "survey": 150, "walkthru": 50 },
+  "jobs": [],
+  "total_usd": 0,
+  "note": "No live OpenAI/Groq/Gemini/Deepgram/AssemblyAI keys. Probe 1 is a call-site map only. Local stack down. Pockets unused."
+}

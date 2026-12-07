@@ -12,5 +12,6 @@ Notes only. Not product code. Every cloud AI call site in Survey and Walkthru, w
 | `walkthru-stt.json` | Walkthru | OpenAI / Deepgram / AssemblyAI / whisper.cpp | OpenAI prompt only | Hints on every engine |
 | `walkthru-notes.json` | Walkthru | OpenAI `json_schema` / Gemini JSON mime | `sections[].kind` free string | Enum kinds |
 | `manufacturer-hints.json` | both | STT prompt / keywords | missing on Survey; Walkthru only if a node title | Shared 60-cap list for #2205 |
+| `replacement-map.md` | both | every cloud call | mixed Groq/OpenAI | rules vs 1–3B vs frontier + $/user/mo |
 
 Linked from the matching `[Audit-AI]` issues after this watch's notes land on `audit/ai`.
