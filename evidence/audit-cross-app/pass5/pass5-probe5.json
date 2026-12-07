@@ -1,0 +1,68 @@
+{
+  "startedAt": "2026-12-07T12:20:28.881Z",
+  "steps": [
+    {
+      "step": "before",
+      "at": "2026-12-07T12:20:55.363Z",
+      "survey": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Wal"
+    },
+    {
+      "step": "offline",
+      "at": "2026-12-07T12:20:55.367Z"
+    },
+    {
+      "step": "offline-save",
+      "at": "2026-12-07T12:21:05.939Z",
+      "ms": 6567,
+      "hasNew": true,
+      "hasOld": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Offline · Pro Projects 3 projects Ctrl K New project P5Off O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY Failed to rename project: TypeError: Failed to fetch"
+    },
+    {
+      "step": "reconnect",
+      "at": "2026-12-07T12:21:10.125Z",
+      "ms": 4010,
+      "hasNew": false,
+      "hasOld": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY Failed to rename project: TypeError: Failed to fetch"
+    },
+    {
+      "step": "plot-live",
+      "at": "2026-12-07T12:21:10.132Z",
+      "hasNew": false,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "walk-live",
+      "at": "2026-12-07T12:21:10.138Z",
+      "hasNew": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "plot-reload",
+      "at": "2026-12-07T12:21:14.013Z",
+      "ms": 3619,
+      "hasNew": false,
+      "hasOld": true,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet."
+    },
+    {
+      "step": "walk-reload",
+      "at": "2026-12-07T12:21:16.547Z",
+      "ms": 1803,
+      "hasNew": false,
+      "hasOld": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects P12 Survey 292665 Probe5 Delete Me E2E Sample Project"
+    },
+    {
+      "step": "no-restore-needed",
+      "at": "2026-12-07T12:21:16.686Z",
+      "hasOld": true
+    },
+    {
+      "step": "final",
+      "at": "2026-12-07T12:21:17.833Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Tod"
+    }
+  ]
+}
