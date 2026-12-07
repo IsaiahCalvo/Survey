@@ -3,11 +3,52 @@ export const LEGACY_AUTH_KEY = 'sb-cvamwtpsuvxvjdnotbeg-auth-token';
 
 const CHUNK_SIZE = 3000;
 const MAX_CHUNKS = 16;
+const ACCOUNT_CHANGE_CONFIRM_MS = 120;
 const COOKIE_ATTRIBUTES = 'Domain=.kalvoe.com; Path=/; SameSite=Lax; Secure';
+
+export function isKalvoeCookieHost(hostname) {
+  return hostname === 'kalvoe.com' || hostname?.endsWith('.kalvoe.com') === true;
+}
+
+export function watchKalvoeAccount(browser, getCurrentUserId, onAccountChange) {
+  if (!isKalvoeCookieHost(browser.location.hostname)) return undefined;
+  const { readSession } = createKalvoeSharedAuthStorage(browser);
+  let changing = false;
+  let confirmationTimer;
+  const accountDiffers = () => {
+    let storedUserId = null;
+    try {
+      const stored = JSON.parse(readSession());
+      if (stored?.access_token && stored?.refresh_token) storedUserId = stored.user?.id || null;
+    } catch { /* An unreadable cookie cannot represent the current session. */ }
+    return storedUserId !== getCurrentUserId();
+  };
+  const check = () => {
+    if (changing || confirmationTimer !== undefined || browser.document.visibilityState === 'hidden') return;
+    if (!accountDiffers()) return;
+
+    // Another tab may be between writes to the shared session cookie chunks.
+    confirmationTimer = browser.setTimeout(() => {
+      confirmationTimer = undefined;
+      if (browser.document.visibilityState === 'hidden' || !accountDiffers()) return;
+      changing = true;
+      onAccountChange();
+    }, ACCOUNT_CHANGE_CONFIRM_MS);
+  };
+  browser.addEventListener('focus', check);
+  browser.document.addEventListener('visibilitychange', check);
+  const timer = browser.setInterval(check, 1000);
+  return () => {
+    browser.removeEventListener('focus', check);
+    browser.document.removeEventListener('visibilitychange', check);
+    browser.clearInterval(timer);
+    if (confirmationTimer !== undefined) browser.clearTimeout(confirmationTimer);
+  };
+}
 
 export function createKalvoeSharedAuthStorage(browser = globalThis.window) {
   const hostname = browser?.location?.hostname || '';
-  const useCookies = hostname === 'kalvoe.com' || hostname.endsWith('.kalvoe.com');
+  const useCookies = isKalvoeCookieHost(hostname);
   const readLocal = (key) => {
     try { return browser?.localStorage.getItem(key) ?? null; } catch { return null; }
   };
@@ -35,6 +76,7 @@ export function createKalvoeSharedAuthStorage(browser = globalThis.window) {
   };
 
   const storage = {
+    readSession,
     getItem(key) {
       if (key !== KALVOE_AUTH_KEY) return readLocal(key);
       const session = readSession();

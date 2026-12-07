@@ -422,6 +422,7 @@ export function createSurveyAgentToolbox({
   // What the person said this turn (runSurveyAgentTurn, live talk), for the
   // add rule in create_item. null: not known, so the rule stays out.
   let turnText = null;
+  let markupOpenedThisTurn = false;
   const extras = new Map((extraTools || []).map((t) => [String(t.name).replace(/^survey_/, ''), t]));
 
   // Where new items go: a category from the template, and maybe an entity.
@@ -1494,6 +1495,7 @@ export function createSurveyAgentToolbox({
     },
     // The server sends the markup tools on the model's next step.
     open_markup_tools() {
+      markupOpenedThisTurn = true;
       return { content: 'The annotation tools are ready.' };
     },
 
@@ -1510,16 +1512,24 @@ export function createSurveyAgentToolbox({
   return {
     /** What the person said this turn; create_item's add rule reads it. */
     setTurnText(text) {
+      markupOpenedThisTurn = false;
       turnText = typeof text === 'string' ? text : null;
     },
     /** Live talk: the person is speaking and their words aren't in yet. */
     setTurnPending() {
+      markupOpenedThisTurn = false;
       turnText = TURN_PENDING;
     },
     async run(name, input) {
       const extra = extras.get(name);
       if (extra) {
         try {
+          if (name === 'delete_annotation') {
+            if (!markupOpenedThisTurn) throw new ToolError('Open the markup tools before requesting deletion.');
+            if (documentId !== undefined && (getBridge()?.documentId || null) !== (documentId || null)) {
+              throw new ToolError('The open document changed. Nothing was deleted.');
+            }
+          }
           if (extra.access?.minRole === 'editor' && getBridge()?.canEdit === false) {
             throw new ToolError('This person can only view this document, so nothing can be changed.');
           }

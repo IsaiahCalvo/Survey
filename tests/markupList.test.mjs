@@ -242,3 +242,18 @@ test('Muse batch F: a tape strip lists as Tape, not Pen', async () => {
   const src = (await import('node:fs')).readFileSync(new URL('../src/utils/markupList.js', import.meta.url), 'utf8');
   assert.match(src, /if \(data\.tape === true\) return 'tape';/);
 });
+
+test('Plot navigation links are omitted without dropping a genuine imported highlight', () => {
+  const objects = [
+    ...Array.from({ length: 4 }, (_, index) => ({
+      id: `plot-link-${index}`, pdfAnnotationType: 'Link', type: 'text-markup',
+      data: { type: 'text-markup', markupType: 'link', linkPageNumber: 2 },
+    })),
+    { id: 'ink', type: 'path' },
+    { id: 'survey-link', type: 'text-markup', data: { type: 'text-markup', markupType: 'link' } },
+    { id: 'actual-highlight', pdfAnnotationType: 'Highlight', type: 'text-markup', data: { type: 'text-markup', markupType: 'highlight' } },
+  ];
+  assert.deepEqual(buildMarkupRows({ 1: { objects } }).map(({ id, kind }) => [id, kind]), [
+    ['ink', 'pen'], ['survey-link', 'markup'], ['actual-highlight', 'markup'],
+  ]);
+});

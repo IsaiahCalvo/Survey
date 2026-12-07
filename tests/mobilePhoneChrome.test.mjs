@@ -101,8 +101,8 @@ test('the zoom menu has minus/plus steppers and a live percentage', () => {
   assert.match(chrome, /aria-label="Zoom out"[\s\S]{0,220}bottomToolbarApi\.zoomOut/);
   assert.match(chrome, /aria-label="Zoom in"[\s\S]{0,220}bottomToolbarApi\.zoomIn/);
   assert.match(chrome, /mobile-pdf-header__zoom-percent/);
-  // Live scale comes from the same state the desktop zoom field renders.
-  assert.match(chrome, /Number\.parseInt\(bottomToolbarApi\?\.zoomInputValue, 10\)/);
+  // The readout follows applied scale even while the desktop field owns a draft.
+  assert.match(chrome, /Math\.round\(bottomToolbarApi\?\.zoomScale \* 100\)/);
   // Same limits as the desktop toolbar (zoomController clampScale 0.01..40).
   assert.match(chrome, /const MOBILE_ZOOM_MIN_PERCENT = 1;/);
   assert.match(chrome, /const MOBILE_ZOOM_MAX_PERCENT = 4000;/);

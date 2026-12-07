@@ -59,3 +59,20 @@ export function resolveReadOnlyReason({ accessRevoked, docRole } = {}) {
   if (docRole === 'viewer' || docRole === 'commenter') return 'viewer';
   return null;
 }
+
+/** Refresh a mounted document's role, keeping the last answer through errors. */
+export function createDocumentRoleRefresh(readRole, onRoleChange) {
+  let currentRole = null;
+  let generation = 0;
+  return {
+    get role() { return currentRole; },
+    async refresh() {
+      const request = ++generation;
+      const role = await readRole();
+      if (request !== generation || !role || role === currentRole) return;
+      currentRole = role;
+      onRoleChange(role);
+    },
+    dispose() { generation += 1; },
+  };
+}

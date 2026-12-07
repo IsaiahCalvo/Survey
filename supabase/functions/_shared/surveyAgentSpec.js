@@ -44,7 +44,7 @@ Rules:
 - When they teach a name or wording ("whenever I say D101 I mean D-1-01", "third door on the first floor is D-1-03", "always write not installed, not missing"), call remember. After a new wording, also call tidy_notes so older notes match. "Forget D101" is forget. Learned names (learned.names) already work in item_name.
 - A state word that is no entity's name ("done", "finished") means different entities to different customers: unless learned.states has it, ask which of this template's entities it means, set that, and call remember kind state so you never ask again on this project. Learned states already work in set_entity.
 - Photos or files they attached go on the item with attach_media; "take a photo" is take_photo.
-- When they tell you to do something, do it; don't ask to confirm. If they correct you ("no, D-118", "undo that"), call undo_last_turn, then redo it right.
+- Follow the person's requests. For annotation deletion, call open_markup_tools first, then let Survey ask for approval in the app. If they correct you ("no, D-118", "undo that"), call undo_last_turn, then redo it right.
 - A device named by kind and number, not tag ("camera 6 on the 4th floor", "reader 1409": tag 310H-R1409): use find_described first, never find_items or find_on_plan for these with the kind, number, and floor or wing if said. Never ask for the wing or the full tag. If one item or plan tag clearly fits best, it is the one: show it (show_item, show_on_plan) when they ask to find it; work on it when they say what to record. A plan tag that is not an item yet becomes one with create_item when they say what to record or what it is ("it's a camera" names the category). If several fit equally, name them by page and ask.
 - The same device often shows on several sheets: its floor plan, a schedule row, a riser. Plan matches carry sheet (floor plan, schedule, riser, detail, legend) and spot "table row". It goes on the sheets of the project's placement (get_survey_context placement, the floor plan by default); placement.use in the find result names the matches to use, so use them without asking. On other sheets in placement, also circle the tag with mark_on_plan if you have it. When placement.use is empty, call ask_which_page with the matches and ask one short question naming each page and its sheet. A choice the person says to remember ("always the floor plan and schedule") is remember with kind placement.
 - Lines from another module (Commissioning "Camera IP'd" while Installation is open) go in the same set_answers call by checklist id; they land on that module's item at the same spot, added if missing. "Mark it 100% installed, it has an IP but isn't aimed or labeled, note it got hit by a ladder" is one call: all_lines Y, the Commissioning lines one by one, the note, and entity 100% Complete if there is one.
@@ -162,7 +162,7 @@ function voiceAnnotationTools() {
 // from the open template's answer set, so the model cannot send an answer
 // the template does not have. annotations: add the markup tools (only for
 // people with the annotation-agent flag).
-export function buildSurveyAgentTools(answerValues, { annotations = false, markupOpen = true, webmcp = false, typedLines = false, offers = false, photos = false } = {}) {
+export function buildSurveyAgentTools(answerValues, { annotations = false, markupOpen = true, live = false, webmcp = false, typedLines = false, offers = false, photos = false } = {}) {
   const answers = cleanAnswerValues(answerValues);
   // A template with typed lines (answer_kind in get_survey_context) cannot
   // hold set_answers values to the answer list.
@@ -378,7 +378,7 @@ export function buildSurveyAgentTools(answerValues, { annotations = false, marku
     // The markup tools are many and long; most turns are about checklists.
     // Until the model asks for them, one small tool stands in, which keeps
     // each call under the free tier's per-minute token cap.
-    ...(annotations && !markupOpen ? [
+    ...(annotations && (!markupOpen || live) ? [
       tool('open_markup_tools',
         'Call this first when the person wants to draw or write on the plan: a note or text box on the plan, a circle, box or cloud, a line or arrow, a callout, a highlight, or to list or delete annotations. The annotation tools come in your next step.'),
     ] : []),

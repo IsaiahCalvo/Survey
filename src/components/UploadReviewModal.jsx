@@ -84,7 +84,7 @@ export default function UploadReviewModal({
         <>
           {reading && <span className="upload-check__reading" role="status"><Spinner size={12} color="currentColor" /> Reading title blocks…</span>}
           <button type="button" className="hub-btn dialog-touch-pad" onClick={onCancel}>Cancel</button>
-          <button type="button" data-autofocus="" className="hub-btn hub-btn--primary dialog-touch-pad" disabled={blocked} onClick={onUpload}>
+          <button type="button" data-autofocus="" className="hub-btn hub-btn--primary dialog-touch-pad" disabled={blocked || reading} onClick={onUpload}>
             {count === 1 ? 'Upload' : `Upload ${count}`}
           </button>
         </>
@@ -150,7 +150,7 @@ export default function UploadReviewModal({
               <div className="upload-review__crop" data-upload-review-crop={row.crop ? 'yes' : (row.reading ? 'reading' : 'none')}>
                 {row.crop
                   ? <img src={row.crop} alt={`Title block of ${row.name || row.fileName}`} />
-                  : row.reading ? <Spinner size={14} color="currentColor" /> : <span>No picture</span>}
+                  : row.reading ? <Spinner size={14} color="currentColor" /> : <span>{error ? 'Unavailable' : 'No picture'}</span>}
               </div>
               <label className="upload-check__field upload-review__field--name">
                 <span style={DIALOG_LABEL_STYLE}>Name</span>

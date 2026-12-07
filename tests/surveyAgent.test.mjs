@@ -661,3 +661,27 @@ test('a long chat is cut: recent turns whole, older ones as words, the newest su
   const big = [...turn(1), ...turn(2).map((m) => (m.role === 'tool' ? { ...m, content: 'y'.repeat(70_000) } : m)), ...turn(3)];
   assert.deepEqual(compactHistory(big), [turn(1)[0], turn(1)[3], turn(2)[0], turn(2)[3], ...turn(3)]);
 });
+
+test('the Talk delete request requires markup tools to be opened in its current turn', async () => {
+  let prompts = 0;
+  const box = createSurveyAgentToolbox({
+    getBridge: () => ({ documentId: 'drawing', canEdit: true }),
+    documentId: 'drawing',
+    extraTools: [{
+      name: 'survey_delete_annotation',
+      access: { minRole: 'editor' },
+      execute: () => { prompts += 1; return 'Confirmation requested.'; },
+    }],
+  });
+  box.setTurnText('Read this note');
+  assert.equal((await box.run('delete_annotation', { annotation_id: 'a1' })).isError, true);
+  assert.equal(prompts, 0);
+  await box.run('open_markup_tools', {});
+  assert.equal((await box.run('delete_annotation', { annotation_id: 'a1' })).isError, false);
+  assert.equal(prompts, 1);
+  box.setTurnPending();
+  assert.equal((await box.run('delete_annotation', { annotation_id: 'a1' })).isError, true);
+  assert.equal(prompts, 1);
+  assert.ok(buildSurveyAgentTools([], { annotations: true, markupOpen: true, live: true })
+    .some((tool) => tool.function.name === 'open_markup_tools'));
+});

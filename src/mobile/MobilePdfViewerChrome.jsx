@@ -1091,7 +1091,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
   const dismissInsideRefs = useMemo(() => [pagesRef], []);
   const title = documentName || 'Document';
   // Live scale, straight off the same state the desktop zoom field shows.
-  const rawZoomPercent = Number.parseInt(bottomToolbarApi?.zoomInputValue, 10);
+  const rawZoomPercent = Math.round(bottomToolbarApi?.zoomScale * 100);
   const zoomPercent = Number.isFinite(rawZoomPercent) && rawZoomPercent > 0 ? rawZoomPercent : 100;
 
   const openPageEdit = () => {

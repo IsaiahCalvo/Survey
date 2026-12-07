@@ -29,6 +29,7 @@ import BodyPortal from './components/BodyPortal';
 const PdfToolsDialog = preloadedComponent(() => import('./components/PdfToolsDialog')).Component;
 import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
+import { UNREADABLE_PDF_ERROR } from './home/readUploadTitleBlock.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
@@ -420,13 +421,17 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // uploaded" revision warning; undefined skips it.
   const uploadCheckOn = () => isFeatureOn('upload-check') || isFeatureOn('upload-review');
   const readReviewRows = (session, targets) => import('./home/readUploadTitleBlock.js')
-    .then(({ readUploadPage }) => mapUploadsBounded(targets, async ({ key, fileIndex, page }) => {
+    .then(({ readUploadPage, UPLOAD_REVIEW_MAX_BYTES, UPLOAD_REVIEW_SIZE_ERROR }) => mapUploadsBounded(targets, async ({ key, fileIndex, page }) => {
       let reading = null;
       try {
         const file = session.files[fileIndex];
-        if (!session.bytes.has(fileIndex)) session.bytes.set(fileIndex, readBlobAsArrayBuffer(file).then((buf) => new Uint8Array(buf)));
-        const bytes = await session.bytes.get(fileIndex);
-        reading = await readUploadPage({ bytes, fileName: file.name, loadPdfjs, page: page || 1 });
+        if (file.size > UPLOAD_REVIEW_MAX_BYTES) {
+          reading = { error: UPLOAD_REVIEW_SIZE_ERROR };
+        } else {
+          if (!session.bytes.has(fileIndex)) session.bytes.set(fileIndex, readBlobAsArrayBuffer(file).then((buf) => new Uint8Array(buf)));
+          const bytes = await session.bytes.get(fileIndex);
+          reading = await readUploadPage({ bytes, fileName: file.name, loadPdfjs, page: page || 1 });
+        }
       } catch (err) {
         console.warn('[upload-review] could not read the title block:', err?.message || err);
       }
@@ -495,6 +500,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
   const settleUploadCheck = (rows) => {
     const session = uploadCheckRef.current;
+    if (session?.review && rows && (rows.some((row) => row.reading)
+      || Object.keys(session.review.reviewProblems(rows).errors).length)) return;
     uploadCheckRef.current = null;
     setUploadCheck(null);
     if (!session) return;
@@ -977,6 +984,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           return;
         }
 
+        const pageCount = await readPdfPageCount(fileData, { readBlobAsArrayBuffer: (data) => data, loadPdfjs }).catch(() => null);
+        if (!pageCount) {
+          setDashboardError(UNREADABLE_PDF_ERROR);
+          perfUpload.end(file.name);
+          return;
+        }
+
         // Decision 6 gate: same name + different contents -> ask first.
         const duplicateGate = await confirmSameNameDifferentContent({
           fileName: file.name,
@@ -1001,7 +1015,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
             name: file.name,
             file_path: ownDocumentObjectPath(user.id, newDocId),
             file_size: file.size,
-            page_count: 1, // placeholder; corrected in the background after parse
+            page_count: pageCount,
             project_id: projectId || null,
             content_sha256: contentSha,
           });
@@ -1081,19 +1095,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
         // Background: store the bytes at the row's own file_path (idempotent — a
         // re-upload of the same file into this project dedups to this row and
-        // overwrites its object with the same bytes) and correct the page count
-        // once parsed. The marks' durability is the annotation store's job now.
+        // overwrites its object with the same bytes).
         (async () => {
           setActiveUploads((count) => count + 1);
           try {
             perfUpload.mark(file.name, 'Starting cloud upload');
-            const uploadPromise = uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path });
-            const pageCountPromise = readPdfPageCount(file, { readBlobAsArrayBuffer, loadPdfjs });
-
-            // A page-count parse failure must not reject the join — the archive
-            // below depends only on the UPLOAD being durable.
-            const [, pageCount] = await Promise.all([uploadPromise, pageCountPromise.catch(() => null)]);
-            perfUpload.mark(file.name, 'Cloud upload + page count complete');
+            await uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path });
+            perfUpload.mark(file.name, 'Cloud upload complete');
 
             // "Upload as new version": archive the replaced copy only now that
             // the new bytes are DURABLE in storage — a failed upload must never
@@ -1170,6 +1178,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return 'failed';
     }
 
+    const pageCount = await readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs }).catch(() => null);
+    if (!pageCount) {
+      setDashboardError(UNREADABLE_PDF_ERROR);
+      return 'failed';
+    }
+
     // Decision 6 gate: same name + different contents -> ask first.
     const duplicateGate = !askDuplicates ? { proceed: true, sheet: checkedSheet } : await confirmSameNameDifferentContent({
       fileName: file.name,
@@ -1190,7 +1204,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         name: file.name,
         file_path: ownDocumentObjectPath(user.id, newDocId),
         file_size: file.size,
-        page_count: 1,
+        page_count: pageCount,
         project_id: projectId || null,
         content_sha256: contentSha,
       });
@@ -1270,31 +1284,21 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     };
     setDocuments(prev => [tempDoc, ...prev.filter(d => d.id !== tempDoc.id)]);
 
-    // Background: store the bytes at the row's own file_path (idempotent) and
-    // correct the page count once parsed. waitForStorage callers (PDF tools)
-    // hold the only copy of the bytes, so they wait for the stored result.
+    // Background: store the bytes at the row's own file_path. PDF tools
+    // hold the only copy of their output, so they wait for the stored result.
     const stored = (async () => {
       setActiveUploads((count) => count + 1);
       try {
-        const uploadPromise = uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path });
-        const pageCountPromise = readPdfPageCount(file, { readBlobAsArrayBuffer, loadPdfjs })
-          .catch((err) => {
-            console.error('Error getting page count:', err);
-            return null;
-          });
-
-        await uploadPromise;
+        await uploadToStorage(file, projectId || 'general', undefined, contentSha, { objectPath: resolvedDoc.file_path });
 
         // "Upload as new version": archive the replaced copy only now that
         // the new bytes are DURABLE in storage — a failed upload must never
         // leave the old document hidden and the new row pointing at nothing.
         await archiveReplacedDocument(duplicateGate.archiveDocId, resolvedDoc.id);
 
-        pageCountPromise.then(async (pageCount) => {
-          if (pageCount !== null && pageCount !== resolvedDoc.page_count) {
-            try { await updateSupabaseDocument(resolvedDoc.id, { page_count: pageCount }); } catch (err) { console.error('Error updating page count:', err); }
-          }
-        }).catch(() => {});
+        if (pageCount !== resolvedDoc.page_count) {
+          try { await updateSupabaseDocument(resolvedDoc.id, { page_count: pageCount }); } catch (err) { console.error('Error updating page count:', err); }
+        }
 
         refetchAllDocuments();
         return true;
@@ -1399,11 +1403,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       }
       if (kept > 0) return { added: kept, skipped: rejected.length };
     }
-    // Nightly 'guest-sample' (Drawboard PDF Pro trial audit 2026-11-10): the
-    // sample drawing opens for someone signed out too, as a try-out that is
-    // not saved, so they can mark up before making an account. Only when
-    // this device can't keep files (above).
-    if (!user && sample && isFeatureOn('guest-sample')) {
+    // When device storage is off, guests can still try the bundled drawing.
+    if (!user && sample) {
       onDocumentSelect(asPdfFile(pdfs[0]));
       showToast('This is a try-out. Sign in to save your marks.', 'info', {
         duration: 12000,

@@ -13,6 +13,7 @@
  * null when closed (after a 120 ms exit through MotionPresence).
  */
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { assignShortcut, canAssignShortcut, eventChord, installShortcutRemapping, resetShortcut, shortcutBinding } from '../utils/customKeyboardShortcuts.js';
 import { COLORS, TYPOGRAPHY, BORDERS, SHADOWS } from '../theme';
 import Icon from '../Icons';
@@ -92,7 +93,7 @@ const KeyboardShortcutsOverlay = () => {
     })),
   }));
 
-  return (
+  return createPortal(
     <MotionPresence open>
     <div
       data-keyboard-shortcuts-modal="true"
@@ -119,9 +120,7 @@ const KeyboardShortcutsOverlay = () => {
         aria-label="Keyboard shortcuts"
         className="keyboard-shortcuts-sheet"
         style={{
-          // The panel fill every other dialog card wears; it sat on the
-          // ground grey (polish pass, KAL-652).
-          background: 'var(--surface-2)',
+          background: COLORS.background.elevated,
           borderRadius: BORDERS.radius.dialog,
           padding: '24px',
           width: 'min(620px, calc(100vw - 32px))',
@@ -258,7 +257,8 @@ const KeyboardShortcutsOverlay = () => {
         </div>
       </div>
     </div>
-    </MotionPresence>
+    </MotionPresence>,
+    document.body
   );
 };
 

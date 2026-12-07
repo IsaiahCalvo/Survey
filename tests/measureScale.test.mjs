@@ -5,6 +5,7 @@ import {
   buildMeasureLabel,
   layoutMeasureLabel,
   formatMeasureLength,
+  formatMeasureArea,
   pageScaleFromObjects,
   polygonAreaPt,
   scaleFromCalibration,
@@ -125,4 +126,11 @@ test('a shape whose outline crosses itself measures its loops, not 0', () => {
   // A plain concave shape is unchanged.
   const ell = [{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 2, y: 1 }, { x: 1, y: 1 }, { x: 1, y: 2 }, { x: 0, y: 2 }];
   assert.equal(polygonAreaPt(ell), 3);
+});
+
+test('a six-square-inch area retains square inches with the default feet-and-inches display', () => {
+  const calibration = { ...scaleFromCalibration(360, 5, 'in'), display: 'ftin' };
+  assert.equal(formatMeasureLength(360, calibration), '5″');
+  assert.equal(formatMeasureArea(6 * 72 ** 2, calibration), '6.00 in²');
+  assert.equal(formatMeasureArea(6 * 72 ** 2, { ...calibration, display: 'ft', precision: 4 }), '0.0417 ft²');
 });

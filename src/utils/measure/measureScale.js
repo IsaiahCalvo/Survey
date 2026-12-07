@@ -165,7 +165,10 @@ export function formatMeasureLength(lengthPt, scale) {
 export function formatMeasureArea(areaPt2, scale) {
   if (!isValidMeasureScale(scale)) return `${formatNumber(areaPt2 / (PT_PER_INCH * PT_PER_INCH))} sq in (no scale)`;
   const real = areaPt2 / (scale.ptPerUnit * scale.ptPerUnit);
-  if (scaleUsesDisplay(scale)) return formatDisplayArea(real * MEASURE_UNITS[scale.unit].inches ** 2, scale.display, scale.precision);
+  if (scaleUsesDisplay(scale)) {
+    const display = scale.unit === 'in' && scale.display === 'ftin' ? 'infrac' : scale.display;
+    return formatDisplayArea(real * MEASURE_UNITS[scale.unit].inches ** 2, display, scale.precision);
+  }
   return `${real.toFixed(2)} ${MEASURE_UNITS[scale.unit].area}`;
 }
 
@@ -178,7 +181,10 @@ export function formatMeasureWallArea(perimeterPt, depth, scale) {
   const d = normalizeMeasureDepth(depth) || 0;
   if (!isValidMeasureScale(scale)) return `${formatNumber((perimeterPt / PT_PER_INCH) * d)} sq in (no scale)`;
   const real = (perimeterPt / scale.ptPerUnit) * d;
-  if (scaleUsesDisplay(scale)) return formatDisplayArea(real * MEASURE_UNITS[scale.unit].inches ** 2, scale.display, scale.precision);
+  if (scaleUsesDisplay(scale)) {
+    const display = scale.unit === 'in' && scale.display === 'ftin' ? 'infrac' : scale.display;
+    return formatDisplayArea(real * MEASURE_UNITS[scale.unit].inches ** 2, display, scale.precision);
+  }
   return `${real.toFixed(2)} ${MEASURE_UNITS[scale.unit].area}`;
 }
 

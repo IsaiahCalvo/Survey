@@ -166,7 +166,7 @@ const REPLACES_DATA = new Set([
   'survey_edit_text_note', 'survey_delete_annotation', 'survey_edit_callout', 'survey_recolor_highlight',
 ]);
 
-export function buildAgentTools({ getViewer = activeViewer, getDocument = activeDocument, supabase = null, readAccess = async () => ({ signedIn: false }), surveyToolbox = createSurveyAgentToolbox(), includeAnnotationTools = false } = {}) {
+export function buildAgentTools({ getViewer = activeViewer, getDocument = activeDocument, supabase = null, readAccess = async () => ({ signedIn: false }), surveyToolbox = createSurveyAgentToolbox(), includeAnnotationTools = false, confirmAnnotationDelete } = {}) {
   const need = () => {
     const viewer = getViewer();
     if (!viewer) throw new Error('No document is open in Survey.');
@@ -396,7 +396,7 @@ export function buildAgentTools({ getViewer = activeViewer, getDocument = active
       },
     },
     ...(supabase ? workspaceTools(supabase) : []),
-    ...(includeAnnotationTools ? buildAnnotationTools({ getDocument, text }) : []),
+    ...(includeAnnotationTools ? buildAnnotationTools({ getDocument, text, confirmDelete: confirmAnnotationDelete }) : []),
     ...surveyItemTools(surveyToolbox),
   ];
   return tools.map((tool) => ({
