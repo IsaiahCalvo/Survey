@@ -477,3 +477,7 @@ verify_jwt = false
 # Verify the caller in the function so both legacy and asymmetric user JWTs work.
 [functions.suite-transfer]
 verify_jwt = false
+
+# QA callers authenticate with the function's dedicated bearer secret.
+[functions.qa-session-link]
+verify_jwt = false
