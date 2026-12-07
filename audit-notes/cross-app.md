@@ -354,7 +354,13 @@ Same name **E2E Sample Project** in Survey, Walkthru Projects, and Plot. Counts 
 
 Walkthru posted **Probe10** on E2E Sample Walk (Open 1). Survey drawing viewer has no Comments tab. Plot has no comments UI. The text does not appear in Survey or Plot. Filed from this probe.
 
-Remaining this watch: 11 slowest cross-app step (Survey From a job file ~8s).
+### Probe 11 — From a job file timing (08:36 UTC)
+
+The ~8 s number from pass 3 was the probe's `filechooser` 8 s timeout. **From a job file** opens `WalkthruHandoffDialog` (85 ms). Preview after `setInputFiles`: 98 / 50 / 59 / 44 ms (2 KB, same file again, 27 KB 55 devices, 699 KB Plot). Node `JSZip.loadAsync` 6–22 ms. Product line: `src/Dashboard.jsx` `openJobFile` → `supabase/functions/_shared/suite/jobPackage.js` `JSZip.loadAsync`. No timing issue filed.
+
+55 Cameras devices still **Not in this Module** on E2E Doors. Same as #2189 / #2109.
+
+Slowest real cross-app step still Plot sign-in ~5.4 s (probe 7). Local suite-transfer 10 s then 503, not reopened (#2172).
 
 ## Access notes
 
