@@ -1,0 +1,111 @@
+{
+  "root": "/tmp/plot-pass2-Pgh3",
+  "kvjobs": [
+    "/tmp/plot-pass2-Pgh3/Pass2/Pass2 Job.kvjob"
+  ],
+  "steps": [
+    {
+      "cmd": [
+        "job",
+        "new",
+        "Pass2",
+        "--name",
+        "Pass2 Job"
+      ],
+      "ms": 2310,
+      "code": 0,
+      "stdout": "52-E\",\n      \"Verkada CH53-E\",\n      \"Verkada CH63-E\",\n      \"Verkada CY53-E\",\n      \"Verkada CY63-E\",\n      \"Verkada CP63-E\",\n      \"Verkada CP52-E\",\n      \"Verkada CF83-E\",\n      \"Verkada CR63-E\",\n      \"i-PRO WV-S22500-F3L\",\n      \"i-PRO WV-S22500-V3L\",\n      \"i-PRO WV-S25500-V3LN\",\n      \"i-PRO WV-S35402-F2L\",\n      \"i-PRO WV-S4556L\",\n      \"i-PRO WV-S15500-V3LN\",\n      \"i-PRO WV-S4176A\",\n      \"i-PRO WV-S8543\",\n      \"i-PRO WV-S8544L\",\n      \"i-PRO WV-S4576L\",\n      \"i-PRO WV-U31401-F2L\",\n      \"i-PRO WV-U2540LA\",\n      \"i-PRO WV-U85402-V2L\",\n      \"i-PRO WV-U65301-Z1\",\n      \"i-PRO WV-S1536LA\",\n      \"i-PRO WV-U22750-F3L\",\n      \"i-PRO WV-S66700-Z3\",\n      \"i-PRO WV-X15302-Z1L\",\n      \"i-PRO WV-S2236LA\",\n      \"i-PRO WV-S2536LNA\",\n      \"i-PRO WV-S4556LA\",\n      \"i-PRO WV-X66700-Z3S\",\n      \"i-PRO WV-S4576LA\",\n      \"i-PRO WV-S32402-F2L\",\n      \"Hanwha XND-C6083RV\",\n      \"Hanwha QNV-C8011R\",\n      \"Hanwha QNV-C9011R\",\n      \"Hanwha QNV-6082R1\",\n      \"Hanwha QNV-C8083R\",\n      \"Hanwha QNF-C9010\",\n      \"Hanwha PNM-7000VD\",\n      \"Fisheye camera\",\n      \"Bullet camera\",\n      \"C\",\n      \"Existing camera (by others)\",\n      \"CR\",\n      \"GW\",\n      \"D\",\n      \"DC\",\n      \"MD\",\n      \"PB\",\n      \"ACP\",\n      \"IC\",\n      \"Switch\",\n      \"WAP\",\n      \"Data outlet\",\n      \"Chair\",\n      \"Table\",\n      \"Sofa\",\n      \"SPK\",\n      \"HRN\",\n      \"IPS\",\n      \"AMP\",\n      \"PA\",\n      \"PH\",\n      \"LENS IP\",\n      \"LENS-2\",\n      \"LENS-3\",\n      \"WR\",\n      \"WHN\",\n      \"SPC\",\n      \"ANT\",\n      \"EXP\",\n      \"LDB\",\n      \"LDS\",\n      \"ST-E\",\n      \"ST-I\",\n      \"BB (2 Buttons)\",\n      \"BB (4 Buttons)\",\n      \"RSS\",\n      \"ATS\",\n      \"CW\",\n      \"CWG\",\n      \"CWD\",\n      \"DW\",\n      \"CL\",\n      \"CP\",\n      \"CPD\",\n      \"MC\",\n      \"RPT\",\n      \"CB\",\n      \"BP\",\n      \"BE\",\n      \"KP\",\n      \"MS\",\n      \"SS\",\n      \"DPC\",\n      \"WH\",\n      \"DB\",\n      \"WDS\",\n      \"DS\",\n      \"VS\",\n      \"SOL\",\n      \"PTP\",\n      \"SV\"\n    ],\n    \"updatedAt\": \"2026-12-07T05:00:14.599Z\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "cmd": [
+        "device",
+        "add",
+        "Pass2",
+        "--block",
+        "C",
+        "--sheet",
+        "B01",
+        "--at",
+        "5,5"
+      ],
+      "ms": 989,
+      "code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"command\": \"device add\",\n  \"result\": {\n    \"job\": \"Pass2/Pass2 Job.plt\",\n    \"label\": \"Place Block C-1-01\",\n    \"changed\": true,\n    \"revision\": \"33ad3bfd0c50937e\",\n    \"changes\": {\n      \"added\": [\n        \"Device C-1-01\",\n        \"Sheet G01\",\n        \"Sheet O01\",\n        \"Typical N2\"\n      ],\n      \"removed\": [],\n      \"changed\": [\n        \"Sheet A01\",\n        \"Sheet A02\",\n        \"Sheet A03\",\n        \"Sheet B01\",\n        \"Stencil\"\n      ]\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "cmd": [
+        "job",
+        "export-kvjob",
+        "Pass2"
+      ],
+      "ms": 1045,
+      "code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"command\": \"job export-kvjob\",\n  \"result\": {\n    \"kvjob\": \"Pass2/Pass2 Job.kvjob\",\n    \"pages\": 6,\n    \"items\": 1,\n    \"annotations\": 0\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "cmd": [
+        "job",
+        "new",
+        "FromWalk",
+        "--name",
+        "From Walk"
+      ],
+      "ms": 867,
+      "code": 0,
+      "stdout": "52-E\",\n      \"Verkada CH53-E\",\n      \"Verkada CH63-E\",\n      \"Verkada CY53-E\",\n      \"Verkada CY63-E\",\n      \"Verkada CP63-E\",\n      \"Verkada CP52-E\",\n      \"Verkada CF83-E\",\n      \"Verkada CR63-E\",\n      \"i-PRO WV-S22500-F3L\",\n      \"i-PRO WV-S22500-V3L\",\n      \"i-PRO WV-S25500-V3LN\",\n      \"i-PRO WV-S35402-F2L\",\n      \"i-PRO WV-S4556L\",\n      \"i-PRO WV-S15500-V3LN\",\n      \"i-PRO WV-S4176A\",\n      \"i-PRO WV-S8543\",\n      \"i-PRO WV-S8544L\",\n      \"i-PRO WV-S4576L\",\n      \"i-PRO WV-U31401-F2L\",\n      \"i-PRO WV-U2540LA\",\n      \"i-PRO WV-U85402-V2L\",\n      \"i-PRO WV-U65301-Z1\",\n      \"i-PRO WV-S1536LA\",\n      \"i-PRO WV-U22750-F3L\",\n      \"i-PRO WV-S66700-Z3\",\n      \"i-PRO WV-X15302-Z1L\",\n      \"i-PRO WV-S2236LA\",\n      \"i-PRO WV-S2536LNA\",\n      \"i-PRO WV-S4556LA\",\n      \"i-PRO WV-X66700-Z3S\",\n      \"i-PRO WV-S4576LA\",\n      \"i-PRO WV-S32402-F2L\",\n      \"Hanwha XND-C6083RV\",\n      \"Hanwha QNV-C8011R\",\n      \"Hanwha QNV-C9011R\",\n      \"Hanwha QNV-6082R1\",\n      \"Hanwha QNV-C8083R\",\n      \"Hanwha QNF-C9010\",\n      \"Hanwha PNM-7000VD\",\n      \"Fisheye camera\",\n      \"Bullet camera\",\n      \"C\",\n      \"Existing camera (by others)\",\n      \"CR\",\n      \"GW\",\n      \"D\",\n      \"DC\",\n      \"MD\",\n      \"PB\",\n      \"ACP\",\n      \"IC\",\n      \"Switch\",\n      \"WAP\",\n      \"Data outlet\",\n      \"Chair\",\n      \"Table\",\n      \"Sofa\",\n      \"SPK\",\n      \"HRN\",\n      \"IPS\",\n      \"AMP\",\n      \"PA\",\n      \"PH\",\n      \"LENS IP\",\n      \"LENS-2\",\n      \"LENS-3\",\n      \"WR\",\n      \"WHN\",\n      \"SPC\",\n      \"ANT\",\n      \"EXP\",\n      \"LDB\",\n      \"LDS\",\n      \"ST-E\",\n      \"ST-I\",\n      \"BB (2 Buttons)\",\n      \"BB (4 Buttons)\",\n      \"RSS\",\n      \"ATS\",\n      \"CW\",\n      \"CWG\",\n      \"CWD\",\n      \"DW\",\n      \"CL\",\n      \"CP\",\n      \"CPD\",\n      \"MC\",\n      \"RPT\",\n      \"CB\",\n      \"BP\",\n      \"BE\",\n      \"KP\",\n      \"MS\",\n      \"SS\",\n      \"DPC\",\n      \"WH\",\n      \"DB\",\n      \"WDS\",\n      \"DS\",\n      \"VS\",\n      \"SOL\",\n      \"PTP\",\n      \"SV\"\n    ],\n    \"updatedAt\": \"2026-12-07T05:00:17.542Z\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "cmd": [
+        "job",
+        "import-kvjob",
+        "FromWalk",
+        "/tmp/plot-pass2-Pgh3/Pass2/Pass2 Job.kvjob"
+      ],
+      "ms": 743,
+      "code": 1,
+      "stdout": "{\n  \"ok\": false,\n  \"command\": \"job import-kvjob\",\n  \"error\": \"This job file comes from Plot, not Walkthru.\"\n}\n",
+      "stderr": ""
+    },
+    {
+      "cmd": [
+        "job",
+        "new",
+        "FromFix",
+        "--name",
+        "From Fixture"
+      ],
+      "ms": 703,
+      "code": 0,
+      "stdout": "52-E\",\n      \"Verkada CH53-E\",\n      \"Verkada CH63-E\",\n      \"Verkada CY53-E\",\n      \"Verkada CY63-E\",\n      \"Verkada CP63-E\",\n      \"Verkada CP52-E\",\n      \"Verkada CF83-E\",\n      \"Verkada CR63-E\",\n      \"i-PRO WV-S22500-F3L\",\n      \"i-PRO WV-S22500-V3L\",\n      \"i-PRO WV-S25500-V3LN\",\n      \"i-PRO WV-S35402-F2L\",\n      \"i-PRO WV-S4556L\",\n      \"i-PRO WV-S15500-V3LN\",\n      \"i-PRO WV-S4176A\",\n      \"i-PRO WV-S8543\",\n      \"i-PRO WV-S8544L\",\n      \"i-PRO WV-S4576L\",\n      \"i-PRO WV-U31401-F2L\",\n      \"i-PRO WV-U2540LA\",\n      \"i-PRO WV-U85402-V2L\",\n      \"i-PRO WV-U65301-Z1\",\n      \"i-PRO WV-S1536LA\",\n      \"i-PRO WV-U22750-F3L\",\n      \"i-PRO WV-S66700-Z3\",\n      \"i-PRO WV-X15302-Z1L\",\n      \"i-PRO WV-S2236LA\",\n      \"i-PRO WV-S2536LNA\",\n      \"i-PRO WV-S4556LA\",\n      \"i-PRO WV-X66700-Z3S\",\n      \"i-PRO WV-S4576LA\",\n      \"i-PRO WV-S32402-F2L\",\n      \"Hanwha XND-C6083RV\",\n      \"Hanwha QNV-C8011R\",\n      \"Hanwha QNV-C9011R\",\n      \"Hanwha QNV-6082R1\",\n      \"Hanwha QNV-C8083R\",\n      \"Hanwha QNF-C9010\",\n      \"Hanwha PNM-7000VD\",\n      \"Fisheye camera\",\n      \"Bullet camera\",\n      \"C\",\n      \"Existing camera (by others)\",\n      \"CR\",\n      \"GW\",\n      \"D\",\n      \"DC\",\n      \"MD\",\n      \"PB\",\n      \"ACP\",\n      \"IC\",\n      \"Switch\",\n      \"WAP\",\n      \"Data outlet\",\n      \"Chair\",\n      \"Table\",\n      \"Sofa\",\n      \"SPK\",\n      \"HRN\",\n      \"IPS\",\n      \"AMP\",\n      \"PA\",\n      \"PH\",\n      \"LENS IP\",\n      \"LENS-2\",\n      \"LENS-3\",\n      \"WR\",\n      \"WHN\",\n      \"SPC\",\n      \"ANT\",\n      \"EXP\",\n      \"LDB\",\n      \"LDS\",\n      \"ST-E\",\n      \"ST-I\",\n      \"BB (2 Buttons)\",\n      \"BB (4 Buttons)\",\n      \"RSS\",\n      \"ATS\",\n      \"CW\",\n      \"CWG\",\n      \"CWD\",\n      \"DW\",\n      \"CL\",\n      \"CP\",\n      \"CPD\",\n      \"MC\",\n      \"RPT\",\n      \"CB\",\n      \"BP\",\n      \"BE\",\n      \"KP\",\n      \"MS\",\n      \"SS\",\n      \"DPC\",\n      \"WH\",\n      \"DB\",\n      \"WDS\",\n      \"DS\",\n      \"VS\",\n      \"SOL\",\n      \"PTP\",\n      \"SV\"\n    ],\n    \"updatedAt\": \"2026-12-07T05:00:18.996Z\"\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "cmd": [
+        "job",
+        "import-kvjob",
+        "FromFix",
+        "/agent/repos/Plot/test/fixtures/kvjob/walk-baseline.kvjob"
+      ],
+      "ms": 1289,
+      "code": 0,
+      "stdout": "C\",\n          \"Existing camera (by others)\",\n          \"Fisheye camera\",\n          \"Hanwha PNM-7000VD\",\n          \"Hanwha QNF-C9010\",\n          \"Hanwha QNV-6082R1\",\n          \"Hanwha QNV-C8011R\",\n          \"Hanwha QNV-C8083R\",\n          \"Hanwha QNV-C9011R\",\n          \"Hanwha XND-C6083RV\",\n          \"i-PRO WV-S1536LA\",\n          \"i-PRO WV-S15500-V3LN\",\n          \"i-PRO WV-S2236LA\",\n          \"i-PRO WV-S22500-F3L\",\n          \"i-PRO WV-S22500-V3L\",\n          \"i-PRO WV-S2536LNA\",\n          \"i-PRO WV-S25500-V3LN\",\n          \"i-PRO WV-S32402-F2L\",\n          \"i-PRO WV-S35402-F2L\",\n          \"i-PRO WV-S4176A\",\n          \"i-PRO WV-S4556L\",\n          \"i-PRO WV-S4556LA\",\n          \"i-PRO WV-S4576L\",\n          \"i-PRO WV-S4576LA\",\n          \"i-PRO WV-S66700-Z3\",\n          \"i-PRO WV-S8543\",\n          \"i-PRO WV-S8544L\",\n          \"i-PRO WV-U22750-F3L\",\n          \"i-PRO WV-U2540LA\",\n          \"i-PRO WV-U31401-F2L\",\n          \"i-PRO WV-U65301-Z1\",\n          \"i-PRO WV-U85402-V2L\",\n          \"i-PRO WV-X15302-Z1L\",\n          \"i-PRO WV-X66700-Z3S\",\n          \"Verkada CB52-E\",\n          \"Verkada CB53-E\",\n          \"Verkada CB62-E\",\n          \"Verkada CB62-TE\",\n          \"Verkada CB63-E\",\n          \"Verkada CD43\",\n          \"Verkada CD43-E\",\n          \"Verkada CD52-E\",\n          \"Verkada CD53\",\n          \"Verkada CD53-E\",\n          \"Verkada CD63\",\n          \"Verkada CD63-E\",\n          \"Verkada CF83-E\",\n          \"Verkada CH52-E\",\n          \"Verkada CH53-E\",\n          \"Verkada CH63-E\",\n          \"Verkada CM41-E\",\n          \"Verkada CM42\",\n          \"Verkada CP52-E\",\n          \"Verkada CP63-E\",\n          \"Verkada CR63-E\",\n          \"Verkada CY53-E\",\n          \"Verkada CY63-E\"\n        ]\n      },\n      {\n        \"category\": \"Door\",\n        \"tags\": [\n          \"CR-1-02\",\n          \"CR-2-04\"\n        ],\n        \"count\": 2,\n        \"blocks\": [\n          \"CR\",\n          \"D\",\n          \"DC\",\n          \"GW\"\n        ]\n      }\n    ],\n    \"alreadyHere\": {\n      \"count\": 0,\n      \"tags\": []\n    }\n  }\n}\n",
+      "stderr": ""
+    },
+    {
+      "cmd": [
+        "job",
+        "field-changes",
+        "Pass2",
+        "/agent/repos/Plot/test/fixtures/kvjob/field-match-only.kvjob"
+      ],
+      "ms": 741,
+      "code": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"command\": \"job field-changes\",\n  \"result\": {\n    \"from\": \"survey\",\n    \"suggestions\": [],\n    \"notes\": [\n      \"C-QA-FIELD is on no page of this job, so it is left out.\",\n      \"CR-QA-NEW is on no page of this job, so it is left out.\",\n      \"A cloud on B02 can't be drawn in Plot, so it is left out.\"\n    ],\n    \"next\": \"Nothing here can go into this job: all 3 items are on pages it doesn't have. Import the walk into this job first, then import the field changes.\"\n  }\n}\n",
+      "stderr": ""
+    }
+  ]
+}

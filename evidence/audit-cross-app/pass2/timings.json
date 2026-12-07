@@ -1,0 +1,513 @@
+{
+  "startedAt": "2026-12-07T05:06:00.398Z",
+  "timings": [
+    {
+      "name": "password-grant",
+      "ms": 115,
+      "ok": true,
+      "value": {
+        "http": 200,
+        "user": "7a846ec4-e0db-45b9-b18f-9013f7af8081"
+      }
+    },
+    {
+      "name": "rest-documents",
+      "ms": 37,
+      "ok": true,
+      "value": {
+        "ms": 37,
+        "http": 200,
+        "n": 2,
+        "names": [
+          "E2E Survey Agent Drawing.pdf",
+          "E2E Sample Drawing.pdf"
+        ]
+      }
+    },
+    {
+      "name": "suite-transfer-upload",
+      "ms": 25011,
+      "ok": false,
+      "error": "Command failed: curl -sk -m 25 -w '\\nHTT...[redacted]"
+    },
+    {
+      "name": "walkthru-kvjob-http",
+      "ms": 283,
+      "ok": true,
+      "value": {
+        "ms": 60,
+        "status": 401,
+        "type": "text/plain;charset=UTF-8",
+        "bytes": 34,
+        "sniff": "Sign in to send this walk to Plot."
+      }
+    },
+    {
+      "name": "walkthru-own-signin",
+      "ms": 11182,
+      "ok": true,
+      "value": {
+        "before": "Walkthru\nWelcome back\n\nSign in to your Kal Voe account\n\nEmail\nPassword\nSign in\nor\n\nSign in with your company's sign-in\n\nDon't have an account? Create an account\n\nForgot password?\n\nThe same Kal Voe account works in Walkthru, Survey and Plot, on web and phone.\n\nPrivacy Policy\nTerms of Service\nPricing\n",
+        "after": "Walkthru\nWelcome back\n\nSign in to your Kal Voe account\n\nSign-in is temporarily unavailable. Please try again in a moment.\n\nEmail\nPassword\nSign in\nor\n\nSign in with your company's sign-in\n\nDon't have an account? Create an account\n\nForgot password?\n\nThe same Kal Voe account works in Walkthru, Survey and Plot, on web and phone.\n\nPrivacy Policy\nTerms of Service\nPricing\nDocs\nAbout Kal Voe\nContact\n\nWalkthru is made by Kal Voe LLC, New Jersey, United States.\n\nNIGHTLY",
+        "cookies": "[redacted]",
+        "net": [
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/auth"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/lib/supabase/kalvoe-shared-auth-storage.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/app/auth/actions.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/lib/lazy-browser-supabase.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/node_modules/.vite/deps/@supabase_ssr.js?v=6c1808b9"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/components/auth/turnstile-widget.tsx"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/components/auth/auth-trust-footer.tsx"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/components/brand/WalkthroughLogo.tsx"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/components/auth/oauth-provider-icon.tsx"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/components/auth/auth-look.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/components/auth/new-password-fields.tsx"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/lib/auth-redirect.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/components/tab-shell/walkthrough-mount.tsx"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/lib/device-walkthrough/account-needed.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/utils/supabase/client.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/components/tab-shell/walkthrough-loading.tsx"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/lib/device-walkthrough/move-to-account-client.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/lib/device-walkthrough/registry.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/lib/device-walkthrough/model.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/lib/walkthrough-events.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/lib/device-walkthrough/store.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/components/upload/home/rename-walkthrough-dialog.tsx"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/lib/walkthrough-open-warmup.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/components/upload/home/walkthrough-status.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/components/tab-shell/walkthrough-bootstrap-preview.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/components/tab-shell/walkthrough-load-failure.tsx"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/lib/walkthrough-preview-handoff.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/app/actions/walkthrough-management-actions.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/lib/walkthrough-rename-sync.ts"
+          },
+          {
+            "s": 200,
+            "u": "https://walkthru.kalvoe.com/src/lib/walkthrough-open-queue.ts"
+          }
+        ]
+      }
+    },
+    {
+      "name": "tools-side-by-side",
+      "ms": 75577,
+      "ok": true,
+      "value": {
+        "survey": {
+          "beforeZoom": {
+            "buttons": [
+              "Home",
+              "clickable-link-test.pdf",
+              "DU",
+              "Documents",
+              "All files0",
+              "Shared by me0",
+              "Shared with me0",
+              "Projects",
+              "Templates",
+              "Library",
+              "Archive",
+              "DUDev Test UserSynced \u00b7 Developer",
+              "OneDrive",
+              "Export list",
+              "Upload",
+              "File",
+              "Sheet",
+              "Status",
+              "Project",
+              "Last opened",
+              "Created",
+              "Last edited \u2193",
+              "Size",
+              "Upload PDF",
+              "Try a sample drawing",
+              "4000%96%",
+              "01"
+            ],
+            "zoom": ""
+          },
+          "afterWheel": {
+            "buttons": [
+              "Home",
+              "clickable-link-test.pdf",
+              "DU",
+              "Documents",
+              "All files0",
+              "Shared by me0",
+              "Shared with me0",
+              "Projects",
+              "Templates",
+              "Library",
+              "Archive",
+              "DUDev Test UserSynced \u00b7 Developer",
+              "OneDrive",
+              "Export list",
+              "Upload",
+              "File",
+              "Sheet",
+              "Status",
+              "Project",
+              "Last opened",
+              "Created",
+              "Last edited \u2193",
+              "Size",
+              "Upload PDF",
+              "Try a sample drawing",
+              "4000%96%",
+              "01"
+            ],
+            "zoom": ""
+          },
+          "pen": false,
+          "measure": true,
+          "highlighter": false,
+          "undo": true
+        },
+        "walk": {
+          "body": "Walkthru\nWalk the site with your plans. Every note lands on the right spot.\n\nSet up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back.\n\nSign in\nCreate account\n\nJust need to mark up a PDF? Try it with no account\n\nSign in to your Kal Voe account with Google, Microsoft or your email.\n\nPrivac",
+          "canvas": false,
+          "pen": false,
+          "measure": false,
+          "undo": false,
+          "zoom": null
+        },
+        "plot": {
+          "body": "Plot\nSign in\nOpen\u2026\nNew Project\nProjects\nDocuments\nTemplates\nBlocks\nTypicals\nProjects\nLocal drawings\n1 document\nDec 7, 2026, 5:00 AM\nOpen a Project\nPass2 Job\nPass2\n5:00 AM\nCancel",
+          "canvas": false,
+          "pen": true,
+          "measure": false,
+          "undo": false,
+          "zoom": null
+        }
+      }
+    },
+    {
+      "name": "survey-export-zip-local",
+      "ms": 27,
+      "ok": true,
+      "value": {
+        "bytes": 625261,
+        "files": 8,
+        "sourceApp": "plot",
+        "pages": 6,
+        "items": 1,
+        "annotations": 0,
+        "media": 0
+      }
+    }
+  ],
+  "findings": [
+    {
+      "kind": "walk-kvjob",
+      "ms": 60,
+      "status": 401,
+      "type": "text/plain;charset=UTF-8",
+      "bytes": 34,
+      "sniff": "Sign in to send this walk to Plot."
+    },
+    {
+      "kind": "walk-signin",
+      "before": "Walkthru\nWelcome back\n\nSign in to your Kal Voe account\n\nEmail\nPassword\nSign in\nor\n\nSign in with your company's sign-in\n\nDon't have an account? Create an account\n\nForgot password?\n\nThe same Kal Voe account works in Walkthru, Survey and Plot, on web and phone.\n\nPrivacy Policy\nTerms of Service\nPricing\n",
+      "after": "Walkthru\nWelcome back\n\nSign in to your Kal Voe account\n\nSign-in is temporarily unavailable. Please try again in a moment.\n\nEmail\nPassword\nSign in\nor\n\nSign in with your company's sign-in\n\nDon't have an account? Create an account\n\nForgot password?\n\nThe same Kal Voe account works in Walkthru, Survey and Plot, on web and phone.\n\nPrivacy Policy\nTerms of Service\nPricing\nDocs\nAbout Kal Voe\nContact\n\nWalkthru is made by Kal Voe LLC, New Jersey, United States.\n\nNIGHTLY",
+      "cookies": "[redacted]",
+      "net": [
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/auth"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/lib/supabase/kalvoe-shared-auth-storage.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/app/auth/actions.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/lib/lazy-browser-supabase.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/node_modules/.vite/deps/@supabase_ssr.js?v=6c1808b9"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/components/auth/turnstile-widget.tsx"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/components/auth/auth-trust-footer.tsx"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/components/brand/WalkthroughLogo.tsx"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/components/auth/oauth-provider-icon.tsx"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/components/auth/auth-look.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/components/auth/new-password-fields.tsx"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/lib/auth-redirect.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/components/tab-shell/walkthrough-mount.tsx"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/lib/device-walkthrough/account-needed.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/utils/supabase/client.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/components/tab-shell/walkthrough-loading.tsx"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/lib/device-walkthrough/move-to-account-client.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/lib/device-walkthrough/registry.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/lib/device-walkthrough/model.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/lib/walkthrough-events.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/lib/device-walkthrough/store.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/components/upload/home/rename-walkthrough-dialog.tsx"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/lib/walkthrough-open-warmup.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/components/upload/home/walkthrough-status.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/components/tab-shell/walkthrough-bootstrap-preview.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/components/tab-shell/walkthrough-load-failure.tsx"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/lib/walkthrough-preview-handoff.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/app/actions/walkthrough-management-actions.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/lib/walkthrough-rename-sync.ts"
+        },
+        {
+          "s": 200,
+          "u": "https://walkthru.kalvoe.com/src/lib/walkthrough-open-queue.ts"
+        }
+      ]
+    },
+    {
+      "kind": "tools",
+      "survey": {
+        "beforeZoom": {
+          "buttons": [
+            "Home",
+            "clickable-link-test.pdf",
+            "DU",
+            "Documents",
+            "All files0",
+            "Shared by me0",
+            "Shared with me0",
+            "Projects",
+            "Templates",
+            "Library",
+            "Archive",
+            "DUDev Test UserSynced \u00b7 Developer",
+            "OneDrive",
+            "Export list",
+            "Upload",
+            "File",
+            "Sheet",
+            "Status",
+            "Project",
+            "Last opened",
+            "Created",
+            "Last edited \u2193",
+            "Size",
+            "Upload PDF",
+            "Try a sample drawing",
+            "4000%96%",
+            "01"
+          ],
+          "zoom": ""
+        },
+        "afterWheel": {
+          "buttons": [
+            "Home",
+            "clickable-link-test.pdf",
+            "DU",
+            "Documents",
+            "All files0",
+            "Shared by me0",
+            "Shared with me0",
+            "Projects",
+            "Templates",
+            "Library",
+            "Archive",
+            "DUDev Test UserSynced \u00b7 Developer",
+            "OneDrive",
+            "Export list",
+            "Upload",
+            "File",
+            "Sheet",
+            "Status",
+            "Project",
+            "Last opened",
+            "Created",
+            "Last edited \u2193",
+            "Size",
+            "Upload PDF",
+            "Try a sample drawing",
+            "4000%96%",
+            "01"
+          ],
+          "zoom": ""
+        },
+        "pen": false,
+        "measure": true,
+        "highlighter": false,
+        "undo": true
+      },
+      "walk": {
+        "body": "Walkthru\nWalk the site with your plans. Every note lands on the right spot.\n\nSet up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back.\n\nSign in\nCreate account\n\nJust need to mark up a PDF? Try it with no account\n\nSign in to your Kal Voe account with Google, Microsoft or your email.\n\nPrivac",
+        "canvas": false,
+        "pen": false,
+        "measure": false,
+        "undo": false,
+        "zoom": null
+      },
+      "plot": {
+        "body": "Plot\nSign in\nOpen\u2026\nNew Project\nProjects\nDocuments\nTemplates\nBlocks\nTypicals\nProjects\nLocal drawings\n1 document\nDec 7, 2026, 5:00 AM\nOpen a Project\nPass2 Job\nPass2\n5:00 AM\nCancel",
+        "canvas": false,
+        "pen": true,
+        "measure": false,
+        "undo": false,
+        "zoom": null
+      }
+    }
+  ],
+  "finishedAt": "2026-12-07T05:07:52.827Z"
+}
