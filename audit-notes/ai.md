@@ -267,7 +267,7 @@ Still no Talk/STT commit. Walkthru fallback-chain probe (mocked): OpenAI empty J
 
 ## Watch 8 (2026-12-07T07:45Z)
 
-Still no Talk/STT commit. Walkthru paid-ai-guard: looping Transcribe after fail creates a new job (failed not unique); daily 3-hour cap counts only successes. 8/hour is the brake. Survey Talk does not retry `monthly_cap_reached`.
+Still no Talk/STT commit. Walkthru paid-ai-guard: looping Transcribe after fail creates a new job (failed not unique); daily 3-hour cap counts only successes. 8/hour is the brake. Survey Talk does not retry `monthly_cap_reached`. Walkthru [#839](https://github.com/IsaiahCalvo/Walkthu/issues/839).
 
 ## What is next
 
