@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `2bd92a22c` audit-pens; icons `1721ba3e7`.
+Evidence: `qa-evidence` latest `5de3a587b` audit-undo; pens `2bd92a22c`.
 
 ## Existing GitHub state
 
@@ -25,6 +25,7 @@ Evidence: `qa-evidence` latest `2bd92a22c` audit-pens; icons `1721ba3e7`.
 - Watch 2026-12-07 08:30 UTC: `main` still `ae1e379ef`. Comments on 2133/2168/2170/2171/2180/2183/2157 are other auditors, not product fixes. Filed #2198 (no markup Status vs Bluebeam). Overlay still #2142.
 - Watch 2026-12-07 09:00 UTC: `main` still `ae1e379ef`. No fix comments on #2131–#2190 (only our #2142 note). Icon inventory: 79 icon-only; desktop still #2166. Phone bottom Survey is a globe / Spaces unlabeled — filed #2203. Phone View card Grid/Snap/Dark are labelled.
 - Watch 2026-12-07 09:30 UTC: `main` still `ae1e379ef`. No fix comments. Pens + handles OK vs Walkthru/Plot copy; no new issue.
+- Watch 2026-12-07 10:00 UTC: `main` still `ae1e379ef`. Undo/redo works for Pen/Rectangle/Ellipse/Arrow (~400 ms). After reload marks stay, Undo/Redo disabled — **by design** (`YDocProvider`: history fresh per Y.Doc mount, Figma-like). No new issue. Across devices not re-filed (per-user Y.UndoManager).
 
 ## Pass log
 
@@ -177,7 +178,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch #2131–#2190 until 11:05 UTC. Next unused: undo/redo across tools, after reload, and across devices.
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch #2131–#2190 until 11:05 UTC. Next unused: export / print / share output fidelity (PDF, xlsx, links).
 
 ## Live sync architecture (pass 8)
 
@@ -327,3 +328,17 @@ Live Nightly `?testPdf=clickable-link-test.pdf`. Walkthru/Plot not in this VM; G
 No new issue. Do not re-file zoom (#2110) or desktop unlabeled icons (#2166).
 
 Evidence: `qa-evidence` `2bd92a22c` `evidence/audit-pens/`.
+
+## Undo / redo (watch 10:00 UTC)
+
+| Action | Undo | Redo | Notes |
+| --- | --- | --- | --- |
+| Pen | 412 ms, stroke gone | 412 ms, stroke back | OK |
+| Rectangle | 505 ms, rect gone | 409 ms, rect back | OK |
+| Ellipse | 519 ms | 415 ms | OK |
+| Arrow | 529 ms | 410 ms | OK |
+| Stamp | picker opened; stamp not placed in this probe | — | Placement already OK earlier |
+| Reload | Undo **disabled**, Redo **disabled** | Marks still on the page | `YDocProvider`: “history fresh per Y.Doc mount (no cross-session persistence)”, cap 100, Figma-like. Do not file. |
+| Across devices | not live-tested (no second Vault session on this fixture) | Per-user `Y.UndoManager` + `trackedOrigins` | By design; A’s undo must not erase B |
+
+Evidence: `qa-evidence` `5de3a587b` `evidence/audit-undo/`.
