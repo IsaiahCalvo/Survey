@@ -1,0 +1,157 @@
+{
+  "startedAt": "2026-12-07T08:18:31.025Z",
+  "runs": [
+    {
+      "first": "survey",
+      "signIn": {
+        "ms": 1863,
+        "ok": true,
+        "redirects": [
+          "https://survey.kalvoe.com/"
+        ],
+        "snippet": "Home\nSurvey Nightly\nDocuments\nProjects\nTemplates\nLibrary\nArchive\nOO\nOlive Owner\nSynced · Free\nDocuments\n0 files\nLoading documents…\nNIGHTLY"
+      },
+      "cookiesAfter": [
+        {
+          "name": "kv_sb_auth.0",
+          "domain": ".kalvoe.com",
+          "path": "/",
+          "secure": true,
+          "sameSite": "Lax",
+          "httpOnly": false,
+          "size": 3000
+        },
+        {
+          "name": "kv_sb_auth.1",
+          "domain": ".kalvoe.com",
+          "path": "/",
+          "secure": true,
+          "sameSite": "Lax",
+          "httpOnly": false,
+          "size": 38
+        }
+      ],
+      "others": [
+        {
+          "which": "plot",
+          "ms": 5319,
+          "url": "https://plot.kalvoe.com/",
+          "signedIn": true,
+          "signedOut": false,
+          "snippet": "Plot\ne2e-owner@example.com\nSign out\nOpen…\nNew Project\nProjects\nDocuments\nTemplates\nBlocks\nTypicals\nProjects\nLocal drawings\n1 document\nDec 7, 2026, 5:00 AM\nE2E Sample Project\n0 documents"
+        },
+        {
+          "which": "walk",
+          "ms": 2320,
+          "url": "https://walkthru.kalvoe.com/",
+          "signedIn": true,
+          "signedOut": false,
+          "snippet": "Home\nNIGHTLY\nE\n\nWalkthru Nightly\n\nWalkthroughs\n1\nProjects\nTemplates\n0\nSettings\nWalkthroughs\n\n1 walkthrough\n\nSearch walkthroughs\nSelect\nOneDrive\nUpload\nAll\nDraft\nReady\nName\nStatus\nNodes\nPhotos\nAudio\nLast edited\nE2E Sample Walk\n\nPNG · 1 plan\n\nDraft\n57\n55\n—\n3h ago"
+        }
+      ]
+    },
+    {
+      "first": "plot",
+      "signIn": {
+        "ms": 5403,
+        "ok": true,
+        "redirects": [
+          "https://plot.kalvoe.com/"
+        ],
+        "error": "",
+        "snippet": "Plot\ne2e-owner@example.com\nSign out\nOpen…\nNew Project\nProjects\nDocuments\nTemplates\nBlocks\nTypicals\nProjects\n\nSigned in as e2e-owner@example.com.\n\nLocal drawings\n1 document\nDec 7, 2026, 5:00 AM\nE2E Sample Project\n0 documents"
+      },
+      "cookiesAfter": [
+        {
+          "name": "kv_sb_auth.0",
+          "domain": ".kalvoe.com",
+          "path": "/",
+          "secure": true,
+          "sameSite": "Lax",
+          "httpOnly": false,
+          "size": 3000
+        },
+        {
+          "name": "kv_sb_auth.1",
+          "domain": ".kalvoe.com",
+          "path": "/",
+          "secure": true,
+          "sameSite": "Lax",
+          "httpOnly": false,
+          "size": 38
+        }
+      ],
+      "others": [
+        {
+          "which": "survey",
+          "ms": 2102,
+          "url": "https://survey.kalvoe.com/",
+          "signedIn": false,
+          "signedOut": true,
+          "snippet": "Home\nSurvey Nightly\nDocuments\nAll files\n0\nShared by me\n0\nShared with me\n0\nProjects\nTemplates\nLibrary\nArchive\nSign in\nDocuments\n0 files\nCtrl K\nExport list\nUpload\nFile\nSheet\nStatus\nProject\nLast opened\nCreated\nLast edited ↓\nSize\nNo documents yet\nUpload a PDF, or drag one here, to st"
+        },
+        {
+          "which": "walk",
+          "ms": 2347,
+          "url": "https://walkthru.kalvoe.com/",
+          "signedIn": false,
+          "signedOut": true,
+          "snippet": "Walkthru\nWalk the site with your plans. Every note lands on the right spot.\n\nSet up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back.\n\nSign in\nCreate account\n\nJust need"
+        }
+      ]
+    },
+    {
+      "first": "walk",
+      "signIn": {
+        "ms": 5151,
+        "ok": true,
+        "unavailable": false,
+        "redirects": [
+          "https://walkthru.kalvoe.com/auth",
+          "https://walkthru.kalvoe.com/"
+        ],
+        "url": "https://walkthru.kalvoe.com/",
+        "snippet": "Home\nNIGHTLY\nE\n\nWalkthru Nightly\n\nWalkthroughs\n1\nProjects\nTemplates\n0\nSettings\nWalkthroughs\n\n1 walkthrough\n\nSearch walkthroughs\nSelect\nOneDrive\nUpload\nAll\nDraft\nReady\nName\nStatus\nNodes\nPhotos\nAudio\nLast edited\nE2E Sample Walk\n\nPNG · 1 plan\n\nDraft\n57\n55\n—\n3h ago"
+      },
+      "cookiesAfter": [
+        {
+          "name": "kv_sb_auth.0",
+          "domain": ".kalvoe.com",
+          "path": "/",
+          "secure": true,
+          "sameSite": "Lax",
+          "httpOnly": false,
+          "size": 3000
+        },
+        {
+          "name": "kv_sb_auth.1",
+          "domain": ".kalvoe.com",
+          "path": "/",
+          "secure": true,
+          "sameSite": "Lax",
+          "httpOnly": false,
+          "size": 38
+        }
+      ],
+      "others": [
+        {
+          "which": "survey",
+          "ms": 2098,
+          "url": "https://survey.kalvoe.com/",
+          "signedIn": false,
+          "signedOut": true,
+          "snippet": "Home\nSurvey Nightly\nDocuments\nAll files\n0\nShared by me\n0\nShared with me\n0\nProjects\nTemplates\nLibrary\nArchive\nSign in\nDocuments\n0 files\nCtrl K\nExport list\nUpload\nFile\nSheet\nStatus\nProject\nLast opened\nCreated\nLast edited ↓\nSize\nNo documents yet\nUpload a PDF, or drag one here, to st"
+        },
+        {
+          "which": "plot",
+          "ms": 3512,
+          "url": "https://plot.kalvoe.com/",
+          "signedIn": false,
+          "signedOut": true,
+          "snippet": "Plot\nSign in\nOpen…\nNew Project\nProjects\nDocuments\nTemplates\nBlocks\nTypicals\nProjects\nLocal drawings\n1 document\nDec 7, 2026, 5:00 AM"
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-07T08:19:33.646Z"
+}

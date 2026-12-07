@@ -1,0 +1,108 @@
+{
+  "surveyFirst": {
+    "label": "survey-first",
+    "jar": [
+      {
+        "name": "kv_sb_auth.0",
+        "domain": ".kalvoe.com",
+        "path": "/",
+        "secure": true,
+        "sameSite": "Lax",
+        "httpOnly": false,
+        "expires": 1831191718.138475,
+        "size": 3000,
+        "partitionKey": null
+      },
+      {
+        "name": "kv_sb_auth.1",
+        "domain": ".kalvoe.com",
+        "path": "/",
+        "secure": true,
+        "sameSite": "Lax",
+        "httpOnly": false,
+        "expires": 1831191718.138755,
+        "size": 37,
+        "partitionKey": null
+      }
+    ],
+    "plotDoc": [
+      "kv_sb_auth.0",
+      "kv_sb_auth.1"
+    ],
+    "surveyDoc": [
+      "kv_sb_auth.0",
+      "kv_sb_auth.1"
+    ],
+    "walkDoc": [
+      "kv_sb_auth.0",
+      "kv_sb_auth.1"
+    ],
+    "surveyHeaders": [
+      {
+        "url": "https://survey.kalvoe.com/",
+        "cookie": "missing",
+        "names": []
+      }
+    ],
+    "walkHeaders": [
+      {
+        "url": "https://walkthru.kalvoe.com/",
+        "cookie": "missing",
+        "names": []
+      }
+    ]
+  },
+  "plotFirst": {
+    "label": "plot-first",
+    "jar": [
+      {
+        "name": "kv_sb_auth.0",
+        "domain": ".kalvoe.com",
+        "path": "/",
+        "secure": true,
+        "sameSite": "Lax",
+        "httpOnly": false,
+        "expires": 1831191721.60068,
+        "size": 3000,
+        "partitionKey": null
+      },
+      {
+        "name": "kv_sb_auth.1",
+        "domain": ".kalvoe.com",
+        "path": "/",
+        "secure": true,
+        "sameSite": "Lax",
+        "httpOnly": false,
+        "expires": 1831191721.60099,
+        "size": 37,
+        "partitionKey": null
+      }
+    ],
+    "plotDoc": [
+      "kv_sb_auth.0",
+      "kv_sb_auth.1"
+    ],
+    "surveyDoc": [
+      "kv_sb_auth.0",
+      "kv_sb_auth.1"
+    ],
+    "walkDoc": [
+      "kv_sb_auth.0",
+      "kv_sb_auth.1"
+    ],
+    "surveyHeaders": [
+      {
+        "url": "https://survey.kalvoe.com/",
+        "cookie": "missing",
+        "names": []
+      }
+    ],
+    "walkHeaders": [
+      {
+        "url": "https://walkthru.kalvoe.com/",
+        "cookie": "missing",
+        "names": []
+      }
+    ]
+  }
+}

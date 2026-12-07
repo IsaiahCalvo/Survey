@@ -1,0 +1,56 @@
+{
+  "survey": {
+    "n": 2,
+    "size0": 3000,
+    "size1": 38,
+    "prefix3": "%7B",
+    "startsPercent7B": true,
+    "startsBrace": false,
+    "jsonOk": true,
+    "keys": [
+      "access_token",
+      "token_type",
+      "expires_in",
+      "expires_at",
+      "refresh_token",
+      "user",
+      "weak_password"
+    ]
+  },
+  "plot": {
+    "n": 2,
+    "size0": 3000,
+    "size1": 38,
+    "prefix3": "%7B",
+    "startsPercent7B": true,
+    "startsBrace": false,
+    "jsonOk": true,
+    "keys": [
+      "access_token",
+      "token_type",
+      "expires_in",
+      "expires_at",
+      "refresh_token",
+      "user",
+      "weak_password"
+    ]
+  },
+  "walk": {
+    "n": 2,
+    "size0": 3000,
+    "size1": 38,
+    "prefix3": "%7B",
+    "startsPercent7B": true,
+    "startsBrace": false,
+    "jsonOk": true,
+    "keys": [
+      "access_token",
+      "token_type",
+      "expires_in",
+      "expires_at",
+      "refresh_token",
+      "user",
+      "weak_password"
+    ]
+  }
+}

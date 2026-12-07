@@ -1,0 +1,33 @@
+{
+  "jar": [
+    {
+      "name": "kv_sb_auth.0",
+      "domain": ".kalvoe.com",
+      "size": 3000,
+      "httpOnly": false,
+      "prefix": "%7B"
+    },
+    {
+      "name": "kv_sb_auth.1",
+      "domain": ".kalvoe.com",
+      "size": 38,
+      "httpOnly": false,
+      "prefix": "lse"
+    }
+  ],
+  "at2s": {
+    "kv": [],
+    "nchunks": 0,
+    "jsonOk": false,
+    "parse": "SyntaxError: Unexpected end of JSON input",
+    "local": [
+      "survey-hub-tab",
+      "survey.flags.server",
+      "survey.crashReports.v1",
+      "survey.nightlyAccess.7a846ec4-e0db-45b9-b18f-9013f7af8081",
+      "survey.crashReports.live.v1"
+    ]
+  },
+  "stillOut": true,
+  "snippet": "Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to st"
+}
