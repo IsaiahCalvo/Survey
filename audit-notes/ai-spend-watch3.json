@@ -4,5 +4,5 @@
   "budget_usd": { "survey": 150, "walkthru": 50 },
   "jobs": [],
   "total_usd": 0,
-  "note": "No live OpenAI/Groq/Gemini/Deepgram/AssemblyAI keys. Probe 3 measured serialized bodies only. Local stack down. Pockets unused."
+  "note": "No live OpenAI/Groq/Gemini/Deepgram/AssemblyAI keys. Probe 4 drove createLiveTalk + speech gate with fakes. Local stack down. Pockets unused."
 }

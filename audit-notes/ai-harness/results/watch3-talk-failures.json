@@ -1,0 +1,97 @@
+{
+  "ran": "2026-12-07T12:48:22.912Z",
+  "spend_usd": 0,
+  "live_hangup_before_tools": {
+    "ran": [],
+    "dropped_before_write": true
+  },
+  "live_hangup_mid_tool_batch": {
+    "ran": [
+      "set_answers"
+    ],
+    "replies": 0,
+    "reply_changes": [],
+    "errors": [],
+    "hanging": true,
+    "wrote_without_undo_card": true,
+    "second_tool_skipped": true
+  },
+  "double_send": {
+    "two_enters_before_runJob": [
+      "D-117 lock installed yes",
+      "D-117 lock installed yes"
+    ],
+    "after_runJob_sets_turnRef": null,
+    "double_write": true,
+    "note": "Product sets turnRef at the start of runJob, not at the start of send(). Two Enter keydowns that both read the same draft can both pass send() before runJob runs."
+  },
+  "ten_min": {
+    "server_cap_bytes": 4194304,
+    "hold_cap_s": 600,
+    "ptt_client_max_s": null,
+    "hands_free_gate_max_s": 30,
+    "rows": [
+      {
+        "kbps": 12,
+        "note": "Walkthru 12 kbps floor",
+        "bytes_10min": 900000,
+        "over_4mb": false
+      },
+      {
+        "kbps": 32,
+        "note": "typical Opus voice",
+        "bytes_10min": 2400000,
+        "over_4mb": false
+      },
+      {
+        "kbps": 64,
+        "note": "Chrome MediaRecorder default-ish",
+        "bytes_10min": 4800000,
+        "over_4mb": true
+      },
+      {
+        "kbps": 128,
+        "note": "wideband default",
+        "bytes_10min": 9600000,
+        "over_4mb": true
+      }
+    ]
+  },
+  "noise": {
+    "coldStart": {
+      "start": false,
+      "end": false,
+      "discard": false,
+      "note": "speech before a quiet floor is learned: value > value*2.6 is never loud"
+    },
+    "hammer": {
+      "start": true,
+      "end": false,
+      "discard": true
+    },
+    "generator": {
+      "start": true,
+      "end": true,
+      "discard": false,
+      "floor": 0.05
+    },
+    "thirty": {
+      "start": true,
+      "end": true,
+      "frames": 1800,
+      "max_forced_end": true
+    },
+    "frame_ms": 20,
+    "max_ms": 30000
+  },
+  "product": {
+    "send_button_disabled_when_thinking": true,
+    "enter_key_does_not_check_thinking": true,
+    "turnRef_set_in_runJob_not_send": true,
+    "ptt_no_max_duration": true,
+    "hands_free_max_ms": 30000,
+    "live_callNo_drops_waiting_tools": true,
+    "live_stop_does_not_flush_pending_changes": true,
+    "audio_too_large_copy": "Check your connection"
+  }
+}

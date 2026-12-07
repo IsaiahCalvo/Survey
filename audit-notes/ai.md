@@ -479,3 +479,15 @@ SHAs unchanged. Spend $0. Ollama `qwen2.5:1.5b` and `qwen2.5:3b` on the 48 Talk 
 ### Probe 3 — caching (timer 12:20Z)
 
 SHAs unchanged. Spend $0. Talk static prefix **97%** of a first-turn body; Groq already counts it. Markup tools drop prefix overlap to **44%**. Survey STT/Look/Speak: identical POST is 100% the same bytes, **no SHA**, and `withRetries` re-bills. Walkthru STT reuses the recording-version hash; notes use `sha256(text)`. Filed [#2231](https://github.com/IsaiahCalvo/Survey/issues/2231). See `ai-harness/results/watch3-caching.md`.
+
+### Probe 4 — Talk failure modes (timer 12:45Z)
+
+SHAs unchanged (`ae1e379ef` / `e2712a0f`). Spend $0. No live mic. Drove `createLiveTalk` + `createSpeechGate`. Local stack down.
+
+- Hang-up **before** tools: still dropped (#1923 closed, wait-path test still true).
+- Hang-up **during** the first tool of a two-tool batch: `set_answers` writes, second tool skipped, **no reply / Undo card**. `stop()` bumps `callNo` but does not flush `pending.changes`. Filed [#2235](https://github.com/IsaiahCalvo/Survey/issues/2235).
+- Sequential Enter/Send: `turnRef` is set before the first await; a second event is blocked. Send button is `disabled` while `thinking`; Enter does not check `thinking`.
+- 10 min PTT: no client max. 64 kbps × 10 min = 4.8 MB → 413 `audio_too_large` still mapped to “check your connection” (#2182). Hands-free splits at 30 s.
+- Speech at t=0 (no quiet floor): `loud = value > (floor ?? value)×2.6` is never true, so the first utterance is dropped. Hammer after a learned floor is discarded. Generator floor still works. Filed [#2234](https://github.com/IsaiahCalvo/Survey/issues/2234).
+
+See `ai-harness/results/watch3-talk-failures.md`.
