@@ -223,7 +223,7 @@ function onPointer(event) {
   }
   if (event.pointerType !== 'touch') return;
   if (type === 'pointerdown') {
-    // While a pen is down a finger never reaches the tools in either mode (P3).
+    // Keep a rejected contact out of tools and pan until that pointer lifts.
     const palm = isStylusPalm(event);
     if (!isGatedFingerTarget(event.target, state.drawMode, palm)) return;
     if (palm) palmPointers.add(event.pointerId);

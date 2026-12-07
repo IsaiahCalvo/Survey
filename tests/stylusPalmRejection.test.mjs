@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStylusPalmRejection, penSampleFields, pointerSamples } from '../src/utils/stylusPalmRejection.js';
 import { pointerMayUseTool, resolveTouchStartRoute } from '../src/utils/pencilMode.js';
+import { PALM_CONTACT_MIN_PX, isPalmContact } from '../src/utils/touchContact.js';
 import { penWidthFactors } from '../src/utils/penTypes.js';
 
 const finger = { pointerType: 'touch', width: 18, height: 20 };
@@ -31,10 +32,12 @@ test('blocks touch until the last pen lifts, then gives the palm 350 ms to leave
 
 test('checks both contact axes and converts touch radii to diameters', () => {
   const tracker = createStylusPalmRejection();
-  for (const contact of [{ ...finger, width: 31 }, { ...finger, height: 31 }, { radiusY: 16 }]) {
-    assert.equal(tracker.isPalm(contact), true);
+  for (const size of [31, 44, 50, PALM_CONTACT_MIN_PX - 1, PALM_CONTACT_MIN_PX, PALM_CONTACT_MIN_PX + 1]) {
+    for (const contact of [{ ...finger, width: size }, { ...finger, height: size }, { radiusY: size / 2 }]) {
+      assert.equal(tracker.isPalm(contact), size >= PALM_CONTACT_MIN_PX);
+      assert.equal(tracker.isPalm(contact), isPalmContact(contact));
+    }
   }
-  assert.equal(tracker.isPalm({ ...finger, width: 30 }), false);
   assert.equal(tracker.isPalm({ ...finger, pointerType: 'pen', height: 200 }), false);
 });
 

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { fitStroke, fittedPreviewPoints, isHoldToShapeEnabled, setHoldToShapeEnabled,
   SMART_INK_HOLD_MS, SMART_INK_STILL_PX } from '../src/utils/holdToShape.js';
 
@@ -49,4 +50,13 @@ test('fits lines, rectangles, circles and ellipses, while scribbles remain ink',
     assert.equal(fitStroke([...oval, ...oval]), null);
   }
   assert.equal(fitStroke(path([[0, 0], [70, 55], [0, 55], [70, 0], [0, 0]])), null);
+});
+
+test('the SVG layer clears the dwell timer and repaints the preview on tool switch and blur', async () => {
+  const source = await readFile(new URL('../src/components/SVGAnnotationLayer.jsx', import.meta.url), 'utf8');
+  assert.match(source, /const resetSmartInk = useCallback\(\(\) => \{[^}]+clearTimeout\(ink\.timer\)/);
+  const cleanup = source.slice(source.indexOf('const clearSmartInkPreview'), source.indexOf('// UX 2026-10-02 (owner Test 15)'));
+  assert.match(cleanup, /resetSmartInk\(\);[\s\S]+if \(hadPreview\) \{\s+setShapeCreation/);
+  assert.match(cleanup, /clearSmartInkPreview\(\);\s+window\.addEventListener\('blur', clearSmartInkPreview\)/);
+  assert.match(cleanup, /removeEventListener\('blur', clearSmartInkPreview\);\s+\}, \[activeTool,/);
 });

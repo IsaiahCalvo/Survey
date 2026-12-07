@@ -8,6 +8,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
+import { PALM_GRACE_MS } from '../src/utils/stylusPalmRejection.js';
+import { PALM_CONTACT_MIN_PX } from '../src/utils/touchContact.js';
 
 const dom = new JSDOM(`<!doctype html><body>
   <div id="rail"><button id="rail-button">Zoom in</button></div>
@@ -46,10 +48,11 @@ const $ = (id) => document.getElementById(id);
 const finger = { touchType: 'direct' };
 const stylus = { touchType: 'stylus' };
 
-function pointer(type, el, { pointerType = 'touch', pointerId = 7, button = 0 } = {}) {
+function pointer(type, el, { pointerType = 'touch', pointerId = 7, button = 0, width = 1 } = {}) {
   const event = new window.MouseEvent(type, { bubbles: true, cancelable: true, button, clientX: 5, clientY: 5 });
   Object.defineProperty(event, 'pointerType', { value: pointerType });
   Object.defineProperty(event, 'pointerId', { value: pointerId });
+  Object.defineProperty(event, 'width', { value: width });
   el.dispatchEvent(event);
   return event;
 }
@@ -227,6 +230,32 @@ test('P1: in Pencil-or-Touch mode the gate does nothing', () => {
   spy.stop();
 });
 
+test('fingertips reach ink or pan according to mode while palms stay blocked until lift', () => {
+  for (const drawMode of ['touch', 'pen']) {
+    __resetPencilModeForTests({ drawMode, penSeen: true });
+    const spy = toolSpy();
+    const panned = [];
+    const unsubscribe = subscribeGatedPointers((event, kind) => {
+      if (kind === 'finger') panned.push(event.type);
+    });
+    try {
+      const events = ['pointerdown', 'pointermove', 'pointerup'];
+      for (const width of [31, 44, 50]) {
+        for (const type of events) pointer(type, $('anno'), { width });
+      }
+      pointer('pointerdown', $('anno'), { width: PALM_CONTACT_MIN_PX });
+      pointer('pointermove', $('anno'), { width: 44 });
+      pointer('pointerup', $('anno'), { width: 44 });
+      const fingerEvents = [...events, ...events, ...events];
+      assert.deepEqual(spy.seen, drawMode === 'touch' ? fingerEvents.map((type) => type + ':touch') : []);
+      assert.deepEqual(panned, drawMode === 'pen' ? fingerEvents : []);
+    } finally {
+      unsubscribe();
+      spy.stop();
+    }
+  }
+});
+
 test('P3 in Pencil-or-Touch mode: while the pen writes, a finger never reaches the tools', () => {
   __resetPencilModeForTests({ drawMode: 'touch', penSeen: true });
   const spy = toolSpy();
@@ -241,6 +270,28 @@ test('P3 in Pencil-or-Touch mode: while the pen writes, a finger never reaches t
   pointer('pointerup', $('anno'), { pointerId: 23 });
   assert.deepEqual(spy.seen.slice(2), []);
   spy.stop();
+});
+
+test('a finger rejected during pen grace stays blocked until it lifts', (t) => {
+  let time = 0;
+  t.mock.method(performance, 'now', () => time);
+  __resetPencilModeForTests({ drawMode: 'touch', penSeen: true });
+  const spy = toolSpy();
+  t.after(() => spy.stop());
+
+  for (const type of ['pointerdown', 'pointerup']) {
+    pointer(type, $('anno'), { pointerType: 'pen', pointerId: 21 });
+  }
+  time = PALM_GRACE_MS - 1;
+  pointer('pointerdown', $('anno'), { width: 44 });
+  time = PALM_GRACE_MS;
+  pointer('pointermove', $('anno'), { width: 44 });
+  pointer('pointerup', $('anno'), { width: 44 });
+  assert.deepEqual(spy.seen, ['pointerdown:pen', 'pointerup:pen']);
+
+  pointer('pointerdown', $('anno'), { width: 44 });
+  pointer('pointerup', $('anno'), { width: 44 });
+  assert.deepEqual(spy.seen.slice(2), ['pointerdown:touch', 'pointerup:touch']);
 });
 
 test('the viewer wires the rules in (source contract)', async () => {

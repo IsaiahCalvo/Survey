@@ -44,3 +44,47 @@ test('rejects invalid files atomically and omits document-specific tools', () =>
   store.importLayout({ pins: [] });
   assert.equal(store.getState().presetBars[0].name, 'Kept');
 });
+
+test('strips hostile keys, script URLs and invalid colors from portable presets', () => {
+  const json = `{
+    "format": "survey-tool-presets",
+    "version": 1,
+    "name": "Safe tools",
+    "__proto__": {"pollutedByPreset": true},
+    "pins": [{
+      "kind": "rect",
+      "constructor": {"prototype": {"pollutedByPreset": true}},
+      "style": {
+        "__proto__": {"pollutedByPreset": true},
+        "constructor": {"prototype": {"pollutedByPreset": true}},
+        "prototype": {"pollutedByPreset": true},
+        "url": "javascript:alert(1)",
+        "strokeColor": "javascript:alert(1)",
+        "fillColor": "red",
+        "strokeWidth": 4
+      }
+    }]
+  }`;
+  const store = createPinnedToolsStore({ storage: null });
+  const imported = store.importPresetBar(json);
+  assert.deepEqual(imported, {
+    name: 'Safe tools',
+    pins: [{ kind: 'rect', style: { strokeWidth: 4, lineStyle: 'solid' } }],
+  });
+  assert.equal(Object.prototype.pollutedByPreset, undefined);
+  assert.equal(store.applyPresetBar(imported.name), true);
+  assert.deepEqual(store.getState().pins[0].style, imported.pins[0].style);
+});
+
+test('caps preset names and rejects oversized files without changing saved bars', () => {
+  const store = createPinnedToolsStore({ storage: null });
+  const payload = {
+    format: 'survey-tool-presets', version: 1, name: 'n'.repeat(200),
+    pins: [{ kind: 'pen', style: { strokeColor: '#' + 'a'.repeat(200) } }],
+  };
+  const bar = store.importPresetBar(JSON.stringify(payload));
+  assert.equal(bar.name, 'n'.repeat(80));
+  assert.equal(Object.hasOwn(bar.pins[0].style, 'strokeColor'), false);
+  assert.throws(() => store.importPresetBar(JSON.stringify({ ...payload, name: 'n'.repeat(1_000_000) })), /too large/);
+  assert.deepEqual(store.getState().presetBars, [bar]);
+});

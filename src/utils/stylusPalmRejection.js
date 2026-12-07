@@ -1,7 +1,6 @@
 import { isPalmContact } from './touchContact.js';
 
 export const PALM_GRACE_MS = 350;
-export const STYLUS_PALM_DIAMETER_PX = 30;
 
 export function createStylusPalmRejection({ graceMs = PALM_GRACE_MS, now = () => performance.now() } = {}) {
   const penPointers = new Set();
@@ -19,7 +18,7 @@ export function createStylusPalmRejection({ graceMs = PALM_GRACE_MS, now = () =>
       if (!contact || contact.touchType === 'stylus'
         || (contact.pointerType && contact.pointerType !== 'touch')) return false;
       return penPointers.size > 0 || now() - liftedAt < graceMs
-        || isPalmContact(contact, STYLUS_PALM_DIAMETER_PX);
+        || isPalmContact(contact);
     },
     reset({ preserveGrace = true } = {}) {
       if (!preserveGrace) liftedAt = -Infinity;

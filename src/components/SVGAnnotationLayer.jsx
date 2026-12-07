@@ -2929,6 +2929,15 @@ const SVGAnnotationLayerBody = memo(({
   // Without this, switching from callout tool to select mid-drag would
   // leave a stray dashed preview mounted until the next pointerup.
   useEffect(() => {
+    const clearSmartInkPreview = () => {
+      const hadPreview = Boolean(smartInkRef.current.fit);
+      resetSmartInk();
+      if (hadPreview) {
+        setShapeCreation((prev) => (prev ? { ...prev, tick: (prev.tick || 0) + 1 } : prev));
+      }
+    };
+    clearSmartInkPreview();
+    window.addEventListener('blur', clearSmartInkPreview);
     if (activeTool !== 'callout') {
       setCalloutCreation(null);
     }
@@ -2952,7 +2961,8 @@ const SVGAnnotationLayerBody = memo(({
       polyDraftRef.current = null;
       setPolyDraft(null);
     }
-  }, [activeTool]);
+    return () => window.removeEventListener('blur', clearSmartInkPreview);
+  }, [activeTool, endLiveStroke, resetSmartInk]);
 
   // UX 2026-10-02 (owner Test 15): the mark just drawn and auto-selected (see
   // dispatchCommit) and the tool that drew it. Published with the selection
