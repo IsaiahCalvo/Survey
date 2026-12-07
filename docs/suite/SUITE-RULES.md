@@ -367,12 +367,13 @@ first, in all three repos.
 
 | Thing | Where | Survey | Walkthru | Plot |
 | --- | --- | --- | --- | --- |
-| Share, with Export inside it | Top bar, right side, one button | Nightly flag `share-export-one` | Built | Built. Plot has no top bar, so it sits in the right panel's header, left of Issue, where Rayon puts it. |
+| Share, with Export inside it | Top bar, right side, one button | Built | Built | Built: one Share button, sharing first, then every export (Plot audit, 2026-12-07). At the right end of the tab strip across the top, left of Issue (KAL-908). File's Export… keeps the format picker. |
 | Pinned tools: show or hide the pinned bar | Top bar, right side, left of Share. The pin icon below. | Built | Built | No pinned tools |
 | Pin the tool in use | A + at the end of the pinned bar | Built | Built | No pinned tools |
-| Your picture and account menu | The top bar, right end | Built | Built (tab strip) | Built. Right end of the right panel's header, after Issue. |
-| Sync status, History | Left rail, at the foot | Built | Sync status: Nightly flag `sync-status`. No History yet: the `drawing_history_events` table has no writer. | History is a left rail panel; Saved shows in the right panel's header |
-| View tools (Page fit, Paper, Grid, Dark pages, Full screen) | The Page fit button on the right rail opens one View card: fit, page layout, then the view buttons | Nightly flag `view-strip`: Page fit opens the View card (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Snapping, Dark pages, Hide marks). Full screen stays on the rail. | Nightly flag `view-strip`: Page fit opens the View card (Fit, Pages, Page grid, Dark pages). No Full screen. | No view tools |
+| Your picture and account menu | The top bar, right end | Built | Built (tab strip) | Built. Right end of the tab strip across the top, after Issue (KAL-908). |
+| Properties panel: opens on a pick, Collapse menu, Pin to side panel | Floats on the right of the viewer; a pick opens it, Collapse menu shuts it until Expand menu, the pin docks it | Nightly flag `properties-panel` | Node side panel | Docked beside a strip of icons at the right edge, as Survey's and Walkthru's right rails (KAL-908, `src/shell/props-fold.ts`). The strip's Properties button, the panel's Collapse and the selection bar's Expand menu open and shut it; a pick never does. Shut, only the strip shows and the plan takes the room. |
+| Sync status, History | Left rail, at the foot | Built | Sync status: Nightly flag `sync-status`. No History yet: the `drawing_history_events` table has no writer. | History is a left rail panel; Saved shows at the right end of the tab strip |
+| View tools (Page fit, Paper, Grid, Dark pages, Full screen) | The Page fit button on the right rail opens one View card: fit, page layout, then the view buttons | Built: Page fit opens the View card (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Snapping, Dark pages, Hide marks). Full screen stays on the rail. | Built: Page fit opens the View card (Fit, Pages, Page grid, Dark pages). No Full screen. | No view tools |
 
 ### Settings
 
@@ -398,7 +399,7 @@ same round. Survey's icon wins unless another app's is clearly better.
 | Pinned tools | Lucide `pin` | Built | `PinIcon` in `pinned-tools-toggle.tsx` | none |
 | Line, Arrow, Polyline, Polygon, Rectangle, Circle, Cloud | Survey's own tool glyphs | Survey's own | `public/survey-icons/tools/` | `src/shell/icons.ts` |
 | Share (with Export) | Lucide `share-2`: three dots joined by two lines | Nightly | Built | `share` in `src/shell/icons.ts` |
-| Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | none: Plot's right panel is always open |
+| Expand menu: open the picked thing's full panel on the right | A box with a column of three short lines on its right. The word is "Expand menu" | `expandMenu` in `src/Icons.jsx`, on the selection quick bar and the marker tap card | `ExpandMenuIcon` in `popup-header.tsx`, on the Node pop-up (opens the Node's side panel) | `expandMenu` in `src/shell/icons.ts`, at the end of the selection bar while the panel is shut. The strip's Properties button and the panel's Collapse are `panelRight` |
 
 ## Shared words
 
