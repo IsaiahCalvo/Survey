@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `5de3a587b` audit-undo; pens `2bd92a22c`.
+Evidence: `qa-evidence` latest `5772d1057` audit-export.
 
 ## Existing GitHub state
 
@@ -26,6 +26,7 @@ Evidence: `qa-evidence` latest `5de3a587b` audit-undo; pens `2bd92a22c`.
 - Watch 2026-12-07 09:00 UTC: `main` still `ae1e379ef`. No fix comments on #2131–#2190 (only our #2142 note). Icon inventory: 79 icon-only; desktop still #2166. Phone bottom Survey is a globe / Spaces unlabeled — filed #2203. Phone View card Grid/Snap/Dark are labelled.
 - Watch 2026-12-07 09:30 UTC: `main` still `ae1e379ef`. No fix comments. Pens + handles OK vs Walkthru/Plot copy; no new issue.
 - Watch 2026-12-07 10:00 UTC: `main` still `ae1e379ef`. Undo/redo works for Pen/Rectangle/Ellipse/Arrow (~400 ms). After reload marks stay, Undo/Redo disabled — **by design** (`YDocProvider`: history fresh per Y.Doc mount, Figma-like). No new issue. Across devices not re-filed (per-user Y.UndoManager).
+- Watch 2026-12-07 10:30 UTC: `main` still `ae1e379ef`. Share menu still #2137. Annotated PDF export 16915 B, **0 `/Annot`** vs fixture 16 — filed #2219. CSV OK 659 B. No xlsx. Print is Cmd+P, not Share.
 
 ## Pass log
 
@@ -74,6 +75,7 @@ Evidence: `qa-evidence` latest `5de3a587b` audit-undo; pens `2bd92a22c`.
 | [2188](https://github.com/IsaiahCalvo/Survey/issues/2188) | [Audit-UX] Add bookmark leaves Create off until you press Current page | medium |
 | [2198](https://github.com/IsaiahCalvo/Survey/issues/2198) | [Audit-Compare] Marks have no Accepted or Rejected status like Bluebeam’s Markups List | medium |
 | [2203](https://github.com/IsaiahCalvo/Survey/issues/2203) | [Audit-Mobile] Phone bottom Survey is a globe and Spaces has no word | medium |
+| [2219](https://github.com/IsaiahCalvo/Survey/issues/2219) | [Audit-Feature] Annotated PDF export drops original links and has no mark dictionaries | high |
 
 ## Checked and OK (do not re-file)
 
@@ -178,7 +180,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch #2131–#2190 until 11:05 UTC. Next unused: export / print / share output fidelity (PDF, xlsx, links).
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch #2131–#2190 until 11:05 UTC. Next unused: accessibility (keyboard-only, focus, contrast, screen-reader names). Then stop; do not start another watch.
 
 ## Live sync architecture (pass 8)
 
@@ -342,3 +344,13 @@ Evidence: `qa-evidence` `2bd92a22c` `evidence/audit-pens/`.
 | Across devices | not live-tested (no second Vault session on this fixture) | Per-user `Y.UndoManager` + `trackedOrigins` | By design; A’s undo must not erase B |
 
 Evidence: `qa-evidence` `5de3a587b` `evidence/audit-undo/`.
+
+## Export / print / share (watch 10:30 UTC)
+
+Share or export **453 ms**. Menu: Export PDF…, XFDF, ZIP, PDF tools. No Invite (#2137). No Print (Cmd+P / Electron File). No xlsx.
+
+Export PDF dialog **224 ms**: Annotated / Flattened / Plain, page picks, Restrict editing. Export produced `clickable-link-test-annotated.pdf` **16915 B**, `%PDF-1.7`, **0 `/Annot`**. Fixture 23183 B with 16 `/Annot` and the Claude link. Filed #2219.
+
+CSV from Annotations: `clickable-link-test_markups.csv` **659 B** (Page, Kind, Text, Colour, Author…).
+
+Evidence: `qa-evidence` `5772d1057` `evidence/audit-export/`.
