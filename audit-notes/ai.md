@@ -783,4 +783,30 @@ Spend **$0**. Still signed out (`/welcome`). Did not retry Turnstile. Paid probe
 
 The 40-char cut still leaves the prefix and Door 101, so these three clips do not lose the number. [#2220](https://github.com/IsaiahCalvo/Survey/issues/2220) stays open for the **4/100 names in the prompt**, not for these STT misses. No new issue. `watch4-hints-stt.md`.
 
+## Watch 4 tick 17:24Z — users × pockets, 6 replacements, OpenAI guards
+
+Spend **$0**. Still signed out. Did not retry Turnstile. Paid UI moved **Olive → Tester** (`evidence/audit-ai/live-ui-tester/`). That folder is **not on qa-evidence yet**; local-vs-cloud score waits.
+
+Walkthu `master` `01bd22ac` → **`5834e178`** (KAL-913 stylus/palm). AI path diff empty. Survey `main` still `eb960dc4d`. Open AI issues not re-commented except the guard tickets below.
+
+### (a) Monthly OpenAI $ at 10 / 50 / 200 typical users
+
+Busy-tech mix. Survey **$6.80**/user (Live $6). Walkthru **$1.09**/user (STT $1.08).
+
+| Users | Survey vs $150 | Walkthru vs $50 |
+| ---: | --- | --- |
+| 10 | $68.04 **under** | $10.89 **under** |
+| 50 | $340.20 **over $190** | $54.45 **over $4.45** |
+| 200 | $1,360.80 **over $1,211** | $217.80 **over $168** |
+
+$150 covers **22** Survey users; $50 covers **45** Walkthru users. After replacements: Survey ~$0.50 / $2.50 / $10 on leftover notes; Walkthru $0. `watch4-users.md`. No new issue (#2195 / #843).
+
+### (b) Deterministic replacements (proposal, no PR)
+
+`audit-notes/ai-harness/spec/replacements.md`. Six sites. `node --test audit-notes/ai-harness/spec/*.test.mjs` **34/34**.
+
+### (c) Timeout / retry / per-user rate
+
+Every OpenAI hole already has a ticket. **No new issue.** Comments on [#2151](https://github.com/IsaiahCalvo/Survey/issues/2151) (turn/look/speak/live same missing `AbortSignal`) and Walkthu [#797](https://github.com/IsaiahCalvo/Walkthu/issues/797). Survey client timeouts exist; five server `fetch()` calls do not abort. Walkthru OpenAI STT/notes abort. Ollama notes still hang. `watch4-guards.md`.
+
 

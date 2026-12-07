@@ -1,0 +1,155 @@
+{
+  "when": "2026-12-07T17:24:49.781Z",
+  "spend_usd": 0,
+  "mix": {
+    "survey_talk_turns": 400,
+    "survey_live": 4,
+    "survey_stt_clips": 200,
+    "survey_stt_sec": 1600,
+    "survey_looks": 40,
+    "survey_speak": 200,
+    "walkthru_walks": 12,
+    "walkthru_min": 240
+  },
+  "per_use": {
+    "survey_talk_cached": 0.00026,
+    "survey_look": 0.008,
+    "survey_stt_clip": 0.0004,
+    "survey_speak": 0.0015,
+    "survey_live": 1.5,
+    "walkthru_stt_min": 0.0045,
+    "walkthru_notes": 0.0007499999999999999
+  },
+  "per_typical_user_month": {
+    "survey_talk_cached": 0.104,
+    "survey_talk_uncached": 0.784,
+    "survey_look": 0.32,
+    "survey_stt": 0.08,
+    "survey_speak": 0.3,
+    "survey_live": 6,
+    "walkthru_stt": 1.08,
+    "walkthru_notes": 0.009,
+    "survey_today": 6.804,
+    "walkthu_today": 1.089
+  },
+  "pockets": {
+    "survey": 150,
+    "walkthru": 50
+  },
+  "survey_today": [
+    {
+      "users": 10,
+      "per_user": 6.804,
+      "spend": 68.04,
+      "pocket": 150,
+      "over": false,
+      "remaining_or_over": 81.96,
+      "users_the_pocket_covers": 22
+    },
+    {
+      "users": 50,
+      "per_user": 6.804,
+      "spend": 340.2,
+      "pocket": 150,
+      "over": true,
+      "remaining_or_over": -190.2,
+      "users_the_pocket_covers": 22
+    },
+    {
+      "users": 200,
+      "per_user": 6.804,
+      "spend": 1360.8,
+      "pocket": 150,
+      "over": true,
+      "remaining_or_over": -1210.8,
+      "users_the_pocket_covers": 22
+    }
+  ],
+  "walkthu_today": [
+    {
+      "users": 10,
+      "per_user": 1.089,
+      "spend": 10.89,
+      "pocket": 50,
+      "over": false,
+      "remaining_or_over": 39.11,
+      "users_the_pocket_covers": 45
+    },
+    {
+      "users": 50,
+      "per_user": 1.089,
+      "spend": 54.45,
+      "pocket": 50,
+      "over": true,
+      "remaining_or_over": -4.45,
+      "users_the_pocket_covers": 45
+    },
+    {
+      "users": 200,
+      "per_user": 1.089,
+      "spend": 217.8,
+      "pocket": 50,
+      "over": true,
+      "remaining_or_over": -167.8,
+      "users_the_pocket_covers": 45
+    }
+  ],
+  "survey_after_replacement": [
+    {
+      "users": 10,
+      "per_user": 0.05,
+      "spend": 0.5,
+      "pocket": 150,
+      "over": false,
+      "remaining_or_over": 149.5,
+      "users_the_pocket_covers": 3000
+    },
+    {
+      "users": 50,
+      "per_user": 0.05,
+      "spend": 2.5,
+      "pocket": 150,
+      "over": false,
+      "remaining_or_over": 147.5,
+      "users_the_pocket_covers": 3000
+    },
+    {
+      "users": 200,
+      "per_user": 0.05,
+      "spend": 10,
+      "pocket": 150,
+      "over": false,
+      "remaining_or_over": 140,
+      "users_the_pocket_covers": 3000
+    }
+  ],
+  "walkthu_after_replacement": [
+    {
+      "users": 10,
+      "per_user": 0,
+      "spend": 0,
+      "pocket": 50,
+      "over": false,
+      "remaining_or_over": 50,
+      "users_the_pocket_covers": null
+    },
+    {
+      "users": 50,
+      "per_user": 0,
+      "spend": 0,
+      "pocket": 50,
+      "over": false,
+      "remaining_or_over": 50,
+      "users_the_pocket_covers": null
+    },
+    {
+      "users": 200,
+      "per_user": 0,
+      "spend": 0,
+      "pocket": 50,
+      "over": false,
+      "remaining_or_over": 50,
+      "users_the_pocket_covers": null
+    }
+  ]
+}

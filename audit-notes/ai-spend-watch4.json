@@ -169,6 +169,30 @@
       "engine": "whisper.cpp medium + espeak-ng",
       "openai_usd": 0,
       "note": "product_40 and uncut 3/3 door numbers; none 2/3; hint-list coverage still 4/100"
+    },
+    {
+      "probe": "a-users",
+      "name": "monthly-openai-10-50-200",
+      "when": "2026-12-07T17:25:00Z",
+      "engine": "arithmetic on watch-4 per-user rates",
+      "openai_usd": 0,
+      "note": "Survey $68/$340/$1361 vs $150; Walkthru $11/$54/$218 vs $50"
+    },
+    {
+      "probe": "b-replacements",
+      "name": "six-site-deterministic-sketches",
+      "when": "2026-12-07T17:25:00Z",
+      "engine": "node:test spec 34/34",
+      "openai_usd": 0,
+      "note": "proposal spec/replacements.md; no product PR"
+    },
+    {
+      "probe": "c-guards",
+      "name": "openai-timeout-retry-ratelimit",
+      "when": "2026-12-07T17:25:00Z",
+      "engine": "static read of fetch/withRetries/reserve",
+      "openai_usd": 0,
+      "note": "no new issue; comments on Survey #2151 and Walkthu #797"
     }
   ]
 }
