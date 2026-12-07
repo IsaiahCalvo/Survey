@@ -720,3 +720,17 @@ All five probes already done this watch. Local Nightly 5173 still up. Evidence `
 | **#2142** no compare | Yes | — | No Compare/Overlay in aria-labels or Share copy |
 
 Comments: [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7490681275) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7490681262) [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7490681416) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7490681259).
+
+### Cycle 18:00 UTC — retest (220-page + library)
+
+Local Nightly 5173. Evidence `qa-evidence` `ace981988` `evidence/audit-retest1800/`. No new issue. Did not treat #2198 as fixed — the “Annotations” click opened Bookmarks (`Marks` matched Bookmarks).
+
+| Issue | Still? | Time | Note |
+| --- | --- | --- | --- |
+| **#2230** | Yes | 220p first canvas **2716 ms**, ready **2871 ms**, jump 150 **1373 ms**, markup **267 ms** | Heap 147→151 MB |
+| **#2139** | Yes | first paint blank; after Continue home **2318 ms** | After Continue now shows “No documents yet / Upload a PDF” |
+| **#2246** | Yes | `?` 36 ms | List darker than 17:37; “Opening clickable-link-test…” still bleeds through |
+| **#2142** | Yes | — | No Compare / Overlay |
+| **#2162** | Yes | — | Home Library: Categories 0, no starter presets |
+
+Comments: [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7491292168) [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7491292167) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7491292272) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7491292148) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7491292694).
