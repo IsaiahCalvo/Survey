@@ -14,11 +14,11 @@ Local stack data: 54 extra Cameras nodes (BIG-01..BIG-54) plus photos on E2E Sam
 | Plot `job import-kvjob` `--block Cameras=Verkada CD43` | 1,198 ms | 55 devices placed, 12 sheets |
 | Plot `job export-kvjob` | 1,737 ms | 1,595,983 B, 69 files |
 | Plot package | | 12 pages, 55 items, 55 photos |
-| Survey From a job file, Walkthru kvjob | 8,150 ms to preview | From Walkthru · 1 drawing · 55 devices |
-| Survey From a job file, Plot kvjob | 8,141 ms to preview | From Plot · 12 drawings · 55 devices |
+| Survey From a job file, Walkthru kvjob | 8,150 ms **as recorded** (see correction) | From Walkthru · 1 drawing · 55 devices |
+| Survey From a job file, Plot kvjob | 8,141 ms **as recorded** (see correction) | From Plot · 12 drawings · 55 devices |
 | Kong `POST /functions/v1/suite-transfer` | 10,143 ms | HTTP 503 `BOOT_ERROR` Worker failed to boot |
 
-Survey preview time is the same for 27 KB and 1.6 MB. The wait is dialog/template load, not zip size.
+**Correction (pass 4 probe 11, 08:36 UTC):** those ~8 s waits were this probe's `waitForEvent("filechooser", { timeout: 8000 })`. **From a job file** opens the dialog; it does not open the OS picker. Re-timed: dialog 85 ms; preview 44–98 ms (`JSZip.loadAsync`). See `evidence/audit-cross-app/pass4/pass4-probe11.md`.
 
 ## What held
 

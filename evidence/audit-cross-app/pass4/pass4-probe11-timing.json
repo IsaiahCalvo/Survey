@@ -1,0 +1,192 @@
+{
+  "startedAt": "2026-12-07T08:36:03.670Z",
+  "files": {
+    "small": {
+      "path": "/tmp/survey-qa-evidence/evidence/audit-cross-app/pass3/pass3-from-walkthru.kvjob",
+      "bytes": 2173
+    },
+    "big": {
+      "path": "/tmp/survey-qa-evidence/evidence/audit-cross-app/pass3/pass3-big-walkthru.kvjob",
+      "bytes": 27204
+    },
+    "plot": {
+      "path": "/tmp/survey-qa-evidence/evidence/audit-cross-app/pass3/pass3-from-plot-rt3.kvjob",
+      "bytes": 698727
+    }
+  },
+  "steps": [
+    {
+      "step": "node-open-small",
+      "at": "2026-12-07T08:36:03.695Z",
+      "openMs": 22,
+      "walkMs": 1,
+      "source": "Walkthru",
+      "floors": 1,
+      "devices": 1,
+      "name": "E2E Sample Walk"
+    },
+    {
+      "step": "node-open-big",
+      "at": "2026-12-07T08:36:03.701Z",
+      "openMs": 6,
+      "walkMs": 0,
+      "source": "Walkthru",
+      "floors": 1,
+      "devices": 55,
+      "name": "E2E Sample Walk"
+    },
+    {
+      "step": "node-open-plot",
+      "at": "2026-12-07T08:36:03.716Z",
+      "openMs": 14,
+      "walkMs": 0,
+      "source": "Plot",
+      "floors": 8,
+      "devices": 1,
+      "name": "Pass3 walk rt3"
+    },
+    {
+      "step": "dialog-open",
+      "at": "2026-12-07T08:36:08.036Z",
+      "ms": 85,
+      "title": "Add a job file Into E2E Sample Project. Each device with a Category becomes a Survey Marker on its Tag. Job file A .kvjob file from Plot, Walkthru or Survey. Pick a file Template E2E Doors Module Installation Cancel Add job"
+    },
+    {
+      "step": "preview-first-small",
+      "at": "2026-12-07T08:36:08.399Z",
+      "label": "first-small",
+      "setToReadingMs": 20,
+      "readingShown": true,
+      "setToPreviewMs": 98,
+      "readingToPreviewMs": 78,
+      "previewText": "E2E Sample Walk From Walkthru · 1 drawing · 1 device Pick another",
+      "bodySnippet": "Add a job file Into E2E Sample Project. Each device with a Category becomes a Survey Marker on its Tag. Job file E2E Sample Walk From Walkthru · 1 drawing · 1 device Pick another Template E2E Doors Module Installation Categories In Walkthru In this Module Cameras 1 device Not in this Module Add Cameras to this Module Links you keep are remembered for this Module, so the next job file uses them without asking. Not in this Module: Cameras (1). They are counted, not added. Cancel Add job"
+    },
+    {
+      "step": "preview-second-small",
+      "at": "2026-12-07T08:36:10.993Z",
+      "label": "second-small",
+      "setToReadingMs": 24,
+      "readingShown": true,
+      "setToPreviewMs": 50,
+      "readingToPreviewMs": 26,
+      "previewText": "E2E Sample Walk From Walkthru · 1 drawing · 1 device Pick another",
+      "bodySnippet": "Add a job file Into E2E Sample Project. Each device with a Category becomes a Survey Marker on its Tag. Job file E2E Sample Walk From Walkthru · 1 drawing · 1 device Pick another Template E2E Doors Module Installation Categories In Walkthru In this Module Cameras 1 device Not in this Module Add Cameras to this Module Links you keep are remembered for this Module, so the next job file uses them without asking. Not in this Module: Cameras (1). They are counted, not added. Cancel Add job"
+    },
+    {
+      "step": "preview-third-big",
+      "at": "2026-12-07T08:36:11.221Z",
+      "label": "third-big",
+      "setToReadingMs": 31,
+      "readingShown": true,
+      "setToPreviewMs": 59,
+      "readingToPreviewMs": 28,
+      "previewText": "E2E Sample Walk From Walkthru · 1 drawing · 55 devices Pick another",
+      "bodySnippet": "Add a job file Into E2E Sample Project. Each device with a Category becomes a Survey Marker on its Tag. Job file E2E Sample Walk From Walkthru · 1 drawing · 55 devices Pick another Template E2E Doors Module Installation Categories In Walkthru In this Module Cameras 55 devices Not in this Module Add Cameras to this Module Links you keep are remembered for this Module, so the next job file uses them without asking. Not in this Module: Cameras (55). They are counted, not added. Cancel Add job"
+    },
+    {
+      "step": "preview-fourth-plot",
+      "at": "2026-12-07T08:36:11.470Z",
+      "label": "fourth-plot",
+      "setToReadingMs": 20,
+      "readingShown": true,
+      "setToPreviewMs": 44,
+      "readingToPreviewMs": 24,
+      "previewText": "Pass3 walk rt3 From Plot · 8 drawings · 1 device Pick another",
+      "bodySnippet": "Add a job file Into E2E Sample Project. Each device with a Category becomes a Survey Marker on its Tag. Job file Pass3 walk rt3 From Plot · 8 drawings · 1 device Pick another Template E2E Doors Module Installation Categories In Plot In this Module Cameras 1 device Not in this Module Add Cameras to this Module Links you keep are remembered for this Module, so the next job file uses them without asking. Not in this Module: Cameras (1). They are counted, not added. Cancel Add job"
+    },
+    {
+      "step": "resources",
+      "at": "2026-12-07T08:36:11.632Z",
+      "count": 1,
+      "hits": 7
+    }
+  ],
+  "resources": [
+    {
+      "name": "/src/Dashboard.jsx",
+      "duration": 68,
+      "transferSize": 520593,
+      "encodedBodySize": 520293,
+      "initiatorType": "script"
+    }
+  ],
+  "nodeImportJobPackageMs": 1,
+  "nodeOpen_small": {
+    "openMs": 22,
+    "walkMs": 1,
+    "source": "Walkthru",
+    "floors": 1,
+    "devices": 1,
+    "name": "E2E Sample Walk"
+  },
+  "nodeOpen_big": {
+    "openMs": 6,
+    "walkMs": 0,
+    "source": "Walkthru",
+    "floors": 1,
+    "devices": 55,
+    "name": "E2E Sample Walk"
+  },
+  "nodeOpen_plot": {
+    "openMs": 14,
+    "walkMs": 0,
+    "source": "Plot",
+    "floors": 8,
+    "devices": 1,
+    "name": "Pass3 walk rt3"
+  },
+  "moduleHits": [
+    {
+      "url": "/src/home/WalkthruHandoffDialog.jsx",
+      "method": "GET",
+      "status": 200,
+      "durationMs": 179,
+      "responseEndMs": 182
+    },
+    {
+      "url": "/src/suite/jobPackage.js",
+      "method": "GET",
+      "status": 200,
+      "durationMs": 41,
+      "responseEndMs": 46
+    },
+    {
+      "url": "/src/suite/walkthruHandoff.js",
+      "method": "GET",
+      "status": 200,
+      "durationMs": 41,
+      "responseEndMs": 46
+    },
+    {
+      "url": "/src/home/WalkthruHandoffDialog.css",
+      "method": "GET",
+      "status": 200,
+      "durationMs": 61,
+      "responseEndMs": 65
+    },
+    {
+      "url": "/supabase/functions/_shared/suite/walkthruHandoff.js",
+      "method": "GET",
+      "status": 200,
+      "durationMs": 11,
+      "responseEndMs": 11
+    },
+    {
+      "url": "/supabase/functions/_shared/suite/jobPackage.js",
+      "method": "GET",
+      "status": 200,
+      "durationMs": 11,
+      "responseEndMs": 11
+    },
+    {
+      "url": "/node_modules/.vite/deps/jszip.js?v=f6d2a8cb",
+      "method": "GET",
+      "status": 200,
+      "durationMs": 11,
+      "responseEndMs": 12
+    }
+  ],
+  "finishedAt": "2026-12-07T08:36:11.812Z",
+  "firstVsSecondDeltaMs": -48
+}
