@@ -1,0 +1,87 @@
+{
+  "findings": [
+    {
+      "title": "Marks have no Accepted or Rejected status like Bluebeam’s Markups List",
+      "kind": "Compare",
+      "severity": "medium",
+      "steps": [
+        "Open a drawing",
+        "Draw a rectangle",
+        "Annotations (Markups list)",
+        "Look for Status (Accepted / Rejected / Completed / None)"
+      ],
+      "wrong": "The list has search, kind chips and CSV. No Status column or Set Status. Extra click vs Bluebeam: ALT+L then one click in the Status cell — Survey has nowhere to set it.",
+      "expected": "Bluebeam Markups List (support.bluebeam.com Markups List): Status Accepted, Rejected, Completed, Cancelled, None; custom states; replies; CSV/XML summary. Revu 21 help: Set Status on the row.",
+      "evidence": [
+        "/tmp/audit-evidence/pass12-compare/markups.png"
+      ],
+      "extraClicks": "Bluebeam: 1 (Status cell). Survey: not possible from the list."
+    }
+  ],
+  "checked": [
+    "time open editor: 4518ms",
+    "rail labels: Export annotated PDF, Survey, Annotations, Open account menu, Open account menu, Survey",
+    "time draw rectangle: 8165ms",
+    "Annotations button: 1",
+    "time open Markups list: 546ms",
+    "markups panel: true",
+    "markups text: Clouds 1 Rectangles 1 Polygons 1 Polylines 1 Pen strokes 1 Text highlights 4 Group by Kind By Everyone 9 annotations Clouds 1 Cloud Isaiah Calvo p. 1 Rectangles 1 Rectangle Isaiah Calvo p. 1 Polygons 1 Polygon Isaiah Calvo p. 1 Polylines 1 Polyline Isaiah Calvo p. 1 Pen strokes 1 Pen Isaiah Calvo p. 1 Text highlights 4 Text highlight Unknown p. 1 Text highlight Isaiah Calvo p. 1 Text highlight Isa",
+    "Status in list: false",
+    "CSV button: 1",
+    "search: 1",
+    "time CSV download click: 350ms",
+    "overlay/compare in menus: false",
+    "overlay still missing: already #2142 — do not re-file",
+    "Survey control: 1",
+    "time open Survey panel: 594ms",
+    "survey panel text: Home clickable-link-test.pdf Annotations Clouds 1 Rectangles 1 Polygons 1 Polylines 1 Pen strokes 1 Text highlights 4 Group by Kind By Everyone 9 annotations Clouds 1 Cloud Isaiah Calvo p. 1 Rectangles 1 Rectangle Isaiah Calvo p. 1 Polygons 1 Polygon Isaiah Calvo p. 1 Polylines 1 Polyline Isaiah Calvo p. 1 Pen strokes 1 Pen Isaiah Calvo p. 1 Text highlights 4 Text highlight Unknown p. 1 Text highlight Isaiah Calvo p. 1 Text highlight Isaiah Calvo p. 1 Text highlight Isaiah Calvo p. 1 DU Syncing... Checking this document’s cloud backup status. Survey Nightly Documents All files 0 Shared by me 0",
+    "inspection score: false",
+    "scheduled inspection: false",
+    "Counter tool: 0",
+    "properties has Status: false"
+  ],
+  "timings": [
+    {
+      "name": "open editor",
+      "ms": 4518
+    },
+    {
+      "name": "draw rectangle",
+      "ms": 8165
+    },
+    {
+      "name": "open Markups list",
+      "ms": 546
+    },
+    {
+      "name": "CSV download click",
+      "ms": 350
+    },
+    {
+      "name": "open Survey panel",
+      "ms": 594
+    }
+  ],
+  "clicks": [
+    {
+      "action": "arm Rectangle",
+      "n": 1
+    },
+    {
+      "action": "draw rectangle",
+      "n": 1
+    },
+    {
+      "action": "open Markups/Annotations",
+      "n": 1
+    },
+    {
+      "action": "CSV from Markups list",
+      "n": 1
+    },
+    {
+      "action": "open Survey/Walk",
+      "n": 1
+    }
+  ]
+}
