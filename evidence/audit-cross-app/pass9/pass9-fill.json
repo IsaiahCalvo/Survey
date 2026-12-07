@@ -1,0 +1,48 @@
+{
+  "startedAt": "2026-12-07T17:38:30.817Z",
+  "steps": [
+    {
+      "step": "survey-open",
+      "at": "2026-12-07T17:38:42.679Z",
+      "ms": 1947,
+      "zoom": {
+        "aria": "Zoom in",
+        "text": ""
+      },
+      "mem": {
+        "usedMB": 174,
+        "totalMB": 202
+      }
+    },
+    {
+      "step": "survey-400",
+      "at": "2026-12-07T17:39:17.713Z",
+      "zoom": {
+        "aria": "Zoom in",
+        "text": ""
+      },
+      "mem": {
+        "usedMB": 150,
+        "totalMB": 156
+      }
+    },
+    {
+      "step": "survey-4000",
+      "at": "2026-12-07T17:39:51.618Z",
+      "zoom": {
+        "aria": "Zoom in",
+        "text": ""
+      },
+      "mem": {
+        "usedMB": 152,
+        "totalMB": 164
+      }
+    },
+    {
+      "step": "error",
+      "at": "2026-12-07T17:39:53.038Z",
+      "message": "locator.click: Error: strict mode violation: getByRole('button', { name: 'Draw' }) resolved to 5 elements:\n    1) <button aria-label=\"Draw\" data-glyph-only=\"\" aria-pressed=\"false\" data-tool-group=\"true\" data-tool-switch=\"true\" class=\"btn chrome-control btn-default\">…</button> aka getByRole('button', { name: 'Draw', exact: true })\n    2) <div tabindex=\"0\" role=\"button\" draggable=\"true\" data-selected=\"false\" data-keyboard-control=\"\" data-document-i"
+    }
+  ],
+  "endedAt": "2026-12-07T17:39:54.656Z"
+}

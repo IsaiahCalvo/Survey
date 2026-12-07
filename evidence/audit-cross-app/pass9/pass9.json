@@ -1,0 +1,224 @@
+{
+  "startedAt": "2026-12-07T17:34:27.447Z",
+  "sha": {
+    "survey": "ae1e379ef",
+    "plot": "85c5d4a",
+    "walk": "ea1562f"
+  },
+  "steps": [
+    {
+      "step": "sign",
+      "at": "2026-12-07T17:34:33.027Z",
+      "already": false,
+      "ms": 3803
+    },
+    {
+      "step": "homes",
+      "at": "2026-12-07T17:34:36.359Z",
+      "surveyMem": {
+        "usedMB": 144,
+        "totalMB": 172
+      },
+      "plotMem": {
+        "usedMB": 275,
+        "totalMB": 329
+      },
+      "walkMem": {
+        "usedMB": 47,
+        "totalMB": 52
+      }
+    },
+    {
+      "step": "p1-survey-open",
+      "at": "2026-12-07T17:34:39.328Z",
+      "ms": 1944,
+      "mem": {
+        "usedMB": 155,
+        "totalMB": 216
+      },
+      "snippet": "Home P15-once-292665.pdf OO Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels E2E "
+    },
+    {
+      "step": "p1-survey-flip",
+      "at": "2026-12-07T17:34:47.269Z",
+      "ms": 3408,
+      "bodyHasPage2": false
+    },
+    {
+      "step": "p1-survey-zoom-frames",
+      "at": "2026-12-07T17:35:19.481Z",
+      "frames": {
+        "n": 16,
+        "p50": 2033.1,
+        "p95": 2040.6,
+        "max": 2040.6,
+        "mean": 2012
+      },
+      "mem": {
+        "usedMB": 148,
+        "totalMB": 150
+      }
+    },
+    {
+      "step": "p1-survey-400",
+      "at": "2026-12-07T17:36:24.539Z",
+      "pct": null,
+      "mem": {
+        "usedMB": 148,
+        "totalMB": 151
+      },
+      "snippet": "Home P15-once-292665.pdf OO Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No d"
+    },
+    {
+      "step": "p1-survey-max",
+      "at": "2026-12-07T17:37:00.367Z",
+      "pct": null,
+      "lastPct": 0,
+      "mem": {
+        "usedMB": 151,
+        "totalMB": 160
+      }
+    },
+    {
+      "step": "p2-survey-tools",
+      "at": "2026-12-07T17:37:04.910Z",
+      "tools": [
+        "Home",
+        "P15-once-292665.pdf",
+        "Close P15-once-292665.pdf",
+        "Share or export",
+        "Undo",
+        "Redo",
+        "Pan",
+        "Rectangle Select",
+        "Draw",
+        "Shapes",
+        "Text",
+        "Measure",
+        "Insert",
+        "Survey",
+        "Document panels",
+        "Pages",
+        "Search text",
+        "Bookmarks",
+        "Spaces",
+        "Keyboard shortcuts",
+        "Up to date. Everything is backed up to the cloud.",
+        "History",
+        "Just you on this document",
+        "Formatting",
+        "Documents",
+        "All files 15",
+        "Shared by me 1",
+        "Shared with me 0",
+        "Labels",
+        "Projects",
+        "Templates",
+        "Library",
+        "Archive",
+        "Open account menu",
+        "Go to",
+        "Select",
+        "Last edited",
+        "New",
+        "Open from OneDrive",
+        "Export list",
+        "Upload",
+        "Filter by review",
+        "Needs review",
+        "In progress",
+        "Reviewed",
+        "Revise and resubmit",
+        "Approved",
+        "Mine",
+        "Has marks",
+        "No marks",
+        "Filter by discipline and open items",
+        "Architectural 6",
+        "Geotechnical 3",
+        "Civil 1",
+        "General 1",
+        "Operations 1",
+        "Plumbing 1",
+        "No discipline 2",
+        "Open items",
+        "No open items",
+        "File",
+        "Sheet",
+        "Status",
+        "Project",
+        "Last opened",
+        "Last edited ↓",
+        "List view",
+        "Share E2E Survey Agent Drawing.pdf",
+        "Delete E2E Survey Agent Drawing.pdf",
+        "Add label",
+        "More",
+        "Share P15-once-292665.pdf",
+        "Delete P15-once-292665.pdf",
+        "Share E2E Sample Drawing.pdf",
+        "Delete E2E Sample Drawing.pdf",
+        "Share Pass3 walk rt3 - O01 Camera Details.pdf",
+        "Delete Pass3 walk rt3 - O01 Camera Details.pdf",
+        "Share Pass3 walk rt3 - G01 Schedules.pdf",
+        "Delete Pass3 walk rt3 - G01 Schedules.pdf",
+        "Share Pass3 walk rt3 - C01 Video System Diagram.pdf"
+      ]
+    },
+    {
+      "step": "p2-survey-tool-PenDrawInk",
+      "at": "2026-12-07T17:37:07.708Z",
+      "visible": true,
+      "ms": 2387
+    },
+    {
+      "step": "p2-survey-tool-HighlighterHighlight",
+      "at": "2026-12-07T17:37:11.763Z",
+      "visible": true,
+      "ms": 4055
+    },
+    {
+      "step": "p2-survey-tool-RectangleShapeCloudArrow",
+      "at": "2026-12-07T17:37:15.834Z",
+      "visible": true,
+      "ms": 4071
+    },
+    {
+      "step": "p2-survey-tool-Text",
+      "at": "2026-12-07T17:37:18.030Z",
+      "visible": true,
+      "ms": 2196
+    },
+    {
+      "step": "p2-survey-tool-EraserErase",
+      "at": "2026-12-07T17:37:18.038Z",
+      "visible": false,
+      "ms": 8
+    },
+    {
+      "step": "p2-survey-handles",
+      "at": "2026-12-07T17:37:22.337Z",
+      "count": 0,
+      "boxes": []
+    },
+    {
+      "step": "p2-survey-snap",
+      "at": "2026-12-07T17:37:25.485Z",
+      "snap": "true",
+      "undo": true
+    },
+    {
+      "step": "p3-survey-shortcuts",
+      "at": "2026-12-07T17:37:26.026Z",
+      "len": 0,
+      "snippet": ""
+    },
+    {
+      "step": "error",
+      "at": "2026-12-07T17:37:58.099Z",
+      "message": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Open account menu' })\n    - locator resolved to <button type=\"button\" aria-expanded=\"false\" aria-label=\"Open account menu\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</d",
+      "stack": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Open account menu' })\n    - locator resolved to <button type=\"button\" aria-expanded=\"false\" aria-label=\"Open account menu\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-7fbdc522-1041-476c-b205-2b2dbdff320d\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view i"
+    }
+  ],
+  "endedAt": "2026-12-07T17:38:00.781Z"
+}
