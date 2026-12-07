@@ -1,0 +1,31 @@
+{
+  "startedAt": "2026-12-07T11:00:43.823Z",
+  "steps": [
+    {
+      "step": "plot-href",
+      "at": "2026-12-07T11:01:05.321Z",
+      "plotHref": null,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665 (Copy).pdf Open in Survey P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "plot-no-link",
+      "at": "2026-12-07T11:01:05.322Z"
+    },
+    {
+      "step": "plot-click",
+      "at": "2026-12-07T11:01:17.661Z",
+      "ms": 12001,
+      "popup": false,
+      "finalUrl": "https://plot.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871",
+      "hasFile": true,
+      "hasProject": true,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665 (Copy).pdf Open in Survey P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "walk-href",
+      "at": "2026-12-07T11:01:20.548Z",
+      "walkHref": null
+    }
+  ],
+  "finishedAt": "2026-12-07T11:01:21.189Z"
+}
