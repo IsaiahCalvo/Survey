@@ -66,6 +66,7 @@ import {
 } from './utils/productionAnnotationBenchmark.js';
 import { showToast, dismissToast } from './utils/toast';
 import { isDeviceDocumentId, DEVICE_ACTOR_ID } from './services/deviceFiles.js';
+import { heldOfflineCopy, openedFromUnverifiedCopy } from './services/offlineDocuments.js';
 import { openExternalDestination, withUpgradeHint } from './utils/accountPlatform.js';
 // ExcelJS (~1MB) is loaded on demand inside the three async export/sync handlers
 // below — see `await import('exceljs')` — so it stays out of the main viewer chunk.
@@ -22992,7 +22993,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       return () => dismissToast('device-offline-notice');
     }
     if (cameBack && isActive && cloudSyncEnabled && pdfFile?.id && !isDeviceDocumentId(pdfFile?.id)) {
-      showToast('You are back online. Your changes are syncing.', 'success');
+      // A held or unchecked offline copy sends nothing until the server shows
+      // the same file (#1997), so "syncing" would be untrue there.
+      const checkingCopy = heldOfflineCopy(pdfFile.id) || openedFromUnverifiedCopy(pdfFile.id);
+      showToast(checkingCopy
+        ? 'You are back online. Checking this copy against the server before anything is sent.'
+        : 'You are back online. Your changes are syncing.', checkingCopy ? 'info' : 'success');
     }
     return undefined;
   }, [offlineNoticeShown, deviceOnline, isActive, cloudSyncEnabled, pdfFile?.id]);
