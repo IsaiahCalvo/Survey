@@ -1,0 +1,128 @@
+{
+  "timings": [
+    {
+      "name": "open",
+      "ms": 3636
+    },
+    {
+      "name": "pen undo click",
+      "ms": 412
+    },
+    {
+      "name": "pen redo click",
+      "ms": 412
+    },
+    {
+      "name": "rectangle undo click",
+      "ms": 505
+    },
+    {
+      "name": "rectangle redo click",
+      "ms": 409
+    },
+    {
+      "name": "ellipse undo click",
+      "ms": 519
+    },
+    {
+      "name": "ellipse redo click",
+      "ms": 415
+    },
+    {
+      "name": "arrow undo click",
+      "ms": 529
+    },
+    {
+      "name": "arrow redo click",
+      "ms": 410
+    },
+    {
+      "name": "stamp undo click",
+      "ms": 389
+    },
+    {
+      "name": "stamp redo click",
+      "ms": 378
+    },
+    {
+      "name": "reload",
+      "ms": 3413
+    }
+  ],
+  "rows": [
+    {
+      "name": "pen",
+      "ms": 2827,
+      "before": 165,
+      "after": 179,
+      "undone": 177,
+      "redone": 179,
+      "added": true,
+      "undoRestored": true,
+      "redoRestored": true,
+      "undoOff": false,
+      "redoOff": true
+    },
+    {
+      "name": "rectangle",
+      "ms": 3038,
+      "before": 179,
+      "after": 210,
+      "undone": 185,
+      "redone": 187,
+      "added": true,
+      "undoRestored": true,
+      "redoRestored": false,
+      "undoOff": false,
+      "redoOff": true
+    },
+    {
+      "name": "ellipse",
+      "ms": 3437,
+      "before": 187,
+      "after": 213,
+      "undone": 187,
+      "redone": 189,
+      "added": true,
+      "undoRestored": true,
+      "redoRestored": false,
+      "undoOff": false,
+      "redoOff": true
+    },
+    {
+      "name": "arrow",
+      "ms": 2976,
+      "before": 189,
+      "after": 213,
+      "undone": 195,
+      "redone": 198,
+      "added": true,
+      "undoRestored": true,
+      "redoRestored": false,
+      "undoOff": false,
+      "redoOff": true
+    },
+    {
+      "name": "stamp",
+      "ms": 5142,
+      "before": 198,
+      "after": 191,
+      "undone": 188,
+      "redone": 191,
+      "added": false,
+      "undoRestored": true,
+      "redoRestored": true,
+      "undoOff": false,
+      "redoOff": true
+    },
+    {
+      "name": "reload",
+      "before": 191,
+      "after": 174,
+      "undoOff": true,
+      "redoOff": true,
+      "undoOffBefore": false,
+      "marksSurvived": false
+    }
+  ]
+}
