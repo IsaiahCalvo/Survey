@@ -1,0 +1,58 @@
+{
+  "findings": [
+    {
+      "title": "A first visit says Welcome back instead of Create account",
+      "kind": "UX",
+      "severity": "medium",
+      "steps": [
+        "Open Survey in a fresh browser with no cookies"
+      ],
+      "wrong": "The first screen is \"Welcome back\".",
+      "expected": "A new person sees Create account (the site’s Start free uses ?signup=1). Drawboard / Bluebeam do not welcome you back before you have an account.",
+      "evidence": [
+        "/tmp/audit-evidence/pass8-onboard/first-dialog.png"
+      ]
+    },
+    {
+      "title": "Try a sample drawing does not open a page for a guest",
+      "kind": "UX",
+      "severity": "high",
+      "steps": [
+        "Continue without an account",
+        "Click Try a sample drawing"
+      ],
+      "wrong": "No page opened.",
+      "expected": "A sample floor plan opens so a new person can mark before finding a PDF, like Drawboard’s sample.",
+      "evidence": [
+        "/tmp/audit-evidence/pass8-onboard/guest-home.png"
+      ]
+    }
+  ],
+  "checked": [
+    "First dialog title: Welcome back",
+    "First dialog subtitle: Sign in to your Kal Voe account",
+    "Continue without an account: present",
+    "Guest home Upload PDF: yes",
+    "Guest home sample drawing: yes",
+    "Guest home empty copy: yes",
+    "Guest home tour: no tour",
+    "Empty state text: (no .hub-empty-state)",
+    "Try a sample drawing: did not open a page",
+    "?signup=1 dialog: Create account",
+    "Phone Continue without an account: visible"
+  ],
+  "timings": [
+    {
+      "name": "home-first-dialog",
+      "ms": 2227
+    },
+    {
+      "name": "continue-without-account",
+      "ms": 47
+    },
+    {
+      "name": "sample-drawing-open",
+      "ms": 28043
+    }
+  ]
+}
