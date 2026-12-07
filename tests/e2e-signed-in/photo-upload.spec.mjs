@@ -45,7 +45,7 @@ for (const size of [{ name: 'desktop', width: 1400, height: 900 }, { name: 'phon
     try {
       await signIn(page, E2E_ACCOUNTS.owner);
       const input = page.locator('input[type="file"]:not([multiple])').first();
-      await expect(input).toHaveAttribute('accept', 'application/pdf,image/*', { timeout: 30_000 });
+      await expect(input).toHaveAttribute('accept', 'application/pdf,image/*,application/pdf,.pdf,.xlsx,.xlsm,.vsdx', { timeout: 30_000 });
       await input.setInputFiles({ name: photoName, mimeType: 'image/jpeg', buffer: await sidewaysPhoto(page) });
       await expect.poll(async () => (await rows()).length, { timeout: 60_000 }).toBe(1);
       // It opens in the viewer: a drawn page shows up.
@@ -73,7 +73,7 @@ for (const size of [{ name: 'desktop', width: 1400, height: 900 }, { name: 'phon
   });
 }
 
-test('photo upload: with the flag off the picker takes PDFs only', async ({ page }) => {
+test('photo upload: with the flag off the picker takes PDFs and Office files, no photos', async ({ page }) => {
   await signIn(page, E2E_ACCOUNTS.owner);
-  await expect(page.locator('input[type="file"]:not([multiple])').first()).toHaveAttribute('accept', 'application/pdf', { timeout: 30_000 });
+  await expect(page.locator('input[type="file"]:not([multiple])').first()).toHaveAttribute('accept', 'application/pdf,.pdf,.xlsx,.xlsm,.vsdx', { timeout: 30_000 });
 });

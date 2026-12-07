@@ -73,5 +73,7 @@ test('flag off: Home keeps a plain Upload', async ({ page }) => {
   test.setTimeout(90_000);
   await signIn(page, E2E_ACCOUNTS.owner);
   await expect(page.locator('button.documents-desktop-upload').filter({ visible: true })).toHaveCount(1);
-  await expect(page.locator('[data-home-new]')).toHaveCount(0);
+  // The phone's New (hidden here) also opens OneDrive / SharePoint import
+  // since #2267, so only the desktop New is checked.
+  await expect(page.locator('[data-home-new="desktop"]')).toHaveCount(0);
 });
