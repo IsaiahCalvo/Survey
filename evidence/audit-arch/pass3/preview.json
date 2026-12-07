@@ -1,0 +1,1512 @@
+{
+  "recordedAtUtc": "2026-12-07T04:39:17.845Z",
+  "note": "Production preview has no ?testPdf=. Home/guest shell only. PDFViewer parse is a dynamic import of the hashed chunk from the home page.",
+  "assets": {
+    "jsCount": 454,
+    "jsBytes": 20302895,
+    "top": [
+      {
+        "name": "tesseract-core-lstm.wasm-DhgzXyTR.js",
+        "bytes": 3896484
+      },
+      {
+        "name": "PDFViewer-CFRP7PSF.js",
+        "bytes": 2154779
+      },
+      {
+        "name": "equationRender-CKdZKBBK.js",
+        "bytes": 1635146
+      },
+      {
+        "name": "main-CUu63OzO.js",
+        "bytes": 1165153
+      },
+      {
+        "name": "vendor-exceljs-iZ63wVCX.js",
+        "bytes": 929537
+      },
+      {
+        "name": "pocketTtsWorker-D1FzCBIH.js",
+        "bytes": 829150
+      },
+      {
+        "name": "fontkit.es--yegZdCN.js",
+        "bytes": 710748
+      },
+      {
+        "name": "es-BrxlYh2Y.js",
+        "bytes": 577168
+      },
+      {
+        "name": "pageThumbWorker-BfPvqDCQ.js",
+        "bytes": 492969
+      },
+      {
+        "name": "vendor-pdfjs-4FnjzacC.js",
+        "bytes": 488605
+      },
+      {
+        "name": "pdfPageMutationWorker-BpxvIRAp.js",
+        "bytes": 448696
+      },
+      {
+        "name": "vendor-pdflib-Rbvp50NM.js",
+        "bytes": 423894
+      }
+    ],
+    "pdfViewer": {
+      "name": "PDFViewer-CFRP7PSF.js",
+      "bytes": 2154779
+    },
+    "main": {
+      "name": "main-CUu63OzO.js",
+      "bytes": 1165153
+    },
+    "fabric": {
+      "name": "vendor-fabric-D5ehR-A9.js",
+      "bytes": 297262
+    },
+    "pdfjs": {
+      "name": "vendor-pdfjs-4FnjzacC.js",
+      "bytes": 488605
+    },
+    "pdflib": {
+      "name": "vendor-pdflib-Rbvp50NM.js",
+      "bytes": 423894
+    }
+  },
+  "runs": [
+    {
+      "label": "dev-home",
+      "base": "http://127.0.0.1:5178",
+      "path": "/",
+      "dclMs": 55,
+      "navErr": null,
+      "metrics": {
+        "title": "Survey",
+        "readyState": "complete",
+        "bodyText": "Home\nSurvey\nDocuments\nProjects\nTemplates\nArchive\nSign in\nDocuments\n0 files\nCtrl K\nUpload\nFile\nProject\nLast edited ↓\nSize\nNo documents yet\nUpload a PDF, or drag one here, to start marking it up.\nUpload PDF\nTry a sample drawing\nWelcome back\n\n",
+        "hasPdfCanvas": false,
+        "navMs": {
+          "dcl": 53,
+          "load": 53,
+          "responseEnd": 12
+        },
+        "jsEncoded": 13149659,
+        "jsDecoded": 13149659,
+        "jsFiles": [
+          {
+            "name": "react-dom_client.js?v=f6d2a8cb",
+            "encoded": 3132172,
+            "decoded": 3132172,
+            "duration": 72
+          },
+          {
+            "name": "@supabase_supabase-js.js?v=f6d2a8cb",
+            "encoded": 1266732,
+            "decoded": 1266732,
+            "duration": 190
+          },
+          {
+            "name": "AppShell.jsx",
+            "encoded": 1052445,
+            "decoded": 1052445,
+            "duration": 70
+          },
+          {
+            "name": "MobilePdfViewerChrome.jsx",
+            "encoded": 582656,
+            "decoded": 582656,
+            "duration": 115
+          },
+          {
+            "name": "Dashboard.jsx",
+            "encoded": 520282,
+            "decoded": 520282,
+            "duration": 81
+          },
+          {
+            "name": "Icons.jsx",
+            "encoded": 419106,
+            "decoded": 419106,
+            "duration": 27
+          },
+          {
+            "name": "viewerShared.js",
+            "encoded": 332602,
+            "decoded": 332602,
+            "duration": 147
+          },
+          {
+            "name": "YDocProvider.jsx",
+            "encoded": 244770,
+            "decoded": 244770,
+            "duration": 120
+          },
+          {
+            "name": "useDatabase.js",
+            "encoded": 198652,
+            "decoded": 198652,
+            "duration": 140
+          },
+          {
+            "name": "keyboardViewport.js",
+            "encoded": 198227,
+            "decoded": 198227,
+            "duration": 116
+          },
+          {
+            "name": "SelectionQuickBar.jsx",
+            "encoded": 190261,
+            "decoded": 190261,
+            "duration": 163
+          },
+          {
+            "name": "pdfTextMarkup.js",
+            "encoded": 155743,
+            "decoded": 155743,
+            "duration": 129
+          },
+          {
+            "name": "loadoutTransition.js",
+            "encoded": 150163,
+            "decoded": 150163,
+            "duration": 96
+          },
+          {
+            "name": "SelectionPropertiesPanel.jsx",
+            "encoded": 144687,
+            "decoded": 144687,
+            "duration": 164
+          },
+          {
+            "name": "react-CzPB-PRt.js?v=f6d2a8cb",
+            "encoded": 135278,
+            "decoded": 135278,
+            "duration": 82
+          }
+        ],
+        "heapMB": 61
+      },
+      "viewerParse": null,
+      "responses": [
+        {
+          "url": "/",
+          "status": 200,
+          "type": "text/html",
+          "bytes": 9388
+        },
+        {
+          "url": "/src/entry.jsx",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 3068
+        },
+        {
+          "url": "/@vite/client",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 224020
+        },
+        {
+          "url": "/@react-refresh",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 118071
+        },
+        {
+          "url": "/node_modules/vite/dist/client/env.mjs",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 4707
+        },
+        {
+          "url": "/src/main.jsx",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 103745
+        },
+        {
+          "url": "/src/utils/consoleLogFilter.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 12969
+        },
+        {
+          "url": "/src/utils/blobArrayBuffer.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 7868
+        },
+        {
+          "url": "/src/utils/crashLog.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 74471
+        },
+        {
+          "url": "/src/home/agentLinkPending.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 7038
+        },
+        {
+          "url": "/src/utils/randomUUIDPolyfill.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 5472
+        },
+        {
+          "url": "/src/utils/surveyAnalytics.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 49128
+        },
+        {
+          "url": "/src/mobile/nativeDownloadShim.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 7293
+        },
+        {
+          "url": "/src/teams/teamsHost.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 12437
+        },
+        {
+          "url": "/src/mobile/nativeDeepLinks.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 15493
+        },
+        {
+          "url": "/src/utils/dialogDragGuard.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 5100
+        },
+        {
+          "url": "/src/suiteLook.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 9281
+        },
+        {
+          "url": "/src/utils/addressMove.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 22695
+        },
+        {
+          "url": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=f6d2a8cb",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 35724
+        },
+        {
+          "url": "/src/featureFlags.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 120341
+        },
+        {
+          "url": "/src/utils/shapeBleedDiagnostics.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 31551
+        },
+        {
+          "url": "/src/components/ErrorBoundary.jsx",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 23552
+        },
+        {
+          "url": "/node_modules/.vite/deps/react-dom_client.js?v=f6d2a8cb",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 3132172
+        },
+        {
+          "url": "/src/contexts/MSGraphContext.jsx",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 112066
+        },
+        {
+          "url": "/src/contexts/AuthContext.jsx",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 122117
+        },
+        {
+          "url": "/src/utils/contextMenuDiagnostics.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 56146
+        },
+        {
+          "url": "/src/utils/cursorScoping.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 14122
+        },
+        {
+          "url": "/src/utils/networkLogger.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 15110
+        },
+        {
+          "url": "/src/AppShell.jsx",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 1052445
+        },
+        {
+          "url": "/src/styles.css",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 269202
+        },
+        {
+          "url": "/src/utils/inputModality.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 17582
+        },
+        {
+          "url": "/src/utils/nativeContextMenuGuard.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 26069
+        },
+        {
+          "url": "/src/utils/fileDrop.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 20565
+        },
+        {
+          "url": "/src/components/AppContextMenuHost.jsx",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 13729
+        },
+        {
+          "url": "/src/utils/backdropBlur.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 7008
+        },
+        {
+          "url": "/src/utils/keepOnScreen.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 20908
+        },
+        {
+          "url": "/src/utils/focusRingSource.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 8838
+        },
+        {
+          "url": "/src/utils/glyphOnlyButtons.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 16450
+        },
+        {
+          "url": "/src/utils/analyticsRateLimiter.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 2053
+        },
+        {
+          "url": "/src/supabaseClient.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 30064
+        }
+      ]
+    },
+    {
+      "label": "dev-mobile",
+      "base": "http://127.0.0.1:5178",
+      "path": "/mobile",
+      "dclMs": 43,
+      "navErr": null,
+      "metrics": {
+        "title": "Survey",
+        "readyState": "complete",
+        "bodyText": "Home\nSurvey\nDocuments\nProjects\nTemplates\nArchive\nSign in\nDocuments\n0 files\nCtrl K\nUpload\nFile\nProject\nLast edited ↓\nSize\nNo documents yet\nUpload a PDF, or drag one here, to start marking it up.\nUpload PDF\nTry a sample drawing\nWelcome back\n\n",
+        "hasPdfCanvas": false,
+        "navMs": {
+          "dcl": 40,
+          "load": 40,
+          "responseEnd": 7
+        },
+        "jsEncoded": 13821937,
+        "jsDecoded": 13821937,
+        "jsFiles": [
+          {
+            "name": "react-dom_client.js?v=f6d2a8cb",
+            "encoded": 3132172,
+            "decoded": 3132172,
+            "duration": 44
+          },
+          {
+            "name": "@supabase_supabase-js.js?v=f6d2a8cb",
+            "encoded": 1266732,
+            "decoded": 1266732,
+            "duration": 167
+          },
+          {
+            "name": "AppShell.jsx",
+            "encoded": 1052445,
+            "decoded": 1052445,
+            "duration": 41
+          },
+          {
+            "name": "MobilePdfViewerChrome.jsx",
+            "encoded": 582656,
+            "decoded": 582656,
+            "duration": 90
+          },
+          {
+            "name": "Dashboard.jsx",
+            "encoded": 520282,
+            "decoded": 520282,
+            "duration": 44
+          },
+          {
+            "name": "Icons.jsx",
+            "encoded": 419106,
+            "decoded": 419106,
+            "duration": 49
+          },
+          {
+            "name": "viewerShared.js",
+            "encoded": 332602,
+            "decoded": 332602,
+            "duration": 122
+          },
+          {
+            "name": "surveyAgentTools.js",
+            "encoded": 286864,
+            "decoded": 286864,
+            "duration": 168
+          },
+          {
+            "name": "YDocProvider.jsx",
+            "encoded": 244770,
+            "decoded": 244770,
+            "duration": 96
+          },
+          {
+            "name": "useDatabase.js",
+            "encoded": 198652,
+            "decoded": 198652,
+            "duration": 120
+          },
+          {
+            "name": "keyboardViewport.js",
+            "encoded": 198227,
+            "decoded": 198227,
+            "duration": 92
+          },
+          {
+            "name": "SelectionQuickBar.jsx",
+            "encoded": 190261,
+            "decoded": 190261,
+            "duration": 135
+          },
+          {
+            "name": "pdfTextMarkup.js",
+            "encoded": 155743,
+            "decoded": 155743,
+            "duration": 106
+          },
+          {
+            "name": "loadoutTransition.js",
+            "encoded": 150163,
+            "decoded": 150163,
+            "duration": 75
+          },
+          {
+            "name": "SelectionPropertiesPanel.jsx",
+            "encoded": 144687,
+            "decoded": 144687,
+            "duration": 137
+          }
+        ],
+        "heapMB": 61
+      },
+      "viewerParse": null,
+      "responses": [
+        {
+          "url": "/mobile",
+          "status": 200,
+          "type": "text/html",
+          "bytes": 9388
+        },
+        {
+          "url": "/@vite/client",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 224020
+        },
+        {
+          "url": "/src/entry.jsx",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 3068
+        },
+        {
+          "url": "/@react-refresh",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 118071
+        },
+        {
+          "url": "/node_modules/vite/dist/client/env.mjs",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 4707
+        },
+        {
+          "url": "/src/main.jsx",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 103745
+        },
+        {
+          "url": "/src/utils/randomUUIDPolyfill.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 5472
+        },
+        {
+          "url": "/src/utils/blobArrayBuffer.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 7868
+        },
+        {
+          "url": "/src/utils/consoleLogFilter.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 12969
+        },
+        {
+          "url": "/src/utils/crashLog.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 74471
+        },
+        {
+          "url": "/src/utils/surveyAnalytics.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 49128
+        },
+        {
+          "url": "/src/mobile/nativeDownloadShim.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 7293
+        },
+        {
+          "url": "/src/mobile/nativeDeepLinks.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 15493
+        },
+        {
+          "url": "/src/home/agentLinkPending.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 7038
+        },
+        {
+          "url": "/src/suiteLook.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 9281
+        },
+        {
+          "url": "/src/utils/dialogDragGuard.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 5100
+        },
+        {
+          "url": "/src/teams/teamsHost.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 12437
+        },
+        {
+          "url": "/src/utils/addressMove.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 22695
+        },
+        {
+          "url": "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=f6d2a8cb",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 35724
+        },
+        {
+          "url": "/src/featureFlags.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 120341
+        },
+        {
+          "url": "/src/AppShell.jsx",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 1052445
+        },
+        {
+          "url": "/src/components/ErrorBoundary.jsx",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 23552
+        },
+        {
+          "url": "/src/contexts/AuthContext.jsx",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 122117
+        },
+        {
+          "url": "/src/contexts/MSGraphContext.jsx",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 112066
+        },
+        {
+          "url": "/src/utils/shapeBleedDiagnostics.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 31551
+        },
+        {
+          "url": "/src/utils/contextMenuDiagnostics.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 56146
+        },
+        {
+          "url": "/src/utils/cursorScoping.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 14122
+        },
+        {
+          "url": "/src/utils/glyphOnlyButtons.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 16450
+        },
+        {
+          "url": "/src/utils/networkLogger.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 15110
+        },
+        {
+          "url": "/src/utils/fileDrop.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 20565
+        },
+        {
+          "url": "/node_modules/.vite/deps/react-dom_client.js?v=f6d2a8cb",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 3132172
+        },
+        {
+          "url": "/src/utils/nativeContextMenuGuard.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 26069
+        },
+        {
+          "url": "/src/components/AppContextMenuHost.jsx",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 13729
+        },
+        {
+          "url": "/src/utils/focusRingSource.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 8838
+        },
+        {
+          "url": "/src/utils/inputModality.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 17582
+        },
+        {
+          "url": "/src/utils/backdropBlur.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 7008
+        },
+        {
+          "url": "/src/styles.css",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 269202
+        },
+        {
+          "url": "/src/utils/keepOnScreen.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 20908
+        },
+        {
+          "url": "/src/utils/analyticsRateLimiter.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 2053
+        },
+        {
+          "url": "/src/utils/toast.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 9687
+        }
+      ]
+    },
+    {
+      "label": "prod-home",
+      "base": "http://127.0.0.1:4178",
+      "path": "/",
+      "dclMs": 50,
+      "navErr": null,
+      "metrics": {
+        "title": "Survey",
+        "readyState": "complete",
+        "bodyText": "Home\nSurvey\nDocuments\nProjects\nTemplates\nArchive\nSign in\nDocuments\n0 files\nCtrl K\nUpload\nFile\nProject\nLast edited ↓\nSize\nNo documents yet\nUpload a PDF, or drag one here, to start marking it up.\nUpload PDF\nTry a sample drawing\nWelcome back\n\n",
+        "hasPdfCanvas": false,
+        "navMs": {
+          "dcl": 42,
+          "load": 113,
+          "responseEnd": 7
+        },
+        "jsEncoded": 1120602,
+        "jsDecoded": 3401429,
+        "jsFiles": [
+          {
+            "name": "main-CUu63OzO.js",
+            "encoded": 341842,
+            "decoded": 1165153,
+            "duration": 59
+          },
+          {
+            "name": "crdtUndoManager-CJuwuoqO.js",
+            "encoded": 82829,
+            "decoded": 253978,
+            "duration": 87
+          },
+          {
+            "name": "vendor-supabase-CaW-doXZ.js",
+            "encoded": 55607,
+            "decoded": 217346,
+            "duration": 42
+          },
+          {
+            "name": "Icons-Df0nWQH0.js",
+            "encoded": 34726,
+            "decoded": 124573,
+            "duration": 84
+          },
+          {
+            "name": "webmcp-C3ZtnFQa.js",
+            "encoded": 32397,
+            "decoded": 100514,
+            "duration": 151
+          },
+          {
+            "name": "paperAnnotationGeometry-ujMWbUtb.js",
+            "encoded": 29617,
+            "decoded": 95584,
+            "duration": 125
+          },
+          {
+            "name": "vendor-yjs-Dze4_1e_.js",
+            "encoded": 28957,
+            "decoded": 95166,
+            "duration": 82
+          },
+          {
+            "name": "ValueSelect-CVbKRMXt.js",
+            "encoded": 24421,
+            "decoded": 70067,
+            "duration": 115
+          },
+          {
+            "name": "chromeInsets-ZpZTy5oN.js",
+            "encoded": 20351,
+            "decoded": 60879,
+            "duration": 106
+          },
+          {
+            "name": "viewerShared-B2JUqYZn.js",
+            "encoded": 19897,
+            "decoded": 58952,
+            "duration": 87
+          },
+          {
+            "name": "useSheetFocus-Dv0UeKBK.js",
+            "encoded": 18630,
+            "decoded": 53841,
+            "duration": 142
+          },
+          {
+            "name": "useDatabase-m1_8LPsY.js",
+            "encoded": 17581,
+            "decoded": 52294,
+            "duration": 129
+          },
+          {
+            "name": "martinezPolygonClipping-yQVT9Oro.js",
+            "encoded": 17317,
+            "decoded": 47134,
+            "duration": 121
+          },
+          {
+            "name": "surveyAgentSpec-B6cD1I6n.js",
+            "encoded": 13070,
+            "decoded": 40488,
+            "duration": 128
+          },
+          {
+            "name": "SharedTemplateBadge-CK6cn6j7.js",
+            "encoded": 11078,
+            "decoded": 36593,
+            "duration": 140
+          }
+        ],
+        "heapMB": 10
+      },
+      "viewerParse": {
+        "ok": true,
+        "url": "/assets/PDFViewer-CFRP7PSF.js",
+        "parseMs": 145
+      },
+      "responses": [
+        {
+          "url": "/",
+          "status": 200,
+          "type": "text/html",
+          "bytes": null
+        },
+        {
+          "url": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 670
+        },
+        {
+          "url": "/assets/index-BmRASeOv.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/preload-helper-CRzLMJPS.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/rolldown-runtime-BCiCTKAo.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/archiveService-w-uGc8pp.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/react-BWPDF9mI.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/readOnlyBodyReasons-D9JghE_X.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/MenuGlide-DZf1lsaq.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/jsx-runtime-BB9-612F.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 435
+        },
+        {
+          "url": "/assets/pdfjsAssets-DEztb1Kk.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 432
+        },
+        {
+          "url": "/assets/supabaseClient-DOM57I0N.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/AuthContext-DsP23IND.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/ValueSelect-Cl08Ni61.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/SignatureCard-CpebRxPB.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/crdtUndoManager-DY3QqdtX.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/SharedTemplateBadge-BUesUxW1.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/SpotlightMeButton-Dh9W6dNG.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/ButtonGroup-Cdvp5MGq.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/SectionIconButton-B2PWDeyS.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/vendor-supabase-CaW-doXZ.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/SwipeActionsRow-BfGM8sVp.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/Expander-DcDJAojb.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": 670
+        },
+        {
+          "url": "/assets/Skeleton-Bh6VHmux.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/AuthModal-CrnQRDMq.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/main-ChMnSccy.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/PdfToolsDialog-B41HOx9X.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/ExportPdfDialog-Bkp6Jqip.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/checkpointBodyFetch-BHdEeJ2v.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/kalvoeSharedAuthStorage-DBQeqQlL.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/accountPlatform-P4Auc1r_.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/pdfCacheMetadata-BwmVF9qy.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 645
+        },
+        {
+          "url": "/assets/teamsHost-r-sOfVAX.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/registry-BSgD_kMO.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/featureFlags-CU2QDRPI.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/deviceFiles-Z4jeQYAu.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/pdfWorkerConfig-BHmt0B94.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 607
+        },
+        {
+          "url": "/assets/main-CUu63OzO.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/thumbnailEvents-DrGDFZ_Q.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/templateConfigShape-DJoll2AH.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        }
+      ]
+    },
+    {
+      "label": "prod-mobile",
+      "base": "http://127.0.0.1:4178",
+      "path": "/mobile",
+      "dclMs": 54,
+      "navErr": null,
+      "metrics": {
+        "title": "Survey",
+        "readyState": "complete",
+        "bodyText": "Home\nSurvey\nDocuments\nProjects\nTemplates\nArchive\nSign in\nDocuments\n0 files\nCtrl K\nUpload\nFile\nProject\nLast edited ↓\nSize\nNo documents yet\nUpload a PDF, or drag one here, to start marking it up.\nUpload PDF\nTry a sample drawing\nWelcome back\n\n",
+        "hasPdfCanvas": false,
+        "navMs": {
+          "dcl": 46,
+          "load": 106,
+          "responseEnd": 4
+        },
+        "jsEncoded": 1120602,
+        "jsDecoded": 3401429,
+        "jsFiles": [
+          {
+            "name": "main-CUu63OzO.js",
+            "encoded": 341842,
+            "decoded": 1165153,
+            "duration": 80
+          },
+          {
+            "name": "crdtUndoManager-CJuwuoqO.js",
+            "encoded": 82829,
+            "decoded": 253978,
+            "duration": 99
+          },
+          {
+            "name": "vendor-supabase-CaW-doXZ.js",
+            "encoded": 55607,
+            "decoded": 217346,
+            "duration": 77
+          },
+          {
+            "name": "Icons-Df0nWQH0.js",
+            "encoded": 34726,
+            "decoded": 124573,
+            "duration": 93
+          },
+          {
+            "name": "webmcp-C3ZtnFQa.js",
+            "encoded": 32397,
+            "decoded": 100514,
+            "duration": 153
+          },
+          {
+            "name": "paperAnnotationGeometry-ujMWbUtb.js",
+            "encoded": 29617,
+            "decoded": 95584,
+            "duration": 131
+          },
+          {
+            "name": "vendor-yjs-Dze4_1e_.js",
+            "encoded": 28957,
+            "decoded": 95166,
+            "duration": 92
+          },
+          {
+            "name": "ValueSelect-CVbKRMXt.js",
+            "encoded": 24421,
+            "decoded": 70067,
+            "duration": 125
+          },
+          {
+            "name": "chromeInsets-ZpZTy5oN.js",
+            "encoded": 20351,
+            "decoded": 60879,
+            "duration": 116
+          },
+          {
+            "name": "viewerShared-B2JUqYZn.js",
+            "encoded": 19897,
+            "decoded": 58952,
+            "duration": 100
+          },
+          {
+            "name": "useSheetFocus-Dv0UeKBK.js",
+            "encoded": 18630,
+            "decoded": 53841,
+            "duration": 147
+          },
+          {
+            "name": "useDatabase-m1_8LPsY.js",
+            "encoded": 17581,
+            "decoded": 52294,
+            "duration": 139
+          },
+          {
+            "name": "martinezPolygonClipping-yQVT9Oro.js",
+            "encoded": 17317,
+            "decoded": 47134,
+            "duration": 131
+          },
+          {
+            "name": "surveyAgentSpec-B6cD1I6n.js",
+            "encoded": 13070,
+            "decoded": 40488,
+            "duration": 136
+          },
+          {
+            "name": "SharedTemplateBadge-CK6cn6j7.js",
+            "encoded": 11078,
+            "decoded": 36593,
+            "duration": 146
+          }
+        ],
+        "heapMB": 10
+      },
+      "viewerParse": {
+        "ok": true,
+        "url": "/assets/PDFViewer-CFRP7PSF.js",
+        "parseMs": 161.30000000004657
+      },
+      "responses": [
+        {
+          "url": "/mobile",
+          "status": 200,
+          "type": "text/html",
+          "bytes": null
+        },
+        {
+          "url": "/assets/index-BmRASeOv.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/modulepreload-polyfill-P2Xu9kJm.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 670
+        },
+        {
+          "url": "/assets/preload-helper-CRzLMJPS.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/rolldown-runtime-BCiCTKAo.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/readOnlyBodyReasons-D9JghE_X.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/MenuGlide-DZf1lsaq.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/ValueSelect-Cl08Ni61.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/SignatureCard-CpebRxPB.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/jsx-runtime-BB9-612F.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 435
+        },
+        {
+          "url": "/assets/archiveService-w-uGc8pp.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/pdfjsAssets-DEztb1Kk.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 432
+        },
+        {
+          "url": "/assets/react-BWPDF9mI.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/crdtUndoManager-DY3QqdtX.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/SpotlightMeButton-Dh9W6dNG.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/ButtonGroup-Cdvp5MGq.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/SharedTemplateBadge-BUesUxW1.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/SectionIconButton-B2PWDeyS.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/SwipeActionsRow-BfGM8sVp.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/Expander-DcDJAojb.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": 670
+        },
+        {
+          "url": "/assets/Skeleton-Bh6VHmux.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/AuthModal-CrnQRDMq.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/main-ChMnSccy.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/PdfToolsDialog-B41HOx9X.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/ExportPdfDialog-Bkp6Jqip.css",
+          "status": 200,
+          "type": "text/css",
+          "bytes": null
+        },
+        {
+          "url": "/assets/supabaseClient-DOM57I0N.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/AuthContext-DsP23IND.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/checkpointBodyFetch-BHdEeJ2v.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/kalvoeSharedAuthStorage-DBQeqQlL.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/teamsHost-r-sOfVAX.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/accountPlatform-P4Auc1r_.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/pdfCacheMetadata-BwmVF9qy.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 645
+        },
+        {
+          "url": "/assets/deviceFiles-Z4jeQYAu.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/registry-BSgD_kMO.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/pdfWorkerConfig-BHmt0B94.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": 607
+        },
+        {
+          "url": "/assets/featureFlags-CU2QDRPI.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/vendor-supabase-CaW-doXZ.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/templateConfigShape-DJoll2AH.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/thumbnailEvents-DrGDFZ_Q.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        },
+        {
+          "url": "/assets/main-CUu63OzO.js",
+          "status": 200,
+          "type": "text/javascript",
+          "bytes": null
+        }
+      ]
+    }
+  ]
+}

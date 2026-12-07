@@ -1,0 +1,1023 @@
+{
+  "elapsed_ms": 737,
+  "total_issues": 1253,
+  "summary": {
+    "total_issues": 1253,
+    "unused_files": 42,
+    "unused_exports": 1059,
+    "unused_dependencies": 12
+  },
+  "unused_files": [
+    ".github/native-flows/webview-storage.mjs",
+    "debug/backups/2026-08-19/scripts/verify_rekey.mjs",
+    "debug/crash-hunt/harness.mjs",
+    "debug/crash-hunt/instrument.js",
+    "debug/data-architecture-electron-entry.cjs",
+    "debug/data-architecture-electron.mjs",
+    "debug/fallow-audit/validate-strict.mjs",
+    "debug/fallow-audit/validate-unused.mjs",
+    "debug/fixtures/make-door-tags.mjs",
+    "debug/fixtures/make-landscape-sheets.mjs",
+    "debug/fixtures/make-order-pages.mjs",
+    "debug/playwright.local-container.config.mjs",
+    "debug/playwright.noserver.config.mjs",
+    "debug/playwright.track-b.config.mjs",
+    "debug/print-iframe-race.mjs",
+    "debug/regions-look-walk.mjs",
+    "debug/scenarios/test-plan/kal440/rail-delete-refused.walk.mjs",
+    "debug/scenarios/test-plan/kal443-440-repro.mjs",
+    "debug/scenarios/test-plan/rail-delete/category-delete-clears-page.walk.mjs",
+    "debug/scenarios/test-plan/rail-delete/category-delete.walk.mjs",
+    "debug/scenarios/test-plan/rail-delete/phone-rail.walk.mjs",
+    "debug/scenarios/test-plan/space-keys/space-focused-control.walk.mjs",
+    "debug/scenarios/test-plan/summary.mjs",
+    "debug/scenarios/warm-tabs-harness.jsx",
+    "debug/scenarios/zoom-perf.mjs",
+    "debug/smart-fill/bench.mjs",
+    "debug/smart-fill/make-tag-sheet.mjs",
+    "debug/sso/company-sign-in-walk.cjs",
+    "functions/api/public-status.json.js",
+    "public/kal-voe/static/docs.css",
+    "public/kal-voe/static/docs.js",
+    "public/kal-voe/static/suite.css",
+    "public/kal-voe/static/suite.js",
+    "public/welcome/site.css",
+    "public/welcome/site.js",
+    "scripts/e2e-serve-functions.ts",
+    "src/home/hubControls.js",
+    "src/tools/hub.js",
+    "src/tools/main.js",
+    "src/tools/openInSurvey.js",
+    "src/tools/tools.css",
+    "src/utils/hooks.js"
+  ],
+  "src_unused_files": [
+    "src/home/hubControls.js",
+    "src/tools/hub.js",
+    "src/tools/main.js",
+    "src/tools/openInSurvey.js",
+    "src/tools/tools.css",
+    "src/utils/hooks.js"
+  ],
+  "unused_dependencies": [
+    {
+      "package": "babel-preset-expo",
+      "path": "mobile-demos/legacy-mobile-pdf-layout-groundwork/package.json"
+    },
+    {
+      "package": "react-native-worklets",
+      "path": "mobile-demos/legacy-mobile-pdf-layout-groundwork/package.json"
+    },
+    {
+      "package": "expo-dev-client",
+      "path": "mobile-expo/package.json"
+    },
+    {
+      "package": "expo-updates",
+      "path": "mobile-expo/package.json"
+    },
+    {
+      "package": "lucide-react-native",
+      "path": "mobile-expo/package.json"
+    },
+    {
+      "package": "react-native-svg",
+      "path": "mobile-expo/package.json"
+    },
+    {
+      "package": "@capacitor/android",
+      "path": "package.json"
+    },
+    {
+      "package": "@capacitor/ios",
+      "path": "package.json"
+    }
+  ],
+  "unlisted_dependencies": [
+    {
+      "package": "@hocuspocus/provider",
+      "from": [
+        {
+          "path": "src/lib/collab/HocuspocusYjsProvider.js",
+          "line": 85,
+          "col": 22
+        }
+      ]
+    },
+    {
+      "package": "@napi-rs/canvas",
+      "from": [
+        {
+          "path": "debug/smart-fill/bench.mjs",
+          "line": 11,
+          "col": 9
+        },
+        {
+          "path": "scripts/cloud-export-fidelity.mjs",
+          "line": 736,
+          "col": 30
+        },
+        {
+          "path": "tests/annotationBundle.test.mjs",
+          "line": 18,
+          "col": 25
+        },
+        {
+          "path": "tests/calloutTextMarkupAppearance.test.mjs",
+          "line": 41,
+          "col": 25
+        },
+        {
+          "path": "tests/cloudFillKnockout.test.mjs",
+          "line": 428,
+          "col": 21
+        },
+        {
+          "path": "tests/cloudRunJunctionOpacityParity.test.mjs",
+          "line": 97,
+          "col": 21
+        },
+        {
+          "path": "tests/cloudStrokeBandFuzz.test.mjs",
+          "line": 221,
+          "col": 21
+        },
+        {
+          "path": "tests/freeTextAppearanceGlyphOverflow.test.mjs",
+          "line": 57,
+          "col": 25
+        },
+        {
+          "path": "tests/pdfPagePresentation.test.mjs",
+          "line": 4,
+          "col": 9
+        },
+        {
+          "path": "tests/plainShapeTiltAndLineExport.test.mjs",
+          "line": 303,
+          "col": 25
+        },
+        {
+          "path": "tests/shapeFillKnockout.test.mjs",
+          "line": 280,
+          "col": 21
+        },
+        {
+          "path": "tests/smartFillTemplates.test.mjs",
+          "line": 8,
+          "col": 9
+        }
+      ]
+    },
+    {
+      "package": "canvas",
+      "from": [
+        {
+          "path": "tests/cloudFillKnockout.test.mjs",
+          "line": 407,
+          "col": 25
+        },
+        {
+          "path": "tests/cloudRunJunctionOpacityParity.test.mjs",
+          "line": 100,
+          "col": 25
+        },
+        {
+          "path": "tests/plainShapeTiltAndLineExport.test.mjs",
+          "line": 301,
+          "col": 25
+        },
+        {
+          "path": "tests/shapeFillKnockout.test.mjs",
+          "line": 211,
+          "col": 25
+        }
+      ]
+    },
+    {
+      "package": "exceljs",
+      "from": [
+        {
+          "path": "supabase/functions/_shared/workspaceAgentFiles.js",
+          "line": 225,
+          "col": 30
+        }
+      ]
+    },
+    {
+      "package": "expo-modules-core",
+      "from": [
+        {
+          "path": "mobile-demos/legacy-mobile-pdf-layout-groundwork/modules/pdf-rasterizer/index.ts",
+          "line": 1,
+          "col": 9
+        }
+      ]
+    },
+    {
+      "package": "expo-system-ui",
+      "from": [
+        {
+          "path": "mobile-demos/legacy-mobile-pdf-layout-groundwork/app.json",
+          "line": 8,
+          "col": 4
+        },
+        {
+          "path": "mobile-expo/app.json",
+          "line": 12,
+          "col": 4
+        },
+        {
+          "path": "mobile-expo-go/app.json",
+          "line": 8,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "package": "jsdom",
+      "from": [
+        {
+          "path": "src/tools/__tests__/html-to-pdf.test.mjs",
+          "line": 3,
+          "col": 9
+        },
+        {
+          "path": "tests/bodyPortalMounted.test.mjs",
+          "line": 4,
+          "col": 9
+        },
+        {
+          "path": "tests/compactColorPickerDragCoalesce.test.mjs",
+          "line": 19,
+          "col": 9
+        },
+        {
+          "path": "tests/compactColorPickerPointerMounted.test.mjs",
+          "line": 9,
+          "col": 9
+        },
+        {
+          "path": "tests/dataHookStateRacesMounted.test.mjs",
+          "line": 6,
+          "col": 9
+        },
+        {
+          "path": "tests/dialogDragGuard.test.mjs",
+          "line": 3,
+          "col": 9
+        },
+        {
+          "path": "tests/dismissBarrierMounted.test.mjs",
+          "line": 9,
+          "col": 9
+        },
+        {
+          "path": "tests/dismissRules.test.mjs",
+          "line": 8,
+          "col": 9
+        },
+        {
+          "path": "tests/documentLockBannerMounted.test.mjs",
+          "line": 9,
+          "col": 9
+        },
+        {
+          "path": "tests/documentQueryOptOutMounted.test.mjs",
+          "line": 6,
+          "col": 9
+        },
+        {
+          "path": "tests/driveSyncBack.test.mjs",
+          "line": 14,
+          "col": 9
+        },
+        {
+          "path": "tests/expanderFoldMounted.test.mjs",
+          "line": 21,
+          "col": 9
+        },
+        {
+          "path": "tests/fabricEraserLifecycleMounted.test.mjs",
+          "line": 4,
+          "col": 9
+        },
+        {
+          "path": "tests/fabricEraserPreviewHandoffMounted.test.mjs",
+          "line": 4,
+          "col": 9
+        },
+        {
+          "path": "tests/glyphOnlyRows.test.mjs",
+          "line": 3,
+          "col": 9
+        },
+        {
+          "path": "tests/hubTooltipProvider.test.mjs",
+          "line": 17,
+          "col": 9
+        },
+        {
+          "path": "tests/kal66DialogFocusTrap.test.mjs",
+          "line": 9,
+          "col": 9
+        },
+        {
+          "path": "tests/kal66KeyboardAccessibility.test.mjs",
+          "line": 11,
+          "col": 9
+        },
+        {
+          "path": "tests/kalVoeDocsSite.test.mjs",
+          "line": 4,
+          "col": 9
+        },
+        {
+          "path": "tests/keyboardActivation.test.mjs",
+          "line": 3,
+          "col": 9
+        },
+        {
+          "path": "tests/keyboardNudgeMounted.test.mjs",
+          "line": 15,
+          "col": 9
+        },
+        {
+          "path": "tests/lassoInteractionContracts.test.mjs",
+          "line": 3,
+          "col": 9
+        },
+        {
+          "path": "tests/liveHandleZoom.test.mjs",
+          "line": 3,
+          "col": 9
+        },
+        {
+          "path": "tests/localAnnotationSaveDurability.test.mjs",
+          "line": 4,
+          "col": 9
+        },
+        {
+          "path": "tests/markWrapperCache.test.mjs",
+          "line": 14,
+          "col": 9
+        },
+        {
+          "path": "tests/mobileSheetClosingKeys.test.mjs",
+          "line": 11,
+          "col": 9
+        },
+        {
+          "path": "tests/mobileStripPresenceMounted.test.mjs",
+          "line": 19,
+          "col": 9
+        },
+        {
+          "path": "tests/modalFocusTrapMounted.test.mjs",
+          "line": 3,
+          "col": 9
+        },
+        {
+          "path": "tests/nativeTextDragSelection.test.mjs",
+          "line": 3,
+          "col": 9
+        },
+        {
+          "path": "tests/offlineMarkerPhoto1978.test.mjs",
+          "line": 6,
+          "col": 9
+        },
+        {
+          "path": "tests/pageOperationUndo.test.mjs",
+          "line": 13,
+          "col": 9
+        },
+        {
+          "path": "tests/pageOperationsQueueMounted.test.mjs",
+          "line": 9,
+          "col": 9
+        },
+        {
+          "path": "tests/pageSelectionOperations.test.mjs",
+          "line": 13,
+          "col": 9
+        },
+        {
+          "path": "tests/panEditEntryHitLayer.test.mjs",
+          "line": 17,
+          "col": 9
+        },
+        {
+          "path": "tests/pdfjsRedactionMarkLayerMounted.test.mjs",
+          "line": 9,
+          "col": 9
+        },
+        {
+          "path": "tests/pdfjsTextLayerCache.test.mjs",
+          "line": 6,
+          "col": 9
+        },
+        {
+          "path": "tests/pencilMode.test.mjs",
+          "line": 10,
+          "col": 9
+        },
+        {
+          "path": "tests/phoneFingerDrawDefault.test.mjs",
+          "line": 7,
+          "col": 9
+        },
+        {
+          "path": "tests/preloadedComponent.test.mjs",
+          "line": 6,
+          "col": 9
+        },
+        {
+          "path": "tests/quickStyleRow.test.mjs",
+          "line": 32,
+          "col": 9
+        },
+        {
+          "path": "tests/railPanelKeepsHeight.test.mjs",
+          "line": 16,
+          "col": 9
+        },
+        {
+          "path": "tests/railSurveyMotionMounted.test.mjs",
+          "line": 13,
+          "col": 9
+        },
+        {
+          "path": "tests/readOnlyBodyReasons.test.mjs",
+          "line": 4,
+          "col": 9
+        },
+        {
+          "path": "tests/responsiveToolbarMeasureGate.test.mjs",
+          "line": 3,
+          "col": 9
+        },
+        {
+          "path": "tests/revisionsPanelPollingMounted.test.mjs",
+          "line": 6,
+          "col": 9
+        },
+        {
+          "path": "tests/selectionQuickBarGesture.test.mjs",
+          "line": 15,
+          "col": 9
+        },
+        {
+          "path": "tests/shellMotionMounted.test.mjs",
+          "line": 16,
+          "col": 9
+        },
+        {
+          "path": "tests/spaceKeyFocusedControl.test.mjs",
+          "line": 8,
+          "col": 9
+        },
+        {
+          "path": "tests/surveyUiPolishMotion.test.mjs",
+          "line": 9,
+          "col": 9
+        },
+        {
+          "path": "tests/syncStatusChipMounted.test.mjs",
+          "line": 9,
+          "col": 9
+        },
+        {
+          "path": "tests/tabBehindHiding.test.mjs",
+          "line": 11,
+          "col": 9
+        },
+        {
+          "path": "tests/testerReportsBatchJ.test.mjs",
+          "line": 6,
+          "col": 9
+        },
+        {
+          "path": "tests/textLayerEndOfContent.test.mjs",
+          "line": 4,
+          "col": 9
+        },
+        {
+          "path": "tests/textMarkupLinkLayerMounted.test.mjs",
+          "line": 8,
+          "col": 9
+        },
+        {
+          "path": "tests/textSelectionActionBarMounted.test.mjs",
+          "line": 9,
+          "col": 9
+        },
+        {
+          "path": "tests/thumbnailCaptureOpenTail.test.mjs",
+          "line": 18,
+          "col": 9
+        },
+        {
+          "path": "tests/thumbnailLazyRowsMounted.test.mjs",
+          "line": 15,
+          "col": 9
+        },
+        {
+          "path": "tests/thumbnailLifecycleMounted.test.mjs",
+          "line": 6,
+          "col": 9
+        },
+        {
+          "path": "tests/unsupportedAnnotationNoticeMounted.test.mjs",
+          "line": 9,
+          "col": 9
+        },
+        {
+          "path": "tests/usageMeterStorageGroundTruthMounted.test.mjs",
+          "line": 30,
+          "col": 9
+        },
+        {
+          "path": "tests/wave14GroupMarksMultiTabPan.test.mjs",
+          "line": 13,
+          "col": 9
+        },
+        {
+          "path": "tests/wave14OutagePollingBackoff.test.mjs",
+          "line": 11,
+          "col": 9
+        },
+        {
+          "path": "tests/xfdfExport.test.mjs",
+          "line": 6,
+          "col": 9
+        },
+        {
+          "path": "tests/xfdfRoundTrip.test.mjs",
+          "line": 9,
+          "col": 9
+        }
+      ]
+    },
+    {
+      "package": "jszip",
+      "from": [
+        {
+          "path": "supabase/functions/_shared/suite/jobPackage.js",
+          "line": 48,
+          "col": 57
+        },
+        {
+          "path": "supabase/functions/_shared/suite/jobReturn.js",
+          "line": 25,
+          "col": 7
+        },
+        {
+          "path": "supabase/functions/_shared/workspaceAgentFiles.js",
+          "line": 44,
+          "col": 35
+        }
+      ]
+    },
+    {
+      "package": "pdf-lib",
+      "from": [
+        {
+          "path": "supabase/functions/_shared/suite/walkthruHandoffRun.js",
+          "line": 450,
+          "col": 12
+        },
+        {
+          "path": "supabase/functions/_shared/workspaceAgentPdf.js",
+          "line": 28,
+          "col": 12
+        }
+      ]
+    },
+    {
+      "package": "saxes",
+      "from": [
+        {
+          "path": "supabase/functions/_shared/workspaceAgentFiles.js",
+          "line": 170,
+          "col": 84
+        }
+      ]
+    },
+    {
+      "package": "source-map-js",
+      "from": [
+        {
+          "path": "scripts/perf/cpuprofile-top.mjs",
+          "line": 8,
+          "col": 9
+        }
+      ]
+    },
+    {
+      "package": "tesseract.js-core",
+      "from": [
+        {
+          "path": "src/tools/ocr-browser.js",
+          "line": 14,
+          "col": 4
+        },
+        {
+          "path": "src/utils/localOcrProvider.js",
+          "line": 129,
+          "col": 4
+        }
+      ]
+    },
+    {
+      "package": "yjs",
+      "from": [
+        {
+          "path": "supabase/functions/_shared/services/annotationDocStore.js",
+          "line": 22,
+          "col": 7
+        },
+        {
+          "path": "supabase/functions/_shared/services/annotationMarkStore.js",
+          "line": 33,
+          "col": 7
+        },
+        {
+          "path": "supabase/functions/_shared/services/annotationUpdateSplit.js",
+          "line": 38,
+          "col": 7
+        }
+      ]
+    }
+  ],
+  "circular_dependencies": [
+    {
+      "files": [
+        "src/components/DialogCard.jsx",
+        "src/home/HubShell.jsx",
+        "src/help/HelpSupportDialog.jsx"
+      ],
+      "length": 3,
+      "line": 26,
+      "col": 9,
+      "edges": [
+        {
+          "path": "src/components/DialogCard.jsx",
+          "line": 26,
+          "col": 9
+        },
+        {
+          "path": "src/home/HubShell.jsx",
+          "line": 12,
+          "col": 7
+        },
+        {
+          "path": "src/help/HelpSupportDialog.jsx",
+          "line": 3,
+          "col": 7
+        }
+      ],
+      "finding_id": "dc1:circular-dependency:7c90dad0c8519213",
+      "actions": [
+        {
+          "type": "refactor-cycle",
+          "auto_fixable": false,
+          "description": "Extract shared logic into a separate module to break the cycle",
+          "note": "Circular imports can cause initialization issues and make code harder to reason about"
+        },
+        {
+          "type": "suppress-line",
+          "auto_fixable": false,
+          "description": "Suppress with an inline comment above the line",
+          "comment": "// fallow-ignore-next-line circular-dependency"
+        }
+      ],
+      "effective_severity": "error"
+    }
+  ],
+  "dev_dependencies_in_production": [
+    {
+      "package_name": "react-scan",
+      "path": "package.json",
+      "line": 119,
+      "finding_id": "dc1:dev-dependency-in-production:369b57a71295ee33",
+      "actions": [
+        {
+          "type": "move-to-prod",
+          "auto_fixable": false,
+          "description": "Move to dependencies if the deployment installs them (production code imports this)",
+          "note": "A production-only install (`pnpm install --prod`) omits devDependencies, so an import resolved at runtime breaks. A build that inlines the package into its output resolves nothing at runtime, and moving it there can instead make the deployment require an install it did not need"
+        },
+        {
+          "type": "add-to-config",
+          "auto_fixable": false,
+          "description": "Add \"react-scan\" to ignoreDependencies in fallow config",
+          "config_key": "ignoreDependencies",
+          "value": "react-scan",
+          "value_schema": "https://raw.githubusercontent.com/fallow-rs/fallow/main/schema.json#/properties/ignoreDependencies/items"
+        }
+      ],
+      "effective_severity": "warn"
+    }
+  ],
+  "src_unused_export_count": 848,
+  "src_unused_export_sample": [
+    {
+      "path": "src/Icons.jsx",
+      "export": "ICON_GRID",
+      "line": 49
+    },
+    {
+      "path": "src/Icons.jsx",
+      "export": "ICON_STROKE_WIDTH",
+      "line": 50
+    },
+    {
+      "path": "src/Icons.jsx",
+      "export": "ICON_NODE_RADIUS",
+      "line": 51
+    },
+    {
+      "path": "src/Icons.jsx",
+      "export": "ICON_INK_ENVELOPE",
+      "line": 52
+    },
+    {
+      "path": "src/Icons.jsx",
+      "export": "ICON_CORNER_RADIUS_RATIO",
+      "line": 53
+    },
+    {
+      "path": "src/Icons.jsx",
+      "export": "iconCornerRadius",
+      "line": 59
+    },
+    {
+      "path": "src/PageAnnotationLayer.jsx",
+      "export": "ARROWHEAD_STYLE_LABELS",
+      "line": 227
+    },
+    {
+      "path": "src/TextLayer.jsx",
+      "export": "default",
+      "line": 199
+    },
+    {
+      "path": "src/agent/agentAccess.js",
+      "export": "ROLE_RANK",
+      "line": 7
+    },
+    {
+      "path": "src/agent/agentMemory.js",
+      "export": "MEMORY_KINDS",
+      "line": 14
+    },
+    {
+      "path": "src/agent/agentMemory.js",
+      "export": "MEMORY_LIMITS",
+      "line": 15
+    },
+    {
+      "path": "src/agent/deviceHearing.js",
+      "export": "DEVICE_HEARING_MIN_CONFIDENCE",
+      "line": 11
+    },
+    {
+      "path": "src/agent/deviceHearing.js",
+      "export": "deviceRecognition",
+      "line": 31
+    },
+    {
+      "path": "src/agent/holdToTalk.js",
+      "export": "HOLD_TAP_MS",
+      "line": 5
+    },
+    {
+      "path": "src/agent/holdToTalk.js",
+      "export": "HOLD_CANCEL_PX",
+      "line": 6
+    },
+    {
+      "path": "src/agent/liveTalk.js",
+      "export": "openLiveMic",
+      "line": 16
+    },
+    {
+      "path": "src/agent/liveTalk.js",
+      "export": "connectLive",
+      "line": 24
+    },
+    {
+      "path": "src/agent/micLevel.js",
+      "export": "smoothLevel",
+      "line": 15
+    },
+    {
+      "path": "src/agent/nativeHandsFree.js",
+      "export": "NATIVE_MIN_CONFIDENCE",
+      "line": 14
+    },
+    {
+      "path": "src/agent/offlineHelper.js",
+      "export": "wordsOf",
+      "line": 56
+    },
+    {
+      "path": "src/agent/offlineHelper.js",
+      "export": "planModelTurn",
+      "line": 475
+    },
+    {
+      "path": "src/agent/offlineHelper.js",
+      "export": "checkModelAnswer",
+      "line": 527
+    },
+    {
+      "path": "src/agent/offlineHelper.js",
+      "export": "answerPending",
+      "line": 574
+    },
+    {
+      "path": "src/agent/placeFind.js",
+      "export": "placeLabels",
+      "line": 60
+    },
+    {
+      "path": "src/agent/pocketVoice/pocketModelFiles.js",
+      "export": "CACHE_NAME",
+      "line": 27
+    },
+    {
+      "path": "src/agent/pocketVoice/pocketModelFiles.js",
+      "export": "modelUrl",
+      "line": 30
+    },
+    {
+      "path": "src/agent/pocketVoice/pocketModelFiles.js",
+      "export": "modelFilesCached",
+      "line": 51
+    },
+    {
+      "path": "src/agent/spokenTag.js",
+      "export": "kindOf",
+      "line": 53
+    },
+    {
+      "path": "src/agent/surveyAgentFlag.js",
+      "export": "SURVEY_AGENT_FLAG",
+      "line": 7
+    },
+    {
+      "path": "src/agent/surveyAgentFlag.js",
+      "export": "SURVEY_AGENT_STORAGE_KEY",
+      "line": 8
+    },
+    {
+      "path": "src/agent/surveyAgentTools.js",
+      "export": "describedItems",
+      "line": 88
+    },
+    {
+      "path": "src/agent/turnJoiner.js",
+      "export": "TURN_GRACE_MS",
+      "line": 10
+    },
+    {
+      "path": "src/agent/turnJoiner.js",
+      "export": "UNFINISHED_EXTRA_MS",
+      "line": 13
+    },
+    {
+      "path": "src/agent/turnJoiner.js",
+      "export": "UNFINISHED_MAX_MS",
+      "line": 14
+    },
+    {
+      "path": "src/agent/turnJoiner.js",
+      "export": "TURN_MAX_BYTES",
+      "line": 33
+    },
+    {
+      "path": "src/agent/voiceLog.js",
+      "export": "voiceLogPlatform",
+      "line": 130
+    },
+    {
+      "path": "src/annotation/toolCatalog.js",
+      "export": "GENERAL_AGENT_TOOLS_BEFORE",
+      "line": 5
+    },
+    {
+      "path": "src/annotation/toolCatalog.js",
+      "export": "GENERAL_AGENT_TOOLS_AFTER",
+      "line": 6
+    },
+    {
+      "path": "src/components/AreaRedactHost.jsx",
+      "export": "AREA_REDACT_TOOL_ID",
+      "line": 16
+    },
+    {
+      "path": "src/components/AreaRedactHost.jsx",
+      "export": "clientBoxToPage",
+      "line": 21
+    }
+  ],
+  "workspace_diagnostics": [
+    {
+      "path": ".planning",
+      "kind": "skipped-source-dotdir",
+      "degrades": true
+    },
+    {
+      "path": "packages/shared/dist",
+      "kind": "excluded-by-default-ignore",
+      "degrades": null
+    },
+    {
+      "path": "scripts/fix20-multi-user-collab-contract-e2e.mjs",
+      "kind": "source-parse-degraded",
+      "degrades": true
+    },
+    {
+      "path": "scripts/wf-verify-hoistable.mjs",
+      "kind": "source-parse-degraded",
+      "degrades": true
+    },
+    {
+      "path": ".",
+      "kind": "boundaries-not-configured",
+      "degrades": null
+    },
+    {
+      "path": ".",
+      "kind": "rule-packs-not-configured",
+      "degrades": null
+    },
+    {
+      "path": ".",
+      "kind": "entry-pattern-redundant",
+      "degrades": null
+    },
+    {
+      "path": ".",
+      "kind": "entry-pattern-redundant",
+      "degrades": null
+    },
+    {
+      "path": ".",
+      "kind": "entry-pattern-redundant",
+      "degrades": null
+    },
+    {
+      "path": ".",
+      "kind": "entry-pattern-redundant",
+      "degrades": null
+    },
+    {
+      "path": ".",
+      "kind": "ignore-dependencies-entry-redundant",
+      "degrades": null
+    },
+    {
+      "path": ".",
+      "kind": "ignore-patterns-entry-redundant",
+      "degrades": null
+    },
+    {
+      "path": ".",
+      "kind": "ignore-patterns-entry-redundant",
+      "degrades": null
+    },
+    {
+      "path": ".",
+      "kind": "ignore-patterns-entry-redundant",
+      "degrades": null
+    },
+    {
+      "path": ".",
+      "kind": "ignore-patterns-entry-redundant",
+      "degrades": null
+    },
+    {
+      "path": ".",
+      "kind": "ignore-patterns-entry-redundant",
+      "degrades": null
+    },
+    {
+      "path": ".",
+      "kind": "ignore-patterns-entry-redundant",
+      "degrades": null
+    },
+    {
+      "path": ".",
+      "kind": "ignore-patterns-entry-redundant",
+      "degrades": null
+    },
+    {
+      "path": ".",
+      "kind": "ignore-patterns-entry-redundant",
+      "degrades": null
+    }
+  ]
+}

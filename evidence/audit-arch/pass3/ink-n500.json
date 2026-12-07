@@ -1,0 +1,270 @@
+{
+  "recordedAtUtc": "2026-12-07T04:44:47.926Z",
+  "label": "n500",
+  "n": 500,
+  "before": {
+    "svgNodes": 8,
+    "overlayObjects": 9,
+    "overlayPaint": "false",
+    "overlayVisibleAttr": "false",
+    "overlayVisibility": "hidden",
+    "overlayCanvases": 2,
+    "canvases": [
+      {
+        "renderer": null,
+        "w": 300,
+        "h": 150,
+        "display": "block",
+        "vis": "hidden"
+      },
+      {
+        "renderer": null,
+        "w": 300,
+        "h": 150,
+        "display": "none",
+        "vis": "hidden"
+      }
+    ],
+    "worker": false,
+    "svgMounted": true
+  },
+  "draw": {
+    "requested": 500,
+    "before": 8,
+    "after": 508,
+    "committed": 500,
+    "wallMs": 133777,
+    "checkpoints": [
+      {
+        "i": 464,
+        "last": 473,
+        "ms": 118445
+      },
+      {
+        "i": 469,
+        "last": 478,
+        "ms": 121632
+      },
+      {
+        "i": 474,
+        "last": 483,
+        "ms": 123559
+      },
+      {
+        "i": 479,
+        "last": 488,
+        "ms": 125584
+      },
+      {
+        "i": 484,
+        "last": 493,
+        "ms": 127626
+      },
+      {
+        "i": 489,
+        "last": 498,
+        "ms": 129617
+      },
+      {
+        "i": 494,
+        "last": 503,
+        "ms": 131646
+      },
+      {
+        "i": 499,
+        "last": 508,
+        "ms": 133776
+      }
+    ]
+  },
+  "afterDraw": {
+    "svgNodes": 508,
+    "overlayObjects": 509,
+    "overlayPaint": "false",
+    "overlayVisibleAttr": "false",
+    "overlayVisibility": "hidden",
+    "overlayCanvases": 2,
+    "canvases": [
+      {
+        "renderer": null,
+        "w": 300,
+        "h": 150,
+        "display": "block",
+        "vis": "hidden"
+      },
+      {
+        "renderer": null,
+        "w": 300,
+        "h": 150,
+        "display": "none",
+        "vis": "hidden"
+      }
+    ],
+    "worker": false,
+    "svgMounted": true
+  },
+  "svgFrames": {
+    "idle": {
+      "n": 42,
+      "fps": 60.00000000000001,
+      "avgMs": 16.664285714285576,
+      "p50": 16.70000000001164,
+      "p95": 16.70000000001164,
+      "maxMs": 16.79999999998836,
+      "over16pct": 50,
+      "over33pct": 0
+    },
+    "pan": {
+      "n": 57,
+      "fps": 51.81818181818181,
+      "avgMs": 19.296491228070074,
+      "p50": 16.699999999982538,
+      "p95": 16.79999999998836,
+      "maxMs": 150.10000000000582,
+      "over16pct": 40.35087719298246,
+      "over33pct": 1.7543859649122806
+    },
+    "during": {
+      "svgNodes": 508,
+      "overlayObjects": 509,
+      "overlayPaint": "false",
+      "overlayVisibleAttr": "false",
+      "overlayVisibility": "hidden",
+      "overlayCanvases": 2,
+      "canvases": [
+        {
+          "renderer": null,
+          "w": 300,
+          "h": 150,
+          "display": "block",
+          "vis": "hidden"
+        },
+        {
+          "renderer": null,
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "vis": "hidden"
+        }
+      ],
+      "worker": false,
+      "svgMounted": true
+    }
+  },
+  "zoomFrames": {
+    "ok": false,
+    "reason": "no-zoom-btn"
+  },
+  "eraser": {
+    "clickToPaintMs": 426,
+    "after": {
+      "svgNodes": 508,
+      "overlayObjects": 509,
+      "overlayPaint": "true",
+      "overlayVisibleAttr": "false",
+      "overlayVisibility": "hidden",
+      "overlayCanvases": 2,
+      "canvases": [
+        {
+          "renderer": "worker-pending",
+          "w": 300,
+          "h": 150,
+          "display": "block",
+          "vis": "hidden"
+        },
+        {
+          "renderer": null,
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "vis": "hidden"
+        }
+      ],
+      "worker": false,
+      "svgMounted": true
+    }
+  },
+  "erase": {
+    "ok": true,
+    "ms": 797,
+    "svgBefore": 508,
+    "svgAfter": 495,
+    "after": {
+      "svgNodes": 495,
+      "overlayObjects": 495,
+      "overlayPaint": "true",
+      "overlayVisibleAttr": "false",
+      "overlayVisibility": "hidden",
+      "overlayCanvases": 2,
+      "canvases": [
+        {
+          "renderer": "main",
+          "w": 590,
+          "h": 764,
+          "display": "block",
+          "vis": "hidden"
+        },
+        {
+          "renderer": null,
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "vis": "hidden"
+        }
+      ],
+      "worker": false,
+      "svgMounted": true
+    }
+  },
+  "paintFrames": {
+    "idle": {
+      "n": 42,
+      "fps": 60.00000000000001,
+      "avgMs": 16.666666666666668,
+      "p50": 16.699999999982538,
+      "p95": 16.70000000001164,
+      "maxMs": 16.800000000017462,
+      "over16pct": 42.857142857142854,
+      "over33pct": 0
+    },
+    "pan": {
+      "n": 66,
+      "fps": 59.99999999999999,
+      "avgMs": 16.665151515151425,
+      "p50": 16.699999999982538,
+      "p95": 16.79999999998836,
+      "maxMs": 16.800000000017462,
+      "over16pct": 37.878787878787875,
+      "over33pct": 0
+    },
+    "during": {
+      "svgNodes": 495,
+      "overlayObjects": 495,
+      "overlayPaint": "true",
+      "overlayVisibleAttr": "false",
+      "overlayVisibility": "hidden",
+      "overlayCanvases": 2,
+      "canvases": [
+        {
+          "renderer": "main",
+          "w": 590,
+          "h": 764,
+          "display": "block",
+          "vis": "hidden"
+        },
+        {
+          "renderer": null,
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "vis": "hidden"
+        }
+      ],
+      "worker": false,
+      "svgMounted": true
+    }
+  },
+  "stutter": true,
+  "videoPath": null,
+  "errors": []
+}

@@ -1,0 +1,25 @@
+{
+  "fixture": "/agent/repos/survey/debug/fixtures/Package 2 - Rev 4 -- IC.pdf",
+  "inputBytes": 6300878,
+  "recordedAtUtc": "2026-12-07T04:39:25.448Z",
+  "importPdfLibMs": 141,
+  "loadMs": 569,
+  "pageCount": 36,
+  "saveUnchangedMs": 525,
+  "saveUnchangedBytes": 6300878,
+  "stripMs": 922,
+  "stripBytes": 6292489,
+  "flattenEmptyMarksMs": 847,
+  "flattenEmptyMarksBytes": 6292894,
+  "browserFlattenedMs": 9063,
+  "browserPlainMs": 1528,
+  "browserAnnotatedMs": 4524,
+  "workerEstimate": {
+    "mainThreadJankSavedMs": 9063,
+    "wallClockIfSameAlgorithmMs": 9063,
+    "wallClockIfSkipWhenNoSurveyMarksMs": "plain ~1528 if no native bake; this file grew 1.2MB so bake still runs",
+    "wallClockIfCopiedPageMutationWorkerPattern": "UI unblocked; completion still ~9s",
+    "extraVsLoadSaveMs": 7969,
+    "note": "Page ops already use src/workers/pdfPageMutationWorker.js. Flatten export does not."
+  }
+}

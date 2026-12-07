@@ -1,0 +1,22 @@
+{
+  "recordedAtUtc": "2026-12-07T04:56:39.511Z",
+  "label": "n2000",
+  "n": 2000,
+  "note": "Trusted Playwright mouse. First run (with video) died at mouse.up after 283.9 s. Second run finished the 2000-stroke loop then Chromium died in snap() at 241.3 s (page.evaluate: Target crashed). No pan/FPS after 2000 strokes because the tab is gone.",
+  "runs": [
+    {
+      "withVideo": true,
+      "elapsedMs": 283932,
+      "error": "mouse.up: Target crashed",
+      "videoWebm": "video-raw/page@5e9bbeb5929fa4e545b1357b5b5fc148.webm",
+      "videoMp4": "ink-2000-crash.mp4",
+      "durationS": 280.08
+    },
+    {
+      "withVideo": false,
+      "elapsedMs": 241269,
+      "error": "page.evaluate: Target crashed",
+      "at": "snap() immediately after drawMouse returned"
+    }
+  ]
+}

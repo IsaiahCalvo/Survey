@@ -1,0 +1,38 @@
+{
+  "recordedAtUtc": "2026-12-07T04:45:00.000Z",
+  "source": "src/components/collab/YDocProvider.jsx refreshSharedState + postgres_changes",
+  "docker": "not installed; no local Supabase sockets",
+  "alreadyHasRealtime": true,
+  "pollIntervalMs": 30000,
+  "steadyStateReadsPerPoll": 1,
+  "commentInCodeStillSays": "~240 requests an hour (collaborators + role)",
+  "actualSteadyStatePerHour": 120,
+  "assumptions": {
+    "usersEachOneOpenDoc": true,
+    "hoursPerDay": 8,
+    "daysPerMonth": 20,
+    "tabVisible": true
+  },
+  "poll": {
+    "readsPerUserHour": 120,
+    "users10": { "readsPerMonth": 192000 },
+    "users50": { "readsPerMonth": 960000 }
+  },
+  "realtimeOnlyDropInterval": {
+    "keep": ["postgres_changes on document_collaborators", "visibilitychange force", "online force", "first open force"],
+    "estimatedForceReadsPerUserHour": 5,
+    "users10": { "readsPerMonth": 8000 },
+    "users50": { "readsPerMonth": 40000 },
+    "selectReductionPct": 96
+  },
+  "dollarCost": {
+    "postgrestPerSelect": 0,
+    "supabaseProRealtimeIncludedMessages": 5000000,
+    "supabaseProPeakConnections": 500,
+    "pollIsNotRealtimeMessages": true,
+    "extraPeakConnectionsFromThisChannel": "1 per open doc; already subscribed with or without poll",
+    "pollMonthlyUsdAt10or50": 0,
+    "realtimeOnlyMonthlyUsdAt10or50": 0,
+    "note": "Dropping the 30s poll does not change Realtime $ (messages or peak connections). It cuts PostgREST SELECTs ~96% and the 30s stale share-banner. Not a bill cut on Pro."
+  }
+}
