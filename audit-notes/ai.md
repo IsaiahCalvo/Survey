@@ -194,6 +194,14 @@ Probe (nothing else moved): whisper.cpp **base** on 12 clean clips with a **rang
 
 See `ai-harness/results/watch-1-norange.md`.
 
+## Watch 2 (2026-12-07T06:05Z)
+
+Still no Talk/STT commit on `main` / `master`. Issues unchanged. New probe: **names-only** hint (no checklist words) on the same 12 clips.
+
+Real EdAcc tags stayed **4/6**. Synth job tags stayed 0/6. Nearby-door leak fell **5 → 1**. Local `--prompt` should list item names only; checklist lines (`Door`, `Mounted`, `Tested`) add leak without helping real IDs.
+
+See `ai-harness/results/watch-2-names.md`.
+
 ## What is next
 
 - Tester: live hinted Whisper / Groq on the same 24 real clips (`harness.mjs --stt`).
