@@ -13,4 +13,4 @@ Short version for Survey:
 - Markup rail must be ≥44×44 (Walkthru already). Today Draw/Pan/Shapes are **28×28** on the left, out of right-thumb reach.
 - Dark paper in the sun. Cream Documents / Welcome-back wash out.
 - Keep the offline “keep working” + reconnect sync path. It already works.
-- Do not copy Survey’s 28 px avatar Settings onto Walkthru. Settings belongs on a thumb-zone tab.
+- Owner (7 Dec, Walkthru PR 732): Settings from the avatar, as in Survey; 28 px + New in the header stays on that PR. Field size leftovers are Survey #2168 / Walkthru #823, not a restack of KAL-906.
