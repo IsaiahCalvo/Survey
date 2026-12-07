@@ -253,9 +253,17 @@ Pin: grammar first; `tool_choice` required when grammar matches; strict `item_id
 
 See `ai-harness/results/determinism.md`.
 
+## Watch 6 (2026-12-07T07:20Z)
+
+Still no Talk/STT commit. Survey `main` `ae1e379ef`, Walkthru `master` `e2712a0f`. Whisper still stopped. Last listed probe: Walkthru surfaces besides Summary.
+
+Walkthru has **no in-app chat or Ask**. TTS is a job with no speaker. Polish is already rules (`cleanTranscriptText`) and still eats “kind of” (#796). Draft polish-v2 keeps “kind of loose” and still drops um/uh and sentence-initial Like. Draft ask-v2 answers “Where is Door 4.2?” / “What is loose?” from the transcript with no model. Summary stays pass-3 `walk-summary.mjs`. No new Survey issue.
+
+See Walkthru `audit-notes/ai-harness/results/surfaces.md`.
+
 ## What is next
 
-- Idle ticks: Walkthru polish/chat/ask inventory + rule drafts.
+- Idle ticks: default-branch SHA recheck only (`next_probes` empty).
 - Tester: live hinted Whisper / Groq on the same 24 real clips (`harness.mjs --stt`).
 - Spanish path (`lang=es`) still not live-tested.
 - Watch until 08:35 UTC.
