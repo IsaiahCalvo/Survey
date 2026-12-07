@@ -1,0 +1,109 @@
+{
+  "startedAt": "2026-12-07T07:42:48.463Z",
+  "steps": [
+    {
+      "name": "signin",
+      "ms": 1310,
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "open",
+      "ms": 20309,
+      "ok": false,
+      "error": "locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator('[data-node-id=\"e2e00000-0000-4000-8000-000000000204\"]') to be visible\n\n    at /tmp/pass3-offline3.mjs:80:51\n    at async step (/tmp/pass3-offline3.mjs:18:19)\n    at async file:///tmp/pass3-offline3.mjs:78:3"
+    },
+    {
+      "name": "online-place-control",
+      "ms": 3215,
+      "ok": true,
+      "value": {
+        "before": [],
+        "after": [],
+        "added": [],
+        "popup": false,
+        "snippet": "Home\nE2E Sample Walk\nNIGHTLY\nE\nE2E Sample Walk\nStart\nUp to date\nDefault\n— None —\nC\nCameras\n•••\nC\n4\n260%\n1\n/\n1\nCategory\nNo category\nCameras\nLocation\nNo Building, Wing or Floor on this page"
+      }
+    },
+    {
+      "name": "open-cam-card",
+      "ms": 30320,
+      "ok": false,
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-node-id=\"e2e00000-0000-4000-8000-000000000204\"]')\n\n    at /tmp/pass3-offline3.mjs:106:51\n    at async step (/tmp/pass3-offline3.mjs:18:19)\n    at async file:///tmp/pass3-offline3.mjs:103:3"
+    },
+    {
+      "name": "offline-photo-and-pin",
+      "ms": 3455,
+      "ok": true,
+      "value": {
+        "fileInputs": 5,
+        "before": [],
+        "after": [],
+        "added": [],
+        "waiting": false,
+        "offlineLabel": true,
+        "snippet": "Home\nE2E Sample Walk\nNIGHTLY\nE\nE2E Sample Walk\nStart\nOffline · 1 saved locally\nDefault\n— None —\nC\nCameras\n•••\nC\n4\n260%\n1\n/\n1\nCategory\nNo category\nCameras\nLocation\nNo Building, Wing or Floor on this page"
+      }
+    },
+    {
+      "name": "online-flush",
+      "ms": 12240,
+      "ok": true,
+      "value": {
+        "sync": "synced",
+        "pins": [],
+        "waiting": false,
+        "incomplete": false,
+        "snippet": "Home\nE2E Sample Walk\nNIGHTLY\nE\nE2E Sample Walk\nStart\nUp to date\nDefault\n— None —\nC\nCameras\n•••\nC\n4\n260%\n1\n/\n1\nCategory\nNo category\nCameras\nLocation\nNo Building, Wing or Floor on this page"
+      }
+    },
+    {
+      "name": "after-rest",
+      "ms": 51,
+      "ok": true,
+      "value": {
+        "nodes": [
+          {
+            "id": "e2e00000-0000-4000-8000-000000000204",
+            "title": "CAM-1",
+            "x_pct": 0.42,
+            "y_pct": 0.38,
+            "updated_at": "2026-12-07T07:04:34.99458+00:00"
+          },
+          {
+            "id": "275b505c-526a-406b-939a-42962bc37683",
+            "title": "Node 2",
+            "x_pct": 0.25,
+            "y_pct": 0.25,
+            "updated_at": "2026-12-07T07:43:10.82751+00:00"
+          },
+          {
+            "id": "b5982c19-0f4e-4951-894d-378d57de6018",
+            "title": "Node 3",
+            "x_pct": 0.75,
+            "y_pct": 0.3,
+            "updated_at": "2026-12-07T07:43:47.485431+00:00"
+          }
+        ],
+        "media": [
+          {
+            "id": "3e81e4f3-eb09-44fc-9fb9-6543680f5789",
+            "node_id": "e2e00000-0000-4000-8000-000000000204",
+            "kind": "photo",
+            "created_at": "2026-12-07T07:12:18.689426+00:00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "kvjob",
+      "ms": 91,
+      "ok": true,
+      "value": {
+        "http": 200,
+        "bytes": 2174
+      }
+    }
+  ],
+  "finishedAt": "2026-12-07T07:43:59.757Z"
+}
