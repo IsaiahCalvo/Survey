@@ -1,0 +1,1191 @@
+{
+  "startedAt": "2026-12-07T07:12:57.370Z",
+  "steps": [
+    {
+      "name": "rest-seed-state",
+      "ms": 109,
+      "ok": true,
+      "value": {
+        "floors": [
+          {
+            "id": "e2e00000-0000-4000-8000-000000000202",
+            "name": "First floor",
+            "active_asset_id": "627fb810-263b-44b0-bb91-123963cf084a"
+          }
+        ],
+        "assets": [
+          {
+            "id": "627fb810-263b-44b0-bb91-123963cf084a",
+            "format": "png",
+            "kind": "source",
+            "storage_path": "7a846ec4-e0db-45b9-b18f-9013f7af8081/e2e00000-0000-4000-8000-000000000201/source/627fb810-263b-44b0-bb91-123963cf084a/v1/first-floor.png",
+            "width": 400,
+            "height": 300
+          }
+        ],
+        "nodes": [
+          {
+            "id": "e2e00000-0000-4000-8000-000000000204",
+            "title": "CAM-1",
+            "floor_id": "e2e00000-0000-4000-8000-000000000202",
+            "node_type_id": "e2e00000-0000-4000-8000-000000000203",
+            "suite_device_id": "e2e00000-0000-4000-8000-000000000204",
+            "x_pct": 0.42,
+            "y_pct": 0.38,
+            "page_index": 0
+          }
+        ],
+        "media": [
+          {
+            "id": "3e81e4f3-eb09-44fc-9fb9-6543680f5789",
+            "node_id": "e2e00000-0000-4000-8000-000000000204",
+            "kind": "photo",
+            "storage_path": "7a846ec4-e0db-45b9-b18f-9013f7af8081/e2e00000-0000-4000-8000-000000000201/photo/3e81e4f3-eb09-44fc-9fb9-6543680f5789/v1/cam1.jpg"
+          }
+        ],
+        "types": [
+          {
+            "id": "e2e00000-0000-4000-8000-000000000203",
+            "name": "Cameras"
+          }
+        ]
+      }
+    },
+    {
+      "name": "survey-signin",
+      "ms": 3547,
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "walk-open",
+      "ms": 3572,
+      "ok": true,
+      "value": {
+        "cam": false,
+        "snippet": "Home\nE2E Sample Walk\nNIGHTLY\nE\nE2E Sample Walk\nStart\nUp to date\nC\n4\n260%\n1\n/\n1"
+      }
+    },
+    {
+      "name": "kvjob-from-walkthru",
+      "ms": 359,
+      "ok": true,
+      "value": {
+        "http": 200,
+        "type": "application/zip",
+        "disp": "attachment; filename=\"E2E Sample Walk.kvjob\"; filename*=UTF-8''E2E%20Sample%20Walk.kvjob",
+        "mediaLeft": null,
+        "nodesLeft": null,
+        "bytes": 2173,
+        "dump": {
+          "exists": true,
+          "bytes": 2173,
+          "files": [
+            {
+              "name": "package.json",
+              "size": 1496
+            },
+            {
+              "name": "library.json",
+              "size": 112
+            },
+            {
+              "name": "pages/P01.pdf",
+              "size": 1969
+            },
+            {
+              "name": "media/3e81e4f3-eb09-44fc-9fb9-6543680f5789.jpg",
+              "size": 285
+            }
+          ],
+          "package": {
+            "format": "kalvoe.job",
+            "version": 1,
+            "sourceApp": "walkthru",
+            "exportedAt": "2026-12-07T07:13:05.910Z",
+            "job": {
+              "suiteJobId": "e2e00000-0000-4000-8000-000000000201",
+              "name": "E2E Sample Walk",
+              "source": {
+                "app": "walkthru",
+                "nativeId": "e2e00000-0000-4000-8000-000000000201"
+              }
+            },
+            "notes": [
+              "P01 (\"First floor\") is a PNG picture, not a PDF. It is saved here as a one-page PDF the size of the picture (one pixel to one point)."
+            ],
+            "pages": [
+              {
+                "pageId": "P01",
+                "file": "pages/P01.pdf",
+                "pageIndex": 0,
+                "widthPt": 400,
+                "heightPt": 300,
+                "title": "First floor",
+                "floor": null,
+                "building": null,
+                "wing": null
+              }
+            ],
+            "items": [
+              {
+                "suiteId": "e2e00000-0000-4000-8000-000000000204",
+                "tag": "CAM-1",
+                "pageId": "P01",
+                "position": {
+                  "x": 0.42,
+                  "y": 0.38
+                },
+                "library": {
+                  "categoryName": "Cameras"
+                },
+                "mediaIds": [
+                  "3e81e4f3-eb09-44fc-9fb9-6543680f5789"
+                ],
+                "notes": null,
+                "location": null,
+                "wing": null,
+                "source": {
+                  "app": "walkthru",
+                  "nativeId": "e2e00000-0000-4000-8000-000000000204",
+                  "version": 1
+                }
+              }
+            ],
+            "media": [
+              {
+                "mediaId": "3e81e4f3-eb09-44fc-9fb9-6543680f5789",
+                "kind": "photo",
+                "file": "media/3e81e4f3-eb09-44fc-9fb9-6543680f5789.jpg",
+                "capturedAt": "2023-11-14T22:13:20.000Z",
+                "suiteId": "e2e00000-0000-4000-8000-000000000204",
+                "source": {
+                  "app": "walkthru",
+                  "nativeId": "3e81e4f3-eb09-44fc-9fb9-6543680f5789"
+                }
+              }
+            ],
+            "annotations_n": 0
+          },
+          "pkg_snip": "{\"format\": \"kalvoe.job\", \"version\": 1, \"sourceApp\": \"walkthru\", \"exportedAt\": \"2026-12-07T07:13:05.910Z\", \"job\": {\"suiteJobId\": \"e2e00000-0000-4000-8000-000000000201\", \"name\": \"E2E Sample Walk\", \"source\": {\"app\": \"walkthru\", \"nativeId\": \"e2e00000-0000-4000-8000-000000000201\"}}, \"pages\": [{\"pageId\": \"P01\", \"file\": \"pages/P01.pdf\", \"pageIndex\": 0, \"widthPt\": 400, \"heightPt\": 300, \"title\": \"First floor\", \"source\": {\"app\": \"walkthru\", \"nativeId\": \"e2e00000-0000-4000-8000-000000000202:0\"}}], \"items\": [{\"suiteId\": \"e2e00000-0000-4000-8000-000000000204\", \"tag\": \"CAM-1\", \"library\": {\"categoryName\": \"Cameras\"}, \"pageId\": \"P01\", \"position\": {\"x\": 0.42, \"y\": 0.38}, \"mediaIds\": [\"3e81e4f3-eb09-44fc-9fb9-6543680f5789\"], \"source\": {\"app\": \"walkthru\", \"nativeId\": \"e2e00000-0000-4000-8000-000000000204\", \"version\": 1}}], \"annotations\": [], \"media\": [{\"mediaId\": \"3e81e4f3-eb09-44fc-9fb9-6543680f5789\", \"kind\": \"photo\", \"file\": \"media/3e81e4f3-eb09-44fc-9fb9-6543680f5789.jpg\", \"capturedAt\": \"2023-11-14T22:13:20.000Z\", \"suiteId\": \"e2e00000-0000-4000-8000-000000000204\", \"source\": {\"app\": \"walkthru\", \"nativeId\": \"3e81e4f3-eb09-44fc-9fb9-6543680f5789\"}}], \"notes\": [\"P01 (\\\"First floor\\\") is a PNG picture, not a PDF. It is saved here as a one-page PDF the size of the picture (one pixel to one point).\"]}",
+          "library": "[\n {\n  \"entryId\": \"walkthru-category:Cameras\",\n  \"kind\": \"category\",\n  \"name\": \"Cameras\",\n  \"scope\": \"mine\"\n }\n]"
+        }
+      }
+    },
+    {
+      "name": "plot-import-export",
+      "ms": 5212,
+      "ok": true,
+      "value": {
+        "created": {
+          "ok": true,
+          "command": "job new",
+          "result": {
+            "job": "Pass3WalkRt3/Pass3 walk rt3.plt",
+            "revision": "cc3ee81e07450eaa",
+            "project": "Pass3 walk rt3",
+            "sheets": 4,
+            "devices": 0,
+            "placed": 0,
+            "typicals": [],
+            "cableTypes": [
+              "A1",
+              "A4",
+              "A7",
+              "C1",
+              "D1",
+              "D2",
+              "D3",
+              "D4",
+              "E1",
+              "E2",
+              "F1",
+              "G1",
+              "G4",
+              "J1",
+              "J2",
+              "J3",
+              "K2",
+              "K3",
+              "L",
+              "LW",
+              "L1",
+              "L2",
+              "L3",
+              "L4",
+              "L5",
+              "L6",
+              "N1",
+              "N2",
+              "N3",
+              "S1",
+              "S2",
+              "S3",
+              "S4",
+              "SL",
+              "U1",
+              "U1H",
+              "U2",
+              "U3",
+              "U4",
+              "U5",
+              "U6",
+              "U7",
+              "Y1",
+              "Y2"
+            ],
+            "blocks": [
+              "Verkada CD43",
+              "Verkada CD53",
+              "Verkada CD63",
+              "Verkada CD43-E",
+              "Verkada CD52-E",
+              "Verkada CD53-E",
+              "Verkada CD63-E",
+              "Verkada CM42",
+              "Verkada CM41-E",
+              "Verkada CB53-E",
+              "Verkada CB52-E",
+              "Verkada CB62-E",
+              "Verkada CB62-TE",
+              "Verkada CB63-E",
+              "Verkada CH52-E",
+              "Verkada CH53-E",
+              "Verkada CH63-E",
+              "Verkada CY53-E",
+              "Verkada CY63-E",
+              "Verkada CP63-E",
+              "Verkada CP52-E",
+              "Verkada CF83-E",
+              "Verkada CR63-E",
+              "i-PRO WV-S22500-F3L",
+              "i-PRO WV-S22500-V3L",
+              "i-PRO WV-S25500-V3LN",
+              "i-PRO WV-S35402-F2L",
+              "i-PRO WV-S4556L",
+              "i-PRO WV-S15500-V3LN",
+              "i-PRO WV-S4176A",
+              "i-PRO WV-S8543",
+              "i-PRO WV-S8544L",
+              "i-PRO WV-S4576L",
+              "i-PRO WV-U31401-F2L",
+              "i-PRO WV-U2540LA",
+              "i-PRO WV-U85402-V2L",
+              "i-PRO WV-U65301-Z1",
+              "i-PRO WV-S1536LA",
+              "i-PRO WV-U22750-F3L",
+              "i-PRO WV-S66700-Z3",
+              "i-PRO WV-X15302-Z1L",
+              "i-PRO WV-S2236LA",
+              "i-PRO WV-S2536LNA",
+              "i-PRO WV-S4556LA",
+              "i-PRO WV-X66700-Z3S",
+              "i-PRO WV-S4576LA",
+              "i-PRO WV-S32402-F2L",
+              "Hanwha XND-C6083RV",
+              "Hanwha QNV-C8011R",
+              "Hanwha QNV-C9011R",
+              "Hanwha QNV-6082R1",
+              "Hanwha QNV-C8083R",
+              "Hanwha QNF-C9010",
+              "Hanwha PNM-7000VD",
+              "Fisheye camera",
+              "Bullet camera",
+              "C",
+              "Existing camera (by others)",
+              "CR",
+              "GW",
+              "D",
+              "DC",
+              "MD",
+              "PB",
+              "ACP",
+              "IC",
+              "Switch",
+              "WAP",
+              "Data outlet",
+              "Chair",
+              "Table",
+              "Sofa",
+              "SPK",
+              "HRN",
+              "IPS",
+              "AMP",
+              "PA",
+              "PH",
+              "LENS IP",
+              "LENS-2",
+              "LENS-3",
+              "WR",
+              "WHN",
+              "SPC",
+              "ANT",
+              "EXP",
+              "LDB",
+              "LDS",
+              "ST-E",
+              "ST-I",
+              "BB (2 Buttons)",
+              "BB (4 Buttons)",
+              "RSS",
+              "ATS",
+              "CW",
+              "CWG",
+              "CWD",
+              "DW",
+              "CL",
+              "CP",
+              "CPD",
+              "MC",
+              "RPT",
+              "CB",
+              "BP",
+              "BE",
+              "KP",
+              "MS",
+              "SS",
+              "DPC",
+              "WH",
+              "DB",
+              "WDS",
+              "DS",
+              "VS",
+              "SOL",
+              "PTP",
+              "SV"
+            ],
+            "updatedAt": "2026-12-07T07:13:06.931Z"
+          }
+        },
+        "dry": {
+          "job": "Pass3WalkRt3/Pass3 walk rt3.plt",
+          "label": "Import walk E2E Sample Walk",
+          "changed": true,
+          "revision": "cc3ee81e07450eaa",
+          "changes": {
+            "added": [
+              "Sheet B02"
+            ],
+            "removed": [],
+            "changed": []
+          },
+          "dryRun": true,
+          "from": "walkthru",
+          "walk": "E2E Sample Walk",
+          "pages": [
+            {
+              "page": "P01",
+              "sheet": "B02",
+              "title": "First floor"
+            }
+          ],
+          "devices": 0,
+          "byBlock": {},
+          "notInJob": [
+            {
+              "category": "Cameras",
+              "tags": [
+                "CAM-1"
+              ],
+              "count": 1,
+              "blocks": [
+                "Bullet camera",
+                "C",
+                "Existing camera (by others)",
+                "Fisheye camera",
+                "Hanwha PNM-7000VD",
+                "Hanwha QNF-C9010",
+                "Hanwha QNV-6082R1",
+                "Hanwha QNV-C8011R",
+                "Hanwha QNV-C8083R",
+                "Hanwha QNV-C9011R",
+                "Hanwha XND-C6083RV",
+                "i-PRO WV-S1536LA",
+                "i-PRO WV-S15500-V3LN",
+                "i-PRO WV-S2236LA",
+                "i-PRO WV-S22500-F3L",
+                "i-PRO WV-S22500-V3L",
+                "i-PRO WV-S2536LNA",
+                "i-PRO WV-S25500-V3LN",
+                "i-PRO WV-S32402-F2L",
+                "i-PRO WV-S35402-F2L",
+                "i-PRO WV-S4176A",
+                "i-PRO WV-S4556L",
+                "i-PRO WV-S4556LA",
+                "i-PRO WV-S4576L",
+                "i-PRO WV-S4576LA",
+                "i-PRO WV-S66700-Z3",
+                "i-PRO WV-S8543",
+                "i-PRO WV-S8544L",
+                "i-PRO WV-U22750-F3L",
+                "i-PRO WV-U2540LA",
+                "i-PRO WV-U31401-F2L",
+                "i-PRO WV-U65301-Z1",
+                "i-PRO WV-U85402-V2L",
+                "i-PRO WV-X15302-Z1L",
+                "i-PRO WV-X66700-Z3S",
+                "Verkada CB52-E",
+                "Verkada CB53-E",
+                "Verkada CB62-E",
+                "Verkada CB62-TE",
+                "Verkada CB63-E",
+                "Verkada CD43",
+                "Verkada CD43-E",
+                "Verkada CD52-E",
+                "Verkada CD53",
+                "Verkada CD53-E",
+                "Verkada CD63",
+                "Verkada CD63-E",
+                "Verkada CF83-E",
+                "Verkada CH52-E",
+                "Verkada CH53-E",
+                "Verkada CH63-E",
+                "Verkada CM41-E",
+                "Verkada CM42",
+                "Verkada CP52-E",
+                "Verkada CP63-E",
+                "Verkada CR63-E",
+                "Verkada CY53-E",
+                "Verkada CY63-E"
+              ]
+            }
+          ],
+          "alreadyHere": {
+            "count": 0,
+            "tags": []
+          },
+          "notes": [
+            "P01 (\"First floor\") is a PNG picture, not a PDF. It is saved here as a one-page PDF the size of the picture (one pixel to one point)."
+          ]
+        },
+        "blockFlags": [
+          "--block",
+          "Cameras=Verkada CB52-E"
+        ],
+        "imported": {
+          "ok": true,
+          "command": "job import-kvjob",
+          "result": {
+            "job": "Pass3WalkRt3/Pass3 walk rt3.plt",
+            "label": "Import walk E2E Sample Walk",
+            "changed": true,
+            "revision": "e72cf80caf88ad74",
+            "changes": {
+              "added": [
+                "Device CAM-1",
+                "Sheet B02",
+                "Sheet C01",
+                "Sheet G01",
+                "Sheet O01",
+                "Typical Q6"
+              ],
+              "removed": [],
+              "changed": [
+                "Sheet A01",
+                "Sheet A02",
+                "Sheet A03",
+                "Sheet B01",
+                "Stencil"
+              ]
+            },
+            "from": "walkthru",
+            "walk": "E2E Sample Walk",
+            "pages": [
+              {
+                "page": "P01",
+                "sheet": "B02",
+                "title": "First floor"
+              }
+            ],
+            "addedSheets": [
+              {
+                "sheet": "C01",
+                "title": "Video System Diagram"
+              },
+              {
+                "sheet": "G01",
+                "title": "Schedules"
+              },
+              {
+                "sheet": "O01",
+                "title": "Camera Details"
+              }
+            ],
+            "devices": 1,
+            "byBlock": {
+              "Verkada CB52-E": 1
+            },
+            "notInJob": [
+              {
+                "category": "Cameras",
+                "tags": [],
+                "block": "Verkada CB52-E",
+                "count": 0,
+                "blocks": [
+                  "Bullet camera",
+                  "C",
+                  "Existing camera (by others)",
+                  "Fisheye camera",
+                  "Hanwha PNM-7000VD",
+                  "Hanwha QNF-C9010",
+                  "Hanwha QNV-6082R1",
+                  "Hanwha QNV-C8011R",
+                  "Hanwha QNV-C8083R",
+                  "Hanwha QNV-C9011R",
+                  "Hanwha XND-C6083RV",
+                  "i-PRO WV-S1536LA",
+                  "i-PRO WV-S15500-V3LN",
+                  "i-PRO WV-S2236LA",
+                  "i-PRO WV-S22500-F3L",
+                  "i-PRO WV-S22500-V3L",
+                  "i-PRO WV-S2536LNA",
+                  "i-PRO WV-S25500-V3LN",
+                  "i-PRO WV-S32402-F2L",
+                  "i-PRO WV-S35402-F2L",
+                  "i-PRO WV-S4176A",
+                  "i-PRO WV-S4556L",
+                  "i-PRO WV-S4556LA",
+                  "i-PRO WV-S4576L",
+                  "i-PRO WV-S4576LA",
+                  "i-PRO WV-S66700-Z3",
+                  "i-PRO WV-S8543",
+                  "i-PRO WV-S8544L",
+                  "i-PRO WV-U22750-F3L",
+                  "i-PRO WV-U2540LA",
+                  "i-PRO WV-U31401-F2L",
+                  "i-PRO WV-U65301-Z1",
+                  "i-PRO WV-U85402-V2L",
+                  "i-PRO WV-X15302-Z1L",
+                  "i-PRO WV-X66700-Z3S",
+                  "Verkada CB52-E",
+                  "Verkada CB53-E",
+                  "Verkada CB62-E",
+                  "Verkada CB62-TE",
+                  "Verkada CB63-E",
+                  "Verkada CD43",
+                  "Verkada CD43-E",
+                  "Verkada CD52-E",
+                  "Verkada CD53",
+                  "Verkada CD53-E",
+                  "Verkada CD63",
+                  "Verkada CD63-E",
+                  "Verkada CF83-E",
+                  "Verkada CH52-E",
+                  "Verkada CH53-E",
+                  "Verkada CH63-E",
+                  "Verkada CM41-E",
+                  "Verkada CM42",
+                  "Verkada CP52-E",
+                  "Verkada CP63-E",
+                  "Verkada CR63-E",
+                  "Verkada CY53-E",
+                  "Verkada CY63-E"
+                ]
+              }
+            ],
+            "alreadyHere": {
+              "count": 0,
+              "tags": []
+            },
+            "notes": [
+              "P01 (\"First floor\") is a PNG picture, not a PDF. It is saved here as a one-page PDF the size of the picture (one pixel to one point)."
+            ]
+          }
+        },
+        "shown": {
+          "ok": true,
+          "command": "job show",
+          "result": {
+            "job": "Pass3WalkRt3/Pass3 walk rt3.plt",
+            "revision": "e72cf80caf88ad74",
+            "project": "Pass3 walk rt3",
+            "sheets": 8,
+            "devices": 1,
+            "placed": 1,
+            "typicals": [
+              "Q6"
+            ],
+            "cableTypes": [
+              "A1",
+              "A4",
+              "A7",
+              "C1",
+              "D1",
+              "D2",
+              "D3",
+              "D4",
+              "E1",
+              "E2",
+              "F1",
+              "G1",
+              "G4",
+              "J1",
+              "J2",
+              "J3",
+              "K2",
+              "K3",
+              "L",
+              "LW",
+              "L1",
+              "L2",
+              "L3",
+              "L4",
+              "L5",
+              "L6",
+              "N1",
+              "N2",
+              "N3",
+              "S1",
+              "S2",
+              "S3",
+              "S4",
+              "SL",
+              "U1",
+              "U1H",
+              "U2",
+              "U3",
+              "U4",
+              "U5",
+              "U6",
+              "U7",
+              "Y1",
+              "Y2"
+            ],
+            "blocks": [
+              "Verkada CD43",
+              "Verkada CD53",
+              "Verkada CD63",
+              "Verkada CD43-E",
+              "Verkada CD52-E",
+              "Verkada CD53-E",
+              "Verkada CD63-E",
+              "Verkada CM42",
+              "Verkada CM41-E",
+              "Verkada CB53-E",
+              "Verkada CB52-E",
+              "Verkada CB62-E",
+              "Verkada CB62-TE",
+              "Verkada CB63-E",
+              "Verkada CH52-E",
+              "Verkada CH53-E",
+              "Verkada CH63-E",
+              "Verkada CY53-E",
+              "Verkada CY63-E",
+              "Verkada CP63-E",
+              "Verkada CP52-E",
+              "Verkada CF83-E",
+              "Verkada CR63-E",
+              "i-PRO WV-S22500-F3L",
+              "i-PRO WV-S22500-V3L",
+              "i-PRO WV-S25500-V3LN",
+              "i-PRO WV-S35402-F2L",
+              "i-PRO WV-S4556L",
+              "i-PRO WV-S15500-V3LN",
+              "i-PRO WV-S4176A",
+              "i-PRO WV-S8543",
+              "i-PRO WV-S8544L",
+              "i-PRO WV-S4576L",
+              "i-PRO WV-U31401-F2L",
+              "i-PRO WV-U2540LA",
+              "i-PRO WV-U85402-V2L",
+              "i-PRO WV-U65301-Z1",
+              "i-PRO WV-S1536LA",
+              "i-PRO WV-U22750-F3L",
+              "i-PRO WV-S66700-Z3",
+              "i-PRO WV-X15302-Z1L",
+              "i-PRO WV-S2236LA",
+              "i-PRO WV-S2536LNA",
+              "i-PRO WV-S4556LA",
+              "i-PRO WV-X66700-Z3S",
+              "i-PRO WV-S4576LA",
+              "i-PRO WV-S32402-F2L",
+              "Hanwha XND-C6083RV",
+              "Hanwha QNV-C8011R",
+              "Hanwha QNV-C9011R",
+              "Hanwha QNV-6082R1",
+              "Hanwha QNV-C8083R",
+              "Hanwha QNF-C9010",
+              "Hanwha PNM-7000VD",
+              "Fisheye camera",
+              "Bullet camera",
+              "C",
+              "Existing camera (by others)",
+              "CR",
+              "GW",
+              "D",
+              "DC",
+              "MD",
+              "PB",
+              "ACP",
+              "IC",
+              "Switch",
+              "WAP",
+              "Data outlet",
+              "Chair",
+              "Table",
+              "Sofa",
+              "SPK",
+              "HRN",
+              "IPS",
+              "AMP",
+              "PA",
+              "PH",
+              "LENS IP",
+              "LENS-2",
+              "LENS-3",
+              "WR",
+              "WHN",
+              "SPC",
+              "ANT",
+              "EXP",
+              "LDB",
+              "LDS",
+              "ST-E",
+              "ST-I",
+              "BB (2 Buttons)",
+              "BB (4 Buttons)",
+              "RSS",
+              "ATS",
+              "CW",
+              "CWG",
+              "CWD",
+              "DW",
+              "CL",
+              "CP",
+              "CPD",
+              "MC",
+              "RPT",
+              "CB",
+              "BP",
+              "BE",
+              "KP",
+              "MS",
+              "SS",
+              "DPC",
+              "WH",
+              "DB",
+              "WDS",
+              "DS",
+              "VS",
+              "SOL",
+              "PTP",
+              "SV"
+            ],
+            "updatedAt": "2026-12-07T07:13:09.128Z"
+          }
+        },
+        "exported": {
+          "ok": true,
+          "command": "job export-kvjob",
+          "result": {
+            "kvjob": "/opt/cursor/artifacts/pass3-from-plot-rt3.kvjob",
+            "pages": 8,
+            "items": 1,
+            "annotations": 0
+          }
+        },
+        "dump": {
+          "exists": true,
+          "bytes": 698727,
+          "files": [
+            {
+              "name": "pages/A01.pdf",
+              "size": 87686
+            },
+            {
+              "name": "pages/A02.pdf",
+              "size": 117500
+            },
+            {
+              "name": "pages/A03.pdf",
+              "size": 239966
+            },
+            {
+              "name": "pages/B01.pdf",
+              "size": 171494
+            },
+            {
+              "name": "pages/B02.pdf",
+              "size": 171484
+            },
+            {
+              "name": "pages/C01.pdf",
+              "size": 86828
+            },
+            {
+              "name": "pages/G01.pdf",
+              "size": 171488
+            },
+            {
+              "name": "pages/O01.pdf",
+              "size": 99450
+            },
+            {
+              "name": "media/item-33653831653466332d656230392d343466632d396662392d363534333638306635373839.jpg",
+              "size": 285
+            },
+            {
+              "name": "package.json",
+              "size": 2889
+            },
+            {
+              "name": "library.json",
+              "size": 281
+            }
+          ],
+          "package": {
+            "format": "kalvoe.job",
+            "version": 1,
+            "sourceApp": "plot",
+            "exportedAt": "2026-12-07T07:13:11.026Z",
+            "job": {
+              "suiteJobId": "aa8dd9ad-a75c-49be-b5eb-c8ee94c2847e",
+              "name": "Pass3 walk rt3",
+              "source": {
+                "app": "plot",
+                "nativeId": "aa8dd9ad-a75c-49be-b5eb-c8ee94c2847e"
+              }
+            },
+            "notes": null,
+            "pages": [
+              {
+                "pageId": "A01",
+                "file": "pages/A01.pdf",
+                "pageIndex": 0,
+                "widthPt": 1224,
+                "heightPt": 792,
+                "title": "A01 Cover Page",
+                "floor": null,
+                "building": null,
+                "wing": null
+              },
+              {
+                "pageId": "A02",
+                "file": "pages/A02.pdf",
+                "pageIndex": 0,
+                "widthPt": 1224,
+                "heightPt": 792,
+                "title": "A02 Legend",
+                "floor": null,
+                "building": null,
+                "wing": null
+              },
+              {
+                "pageId": "A03",
+                "file": "pages/A03.pdf",
+                "pageIndex": 0,
+                "widthPt": 1224,
+                "heightPt": 792,
+                "title": "A03 Drawing List",
+                "floor": null,
+                "building": null,
+                "wing": null
+              },
+              {
+                "pageId": "B01",
+                "file": "pages/B01.pdf",
+                "pageIndex": 0,
+                "widthPt": 1224,
+                "heightPt": 792,
+                "title": "B01 First Floor Plan",
+                "floor": "1",
+                "building": null,
+                "wing": null
+              },
+              {
+                "pageId": "B02",
+                "file": "pages/B02.pdf",
+                "pageIndex": 0,
+                "widthPt": 1224,
+                "heightPt": 792,
+                "title": "B02 First floor",
+                "floor": "1",
+                "building": null,
+                "wing": null
+              },
+              {
+                "pageId": "C01",
+                "file": "pages/C01.pdf",
+                "pageIndex": 0,
+                "widthPt": 1224,
+                "heightPt": 792,
+                "title": "C01 Video System Diagram",
+                "floor": null,
+                "building": null,
+                "wing": null
+              },
+              {
+                "pageId": "G01",
+                "file": "pages/G01.pdf",
+                "pageIndex": 0,
+                "widthPt": 1224,
+                "heightPt": 792,
+                "title": "G01 Schedules",
+                "floor": null,
+                "building": null,
+                "wing": null
+              },
+              {
+                "pageId": "O01",
+                "file": "pages/O01.pdf",
+                "pageIndex": 0,
+                "widthPt": 1224,
+                "heightPt": 792,
+                "title": "O01 Camera Details",
+                "floor": null,
+                "building": null,
+                "wing": null
+              }
+            ],
+            "items": [
+              {
+                "suiteId": "e2e00000-0000-4000-8000-000000000204",
+                "tag": "CAM-1",
+                "pageId": "B02",
+                "position": {
+                  "x": 0.41328023,
+                  "y": 0.38545455
+                },
+                "library": {
+                  "categoryName": "Cameras",
+                  "typeName": "Verkada CB52-E"
+                },
+                "mediaIds": [
+                  "3e81e4f3-eb09-44fc-9fb9-6543680f5789"
+                ],
+                "notes": null,
+                "location": null,
+                "wing": null,
+                "source": {
+                  "app": "plot",
+                  "nativeId": "1c3ff808-8c55-415c-b4e7-01d65a8cf493",
+                  "version": 1
+                }
+              }
+            ],
+            "media": [
+              {
+                "mediaId": "3e81e4f3-eb09-44fc-9fb9-6543680f5789",
+                "kind": "photo",
+                "capturedAt": "2023-11-14T22:13:20.000Z",
+                "source": {
+                  "app": "walkthru",
+                  "nativeId": "3e81e4f3-eb09-44fc-9fb9-6543680f5789"
+                },
+                "suiteId": "e2e00000-0000-4000-8000-000000000204",
+                "file": "media/item-33653831653466332d656230392d343466632d396662392d363534333638306635373839.jpg"
+              }
+            ],
+            "annotations_n": 0
+          },
+          "pkg_snip": "{\"format\": \"kalvoe.job\", \"version\": 1, \"sourceApp\": \"plot\", \"exportedAt\": \"2026-12-07T07:13:11.026Z\", \"job\": {\"suiteJobId\": \"aa8dd9ad-a75c-49be-b5eb-c8ee94c2847e\", \"name\": \"Pass3 walk rt3\", \"source\": {\"app\": \"plot\", \"nativeId\": \"aa8dd9ad-a75c-49be-b5eb-c8ee94c2847e\"}}, \"pages\": [{\"pageId\": \"A01\", \"file\": \"pages/A01.pdf\", \"pageIndex\": 0, \"widthPt\": 1224, \"heightPt\": 792, \"title\": \"A01 Cover Page\", \"source\": {\"app\": \"plot\", \"nativeId\": \"A1\"}}, {\"pageId\": \"A02\", \"file\": \"pages/A02.pdf\", \"pageIndex\": 0, \"widthPt\": 1224, \"heightPt\": 792, \"title\": \"A02 Legend\", \"source\": {\"app\": \"plot\", \"nativeId\": \"A2\"}}, {\"pageId\": \"A03\", \"file\": \"pages/A03.pdf\", \"pageIndex\": 0, \"widthPt\": 1224, \"heightPt\": 792, \"title\": \"A03 Drawing List\", \"source\": {\"app\": \"plot\", \"nativeId\": \"A3\"}}, {\"pageId\": \"B01\", \"file\": \"pages/B01.pdf\", \"pageIndex\": 0, \"widthPt\": 1224, \"heightPt\": 792, \"floor\": \"1\", \"title\": \"B01 First Floor Plan\", \"source\": {\"app\": \"plot\", \"nativeId\": \"B1\"}}, {\"pageId\": \"B02\", \"file\": \"pages/B02.pdf\", \"pageIndex\": 0, \"widthPt\": 1224, \"heightPt\": 792, \"floor\": \"1\", \"title\": \"B02 First floor\", \"source\": {\"app\": \"plot\", \"nativeId\": \"B2\"}}, {\"pageId\": \"C01\", \"file\": \"pages/C01.pdf\", \"pageIndex\": 0, \"widthPt\": 1224, \"heightPt\": 792, \"title\": \"C01 Video System Diagram\", \"source\": {\"app\": \"plot\", \"nativeId\": \"C1\"}}, {\"pageId\": \"G01\", \"file\": \"pages/G01.pdf\", \"pageIndex\": 0, \"widthPt\": 1224, \"heightPt\": 792, \"title\": \"G01 Schedules\", \"source\": {\"app\": \"plot\", \"nativeId\": \"G1\"}}, {\"pageId\": \"O01\", \"file\": \"pages/O01.pdf\", \"pageIndex\": 0, \"widthPt\": 1224, \"heightPt\": 792, \"title\": \"O01 Camera Details\", \"source\": {\"app\": \"plot\", \"nativeId\": \"O1\"}}], \"items\": [{\"suiteId\": \"e2e00000-0000-4000-8000-000000000204\", \"tag\": \"CAM-1\", \"library\": {\"categoryName\": \"Cameras\", \"typeName\": \"Verkada CB52-E\"}, \"pageId\": \"B02\", \"position\": {\"x\": 0.41328023, \"y\": 0.38545455}, \"floor\": \"1\", \"mediaIds\": [\"3e81e4f3-eb09-44fc-9fb9-6543680f5789\"], \"source\": {\"app\": \"plot\", \"nativeId\": \"1c3ff808-8c55-415c-b4e7-01d65a8cf493\", \"version\": 1}}], \"annotations\": [], \"media\": [{\"mediaId\": \"3e81e4f3-eb09-44fc-9fb9-6543680f5789\", \"kind\": \"photo\", \"capturedAt\": \"2023-11-14T22:13:20.000Z\", \"source\": {\"app\": \"walkthru\", \"nativeId\": \"3e81e4f3-eb09-44fc-9fb9-6543680f5789\"}, \"suiteId\": \"e2e00000-0000-4000-8000-000000000204\", \"file\": \"media/item-33653831653466332d656230392d343466632d396662392d363534333638306635373839.jpg\"}]}",
+          "library": "[\n {\n  \"entryId\": \"plot-category:Cameras\",\n  \"kind\": \"category\",\n  \"name\": \"Cameras\",\n  \"scope\": \"mine\"\n },\n {\n  \"entryId\": \"plot-block:Cameras/Verkada CB52-E\",\n  \"kind\": \"categoryType\",\n  \"name\": \"Verkada CB52-E\",\n  \"parentEntryId\": \"plot-category:Cameras\",\n  \"scope\": \"mine\"\n }\n]"
+        },
+        "stderr": {
+          "dry": "",
+          "imported": "",
+          "exported": ""
+        }
+      }
+    },
+    {
+      "name": "survey-from-job-file",
+      "ms": 22322,
+      "ok": true,
+      "value": {
+        "preview": "Add a job file\nInto E2E Sample Project. Each device with a Category becomes a Survey Marker on its Tag.\nJob file\nPass3 walk rt3\nFrom Plot · 8 drawings · 1 device\nPick another\nTemplate\nE2E Doors\nModule\nInstallation\nCategories\nIn Plot\nIn this Module\nCameras\n1 device\nNot in this Module\nAdd Cameras to this Module\n\nLinks you keep are remembered for this Module, so the next job file uses them without asking.\n\nNot in this Module: Cameras (1). They are counted, not added.\nCancel\nAdd job",
+        "dialog": "Add a job file\nInto E2E Sample Project. Each device with a Category becomes a Survey Marker on its Tag.\nDone\n\nNo markers added. 1 device not in this Module.\n\nNot in this Module: Cameras (1). Add these Categories to the Module, then add the file again; nothing is copied twice.\n\nNot brought in yet: 1 media file.\n\nDone",
+        "after": "Home\nSurvey Nightly\nDocuments\nProjects\nTemplates\nLibrary\nArchive\nOO\nOlive Owner\nSynced · Pro\nProjects\n1 project\nCtrl K\nNew\n project\nE2E Sample Project\nO\nE\nV\n3\nSeeded by scripts/e2e-local-supabase.mjs\nAdd files\nFrom OneDrive\nFrom Walkthru\nFrom a job file\nSend to Plot\nSend to Walkthru\nSend back to Plot\nManage team\nOpen all\nFiles\nIssues\nTasks\nActivity\nPhotos\nFiles\n14\nName\nLast edited by\nEdited\nPass3 walk rt3 - O01 Camera Details.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - G01 Schedules.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - C01 Video System Diagram.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - B02 First floor.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - B01 First Floor Plan.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - A03 Drawing List.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - A02 Legend.pdf\nOO\nOlive\nToday\nPass3 walk rt3 - A01 Cover Page.pdf\nOO\nOlive\nToday\nPass3 kvjob - B01 First Floor Plan.pdf\nOO\nOlive\nToday\nPass3 kvjob - A03 Drawing List.pdf\nOO\nOlive\nToday\nPass3 kvjob - A02 Legend.pdf\nOO\nOlive\nToday\nPass3 kvjob - A01 Cover Page.pdf\nOO\nOlive\nToday\nE2E Sample Drawing.pdf\nOO\nOlive\nToday\nE2E Survey Agent Drawing.pdf\nOO\nOlive\nToday\nTeam\nOO\nOlive Owner\nOwner\nEE\nEddie Editor\nEditor\nVV\nVera Viewer\nViewer\nNIGHTLY\nAdd a job file\nInto E2E Sample Project. Each device with a Category becomes a Survey Marker on its Tag.\nDone\n\nNo markers added. 1 device not in this Module.\n\nNot in this Module: Cameras (1). Add these Categories to the Modu",
+        "documents": [
+          {
+            "id": "96897888-0f4f-4d61-9841-d8265702a41b",
+            "name": "Pass3 walk rt3 - O01 Camera Details.pdf",
+            "created_at": "2026-12-07T07:13:25.269108+00:00",
+            "file_size": 99450,
+            "page_count": 1
+          },
+          {
+            "id": "754ef662-9252-49b7-9aed-a49b72288018",
+            "name": "Pass3 walk rt3 - G01 Schedules.pdf",
+            "created_at": "2026-12-07T07:13:25.146982+00:00",
+            "file_size": 171488,
+            "page_count": 1
+          },
+          {
+            "id": "27d99887-0e03-4c85-b5a2-d6faa2132a91",
+            "name": "Pass3 walk rt3 - C01 Video System Diagram.pdf",
+            "created_at": "2026-12-07T07:13:25.017093+00:00",
+            "file_size": 86828,
+            "page_count": 1
+          },
+          {
+            "id": "f10415ab-170b-47bd-9655-381b95e304d9",
+            "name": "Pass3 walk rt3 - B02 First floor.pdf",
+            "created_at": "2026-12-07T07:13:24.739328+00:00",
+            "file_size": 171484,
+            "page_count": 1
+          },
+          {
+            "id": "79f54612-ea98-49d5-b7c1-5f22221c85b1",
+            "name": "Pass3 walk rt3 - B01 First Floor Plan.pdf",
+            "created_at": "2026-12-07T07:13:24.014875+00:00",
+            "file_size": 171494,
+            "page_count": 1
+          },
+          {
+            "id": "8ccc20ac-c2eb-4b8b-978d-9b5b7cac2d76",
+            "name": "Pass3 walk rt3 - A03 Drawing List.pdf",
+            "created_at": "2026-12-07T07:13:23.88972+00:00",
+            "file_size": 239966,
+            "page_count": 1
+          },
+          {
+            "id": "4e4d4ef5-37f4-4198-8f01-9c4a8223c6f7",
+            "name": "Pass3 walk rt3 - A02 Legend.pdf",
+            "created_at": "2026-12-07T07:13:23.67875+00:00",
+            "file_size": 117500,
+            "page_count": 1
+          },
+          {
+            "id": "7b7b1b68-3d88-4a01-a2b4-21331a6e3cd9",
+            "name": "Pass3 walk rt3 - A01 Cover Page.pdf",
+            "created_at": "2026-12-07T07:13:23.525547+00:00",
+            "file_size": 87686,
+            "page_count": 1
+          },
+          {
+            "id": "62684cb1-e638-4737-a41d-4321e027856e",
+            "name": "Pass3 kvjob - B01 First Floor Plan.pdf",
+            "created_at": "2026-12-07T07:04:27.062535+00:00",
+            "file_size": 69667,
+            "page_count": 1
+          },
+          {
+            "id": "5021e2cf-2271-48eb-aedd-08fb20952198",
+            "name": "Pass3 kvjob - A03 Drawing List.pdf",
+            "created_at": "2026-12-07T07:04:26.867515+00:00",
+            "file_size": 112181,
+            "page_count": 1
+          },
+          {
+            "id": "16059cb3-6371-4f42-bd26-7426c4f435e8",
+            "name": "Pass3 kvjob - A02 Legend.pdf",
+            "created_at": "2026-12-07T07:04:26.677659+00:00",
+            "file_size": 68432,
+            "page_count": 1
+          },
+          {
+            "id": "ce3ce5e6-7d24-4824-975b-578ed6910bc9",
+            "name": "Pass3 kvjob - A01 Cover Page.pdf",
+            "created_at": "2026-12-07T07:04:26.510351+00:00",
+            "file_size": 73778,
+            "page_count": 1
+          },
+          {
+            "id": "e2e00000-0000-4000-8000-000000000102",
+            "name": "E2E Survey Agent Drawing.pdf",
+            "created_at": "2026-12-07T04:45:28.671601+00:00",
+            "file_size": 23183,
+            "page_count": 1
+          },
+          {
+            "id": "e2e00000-0000-4000-8000-000000000101",
+            "name": "E2E Sample Drawing.pdf",
+            "created_at": "2026-12-07T04:45:28.63073+00:00",
+            "file_size": 23183,
+            "page_count": 1
+          }
+        ],
+        "markers": {
+          "http": 404,
+          "json": {
+            "code": "PGRST205",
+            "details": null,
+            "hint": null,
+            "message": "Could not find the table 'public.pdf_annotations' in the schema cache"
+          }
+        },
+        "comments": {
+          "http": 404,
+          "json": {
+            "code": "PGRST205",
+            "details": null,
+            "hint": null,
+            "message": "Could not find the table 'public.comments' in the schema cache"
+          }
+        }
+      }
+    }
+  ],
+  "diffs": {
+    "walkthru": {
+      "pages": 1,
+      "items": 1,
+      "media": 1,
+      "tags": [
+        "CAM-1"
+      ],
+      "suiteIds": [
+        "e2e00000-0000-4000-8000-000000000204"
+      ],
+      "categories": [
+        {
+          "categoryName": "Cameras"
+        }
+      ],
+      "bytes": 2173,
+      "nodesLeft": null,
+      "mediaLeft": null,
+      "notes": [
+        "P01 (\"First floor\") is a PNG picture, not a PDF. It is saved here as a one-page PDF the size of the picture (one pixel to one point)."
+      ],
+      "pageIds": [
+        "P01"
+      ]
+    },
+    "plot": {
+      "pages": 8,
+      "items": 1,
+      "media": 1,
+      "tags": [
+        "CAM-1"
+      ],
+      "suiteIds": [
+        "e2e00000-0000-4000-8000-000000000204"
+      ],
+      "categories": [
+        {
+          "categoryName": "Cameras",
+          "typeName": "Verkada CB52-E"
+        }
+      ],
+      "bytes": 698727,
+      "sourceApp": "plot",
+      "pageIds": [
+        "A01",
+        "A02",
+        "A03",
+        "B01",
+        "B02",
+        "C01",
+        "G01",
+        "O01"
+      ],
+      "notes": null
+    },
+    "keptSuiteIds": [
+      "e2e00000-0000-4000-8000-000000000204"
+    ],
+    "droppedSuiteIds": [],
+    "plotOnlySuiteIds": [],
+    "mediaWalkthru": 1,
+    "mediaPlot": 1,
+    "mediaIdsWalk": [
+      "3e81e4f3-eb09-44fc-9fb9-6543680f5789"
+    ],
+    "mediaIdsPlot": [
+      "3e81e4f3-eb09-44fc-9fb9-6543680f5789"
+    ]
+  },
+  "finishedAt": "2026-12-07T07:13:33.716Z"
+}

@@ -1,0 +1,742 @@
+{
+  "startedAt": "2026-12-07T07:03:16.155Z",
+  "steps": [
+    {
+      "name": "survey-signin",
+      "ms": 3793,
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "walk-open",
+      "ms": 3088,
+      "ok": true,
+      "value": {
+        "cam": false,
+        "empty": false,
+        "snippet": "Home\nE2E Sample Walk\nNIGHTLY\nE\nE2E Sample Walk\nStart\n4\n100%"
+      }
+    },
+    {
+      "name": "walk-add-plan",
+      "ms": 41426,
+      "ok": true,
+      "value": {
+        "alert": "",
+        "status": "",
+        "snippet": "Home\nE2E Sample Walk\nNIGHTLY\nE\nE2E Sample Walk\nStart\n4\n100%"
+      }
+    },
+    {
+      "name": "rest-floors-after-plan",
+      "ms": 52,
+      "ok": true,
+      "value": {
+        "floors": [
+          {
+            "id": "e2e00000-0000-4000-8000-000000000202",
+            "name": "First floor",
+            "level_index": 0,
+            "active_asset_id": null,
+            "deleted_at": null
+          }
+        ],
+        "assets": []
+      }
+    },
+    {
+      "name": "move-cam1-onto-drawn-floor",
+      "ms": 0,
+      "ok": true,
+      "value": {
+        "skipped": true,
+        "reason": "no floor with a drawing"
+      }
+    },
+    {
+      "name": "walk-reload-and-photo",
+      "ms": 3382,
+      "ok": true,
+      "value": {
+        "media": [],
+        "camVisible": false,
+        "snippet": "Home\nE2E Sample Walk\nNIGHTLY\nE\nE2E Sample Walk\nStart\n4\n100%"
+      }
+    },
+    {
+      "name": "kvjob-from-walkthru",
+      "ms": 162,
+      "ok": true,
+      "value": {
+        "http": 200,
+        "type": "application/zip",
+        "disp": "attachment; filename=\"E2E Sample Walk.kvjob\"; filename*=UTF-8''E2E%20Sample%20Walk.kvjob",
+        "mediaLeft": null,
+        "nodesLeft": null,
+        "bytes": 439,
+        "dump": {
+          "exists": true,
+          "bytes": 439,
+          "files": [
+            {
+              "name": "package.json",
+              "size": 366
+            },
+            {
+              "name": "library.json",
+              "size": 2
+            }
+          ],
+          "package": {
+            "format": "kalvoe.job",
+            "version": 1,
+            "sourceApp": "walkthru",
+            "exportedAt": "2026-12-07T07:04:09.254Z",
+            "job": {
+              "suiteJobId": "e2e00000-0000-4000-8000-000000000201",
+              "name": "E2E Sample Walk",
+              "source": {
+                "app": "walkthru",
+                "nativeId": "e2e00000-0000-4000-8000-000000000201"
+              }
+            },
+            "notes": null,
+            "pages": [],
+            "items": [],
+            "media": [],
+            "annotations_n": 0
+          },
+          "pkg_snip": "{\"format\": \"kalvoe.job\", \"version\": 1, \"sourceApp\": \"walkthru\", \"exportedAt\": \"2026-12-07T07:04:09.254Z\", \"job\": {\"suiteJobId\": \"e2e00000-0000-4000-8000-000000000201\", \"name\": \"E2E Sample Walk\", \"source\": {\"app\": \"walkthru\", \"nativeId\": \"e2e00000-0000-4000-8000-000000000201\"}}, \"pages\": [], \"items\": [], \"annotations\": [], \"media\": []}",
+          "library": "[]"
+        }
+      }
+    },
+    {
+      "name": "plot-import-export",
+      "ms": 4993,
+      "ok": true,
+      "value": {
+        "created": {
+          "ok": true,
+          "command": "job new",
+          "result": {
+            "job": "Pass3Kvjob/Pass3 kvjob.plt",
+            "revision": "46763c20f01da815",
+            "project": "Pass3 kvjob",
+            "sheets": 4,
+            "devices": 0,
+            "placed": 0,
+            "typicals": [],
+            "cableTypes": [
+              "A1",
+              "A4",
+              "A7",
+              "C1",
+              "D1",
+              "D2",
+              "D3",
+              "D4",
+              "E1",
+              "E2",
+              "F1",
+              "G1",
+              "G4",
+              "J1",
+              "J2",
+              "J3",
+              "K2",
+              "K3",
+              "L",
+              "LW",
+              "L1",
+              "L2",
+              "L3",
+              "L4",
+              "L5",
+              "L6",
+              "N1",
+              "N2",
+              "N3",
+              "S1",
+              "S2",
+              "S3",
+              "S4",
+              "SL",
+              "U1",
+              "U1H",
+              "U2",
+              "U3",
+              "U4",
+              "U5",
+              "U6",
+              "U7",
+              "Y1",
+              "Y2"
+            ],
+            "blocks": [
+              "Verkada CD43",
+              "Verkada CD53",
+              "Verkada CD63",
+              "Verkada CD43-E",
+              "Verkada CD52-E",
+              "Verkada CD53-E",
+              "Verkada CD63-E",
+              "Verkada CM42",
+              "Verkada CM41-E",
+              "Verkada CB53-E",
+              "Verkada CB52-E",
+              "Verkada CB62-E",
+              "Verkada CB62-TE",
+              "Verkada CB63-E",
+              "Verkada CH52-E",
+              "Verkada CH53-E",
+              "Verkada CH63-E",
+              "Verkada CY53-E",
+              "Verkada CY63-E",
+              "Verkada CP63-E",
+              "Verkada CP52-E",
+              "Verkada CF83-E",
+              "Verkada CR63-E",
+              "i-PRO WV-S22500-F3L",
+              "i-PRO WV-S22500-V3L",
+              "i-PRO WV-S25500-V3LN",
+              "i-PRO WV-S35402-F2L",
+              "i-PRO WV-S4556L",
+              "i-PRO WV-S15500-V3LN",
+              "i-PRO WV-S4176A",
+              "i-PRO WV-S8543",
+              "i-PRO WV-S8544L",
+              "i-PRO WV-S4576L",
+              "i-PRO WV-U31401-F2L",
+              "i-PRO WV-U2540LA",
+              "i-PRO WV-U85402-V2L",
+              "i-PRO WV-U65301-Z1",
+              "i-PRO WV-S1536LA",
+              "i-PRO WV-U22750-F3L",
+              "i-PRO WV-S66700-Z3",
+              "i-PRO WV-X15302-Z1L",
+              "i-PRO WV-S2236LA",
+              "i-PRO WV-S2536LNA",
+              "i-PRO WV-S4556LA",
+              "i-PRO WV-X66700-Z3S",
+              "i-PRO WV-S4576LA",
+              "i-PRO WV-S32402-F2L",
+              "Hanwha XND-C6083RV",
+              "Hanwha QNV-C8011R",
+              "Hanwha QNV-C9011R",
+              "Hanwha QNV-6082R1",
+              "Hanwha QNV-C8083R",
+              "Hanwha QNF-C9010",
+              "Hanwha PNM-7000VD",
+              "Fisheye camera",
+              "Bullet camera",
+              "C",
+              "Existing camera (by others)",
+              "CR",
+              "GW",
+              "D",
+              "DC",
+              "MD",
+              "PB",
+              "ACP",
+              "IC",
+              "Switch",
+              "WAP",
+              "Data outlet",
+              "Chair",
+              "Table",
+              "Sofa",
+              "SPK",
+              "HRN",
+              "IPS",
+              "AMP",
+              "PA",
+              "PH",
+              "LENS IP",
+              "LENS-2",
+              "LENS-3",
+              "WR",
+              "WHN",
+              "SPC",
+              "ANT",
+              "EXP",
+              "LDB",
+              "LDS",
+              "ST-E",
+              "ST-I",
+              "BB (2 Buttons)",
+              "BB (4 Buttons)",
+              "RSS",
+              "ATS",
+              "CW",
+              "CWG",
+              "CWD",
+              "DW",
+              "CL",
+              "CP",
+              "CPD",
+              "MC",
+              "RPT",
+              "CB",
+              "BP",
+              "BE",
+              "KP",
+              "MS",
+              "SS",
+              "DPC",
+              "WH",
+              "DB",
+              "WDS",
+              "DS",
+              "VS",
+              "SOL",
+              "PTP",
+              "SV"
+            ],
+            "updatedAt": "2026-12-07T07:04:10.520Z"
+          }
+        },
+        "dry": {
+          "from": "walkthru",
+          "walk": "E2E Sample Walk",
+          "pages": [],
+          "devices": 0,
+          "byBlock": {},
+          "notInJob": [],
+          "alreadyHere": {
+            "count": 0,
+            "tags": []
+          },
+          "changed": false,
+          "note": "Nothing to add: the job already has this walk."
+        },
+        "blockFlags": [],
+        "imported": {
+          "ok": true,
+          "command": "job import-kvjob",
+          "result": {
+            "from": "walkthru",
+            "walk": "E2E Sample Walk",
+            "pages": [],
+            "devices": 0,
+            "byBlock": {},
+            "notInJob": [],
+            "alreadyHere": {
+              "count": 0,
+              "tags": []
+            },
+            "changed": false,
+            "note": "Nothing to add: the job already has this walk."
+          }
+        },
+        "shown": {
+          "ok": true,
+          "command": "job show",
+          "result": {
+            "job": "Pass3Kvjob/Pass3 kvjob.plt",
+            "revision": "46763c20f01da815",
+            "project": "Pass3 kvjob",
+            "sheets": 4,
+            "devices": 0,
+            "placed": 0,
+            "typicals": [],
+            "cableTypes": [
+              "A1",
+              "A4",
+              "A7",
+              "C1",
+              "D1",
+              "D2",
+              "D3",
+              "D4",
+              "E1",
+              "E2",
+              "F1",
+              "G1",
+              "G4",
+              "J1",
+              "J2",
+              "J3",
+              "K2",
+              "K3",
+              "L",
+              "LW",
+              "L1",
+              "L2",
+              "L3",
+              "L4",
+              "L5",
+              "L6",
+              "N1",
+              "N2",
+              "N3",
+              "S1",
+              "S2",
+              "S3",
+              "S4",
+              "SL",
+              "U1",
+              "U1H",
+              "U2",
+              "U3",
+              "U4",
+              "U5",
+              "U6",
+              "U7",
+              "Y1",
+              "Y2"
+            ],
+            "blocks": [
+              "Verkada CD43",
+              "Verkada CD53",
+              "Verkada CD63",
+              "Verkada CD43-E",
+              "Verkada CD52-E",
+              "Verkada CD53-E",
+              "Verkada CD63-E",
+              "Verkada CM42",
+              "Verkada CM41-E",
+              "Verkada CB53-E",
+              "Verkada CB52-E",
+              "Verkada CB62-E",
+              "Verkada CB62-TE",
+              "Verkada CB63-E",
+              "Verkada CH52-E",
+              "Verkada CH53-E",
+              "Verkada CH63-E",
+              "Verkada CY53-E",
+              "Verkada CY63-E",
+              "Verkada CP63-E",
+              "Verkada CP52-E",
+              "Verkada CF83-E",
+              "Verkada CR63-E",
+              "i-PRO WV-S22500-F3L",
+              "i-PRO WV-S22500-V3L",
+              "i-PRO WV-S25500-V3LN",
+              "i-PRO WV-S35402-F2L",
+              "i-PRO WV-S4556L",
+              "i-PRO WV-S15500-V3LN",
+              "i-PRO WV-S4176A",
+              "i-PRO WV-S8543",
+              "i-PRO WV-S8544L",
+              "i-PRO WV-S4576L",
+              "i-PRO WV-U31401-F2L",
+              "i-PRO WV-U2540LA",
+              "i-PRO WV-U85402-V2L",
+              "i-PRO WV-U65301-Z1",
+              "i-PRO WV-S1536LA",
+              "i-PRO WV-U22750-F3L",
+              "i-PRO WV-S66700-Z3",
+              "i-PRO WV-X15302-Z1L",
+              "i-PRO WV-S2236LA",
+              "i-PRO WV-S2536LNA",
+              "i-PRO WV-S4556LA",
+              "i-PRO WV-X66700-Z3S",
+              "i-PRO WV-S4576LA",
+              "i-PRO WV-S32402-F2L",
+              "Hanwha XND-C6083RV",
+              "Hanwha QNV-C8011R",
+              "Hanwha QNV-C9011R",
+              "Hanwha QNV-6082R1",
+              "Hanwha QNV-C8083R",
+              "Hanwha QNF-C9010",
+              "Hanwha PNM-7000VD",
+              "Fisheye camera",
+              "Bullet camera",
+              "C",
+              "Existing camera (by others)",
+              "CR",
+              "GW",
+              "D",
+              "DC",
+              "MD",
+              "PB",
+              "ACP",
+              "IC",
+              "Switch",
+              "WAP",
+              "Data outlet",
+              "Chair",
+              "Table",
+              "Sofa",
+              "SPK",
+              "HRN",
+              "IPS",
+              "AMP",
+              "PA",
+              "PH",
+              "LENS IP",
+              "LENS-2",
+              "LENS-3",
+              "WR",
+              "WHN",
+              "SPC",
+              "ANT",
+              "EXP",
+              "LDB",
+              "LDS",
+              "ST-E",
+              "ST-I",
+              "BB (2 Buttons)",
+              "BB (4 Buttons)",
+              "RSS",
+              "ATS",
+              "CW",
+              "CWG",
+              "CWD",
+              "DW",
+              "CL",
+              "CP",
+              "CPD",
+              "MC",
+              "RPT",
+              "CB",
+              "BP",
+              "BE",
+              "KP",
+              "MS",
+              "SS",
+              "DPC",
+              "WH",
+              "DB",
+              "WDS",
+              "DS",
+              "VS",
+              "SOL",
+              "PTP",
+              "SV"
+            ],
+            "updatedAt": "2026-12-07T07:04:10.520Z"
+          }
+        },
+        "exported": {
+          "ok": true,
+          "command": "job export-kvjob",
+          "result": {
+            "kvjob": "/opt/cursor/artifacts/pass3-from-plot.kvjob",
+            "pages": 4,
+            "items": 0,
+            "annotations": 0
+          }
+        },
+        "dump": {
+          "exists": true,
+          "bytes": 248438,
+          "files": [
+            {
+              "name": "pages/A01.pdf",
+              "size": 73778
+            },
+            {
+              "name": "pages/A02.pdf",
+              "size": 68432
+            },
+            {
+              "name": "pages/A03.pdf",
+              "size": 112181
+            },
+            {
+              "name": "pages/B01.pdf",
+              "size": 69667
+            },
+            {
+              "name": "package.json",
+              "size": 1200
+            },
+            {
+              "name": "library.json",
+              "size": 2
+            }
+          ],
+          "package": {
+            "format": "kalvoe.job",
+            "version": 1,
+            "sourceApp": "plot",
+            "exportedAt": "2026-12-07T07:04:13.431Z",
+            "job": {
+              "suiteJobId": "7c005456-1c0d-437b-98fc-0fdf3168b865",
+              "name": "Pass3 kvjob",
+              "source": {
+                "app": "plot",
+                "nativeId": "7c005456-1c0d-437b-98fc-0fdf3168b865"
+              }
+            },
+            "notes": null,
+            "pages": [
+              {
+                "pageId": "A01",
+                "file": "pages/A01.pdf",
+                "pageIndex": 0,
+                "widthPt": 1224,
+                "heightPt": 792,
+                "title": "A01 Cover Page",
+                "floor": null,
+                "building": null,
+                "wing": null
+              },
+              {
+                "pageId": "A02",
+                "file": "pages/A02.pdf",
+                "pageIndex": 0,
+                "widthPt": 1224,
+                "heightPt": 792,
+                "title": "A02 Legend",
+                "floor": null,
+                "building": null,
+                "wing": null
+              },
+              {
+                "pageId": "A03",
+                "file": "pages/A03.pdf",
+                "pageIndex": 0,
+                "widthPt": 1224,
+                "heightPt": 792,
+                "title": "A03 Drawing List",
+                "floor": null,
+                "building": null,
+                "wing": null
+              },
+              {
+                "pageId": "B01",
+                "file": "pages/B01.pdf",
+                "pageIndex": 0,
+                "widthPt": 1224,
+                "heightPt": 792,
+                "title": "B01 First Floor Plan",
+                "floor": "1",
+                "building": null,
+                "wing": null
+              }
+            ],
+            "items": [],
+            "media": [],
+            "annotations_n": 0
+          },
+          "pkg_snip": "{\"format\": \"kalvoe.job\", \"version\": 1, \"sourceApp\": \"plot\", \"exportedAt\": \"2026-12-07T07:04:13.431Z\", \"job\": {\"suiteJobId\": \"7c005456-1c0d-437b-98fc-0fdf3168b865\", \"name\": \"Pass3 kvjob\", \"source\": {\"app\": \"plot\", \"nativeId\": \"7c005456-1c0d-437b-98fc-0fdf3168b865\"}}, \"pages\": [{\"pageId\": \"A01\", \"file\": \"pages/A01.pdf\", \"pageIndex\": 0, \"widthPt\": 1224, \"heightPt\": 792, \"title\": \"A01 Cover Page\", \"source\": {\"app\": \"plot\", \"nativeId\": \"A1\"}}, {\"pageId\": \"A02\", \"file\": \"pages/A02.pdf\", \"pageIndex\": 0, \"widthPt\": 1224, \"heightPt\": 792, \"title\": \"A02 Legend\", \"source\": {\"app\": \"plot\", \"nativeId\": \"A2\"}}, {\"pageId\": \"A03\", \"file\": \"pages/A03.pdf\", \"pageIndex\": 0, \"widthPt\": 1224, \"heightPt\": 792, \"title\": \"A03 Drawing List\", \"source\": {\"app\": \"plot\", \"nativeId\": \"A3\"}}, {\"pageId\": \"B01\", \"file\": \"pages/B01.pdf\", \"pageIndex\": 0, \"widthPt\": 1224, \"heightPt\": 792, \"floor\": \"1\", \"title\": \"B01 First Floor Plan\", \"source\": {\"app\": \"plot\", \"nativeId\": \"B1\"}}], \"items\": [], \"annotations\": [], \"media\": []}",
+          "library": "[]"
+        },
+        "stderr": {
+          "dry": "",
+          "imported": "",
+          "exported": ""
+        }
+      }
+    },
+    {
+      "name": "survey-from-job-file",
+      "ms": 20604,
+      "ok": true,
+      "value": {
+        "preview": "Add a job file\nInto E2E Sample Project. Each device with a Category becomes a Survey Marker on its Tag.\nJob file\nPass3 kvjob\nFrom Plot · 4 drawings · 0 devices\nPick another\nTemplate\nE2E Doors\nModule\nInstallation\nCategories\nThis job file has no devices with a Category.\nCancel\nAdd job",
+        "dialog": "Add a job file\nInto E2E Sample Project. Each device with a Category becomes a Survey Marker on its Tag.\nDone\n\nNo markers added.\n\nDone",
+        "after": "Home\nSurvey Nightly\nDocuments\nProjects\nTemplates\nLibrary\nArchive\nOO\nOlive Owner\nSynced · Pro\nProjects\n1 project\nCtrl K\nNew\n project\nE2E Sample Project\nO\nE\nV\n3\nSeeded by scripts/e2e-local-supabase.mjs\nAdd files\nFrom OneDrive\nFrom Walkthru\nFrom a job file\nSend to Plot\nSend to Walkthru\nSend back to Plot\nManage team\nOpen all\nFiles\nIssues\nTasks\nActivity\nPhotos\nFiles\n6\nName\nLast edited by\nEdited\nPass3 kvjob - B01 First Floor Plan.pdf\nOO\nOlive\nToday\nPass3 kvjob - A03 Drawing List.pdf\nOO\nOlive\nToday\nPass3 kvjob - A02 Legend.pdf\nOO\nOlive\nToday\nPass3 kvjob - A01 Cover Page.pdf\nOO\nOlive\nToday\nE2E Sample Drawing.pdf\nOO\nOlive\nToday\nE2E Survey Agent Drawing.pdf\nOO\nOlive\nToday\nTeam\nOO\nOlive Owner\nOwner\nEE\nEddie Editor\nEditor\nVV\nVera Viewer\nViewer\nNIGHTLY\nAdd a job file\nInto E2E Sample Project. Each device with a Category becomes a Survey Marker on its Tag.\nDone\n\nNo markers added.\n\nDone",
+        "filesBefore": "E2E Sample Drawing.pdf\nOO\nOlive\nToday\nE2E Survey Agent Drawing.pdf\nOO\nOlive\nToday\nTeam\nOO\nOlive Ow",
+        "documents": [
+          {
+            "id": "e2e00000-0000-4000-8000-000000000102",
+            "name": "E2E Survey Agent Drawing.pdf",
+            "created_at": "2026-12-07T04:45:28.671601+00:00",
+            "file_size": 23183,
+            "page_count": 1
+          },
+          {
+            "id": "e2e00000-0000-4000-8000-000000000101",
+            "name": "E2E Sample Drawing.pdf",
+            "created_at": "2026-12-07T04:45:28.63073+00:00",
+            "file_size": 23183,
+            "page_count": 1
+          },
+          {
+            "id": "ce3ce5e6-7d24-4824-975b-578ed6910bc9",
+            "name": "Pass3 kvjob - A01 Cover Page.pdf",
+            "created_at": "2026-12-07T07:04:26.510351+00:00",
+            "file_size": 73778,
+            "page_count": 1
+          },
+          {
+            "id": "16059cb3-6371-4f42-bd26-7426c4f435e8",
+            "name": "Pass3 kvjob - A02 Legend.pdf",
+            "created_at": "2026-12-07T07:04:26.677659+00:00",
+            "file_size": 68432,
+            "page_count": 1
+          },
+          {
+            "id": "5021e2cf-2271-48eb-aedd-08fb20952198",
+            "name": "Pass3 kvjob - A03 Drawing List.pdf",
+            "created_at": "2026-12-07T07:04:26.867515+00:00",
+            "file_size": 112181,
+            "page_count": 1
+          },
+          {
+            "id": "62684cb1-e638-4737-a41d-4321e027856e",
+            "name": "Pass3 kvjob - B01 First Floor Plan.pdf",
+            "created_at": "2026-12-07T07:04:27.062535+00:00",
+            "file_size": 69667,
+            "page_count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "restore-cam1-floor",
+      "ms": 8,
+      "ok": true,
+      "value": [
+        {
+          "id": "e2e00000-0000-4000-8000-000000000204",
+          "owner_id": "7a846ec4-e0db-45b9-b18f-9013f7af8081",
+          "walkthrough_id": "e2e00000-0000-4000-8000-000000000201",
+          "floor_id": "e2e00000-0000-4000-8000-000000000202",
+          "node_type_id": "e2e00000-0000-4000-8000-000000000203",
+          "client_id": "e2e-node-1",
+          "version": 1,
+          "title": "CAM-1",
+          "x": null,
+          "y": null,
+          "created_at": "2026-12-07T04:48:18.186593+00:00",
+          "updated_at": "2026-12-07T07:04:34.99458+00:00",
+          "deleted_at": null,
+          "page_index": 0,
+          "x_pct": 0.42,
+          "y_pct": 0.38,
+          "created_during_recording_id": null,
+          "organization_id": null,
+          "suite_device_id": "e2e00000-0000-4000-8000-000000000204",
+          "building": null,
+          "wing": null,
+          "floor_label": null,
+          "location": null
+        }
+      ]
+    }
+  ],
+  "diffs": {
+    "walkthru": {
+      "pages": 0,
+      "items": 0,
+      "media": 0,
+      "tags": [],
+      "suiteIds": [],
+      "categories": [],
+      "bytes": 439,
+      "nodesLeft": null,
+      "mediaLeft": null
+    },
+    "plot": {
+      "pages": 4,
+      "items": 0,
+      "media": 0,
+      "tags": [],
+      "suiteIds": [],
+      "categories": [],
+      "bytes": 248438,
+      "sourceApp": "plot"
+    },
+    "keptSuiteIds": [],
+    "droppedSuiteIds": [],
+    "plotOnlySuiteIds": [],
+    "mediaWalkthru": 0,
+    "mediaPlot": 0
+  },
+  "finishedAt": "2026-12-07T07:04:35.000Z"
+}

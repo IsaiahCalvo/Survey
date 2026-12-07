@@ -1,0 +1,91 @@
+{
+  "startedAt": "2026-12-07T07:08:52.230Z",
+  "steps": [
+    {
+      "name": "survey-signin",
+      "ms": 5313,
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "walk-home-upload",
+      "ms": 95017,
+      "ok": true,
+      "value": {
+        "url": "https://walkthru.kalvoe.com/",
+        "id": null,
+        "snippet": "Home\nNIGHTLY\nE\n\nWalkthru Nightly\n\nWalkthroughs\n1\nProjects\nTemplates\n0\nSettings\nWalkthroughs\n\n1 walkthrough\n\nSearch walkthroughs\nSelect\nOneDrive\nUpload\nCould not prepare this upload.\nRetry\nAll\nDraft\nReady\nName\nStatus\nNodes\nPhotos\nAudio\nLast edited\nE2E Sample Walk\n\n1 plan\n\nDraft\n1\n0\n—\n2h ago"
+      }
+    },
+    {
+      "name": "seed-node-on-new-walk",
+      "ms": 1,
+      "ok": false,
+      "error": "Error: no new walk id\n    at file:///tmp/pass3-kvjob-rt2.mjs:136:24\n    at step (file:///tmp/pass3-kvjob-rt2.mjs:75:25)\n    at file:///tmp/pass3-kvjob-rt2.mjs:135:24"
+    },
+    {
+      "name": "photo-on-node",
+      "ms": 0,
+      "ok": true,
+      "value": {
+        "skipped": true
+      }
+    },
+    {
+      "name": "kvjob-from-new-walk",
+      "ms": 0,
+      "ok": false,
+      "error": "Error: no walk\n    at file:///tmp/pass3-kvjob-rt2.mjs:184:24\n    at step (file:///tmp/pass3-kvjob-rt2.mjs:75:25)\n    at file:///tmp/pass3-kvjob-rt2.mjs:183:24"
+    },
+    {
+      "name": "plot-import-export",
+      "ms": 1158,
+      "ok": true,
+      "value": {
+        "createdJob": {
+          "ok": false,
+          "command": "job new",
+          "error": "Pass3 Walk RT.plt already exists in this job folder. Pick another name."
+        },
+        "skipped": "no kvjob"
+      }
+    },
+    {
+      "name": "survey-from-plot-kvjob",
+      "ms": 42798,
+      "ok": false,
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Add job/i })\n    - locator resolved to <button disabled type=\"button\" data-walkthru-handoff-send=\"\" class=\"hub-btn hub-btn--primary dialog-touch-pad\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n      - waiting 100ms\n    58 × waiting for element to be visible, enabled and stable\n       - element is not enabled\n     - retrying click action\n       - waiting 500ms\n\n    at /tmp/pass3-kvjob-rt2.mjs:247:38\n    at async step (/tmp/pass3-kvjob-rt2.mjs:75:19)\n    at async file:///tmp/pass3-kvjob-rt2.mjs:229:21"
+    },
+    {
+      "name": "soft-delete-throwaway-walk",
+      "ms": 0,
+      "ok": true,
+      "value": {
+        "skipped": true
+      }
+    }
+  ],
+  "diffs": {
+    "walkId": null,
+    "walkthru": {
+      "pages": 0,
+      "items": 0,
+      "media": 0,
+      "tags": [],
+      "suiteIds": [],
+      "categories": []
+    },
+    "plot": {
+      "pages": 0,
+      "items": 0,
+      "media": 0,
+      "tags": [],
+      "suiteIds": [],
+      "categories": []
+    },
+    "keptSuiteIds": [],
+    "droppedSuiteIds": [],
+    "plotOnlySuiteIds": []
+  },
+  "finishedAt": "2026-12-07T07:11:17.789Z"
+}
