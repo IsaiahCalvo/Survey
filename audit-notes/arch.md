@@ -3,8 +3,32 @@
 Auditor pass. Notes only. No product code. No PR.
 
 Branch: `audit/arch`
-Evidence: `qa-evidence` → [pass 1](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/MEASUREMENTS.md), [pass 2](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/pass2/MEASUREMENTS.md), [pass 3](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/pass3/MEASUREMENTS.md)
+Evidence: `qa-evidence` → [pass 1](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/MEASUREMENTS.md), [pass 2](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/pass2/MEASUREMENTS.md), [pass 3](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/pass3/MEASUREMENTS.md), [pass 4](https://github.com/IsaiahCalvo/Survey/blob/ff7106625b5288de7c2a2b9f1ef52166da1d557a/evidence/audit-arch/pass4/MEASUREMENTS.md)
 Date: 2026-12-07
+
+## Top 15 savings (for Claude)
+
+Effort: low = hours in one file; medium = a few files + a test; high = split a giant module or a migration. **Order** is the sequence to pick tickets, not severity.
+
+| Order | Issue | Saving | Effort |
+| ---: | --- | --- | --- |
+| 1 | [#2176](https://github.com/IsaiahCalvo/Survey/issues/2176) dense-ink tab crash | Tab survives past ~624 real pen strokes (today: 600 lives at **3902 MB** JS heap, stroke 624 `Target crashed`). Stop `deepClone` of the full mark array + full-tree `renderPath` / `jsxDEV` on every commit. Heap at 500 should be tens of MB, not 3 GB. | medium |
+| 2 | [#2121](https://github.com/IsaiahCalvo/Survey/issues/2121) in-page SVG cull + overlay mount | Off-screen marks stop paying paint/hit-test. Overlay canvases exist only for the zoom proxy. Helps #2176 and #2177 but does not replace the clone fix. | medium |
+| 3 | [#2177](https://github.com/IsaiahCalvo/Survey/issues/2177) eraser arm/drag | **~450 ms → &lt;100 ms** to arm; **~850 ms → &lt;200 ms** per erase drag on a 500-stroke page. Do not warm the hidden overlay bitmap for eraser. | medium |
+| 4 | [#2119](https://github.com/IsaiahCalvo/Survey/issues/2119) [#2120](https://github.com/IsaiahCalvo/Survey/issues/2120) split PDFViewer, lazy Fabric | ~2.8 MB viewer parse off first open; Fabric out of the viewer chunk; safer diffs on a 46k-line file. | high |
+| 5 | [#2154](https://github.com/IsaiahCalvo/Survey/issues/2154) flattened export off main thread | **~9 s UI jank gone** (wall clock still ~9 s on Package 2 until native bake is skipped/sped). Worker already exists for page ops. | medium |
+| 6 | [#2116](https://github.com/IsaiahCalvo/Survey/issues/2116) [#2118](https://github.com/IsaiahCalvo/Survey/issues/2118) one cached origin | Stops ~90% of Hobby CDN hits; Expo cold start no longer waits on `max-age=0` HTML (15 s shell timeout). | medium |
+| 7 | [#2117](https://github.com/IsaiahCalvo/Survey/issues/2117) [#2128](https://github.com/IsaiahCalvo/Survey/issues/2128) [#2130](https://github.com/IsaiahCalvo/Survey/issues/2130) cut home JS | First visit ~3 MB → closer to 1 MB. Hashed home is already 1.12 MB encoded; DEV home is 13.1 MB. | medium |
+| 8 | [#2122](https://github.com/IsaiahCalvo/Survey/issues/2122) default Groq STT; no second live-talk transcribe | STT 50 → 12 µ$/s (~76% of clip $). Live talk drops the extra transcribe (~$1.50 / 15 min hold is the realtime model). | low |
+| 9 | [#2153](https://github.com/IsaiahCalvo/Survey/issues/2153) STT binary + one retry + ~8 s timeout | Worst wait **94 s → ~8 s**. ~33% less JSON; fewer 413s on 4 MB clips. | low |
+| 10 | [#2123](https://github.com/IsaiahCalvo/Survey/issues/2123) stop leftover YDocProvider + 30 s poll | **120 PostgREST SELECTs / hour / open doc** (192k/mo at 10 users, 960k at 50). Realtime-only ~96% fewer SELECTs. **$0** on Pro either way. | medium |
+| 11 | [#2124](https://github.com/IsaiahCalvo/Survey/issues/2124) drop leftover `document_annotations` | ~193 MB table + write amplification after a snapshot. | medium |
+| 12 | [#2125](https://github.com/IsaiahCalvo/Survey/issues/2125) [#2126](https://github.com/IsaiahCalvo/Survey/issues/2126) one phone shell; break Actions cascade | One Android CI lane (20 “Mobile app builds” in 35 min on pass 1). GitHub Free minutes (100 runs / 35 min, 81 `workflow_run`). | medium |
+| 13 | [#2129](https://github.com/IsaiahCalvo/Survey/issues/2129) Plot [#748](https://github.com/IsaiahCalvo/Plot/issues/748) Walkthru [#778](https://github.com/IsaiahCalvo/Walkthu/issues/778) one `.kvjob` packer | Three copies (646 / 121 / 262 lines) to keep in step. | medium |
+| 14 | [#2127](https://github.com/IsaiahCalvo/Survey/issues/2127) speed tests that can fail a merge | Stops silent regressions (no byte/$ saving until a regression lands). | low |
+| 15 | [#2165](https://github.com/IsaiahCalvo/Survey/issues/2165) delete leftover `hubControls.js` + `hooks.js` | Two unused product modules. Do not delete `src/tools/*`. | low |
+
+Do first if the goal is a drawing that does not die: rows 1–3. Do first if the goal is a faster PDF open: rows 4–7. Do first if the goal is cheaper hosting: rows 6, 8, 12.
 
 ## Coverage (this pass)
 
@@ -131,29 +155,28 @@ New issue: https://github.com/IsaiahCalvo/Survey/issues/2165 leftover `hubContro
 
 Closed: #2145 and #1685 only. Do not reopen.
 
+## Pass 4 report (2026-12-07)
+
+Evidence: https://github.com/IsaiahCalvo/Survey/blob/ff7106625b5288de7c2a2b9f1ef52166da1d557a/evidence/audit-arch/pass4/MEASUREMENTS.md
+
+Dense real pen, Vite `127.0.0.1:5178`, Playwright Chromium 156, 1440×900, `?testPdf=` (no Y.Doc).
+
+- **500** survives, heap **3068 MB**, 508 SVG marks, 4 canvases (was 5 at 0).
+- **600** survives, heap **3902 MB**, 608 marks.
+- Stroke **624**: Chromium `Target crashed`. 750 / 1000 / 2000 all die. **1000 and 1500 heap snapshots unreachable.**
+- Full `HeapProfiler.takeHeapSnapshot` hung then crashed. Sampling at 500: `jsxDEV` 981, `deepClone` 786, `map` 467, `join` 412, `renderPath` 257, `historyNormalization` 42.
+- What grows: **JS heap** (~6 then ~8 MB/stroke). DOM nodes ~4.9/stroke (too small). Listeners noisy (1841→2756→1456). Canvases **do not grow**. Yjs undo empty. Local undo cap 50.
+
+New issues:
+
+- https://github.com/IsaiahCalvo/Survey/issues/2176 tab crash (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2177 eraser 450/850 ms (high)
+
+Comment on #2121: crash is #2176, not this cull ticket.
+
 ## Prioritized savings list
 
-Effort: low = hours in one file; medium = a few files + a test; high = split a giant module or a migration.
-
-| Pri | Fix | Expected saving | Effort | Issue |
-| ---: | --- | --- | --- | --- |
-| 1 | Cache HTML / drop the Vercel Hobby origin so Expo and the site share one cached document | Stops ~90% of Hobby CDN hits; Expo cold start no longer waits on `max-age=0` HTML (15 s shell timeout) | medium | #2116 #2118 |
-| 2 | Split `PDFViewer.jsx` and load Fabric only with the eraser | ~2.8 MB viewer parse; Fabric out of first open; safer diffs | high | #2119 #2120 |
-| 3 | Cut home JS (diagnostics, unused loggers, pdf-lib duplicate) | ~3 MB first visit → closer to 1 MB; fewer TTI ms | medium | #2117 #2128 #2130 |
-| 4 | Default Groq STT; do not run a second transcribe on live talk | STT 50 → 12 µ$/s (~76% of clip $); live talk drops the extra transcribe (~$1.50 / 15 min hold is the realtime model) | low | #2122 |
-| 5 | Send STT audio as binary; one retry; timeout ~8 s | Worst wait 94 s → one hang ~8 s; ~33% less JSON; fewer 413s on 4 MB clips | low | #2153 |
-| 6 | Flattened export off the main thread (`pdfPageMutationWorker` already exists for page ops). Skip **native** bake, not only Survey marks | **~9 s UI jank gone**; wall clock still ~9 s on Package 2 until native bake is skipped/sped (0 Survey marks, 3055 native, file +1.2 MB) | medium | #2154 |
-| 7 | Mount `LightweightAnnotationOverlay` only for eraser / zoom proxy | 2 canvases + 2009-object React work per mounted page while paint is off | low | #2121 |
-| 8 | Stop leftover YDocProvider transport + 30 s collaborator poll + dead channels | **120 PostgREST SELECTs / hour / open doc** (192k/mo at 10 users, 960k at 50). Realtime-only ~96% fewer SELECTs. **$0** on Pro either way | medium | #2123 |
-| 9 | Stop dual-write; drop leftover `document_annotations` after a snapshot | ~193 MB table + write amplification | medium | #2124 |
-| 10 | One phone shell; Capacitor **or** Expo, not both; archive `mobile-expo-go` | One Android CI lane (20 “Mobile app builds” in 35 min on pass 1, mostly skips) | medium | #2125 #2126 |
-| 11 | Break the Actions `workflow_run` cascade | GitHub Free minutes (pass 1: 100 runs / 35 min, 81 `workflow_run`) | low | #2126 |
-| 12 | In-page SVG cull for dense paper ink | 500 real strokes: 52–61 fps (one 150 ms hitch). **2000 real strokes crash the Chromium tab** | medium | #2121 |
-| 13 | Make speed tests fail a merge | Stops silent regressions (no byte/$ saving until a regression lands) | low | #2127 |
-| 14 | One `.kvjob` packer for Survey / Walkthru / Plot | Three copies (646 / 121 / 262 lines) to keep in step | medium | #2129 Plot #748 Walkthru #778 |
-| 15 | One pdf-lib package | Duplicate install in the viewer graph | low | #2130 |
-
-Do first if the goal is cheaper hosting: rows 1, 4, 11. Do first if the goal is a faster PDF: rows 2, 6, 7. Do first if the goal is easier changes: rows 2, 8, 10.
+Moved to the **top** of this file (`## Top 15 savings`). Pass 4 re-ranked: crash #2176 first, then cull #2121, then eraser #2177.
 
 ## Do not do
 
