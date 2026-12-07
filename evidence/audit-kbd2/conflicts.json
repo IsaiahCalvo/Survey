@@ -1,0 +1,38 @@
+[
+  {
+    "chord": "Control+f",
+    "ms": 404,
+    "urlSame": true,
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "search": 1,
+    "dialog": 0,
+    "print": 0
+  },
+  {
+    "chord": "Control+s",
+    "ms": 420,
+    "urlSame": true,
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "search": 1,
+    "dialog": 0,
+    "print": 0
+  },
+  {
+    "chord": "Control+p",
+    "ms": 380,
+    "urlSame": true,
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "search": 1,
+    "dialog": 0,
+    "print": 0
+  },
+  {
+    "chord": "Control+/",
+    "ms": 381,
+    "urlSame": true,
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "search": 1,
+    "dialog": 1,
+    "print": 1
+  }
+]

@@ -1,0 +1,120 @@
+{
+  "utc": "2026-12-07T17:19:55.298Z",
+  "checked": [
+    "time open: 3614ms",
+    "SLOW open: 3614ms > 1s",
+    "page box: {\"x\":425.140625,\"y\":120.90625,\"width\":589.703125,\"height\":763.15625}",
+    "initial zoom: {\"t\":\"Zoom in\",\"pct\":96}",
+    "time arm Pen: 651ms",
+    "pen types live: [\"Pen type\",\"Projects\",\"Projects\",\"Projects\"]",
+    "time pen stroke: 768ms",
+    "pen paths: 149 -> 151",
+    "time arm Highlighter: 466ms",
+    "time highlighter stroke: 161ms",
+    "highlighter translucent-or-yellow: true",
+    "time arm Rectangle: 590ms",
+    "time rectangle: 243ms",
+    "handle count: 0",
+    "handle sizes: []",
+    "corner dots: []",
+    "rotate candidate: null",
+    "hit offsets: []",
+    "time arm Text: 227ms",
+    "time text place: 1126ms",
+    "SLOW text place: 1126ms > 1s",
+    "text on page: true",
+    "time arm Eraser: 704ms",
+    "time eraser stroke: 235ms",
+    "eraser paths: 148 -> 133",
+    "time Shift+S snap: 4ms",
+    "snap ui: {\"hasWord\":true,\"snapBtn\":[{\"aria\":\"Snapping\",\"pressed\":\"false\",\"text\":\"\"}]}",
+    "time click Fit page: 2005ms",
+    "SLOW click Fit page: 2005ms > 1s",
+    "zoom after Fit page: {\"t\":\"Zoom in\",\"pct\":96}",
+    "time click Fit width: 2005ms",
+    "SLOW click Fit width: 2005ms > 1s",
+    "zoom after Fit width: {\"t\":\"Zoom in\",\"pct\":96}",
+    "time click Fit height: 2004ms",
+    "SLOW click Fit height: 2004ms > 1s",
+    "zoom after Fit height: {\"t\":\"Zoom in\",\"pct\":96}",
+    "fit modes: {\"fitPage\":{\"t\":\"Zoom in\",\"pct\":96},\"fitWidth\":{\"t\":\"Zoom in\",\"pct\":96},\"fitHeight\":{\"t\":\"Zoom in\",\"pct\":96}}",
+    "time Ctrl+0: 260ms",
+    "after Ctrl+0: {\"t\":\"Zoom in\",\"pct\":96}",
+    "time ctrl-wheel in: 169ms",
+    "ctrl-wheel: {\"before\":{\"t\":\"Zoom in\",\"pct\":96},\"after\":{\"t\":\"Zoom in\",\"pct\":307}}",
+    "after many Ctrl+=: {\"t\":\"Zoom in\",\"pct\":1320}",
+    "after many Ctrl+-: {\"t\":\"Zoom in\",\"pct\":53}",
+    "tools present: {\"Pen\":true,\"Highlighter\":true,\"Eraser\":true,\"Rectangle\":false,\"Text\":true,\"Select\":true,\"Pan\":true}"
+  ],
+  "timings": [
+    {
+      "name": "open",
+      "ms": 3614
+    },
+    {
+      "name": "arm Pen",
+      "ms": 651
+    },
+    {
+      "name": "pen stroke",
+      "ms": 768
+    },
+    {
+      "name": "arm Highlighter",
+      "ms": 466
+    },
+    {
+      "name": "highlighter stroke",
+      "ms": 161
+    },
+    {
+      "name": "arm Rectangle",
+      "ms": 590
+    },
+    {
+      "name": "rectangle",
+      "ms": 243
+    },
+    {
+      "name": "arm Text",
+      "ms": 227
+    },
+    {
+      "name": "text place",
+      "ms": 1126
+    },
+    {
+      "name": "arm Eraser",
+      "ms": 704
+    },
+    {
+      "name": "eraser stroke",
+      "ms": 235
+    },
+    {
+      "name": "Shift+S snap",
+      "ms": 4
+    },
+    {
+      "name": "click Fit page",
+      "ms": 2005
+    },
+    {
+      "name": "click Fit width",
+      "ms": 2005
+    },
+    {
+      "name": "click Fit height",
+      "ms": 2004
+    },
+    {
+      "name": "Ctrl+0",
+      "ms": 260
+    },
+    {
+      "name": "ctrl-wheel in",
+      "ms": 169
+    }
+  ],
+  "findings": []
+}

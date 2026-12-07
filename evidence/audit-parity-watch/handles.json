@@ -1,0 +1,57 @@
+{
+  "utc": "2026-12-07T17:21:06.206Z",
+  "checked": [
+    "time open: 3128ms",
+    "time draw rect: 204ms",
+    "after-select: {\"overlay\":0,\"resize\":[],\"pad\":[],\"rot\":[]}",
+    "zoom chip: 0",
+    "time open zoom chip: 4001ms",
+    "fit menu rows: [{\"aria\":\"Fit options\",\"text\":\"\"}]",
+    "time fit Fit page: 5000ms",
+    "size after Fit page: {\"w\":590,\"h\":763,\"chip\":\"\"}",
+    "time fit Fit width: 5001ms",
+    "size after Fit width: {\"w\":590,\"h\":763,\"chip\":\"\"}",
+    "time fit Fit height: 5000ms",
+    "size after Fit height: {\"w\":590,\"h\":763,\"chip\":\"\"}",
+    "fit sizes: {\"fitPage\":{\"w\":590,\"h\":763,\"chip\":\"\"},\"fitWidth\":{\"w\":590,\"h\":763,\"chip\":\"\"},\"fitHeight\":{\"w\":590,\"h\":763,\"chip\":\"\"}}",
+    "time Ctrl+1: 446ms",
+    "after Ctrl+1: {\"w\":1304,\"h\":1688,\"chip\":\"\"}",
+    "time Ctrl+2: 432ms",
+    "after Ctrl+2: {\"w\":590,\"h\":763,\"chip\":\"\"}",
+    "pen type picker: [{\"aria\":\"Pen type\",\"text\":\"Basic\"}]"
+  ],
+  "timings": [
+    {
+      "name": "open",
+      "ms": 3128
+    },
+    {
+      "name": "draw rect",
+      "ms": 204
+    },
+    {
+      "name": "open zoom chip",
+      "ms": 4001
+    },
+    {
+      "name": "fit Fit page",
+      "ms": 5000
+    },
+    {
+      "name": "fit Fit width",
+      "ms": 5001
+    },
+    {
+      "name": "fit Fit height",
+      "ms": 5000
+    },
+    {
+      "name": "Ctrl+1",
+      "ms": 446
+    },
+    {
+      "name": "Ctrl+2",
+      "ms": 432
+    }
+  ]
+}

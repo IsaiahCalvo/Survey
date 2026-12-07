@@ -1,0 +1,68 @@
+{
+  "checked": [
+    "time 220p domcontentloaded: 72ms",
+    "time 220p first canvas: 3125ms",
+    "SLOW 220p first canvas: 3125ms > 1s",
+    "time 220p pan/draw ready: 3211ms",
+    "SLOW 220p pan/draw ready: 3211ms > 1s",
+    "mem open: {\"usedMB\":144,\"totalMB\":176,\"limitMB\":4192}",
+    "pager: 1 / 220",
+    "jump 2 landed: {\"text\":true,\"dom\":true,\"cur\":\"1\"}",
+    "time jump page 2: 544ms",
+    "jump 150 landed: {\"text\":true,\"dom\":true,\"cur\":\"148\"}",
+    "time jump page 150: 1245ms",
+    "SLOW jump page 150: 1245ms > 1s",
+    "mem page150: {\"usedMB\":167,\"totalMB\":184,\"limitMB\":4192}",
+    "time thumbnail strip: 1266ms",
+    "SLOW thumbnail strip: 1266ms > 1s",
+    "thumbs: {\"n\":11,\"sizes\":[{\"w\":155,\"h\":200},{\"w\":155,\"h\":200},{\"w\":155,\"h\":200},{\"w\":155,\"h\":200},{\"w\":155,\"h\":200},{\"w\":155,\"h\":200},{\"w\":155,\"h\":200},{\"w\":155,\"h\":200}]}",
+    "time search PAGE 150: 1770ms",
+    "SLOW search PAGE 150: 1770ms > 1s",
+    "search: {\"status\":\"results\",\"statusText\":\"1 match\",\"bits\":[\"Page 150\",\"PAGE 150\",\"PAGE 150\",\"PAGE 150\"]}",
+    "page150 box: {\"x\":585.140625,\"y\":121.203125,\"width\":589.703125,\"height\":763.15625}",
+    "time markup page 150: 293ms",
+    "marks after rect: 1",
+    "mem after markup: {\"usedMB\":224,\"totalMB\":266,\"limitMB\":4192}",
+    "longtasks: {\"n\":23,\"over50\":23,\"max\":388,\"sample\":[{\"t\":884,\"dur\":115},{\"t\":1047,\"dur\":142},{\"t\":2103,\"dur\":63},{\"t\":2188,\"dur\":60},{\"t\":2642,\"dur\":85},{\"t\":2727,\"dur\":91},{\"t\":2819,\"dur\":87},{\"t\":2959,\"dur\":97}]}"
+  ],
+  "timings": [
+    {
+      "name": "220p domcontentloaded",
+      "ms": 72
+    },
+    {
+      "name": "220p first canvas",
+      "ms": 3125
+    },
+    {
+      "name": "220p pan/draw ready",
+      "ms": 3211
+    },
+    {
+      "name": "jump page 2",
+      "ms": 544
+    },
+    {
+      "name": "jump page 150",
+      "ms": 1245
+    },
+    {
+      "name": "thumbnail strip",
+      "ms": 1266
+    },
+    {
+      "name": "search PAGE 150",
+      "ms": 1770
+    },
+    {
+      "name": "markup page 150",
+      "ms": 293
+    }
+  ],
+  "findings": [],
+  "mem": {
+    "usedMB": 224,
+    "totalMB": 266,
+    "limitMB": 4192
+  }
+}
