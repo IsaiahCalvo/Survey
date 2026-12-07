@@ -1,0 +1,247 @@
+{
+  "when": "2026-12-07T16:15:47.264Z",
+  "spend_usd": 0,
+  "live_documented": {
+    "model": "gpt-realtime-2.1-mini + gpt-4o-mini-transcribe",
+    "connect_timeout_ms": 20000,
+    "settle_timeout_ms": 15000,
+    "hold_usd": 1.5,
+    "hold_min": 15,
+    "turn_detection": "semantic_vad eagerness=high interrupt_response=true",
+    "barge_in": true,
+    "duplex": true,
+    "claim_check": false,
+    "measured_turn_ms_this_vm": null,
+    "note": "No OpenAI key — Live turn latency not measured here. Client gives up connect at 20 s. Semantic VAD runs on the socket so first audio can be sub-second; we cannot prove it without a key."
+  },
+  "local_pipeline": "energy VAD (400 ms hangover) → whisper.cpp → planOfflineTurn/runOfflineTurn → espeak (device TTS stand-in for speechSynthesis)",
+  "stt_c03_ms": {
+    "tiny": 371,
+    "small": 2049,
+    "medium": 6083
+  },
+  "hangover_ms": 400,
+  "mean_e2e_tiny_ms": 820,
+  "mean_e2e_medium_ms": 6798,
+  "mean_stt_tiny_ms": 403,
+  "mean_stt_medium_ms": 6388,
+  "mean_grammar_ms": 3,
+  "mean_tts_ms": 14,
+  "mean_vad_compute_ms": 1,
+  "turns": [
+    {
+      "id": "c03",
+      "audio_ms": 3440,
+      "gold": "D-117 lock installed yes.",
+      "vad": {
+        "speech_start_ms": 0,
+        "speech_end_ms": 3444,
+        "hangover_ms": 400,
+        "compute_ms": 2
+      },
+      "stt_tiny": {
+        "ms": 478,
+        "text": "D-117, lock-ins tall, yes.",
+        "status": 0
+      },
+      "stt_medium": {
+        "ms": 7520,
+        "text": "D-117 lock installed, yes.",
+        "status": 0
+      },
+      "grammar_tiny": {
+        "ms": 7,
+        "path": "leftover",
+        "reply": "I did not change anything."
+      },
+      "grammar_medium": {
+        "ms": 1,
+        "path": "grammar",
+        "reply": "Set 1 answer on D-117."
+      },
+      "grammar_gold": {
+        "ms": 1,
+        "path": "grammar",
+        "reply": "Set 1 answer on D-117."
+      },
+      "tts_tiny": {
+        "ms": 25,
+        "status": 0,
+        "error": null,
+        "chars": 26
+      },
+      "tts_medium": {
+        "ms": 9,
+        "status": 0,
+        "error": null,
+        "chars": 22
+      },
+      "e2e_tiny_ms": 912,
+      "e2e_medium_ms": 7932
+    },
+    {
+      "id": "c04",
+      "audio_ms": 3510,
+      "gold": "Confirm power at door D-117.",
+      "vad": {
+        "speech_start_ms": 0,
+        "speech_end_ms": 3500,
+        "hangover_ms": 400,
+        "compute_ms": 0
+      },
+      "stt_tiny": {
+        "ms": 434,
+        "text": "Confirm, player, authority, 100 and servant in.",
+        "status": 0
+      },
+      "stt_medium": {
+        "ms": 5891,
+        "text": "Confirm power at door D-117.",
+        "status": 0
+      },
+      "grammar_tiny": {
+        "ms": 1,
+        "path": "leftover",
+        "reply": "I did not change anything."
+      },
+      "grammar_medium": {
+        "ms": 1,
+        "path": "leftover",
+        "reply": "I did not change anything."
+      },
+      "grammar_gold": {
+        "ms": 0,
+        "path": "leftover",
+        "reply": "I did not change anything."
+      },
+      "tts_tiny": {
+        "ms": 10,
+        "status": 0,
+        "error": null,
+        "chars": 26
+      },
+      "tts_medium": {
+        "ms": 9,
+        "status": 0,
+        "error": null,
+        "chars": 26
+      },
+      "e2e_tiny_ms": 845,
+      "e2e_medium_ms": 6301
+    },
+    {
+      "id": "c07",
+      "audio_ms": 2980,
+      "gold": "The mullion at Door 4.2 is cracked.",
+      "vad": {
+        "speech_start_ms": 0,
+        "speech_end_ms": 2940,
+        "hangover_ms": 400,
+        "compute_ms": 0
+      },
+      "stt_tiny": {
+        "ms": 333,
+        "text": "The Malianat Door 4.2 is cracked.",
+        "status": 0
+      },
+      "stt_medium": {
+        "ms": 5981,
+        "text": "The mulioen at Door 4.2 is cracked.",
+        "status": 0
+      },
+      "grammar_tiny": {
+        "ms": 1,
+        "path": "leftover",
+        "reply": "I did not change anything."
+      },
+      "grammar_medium": {
+        "ms": 0,
+        "path": "leftover",
+        "reply": "I did not change anything."
+      },
+      "grammar_gold": {
+        "ms": 1,
+        "path": "leftover",
+        "reply": "I did not change anything."
+      },
+      "tts_tiny": {
+        "ms": 10,
+        "status": 0,
+        "error": null,
+        "chars": 26
+      },
+      "tts_medium": {
+        "ms": 7,
+        "status": 0,
+        "error": null,
+        "chars": 26
+      },
+      "e2e_tiny_ms": 744,
+      "e2e_medium_ms": 6388
+    },
+    {
+      "id": "c10",
+      "audio_ms": 3040,
+      "gold": "VAV-12 on floor 2 is noisy.",
+      "vad": {
+        "speech_start_ms": 0,
+        "speech_end_ms": 3040,
+        "hangover_ms": 400,
+        "compute_ms": 0
+      },
+      "stt_tiny": {
+        "ms": 365,
+        "text": "VAV-12.4.2 is noisy.",
+        "status": 0
+      },
+      "stt_medium": {
+        "ms": 6158,
+        "text": "VAV-12 on floor 2 is noisy.",
+        "status": 0
+      },
+      "grammar_tiny": {
+        "ms": 3,
+        "path": "leftover",
+        "reply": "I did not change anything."
+      },
+      "grammar_medium": {
+        "ms": 2,
+        "path": "ask",
+        "reply": "Which is \"noisy\" for VAV-12: Installed or Commissioned? Nothing changed."
+      },
+      "grammar_gold": {
+        "ms": 1,
+        "path": "ask",
+        "reply": "Which is \"noisy\" for VAV-12: Installed or Commissioned? Nothing changed."
+      },
+      "tts_tiny": {
+        "ms": 10,
+        "status": 0,
+        "error": null,
+        "chars": 26
+      },
+      "tts_medium": {
+        "ms": 11,
+        "status": 0,
+        "error": null,
+        "chars": 72
+      },
+      "e2e_tiny_ms": 778,
+      "e2e_medium_ms": 6571
+    }
+  ],
+  "lose": [
+    "True duplex: hear the agent while still talking",
+    "Barge-in that cancels a spoken reply mid-sentence (Live interrupt_response)",
+    "Semantic VAD (OpenAI turn_detection) — local is energy + 400 ms hangover",
+    "Live chat transcript from gpt-4o-mini-transcribe on the socket",
+    "Model leftovers: notes, \"confirm…\", implied yes, still wait for a leftover turn (or stay leftover)",
+    "WebRTC round-trip polish / server-side voice"
+  ],
+  "keep": [
+    "Hold-to-talk already in product (clip Talk)",
+    "On-device speech gate already in handsFreeMic.js (MAIN_GATE + bargeGate)",
+    "Pocket / speechSynthesis already the Speak fallback",
+    "$1.50 Live hold gone; typical mix drops $6.00 / user"
+  ]
+}

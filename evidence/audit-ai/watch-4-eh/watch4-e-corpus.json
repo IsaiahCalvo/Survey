@@ -1,0 +1,1818 @@
+{
+  "when": "2026-12-07T16:11:46.417Z",
+  "spend_usd": 0,
+  "n": 100,
+  "handled_grammar_or_ask": 53,
+  "grammar": 52,
+  "ask": 1,
+  "leftover": 47,
+  "pct_handled": 53,
+  "recovered_by_filler_strip": 8,
+  "runOfflineTurn_handled": 54,
+  "byBucket": {
+    "clean": {
+      "n": 10,
+      "grammar": 10,
+      "ask": 0,
+      "leftover": 0
+    },
+    "filler": {
+      "n": 10,
+      "grammar": 10,
+      "ask": 0,
+      "leftover": 0
+    },
+    "spoken": {
+      "n": 10,
+      "grammar": 7,
+      "ask": 0,
+      "leftover": 3
+    },
+    "longtag": {
+      "n": 10,
+      "grammar": 6,
+      "ask": 0,
+      "leftover": 4
+    },
+    "correction": {
+      "n": 10,
+      "grammar": 3,
+      "ask": 0,
+      "leftover": 7
+    },
+    "implied": {
+      "n": 10,
+      "grammar": 3,
+      "ask": 1,
+      "leftover": 6
+    },
+    "note": {
+      "n": 10,
+      "grammar": 3,
+      "ask": 0,
+      "leftover": 7
+    },
+    "nav": {
+      "n": 10,
+      "grammar": 8,
+      "ask": 0,
+      "leftover": 2
+    },
+    "stt": {
+      "n": 10,
+      "grammar": 2,
+      "ask": 0,
+      "leftover": 8
+    },
+    "extra": {
+      "n": 10,
+      "grammar": 0,
+      "ask": 0,
+      "leftover": 10
+    }
+  },
+  "failReasons": {
+    "unaccounted-words": 13,
+    "long-tag-variant": 3,
+    "correction": 6,
+    "implied-yes": 4,
+    "confirm-extra": 3,
+    "trade-note": 13,
+    "nav-verb": 2,
+    "stt-shape": 3
+  },
+  "additions": {
+    "correction": {
+      "pattern": "/^(?:no,?\\s+)?(?:make that|wait|i mean|scratch that|cancel that)\\b/i",
+      "grammar": "If the turn starts with a correction, treat the tail as the command; optional undo of the previous write. Map scratch/cancel that → undo_last_turn."
+    },
+    "confirm-extra": {
+      "pattern": "/\\bconfirm\\b/i → FILLER",
+      "grammar": "Add confirm to FILLER (with please/okay). Then \"Confirm power at door D-117 yes\" is the existing line+answer path."
+    },
+    "implied-yes": {
+      "pattern": "/\\bis (mounted|aimed|installed|locked)\\b/i → answer Y on that line",
+      "grammar": "grammar-v2 implied-yes: a named line with no answer word means Y. Product planOfflineTurn still requires yes/no/N/A."
+    },
+    "trade-note": {
+      "pattern": "leftover words after a named item → add_note (do not guess checklist)",
+      "grammar": "If an item is named and remaining words are not a line/answer, add_note with those words. Needs an explicit leftover-note rule, not a model."
+    },
+    "long-tag-variant": {
+      "pattern": "/\\b(\\d{3})\\s*H?\\s*-?\\s*R\\s*-?\\s*(\\d{3,5})\\b/i snap to drawing tags with unique digit tail",
+      "grammar": "Spoken/STT 310H-R1409 variants (spaces, extra dash, 310H-R1400, 300NH) snap by unique digit tail already discussed on #2205 / #2157."
+    },
+    "stt-shape": {
+      "pattern": "CDM-2-40 refuse (d=2 on 6-char); mulion → mullion via trade regex; lock install → lock installed",
+      "grammar": "Extractor from probe (a) plus a short line-alias list (install → installed). Caribbean CAM→CDM stays refused."
+    },
+    "nav-verb": {
+      "pattern": "/^(?:show|go to|open)\\s+/i strip, then bare name → show_item",
+      "grammar": "Leading show/go to are FILLER for a bare item name."
+    },
+    "entity-ask": {
+      "pattern": "noisy/complete when not an entity name",
+      "grammar": "Already asks. Teach complete → Installed via remember, or map noisy to the VAV line \"No unusual noise\" = N."
+    },
+    "unaccounted-words": {
+      "pattern": "maybe / I think / and add a photo",
+      "grammar": "Hedge words (maybe, I think) as FILLER. Trailing \"and add a photo\" is a second command — split on and then, or leftover."
+    }
+  },
+  "leftovers": [
+    {
+      "id": 23,
+      "bucket": "spoken",
+      "text": "door four point two lock installed yes",
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 24,
+      "bucket": "spoken",
+      "text": "camera CAM two fourteen mounted yes",
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 26,
+      "bucket": "spoken",
+      "text": "three ten H R fourteen oh nine no damage yes",
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 35,
+      "bucket": "longtag",
+      "text": "300NH-R1409 lock installed yes",
+      "reason": "long-tag-variant"
+    },
+    {
+      "id": 36,
+      "bucket": "longtag",
+      "text": "310H-R1400 lock installed yes",
+      "reason": "long-tag-variant"
+    },
+    {
+      "id": 37,
+      "bucket": "longtag",
+      "text": "three ten H dash R fourteen zero nine lock installed yes",
+      "reason": "long-tag-variant"
+    },
+    {
+      "id": 40,
+      "bucket": "longtag",
+      "text": "reader 310H-R1409 lock installed no",
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 44,
+      "bucket": "correction",
+      "text": "no, make that no",
+      "reason": "correction"
+    },
+    {
+      "id": 45,
+      "bucket": "correction",
+      "text": "D-117 lock installed yes, no make that no",
+      "reason": "correction"
+    },
+    {
+      "id": 46,
+      "bucket": "correction",
+      "text": "no wait D-118 lock installed yes",
+      "reason": "correction"
+    },
+    {
+      "id": 47,
+      "bucket": "correction",
+      "text": "I mean Door 4.2 lock installed yes",
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 48,
+      "bucket": "correction",
+      "text": "scratch that",
+      "reason": "correction"
+    },
+    {
+      "id": 49,
+      "bucket": "correction",
+      "text": "D-117 lock installed yes no I meant N/A",
+      "reason": "correction"
+    },
+    {
+      "id": 50,
+      "bucket": "correction",
+      "text": "cancel that",
+      "reason": "correction"
+    },
+    {
+      "id": 51,
+      "bucket": "implied",
+      "text": "CAM-2-14 is mounted",
+      "reason": "implied-yes"
+    },
+    {
+      "id": 52,
+      "bucket": "implied",
+      "text": "CAM-2-14 is aimed",
+      "reason": "implied-yes"
+    },
+    {
+      "id": 53,
+      "bucket": "implied",
+      "text": "D-117 lock installed",
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 54,
+      "bucket": "implied",
+      "text": "Confirm power at door D-117",
+      "reason": "confirm-extra"
+    },
+    {
+      "id": 55,
+      "bucket": "implied",
+      "text": "Confirm D-117 lock installed yes",
+      "reason": "confirm-extra"
+    },
+    {
+      "id": 60,
+      "bucket": "implied",
+      "text": "Door 4.2 is locked yes",
+      "reason": "implied-yes"
+    },
+    {
+      "id": 62,
+      "bucket": "note",
+      "text": "The mullion at Door 4.2 is cracked",
+      "reason": "trade-note"
+    },
+    {
+      "id": 63,
+      "bucket": "note",
+      "text": "Need to replace the lock at Door 4.2",
+      "reason": "trade-note"
+    },
+    {
+      "id": 64,
+      "bucket": "note",
+      "text": "Pull Cat6A to the IDF on level 2",
+      "reason": "trade-note"
+    },
+    {
+      "id": 65,
+      "bucket": "note",
+      "text": "310H-R1409 reader is kind of loose",
+      "reason": "trade-note"
+    },
+    {
+      "id": 66,
+      "bucket": "note",
+      "text": "CAM-2-14 on the west mullion is aimed",
+      "reason": "trade-note"
+    },
+    {
+      "id": 67,
+      "bucket": "note",
+      "text": "The Cat6A run in the IDF is labeled CAM-2-14",
+      "reason": "trade-note"
+    },
+    {
+      "id": 68,
+      "bucket": "note",
+      "text": "VAV-12 on floor 2 is noisy",
+      "reason": "trade-note"
+    },
+    {
+      "id": 79,
+      "bucket": "nav",
+      "text": "show D-117",
+      "reason": "nav-verb"
+    },
+    {
+      "id": 80,
+      "bucket": "nav",
+      "text": "go to VAV-12",
+      "reason": "nav-verb"
+    },
+    {
+      "id": 81,
+      "bucket": "stt",
+      "text": "Dee one seventeen lock installed yes",
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 82,
+      "bucket": "stt",
+      "text": "CAM-2-14 is mounted on the mulion",
+      "reason": "implied-yes"
+    },
+    {
+      "id": 83,
+      "bucket": "stt",
+      "text": "CDM-2-40 mounted yes",
+      "reason": "stt-shape"
+    },
+    {
+      "id": 85,
+      "bucket": "stt",
+      "text": "VAV 12 on floor two is noisy",
+      "reason": "trade-note"
+    },
+    {
+      "id": 86,
+      "bucket": "stt",
+      "text": "Cat 6 A to the I D F",
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 87,
+      "bucket": "stt",
+      "text": "D-117 lock install yes",
+      "reason": "stt-shape"
+    },
+    {
+      "id": 88,
+      "bucket": "stt",
+      "text": "Door 4.2 lock in stalled yes",
+      "reason": "stt-shape"
+    },
+    {
+      "id": 90,
+      "bucket": "stt",
+      "text": "camera two fourteen aimed yes",
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 91,
+      "bucket": "extra",
+      "text": "Camera CAM-2-14 is mounted on the mullion",
+      "reason": "trade-note"
+    },
+    {
+      "id": 92,
+      "bucket": "extra",
+      "text": "Confirm power at door D-117.",
+      "reason": "confirm-extra"
+    },
+    {
+      "id": 93,
+      "bucket": "extra",
+      "text": "Need to replace the lock at Door 4.2.",
+      "reason": "trade-note"
+    },
+    {
+      "id": 94,
+      "bucket": "extra",
+      "text": "D-117 lock installed yes and add a photo",
+      "reason": "trade-note"
+    },
+    {
+      "id": 95,
+      "bucket": "extra",
+      "text": "maybe D-117 lock installed yes",
+      "reason": "trade-note"
+    },
+    {
+      "id": 96,
+      "bucket": "extra",
+      "text": "I think Door 4.2 lock installed yes",
+      "reason": "trade-note"
+    },
+    {
+      "id": 97,
+      "bucket": "extra",
+      "text": "set D-117 lock installed to yes please thanks",
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 98,
+      "bucket": "extra",
+      "text": "D-117 lock yes",
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 99,
+      "bucket": "extra",
+      "text": "D-117 reader no",
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 100,
+      "bucket": "extra",
+      "text": "D-117 cables yes reader no",
+      "reason": "unaccounted-words"
+    }
+  ],
+  "rows": [
+    {
+      "id": 1,
+      "bucket": "clean",
+      "text": "D-117 lock installed yes",
+      "expect": "grammar",
+      "stripped": "D-117 lock installed yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 2,
+      "bucket": "clean",
+      "text": "D-118 card reader installed no",
+      "expect": "grammar",
+      "stripped": "D-118 card reader installed no",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 3,
+      "bucket": "clean",
+      "text": "D-119 cables pulled yes",
+      "expect": "grammar",
+      "stripped": "D-119 cables pulled yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 4,
+      "bucket": "clean",
+      "text": "D-120 power at the door N/A",
+      "expect": "grammar",
+      "stripped": "D-120 power at the door N/A",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 5,
+      "bucket": "clean",
+      "text": "Door 4.2 lock installed yes",
+      "expect": "grammar",
+      "stripped": "Door 4.2 lock installed yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 6,
+      "bucket": "clean",
+      "text": "310H-R1409 no damage yes",
+      "expect": "grammar",
+      "stripped": "310H-R1409 no damage yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 7,
+      "bucket": "clean",
+      "text": "CAM-2-14 mounted yes",
+      "expect": "grammar",
+      "stripped": "CAM-2-14 mounted yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 8,
+      "bucket": "clean",
+      "text": "CAM-2-14 aimed no",
+      "expect": "grammar",
+      "stripped": "CAM-2-14 aimed no",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 9,
+      "bucket": "clean",
+      "text": "D-117 all yes",
+      "expect": "grammar",
+      "stripped": "D-117 all yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 10,
+      "bucket": "clean",
+      "text": "D-118",
+      "expect": "grammar",
+      "stripped": "D-118",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "show_item"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 11,
+      "bucket": "filler",
+      "text": "um D-117 lock installed yes",
+      "expect": "grammar",
+      "stripped": "D-117 lock installed yes",
+      "raw": "leftover",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 12,
+      "bucket": "filler",
+      "text": "uh D-118 like card reader installed no",
+      "expect": "grammar",
+      "stripped": "D-118 card reader installed no",
+      "raw": "leftover",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 13,
+      "bucket": "filler",
+      "text": "yeah so D-119 cables pulled yes",
+      "expect": "grammar",
+      "stripped": "D-119 cables pulled yes",
+      "raw": "leftover",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 14,
+      "bucket": "filler",
+      "text": "D-120 is kind of power at the door N/A",
+      "expect": "grammar",
+      "stripped": "D-120 is power at the door N/A",
+      "raw": "leftover",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 15,
+      "bucket": "filler",
+      "text": "please Door 4.2 lock installed yes",
+      "expect": "grammar",
+      "stripped": "Door 4.2 lock installed yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 16,
+      "bucket": "filler",
+      "text": "well 310H-R1409 no damage yes okay",
+      "expect": "grammar",
+      "stripped": "310H-R1409 no damage yes",
+      "raw": "leftover",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 17,
+      "bucket": "filler",
+      "text": "CAM-2-14 is like mounted yes",
+      "expect": "grammar",
+      "stripped": "CAM-2-14 is mounted yes",
+      "raw": "leftover",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 18,
+      "bucket": "filler",
+      "text": "you know CAM-2-14 aimed no",
+      "expect": "grammar",
+      "stripped": "CAM-2-14 aimed no",
+      "raw": "leftover",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 19,
+      "bucket": "filler",
+      "text": "um yeah D-117 all yes",
+      "expect": "grammar",
+      "stripped": "D-117 all yes",
+      "raw": "leftover",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 20,
+      "bucket": "filler",
+      "text": "ok D-118",
+      "expect": "grammar",
+      "stripped": "D-118",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "show_item"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 21,
+      "bucket": "spoken",
+      "text": "D one seventeen lock installed yes",
+      "expect": "grammar",
+      "stripped": "D one seventeen lock installed yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 22,
+      "bucket": "spoken",
+      "text": "D one eighteen card reader installed no",
+      "expect": "grammar",
+      "stripped": "D one eighteen card reader installed no",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 23,
+      "bucket": "spoken",
+      "text": "door four point two lock installed yes",
+      "expect": "grammar",
+      "stripped": "door four point two lock installed yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 24,
+      "bucket": "spoken",
+      "text": "camera CAM two fourteen mounted yes",
+      "expect": "grammar",
+      "stripped": "camera CAM two fourteen mounted yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": true,
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 25,
+      "bucket": "spoken",
+      "text": "VAV twelve no unusual noise no",
+      "expect": "grammar",
+      "stripped": "VAV twelve no unusual noise no",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 26,
+      "bucket": "spoken",
+      "text": "three ten H R fourteen oh nine no damage yes",
+      "expect": "grammar",
+      "stripped": "three ten H R fourteen oh nine no damage yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 27,
+      "bucket": "spoken",
+      "text": "D 117 lock installed yes",
+      "expect": "grammar",
+      "stripped": "D 117 lock installed yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 28,
+      "bucket": "spoken",
+      "text": "CAM 2 14 aimed yes",
+      "expect": "grammar",
+      "stripped": "CAM 2 14 aimed yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 29,
+      "bucket": "spoken",
+      "text": "door 4.2 cables pulled yes",
+      "expect": "grammar",
+      "stripped": "door 4.2 cables pulled yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 30,
+      "bucket": "spoken",
+      "text": "VAV-12",
+      "expect": "grammar",
+      "stripped": "VAV-12",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "show_item"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 31,
+      "bucket": "longtag",
+      "text": "310H-R1409 lock installed yes",
+      "expect": "grammar",
+      "stripped": "310H-R1409 lock installed yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 32,
+      "bucket": "longtag",
+      "text": "310H R1409 lock installed yes",
+      "expect": "grammar",
+      "stripped": "310H R1409 lock installed yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 33,
+      "bucket": "longtag",
+      "text": "310 H-R 1409 lock installed yes",
+      "expect": "grammar",
+      "stripped": "310 H-R 1409 lock installed yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 34,
+      "bucket": "longtag",
+      "text": "310H-R-1409 lock installed yes",
+      "expect": "grammar",
+      "stripped": "310H-R-1409 lock installed yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 35,
+      "bucket": "longtag",
+      "text": "300NH-R1409 lock installed yes",
+      "expect": "grammar",
+      "stripped": "300NH-R1409 lock installed yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "long-tag-variant"
+    },
+    {
+      "id": 36,
+      "bucket": "longtag",
+      "text": "310H-R1400 lock installed yes",
+      "expect": "grammar",
+      "stripped": "310H-R1400 lock installed yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "long-tag-variant"
+    },
+    {
+      "id": 37,
+      "bucket": "longtag",
+      "text": "three ten H dash R fourteen zero nine lock installed yes",
+      "expect": "grammar",
+      "stripped": "three ten H dash R fourteen zero nine lock installed yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "long-tag-variant"
+    },
+    {
+      "id": 38,
+      "bucket": "longtag",
+      "text": "310H-R1409 all N/A",
+      "expect": "grammar",
+      "stripped": "310H-R1409 all N/A",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 39,
+      "bucket": "longtag",
+      "text": "310H-R1409",
+      "expect": "grammar",
+      "stripped": "310H-R1409",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "show_item"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 40,
+      "bucket": "longtag",
+      "text": "reader 310H-R1409 lock installed no",
+      "expect": "grammar",
+      "stripped": "reader 310H-R1409 lock installed no",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 41,
+      "bucket": "correction",
+      "text": "undo",
+      "expect": "grammar",
+      "stripped": "undo",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "leftover",
+      "tools": [
+        "undo_last_turn"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 42,
+      "bucket": "correction",
+      "text": "undo that",
+      "expect": "grammar",
+      "stripped": "undo that",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "leftover",
+      "tools": [
+        "undo_last_turn"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 43,
+      "bucket": "correction",
+      "text": "take that back",
+      "expect": "grammar",
+      "stripped": "take that back",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "leftover",
+      "tools": [
+        "undo_last_turn"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 44,
+      "bucket": "correction",
+      "text": "no, make that no",
+      "expect": "grammar",
+      "stripped": "no, make that no",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "correction"
+    },
+    {
+      "id": 45,
+      "bucket": "correction",
+      "text": "D-117 lock installed yes, no make that no",
+      "expect": "grammar",
+      "stripped": "D-117 lock installed yes, no make that no",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "correction"
+    },
+    {
+      "id": 46,
+      "bucket": "correction",
+      "text": "no wait D-118 lock installed yes",
+      "expect": "grammar",
+      "stripped": "no wait D-118 lock installed yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "correction"
+    },
+    {
+      "id": 47,
+      "bucket": "correction",
+      "text": "I mean Door 4.2 lock installed yes",
+      "expect": "grammar",
+      "stripped": "I mean Door 4.2 lock installed yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 48,
+      "bucket": "correction",
+      "text": "scratch that",
+      "expect": "grammar",
+      "stripped": "scratch that",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "correction"
+    },
+    {
+      "id": 49,
+      "bucket": "correction",
+      "text": "D-117 lock installed yes no I meant N/A",
+      "expect": "grammar",
+      "stripped": "D-117 lock installed yes no I meant N/A",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "correction"
+    },
+    {
+      "id": 50,
+      "bucket": "correction",
+      "text": "cancel that",
+      "expect": "grammar",
+      "stripped": "cancel that",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "correction"
+    },
+    {
+      "id": 51,
+      "bucket": "implied",
+      "text": "CAM-2-14 is mounted",
+      "expect": "grammar",
+      "stripped": "CAM-2-14 is mounted",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "implied-yes"
+    },
+    {
+      "id": 52,
+      "bucket": "implied",
+      "text": "CAM-2-14 is aimed",
+      "expect": "grammar",
+      "stripped": "CAM-2-14 is aimed",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "implied-yes"
+    },
+    {
+      "id": 53,
+      "bucket": "implied",
+      "text": "D-117 lock installed",
+      "expect": "grammar",
+      "stripped": "D-117 lock installed",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 54,
+      "bucket": "implied",
+      "text": "Confirm power at door D-117",
+      "expect": "grammar",
+      "stripped": "Confirm power at door D-117",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "confirm-extra"
+    },
+    {
+      "id": 55,
+      "bucket": "implied",
+      "text": "Confirm D-117 lock installed yes",
+      "expect": "grammar",
+      "stripped": "Confirm D-117 lock installed yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "confirm-extra"
+    },
+    {
+      "id": 56,
+      "bucket": "implied",
+      "text": "D-117 is installed",
+      "expect": "ask",
+      "stripped": "D-117 is installed",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_entity"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 57,
+      "bucket": "implied",
+      "text": "mark D-117 complete",
+      "expect": "ask",
+      "stripped": "mark D-117 complete",
+      "raw": "ask",
+      "after_strip": "ask",
+      "run": "ask",
+      "tools": [],
+      "fail": false,
+      "reason": "entity-ask"
+    },
+    {
+      "id": 58,
+      "bucket": "implied",
+      "text": "mark D-117 Installed",
+      "expect": "grammar",
+      "stripped": "mark D-117 Installed",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_entity"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 59,
+      "bucket": "implied",
+      "text": "D-117 power at door yes",
+      "expect": "grammar",
+      "stripped": "D-117 power at door yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 60,
+      "bucket": "implied",
+      "text": "Door 4.2 is locked yes",
+      "expect": "grammar",
+      "stripped": "Door 4.2 is locked yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "implied-yes"
+    },
+    {
+      "id": 61,
+      "bucket": "note",
+      "text": "D-117 note mullion cracked",
+      "expect": "grammar",
+      "stripped": "D-117 note mullion cracked",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "add_note"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 62,
+      "bucket": "note",
+      "text": "The mullion at Door 4.2 is cracked",
+      "expect": "leftover",
+      "stripped": "The mullion at Door 4.2 is cracked",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "trade-note"
+    },
+    {
+      "id": 63,
+      "bucket": "note",
+      "text": "Need to replace the lock at Door 4.2",
+      "expect": "leftover",
+      "stripped": "Need to replace the lock at Door 4.2",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "trade-note"
+    },
+    {
+      "id": 64,
+      "bucket": "note",
+      "text": "Pull Cat6A to the IDF on level 2",
+      "expect": "leftover",
+      "stripped": "Pull Cat6A to the IDF on level 2",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "trade-note"
+    },
+    {
+      "id": 65,
+      "bucket": "note",
+      "text": "310H-R1409 reader is kind of loose",
+      "expect": "leftover",
+      "stripped": "310H-R1409 reader is loose",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "trade-note"
+    },
+    {
+      "id": 66,
+      "bucket": "note",
+      "text": "CAM-2-14 on the west mullion is aimed",
+      "expect": "leftover",
+      "stripped": "CAM-2-14 on the west mullion is aimed",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "trade-note"
+    },
+    {
+      "id": 67,
+      "bucket": "note",
+      "text": "The Cat6A run in the IDF is labeled CAM-2-14",
+      "expect": "leftover",
+      "stripped": "The Cat6A run in the IDF is labeled CAM-2-14",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "trade-note"
+    },
+    {
+      "id": 68,
+      "bucket": "note",
+      "text": "VAV-12 on floor 2 is noisy",
+      "expect": "ask",
+      "stripped": "VAV-12 on floor 2 is noisy",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "ask",
+      "tools": [],
+      "fail": true,
+      "reason": "trade-note"
+    },
+    {
+      "id": 69,
+      "bucket": "note",
+      "text": "Door 4.2 note Cat6A pulled to IDF",
+      "expect": "grammar",
+      "stripped": "Door 4.2 note Cat6A pulled to IDF",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "add_note"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 70,
+      "bucket": "note",
+      "text": "CAM-2-14 note aimed at the west mullion",
+      "expect": "grammar",
+      "stripped": "CAM-2-14 note aimed at the west mullion",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "add_note"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 71,
+      "bucket": "nav",
+      "text": "D-119",
+      "expect": "grammar",
+      "stripped": "D-119",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "show_item"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 72,
+      "bucket": "nav",
+      "text": "Door 4.2",
+      "expect": "grammar",
+      "stripped": "Door 4.2",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "show_item"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 73,
+      "bucket": "nav",
+      "text": "CAM-2-14",
+      "expect": "grammar",
+      "stripped": "CAM-2-14",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "show_item"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 74,
+      "bucket": "nav",
+      "text": "310H-R1409",
+      "expect": "grammar",
+      "stripped": "310H-R1409",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "show_item"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 75,
+      "bucket": "nav",
+      "text": "D-120 all N/A",
+      "expect": "grammar",
+      "stripped": "D-120 all N/A",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 76,
+      "bucket": "nav",
+      "text": "D-117 all no",
+      "expect": "grammar",
+      "stripped": "D-117 all no",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 77,
+      "bucket": "nav",
+      "text": "undo it",
+      "expect": "grammar",
+      "stripped": "undo it",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "leftover",
+      "tools": [
+        "undo_last_turn"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 78,
+      "bucket": "nav",
+      "text": "D-118 all yes",
+      "expect": "grammar",
+      "stripped": "D-118 all yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 79,
+      "bucket": "nav",
+      "text": "show D-117",
+      "expect": "grammar",
+      "stripped": "show D-117",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "nav-verb"
+    },
+    {
+      "id": 80,
+      "bucket": "nav",
+      "text": "go to VAV-12",
+      "expect": "grammar",
+      "stripped": "go to VAV-12",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "grammar",
+      "tools": [
+        "show_item"
+      ],
+      "fail": true,
+      "reason": "nav-verb"
+    },
+    {
+      "id": 81,
+      "bucket": "stt",
+      "text": "Dee one seventeen lock installed yes",
+      "expect": "grammar",
+      "stripped": "Dee one seventeen lock installed yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 82,
+      "bucket": "stt",
+      "text": "CAM-2-14 is mounted on the mulion",
+      "expect": "leftover",
+      "stripped": "CAM-2-14 is mounted on the mulion",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "implied-yes"
+    },
+    {
+      "id": 83,
+      "bucket": "stt",
+      "text": "CDM-2-40 mounted yes",
+      "expect": "leftover",
+      "stripped": "CDM-2-40 mounted yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "stt-shape"
+    },
+    {
+      "id": 84,
+      "bucket": "stt",
+      "text": "door four two lock installed yes",
+      "expect": "grammar",
+      "stripped": "door four two lock installed yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 85,
+      "bucket": "stt",
+      "text": "VAV 12 on floor two is noisy",
+      "expect": "ask",
+      "stripped": "VAV 12 on floor two is noisy",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "ask",
+      "tools": [],
+      "fail": true,
+      "reason": "trade-note"
+    },
+    {
+      "id": 86,
+      "bucket": "stt",
+      "text": "Cat 6 A to the I D F",
+      "expect": "leftover",
+      "stripped": "Cat 6 A to the I D F",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 87,
+      "bucket": "stt",
+      "text": "D-117 lock install yes",
+      "expect": "grammar",
+      "stripped": "D-117 lock install yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "stt-shape"
+    },
+    {
+      "id": 88,
+      "bucket": "stt",
+      "text": "Door 4.2 lock in stalled yes",
+      "expect": "grammar",
+      "stripped": "Door 4.2 lock in stalled yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "stt-shape"
+    },
+    {
+      "id": 89,
+      "bucket": "stt",
+      "text": "three ten HR fourteen oh nine lock installed yes",
+      "expect": "grammar",
+      "stripped": "three ten HR fourteen oh nine lock installed yes",
+      "raw": "grammar",
+      "after_strip": "grammar",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": false,
+      "reason": null
+    },
+    {
+      "id": 90,
+      "bucket": "stt",
+      "text": "camera two fourteen aimed yes",
+      "expect": "grammar",
+      "stripped": "camera two fourteen aimed yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "fail": true,
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 91,
+      "bucket": "extra",
+      "text": "Camera CAM-2-14 is mounted on the mullion",
+      "expect": "leftover",
+      "stripped": "Camera CAM-2-14 is mounted on the mullion",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "trade-note"
+    },
+    {
+      "id": 92,
+      "bucket": "extra",
+      "text": "Confirm power at door D-117.",
+      "expect": "leftover",
+      "stripped": "Confirm power at door D-117.",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "confirm-extra"
+    },
+    {
+      "id": 93,
+      "bucket": "extra",
+      "text": "Need to replace the lock at Door 4.2.",
+      "expect": "leftover",
+      "stripped": "Need to replace the lock at Door 4.2.",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "trade-note"
+    },
+    {
+      "id": 94,
+      "bucket": "extra",
+      "text": "D-117 lock installed yes and add a photo",
+      "expect": "leftover",
+      "stripped": "D-117 lock installed yes and add a photo",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "trade-note"
+    },
+    {
+      "id": 95,
+      "bucket": "extra",
+      "text": "maybe D-117 lock installed yes",
+      "expect": "leftover",
+      "stripped": "maybe D-117 lock installed yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "trade-note"
+    },
+    {
+      "id": 96,
+      "bucket": "extra",
+      "text": "I think Door 4.2 lock installed yes",
+      "expect": "leftover",
+      "stripped": "I think Door 4.2 lock installed yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "trade-note"
+    },
+    {
+      "id": 97,
+      "bucket": "extra",
+      "text": "set D-117 lock installed to yes please thanks",
+      "expect": "grammar",
+      "stripped": "set D-117 lock installed to yes thanks",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 98,
+      "bucket": "extra",
+      "text": "D-117 lock yes",
+      "expect": "grammar",
+      "stripped": "D-117 lock yes",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 99,
+      "bucket": "extra",
+      "text": "D-117 reader no",
+      "expect": "grammar",
+      "stripped": "D-117 reader no",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "unaccounted-words"
+    },
+    {
+      "id": 100,
+      "bucket": "extra",
+      "text": "D-117 cables yes reader no",
+      "expect": "grammar",
+      "stripped": "D-117 cables yes reader no",
+      "raw": "leftover",
+      "after_strip": "leftover",
+      "run": "leftover",
+      "tools": [],
+      "fail": true,
+      "reason": "unaccounted-words"
+    }
+  ]
+}
