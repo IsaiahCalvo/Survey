@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` commit `24d7ffc6f` (search/bookmarks), `b89424c53` (pages), `4f295d47b` (a11y), `1c512ea9a` (onboard), `a226300f0` (shortcuts).
+Evidence: `qa-evidence` latest `audit-view` plus `24d7ffc6f` (search), `b89424c53` (pages), `4f295d47b` (a11y).
 
 ## Existing GitHub state
 
@@ -19,6 +19,7 @@ Evidence: `qa-evidence` commit `24d7ffc6f` (search/bookmarks), `b89424c53` (page
 - Watch 2026-12-07 06:00 UTC: newest `main` still `ae1e379ef` (2026-12-06). #2131–#2166 open. #2167 stayed closed. #2147 / #2157 more AI comments, not product fixes. New #2179 from the a11y chip probe.
 - Watch 2026-12-07 06:30 UTC: `main` still `ae1e379ef`. No comments claiming a fix on #2131–#2167. #2167 stayed closed. Pages organizer works; commented Pages **Syncing…** onto #2158. No new issue.
 - Watch 2026-12-07 07:00 UTC: `main` still `ae1e379ef`. No fix comments on #2131–#2167. #2167 stayed closed. Search text OK; desktop Add bookmark Create disabled without Current page — filed #2188.
+- Watch 2026-12-07 07:30 UTC: `main` still `ae1e379ef`. #2167 got a third-auditor keep-closed (live ~2 ms). Fit page/width/height work. Dark pages is a **rollout** flag (not Nightly-auto); with `survey.flag.dark-pages=1` it inverts and keeps mark colours. No new issue. Do not reopen #1643.
 
 ## Pass log
 
@@ -73,7 +74,7 @@ Evidence: `qa-evidence` commit `24d7ffc6f` (search/bookmarks), `b89424c53` (page
 - Draw / Shapes / Text / Measure / Insert groups exist on Nightly desktop.
 - Pen stroke enables Undo. Rectangle draws and shows a selection bar with author chip.
 - Hub Documents, Projects, Templates, Archive switch.
-- View card: Fit, Pages, Paper, Lines, Grid, Dark, Hide.
+- View card: Fit, Pages, Paper, Lines, Grid, Dark, Hide. **Fit page / width / height work.** Dark pages works when rollout flag is on (invert, marks keep colour).
 - Layers panel: PDF opacity, Default layer, Focus on selected layer.
 - Annotations list groups by kind with authors.
 - Survey opens a template picker (Walk Template).
@@ -169,7 +170,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch: #2131–#2166, #2178, #2179, #2188 as commits land. Next unused: View Fit / Dark pages.
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch: #2131–#2166, #2178, #2179, #2188 as commits land. Next unused: Paper / Thin PDF lines / Page grid, or Hide marks.
 
 ## Live sync architecture (pass 8)
 
@@ -225,3 +226,9 @@ Six-page `?testPdf=e2e/prog-06-mixed-page-sizes.pdf`, 1440 and phone 390.
 - Search text “Interactive”: **1 match**, Page 1 snippet, highlight on the heading. Phone Search same. OK — do not file.
 - Desktop Add bookmark: name **Door schedule**, Create **disabled** until **Current page**. Then Door schedule · P 1. Phone Add auto-fills the page (code). Filed #2188.
 - Evidence: `qa-evidence` `24d7ffc6f` `evidence/audit-search/`.
+
+## View Fit / Dark pages (watch 07:30 UTC)
+
+- Page fit menu: Fit page / Fit width / Fit height. Fit width 590×763 → 1304×1688 (213%). Fit height back to 590×763. OK.
+- Dark pages control missing until rollout flag is on (`stage: 'rollout'`, Nightly does not auto-enable). With `survey.flag.dark-pages=1`: `html[data-dark-pages]`, page `filter: invert(0.9) hue-rotate(180deg)`, red/purple marks stay. OK — do not file; closed #1643 still closed.
+- Evidence: `qa-evidence` `evidence/audit-view/`.
