@@ -1849,14 +1849,19 @@ export default function ProjectsFolderTree({
                       {sheetSetOn && mobileDrillFiles.length > 1 ? (
                         <SectionIconButton phone action="open-all" icon="pages" label={openAllChoice(mobileDrillFiles, fileSelect ? selFiles : null).label} data-open-all-sheets onClick={() => openAllSheets(mobileDrillProject, openAllChoice(mobileDrillFiles, fileSelect ? selFiles : null).files)} />
                       ) : null}
-                      {projectRoleFor(mobileDrillProject) !== 'viewer' ? <SectionIconButton phone action="add" label="Add files" onClick={() => addFiles(mobileDrillProject)} /> : null}
+                      {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' ? <SectionIconButton phone action="add" label="Add files" onClick={() => addFiles(mobileDrillProject)} /> : null}
                     </SectionIconActions>
                   </div>
                   {(
-                    (projectRoleFor(mobileDrillProject) !== 'viewer' && (onAddFromWalkthru || onAddFromJobFile || onAddFromDrive || onImportOffice || onSendProjectTransfer
+                    (projectRoleFor(mobileDrillProject) !== 'viewer' && (onSuiteImport || onAddFromWalkthru || onAddFromJobFile || onAddFromDrive || onImportOffice || onSendProjectTransfer
                       || (onSendBackToPlot && isJobProject(mobileDrillProject?.id))))
                   ) ? (
                     <div className="projects-mobile-handoff-actions" data-mobile-project-handoff="">
+                      {onSuiteImport && (
+                        <button type="button" className="btn" onClick={() => addFiles(mobileDrillProject)}>
+                          <Icon name="upload" size={12} />Import files
+                        </button>
+                      )}
                       {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromWalkthru ? (
                         <button type="button" className="btn" data-project-add-walkthru onClick={() => onAddFromWalkthru(mobileDrillProject)}>
                           <Icon name="pagePin" size={12} />From Walkthru
@@ -1890,7 +1895,7 @@ export default function ProjectsFolderTree({
                       <div className="projects-mobile-empty-card">
                         <Icon name="doc" size={18} contentType="document" />
                         <span>{mobileDrillAllFiles.length === 0 ? 'No files in this project yet.' : 'No files match your search.'}</span>
-                        {mobileDrillAllFiles.length === 0 && projectRoleFor(mobileDrillProject) !== 'viewer' ? (
+                        {!onSuiteImport && mobileDrillAllFiles.length === 0 && projectRoleFor(mobileDrillProject) !== 'viewer' ? (
                           <button type="button" onClick={() => addFiles(mobileDrillProject)}>Add files</button>
                         ) : null}
                       </div>
