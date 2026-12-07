@@ -1,0 +1,31 @@
+{
+  "utc": "2026-12-07T13:06:09.953Z",
+  "findings": [],
+  "checked": [
+    "time open editor: 4295ms",
+    "note field after select: 0",
+    "time open markups: 203ms",
+    "search annotations field: 1",
+    "time search V-104: 456ms",
+    "search V-104 hits: Clouds 1 Rectangles 1 Polygons 1 Polylines 1 Pen strokes 1 Text highlights 4 Group by Kind By Everyone 0 of 9 annotations Clear",
+    "note text in list: true",
+    "Ctrl+F text search: 0",
+    "home placeholders: Search documents... | Search documents... | you@example.com",
+    "home search: 1",
+    "probe error: TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByPlaceholder(/Search (documents|projects|files)/i).first().visible().first()\n"
+  ],
+  "timings": [
+    {
+      "name": "open editor",
+      "ms": 4295
+    },
+    {
+      "name": "open markups",
+      "ms": 203
+    },
+    {
+      "name": "search V-104",
+      "ms": 456
+    }
+  ]
+}
