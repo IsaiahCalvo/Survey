@@ -3,36 +3,38 @@
 // The marketing CSP only allows 'self' scripts, so nothing here is inline.
 (() => {
   'use strict';
-  const $ = (s, r = document) => r.querySelector(s);
+  const $ = (s, r = document) => r ? r.querySelector(s) : null;
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ---------- Menus ---------- */
   const menu = $('[data-menu]');
-  const products = $('button', menu);
+  const products = $(':scope > button', menu);
   const burger = $('.burger');
-  const top = burger.closest('.top');
+  const top = burger?.closest('.top');
   const setOpen = (panel, button, open) => {
     panel.toggleAttribute('data-open', open);
     button.setAttribute('aria-expanded', String(open));
   };
-  products.addEventListener('click', () => setOpen(menu, products, !menu.hasAttribute('data-open')));
-  burger.addEventListener('click', () => setOpen(top, burger, !top.hasAttribute('data-open')));
-  document.addEventListener('click', (event) => {
-    if (!menu.contains(event.target)) setOpen(menu, products, false);
-    if (!top.contains(event.target) || event.target.closest('.mnav a')) setOpen(top, burger, false);
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape') return;
-    if (menu.hasAttribute('data-open')) {
-      setOpen(menu, products, false);
-      products.focus();
-    }
-    if (top.hasAttribute('data-open')) {
-      setOpen(top, burger, false);
-      burger.focus();
-    }
-  });
+  if (products && burger && top) {
+    products.addEventListener('click', () => setOpen(menu, products, !menu.hasAttribute('data-open')));
+    burger.addEventListener('click', () => setOpen(top, burger, !top.hasAttribute('data-open')));
+    document.addEventListener('click', (event) => {
+      if (!menu.contains(event.target)) setOpen(menu, products, false);
+      if (!top.contains(event.target) || event.target.closest('.mnav a')) setOpen(top, burger, false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (menu.hasAttribute('data-open')) {
+        setOpen(menu, products, false);
+        products.focus();
+      }
+      if (top.hasAttribute('data-open')) {
+        setOpen(top, burger, false);
+        burger.focus();
+      }
+    });
+  }
 
   /* ---------- Monthly / yearly switch ---------- */
   const setCycle = (cycle) => {
