@@ -61,6 +61,7 @@ test('a callback may land only on the app\'s own address', () => {
   assert.equal(isAppCallbackTarget(pathToFileURL(path.join(repo, 'other', 'dist', 'index.html')).href, { appPath }), false);
   assert.equal(isAppCallbackTarget(appFileUrl, {}), false);
   assert.equal(isAppCallbackTarget('https://surveytool.app/#x=1', { appPath }), true);
+  assert.equal(isAppCallbackTarget('https://survey.kalvoe.com/#x=1', { appPath }), true);
   assert.equal(isAppCallbackTarget('https://www.surveytool.app/', { appPath }), true);
   assert.equal(isAppCallbackTarget('https://surveytool.app/somewhere', { appPath }), false);
   assert.equal(isAppCallbackTarget('https://surveytool.app.evil.com/', { appPath }), false);

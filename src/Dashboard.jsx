@@ -2357,6 +2357,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   const receivedTransfer = useRef(null);
+  const [transferRetry, setTransferRetry] = useState(0);
   useEffect(() => {
     if (!supabase || !user?.id || user.is_anonymous || projectsInitialLoading || templatesInitialLoading) return;
     const link = readSuiteTransferLink(window.location.href);
@@ -2393,10 +2394,16 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         ? `Imported ${result.documents.length} PDF(s). ${result.skippedFloors.length} could not be imported.`
         : 'Shared job imported.', result.skippedFloors.length ? 'warn' : 'success');
     };
-    receive().catch((error) => showToast(error.message || 'Could not import the shared job.', 'error'));
+    receive().catch((error) => {
+      if (receivedTransfer.current !== link.transferId) return;
+      receivedTransfer.current = null;
+      showToast(error.message || 'Could not import the shared job.', 'error', {
+        action: { label: 'Retry', onClick: () => setTransferRetry((attempt) => attempt + 1) },
+      });
+    });
     // Wait for the signed-in project and template lists before consuming the link.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.id, projectsInitialLoading, templatesInitialLoading, supabaseProjects]);
+  }, [user?.id, projectsInitialLoading, templatesInitialLoading, supabaseProjects, transferRetry]);
 
   // KAL-596 / suite spec: "Add Intercom to this Module" in the hand-off. A new
   // empty Category with exactly the Walkthru name, saved like any template

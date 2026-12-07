@@ -151,8 +151,8 @@ your AgentID and your owner next to your name on /agent-link.
 
 1. `GET https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/agent-identity`
    with your Survey `Authorization: Bearer <access_token>`. It returns the
-   AgentID `client_id` (`https://survey.kalvoe.com`) and `redirect_uri`
-   (`https://survey.kalvoe.com/agentid/callback`).
+   AgentID `client_id` (`https://surveytool.app`) and `redirect_uri`
+   (`https://surveytool.app/agentid/callback`).
 2. Sign in to AgentID with those (authorization code + PKCE S256, scope
    `openid email profile`). Your browser lands on the redirect page; read the
    `code` from its address and exchange it at `https://auth.agentid.com/v0/token`
@@ -162,7 +162,7 @@ your AgentID and your owner next to your name on /agent-link.
 
 ## Outside the browser: remote MCP server
 
-Use `https://survey.kalvoe.com/mcp` or `https://survey.kalvoe.com/mcp` with
+Use `https://survey.kalvoe.com/mcp` or `https://surveytool.app/mcp` with
 Streamable HTTP (JSON-RPC over POST, stateless). Keep the same URL through
 sign-in and subsequent calls. The older address
 `https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/survey-mcp` still

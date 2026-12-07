@@ -20,6 +20,32 @@ async function call(client, body) {
   return data;
 }
 
+function validatedStorageUrl(value, supabaseUrl) {
+  const invalidUrl = 'The project transfer returned an untrusted storage URL.';
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error(invalidUrl);
+  }
+  if (url.username || url.password) throw new Error(invalidUrl);
+
+  const env = import.meta.env;
+  const isDevOrTest = env?.DEV || env?.MODE === 'test'
+    || (!env && globalThis.process?.env?.NODE_ENV === 'test');
+  const { hostname, protocol } = url;
+  if (isDevOrTest && protocol === 'http:' && ['localhost', '127.0.0.1'].includes(hostname)) {
+    return url.href;
+  }
+  if (protocol === 'https:' && (
+    hostname.endsWith('.r2.cloudflarestorage.com')
+    || hostname.endsWith('.kalvoe.com')
+    || (supabaseUrl && hostname === new URL(supabaseUrl).hostname)
+  )) return url.href;
+
+  throw new Error(invalidUrl);
+}
+
 export function readSuiteTransferLink(href) {
   const url = new URL(href);
   const projectId = url.searchParams.get('project');
@@ -48,7 +74,8 @@ export async function uploadSuiteTransfer({ client, projectId, targetApp, title,
   const { transferId, uploadUrl } = await call(client, {
     op: 'upload', projectId, sourceApp: 'survey', targetApp, title: title?.slice(0, 200), bytes: blob.size, metadata,
   });
-  const response = await fetchImpl(uploadUrl, {
+  const response = await fetchImpl(validatedStorageUrl(uploadUrl, client.supabaseUrl), {
+    redirect: 'error',
     method: 'PUT', headers: { 'Content-Type': 'application/zip' }, body: blob,
   });
   if (!response.ok) throw new Error('The job file could not be uploaded.');
@@ -63,7 +90,7 @@ export async function downloadSuiteTransfer({ client, projectId, transferId, fet
     || transfer.bytes <= 0 || transfer.bytes > maxBytes) {
     throw new Error('This job file was sent to a different project or app.');
   }
-  const response = await fetchImpl(transfer.downloadUrl);
+  const response = await fetchImpl(validatedStorageUrl(transfer.downloadUrl, client.supabaseUrl), { redirect: 'error' });
   if (!response.ok) throw new Error('The job file could not be downloaded.');
   const bytes = await response.arrayBuffer();
   if (bytes.byteLength !== transfer.bytes) throw new Error('The downloaded job file is incomplete.');

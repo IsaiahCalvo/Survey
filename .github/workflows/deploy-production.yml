@@ -147,6 +147,7 @@ jobs:
           suite-entitlement
           survey-agent
           survey-mcp
+          suite-transfer
           survey-undo
 
       - name: Verify database, functions, Stripe, and endpoint health
