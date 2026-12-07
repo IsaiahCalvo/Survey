@@ -7,14 +7,14 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` commit `9caa4d7ee` under `evidence/audit-*` (collab + icons this pass; earlier leftover/share still on `b1fac65f5`)
+Evidence: `qa-evidence` commit `65774618d` (pass 8 official-realtime collab) plus `9caa4d7ee` (pass 7 collab + icons). Earlier leftover/share still on `b1fac65f5`.
 
 ## Existing GitHub state
 
 - `audit` label exists (purple).
 - Parallel auditors already filed `[Audit-Arch]`, `[Audit-Agent]`, `[Audit-CrossApp]` (about #2107–#2130).
 - This run files `[Audit-UI]`, `[Audit-UX]`, `[Audit-Mobile]`, `[Audit-Compare]`, `[Audit-Feature]` only. Searched before filing; no duplicates.
-- Closed audit issues rechecked again 2026-12-07: still only #2145 `[Audit-Arch]` three phone paths (`not_planned`). Nothing to reopen.
+- Closed audit issues rechecked 2026-12-07 05:03 UTC: #2145 `[Audit-Arch]` three phone paths (`not_planned`); **#2167 closed `not_planned` as a local-stack artifact** (see pass 8). Nothing to reopen. #2131–#2166 still open; no product commit on `main` since this audit started that would fix them.
 
 ## Pass log
 
@@ -27,7 +27,8 @@ Evidence: `qa-evidence` commit `9caa4d7ee` under `evidence/audit-*` (collab + ic
 | 4 | Export dialog, text highlight, pages, PDF tools | done | XFDF empty toast |
 | 5 / 5b / 5c | Stamp, calibrate, arrange/align/group, snapshot, signature, hyperlink, audio, Library, guest Upload PDF, timings | done | leftover Stamp panel, Library, Welcome back, 2 people, stamps vs Dynamic |
 | 6 / 6b / 6c | Local signed-in share, guest links, collab, timings | done | Nightly tester gate, guest-join overlap; Share… works with `viewer-share` |
-| 7 | Realtime collab (3 users), icon sweep, Walkthru/Plot pen-handle-zoom, closed-issue recheck | done | #2167 live presence vs offline; #2166 unlabeled desktop icons; #2110 comment |
+| 7 | Realtime collab (3 users), icon sweep, Walkthru/Plot pen-handle-zoom, closed-issue recheck | done | #2167 was local-stack (closed pass 8); #2166 unlabeled desktop icons; #2110 comment |
+| 8 | Trace Live sync vs local stack; retime collab on CLI Realtime; watch-mode keyboard probe | done | #2167 closed `not_planned`; shortcuts overlay OK (no new issue) |
 
 ## Issues filed this run
 
@@ -55,7 +56,7 @@ Evidence: `qa-evidence` commit `9caa4d7ee` under `evidence/audit-*` (collab + ic
 
 | [2164](https://github.com/IsaiahCalvo/Survey/issues/2164) | [Audit-UX] Nightly blocks an invited editor who is not on the tester list | high |
 | [2163](https://github.com/IsaiahCalvo/Survey/issues/2163) | [Audit-UI] Guest join card sits under Upload PDF on an empty Documents home | medium |
-| [2167](https://github.com/IsaiahCalvo/Survey/issues/2167) | [Audit-Feature] Presence shows other people while Live sync is offline and new strokes never appear | high |
+| [2167](https://github.com/IsaiahCalvo/Survey/issues/2167) | [Audit-Feature] Presence shows other people while Live sync is offline and new strokes never appear | high — **closed `not_planned` pass 8 (local-stack JWT decrypt, not product)** |
 | [2166](https://github.com/IsaiahCalvo/Survey/issues/2166) | [Audit-UI] Desktop toolbars are unlabeled icons a first-time user cannot name | medium |
 
 ## Checked and OK (do not re-file)
@@ -90,7 +91,8 @@ Evidence: `qa-evidence` commit `9caa4d7ee` under `evidence/audit-*` (collab + ic
 - Guest links: Make link copies a one-time URL; a signed-out guest sees “You're invited as a guest”, types a name, agrees, joins as `Guest: Gus Guest` (view-only by default).
 - Invite sheet: Copy link, Invite by email, optional message, Send viewer invite. Drawboard-like. Bluebeam Studio still wins on live session presence.
 - Seeded editor (once on the tester list) sees the shared drawings under All files / Shared with me and can mark.
-- **Realtime on (pass 7):** local realtime container up; three Playwright contexts (owner / editor / viewer). Presence faces show OO+EE / +2. Viewer has no Draw (OK). Owner pen commits in 810–838ms. **Stroke never appeared for editor/viewer in 12s** (`stroke-appear-editor` null). Editor banner: Live sync is offline. Owner comment posted locally; editor did not see it. Lock menuitem not reached (right-click hit the page menu). Same-mark live conflict not timed because the stroke never arrived. Filed #2167. Side-by-side: `evidence/audit-collab/side-by-side.webm`.
+- **Realtime (pass 7, unofficial docker-run):** websocket 500; presence HTTP-only; strokes never arrived. Filed #2167.
+- **Realtime (pass 8, official `supabase start`):** Live sync banner gone. WS to `127.0.0.1:54421/realtime/v1/websocket` opens. Presence `OO +2` is honest. Owner pen commit 876ms. **Stroke to editor 58ms, to viewer 13ms, rect 36ms.** Viewer has no Draw (OK). Same-mark dual-drag: both windows ended on the same rect (`x=376.78 y=242.57`); no conflict copy (Yjs merge). Side-by-side: `evidence/audit-collab/pass8-side-by-side.webm`. #2167 closed.
 
 ## Timings (local Nightly / local e2e)
 
@@ -108,8 +110,15 @@ Evidence: `qa-evidence` commit `9caa4d7ee` under `evidence/audit-*` (collab + ic
 | Share or export menu | 516 | Fine |
 | Pass 7 owner/editor/viewer sign-in | 1733 / 2825 / 2857 | Fine |
 | Pass 7 pen commit | 810–838 | Fine |
-| Pass 7 stroke appear (other user) | null (>12s) | Filed #2167 |
+| Pass 7 stroke appear (other user) | null (>12s) | Local-stack; see pass 8 |
 | Icon sweep testPdf open | 2019 | Fine |
+| Pass 8 owner/editor/viewer sign-in | 2711 / 3320 / 2756 | Fine |
+| Pass 8 PDF open | 2597 / 1917 / 1858 | Fine |
+| Pass 8 pen commit | 876 | Fine |
+| Pass 8 stroke appear editor / viewer | **58 / 13** | Live; no issue |
+| Pass 8 rect appear editor | 36 | Live |
+| Pass 8 dual-drag | 383 | CRDT merged, no warning |
+| Pass 8 `?` shortcuts overlay | 39 | Opens; Esc closes |
 
 Videos: `evidence/audit-perf/pass5-full.webm`, `pass5b-leftover.webm`, `pass6b-*.webm`, `evidence/audit-share/pass6c-*.webm`.
 
@@ -124,7 +133,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 - Guest Upload needs Continue without an account first vs Drawboard open-file-first (#2160).
 - Share: Drawboard-like invite + guest link once `viewer-share` / Home Share is used. Bluebeam Studio / PlanGrid / Fieldwire still win on *anyone invited can join live* — Nightly’s tester gate blocks a seeded editor until their email is on `feature_flags.tester_emails`.
 - Align/arrange/group ≈ Drawboard / Bluebeam.
-- Live collab: Bluebeam Studio / Fieldwire either stay live or they do not show the other person as here. Survey shows faces while Live sync is offline (#2167).
+- Live collab: with CLI Realtime up, strokes land in tens of milliseconds (pass 8). Pass 7 “faces while offline” was a local JWT decrypt miss, not hosted Survey. Dual-drag still has no Bluebeam-style lock; CRDT converges silently — noted, not filed.
 - Desktop icons: Bluebeam Tool Chest is named; Drawboard labels Snap / Insert. Survey desktop is icon-only until hover (#2166). Phone Measure unlabeled remains #2134.
 
 ## False positives from this pass (do not file)
@@ -132,7 +141,8 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 - Make link “no URL”: the URL was written, then the auditor redacted it before reading.
 - Guest join “failed”: join worked; Playwright hit two Close buttons while the PDF was still opening.
 - Owner “Share flow failed”: six Draw buttons (strict mode). Product Share… was already open.
-- Live sync is offline with `E2E_REALTIME=off` (pass 6): banner was honest then. **Pass 7 turned realtime on; banner + missing strokes remain — filed #2167.**
+- Live sync is offline with `E2E_REALTIME=off` (pass 6): banner was honest then. Pass 7’s unofficial Realtime container 500’d on JWT decrypt (`Crypto.decrypt!` vs hyphenated demo secret). **Pass 8 official stack is live; #2167 closed `not_planned`.**
+- Pass 8 shortcuts overlay screenshot looks washed (PDF showing through). Computed style is opaque `--surface-2` `#21252e` / white text. Headless `backdrop-filter` composite — do not file.
 - Pass 7 “Comment missing on selection bar”: first run had Comment and posted; retry missed the mark. Do not file.
 - Pass 7 “no Lock menuitem”: right-click landed on the page menu (Paste in place / Select all on page), not a mark. Lock exists on the object menu in code. Do not file.
 - Owner chip Free: only on the first paint; settled chip is Synced · Pro.
@@ -151,4 +161,23 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. Recheck #2167 once hosted or local realtime actually accepts the session JWT.
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch: #2131–#2166 as commits land.
+
+## Live sync architecture (pass 8)
+
+Default path is `createSupabaseYjsProvider` (not Hocuspocus). No separate collab server. Env: `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`.
+
+| Path | Topic / table | Notes |
+| --- | --- | --- |
+| Live sync banner | public Broadcast `yjs:<docId>` | events `sync`, `awareness`, `sync_request`, `update_rejected`; `authSessionBridge` → `realtime.setAuth` |
+| Fast ink | private Broadcast `anno-live:<docId>` | RLS `anno_live_receive` / `anno_live_send` on `realtime.messages` |
+| Durable | `annotation_updates` WAL + `postgres_changes` | publication `supabase_realtime` |
+| Cold load | `doc_yjs_state` | |
+| Presence | HTTP seed of `document_presence` | independent of Yjs; 3s fallback if socket never `SUBSCRIBED` |
+| Rename | private `doc-names:<userId>` | `doc_names_receive` |
+
+Local: `npm run e2e:stack:up` **without** `E2E_REALTIME=off`. Do not `docker run` Realtime or write the hyphenated demo JWT into `_realtime.tenants.jwt_secret` (must stay encrypted, ~88 chars).
+
+## Keyboard shortcuts probe (watch, nothing else changed)
+
+`?` and the left-rail Keyboard shortcuts button both open the sheet (39ms). Undo / copy / zoom / pen rows present. Esc closes. Contrast OK in computed styles. No new issue.
