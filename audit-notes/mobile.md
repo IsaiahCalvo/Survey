@@ -111,4 +111,13 @@ Phone deny / cancel is **silent** (no toast). Live dialog (forced coarse=false) 
 
 New: [#2255](https://github.com/IsaiahCalvo/Survey/issues/2255) phone Camera deny silent. Walkthru [#877](https://github.com/IsaiahCalvo/Walkthu/issues/877) stamp vs Node.
 
-Next: W2 probe 6 voice / dictation (no paid AI).
+
+### W2 probe 6 DONE (~16:07 UTC)
+
+Voice / dictation. **51392 ms**. Talk skipped (bills OpenAI `#2122` `#2195`). Evidence Walkthru `qa-evidence` `13993a77` `evidence/audit-mobile/w2/voice/`.
+
+Audio note Record works (bar **Recording 0:01**). Mic deny toasts **Microphone access is off. Allow it for Survey in Settings to record audio.** CDP freeze left the bar recording. Killing the mic tracks dropped a **0:02** clip in the dialog with no interrupted copy.
+
+New: [#2259](https://github.com/IsaiahCalvo/Survey/issues/2259) Audio note has no stop-and-keep.
+
+Next: W2 probe 7 Android back / iOS swipe-back.
