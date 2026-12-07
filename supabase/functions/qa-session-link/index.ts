@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
-import { handleQaSessionLink } from '../_shared/qaSessionLink.js';
+import { handleQaSessionLink } from '../_shared/qaSessionLink/service.js';
 
 Deno.serve((request) => {
   const url = Deno.env.get('SUPABASE_URL');

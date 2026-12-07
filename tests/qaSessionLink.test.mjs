@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { handleQaSessionLink } from '../supabase/functions/_shared/qaSessionLink.js';
+import { handleQaSessionLink } from '../supabase/functions/_shared/qaSessionLink/service.js';
 
 const secret = 'synthetic-token-for-unit-tests-only';
 const email = 'tester@example.test';
@@ -65,7 +65,7 @@ test('QA session link fails closed when required configuration is missing', asyn
 test('QA session link requires the exact bearer before reading the request body', async () => {
   const { send, calls } = setup();
   for (const authorization of [
-    null, secret, `Bearer ${secret}x`, `Bearer x${secret.slice(1)}`, `Basic ${secret}`,
+    null, secret, `Bearer ${secret.slice(0, -1)}`, `Bearer ${secret}x`, `Bearer x${secret.slice(1)}`, `Basic ${secret}`,
   ]) {
     await assertError(await send({ authorization, body: '{' }), 401, 'unauthorized');
   }
@@ -73,9 +73,27 @@ test('QA session link requires the exact bearer before reading the request body'
   assert.deepEqual(calls, []);
 });
 
+test('QA session link trims whitespace around the configured secret', async () => {
+  const { send, calls } = setup({ secret: ` ${secret}\t\n` });
+  assert.equal((await send()).status, 200);
+  assert.deepEqual(calls, [[email, redirectTo]]);
+});
+
+test('QA session link rejects bodies with the wrong shape, type, or field size', async () => {
+  const { send, calls } = setup();
+  for (const invalid of [
+    null, [], {}, { email: null, redirectTo }, { email: 42, redirectTo },
+    { email: 'x'.repeat(321), redirectTo }, { email, redirectTo: null },
+    { email, redirectTo: 'x'.repeat(2049) },
+  ]) {
+    await assertError(await send({ body: JSON.stringify(invalid) }), 400, 'invalid_body');
+  }
+  assert.deepEqual(calls, []);
+});
+
 test('QA session link accepts only exact entries in the email allowlist', async () => {
   const { send, calls } = setup({ testEmails: 'tester@example.test, *@example.test' });
-  for (const unlisted of ['owner@example.test', 'tester+alias@example.test', '*@example.test', null, 42]) {
+  for (const unlisted of ['owner@example.test', 'tester+alias@example.test', '*@example.test']) {
     await assertError(await send({
       body: JSON.stringify({ email: unlisted, redirectTo }),
     }), 403, 'email_not_allowed');
@@ -86,7 +104,7 @@ test('QA session link accepts only exact entries in the email allowlist', async 
 test('QA session link rejects redirects outside the allowed HTTPS hosts', async () => {
   const { send, calls } = setup();
   for (const target of [
-    '', null, '/auth', '//survey.kalvoe.com/', 'http://localhost/',
+    '', '/auth', '//survey.kalvoe.com/', 'http://localhost/',
     'http://survey.kalvoe.com/', 'https://survey.kalvoe.com:8443/',
     'https://user@survey.kalvoe.com/', 'https://user:pass@survey.kalvoe.com/',
     'https://survey.kalvoe.com@evil.example/', 'https://survey.kalvoe.com.evil.example/',

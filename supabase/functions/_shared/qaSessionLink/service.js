@@ -1,3 +1,10 @@
+import { parseBody, s } from '../inputSchema.js';
+
+const bodySchema = {
+  email: s.string({ max: 320 }),
+  redirectTo: s.string({ max: 2048 }),
+};
+
 const redirectHosts = new Set([
   'survey-nightly.kalvoe.com',
   'nightly.survey-7hm.pages.dev',
@@ -18,14 +25,17 @@ const corsHeaders = {
 
 const encoder = new TextEncoder();
 
-function equalSecret(actual, expected) {
-  const received = encoder.encode(actual);
-  const configured = encoder.encode(expected);
-  if (received.length !== configured.length) return false;
+async function equalSecret(actual, expected) {
+  const [received, configured] = await Promise.all([
+    crypto.subtle.digest('SHA-256', encoder.encode(actual)),
+    crypto.subtle.digest('SHA-256', encoder.encode(expected)),
+  ]);
+  const receivedBytes = new Uint8Array(received);
+  const configuredBytes = new Uint8Array(configured);
 
   let difference = 0;
-  for (let i = 0; i < configured.length; i += 1) {
-    difference |= received[i] ^ configured[i];
+  for (let i = 0; i < configuredBytes.length; i += 1) {
+    difference |= receivedBytes[i] ^ configuredBytes[i];
   }
   return difference === 0;
 }
@@ -73,12 +83,13 @@ export async function handleQaSessionLink(request, { secret, testEmails, generat
     .map((entry) => entry.trim().toLowerCase())
     .filter((entry) => /^[^\s@*]+@[^\s@*]+$/.test(entry)));
 
-  if (!secret || secret.trim().length < 32 || !allowedEmails.size || !generateLink) {
+  const configured = String(secret || '').trim();
+  if (configured.length < 32 || !allowedEmails.size || !generateLink) {
     return json(503, { error: 'not_configured' });
   }
 
   const bearer = request.headers.get('Authorization')?.match(/^Bearer ([^\s,]+)$/i)?.[1];
-  if (!bearer || !equalSecret(bearer, secret)) {
+  if (!bearer || !(await equalSecret(bearer, configured))) {
     return json(401, { error: 'unauthorized' });
   }
 
@@ -89,12 +100,17 @@ export async function handleQaSessionLink(request, { secret, testEmails, generat
     return json(400, { error: 'invalid_json' });
   }
 
-  const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const parsed = parseBody(bodySchema, body);
+  if (!parsed.ok) {
+    return json(400, { error: 'invalid_body' });
+  }
+
+  const email = String(parsed.value.email).trim().toLowerCase();
   if (!allowedEmails.has(email)) {
     return json(403, { error: 'email_not_allowed' });
   }
 
-  const redirectTo = parseRedirect(body.redirectTo);
+  const redirectTo = parseRedirect(parsed.value.redirectTo);
   if (!redirectTo) {
     return json(400, { error: 'invalid_redirect' });
   }
