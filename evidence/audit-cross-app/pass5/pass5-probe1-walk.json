@@ -1,0 +1,32 @@
+{
+  "steps": [
+    {
+      "step": "walk-save",
+      "at": "2026-12-07T11:19:55.657Z",
+      "ms": 2552,
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Settings General General Nodes Capture & Audio Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you o"
+    },
+    {
+      "step": "survey-after-walk",
+      "at": "2026-12-07T11:19:58.013Z",
+      "ms": 2095,
+      "hasWalk": false,
+      "hasOlive": true,
+      "s": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P15-once-292665.pdf P-15 Pl"
+    },
+    {
+      "step": "plot-after-walk",
+      "at": "2026-12-07T11:20:03.143Z",
+      "ms": 3560,
+      "hasWalk": false,
+      "hasEmail": true,
+      "p": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents P12 Survey 292665 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "walk-restore",
+      "at": "2026-12-07T11:20:05.753Z",
+      "ms": 2039,
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Settings General General Nodes Capture & Audio Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you o"
+    }
+  ]
+}
