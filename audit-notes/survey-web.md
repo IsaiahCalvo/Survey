@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `1721ba3e7` audit-icons-watch; compare `e1f5f9afd`; snap `c3d1c1e0f`.
+Evidence: `qa-evidence` latest `2bd92a22c` audit-pens; icons `1721ba3e7`.
 
 ## Existing GitHub state
 
@@ -24,6 +24,7 @@ Evidence: `qa-evidence` latest `1721ba3e7` audit-icons-watch; compare `e1f5f9afd
 - Watch 08:05 closed. New 3-hour watch `survey-web-audit-watch-2131-2190` until **11:05 UTC**. Recheck #2131–#2190: no fix claims; do not close. `main` still `ae1e379ef`. Snapping probe: desktop Marks/Drawing + 3 px snap work; phone Snap is behind #2133. No new issue.
 - Watch 2026-12-07 08:30 UTC: `main` still `ae1e379ef`. Comments on 2133/2168/2170/2171/2180/2183/2157 are other auditors, not product fixes. Filed #2198 (no markup Status vs Bluebeam). Overlay still #2142.
 - Watch 2026-12-07 09:00 UTC: `main` still `ae1e379ef`. No fix comments on #2131–#2190 (only our #2142 note). Icon inventory: 79 icon-only; desktop still #2166. Phone bottom Survey is a globe / Spaces unlabeled — filed #2203. Phone View card Grid/Snap/Dark are labelled.
+- Watch 2026-12-07 09:30 UTC: `main` still `ae1e379ef`. No fix comments. Pens + handles OK vs Walkthru/Plot copy; no new issue.
 
 ## Pass log
 
@@ -78,7 +79,7 @@ Evidence: `qa-evidence` latest `1721ba3e7` audit-icons-watch; compare `e1f5f9afd
 - Nightly tag on guest and editor (presence). Contrast of that tag is #2179.
 - Desktop tooltips use the shared chip (Measure hover at 1440).
 - Draw / Shapes / Text / Measure / Insert groups exist on Nightly desktop.
-- Pen stroke enables Undo. Rectangle draws and shows a selection bar with author chip.
+- Pen stroke enables Undo. Rectangle draws and shows a selection bar with author chip. **Handles: 11 px dots, 20 px mouse pads, rotate 28 px; matches Walkthru/Plot copy.** Pen sine ~18.5 ms/sample.
 - Hub Documents, Projects, Templates, Archive switch.
 - View card: Fit, Pages, Paper, Lines, Grid, Dark, Hide. **Fit page / width / height work.** Dark pages works when rollout flag is on (invert, marks keep colour). **Paper** picker (Blank, notebook, Gregg, Pitman, Cornell, engineering/graph papers). **Thin PDF lines** (off / Thin / Medium / Thick + Ignore line weight). **Page grid** Fine/Normal/Wide + spacing. **Hide all marks** clears ink and shows Marks hidden / Show. All OK.
 - Layers panel: PDF opacity, Default layer, Focus on selected layer.
@@ -176,7 +177,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch #2131–#2190 until 11:05 UTC. Next unused: pens and handles vs Walkthru and Plot (smoothness, hit targets, selection).
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch #2131–#2190 until 11:05 UTC. Next unused: undo/redo across tools, after reload, and across devices.
 
 ## Live sync architecture (pass 8)
 
@@ -306,3 +307,23 @@ Evidence: `qa-evidence` `e1f5f9afd` `evidence/audit-compare/`.
 Timings: desktop editor 4313 ms; Draw 554; Measure 674; Annotations 494; phone editor 3112 ms.
 
 Evidence: `qa-evidence` `1721ba3e7` `evidence/audit-icons-watch/`.
+
+## Pens and handles (watch 09:30 UTC)
+
+Live Nightly `?testPdf=clickable-link-test.pdf`. Walkthru/Plot not in this VM; GitHub code search for `HANDLE_RADIUS` in Walkthru returned nothing indexed. Prior notes still stand: Walkthru `selection-handle-look.tsx` and Plot `handle-kit.ts` copy Survey’s 5.5 / 20 / 44.
+
+| Check | Result |
+| --- | --- |
+| Pen arm | Draw → Pen **637 ms** |
+| Sine stroke 48 samples | **891 ms** (~18.5 ms/sample); path 283×79, 180 commands |
+| Pen types | Desktop pill **Basic** + 3 pt + 100% labelled |
+| Handles after draw | 8 corner/edge + rotate; white fill, `#4a90e2` ring |
+| Visible dots | **11×11** (= `HANDLE_RADIUS` 5.5 × 2) |
+| Mouse hit pads | **20×20** (`HANDLE_HIT_PAD_FINE_PX`) |
+| Edge pills | 28×8 / 8×28 |
+| Rotate | 28×28 |
+| Phone | Same dots; Playwright mouse still 20 px pads (finger 44 is `HANDLE_HIT_PAD_COARSE_PX`, not exercised by mouse) |
+
+No new issue. Do not re-file zoom (#2110) or desktop unlabeled icons (#2166).
+
+Evidence: `qa-evidence` `2bd92a22c` `evidence/audit-pens/`.
