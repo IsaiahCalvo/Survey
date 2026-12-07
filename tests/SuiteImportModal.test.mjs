@@ -31,9 +31,9 @@ after(async () => {
 });
 
 const walk = { id: 'walk', name: 'Walked floor' };
-const transfer = { id: 'job:sent', jobId: 'sent', projectId: 'north', projectName: 'North', name: 'Sent job', transferId: 'transfer-id' };
+const transfer = { id: 'job:sent', jobId: 'sent', projectId: 'north', projectName: 'North', name: 'Sent job', transferId: 'transfer-id', hasFile: false };
 const live = { id: 'job:live', jobId: 'live', projectId: 'south', projectName: 'South', name: 'Live job', fileName: 'job.plt', hasFile: true, sheets: 1 };
-const draft = { id: 'job:draft', jobId: 'draft', projectId: 'north', name: 'Offline draft' };
+const draft = { id: 'job:draft', jobId: 'draft', projectId: 'north', name: 'Offline draft', hasFile: false };
 
 async function withModal(overrides, visit) {
   const calls = [];
@@ -67,6 +67,35 @@ async function withModal(overrides, visit) {
   }
 }
 
+test('New / Import lists create, account, cloud, then local files without scrolling on open', async () => {
+  const actions = [{ key: 'blank', label: 'New document' }, { key: 'project', label: 'New project' }];
+  await withModal({ actions }, async ({ dialog }) => {
+    assert.equal(dialog().getAttribute('aria-label'), 'New / Import');
+    const [create, account, cloud, local] = dialog().querySelectorAll('.suite-import > section');
+    assert.deepEqual([...create.querySelectorAll('button')].map((node) => node.textContent), ['New document', 'New project']);
+    assert.equal(account.querySelector('h3').textContent, 'From your Kal Voe account');
+    assert.ok(account.querySelector('form input[type=url]'));
+    assert.equal(cloud.querySelector('h3').textContent, 'From Cloud Storage');
+    assert.deepEqual([...cloud.querySelectorAll('button')].map((node) => node.textContent),
+      ['OneDrive / SharePoint', 'Connect Google Drive', 'Link PDF from OneDrive']);
+    assert.equal(local.querySelector('h3').textContent, 'From this device');
+    assert.equal(local.querySelector('input[type=file]').accept, 'application/pdf,.kvjob');
+    assert.equal(local.contains(document.activeElement), false);
+  });
+});
+
+test('Connected Storage uses the cloud controls and skips loading the account catalog', async () => {
+  let accountLoads = 0;
+  await withModal({ storageOnly: true, loadAccount: async () => { accountLoads++; } }, async ({ calls, click, dialog }) => {
+    assert.equal(dialog().getAttribute('aria-label'), 'Connected Storage');
+    assert.deepEqual([...dialog().querySelectorAll('h3')].map((node) => node.textContent), ['From Cloud Storage']);
+    assert.equal(accountLoads, 0);
+    assert.equal(dialog().querySelector('input[type=file]'), null);
+    await click('OneDrive / SharePoint');
+    assert.deepEqual(calls, ['close', 'microsoft']);
+  });
+});
+
 test('Walkthru opens the selected walk and closes after import', async () => {
   await withModal({}, async ({ calls, click, dialog }) => {
     assert.match(dialog().textContent, /Walked floor/);
@@ -80,9 +109,12 @@ test('Plot shows sent, live and export-only jobs and sends the right row for imp
     await withModal({}, async ({ calls, click, dialog }) => {
       await click('Plot');
       assert.match(dialog().textContent, /Sent job.*Live job.*Offline draft/);
-      const row = [...dialog().querySelectorAll('li')].find((item) => item.textContent.includes('Offline draft'));
-      assert.equal(row.querySelector('button'), null);
-      const url = new URL(row.querySelector('a').href);
+      const [sentRow, liveRow, offlineRow] = dialog().querySelectorAll('li');
+      assert.equal(sentRow.querySelector('a'), null);
+      assert.equal(liveRow.querySelector('a'), null);
+      assert.equal(offlineRow.querySelector('button'), null);
+      assert.equal(offlineRow.querySelector('a').textContent, 'Open in Plot to export');
+      const url = new URL(offlineRow.querySelector('a').href);
       assert.equal(url.searchParams.get('job'), 'draft');
       assert.equal(url.searchParams.get('project'), 'north');
       await click(label);

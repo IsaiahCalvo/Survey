@@ -133,6 +133,10 @@ export default function SurveyHub({
       return saved === 'library' && !isFeatureOn('suite') ? 'documents' : saved;
     } catch { return 'documents'; }
   });
+  useEffect(() => {
+    if (createdProjectId && !guest) startTransition(() => setTab('projects'));
+  }, [createdProjectId, guest]);
+
   const [share, setShare] = useState(null); // null | { kind, name, item, manage }
   // A share made in either dialog changes "Shared by me" and the Preview's
   // Team list, which are read elsewhere; ask them to read again on close.
@@ -263,6 +267,8 @@ export default function SurveyHub({
     if (onSettings) onSettings();
   };
 
+  const openConnectedStorage = onSuiteImport ? () => onSuiteImport({ storageOnly: true }) : null;
+
   const HubGuestNotice = ({ tabName }) => (
     <HubShell
       {...common}
@@ -305,7 +311,7 @@ export default function SurveyHub({
   );
 
   return (
-    <HubChromeContext.Provider value={{ user, onSettings: openSettings, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu }}>
+    <HubChromeContext.Provider value={{ user, onSettings: openSettings, onConnectedStorage: openConnectedStorage, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu }}>
       {tab === 'documents' && (
         documentsInitialLoading ? (
           <HubLoading {...common} tab="documents" />
@@ -318,6 +324,7 @@ export default function SurveyHub({
           projects={projects}
           onOpenDocument={(document) => onOpenDocument?.(document, 'documents')}
           onUpload={onUpload}
+          onCreateProject={onCreateProject}
           onSuiteImport={onSuiteImport}
           onSendDocument={onSendDocument}
           onDropFiles={onDropFiles}

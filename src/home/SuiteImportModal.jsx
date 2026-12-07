@@ -17,15 +17,16 @@ export function PlotImportActions({ row, busy, importing, onImport }) {
           {importing ? 'Importing…' : label}
         </button>
       )}
-      {row.jobId && (
+      {row.jobId && row.hasFile === false && !row.transferId && (
         <a href={plotJobUrl(releaseChannel(), row)} target="_blank" rel="noreferrer">Open in Plot to export</a>
       )}
+      {!label && row.hasFile && <small>No source PDFs available.</small>}
     </div>
   );
 }
 
 export default function SuiteImportModal({
-  project, actions, signedIn, onSignIn, loadAccount, loadDrives, onWalk, onPlot, onTransfer,
+  project, actions, storageOnly = false, signedIn, onSignIn, loadAccount, loadDrives, onWalk, onPlot, onTransfer,
   onLocal, accept, onMicrosoft, onLinkMicrosoft, onGoogle, onClose, suspended = false,
 }) {
   const id = useId();
@@ -42,12 +43,14 @@ export default function SuiteImportModal({
   useEffect(() => {
     if (!signedIn) return;
     let active = true;
-    loadAccount().then((data) => { if (active) setAccount(data); }).catch(() => {
-      if (active) setAccount({ walkError: true, plotError: true });
-    });
+    if (!storageOnly) {
+      loadAccount().then((data) => { if (active) setAccount(data); }).catch(() => {
+        if (active) setAccount({ walkError: true, plotError: true });
+      });
+    }
     loadDrives().then((data) => { if (active) setDrives(data); }).catch(() => {});
     return () => { active = false; };
-  }, [signedIn, loadAccount, loadDrives]);
+  }, [signedIn, storageOnly, loadAccount, loadDrives]);
 
   async function run(action) {
     if (running.current) return;
@@ -90,7 +93,7 @@ export default function SuiteImportModal({
   const loadError = plot ? account?.plotError : account?.walkError;
   const appUrl = plot ? plotAppUrl(releaseChannel()) : walkthruAppUrl(releaseChannel());
   return (
-    <DialogCard open={!suspended} title="New or import" message={project ? `Add to ${project.name}` : undefined} width={640} atRoot busy={busy} onClose={onClose} cardProps={{ 'data-home-new-sheet': 'true' }}
+    <DialogCard open={!suspended} title={storageOnly ? 'Connected Storage' : 'New / Import'} message={project ? `Add to ${project.name}` : undefined} width={640} atRoot busy={busy} onClose={onClose} cardProps={storageOnly ? undefined : { 'data-home-new-sheet': 'true' }}
       footer={(busy || error) && (
         <div className="suite-import-feedback">
           {busy && <p className="suite-import-progress" role="status"><Spinner size={14} color="currentColor" />Importing into Survey…</p>}
@@ -99,42 +102,12 @@ export default function SuiteImportModal({
       )}
     >
       <div className="suite-import">
-        {actions.length > 0 && <section>
-          <h3>Create in Survey</h3>
+        {!storageOnly && actions.length > 0 && <section aria-label="Create in Survey">
           <div className="suite-import-actions">{actions.map((action) => (
             <button key={action.key} className="hub-btn dialog-touch-pad" type="button" disabled={busy} onClick={() => leaveFor(action.run)}>{action.label}</button>
           ))}</div>
         </section>}
-        <section>
-          <h3>From this device</h3>
-          <input ref={input} type="file" hidden accept={accept} disabled={busy} onChange={(event) => {
-            const files = Array.from(event.target.files || []);
-            event.target.value = '';
-            pickFile(files);
-          }} />
-          <button className="suite-import-drop" type="button" data-autofocus data-dragging={dragDepth > 0} disabled={busy}
-            aria-label="Choose a file" aria-describedby={`${id}-file-formats`}
-            onClick={() => input.current?.click()}
-            onDragEnter={(event) => trackDrag(event, 'dragenter')}
-            onDragOver={(event) => {
-              trackDrag(event, 'dragover');
-              if (isFileDrag(event.dataTransfer)) event.dataTransfer.dropEffect = busy ? 'none' : 'copy';
-            }}
-            onDragLeave={(event) => trackDrag(event, 'dragleave')}
-            onDrop={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-              setDragDepth(0);
-              pickFile(event.dataTransfer.files || []);
-            }}
-          >
-            <Icon name="upload" size={19} />
-            <span><strong>Choose a file</strong><span className="suite-import-drop-hint"> or drop it here</span>
-              <small id={`${id}-file-formats`}>PDF, Visio, Excel{accept.includes('.kvjob') ? ', Kal Voe job (.kvjob)' : ''}{accept.includes('image/') ? ', or photo' : ''}</small>
-            </span>
-          </button>
-        </section>
-        <section>
+        {!storageOnly && <section>
           <h3>From your Kal Voe account</h3>
           {signedIn ? <>
             <div className="suite-import-account">
@@ -175,20 +148,49 @@ export default function SuiteImportModal({
               <button className="hub-btn dialog-touch-pad" type="submit" disabled={busy || !link.trim()}>Import link</button>
             </form>
           </> : <button className="hub-btn dialog-touch-pad" type="button" disabled={busy} onClick={() => leaveFor(onSignIn)}>Sign in to see your Kal Voe files</button>}
-        </section>
+        </section>}
         <section>
-          <h3>From cloud storage</h3>
+          <h3>From Cloud Storage</h3>
           {signedIn ? <>
             <div className="suite-import-actions">
               <button className="hub-btn dialog-touch-pad" type="button" disabled={busy} onClick={() => leaveFor(onMicrosoft)}>{drives?.microsoft?.connected ? 'OneDrive / SharePoint' : 'Connect OneDrive / SharePoint'}</button>
-              {drives?.microsoft?.connected && onLinkMicrosoft && <button className="hub-btn dialog-touch-pad" type="button" disabled={busy} onClick={() => leaveFor(onLinkMicrosoft)}>Link PDF from OneDrive</button>}
               <button className="hub-btn dialog-touch-pad" type="button" disabled={busy || !onGoogle} aria-describedby={!onGoogle ? `${id}-google-note` : undefined} onClick={() => run(onGoogle)}>
                 {!onGoogle || drives?.google?.connected ? 'Google Drive' : 'Connect Google Drive'}
               </button>
+              {drives?.microsoft?.connected && onLinkMicrosoft && <button className="hub-btn dialog-touch-pad" type="button" disabled={busy} onClick={() => leaveFor(onLinkMicrosoft)}>Link PDF from OneDrive</button>}
             </div>
             {!onGoogle && <p id={`${id}-google-note`} className="suite-import-note">Google Drive is unavailable in this build.</p>}
           </> : <p>Sign in to use OneDrive, SharePoint, or Google Drive.</p>}
         </section>
+        {!storageOnly && <section>
+          <h3>From this device</h3>
+          <input ref={input} type="file" hidden accept={accept} disabled={busy} onChange={(event) => {
+            const files = Array.from(event.target.files || []);
+            event.target.value = '';
+            pickFile(files);
+          }} />
+          <button className="suite-import-drop" type="button" data-dragging={dragDepth > 0} disabled={busy}
+            aria-label="Choose a file" aria-describedby={`${id}-file-formats`}
+            onClick={() => input.current?.click()}
+            onDragEnter={(event) => trackDrag(event, 'dragenter')}
+            onDragOver={(event) => {
+              trackDrag(event, 'dragover');
+              if (isFileDrag(event.dataTransfer)) event.dataTransfer.dropEffect = busy ? 'none' : 'copy';
+            }}
+            onDragLeave={(event) => trackDrag(event, 'dragleave')}
+            onDrop={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              setDragDepth(0);
+              pickFile(event.dataTransfer.files || []);
+            }}
+          >
+            <Icon name="upload" size={19} />
+            <span><strong>Choose a file</strong><span className="suite-import-drop-hint"> or drop it here</span>
+              <small id={`${id}-file-formats`}>PDF, Visio, Excel{accept.includes('.kvjob') ? ', Kal Voe job (.kvjob)' : ''}{accept.includes('image/') ? ', or photo' : ''}</small>
+            </span>
+          </button>
+        </section>}
       </div>
     </DialogCard>
   );

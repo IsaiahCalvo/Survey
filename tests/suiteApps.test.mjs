@@ -23,10 +23,12 @@ test('Plot export opens the project and job in the matching channel', () => {
   assert.deepEqual(Object.fromEntries(url.searchParams), { nightly: '1', project: 'project', job: 'drawing' });
 });
 
-test('the profile menu uses the release channel and a single app switcher', () => {
+test('the release-channel switcher sits below the Survey brand and keeps a phone menu entry', () => {
   const src = readFileSync(new URL('../src/home/HubShell.jsx', import.meta.url), 'utf8');
   assert.match(src, /suiteAppLinks\(releaseChannel\(\)\)\.map/);
-  assert.doesNotMatch(src, /Open Walkthru/);
-  const css = readFileSync(new URL('../src/home/suiteImport.css', import.meta.url), 'utf8');
-  assert.match(css, /\.suite-app-switcher \.hub-menu__item \{ flex: 1; min-width: 0; width: auto;/);
+  assert.match(src, /className="brand"[\s\S]*?<nav className="suite-app-switcher" aria-label="Kal Voe apps">\s*<SuiteAppLinks \/>/);
+  assert.match(src, /showArchive && <div className="suite-app-switcher-menu"/);
+  assert.match(src, /aria-current=\{name === 'Survey' \? 'page' : undefined\}/);
+  const css = readFileSync(new URL('../src/home/hub.css', import.meta.url), 'utf8');
+  assert.match(css, /\.suite-app-switcher a\[aria-current="page"\] \{\s*background: var\(--surface-3\)/);
 });

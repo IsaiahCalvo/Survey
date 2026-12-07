@@ -3857,8 +3857,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       {suiteImport && (
         <SuiteImportModal
           project={suiteImport.project}
+          storageOnly={suiteImport.storageOnly}
           actions={suiteImport.actions || (suiteImport.project && isFeatureOn('new-document') ? [{
-            key: 'blank', label: 'Blank document', run: () => setSuiteBlankProject(suiteImport.project),
+            key: 'blank', label: 'New document', run: () => setSuiteBlankProject(suiteImport.project),
           }] : [])}
           signedIn={canImportOffice}
           onSignIn={onShowAuthModal}

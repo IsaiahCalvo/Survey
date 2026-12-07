@@ -253,6 +253,7 @@ export default function DocumentsLedger({
   onOpenDocument,
   onUpload,
   onSuiteImport,
+  onCreateProject,
   onSendDocument,
   onDropFiles,
   uploadBusy = false,
@@ -336,7 +337,8 @@ export default function DocumentsLedger({
     }
   };
   const createItems = [
-    canCreateBlank && { key: 'blank', icon: 'plus', label: 'Blank document', run: () => setNewDocOpen(true) },
+    canCreateBlank && { key: 'blank', icon: 'plus', label: 'New document', run: () => setNewDocOpen(true) },
+    onCreateProject && { key: 'project', label: 'New project', run: onCreateProject },
     canCreateTemplates && { key: 'notebook', icon: 'document', label: 'Notebook paper', run: makeNotebookPaper },
     canCreateTemplates && { key: 'templates', icon: 'template', label: 'Other templates', run: () => setTemplatesOpen(true) },
   ].filter(Boolean);
@@ -1009,7 +1011,7 @@ export default function DocumentsLedger({
         {mobileSortControl}
         {(onSuiteImport || onUpload) && (
           <button className="btn primary hub-mobile-primary-action" data-home-new="phone" disabled={uploadBusy} aria-haspopup={onSuiteImport ? 'dialog' : undefined} onClick={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload()}>
-            {uploadBusy ? uploadButtonBody : (<><Icon name="plus" size={12} />New</>)}
+            {uploadBusy ? uploadButtonBody : <><Icon name="plus" size={12} />{onSuiteImport ? 'New / Import' : 'New'}</>}
           </button>
         )}
       </div>
@@ -1023,7 +1025,7 @@ export default function DocumentsLedger({
       )}
       {(onSuiteImport || onUpload) && (
         <button className="btn primary documents-desktop-upload" data-home-new={onSuiteImport ? 'desktop' : undefined} disabled={uploadBusy} aria-haspopup={onSuiteImport ? 'dialog' : undefined} onClick={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload()}>
-          {onSuiteImport && !uploadBusy ? <><Icon name="plus" size={12} />New</> : uploadButtonBody}
+          {onSuiteImport && !uploadBusy ? <><Icon name="plus" size={12} />New / Import</> : uploadButtonBody}
         </button>
       )}
       {newDocOpen && (
@@ -1403,7 +1405,7 @@ export default function DocumentsLedger({
                       line="No documents yet"
                       description={onUpload ? "Upload a PDF, or drag one here, to start marking it up." : "Nothing has been shared with you yet."}
                       actionIcon={onSuiteImport ? 'plus' : 'upload'}
-                      actionLabel={onSuiteImport ? 'New or import' : onUpload ? 'Upload PDF' : undefined}
+                      actionLabel={onSuiteImport ? 'New / Import' : onUpload ? 'Upload PDF' : undefined}
                       onAction={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload?.()}
                       {...sampleAction}
                     />
@@ -1750,7 +1752,7 @@ export default function DocumentsLedger({
                 line="No documents yet"
                 description={onUpload ? "Upload a PDF to start marking it up." : "Nothing has been shared with you yet."}
                 actionIcon={onSuiteImport ? 'plus' : 'upload'}
-                actionLabel={onSuiteImport ? 'New or import' : onUpload ? 'Upload PDF' : undefined}
+                actionLabel={onSuiteImport ? 'New / Import' : onUpload ? 'Upload PDF' : undefined}
                 onAction={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload?.()}
                 {...sampleAction}
               />
