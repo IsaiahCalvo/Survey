@@ -1,0 +1,306 @@
+{
+  "startedAt": "2026-12-07T14:01:46.291Z",
+  "hits": [
+    {
+      "app": "survey",
+      "q": "P15-once",
+      "ms": 716,
+      "hasP15": false,
+      "hasP12": false,
+      "hasIssue": false,
+      "hasTag": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 0 projects Ctrl K New project No projects match your search. No projects match your search. NIGHTLY"
+    },
+    {
+      "app": "survey",
+      "q": "P12 Survey",
+      "ms": 733,
+      "hasP15": true,
+      "hasP12": true,
+      "hasIssue": false,
+      "hasTag": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 1 project Ctrl K New project P12 Survey 292665 O 1 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive To"
+    },
+    {
+      "app": "survey",
+      "q": "ISS-1",
+      "ms": 720,
+      "hasP15": false,
+      "hasP12": false,
+      "hasIssue": false,
+      "hasTag": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 0 projects Ctrl K New project No projects match your search. No projects match your search. NIGHTLY"
+    },
+    {
+      "app": "survey",
+      "q": "p8-probe-tag",
+      "ms": 734,
+      "hasP15": false,
+      "hasP12": false,
+      "hasIssue": false,
+      "hasTag": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 0 projects Ctrl K New project No projects match your search. No projects match your search. NIGHTLY"
+    },
+    {
+      "app": "survey",
+      "q": "P8 tags",
+      "ms": 755,
+      "hasP15": false,
+      "hasP12": false,
+      "hasIssue": false,
+      "hasTag": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 0 projects Ctrl K New project No projects match your search. No projects match your search. NIGHTLY"
+    },
+    {
+      "app": "plot",
+      "q": "P15-once",
+      "ms": 0,
+      "noSearch": true
+    },
+    {
+      "app": "plot",
+      "q": "P12 Survey",
+      "ms": 0,
+      "noSearch": true
+    },
+    {
+      "app": "plot",
+      "q": "ISS-1",
+      "ms": 0,
+      "noSearch": true
+    },
+    {
+      "app": "plot",
+      "q": "p8-probe-tag",
+      "ms": 0,
+      "noSearch": true
+    },
+    {
+      "app": "plot",
+      "q": "P8 tags",
+      "ms": 0,
+      "noSearch": true
+    },
+    {
+      "app": "walk-walks",
+      "q": "P15-once",
+      "ms": 718,
+      "hasP15": false,
+      "hasP12": false,
+      "hasWalk": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 0 Projects Templates 0 Settings Walkthroughs 0 of 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready No walkthroughs match. Show all walkthroughs"
+    },
+    {
+      "app": "walk-walks",
+      "q": "P12 Survey",
+      "ms": 714,
+      "hasP15": false,
+      "hasP12": false,
+      "hasWalk": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 0 Projects Templates 0 Settings Walkthroughs 0 of 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready No walkthroughs match. Show all walkthroughs"
+    },
+    {
+      "app": "walk-walks",
+      "q": "ISS-1",
+      "ms": 715,
+      "hasP15": false,
+      "hasP12": false,
+      "hasWalk": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 0 Projects Templates 0 Settings Walkthroughs 0 of 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready No walkthroughs match. Show all walkthroughs"
+    },
+    {
+      "app": "walk-walks",
+      "q": "p8-probe-tag",
+      "ms": 713,
+      "hasP15": false,
+      "hasP12": false,
+      "hasWalk": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 0 Projects Templates 0 Settings Walkthroughs 0 of 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready No walkthroughs match. Show all walkthroughs"
+    },
+    {
+      "app": "walk-walks",
+      "q": "P8 tags",
+      "ms": 717,
+      "hasP15": false,
+      "hasP12": false,
+      "hasWalk": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 0 Projects Templates 0 Settings Walkthroughs 0 of 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready No walkthroughs match. Show all walkthroughs"
+    }
+  ],
+  "steps": [
+    {
+      "step": "survey-search",
+      "at": "2026-12-07T14:02:02.620Z",
+      "app": "survey",
+      "q": "P15-once",
+      "ms": 716,
+      "hasP15": false,
+      "hasP12": false,
+      "hasIssue": false,
+      "hasTag": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 0 projects Ctrl K New project No projects match your search. No projects match your search. NIGHTLY"
+    },
+    {
+      "step": "survey-search",
+      "at": "2026-12-07T14:02:06.021Z",
+      "app": "survey",
+      "q": "P12 Survey",
+      "ms": 733,
+      "hasP15": true,
+      "hasP12": true,
+      "hasIssue": false,
+      "hasTag": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 1 project Ctrl K New project P12 Survey 292665 O 1 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive To"
+    },
+    {
+      "step": "survey-search",
+      "at": "2026-12-07T14:02:07.421Z",
+      "app": "survey",
+      "q": "ISS-1",
+      "ms": 720,
+      "hasP15": false,
+      "hasP12": false,
+      "hasIssue": false,
+      "hasTag": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 0 projects Ctrl K New project No projects match your search. No projects match your search. NIGHTLY"
+    },
+    {
+      "step": "survey-search",
+      "at": "2026-12-07T14:02:08.925Z",
+      "app": "survey",
+      "q": "p8-probe-tag",
+      "ms": 734,
+      "hasP15": false,
+      "hasP12": false,
+      "hasIssue": false,
+      "hasTag": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 0 projects Ctrl K New project No projects match your search. No projects match your search. NIGHTLY"
+    },
+    {
+      "step": "survey-search",
+      "at": "2026-12-07T14:02:11.354Z",
+      "app": "survey",
+      "q": "P8 tags",
+      "ms": 755,
+      "hasP15": false,
+      "hasP12": false,
+      "hasIssue": false,
+      "hasTag": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 0 projects Ctrl K New project No projects match your search. No projects match your search. NIGHTLY"
+    },
+    {
+      "step": "plot-search-ui",
+      "at": "2026-12-07T14:02:17.929Z",
+      "count": 0,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents P12 Survey 292665 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "plot-search",
+      "at": "2026-12-07T14:02:20.077Z",
+      "q": "P15-once",
+      "noSearch": true
+    },
+    {
+      "step": "plot-search",
+      "at": "2026-12-07T14:02:20.080Z",
+      "q": "P12 Survey",
+      "noSearch": true
+    },
+    {
+      "step": "plot-search",
+      "at": "2026-12-07T14:02:20.086Z",
+      "q": "ISS-1",
+      "noSearch": true
+    },
+    {
+      "step": "plot-search",
+      "at": "2026-12-07T14:02:20.088Z",
+      "q": "p8-probe-tag",
+      "noSearch": true
+    },
+    {
+      "step": "plot-search",
+      "at": "2026-12-07T14:02:20.090Z",
+      "q": "P8 tags",
+      "noSearch": true
+    },
+    {
+      "step": "plot-p12",
+      "at": "2026-12-07T14:02:36.136Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "walk-home-ui",
+      "at": "2026-12-07T14:02:38.691Z",
+      "search": 1,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 9h ago"
+    },
+    {
+      "step": "walk-search",
+      "at": "2026-12-07T14:02:39.601Z",
+      "app": "walk-walks",
+      "q": "P15-once",
+      "ms": 718,
+      "hasP15": false,
+      "hasP12": false,
+      "hasWalk": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 0 Projects Templates 0 Settings Walkthroughs 0 of 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready No walkthroughs match. Show all walkthroughs"
+    },
+    {
+      "step": "walk-search",
+      "at": "2026-12-07T14:02:40.724Z",
+      "app": "walk-walks",
+      "q": "P12 Survey",
+      "ms": 714,
+      "hasP15": false,
+      "hasP12": false,
+      "hasWalk": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 0 Projects Templates 0 Settings Walkthroughs 0 of 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready No walkthroughs match. Show all walkthroughs"
+    },
+    {
+      "step": "walk-search",
+      "at": "2026-12-07T14:02:41.775Z",
+      "app": "walk-walks",
+      "q": "ISS-1",
+      "ms": 715,
+      "hasP15": false,
+      "hasP12": false,
+      "hasWalk": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 0 Projects Templates 0 Settings Walkthroughs 0 of 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready No walkthroughs match. Show all walkthroughs"
+    },
+    {
+      "step": "walk-search",
+      "at": "2026-12-07T14:02:42.655Z",
+      "app": "walk-walks",
+      "q": "p8-probe-tag",
+      "ms": 713,
+      "hasP15": false,
+      "hasP12": false,
+      "hasWalk": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 0 Projects Templates 0 Settings Walkthroughs 0 of 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready No walkthroughs match. Show all walkthroughs"
+    },
+    {
+      "step": "walk-search",
+      "at": "2026-12-07T14:02:43.908Z",
+      "app": "walk-walks",
+      "q": "P8 tags",
+      "ms": 717,
+      "hasP15": false,
+      "hasP12": false,
+      "hasWalk": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 0 Projects Templates 0 Settings Walkthroughs 0 of 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready No walkthroughs match. Show all walkthroughs"
+    },
+    {
+      "step": "walk-projects-ui",
+      "at": "2026-12-07T14:02:46.103Z",
+      "search": 1,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects Probe5 Delete Me P12 Survey 292665 E2E Sample Project"
+    },
+    {
+      "step": "walk-projects-search",
+      "at": "2026-12-07T14:02:47.408Z",
+      "ms": 882,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects Probe5 Delete Me P12 Survey 292665 E2E Sample Project"
+    }
+  ]
+}
