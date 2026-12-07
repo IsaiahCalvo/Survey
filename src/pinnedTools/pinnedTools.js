@@ -247,6 +247,7 @@ export const DEFAULT_PINNED_TOOLS_STATE = Object.freeze({
   // Survey mode keeps its own pins (owner 2026-11-09). null until Survey is
   // first opened with the dock, which starts it as a copy of the markup pins.
   surveyPins: null,
+  presetBars: Object.freeze([]),
   // Nightly 'survey-mode-tools': the Rectangle and Freehand marker pins were
   // put at the front of the survey set once (seedSurveyMarkerPins).
   surveyMarkersSeeded: false,
@@ -284,6 +285,43 @@ function sanitizePin(raw) {
   };
 }
 
+const PRESET_FORMAT = 'survey-tool-presets';
+const MAX_PRESET_PINS = 500;
+
+function sanitizePreset(raw) {
+  const name = typeof raw?.name === 'string' ? raw.name.trim().slice(0, 80) : '';
+  if (!name || !Array.isArray(raw.pins) || raw.pins.length > MAX_PRESET_PINS) {
+    throw new Error('Enter a bar name and include up to 500 tools.');
+  }
+  const pins = raw.pins.map((pin) => {
+    if (isSurveyPinKind(pin?.kind)) throw new Error('Portable bars cannot include document-specific Survey tools.');
+    const clean = sanitizePin({ kind: pin?.kind, style: pin?.style });
+    if (!clean) throw new Error('The preset bar contains an unknown tool.');
+    const { id, ...portable } = clean;
+    return portable;
+  });
+  return { name, pins };
+}
+
+export function serializePresetBar(bar) {
+  return JSON.stringify({ format: PRESET_FORMAT, version: 1, ...sanitizePreset(bar) }, null, 2);
+}
+
+export function parsePresetBar(json) {
+  if (typeof json !== 'string' || json.length > 1_000_000) throw new Error('This preset file is too large.');
+  let raw;
+  try { raw = JSON.parse(json); } catch { throw new Error('Choose a valid JSON preset file.'); }
+  if (raw?.format !== PRESET_FORMAT || raw.version !== 1) throw new Error('Survey does not support this preset file format.');
+  return sanitizePreset(raw);
+}
+
+function loadPresetBars(bars) {
+  if (!Array.isArray(bars)) return [];
+  return bars.flatMap((bar) => {
+    try { return [sanitizePreset(bar)]; } catch { return []; }
+  });
+}
+
 export function sanitizePinnedToolsState(raw) {
   if (!raw || typeof raw !== 'object') return { ...DEFAULT_PINNED_TOOLS_STATE, pins: [] };
   const seen = new Set();
@@ -300,6 +338,7 @@ export function sanitizePinnedToolsState(raw) {
     compact: typeof raw.compact === 'boolean' ? raw.compact : DEFAULT_PINNED_TOOLS_STATE.compact,
     pins,
     surveyPins,
+    presetBars: loadPresetBars(raw.presetBars),
     surveyMarkersSeeded: raw.surveyMarkersSeeded === true,
   };
 }
@@ -408,14 +447,42 @@ export function createPinnedToolsStore({ storage = safeStorage(), key = PINNED_T
       if (Boolean(visible) === state.visible) return;
       commit({ ...state, visible: Boolean(visible) });
     },
+    savePresetBar(name) {
+      const bar = sanitizePreset({ name, pins: state.pins.filter((pin) => !isSurveyPinKind(pin.kind)) });
+      if (state.presetBars.some((entry) => entry.name === bar.name)) throw new Error('A bar already uses that name.');
+      commit({ ...state, presetBars: [...state.presetBars, bar] });
+      return bar;
+    },
+    importPresetBar(json) {
+      const bar = parsePresetBar(json);
+      let name = bar.name;
+      let copy = 2;
+      while (state.presetBars.some((entry) => entry.name === name)) {
+        const suffix = ` (${copy++})`;
+        name = bar.name.slice(0, 80 - suffix.length) + suffix;
+      }
+      const imported = { ...bar, name };
+      commit({ ...state, presetBars: [...state.presetBars, imported] });
+      return imported;
+    },
+    applyPresetBar(name) {
+      const bar = state.presetBars.find((entry) => entry.name === name);
+      if (!bar || pinSet !== 'markup') return false;
+      commit({ ...state, pins: bar.pins.map((pin) => makePin(pin.kind, pin.style)) });
+      return true;
+    },
+    deletePresetBar(name) {
+      commit({ ...state, presetBars: state.presetBars.filter((bar) => bar.name !== name) });
+    },
     /** What a workspace keeps of the dock (utils/workspaces.js). */
     exportLayout() {
-      return JSON.parse(JSON.stringify(saved));
+      const { presetBars, ...layout } = saved;
+      return JSON.parse(JSON.stringify(layout));
     },
     /** Put a workspace's dock back: shown, placement, size and both pin sets. */
     importLayout(raw) {
       const next = sanitizePinnedToolsState(raw);
-      saved = next;
+      saved = { ...next, presetBars: saved.presetBars };
       try { storage?.setItem(key, JSON.stringify(saved)); } catch { /* a full or blocked store must not block the dock */ }
       notify();
     },

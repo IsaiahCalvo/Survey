@@ -29,6 +29,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import Icon from '../Icons.jsx';
+import ValueSelect from './ValueSelect.jsx';
 import { watchLightPopover } from './dismissRules.js';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
 import { withOwnHandlers } from './Tooltip.jsx';
@@ -50,6 +51,7 @@ import {
   reorderIndexAt,
   reorderShift,
   slotsThatFit,
+  serializePresetBar,
   visiblePinCount,
 } from '../pinnedTools/pinnedTools.js';
 import { armPin, endPinSession, pinEditFromViewer, sessionStatus, startingStyleFor } from '../pinnedTools/pinSession.js';
@@ -437,7 +439,11 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
   useEffect(() => {
     if (!menu) return undefined;
     return watchLightPopover({
-      contains: (target) => Boolean(menuRef.current?.contains(target) || (menu.opener && menu.opener.contains?.(target))),
+      contains: (target) => Boolean(
+        menuRef.current?.contains(target)
+        || menu.opener?.contains?.(target)
+        || target.closest?.('.pinned-dock-presets__menu'),
+      ),
       close: () => setMenu(null),
     });
   }, [menu]);
@@ -1434,6 +1440,8 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
           renderPin={renderPin}
           compact={state.compact}
           pinSet={state.pinSet}
+          presetStore={store}
+          presetBars={state.presetBars}
           editing={editing}
           currentKind={currentKind}
           onPinCurrent={pinCurrent}
@@ -1484,9 +1492,79 @@ function menuPosition(rect, placement, width = 240) {
     : { ...base, right: Math.max(8, vw - rect.left + gap) };
 }
 
+function PresetBarControls({ store, bars }) {
+  const [name, setName] = useState('');
+  const [selected, setSelected] = useState('');
+  const [status, setStatus] = useState('');
+  const input = useRef(null);
+  const bar = bars.find((entry) => entry.name === selected);
+  const run = async (action) => {
+    try {
+      setStatus(await action());
+    } catch (error) {
+      setStatus(error.message || 'Could not read the preset file.');
+    }
+  };
+
+  return (
+    <div className="pinned-dock-presets" role="group" aria-label="Preset bars">
+      <input aria-label="New preset bar name" placeholder="New bar name" maxLength={80} value={name}
+        onChange={(event) => setName(event.target.value)} />
+      <button type="button" disabled={!name.trim()} onClick={() => run(() => {
+        const saved = store.savePresetBar(name);
+        setSelected(saved.name);
+        setName('');
+        return `Saved ${saved.name}.`;
+      })}>Save current tools</button>
+      <ValueSelect
+        label="Saved preset bars"
+        value={selected}
+        onChange={setSelected}
+        options={[
+          { value: '', label: 'Choose a bar' },
+          ...bars.map(({ name }) => ({ value: name, label: name })),
+        ]}
+        menuClassName="pinned-dock-presets__menu"
+      />
+      <button type="button" disabled={!bar} onClick={() => run(() => {
+        store.applyPresetBar(bar.name);
+        return `Loaded ${bar.name}.`;
+      })}>Replace current tools</button>
+      <button type="button" disabled={!bar} onClick={() => run(() => {
+        const url = URL.createObjectURL(new Blob([serializePresetBar(bar)], { type: 'application/json' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${bar.name.replace(/[^\p{L}\p{N} ._-]/gu, '_')}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return `Exported ${bar.name}.`;
+      })}>Export JSON</button>
+      <button type="button" onClick={() => input.current?.click()}>Import JSON</button>
+      <input ref={input} type="file" accept=".json,application/json" hidden onChange={(event) => {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (file) run(async () => {
+          if (file.size > 1_000_000) throw new Error('This preset file is too large.');
+          const imported = store.importPresetBar(await file.text());
+          setSelected(imported.name);
+          return `Imported ${imported.name}.`;
+        });
+      }} />
+      <button type="button" disabled={!bar} onClick={() => run(() => {
+        store.deletePresetBar(bar.name);
+        setSelected('');
+        return `Deleted ${bar.name}.`;
+      })}>Delete saved bar</button>
+      {status && <p className="pinned-dock-menu__note" role="status">{status}</p>}
+    </div>
+  );
+}
+
 function PinnedToolsMenu({
   menuRef, menu, placement, phone, pins, hiddenPins, renderPin, compact, pinSet, editing, currentKind, onPinCurrent, onAdd,
-  onUnpin, onDuplicate, onPlacement, onToggleCompact, onToggleEditing, onHide, api, insertImage = false, surveyChoices = null, onAddSurvey,
+  onUnpin, onDuplicate, onPlacement, onToggleCompact, onToggleEditing, onHide, api, insertImage = false, surveyChoices = null, onAddSurvey, presetStore, presetBars,
 }) {
   // The picker's search words; a fresh picker starts empty.
   const [query, setQuery] = useState('');
@@ -1502,7 +1580,9 @@ function PinnedToolsMenu({
   }, [menu.kind, phone]);
   // The "+N" grid: five pins a row, each the dock's own pin button.
   const moreColumns = Math.min(5, Math.max(1, hiddenPins.length));
-  const width = menu.kind === 'add' ? 264 : menu.kind === 'more' ? moreColumns * 34 + 10 : 200;
+  const [showPresetBars, setShowPresetBars] = useState(false);
+  useEffect(() => { setShowPresetBars(false); }, [menu.kind]);
+  const width = showPresetBars && menu.kind === 'settings' ? 265 : menu.kind === 'add' ? 264 : menu.kind === 'more' ? moreColumns * 34 + 10 : 200;
   const style = { ...menuPosition(menu.rect, placement, width), width };
   // A menu above a bottom dock slides up into place (motion.css), not down.
   const side = placement === 'bottom' ? 'top' : undefined;
@@ -1562,6 +1642,12 @@ function PinnedToolsMenu({
         <button type="button" role="menuitem" onClick={onToggleEditing} disabled={!pins.length && !editing}>
           <Icon name="edit" size={14} color="currentColor" /><span>{editing ? 'Done editing pins' : 'Edit pins'}</span>
         </button>
+        {pinSet === 'markup' && (
+          <button type="button" role="menuitem" aria-expanded={showPresetBars} onClick={() => setShowPresetBars(!showPresetBars)}>
+            Preset bars
+          </button>
+        )}
+        {showPresetBars && pinSet === 'markup' && <PresetBarControls store={presetStore} bars={presetBars} />}
         <button type="button" role="menuitem" onClick={onHide}>
           <Icon name="close" size={14} color="currentColor" /><span>Hide pinned tools</span>
         </button>

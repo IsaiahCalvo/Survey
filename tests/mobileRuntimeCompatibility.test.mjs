@@ -220,8 +220,8 @@ test('mobile shells lock page zoom without disabling app-controlled PDF pinch', 
   assert.match(INDEX_HTML_SOURCE, /addEventListener\('gestureend', preventPageZoom, \{ passive: false \}\)/);
   assert.match(PDFJS_VIEWER_SOURCE, /source: 'pinch'/);
   // (2026-10-13, Drawboard audit C1) two FINGERS pinch; palm-sized contacts
-  // are left out of the count (touches = withoutPalmTouches(event.touches)).
-  assert.match(PDFJS_VIEWER_SOURCE, /const touches = withoutPalmTouches\(event\.touches\);/);
+  // are left out of the count (touches = acceptedTouches(event.touches)).
+  assert.match(PDFJS_VIEWER_SOURCE, /const touches = acceptedTouches\(event\.touches\);/);
   assert.match(PDFJS_VIEWER_SOURCE, /if \(touches\.length >= 2\) \{/);
 });
 
@@ -599,7 +599,7 @@ test('one-finger creation strokes stay touch-compatible on the SVG surface', () 
   // page (touchAction none while a creation tool is armed), and 120Hz styli
   // must not lose samples (coalesced pointer capture into page space).
   assert.match(SVG_ANNOTATION_LAYER_SOURCE, /touchAction: \(isCreationTool \|\| \(activeTool === 'select' && selectionMode === 'lasso'\)\) \? 'none' : undefined/);
-  assert.match(SVG_ANNOTATION_LAYER_SOURCE, /getCoalescedEvents/);
+  assert.match(SVG_ANNOTATION_LAYER_SOURCE, /pointerSamples\(nativeEvent\)/);
   assert.match(SVG_ANNOTATION_LAYER_SOURCE, /appendCoalescedPagePoints\(e\.nativeEvent\)/);
 });
 

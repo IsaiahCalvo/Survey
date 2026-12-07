@@ -60,15 +60,16 @@ window/capture pointer gate in `utils/pencilMode.js` that keeps finger
 pointer events from every tool layer, plus the touch routing in
 `PdfjsViewerContainer.jsx` (`resolveTouchStartRoute`, `fingerActsAsPan`).
 
-**P3 Pencil only: a finger resting while the pen writes is ignored.** It does
-not pan, pinch or mark, and the stroke is kept. A finger that was panning
-when the pen lands stops where it is (no glide) and is set aside until it
-lifts. A pen landing next to a resting finger still draws.
+**P3 Palm rejection applies in both drawing modes.** Touch contacts that
+start while a pen is down, within 350 ms after the last pen lifts, or with a
+contact diameter over 30 CSS px do not draw, pan or pinch. A rejected contact
+stays ignored until it lifts. A finger that was panning when a pen lands
+stops where it is, and a pen beside a resting finger can still draw.
 
 **P4 The first pen switches to Pencil only.** Every device starts in
 "Pencil or Touch", so pen-less tablets, touch laptops and phones keep finger
-drawing. The first `pointerType: 'pen'` press on the device reveals the
-control (localStorage `surveyPenSeen`). The first pen press that lands on
+drawing. The first `pointerType: 'pen'` press on the device is recorded
+in `surveyPenSeen`. The first pen press that lands on
 the page (even after earlier pen presses on the toolbar; `surveyPenAutoSwitched`
 records that it happened) switches to "Pencil only" (Drawboard behaviour: from then on a finger
 navigates, the pen draws). That press still draws its own mark. The switch
@@ -81,9 +82,9 @@ sticks. Storage blocked = defaults, the in-memory switch still works.
 beside the page controls. Survey's equivalent spot is the utility end of each
 rail: the foot of the desktop right rail (below zoom / page / fit) and the
 foot of the phone tool rail (above More). One icon button (a pointing finger
-= Pencil or Touch, a pencil = Pencil only) opening the same two-row menu
-"Annotate with Pencil or Touch" / "Annotate with Pencil only", a check on the
-chosen row. `components/PencilModeControl.jsx`.
+= Pencil or Touch, a pencil = Pencil only) opens Drawing preferences on both rails. Pick "Annotate with Pencil or
+Touch" or "Stylus / Apple Pencil only". Hold to shape is on by default and
+can be turned off in the same menu. `components/PencilModeControl.jsx`.
 
 **P6 Pencil or Touch (the starting mode until a pen is used, P4).** One
 finger runs the tool, exactly like a pen.

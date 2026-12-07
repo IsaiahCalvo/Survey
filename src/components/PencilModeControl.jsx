@@ -5,8 +5,7 @@
  * as one icon button in its bottom utility bar, beside the page controls, and
  * shows it only once a pen has been used. Survey's equivalent spot is the
  * utility end of each rail: the desktop right rail's footer (zoom / page / fit)
- * and the phone rail's footer (More / sync / history). Same button, same
- * two-row menu, on both. It renders nothing until a pen was seen.
+ * and the phone rail's footer (More / sync / history).
  */
 import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
@@ -16,6 +15,7 @@ import { useMenuFocus } from '../hooks/useMenuFocus.js';
 import {
   DRAW_MODE_OPTIONS, getPencilModeState, setDrawMode, subscribePencilMode,
 } from '../utils/pencilMode.js';
+import { isHoldToShapeEnabled, setHoldToShapeEnabled } from '../utils/holdToShape.js';
 import './pencilModeControl.css';
 
 export function usePencilMode() {
@@ -28,7 +28,8 @@ export function usePencilMode() {
  *   desktop, right of the left rail on the phone).
  */
 export default function PencilModeControl({ surface = 'desktop', className, style, glyph = 16, buttonProps, onOpen }) {
-  const { penSeen, drawMode } = usePencilMode();
+  const { drawMode } = usePencilMode();
+  const [holdToShape, setHoldToShape] = useState(isHoldToShapeEnabled);
   const [open, setOpen] = useState(false);
   const [place, setPlace] = useState(null);
   const buttonRef = useRef(null);
@@ -55,7 +56,6 @@ export default function PencilModeControl({ surface = 'desktop', className, styl
       : { right: Math.round(window.innerWidth - rect.left + 6), bottom: Math.round(bottom) });
   }, [open, surface]);
 
-  if (!penSeen) return null;
   const current = DRAW_MODE_OPTIONS.find((option) => option.mode === drawMode) || DRAW_MODE_OPTIONS[0];
 
   const choose = (mode) => {
@@ -72,12 +72,15 @@ export default function PencilModeControl({ surface = 'desktop', className, styl
         style={style}
         data-pencil-mode-toggle="true"
         data-draw-mode={drawMode}
-        aria-label={`Touch drawing: ${current.short}`}
+        aria-label={`Drawing preferences: ${current.short}`}
         aria-haspopup="menu"
         aria-expanded={open}
         {...buttonProps}
         onClick={() => {
-          if (!open) onOpen?.();
+          if (!open) {
+            setHoldToShape(isHoldToShapeEnabled());
+            onOpen?.();
+          }
           setOpen(!open);
         }}
       >
@@ -87,7 +90,7 @@ export default function PencilModeControl({ surface = 'desktop', className, styl
         <div
           ref={menuRef}
           role="menu"
-          aria-label="Touch drawing"
+          aria-label="Drawing preferences"
           className={`pencil-mode-menu is-${surface}`}
           data-pencil-mode-menu="true"
           style={place}
@@ -112,6 +115,21 @@ export default function PencilModeControl({ surface = 'desktop', className, styl
               </button>
             );
           })}
+          <button
+            type="button"
+            role="menuitemcheckbox"
+            aria-checked={holdToShape}
+            onClick={() => {
+              setHoldToShapeEnabled(!holdToShape);
+              setHoldToShape(!holdToShape);
+              setOpen(false);
+            }}
+          >
+            <span className="pencil-mode-menu__check" aria-hidden="true">
+              {holdToShape && <Icon name="check" size={14} color="currentColor" />}
+            </span>
+            <span className="pencil-mode-menu__label">Hold to shape</span>
+          </button>
         </div>,
         document.body,
       )}

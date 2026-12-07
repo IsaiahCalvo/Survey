@@ -721,11 +721,11 @@ test('Pan tool: a press the selection grab claimed drags only the mark, and any 
   // grab claims later (any engine's event order) ends on the spot, no glide.
   const touchStart = source.slice(source.indexOf('const onTouchStart = (event) => {'));
   // (2026-10-13, Drawboard audit C1) finger counts leave palm-sized contacts
-  // out: `touches` is withoutPalmTouches(event.touches).
+  // out: `touches` is acceptedTouches(event.touches).
   assert.ok(touchStart.indexOf('touches.length === 1 && isSelectionGrabPress(event)') > 0);
   assert.ok(touchStart.indexOf('touches.length === 1 && isSelectionGrabPress(event)') < touchStart.indexOf("mobileTouchRef.current = { mode: 'pan' };"));
   assert.match(source, /if \(touchState\?\.mode === 'pan' && isSelectionGrabPress\(event\)\) \{\s*panVelocityRef\.current\.reset\(\);\s*endTouchPan\(0, 0\);/);
   // Pinch is untouched: two fingers still reach startPinch.
-  assert.match(touchStart, /const touches = withoutPalmTouches\(event\.touches\);/);
+  assert.match(touchStart, /const touches = acceptedTouches\(event\.touches\);/);
   assert.match(touchStart, /if \(touches\.length >= 2\) \{\s*event\.stopPropagation\(\);\s*startPinch\(touches\);/);
 });

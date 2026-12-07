@@ -8,6 +8,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
+import { PALM_GRACE_MS } from '../src/utils/stylusPalmRejection.js';
+import { PALM_CONTACT_MIN_PX } from '../src/utils/touchContact.js';
 
 const dom = new JSDOM(`<!doctype html><body>
   <div id="rail"><button id="rail-button">Zoom in</button></div>
@@ -15,7 +17,7 @@ const dom = new JSDOM(`<!doctype html><body>
     <div data-pdfjs-content="true" id="content">
       <div class="survey-pdfjs-page-div" id="v_pageDiv_0" data-page-number="1">
         <canvas id="page-canvas"></canvas>
-        <svg id="layer"><g data-annotation-index="3"><rect id="anno" width="10" height="10"></rect></g></svg>
+        <svg id="layer" data-svg-annotation-layer="1" data-pan-interactive="true"><g data-annotation-index="3"><rect id="anno" width="10" height="10"></rect></g></svg>
         <div data-mini-toolbar><button id="mini">Delete</button></div>
         <section class="annotationLayer"><section data-annotation-id="w1" class="textWidgetAnnotation"><input id="field" /></section></section>
       </div>
@@ -46,10 +48,11 @@ const $ = (id) => document.getElementById(id);
 const finger = { touchType: 'direct' };
 const stylus = { touchType: 'stylus' };
 
-function pointer(type, el, { pointerType = 'touch', pointerId = 7, button = 0 } = {}) {
+function pointer(type, el, { pointerType = 'touch', pointerId = 7, button = 0, width = 1 } = {}) {
   const event = new window.MouseEvent(type, { bubbles: true, cancelable: true, button, clientX: 5, clientY: 5 });
   Object.defineProperty(event, 'pointerType', { value: pointerType });
   Object.defineProperty(event, 'pointerId', { value: pointerId });
+  Object.defineProperty(event, 'width', { value: width });
   el.dispatchEvent(event);
   return event;
 }
@@ -63,11 +66,11 @@ function toolSpy() {
   return { seen, stop: () => types.forEach((type) => $('layer').removeEventListener(type, onTool)) };
 }
 
-test('P0: the setting is offered only after a pen was used; Pencil-only never sticks without it', () => {
+test('P0: a manual mode choice persists before a pen is used', () => {
   storage.clear();
   assert.deepEqual(loadPencilModeState(fakeStorage), { drawMode: 'touch', penSeen: false, autoSwitchDone: false });
   storage.set(DRAW_MODE_STORAGE_KEY, 'pen');
-  assert.equal(loadPencilModeState(fakeStorage).drawMode, 'touch', 'no pen seen: mode stays touch');
+  assert.equal(loadPencilModeState(fakeStorage).drawMode, 'pen');
   storage.set(PEN_SEEN_STORAGE_KEY, 'true');
   assert.deepEqual(loadPencilModeState(fakeStorage), { drawMode: 'pen', penSeen: true, autoSwitchDone: false });
   storage.set(DRAW_MODE_STORAGE_KEY, 'garbage');
@@ -227,6 +230,32 @@ test('P1: in Pencil-or-Touch mode the gate does nothing', () => {
   spy.stop();
 });
 
+test('fingertips reach ink or pan according to mode while palms stay blocked until lift', () => {
+  for (const drawMode of ['touch', 'pen']) {
+    __resetPencilModeForTests({ drawMode, penSeen: true });
+    const spy = toolSpy();
+    const panned = [];
+    const unsubscribe = subscribeGatedPointers((event, kind) => {
+      if (kind === 'finger') panned.push(event.type);
+    });
+    try {
+      const events = ['pointerdown', 'pointermove', 'pointerup'];
+      for (const width of [31, 44, 50]) {
+        for (const type of events) pointer(type, $('anno'), { width });
+      }
+      pointer('pointerdown', $('anno'), { width: PALM_CONTACT_MIN_PX });
+      pointer('pointermove', $('anno'), { width: 44 });
+      pointer('pointerup', $('anno'), { width: 44 });
+      const fingerEvents = [...events, ...events, ...events];
+      assert.deepEqual(spy.seen, drawMode === 'touch' ? fingerEvents.map((type) => type + ':touch') : []);
+      assert.deepEqual(panned, drawMode === 'pen' ? fingerEvents : []);
+    } finally {
+      unsubscribe();
+      spy.stop();
+    }
+  }
+});
+
 test('P3 in Pencil-or-Touch mode: while the pen writes, a finger never reaches the tools', () => {
   __resetPencilModeForTests({ drawMode: 'touch', penSeen: true });
   const spy = toolSpy();
@@ -236,16 +265,38 @@ test('P3 in Pencil-or-Touch mode: while the pen writes, a finger never reaches t
   pointer('pointerup', $('anno'), { pointerId: 22 });
   pointer('pointerup', $('anno'), { pointerType: 'pen', pointerId: 21 });
   assert.deepEqual(spy.seen, ['pointerdown:pen', 'pointerup:pen']);
-  // Pen lifted: the finger runs the tool again.
+  // A finger immediately after pen lift stays out of the tools.
   pointer('pointerdown', $('anno'), { pointerId: 23 });
   pointer('pointerup', $('anno'), { pointerId: 23 });
-  assert.deepEqual(spy.seen.slice(2), ['pointerdown:touch', 'pointerup:touch']);
+  assert.deepEqual(spy.seen.slice(2), []);
   spy.stop();
+});
+
+test('a finger rejected during pen grace stays blocked until it lifts', (t) => {
+  let time = 0;
+  t.mock.method(performance, 'now', () => time);
+  __resetPencilModeForTests({ drawMode: 'touch', penSeen: true });
+  const spy = toolSpy();
+  t.after(() => spy.stop());
+
+  for (const type of ['pointerdown', 'pointerup']) {
+    pointer(type, $('anno'), { pointerType: 'pen', pointerId: 21 });
+  }
+  time = PALM_GRACE_MS - 1;
+  pointer('pointerdown', $('anno'), { width: 44 });
+  time = PALM_GRACE_MS;
+  pointer('pointermove', $('anno'), { width: 44 });
+  pointer('pointerup', $('anno'), { width: 44 });
+  assert.deepEqual(spy.seen, ['pointerdown:pen', 'pointerup:pen']);
+
+  pointer('pointerdown', $('anno'), { width: 44 });
+  pointer('pointerup', $('anno'), { width: 44 });
+  assert.deepEqual(spy.seen.slice(2), ['pointerdown:touch', 'pointerup:touch']);
 });
 
 test('the viewer wires the rules in (source contract)', async () => {
   const viewerSrc = await readFile(new URL('../src/components/PdfjsViewerContainer.jsx', import.meta.url), 'utf8');
-  assert.match(viewerSrc, /if \(isPencilOnly\(\) \|\| isPenDown\(\) \|\| hasStylusTouch\(event\.touches\)\) \{/,
+  assert.match(viewerSrc, /if \(isPencilOnly\(\) \|\| isPenDown\(\) \|\| hasStylusTouch\(touches\)\) \{/,
     'a pen on the glass routes touchstart in Pencil-or-Touch mode too (no pinch/pan from a resting finger)');
   const src = await readFile(new URL('../src/components/PdfjsViewerContainer.jsx', import.meta.url), 'utf8');
   assert.match(src, /resolveViewerPressRoute\(\{/, 'desktop onPointerDown routes through the shared rule');

@@ -49,7 +49,7 @@ export function createProductionPaperInk({
   ...metadata
 } = {}) {
   // Pen types (Nightly): points carrying a width factor f draw variable ink.
-  const variable = tool !== 'highlighter' && Array.isArray(points) && points.some((p) => Number.isFinite(p?.f));
+  const variable = Array.isArray(points) && points.some((p) => Number.isFinite(p?.f));
   const compacted = variable ? compactWithFactors(points) : null;
   const centerline = variable ? compacted.centerline : compactPoints(points, 0.01);
   if (!id || centerline.length === 0) return null;

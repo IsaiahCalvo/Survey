@@ -207,10 +207,12 @@ test('a mobile tap on a widget is not preventDefaulted into a pan', () => {
   // palm-sized contact is deliberately swallowed everywhere, widgets included
   // (a resting hand must not toggle a checkbox). Fingers are what this pins.
   const touchStartAt = containerSource.indexOf('const onTouchStart = (event) => {');
-  const palmBail = containerSource.indexOf('const touches = withoutPalmTouches(event.touches);', touchStartAt);
-  assert.ok(palmBail > touchStartAt
-    && /^\s*if \(isPalmOnlyChange\(event\)\) \{\s*event\.preventDefault\(\);\s*return;\s*\}\s*$/.test(containerSource.slice(touchStartAt + 'const onTouchStart = (event) => {'.length, palmBail)),
-    'only the palm bail may run before the widget check');
+  const palmBail = containerSource.indexOf('const touches = acceptedTouches(event.touches);', touchStartAt);
+  const beforeWidgetCheck = containerSource.slice(touchStartAt, palmBail);
+  assert.ok(palmBail > touchStartAt);
+  assert.match(beforeWidgetCheck, /if \(isPalmOnlyChange\(event\)\) \{\s*event\.preventDefault\(\);\s*return;\s*\}/);
+  assert.equal(beforeWidgetCheck.match(/event\.preventDefault\(\)/g)?.length, 1,
+    'only the palm bail may prevent a touch before the widget check');
   const touchStartHead = containerSource.slice(
     palmBail,
     containerSource.indexOf('event.preventDefault();', palmBail),
