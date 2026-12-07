@@ -280,7 +280,7 @@ Still no Talk/STT commit. Cost per session from prompt sizes in the product file
 
 At **1,000 walks**: Groq clips $1.44; OpenAI clips $40 (under $150); live 10 min **$1,000 over $150**; Walkthru summary $0.73; Walkthru STT+summary **$68.23 over $50**. 3 users at the 3h/day cap = $72.90 of gpt-transcribe. Survey OpenAI cap defaults to $200/user, above the $150 pocket.
 
-See `ai-harness/results/cost-scale.md`.
+Filed [#2195](https://github.com/IsaiahCalvo/Survey/issues/2195) (live Talk vs $150) and Walkthru [#843](https://github.com/IsaiahCalvo/Walkthu/issues/843) (cloud STT vs $50). See `ai-harness/results/cost-scale.md`.
 
 ## What is next
 
