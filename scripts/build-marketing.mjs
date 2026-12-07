@@ -43,7 +43,7 @@ const NAV = [
   ['https://kalvoe.com/', 'Kal Voe Suite'],
   ['/features', 'Features'],
   ['/pricing', 'Pricing'],
-  ...(TOOL_LINKS.length ? [['/tools', 'Free PDF tools']] : []),
+  ...(TOOL_LINKS.length ? [['/tools', 'Free Tools']] : []),
   ['/faq', 'FAQ'],
 ];
 
@@ -315,14 +315,20 @@ export function page({ path, title, desc, body, schema = [], crumb, crumbs, scri
   const survey = suiteTools ? ORIGIN : '';
   const org = suiteTools ? { ...ORG, '@id': origin + '/#org', logo: origin + logo } : ORG;
   const links = suiteTools
-    ? [[SUITE_ORIGIN + '/survey', 'Survey'], [SUITE_ORIGIN + '/walkthru', 'Walkthru'], [SUITE_ORIGIN + '/plot', 'Plot'], ['/tools', 'Free PDF tools']]
+    ? [['/pricing', 'Pricing'], ['/tools', 'Free Tools'], ['/docs', 'Docs']]
     : NAV;
   const graph = [org, ...schema];
   const trail = crumbs || (crumb ? [[crumb, path]] : null);
   if (trail) graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Home', home], ...trail].map(([name, p], i) => (
     { '@type': 'ListItem', position: i + 1, name, item: origin + p }
   )) });
-  const nav = links.map(([h, l]) => `<a href="${h}"${h === path || path.startsWith(h + '/') ? ' aria-current="page"' : ''}>${l}</a>`).join('');
+  const navLink = ([h, l]) => `<a href="${h}"${h === path || path.startsWith(h + '/') ? ' aria-current="page"' : ''}>${l}</a>`;
+  const nav = links.map(navLink).join('');
+  const mobileLinks = links.filter((entry) => ['/pricing', '/tools'].includes(entry[0])).map(navLink).join('');
+  const products = ['Survey', 'Walkthru', 'Plot'].map((name) => navLink(['/' + name.toLowerCase(), name])).join('');
+  const mobileNav = links.filter((entry) => !['/pricing', '/tools'].includes(entry[0])).map(navLink).join('');
+  const signIn = survey + APP;
+  const cta = suiteTools ? ['/buy', 'Buy'] : [SIGNUP, 'Start free'];
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -354,15 +360,16 @@ export function page({ path, title, desc, body, schema = [], crumb, crumbs, scri
 <a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="wrap nav">
   <a class="brand" href="${suiteTools ? SUITE_ORIGIN : ''}${home}"><img src="${logo}" alt="" width="28" height="28" />${brand}</a>
-  <nav class="links" aria-label="Main">${nav}</nav>
+  <nav class="links" aria-label="Main">${suiteTools ? `<details class="products"><summary>Products</summary><div class="products-links">${products}</div></details>` : ''}${nav}</nav>
+  <nav class="quick-links" aria-label="Quick links">${mobileLinks}</nav>
   <div class="right">
     <button class="theme" type="button" aria-label="Dark theme" aria-pressed="false">${ICON_THEME}</button>
-    <a class="login" href="${APP}">Log in</a>
-    <a class="btn primary" href="${SIGNUP}">Start free</a>
+    <a class="login" href="${signIn}">Sign in</a>
+    <a class="btn primary" href="${cta[0]}">${cta[1]}</a>
     <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
   </div>
 </div>
-<nav class="mnav" id="mnav" aria-label="Mobile" hidden>${nav}<a href="${APP}">Log in</a></nav>
+<nav class="mnav" id="mnav" aria-label="Mobile" hidden>${suiteTools ? products : ''}${mobileNav}<a href="${signIn}">Sign in</a><a class="mobile-cta" href="${cta[0]}">${cta[1]}</a></nav>
 </header>
 <main id="main">
 ${body}
@@ -370,14 +377,15 @@ ${body}
 <footer class="foot"><div class="wrap">
   <div class="fgrid">
     <div><a class="brand" href="${suiteTools ? SUITE_ORIGIN : ''}${home}"><img src="${logo}" alt="" width="28" height="28" />${brand}</a><p>${suiteTools ? 'Walkthru, Plot, and Survey for building systems teams.' : 'PDF markup for construction drawings. Every tool free. Site surveys you can export as data.'}</p></div>
-    <div><h2 class="fh">Product</h2><a href="${survey}/features">Features</a><a href="${survey}/devices">Devices</a><a href="${survey}/pricing">Pricing</a><a href="${survey}/faq">FAQ</a><a href="${survey}/use-with-ai">Use with AI</a><a href="${survey}/whats-new">What's new</a></div>
+${suiteTools ? `    <div><h2 class="fh">Products</h2>${products}</div>
+    <div><h2 class="fh">Resources</h2><a href="/pricing">Pricing</a><a href="/docs">Docs</a><a href="/compare">Compare</a></div>` : `    <div><h2 class="fh">Product</h2><a href="${survey}/features">Features</a><a href="${survey}/devices">Devices</a><a href="${survey}/pricing">Pricing</a><a href="${survey}/faq">FAQ</a><a href="${survey}/use-with-ai">Use with AI</a><a href="${survey}/whats-new">What's new</a></div>
     <div><h2 class="fh">Use cases</h2>${USES.map((u) => `<a href="${survey}/use-cases/${u.slug}">${u.name}</a>`).join('')}</div>
-    <div><h2 class="fh">Compare</h2>${COMPARE.map((c) => `<a href="${survey}/compare/${c.slug}">Survey vs ${c.them.split(' ')[0]}</a>`).join('')}</div>${TOOL_LINKS.length ? `
+    <div><h2 class="fh">Compare</h2>${COMPARE.map((c) => `<a href="${survey}/compare/${c.slug}">Survey vs ${c.them.split(' ')[0]}</a>`).join('')}</div>`}${TOOL_LINKS.length ? `
     <div><h2 class="fh">Free PDF tools</h2>${TOOL_LINKS.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div>` : ''}
-    <div><h2 class="fh">Get started</h2><a href="${APP}">Log in</a><a href="${SIGNUP}">Start free</a><a href="${MAIL}">Contact</a><a href="${survey}/status">Status</a></div>
+    <div><h2 class="fh">Get started</h2><a href="${signIn}">Sign in</a><a href="${cta[0]}">${cta[1]}</a><a href="${MAIL}">Contact</a><a href="${survey}/status">Status</a></div>
     <div><h2 class="fh">Legal</h2><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="${survey}/delete-account">Delete account</a><a href="https://kalvoe.com/">Kal Voe</a></div>
   </div>
-  <p class="copy">© <span class="yr">2026</span> Kal Voe LLC. Survey is made by Kal Voe LLC, New Jersey, United States.</p>
+  <p class="copy">© <span class="yr">2026</span> Kal Voe LLC, New Jersey, United States.</p>
 </div></footer>
 <script src="/welcome/site.js" defer></script>${scripts}
 </body>
@@ -525,8 +533,8 @@ const home = page({
   schema: [SOFTWARE, { '@type': 'WebSite', '@id': ORIGIN + '/#site', name: 'Survey', url: ORIGIN + '/welcome', publisher: { '@id': ORIGIN + '/#org' } }],
   body: `<section class="hero hero-c"><div class="wrap">
   <div class="hero-copy">
-    <h1>Mark up the plans. Survey the site. Export the data.</h1>
-    <p class="lede">PDF markup and site surveys for construction drawings, on every screen your crew uses. Every markup tool is free, and surveys done on the plan come back as a spreadsheet the office can use the same day.</p>
+    <h1>PDF markup and field surveys for construction</h1>
+    <p class="lede">Mark up drawings for free on web, desktop or mobile. Run surveys on the plan and export the answers to a spreadsheet.</p>
     <div class="cta"><a class="btn primary lg" href="${SIGNUP}">Start free</a><a class="btn ghost lg" href="#how">See how it works</a></div>
     <p class="fine">No card. Nothing to install. Computer, tablet and phone.</p>
   </div>
@@ -593,7 +601,7 @@ const features = page({
   desc: 'Site surveys on the plan that export as a spreadsheet, spaces and regions, templates, count markers, pen, partial eraser, polygon, callouts, measuring and OCR. All markup tools free.',
   schema: [SOFTWARE],
   body: `<section class="page-head"><div class="wrap">
-  <h1>Everything you do on a drawing set, in one app</h1>
+  <h1>Markup, measurements and counts on PDF plans</h1>
   <p class="lede">Three things no other PDF app does, then every markup tool you would expect, free.</p>
   <nav class="jump" aria-label="On this page">${[...ONLY.map((f) => [f.id, f.kicker || f.name]), ['tools', 'Markup tools'], ['count', 'Count markers'], ['compare', 'Survey vs Drawboard'], ['free-pdf-tools', 'Free PDF tools']].map(([id, n]) => `<a href="#${id}">${n}</a>`).join('')}</nav>
 </div></section>
@@ -629,7 +637,7 @@ const devices = page({
   title: 'Survey on computer, tablet and phone | Survey',
   desc: 'Survey runs in the browser on a computer, tablet or phone. Your projects and markups sync to every device.',
   body: `<section class="page-head"><div class="wrap">
-  <h1>One project on every screen</h1>
+  <h1>Survey on web, desktop and mobile</h1>
   <p class="lede">Survey runs in your browser, so there is nothing to install. Sign in on any device and your drawings and markups are there.</p>
 </div></section>
 <section class="sec"><div class="wrap dev-rows">
@@ -678,7 +686,7 @@ const pricing = page({
   desc: `Mark up a PDF with no sign-up, or start a free account with every markup tool. Survey Pro is ${PRO_M}/mo or ${PRO_Y}/yr with a ${TRIAL}. The Kal Voe Suite has all 3 apps for ${SUITE_M}/mo (${SUITE_Y}/yr), flat. Enterprise is ${ENT_M}/user/mo.`,
   schema: [SOFTWARE, faqSchema(PRICE_FAQ)],
   body: `<section class="page-head"><div class="wrap">
-  <h1>Start free. Pick one app or the full suite.</h1>
+  <h1>Survey pricing</h1>
   <p class="lede">Mark up a PDF with no sign-up, or make a free account and get every markup tool with no time limit. When you need more, Survey Pro is ${PRO_M} a month or ${PRO_Y} a year, and the Kal Voe Suite has Walkthru, Plot and Survey for ${SUITE_M} a month, flat. Both start with a ${TRIAL}.</p>
 </div></section>
 <section class="sec tight"><div class="wrap">${billing()}${plans()}${enterpriseLine()}</div></section>

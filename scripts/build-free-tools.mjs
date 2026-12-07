@@ -209,8 +209,8 @@ const hub = page({
   desc: `${TOOLS.length} free PDF tools that run in your browser: merge, split, compress, OCR, compare, sign, lock and convert Word or images to PDF. No sign-up, no upload.`,
   schema: [{ '@type': 'ItemList', name: 'Free PDF tools', itemListElement: TOOLS.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SUITE_ORIGIN}/tools/${t.id}` })) }, faqSchema(HUB_FAQ)],
   body: `<section class="page-head hub-head"><div class="wrap">
-  <h1>Every PDF tool you need, free</h1>
-  <p class="lede">${TOOLS.length} tools that run in your browser. No sign-up, and your files never leave your device.</p>
+  <h1>Free PDF tools</h1>
+  <p class="lede">${TOOLS.length} tools to merge, split, compress and convert PDFs. Your files stay on your device.</p>
 </div></section>
 <section class="hub-sec"><div class="wrap">
   <div class="hub-find" data-hub hidden>

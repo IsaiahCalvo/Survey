@@ -1,4 +1,6 @@
 /* Docs use the same type, colors and state styles as the marketing pages. */
+html, body { overscroll-behavior: none; }
+
 .docs-grid {
   display: grid;
   grid-template-columns: 244px minmax(0, 1fr);
@@ -61,7 +63,7 @@
 .docs-crumb { font-size: 15px; color: var(--text-3); margin: 0 0 14px; }
 .docs-section { border-bottom: 1px solid var(--line); padding: 30px 0; }
 .docs-section:last-child { border-bottom: 0; }
-.docs-section h2 { font-size: clamp(25px, 3vw, 34px); scroll-margin-top: 92px; }
+.docs-section h2 { font-size: clamp(25px, 3vw, 34px); }
 .docs-section h3 { margin-top: 24px; }
 .docs-section p, .docs-section li { color: var(--text-2); }
 .docs-section li + li { margin-top: 6px; }

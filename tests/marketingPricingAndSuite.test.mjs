@@ -42,7 +42,7 @@ test('No old prices remain on the marketing sites', () => {
 
 test('Kal Voe Suite page covers Walkthru -> Plot -> Survey workflow, 4 tiers, 58 free PDF tools, SEO & OAuth disclosure (#1677, #1681, #1683, #1684)', () => {
   const html = read('public/kal-voe/index.html');
-  assert.match(html, /Walk the site\. Draw the plan\.(?:\s|<br \/>)+Verify the build\./);
+  assert.match(html, /<h1>Site walks, shop drawings and field verification<\/h1>/);
   assert.match(html, /Walkthru/);
   assert.match(html, /Plot/);
   assert.match(html, /Survey/);
@@ -69,4 +69,19 @@ test('Welcome page cross-links the Kal Voe Suite and keeps static SEO tags (#167
   assert.match(html, /Walkthru.*Plot.*Survey/);
   assert.match(html, /<link rel="canonical" href="https:\/\/survey\.kalvoe\.com\/welcome"/);
   assert.match(html, /property="og:title"/);
+});
+
+test('Survey and Free Tools pages pin the header and expose Pricing beside Free Tools', () => {
+  for (const route of ['welcome', 'features', 'pricing', 'tools', 'tools/merge-pdf']) {
+    const html = read(`${route.startsWith('tools') ? '' : 'public/'}${route}/index.html`);
+    const header = html.match(/<header class="top">[\s\S]*?<\/header>/)?.[0];
+    assert.match(html, /html,body\{overscroll-behavior:none\}/, route);
+    assert.match(html, /\.top\{position:sticky;top:0;z-index:100/, route);
+    assert.equal((header.match(/href="\/pricing"[^>]*>Pricing<\/a><a href="\/tools"[^>]*>Free Tools<\/a>/g) || []).length, 2, route);
+    if (route.startsWith('tools')) {
+      assert.match(header, /<details class="products"><summary>Products<\/summary>/, route);
+      assert.match(header, /href="https:\/\/survey\.kalvoe\.com\/\?signin=1">Sign in/, route);
+      assert.match(header, /href="\/buy">Buy/, route);
+    }
+  }
 });

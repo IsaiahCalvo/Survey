@@ -361,15 +361,21 @@ test('Plot pages list cable runs, risers and a bill of materials as available, a
 });
 
 
-test('Docs and Compare are linked from the main nav, mobile menu, footer, app pages and pricing', () => {
+test('Suite navigation keeps Pricing and Free Tools together with one product menu', () => {
   for (const route of PAGES) {
     const html = read(pageFile(route));
-    for (const section of [/<nav class="nav"[\s\S]*?<\/nav>/, /<div class="mnav">[^\n]*/, /<footer[\s\S]*?<\/footer>/]) {
-      const markup = html.match(section)?.[0];
-      assert.match(markup, /href="\/docs"/, route);
-      assert.match(markup, /href="\/compare"/, route);
-    }
+    const header = html.match(/<header class="top">[\s\S]*?<\/header>/)?.[0];
+    const products = header.match(/<div class="menu-pop"[^>]*>(.*?)<\/div>/)?.[1];
+    assert.equal((header.match(/aria-controls="products-menu"/g) || []).length, 1, route);
+    assert.deepEqual([...products.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), ['/walkthru', '/plot', '/survey'], route);
+    assert.equal((header.match(/href="\/pricing"[^>]*>Pricing<\/a><a href="\/tools"[^>]*>Free Tools<\/a>/g) || []).length, 2, route);
+    assert.doesNotMatch(header, /launcher|Open an app|href="\/compare"/, route);
+    assert.match(header, /href="\/docs"/, route);
+    assert.match(html.match(/<footer[\s\S]*?<\/footer>/)?.[0], /href="\/compare"/, route);
   }
+  assert.match(read('static/suite.css'), /html,body\{overscroll-behavior:none\}/);
+  assert.match(read('static/docs.css'), /html, body\s*\{\s*overscroll-behavior: none/);
+  assert.match(read('static/suite.css'), /\.top\{position:sticky;top:0;z-index:100/);
   for (const app of Object.keys(APPS)) {
     assert.match(read(pageFile(`/${app}`)), new RegExp(`href="/docs/${app}"`));
   }
