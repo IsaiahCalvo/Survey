@@ -243,7 +243,17 @@ Probe 3 (same user, two apps open, edit in one): Survey documents show in Walkth
 
 Probe 4 (Walkthru walk sent to Survey): kvjob GET is 200 after local CA (440 B, empty pages/items/media). Send to Survey cannot load projects (suite-transfer still 503). Survey From Walkthru: 1 node CAM-1 / Cameras, 0 photos; Add walk → no markers added, First floor (no drawing). Filed https://github.com/IsaiahCalvo/Survey/issues/2186.
 
-Next unused probes: (5) `.kvjob` Walkthru → Plot → Survey with diffs; (6) switcher nightly vs stable hosts.
+Probe 5 (`.kvjob` Walkthru → Plot → Survey, 07:13 UTC, no new product commits):
+
+- Seed walk still had no `floor_assets`. Walkthru Home Upload cannot create a walk on this local stack: after demo service-role JWT, PostgREST has no `walkthru.create_walkthrough_upload_scaffold` in the schema cache. Local stack only: attached a PNG plan and a JPEG on CAM-1 via storage + SQL (not product code). Do not reopen #830.
+- Walkthru GET `/api/walkthroughs/<id>/kvjob` 200, 2173 B: 1 page P01 (PNG saved as one-page PDF 400×300), 1 item **CAM-1** suiteId `…0204`, Category Cameras, position 0.42 / 0.38, 1 photo `media/<id>.jpg`.
+- Plot `job import-kvjob` with `--block Cameras=Verkada CB52-E`: keeps CAM-1 suiteId and mediaId. Adds sheet B02 First floor, plus C01 / G01 / O01 typicals. Re-export is 8 pages, 698727 B, `sourceApp: plot`. Position becomes 0.413 / 0.385 on 1224×792. PNG note is dropped.
+- Survey From a job file into E2E Sample Project, Template **E2E Doors**, Module Installation: preview **From Plot · 8 drawings · 1 device**, Cameras **Not in this Module**. Add job still enabled. Result: **No markers added. 1 device not in this Module.** **Not brought in yet: 1 media file.** Eight PDFs land (A01–A03, B01, B02, C01, G01, O01).
+- Related: #2186 (From Walkthru, no drawing), #2109 (media counted not attached). Do not refile #1596.
+
+Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/pass3-kvjob-rt3.json`, `pass3-from-walkthru.kvjob`, `pass3-from-plot-rt3.kvjob`, `pass3-kvjob-walk-seeded.png`, `pass3-kvjob-survey-preview-rt3.png`, `pass3-kvjob-survey-result-rt3.png`.
+
+Next unused probe: (6) switcher nightly vs stable hosts.
 
 ## Next (uncovered)
 
