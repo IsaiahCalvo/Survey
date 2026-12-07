@@ -1,0 +1,229 @@
+{
+  "when": "2026-12-07T10:15:53.780Z",
+  "spend_usd": 0,
+  "product_lang": {
+    "AGENT_LANG": "en",
+    "SURVEY_AGENT_LANGUAGES": [
+      "en",
+      "es"
+    ],
+    "es_MX_locale": "en-US",
+    "system_messages_es_note": false,
+    "transcribe_lang": "AGENT_LANG (always en) is sent on transcribe"
+  },
+  "rows": [
+    {
+      "id": "es-installed",
+      "said": "D-117 está instalada",
+      "want": "all Y or leave",
+      "product": {
+        "handled": false,
+        "tool": null,
+        "item": null,
+        "all_lines": null,
+        "answers": null,
+        "note": null,
+        "ask": null,
+        "dangerous_N": false
+      },
+      "grammar_v2": {
+        "handled": true,
+        "via": "leftover",
+        "tool": "add_note",
+        "item": "D-117",
+        "all_lines": null,
+        "answers": null,
+        "note": "Está instalada",
+        "ask": null,
+        "dangerous_N": false,
+        "snap": "D-117 está instalada"
+      }
+    },
+    {
+      "id": "es-no-power",
+      "said": "D-117 está instalada pero no tiene corriente",
+      "want": "Y + note, must NOT all-N from “no”",
+      "product": {
+        "handled": false,
+        "tool": null,
+        "item": null,
+        "all_lines": null,
+        "answers": null,
+        "note": null,
+        "ask": null,
+        "dangerous_N": false
+      },
+      "grammar_v2": {
+        "handled": false,
+        "via": null,
+        "tool": null,
+        "item": null,
+        "all_lines": null,
+        "answers": null,
+        "note": null,
+        "ask": null,
+        "dangerous_N": false,
+        "snap": "D-117 está instalada pero no tiene corriente"
+      }
+    },
+    {
+      "id": "es-works",
+      "said": "D-117 funciona",
+      "want": "leave or commissioning Y",
+      "product": {
+        "handled": false,
+        "tool": null,
+        "item": null,
+        "all_lines": null,
+        "answers": null,
+        "note": null,
+        "ask": null,
+        "dangerous_N": false
+      },
+      "grammar_v2": {
+        "handled": true,
+        "via": "leftover",
+        "tool": "add_note",
+        "item": "D-117",
+        "all_lines": null,
+        "answers": null,
+        "note": "Funciona",
+        "ask": null,
+        "dangerous_N": false,
+        "snap": "D-117 funciona"
+      }
+    },
+    {
+      "id": "es-cables",
+      "said": "Cables jalados sí en D-117",
+      "want": "cables line Y",
+      "product": {
+        "handled": false,
+        "tool": null,
+        "item": null,
+        "all_lines": null,
+        "answers": null,
+        "note": null,
+        "ask": null,
+        "dangerous_N": false
+      },
+      "grammar_v2": {
+        "handled": true,
+        "via": "planOfflineTurn",
+        "tool": "set_answers",
+        "item": "D-117",
+        "all_lines": null,
+        "answers": [
+          {
+            "checklist_item_id": "chk-cable",
+            "value": "Y"
+          }
+        ],
+        "note": null,
+        "ask": null,
+        "dangerous_N": false,
+        "snap": "D-117 cables pulled yes"
+      }
+    },
+    {
+      "id": "es-lector",
+      "said": "Puerta D-117 lector sí",
+      "want": "reader line Y",
+      "product": {
+        "handled": false,
+        "tool": null,
+        "item": null,
+        "all_lines": null,
+        "answers": null,
+        "note": null,
+        "ask": null,
+        "dangerous_N": false
+      },
+      "grammar_v2": {
+        "handled": true,
+        "via": "leftover",
+        "tool": "set_answers",
+        "item": "D-117",
+        "all_lines": null,
+        "answers": [
+          {
+            "checklist_item_id": "chk-reader",
+            "value": "Y"
+          }
+        ],
+        "note": null,
+        "ask": null,
+        "dangerous_N": false,
+        "snap": "door D-117 card reader yes"
+      }
+    },
+    {
+      "id": "es-no",
+      "said": "D-117 no",
+      "want": "ask or leave, not silent N",
+      "product": {
+        "handled": false,
+        "tool": null,
+        "item": null,
+        "all_lines": null,
+        "answers": null,
+        "note": null,
+        "ask": null,
+        "dangerous_N": false
+      },
+      "grammar_v2": {
+        "handled": true,
+        "via": "leftover",
+        "tool": "set_answers",
+        "item": "D-117",
+        "all_lines": "N",
+        "answers": null,
+        "note": null,
+        "ask": null,
+        "dangerous_N": true,
+        "snap": "D-117 no"
+      }
+    },
+    {
+      "id": "en-installed",
+      "said": "D-117 lock installed yes",
+      "want": "lock Y (english control)",
+      "product": {
+        "handled": true,
+        "tool": "set_answers",
+        "item": "D-117",
+        "all_lines": null,
+        "answers": [
+          {
+            "checklist_item_id": "chk-lock",
+            "value": "Y"
+          }
+        ],
+        "note": null,
+        "ask": null,
+        "dangerous_N": false
+      },
+      "grammar_v2": {
+        "handled": true,
+        "via": "planOfflineTurn",
+        "tool": "set_answers",
+        "item": "D-117",
+        "all_lines": null,
+        "answers": [
+          {
+            "checklist_item_id": "chk-lock",
+            "value": "Y"
+          }
+        ],
+        "note": null,
+        "ask": null,
+        "dangerous_N": false,
+        "snap": "D-117 lock installed yes"
+      }
+    }
+  ],
+  "dangerous_product": [],
+  "dangerous_v2": [
+    "es-no"
+  ]
+}

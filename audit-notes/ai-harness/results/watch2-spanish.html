@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Probe 19 — Spanish vs English-only Talk</title>
+<style>
+body{font:16px/1.45 -apple-system,Segoe UI,sans-serif;background:#131315;color:#e8e7e2;margin:0;padding:32px}
+h1{color:#fff;font-size:22px} table{border-collapse:collapse;max-width:1100px} td,th{border:1px solid #333;padding:8px 10px;text-align:left}
+th{background:#1e1e22} .bad{color:#f0a0a0} .ok{color:#9fdfb0} .muted{color:#9a9a97}
+</style></head><body>
+<h1>Talk STT is pinned to English</h1>
+<p class="muted">Spend $0. No Groq/OpenAI call. Product grammar vs scratch grammar-v2. Owner 2026-10-26: replies stay English.</p>
+<table>
+<tr><th>Gate</th><th>What happens</th></tr>
+<tr><td>AGENT_LANG</td><td>hardcoded <code>en</code></td></tr>
+<tr><td>Device es-MX</td><td>forced to <code>en-US</code></td></tr>
+<tr><td>transcribe POST</td><td>always <code>lang: en</code> → Whisper <code>language=en</code></td></tr>
+<tr><td>Server still has</td><td><code>SURVEY_AGENT_LANGUAGES = en, es</code>, Spanish Whisper prompt, Look “Reply in Spanish”</td></tr>
+</table>
+<table>
+<tr><th>Said</th><th>Product grammar</th><th>Scratch grammar-v2</th></tr>
+<tr><td>D-117 está instalada</td><td class="ok">leave (fail-safe)</td><td>add_note</td></tr>
+<tr><td>D-117 está instalada pero no tiene corriente</td><td class="ok">leave</td><td>leave</td></tr>
+<tr><td>D-117 funciona</td><td class="ok">leave</td><td>add_note</td></tr>
+<tr><td>Cables jalados sí en D-117</td><td class="ok">leave</td><td>set_answers cables Y</td></tr>
+<tr><td>Puerta D-117 lector sí</td><td class="ok">leave</td><td>set_answers reader Y</td></tr>
+<tr><td>D-117 no</td><td class="ok">leave (does not all-N)</td><td class="bad">all_lines N</td></tr>
+<tr><td>D-117 lock installed yes</td><td class="ok">lock Y</td><td class="ok">lock Y</td></tr>
+</table>
+<p>Product does not silently write N on Spanish. Cloud Talk still hears those clips as English because <code>lang=en</code> is set.</p>
+</body></html>
