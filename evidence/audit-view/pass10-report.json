@@ -1,0 +1,33 @@
+{
+  "findings": [
+    {
+      "title": "No Dark pages control on Nightly",
+      "kind": "UX",
+      "severity": "medium",
+      "steps": [
+        "Open a drawing",
+        "Open View"
+      ],
+      "wrong": "No Dark pages toggle.",
+      "expected": "Drawboard / Bluebeam invert the sheet for night work.",
+      "evidence": [
+        "/tmp/audit-evidence/pass10-view/editor.png"
+      ]
+    }
+  ],
+  "checked": [
+    "Start page box: {\"w\":590,\"h\":763,\"filter\":\"none\",\"invert\":\"none\",\"darkAttr\":null,\"className\":\"survey-hub-mobile-scroll-page survey-viewer-open\",\"bg\":\"rgb(255, 255, 255)\",\"parentFilter\":\"none\"}",
+    "Dark pages control: 0",
+    "Fit control: 1",
+    "Fit modes: Fit page, Fit width, Fit height",
+    "Fit width size: {\"before\":{\"w\":590,\"h\":763,\"filter\":\"none\",\"invert\":\"none\",\"darkAttr\":null,\"className\":\"survey-hub-mobile-scroll-page survey-viewer-open\",\"bg\":\"rgb(255, 255, 255)\",\"parentFilter\":\"none\"},\"after\":{\"w\":1304,\"h\":1688,\"filter\":\"none\",\"invert\":\"none\",\"darkAttr\":null,\"className\":\"survey-hub-mobile-scroll-page survey-viewer-open\",\"bg\":\"rgb(255, 255, 255)\",\"parentFilter\":\"none\"}}",
+    "Fit height size: {\"before\":{\"w\":1304,\"h\":1688,\"filter\":\"none\",\"invert\":\"none\",\"darkAttr\":null,\"className\":\"survey-hub-mobile-scroll-page survey-viewer-open\",\"bg\":\"rgb(255, 255, 255)\",\"parentFilter\":\"none\"},\"after\":{\"w\":590,\"h\":763,\"filter\":\"none\",\"invert\":\"none\",\"darkAttr\":null,\"className\":\"survey-hub-mobile-scroll-page survey-viewer-open\",\"bg\":\"rgb(255, 255, 255)\",\"parentFilter\":\"none\"}}",
+    "Phone Dark pages: 0"
+  ],
+  "timings": [
+    {
+      "name": "pdf-open",
+      "ms": 3796
+    }
+  ]
+}
