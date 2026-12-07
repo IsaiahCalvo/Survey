@@ -1,0 +1,76 @@
+{
+  "startedAt": "2026-12-07T08:54:32.164Z",
+  "steps": [
+    {
+      "step": "signed-in",
+      "at": "2026-12-07T08:54:40.720Z",
+      "ms": 8556
+    },
+    {
+      "step": "before",
+      "at": "2026-12-07T08:54:43.987Z",
+      "survey": "Home Survey Nightly Documents All files 14 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 14 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels E2E Sample Drawing.pdf 16 marks E2E Sa",
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents P12 Survey 292665 0 documents Probe5 Delete Me 0 documents",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 4h ago"
+    },
+    {
+      "step": "survey-avatar-input",
+      "at": "2026-12-07T08:54:48.864Z",
+      "count": 2
+    },
+    {
+      "step": "survey-saved",
+      "at": "2026-12-07T08:55:13.282Z",
+      "ms": 23226,
+      "snippet": "Home Survey Nightly Documents All files 14 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OP Olive Probe14 Synced · Pro Documents 14 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels E2E Sample Drawing.pdf 16 marks E2E "
+    },
+    {
+      "step": "after-survey-name",
+      "at": "2026-12-07T08:55:24.516Z",
+      "ms": 7296,
+      "surveyHas": true,
+      "plotHas": false,
+      "walkHas": false,
+      "surveyOwner": false,
+      "surveyOP": true,
+      "plotEmail": true,
+      "walkE": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last e",
+      "survey": "Home Survey Nightly Documents All files 14 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OP Olive Probe14 Synced · Pro Documents 14 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels E2E Sample Drawing.pdf 16 marks E2E ",
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents P12 Survey 292665 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "walk-settings-after-survey",
+      "at": "2026-12-07T08:55:25.655Z",
+      "walkAfterSurvey": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Settings General General Nodes Capture & Audio Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you o",
+      "hasProbe14": false
+    },
+    {
+      "step": "survey-restore",
+      "at": "2026-12-07T08:55:34.440Z",
+      "lastNow": "Probe14",
+      "ms": 3827
+    },
+    {
+      "step": "walk-saved",
+      "at": "2026-12-07T08:55:34.756Z",
+      "ms": 233,
+      "originalWalkName": "",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Settings General General Nodes Capture & Audio Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you o"
+    },
+    {
+      "step": "after-walk-name",
+      "at": "2026-12-07T08:55:41.425Z",
+      "surveyHasWalk": false,
+      "plotHasWalk": false,
+      "surveyOliveOwner": true,
+      "survey": "Home Survey Nightly Documents All files 14 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 14 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels E2E Sample Drawing.pdf 16 marks E2E Sa",
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents P12 Survey 292665 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "walk-restore",
+      "at": "2026-12-07T08:55:42.978Z",
+      "restoredTo": ""
+    }
+  ],
+  "finishedAt": "2026-12-07T08:55:49.220Z"
+}
