@@ -1,0 +1,67 @@
+{
+  "utc": "2026-12-07T12:43:00.965Z",
+  "findings": [],
+  "checked": [
+    "copied 50mb fixture: 52426867 bytes",
+    "time 120p dom: 164ms",
+    "time 120p first canvas: 3757ms",
+    "time 120p draw ready: 3938ms",
+    "120p pager: {\"domPages\":120,\"maxDom\":120,\"pager\":null}",
+    "120p mem open: {\"usedMB\":150,\"totalMB\":168,\"limitMB\":4192}",
+    "time 120p jump ~60: 60021ms",
+    "time 120p jump last: 135ms",
+    "120p mem after jumps: {\"usedMB\":145,\"totalMB\":149,\"limitMB\":4192}",
+    "time 50mb dom: 85ms",
+    "time 50mb first canvas: 3206ms",
+    "time 50mb draw ready: 3260ms",
+    "50mb resources: []",
+    "50mb mem: {\"usedMB\":295,\"totalMB\":304,\"limitMB\":4192}",
+    "mark page box: {\"x\":425,\"y\":121,\"w\":590,\"h\":763}",
+    "marks after 1 gestures: 43",
+    "marks after 100 gestures: 340",
+    "marks after 500 gestures: 1540",
+    "marks after 1000 gestures: 3040",
+    "time 1000-rect gestures: 358114ms",
+    "final mark count: 3040",
+    "mem after 1000: {\"usedMB\":3889,\"totalMB\":3935,\"limitMB\":4192}",
+    "tab after 1000: open"
+  ],
+  "timings": [
+    {
+      "name": "120p dom",
+      "ms": 164
+    },
+    {
+      "name": "120p first canvas",
+      "ms": 3757
+    },
+    {
+      "name": "120p draw ready",
+      "ms": 3938
+    },
+    {
+      "name": "120p jump ~60",
+      "ms": 60021
+    },
+    {
+      "name": "120p jump last",
+      "ms": 135
+    },
+    {
+      "name": "50mb dom",
+      "ms": 85
+    },
+    {
+      "name": "50mb first canvas",
+      "ms": 3206
+    },
+    {
+      "name": "50mb draw ready",
+      "ms": 3260
+    },
+    {
+      "name": "1000-rect gestures",
+      "ms": 358114
+    }
+  ]
+}
