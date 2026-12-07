@@ -1,0 +1,1 @@
+Pass 6 probe 17 2026-12-07 16:01 UTC. Walkthru-only offline. New Walkthrough Failed to fetch 2524 ms. Reconnect 4003 ms toast stays, no retry. Survey/Plot never saw a walk. Same as #2208. Seed not opened. Olive restored.

@@ -1,0 +1,1 @@
+Pass 6 probe 18 2026-12-07 16:20 UTC. Glossary: Projects=folder all three. Files vs Documents vs Survey documents. Plot job = Document vs Plot drawings. Issues only in Survey; Nodes only in Walkthru. Comment #2212. No second ticket.

@@ -1,0 +1,1 @@
+Pass 6 probe 15 2026-12-07 15:23 UTC. Olive then Vera in Survey 2290 ms. Live Plot still e2e-owner + P12 + P14LiveWrite. Live Walkthru still E2E Sample Walk. Reload Plot is Vera (seed, no P12). Reload Walkthru tester gate. Olive restored. P15 original. Mixed-account leak beyond #2180.
