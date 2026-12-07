@@ -1,0 +1,1 @@
+Pass 4 watch ended 2026-12-07 ~11:17 UTC. Running HEADs Survey `ae1e379ef` / Plot `85c5d4a` / Walkthu `ea1562f`. Origin Plot `59c57b9` (KAL-908 layout) and Walkthu `e2712a0` (KAL-906 phone) not pulled. No audit fix claims. Probes 7–30 ran. Wrap-up on Survey #2194.
