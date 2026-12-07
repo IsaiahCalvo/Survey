@@ -1,0 +1,451 @@
+{
+  "recordedAtUtc": "2026-12-07T05:45:20.695Z",
+  "mode": "climb",
+  "targets": [
+    2000,
+    3000,
+    4000,
+    5000
+  ],
+  "crashed": false,
+  "lastOk": 5000,
+  "samples": [
+    {
+      "n": 0,
+      "svgMarks": 8,
+      "svgElements": 60,
+      "svgPaths": 21,
+      "allElements": 800,
+      "canvases": [
+        {
+          "w": 589,
+          "h": 763,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 0,
+          "h": 0,
+          "display": "none",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "renderer": null
+        }
+      ],
+      "overlayObjects": 9,
+      "ydocAnnotationCount": null,
+      "ydocs": [],
+      "mem": {
+        "usedMB": 11.2,
+        "totalMB": 15.2,
+        "limitMB": 3760
+      },
+      "historyStacks": {
+        "undo": 0,
+        "redo": 0,
+        "lastSnapshotBytes": null,
+        "lastPageObjects": null
+      },
+      "pathDBytes": 35831,
+      "scripts": [
+        "index-BmRASeOv.js"
+      ],
+      "dom": {
+        "documents": 7,
+        "nodes": 1141,
+        "jsEventListeners": 1603
+      },
+      "heapUsage": {
+        "usedSize": 23018140,
+        "totalSize": 25026560,
+        "embedderHeapUsedSize": 4611960,
+        "backingStorageSize": 8446678
+      },
+      "heapUsageMB": {
+        "used": 23.02,
+        "total": 25.03
+      },
+      "metrics": {
+        "JSHeapUsedSizeMB": 23.02,
+        "Nodes": 1065,
+        "JSEventListeners": 1431,
+        "LayoutCount": 0,
+        "RecalcStyleCount": 0
+      },
+      "svgListeners": {
+        "total": 1,
+        "types": {
+          "pointerdown": 1
+        }
+      },
+      "sampleHeapError": "cdpSession.send: Protocol error (HeapProfiler.getSamplingProfile): V8 sampling heap profiler was not started."
+    },
+    {
+      "n": 2000,
+      "svgMarks": 2008,
+      "svgElements": 10060,
+      "svgPaths": 4021,
+      "allElements": 10800,
+      "canvases": [
+        {
+          "w": 589,
+          "h": 763,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 0,
+          "h": 0,
+          "display": "none",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "renderer": null
+        }
+      ],
+      "overlayObjects": 2009,
+      "ydocAnnotationCount": null,
+      "ydocs": [],
+      "mem": {
+        "usedMB": 11.2,
+        "totalMB": 15.2,
+        "limitMB": 3760
+      },
+      "historyStacks": {
+        "undo": 50,
+        "redo": 0,
+        "lastSnapshotBytes": 907,
+        "lastPageObjects": 0
+      },
+      "pathDBytes": 6415767,
+      "scripts": [
+        "index-BmRASeOv.js"
+      ],
+      "dom": {
+        "documents": 6,
+        "nodes": 11086,
+        "jsEventListeners": 1939
+      },
+      "heapUsage": {
+        "usedSize": 683985164,
+        "totalSize": 741625856,
+        "embedderHeapUsedSize": 14590736,
+        "backingStorageSize": 8510619
+      },
+      "heapUsageMB": {
+        "used": 683.99,
+        "total": 741.63
+      },
+      "metrics": {
+        "JSHeapUsedSizeMB": 683.99,
+        "Nodes": 11065,
+        "JSEventListeners": 1433,
+        "LayoutCount": 8000,
+        "RecalcStyleCount": 16046
+      },
+      "svgListeners": {
+        "total": 1,
+        "types": {
+          "pointerdown": 1
+        }
+      },
+      "sampleHeapError": "cdpSession.send: Protocol error (HeapProfiler.getSamplingProfile): V8 sampling heap profiler was not started."
+    },
+    {
+      "n": 3000,
+      "svgMarks": 3008,
+      "svgElements": 15060,
+      "svgPaths": 6021,
+      "allElements": 15800,
+      "canvases": [
+        {
+          "w": 589,
+          "h": 763,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 0,
+          "h": 0,
+          "display": "none",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "renderer": null
+        }
+      ],
+      "overlayObjects": 3009,
+      "ydocAnnotationCount": null,
+      "ydocs": [],
+      "mem": {
+        "usedMB": 2060,
+        "totalMB": 2330,
+        "limitMB": 3760
+      },
+      "historyStacks": {
+        "undo": 50,
+        "redo": 0,
+        "lastSnapshotBytes": 907,
+        "lastPageObjects": 0
+      },
+      "pathDBytes": 9607543,
+      "scripts": [
+        "index-BmRASeOv.js"
+      ],
+      "dom": {
+        "documents": 6,
+        "nodes": 16079,
+        "jsEventListeners": 1781
+      },
+      "heapUsage": {
+        "usedSize": 1008677904,
+        "totalSize": 1112821760,
+        "embedderHeapUsedSize": 19396832,
+        "backingStorageSize": 8546615
+      },
+      "heapUsageMB": {
+        "used": 1008.68,
+        "total": 1112.82
+      },
+      "metrics": {
+        "JSHeapUsedSizeMB": 1008.68,
+        "Nodes": 16065,
+        "JSEventListeners": 1433,
+        "LayoutCount": 12000,
+        "RecalcStyleCount": 23683
+      },
+      "svgListeners": {
+        "total": 1,
+        "types": {
+          "pointerdown": 1
+        }
+      },
+      "sampleHeapError": "cdpSession.send: Protocol error (HeapProfiler.getSamplingProfile): V8 sampling heap profiler was not started."
+    },
+    {
+      "n": 4000,
+      "svgMarks": 4008,
+      "svgElements": 20060,
+      "svgPaths": 8021,
+      "allElements": 20800,
+      "canvases": [
+        {
+          "w": 589,
+          "h": 763,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 0,
+          "h": 0,
+          "display": "none",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "renderer": null
+        }
+      ],
+      "overlayObjects": 4009,
+      "ydocAnnotationCount": null,
+      "ydocs": [],
+      "mem": {
+        "usedMB": 1620,
+        "totalMB": 2190,
+        "limitMB": 3760
+      },
+      "historyStacks": {
+        "undo": 50,
+        "redo": 0,
+        "lastSnapshotBytes": 907,
+        "lastPageObjects": 0
+      },
+      "pathDBytes": 12795565,
+      "scripts": [
+        "index-BmRASeOv.js"
+      ],
+      "dom": {
+        "documents": 6,
+        "nodes": 21088,
+        "jsEventListeners": 2003
+      },
+      "heapUsage": {
+        "usedSize": 1333157868,
+        "totalSize": 1471172608,
+        "embedderHeapUsedSize": 23986928,
+        "backingStorageSize": 8582612
+      },
+      "heapUsageMB": {
+        "used": 1333.16,
+        "total": 1471.17
+      },
+      "metrics": {
+        "JSHeapUsedSizeMB": 1333.16,
+        "Nodes": 21065,
+        "JSEventListeners": 1433,
+        "LayoutCount": 16000,
+        "RecalcStyleCount": 32030
+      },
+      "svgListeners": {
+        "total": 1,
+        "types": {
+          "pointerdown": 1
+        }
+      },
+      "sampleHeapError": "cdpSession.send: Protocol error (HeapProfiler.getSamplingProfile): V8 sampling heap profiler was not started."
+    },
+    {
+      "n": 5000,
+      "svgMarks": 5008,
+      "svgElements": 25060,
+      "svgPaths": 10021,
+      "allElements": 25800,
+      "canvases": [
+        {
+          "w": 589,
+          "h": 763,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 0,
+          "h": 0,
+          "display": "none",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "renderer": null
+        }
+      ],
+      "overlayObjects": 5009,
+      "ydocAnnotationCount": null,
+      "ydocs": [],
+      "mem": {
+        "usedMB": 2790,
+        "totalMB": 2960,
+        "limitMB": 3760
+      },
+      "historyStacks": {
+        "undo": 50,
+        "redo": 0,
+        "lastSnapshotBytes": 907,
+        "lastPageObjects": 0
+      },
+      "pathDBytes": 15987489,
+      "scripts": [
+        "index-BmRASeOv.js"
+      ],
+      "dom": {
+        "documents": 6,
+        "nodes": 26082,
+        "jsEventListeners": 1855
+      },
+      "heapUsage": {
+        "usedSize": 1657801624,
+        "totalSize": 1811435520,
+        "embedderHeapUsedSize": 28918952,
+        "backingStorageSize": 8618603
+      },
+      "heapUsageMB": {
+        "used": 1657.8,
+        "total": 1811.44
+      },
+      "metrics": {
+        "JSHeapUsedSizeMB": 1657.81,
+        "Nodes": 26065,
+        "JSEventListeners": 1433,
+        "LayoutCount": 20000,
+        "RecalcStyleCount": 41297
+      },
+      "svgListeners": {
+        "total": 1,
+        "types": {
+          "pointerdown": 1
+        }
+      },
+      "sampleHeapError": "cdpSession.send: Protocol error (HeapProfiler.getSamplingProfile): V8 sampling heap profiler was not started."
+    }
+  ],
+  "steps": [
+    {
+      "ok": true,
+      "from": 0,
+      "to": 2000,
+      "last": 2008,
+      "wallMs": 722883
+    },
+    {
+      "ok": true,
+      "from": 2000,
+      "to": 3000,
+      "last": 3008,
+      "wallMs": 692626
+    },
+    {
+      "ok": true,
+      "from": 3000,
+      "to": 4000,
+      "last": 4008,
+      "wallMs": 995248
+    },
+    {
+      "ok": true,
+      "from": 4000,
+      "to": 5000,
+      "last": 5008,
+      "wallMs": 1372253
+    }
+  ],
+  "startMarks": 8,
+  "progress": {
+    "i": 5000,
+    "last": 5008,
+    "wallMs": 1372253
+  },
+  "survivedTo": 5000
+}
