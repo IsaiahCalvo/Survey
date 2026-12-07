@@ -1,0 +1,89 @@
+{
+ "t0": 1796674701460,
+ "aStart": 1796674702027,
+ "endClick": 1796674893797,
+ "agent": [
+  {
+   "a": "live",
+   "t": 1796674701830,
+   "ms": 2639,
+   "st": 200,
+   "b": "{\"key\":\"ek_REDACTED\",\"expires_at\":1796674823,\"model\":\"gpt-realtime-2.1-mini\",\"live_id\":\"8ad5884b-718f-4c7d-bcf8-181287700aec\",\"calls_url\":\"https://api.openai.com/v1/realtime/calls\",\"max_seconds\":900,\"usage_left\":{\"requests\":2911,\"cost_share\":0.99950784}}"
+  },
+  {
+   "a": "live_end",
+   "t": 1796674893909,
+   "ms": 3357,
+   "st": 200,
+   "b": "{\"ok\":true,\"settled\":true,\"cost_micros\":38444,\"usage_left\":{\"requests\":2911,\"cost_share\":0.99950784}}"
+  }
+ ],
+ "ws": [],
+ "net": [
+  {
+   "t": 1796674704499,
+   "m": "POST",
+   "u": "https://api.openai.com/v1/realtime/calls"
+  }
+ ],
+ "changes": [
+  {
+   "t": 1796674710498,
+   "add": "The one hundred seventeen lock installed, yes. 3:18 PM"
+  },
+  {
+   "t": 1796674712645,
+   "add": "Door 117: Lock installed yes. 3:18 PM D-117: Lock installed = N; Card reader installed = N; Power at the door = N; Cables pulled = N Undo Report answer"
+  },
+  {
+   "t": 1796674735305,
+   "add": "Confirm PirateBody117. 3:18 PM"
+  },
+  {
+   "t": 1796674739299,
+   "add": "Door 117: power yes. 3:18 PM D-117: Lock installed = N; Card reader installed = N; Power at the door = N; Cables pulled = N Undo Report answer"
+  },
+  {
+   "t": 1796674760738,
+   "add": "Camera CAM2-14 is mounted on the mullion. 3:19 PM"
+  },
+  {
+   "t": 1796674763186,
+   "add": "CAM-2-14: mounted. 3:19 PM CAM-2-14: Mounted = N; Aimed = N; Cables pulled = N Undo Report answer"
+  },
+  {
+   "t": 1796674784630,
+   "add": "The malware at 4.2 is cracked. 3:19 PM"
+  },
+  {
+   "t": 1796674788004,
+   "add": "Okay, let me think through what you\u2019re describing and check which item that is. \u2026Which tag on the plan is it\u2014door D-24-4.2, or something like that? I couldn\u2019t find a matching tag yet. 3:19 PM Report answer"
+  },
+  {
+   "t": 1796674812506,
+   "add": "310hr1409 reader is kind of loose. 3:20 PM"
+  },
+  {
+   "t": 1796674814962,
+   "add": "Reader 310H-R1409: it's loose. 3:20 PM 310H-R1409: note \"Loose.\" Undo Report answer"
+  },
+  {
+   "t": 1796674834850,
+   "add": "vmv12 on floor two is noisy. 3:20 PM"
+  },
+  {
+   "t": 1796674836993,
+   "add": "VAV-12 is not unusual noise. 3:20 PM VAV-12: note \"No unusual noise.\" Undo Report answer"
+  }
+ ],
+ "errs": [
+  "Access to fetch at 'https://surveytool.app/api/analytics/track' from origin 'https://survey-nightly.kalvoe.com' has been blocked by CORS policy: Response to preflight request doesn't pass access contr",
+  "Failed to load resource: net::ERR_FAILED",
+  "Access to fetch at 'https://surveytool.app/api/analytics/track' from origin 'https://survey-nightly.kalvoe.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on t",
+  "Failed to load resource: net::ERR_FAILED",
+  "Access to fetch at 'https://surveytool.app/api/analytics/track' from origin 'https://survey-nightly.kalvoe.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on t",
+  "Failed to load resource: net::ERR_FAILED",
+  "Access to fetch at 'https://surveytool.app/api/analytics/track' from origin 'https://survey-nightly.kalvoe.com' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on t",
+  "Failed to load resource: net::ERR_FAILED"
+ ]
+}

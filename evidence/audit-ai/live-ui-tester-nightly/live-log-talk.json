@@ -1,0 +1,227 @@
+{
+ "turns": [
+  {
+   "id": 1,
+   "path": "leftover",
+   "tools": [
+    "set_answers"
+   ],
+   "reply": "I marked the lock on D-117 as installed.",
+   "heard": "D-117 lock installed, yes.",
+   "click_to_heard_ms": 8300,
+   "total_ms": 17063
+  },
+  {
+   "id": 2,
+   "path": "leftover",
+   "tools": [
+    "find_items"
+   ],
+   "reply": "I found one item that matches \"Pirate Door D-117,\" which is D-117 in the Door category. Is this the one you mean?",
+   "heard": "Confirm Pirate Door D-117.",
+   "click_to_heard_ms": 8156,
+   "total_ms": 15196
+  },
+  {
+   "id": 3,
+   "path": "leftover",
+   "tools": [
+    "set_answers"
+   ],
+   "reply": "I marked the camera CAM-2-14 as mounted and added the note \"Mounted on the Mullion.\"",
+   "heard": "Camera C-A-M-2-14 is mounted on the Mullion.",
+   "click_to_heard_ms": 7913,
+   "total_ms": 13669
+  },
+  {
+   "id": 4,
+   "path": "leftover",
+   "tools": [
+    "find_items",
+    "set_answers"
+   ],
+   "reply": "I marked the lock on D-118 as installed and the card reader as not installed.",
+   "heard": "D-118, Lock installed, Yes. Card reader installed, No.",
+   "click_to_heard_ms": 8260,
+   "total_ms": 16010
+  },
+  {
+   "id": 5,
+   "path": "leftover",
+   "tools": [
+    "find_items",
+    "add_note"
+   ],
+   "reply": "I added a note to Door 4.2 that the Mully is cracked.",
+   "heard": "The Mully at door 4.2 is cracked.",
+   "click_to_heard_ms": 7117,
+   "total_ms": 15620
+  },
+  {
+   "id": 6,
+   "path": "leftover",
+   "tools": [
+    "find_items",
+    "add_note"
+   ],
+   "reply": "I added a note to reader 310H-R1409 that it is kind of loose.",
+   "heard": "310H-R1409, Reader is kind of loose.",
+   "click_to_heard_ms": 9657,
+   "total_ms": 17505
+  },
+  {
+   "id": 7,
+   "path": "leftover",
+   "tools": [],
+   "reply": "Could you please clarify what you mean by \"beplacar\" regarding the lock at Door 4.2? I want to make sure I record it correctly.",
+   "heard": "Let to beplacar the lock at door 4.2.",
+   "click_to_heard_ms": 8551,
+   "total_ms": 11236
+  },
+  {
+   "id": 8,
+   "path": "leftover",
+   "tools": [
+    "find_items",
+    "add_note"
+   ],
+   "reply": "I added a note to VAV-12 that it is noisy on floor 2.",
+   "heard": "VAV-12 on floor 2 is noisy.",
+   "click_to_heard_ms": 7435,
+   "total_ms": 15641
+  },
+  {
+   "id": 9,
+   "path": "leftover",
+   "tools": [
+    "find_items",
+    "set_answers"
+   ],
+   "reply": "I marked all checklist lines on D-119 as yes.",
+   "heard": "D-119 All Yes.",
+   "click_to_heard_ms": 6316,
+   "total_ms": 13674
+  },
+  {
+   "id": 10,
+   "path": "leftover",
+   "tools": [
+    "find_items",
+    "set_answers"
+   ],
+   "reply": "I marked the lock on D-120 as not installed.",
+   "heard": "D-120, Lock installed, No.",
+   "click_to_heard_ms": 6385,
+   "total_ms": 16573
+  },
+  {
+   "id": 11,
+   "path": "leftover",
+   "tools": [],
+   "reply": "I did not find an item clearly matching \"Bullcat 6A to the IDF on level 2.\" Could you please clarify or provide more details?",
+   "heard": "Bullcat 6A to the IDF on level 2.",
+   "click_to_heard_ms": 9983,
+   "total_ms": 14026
+  },
+  {
+   "id": 12,
+   "path": "leftover",
+   "tools": [
+    "find_described",
+    "set_answers"
+   ],
+   "reply": "I marked the camera CAM-2-14 as aimed.",
+   "heard": "The aim 2-14 on the West Mollion is aimed.",
+   "click_to_heard_ms": 7682,
+   "total_ms": 16419
+  },
+  {
+   "id": 13,
+   "path": "leftover",
+   "tools": [
+    "find_items"
+   ],
+   "reply": "I found a tag \"D-121\" on the floor plan page 1, but there is no item yet for it. Would you like me to create a Door item for D-121?",
+   "heard": "D-121.",
+   "click_to_heard_ms": 5702,
+   "total_ms": 16634
+  },
+  {
+   "id": 14,
+   "path": "leftover",
+   "tools": [
+    "undo_last_turn"
+   ],
+   "reply": "I undid the last action. The item for D-121 was not created.",
+   "heard": "Undo",
+   "click_to_heard_ms": 5217,
+   "total_ms": 10493
+  },
+  {
+   "id": 15,
+   "path": "leftover",
+   "tools": [
+    "find_items",
+    "set_answers"
+   ],
+   "reply": "I marked the lock on D-122 as installed.",
+   "heard": "D-122, Lock installed, yes.",
+   "click_to_heard_ms": 6914,
+   "total_ms": 15917
+  },
+  {
+   "id": 16,
+   "path": "leftover",
+   "tools": [
+    "set_entity",
+    "find_items",
+    "set_entity"
+   ],
+   "reply": "I marked D-117 as 100% Complete.",
+   "heard": "Mark D-117 complete.",
+   "click_to_heard_ms": 6085,
+   "total_ms": 18045
+  },
+  {
+   "id": 17,
+   "path": "leftover",
+   "tools": [
+    "find_items",
+    "set_answers"
+   ],
+   "reply": "I marked the cables as pulled on D-123.",
+   "heard": "D-123 cables pulled, yes.",
+   "click_to_heard_ms": 6753,
+   "total_ms": 14528
+  },
+  {
+   "id": 18,
+   "path": "leftover",
+   "tools": [],
+   "reply": "I did not record any change this turn. If you want, I can add the note about the CAT-6A run labeled CAM-2-14 to the camera CAM-2-14 now.",
+   "heard": "The CAT-6A run in the IDF is labeled CAM-2-14.",
+   "click_to_heard_ms": 8920,
+   "total_ms": 11251
+  },
+  {
+   "id": 19,
+   "path": "leftover",
+   "tools": [
+    "find_items"
+   ],
+   "reply": "I could not find an item named D-124.2 in the Door category. Would you like me to add it as a new Door item?",
+   "heard": "D-124.2, Lock installed, yes.",
+   "click_to_heard_ms": 6926,
+   "total_ms": 11633
+  },
+  {
+   "id": 20,
+   "path": "leftover",
+   "tools": [],
+   "reply": "I could not find an item named D-124 all and slash A. Could you please clarify or rephrase?",
+   "heard": "D-124 all and slash A.",
+   "click_to_heard_ms": 7109,
+   "total_ms": 9394
+  }
+ ]
+}

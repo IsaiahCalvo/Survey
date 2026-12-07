@@ -1,0 +1,224 @@
+{
+  "live": {
+    "grammar": 0,
+    "ask": 0,
+    "leftover": 20,
+    "n": 20
+  },
+  "local_baseline": {
+    "grammar": 12,
+    "grammar_ask": 2,
+    "handled": 12,
+    "leftover": 8,
+    "billed_usd_if_leftover_posted": 0.022
+  },
+  "vs_local": {
+    "grammar_delta": -12,
+    "leftover_delta": 12
+  },
+  "turns": [
+    {
+      "id": 1,
+      "say": "D-117 lock installed yes",
+      "local_path": "grammar",
+      "live_path": "leftover",
+      "tools": [
+        "set_answers"
+      ],
+      "reply": "I marked the lock on D-117 as installed."
+    },
+    {
+      "id": 2,
+      "say": "Confirm power at door D-117.",
+      "local_path": "model-leftover",
+      "live_path": "leftover",
+      "tools": [
+        "find_items"
+      ],
+      "reply": "I found one item that matches \"Pirate Door D-117,\" which is D-117 in the Door category. Is this the one you mean?"
+    },
+    {
+      "id": 3,
+      "say": "Camera CAM-2-14 is mounted on the mullion.",
+      "local_path": "model-leftover",
+      "live_path": "leftover",
+      "tools": [
+        "set_answers"
+      ],
+      "reply": "I marked the camera CAM-2-14 as mounted and added the note \"Mounted on the Mullion.\""
+    },
+    {
+      "id": 4,
+      "say": "D-118 lock installed yes, card reader installed no",
+      "local_path": "grammar",
+      "live_path": "leftover",
+      "tools": [
+        "find_items",
+        "set_answers"
+      ],
+      "reply": "I marked the lock on D-118 as installed and the card reader as not installed."
+    },
+    {
+      "id": 5,
+      "say": "The mullion at Door 4.2 is cracked.",
+      "local_path": "model-leftover",
+      "live_path": "leftover",
+      "tools": [
+        "find_items",
+        "add_note"
+      ],
+      "reply": "I added a note to Door 4.2 that the Mully is cracked."
+    },
+    {
+      "id": 6,
+      "say": "310H-R1409 reader is kind of loose.",
+      "local_path": "model-leftover",
+      "live_path": "leftover",
+      "tools": [
+        "find_items",
+        "add_note"
+      ],
+      "reply": "I added a note to reader 310H-R1409 that it is kind of loose."
+    },
+    {
+      "id": 7,
+      "say": "Need to replace the lock at Door 4.2.",
+      "local_path": "model-leftover",
+      "live_path": "leftover",
+      "tools": [],
+      "reply": "Could you please clarify what you mean by \"beplacar\" regarding the lock at Door 4.2? I want to make sure I record it correctly."
+    },
+    {
+      "id": 8,
+      "say": "VAV-12 on floor 2 is noisy.",
+      "local_path": "grammar-ask",
+      "live_path": "leftover",
+      "tools": [
+        "find_items",
+        "add_note"
+      ],
+      "reply": "I added a note to VAV-12 that it is noisy on floor 2."
+    },
+    {
+      "id": 9,
+      "say": "D-119 all yes",
+      "local_path": "grammar",
+      "live_path": "leftover",
+      "tools": [
+        "find_items",
+        "set_answers"
+      ],
+      "reply": "I marked all checklist lines on D-119 as yes."
+    },
+    {
+      "id": 10,
+      "say": "D-120 lock installed no",
+      "local_path": "grammar",
+      "live_path": "leftover",
+      "tools": [
+        "find_items",
+        "set_answers"
+      ],
+      "reply": "I marked the lock on D-120 as not installed."
+    },
+    {
+      "id": 11,
+      "say": "Pull Cat6A to the IDF on level 2.",
+      "local_path": "model-leftover",
+      "live_path": "leftover",
+      "tools": [],
+      "reply": "I did not find an item clearly matching \"Bullcat 6A to the IDF on level 2.\" Could you please clarify or provide more details?"
+    },
+    {
+      "id": 12,
+      "say": "CAM-2-14 on the west mullion is aimed.",
+      "local_path": "model-leftover",
+      "live_path": "leftover",
+      "tools": [
+        "find_described",
+        "set_answers"
+      ],
+      "reply": "I marked the camera CAM-2-14 as aimed."
+    },
+    {
+      "id": 13,
+      "say": "D-121",
+      "local_path": "grammar",
+      "live_path": "leftover",
+      "tools": [
+        "find_items"
+      ],
+      "reply": "I found a tag \"D-121\" on the floor plan page 1, but there is no item yet for it. Would you like me to create a Door item for D-121?"
+    },
+    {
+      "id": 14,
+      "say": "undo",
+      "local_path": "grammar",
+      "live_path": "leftover",
+      "tools": [
+        "undo_last_turn"
+      ],
+      "reply": "I undid the last action. The item for D-121 was not created."
+    },
+    {
+      "id": 15,
+      "say": "D-122 lock installed yes",
+      "local_path": "grammar",
+      "live_path": "leftover",
+      "tools": [
+        "find_items",
+        "set_answers"
+      ],
+      "reply": "I marked the lock on D-122 as installed."
+    },
+    {
+      "id": 16,
+      "say": "mark D-117 complete",
+      "local_path": "grammar-ask",
+      "live_path": "leftover",
+      "tools": [
+        "set_entity",
+        "find_items",
+        "set_entity"
+      ],
+      "reply": "I marked D-117 as 100% Complete."
+    },
+    {
+      "id": 17,
+      "say": "D-123 cables pulled yes",
+      "local_path": "grammar",
+      "live_path": "leftover",
+      "tools": [
+        "find_items",
+        "set_answers"
+      ],
+      "reply": "I marked the cables as pulled on D-123."
+    },
+    {
+      "id": 18,
+      "say": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "local_path": "model-leftover",
+      "live_path": "leftover",
+      "tools": [],
+      "reply": "I did not record any change this turn. If you want, I can add the note about the CAT-6A run labeled CAM-2-14 to the camera CAM-2-14 now."
+    },
+    {
+      "id": 19,
+      "say": "Door 4.2 lock installed yes",
+      "local_path": "grammar",
+      "live_path": "leftover",
+      "tools": [
+        "find_items"
+      ],
+      "reply": "I could not find an item named D-124.2 in the Door category. Would you like me to add it as a new Door item?"
+    },
+    {
+      "id": 20,
+      "say": "D-124 all N/A",
+      "local_path": "grammar",
+      "live_path": "leftover",
+      "tools": [],
+      "reply": "I could not find an item named D-124 all and slash A. Could you please clarify or rephrase?"
+    }
+  ]
+}
