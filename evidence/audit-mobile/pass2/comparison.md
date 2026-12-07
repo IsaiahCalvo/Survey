@@ -10,20 +10,20 @@ Mark: **same** / **different** / **missing**.
 
 | Screen / gesture | Survey | Walkthru | Mark | Picture |
 | --- | --- | --- | --- | --- |
-| Sign-in | Email + password on screen, Google, company SSO, create account | Google + Microsoft only. Email after 5 taps on the logo | different | [signin](compare/signin.png) |
-| Home list | **Documents** tab, search, Last edited, Upload, avatar | **Walkthroughs**, full-width + New, Settings is a fourth tab | different | [home](compare/home.png) |
-| Bottom nav | Documents / Projects / Templates. Settings in avatar | Walkthroughs / Projects / Templates / Settings | different | [home](compare/home.png) |
-| Projects | Card list, New project, search | Plain rows. Open in Plot / Open in browser / Send to Plot. No Survey send | different | [projects](compare/projects.png) |
-| Templates | Editable list, New template | Read-only. “Edit on the web.” | different | [templates](compare/templates.png) |
-| Account menu | Avatar: Archive, Settings, Sign out, build | None. Settings is a tab | missing | [account](compare/account.png) |
-| Settings | General, Annotations, Connected services, Subscription, Crash reports, Privacy | Account, Sync, About | different | [settings](compare/settings.png) |
-| Plan / viewer | Survey chrome: page pill, icon rail, dock, share | Title header, labelled rail, Record, worn tracker | different | [viewer](compare/viewer.png) |
-| Draw / pen | Full groups, colour, width. Touch stroke landed | Pen, Line, Arrow, Callout, Eraser. Coral only. Stroke landed | different | [draw](compare/draw.png) [pen](compare/pen.png) |
-| Shape handles | Rectangle shows corner/edge handles + duplicate/delete | No rectangle tool, so no handles | missing | [handles](compare/handles.png) |
-| Polygon | Polygon tool in Shapes group | Missing | missing | Survey [12-polygon](survey-390x844-12-polygon-tool.png) |
-| Pinch-zoom | Pinch works. Zoom menu with **159%**, plus/minus, Fit page/width/height | Pinch works. **No zoom %**, no plus/minus, no Fit | different | [zoom](compare/zoom.png) |
-| Landscape | Viewer and handles still usable; sign-in is a modal over Documents | Plan + Record stay; labelled rail | different | [landscape](compare/landscape.png) |
-| Suite hand-off | Same as web (share). Plot/Walkthru from the web app | Open in Plot, Open in browser, Send to Plot. **No Send to Survey** | missing | [handoff](compare/handoff.png) |
+| Sign-in | Email + password on screen, Google, company SSO, create account | Google + Microsoft only. Email after 5 taps on the logo | different | [signin](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/signin.png) |
+| Home list | **Documents** tab, search, Last edited, Upload, avatar | **Walkthroughs**, full-width + New, Settings is a fourth tab | different | [home](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/home.png) |
+| Bottom nav | Documents / Projects / Templates. Settings in avatar | Walkthroughs / Projects / Templates / Settings | different | [home](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/home.png) |
+| Projects | Card list, New project, search | Plain rows. Open in Plot / Open in browser / Send to Plot. No Survey send | different | [projects](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/projects.png) |
+| Templates | Editable list, New template | Read-only. “Edit on the web.” | different | [templates](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/templates.png) |
+| Account menu | Avatar: Archive, Settings, Sign out, build | None. Settings is a tab | missing | [account](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/account.png) |
+| Settings | General, Annotations, Connected services, Subscription, Crash reports, Privacy | Account, Sync, About | different | [settings](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/settings.png) |
+| Plan / viewer | Survey chrome: page pill, icon rail, dock, share | Title header, labelled rail, Record, worn tracker | different | [viewer](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/viewer.png) |
+| Draw / pen | Full groups, colour, width. Touch stroke landed | Pen, Line, Arrow, Callout, Eraser. Coral only. Stroke landed | different | [draw](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/draw.png) [pen](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/pen.png) |
+| Shape handles | Rectangle shows corner/edge handles + duplicate/delete | No rectangle tool, so no handles | missing | [handles](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/handles.png) |
+| Polygon | Polygon tool in Shapes group | Missing | missing | Survey [12-polygon](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/survey-390x844-12-polygon-tool.png) |
+| Pinch-zoom | Pinch works. Zoom menu with **159%**, plus/minus, Fit page/width/height | Pinch works. **No zoom %**, no plus/minus, no Fit | different | [zoom](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/zoom.png) |
+| Landscape | Viewer and handles still usable; sign-in is a modal over Documents | Plan + Record stay; labelled rail | different | [landscape](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/landscape.png) |
+| Suite hand-off | Same as web (share). Plot/Walkthru from the web app | Open in Plot, Open in browser, Send to Plot. **No Send to Survey** | missing | [handoff](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/compare/handoff.png) |
 
 ## Timings (Chromium, this VM)
 
@@ -38,4 +38,4 @@ Mark: **same** / **different** / **missing**.
 
 These are not phone-CPU numbers. Survey is the real `/mobile` bundle against local Postgres. Walkthru is Expo web + mocks (native SQLite/camera/audio stubbed). Walkthru `hasZoomPercent` was **false** on every size.
 
-Gesture videos: [survey-390x844-gestures.mp4](video-mp4/survey-390x844-gestures.mp4), [walkthru-390x844-gestures.mp4](video-mp4/walkthru-390x844-gestures.mp4).
+Gesture videos: [survey-390x844-gestures.mp4](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/video-mp4/survey-390x844-gestures.mp4), [walkthru-390x844-gestures.mp4](https://github.com/IsaiahCalvo/Walkthu/blob/qa-evidence/evidence/audit-mobile/pass2/video-mp4/walkthru-390x844-gestures.mp4).
