@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { cancelToolBarFold, flipDecision, foldRowFrames, foldToolBar, TOOL_BAR_FOLD_EASE, TOOL_BAR_FOLD_MS } from '../src/utils/toolBarFold.js';
 import {
   holdPagesThroughEdgeChange,
+  resolveEdgeHold,
   resolveEdgeHoldScrollTop,
   VIEWER_EDGE_HOLD_EVENT,
   VIEWER_EDGE_SETTLE_EVENT,
@@ -61,6 +62,30 @@ test('the page is put back on the spot it was on, within the scroll range', () =
   assert.equal(resolveEdgeHoldScrollTop({ anchor: 33 + 73.5 - 1, scrollerTop: 69, padTop: 55.5, maxScrollTop: 37 }), 19);
   assert.equal(resolveEdgeHoldScrollTop({ anchor: 500, scrollerTop: 0, padTop: 0, maxScrollTop: 10 }), 0);
   assert.equal(resolveEdgeHoldScrollTop({ anchor: -500, scrollerTop: 0, padTop: 0, maxScrollTop: 10 }), 10);
+});
+
+test('at the top of a file, hiding the bar leaves the page to glide 36 px with it, not jump', () => {
+  // Tester, 1280 wide, a landscape PDF at scrollTop 0: the work area's top
+  // goes 69 -> 33 and the page sat at y = 119.
+  const anchor = 69 + 50 - 0;
+  assert.deepEqual(resolveEdgeHold({ anchor, scrollerTop: 33, padTop: 50, maxScrollTop: 400 }), { scrollTop: 0, leftover: 36 });
+  // Room above: the scroll holds it all, nothing left to glide.
+  assert.deepEqual(resolveEdgeHold({ anchor: 69 + 50 - 40, scrollerTop: 33, padTop: 50, maxScrollTop: 400 }), { scrollTop: 4, leftover: 0 });
+  // Showing at the very bottom: the page is drawn higher and glides down.
+  assert.deepEqual(resolveEdgeHold({ anchor: 33 - 400, scrollerTop: 69, padTop: 0, maxScrollTop: 400 }), { scrollTop: 400, leftover: -36 });
+  // Under half a pixel is no glide.
+  assert.equal(resolveEdgeHold({ anchor: 100.3, scrollerTop: 100, padTop: 0, maxScrollTop: 0 }).leftover, 0);
+});
+
+test('the viewer glides the leftover home on its content, with the bar, added to any zoom transform', () => {
+  const src = read('src/components/PdfjsViewerContainer.jsx');
+  const settle = src.slice(src.indexOf('const onSettle = () => {'), src.indexOf('document.addEventListener(VIEWER_EDGE_HOLD_EVENT'));
+  assert.match(settle, /resolveEdgeHold\(/);
+  assert.match(settle, /contentRef\.current/);
+  assert.match(settle, /translateY\(\$\{leftover\}px\)/);
+  assert.match(settle, /duration: TOOL_BAR_FOLD_MS, easing: TOOL_BAR_FOLD_EASE, composite: 'add'/);
+  assert.match(settle, /!prefersReducedMotion\(\)/);
+  assert.doesNotMatch(settle, /style\.(top|height|marginTop)\s*=/);
 });
 
 test('viewers note the page before the change and settle right after it', () => {

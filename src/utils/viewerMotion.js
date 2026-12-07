@@ -130,7 +130,21 @@ export function holdPagesThroughEdgeChange(change) {
  * padTop - scrollTop); `scrollerTop` and `padTop` are the new ones.
  */
 export function resolveEdgeHoldScrollTop({ anchor, scrollerTop, padTop, maxScrollTop }) {
+  return resolveEdgeHold({ anchor, scrollerTop, padTop, maxScrollTop }).scrollTop;
+}
+
+/**
+ * Pure: as resolveEdgeHoldScrollTop, plus `leftover`, the px the page still
+ * sits off its old spot when scrolling can't take it all: at the top of a
+ * file (scrollTop 0, where every file opens) hiding the tool bar wants a
+ * negative scroll. The viewer draws the page `leftover` px lower and glides
+ * it home with the bar, in one panel motion (Dec 7 tester report on 2281:
+ * it jumped 36px in the first frame).
+ */
+export function resolveEdgeHold({ anchor, scrollerTop, padTop, maxScrollTop }) {
   const want = Number(scrollerTop) + Number(padTop) - Number(anchor);
-  if (!Number.isFinite(want)) return 0;
-  return Math.min(Math.max(0, want), Math.max(0, Number(maxScrollTop) || 0));
+  if (!Number.isFinite(want)) return { scrollTop: 0, leftover: 0 };
+  const scrollTop = Math.min(Math.max(0, want), Math.max(0, Number(maxScrollTop) || 0));
+  const leftover = scrollTop - want;
+  return { scrollTop, leftover: Math.abs(leftover) < 0.5 ? 0 : leftover };
 }

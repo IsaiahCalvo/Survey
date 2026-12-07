@@ -24,7 +24,8 @@
  * method or callback (PDFViewer assumes the handle never throws).
  */
 import { stepMountWindow } from '../utils/mountWindowStep.js';
-import { holdViewersForLayoutMotion, isLayoutMotionQuiet, LAYOUT_MOTION_EVENT, VIEWER_EDGE_HOLD_EVENT, VIEWER_EDGE_SETTLE_EVENT, resolveEdgeHoldScrollTop } from '../utils/viewerMotion.js';
+import { TOOL_BAR_FOLD_EASE, TOOL_BAR_FOLD_MS } from '../utils/toolBarFold.js';
+import { holdViewersForLayoutMotion, isLayoutMotionQuiet, LAYOUT_MOTION_EVENT, VIEWER_EDGE_HOLD_EVENT, VIEWER_EDGE_SETTLE_EVENT, resolveEdgeHold } from '../utils/viewerMotion.js';
 import { registerAgentViewer } from '../agent/webmcp';
 import '../styles/pageReveal.css';
 import {
@@ -1651,6 +1652,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
 
   const scrollerRef = useRef(null);
   const contentRef = useRef(null);
+  // The page's glide home when the tool bar folds at the top of a file.
+  const edgeGlideRef = useRef(null);
   const nativePinchSurfaceRef = useRef(null);
   const nativeScrollMarkerRef = useRef(null);
   const nativeAnchorMarkerRef = useRef(null);
@@ -2702,7 +2705,17 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     if (!el) return undefined;
     let anchor = null;
     const onHold = () => {
-      anchor = isInTabBehind(el) || !el.clientHeight ? null : el.getBoundingClientRect().top + padTopRef.current - el.scrollTop;
+      // A glide still running (the bar shown again mid-fold) counts where the
+      // page is drawn now, so the next hold starts from there, not from home.
+      const glide = edgeGlideRef.current;
+      let drawnOff = 0;
+      if (glide) {
+        const progress = glide.animation.effect?.getComputedTiming?.().progress;
+        if (glide.animation.playState === 'running' && Number.isFinite(progress)) drawnOff = glide.from * (1 - progress);
+        glide.animation.cancel();
+        edgeGlideRef.current = null;
+      }
+      anchor = isInTabBehind(el) || !el.clientHeight ? null : el.getBoundingClientRect().top + padTopRef.current - el.scrollTop + drawnOff;
     };
     const onSettle = () => {
       if (anchor == null) return;
@@ -2710,12 +2723,26 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       anchor = null;
       const h = el.clientHeight;
       if (h > 0 && h !== containerHRef.current) flushSync(() => setContainerH(h));
-      el.scrollTop = resolveEdgeHoldScrollTop({
+      const { scrollTop, leftover } = resolveEdgeHold({
         anchor: was,
         scrollerTop: el.getBoundingClientRect().top,
         padTop: padTopRef.current,
         maxScrollTop: el.scrollHeight - el.clientHeight,
       });
+      el.scrollTop = scrollTop;
+      // Scrolling can't hold it all (the top of a file): draw the page where
+      // it was and glide it home with the bar. Added on top of any live-zoom
+      // transform, and gone when it ends, so nothing is left behind.
+      const content = contentRef.current;
+      if (leftover && content && typeof content.animate === 'function' && !prefersReducedMotion()) {
+        const animation = content.animate(
+          [{ transform: `translateY(${leftover}px)` }, { transform: 'translateY(0px)' }],
+          { duration: TOOL_BAR_FOLD_MS, easing: TOOL_BAR_FOLD_EASE, composite: 'add' },
+        );
+        const glide = { animation, from: leftover };
+        edgeGlideRef.current = glide;
+        animation.onfinish = () => { if (edgeGlideRef.current === glide) edgeGlideRef.current = null; };
+      }
     };
     document.addEventListener(VIEWER_EDGE_HOLD_EVENT, onHold);
     document.addEventListener(VIEWER_EDGE_SETTLE_EVENT, onSettle);
