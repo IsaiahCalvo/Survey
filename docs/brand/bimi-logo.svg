@@ -1,17 +1,2 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" viewBox="0 0 512 512">
-  <title>Survey</title>
-  <!-- Email sender avatar. SVG Tiny PS: no scripts, no external refs, no raster,
-       solid background required. This is the one file allowed to carry a plate.
-       Replaces the previous docs/brand/bimi-logo.svg. -->
-  <rect x="0" y="0" width="512" height="512" fill="#ffffff"/>
-  <g fill="none" stroke="#654500" stroke-width="48" stroke-linecap="round">
-  <circle cx="256" cy="256" r="216"/>
-  <line x1="256" y1="44" x2="256" y2="100"/>
-  <line x1="256" y1="468" x2="256" y2="412"/>
-  <line x1="44" y1="256" x2="100" y2="256"/>
-  <line x1="468" y1="256" x2="412" y2="256"/>
-  <line x1="196" y1="204" x2="316" y2="204"/>
-  <line x1="196" y1="308" x2="268" y2="308"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" viewBox="0 0 1024 1024"><title>Survey</title><rect width="1024" height="1024" fill="#ffffff"/><g fill="none" stroke="#c99a00" stroke-width="56.7" stroke-linecap="round"><circle cx="512" cy="512" r="291.6"/><line x1="512" y1="225.8" x2="512" y2="301.4"/><line x1="512" y1="798.2" x2="512" y2="722.6"/><line x1="225.8" y1="512" x2="301.4" y2="512"/><line x1="798.2" y1="512" x2="722.6" y2="512"/><line x1="431" y1="441.8" x2="593" y2="441.8"/><line x1="431" y1="582.2" x2="528.2" y2="582.2"/></g></svg>
