@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `0a878f5d0` audit-large-watch.
+Evidence: `qa-evidence` latest `5f5a29be8` audit-search-watch.
 
 ## Existing GitHub state
 
@@ -83,6 +83,7 @@ Evidence: `qa-evidence` latest `0a878f5d0` audit-large-watch.
 | [2226](https://github.com/IsaiahCalvo/Survey/issues/2226) | [Audit-UX] Invited Free editor is told Survey is Pro while they can still walk the sheet | medium |
 | [2229](https://github.com/IsaiahCalvo/Survey/issues/2229) | [Audit-UX] Making an open editor a Viewer leaves Draw tools on that tab | high |
 | [2230](https://github.com/IsaiahCalvo/Survey/issues/2230) | [Audit-UX] Opening a 23 KB drawing takes 3.7 s; 2.6 s of that is after JS has arrived | medium |
+| [2237](https://github.com/IsaiahCalvo/Survey/issues/2237) | [Audit-Compare] You can filter marks by kind, but not find a tag, note or photo | medium |
 
 ## Checked and OK (do not re-file)
 
@@ -447,3 +448,15 @@ Evidence: `qa-evidence` `a1c70a8e8` `evidence/audit-slow-watch/`.
 | 1,000 rectangles | All land. Heap **3889 / 4192 MB**. Tab lives. Same as **#2176** (commented; pen dies at ~624) |
 
 No new issue. Evidence: `qa-evidence` `0a878f5d0` `evidence/audit-large-watch/`.
+
+## Search and filtering (watch 13:05 UTC, probe 5)
+
+| Check | Result |
+| --- | --- |
+| Annotations search `Rectangle` | **1 of 9**, 203 ms to open |
+| Search `V-104` (tag) | **0 of 9** |
+| Home | Search documents… / Ctrl+K. Welcome back (#2160). No photo/tag search |
+| vs Fieldwire | No project-wide punch/photo/tag find — **#2237** |
+| vs Bluebeam | Kind filter matches Markups List; no comment/subject find |
+
+Evidence: `qa-evidence` `5f5a29be8` `evidence/audit-search-watch/`.
