@@ -1,0 +1,128 @@
+{
+  "startedAt": "2026-12-07T15:40:55.988Z",
+  "steps": [
+    {
+      "step": "inventory",
+      "at": "2026-12-07T15:41:19.035Z",
+      "survey": {
+        "chrome": [
+          "Activity"
+        ],
+        "hasBell": false,
+        "tabs": [
+          "Files",
+          "Issues",
+          "Tasks",
+          "Activity",
+          "Photos"
+        ]
+      },
+      "plot": {
+        "chrome": [],
+        "hasBell": false,
+        "tabs": []
+      },
+      "walk": {
+        "chrome": [],
+        "hasBell": false,
+        "tabs": []
+      }
+    },
+    {
+      "step": "survey-activity-before",
+      "at": "2026-12-07T15:41:53.081Z",
+      "ms": 31238,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Today, 2:30 PM OO You renamed 'P13Survey.pdf' to 'P15-once-292665.pdf' 57 mins ago OO You renamed 'P15-once-292665.pdf' to 'P13Survey.pdf' 58 mins ago Today, 2:00 PM OO You deleted P15-once-292665 (Copy).pdf 1 hour ago OO You archived P15-once-292665 (Copy).pdf 1 hour ago OO You added P15-once-292665 (Copy).pdf 1 hour ago Today, 1:30 PM OO You moved P15-once-292665.pdf into the project 1 hour ago OO You moved P15-once-292665.pdf out of the project 1 hour ago Today, 1:15 PM OO You created the issue ISS-1 P8 tags notes photo 2 hours ago Today, 12:00 PM OO You renamed the project from 'P4Edit' to 'P12 Survey 292665' 3 hours ago OO You renamed 'P4File.pdf' to 'P15-once-292665.pdf' 3 hours ago OO You renamed 'P15-once-292665.pdf' to 'P4File.pdf' 3 hours ago OO You renamed the project from 'P12 Survey 292665' to 'P4Edit' 3 hours ago Today, 11:"
+    },
+    {
+      "step": "plot-history-pane",
+      "at": "2026-12-07T15:42:55.002Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Plot couldn't reach its online file store. It tries again later. Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM Survey documents P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "survey-rename",
+      "at": "2026-12-07T15:43:06.169Z",
+      "ms": 5341,
+      "hasTemp": true,
+      "toast": null
+    },
+    {
+      "step": "live-after-survey-rename",
+      "at": "2026-12-07T15:43:06.905Z",
+      "waitMs": 0,
+      "plotHasTemp": false,
+      "plotHasOrig": true,
+      "walkHasTemp": false,
+      "walkHasOrig": true,
+      "plotToast": false,
+      "walkToast": false,
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Plot couldn't reach its online file store. It tries again later. Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM Survey documents P15-once-292665.pdf Open in Survey",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P14LiveWrite Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "survey-activity-after-rename-live",
+      "at": "2026-12-07T15:43:38.703Z",
+      "ms": 31536,
+      "hasTemp": true,
+      "hasOrig": true,
+      "hasRenamed": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Today, 3:30 PM OO You renamed 'P15-once-292665.pdf' to 'P16Act.pdf' Just now Today, 2:30 PM OO You renamed 'P13Survey.pdf' to 'P15-once-292665.pdf' 59 mins ago OO You renamed 'P15-once-292665.pdf' to 'P13Survey.pdf' 1 hour ago Today, 2:00 PM OO You deleted P15-once-292665 (Copy).pdf 1 hour ago OO You archived P15-once-292665 (Copy).pdf 1 hour ago OO You added P15-once-292665 (Copy).pdf 1 hour ago Today, 1:30 PM OO You moved P15-once-292665.pdf into the project 2 hours ago OO You moved P15-once-292665.pdf out of the project 2 hours ago Today, 1:15 PM OO You created the issue ISS-1 P8 tags notes photo 2 hours ago Today, 12:00 PM OO You renamed the project from 'P4Edit' to 'P12 Survey 292665' 3 hours ago OO You renamed 'P4File.pdf' to 'P15-once-292665.pdf' 3 hours ago OO You renamed 'P15-once-292665.pdf' to 'P4File.pdf' 3 hours ago OO You r"
+    },
+    {
+      "step": "plot-reload-after-rename",
+      "at": "2026-12-07T15:43:46.042Z",
+      "hasTemp": false,
+      "hasOrig": false,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM"
+    },
+    {
+      "step": "walk-reload-after-rename",
+      "at": "2026-12-07T15:43:51.308Z",
+      "hasTemp": true,
+      "hasOrig": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P16Act.pdf Open in Survey Send from Survey to import Plot drawings P14LiveWrite Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "plot-rename",
+      "at": "2026-12-07T15:44:21.892Z",
+      "attempted": false
+    },
+    {
+      "step": "survey-activity-live-after-plot",
+      "at": "2026-12-07T15:44:25.453Z",
+      "hasPlotNew": false,
+      "hasPlotOld": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Today, 3:30 PM OO You renamed 'P15-once-292665.pdf' to 'P16Act.pdf' 1 min ago Today, 2:30 PM OO You renamed 'P13Survey.pdf' to 'P15-once-292665.pdf' 1 hour ago OO You renamed 'P15-once-292665.pdf' to 'P13Survey.pdf' 1 hour ago Today, 2:00 PM OO You deleted P15-once-292665 (Copy).pdf 1 hour ago OO You archived P15-once-292665 (Copy).pdf 1 hour ago OO You added P15-once-292665 (Copy).pdf 1 hour ago Today, 1:30 PM OO You moved P15-once-292665.pdf into the project 2 hours ago OO You moved P15-once-292665.pdf out of the project 2 hours ago Today, 1:15 PM OO You created the issue ISS-1 P8 tags notes photo 2 hours ago Today, 12:00 PM OO You renamed the project from 'P4Edit' to 'P12 Survey 292665' 3 hours ago OO You renamed 'P4File.pdf' to 'P15-once-292665.pdf' 3 hours ago OO You renamed 'P15-once-292665.pdf' to 'P4File.pdf' 3 hours ago OO You r"
+    },
+    {
+      "step": "survey-activity-reload",
+      "at": "2026-12-07T15:45:03.688Z",
+      "hasTemp": true,
+      "hasOrig": true,
+      "hasRenamed": true,
+      "hasPlotNew": false,
+      "hasPlotOld": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) P14LiveWrite Open Plot Files Issues Tasks Activity Photos Today, 3:30 PM OO You renamed 'P15-once-292665.pdf' to 'P16Act.pdf' 1 min ago Today, 2:30 PM OO You renamed 'P13Survey.pdf' to 'P15-once-292665.pdf' 1 hour ago OO You renamed 'P15-once-292665.pdf' to 'P13Survey.pdf' 1 hour ago Today, 2:00 PM OO You deleted P15-once-292665 (Copy).pdf 1 hour ago OO You archived P15-once-292665 (Copy).pdf 1 hour ago OO You added P15-once-292665 (Copy).pdf 1 hour ago Today, 1:30 PM OO You moved P15-once-292665.pdf into the project 2 hours ago OO You moved P15-once-292665.pdf out of the project 2 hours ago Today, 1:15 PM OO You created the issue ISS-1 P8 tags notes photo 2 hours ago Today, 12:00 PM OO You renamed the project from 'P4Edit' to 'P12 Survey 292665' 3 hours ago OO You renamed 'P4File.pdf' to 'P15-once-292665.pdf' 3 hours ago OO You renamed 'P15-once-292665.pdf' to 'P4File.pd"
+    },
+    {
+      "step": "walk-after-plot-rename",
+      "at": "2026-12-07T15:45:08.391Z",
+      "hasPlotNew": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P16Act.pdf Open in Survey Send from Survey to import Plot drawings P14LiveWrite Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "restore-file",
+      "at": "2026-12-07T15:45:18.004Z",
+      "ms": 5292,
+      "hasOrig": true
+    },
+    {
+      "step": "final",
+      "at": "2026-12-07T15:45:18.022Z",
+      "olive": true,
+      "hasOrig": true,
+      "hasTemp": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) P14LiveWrite Open Plot Files Issues Tasks Activity Photos Files 1 Name Last edited b"
+    }
+  ]
+}
