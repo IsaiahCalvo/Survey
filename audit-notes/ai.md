@@ -422,3 +422,7 @@ The hole is STT, not replies: every `transcribe` POST sends `lang: en`, so Whisp
 ### Probe 20 — Talk hints on a 100-item sheet (timer 10:40Z)
 
 `origin/main` still `ae1e379ef`. Spend $0. Client `nameRanges` covers 100/100 sequential `D-101 to D-200` (14 chars). The same 100 long names (`Level 2 - North Wing - Door n`) build a 66-char range; the edge function `slice(0, 40)` leaves **4/100** (recent/selected only). Mixed sheet: 84/100 after the cut. Filed [#2220](https://github.com/IsaiahCalvo/Survey/issues/2220). See `ai-harness/results/watch2-hints-100.md`.
+
+### Probe 21 — STT credit hold vs billed audio (timer 11:05Z)
+
+`origin/main` still `ae1e379ef`. Spend $0. Survey holds `duration_ms` (cap 600 s). Walkthru holds `max(stated, bytes/1500)`. Honest 15 s webm is close. A 4 MB clip labeled 15 s holds **$0.00075**; 12 kbps in 4 MB is **~47 min**. Groq still holds nothing (#2210). Filed [#2223](https://github.com/IsaiahCalvo/Survey/issues/2223). See `ai-harness/results/watch2-stt-hold.md`.

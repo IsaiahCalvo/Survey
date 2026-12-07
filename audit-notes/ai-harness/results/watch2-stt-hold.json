@@ -1,0 +1,79 @@
+{
+  "when": "2026-12-07T11:06:52.708Z",
+  "spend_usd": 0,
+  "product": {
+    "formula": "Math.min(600, Math.max(1, Number(duration_ms||0)/1000 || bytes/4000))",
+    "max_audio_bytes": 4194304,
+    "openai_micros_per_sec": 50,
+    "groq_hold": null,
+    "client_duration": "Date.now() - session.startedAt in SurveyMediaCapture",
+    "walkthru": "holdSeconds = max(stated, blob.size/1500) — OpenAI bills what it hears"
+  },
+  "rows": [
+    {
+      "id": "honest_15s_webm",
+      "durationMs": 15000,
+      "bytes": 32000,
+      "note": "in-app recorder, ~16 kbps",
+      "survey_hold_s": 15,
+      "walkthru_hold_s": 21.3,
+      "worst_12kbps_s": 21,
+      "survey_openai_hold_usd": 0.00075,
+      "survey_groq_hold": "null (creditFor Groq is null, #2210)",
+      "openai_could_bill_s": 21,
+      "under_hold": true
+    },
+    {
+      "id": "honest_10min_webm",
+      "durationMs": 600000,
+      "bytes": 1200000,
+      "note": "10 min hold-to-talk",
+      "survey_hold_s": 600,
+      "walkthru_hold_s": 800,
+      "worst_12kbps_s": 800,
+      "survey_openai_hold_usd": 0.03,
+      "survey_groq_hold": "null (creditFor Groq is null, #2210)",
+      "openai_could_bill_s": 800,
+      "under_hold": true
+    },
+    {
+      "id": "omit_duration_4mb",
+      "durationMs": 0,
+      "bytes": 4194304,
+      "note": "duration_ms missing; 4 MB cap",
+      "survey_hold_s": 600,
+      "walkthru_hold_s": 2796.2,
+      "worst_12kbps_s": 2796,
+      "survey_openai_hold_usd": 0.03,
+      "survey_groq_hold": "null (creditFor Groq is null, #2210)",
+      "openai_could_bill_s": 2796,
+      "under_hold": true
+    },
+    {
+      "id": "said_15s_but_4mb",
+      "durationMs": 15000,
+      "bytes": 4194304,
+      "note": "client duration 15 s, file is 4 MB (12 kbps ≈ 44 min)",
+      "survey_hold_s": 15,
+      "walkthru_hold_s": 2796.2,
+      "worst_12kbps_s": 2796,
+      "survey_openai_hold_usd": 0.00075,
+      "survey_groq_hold": "null (creditFor Groq is null, #2210)",
+      "openai_could_bill_s": 2796,
+      "under_hold": true
+    },
+    {
+      "id": "said_1s_30s_clip",
+      "durationMs": 1000,
+      "bytes": 64000,
+      "note": "duration_ms=1000 on a ~30 KB/s clip",
+      "survey_hold_s": 1,
+      "walkthru_hold_s": 42.7,
+      "worst_12kbps_s": 43,
+      "survey_openai_hold_usd": 0.00005,
+      "survey_groq_hold": "null (creditFor Groq is null, #2210)",
+      "openai_could_bill_s": 43,
+      "under_hold": true
+    }
+  ]
+}
