@@ -1,0 +1,18 @@
+{
+  "startedAt": "2026-12-07T08:03:09.183Z",
+  "runs": [
+    {
+      "key": "walkthru",
+      "bytes": 27204,
+      "previewMs": 8150,
+      "preview": "Add a job file\nInto E2E Sample Project. Each device with a Category becomes a Survey Marker on its Tag.\nJob file\nE2E Sample Walk\nFrom Walkthru \u00b7 1 drawing \u00b7 55 devices\nPick another\nTemplate\nE2E Doors\nModule\nInstallation\nCategories\nIn Walkthru\nIn this Module\nCameras\n55 devices\nNot in this Module\nAdd Cameras to this Module\n\nLinks you keep are remembered for this Module, so the next job file uses them without asking.\n\nNot in this Module: Cameras (55). They are counted, not added.\nCancel\nAdd job"
+    },
+    {
+      "key": "plot",
+      "bytes": 1595983,
+      "previewMs": 8141,
+      "preview": "Add a job file\nInto E2E Sample Project. Each device with a Category becomes a Survey Marker on its Tag.\nJob file\nPass3 big 50\nFrom Plot \u00b7 12 drawings \u00b7 55 devices\nPick another\nTemplate\nE2E Doors\nModule\nInstallation\nCategories\nIn Plot\nIn this Module\nCameras\n55 devices\nNot in this Module\nAdd Cameras to this Module\n\nLinks you keep are remembered for this Module, so the next job file uses them without asking.\n\nNot in this Module: Cameras (55). They are counted, not added.\nCancel\nAdd job"
+    }
+  ],
+  "finishedAt": "2026-12-07T08:03:29.718Z"
+}

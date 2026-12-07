@@ -1,0 +1,47 @@
+{
+  "probe": 4,
+  "at": "2026-12-07T08:01:54.946Z",
+  "stack": "official local e2e",
+  "who": "Olive Owner",
+  "serviceIss": "supabase-demo",
+  "seed": { "insertedNodes": 54, "insertedMedia": 54, "nodesOnWalk": 57 },
+  "timingsMs": {
+    "kvjobWalkthruBrowser": 511,
+    "kvjobWalkthruWall": 613,
+    "plotImport": 1198,
+    "plotExport": 1737,
+    "surveyPreviewWalkthru": 8150,
+    "surveyPreviewPlot": 8141,
+    "suiteTransfer": 10143
+  },
+  "sizesBytes": {
+    "kvjobWalkthru": 27204,
+    "kvjobPlot": 1595983
+  },
+  "walkthru": {
+    "http": 200,
+    "pages": 1,
+    "items": 55,
+    "media": 55,
+    "nodesLeftOut": "2",
+    "mediaLeftOut": null
+  },
+  "plot": {
+    "devices": 55,
+    "placed": 55,
+    "sheets": 12,
+    "pagesInKvjob": 12,
+    "items": 55,
+    "media": 55,
+    "byBlock": { "Verkada CD43": 55 }
+  },
+  "survey": {
+    "walkthruPreview": "From Walkthru · 1 drawing · 55 devices. Cameras 55 Not in this Module.",
+    "plotPreview": "From Plot · 12 drawings · 55 devices. Cameras 55 Not in this Module."
+  },
+  "suiteTransfer": {
+    "http": 503,
+    "body": "{\"code\":\"BOOT_ERROR\",\"message\":\"Worker failed to boot (please check logs)\"}",
+    "localStack": true
+  }
+}
