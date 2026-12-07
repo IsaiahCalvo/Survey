@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Talk payload probe 17</title>
+<style>
+body{font:16px/1.45 -apple-system,Segoe UI,sans-serif;background:#131315;color:#e8e7e2;margin:0;padding:32px}
+h1{color:#fff;font-size:22px} table{border-collapse:collapse;max-width:900px} td,th{border:1px solid #333;padding:8px 10px;text-align:left}
+th{background:#1e1e22} .bad{color:#f0a0a0} .ok{color:#9fdfb0} .muted{color:#9a9a97}
+</style></head><body>
+<h1>Talk payload — what leaves on a typical turn</h1>
+<p class="muted">Spend $0. Made-up survey. No Groq/OpenAI call.</p>
+<table>
+<tr><th>Piece</th><th>Chars</th><th>Every turn?</th><th>People / emails / notes</th></tr>
+<tr><td>System prompt</td><td>6834</td><td>yes</td><td class="ok">no</td></tr>
+<tr><td>Tools JSON</td><td>15246</td><td>yes</td><td class="ok">no</td></tr>
+<tr><td>get_survey_context</td><td>859 (small template)</td><td class="bad">yes, injected up front</td><td class="bad">example tags, selected name, learned aliases</td></tr>
+<tr><td>get_item</td><td>441</td><td>if called</td><td class="bad">full note (Maria Lopez + email in the fixture)</td></tr>
+<tr><td>Look JPEG</td><td>≤1.5 MB</td><td>Look only</td><td class="bad">whole photo (#2214)</td></tr>
+</table>
+<p>Not in context: every item, every note, photo bytes. compactHistory still keeps old user text that named Maria.</p>
+</body></html>
