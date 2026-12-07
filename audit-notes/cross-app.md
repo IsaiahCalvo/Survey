@@ -350,7 +350,11 @@ Evidence: `qa-evidence` `evidence/audit-cross-app/pass4/p8-*.png`. Filed from th
 
 Same name **E2E Sample Project** in Survey, Walkthru Projects, and Plot. Counts differ: Survey 14 files + team of 3; Walkthru project detail lists those PDFs but Walkthroughs **None linked yet** (walk is **E2E Sample Walk**, 57/55, 3h ago); Plot **0 documents**. Still [#2174](https://github.com/IsaiahCalvo/Survey/issues/2174). No new issue.
 
-Remaining this watch: 10 comments/mentions, 11 slowest cross-app step.
+### Probe 10 — comments / mentions (08:31 UTC)
+
+Walkthru posted **Probe10** on E2E Sample Walk (Open 1). Survey drawing viewer has no Comments tab. Plot has no comments UI. The text does not appear in Survey or Plot. Filed from this probe.
+
+Remaining this watch: 11 slowest cross-app step (Survey From a job file ~8s).
 
 ## Access notes
 
