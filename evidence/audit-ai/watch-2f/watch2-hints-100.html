@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Probe 20 — Talk hints on 100 items</title>
+<style>
+body{font:16px/1.45 -apple-system,Segoe UI,sans-serif;background:#131315;color:#e8e7e2;margin:0;padding:32px}
+h1{color:#fff;font-size:22px} table{border-collapse:collapse;max-width:1100px} td,th{border:1px solid #333;padding:8px 10px;text-align:left}
+th{background:#1e1e22} .bad{color:#f0a0a0} .ok{color:#9fdfb0} .muted{color:#9a9a97} code{color:#f0e6c8}
+</style></head><body>
+<h1>Talk hint ranges vs the server’s 40-character cut</h1>
+<p class="muted">Spend $0. No live Whisper. Client builds “D-101 to D-200” so the list stays short. Server then <code>h.slice(0, 40)</code>.</p>
+<table>
+<tr><th>Sheet</th><th>Client names in hints</th><th>After 40-char slice</th></tr>
+<tr><td>100 sequential D-101…D-200</td><td class="ok">100/100</td><td class="ok">100/100</td></tr>
+<tr><td>Mixed (doors, cams, rooms, long titles)</td><td class="ok">100/100</td><td class="bad">84/100</td></tr>
+<tr><td>100× “Level 2 - North Wing - Door n”</td><td class="ok">100/100</td><td class="bad">4/100</td></tr>
+</table>
+<p>Long range <code>Level 2 - North Wing - Door 101 to Level 2 - North Wing - Door 200</code> (66 chars) becomes <code>Level 2 - North Wing - Door 101 to Level</code>. Whisper never sees the “to” end. Only the 4 recent/selected names still fit.</p>
+<p class="muted">Short tags (D-117, CAM-12) are fine. Not #2205 (manufacturers).</p>
+</body></html>
