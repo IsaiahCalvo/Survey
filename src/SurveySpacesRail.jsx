@@ -80,6 +80,8 @@ import { SURVEY_LIST_SEARCH_FROM, surveyTemplateSections } from './utils/surveyP
 import { publishSideRoom, subscribeRightPanelYield } from './sidebar/panelLayoutStore.js';
 import { publishChromeInset } from './utils/chromeInsets.js';
 import { useProLock } from './hooks/useProLock.js';
+import { useAuth } from './contexts/AuthContext';
+import { planEditsTemplates } from './utils/templatePlan.js';
 import { keyboardControlProps } from './utils/keyboardActivation.js';
 import { REMOTE_ANSWERS_EVENT, remoteAnswerMessage } from './utils/remoteAnswerChanges.js';
 
@@ -656,6 +658,9 @@ const SurveySpacesRail = ({
   // two showed users two different tooltips on the same control).
   const tip = useTooltip();
   const proLocked = useProLock();
+  // #2287: the database lets only a plan with templates change one.
+  const { tier: planTier } = useAuth();
+  const planCanEditTemplates = planEditsTemplates(planTier);
   // Nightly 'survey-report': a report beside Export data (PowerPoint, PDF, Excel or CSV).
   const [surveyReportOn] = useState(() => isFeatureOn('survey-report'));
   const [sheetSyncOn] = useState(() => isFeatureOn('sheet-team-sync'));
@@ -1781,7 +1786,11 @@ const SurveySpacesRail = ({
       canEdit: canEditSurveyMarkers !== false,
       // KAL-529: the agent may offer a new line or category only to someone
       // who can change this template (not one shared with them to use only).
+      // Nor on a plan without templates (Free): the save is refused there, so
+      // the line stayed only in this document and the "template updated"
+      // prompt came back on every open (#2287).
       canEditTemplate: canEditSurveyMarkers !== false && Boolean(selectedTemplate)
+        && planCanEditTemplates
         && !(selectedTemplate.sharedFrom && !selectedTemplate.sharedFrom.canEdit)
         && typeof addChecklistItemToCurrentTemplate === 'function',
       addChecklistLine: (moduleId, categoryId, text) => addChecklistItemToCurrentTemplate?.(moduleId, categoryId, text),
