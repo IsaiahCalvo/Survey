@@ -225,7 +225,19 @@ Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/`.
 
 Filed https://github.com/IsaiahCalvo/Survey/issues/2174 — ids/names carry to Plot; Survey PDFs show as 0 documents. Recheck comments on #2107, Walkthu #741, Plot #740. Watch mode 3h on the open audit set.
 
-Watch probe (no new commits): sign-out. Cookies clear; the other open app stays signed in until reload. Filed https://github.com/IsaiahCalvo/Survey/issues/2180. Walkthru still unsigned (local TLS). Next unused probe: rename/delete a Survey project.
+Watch probe (no new commits): sign-out. Cookies clear; the other open app stays signed in until reload. Filed https://github.com/IsaiahCalvo/Survey/issues/2180. Walkthru still unsigned (local TLS).
+
+Watch probe 06:20 UTC (no new product commits; stack Kong/auth/survey/plot/walk HTTPS 200): rename/delete a Survey project. Official local stack first.
+
+- Survey UI: Projects → open `Carryover UI 06:22` (`366996f8-9cc5-46bf-99e1-bf8bc1703546`) → inline rename to `Renamed UI 06:22` (Enter). Survey list updates immediately.
+- Plot already open: still shows `Carryover UI 06:22` after 2.5s. Reload Plot: `Renamed UI 06:22`.
+- Survey right-click Delete: toast “Project moved to Archive”, list drops it. Plot still lists `Renamed UI 06:22` until reload. Reload: gone. `plot_my_projects` then only `E2E Sample Project`.
+- REST PATCH/DELETE of the earlier `Carryover 05:14:34` (`9a79aa37-…`) showed the same Plot no-reload vs reload split.
+- Plot `refreshSuite` (`src/suite/suite-account.ts` ~160) pulls `plot_my_projects` on auth/online/send, not on `postgres_changes`. Walkthru REST would match; Walkthru UI still unsigned (local TLS). Same pattern as #2180.
+
+Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/pass3-rn-ui-*.png`, `pass3-del-*.png`, `pass3-rename.json`, `pass3-delete-ui.json`.
+
+Next unused probes: (3) same user two apps open, edit in one see the other; (4) Walkthru walk sent to Survey keeps pins/media; (5) `.kvjob` Walkthru → Plot → Survey with diffs; (6) switcher nightly vs stable hosts.
 
 ## Next (uncovered)
 
