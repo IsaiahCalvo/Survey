@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xfdf xmlns="http://ns.adobe.com/xfdf/" xml:space="preserve">
+  <f href="Chain-1207-B Harbor Point Academy - B02 Chain-1207-B Harbor Point Academy, page 1.pdf"/>
+  <annots>
+    <square page="0" rect="366.95,474.95,551.05,594.25" color="#FF0000" name="bbacb9a8-2aa3-4a9f-a0b9-3da3c78bc7ee" subject="Rectangle" date="D:20261207232724Z" creationdate="D:20261207232724Z" fringe="1.25,1.25,1.25,1.25" width="2"/>
+    <highlight page="0" rect="125.34,503.26,152.33,530.25" color="#E07A5E" name="718b3b33-c979-4c9c-8f5b-7d78e7c1f820" subject="Survey Marker" date="D:20261207232724Z" creationdate="D:20261207232724Z" flags="print" opacity="0.4" coords="125.34,530.25,152.33,530.25,125.34,503.26,152.33,503.26">
+      <contents>D-101 · Entity: GC · Note: Card reader + maglock
+REX needed</contents>
+    </highlight>
+    <highlight page="0" rect="700.8,524.2,727.79,551.19" color="#E07A5E" name="2828d49a-3e91-4995-9fcd-647a6c46e030" subject="Survey Marker" date="D:20261207232724Z" creationdate="D:20261207232724Z" flags="print" opacity="0.4" coords="700.8,551.19,727.79,551.19,700.8,524.2,727.79,524.2">
+      <contents>D-102 · Entity: GC · Note: Exit only, hold-open alarm</contents>
+    </highlight>
+    <highlight page="0" rect="360,545.5,386.99,572.49" color="#E07A5E" name="567f02b6-46dc-4046-89ba-4042d14897a8" subject="Survey Marker" date="D:20261207232724Z" creationdate="D:20261207232724Z" flags="print" opacity="0.4" coords="360,572.49,386.99,572.49,360,545.5,386.99,545.5">
+      <contents>CAM-1-01 · Entity: GC · Note: Ceiling mount, 4MP dome
+Cover both exits</contents>
+    </highlight>
+    <highlight page="0" rect="232.2,368.09,259.19,395.08" color="#E07A5E" name="9d98c582-9d37-4e00-aceb-4780647ea685" subject="Survey Marker" date="D:20261207232724Z" creationdate="D:20261207232724Z" flags="print" opacity="0.4" coords="232.2,395.08,259.19,395.08,232.2,368.09,259.19,368.09">
+      <contents>CAM-1-02 · Entity: GC · Note: Wall mount at 12 ft, cage</contents>
+    </highlight>
+    <highlight page="0" rect="200.25,616.49,227.25,643.48" color="#E07A5E" name="833b578e-6e29-4bf8-b58b-29d5bf44fea3" subject="Survey Marker" date="D:20261207232724Z" creationdate="D:20261207232724Z" flags="print" opacity="0.4" coords="200.25,643.48,227.25,643.48,200.25,616.49,227.25,616.49">
+      <contents>IC-1-01 · Entity: GC · Note: Master station on desk</contents>
+    </highlight>
+  </annots>
+</xfdf>

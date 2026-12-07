@@ -1,0 +1,13 @@
+/Link 
+/Link 
+/Link 
+/Link 
+/Link 
+/Link 
+/Link 
+/Link 
+/SurveyMarker D-101 · Entity: GC · Note: Card reader + maglock REX needed
+/SurveyMarker D-102 · Entity: GC · Note: Exit only, hold-open alarm
+/SurveyMarker CAM-1-01 · Entity: GC · Note: Ceiling mount, 4MP dome Cover both exits
+/SurveyMarker CAM-1-02 · Entity: GC · Note: Wall mount at 12 ft, cage
+/SurveyMarker IC-1-01 · Entity: GC · Note: Master station on desk
