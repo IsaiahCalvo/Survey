@@ -46,9 +46,9 @@ test('suite marks: the installed app opens on the suite ground', () => {
   assert.match(read('android/app/src/main/res/values/ic_launcher_background.xml'), /#131315/);
 });
 
-test('suite marks: a filled button on the public pages has words that pass 4.5:1', () => {
-  const css = read('public/welcome/site.css');
-  // Light: white on the deep coral. Dark: dark words on the bright coral.
-  assert.ok(css.includes('--accent-fill:#8b6500;--accent-ink:#ffffff'), 'light pair');
-  assert.ok(css.includes('--accent-fill:#d8a84e;--accent-ink:#131315'), 'dark pair');
+test('suite marks: a filled public button uses the shared high-contrast pair', () => {
+  const css = read('public/kal-voe/static/site-shell.css');
+  assert.match(css, /\.btn\.primary\{background:var\(--ink-btn\);color:var\(--panel\)\}/);
+  assert.match(css, /--panel:#ffffff;[^]*?--ink-btn:#131315/);
+  assert.match(css, /--panel:#1c1c1e;[^]*?--ink-btn:#e8e7e2/);
 });
