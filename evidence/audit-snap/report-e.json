@@ -1,0 +1,12 @@
+{
+  "findings": [],
+  "checked": [
+    "chevrons: [{\"aria\":\"Previous page\",\"expanded\":null,\"view\":null,\"w\":44,\"h\":44,\"vis\":true},{\"aria\":\"Jump to page\",\"expanded\":null,\"view\":null,\"w\":61,\"h\":44,\"vis\":true},{\"aria\":\"View\",\"expanded\":\"false\",\"view\":\"true\",\"w\":44,\"h\":11,\"vis\":true},{\"aria\":\"Next page\",\"expanded\":null,\"view\":null,\"w\":44,\"h\":44,\"vis\":true},{\"aria\":\"List view\",\"expanded\":\"false\",\"view\":null,\"w\":0,\"h\":0,\"vis\":false},{\"aria\":\"Open pages, search, and bookmarks\",\"expanded\":\"false\",\"view\":null,\"w\":124,\"h\":30,\"vis\":true}]",
+    "chevron count: 1",
+    "open ms: 539",
+    "Snap to marks: false",
+    "Snap to drawing: false",
+    "Page grid: true",
+    "snippet: 1 / 1 DU No documents yet Upload a PDF to start marking it up. Upload PDF Try a sample drawing Pages View 53% Fit Page Grid Snap"
+  ]
+}

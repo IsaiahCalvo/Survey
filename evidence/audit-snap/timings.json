@@ -1,0 +1,13 @@
+{
+  "open_editor_ms": [
+    4436,
+    4549
+  ],
+  "open_snapping_menu_ms": 88,
+  "draw_first_line_ms": 994,
+  "second_line_3px_ms": 2170,
+  "shift_s_wait_ms": 305,
+  "phone_view_chevron_ms": 539,
+  "snap_3px_endpoint_gap": 0.0,
+  "notes": "2170ms second line includes probe waits; snap itself was coincident 0.000 page units."
+}

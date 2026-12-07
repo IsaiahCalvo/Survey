@@ -1,0 +1,37 @@
+{
+  "findings": [
+    {
+      "title": "Snapping retest failed",
+      "kind": "UX",
+      "severity": "low",
+      "steps": [
+        "Open a drawing",
+        "Line near another end"
+      ],
+      "wrong": "locator.waitFor: Timeout 60000ms exceeded.",
+      "expected": "3 px offset snaps."
+    }
+  ],
+  "checked": [
+    "time open editor: 4549ms",
+    "page box: {\"x\":425,\"y\":121,\"w\":590,\"h\":763}",
+    "first: [[166.05206950001326,435.87,352.8579304999868,435.87]]",
+    "hover before down: {\"endpoint\":true,\"kinds\":[\"true\",\"true\"]}",
+    "after down 3px: {\"endpoint\":true,\"kinds\":[\"true\",\"true\"]}",
+    "drag 3px: {\"endpoint\":true,\"kinds\":[\"true\",\"true\"]}",
+    "time second line 3px: 2170ms",
+    "lines: [[166.05206950001326,435.87,352.8579304999868,435.87],[166.05206950001326,435.87,352.8579304999868,435.87]]",
+    "gaps: start=0.000 end=0.000",
+    "snapped: yes"
+  ],
+  "timings": [
+    {
+      "name": "open editor",
+      "ms": 4549
+    },
+    {
+      "name": "second line 3px",
+      "ms": 2170
+    }
+  ]
+}
