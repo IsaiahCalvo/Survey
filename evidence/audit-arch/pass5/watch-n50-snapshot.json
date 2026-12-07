@@ -1,0 +1,39 @@
+{
+  "objectCount": 59,
+  "overlayObjectCount": 59,
+  "svgMarks": 58,
+  "pageJsonBytes": 255572,
+  "lastStrokeBytes": 4191,
+  "lastType": "path",
+  "lastPathPoints": 42,
+  "lastTopFields": {
+    "path": 1743,
+    "polygons": 1577,
+    "paperCenterline": 141,
+    "data": 58,
+    "id": 38,
+    "width": 18,
+    "height": 18,
+    "stroke": 13
+  },
+  "overlayAndSvgSharePage": true,
+  "overlayAndSvgShareObjects": true,
+  "history": {
+    "consoleEnabled": false,
+    "undoDepth": 50,
+    "redoDepth": 0,
+    "localAnnotationUndoDepth": 0,
+    "localAnnotationRedoDepth": 0,
+    "yjsUndoDepth": null,
+    "yjsRedoDepth": null,
+    "eventsTracked": 151
+  },
+  "undoMeta": 50,
+  "lastCheckpointMode": "annotation-create-fast",
+  "skippedOwnerCount": 10,
+  "fastCheckpointCount": 10,
+  "n": 50,
+  "undoWindowEstimateBytes": 12778600,
+  "recordedAtUtc": "2026-12-07T09:00:52.754Z",
+  "base": "http://127.0.0.1:4178"
+}
