@@ -609,3 +609,18 @@ Evidence: `qa-evidence` `a85885794` `evidence/audit-empty-watch/`.
 `main` still `ae1e379ef`. `origin/nightly` moved from notes `c16d19248` to `9fb44305b` (**docs: standardize free PR checks** — no product UI). No comments claiming a fix. Did not close.
 
 Still true in this watch: **#2166** icons (probe 2), **#2140** punch (probe 3), **#2248** Cloud+ (probe 1), **#2230** open 3.4 s / jump 150 1.1 s (commented), **#2139** blank first paint also on signed-in Olive (commented). **#2167** stays closed.
+
+## Watch 14:09–17:09 close-out
+
+`main` stayed `ae1e379ef`. Nightly is `9fb44305b` (docs only). Timer unsubscribed. Did not start another watch.
+
+| Probe | Result | Timing | Issue |
+| --- | --- | --- | --- |
+| 1 Markup vs Bluebeam / Fieldwire | Cloud/Callout/Arrow/Length/Count/Highlighter do what they name. Highlight text is rollout. | Open 3480 ms; Cloud 276; Callout 486; Arrow 259; Length 227; Area 723; Count 1008 | **#2248** |
+| 2 Icon clarity | 90 icon-only. Worst: Survey globe, Spaces crop, Counter red 1 | Open 3961 / 2942 ms | comment **#2166** |
+| 3 Issues / punch | 17 clicks vs Fieldwire ~4–5 on-plan. CSV not photo punch PDF | ISS-1 564 ms; photo picker 4813 ms (menu) | comment **#2140** / **#2240** |
+| 4 Multi-user | OO+EE; live cursors; rect 20 ms; dual-drag match; comments not proven | Sign-in 1916/3340; open 1951/1619; cursor 1609 | — |
+| 5 Measure accuracy | Length 5″ OK. Area 6.00 sq in → **0.04 ft²**. Count 1–3 | Open 2847; cal 366/148; length 285; area 601; count 734 | **#2249** |
+| 6 220-page PDF | Open 3.4 s; jump 150 1.1 s; search 1 match; markup 271 ms; heap 210 MB | First canvas 3196 ms | comment **#2230** |
+| 7 Empty / error / loading | Loading/error/search/bookmarks helpful. 65 MB invalid PDF saved then parse error | Guest home 1709; Olive huge upload 4059 ms | **#2252**; comments **#2139** |
+| 8 Recheck | No product UI on nightly. #2166 #2140 #2248 #2230 #2139 still open | — | — |
