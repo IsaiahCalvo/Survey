@@ -186,6 +186,14 @@ The cloud string includes the range `D-117 to D-119`. Local `--prompt` emitted t
 
 No new facts. Main has not touched Talk/STT since pass 3 (Survey `ae1e379ef` transfers; Walkthu `e2712a0f7` phone layout).
 
+## Watch 1 (2026-12-07T05:40Z)
+
+Survey `main` still `ae1e379ef` (transfers, not Talk). Walkthru `master` still `e2712a0f` (phone layout, not STT). Open #2147–#2151, #2157 and Walkthu #793–#797 still open. Closed #1923/#1910 and Walkthu #569/#629/#539/#538/#631 still closed. #796 got a Nightly live-transcript comment from the tester; not a product commit.
+
+Probe (nothing else moved): whisper.cpp **base** on 12 clean clips with a **range-free** hint (each tag, names last). Real EdAcc tags **4/6** — same as the range string, a03 still `C3P2`. Synth commands 2/6 → **0/6**; leak is now `D-118, D-118` instead of `D-119 to D-119`. Listing each tag does not raise the real tag hit rate on this slice.
+
+See `ai-harness/results/watch-1-norange.md`.
+
 ## What is next
 
 - Tester: live hinted Whisper / Groq on the same 24 real clips (`harness.mjs --stt`).
