@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8">
+<title>Watch 4 local probes — STT bigger, dictionary, failures, budget</title>
+<style>
+  body { font: 14px/1.45 ui-sans-serif, system-ui; background:#111; color:#eee; padding:22px; max-width:1180px; }
+  table { border-collapse: collapse; width:100%; font-size:12px; margin:0 0 18px; }
+  th,td { border:1px solid #444; padding:6px 8px; vertical-align:top; }
+  th { background:#222; text-align:left; }
+  h1 { font-size:20px; margin:0 0 6px; } h2 { font-size:16px; margin:18px 0 8px; }
+  .ok { color:#7dce7d; } .no { color:#ff6b8a; } .mid { color:#ffd27d; }
+</style>
+<h1>Watch 4 — local probes (no cloud spend)</h1>
+<p>2026-12-07T14:47Z · OpenAI/Groq not in env · <b>$0.00</b> of $15 · probes 3–4 parked</p>
+
+<h2>1b Local whisper medium / large-v3-turbo</h2>
+<table>
+<tr><th>Engine</th><th>Hint</th><th>Mean WER</th><th>Tags</th><th>Latency</th></tr>
+<tr><td>small</td><td>Survey</td><td>0.161</td><td>11/16</td><td>1933 ms</td></tr>
+<tr><td class="ok">medium</td><td class="ok">Survey</td><td class="ok">0.135</td><td class="ok">12/16 (75%)</td><td>6296 ms</td></tr>
+<tr><td>large-v3-turbo</td><td>Survey</td><td class="mid">0.232</td><td class="ok">12/16 (75%)</td><td>8011 ms</td></tr>
+</table>
+<p>Turbo + hint gets <code>310H-R-1409</code> and GB CAM-2-14+mullion. Caribbean CAM-2-14 still dies. Medium is the best local WER; turbo is not a free upgrade here.</p>
+
+<h2>2 Dictionary / regex on small+Survey hyps</h2>
+<table>
+<tr><th>Pass</th><th>WER</th><th>Tags</th><th>Improved</th></tr>
+<tr><td>product Survey snapItemNames</td><td>0.161 → 0.161</td><td>11/16</td><td>0/10</td></tr>
+<tr><td>product Walkthru builtin</td><td>0.161 → 0.161</td><td>11/16</td><td>0/10</td></tr>
+<tr><td class="ok">drawing vocab + tag regex</td><td class="ok">0.161 → 0.089</td><td class="ok">11/16 → 15/16</td><td class="ok">5/10</td></tr>
+</table>
+<p>Fixes mullion / 310H-R1409 / Polcat6A. Still miss CDM-2-40 vs CAM-2-14.</p>
+
+<h2>5 Timeout / 429 / bad key</h2>
+<table>
+<tr><th>Case</th><th>Survey sees</th><th>Clip</th><th>POSTs</th><th>Double bill</th><th>Walkthru sees</th></tr>
+<tr><td>timeout</td><td>No signal… waiting… back online</td><td>kept</td><td class="no">3</td><td class="no">yes #2231 #2151</td><td>The job failed… (#836)</td></tr>
+<tr><td>429</td><td>Busy for a moment… waiting</td><td>kept</td><td>3</td><td>no (settle 0)</td><td>The job failed…</td></tr>
+<tr><td>bad key</td><td>could not answer. Check your connection</td><td class="no">dropped</td><td>3</td><td>no</td><td>The job failed… recording kept</td></tr>
+</table>
+
+<h2>6 Budget — users on $150 / $50</h2>
+<table>
+<tr><th></th><th>$/user/mo</th><th>Users on pocket</th></tr>
+<tr><td>Survey OpenAI today (cached)</td><td>$6.80</td><td>22 on $150</td></tr>
+<tr><td class="ok">Survey after replacement map</td><td class="ok">$0.05</td><td class="ok">3018</td></tr>
+<tr><td>Walkthru OpenAI today</td><td>$1.09</td><td>45 on $50</td></tr>
+<tr><td class="ok">Walkthru after local STT</td><td class="ok">$0.009</td><td class="ok">5617</td></tr>
+<tr><td>Heavy 100 Live</td><td>$150</td><td class="no">1 fills Survey</td></tr>
+</table>

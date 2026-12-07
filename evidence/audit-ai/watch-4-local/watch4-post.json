@@ -1,0 +1,575 @@
+{
+  "when": "2026-12-07T14:52:17.415Z",
+  "spend_usd": 0,
+  "hyps": "watch4-stt.json small/survey",
+  "drawing_names": [
+    "CAM-2-14",
+    "D-117",
+    "Door 4.2",
+    "310H-R1409",
+    "VAV-12"
+  ],
+  "trade": [
+    "Cat6A",
+    "IDF",
+    "mullion"
+  ],
+  "passes": [
+    {
+      "name": "product Survey cleanTranscript+snapItemNames",
+      "n": 10,
+      "mean_wer_before": 0.161,
+      "mean_wer_after": 0.161,
+      "tag_before": "11/16",
+      "tag_after": "11/16",
+      "clips_improved": 0,
+      "clips_worse": 0,
+      "clips_changed": 1
+    },
+    {
+      "name": "product Walkthru cleanTranscriptText+builtin",
+      "n": 10,
+      "mean_wer_before": 0.161,
+      "mean_wer_after": 0.161,
+      "tag_before": "11/16",
+      "tag_after": "11/16",
+      "clips_improved": 0,
+      "clips_worse": 0,
+      "clips_changed": 0
+    },
+    {
+      "name": "drawing vocab + tag regex (audit-only)",
+      "n": 10,
+      "mean_wer_before": 0.161,
+      "mean_wer_after": 0.089,
+      "tag_before": "11/16",
+      "tag_after": "15/16",
+      "clips_improved": 5,
+      "clips_worse": 0,
+      "clips_changed": 7
+    },
+    {
+      "name": "product then drawing vocab",
+      "n": 10,
+      "mean_wer_before": 0.161,
+      "mean_wer_after": 0.089,
+      "tag_before": "11/16",
+      "tag_after": "15/16",
+      "clips_improved": 5,
+      "clips_worse": 0,
+      "clips_changed": 7
+    }
+  ],
+  "detail": {
+    "product Survey cleanTranscript+snapItemNames": [
+      {
+        "id": "c01",
+        "gold": "Pull Cat6A to the IDF on level 2.",
+        "before": "Polcat6A to the IDF on level 2.",
+        "after": "Polcat6A to the IDF on level 2.",
+        "wer_before": 0.25,
+        "wer_after": 0.25,
+        "tag_before": "2/2",
+        "tag_after": "2/2",
+        "tag_missing_after": [],
+        "changed": false
+      },
+      {
+        "id": "c02",
+        "gold": "Camera CAM-2-14 is mounted on the mullion.",
+        "before": "Camera CAM-2-14 is mounted on the mulioN.",
+        "after": "Camera CAM-2-14 is mounted on the mulioN.",
+        "wer_before": 0.143,
+        "wer_after": 0.143,
+        "tag_before": "1/2",
+        "tag_after": "1/2",
+        "tag_missing_after": [
+          "mullion"
+        ],
+        "changed": false
+      },
+      {
+        "id": "c03",
+        "gold": "D-117 lock installed yes.",
+        "before": "D-117 lock installed, yes.",
+        "after": "D-117 lock installed, yes.",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": false
+      },
+      {
+        "id": "c04",
+        "gold": "Confirm power at door D-117.",
+        "before": "Confirm power at door D-117.",
+        "after": "Confirm power at door D-117.",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": false
+      },
+      {
+        "id": "c05",
+        "gold": "CAM-2-14 on the west mullion is aimed.",
+        "before": "CDM-2-40 on the west, mulion is aimed.",
+        "after": "CDM-2-40 on the west, mulion is aimed.",
+        "wer_before": 0.286,
+        "wer_after": 0.286,
+        "tag_before": "0/2",
+        "tag_after": "0/2",
+        "tag_missing_after": [
+          "CAM-2-14",
+          "mullion"
+        ],
+        "changed": false
+      },
+      {
+        "id": "c06",
+        "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+        "before": "The Cat6A run in the IDF is labeled CAM-2-14.",
+        "after": "The Cat6A run in the IDF is labeled CAM-2-14.",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "3/3",
+        "tag_after": "3/3",
+        "tag_missing_after": [],
+        "changed": false
+      },
+      {
+        "id": "c07",
+        "gold": "The mullion at Door 4.2 is cracked.",
+        "before": "The mulio at door 4.2 is cracked.",
+        "after": "The mulio at Door 4.2 is cracked.",
+        "wer_before": 0.143,
+        "wer_after": 0.143,
+        "tag_before": "1/2",
+        "tag_after": "1/2",
+        "tag_missing_after": [
+          "mullion"
+        ],
+        "changed": true
+      },
+      {
+        "id": "c08",
+        "gold": "310H-R1409 reader is kind of loose.",
+        "before": "310H-R1400, I'm reader is kinda loose.",
+        "after": "310H-R1400, I'm reader is kinda loose.",
+        "wer_before": 0.667,
+        "wer_after": 0.667,
+        "tag_before": "0/1",
+        "tag_after": "0/1",
+        "tag_missing_after": [
+          "310H-R1409"
+        ],
+        "changed": false
+      },
+      {
+        "id": "c09",
+        "gold": "Need to replace the lock at Door 4.2.",
+        "before": "You need to replace the lock at Door 4.2.",
+        "after": "You need to replace the lock at Door 4.2.",
+        "wer_before": 0.125,
+        "wer_after": 0.125,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": false
+      },
+      {
+        "id": "c10",
+        "gold": "VAV-12 on floor 2 is noisy.",
+        "before": "VAV-12 on floor 2 is noisy.",
+        "after": "VAV-12 on floor 2 is noisy.",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": false
+      }
+    ],
+    "product Walkthru cleanTranscriptText+builtin": [
+      {
+        "id": "c01",
+        "gold": "Pull Cat6A to the IDF on level 2.",
+        "before": "Polcat6A to the IDF on level 2.",
+        "after": "Polcat6A to the IDF on level 2.",
+        "wer_before": 0.25,
+        "wer_after": 0.25,
+        "tag_before": "2/2",
+        "tag_after": "2/2",
+        "tag_missing_after": [],
+        "changed": false
+      },
+      {
+        "id": "c02",
+        "gold": "Camera CAM-2-14 is mounted on the mullion.",
+        "before": "Camera CAM-2-14 is mounted on the mulioN.",
+        "after": "Camera CAM-2-14 is mounted on the mulioN.",
+        "wer_before": 0.143,
+        "wer_after": 0.143,
+        "tag_before": "1/2",
+        "tag_after": "1/2",
+        "tag_missing_after": [
+          "mullion"
+        ],
+        "changed": false
+      },
+      {
+        "id": "c03",
+        "gold": "D-117 lock installed yes.",
+        "before": "D-117 lock installed, yes.",
+        "after": "D-117 lock installed, yes.",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": false
+      },
+      {
+        "id": "c04",
+        "gold": "Confirm power at door D-117.",
+        "before": "Confirm power at door D-117.",
+        "after": "Confirm power at door D-117.",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": false
+      },
+      {
+        "id": "c05",
+        "gold": "CAM-2-14 on the west mullion is aimed.",
+        "before": "CDM-2-40 on the west, mulion is aimed.",
+        "after": "CDM-2-40 on the west, mulion is aimed.",
+        "wer_before": 0.286,
+        "wer_after": 0.286,
+        "tag_before": "0/2",
+        "tag_after": "0/2",
+        "tag_missing_after": [
+          "CAM-2-14",
+          "mullion"
+        ],
+        "changed": false
+      },
+      {
+        "id": "c06",
+        "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+        "before": "The Cat6A run in the IDF is labeled CAM-2-14.",
+        "after": "The Cat6A run in the IDF is labeled CAM-2-14.",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "3/3",
+        "tag_after": "3/3",
+        "tag_missing_after": [],
+        "changed": false
+      },
+      {
+        "id": "c07",
+        "gold": "The mullion at Door 4.2 is cracked.",
+        "before": "The mulio at door 4.2 is cracked.",
+        "after": "The mulio at door 4.2 is cracked.",
+        "wer_before": 0.143,
+        "wer_after": 0.143,
+        "tag_before": "1/2",
+        "tag_after": "1/2",
+        "tag_missing_after": [
+          "mullion"
+        ],
+        "changed": false
+      },
+      {
+        "id": "c08",
+        "gold": "310H-R1409 reader is kind of loose.",
+        "before": "310H-R1400, I'm reader is kinda loose.",
+        "after": "310H-R1400, I'm reader is kinda loose.",
+        "wer_before": 0.667,
+        "wer_after": 0.667,
+        "tag_before": "0/1",
+        "tag_after": "0/1",
+        "tag_missing_after": [
+          "310H-R1409"
+        ],
+        "changed": false
+      },
+      {
+        "id": "c09",
+        "gold": "Need to replace the lock at Door 4.2.",
+        "before": "You need to replace the lock at Door 4.2.",
+        "after": "You need to replace the lock at Door 4.2.",
+        "wer_before": 0.125,
+        "wer_after": 0.125,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": false
+      },
+      {
+        "id": "c10",
+        "gold": "VAV-12 on floor 2 is noisy.",
+        "before": "VAV-12 on floor 2 is noisy.",
+        "after": "VAV-12 on floor 2 is noisy.",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": false
+      }
+    ],
+    "drawing vocab + tag regex (audit-only)": [
+      {
+        "id": "c01",
+        "gold": "Pull Cat6A to the IDF on level 2.",
+        "before": "Polcat6A to the IDF on level 2.",
+        "after": "Cat6A to the IDF on level 2.",
+        "wer_before": 0.25,
+        "wer_after": 0.125,
+        "tag_before": "2/2",
+        "tag_after": "2/2",
+        "tag_missing_after": [],
+        "changed": true
+      },
+      {
+        "id": "c02",
+        "gold": "Camera CAM-2-14 is mounted on the mullion.",
+        "before": "Camera CAM-2-14 is mounted on the mulioN.",
+        "after": "Camera CAM-2-14 is mounted on the mullion",
+        "wer_before": 0.143,
+        "wer_after": 0,
+        "tag_before": "1/2",
+        "tag_after": "2/2",
+        "tag_missing_after": [],
+        "changed": true
+      },
+      {
+        "id": "c03",
+        "gold": "D-117 lock installed yes.",
+        "before": "D-117 lock installed, yes.",
+        "after": "D-117 lock installed, yes.",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": false
+      },
+      {
+        "id": "c04",
+        "gold": "Confirm power at door D-117.",
+        "before": "Confirm power at door D-117.",
+        "after": "Confirm power at door D-117",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": true
+      },
+      {
+        "id": "c05",
+        "gold": "CAM-2-14 on the west mullion is aimed.",
+        "before": "CDM-2-40 on the west, mulion is aimed.",
+        "after": "CDM-2-40 on the west, mullion is aimed.",
+        "wer_before": 0.286,
+        "wer_after": 0.143,
+        "tag_before": "0/2",
+        "tag_after": "1/2",
+        "tag_missing_after": [
+          "CAM-2-14"
+        ],
+        "changed": true
+      },
+      {
+        "id": "c06",
+        "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+        "before": "The Cat6A run in the IDF is labeled CAM-2-14.",
+        "after": "The Cat6A run in the IDF is labeled CAM-2-14",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "3/3",
+        "tag_after": "3/3",
+        "tag_missing_after": [],
+        "changed": true
+      },
+      {
+        "id": "c07",
+        "gold": "The mullion at Door 4.2 is cracked.",
+        "before": "The mulio at door 4.2 is cracked.",
+        "after": "The mullion at door 4.2 is cracked.",
+        "wer_before": 0.143,
+        "wer_after": 0,
+        "tag_before": "1/2",
+        "tag_after": "2/2",
+        "tag_missing_after": [],
+        "changed": true
+      },
+      {
+        "id": "c08",
+        "gold": "310H-R1409 reader is kind of loose.",
+        "before": "310H-R1400, I'm reader is kinda loose.",
+        "after": "310H-R1409 I'm reader is kinda loose.",
+        "wer_before": 0.667,
+        "wer_after": 0.5,
+        "tag_before": "0/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": true
+      },
+      {
+        "id": "c09",
+        "gold": "Need to replace the lock at Door 4.2.",
+        "before": "You need to replace the lock at Door 4.2.",
+        "after": "You need to replace the lock at Door 4.2.",
+        "wer_before": 0.125,
+        "wer_after": 0.125,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": false
+      },
+      {
+        "id": "c10",
+        "gold": "VAV-12 on floor 2 is noisy.",
+        "before": "VAV-12 on floor 2 is noisy.",
+        "after": "VAV-12 on floor 2 is noisy.",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": false
+      }
+    ],
+    "product then drawing vocab": [
+      {
+        "id": "c01",
+        "gold": "Pull Cat6A to the IDF on level 2.",
+        "before": "Polcat6A to the IDF on level 2.",
+        "after": "Cat6A to the IDF on level 2.",
+        "wer_before": 0.25,
+        "wer_after": 0.125,
+        "tag_before": "2/2",
+        "tag_after": "2/2",
+        "tag_missing_after": [],
+        "changed": true
+      },
+      {
+        "id": "c02",
+        "gold": "Camera CAM-2-14 is mounted on the mullion.",
+        "before": "Camera CAM-2-14 is mounted on the mulioN.",
+        "after": "Camera CAM-2-14 is mounted on the mullion",
+        "wer_before": 0.143,
+        "wer_after": 0,
+        "tag_before": "1/2",
+        "tag_after": "2/2",
+        "tag_missing_after": [],
+        "changed": true
+      },
+      {
+        "id": "c03",
+        "gold": "D-117 lock installed yes.",
+        "before": "D-117 lock installed, yes.",
+        "after": "D-117 lock installed, yes.",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": false
+      },
+      {
+        "id": "c04",
+        "gold": "Confirm power at door D-117.",
+        "before": "Confirm power at door D-117.",
+        "after": "Confirm power at door D-117",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": true
+      },
+      {
+        "id": "c05",
+        "gold": "CAM-2-14 on the west mullion is aimed.",
+        "before": "CDM-2-40 on the west, mulion is aimed.",
+        "after": "CDM-2-40 on the west, mullion is aimed.",
+        "wer_before": 0.286,
+        "wer_after": 0.143,
+        "tag_before": "0/2",
+        "tag_after": "1/2",
+        "tag_missing_after": [
+          "CAM-2-14"
+        ],
+        "changed": true
+      },
+      {
+        "id": "c06",
+        "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+        "before": "The Cat6A run in the IDF is labeled CAM-2-14.",
+        "after": "The Cat6A run in the IDF is labeled CAM-2-14",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "3/3",
+        "tag_after": "3/3",
+        "tag_missing_after": [],
+        "changed": true
+      },
+      {
+        "id": "c07",
+        "gold": "The mullion at Door 4.2 is cracked.",
+        "before": "The mulio at door 4.2 is cracked.",
+        "after": "The mullion at Door 4.2 is cracked.",
+        "wer_before": 0.143,
+        "wer_after": 0,
+        "tag_before": "1/2",
+        "tag_after": "2/2",
+        "tag_missing_after": [],
+        "changed": true
+      },
+      {
+        "id": "c08",
+        "gold": "310H-R1409 reader is kind of loose.",
+        "before": "310H-R1400, I'm reader is kinda loose.",
+        "after": "310H-R1409 I'm reader is kinda loose.",
+        "wer_before": 0.667,
+        "wer_after": 0.5,
+        "tag_before": "0/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": true
+      },
+      {
+        "id": "c09",
+        "gold": "Need to replace the lock at Door 4.2.",
+        "before": "You need to replace the lock at Door 4.2.",
+        "after": "You need to replace the lock at Door 4.2.",
+        "wer_before": 0.125,
+        "wer_after": 0.125,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": false
+      },
+      {
+        "id": "c10",
+        "gold": "VAV-12 on floor 2 is noisy.",
+        "before": "VAV-12 on floor 2 is noisy.",
+        "after": "VAV-12 on floor 2 is noisy.",
+        "wer_before": 0,
+        "wer_after": 0,
+        "tag_before": "1/1",
+        "tag_after": "1/1",
+        "tag_missing_after": [],
+        "changed": false
+      }
+    ]
+  }
+}
