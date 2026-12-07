@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Probe 22 — Talk spokenReply</title>
+<style>
+body{font:16px/1.45 -apple-system,Segoe UI,sans-serif;background:#131315;color:#e8e7e2;margin:0;padding:32px}
+h1{color:#fff;font-size:22px} table{border-collapse:collapse;max-width:1100px} td,th{border:1px solid #333;padding:8px 10px;text-align:left}
+th{background:#1e1e22} .bad{color:#f0a0a0} .ok{color:#9fdfb0} .muted{color:#9a9a97}
+</style></head><body>
+<h1>Talk’s voice splits on dots in emails and Rev. A</h1>
+<p class="muted">Spend $0. <code>spokenReply</code> keeps two sentences, then Groq TTS 200 / OpenAI 600. URLs are stripped; emails are not.</p>
+<table>
+<tr><th>Input</th><th>What is spoken</th></tr>
+<tr><td>D-117 (id m117)</td><td class="ok">Set D 117: cable Y, reader N. Added a note.</td></tr>
+<tr><td>Maria Lopez (maria.lopez@example.test) at D-117</td><td class="bad">Confirm power with Maria Lopez (maria. lopez@example.</td></tr>
+<tr><td>Maria Lopez at maria.lopez@example.test still needs power</td><td class="bad">…Maria Lopez at maria.</td></tr>
+<tr><td>https://x.y/z</td><td class="ok">See for more. Ok. (URL gone)</td></tr>
+<tr><td>Follow up on Rev. A drawings for Door 4.2</td><td class="bad">Follow up on Rev. A drawings for Door 4.</td></tr>
+</table>
+<p>The voice says the person’s name and a broken address. Same class of split as Walkthru Summary on “Rev. A” (#794).</p>
+</body></html>

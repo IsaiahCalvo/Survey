@@ -1,0 +1,78 @@
+{
+  "when": "2026-12-07T11:30:56.990Z",
+  "spend_usd": 0,
+  "caps": {
+    "spokenReply": 220,
+    "sentences": 2,
+    "groq_tts": 200,
+    "openai_tts": 600
+  },
+  "rows": [
+    {
+      "id": "set-d117",
+      "said": "Set D-117: cable Y, reader N (id m117). Added a note.",
+      "spoken": "Set D 117: cable Y, reader N. Added a note.",
+      "chars": 43,
+      "groq200": "Set D 117: cable Y, reader N. Added a note.",
+      "groq_cuts": false,
+      "openai600_ok": true,
+      "speaks_email_frag": false,
+      "speaks_name": false
+    },
+    {
+      "id": "email-paren",
+      "said": "Confirm power with Maria Lopez (maria.lopez@example.test) at D-117.",
+      "spoken": "Confirm power with Maria Lopez (maria. lopez@example.",
+      "chars": 53,
+      "groq200": "Confirm power with Maria Lopez (maria. lopez@example.",
+      "groq_cuts": false,
+      "openai600_ok": true,
+      "speaks_email_frag": true,
+      "speaks_name": true
+    },
+    {
+      "id": "email-note",
+      "said": "Set D-117 lock yes. Then add a note that Maria Lopez at maria.lopez@example.test still needs power.",
+      "spoken": "Set D 117 lock yes. Then add a note that Maria Lopez at maria.",
+      "chars": 62,
+      "groq200": "Set D 117 lock yes. Then add a note that Maria Lopez at maria.",
+      "groq_cuts": false,
+      "openai600_ok": true,
+      "speaks_email_frag": false,
+      "speaks_name": true
+    },
+    {
+      "id": "url",
+      "said": "See https://x.y/z for more. Ok.",
+      "spoken": "See for more. Ok.",
+      "chars": 17,
+      "groq200": "See for more. Ok.",
+      "groq_cuts": false,
+      "openai600_ok": true,
+      "speaks_email_frag": false,
+      "speaks_name": false
+    },
+    {
+      "id": "long-tag",
+      "said": "310H-R1409 is installed. Card reader yes.",
+      "spoken": "310H-R1409 is installed. Card reader yes.",
+      "chars": 41,
+      "groq200": "310H-R1409 is installed. Card reader yes.",
+      "groq_cuts": false,
+      "openai600_ok": true,
+      "speaks_email_frag": false,
+      "speaks_name": false
+    },
+    {
+      "id": "rev-a",
+      "said": "Follow up on Rev. A drawings for Door 4.2.",
+      "spoken": "Follow up on Rev. A drawings for Door 4.",
+      "chars": 40,
+      "groq200": "Follow up on Rev. A drawings for Door 4.",
+      "groq_cuts": false,
+      "openai600_ok": true,
+      "speaks_email_frag": false,
+      "speaks_name": false
+    }
+  ]
+}

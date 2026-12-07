@@ -426,3 +426,7 @@ The hole is STT, not replies: every `transcribe` POST sends `lang: en`, so Whisp
 ### Probe 21 — STT credit hold vs billed audio (timer 11:05Z)
 
 `origin/main` still `ae1e379ef`. Spend $0. Survey holds `duration_ms` (cap 600 s). Walkthru holds `max(stated, bytes/1500)`. Honest 15 s webm is close. A 4 MB clip labeled 15 s holds **$0.00075**; 12 kbps in 4 MB is **~47 min**. Groq still holds nothing (#2210). Filed [#2223](https://github.com/IsaiahCalvo/Survey/issues/2223). See `ai-harness/results/watch2-stt-hold.md`.
+
+### Probe 22 — spokenReply vs TTS (timer 11:30Z)
+
+`origin/main` still `ae1e379ef`. Spend $0. `spokenReply` splits on every `.`, so an email becomes two “sentences” and the voice says **Maria Lopez (maria. lopez@example.** URLs are stripped; emails are not. “Rev. A” / “Door 4.2” lose the tail (same class as Walkthu #794). Filed [#2228](https://github.com/IsaiahCalvo/Survey/issues/2228). See `ai-harness/results/watch2-speak.md`.
