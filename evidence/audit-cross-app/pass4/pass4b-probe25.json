@@ -1,0 +1,67 @@
+{
+  "startedAt": "2026-12-07T09:22:08.380Z",
+  "steps": [
+    {
+      "step": "survey-before",
+      "at": "2026-12-07T09:22:12.057Z",
+      "hasOld": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "plot-before",
+      "at": "2026-12-07T09:22:15.566Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet."
+    },
+    {
+      "step": "walk-before",
+      "at": "2026-12-07T09:22:18.895Z",
+      "hasOld": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "survey-rename",
+      "at": "2026-12-07T09:22:28.494Z",
+      "ms": 4089,
+      "hasNew": true,
+      "hasOld": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P25-renamed-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "plot-live-no-reload",
+      "at": "2026-12-07T09:22:31.168Z",
+      "hasNew": false,
+      "hasOld": true,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "walk-live-no-reload",
+      "at": "2026-12-07T09:22:31.987Z",
+      "hasNew": false,
+      "hasOld": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "plot-reload",
+      "at": "2026-12-07T09:22:36.635Z",
+      "ms": 4647,
+      "hasNew": false,
+      "hasOld": false,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet."
+    },
+    {
+      "step": "walk-reload",
+      "at": "2026-12-07T09:22:39.966Z",
+      "ms": 3330,
+      "hasNew": true,
+      "hasOld": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P25-renamed-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "survey-restore",
+      "at": "2026-12-07T09:22:46.370Z",
+      "ms": 2054,
+      "hasOld": true
+    }
+  ],
+  "finishedAt": "2026-12-07T09:22:46.370Z"
+}
