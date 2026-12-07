@@ -1,0 +1,74 @@
+{
+  "utc": "2026-12-07T17:38:21.711Z",
+  "checked": [
+    "#2139 first paint text: (blank)",
+    "#2139 first paint blank-looking: true",
+    "time guest home: 601ms",
+    "#2139 after continue: ",
+    "time #2230 first canvas: 2697ms",
+    "SLOW #2230 first canvas: 2697ms > 1s",
+    "time #2230 ready: 2817ms",
+    "SLOW #2230 ready: 2817ms > 1s",
+    "#2142 compare aria: false",
+    "#2142 share copy has compare: false",
+    "library copy: Home clickable-link-test.pdf DU Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Document",
+    "time #2246 ? opens sheet: 29ms",
+    "#2246 opened: true",
+    "#2246 sheet style: {\"bg\":\"rgb(33, 37, 46)\",\"opacity\":\"1\",\"filter\":\"none\",\"color\":\"rgb(255, 255, 255)\",\"pageCanvasVisible\":true}"
+  ],
+  "timings": [
+    {
+      "name": "guest home",
+      "ms": 601
+    },
+    {
+      "name": "#2230 first canvas",
+      "ms": 2697
+    },
+    {
+      "name": "#2230 ready",
+      "ms": 2817
+    },
+    {
+      "name": "#2246 ? opens sheet",
+      "ms": 29
+    }
+  ],
+  "findings": [
+    {
+      "issue": 2139,
+      "still": true,
+      "firstText": ""
+    },
+    {
+      "issue": 2142,
+      "still": true,
+      "share": "Home clickable-link-test.pdf DU Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K OneDrive Export list Up"
+    },
+    {
+      "issue": 2246,
+      "still": true,
+      "style": {
+        "bg": "rgb(33, 37, 46)",
+        "opacity": "1",
+        "filter": "none",
+        "color": "rgb(255, 255, 255)",
+        "pageCanvasVisible": true
+      }
+    },
+    {
+      "issue": 2230,
+      "still": true,
+      "openMs": [
+        {
+          "name": "#2230 first canvas",
+          "ms": 2697
+        },
+        {
+          "name": "#2230 ready",
+          "ms": 2817
+        }
+      ]
+    }
+  ]
+}
