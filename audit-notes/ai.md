@@ -475,3 +475,7 @@ Every cloud call site classified. **Live is the only Survey call that needs a fr
 ### Probe 2 — local model bake-off (timer 11:55Z)
 
 SHAs unchanged. Spend $0. Ollama `qwen2.5:1.5b` and `qwen2.5:3b` on the 48 Talk gold lines + 3 Walkthru walks (draft contract prompt). **1.5B 0/37 designed tools** (always `tool=none`). **3B 7/37** (3 undo, 2 entity, 2 answers); invented **D-129**. Grammar-v2 still **42/48**. Walkthru rules 9/9 IDs; 3B 7/9 and leaked schema text as rooms. Do not swap Talk/Summary to 1–3B until grammar/rules ship. See `ai-harness/results/watch3-bakeoff.md`. Commented on #2157 and Walkthu #795.
+
+### Probe 3 — caching (timer 12:20Z)
+
+SHAs unchanged. Spend $0. Talk static prefix **97%** of a first-turn body; Groq already counts it. Markup tools drop prefix overlap to **44%**. Survey STT/Look/Speak: identical POST is 100% the same bytes, **no SHA**, and `withRetries` re-bills. Walkthru STT reuses the recording-version hash; notes use `sha256(text)`. Filed [#2231](https://github.com/IsaiahCalvo/Survey/issues/2231). See `ai-harness/results/watch3-caching.md`.

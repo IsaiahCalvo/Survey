@@ -1,0 +1,132 @@
+{
+  "ran": "2026-12-07T12:21:44.905Z",
+  "spend_usd": 0,
+  "sizes": {
+    "system_chars": 6834,
+    "tools_chars": 15246,
+    "static_chars": 22080,
+    "turn1_body_chars": 22694,
+    "static_share_of_turn1": 0.973,
+    "prefix_tokens_est": 5520
+  },
+  "product": {
+    "survey_transcribe_content_hash": false,
+    "survey_look_content_hash": false,
+    "survey_speak_content_hash": false,
+    "survey_idempotency_header": false,
+    "survey_client_retries_all_actions": true,
+    "groq_counts_cached_prefix": true,
+    "explicit_cache_control": false,
+    "walkthru_stt_hash": "storage_path:duration_ms:ended_at:updated_at (recording version, not bytes)",
+    "walkthru_notes_hash": "sha256(transcript text) + transcript id",
+    "walkthru_stt_hash_is_bytes": false,
+    "walkthru_meta_hash_in_source": true,
+    "walkthru_notes_sha_in_source": true,
+    "survey_index_mentions_audio_hash": true,
+    "survey_index_stt_cache": false
+  },
+  "rows": [
+    {
+      "id": "talk-turn2-same-ctx",
+      "site": "Survey Talk turn 2, same context",
+      "a": 22694,
+      "b": 22817,
+      "lcp": 22692,
+      "hit_if_hashed": false,
+      "prefix_pct": 99,
+      "tokens_static": 5673
+    },
+    {
+      "id": "talk-selected-item-changed",
+      "site": "Survey Talk after selected item changes",
+      "a": 22817,
+      "b": 22813,
+      "lcp": 22533,
+      "hit_if_hashed": false,
+      "prefix_pct": 99,
+      "tokens_static": 5634
+    },
+    {
+      "id": "talk-markup-tools-open",
+      "site": "Survey Talk markup tools open (tools JSON changes)",
+      "a": 22817,
+      "b": 34452,
+      "lcp": 15323,
+      "hit_if_hashed": false,
+      "prefix_pct": 44,
+      "tokens_static": 3831
+    },
+    {
+      "id": "talk-photos-flag",
+      "site": "Survey Talk photos:true vs false",
+      "a": 22817,
+      "b": 23727,
+      "lcp": 15323,
+      "hit_if_hashed": false,
+      "prefix_pct": 65,
+      "tokens_static": 3831
+    },
+    {
+      "id": "talk-compactHistory",
+      "site": "Survey Talk after compactHistory (40 turns)",
+      "a": 26764,
+      "b": 24818,
+      "lcp": 22335,
+      "hit_if_hashed": false,
+      "prefix_pct": 83,
+      "tokens_static": 5584
+    },
+    {
+      "id": "stt-identical-clip",
+      "site": "Survey STT identical clip + same hints",
+      "a": 155,
+      "b": 155,
+      "lcp": 155,
+      "hit_if_hashed": true,
+      "prefix_pct": 100,
+      "tokens_static": 39
+    },
+    {
+      "id": "stt-same-audio-new-hints",
+      "site": "Survey STT identical clip, recent-item hints changed",
+      "a": 155,
+      "b": 156,
+      "lcp": 147,
+      "hit_if_hashed": false,
+      "prefix_pct": 94,
+      "tokens_static": 37
+    },
+    {
+      "id": "look-identical",
+      "site": "Survey Look identical JPEG + question",
+      "a": 99,
+      "b": 99,
+      "lcp": 99,
+      "hit_if_hashed": true,
+      "prefix_pct": 100,
+      "tokens_static": 25
+    },
+    {
+      "id": "speak-identical",
+      "site": "Survey Speak identical text",
+      "a": 65,
+      "b": 65,
+      "lcp": 65,
+      "hit_if_hashed": true,
+      "prefix_pct": 100,
+      "tokens_static": 17
+    }
+  ],
+  "money": {
+    "busy_openai_prefix_if_uncached_usd": 0.883,
+    "busy_openai_prefix_if_50pct_cache_usd": 0.442,
+    "saved_if_prefix_cache_hits": 0.442,
+    "groq_talk_still": 0,
+    "stt_retry_5pct_usd": 0.004,
+    "note": "Groq Talk/Look/STT already $0 (#2210). Prefix cache saves OpenAI Talk input. STT retry save is cents unless timeout storms."
+  },
+  "clip_sha256": "7d118fa53fa9575f79f6accdb919d7874457addda1915193b455f5fa504ba652",
+  "walkthru_version_hash_same_recording": "user/w1/audio.webm:60000:2026-12-07T12:00:00Z:2026-12-07T12:00:00Z",
+  "walkthru_version_hash_new_recording": "user/w1/audio-2.webm:60000:2026-12-07T12:05:00Z:2026-12-07T12:05:00Z",
+  "notes_text_hash_stable": true
+}
