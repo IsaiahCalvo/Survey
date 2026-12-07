@@ -32,6 +32,6 @@ Plot project-name field was not on the landing (no second rename). Reload Survey
 
 Filename restored **5292 ms**. Olive signed in. Seed untouched.
 
-Live name lag is [#2213](https://github.com/IsaiahCalvo/Survey/issues/2213). Issues/labels/photos as data is [#2239](https://github.com/IsaiahCalvo/Survey/issues/2239). This probe is the activity/notification gap.
+Live name lag is [#2213](https://github.com/IsaiahCalvo/Survey/issues/2213). Issues/labels/photos as data is [#2239](https://github.com/IsaiahCalvo/Survey/issues/2239). Activity/notification gap: [#2256](https://github.com/IsaiahCalvo/Survey/issues/2256).
 
 JSON: `pass6-probe16.json`.
