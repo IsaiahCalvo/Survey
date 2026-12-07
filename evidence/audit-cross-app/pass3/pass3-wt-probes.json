@@ -1,0 +1,363 @@
+{
+  "startedAt": "2026-12-07T06:27:56.838Z",
+  "steps": [
+    {
+      "name": "wt-auth-page",
+      "ms": 1162,
+      "ok": true,
+      "value": {
+        "unavailable": false,
+        "welcome": true,
+        "snippet": "Walkthru\nWelcome back\n\nSign in to your Kal Voe account\n\nEmail\nPassword\nSign in\nor\n\nSign in with your company's sign-in\n\nDon't have an account? Create an account\n\nForgot password?\n\nThe same Kal Voe account works in Walkthru, Survey and Plot, on web and phone.\n\nPrivacy Policy\nTerms of Service\nPricing\nDocs\nAbout Kal Voe\nContact\n\nWalkthru is made by Kal Voe LLC, New Jersey, United States.\n\nNIGHTLY",
+        "boot": {
+          "http": 200,
+          "user": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "name": "wt-native-signin",
+      "ms": 4108,
+      "ok": true,
+      "value": {
+        "unavailable": false,
+        "welcome": false,
+        "email": false,
+        "olive": false,
+        "boot": {
+          "http": 200,
+          "user": {
+            "id": "7a846ec4-e0db-45b9-b18f-9013f7af8081",
+            "email": "e2e-owner@example.com",
+            "displayName": null,
+            "preferences": {
+              "shareExpiry": "7d",
+              "watermark": true,
+              "download": "pdf",
+              "audioQuality": "std",
+              "autoPause": true,
+              "photoSize": "2400",
+              "studio": "Personal",
+              "transcriptionMode": "auto",
+              "offlineTranscriptionPack": "not-installed",
+              "nodeToolbarVisibleCount": 6,
+              "customStamps": []
+            },
+            "accountPlan": "free",
+            "billingPlanId": "free",
+            "isGuest": false
+          },
+          "error": null
+        },
+        "kv": [
+          {
+            "name": "kv_sb_auth.0",
+            "domain": ".kalvoe.com",
+            "n": 3000
+          },
+          {
+            "name": "kv_sb_auth.1",
+            "domain": ".kalvoe.com",
+            "n": 38
+          }
+        ],
+        "url": "https://walkthru.kalvoe.com/",
+        "snippet": "Walkthru Nightly is for testers\n\nThis test copy has features that are not finished. Your account is not on the tester list, so use the normal app instead.\n\nSign out\nNIGHTLY"
+      }
+    },
+    {
+      "name": "survey-after-wt-signin",
+      "ms": 1578,
+      "ok": true,
+      "value": {
+        "olive": false,
+        "welcome": true
+      }
+    },
+    {
+      "name": "plot-after-signin",
+      "ms": 3626,
+      "ok": true,
+      "value": {
+        "email": false,
+        "signOut": false
+      }
+    },
+    {
+      "name": "wt-signout",
+      "ms": 946,
+      "ok": true,
+      "value": {
+        "noMenu": true,
+        "text": "Walkthru\nWalk the site with your plans. Every note lands on the right spot.\n\nSet up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back.\n\nSign in\nCreate account\n\nJust need to mark up a PDF? T",
+        "boot": {
+          "http": 200,
+          "user": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "name": "plot-after-wt-signout-noreload",
+      "ms": 10,
+      "ok": true,
+      "value": {
+        "email": false,
+        "signOut": false,
+        "kv": []
+      }
+    },
+    {
+      "name": "plot-after-wt-signout-reload",
+      "ms": 2893,
+      "ok": true,
+      "value": {
+        "email": false,
+        "signOut": false,
+        "signIn": true,
+        "snippet": "Plot\nSign in\nOpen…\nNew Project\nProjects\nDocuments\nTemplates\nBlocks\nTypicals\nProjects\nLocal drawings\n1 document\nDec 7, 2026, 5:00 AM"
+      }
+    },
+    {
+      "name": "survey-after-wt-signout-noreload",
+      "ms": 12,
+      "ok": true,
+      "value": {
+        "olive": false,
+        "welcome": true
+      }
+    },
+    {
+      "name": "survey-after-wt-signout-reload",
+      "ms": 1559,
+      "ok": true,
+      "value": {
+        "olive": false,
+        "welcome": true,
+        "kv": []
+      }
+    },
+    {
+      "name": "survey-signin-again",
+      "ms": 5245,
+      "ok": true,
+      "value": {
+        "kv": [
+          {
+            "name": "kv_sb_auth.0",
+            "domain": ".kalvoe.com",
+            "n": 3000
+          },
+          {
+            "name": "kv_sb_auth.1",
+            "domain": ".kalvoe.com",
+            "n": 38
+          }
+        ],
+        "plotEmail": true,
+        "walkBoot": {
+          "http": 200,
+          "user": {
+            "id": "7a846ec4-e0db-45b9-b18f-9013f7af8081",
+            "email": "e2e-owner@example.com",
+            "displayName": null,
+            "preferences": {
+              "shareExpiry": "7d",
+              "watermark": true,
+              "download": "pdf",
+              "audioQuality": "std",
+              "autoPause": true,
+              "photoSize": "2400",
+              "studio": "Personal",
+              "transcriptionMode": "auto",
+              "offlineTranscriptionPack": "not-installed",
+              "nodeToolbarVisibleCount": 6,
+              "customStamps": []
+            },
+            "accountPlan": "free",
+            "billingPlanId": "free",
+            "isGuest": false
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "name": "survey-signout-check-walk",
+      "ms": 3858,
+      "ok": true,
+      "value": {
+        "kv": [],
+        "walkNoReload": {
+          "email": false,
+          "olive": false,
+          "boot": {
+            "http": 200,
+            "user": null,
+            "error": null
+          }
+        },
+        "walkReload": {
+          "email": false,
+          "olive": false,
+          "welcome": false,
+          "boot": {
+            "http": 200,
+            "user": null,
+            "error": null
+          }
+        }
+      }
+    },
+    {
+      "name": "survey-signin-for-rename",
+      "ms": 4583,
+      "ok": true,
+      "value": {
+        "walkBoot": {
+          "http": 200,
+          "user": {
+            "id": "7a846ec4-e0db-45b9-b18f-9013f7af8081",
+            "email": "e2e-owner@example.com",
+            "displayName": null,
+            "preferences": {
+              "shareExpiry": "7d",
+              "watermark": true,
+              "download": "pdf",
+              "audioQuality": "std",
+              "autoPause": true,
+              "photoSize": "2400",
+              "studio": "Personal",
+              "transcriptionMode": "auto",
+              "offlineTranscriptionPack": "not-installed",
+              "nodeToolbarVisibleCount": 6,
+              "customStamps": []
+            },
+            "accountPlan": "free",
+            "billingPlanId": "free",
+            "isGuest": false
+          },
+          "error": null
+        }
+      }
+    },
+    {
+      "name": "walk-projects-before-rename",
+      "ms": 31667,
+      "ok": true,
+      "value": {
+        "hasOld": false,
+        "snippet": "Walkthru Nightly is for testers\n\nThis test copy has features that are not finished. Your account is not on the tester list, so use the normal app instead.\n\nSign out\nNIGHTLY"
+      }
+    },
+    {
+      "name": "survey-rename",
+      "ms": 8750,
+      "ok": false,
+      "error": "locator.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('[data-project-id=\"200a9250-bcae-45fa-b023-82817b0291f5\"]').first()\n"
+    },
+    {
+      "name": "walk-noreload-after-rename",
+      "ms": 2513,
+      "ok": true,
+      "value": {
+        "hasOld": false,
+        "hasNew": false
+      }
+    },
+    {
+      "name": "walk-reload-after-rename",
+      "ms": 31756,
+      "ok": true,
+      "value": {
+        "hasOld": false,
+        "hasNew": false,
+        "snippet": "Walkthru Nightly is for testers\n\nThis test copy has features that are not finished. Your account is not on the tester list, so use the normal app instead.\n\nSign out\nNIGHTLY"
+      }
+    },
+    {
+      "name": "plot-reload-after-rename",
+      "ms": 3115,
+      "ok": true,
+      "value": {
+        "hasOld": true,
+        "hasNew": false
+      }
+    },
+    {
+      "name": "survey-delete",
+      "ms": 30010,
+      "ok": false,
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-project-id=\"200a9250-bcae-45fa-b023-82817b0291f5\"]').first()\n"
+    },
+    {
+      "name": "walk-noreload-after-delete",
+      "ms": 2017,
+      "ok": true,
+      "value": {
+        "hasNew": false,
+        "hasOld": false
+      }
+    },
+    {
+      "name": "walk-reload-after-delete",
+      "ms": 31766,
+      "ok": true,
+      "value": {
+        "hasNew": false,
+        "hasOld": false,
+        "snippet": "Walkthru Nightly is for testers\n\nThis test copy has features that are not finished. Your account is not on the tester list, so use the normal app instead.\n\nSign out\nNIGHTLY"
+      }
+    }
+  ],
+  "created": [
+    {
+      "id": "200a9250-bcae-45fa-b023-82817b0291f5",
+      "user_id": "7a846ec4-e0db-45b9-b18f-9013f7af8081",
+      "name": "Carryover WT 06:26",
+      "description": null,
+      "color": null,
+      "created_at": "2026-12-07T06:28:32.597139+00:00",
+      "updated_at": "2026-12-07T06:28:32.597139+00:00",
+      "archived": false,
+      "user_archived_at": null,
+      "user_archive_expires_at": null,
+      "user_archived_by": null,
+      "archive_group_id": null,
+      "archived_by_downgrade": false,
+      "cover_path": null,
+      "company_access": null,
+      "company_id": null,
+      "closed_at": null,
+      "closed_by": null
+    }
+  ],
+  "restBefore": {
+    "http": 200,
+    "names": [
+      {
+        "id": "200a9250-bcae-45fa-b023-82817b0291f5",
+        "name": "Carryover WT 06:26"
+      },
+      {
+        "id": "e2e00000-0000-4000-8000-000000000001",
+        "name": "E2E Sample Project"
+      }
+    ]
+  },
+  "restAfter": {
+    "http": 200,
+    "names": [
+      {
+        "id": "200a9250-bcae-45fa-b023-82817b0291f5",
+        "name": "Carryover WT 06:26"
+      },
+      {
+        "id": "e2e00000-0000-4000-8000-000000000001",
+        "name": "E2E Sample Project"
+      }
+    ]
+  },
+  "finishedAt": "2026-12-07T06:30:56.598Z"
+}
