@@ -621,3 +621,33 @@ Probes 3 (Talk 20-turn) and 4 (Walkthru Summary on real STT) stay parked: no Gro
 Fetched `origin/main` / `origin/master`. Still `ae1e379ef` / `e2712a0f`. Local stack down. No `OPENAI_*` / `GROQ_*` in env. Did not re-run probes 1–2 / 5–6. Next unused (`talk-session-e2e`, `walkthru-summary-real-stt`) still need a live key. Spend **$0.00**.
 
 15:15Z: same SHAs, still no Groq/OpenAI in env. Idle. Spend **$0.00**.
+
+## Watch 4 $0 probes (a–d) — 15:26Z
+
+Stopped SHA-idle. Four local probes. Spend still **$0.00**. Combined table: `ai-harness/results/watch4-zero.html`.
+
+### (a) Deterministic tag extractor
+
+Regex + Survey drawing dictionary over every local hyp set. Product `snapItemNames` on small+Survey stays **11/16**. Extractor: **15/16** (+4: three `mullion`, one `310H-R1409`). **medium+Survey → 16/16**, 0 false positives. Caribbean `CDM-2-40` still refused. No new issue — comment on [#2205](https://github.com/IsaiahCalvo/Survey/issues/2205). `watch4-tags.md`.
+
+### (b) OpenAI call-site map
+
+10 product sites. **6 deterministic now, 2 small local STT, 2 frontier** (Live + its nested transcribe). Walkthru TTS enqueue has no `api.openai.com` POST. Comment on [#2195](https://github.com/IsaiahCalvo/Survey/issues/2195). `watch4-callsites.md`.
+
+### (c) Local LLM on Walkthru Summary
+
+Three walks built from the 10 clips (gold / small+Survey / tiny unhinted). Product Zoom prompt. Rubric /10.
+
+| Walk | fallback | 1.5B | 3B |
+| --- | ---: | ---: | ---: |
+| gold | **10** | 8 (invents owner Customer + due 2023-10-15) | 9 |
+| small+Survey hyps | **9** | 6 | 9 |
+| tiny unhinted | **8** | 8 | 7 |
+
+Do not swap Summary to 1–3B. Fallback invents 0 IDs. Walkthu [#795](https://github.com/IsaiahCalvo/Walkthu/issues/795) / [#867](https://github.com/IsaiahCalvo/Walkthu/issues/867). `watch4-summary-local.md`.
+
+### (d) Caching + batching vs $200 split
+
+Cumulative: today 22 users on $150 → pin+batch still 22 → **drop Live 208** → local STT 234 → rules **3018**. Walkthru 45 → local STT **5617** → rules unlimited. Talk cache and notes batching do not move the pocket. No new issue (#2231, #2243, #2195). `watch4-cache-plan.md`.
+
+Probes 3–4 (live Talk 20-turn, cloud Summary on real STT) still parked.

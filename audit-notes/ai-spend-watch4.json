@@ -37,6 +37,34 @@
       "when": "2026-12-07T14:47:00Z",
       "engine": "none (token arithmetic)",
       "openai_usd": 0
+    },
+    {
+      "probe": "a",
+      "name": "tag-extractor",
+      "when": "2026-12-07T15:21:00Z",
+      "engine": "regex + snapItemNames on local hyps",
+      "openai_usd": 0
+    },
+    {
+      "probe": "b",
+      "name": "openai-callsites",
+      "when": "2026-12-07T15:21:00Z",
+      "engine": "static map of product fetch()",
+      "openai_usd": 0
+    },
+    {
+      "probe": "c",
+      "name": "walkthru-summary-local-llm",
+      "when": "2026-12-07T15:25:00Z",
+      "engine": "ollama qwen2.5:1.5b/3b + product fallback",
+      "openai_usd": 0
+    },
+    {
+      "probe": "d",
+      "name": "cache-batch-plan",
+      "when": "2026-12-07T15:21:00Z",
+      "engine": "token arithmetic vs $150/$50",
+      "openai_usd": 0
     }
   ]
 }
