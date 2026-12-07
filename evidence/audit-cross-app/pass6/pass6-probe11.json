@@ -1,0 +1,90 @@
+{
+  "startedAt": "2026-12-07T14:06:01.568Z",
+  "steps": [
+    {
+      "step": "duplicate",
+      "at": "2026-12-07T14:06:24.758Z",
+      "ms": 6308,
+      "hasCopy": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P15-once-292665 (Copy).pdf OO Olive Today P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "before-delete",
+      "at": "2026-12-07T14:06:49.842Z",
+      "plotHasCopy": true,
+      "walkHasCopy": true,
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665 (Copy).pdf Open in Survey P15-once-292665.pdf Open in Survey",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665 (Copy).pdf Open in Survey Send from Survey to import P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "archive",
+      "at": "2026-12-07T14:06:57.025Z",
+      "ms": 2028,
+      "undo": true,
+      "trash": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Archive 3 items All types Ctrl K Name Type Archived ↓ Days remaining P15-once-292665 (Copy).pdf Document Dec 7, 2026 30 days P18-live-1796634624232.pdf Document Dec 7, 2026 30 days Renamed UI 06:22 Project Dec 7, 2026 30 days NIGHTLY Moved to Archive Undo"
+    },
+    {
+      "step": "archive-live",
+      "at": "2026-12-07T14:06:58.520Z",
+      "plotHasCopy": true,
+      "walkHasCopy": true,
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665 (Copy).pdf Open in Survey P15-once-292665.pdf Open in Survey",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665 (Copy).pdf Open in Survey Send from Survey to import P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "delete-forever",
+      "at": "2026-12-07T14:07:06.531Z",
+      "ms": 5477,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Archive 2 items All Restore Delete forever All types Ctrl K Name Type Archived ↓ Days remaining P18-live-1796634624232.pdf Document Dec 7, 2026 30 days Renamed UI 06:22 Project Dec 7, 2026 30 days NIGHTLY Deleted 1 item."
+    },
+    {
+      "step": "forever-live",
+      "at": "2026-12-07T14:07:09.803Z",
+      "plotHasCopy": true,
+      "walkHasCopy": true
+    },
+    {
+      "step": "forever-reload",
+      "at": "2026-12-07T14:07:31.579Z",
+      "plotHasCopy": false,
+      "walkHasCopy": false,
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665.pdf Open in Survey",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "plot-create",
+      "at": "2026-12-07T14:07:44.077Z",
+      "ms": 6254,
+      "snippet": "Template Blocks Libraries Search Blocks Import Stencil / CAD Blocks Upload Image as Custom Block Cameras IP 58 Verkada CD43 C Verkada CD53 C Verkada CD63 C Verkada CD43-E C Verkada CD52-E C Verkada CD53-E C More cameras (52) Doors 4 Card reader CR Wireless lock gateway GW Door D Door contact DC Motions Motion MD Buttons Push button PB ACP IP Access panel ACP Intercoms IP Intercom IC Switches IP Switch SW WAPs IP Wireless AP WAP Data outlets Data outlet DO Furniture 3 Chair FN Table FN Sofa FN Paging 6 Speaker SPK Horn HRN IP speaker IPS Amplifier AMP Paging adapter PA Paging microphone PH LENS IP IP 2 LENS IP LENS Lockdown button LDB LENS 14 LENS-2 LENS LENS-3 LENS LENS-3 RF receiver WR LENS-3 wireless horn WHN LENS-3 solar panel charger SPC LENS-3 antenna ANT More lens (8) Clocks 7 Wireless clock CW Gym clock (guard) CWG Two-sided clock CWD Digital clock DW Wired clock CL Clock repeater RPT Clock converter box CB Clocks IP IP 3 IP clock CP Two-sided IP clock CPD Master clock MC Intrus"
+    },
+    {
+      "step": "survey-after-plot-create",
+      "at": "2026-12-07T14:07:49.537Z",
+      "hasPlot": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "walk-after-plot-create",
+      "at": "2026-12-07T14:07:53.188Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P11 Delete Me Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "plot-delete-ui",
+      "at": "2026-12-07T14:07:57.577Z",
+      "count": 0,
+      "attrs": []
+    },
+    {
+      "step": "walk-list",
+      "at": "2026-12-07T14:07:58.449Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 9h ago"
+    },
+    {
+      "step": "walk-select",
+      "at": "2026-12-07T14:07:58.939Z",
+      "seedVisible": true,
+      "skippedSeed": true
+    }
+  ]
+}

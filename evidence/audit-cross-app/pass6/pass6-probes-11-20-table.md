@@ -1,0 +1,16 @@
+# Pass 6 probes 11–20 (14:04–17:04 UTC 2026-12-07)
+
+Running HEADs unchanged: Survey `ae1e379ef`, Plot `85c5d4a`, Walkthu `ea1562f`.
+
+| Probe | Result | Time | Issue |
+| --- | --- | --- | --- |
+| 11 | Survey Delete=archive (Undo, 30-day); forever then others drop on reload. Plot job creates but has no suite Delete. Walkthru create local-fail; seed not deleted. | archive 2028 ms; forever 5477 ms; Plot create 6254 ms; Walk create 4029 ms | [#2222](https://github.com/IsaiahCalvo/Survey/issues/2222) (archive live-list); new Plot no-delete (pending) |
+| 12 | | | |
+| 13 | | | |
+| 14 | | | |
+| 15 | | | |
+| 16 | | | |
+| 17 | | | |
+| 18 | | | |
+| 19 | | | |
+| 20 | | | |

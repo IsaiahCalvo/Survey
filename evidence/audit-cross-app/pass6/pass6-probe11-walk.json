@@ -1,0 +1,106 @@
+{
+  "startedAt": "2026-12-07T14:10:21.980Z",
+  "steps": [
+    {
+      "step": "walk-p12-before",
+      "at": "2026-12-07T14:10:38.927Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P11 Delete Me Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "create-btn",
+      "at": "2026-12-07T14:10:39.860Z",
+      "visible": true
+    },
+    {
+      "step": "walk-create",
+      "at": "2026-12-07T14:10:43.897Z",
+      "ms": 4029,
+      "url": "https://walkthru.kalvoe.com/?section=projects",
+      "alert": "Could not save to the project. Try again.",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Could not save to the project. Try again. Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P11 Delete Me Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "created-id",
+      "at": "2026-12-07T14:10:44.017Z",
+      "createdId": null
+    },
+    {
+      "step": "survey-live-after-create",
+      "at": "2026-12-07T14:10:45.523Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "plot-live-after-create",
+      "at": "2026-12-07T14:10:48.375Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P11 Delete Me P12 Survey 292665 P12 Survey 292665 2:07 PM Survey documents P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "walk-home-after-create",
+      "at": "2026-12-07T14:10:50.960Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 9h ago"
+    },
+    {
+      "step": "walk-cards",
+      "at": "2026-12-07T14:10:51.101Z",
+      "names": []
+    },
+    {
+      "step": "card-count",
+      "at": "2026-12-07T14:10:51.534Z",
+      "count": 0
+    },
+    {
+      "step": "no-throwaway-pick",
+      "at": "2026-12-07T14:10:51.541Z",
+      "seedVisible": true
+    },
+    {
+      "step": "survey-live-after-walk-delete",
+      "at": "2026-12-07T14:10:51.544Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "plot-live-after-walk-delete",
+      "at": "2026-12-07T14:10:52.037Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P11 Delete Me P12 Survey 292665 P12 Survey 292665 2:07 PM Survey documents P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "survey-reload-after-walk-delete",
+      "at": "2026-12-07T14:10:56.504Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "plot-reload-after-walk-delete",
+      "at": "2026-12-07T14:11:03.225Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P11 Delete Me P12 Survey 292665 P12 Survey 292665 2:07 PM"
+    },
+    {
+      "step": "plot-job-open",
+      "at": "2026-12-07T14:11:07.775Z",
+      "snippet": "A A01 A02 A03 B B01 P11 Delete Me No site address yet. Double-click here to type it. No Systems yet. Double-click here to type them. The date and revision print here after you issue the set. Site picture or aerial Double-click to add one. It prints here. 44 Commerce Way Hackensack, NJ 07601 888-902-4091 easterndatacomm.com Systems Description Page in Set 1 of 4 Drawing Number A01 Drawing Size 11x17 Drawing Scale None P11 Delete Me Cover Page REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared. P11 Delete Me Issue Revision 0 E Next Place the floor plan on B01 A PDF, DXF or picture from the architect. No scale 31%",
+      "url": "https://plot.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871"
+    },
+    {
+      "step": "plot-job-delete-controls",
+      "at": "2026-12-07T14:11:09.092Z",
+      "plotBtns": [
+        {
+          "text": "Delete this set",
+          "del": null
+        },
+        {
+          "text": "Delete",
+          "del": null
+        },
+        {
+          "text": "P11 Delete Me",
+          "del": null
+        },
+        {
+          "text": "P11 Delete Me",
+          "del": null
+        }
+      ]
+    }
+  ]
+}
