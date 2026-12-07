@@ -495,3 +495,22 @@ Evidence: `qa-evidence` `6ede7b92f` `evidence/audit-onboard-watch/`.
 | 6 Reports | PPTX/PDF/XLSX/CSV walk table | #2240 |
 | 7 Keyboard | Complete; sheet see-through | #2246 |
 | 8 Onboarding | Guest empty OK; sample still #2178 | — |
+
+## Watch 14:09–17:09 UTC `survey-web-audit-watch-1709`
+
+Started 2026-12-07 14:09 UTC. Same rules. Timer `sub_e8e22334-4579-46c5-b8e4-bf0a0025e8da`. `main` still `ae1e379ef`. Nightly moved: notes said `c16d19248`, `origin/nightly` is now `9fb44305b` — recheck in probe 8.
+
+## Markup tools vs Bluebeam / Fieldwire / Procore (watch 14:09 UTC, probe 1)
+
+Throwaway `?testPdf=clickable-link-test.pdf`. Open **3480 ms** (#2230).
+
+| Tool | Does the name? | Time | Missing / worse | Issue |
+| --- | --- | --- | --- | --- |
+| Cloud | Yes — scalloped cloud, Bump 2 | 276 ms | No Cloud+ comment leader | **#2248** |
+| Callout | Yes — box + knee + tip, text landed | 486 ms | No extra leaders; box did not grow | noted |
+| Arrow | Yes — head + Arrow ends | 259 ms | Fine | — |
+| Measure Length/Area | Yes — 3.46 in / 3.66 sq in (no scale), Set scale chip | 227 / 723 ms | No Diameter/Radius. Angle is rollout | — |
+| Count | Yes — 1–4, Count 1 series | 1008 ms (4 taps) | No Bluebeam legend export | — |
+| Highlighter | Yes — freehand yellow | 336 ms | Highlight text is rollout `text-highlight-tool`; default Text row is Text / Callout / Redact area | not filed (rollout, like Dark pages) |
+
+Evidence: `qa-evidence` `d5f3edf26` `evidence/audit-tools-watch/`.
