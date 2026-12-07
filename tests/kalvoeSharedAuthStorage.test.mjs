@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  createKalvoeSharedAuthStorage, KALVOE_AUTH_KEY, LEGACY_AUTH_KEY,
+  createKalvoeSharedAuthStorage, KALVOE_AUTH_KEY, LEGACY_AUTH_KEY, watchKalvoeAccount,
 } from '../src/utils/kalvoeSharedAuthStorage.js';
 
 test('migrates a legacy session and reads it from another Kal Voe app', () => {
@@ -36,4 +36,39 @@ test('migrates a legacy session and reads it from another Kal Voe app', () => {
   assert.equal(oldSite.getItem(KALVOE_AUTH_KEY), null);
   plot.removeItem(KALVOE_AUTH_KEY);
   assert.equal(survey.getItem(KALVOE_AUTH_KEY), null);
+});
+
+test('an open Survey tab detects cookie sign-out and account switches across origins', () => {
+  for (const nextId of [null, 'new-account']) {
+    const key = `${KALVOE_AUTH_KEY}.0`;
+    const cookieValue = (id, token) => encodeURIComponent(JSON.stringify({
+      user: { id }, access_token: token, refresh_token: 'refresh',
+    }));
+    let checks = 0;
+    let repeat;
+    const document = Object.assign(new EventTarget(), {
+      visibilityState: 'visible',
+      cookie: `${key}=${cookieValue('first', 'original')}`,
+    });
+    const browser = Object.assign(new EventTarget(), {
+      location: { hostname: 'survey.kalvoe.com' },
+      document,
+      setInterval(fn) { repeat = fn; return 1; },
+      clearInterval() { repeat = undefined; },
+    });
+    const stop = watchKalvoeAccount(browser, () => 'first', () => { checks += 1; });
+    document.cookie = `${key}=${cookieValue('first', 'refreshed')}`;
+    browser.dispatchEvent(new Event('focus'));
+    assert.equal(checks, 0);
+    document.cookie = nextId ? `${key}=${cookieValue(nextId, 'changed')}` : '';
+    document.visibilityState = 'hidden';
+    repeat();
+    assert.equal(checks, 0);
+    document.visibilityState = 'visible';
+    document.dispatchEvent(new Event('visibilitychange'));
+    browser.dispatchEvent(new Event('focus'));
+    assert.equal(checks, 1);
+    stop();
+    assert.equal(repeat, undefined);
+  }
 });

@@ -18,6 +18,7 @@ import {
   readStartupSession,
   recoverSupabaseAuthSession,
 } from '../supabaseClient';
+import { watchKalvoeAccount } from '../utils/kalvoeSharedAuthStorage.js';
 import { readStoredAuthUser } from '../utils/storedAuthUser.js';
 import { requestAccountDeletion, unlinkOAuthProvider } from '../utils/accountPlatform';
 import { tierAfterFailedRead, writeLastKnownTier } from '../services/lastKnownTier.js';
@@ -637,6 +638,15 @@ export const AuthProvider = ({ children }) => {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (loading || restoringStoredSession || !isSupabaseAvailable()) return undefined;
+    return watchKalvoeAccount(window, () => userRef.current?.id ?? null, () => {
+      // Reopen from the new cookie through normal boot. This drops the old
+      // account's in-memory documents and tabs without clearing the shared cookie.
+      window.location.reload();
+    });
+  }, [loading, restoringStoredSession]);
 
   // 2026-04-26 — Tell the Electron main process whether to enable
   // developer mode (Reload + Toggle DevTools menu items, Cmd+R / Cmd+Shift+I

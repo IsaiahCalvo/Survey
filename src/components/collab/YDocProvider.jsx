@@ -112,7 +112,7 @@ import {
 // surface (per checker W5: ship an actual surface, not paper-over).
 import { auditResidue } from '../../lib/collab/cleanupResidueAudit.js';
 import { isOwner } from '../../lib/collab/permissionScope.js';
-import { fetchMyDocumentRole } from '../../lib/collab/documentRole.js';
+import { createDocumentRoleRefresh, fetchMyDocumentRole } from '../../lib/collab/documentRole.js';
 import { canCommentRole, drawingRole } from '../../utils/collaboratorRoles.js';
 import { createBackoffState } from '../../utils/pollingBackoff.js';
 import { CleanupResidueReviewPanel } from './CleanupResidueReviewPanel.jsx';
@@ -282,15 +282,9 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
   const [loginExpired, setLoginExpired] = useState(false);
   const [reSignInModalOpen, setReSignInModalOpen] = useState(false);
 
-  // 2026-07-01 — effective document role for THIS user, resolved once per
-  // document open via the get_my_document_role RPC (creator > direct
-  // document_collaborators > project_collaborators > project creator).
-  // null = unknown / no answer — fail open to the read-write presentation
-  // (the server still rejects viewer writes; this gate is honest UI, not the
-  // security boundary). 'viewer' drives ReadOnlyGate's view-only presentation
-  // plus the viewer_access banner below. A viewer promoted mid-session picks
-  // up edit access on reload (deliberate — the Phase 28 accessRevoked path
-  // stays the only live mid-session flip and takes precedence).
+  // Effective role from get_my_document_role. The same read-only gate and
+  // banner apply when the document opens and when its access changes.
+  const refreshRoleRef = useRef(null);
   const [accessRole, setDocRole] = useState(null);
   // A Commenter draws as a Viewer (every docRole === 'viewer' check holds for
   // them) and may still comment (canComment). Owner 2026-11-24.
@@ -1630,6 +1624,7 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
             table: 'document_collaborators',
             filter: `document_id=eq.${docId}`,
           }, () => {
+            void refreshRoleRef.current?.();
             void refreshSharedState({ force: true });
           })
           .subscribe();
@@ -1669,19 +1664,36 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
     }
   }, [docId, isActive]);
 
-  // 2026-07-01 — resolve the caller's effective role once per document open.
-  // Fail-open: any error → null → the read-write presentation stands (the
-  // server keeps rejecting viewer writes either way). fetchMyDocumentRole
-  // swallows RPC/network errors internally, so no try/catch needed here.
   useEffect(() => {
-    if (!docId) { setDocRole(null); return undefined; }
-    let cancelled = false;
-    (async () => {
-      const resolved = await fetchMyDocumentRole(supabase, docId);
-      if (!cancelled) setDocRole(resolved);
-    })();
-    return () => { cancelled = true; };
+    setDocRole(null);
+    setViewerBannerDismissed(false);
+    if (!supabase || !docId || String(docId).startsWith('device-')) return undefined;
+    const roleRefresh = createDocumentRoleRefresh(() => fetchMyDocumentRole(supabase, docId), (role) => {
+      setDocRole(role);
+      setViewerBannerDismissed(false);
+    });
+    const refreshVisible = () => {
+      if (isActiveRef.current && document.visibilityState !== 'hidden' && roleRefresh.role !== 'owner') {
+        void roleRefresh.refresh();
+      }
+    };
+    refreshRoleRef.current = roleRefresh.refresh;
+    // Realtime delivery can lag or miss project-level changes.
+    const timer = setInterval(refreshVisible, 5000);
+    window.addEventListener('focus', refreshVisible);
+    document.addEventListener('visibilitychange', refreshVisible);
+    return () => {
+      roleRefresh.dispose();
+      refreshRoleRef.current = null;
+      clearInterval(timer);
+      window.removeEventListener('focus', refreshVisible);
+      document.removeEventListener('visibilitychange', refreshVisible);
+    };
   }, [docId]);
+
+  useEffect(() => {
+    if (isActive !== false) void refreshRoleRef.current?.();
+  }, [docId, isActive]);
 
   // Banner gates: must have a non-ok storage state AND the user has not dismissed it this session.
   // CONTEXT.md forbids silent fallback — every non-ok code surfaces, NB: the banner component itself

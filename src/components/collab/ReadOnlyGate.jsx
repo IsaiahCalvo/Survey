@@ -52,7 +52,7 @@ import './ReadOnlyGate.css';
  * resolved by resolveReadOnlyReason:
  *   - 'revoked' — Phase 28 kicked-out path (accessRevoked), unchanged.
  *   - 'viewer'  — the user's effective role on this document is 'viewer'
- *     (get_my_document_role RPC, resolved once per open in YDocProvider).
+ *     (get_my_document_role RPC, kept current by YDocProvider).
  * The presentation (dim + keystroke suppression) is identical for both; only
  * the banner copy differs (YDocProvider renders permission_revoked vs
  * viewer_access). 'revoked' wins when both are true.

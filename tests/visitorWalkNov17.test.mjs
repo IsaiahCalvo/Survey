@@ -77,7 +77,7 @@ test('the Documents list header lines its labels up and keeps the File sorts out
 test('signed out, the sample drawing is kept on this device first; a try-out only when it cannot be', () => {
   const dash = read('../src/Dashboard.jsx');
   const keep = dash.indexOf('if (!user && deviceFilesOn()) {');
-  const tryOut = dash.indexOf("if (!user && sample && isFeatureOn('guest-sample')) {");
+  const tryOut = dash.indexOf('if (!user && sample) {');
   assert.ok(keep > 0 && tryOut > keep);
 });
 

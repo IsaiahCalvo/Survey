@@ -13,6 +13,8 @@ export async function readPdfPageCount(file, { readBlobAsArrayBuffer, loadPdfjs 
         ...(attempt ? { stopAtErrors: false, disableAutoFetch: true, disableStream: true } : {}),
       });
       const document = await task.promise;
+      if (!Number.isInteger(document.numPages) || document.numPages < 1) throw new Error('This PDF has no readable pages.');
+      await document.getPage(1);
       return document.numPages;
     } catch (error) {
       if (attempt === 1) throw error;

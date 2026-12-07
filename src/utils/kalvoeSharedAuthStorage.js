@@ -5,9 +5,38 @@ const CHUNK_SIZE = 3000;
 const MAX_CHUNKS = 16;
 const COOKIE_ATTRIBUTES = 'Domain=.kalvoe.com; Path=/; SameSite=Lax; Secure';
 
+export function isKalvoeCookieHost(hostname) {
+  return hostname === 'kalvoe.com' || hostname?.endsWith('.kalvoe.com') === true;
+}
+
+export function watchKalvoeAccount(browser, getCurrentUserId, onAccountChange) {
+  if (!isKalvoeCookieHost(browser.location.hostname)) return undefined;
+  const { readSession } = createKalvoeSharedAuthStorage(browser);
+  let changing = false;
+  const check = () => {
+    if (changing || browser.document.visibilityState === 'hidden') return;
+    let storedUserId = null;
+    try {
+      const stored = JSON.parse(readSession());
+      if (stored?.access_token && stored?.refresh_token) storedUserId = stored.user?.id || null;
+    } catch { /* An unreadable cookie cannot represent the current session. */ }
+    if (storedUserId === getCurrentUserId()) return;
+    changing = true;
+    onAccountChange();
+  };
+  browser.addEventListener('focus', check);
+  browser.document.addEventListener('visibilitychange', check);
+  const timer = browser.setInterval(check, 1000);
+  return () => {
+    browser.removeEventListener('focus', check);
+    browser.document.removeEventListener('visibilitychange', check);
+    browser.clearInterval(timer);
+  };
+}
+
 export function createKalvoeSharedAuthStorage(browser = globalThis.window) {
   const hostname = browser?.location?.hostname || '';
-  const useCookies = hostname === 'kalvoe.com' || hostname.endsWith('.kalvoe.com');
+  const useCookies = isKalvoeCookieHost(hostname);
   const readLocal = (key) => {
     try { return browser?.localStorage.getItem(key) ?? null; } catch { return null; }
   };
@@ -35,6 +64,7 @@ export function createKalvoeSharedAuthStorage(browser = globalThis.window) {
   };
 
   const storage = {
+    readSession,
     getItem(key) {
       if (key !== KALVOE_AUTH_KEY) return readLocal(key);
       const session = readSession();

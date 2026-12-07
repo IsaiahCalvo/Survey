@@ -35,7 +35,11 @@ function shapeExecutor({ getDocument, builderShape, word }) {
 // Returns the annotation tools (schema from the shared spec, execute attached
 // here) ready to splice into the WebMCP tool list. `text` wraps a value as MCP
 // text content for the one read tool; `getDocument` resolves the open document.
-export function buildAnnotationTools({ getDocument, text }) {
+export function buildAnnotationTools({
+  getDocument,
+  text,
+  confirmDelete = (message) => globalThis.window?.confirm(message),
+}) {
   const executors = {
     survey_list_annotations: async () => {
       const doc = getDocument();
@@ -66,13 +70,13 @@ export function buildAnnotationTools({ getDocument, text }) {
       if (!res?.ok) throw new Error('Could not edit that note.');
       return 'Changed the note text.';
     },
-    survey_delete_annotation: async ({ annotation_id: annotationId, confirm }) => {
+    survey_delete_annotation: async ({ annotation_id: annotationId }) => {
       const doc = getDocument();
       const found = typeof doc.findAnnotation === 'function' ? doc.findAnnotation(annotationId) : null;
       if (!found) throw new Error(`No annotation with id ${annotationId}. Use survey_list_annotations.`);
-      if (confirm !== true) {
-        return `Not deleted. Ask the person to confirm, then call again with confirm: true to remove annotation ${annotationId}.`;
-      }
+      const approved = await confirmDelete(`Delete the annotation on page ${found.page}? You can undo this change.`);
+      if (approved !== true) return 'Not deleted. The person did not approve the deletion.';
+      if (getDocument() !== doc) throw new Error('The open document changed. Nothing was deleted.');
       const res = doc.deleteAnnotation(annotationId);
       if (res?.reason === 'not-found') throw new Error(`No annotation with id ${annotationId}.`);
       if (res?.reason === 'not-allowed') throw new Error('This person cannot delete that annotation (it belongs to someone else or is locked), so nothing was deleted.');
