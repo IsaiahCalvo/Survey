@@ -316,3 +316,14 @@ Same Survey markup line “circle D-117” ×5 and the same Walkthru walk ×5. M
 - Pin: `tool_choice` for circle/cloud; never drop temperature to 1 (#2187); enum `sections[].kind`; rule summary (#795).
 
 See `ai-harness/results/watch2-determinism.md`.
+
+### Probe 2 — local/cheap swap (2026-12-07T09:00Z)
+
+SHAs unchanged. Spend $0. No Ollama. Prototype: grammar-v2 on gold vs typical-heard fixtures (synth wavs are `[MUSIC]`, not speech).
+
+- Gold + grammar: **40/48** handled, $0. Leftover 8 would be **$0.014** on gpt-4.1-mini.
+- Typical-heard + grammar: **40/48**, **same tool+item 48/48**.
+- A 7–8B is not required for those 40. Live Talk has **no** local duplex swap.
+- Walkthru notes: rule JSON already matches the schema keys ($0 vs $0.0007).
+
+See `ai-harness/results/watch2-swap.md`.

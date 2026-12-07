@@ -1,0 +1,21 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Audit-AI watch 2 — local/cheap swap</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 1200px; margin: 24px auto; color: #111; }
+  h1 { font-size: 22px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: 13px; vertical-align: top; }
+  th { background: #f4f4f4; }
+  .ok { color: #0a5; font-weight: 600; }
+</style>
+<h1>Watch 2 — local/cheap model swap (spend $0)</h1>
+<p>No Ollama. whisper.cpp small exists; synth command wavs are not speech. Prototype: grammar-v2 on gold vs typical-heard fixtures.</p>
+<table>
+  <tr><th>Path</th><th>Handled</th><th>Cost</th></tr>
+  <tr><td>Gold + grammar-v2</td><td class="ok">40/48</td><td class="ok">$0 (8 leftovers ≈ $0.014 if OpenAI)</td></tr>
+  <tr><td>Typical-heard STT + grammar-v2</td><td class="ok">40/48, same tool+item 48/48</td><td class="ok">$0</td></tr>
+  <tr><td>Walkthru rule summary</td><td class="ok">same JSON keys, keeps Rev. A / Door 4.2</td><td class="ok">$0 vs $0.0007 gpt-6-luna</td></tr>
+  <tr><td>Survey live → 7B</td><td>no duplex</td><td>do not swap; clip Talk</td></tr>
+</table>
+<p>Swap first: Talk grammar (#2157), Walkthru rule notes (#795), whisper.cpp words not times (#793/#843). Live Talk stays cloud or is turned off (#2195).</p>
