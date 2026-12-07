@@ -7,7 +7,7 @@ Running HEADs unchanged: Survey `ae1e379ef`, Plot `85c5d4a`, Walkthu `ea1562f`.
 | 11 | Survey Delete=archive (Undo, 30-day); forever then others drop on reload. Plot job creates but has no suite Delete. Walkthru create local-fail; seed not deleted. | archive 2028 ms; forever 5477 ms; Plot create 6254 ms; Walk create 4029 ms | [#2222](https://github.com/IsaiahCalvo/Survey/issues/2222) [#2247](https://github.com/IsaiahCalvo/Survey/issues/2247) |
 | 12 | Viewer Duplicate/Move/Copy still on; Plot New Project; inside view-only; Walkthru tester gate | Vera 3793 ms; Plot home 4309 ms; Walk 5340 ms | [#2233](https://github.com/IsaiahCalvo/Survey/issues/2233) [#2201](https://github.com/IsaiahCalvo/Survey/issues/2201) |
 | 13 | Cannot rename the same record from two apps. Survey file + Plot job within 5 s; live Walkthru stale; reload both names; no data loss | Survey 3774 ms; Plot 856 ms; gap 2918 ms | [#2213](https://github.com/IsaiahCalvo/Survey/issues/2213) |
-| 14 | | | |
+| 14 | Sign out clears cookies; live Plot still local-writes; live Walkthru fails closed; Survey save after Plot sign-out blanks Files 0 | Survey out 3469 ms; Plot write 1579 ms; Survey write 2112 ms | [#2180](https://github.com/IsaiahCalvo/Survey/issues/2180) [#2227](https://github.com/IsaiahCalvo/Survey/issues/2227) |
 | 15 | | | |
 | 16 | | | |
 | 17 | | | |

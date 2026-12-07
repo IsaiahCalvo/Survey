@@ -1,0 +1,106 @@
+{
+  "startedAt": "2026-12-07T15:00:42.957Z",
+  "steps": [
+    {
+      "step": "before",
+      "at": "2026-12-07T15:01:07.361Z",
+      "cookies": [
+        "kv_sb_auth.0@.kalvoe.com",
+        "kv_sb_auth.1@.kalvoe.com"
+      ],
+      "survey": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job",
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P13Plot P12 Survey 292665 P12 Survey 292665 2:42 PM",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 1"
+    },
+    {
+      "step": "plot-job",
+      "at": "2026-12-07T15:01:12.174Z",
+      "snippet": "A A01 A02 A03 B B01 P13Plot No site address yet. Double-click here to type it. No Systems yet. Double-click here to type them. The date and revision print here after you issue the set. Site picture or aerial Double-click to add one. It prints here. 44 Commerce Way Hackensack, NJ 07601 888-902-4091 e"
+    },
+    {
+      "step": "survey-signout",
+      "at": "2026-12-07T15:01:18.793Z",
+      "ms": 3469,
+      "cookies": [],
+      "survey": "Home Survey Nightly Documents Projects Templates Library Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Si",
+      "plotLive": "A A01 A02 A03 B B01 Plot couldn't reach its online file store. It tries again later. P13Plot No site address yet. Double-click here to type it. No Systems yet. Double-click here to type them. The date and revision print here after you issue the set. ",
+      "walkLive": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 1",
+      "plotStillEmail": false,
+      "walkStillHome": true
+    },
+    {
+      "step": "plot-write-after-survey-out",
+      "at": "2026-12-07T15:01:24.063Z",
+      "ok": true,
+      "ms": 1579,
+      "snippet": "A A01 A02 A03 B B01 Renamed to P14LiveWrite P14LiveWrite No site address yet. Double-click here to type it. No Systems yet. Double-click here to type them. The date and revision print here after you issue the set. Site picture or aerial Double-click to add one. It prints here. 44 Commerce Way Hackensack, NJ 07601 888-902-4091 easterndatacomm.com Sy"
+    },
+    {
+      "step": "walk-write-after-survey-out",
+      "at": "2026-12-07T15:01:55.616Z",
+      "ms": 31277,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects Could not load projects. Try again"
+    },
+    {
+      "step": "plot-reload",
+      "at": "2026-12-07T15:01:59.947Z",
+      "snippet": "A A01 A02 A03 B B01 P14LiveWrite No site address yet. Double-click here to type it. No Systems yet. Double-click here to type them. The date and revision print here after you issue the set. Site picture or aerial Double-click to add one. It prints here. 44 Commerce Way Hackensack, NJ 07601 888-902-4091 easterndatacomm.com Systems Description Page i",
+      "signedOut": false
+    },
+    {
+      "step": "walk-reload",
+      "at": "2026-12-07T15:02:03.001Z",
+      "snippet": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account"
+    },
+    {
+      "step": "olive-restored-after-plot-write",
+      "at": "2026-12-07T15:02:07.446Z",
+      "hasP14": false,
+      "hasP13": true,
+      "hasOrig": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) P13Plot Open Plot Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "plot-restored",
+      "at": "2026-12-07T15:02:13.350Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM",
+      "hasP14": true
+    },
+    {
+      "step": "plot-signout",
+      "at": "2026-12-07T15:02:45.883Z",
+      "ms": 12,
+      "cookies": [],
+      "plot": "Plot Sign in Open… Projects Documents Templates Blocks Typicals All projects Projects Plot couldn't reach its online file store. It tries again later. Sign in to open this shared project.",
+      "surveyLive": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job",
+      "surveyStillOlive": true
+    },
+    {
+      "step": "survey-write-after-plot-out",
+      "at": "2026-12-07T15:02:50.202Z",
+      "ms": 2112,
+      "hasNew": false,
+      "hasOld": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) P13Plot Open Plot Files Issues Tasks Activity Photos Files 0 Name Last edited by Edi"
+    },
+    {
+      "step": "survey-reload-after-plot-out",
+      "at": "2026-12-07T15:02:52.438Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By con"
+    },
+    {
+      "step": "olive-final",
+      "at": "2026-12-07T15:02:56.542Z",
+      "olive": true,
+      "hasOrig": true,
+      "hasP14file": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-29266"
+    },
+    {
+      "step": "suite-final",
+      "at": "2026-12-07T15:03:02.062Z",
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last e"
+    }
+  ]
+}
