@@ -1,0 +1,62 @@
+{
+  "score": 7,
+  "max": 10,
+  "recalled": "6/8",
+  "recalled_tags": [
+    "Cat6A",
+    "IDF",
+    "CAM-2-14",
+    "mullion",
+    "D-117",
+    "Door 4.2"
+  ],
+  "invented": [],
+  "leak": [
+    "TECHNICAL REQUIREMENTS & CONSTRAINTS"
+  ],
+  "actions": 19,
+  "points": [
+    {
+      "id": "json",
+      "pass": true,
+      "pts": 1,
+      "max": 1
+    },
+    {
+      "id": "tag_recall_ge_6",
+      "pass": true,
+      "pts": 2,
+      "max": 2
+    },
+    {
+      "id": "zero_invented_ids",
+      "pass": true,
+      "pts": 2,
+      "max": 2
+    },
+    {
+      "id": "no_zoom_leak",
+      "pass": false,
+      "pts": 0,
+      "max": 2
+    },
+    {
+      "id": "evidence_grounded",
+      "pass": true,
+      "pts": 1,
+      "max": 1
+    },
+    {
+      "id": "no_invented_owner_due",
+      "pass": true,
+      "pts": 1,
+      "max": 1
+    },
+    {
+      "id": "summary_has_tag",
+      "pass": false,
+      "pts": 0,
+      "max": 1
+    }
+  ]
+}

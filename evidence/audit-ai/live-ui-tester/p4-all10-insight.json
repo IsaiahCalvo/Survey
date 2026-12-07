@@ -1,0 +1,140 @@
+{
+ "_note": "Rebuilt from the Walkthru Summary pane text (the app shows the recap, not the raw insight JSON). owner/due null because the pane says not stated.",
+ "summary": "The walkthrough documented device and cabling locations and identified physical and AV issues for follow-up.",
+ "talkingPoints": [
+  "Level-two IDF: “Bulkhead six eight of the IDF on level two.”",
+  "Camera CAM 2-14 is mounted on a mullion; the Cat 6A run in the IDF is labeled CM 2-14.",
+  "Lock installation was affirmed: “The one hundred seventeen lock installed yes.”",
+  "Lock at 117 reported installed: “The one hundred seventeen lock installed yes.”",
+  "Confirm fire door D117: “Confirm fire door D one hundred and seventeen.”",
+  "Verify whether the camera and cable identifiers are CAM 2-14 or CM 2-14: “Camera CAM two dash fourteen” and “The cat six A run in the IDF is labeled CM two dash fourteen.”",
+  "Mullion at door 4.2 is cracked: “The mullion at door 4.2 is cracked.”",
+  "Reader is loose: “Three hundred ten HR one thousand four hundred nine reader is loose.”",
+  "Replace the lock at door 4.2: “Need to replace the lock at door 4.2.”",
+  "AV 12 on floor two is noisy: “The AV twelve on floor two is noisy.”",
+  "Confirm D117 fire-door designation and camera/cabling labels.",
+  "Assign owners and timing for the mullion, reader, lock, and AV follow-ups.",
+  "“Three hundred ten HR one thousand four hundred nine reader” is ambiguous as transcribed.",
+  "Camera is referred to as CAM 2-14, while the cable label is stated as CM 2-14."
+ ],
+ "actionItems": [
+  {
+   "title": "Address the cracked mullion at door 4.2; owner and due date not stated.",
+   "evidenceQuote": null,
+   "owner": null,
+   "due": null
+  },
+  {
+   "title": "Secure or repair the loose reader; owner and due date not stated.",
+   "evidenceQuote": null,
+   "owner": null,
+   "due": null
+  },
+  {
+   "title": "Replace the lock at door 4.2; owner and due date not stated.",
+   "evidenceQuote": null,
+   "owner": null,
+   "due": null
+  },
+  {
+   "title": "Investigate the noise from AV 12 on floor two; owner and due date not stated.",
+   "evidenceQuote": null,
+   "owner": null,
+   "due": null
+  },
+  {
+   "title": "Confirm fire door D117 and reconcile the CAM/CM 2-14 label reference.",
+   "evidenceQuote": null,
+   "owner": null,
+   "due": null
+  }
+ ],
+ "sections": [
+  {
+   "title": "KEY OUTCOMES",
+   "items": [
+    {
+     "text": "Level-two IDF: “Bulkhead six eight of the IDF on level two.”",
+     "evidenceQuote": "Bulkhead six eight of the IDF on level two."
+    },
+    {
+     "text": "Camera CAM 2-14 is mounted on a mullion; the Cat 6A run in the IDF is labeled CM 2-14.",
+     "evidenceQuote": null
+    },
+    {
+     "text": "Lock installation was affirmed: “The one hundred seventeen lock installed yes.”",
+     "evidenceQuote": "The one hundred seventeen lock installed yes."
+    }
+   ]
+  },
+  {
+   "title": "DECISIONS MADE",
+   "items": [
+    {
+     "text": "Lock at 117 reported installed: “The one hundred seventeen lock installed yes.”",
+     "evidenceQuote": "The one hundred seventeen lock installed yes."
+    }
+   ]
+  },
+  {
+   "title": "OPEN QUESTIONS OR PENDING CONFIRMATION",
+   "items": [
+    {
+     "text": "Confirm fire door D117: “Confirm fire door D one hundred and seventeen.”",
+     "evidenceQuote": "Confirm fire door D one hundred and seventeen."
+    },
+    {
+     "text": "Verify whether the camera and cable identifiers are CAM 2-14 or CM 2-14: “Camera CAM two dash fourteen” and “The cat six A run in the IDF is labeled CM two dash fourteen.”",
+     "evidenceQuote": "Camera CAM two dash fourteen"
+    }
+   ]
+  },
+  {
+   "title": "TECHNICAL REQUIREMENTS & CONSTRAINTS",
+   "items": [
+    {
+     "text": "Mullion at door 4.2 is cracked: “The mullion at door 4.2 is cracked.”",
+     "evidenceQuote": "The mullion at door 4.2 is cracked."
+    },
+    {
+     "text": "Reader is loose: “Three hundred ten HR one thousand four hundred nine reader is loose.”",
+     "evidenceQuote": "Three hundred ten HR one thousand four hundred nine reader is loose."
+    },
+    {
+     "text": "Replace the lock at door 4.2: “Need to replace the lock at door 4.2.”",
+     "evidenceQuote": "Need to replace the lock at door 4.2."
+    },
+    {
+     "text": "AV 12 on floor two is noisy: “The AV twelve on floor two is noisy.”",
+     "evidenceQuote": "The AV twelve on floor two is noisy."
+    }
+   ]
+  },
+  {
+   "title": "NEXT STEPS",
+   "items": [
+    {
+     "text": "Confirm D117 fire-door designation and camera/cabling labels.",
+     "evidenceQuote": null
+    },
+    {
+     "text": "Assign owners and timing for the mullion, reader, lock, and AV follow-ups.",
+     "evidenceQuote": null
+    }
+   ]
+  },
+  {
+   "title": "TRANSCRIPT NOTES",
+   "items": [
+    {
+     "text": "“Three hundred ten HR one thousand four hundred nine reader” is ambiguous as transcribed.",
+     "evidenceQuote": "Three hundred ten HR one thousand four hundred nine reader"
+    },
+    {
+     "text": "Camera is referred to as CAM 2-14, while the cable label is stated as CM 2-14.",
+     "evidenceQuote": null
+    }
+   ]
+  }
+ ]
+}

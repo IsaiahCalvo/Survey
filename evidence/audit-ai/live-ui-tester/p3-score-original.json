@@ -1,0 +1,140 @@
+{
+  "mean_wer": 0.754,
+  "tag_slots": "7/16",
+  "vs_local_medium_survey": {
+    "wer": 0.135,
+    "tags": "12/16"
+  },
+  "caribbean_refuse": "no Caribbean miss in this hyp set",
+  "rows": [
+    {
+      "id": "c01",
+      "gold": "Pull Cat6A to the IDF on level 2.",
+      "hyp": "Bulkhead six eight of the IDF on level two.",
+      "wer": 0.625,
+      "tags_gold": [
+        "Cat6A",
+        "IDF"
+      ],
+      "tags_hit": [
+        "IDF"
+      ],
+      "tags": "1/2"
+    },
+    {
+      "id": "c02",
+      "gold": "Camera CAM-2-14 is mounted on the mullion.",
+      "hyp": "Camera CAM two dash fourteen is mounted on the mullion.",
+      "wer": 0.571,
+      "tags_gold": [
+        "CAM-2-14",
+        "mullion"
+      ],
+      "tags_hit": [
+        "mullion"
+      ],
+      "tags": "1/2"
+    },
+    {
+      "id": "c03",
+      "gold": "D-117 lock installed yes.",
+      "hyp": "The one hundred seventeen lock installed yes.",
+      "wer": 1,
+      "tags_gold": [
+        "D-117"
+      ],
+      "tags_hit": [],
+      "tags": "0/1"
+    },
+    {
+      "id": "c04",
+      "gold": "Confirm power at door D-117.",
+      "hyp": "Confirm fire door D one hundred and seventeen.",
+      "wer": 1.4,
+      "tags_gold": [
+        "D-117"
+      ],
+      "tags_hit": [],
+      "tags": "0/1"
+    },
+    {
+      "id": "c05",
+      "gold": "CAM-2-14 on the west mullion is aimed.",
+      "hyp": "CM two dash fourteen under waste mullion is named.",
+      "wer": 1,
+      "tags_gold": [
+        "CAM-2-14",
+        "mullion"
+      ],
+      "tags_hit": [
+        "mullion"
+      ],
+      "tags": "1/2"
+    },
+    {
+      "id": "c06",
+      "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "hyp": "The cat six A run in the IDF is labeled CM two dash fourteen.",
+      "wer": 0.778,
+      "tags_gold": [
+        "Cat6A",
+        "IDF",
+        "CAM-2-14"
+      ],
+      "tags_hit": [
+        "IDF"
+      ],
+      "tags": "1/3"
+    },
+    {
+      "id": "c07",
+      "gold": "The mullion at Door 4.2 is cracked.",
+      "hyp": "The mullion at door 4.2 is cracked.",
+      "wer": 0,
+      "tags_gold": [
+        "mullion",
+        "Door 4.2"
+      ],
+      "tags_hit": [
+        "mullion",
+        "Door 4.2"
+      ],
+      "tags": "2/2"
+    },
+    {
+      "id": "c08",
+      "gold": "310H-R1409 reader is kind of loose.",
+      "hyp": "Three hundred ten HR one thousand four hundred nine reader is kind of loose.",
+      "wer": 1.5,
+      "tags_gold": [
+        "310H-R1409"
+      ],
+      "tags_hit": [],
+      "tags": "0/1"
+    },
+    {
+      "id": "c09",
+      "gold": "Need to replace the lock at Door 4.2.",
+      "hyp": "Need to replace the lock at door 4.2.",
+      "wer": 0,
+      "tags_gold": [
+        "Door 4.2"
+      ],
+      "tags_hit": [
+        "Door 4.2"
+      ],
+      "tags": "1/1"
+    },
+    {
+      "id": "c10",
+      "gold": "VAV-12 on floor 2 is noisy.",
+      "hyp": "The AV twelve on floor two is noisy.",
+      "wer": 0.667,
+      "tags_gold": [
+        "VAV-12"
+      ],
+      "tags_hit": [],
+      "tags": "0/1"
+    }
+  ]
+}

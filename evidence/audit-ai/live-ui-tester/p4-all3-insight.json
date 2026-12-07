@@ -1,0 +1,46 @@
+{
+ "_note": "Rebuilt from the Walkthru Summary pane text (the app shows the recap, not the raw insight JSON). owner/due null because the pane says not stated.",
+ "summary": "The walkthrough recorded two physical conditions: a cracked mullion at door 4.2 and a loose 310 HR1409 reader.",
+ "talkingPoints": [
+  "Camera CAM-2-14 is mounted on the mullion.",
+  "“The mullion at door 4.2 is cracked.”",
+  "“310 HR1409 reader is loose.”"
+ ],
+ "actionItems": [],
+ "sections": [
+  {
+   "title": "KEY OUTCOMES",
+   "items": [
+    {
+     "text": "Camera CAM-2-14 is mounted on the mullion.",
+     "evidenceQuote": null
+    }
+   ]
+  },
+  {
+   "title": "DECISIONS MADE",
+   "items": []
+  },
+  {
+   "title": "OPEN QUESTIONS OR PENDING CONFIRMATION",
+   "items": []
+  },
+  {
+   "title": "NEXT STEPS",
+   "items": []
+  },
+  {
+   "title": "TRANSCRIPT NOTES",
+   "items": [
+    {
+     "text": "“The mullion at door 4.2 is cracked.”",
+     "evidenceQuote": "The mullion at door 4.2 is cracked."
+    },
+    {
+     "text": "“310 HR1409 reader is loose.”",
+     "evidenceQuote": "310 HR1409 reader is loose."
+    }
+   ]
+  }
+ ]
+}

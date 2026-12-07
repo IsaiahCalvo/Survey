@@ -1,0 +1,3 @@
+12:20:24 WT upload->walk open 5634ms 
+12:22:49 WT P3 rec+transcribe all10 122770ms clickToAll 47s lat [["meeting_notes","succeeded","7.9",null],["transcription","succeeded","32.2",null]]
+12:25:48 WT P4 rec+transcribe all3 66563ms clickToAll 24s lat [["meeting_notes","succeeded","3.1",null],["transcription","succeeded","12.9",null]]
