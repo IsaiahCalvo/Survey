@@ -1,0 +1,188 @@
+{
+  "startedAt": "2026-12-07T08:57:09.472Z",
+  "size": 23183,
+  "net": [
+    {
+      "status": 200,
+      "method": "HEAD",
+      "url": "/rest/v1/documents?select=*&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081",
+      "body": ""
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&archived=eq.false&user_archived_at=is.null&superseded_by=is.null&order=id.asc&limit=500",
+      "body": "[{\"id\":\"16059cb3-6371-4f42-bd26-7426c4f435e8\",\"user_id\":\"7a846ec4-e0db-45b9-b18f-9013f7af8081\",\"project_id\":\"e2e00000-0000-4000-8000-000000000001\",\"template_id\":null,\"name\":\"Pass3 kvjob - A02 Legend.pdf\",\"description\":null,\"file_path\":\"7a846ec4-e0db-45b9-b18f-9013f7af8081/16059cb3-6371-4f42-bd26-742"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&project_id=in.%28366996f8-9cc5-46bf-99e1-bf8bc1703546%2C85346bce-b321-4b60-8546-6835251210b3%2Ce2e00000-0000-4000-8000-000000000001%2Ce9a208d7-646b-4b24-b4e2-9152e096f871%29&user_id=neq.7a846ec4-e0db-45b9-b18f-90",
+      "body": "[]"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=id%2Cname%2Csheet_number%2Csheet_revision&archived=eq.false&superseded_by=is.null&sheet_number=not.is.null&limit=2000&project_id=eq.e9a208d7-646b-4b24-b4e2-9152e096f871",
+      "body": "[]"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=id%2Cname%2Cfile_path%2Ccontent_sha256%2Carchived%2Cproject_id%2Cuser_id%2Ccreated_at&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&name=eq.P15-once-292665.pdf&archived=eq.false&superseded_by=is.null&limit=50&pro",
+      "body": "[]"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=id%2Cname%2Ccontent_sha256%2Carchived%2Csuperseded_by%2Ccreated_at%2Csheet_number%2Csheet_revision&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&archived=eq.false&superseded_by=is.null&order=created_at.desc&limit",
+      "body": "[]"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=id%2Cname%2Ccontent_sha256%2Carchived%2Csuperseded_by%2Ccreated_at%2Csheet_number%2Csheet_revision&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&archived=eq.false&superseded_by=is.null&sheet_number=eq.P15&project",
+      "body": "[]"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&content_sha256=eq.6ef89c5254261021a27ce990af6773b19d5d7b54d90f39984633fe1de6b7c36a&limit=1&project_id=eq.e9a208d7-646b-4b24-b4e2-9152e096f871",
+      "body": "[]"
+    },
+    {
+      "status": 201,
+      "method": "POST",
+      "url": "/rest/v1/documents?select=*",
+      "body": "{\"id\":\"19726118-dcb5-4e3e-b292-4c5596dcb156\",\"user_id\":\"7a846ec4-e0db-45b9-b18f-9013f7af8081\",\"project_id\":\"e9a208d7-646b-4b24-b4e2-9152e096f871\",\"template_id\":null,\"name\":\"P15-once-292665.pdf\",\"description\":null,\"file_path\":\"7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156."
+    },
+    {
+      "status": 204,
+      "method": "PATCH",
+      "url": "/rest/v1/documents?id=eq.19726118-dcb5-4e3e-b292-4c5596dcb156",
+      "body": ""
+    },
+    {
+      "status": 200,
+      "method": "POST",
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156.pdf",
+      "body": "{\"Key\":\"documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156.pdf\",\"Id\":\"1b6421a1-2b65-4223-bb47-da646c38e7c2\"}"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156.pdf",
+      "body": "{\"id\":\"1b6421a1-2b65-4223-bb47-da646c38e7c2\",\"name\":\"7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156.pdf\",\"version\":\"46c56efa-5484-49af-8e0a-3cba3c524797\",\"bucket_id\":\"documents\",\"size\":23183,\"content_type\":\"application/pdf\",\"cache_control\":\"max-age=3600\",\"etag\":\"\\\"c2ac7fe4"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&archived=eq.false&user_archived_at=is.null&superseded_by=is.null&order=id.asc&limit=500",
+      "body": "[{\"id\":\"16059cb3-6371-4f42-bd26-7426c4f435e8\",\"user_id\":\"7a846ec4-e0db-45b9-b18f-9013f7af8081\",\"project_id\":\"e2e00000-0000-4000-8000-000000000001\",\"template_id\":null,\"name\":\"Pass3 kvjob - A02 Legend.pdf\",\"description\":null,\"file_path\":\"7a846ec4-e0db-45b9-b18f-9013f7af8081/16059cb3-6371-4f42-bd26-742"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&project_id=in.%28366996f8-9cc5-46bf-99e1-bf8bc1703546%2C85346bce-b321-4b60-8546-6835251210b3%2Ce2e00000-0000-4000-8000-000000000001%2Ce9a208d7-646b-4b24-b4e2-9152e096f871%29&user_id=neq.7a846ec4-e0db-45b9-b18f-90",
+      "body": "[]"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=id,name,file_path,file_size,project_id,created_at&name=eq.P15-once-292665.pdf",
+      "body": "[{\"id\":\"19726118-dcb5-4e3e-b292-4c5596dcb156\",\"name\":\"P15-once-292665.pdf\",\"file_path\":\"7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156.pdf\",\"file_size\":23183,\"project_id\":\"e9a208d7-646b-4b24-b4e2-9152e096f871\",\"created_at\":\"2026-12-07T08:57:12.803708+00:00\"}]"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156.pdf",
+      "body": "{\"id\":\"1b6421a1-2b65-4223-bb47-da646c38e7c2\",\"name\":\"7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156.pdf\",\"version\":\"46c56efa-5484-49af-8e0a-3cba3c524797\",\"bucket_id\":\"documents\",\"size\":23183,\"content_type\":\"application/pdf\",\"cache_control\":\"max-age=3600\",\"etag\":\"\\\"c2ac7fe4"
+    }
+  ],
+  "steps": [
+    {
+      "step": "survey-uploaded",
+      "at": "2026-12-07T08:57:14.917Z",
+      "ms": 2071,
+      "visible": true,
+      "files1": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "storage-net",
+      "at": "2026-12-07T08:57:14.917Z",
+      "count": 2,
+      "puts": [
+        {
+          "status": 200,
+          "method": "POST",
+          "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156.pdf",
+          "body": "{\"Key\":\"documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156.pdf\",\"Id\":\"1b6421a1-2b65-4223-bb47-da646c38e7c2\"}"
+        },
+        {
+          "status": 200,
+          "method": "GET",
+          "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156.pdf",
+          "body": "{\"id\":\"1b6421a1-2b65-4223-bb47-da646c38e7c2\",\"name\":\"7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156.pdf\",\"version\":\"46c56efa-5484-49af-8e0a-3cba3c524797\",\"bucket_id\":\"documents\",\"size\":23183,\"content_type\":\"application/pdf\",\"cache_control\":\"max-age=3600\",\"etag\":\"\\\"c2ac7fe4"
+        }
+      ]
+    },
+    {
+      "step": "plot",
+      "at": "2026-12-07T08:57:18.893Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents P12 Survey 292665 0 documents Probe5 Delete Me 0 documents",
+      "hasPdf": false
+    },
+    {
+      "step": "plot-open",
+      "at": "2026-12-07T08:57:20.754Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet."
+    },
+    {
+      "step": "walk-open",
+      "at": "2026-12-07T08:57:24.413Z",
+      "hasPdf": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "storage-inventory",
+      "at": "2026-12-07T08:57:24.452Z",
+      "docsStatus": 200,
+      "docs": [
+        {
+          "id": "19726118-dcb5-4e3e-b292-4c5596dcb156",
+          "name": "P15-once-292665.pdf",
+          "file_path": "7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156.pdf",
+          "file_size": 23183,
+          "project_id": "e9a208d7-646b-4b24-b4e2-9152e096f871",
+          "created_at": "2026-12-07T08:57:12.803708+00:00"
+        }
+      ],
+      "objects": [
+        {
+          "path": "7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156.pdf",
+          "status": 200,
+          "info": {
+            "id": "1b6421a1-2b65-4223-bb47-da646c38e7c2",
+            "name": "7a846ec4-e0db-45b9-b18f-9013f7af8081/19726118-dcb5-4e3e-b292-4c5596dcb156.pdf",
+            "version": "46c56efa-5484-49af-8e0a-3cba3c524797",
+            "bucket_id": "documents",
+            "size": 23183,
+            "content_type": "application/pdf",
+            "cache_control": "max-age=3600",
+            "etag": "\"c2ac7fe48ad980da42d933dc9dc28181\"",
+            "metadata": {},
+            "last_modified": "2026-12-07T08:57:12.930Z",
+            "created_at": "2026-12-07T08:57:12.930Z"
+          }
+        }
+      ],
+      "listStatus": 200,
+      "listedCount": 1,
+      "sameSizeCount": 0,
+      "sameSize": [],
+      "size": 23183
+    }
+  ],
+  "finishedAt": "2026-12-07T08:57:24.452Z"
+}
