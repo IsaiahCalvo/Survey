@@ -1,0 +1,47 @@
+[
+  {
+    "label": "390x844",
+    "size": {
+      "width": 390,
+      "height": 844
+    },
+    "timings": {
+      "coldStartMs": 3631,
+      "planOpenMs": 2472,
+      "pinchMs": 2224,
+      "pinchFps": 22.4,
+      "pinchFrames": 50
+    },
+    "video": "/tmp/audit-mobile-pass2/evidence/video/page@6039a07a01666bd2e4c5cb90f43f784b.webm"
+  },
+  {
+    "label": "430x932",
+    "size": {
+      "width": 430,
+      "height": 932
+    },
+    "timings": {
+      "coldStartMs": 2648,
+      "planOpenMs": 2364,
+      "pinchMs": 1969,
+      "pinchFps": 32.9,
+      "pinchFrames": 65
+    },
+    "video": "/tmp/audit-mobile-pass2/evidence/video/page@9e36ad2205d154a05a4ac2e7f6235784.webm"
+  },
+  {
+    "label": "land-844x390",
+    "size": {
+      "width": 844,
+      "height": 390
+    },
+    "timings": {
+      "coldStartMs": 2104,
+      "planOpenMs": 2438,
+      "pinchMs": 1942,
+      "pinchFps": 28.8,
+      "pinchFrames": 56
+    },
+    "video": "/tmp/audit-mobile-pass2/evidence/video/page@775021bb5687d9ee0d704613bdfe752f.webm"
+  }
+]
