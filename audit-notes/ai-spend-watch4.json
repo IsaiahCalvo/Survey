@@ -8,8 +8,35 @@
       "name": "stt-accuracy-real",
       "when": "2026-12-07T14:32:00Z",
       "engine": "whisper.cpp tiny/base/small local",
-      "openai_usd": 0,
-      "note": "Composio openai not connected. Cloud gpt-4o-mini-transcribe / gpt-transcribe deferred. 10 clips 38.65s."
+      "openai_usd": 0
+    },
+    {
+      "probe": "1b",
+      "name": "stt-medium-turbo",
+      "when": "2026-12-07T14:47:00Z",
+      "engine": "whisper.cpp medium + large-v3-turbo local",
+      "openai_usd": 0
+    },
+    {
+      "probe": 2,
+      "name": "stt-rules-postprocess",
+      "when": "2026-12-07T14:47:00Z",
+      "engine": "none (regex on local hyps)",
+      "openai_usd": 0
+    },
+    {
+      "probe": 5,
+      "name": "failure-handling-local",
+      "when": "2026-12-07T14:47:00Z",
+      "engine": "withRetries simulator",
+      "openai_usd": 0
+    },
+    {
+      "probe": 6,
+      "name": "budget-projection",
+      "when": "2026-12-07T14:47:00Z",
+      "engine": "none (token arithmetic)",
+      "openai_usd": 0
     }
   ]
 }

@@ -556,6 +556,62 @@ Timers: `ai-audit-watch4` every 1500s, `ai-audit-watch4-stop` once 10800s. Spend
 
 ### Probe 1 — STT accuracy for real (14:32Z)
 
-10 made-up clips, 38.65 s, espeak + jobsite mix. Local whisper.cpp tiny/base/small with Survey and Walkthru hint strings. **Cloud gpt-4o-mini-transcribe / gpt-transcribe not run** — Composio OpenAI has no active connection. Spend **$0.00**.
+10 made-up clips, 38.65 s, espeak + jobsite mix. Local whisper.cpp tiny/base/small with Survey and Walkthru hint strings. Cloud STT not run this tick. Spend **$0.00**.
 
-Best local: **small + Survey hint, mean WER 0.161, tags 11/16, 1933 ms**. Unhinted small WER 0.476 / tags 8/16. `310H-R1409` still → `310H-R1400`; Caribbean `CAM-2-14` → `CDM-2-40`; `mullion` → mulio. No new issue; comments on [#2205](https://github.com/IsaiahCalvo/Survey/issues/2205) and Walkthu #857. See `ai-harness/results/watch4-stt.md`.
+Best of tiny/base/small: **small + Survey hint, mean WER 0.161, tags 11/16, 1933 ms**. Unhinted small WER 0.476 / tags 8/16. `310H-R1409` still → `310H-R1400`; Caribbean `CAM-2-14` → `CDM-2-40`; `mullion` → mulio. Comments on [#2205](https://github.com/IsaiahCalvo/Survey/issues/2205) and Walkthu #857. See `ai-harness/results/watch4-stt.md`.
+
+### Probe 1b — local medium / large-v3-turbo (14:47Z)
+
+Same 10 clips. Spend **$0**. `ggml-medium.bin` + `ggml-large-v3-turbo.bin` on CPU.
+
+| Engine | Hint | Mean WER | Tags | Mean ms |
+| --- | --- | --- | --- | --- |
+| small | Survey | 0.161 | 11/16 | 1933 |
+| **medium** | **Survey** | **0.135** | **12/16** | **6296** |
+| large-v3-turbo | Survey | 0.232 | 12/16 | 8011 |
+
+Turbo + hint **does** get `310H-R-1409` and GB `CAM-2-14`+mullion. Caribbean `CAM-2-14` still dies (`The aim: 2-14 … molyan`). Medium is the best local WER; turbo is not a free upgrade on this set. See `watch4-stt-bigger.json`.
+
+### Probe 2 — dictionary / regex post-process (14:47Z)
+
+Drove product `cleanTranscript`+`snapItemNames` and Walkthru `cleanTranscriptText`+builtin Verkada rules on the **small+Survey** hyps, then an audit-only drawing-vocab pass (known tags + Cat6A/IDF/mullion, unique Levenshtein ≤1–2).
+
+| Pass | WER | Tags | Improved |
+| --- | --- | --- | --- |
+| product Survey snap | 0.161 → 0.161 | 11/16 → 11/16 | 0/10 |
+| product Walkthru builtin | 0.161 → 0.161 | 11/16 → 11/16 | 0/10 |
+| **drawing vocab (audit)** | **0.161 → 0.089** | **11/16 → 15/16** | **5/10** |
+
+Fixes: `mulioN`/`mulio`/`mulion` → mullion, `310H-R1400` → `310H-R1409`, glued `Polcat6A` → Cat6A. Still miss: Caribbean `CDM-2-40` (distance 2 on a 6-char tag; pass refuses). No new issue — comment on [#2205](https://github.com/IsaiahCalvo/Survey/issues/2205). `watch4-post.md`.
+
+### Probe 5 — timeout / 429 / bad key (local) (14:47Z)
+
+Drove product `withRetries`. Spend **$0**. Groq not in env; probes 3–4 still parked.
+
+| Case | Survey user sees | Clip | POSTs | Survey $ | Double-bill risk |
+| --- | --- | --- | --- | --- | --- |
+| timeout (30 s) | “No signal… waiting… back online.” | kept | **3** | 0 in client; server may still settle first (#2151) | **yes** (#2231) |
+| 429 | “Busy for a moment… waiting… shortly.” | kept | **3** | settle(0) | no (OpenAI 429 typically unbilled) |
+| bad key 401 | “The Survey agent could not answer. Check your connection…” (no `transcription_failed` copy) | **dropped** after retries; “could not hear it” | **3** | settle(0) | no |
+
+Walkthru: one POST, `settle(spent=0)` on fail. Worker stores `errorCode: unknown` (does not call `normalizeProviderFailure`). User sees **“The job failed. Retry or contact support…”** for timeout, 429, and 401. Recording kept; no transcript. Still [#836](https://github.com/IsaiahCalvo/Walkthu/issues/836). Timeout may still be billed by the provider.
+
+### Probe 6 — budget projection (14:47Z)
+
+From measured Talk tokens (probe 7) + the busy-tech mix (400 turns, 4 Live, 200×8 s STT, 40 Looks, 200 Speak, 12×20 min Walkthru).
+
+| | $/typical user/mo | Users on $150 Survey / $50 Walkthru |
+| --- | ---: | ---: |
+| Survey OpenAI today (prefix cache) | **$6.80** (Live $6.00) | **22** |
+| Survey OpenAI today (uncached Talk) | $7.48 | 20 |
+| Survey after replacement map (drop Live, local STT/TTS, grammar, OCR) | **$0.05** leftover notes | **3018** |
+| Survey Groq today | $6.00 Live only | 25 |
+| Survey Groq after drop Live | $0 | unlimited |
+| Walkthru OpenAI today | **$1.09** (STT $1.08) | **45** |
+| Walkthru after local STT | $0.009 notes | 5617 |
+| Walkthru after rules notes | $0 | unlimited |
+| Heavy 100 Live | $150 | **1** fills the Survey pocket |
+
+Comments on [#2195](https://github.com/IsaiahCalvo/Survey/issues/2195) and [Walkthu #843](https://github.com/IsaiahCalvo/Walkthu/issues/843). `watch4-budget.md`.
+
+Probes 3 (Talk 20-turn) and 4 (Walkthru Summary on real STT) stay parked: no Groq/OpenAI in env.

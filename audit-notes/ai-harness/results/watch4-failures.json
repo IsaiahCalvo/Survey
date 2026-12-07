@@ -1,0 +1,149 @@
+{
+  "when": "2026-12-07T14:47:06.711Z",
+  "spend_usd": 0,
+  "note": "No live OpenAI. Drove product withRetries + copied edge/Walkthru settle rules.",
+  "survey": [
+    {
+      "case": "timeout",
+      "product": "Survey transcribe",
+      "provider": {
+        "hang": true
+      },
+      "edge": {
+        "http": null,
+        "code": "network",
+        "surveySettle": 0,
+        "providerMayBill": true,
+        "note": "client 30s timeout; server fetch has no abort (#2151)"
+      },
+      "client_posts": 3,
+      "thrown": {
+        "code": "network",
+        "message": "The Survey agent could not answer. Check your connection and try again."
+      },
+      "user_sees": "No signal. N messages are waiting and will send when you are back online. Clip kept.",
+      "clip_kept": true,
+      "survey_credit_billed": 0,
+      "openai_posts_if_live": 3,
+      "double_bill_risk": true
+    },
+    {
+      "case": "429",
+      "product": "Survey transcribe",
+      "provider": {
+        "status": 429
+      },
+      "edge": {
+        "http": 429,
+        "code": "busy_try_again",
+        "surveySettle": 0,
+        "providerMayBill": false,
+        "note": "OpenAI 429 before audio; Survey hold released"
+      },
+      "client_posts": 3,
+      "thrown": {
+        "code": "busy_try_again",
+        "message": "The agent is busy. Try again in a moment."
+      },
+      "user_sees": "Busy for a moment. N messages are waiting and will send shortly. Clip kept.",
+      "clip_kept": true,
+      "survey_credit_billed": 0,
+      "openai_posts_if_live": 3,
+      "double_bill_risk": false
+    },
+    {
+      "case": "bad key",
+      "product": "Survey transcribe",
+      "provider": {
+        "status": 401
+      },
+      "edge": {
+        "http": 502,
+        "code": "transcription_failed",
+        "surveySettle": 0,
+        "providerMayBill": false,
+        "note": "invalid key → 401 → 502 transcription_failed"
+      },
+      "client_posts": 3,
+      "thrown": {
+        "code": "transcription_failed",
+        "message": "The Survey agent could not answer. Check your connection and try again."
+      },
+      "user_sees": {
+        "chat": "The Survey agent could not answer. Check your connection and try again.",
+        "clip": "dropped (return \"\"). Entry becomes \"Voice message (could not hear it)\"."
+      },
+      "clip_kept": false,
+      "survey_credit_billed": 0,
+      "openai_posts_if_live": 3,
+      "double_bill_risk": false
+    }
+  ],
+  "walkthu": [
+    {
+      "case": "timeout",
+      "product": "Walkthru OpenAI STT",
+      "provider": {
+        "hang": true
+      },
+      "walkthru_settle_usd": 0,
+      "timing_pass": "off (default)",
+      "timingSpent": 0,
+      "spent": 0,
+      "raw_reason": "Billable provider request timed out.",
+      "stored_errorCode": "unknown",
+      "user_sees": "The job failed. Retry or contact support if it continues.",
+      "recording_kept": true,
+      "transcript_written": false,
+      "auto_retry": false,
+      "manual_retry": true,
+      "cache_reuse_on_retry": "only if a prior attempt already had provider text (#626); timeout/401 have none",
+      "if_normalizeProviderFailure": "unknown (no status)",
+      "double_bill_risk": true
+    },
+    {
+      "case": "429",
+      "product": "Walkthru OpenAI STT",
+      "provider": {
+        "status": 429
+      },
+      "walkthru_settle_usd": 0,
+      "timing_pass": "off (default)",
+      "timingSpent": 0,
+      "spent": 0,
+      "raw_reason": "Rate limit reached.",
+      "stored_errorCode": "unknown",
+      "user_sees": "The job failed. Retry or contact support if it continues.",
+      "recording_kept": true,
+      "transcript_written": false,
+      "auto_retry": false,
+      "manual_retry": true,
+      "cache_reuse_on_retry": "only if a prior attempt already had provider text (#626); timeout/401 have none",
+      "if_normalizeProviderFailure": "provider_rate_limited (auto-retry up to 3)"
+    },
+    {
+      "case": "bad key",
+      "product": "Walkthru OpenAI STT",
+      "provider": {
+        "status": 401
+      },
+      "walkthru_settle_usd": 0,
+      "timing_pass": "off (default)",
+      "timingSpent": 0,
+      "spent": 0,
+      "raw_reason": "Incorrect API key provided: sk-***",
+      "stored_errorCode": "unknown",
+      "user_sees": "The job failed. Retry or contact support if it continues.",
+      "recording_kept": true,
+      "transcript_written": false,
+      "auto_retry": false,
+      "manual_retry": true,
+      "cache_reuse_on_retry": "only if a prior attempt already had provider text (#626); timeout/401 have none",
+      "if_normalizeProviderFailure": "provider_not_configured (manual retry)"
+    }
+  ],
+  "issue_2231": {
+    "survey": "withRetries re-POSTs transcribe on network/429/transcription_failed (3 attempts). No SHA. Timeout: server may still settle the first in-flight call (#2151) AND the retries. 429/401: settle(0) so Survey credit is not billed; OpenAI 401/429 typically not billed.",
+    "walkthu": "one POST. settle(spent) in finally; spent=0 on fail. Timeout may still be billed by OpenAI; Walkthru credit 0 unless timing pass was on. Retry of a timeout is a new POST (no cached words)."
+  }
+}

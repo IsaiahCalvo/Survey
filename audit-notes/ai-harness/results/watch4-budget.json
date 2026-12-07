@@ -1,0 +1,55 @@
+{
+  "when": "2026-12-07T14:47:06.744Z",
+  "spend_usd": 0,
+  "measured_from": "watch3-prompt-budget.json + replacement-map typical mix",
+  "mix": {
+    "survey_talk_turns_month": 400,
+    "survey_live_sessions": 4,
+    "survey_stt_clips": 200,
+    "survey_stt_sec": 1600,
+    "survey_looks": 40,
+    "survey_speak": 200,
+    "walkthru_walks": 12,
+    "walkthru_min": 240
+  },
+  "dollars_per_typical_user_month": {
+    "survey_openai_prefix_cached": 6.804,
+    "survey_openai_uncached": 7.484,
+    "survey_openai_parts": {
+      "talk_uncached": 0.784,
+      "talk_cached": 0.104,
+      "looks": 0.32,
+      "stt": 0.08,
+      "speak": 0.3,
+      "live": 6,
+      "walkthru_stt": 1.08,
+      "walkthru_notes": 0.0089
+    },
+    "walkthu_openai": 1.0889,
+    "after_replacement_survey_openai": 0.0497,
+    "after_replacement_survey_groq": 0,
+    "after_replacement_walkthu_openai_notes_only": 0.0089,
+    "after_replacement_walkthu_rules": 0
+  },
+  "pockets": {
+    "survey": 150,
+    "walkthu": 50
+  },
+  "users_covered": {
+    "survey_openai_cached_today": 22,
+    "survey_openai_uncached_today": 20,
+    "survey_after_replacement": 3018,
+    "survey_groq_today_live_only": 25,
+    "survey_groq_after_drop_live": "unlimited at $0",
+    "walkthu_openai_today": 45,
+    "walkthu_after_local_stt": 5617,
+    "walkthu_after_rules": "unlimited at $0",
+    "heavy_live_100": 1
+  },
+  "notes": {
+    "live_dominates": "4 × $1.50 = $6 of typical Survey. 100 Live fills the $150 pocket alone (#2195).",
+    "talk_tokens": "20-turn session 133755 tok uncached / 8709 prefix-cached. compactHistory at turn 16 (#2243).",
+    "walkthru_stt": "STT is audio minutes not tokens. 12 × 20 min × $0.0045 = $1.08.",
+    "groq": "GROQ_API_KEY not in this VM env. Groq Talk/Look/STT hold $0 (#2210) when wired."
+  }
+}
