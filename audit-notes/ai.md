@@ -387,7 +387,7 @@ Same JWT cannot skip Survey `reserve_survey_agent_request` or Walkthru `assertPa
 
 ### Probe 12 — competitor AI/voice
 
-Public docs 2026-12-07. We are better at Talk-with-tools on a live survey item. Worse: Fieldwire voice→assigned task, Procore cite/stage, Bluebeam PDF OCR, Mitti photo/voice hazard write-up, OpenSpace 360 pin. File Look-OCR and Talk-stage; comment #755 #845 #754 #794. See `ai-harness/results/watch2-competitors.md`.
+Public docs 2026-12-07. We are better at Talk-with-tools on a live survey item. Worse: Fieldwire voice→assigned task, Procore cite/stage, Bluebeam PDF OCR, Mitti photo/voice hazard write-up, OpenSpace 360 pin. Filed [#2214](https://github.com/IsaiahCalvo/Survey/issues/2214) Look-OCR, [#2215](https://github.com/IsaiahCalvo/Survey/issues/2215) Talk-stage. Comments on #755 #845 #2150 #2184. See `ai-harness/results/watch2-competitors.md`.
 
 ### Probe 13 — Walkthru Summary on 3 walks
 
@@ -395,11 +395,11 @@ Product fallback (no model): **IDs 2/9, rooms 0/6, actions 3/7, owners 0/1, dues
 
 ### Probe 14 — Look on 5 fixtures
 
-Vision not called ($0). Tesseract + pdftotext: tag-sheet PDF text 54/54, raster OCR 0/54; door-tags `D- 104` space; Von Duprin plate perfect. Look still uploads the whole JPEG. `tesseract.js` already in the app. See `ai-harness/results/watch2-look-ocr.md`.
+Vision not called ($0). Tesseract + pdftotext: tag-sheet PDF text 54/54, raster OCR 0/54; door-tags `D- 104` space; Von Duprin plate perfect. Look still uploads the whole JPEG. `tesseract.js` already in the app. Filed [#2214](https://github.com/IsaiahCalvo/Survey/issues/2214). See `ai-harness/results/watch2-look-ocr.md`.
 
 ### Probe 15 — privacy
 
-Talk/Look/STT go to Groq/OpenAI; Walkthru audio to OpenAI/Deepgram/AssemblyAI; Summary transcript (names) to Gemini/OpenAI. Survey has first-use consent. Walkthru Transcribe does not. OpenAI 30-day abuse store is in suite privacy.html, not Walkthru `/privacy`. See `ai-harness/results/watch2-privacy.md`.
+Talk/Look/STT go to Groq/OpenAI; Walkthru audio to OpenAI/Deepgram/AssemblyAI; Summary transcript (names) to Gemini/OpenAI. Survey has first-use consent. Walkthru Transcribe does not ([Walkthu #858](https://github.com/IsaiahCalvo/Walkthu/issues/858)). OpenAI 30-day abuse store is in suite privacy.html, not Walkthru `/privacy`. See `ai-harness/results/watch2-privacy.md`.
 
 ### Probe 16 — re-verify
 
