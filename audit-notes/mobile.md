@@ -136,4 +136,14 @@ Deep links. **50510 ms**. Evidence `qa-evidence` `1272eb3c` / `b60284fb` `eviden
 
 New: [#2262](https://github.com/IsaiahCalvo/Survey/issues/2262) guest/project stay in the browser; Share exports. Walkthru [#883](https://github.com/IsaiahCalvo/Walkthu/issues/883). Comments `#2163` `#2202`.
 
-W2 probes 1–8 **DONE**. No ninth probe. Wait for the 3-hour window-end.
+W2 probes 1–8 **DONE**. **W3 started** (~16:59 UTC).
+
+### W3 probe 1 DONE (~17:00 UTC)
+
+Offline / flaky network. **57525 ms**. Evidence `qa-evidence` `060f845e` `evidence/audit-mobile/w3/offline/`. Walkthru `7ab46cde`. No password typed: **Continue without an account** + sample drawing.
+
+Airplane mid-stroke: zigzags kept (online +2, mid +2, extra +2, flaky +2; reconnect **0** lost). **No** “Keep working” / “syncing” banner — only “These files are only on this device.” Walkthru plan still silent (`#863`); strokes kept. No Keep yours / Keep theirs on either phone.
+
+New: [#2264](https://github.com/IsaiahCalvo/Survey/issues/2264) no keep-working banner without an account. Walkthru [#885](https://github.com/IsaiahCalvo/Walkthu/issues/885). `#611` not reproduced.
+
+Next: W3 probe 2 rotation and tablet.
