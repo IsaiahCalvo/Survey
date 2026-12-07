@@ -1,0 +1,955 @@
+{
+  "when": "2026-12-07T16:37:07.831Z",
+  "spend_usd": 0,
+  "n": 48,
+  "product_baseline": 24,
+  "grammar_v2": 40,
+  "sketch_handled": 42,
+  "sketch_ok": 31,
+  "delta_vs_24": 18,
+  "leftovers": [
+    {
+      "id": "p27",
+      "said": "smoke detector 4 third floor tested",
+      "rewritten": "smoke detector 4 third floor tested",
+      "expect": "model"
+    },
+    {
+      "id": "p34",
+      "said": "D-117 complete",
+      "rewritten": "D-117 complete",
+      "expect": "ask"
+    },
+    {
+      "id": "p39",
+      "said": "Cam five, no power",
+      "rewritten": "CAM-5 power at the door yes",
+      "expect": "set_answers"
+    },
+    {
+      "id": "p40",
+      "said": "D one twenty nine, lock yes",
+      "rewritten": "D one twenty nine, lock installed yes",
+      "expect": "set_answers"
+    },
+    {
+      "id": "p42",
+      "said": "Follow up on Rev. A drawings",
+      "rewritten": "Follow up on drawings",
+      "expect": "model"
+    },
+    {
+      "id": "p48",
+      "said": "Revisión A, puerta cuatro punto dos",
+      "rewritten": "Revisión A, puerta cuatro punto dos",
+      "expect": "model"
+    }
+  ],
+  "mismatches": [
+    {
+      "id": "p02",
+      "expect": "set_answers",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "D-118",
+      "said": "Door D one eighteen, power at door is not applicable",
+      "rewritten": "D-118 note door , power door not applicable"
+    },
+    {
+      "id": "p06",
+      "expect": "set_entity",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "D-117",
+      "said": "mark D-117 Commissioned",
+      "rewritten": "D-117 note mark commissioned"
+    },
+    {
+      "id": "p13",
+      "expect": "set_entity",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "D-118",
+      "said": "set D-118 as Commissioned",
+      "rewritten": "D-118 note as commissioned"
+    },
+    {
+      "id": "p17",
+      "expect": "set_answers",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "AP-3",
+      "said": "AP-3 cable pulled yes",
+      "rewritten": "AP-3 note cable pulled yes"
+    },
+    {
+      "id": "p19",
+      "expect": "set_answers",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "FA-204",
+      "said": "F A two oh four, horn strobe missing",
+      "rewritten": "FA-204 note , horn strobe no"
+    },
+    {
+      "id": "p29",
+      "expect": "model",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-117",
+      "said": "D one seventeen, like the kind of reader, yes",
+      "rewritten": "D-117 card reader installed yes"
+    },
+    {
+      "id": "p30",
+      "expect": "model",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "D-117",
+      "said": "Puerta D-117, lector sí",
+      "rewritten": "D-117 note puerta , lector sí"
+    },
+    {
+      "id": "p31",
+      "expect": "model",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "D-117",
+      "said": "Cables jalados sí en D-117",
+      "rewritten": "D-117 note cables jalados sí en"
+    },
+    {
+      "id": "p33",
+      "expect": "ask",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "D-117",
+      "said": "D-117 is finished",
+      "rewritten": "D-117 note finished"
+    },
+    {
+      "id": "p34",
+      "expect": "ask",
+      "after": "leftover",
+      "tool": null,
+      "item": null,
+      "said": "D-117 complete",
+      "rewritten": "D-117 complete"
+    },
+    {
+      "id": "p39",
+      "expect": "set_answers",
+      "after": "leftover",
+      "tool": null,
+      "item": null,
+      "said": "Cam five, no power",
+      "rewritten": "CAM-5 power at the door yes"
+    },
+    {
+      "id": "p40",
+      "expect": "set_answers",
+      "after": "leftover",
+      "tool": null,
+      "item": null,
+      "said": "D one twenty nine, lock yes",
+      "rewritten": "D one twenty nine, lock installed yes"
+    },
+    {
+      "id": "p41",
+      "expect": "model",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "Door 4.2",
+      "said": "Need to replace the lock at Door 4.2",
+      "rewritten": "Door 4.2 lock installed yes"
+    },
+    {
+      "id": "p43",
+      "expect": "model",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "310H-R1409",
+      "said": "The reader is kind of loose at 310H-R1409",
+      "rewritten": "310H-R1409 note reader loose"
+    },
+    {
+      "id": "p44",
+      "expect": "model",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "Door 4.2",
+      "said": "Like we said, Door 4.2 needs a closer",
+      "rewritten": "Door 4.2 note we said, needs closer"
+    },
+    {
+      "id": "p45",
+      "expect": "model",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-117",
+      "said": "Confirm power at door D-117",
+      "rewritten": "D-117 power at the door yes"
+    },
+    {
+      "id": "p46",
+      "expect": "model",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "CAM-12",
+      "said": "We should check CAM-12 tomorrow",
+      "rewritten": "CAM-12 note we should check tomorrow"
+    }
+  ],
+  "rows": [
+    {
+      "id": "p01",
+      "said": "D-117 lock installed yes",
+      "expect": "set_answers",
+      "rewritten": "D-117 lock installed yes",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-117",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p02",
+      "said": "Door D one eighteen, power at door is not applicable",
+      "expect": "set_answers",
+      "rewritten": "D-118 note door , power door not applicable",
+      "rules": [
+        "filler",
+        "spoken",
+        "line-alias",
+        "name-front",
+        "leftover-note"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "D-118",
+      "handled": true,
+      "ok": false
+    },
+    {
+      "id": "p03",
+      "said": "D-118 no damage yes",
+      "expect": "set_answers",
+      "rewritten": "D-118 no damage yes",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-118",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p04",
+      "said": "D-117 all yes",
+      "expect": "set_answers",
+      "rewritten": "D-117 all yes",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-117",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p05",
+      "said": "D-117 note no power at the door",
+      "expect": "add_note",
+      "rewritten": "D-117 note no power at the door",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "D-117",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p06",
+      "said": "mark D-117 Commissioned",
+      "expect": "set_entity",
+      "rewritten": "D-117 note mark commissioned",
+      "rules": [
+        "name-front",
+        "leftover-note"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "D-117",
+      "handled": true,
+      "ok": false
+    },
+    {
+      "id": "p07",
+      "said": "D-117",
+      "expect": "show_item",
+      "rewritten": "D-117",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "show_item",
+      "item": "D-117",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p08",
+      "said": "undo",
+      "expect": "undo_last_turn",
+      "rewritten": "undo",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "undo_last_turn",
+      "item": null,
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p09",
+      "said": "undo that",
+      "expect": "undo_last_turn",
+      "rewritten": "undo that",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "undo_last_turn",
+      "item": null,
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p10",
+      "said": "take it back",
+      "expect": "undo_last_turn",
+      "rewritten": "take it back",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "undo_last_turn",
+      "item": null,
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p11",
+      "said": "D-117 card reader installed no, lock installed yes",
+      "expect": "set_answers",
+      "rewritten": "D-117 lock installed yes",
+      "rules": [
+        "implied-yes"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-117",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p12",
+      "said": "D-117 Installed",
+      "expect": "set_entity",
+      "rewritten": "D-117 Installed",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "set_entity",
+      "item": "D-117",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p13",
+      "said": "set D-118 as Commissioned",
+      "expect": "set_entity",
+      "rewritten": "D-118 note as commissioned",
+      "rules": [
+        "filler",
+        "leftover-note"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "D-118",
+      "handled": true,
+      "ok": false
+    },
+    {
+      "id": "p14",
+      "said": "D-117 everything N/A",
+      "expect": "set_answers",
+      "rewritten": "D-117 all N/A",
+      "rules": [
+        "implied-yes"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-117",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p15",
+      "said": "CAM-12 mounted yes",
+      "expect": "set_answers",
+      "rewritten": "CAM-12 mounted yes",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "CAM-12",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p16",
+      "said": "Camera twelve is mounted",
+      "expect": "set_answers",
+      "rewritten": "CAM-12 mounted yes",
+      "rules": [
+        "filler",
+        "spoken",
+        "implied-yes"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "CAM-12",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p17",
+      "said": "AP-3 cable pulled yes",
+      "expect": "set_answers",
+      "rewritten": "AP-3 note cable pulled yes",
+      "rules": [
+        "leftover-note"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "AP-3",
+      "handled": true,
+      "ok": false
+    },
+    {
+      "id": "p18",
+      "said": "FA-204",
+      "expect": "show_item",
+      "rewritten": "FA-204",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "show_item",
+      "item": "FA-204",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p19",
+      "said": "F A two oh four, horn strobe missing",
+      "expect": "set_answers",
+      "rewritten": "FA-204 note , horn strobe no",
+      "rules": [
+        "spoken",
+        "leftover-note"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "FA-204",
+      "handled": true,
+      "ok": false
+    },
+    {
+      "id": "p20",
+      "said": "310H-R1409 cables pulled yes",
+      "expect": "set_answers",
+      "rewritten": "310H-R1409 cables pulled yes",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "310H-R1409",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p21",
+      "said": "three ten H R fourteen oh nine lock installed yes",
+      "expect": "set_answers",
+      "rewritten": "310H-R1409 lock installed yes",
+      "rules": [
+        "spoken"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "310H-R1409",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p22",
+      "said": "reader 1409 power at the door yes",
+      "expect": "set_answers",
+      "rewritten": "310H-R1409 power at the door yes",
+      "rules": [
+        "long-tag",
+        "name-front",
+        "implied-yes"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "310H-R1409",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p23",
+      "said": "Door 4.2 lock installed yes",
+      "expect": "set_answers",
+      "rewritten": "Door 4.2 lock installed yes",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "Door 4.2",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p24",
+      "said": "door four point two lock installed yes",
+      "expect": "set_answers",
+      "rewritten": "Door 4.2 lock installed yes",
+      "rules": [
+        "spoken"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "Door 4.2",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p25",
+      "said": "Rev. A, D-117 lock installed yes",
+      "expect": "set_answers",
+      "rewritten": "D-117 lock installed yes",
+      "rules": [
+        "filler",
+        "name-front",
+        "implied-yes"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-117",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p26",
+      "said": "SD-3-04",
+      "expect": "show_item",
+      "rewritten": "SD-3-04",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "show_item",
+      "item": "SD-3-04",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p27",
+      "said": "smoke detector 4 third floor tested",
+      "expect": "model",
+      "rewritten": "smoke detector 4 third floor tested",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "leftover",
+      "after": "leftover",
+      "tool": null,
+      "item": null,
+      "handled": false,
+      "ok": true
+    },
+    {
+      "id": "p28",
+      "said": "VAV-12",
+      "expect": "show_item",
+      "rewritten": "VAV-12",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "show_item",
+      "item": "VAV-12",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p29",
+      "said": "D one seventeen, like the kind of reader, yes",
+      "expect": "model",
+      "rewritten": "D-117 card reader installed yes",
+      "rules": [
+        "filler",
+        "spoken",
+        "implied-yes"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-117",
+      "handled": true,
+      "ok": false
+    },
+    {
+      "id": "p30",
+      "said": "Puerta D-117, lector sí",
+      "expect": "model",
+      "rewritten": "D-117 note puerta , lector sí",
+      "rules": [
+        "name-front",
+        "leftover-note"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "D-117",
+      "handled": true,
+      "ok": false
+    },
+    {
+      "id": "p31",
+      "said": "Cables jalados sí en D-117",
+      "expect": "model",
+      "rewritten": "D-117 note cables jalados sí en",
+      "rules": [
+        "name-front",
+        "leftover-note"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "D-117",
+      "handled": true,
+      "ok": false
+    },
+    {
+      "id": "p32",
+      "said": "D-117 cables no",
+      "expect": "set_answers",
+      "rewritten": "D-117 cables pulled no",
+      "rules": [
+        "line-alias"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-117",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p33",
+      "said": "D-117 is finished",
+      "expect": "ask",
+      "rewritten": "D-117 note finished",
+      "rules": [
+        "filler",
+        "leftover-note"
+      ],
+      "raw": "ask",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "D-117",
+      "handled": true,
+      "ok": false
+    },
+    {
+      "id": "p34",
+      "said": "D-117 complete",
+      "expect": "ask",
+      "rewritten": "D-117 complete",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "leftover",
+      "after": "leftover",
+      "tool": null,
+      "item": null,
+      "handled": false,
+      "ok": false
+    },
+    {
+      "id": "p35",
+      "said": "D-119 lock installed yes",
+      "expect": "set_answers",
+      "rewritten": "D-119 lock installed yes",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-119",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p36",
+      "said": "310H-R1409",
+      "expect": "show_item",
+      "rewritten": "310H-R1409",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "grammar",
+      "after": "grammar",
+      "tool": "show_item",
+      "item": "310H-R1409",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p37",
+      "said": "D-117 lock yes",
+      "expect": "set_answers",
+      "rewritten": "D-117 lock installed yes",
+      "rules": [
+        "line-alias"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-117",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p38",
+      "said": "D-117 card reader no",
+      "expect": "set_answers",
+      "rewritten": "D-117 card reader installed no",
+      "rules": [
+        "line-alias",
+        "implied-yes"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-117",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p39",
+      "said": "Cam five, no power",
+      "expect": "set_answers",
+      "rewritten": "CAM-5 power at the door yes",
+      "rules": [
+        "spoken",
+        "implied-yes"
+      ],
+      "raw": "leftover",
+      "after": "leftover",
+      "tool": null,
+      "item": null,
+      "handled": false,
+      "ok": false
+    },
+    {
+      "id": "p40",
+      "said": "D one twenty nine, lock yes",
+      "expect": "set_answers",
+      "rewritten": "D one twenty nine, lock installed yes",
+      "rules": [
+        "line-alias"
+      ],
+      "raw": "leftover",
+      "after": "leftover",
+      "tool": null,
+      "item": null,
+      "handled": false,
+      "ok": false
+    },
+    {
+      "id": "p41",
+      "said": "Need to replace the lock at Door 4.2",
+      "expect": "model",
+      "rewritten": "Door 4.2 lock installed yes",
+      "rules": [
+        "name-front",
+        "implied-yes"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "Door 4.2",
+      "handled": true,
+      "ok": false
+    },
+    {
+      "id": "p42",
+      "said": "Follow up on Rev. A drawings",
+      "expect": "model",
+      "rewritten": "Follow up on drawings",
+      "rules": [
+        "filler"
+      ],
+      "raw": "leftover",
+      "after": "leftover",
+      "tool": null,
+      "item": null,
+      "handled": false,
+      "ok": true
+    },
+    {
+      "id": "p43",
+      "said": "The reader is kind of loose at 310H-R1409",
+      "expect": "model",
+      "rewritten": "310H-R1409 note reader loose",
+      "rules": [
+        "filler",
+        "name-front",
+        "leftover-note"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "310H-R1409",
+      "handled": true,
+      "ok": false
+    },
+    {
+      "id": "p44",
+      "said": "Like we said, Door 4.2 needs a closer",
+      "expect": "model",
+      "rewritten": "Door 4.2 note we said, needs closer",
+      "rules": [
+        "filler",
+        "name-front",
+        "leftover-note"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "Door 4.2",
+      "handled": true,
+      "ok": false
+    },
+    {
+      "id": "p45",
+      "said": "Confirm power at door D-117",
+      "expect": "model",
+      "rewritten": "D-117 power at the door yes",
+      "rules": [
+        "filler",
+        "line-alias",
+        "name-front",
+        "implied-yes"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-117",
+      "handled": true,
+      "ok": false
+    },
+    {
+      "id": "p46",
+      "said": "We should check CAM-12 tomorrow",
+      "expect": "model",
+      "rewritten": "CAM-12 note we should check tomorrow",
+      "rules": [
+        "name-front",
+        "leftover-note"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "add_note",
+      "item": "CAM-12",
+      "handled": true,
+      "ok": false
+    },
+    {
+      "id": "p47",
+      "said": "Um, D-118, uh, no damage",
+      "expect": "set_answers",
+      "rewritten": "D-118 no damage yes",
+      "rules": [
+        "filler",
+        "implied-yes"
+      ],
+      "raw": "leftover",
+      "after": "grammar",
+      "tool": "set_answers",
+      "item": "D-118",
+      "handled": true,
+      "ok": true
+    },
+    {
+      "id": "p48",
+      "said": "Revisión A, puerta cuatro punto dos",
+      "expect": "model",
+      "rewritten": "Revisión A, puerta cuatro punto dos",
+      "rules": [
+        "passthrough"
+      ],
+      "raw": "leftover",
+      "after": "leftover",
+      "tool": null,
+      "item": null,
+      "handled": false,
+      "ok": true
+    }
+  ]
+}

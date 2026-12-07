@@ -1,6 +1,6 @@
 # Watch 4 (e) rescore — rewriteTalkTurn sketch then planOfflineTurn
 
-2026-12-07T16:33:25.165Z. Spend **$0**. Sketch in `audit-notes/ai-harness/spec/talkGrammar.mjs`. Product grammar unchanged. CDM-2-40 still refused.
+2026-12-07T16:37:07.768Z. Spend **$0**. Sketch in `audit-notes/ai-harness/spec/talkGrammar.mjs`. Product grammar unchanged. CDM-2-40 still refused.
 
 | | n |
 | --- | ---: |

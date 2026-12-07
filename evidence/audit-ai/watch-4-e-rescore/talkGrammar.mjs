@@ -39,6 +39,15 @@ function alnum(s) {
   return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 }
 
+function wordToNum(w) {
+  const key = String(w || '').toLowerCase();
+  const table = {
+    zero: 0, oh: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+    ten: 10, eleven: 11, twelve: 12,
+  };
+  return Object.prototype.hasOwnProperty.call(table, key) ? table[key] : w;
+}
+
 function tidy(text) {
   return String(text || '')
     .replace(/[.,;:]+$/g, '')
@@ -49,6 +58,7 @@ function tidy(text) {
 export function stripFillers(text) {
   return tidy(
     String(text || '')
+      .replace(/\brev(?:ision|\.)?\s*[a-z]\b/gi, ' ')
       .replace(FILLER_RE, ' '),
   );
 }
@@ -64,10 +74,20 @@ function expandSpoken(text) {
   s = s.replace(/\bcameras?\s+(?=CAM-)/gi, ' ');
   s = s.replace(/\bcamera\s+cam\s+two\s+fourteen\b/gi, ' CAM-2-14 ');
   s = s.replace(/\bcam(?:era)?\s+two\s+fourteen\b/gi, ' CAM-2-14 ');
-  s = s.replace(/\bthree\s+ten\s+h(?:\s*r|\s+dash\s+r|\s+r)\s+fourteen\s+(?:oh|zero)\s+nine\b/gi, ' 310H-R1409 ');
-  s = s.replace(/\bvav\s+(\d+)\b/gi, ' VAV-$1 ');
   s = s.replace(/\bcam\s+(\d+)\s+(\d+)\b/gi, ' CAM-$1-$2 ');
+  s = s.replace(/\bthree\s+ten\s+h(?:\s*r|\s+dash\s+r|\s+r)\s+fourteen\s+(?:oh|zero)\s+nine\b/gi, ' 310H-R1409 ');
+  s = s.replace(
+    /\bcameras?\s+(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)\b/gi,
+    (_, w) => ` CAM-${wordToNum(w)} `,
+  );
+  s = s.replace(
+    /\bcam\s+(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)\b/gi,
+    (_, w) => ` CAM-${wordToNum(w)} `,
+  );
+  s = s.replace(/\bf\s*a\s+two\s+oh\s+four\b/gi, ' FA-204 ');
+  s = s.replace(/\bvav\s+(\d+)\b/gi, ' VAV-$1 ');
   s = s.replace(/\bd\s+(\d{3})\b/gi, ' D-$1 ');
+  s = s.replace(/\b(missing|broken|gone)\b/gi, 'no');
   return tidy(s);
 }
 
@@ -103,6 +123,15 @@ function snapLongTag(text, dict) {
       return raw;
     },
   );
+}
+
+function snapUniqueDigitTail(text, dict) {
+  // Standalone digit run only — not the 117 inside D-117.
+  return text.replace(/(^|[^\w-])(\d{3,5})(?![\w-])/g, (full, pre, tail) => {
+    const hits = dict.filter((n) => alnum(n).endsWith(String(tail)));
+    if (hits.length === 1) return `${pre}${hits[0]}`;
+    return full;
+  });
 }
 
 function lineAliases(text) {
@@ -247,6 +276,13 @@ function leftoverNote(text, dict) {
   if (eaten.length) {
     return tidy(`${name} ${eaten.join(' ')}`);
   }
+  // Entity / mark / complete: leave the original for product planOfflineTurn.
+  if (
+    /^(installed|commissioned|complete|tested)\b/i.test(after)
+    || /^(mark|set)\b/i.test(before)
+  ) {
+    return text;
+  }
   const rest = [before, leftover || after]
     .filter(Boolean)
     .join(' ')
@@ -291,7 +327,7 @@ export function rewriteTalkTurn(text, opts = {}) {
   if (spoken !== s) rules.push('spoken');
   s = spoken;
 
-  const tagged = snapLongTag(s, dict);
+  const tagged = snapUniqueDigitTail(snapLongTag(s, dict), dict);
   if (tagged !== s) rules.push('long-tag');
   s = tagged;
 

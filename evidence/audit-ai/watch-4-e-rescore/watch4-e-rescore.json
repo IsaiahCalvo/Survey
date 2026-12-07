@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-07T16:33:25.165Z",
+  "when": "2026-12-07T16:37:07.768Z",
   "spend_usd": 0,
   "n": 100,
   "baseline_handled": 53,
@@ -993,15 +993,14 @@
       "bucket": "implied",
       "text": "D-117 is installed",
       "expect": "ask",
-      "rewritten": "D-117 note installed",
+      "rewritten": "D-117 installed",
       "rules": [
-        "filler",
-        "leftover-note"
+        "filler"
       ],
       "raw": "grammar",
       "after": "grammar",
       "tools": [
-        "add_note"
+        "set_entity"
       ],
       "lifted": false
     },
