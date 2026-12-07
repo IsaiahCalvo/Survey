@@ -60,3 +60,15 @@ Phone 390×844 + tablet 820×1180. Evidence on Walkthru `qa-evidence` `1e6bfde3`
 Filed here: [#2191](https://github.com/IsaiahCalvo/Survey/issues/2191) iPad `/mobile` is desktop; [#2192](https://github.com/IsaiahCalvo/Survey/issues/2192) PWA not linked. Comments on [#2170](https://github.com/IsaiahCalvo/Survey/issues/2170) (6× pinch 9.6 FPS) and [#2168](https://github.com/IsaiahCalvo/Survey/issues/2168) (19/29 viewer hits under 44).
 
 `/mobile` at 820×1180: `phoneMedia: false`, sidebar true, no tabs. Spec still wants the phone product on that glass.
+
+## Watch window 1 summary (11:05–14:01 UTC)
+
+Canonical table lives on Walkthru `audit-notes/mobile.md`. New here: [#2225](https://github.com/IsaiahCalvo/Survey/issues/2225) Upload vs New, [#2224](https://github.com/IsaiahCalvo/Survey/issues/2224) Notes sheet, [#2232](https://github.com/IsaiahCalvo/Survey/issues/2232) zoom % stuck.
+
+## Watch window 2 — W2 probe 1 DONE (~14:05 UTC)
+
+Tap targets + screen-reader labels at 390×844. Catalog **8145 ms**. Evidence `qa-evidence` `99f9035e` `evidence/audit-mobile/w2/a11y/`.
+
+Survey home: 3 icon-only, 0 unlabeled chrome, Select named Select but looks like List view → [#2245](https://github.com/IsaiahCalvo/Survey/issues/2245). Plan: 22 icon-only, 13 under 44. Measure tools have SR names (`Length`, `Perimeter`, `Area`) but stay visually unlabeled 28×28 (`#2134`). Globe/Spaces `#2203`. Sizes `#2168`.
+
+Next: W2 probe 2 large text 200% + color-scheme.
