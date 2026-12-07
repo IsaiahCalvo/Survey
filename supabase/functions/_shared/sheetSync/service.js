@@ -42,7 +42,7 @@ import { bytesToPgHex, pgHexToBytes } from '../pgBytea.js';
 import { parseBody, s } from '../inputSchema.js';
 import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../guestSession.js';
 // OneDrive files that save back ride this function's Microsoft sign-in.
-import { DRIVE_ACTIONS, DriveError, driveAction } from '../driveFiles/service.js';
+import { DRIVE_ACTIONS, DriveError, SITE_ID, driveAction } from '../driveFiles/service.js';
 
 export const SHEET_SYNC_FLAG = 'sheet-team-sync';
 const MARKER_FIELDS_FLAG = 'survey-marker-fields';
@@ -277,6 +277,7 @@ export async function handleSheetSync(req, deps) {
       // A SharePoint/Teams folder link pasted into "Save in".
       folderLink: s.string({ max: 2000, optional: true }),
       search: s.string({ max: 200, optional: true }),
+      siteId: s.string({ max: 330, pattern: SITE_ID, optional: true }),
       recent: s.boolean({ optional: true }),
       markerId: s.string({ max: 200, optional: true }),
       choice: s.enum(['app', 'sheet', 'putBack', 'putBackAll', 'putBackTab', 'blanksApp', 'blanksSheet'], { optional: true }),
@@ -294,7 +295,7 @@ export async function handleSheetSync(req, deps) {
       itemId: s.string({ max: 200, optional: true }),
       eTag: s.string({ max: 300, optional: true }),
       // driveOpen: 'xlsx' opens an Excel workbook (Walkthru's live node list).
-      kind: s.enum(['pdf', 'xlsx'], { optional: true }),
+      kind: s.enum(['pdf', 'xlsx', 'vsdx'], { optional: true }),
       cTag: s.string({ max: 300, optional: true }),
       sha: s.string({ max: 128, optional: true }),
       // A late drivePushed confirm: when its push started (ISO time).

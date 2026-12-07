@@ -18,7 +18,8 @@ const LOGIN = 'https://login.microsoftonline.com';
 const GRAPH = 'https://graph.microsoft.com/v1.0';
 const SURVEY_AZURE_APP = '0da81a9e-2b05-46ee-b826-5efc5114c765';
 // Files the person can open (their own and shared work files); no SharePoint site list.
-export const MSGRAPH_SCOPES = Object.freeze(['offline_access', 'User.Read', 'Files.ReadWrite.All']);
+const FILE_SCOPES = ['offline_access', 'User.Read', 'Files.ReadWrite.All'];
+export const MSGRAPH_SCOPES = Object.freeze([...FILE_SCOPES, 'Sites.Read.All']);
 
 export function msgraphAuthConfigFromEnv(get, { redirectUri: defaultRedirect = '' } = {}) {
   const read = (name) => String(get(name) ?? '').trim();
@@ -148,8 +149,12 @@ export async function exchangeMsgraphCode(config, code, { fetch: fetchImpl = glo
   return tokens(body, now);
 }
 
-export async function refreshMsgraphToken(config, refreshToken, { fetch: fetchImpl = globalThis.fetch, now = Date.now } = {}) {
-  const body = await tokenRequest(config, { grant_type: 'refresh_token', refresh_token: refreshToken }, fetchImpl);
+// Existing file and workbook links may predate the SharePoint search consent.
+export async function refreshMsgraphToken(config, refreshToken, { fetch: fetchImpl = globalThis.fetch, now = Date.now, siteSearch = false } = {}) {
+  const scopes = siteSearch ? MSGRAPH_SCOPES : FILE_SCOPES;
+  const body = await tokenRequest(config, {
+    grant_type: 'refresh_token', refresh_token: refreshToken, scope: scopes.join(' '),
+  }, fetchImpl);
   return tokens(body, now, refreshToken);
 }
 

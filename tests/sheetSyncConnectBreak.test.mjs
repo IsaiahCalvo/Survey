@@ -52,7 +52,7 @@ test('the admin link opens Microsoft\'s approve-for-everyone page for work accou
   assert.equal(url.origin + url.pathname, 'https://login.microsoftonline.com/organizations/v2.0/adminconsent');
   assert.equal(url.searchParams.get('client_id'), '0da81a9e-2b05-46ee-b826-5efc5114c765');
   assert.equal(url.searchParams.get('redirect_uri'), CONFIG.redirectUri, 'back to the callback that is already registered');
-  assert.equal(url.searchParams.get('scope'), 'https://graph.microsoft.com/User.Read https://graph.microsoft.com/Files.ReadWrite.All');
+  assert.equal(url.searchParams.get('scope'), 'https://graph.microsoft.com/User.Read https://graph.microsoft.com/Files.ReadWrite.All https://graph.microsoft.com/Sites.Read.All');
   assert.equal(url.searchParams.get('state'), 'adm');
 });
 

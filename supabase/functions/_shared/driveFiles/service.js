@@ -36,7 +36,7 @@ import { googleEndpoints, refreshGoogleToken } from '../sheetSync/providers/goog
 export const DRIVE_SYNC_FLAG = 'drive-sync-back';
 export const DRIVE_ACTIONS = Object.freeze([
   'driveBrowse', 'driveOpen', 'driveLink', 'driveStatus', 'drivePush', 'drivePushed', 'driveSettings', 'driveUnlink',
-  'drivePickerToken', 'driveCreate', 'driveReplace',
+  'drivePickerToken', 'driveCreate', 'driveReplace', 'driveSites', 'driveSiteLibraries',
 ]);
 // A Google Drive file has no drive id to keep; its link row stores this.
 export const GOOGLE_DRIVE_ID = 'google';
@@ -44,6 +44,12 @@ export const DEFAULT_SYNC_MINUTES = 5;
 const REQUEST_TIMEOUT_MS = 20_000;
 // How many PDFs the picker's Recent list shows.
 const RECENT_SIZE = 8;
+// Graph site IDs contain the SharePoint host and two GUIDs.
+const GUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
+export const SITE_ID = new RegExp(
+  '^(?=.{1,330}$)[a-z0-9]+(?:-[a-z0-9]+)*(?:\\.[a-z0-9]+(?:-[a-z0-9]+)*)+,' + GUID + ',' + GUID + '$',
+  'i',
+);
 const ID = /^[A-Za-z0-9!_.-]{1,200}$/;
 // The app's own origin, sent so Google's upload link answers its browser.
 const ORIGIN = /^(https?|capacitor):\/\/[A-Za-z0-9.:-]{1,190}$/;
@@ -101,7 +107,40 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
   }
   const itemPath = (driveId, itemId) => `drives/${encodeURIComponent(driveId)}/items/${encodeURIComponent(itemId)}`;
   const SELECT = 'id,name,eTag,cTag,size,webUrl,file,folder,parentReference,lastModifiedDateTime,lastModifiedBy';
+  async function collection(path) {
+    const values = [];
+    const prefix = baseUrl + '/';
+    for (let page = 0; path && page < 5; page += 1) {
+      const result = await call('GET', path);
+      values.push(...(result?.value || []));
+      const next = result?.['@odata.nextLink'];
+      path = typeof next === 'string' && next.startsWith(prefix) ? next.slice(prefix.length) : null;
+    }
+    return values;
+  }
+
   return {
+    async sites(search = '') {
+      const query = search.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+      const sites = await collection('sites?' + new URLSearchParams({ search: query || '*' }));
+      return sites.filter((site) => typeof site?.id === 'string' && SITE_ID.test(site.id))
+        .map((site) => ({ id: site.id, name: site.displayName || site.name || site.id }));
+    },
+    async siteLibraries(siteId) {
+      if (typeof siteId !== 'string' || !SITE_ID.test(siteId)) {
+        throw new DriveError('Choose a valid SharePoint site.', 400, 'bad_site_id');
+      }
+      const libraries = await collection('sites/' + encodeURIComponent(siteId) + '/drives?$expand=root');
+      const places = [];
+      for (const library of libraries) {
+        if (!library?.id || !library.name) continue;
+        const root = library.root || await call('GET', 'drives/' + encodeURIComponent(library.id) + '/root?$select=id');
+        if (!root?.id) continue;
+        const folder = placeToken(library.id, root.id);
+        if (folderTarget(folder).driveId) places.push({ name: library.name, folder, kind: 'sites' });
+      }
+      return places;
+    },
     async browse(folder = '') {
       const target = folderTarget(folder);
       const sub = target.sub ? `${target.base}:/${target.sub.split('/').map(encodeURIComponent).join('/')}:` : target.base;
@@ -115,9 +154,10 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
           if (it?.folder) folders.push(String(it.name));
           else if (it?.remoteItem?.folder && it.remoteItem.id && it.remoteItem.parentReference?.driveId) {
             places.push({ name: String(it.name), folder: placeToken(it.remoteItem.parentReference.driveId, it.remoteItem.id) });
-          } else if (it?.file && /\.pdf$/i.test(String(it.name || ''))) {
+          } else if (it?.file && /\.(pdf|vsdx)$/i.test(String(it.name || ''))) {
             files.push({
               name: String(it.name),
+              ...(isVisioFile(it) ? { kind: 'vsdx' } : {}),
               driveId: String(it.parentReference?.driveId || ''),
               itemId: String(it.id),
               size: Number(it.size) || 0,
@@ -136,8 +176,7 @@ export function createDriveClient({ getAccessToken, fetch: fetchImpl = globalThi
     },
     // PDFs anywhere the sign-in reaches: its OneDrive, SharePoint and Teams
     // libraries, and files others shared with it. Works with
-    // Files.ReadWrite.All alone (Sites.Read.All is not asked for), and for a
-    // guest with no OneDrive. Personal Microsoft accounts have no search
+    // Files.ReadWrite.All, including for a guest with no OneDrive. Personal Microsoft accounts have no search
     // service: their own OneDrive's search answers instead.
     // `recent`: the newest PDFs first (Microsoft retired drive/recent in
     // November 2026, so Search sorted by last change stands in for it).
@@ -359,7 +398,9 @@ async function driveClientFor(ctx, userId, provider = 'msgraph') {
   const getAccessToken = async () => {
     if (access && access.expiresAt > Date.now() + 60_000) return access.accessToken;
     try {
-      access = await refreshMsgraphToken(ms, refreshToken, { fetch: ctx.fetchImpl });
+      access = await refreshMsgraphToken(ms, refreshToken, {
+        fetch: ctx.fetchImpl, siteSearch: ctx.body.action === 'driveSites',
+      });
     } catch (err) {
       if (Number(err?.status) === 400 || Number(err?.status) === 401) throw new DriveError('The Microsoft sign-in has ended. Connect Microsoft again.', 401, 'reconnect');
       throw err;
@@ -439,6 +480,22 @@ function noOwnDrive(err, folder) {
   return status === 403 || (status === 404 && !folder);
 }
 
+async function discoverSites(ctx) {
+  const { action, provider, search, siteId } = ctx.body;
+  await requireBeta(ctx);
+  if (provider === 'google') throw new DriveError('SharePoint sites work with Microsoft only.', 400, 'msgraph_only');
+  if (action === 'driveSiteLibraries' && (typeof siteId !== 'string' || !SITE_ID.test(siteId))) {
+    throw new DriveError('Choose a valid SharePoint site.', 400, 'bad_site_id');
+  }
+  const client = await driveClientFor(ctx, ctx.user.id);
+  try {
+    if (action === 'driveSites') return { sites: await client.sites(search) };
+    return { places: await client.siteLibraries(siteId) };
+  } catch (err) {
+    throw graphProblem(err, { where: 'browse' });
+  }
+}
+
 async function browse(ctx) {
   await requireBeta(ctx);
   if (providerOf(ctx.body.provider) === 'google') throw new DriveError('Pick Google Drive files with Google’s picker.', 400, 'use_picker');
@@ -459,8 +516,9 @@ async function browse(ctx) {
         throw err;
       }
       if (it?.file) {
-        if (!/\.pdf$/i.test(String(it.name || ''))) throw new DriveError('That link is to a file that is not a PDF.', 400, 'not_pdf');
-        return { file: { name: String(it.name), driveId: String(it.parentReference?.driveId || ''), itemId: String(it.id), size: Number(it.size) || 0 } };
+        const visio = isVisioFile(it);
+        if (!visio && !isPdfFile(it)) throw new DriveError('That link is to a file that is not a PDF.', 400, 'not_pdf');
+        return { file: { ...(visio ? { kind: 'vsdx' } : {}), name: String(it.name), driveId: String(it.parentReference?.driveId || ''), itemId: String(it.id), size: Number(it.size) || 0 } };
       }
       folder = placeToken(it.parentReference?.driveId, it.id);
       name = String(it.name || 'Folder');
@@ -505,6 +563,9 @@ async function open(ctx) {
   if (ctx.body.kind === 'xlsx') {
     if (provider === 'google') throw new DriveError('Excel workbooks work with OneDrive only.', 400, 'msgraph_only');
     if (!isWorkbook(it)) throw new DriveError('That OneDrive file is not an Excel workbook.', 400, 'not_xlsx');
+  } else if (ctx.body.kind === 'vsdx') {
+    if (provider === 'google') throw new DriveError('Visio files work with Microsoft only.', 400, 'msgraph_only');
+    if (!isVisioFile(it)) throw new DriveError('That OneDrive file is not a Visio drawing.', 400, 'not_vsdx');
   } else {
     const isPdf = provider === 'google' ? it?.isPdf : (it?.file && /\.pdf$/i.test(String(it.name || '')));
     if (!isPdf) throw new DriveError(`That ${placeName(provider)} file is not a PDF.`, 400, 'not_pdf');
@@ -698,15 +759,17 @@ async function unlink(ctx) {
 }
 
 // Files another suite app saves into the person's OneDrive (Walkthru's node
-// list): a spreadsheet, a CSV or a PDF, never anything that runs.
-const NEW_FILE_NAME = /^[^\\/:*?"<>|\u0000-\u001f]{1,180}\.(xlsx|csv|pdf)$/i;
+// list): a spreadsheet, a CSV, a PDF or a PowerPoint presentation.
+// PPTX bytes (application/vnd.openxmlformats-officedocument.presentationml.presentation)
+// go straight to the upload URL. This endpoint only creates the session.
+const NEW_FILE_NAME = /^[^\\/:*?"<>|\u0000-\u001f]{1,180}\.(xlsx|csv|pdf|pptx)$/i;
 
 /** An upload link for a new file in the person's own OneDrive or a shared place. */
 async function create(ctx) {
   await requireBeta(ctx);
   if (providerOf(ctx.body.provider) === 'google') throw new DriveError('Saving new files works with OneDrive only.', 400, 'msgraph_only');
   const name = String(ctx.body.title || '').trim();
-  if (!NEW_FILE_NAME.test(name) || /^\.|\.$/.test(name)) throw new DriveError('Give the file a plain name ending in .xlsx, .csv or .pdf.', 400, 'bad_name');
+  if (!NEW_FILE_NAME.test(name) || /^\.|\.$/.test(name)) throw new DriveError('Give the file a plain name ending in .xlsx, .csv, .pdf or .pptx.', 400, 'bad_name');
   const folder = String(ctx.body.folder || '');
   const client = await driveClientFor(ctx, ctx.user.id);
   let session;
@@ -719,6 +782,7 @@ async function create(ctx) {
 }
 
 const isWorkbook = (it) => Boolean(it?.file) && !it?.folder && /\.xlsx$/i.test(String(it?.name || ''));
+const isVisioFile = (it) => Boolean(it?.file) && !it?.folder && /\.vsdx$/i.test(String(it?.name || ''));
 const isPdfFile = (it) => Boolean(it?.file) && !it?.folder && /\.pdf$/i.test(String(it?.name || ''));
 
 /**
@@ -730,6 +794,7 @@ const isPdfFile = (it) => Boolean(it?.file) && !it?.folder && /\.pdf$/i.test(Str
  */
 async function replace(ctx) {
   await requireBeta(ctx);
+  if (ctx.body.kind === 'vsdx') throw new DriveError('Visio drawings can only be opened.', 400, 'invalid_kind');
   const pdf = ctx.body.kind === 'pdf';
   if (providerOf(ctx.body.provider) === 'google') {
     throw new DriveError(pdf ? 'Saving back works with OneDrive only.' : 'Excel workbooks work with OneDrive only.', 400, 'msgraph_only');
@@ -752,6 +817,8 @@ async function replace(ctx) {
 /** One drive action; `ctx` is the sheet-sync function's (user, userDb, service, env, body). */
 export async function driveAction(ctx) {
   switch (ctx.body.action) {
+    case 'driveSites':
+    case 'driveSiteLibraries': return discoverSites(ctx);
     case 'driveBrowse': return browse(ctx);
     case 'driveOpen': return open(ctx);
     case 'driveLink': return link(ctx);

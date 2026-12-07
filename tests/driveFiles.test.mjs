@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { createDriveClient, driveAction, DriveError } from '../supabase/functions/_shared/driveFiles/service.js';
+import { handleSheetSync } from '../supabase/functions/_shared/sheetSync/service.js';
 import { placeToken, shareIdOf } from '../supabase/functions/_shared/sheetSync/providers/msgraph.js';
 
 const BASE = 'https://graph.test/v1.0';
@@ -471,6 +472,9 @@ test('driveCreate opens an upload for a new file in a folder or a shared place, 
   assert.equal(seen[0].body.item['@microsoft.graph.conflictBehavior'], 'rename');
   await call('owner-1', { action: 'driveCreate', folder: placeToken('b!sp', 'LIB'), title: 'Nodes.csv' });
   assert.equal(seen[1].path, 'drives/b!sp/items/LIB:/Nodes.csv:/createUploadSession');
+  assert.deepEqual(await call('owner-1', { action: 'driveCreate', folder: placeToken('b!sp', 'LIB'), title: 'Progress.PPTX' }), made);
+  assert.equal(seen[2].path, 'drives/b!sp/items/LIB:/Progress.PPTX:/createUploadSession');
+  await rejects(call('owner-1', { action: 'driveCreate', title: 'Progress.pptm' }), 'bad_name');
   await rejects(call('owner-1', { action: 'driveCreate', title: 'run.exe' }), 'bad_name');
   await rejects(call('owner-1', { action: 'driveCreate', title: '../x.xlsx' }), 'bad_name');
   await rejects(call('owner-1', { action: 'driveCreate', title: 'x.xlsx', provider: 'google' }), 'msgraph_only');
@@ -513,4 +517,107 @@ test('a plan PDF is replaced with kind pdf, only with the eTag the app read', as
   const over = await call('owner-1', { action: 'driveReplace', kind: 'pdf', driveId: DRIVE, itemId: 'PDF9' });
   assert.match(over.uploadUrl, /^https:\/\/up\.test\/PDF9\//);
   await rejects(call('owner-1', { action: 'driveReplace', kind: 'pdf', driveId: DRIVE, itemId: 'PDF9', provider: 'google' }), 'msgraph_only');
+});
+
+const SITE = 'contoso.sharepoint.com,11111111-1111-4111-8111-111111111111,22222222-2222-4222-8222-222222222222';
+
+test('driveSites uses the caller token and sends one encoded search parameter', async () => {
+  const { graph, call } = setup({ flags: BETA });
+  const queries = [];
+  graph.fetch = async (url, init) => {
+    const { pathname, searchParams } = new URL(url);
+    assert.equal(pathname, '/v1.0/sites');
+    assert.equal(init.headers.Authorization, 'Bearer tok-editor-1');
+    queries.push([...searchParams]);
+    return Response.json({ value: [{ id: SITE, displayName: 'Field Ops', name: 'Ops' }] });
+  };
+  for (const search of [undefined, '\n \t', ' Field \t Ops & next=/foo# ☃ ']) {
+    assert.deepEqual(await call('editor-1', { action: 'driveSites', search }), {
+      sites: [{ id: SITE, name: 'Field Ops' }],
+    });
+  }
+  assert.deepEqual(queries, [[['search', '*']], [['search', '*']], [['search', 'Field Ops & next=/foo# ☃']]]);
+  await rejects(call('nobody', { action: 'driveSites' }), 'beta');
+  await rejects(call('editor-1', { action: 'driveSites', provider: 'google' }), 'msgraph_only');
+});
+
+test('driveSiteLibraries returns tokens that address each library root', async () => {
+  const { graph, call } = setup({ flags: BETA });
+  const paths = [];
+  graph.fetch = async (url, init) => {
+    assert.equal(init.headers.Authorization, 'Bearer tok-owner-1');
+    const path = decodeURIComponent(new URL(url).pathname);
+    paths.push(path);
+    if (path === '/v1.0/sites/' + SITE + '/drives') {
+      return Response.json({ value: [
+        { id: 'b!field', name: 'Documents', root: { id: 'ROOT1' } },
+        { id: 'b!jobs', name: 'Jobs' },
+      ] });
+    }
+    if (path === '/v1.0/drives/b!jobs/root') return Response.json({ id: 'ROOT2' });
+    if (path === '/v1.0/drives/b!jobs/items/ROOT2/children') return Response.json({ value: [] });
+    assert.fail('Unexpected Graph path ' + path);
+  };
+  for (const siteId of [undefined, 123, '', '../me', SITE + '\n', SITE + '/root', SITE + '?x=1', SITE + '#', SITE + '%2f', SITE.replace('.com', '..com')]) {
+    await rejects(call('owner-1', { action: 'driveSiteLibraries', siteId }), 'bad_site_id');
+  }
+  assert.deepEqual(paths, []);
+  const { places } = await call('owner-1', { action: 'driveSiteLibraries', siteId: SITE });
+  assert.deepEqual(places, [
+    { name: 'Documents', folder: '~b!field~ROOT1', kind: 'sites' },
+    { name: 'Jobs', folder: '~b!jobs~ROOT2', kind: 'sites' },
+  ]);
+  const browsed = await call('owner-1', { action: 'driveBrowse', folder: places[1].folder });
+  assert.deepEqual(browsed, { folder: places[1].folder, folders: [], places: [], files: [] });
+  assert.equal(paths.at(-1), '/v1.0/drives/b!jobs/items/ROOT2/children');
+});
+
+test('driveBrowse and driveOpen handle Visio drawings with a download URL', async () => {
+  const { graph, call } = setup({ flags: BETA });
+  graph.add('VISIO', { name: 'Floor.VSDX' });
+  graph.add('OLD', { name: 'Old.vsd' });
+  graph.add('PLAN', { name: 'Plan.pdf' });
+  const browse = await call('owner-1', { action: 'driveBrowse' });
+  assert.deepEqual(browse.files.map(({ name, kind }) => [name, kind]), [['Floor.VSDX', 'vsdx'], ['Plan.pdf', undefined]]);
+  const pasted = await call('owner-1', { action: 'driveBrowse', folderLink: 'https://contoso.example/f/VISIO' });
+  assert.equal(pasted.file.kind, 'vsdx');
+  for (const linkBy of ['select', 'content']) {
+    graph.linkBy = linkBy;
+    const opened = await call('owner-1', { action: 'driveOpen', kind: 'vsdx', driveId: DRIVE, itemId: 'VISIO' });
+    assert.equal(opened.name, 'Floor.VSDX');
+    assert.equal(new URL(opened.downloadUrl).pathname, '/VISIO');
+  }
+  await rejects(call('owner-1', { action: 'driveOpen', kind: 'vsdx', driveId: DRIVE, itemId: 'PLAN' }), 'not_vsdx');
+  await rejects(call('owner-1', { action: 'driveOpen', driveId: DRIVE, itemId: 'VISIO' }), 'not_pdf');
+  await rejects(call('owner-1', { action: 'driveReplace', kind: 'vsdx', driveId: DRIVE, itemId: 'VISIO' }), 'invalid_kind');
+});
+
+
+test('sheet-sync validates site and Visio fields before dispatching drive actions', async () => {
+  const { graph } = setup({ flags: BETA });
+  graph.add('VISIO', { name: 'Floor.vsdx' });
+  const user = { id: 'owner-1' };
+  const createClient = () => ({
+    auth: { getUser: async () => ({ data: { user } }) },
+    rpc: async () => ({ data: true }),
+    from: () => ({ update: () => ({ eq: () => ({ is: async () => ({}) }) }) }),
+  });
+  const request = (body) => handleSheetSync(new Request('https://unit.test/functions/v1/sheet-sync', {
+    method: 'POST', headers: { Authorization: 'Bearer user-jwt' }, body: JSON.stringify(body),
+  }), {
+    env: { SUPABASE_URL: 'https://unit.test', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'service' },
+    createClient,
+    driveClientFor: async () => createDriveClient({
+      getAccessToken: async () => 'tok-owner-1', fetch: graph.fetch, baseUrl: BASE,
+    }),
+  });
+  for (const siteId of [SITE + '?select=id', ['root'], 123]) {
+    const invalid = await request({ action: 'driveSiteLibraries', siteId });
+    assert.equal(invalid.status, 400);
+    assert.equal((await invalid.json()).error, 'invalid_request');
+  }
+  assert.deepEqual(graph.calls, []);
+  const visio = await request({ action: 'driveOpen', kind: 'vsdx', driveId: DRIVE, itemId: 'VISIO' });
+  assert.equal(visio.status, 200);
+  assert.equal((await visio.json()).name, 'Floor.vsdx');
 });
