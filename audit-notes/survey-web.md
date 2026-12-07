@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` commit `4f295d47b` (a11y), `1c512ea9a` (pass 8 onboard), `a226300f0` (shortcuts), `65774618d` (official-realtime collab), `9caa4d7ee` (pass 7 collab + icons). Earlier leftover/share still on `b1fac65f5`.
+Evidence: `qa-evidence` commit `b89424c53` (pages), `4f295d47b` (a11y), `1c512ea9a` (onboard), `a226300f0` (shortcuts), `65774618d` (official-realtime collab).
 
 ## Existing GitHub state
 
@@ -17,6 +17,7 @@ Evidence: `qa-evidence` commit `4f295d47b` (a11y), `1c512ea9a` (pass 8 onboard),
 - Closed audit issues rechecked 2026-12-07 05:03 UTC: #2145 `[Audit-Arch]` three phone paths (`not_planned`); **#2167 closed `not_planned` as a local-stack artifact** (see pass 8). Nothing to reopen.
 - Watch 2026-12-07 05:30 UTC: still no product commit on `main` since 2026-12-06. #2131–#2166 open. #2167 stayed closed (second auditor 05:09 confirmed live, did not reopen). #2147 / #2157 AI comments only. New #2178 from this watch’s onboarding probe.
 - Watch 2026-12-07 06:00 UTC: newest `main` still `ae1e379ef` (2026-12-06). #2131–#2166 open. #2167 stayed closed. #2147 / #2157 more AI comments, not product fixes. New #2179 from the a11y chip probe.
+- Watch 2026-12-07 06:30 UTC: `main` still `ae1e379ef`. No comments claiming a fix on #2131–#2167. #2167 stayed closed. Pages organizer works; commented Pages **Syncing…** onto #2158. No new issue.
 
 ## Pass log
 
@@ -166,7 +167,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch: #2131–#2166, #2178, #2179 as commits land. Next unused probe: Pages / page organizer.
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch: #2131–#2166, #2178, #2179 as commits land. Listed probes (shortcuts, onboarding, a11y chips, Pages) are done. Next unused: Bookmarks / Search text, or View Fit/Dark.
 
 ## Live sync architecture (pass 8)
 
@@ -204,3 +205,13 @@ Computed WCAG 2.1 contrast on Nightly chrome, `?testPdf=clickable-link-test.pdf`
 - Hub labels (Documents, All files, Shared with me, Library, 96%): 6.45–13.02:1. Pass.
 - **NIGHTLY** tag: white on hardcoded `#8b5cf6` = **4.23:1** at 10px/600. AA needs 4.5:1. Same on phone home. Hidden on phone viewer (line only — by design). Filed #2179. Distinct from #2169 cream `/mobile`.
 - Evidence: `qa-evidence` `4f295d47b` `evidence/audit-a11y/`.
+
+## Pages / page organizer (watch 06:30 UTC)
+
+Six-page `?testPdf=e2e/prog-06-mixed-page-sizes.pdf`, 1440 and phone 390.
+
+- Pages rail: numbered thumbnails, **Page N actions** on each. Menu: Cut, Copy, Paste, Duplicate, Blank page above/below, Rotate left/right, Mirror, Reset, Delete. **Blank page below** inserted a 7th card. Works — do not file.
+- Phone Pages sheet: 1/6, grid, **Add / Paste / Select**, compact menu (More hides insert/mirror — by design). Jumper `1 / 6` after load. Do not re-file #2133.
+- PDF tools… (More export options) → **Organize pages**: six pictures with turn/remove and Organize. Works — do not file.
+- Pages strip **Syncing…** on this local drawing: same as Library #2158. Comment only.
+- Evidence: `qa-evidence` `b89424c53` `evidence/audit-pages/`.
