@@ -1,0 +1,99 @@
+{
+  "startedAt": "2026-12-07T17:09:34.466Z",
+  "probes": {},
+  "steps": [
+    {
+      "step": "olive-sign",
+      "at": "2026-12-07T17:09:40.148Z",
+      "ms": 3772,
+      "signedIn": true
+    },
+    {
+      "step": "vera-sign",
+      "at": "2026-12-07T17:09:47.509Z",
+      "ms": 4272,
+      "signedIn": true
+    },
+    {
+      "step": "olive-team-open",
+      "at": "2026-12-07T17:09:57.636Z",
+      "ms": 1610,
+      "hasVera": false,
+      "snippet": "Manage team P12 Survey 292665 Invite Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 7, 2026 1 member Done"
+    },
+    {
+      "step": "olive-copy-link",
+      "at": "2026-12-07T17:10:00.937Z",
+      "ms": 639,
+      "inviteLink": "https://survey.kalvoe.com/invite/<redacted>",
+      "hasToken": true,
+      "snippet": "Invite User P12 Survey 292665 Share link https://survey.kalvoe.com/invite/<redacted> Viewer Copied Anyone with this invite link can join as Viewer. Free users enter as Viewer until upgrade. Invite by email Editor Separate addresses with commas. Each invitee gets an email with a link to join as Editor. Invite from a CSV file Download an example Link copied. Anyone with it can join as Viewer. Cancel Send Editor invite"
+    },
+    {
+      "step": "olive-send-email",
+      "at": "2026-12-07T17:10:04.502Z",
+      "ms": 2854,
+      "snippet": "Invite User P12 Survey 292665 Share link https://survey.kalvoe.com/invite/<redacted> Viewer Copy link Anyone with this invite link can join as Viewer. Free users enter as Viewer until upgrade. Invite by email Editor Separate addresses with commas. Each invitee gets an email with a link to join as Editor. Invite from a CSV file Download an example Cancel Sending invite…"
+    },
+    {
+      "step": "vera-list-before-join",
+      "at": "2026-12-07T17:10:07.801Z",
+      "hasP12": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive VV Vera Viewer Synced · Free Projects 1 project Ctrl K New project E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs Manage team Open all Files Issues Tasks Activity Photos Files 14 Name Last edited by Edited E2E Survey Agent Drawing.pdf OO Olive Today E2E Sample Drawing.pdf OO Olive Today Pass3 walk rt3 - O01 Camera Details.pdf OO Olive Today Pass3 walk rt3 - G01 Schedules.pdf OO Olive Today Pass3 walk rt3 - C01 Video System Diagram.pdf OO Olive Today Pass3 walk rt3 - B02 First floor.pdf OO Olive Today Pass3 walk rt3 - B01 First Floor Plan.pdf OO Olive Today Pass3 walk rt3 - A03 Drawing List.pdf OO Olive Today Pass3 walk rt3 - A02 Legend.pdf OO Olive Today Pass3 walk rt3 - A01 Cover Page.pdf OO Olive Today Pass3 kvjob - B01 First Floor Plan.pdf OO Olive Today Pass3 kvjob - A03 Drawing List.pdf OO Olive Today Pass3 kvjob - A02 Legend.pdf OO Olive Today Pass3 kvjob - A01 Cover Page.pdf OO Olive Today Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewer NIGHTLY"
+    },
+    {
+      "step": "vera-join-link",
+      "at": "2026-12-07T17:10:13.097Z",
+      "ms": 2538,
+      "snippet": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account NIGHTLY"
+    },
+    {
+      "step": "vera-list-after-join",
+      "at": "2026-12-07T17:10:45.425Z",
+      "hasP12": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an account NIGHTLY"
+    },
+    {
+      "step": "vera-p12-viewer",
+      "at": "2026-12-07T17:10:46.472Z",
+      "addFiles": false,
+      "manageTeam": false,
+      "sendPlot": false,
+      "upload": false,
+      "onlyOwnerInvite": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an account NIGHTLY"
+    },
+    {
+      "step": "olive-team-pre-promote",
+      "at": "2026-12-07T17:10:46.667Z",
+      "snippet": "Manage team P12 Survey 292665 Invite Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 7, 2026 EV e2e-viewer@example.com expires Dec 14, 2026 Editor Pending L Link invite https://survey.kalvoe.com/invite/<redacted> Viewer Pending EV e2e-viewer@example.com expires Dec 14, 2026 Viewer Pending EE e2e-editor@example.com expires Dec 14, 2026 Editor Pending 1 member · 4 pending Done"
+    },
+    {
+      "step": "olive-promote-editor",
+      "at": "2026-12-07T17:10:51.407Z",
+      "ms": 4731,
+      "promoted": false,
+      "snippet": "Home E2E Survey Agent Drawing.pdf OO Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 14 Name Last edited by Edited E2E Survey Agent Drawing.pdf OO Olive Today E2E Sample Drawing.pdf OO Olive Today Pass3 walk rt3 - O01 Camera Details.pdf OO Olive Today Pass3 walk rt3 - G01 Schedules.pdf OO Olive Today Pass3 walk rt3 - C01 Video System Diagram.pdf OO Olive Today Pass3 walk rt3 - B02 First floor.pdf OO Olive Today Pass3 walk rt3 - B01 First Floor Plan.pdf OO Olive Today Pass3 walk rt3 - A03 Drawing List.pdf OO Olive Today Pass3 walk rt3 - A02 Legend.pdf OO Olive Today Pass3 walk rt3 - A01 Cover Page.pdf OO Olive Today Pass3 kvjob - B01 First Floor Plan.pdf OO Olive Today Pass3 kvjob - A03 Drawing List.pdf OO Olive Today Pass3 kvjob - A02 Legend.pdf OO Olive Today Pass3 kvjob - A01 Cover Page.pdf OO Olive Today Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewer E2E Survey Agent Drawing Sheet 2 / 14 96% 1 1 NIGHTLY"
+    },
+    {
+      "step": "vera-p12-editor",
+      "at": "2026-12-07T17:10:55.042Z",
+      "addFiles": false,
+      "sendPlot": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an account NIGHTLY"
+    },
+    {
+      "step": "olive-open-pdf",
+      "at": "2026-12-07T17:11:59.973Z",
+      "ms": 64308,
+      "snippet": "Home E2E Survey Agent Drawing.pdf OO 3 pt 100% 30% Solid Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Open all "
+    },
+    {
+      "step": "error",
+      "at": "2026-12-07T17:12:45.171Z",
+      "message": "locator.dblclick: Target page, context or browser has been closed\nCall log:\n  - waiting for locator('[data-document-id]').first()\n",
+      "stack": "locator.dblclick: Target page, context or browser has been closed\nCall log:\n  - waiting for locator('[data-document-id]').first()\n\n    at /tmp/pass7-collab.mjs:239:54\n    at async file:///tmp/pass7-collab.mjs:238:3"
+    }
+  ],
+  "endedAt": "2026-12-07T17:12:45.171Z"
+}

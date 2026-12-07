@@ -1,0 +1,161 @@
+{
+  "startedAt": "2026-12-07T17:13:06.184Z",
+  "steps": [
+    {
+      "step": "olive-sign",
+      "at": "2026-12-07T17:13:11.850Z",
+      "ms": 3763,
+      "already": false
+    },
+    {
+      "step": "vera-sign",
+      "at": "2026-12-07T17:13:18.158Z",
+      "ms": 4246,
+      "already": false
+    },
+    {
+      "step": "vera-invite-page",
+      "at": "2026-12-07T17:13:24.478Z",
+      "ms": 1254,
+      "snippet": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account NIGHTLY"
+    },
+    {
+      "step": "vera-invite-after-signin",
+      "at": "2026-12-07T17:13:33.845Z",
+      "ms": 8623,
+      "snippet": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account NIGHTLY"
+    },
+    {
+      "step": "vera-signed-out-after-invite",
+      "at": "2026-12-07T17:13:35.809Z"
+    },
+    {
+      "step": "vera-list",
+      "at": "2026-12-07T17:14:09.389Z",
+      "hasP12": false,
+      "snippet": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account NIGHTLY"
+    },
+    {
+      "step": "olive-team",
+      "at": "2026-12-07T17:14:13.864Z",
+      "snippet": "Manage team P12 Survey 292665 Invite Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 7, 2026 1 member Done"
+    },
+    {
+      "step": "olive-pdf",
+      "at": "2026-12-07T17:14:20.783Z",
+      "ms": 2262,
+      "snippet": "Home P15-once-292665.pdf OO Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issue"
+    },
+    {
+      "step": "presence-start",
+      "at": "2026-12-07T17:14:23.309Z",
+      "olive": {
+        "oo": true,
+        "vv": false,
+        "live": false,
+        "another": false,
+        "snip": "Home P15-once-292665.pdf OO Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file S"
+      },
+      "vera": {
+        "oo": false,
+        "vv": false,
+        "live": false,
+        "another": false,
+        "snip": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account NIGHTLY"
+      }
+    },
+    {
+      "step": "vera-saw-olive",
+      "at": "2026-12-07T17:14:25.188Z",
+      "ms": 1320,
+      "n": 0,
+      "before": 0,
+      "p": {
+        "oo": false,
+        "vv": false,
+        "live": false,
+        "another": false,
+        "snip": "Survey · Invite Sign in to accept this invite Sign in or create a free Kal Voe account to accept this invite. Sign in to continue Create free account NIGHTLY"
+      }
+    },
+    {
+      "step": "olive-saw-vera",
+      "at": "2026-12-07T17:15:03.788Z",
+      "ms": 1325,
+      "n": 181,
+      "beforeO": 181,
+      "p": {
+        "oo": true,
+        "vv": false,
+        "live": false,
+        "another": false,
+        "snip": "Home P15-once-292665.pdf OO 3 pt 100% Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a "
+      }
+    },
+    {
+      "step": "comment-scan-olive-pdf",
+      "at": "2026-12-07T17:15:05.852Z",
+      "hits": [],
+      "hasComment": false,
+      "hasMention": false
+    },
+    {
+      "step": "comment-scan-olive-issues",
+      "at": "2026-12-07T17:15:10.458Z",
+      "hits": [],
+      "hasComment": false,
+      "hasMention": false
+    },
+    {
+      "step": "comment-scan-vera-pdf",
+      "at": "2026-12-07T17:15:14.896Z",
+      "hits": [],
+      "hasComment": false,
+      "hasMention": false
+    },
+    {
+      "step": "plot-home",
+      "at": "2026-12-07T17:15:18.949Z",
+      "comment": false,
+      "invite": false,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "plot-no-invite-form",
+      "at": "2026-12-07T17:15:25.686Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "vera-plot",
+      "at": "2026-12-07T17:15:29.837Z",
+      "hasP12": false,
+      "newProject": true,
+      "snippet": "Plot Sign in Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 3 documents Dec 7, 2026, 3:01 PM"
+    },
+    {
+      "step": "olive-walk",
+      "at": "2026-12-07T17:15:33.418Z",
+      "comment": false,
+      "share": false,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 12h ago"
+    },
+    {
+      "step": "olive-walk-share",
+      "at": "2026-12-07T17:15:38.338Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 12h ago"
+    },
+    {
+      "step": "vera-walk",
+      "at": "2026-12-07T17:15:41.092Z",
+      "testerGate": false,
+      "snippet": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey,"
+    },
+    {
+      "step": "error",
+      "at": "2026-12-07T17:15:52.593Z",
+      "message": "locator.click: Target page, context or browser has been closed\nCall log:\n  - waiting for getByRole('button', { name: /Manage team/i })\n    - locator resolved to <button class=\"btn\">…</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-4142c7f8-631c-4f31-b496-e909fe3dda79\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting for element to be visible, enabled and stable\n",
+      "stack": "locator.click: Target page, context or browser has been closed\nCall log:\n  - waiting for getByRole('button', { name: /Manage team/i })\n    - locator resolved to <button class=\"btn\">…</button>\n  - attempting click action\n    - waiting for element to be visible, enabled and stable\n    - element is visible, enabled and stable\n    - scrolling into view if needed\n    - done scrolling\n    - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-4142c7f8-631c-4f31-b496-e909fe3dda79\">…</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting for element to be visible, enabled and stable\n\n    at /tmp/pass7-collab2.mjs:326:61"
+    }
+  ],
+  "endedAt": "2026-12-07T17:15:52.593Z"
+}
