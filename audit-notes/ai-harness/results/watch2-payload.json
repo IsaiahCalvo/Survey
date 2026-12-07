@@ -1,0 +1,47 @@
+{
+  "when": "2026-12-07T09:28:08.143Z",
+  "spend_usd": 0,
+  "sizes": {
+    "system_prompt_chars": 6834,
+    "tools_json_chars": 15246,
+    "context_chars": 859,
+    "first_turn_messages_chars": 1267,
+    "after_get_item_chars": 1996,
+    "tool_count": 24
+  },
+  "always_on_first_turn": [
+    "SURVEY_AGENT_SYSTEM_PROMPT (server-added, not in client messages)",
+    "buildSurveyAgentTools JSON",
+    "get_survey_context injected by runSurveyAgentTurn before the first model call"
+  ],
+  "context_fields": {
+    "all_checklist_line_text": true,
+    "example_item_real_tag": true,
+    "selected_item_name": true,
+    "learned_names_including_people": true,
+    "learned_wording": true,
+    "entity_names": true,
+    "every_item_note": false,
+    "emails": false,
+    "photo_bytes": false
+  },
+  "get_item_fields": {
+    "item_note_full_text": true,
+    "person_name_if_in_note": true,
+    "email_if_in_note": true,
+    "photo_bytes": false,
+    "media_count_only": true
+  },
+  "survey_status_names": [
+    "D-117",
+    "D-118",
+    "CAM-12"
+  ],
+  "compact": {
+    "compacted_messages": 4,
+    "still_has_spoken_name_in_old_user_text": true,
+    "still_has_learned_alias": true,
+    "note": "compactHistory keeps the newest get_survey_context blob plus last 10 older turns as words. User text with names is kept. Context is re-sent on later model steps of the same chat."
+  },
+  "live_talk": "src/agent/liveTalk.js sends the same get_survey_context JSON as a system item on the OpenAI realtime data channel."
+}
