@@ -12,9 +12,9 @@ Effort: low = hours in one file; medium = a few files + a test; high = split a g
 
 | Order | Issue | Saving | Effort |
 | ---: | --- | --- | --- |
-| 1 | [#2176](https://github.com/IsaiahCalvo/Survey/issues/2176) dense-ink tab crash | DEV still dies at stroke **624** (`jsxDEV`). Production hashed preview **survives 5,000** (GC'd heap **1658 MB**, **0.325 MB/stroke** after undo cap 50). Stop `getAnnotationPageHistorySnapshot` `deepClone(pageState)` (`PDFViewer.jsx` **13067**) kept in `undoHistory` (~13386). Heap at 500 should be tens of MB, not 608 MB (prod) / 3 GB (DEV). | medium |
+| 1 | [#2176](https://github.com/IsaiahCalvo/Survey/issues/2176) dense-ink tab crash | DEV still dies at stroke **624** on `002965076` (`jsxDEV` 1473 MB + `deepClone` 831 MB at crash sample). Production hashed preview **survives 5,000**. Stop `getAnnotationPageHistorySnapshot` `deepClone(pageState)` (`PDFViewer.jsx` **13068**) kept in `undoHistory`. Heap at 500 should be tens of MB, not 3.1 GB (DEV). | medium |
 | 2 | [#2121](https://github.com/IsaiahCalvo/Survey/issues/2121) in-page SVG cull + overlay mount | Off-screen marks stop paying paint/hit-test. Overlay canvases exist only for the zoom proxy. Helps #2176 and #2177 but does not replace the clone fix. | medium |
-| 3 | [#2177](https://github.com/IsaiahCalvo/Survey/issues/2177) eraser arm/drag | **~450 ms → &lt;100 ms** to arm; **~850 ms → &lt;200 ms** per erase drag on a 500-stroke page. Do not warm the hidden overlay bitmap for eraser. | medium |
+| 3 | [#2177](https://github.com/IsaiahCalvo/Survey/issues/2177) eraser arm/drag | On `002965076` DEV 500-stroke: arm **361 ms**, drag **852 ms** (was ~450 / ~850). Do not warm the hidden overlay bitmap for eraser. | medium |
 | 4 | [#2119](https://github.com/IsaiahCalvo/Survey/issues/2119) [#2120](https://github.com/IsaiahCalvo/Survey/issues/2120) split PDFViewer, lazy Fabric | ~2.8 MB viewer parse off first open; Fabric out of the viewer chunk; safer diffs on a 46k-line file. | high |
 | 5 | [#2154](https://github.com/IsaiahCalvo/Survey/issues/2154) flattened export off main thread | **~9 s UI jank gone** (wall clock still ~9 s on Package 2 until native bake is skipped/sped). Worker already exists for page ops. | medium |
 | 6 | [#2116](https://github.com/IsaiahCalvo/Survey/issues/2116) [#2118](https://github.com/IsaiahCalvo/Survey/issues/2118) one cached origin | Stops ~90% of Hobby CDN hits; Expo cold start no longer waits on `max-age=0` HTML (15 s shell timeout). | medium |
@@ -186,7 +186,7 @@ Hashed `vite preview` `:4178` (`index-BmRASeOv.js`). `?testPdf=` is DEV-only; pr
 - `performance.memory` 2790 / 3760 at 5000. Extrapolated OOM **~8–11k**, not 624 / 2000.
 - Root-cause line: `PDFViewer.jsx` **13067** `deepClone(pageState)` in `getAnnotationPageHistorySnapshot`, kept in `undoHistory` ~13386 (cap 50). Caller: `addHistoryCheckpoint` fast path ~13349 from `handleSaveAnnotations` `path:created` ~30499. Live commit in `commitShapeCreation` ~3025 is a **shallow** append. `useSVGInteraction.cloneAnnotations` is **not** on this path. Local-history `cloneJson` of the new stroke (cap 100) is cheap.
 
-Watch timer `audit-arch-watch-3h` still running (`sub_fec769fb-7d02-49e2-9c14-d188b73eb851`). 06:00–15:00 ticks: main/nightly SHAs unchanged. 15:00 probe: after Zoom in, **55 of 58** SVG marks are off-screen but **all 58 stay in the DOM** (no in-page cull, #2121). `surveytool.app` HTML last-modified moved to 12:58 UTC with the same `index-DHzrZMTI.js`. No product PR.
+Watch timer `audit-arch-watch-3h` still running (`sub_fec769fb-7d02-49e2-9c14-d188b73eb851`). 18:00 tick: `origin/main` moved `ae1e379ef` → **`002965076`** (#2265 stylus / preset bars). Kalvoe now `index-BGSTq96-.js`. Nightly still `c16d19248` / `index-CW4TZKzK.js`. `surveytool.app` still `index-DHzrZMTI.js`. Re-measured Vite DEV on that SHA (`:5188`, `?testPdf=clickable-link-test.pdf`): still **survives 624 / crashes on stroke 624→650** (heap 83 → 3134 → 3909 → **4204 MB**). Eraser on 500 strokes: arm **361 ms**, drag **852 ms**. Clone holder still `getAnnotationPageHistorySnapshot` `deepClone(pageState)`. No product PR.
 
 ## Prioritized savings list
 
