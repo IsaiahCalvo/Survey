@@ -1,0 +1,39 @@
+{
+  "findings": [
+    {
+      "title": "Add bookmark does not keep a named pin",
+      "kind": "Feature",
+      "severity": "medium",
+      "steps": [
+        "Open Bookmarks",
+        "Add bookmark",
+        "Name it Door schedule"
+      ],
+      "wrong": "The list does not show the new bookmark.",
+      "expected": "The pin stays on the list, like Acrobat’s bookmarks pane.",
+      "evidence": [
+        "/tmp/audit-evidence/pass10-search/bookmark-saved.png"
+      ]
+    }
+  ],
+  "checked": [
+    "Search text button: 1",
+    "Search field: 3",
+    "Search hits: Home clickable-link-test.pdf Search text 1 match Page 1 1 Interactive PDF test Tap the blue text —… DU Syncing... Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synce",
+    "Bookmarks button: 1",
+    "Add bookmark: 1",
+    "Saved bookmark: missing: Home clickable-link-test.pdf Bookmarks No bookmarks yet. Create one to get started. DU Syncing... Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Do",
+    "Phone Search tab: 1",
+    "Phone Bookmarks tab: 1"
+  ],
+  "timings": [
+    {
+      "name": "pdf-open",
+      "ms": 3788
+    },
+    {
+      "name": "search-interactive",
+      "ms": 1217
+    }
+  ]
+}
