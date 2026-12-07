@@ -29,6 +29,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import Icon from '../Icons.jsx';
+import ValueSelect from './ValueSelect.jsx';
 import { watchLightPopover } from './dismissRules.js';
 import { useMenuFocus } from '../hooks/useMenuFocus.js';
 import { withOwnHandlers } from './Tooltip.jsx';
@@ -438,7 +439,11 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
   useEffect(() => {
     if (!menu) return undefined;
     return watchLightPopover({
-      contains: (target) => Boolean(menuRef.current?.contains(target) || (menu.opener && menu.opener.contains?.(target))),
+      contains: (target) => Boolean(
+        menuRef.current?.contains(target)
+        || menu.opener?.contains?.(target)
+        || target.closest?.('.pinned-dock-presets__menu'),
+      ),
       close: () => setMenu(null),
     });
   }, [menu]);
@@ -1511,10 +1516,16 @@ function PresetBarControls({ store, bars }) {
         setName('');
         return `Saved ${saved.name}.`;
       })}>Save current tools</button>
-      <select aria-label="Saved preset bars" value={selected} onChange={(event) => setSelected(event.target.value)}>
-        <option value="">Choose a bar</option>
-        {bars.map(({ name: label }) => <option key={label}>{label}</option>)}
-      </select>
+      <ValueSelect
+        label="Saved preset bars"
+        value={selected}
+        onChange={setSelected}
+        options={[
+          { value: '', label: 'Choose a bar' },
+          ...bars.map(({ name }) => ({ value: name, label: name })),
+        ]}
+        menuClassName="pinned-dock-presets__menu"
+      />
       <button type="button" disabled={!bar} onClick={() => run(() => {
         store.applyPresetBar(bar.name);
         return `Loaded ${bar.name}.`;
