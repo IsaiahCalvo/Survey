@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8">
+<title>Watch 3 Talk failures</title>
+<style>
+  body { font: 15px/1.45 ui-sans-serif, system-ui; background: #111; color: #eee; padding: 24px; }
+  table { border-collapse: collapse; margin: 12px 0 20px; }
+  th, td { border: 1px solid #444; padding: 6px 10px; }
+  th { background: #222; }
+  .ok { color: #7dce7d; }
+  .bad { color: #ff6b8a; }
+  h1 { font-size: 20px; }
+</style>
+<h1>Talk failure modes — data loss / double writes</h1>
+<p>Watch 3 probe 4. Spend $0. Drove createLiveTalk + speech gate. No live mic.</p>
+<table>
+  <tr><th>case</th><th>write</th><th>undo / kept</th></tr>
+  <tr><td>Live hang up before tools</td><td class="ok">none</td><td class="ok">dropped (#1923)</td></tr>
+  <tr><td>Live hang up mid two-tool batch</td><td class="bad">set_answers</td><td class="bad">no reply card (undo missing)</td></tr>
+  <tr><td>Sequential Enter / Send</td><td class="ok">blocked by turnRef</td><td class="ok">one turn</td></tr>
+  <tr><td>Speech at t=0 (no quiet floor)</td><td class="bad">gate never starts</td><td class="bad">first utterance dropped</td></tr>
+  <tr><td>10 min PTT</td><td class="bad">413 if &gt;4 MB</td><td class="bad">clip lost; “check your connection”</td></tr>
+  <tr><td>Hands-free 10 min</td><td class="ok">split every 30 s</td><td class="ok">kept as many turns</td></tr>
+  <tr><td>Hammer after quiet floor</td><td class="ok">discarded</td><td class="ok">no turn</td></tr>
+</table>
