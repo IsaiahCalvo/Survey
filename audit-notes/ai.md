@@ -263,7 +263,7 @@ See Walkthru `audit-notes/ai-harness/results/surfaces.md`.
 
 ## Watch 7 (2026-12-07T07:24Z)
 
-Still no Talk/STT commit. Walkthru fallback-chain probe (mocked): OpenAI empty JSON bills the hold then Deepgram still runs; all-fail jobs are tagged `unknown` so timeout/429 copy is the generic job line. Walkthru notes: `ai-harness/results/fallback-chain.md`.
+Still no Talk/STT commit. Walkthru fallback-chain probe (mocked): OpenAI empty JSON bills the hold then Deepgram still runs; all-fail jobs are tagged `unknown` so timeout/429 copy is the generic job line. Walkthru notes: `ai-harness/results/fallback-chain.md`. Issues: Walkthru [#837](https://github.com/IsaiahCalvo/Walkthu/issues/837), [#836](https://github.com/IsaiahCalvo/Walkthu/issues/836).
 
 ## What is next
 
