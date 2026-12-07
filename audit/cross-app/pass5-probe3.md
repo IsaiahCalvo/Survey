@@ -1,0 +1,1 @@
+Pass 5 probe 3 2026-12-07 11:48 UTC. Survey Delete = archive. Delete forever 8503 ms. Plot/Walkthru drop the Copy after reload (~15 s / ~3 s). Archive-still-listed remains #2222. Plot has no suite Delete. P12 Files 1 original restored. No new issue.
