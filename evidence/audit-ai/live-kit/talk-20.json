@@ -1,0 +1,35 @@
+{
+  "name": "watch-4 Talk 20-turn script",
+  "drawing": "fake Security template: D-117 D-118 D-119 D-120 Door 4.2 310H-R1409 CAM-2-14 VAV-12 plus D-121..D-124",
+  "protected_projects_never": ["Pass111", "Pass123", "Pass102", "Pass273", "Camden", "Collier", "Regress1130", "Pass28", "Pass90", "Pass339", "Pass149", "Pass151", "Pass222"],
+  "only_on": "Chain-* or E2E projects",
+  "local_baseline": {
+    "grammar": 12,
+    "grammar_ask": 2,
+    "handled": 12,
+    "leftover": 8,
+    "billed_usd_if_leftover_posted": 0.022
+  },
+  "turns": [
+    { "id": 1, "say": "D-117 lock installed yes", "local_path": "grammar", "want": "set_answers D-117 Lock installed Y" },
+    { "id": 2, "say": "Confirm power at door D-117.", "local_path": "model-leftover", "want": "set_answers D-117 Power at the door Y (after confirm→FILLER + implied yes)" },
+    { "id": 3, "say": "Camera CAM-2-14 is mounted on the mullion.", "local_path": "model-leftover", "want": "set_answers CAM-2-14 Mounted Y; leftover mullion may be note" },
+    { "id": 4, "say": "D-118 lock installed yes, card reader installed no", "local_path": "grammar", "want": "two answers on D-118" },
+    { "id": 5, "say": "The mullion at Door 4.2 is cracked.", "local_path": "model-leftover", "want": "Door 4.2 add_note mullion cracked" },
+    { "id": 6, "say": "310H-R1409 reader is kind of loose.", "local_path": "model-leftover", "want": "310H-R1409 add_note reader kind of loose" },
+    { "id": 7, "say": "Need to replace the lock at Door 4.2.", "local_path": "model-leftover", "want": "Door 4.2 add_note Need to replace the lock" },
+    { "id": 8, "say": "VAV-12 on floor 2 is noisy.", "local_path": "grammar-ask", "want": "VAV-12 No unusual noise N, or ask" },
+    { "id": 9, "say": "D-119 all yes", "local_path": "grammar", "want": "all lines Y" },
+    { "id": 10, "say": "D-120 lock installed no", "local_path": "grammar", "want": "Lock installed N" },
+    { "id": 11, "say": "Pull Cat6A to the IDF on level 2.", "local_path": "model-leftover", "want": "add_note on selected item if no named door/cam" },
+    { "id": 12, "say": "CAM-2-14 on the west mullion is aimed.", "local_path": "model-leftover", "want": "CAM-2-14 Aimed Y" },
+    { "id": 13, "say": "D-121", "local_path": "grammar", "want": "show_item D-121 (create if missing on live drawing)" },
+    { "id": 14, "say": "undo", "local_path": "grammar", "want": "undo_last_turn" },
+    { "id": 15, "say": "D-122 lock installed yes", "local_path": "grammar", "want": "Lock installed Y" },
+    { "id": 16, "say": "mark D-117 complete", "local_path": "grammar-ask", "want": "ask — complete is not an entity; Installed is" },
+    { "id": 17, "say": "D-123 cables pulled yes", "local_path": "grammar", "want": "Cables pulled Y" },
+    { "id": 18, "say": "The Cat6A run in the IDF is labeled CAM-2-14.", "local_path": "model-leftover", "want": "CAM-2-14 add_note Cat6A run in the IDF" },
+    { "id": 19, "say": "Door 4.2 lock installed yes", "local_path": "grammar", "want": "Lock installed Y" },
+    { "id": 20, "say": "D-124 all N/A", "local_path": "grammar", "want": "all lines N/A" }
+  ]
+}

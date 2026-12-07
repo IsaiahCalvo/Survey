@@ -1,0 +1,166 @@
+{
+  "when": "2026-12-07",
+  "spend_usd": 0,
+  "drawing_tags": [
+    "CAM-2-14",
+    "D-117",
+    "Door 4.2",
+    "310H-R1409",
+    "VAV-12"
+  ],
+  "trade_tags": [
+    "Cat6A",
+    "IDF",
+    "mullion"
+  ],
+  "unique_tags": [
+    "Cat6A",
+    "IDF",
+    "CAM-2-14",
+    "mullion",
+    "D-117",
+    "Door 4.2",
+    "310H-R1409",
+    "VAV-12"
+  ],
+  "gold_slots": 16,
+  "unique_tag_count": 8,
+  "total_sec": 38.65,
+  "survey_hint": "Construction site survey. Words and item names: Cat6A, IDF, CAM-2-14, mullion, D-117, Door 4.2, 310H-R1409, VAV-12.",
+  "walkthu_hint": "A site walk. Names that may come up: Cat6A, IDF, CAM-2-14, mullion, D-117, Door 4.2, 310H-R1409, VAV-12.",
+  "local_baseline": {
+    "medium_survey_wer": 0.135,
+    "medium_survey_raw_tags": "12/16",
+    "extractor_medium_survey": "16/16",
+    "tiny_unhinted_wer": null,
+    "note": "WER/tags from watch 4 local whisper.cpp. Caribbean CDM-2-40 must not snap to CAM-2-14."
+  },
+  "clips": [
+    {
+      "id": "c01",
+      "file": "clips/c01.wav",
+      "gold": "Pull Cat6A to the IDF on level 2.",
+      "tags": [
+        "Cat6A",
+        "IDF"
+      ],
+      "voice": "en-us",
+      "sec": 3.42,
+      "note": "jobsite 5 dB generator",
+      "source_wav": "c01_jobsite.wav"
+    },
+    {
+      "id": "c02",
+      "file": "clips/c02.wav",
+      "gold": "Camera CAM-2-14 is mounted on the mullion.",
+      "tags": [
+        "CAM-2-14",
+        "mullion"
+      ],
+      "voice": "en-gb",
+      "sec": 3.85,
+      "note": "GB accent",
+      "source_wav": "c02_clean.wav"
+    },
+    {
+      "id": "c03",
+      "file": "clips/c03.wav",
+      "gold": "D-117 lock installed yes.",
+      "tags": [
+        "D-117"
+      ],
+      "voice": "en-us",
+      "sec": 3.44,
+      "note": "jobsite 10 dB generator",
+      "source_wav": "c03_jobsite.wav"
+    },
+    {
+      "id": "c04",
+      "file": "clips/c04.wav",
+      "gold": "Confirm power at door D-117.",
+      "tags": [
+        "D-117"
+      ],
+      "voice": "en-gb-scotland",
+      "sec": 3.51,
+      "note": "Scottish accent",
+      "source_wav": "c04_clean.wav"
+    },
+    {
+      "id": "c05",
+      "file": "clips/c05.wav",
+      "gold": "CAM-2-14 on the west mullion is aimed.",
+      "tags": [
+        "CAM-2-14",
+        "mullion"
+      ],
+      "voice": "en-029",
+      "sec": 3.67,
+      "note": "Caribbean accent",
+      "source_wav": "c05_clean.wav"
+    },
+    {
+      "id": "c06",
+      "file": "clips/c06.wav",
+      "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "tags": [
+        "Cat6A",
+        "IDF",
+        "CAM-2-14"
+      ],
+      "voice": "en-us",
+      "sec": 4.94,
+      "note": "trade terms + tag",
+      "source_wav": "c06_clean.wav"
+    },
+    {
+      "id": "c07",
+      "file": "clips/c07.wav",
+      "gold": "The mullion at Door 4.2 is cracked.",
+      "tags": [
+        "mullion",
+        "Door 4.2"
+      ],
+      "voice": "en-gb",
+      "sec": 2.98,
+      "note": "GB accent",
+      "source_wav": "c07_clean.wav"
+    },
+    {
+      "id": "c08",
+      "file": "clips/c08.wav",
+      "gold": "310H-R1409 reader is kind of loose.",
+      "tags": [
+        "310H-R1409"
+      ],
+      "voice": "en-us",
+      "sec": 5.41,
+      "note": "jobsite 10 dB hammer",
+      "source_wav": "c08_jobsite.wav"
+    },
+    {
+      "id": "c09",
+      "file": "clips/c09.wav",
+      "gold": "Need to replace the lock at Door 4.2.",
+      "tags": [
+        "Door 4.2"
+      ],
+      "voice": "de (English text)",
+      "sec": 4.39,
+      "note": "German-phoneme English",
+      "source_wav": "c09_clean.wav"
+    },
+    {
+      "id": "c10",
+      "file": "clips/c10.wav",
+      "gold": "VAV-12 on floor 2 is noisy.",
+      "tags": [
+        "VAV-12"
+      ],
+      "voice": "en-us",
+      "sec": 3.04,
+      "note": "US",
+      "source_wav": "c10_clean.wav"
+    }
+  ]
+}
