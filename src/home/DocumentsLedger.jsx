@@ -1079,8 +1079,8 @@ export default function DocumentsLedger({
           <div role="menu" aria-label="New" style={{ display: 'grid', gap: 4 }}>
             {[
               ...(onUpload ? [{ key: 'upload', icon: 'upload', label: 'Upload PDF', run: () => onUpload() }] : []),
-              ...(onOpenFromDrive ? [{ key: 'onedrive', icon: 'oneDrive', label: 'Open from OneDrive', run: () => onOpenFromDrive() }] : []),
-              ...(onImportOffice ? [{ key: 'office', icon: 'oneDrive', label: 'Import from OneDrive / SharePoint', run: () => onImportOffice() }] : []),
+              ...(onOpenFromDrive ? [{ key: 'onedrive', icon: 'oneDrive', label: 'Link PDF', run: () => onOpenFromDrive() }] : []),
+              ...(onImportOffice ? [{ key: 'office', icon: 'oneDrive', label: 'OneDrive / SharePoint', run: () => onImportOffice() }] : []),
               ...(onOpenFromGoogleDrive ? [{ key: 'googledrive', icon: 'googleDrive', label: 'Open from Google Drive', run: () => onOpenFromGoogleDrive() }] : []),
               ...createItems,
             ].map((row) => (

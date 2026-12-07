@@ -23,6 +23,7 @@ import MotionPresence from './MotionPresence.jsx';
 import { C } from '../uiPalette';
 import { EXPORT_MARK_MODES, parsePageList } from '../utils/exportPdfModes.js';
 import './PdfToolsDialog.css';
+import ValueSelect from './ValueSelect.jsx';
 import ButtonGroup from './ButtonGroup.jsx';
 import { isFeatureOn } from '../featureFlags.js';
 import './ExportPdfDialog.css';
@@ -150,7 +151,9 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, gra
         : customCheck?.pages?.length || 0;
   const powerpoint = destination.startsWith('pptx');
   const cloud = destination.endsWith('-cloud');
-  const modeLabel = powerpoint && mode === 'annotated' ? 'marks burned in' : { annotated: 'editable marks', flattened: 'marks burned in', plain: 'no marks' }[mode] || '';
+  // Burn marks into the PDF before PowerPoint rasterizes each page.
+  const exportMode = powerpoint && mode !== 'plain' ? 'flattened' : mode;
+  const modeLabel = { annotated: 'editable marks', flattened: 'marks burned in', plain: 'no marks' }[exportMode] || '';
   const authors = Array.isArray(info?.authors) ? info.authors : [];
   const layers = Array.isArray(info?.layers) ? info.layers : [];
   const showFilters = mode !== 'plain';
@@ -182,7 +185,7 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, gra
         return;
       }
       const result = await api.exportPdfWithOptions({
-        mode,
+        mode: exportMode,
         deliver: !cloud && !powerpoint,
         pages,
         custom,
@@ -296,16 +299,23 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, gra
             <button type="button" className="hub-icon-btn dialog-touch-pad" aria-label="Close" onClick={onClose} disabled={busy}><Icon name="close" size={13} /></button>
           </div>
           <div className="pdft-body xpdf-body">
-            <label className="xpdf-section">
+            <div className="xpdf-section">
               <span className="xpdf-label">Export as</span>
-              <select className="pdft-input" value={destination} disabled={busy} onChange={(e) => { setDestination(e.target.value); setError(''); }}>
-                <option value="pdf">Download PDF</option>
-                <option value="pptx">Download PowerPoint (.pptx)</option>
-                {connectMicrosoft && <option value="pdf-cloud">Save PDF to OneDrive / SharePoint</option>}
-                {connectMicrosoft && <option value="pptx-cloud">Save PowerPoint to OneDrive / SharePoint</option>}
-              </select>
-            </label>
-            {powerpoint && mode === 'annotated' && <p className="pdft-help">PowerPoint slides show your marks as part of the page image.</p>}
+              <ValueSelect
+                label="Export as"
+                value={destination}
+                disabled={busy}
+                onChange={(value) => { setDestination(value); setError(''); }}
+                options={[
+                  { value: 'pdf', label: 'Download PDF' },
+                  { value: 'pptx', label: 'Download PowerPoint (.pptx)' },
+                  ...(connectMicrosoft ? [
+                    { value: 'pdf-cloud', label: 'Save PDF to OneDrive / SharePoint' },
+                    { value: 'pptx-cloud', label: 'Save PowerPoint to OneDrive / SharePoint' },
+                  ] : []),
+                ]}
+              />
+            </div>
             <div className="xpdf-section">
               <span className="xpdf-label" id="export-pdf-marks">Marks</span>
               <ButtonGroup
@@ -319,7 +329,7 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, gra
               {/* What the chosen way looks like on the page, and what it means. */}
               <div className="xpdf-mode-detail" data-export-mode-detail={mode}>
                 <MarkModePreview mode={mode} />
-                <p>{EXPORT_MARK_MODES.find((m) => m.id === mode)?.short}</p>
+                <p>{powerpoint && exportMode === 'flattened' ? 'Marks are burned into the slides.' : EXPORT_MARK_MODES.find((m) => m.id === mode)?.short}</p>
               </div>
             </div>
             <div className="xpdf-section">
