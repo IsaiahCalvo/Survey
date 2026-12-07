@@ -72,6 +72,7 @@ export default function SurveyHub({
   onUpload,
   onOpenFromDrive = null,
   onAddFromDrive = null,
+  onImportOffice = null,
   onAddFromWalkthru = null,
   onAddFromJobFile = null,
   onSendBackToPlot = null,
@@ -118,6 +119,7 @@ export default function SurveyHub({
     onDropFiles = null;
     onOpenFromDrive = null;
     onAddFromDrive = null;
+    onImportOffice = null;
     onOpenFromGoogleDrive = null;
     onCreateProject = null;
   }
@@ -317,6 +319,7 @@ export default function SurveyHub({
           onOpenDocument={(document) => onOpenDocument?.(document, 'documents')}
           onUpload={onUpload}
           onOpenFromDrive={onOpenFromDrive}
+          onImportOffice={onImportOffice}
           onOpenFromGoogleDrive={onOpenFromGoogleDrive}
           onDropFiles={onDropFiles}
           uploadBusy={uploadBusy}
@@ -352,6 +355,7 @@ export default function SurveyHub({
             onRenameProject={onRenameProject}
             onProjectsChanged={onProjectsChanged}
             onAddFromDrive={onAddFromDrive}
+            onImportOffice={onImportOffice}
             onAddFromWalkthru={onAddFromWalkthru}
             onAddFromJobFile={onAddFromJobFile}
             onSendBackToPlot={onSendBackToPlot}

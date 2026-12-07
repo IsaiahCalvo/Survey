@@ -248,6 +248,7 @@ export default function ProjectsFolderTree({
   onShareDocument,
   onProjectsChanged,
   onAddFromDrive = null,
+  onImportOffice = null,
   onAddFromWalkthru = null,
   onAddFromJobFile = null,
   onSendBackToPlot = null,
@@ -1486,7 +1487,10 @@ export default function ProjectsFolderTree({
                     <button className="btn" onClick={() => addFiles(open)}><Icon name="upload" size={12} />Add files</button>
                   ) : null}
                   {onAddFromDrive && projectRoleFor(open) !== 'viewer' ? (
-                    <button className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(open)}><Icon name="oneDrive" size={12} />From OneDrive</button>
+                    <button className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(open)}><Icon name="oneDrive" size={12} />Link PDF from OneDrive</button>
+                  ) : null}
+                  {onImportOffice && projectRoleFor(open) !== 'viewer' ? (
+                    <button type="button" className="btn" onClick={() => onImportOffice(open)}><Icon name="oneDrive" size={12} />From OneDrive / SharePoint</button>
                   ) : null}
                   {/* Kal Voe suite (KAL-594, Nightly flag 'suite'): a Walkthru
                       walk's plan and nodes, as Survey Markers. */}
@@ -1845,7 +1849,7 @@ export default function ProjectsFolderTree({
                     </SectionIconActions>
                   </div>
                   {(
-                    (projectRoleFor(mobileDrillProject) !== 'viewer' && (onAddFromWalkthru || onAddFromJobFile || onAddFromDrive || onSendProjectTransfer
+                    (projectRoleFor(mobileDrillProject) !== 'viewer' && (onAddFromWalkthru || onAddFromJobFile || onAddFromDrive || onImportOffice || onSendProjectTransfer
                       || (onSendBackToPlot && isJobProject(mobileDrillProject?.id))))
                   ) ? (
                     <div className="projects-mobile-handoff-actions" data-mobile-project-handoff="">
@@ -1861,7 +1865,12 @@ export default function ProjectsFolderTree({
                       ) : null}
                       {projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromDrive ? (
                         <button type="button" className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(mobileDrillProject)}>
-                          <Icon name="oneDrive" size={12} />From OneDrive
+                          <Icon name="oneDrive" size={12} />Link PDF from OneDrive
+                        </button>
+                      ) : null}
+                      {projectRoleFor(mobileDrillProject) !== 'viewer' && onImportOffice ? (
+                        <button type="button" className="btn" onClick={() => onImportOffice(mobileDrillProject)}>
+                          <Icon name="oneDrive" size={12} />From OneDrive / SharePoint
                         </button>
                       ) : null}
                       {sendButtons(mobileDrillProject)}
@@ -2530,6 +2539,7 @@ export default function ProjectsFolderTree({
               // project, linked so marks save back (Drawboard Projects'
               // New drawing > OneDrive).
               ...(onAddFromDrive ? [{ icon: 'oneDrive', label: 'Add from OneDrive', reason: viewerBlocked, onClick: () => onAddFromDrive(proj) }] : []),
+              ...(onImportOffice ? [{ icon: 'oneDrive', label: 'Import from OneDrive / SharePoint', reason: viewerBlocked, onClick: () => onImportOffice(proj) }] : []),
               ...(onAddFromWalkthru ? [{ icon: 'pagePin', label: 'Add a Walkthru walk', reason: viewerBlocked, onClick: () => onAddFromWalkthru(proj) }] : []),
               ...(onAddFromJobFile ? [{ icon: 'upload', label: 'Add a job file', reason: viewerBlocked, onClick: () => onAddFromJobFile(proj) }] : []),
               ...(onSendBackToPlot ? [{ icon: 'download', label: 'Send back to Plot', reason: viewerBlocked, onClick: () => onSendBackToPlot(proj) }] : []),

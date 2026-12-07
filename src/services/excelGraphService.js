@@ -8,7 +8,7 @@ const driveItemPath = (fileId, driveId) => `${driveId ? `/drives/${driveId}` : '
 
 const encodeDrivePath = (path) => path.split('/').map(encodeURIComponent).join('/');
 
-async function collectDrivePages(graphClient, page) {
+export async function collectDrivePages(graphClient, page) {
   const items = [...(page.value || [])];
   while (page['@odata.nextLink']) {
     page = await graphClient.api(page['@odata.nextLink']).get();
@@ -17,8 +17,9 @@ async function collectDrivePages(graphClient, page) {
   return items;
 }
 
-function driveUploadError(error) {
-  return Object.assign(new Error('Microsoft could not save the workbook.'), {
+function driveUploadError(error, contentType) {
+  const noun = contentType?.endsWith('spreadsheetml.sheet') ? 'workbook' : 'file';
+  return Object.assign(new Error(`Microsoft could not save the ${noun}.`), {
     statusCode: error?.statusCode,
     code: error?.code,
   });
@@ -31,7 +32,7 @@ function driveUploadError(error) {
  * @param {ArrayBuffer} fileContent - Excel file content
  * @returns {Promise<Object>} - Upload result with file metadata
  */
-export async function uploadExcelFile(graphClient, filePath, fileContent, { conflictBehavior = 'replace' } = {}) {
+export async function uploadExcelFile(graphClient, filePath, fileContent, { conflictBehavior = 'replace', contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' } = {}) {
   if (!graphClient) {
     throw new Error('Not authenticated with Microsoft. Please sign in first.');
   }
@@ -62,20 +63,20 @@ export async function uploadExcelFile(graphClient, filePath, fileContent, { conf
     // Create a Blob with proper MIME type to ensure binary upload
     // This prevents the Graph SDK from JSON-serializing the data
     const blob = new Blob([binaryContent], {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      type: contentType
     });
 
     // Upload file to OneDrive with explicit content-type header
     // Use @microsoft.graph.conflictBehavior=replace to overwrite existing files
     const response = await graphClient
       .api(`/me/drive/root:${encodeDrivePath(filePath)}:/content?@microsoft.graph.conflictBehavior=${conflictBehavior}`)
-      .header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+      .header('Content-Type', contentType)
       .put(blob);
 
     return response;
   } catch (error) {
     console.error('Failed to upload Excel file:', error);
-    throw driveUploadError(error);
+    throw driveUploadError(error, contentType);
   }
 }
 
@@ -288,7 +289,7 @@ export async function getDriveType(graphClient, driveId = null) {
  * @param {ArrayBuffer|Uint8Array} fileContent - Excel file content
  * @returns {Promise<Object>} - Upload result with file metadata including new eTag
  */
-export async function uploadFileContentById(graphClient, fileId, fileContent, { ifMatch = null, driveId = null } = {}) {
+export async function uploadFileContentById(graphClient, fileId, fileContent, { ifMatch = null, driveId = null, contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' } = {}) {
   if (!graphClient) {
     throw new Error('Not authenticated with Microsoft. Please sign in first.');
   }
@@ -316,14 +317,14 @@ export async function uploadFileContentById(graphClient, fileId, fileContent, { 
 
     // Create a Blob with proper MIME type
     const blob = new Blob([binaryContent], {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      type: contentType
     });
 
     // Upload file content by ID - this replaces the file content. With ifMatch,
     // Microsoft refuses (412) if the file changed since that eTag was read.
     let request = graphClient
       .api(`${driveItemPath(fileId, driveId)}/content`)
-      .header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      .header('Content-Type', contentType);
     if (ifMatch) request = request.header('If-Match', ifMatch);
     const response = await request.put(blob);
 
@@ -574,7 +575,7 @@ export async function getTemplateIdFromExcel(graphClient, fileId) {
  * @param {ArrayBuffer|Uint8Array} fileContent - File content
  * @returns {Promise<Object>} - Upload result with file metadata
  */
-export async function uploadFileToDrive(graphClient, driveId, folderId, fileName, fileContent, { conflictBehavior = 'replace' } = {}) {
+export async function uploadFileToDrive(graphClient, driveId, folderId, fileName, fileContent, { conflictBehavior = 'replace', contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' } = {}) {
   if (!graphClient) {
     throw new Error('Not authenticated with Microsoft. Please sign in first.');
   }
@@ -598,18 +599,18 @@ export async function uploadFileToDrive(graphClient, driveId, folderId, fileName
 
     // Create a Blob with proper MIME type
     const blob = new Blob([binaryContent], {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      type: contentType
     });
 
     // Upload to the specific drive and folder
     const response = await graphClient
       .api(`/drives/${driveId}/items/${folderId}:/${encodeURIComponent(fileName)}:/content?@microsoft.graph.conflictBehavior=${conflictBehavior}`)
-      .header('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+      .header('Content-Type', contentType)
       .put(blob);
 
     return response;
   } catch (error) {
     console.error('Failed to upload file to drive:', error);
-    throw driveUploadError(error);
+    throw driveUploadError(error, contentType);
   }
 }

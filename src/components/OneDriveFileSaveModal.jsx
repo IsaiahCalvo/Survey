@@ -1,10 +1,3 @@
-/**
- * OneDriveFileSaveModal.jsx — modal for naming an .xlsx export and picking a OneDrive/SharePoint destination.
- *
- * Default-exports OneDriveFileSaveModal. Validates the filename (required, no invalid
- * chars, enforces .xlsx) and embeds OneDriveFolderBrowser for destination selection, then
- * calls onSave({ fileName, folder }). Used by the Excel export flow to save to OneDrive.
- */
 import { useState, useEffect } from 'react';
 import DialogCard from './DialogCard.jsx';
 import { COLORS, TYPOGRAPHY, BORDERS } from '../theme';
@@ -18,6 +11,9 @@ const OneDriveFileSaveModal = ({
   graphClient,
   defaultFileName = 'export.xlsx',
   title = 'Save to OneDrive',
+  extension = '.xlsx',
+  busy = false,
+  atRoot = false,
 }) => {
   const [fileName, setFileName] = useState(defaultFileName);
   const [selectedFolder, setSelectedFolder] = useState(null);
@@ -45,9 +41,8 @@ const OneDriveFileSaveModal = ({
       return 'File name contains invalid characters';
     }
 
-    // Ensure .xlsx extension
-    if (!name.toLowerCase().endsWith('.xlsx')) {
-      return 'File name must end with .xlsx';
+    if (!name.toLowerCase().endsWith(extension)) {
+      return `File name must end with ${extension}`;
     }
 
     return '';
@@ -64,6 +59,7 @@ const OneDriveFileSaveModal = ({
   };
 
   const handleSave = () => {
+    if (busy) return;
     // Validate filename
     const error = validateFileName(fileName.trim());
     if (error) {
@@ -105,11 +101,13 @@ const OneDriveFileSaveModal = ({
       title={title}
       onClose={onClose}
       width={560}
+      atRoot={atRoot}
+      busy={busy}
       zIndex={10000}
       footer={(
         <>
-          <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose}>Cancel</button>
-          <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={handleSave} disabled={!selectedFolder || !fileName.trim() || fileNameError}>Save</button>
+          <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose} disabled={busy}>Cancel</button>
+          <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" onClick={handleSave} disabled={busy || !selectedFolder || !fileName.trim() || fileNameError}>Save</button>
         </>
       )}
     >

@@ -2683,9 +2683,7 @@ export default function App({ devPreviewReturnTab = null }) {
   // Nightly 'survey-mode-tools' (owner 2026-11-23): the Survey chip beside
   // Undo / Redo says you are in Survey mode and leaves it.
   const [surveyModeChipEnabled] = useState(() => isFeatureOn('survey-mode-tools'));
-  // Export PDF choices (Survey Nightly only, beta flag 'export-modes'):
-  // components/ExportPdfDialog.jsx. The phone header asks with an event.
-  const [exportModesEnabled] = useState(() => isFeatureOn('export-modes'));
+  // The phone header opens the shared export dialog with an event.
   const [exportPdfDialogOpen, setExportPdfDialogOpen] = useState(false);
   // Share from inside a document (Drawboard PDF Pro trial audit 2026-11-09:
   // Drawboard shares from its viewer top bar; Survey only from Home). The
@@ -2709,12 +2707,12 @@ export default function App({ devPreviewReturnTab = null }) {
   useEffect(() => {
     if (!canFetchChunksNow()) return;
     if (pinnedToolsEnabled) PinnedToolsDockChunk.load().catch(() => {});
-    if (exportModesEnabled) ExportPdfDialogChunk.load().catch(() => {});
+    ExportPdfDialogChunk.load().catch(() => {});
     if (viewerShareEnabled) {
       ShareModalChunk.load().catch(() => {});
       AccessManagementModalChunk.load().catch(() => {});
     }
-  }, [pinnedToolsEnabled, exportModesEnabled, viewerShareEnabled]);
+  }, [pinnedToolsEnabled, viewerShareEnabled]);
   const openViewerShareRef = useRef(openViewerShare);
   openViewerShareRef.current = openViewerShare;
   useEffect(() => {
@@ -2724,11 +2722,10 @@ export default function App({ devPreviewReturnTab = null }) {
     return () => window.removeEventListener(OPEN_VIEWER_SHARE_EVENT, open);
   }, [viewerShareEnabled]);
   useEffect(() => {
-    if (!exportModesEnabled) return undefined;
     const open = () => setExportPdfDialogOpen(true);
     window.addEventListener(OPEN_EXPORT_PDF_EVENT, open);
     return () => window.removeEventListener(OPEN_EXPORT_PDF_EVENT, open);
-  }, [exportModesEnabled]);
+  }, []);
 
   // Version history (Survey Nightly only, beta flag 'document-versions'):
   // components/DocumentVersionsButton.jsx.
@@ -4371,7 +4368,7 @@ export default function App({ devPreviewReturnTab = null }) {
                     activeShareDocId && user?.id && !user.is_anonymous
                       ? { label: 'Share…', icon: 'share', title: 'Invite people or copy a link to this document.', onSelect: openViewerShare }
                       : null,
-                    exportModesEnabled && typeof bottomToolbarApi.exportPdfWithOptions === 'function'
+                    typeof bottomToolbarApi.exportPdfWithOptions === 'function'
                       ? {
                         separatorBefore: true,
                         label: 'Export PDF…',
@@ -4422,7 +4419,7 @@ export default function App({ devPreviewReturnTab = null }) {
               <ExportMenu
                 tooltip={chromeTip('More export options', 'below')}
                 items={[
-                  exportModesEnabled && typeof bottomToolbarApi.exportPdfWithOptions === 'function'
+                  typeof bottomToolbarApi.exportPdfWithOptions === 'function'
                     ? {
                       label: 'Export PDF…',
                       icon: 'download',
@@ -6910,10 +6907,13 @@ export default function App({ devPreviewReturnTab = null }) {
       {hideMarksEnabled && allMarksHidden && Boolean(isViewerVisible) && (
         <MarksHiddenChip />
       )}
-      {exportModesEnabled && (
+      {exportPdfDialogOpen && (
         <ExportPdfDialog
           open={exportPdfDialogOpen && Boolean(bottomToolbarApi?.exportPdfWithOptions)}
           api={bottomToolbarApi}
+          graphClient={graphClient}
+          ensureFreshToken={ensureFreshToken}
+          connectMicrosoft={msLogin}
           fileName={activeTab?.name || activeTab?.file?.name || ''}
           onClose={() => setExportPdfDialogOpen(false)}
         />
