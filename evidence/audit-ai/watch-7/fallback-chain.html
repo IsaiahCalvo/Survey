@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Audit-AI watch 7 — Walkthru transcribe fallback chain</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 1200px; margin: 24px auto; color: #111; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 18px; margin-top: 28px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; font-size: 14px; }
+  th { background: #f4f4f4; }
+  .ok { color: #0a5; font-weight: 600; }
+  .bad { color: #b00; font-weight: 600; }
+  code { font-size: 13px; }
+</style>
+<h1>Watch 7 — each transcribe provider fails in turn</h1>
+<p>Mocked OpenAI → Deepgram → AssemblyAI. No live key. Question: does it fall through cleanly, tell the person, and avoid double-charging or double-writing?</p>
+<table>
+  <tr><th>Case</th><th>Calls</th><th>Wrote</th><th>OpenAI credit</th><th>Writes</th><th>If the chain ends, product UI</th><th>Honest UI</th></tr>
+  <tr><td>OpenAI timeout, Deepgram 200</td><td>openai → deepgram</td><td>deepgram</td><td>0</td><td class="ok">1</td><td>transcript, no fail copy</td><td class="ok">ok</td></tr>
+  <tr><td>OpenAI 429, Deepgram 200</td><td>openai → deepgram</td><td>deepgram</td><td>0</td><td class="ok">1</td><td>transcript, no fail copy</td><td class="ok">ok</td></tr>
+  <tr><td>OpenAI 500, Deepgram 200</td><td>openai → deepgram</td><td>deepgram</td><td>0</td><td class="ok">1</td><td>transcript, no fail copy</td><td class="ok">ok</td></tr>
+  <tr><td>OpenAI 200 empty JSON, Deepgram 200</td><td>openai → deepgram</td><td>deepgram</td><td class="bad">4500 µ$ billed</td><td class="ok">1</td><td>transcript, no fail copy</td><td class="bad">OpenAI billed, then Deepgram billed</td></tr>
+  <tr><td>OpenAI 200 not-an-object, Deepgram 200</td><td>openai → deepgram</td><td>deepgram</td><td class="bad">4500 µ$ billed</td><td class="ok">1</td><td>transcript, no fail copy</td><td class="bad">same double bill</td></tr>
+  <tr><td>Every provider times out</td><td>all three</td><td>none</td><td>0</td><td class="ok">0</td><td class="bad">The job failed. Retry or contact support…</td><td>The provider timed out. Retry in a moment.</td></tr>
+  <tr><td>Every provider 429</td><td>all three</td><td>none</td><td>0</td><td class="ok">0</td><td class="bad">The job failed. Retry or contact support…</td><td>The provider is busy. Retry in a moment.</td></tr>
+  <tr><td>Every provider 500</td><td>all three</td><td>none</td><td>0</td><td class="ok">0</td><td class="bad">The job failed. Retry or contact support…</td><td>The provider is temporarily unavailable.</td></tr>
+  <tr><td>Every provider 200 with no text</td><td>all three</td><td>none</td><td class="bad">4500 µ$ billed</td><td class="ok">0</td><td class="bad">The job failed… (and OpenAI was billed)</td><td>The provider returned no usable output.</td></tr>
+</table>
+<p>Recording stays in every case. The job publishes the transcript once. No double-write.</p>
+<p>Product: <code>spent</code> is set after HTTP 200 and before checking <code>text</code>. Job failures are tagged <code>unknown</code>, so the Audio tab never uses the named timeout / 429 / 500 lines.</p>

@@ -1,0 +1,182 @@
+{
+  "ran": "2026-12-07T07:24:30.923Z",
+  "live_key": false,
+  "chain": "OpenAI gpt-transcribe → Deepgram nova-3 → AssemblyAI universal-2 (then local whisper in auto)",
+  "rows": [
+    {
+      "id": "openai-timeout-deepgram-ok",
+      "title": "OpenAI timeout, Deepgram 200",
+      "ok": true,
+      "text": "Door 4.2 closer is missing.",
+      "provider": "deepgram",
+      "reason": null,
+      "calls": [
+        "openai",
+        "deepgram"
+      ],
+      "writes": 1,
+      "openaiSettleMicros": 0,
+      "productUi": "(transcript shown, no fail copy)",
+      "honestUi": "(transcript shown)",
+      "copyHonest": true,
+      "doubleWrite": false,
+      "doubleChargeLedger": false
+    },
+    {
+      "id": "openai-429-deepgram-ok",
+      "title": "OpenAI 429, Deepgram 200",
+      "ok": true,
+      "text": "Door 4.2 closer is missing.",
+      "provider": "deepgram",
+      "reason": null,
+      "calls": [
+        "openai",
+        "deepgram"
+      ],
+      "writes": 1,
+      "openaiSettleMicros": 0,
+      "productUi": "(transcript shown, no fail copy)",
+      "honestUi": "(transcript shown)",
+      "copyHonest": true,
+      "doubleWrite": false,
+      "doubleChargeLedger": false
+    },
+    {
+      "id": "openai-500-deepgram-ok",
+      "title": "OpenAI 500, Deepgram 200",
+      "ok": true,
+      "text": "Door 4.2 closer is missing.",
+      "provider": "deepgram",
+      "reason": null,
+      "calls": [
+        "openai",
+        "deepgram"
+      ],
+      "writes": 1,
+      "openaiSettleMicros": 0,
+      "productUi": "(transcript shown, no fail copy)",
+      "honestUi": "(transcript shown)",
+      "copyHonest": true,
+      "doubleWrite": false,
+      "doubleChargeLedger": false
+    },
+    {
+      "id": "openai-empty-json-deepgram-ok",
+      "title": "OpenAI 200 with empty JSON, Deepgram 200",
+      "ok": true,
+      "text": "Door 4.2 closer is missing.",
+      "provider": "deepgram",
+      "reason": null,
+      "calls": [
+        "openai",
+        "deepgram"
+      ],
+      "writes": 1,
+      "openaiSettleMicros": 4500,
+      "productUi": "(transcript shown, no fail copy)",
+      "honestUi": "(transcript shown)",
+      "copyHonest": true,
+      "doubleWrite": false,
+      "doubleChargeLedger": true
+    },
+    {
+      "id": "openai-malformed-deepgram-ok",
+      "title": "OpenAI 200 not-an-object JSON, Deepgram 200",
+      "ok": true,
+      "text": "Door 4.2 closer is missing.",
+      "provider": "deepgram",
+      "reason": null,
+      "calls": [
+        "openai",
+        "deepgram"
+      ],
+      "writes": 1,
+      "openaiSettleMicros": 4500,
+      "productUi": "(transcript shown, no fail copy)",
+      "honestUi": "(transcript shown)",
+      "copyHonest": true,
+      "doubleWrite": false,
+      "doubleChargeLedger": true
+    },
+    {
+      "id": "all-timeout",
+      "title": "Every provider times out",
+      "ok": false,
+      "text": null,
+      "provider": null,
+      "reason": "Billable provider request timed out.",
+      "calls": [
+        "openai",
+        "deepgram",
+        "assemblyai"
+      ],
+      "writes": 0,
+      "openaiSettleMicros": 0,
+      "productUi": "The job failed. Retry or contact support if it continues.",
+      "honestUi": "The provider timed out. Retry in a moment.",
+      "copyHonest": false,
+      "doubleWrite": false,
+      "doubleChargeLedger": false
+    },
+    {
+      "id": "all-429",
+      "title": "Every provider 429",
+      "ok": false,
+      "text": null,
+      "provider": null,
+      "reason": "429 rate limited",
+      "calls": [
+        "openai",
+        "deepgram",
+        "assemblyai"
+      ],
+      "writes": 0,
+      "openaiSettleMicros": 0,
+      "productUi": "The job failed. Retry or contact support if it continues.",
+      "honestUi": "The provider is busy. Retry in a moment.",
+      "copyHonest": false,
+      "doubleWrite": false,
+      "doubleChargeLedger": false
+    },
+    {
+      "id": "all-500",
+      "title": "Every provider 500",
+      "ok": false,
+      "text": null,
+      "provider": null,
+      "reason": "500 Internal Server Error",
+      "calls": [
+        "openai",
+        "deepgram",
+        "assemblyai"
+      ],
+      "writes": 0,
+      "openaiSettleMicros": 0,
+      "productUi": "The job failed. Retry or contact support if it continues.",
+      "honestUi": "The provider is temporarily unavailable.",
+      "copyHonest": false,
+      "doubleWrite": false,
+      "doubleChargeLedger": false
+    },
+    {
+      "id": "all-bad-json",
+      "title": "Every provider 200 with no text",
+      "ok": false,
+      "text": null,
+      "provider": null,
+      "reason": "Cloud transcription returned no text.",
+      "calls": [
+        "openai",
+        "deepgram",
+        "assemblyai"
+      ],
+      "writes": 0,
+      "openaiSettleMicros": 4500,
+      "productUi": "The job failed. Retry or contact support if it continues.",
+      "honestUi": "The provider returned no usable output.",
+      "copyHonest": false,
+      "doubleWrite": false,
+      "doubleChargeLedger": false
+    }
+  ]
+}
