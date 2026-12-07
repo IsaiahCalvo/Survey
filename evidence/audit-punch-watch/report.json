@@ -1,0 +1,106 @@
+{
+  "checked": [
+    "time sign-in: 1832ms",
+    "time open project: 763ms",
+    "time open Issues tab: 506ms",
+    "empty state: No issues yet",
+    "time create issue: 564ms",
+    "created code: ISS-1",
+    "time set status Open: 312ms",
+    "time assign Eddie: 309ms",
+    "time due date: 23ms",
+    "photo controls: buttons=1 section=1",
+    "time photo attempt: 4813ms",
+    "time filter search hinge: 529ms",
+    "time export CSV: 321ms",
+    "export file: E2E Sample Project - Issues Register - 2026-12-07 14-17.csv",
+    "issue on sheet?: list only — not a pin on the sheet"
+  ],
+  "timings": [
+    {
+      "name": "sign-in",
+      "ms": 1832
+    },
+    {
+      "name": "open project",
+      "ms": 763
+    },
+    {
+      "name": "open Issues tab",
+      "ms": 506
+    },
+    {
+      "name": "create issue",
+      "ms": 564
+    },
+    {
+      "name": "set status Open",
+      "ms": 312
+    },
+    {
+      "name": "assign Eddie",
+      "ms": 309
+    },
+    {
+      "name": "due date",
+      "ms": 23
+    },
+    {
+      "name": "photo attempt",
+      "ms": 4813
+    },
+    {
+      "name": "filter search hinge",
+      "ms": 529
+    },
+    {
+      "name": "export CSV",
+      "ms": 321
+    }
+  ],
+  "steps": [
+    {
+      "clicks": 2,
+      "label": "Home → Projects → E2E Sample Project"
+    },
+    {
+      "clicks": 1,
+      "label": "Issues tab"
+    },
+    {
+      "clicks": 3,
+      "label": "New issue → type title → Create issue"
+    },
+    {
+      "clicks": 2,
+      "label": "Status → Open"
+    },
+    {
+      "clicks": 2,
+      "label": "Assignee → Eddie Editor"
+    },
+    {
+      "clicks": 1,
+      "label": "Due date 2026-12-24"
+    },
+    {
+      "clicks": 2,
+      "label": "Add photo"
+    },
+    {
+      "clicks": 2,
+      "label": "Close details + search hinge"
+    },
+    {
+      "clicks": 2,
+      "label": "List menu → Export CSV"
+    }
+  ],
+  "totalClicks": 17,
+  "code": "ISS-1",
+  "exportName": "E2E Sample Project - Issues Register - 2026-12-07 14-17.csv",
+  "fieldwire": {
+    "create": "1 tap on the plan opens a punch card (photo + assignee + due in that card)",
+    "survey": "Projects → Issues → New issue → title → Create, then assign/status/due in a side panel. Not on the sheet (#2140)."
+  }
+}
