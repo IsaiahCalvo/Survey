@@ -25,7 +25,7 @@ const cors = {
 
 const json = (status, body) => Response.json(body, { status, headers: cors });
 
-export function createSuiteTransferHandler({ authenticate, r2 }) {
+export function createSuiteTransferHandler({ authenticate, r2, parseRequestBody = parseBody }) {
   return async (request) => {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (request.method !== 'POST') return json(405, { error: 'method_not_allowed' });
@@ -36,8 +36,8 @@ export function createSuiteTransferHandler({ authenticate, r2 }) {
       if (!caller) return json(401, { error: 'not_signed_in' });
       const raw = await request.json().catch(() => null);
       const op = raw?.op;
-      if (!Object.hasOwn(schemas, op)) return json(400, { error: 'invalid_operation' });
-      const parsed = parseBody(schemas[op], raw);
+      if (typeof op !== 'string' || !Object.hasOwn(schemas, op)) return json(400, { error: 'invalid_operation' });
+      const parsed = parseRequestBody(schemas[op], raw);
       if (!parsed.ok) return json(400, { error: 'invalid_request', detail: parsed.error });
       const body = parsed.value;
       if (body.bytes > MAX_TRANSFER_BYTES) return json(413, { error: 'too_big', max: MAX_TRANSFER_BYTES });

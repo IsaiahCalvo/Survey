@@ -94,7 +94,8 @@ export async function ensureR2Cors(supabase, config, { dryRun = false, log = () 
   }
   if (data !== true) return 'over_budget';
   try {
-    await put(config);
+    // The suite transfer endpoint also uses this bucket for signed browser uploads.
+    await put(config, { methods: ['GET', 'HEAD', 'PUT'], headers: ['range', 'content-type'] });
     return 'set';
   } catch (err) {
     log('r2_cors_failed', { message: messageOf(err) });

@@ -1509,8 +1509,8 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                 {[
                   ['google', 'Google', linkGoogleAccount, 'google'],
                   ['azure', 'Microsoft', linkMicrosoftAccount, 'oneDrive'],
-                ].filter(([provider]) => provider !== 'google' || !isGoogleSignInHidden()
-                  || identities.some((identity) => identity.provider === 'google'))
+                ].filter(([provider]) => provider !== 'google' || (!isGoogleSignInHidden() || user?.app_metadata?.provider === 'google'
+                  || identities.some((identity) => identity.provider === 'google')))
                   .flatMap(([provider, label, link, icon]) => {
                     const matches = identities.filter((identity) => identity.provider === provider);
                     return (matches.length ? matches : [null]).map((identity) => (

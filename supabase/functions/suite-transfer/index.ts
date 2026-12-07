@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { createSuiteTransferHandler } from '../_shared/suiteTransfer.js';
-import { headObject, presignGet, presignPut, r2ConfigFromEnv } from '../_shared/r2.js';
+import { parseBody, s } from '../_shared/inputSchema.js';
+import { headObject, presignGet, presignPut, putBucketCors, r2ConfigFromEnv } from '../_shared/r2.js';
 
 const env = (key: string) => Deno.env.get(key);
 const url = env('SUPABASE_URL') || '';
@@ -8,8 +9,11 @@ const anonKey = env('SUPABASE_ANON_KEY') || '';
 const serviceKey = env('SUPABASE_SERVICE_ROLE_KEY') || '';
 const auth = { persistSession: false, autoRefreshToken: false };
 const config = r2ConfigFromEnv((name: string) =>
-  env(`SUITE_TRANSFER_${name}`) || (name === 'R2_BUCKET' ? 'suite-transfers' : env(name)),
+  env(`SUITE_TRANSFER_${name}`) || env(name),
 );
+
+const operation = s.string();
+let corsReady: Promise<void> | undefined;
 
 function storage() {
   if (!config) throw new Error('Transfer storage is unavailable');
@@ -17,6 +21,8 @@ function storage() {
 }
 
 Deno.serve(createSuiteTransferHandler({
+  parseRequestBody: (schema: Parameters<typeof parseBody>[0], body: unknown) =>
+    parseBody({ op: operation, ...schema }, body),
   async authenticate(token: string) {
     const caller = createClient(url, anonKey, {
       auth, global: { headers: { Authorization: `Bearer ${token}` } },
@@ -39,9 +45,20 @@ Deno.serve(createSuiteTransferHandler({
     };
   },
   r2: {
-    upload: (key: string, bytes: number) => presignPut(storage(), key, {
-      expiresIn: 600, reservedBytes: bytes, contentType: 'application/zip',
-    }),
+    async upload(key: string, bytes: number) {
+      const bucket = storage();
+      corsReady ??= putBucketCors(bucket, {
+        methods: ['GET', 'HEAD', 'PUT'],
+        headers: ['range', 'content-type'],
+      }).catch((error) => {
+        corsReady = undefined;
+        throw error;
+      });
+      await corsReady;
+      return presignPut(bucket, key, {
+        expiresIn: 600, reservedBytes: bytes, contentType: 'application/zip',
+      });
+    },
     head: (key: string) => headObject(storage(), key),
     download: (key: string, expiresIn: number) => presignGet(storage(), key, { expiresIn }),
   },
