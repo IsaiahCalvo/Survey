@@ -1,0 +1,21 @@
+{
+  "startedAt": "2026-12-07T13:23:32.235Z",
+  "steps": [
+    {
+      "step": "photo",
+      "at": "2026-12-07T13:24:49.677Z",
+      "ms": 33526,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos No photos yet Add site photos here, then link them to issues and tasks. You can also drop or paste pictures. Add photo NIGHTLY Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 0 No discipline 1 Name Sheet number Revision Discipline None p5p8-dot.pdf Cancel Upload"
+    },
+    {
+      "step": "plot",
+      "at": "2026-12-07T13:25:08.451Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "walk",
+      "at": "2026-12-07T13:25:14.086Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    }
+  ]
+}
