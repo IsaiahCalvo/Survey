@@ -94,9 +94,18 @@ test('editor agent: list, add each kind, edit, delete and undo over WebMCP', asy
   const afterEdit = await listAnnotations(page);
   expect(afterEdit.find((a) => a.id === note.id)?.text).toMatch(/Agent note edited/);
 
-  // Delete that note: confirm-first, then for real.
-  expect(await callTool(page, 'survey_delete_annotation', { annotation_id: note.id })).toMatch(/Not deleted/);
-  expect(await callTool(page, 'survey_delete_annotation', { annotation_id: note.id, confirm: true })).toMatch(/Deleted annotation/);
+  // The browser dialog controls whether the note is deleted.
+  let dismissedDialogType;
+  page.once('dialog', (dialog) => {
+    dismissedDialogType = dialog.type();
+    return dialog.dismiss();
+  });
+  expect(await callTool(page, 'survey_delete_annotation', { annotation_id: note.id, confirm: true })).toMatch(/Not deleted/);
+  expect(dismissedDialogType).toBe('confirm');
+  expect((await listAnnotations(page)).some((a) => a.id === note.id)).toBe(true);
+
+  page.once('dialog', (dialog) => dialog.accept());
+  expect(await callTool(page, 'survey_delete_annotation', { annotation_id: note.id })).toMatch(/Deleted annotation/);
   expect((await listAnnotations(page)).some((a) => a.id === note.id)).toBe(false);
 
   // Undo restores the delete (one Undo).

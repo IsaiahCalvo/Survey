@@ -46,6 +46,7 @@ test('an open Survey tab detects cookie sign-out and account switches across ori
     }));
     let checks = 0;
     let repeat;
+    let confirm;
     const document = Object.assign(new EventTarget(), {
       visibilityState: 'visible',
       cookie: `${key}=${cookieValue('first', 'original')}`,
@@ -55,11 +56,32 @@ test('an open Survey tab detects cookie sign-out and account switches across ori
       document,
       setInterval(fn) { repeat = fn; return 1; },
       clearInterval() { repeat = undefined; },
+      setTimeout(fn, delay) {
+        assert.equal(delay, 120);
+        assert.equal(confirm, undefined);
+        confirm = () => {
+          confirm = undefined;
+          fn();
+        };
+        return 2;
+      },
+      clearTimeout(id) {
+        assert.equal(id, 2);
+        confirm = undefined;
+      },
     });
     const stop = watchKalvoeAccount(browser, () => 'first', () => { checks += 1; });
     document.cookie = `${key}=${cookieValue('first', 'refreshed')}`;
     browser.dispatchEvent(new Event('focus'));
     assert.equal(checks, 0);
+    // The first chunk is visible before the rest of the refreshed session.
+    document.cookie = `${key}=${cookieValue('first', 'refreshed').slice(0, -8)}`;
+    repeat();
+    assert.equal(checks, 0);
+    document.cookie = `${key}=${cookieValue('first', 'refreshed')}`;
+    confirm();
+    assert.equal(checks, 0);
+
     document.cookie = nextId ? `${key}=${cookieValue(nextId, 'changed')}` : '';
     document.visibilityState = 'hidden';
     repeat();
@@ -67,7 +89,11 @@ test('an open Survey tab detects cookie sign-out and account switches across ori
     document.visibilityState = 'visible';
     document.dispatchEvent(new Event('visibilitychange'));
     browser.dispatchEvent(new Event('focus'));
+    assert.equal(checks, 0);
+    confirm();
+    repeat();
     assert.equal(checks, 1);
+    assert.equal(confirm, undefined);
     stop();
     assert.equal(repeat, undefined);
   }

@@ -357,7 +357,7 @@ test('editor can change a note; refusals come through, not false success', async
 test('delete annotation needs app approval and editor access', async () => {
   const doc = fakeAnnoDoc();
   const declined = annoTool('editor', doc, 'survey_delete_annotation', () => false);
-  assert.match(await declined.execute({ annotation_id: 'a1' }), /Not deleted/);
+  assert.match(await declined.execute({ annotation_id: 'a1', confirm: true }), /Not deleted/);
   assert.equal(doc.deletedNotes.length, 0);
   const approved = annoTool('editor', doc, 'survey_delete_annotation');
   assert.match(await approved.execute({ annotation_id: 'a1' }), /Deleted annotation a1/);

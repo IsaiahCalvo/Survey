@@ -3,6 +3,7 @@ export const LEGACY_AUTH_KEY = 'sb-cvamwtpsuvxvjdnotbeg-auth-token';
 
 const CHUNK_SIZE = 3000;
 const MAX_CHUNKS = 16;
+const ACCOUNT_CHANGE_CONFIRM_MS = 120;
 const COOKIE_ATTRIBUTES = 'Domain=.kalvoe.com; Path=/; SameSite=Lax; Secure';
 
 export function isKalvoeCookieHost(hostname) {
@@ -13,16 +14,26 @@ export function watchKalvoeAccount(browser, getCurrentUserId, onAccountChange) {
   if (!isKalvoeCookieHost(browser.location.hostname)) return undefined;
   const { readSession } = createKalvoeSharedAuthStorage(browser);
   let changing = false;
-  const check = () => {
-    if (changing || browser.document.visibilityState === 'hidden') return;
+  let confirmationTimer;
+  const accountDiffers = () => {
     let storedUserId = null;
     try {
       const stored = JSON.parse(readSession());
       if (stored?.access_token && stored?.refresh_token) storedUserId = stored.user?.id || null;
     } catch { /* An unreadable cookie cannot represent the current session. */ }
-    if (storedUserId === getCurrentUserId()) return;
-    changing = true;
-    onAccountChange();
+    return storedUserId !== getCurrentUserId();
+  };
+  const check = () => {
+    if (changing || confirmationTimer !== undefined || browser.document.visibilityState === 'hidden') return;
+    if (!accountDiffers()) return;
+
+    // Another tab may be between writes to the shared session cookie chunks.
+    confirmationTimer = browser.setTimeout(() => {
+      confirmationTimer = undefined;
+      if (browser.document.visibilityState === 'hidden' || !accountDiffers()) return;
+      changing = true;
+      onAccountChange();
+    }, ACCOUNT_CHANGE_CONFIRM_MS);
   };
   browser.addEventListener('focus', check);
   browser.document.addEventListener('visibilitychange', check);
@@ -31,6 +42,7 @@ export function watchKalvoeAccount(browser, getCurrentUserId, onAccountChange) {
     browser.removeEventListener('focus', check);
     browser.document.removeEventListener('visibilitychange', check);
     browser.clearInterval(timer);
+    if (confirmationTimer !== undefined) browser.clearTimeout(confirmationTimer);
   };
 }
 
