@@ -103,3 +103,20 @@ export function followModuleOrder(active, latest) {
   const candidate = { ...active, modules: next, ...(active.spaces ? { spaces: next } : {}) };
   return templateFingerprint(candidate) === templateFingerprint(latest) ? candidate : null;
 }
+
+// #2311: a template changed by someone else while this drawing stayed open.
+// The app's template list may not have heard yet (no reload, no realtime),
+// so a save re-reads the row first. `row` is the template row as stored
+// ({ id, name, config }); the open copy has moved behind when the two differ.
+export function templateRowMovedFrom(openTemplate, row) {
+  if (!openTemplate || !row?.config || typeof row.config !== 'object') return false;
+  const { sharedFrom: _sharedFrom, ballInCourtEntities, ...config } = row.config;
+  const stored = { ...config, name: config.name || row.name || 'Untitled Template', entities: config.entities ?? ballInCourtEntities ?? [] };
+  return templateFingerprint(stored) !== templateFingerprint(openTemplate);
+}
+
+/** The stored row as the open template, for the "template updated" choice. */
+export function templateFromStoredRow(openTemplate, row) {
+  const { sharedFrom: _sharedFrom, ballInCourtEntities, ...config } = row?.config || {};
+  return { ...openTemplate, ...config, entities: config.entities ?? ballInCourtEntities ?? [], id: openTemplate.id, supabaseId: openTemplate.supabaseId || row?.id };
+}
