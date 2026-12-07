@@ -49,6 +49,7 @@ import { OFFICE_IMPORT_ACCEPT, officeImportKind, officeImportPdf, openOfficeDriv
 import { useDocuments, useProjects, useStorage, useTemplates } from './hooks/useDatabase';
 import { beginLocalRename, confirmLocalRename, failLocalRename } from './hooks/documentNameBus.js';
 import { useSubscriptionLimits } from './hooks/useSubscriptionLimits';
+import { planEditsTemplates } from './utils/templatePlan.js';
 import { getSupabaseSession, supabase } from './supabaseClient';
 import { isStorageFileNotFoundError, isSupabaseRowNotFoundError } from './utils/storageErrors';
 import { countSurveyMarkersReferencingChecklistItem } from './services/documentAnnotationService';
@@ -2192,6 +2193,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
             entryOnServer: (id) => store.getState().serverRows.some((row) => row.id === id),
             setNodeTypeEntry: (nodeTypeId, entryId) => supabase.schema('walkthru').from('node_types')
               .update({ library_entry_id: entryId }).eq('id', nodeTypeId).select('id'),
+            canSaveTemplates: planEditsTemplates(subscriptionTier),
           });
         }
       } catch (error) {
@@ -3690,6 +3692,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           readWalk={readWalkthruWalk}
           onSend={sendWalkthruWalk}
           onAddCategory={addWalkCategoryToModule}
+          canSaveTemplates={planEditsTemplates(subscriptionTier)}
           onClose={() => setWalkthruTargetProject(null)}
         />
       )}
