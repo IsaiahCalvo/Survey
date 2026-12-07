@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Phone suite hand-off</title>
+  <style>
+    body { margin: 24px; background: #0b0b0c; color: #e8e7e2; font-family: ui-sans-serif, system-ui, sans-serif; }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    p { color: #9a9a97; font-size: 13px; max-width: 900px; }
+    table { width: 100%; max-width: 980px; border-collapse: collapse; font-size: 13px; margin-top: 16px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #2c2c2f; vertical-align: top; }
+    th { color: #9a9a97; font-weight: 500; }
+    .bad { color: #f87171; }
+    .ok { color: #8baa6e; }
+    .warn { color: #d4a54a; }
+  </style>
+</head>
+<body>
+  <h1>Does the phone hand work to the web and to Plot?</h1>
+  <p>From Walkthru <code>apps/mobile</code> and Survey <code>src/suite</code> + Projects, 7 Dec 2026. Not a live sign-in. Made-up names only.</p>
+  <table>
+    <thead>
+      <tr><th></th><th>Walkthru phone</th><th>Survey phone</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Same database as the web app</td>
+        <td class="ok">Yes. An outbox on the phone uploads Nodes, notes, photos, recordings and marks to Survey’s shared database.</td>
+        <td class="ok">Yes. The Expo app is a WebView of the web app, so it is the web app.</td>
+      </tr>
+      <tr>
+        <td>Send to Plot</td>
+        <td class="warn">Projects tab (Nightly suite flag only) opens a Plot web link. There is no .kvjob file and no in-app transfer.</td>
+        <td class="ok">Projects can send a job file / suite transfer.</td>
+      </tr>
+      <tr>
+        <td>Send to Survey</td>
+        <td class="bad">No button. Opening a linked walk uses “Open in browser” and leaves the phone app for the Walkthru website.</td>
+        <td class="ok">Walkthru hand-off dialog already exists.</td>
+      </tr>
+      <tr>
+        <td>Shared device id</td>
+        <td class="warn">The phone never writes the shared id. It waits for a database trigger after sync, and only if the Node already has a Category.</td>
+        <td class="ok">Markers carry suiteId.</td>
+      </tr>
+      <tr>
+        <td>Templates</td>
+        <td class="warn">Read-only. The screen says “Edit Templates and Categories on the web.”</td>
+        <td class="ok">Templates can be edited on the phone.</td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>
