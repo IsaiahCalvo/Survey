@@ -407,4 +407,4 @@ Talk/Look/STT go to Groq/OpenAI; Walkthru audio to OpenAI/Deepgram/AssemblyAI; S
 
 ### Probe 17 — Talk payload (timer 09:25Z)
 
-SHAs unchanged. Spend $0. First turn always ships system prompt (6,834) + tools JSON (15,246) + injected `get_survey_context` (template, every checklist line, example tags, selected item, learned name/wording). Notes and emails are **not** in context. `get_item` sends the **full note** (fixture: Maria Lopez + email). `compactHistory` keeps old user text that named Maria. Live Talk posts the same context on the OpenAI realtime socket. See `ai-harness/results/watch2-payload.md`.
+SHAs unchanged. Spend $0. First turn always ships system prompt (6,834) + tools JSON (15,246) + injected `get_survey_context` (template, every checklist line, example tags, selected item, learned name/wording). Notes and emails are **not** in context. `get_item` sends the **full note** (fixture: Maria Lopez + email). `compactHistory` keeps old user text that named Maria. Live Talk posts the same context on the OpenAI realtime socket. Filed [#2216](https://github.com/IsaiahCalvo/Survey/issues/2216). See `ai-harness/results/watch2-payload.md`.
