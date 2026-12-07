@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` commit `b89424c53` (pages), `4f295d47b` (a11y), `1c512ea9a` (onboard), `a226300f0` (shortcuts), `65774618d` (official-realtime collab).
+Evidence: `qa-evidence` commit `24d7ffc6f` (search/bookmarks), `b89424c53` (pages), `4f295d47b` (a11y), `1c512ea9a` (onboard), `a226300f0` (shortcuts).
 
 ## Existing GitHub state
 
@@ -18,6 +18,7 @@ Evidence: `qa-evidence` commit `b89424c53` (pages), `4f295d47b` (a11y), `1c512ea
 - Watch 2026-12-07 05:30 UTC: still no product commit on `main` since 2026-12-06. #2131–#2166 open. #2167 stayed closed (second auditor 05:09 confirmed live, did not reopen). #2147 / #2157 AI comments only. New #2178 from this watch’s onboarding probe.
 - Watch 2026-12-07 06:00 UTC: newest `main` still `ae1e379ef` (2026-12-06). #2131–#2166 open. #2167 stayed closed. #2147 / #2157 more AI comments, not product fixes. New #2179 from the a11y chip probe.
 - Watch 2026-12-07 06:30 UTC: `main` still `ae1e379ef`. No comments claiming a fix on #2131–#2167. #2167 stayed closed. Pages organizer works; commented Pages **Syncing…** onto #2158. No new issue.
+- Watch 2026-12-07 07:00 UTC: `main` still `ae1e379ef`. No fix comments on #2131–#2167. #2167 stayed closed. Search text OK; desktop Add bookmark Create disabled without Current page — filed #2188.
 
 ## Pass log
 
@@ -63,6 +64,7 @@ Evidence: `qa-evidence` commit `b89424c53` (pages), `4f295d47b` (a11y), `1c512ea
 | [2166](https://github.com/IsaiahCalvo/Survey/issues/2166) | [Audit-UI] Desktop toolbars are unlabeled icons a first-time user cannot name | medium |
 | [2178](https://github.com/IsaiahCalvo/Survey/issues/2178) | [Audit-UX] Try a sample drawing asks a guest to sign in | high |
 | [2179](https://github.com/IsaiahCalvo/Survey/issues/2179) | [Audit-UI] Nightly tag is 4.23:1, under WCAG AA | medium |
+| [2188](https://github.com/IsaiahCalvo/Survey/issues/2188) | [Audit-UX] Add bookmark leaves Create off until you press Current page | medium |
 
 ## Checked and OK (do not re-file)
 
@@ -81,7 +83,7 @@ Evidence: `qa-evidence` commit `b89424c53` (pages), `4f295d47b` (a11y), `1c512ea
 - Export PDF dialog: Annotated / Flattened / Plain, page picks, Restrict editing. Clear in 2 clicks.
 - PDF tools: Split, Organize, Rotate, Compress, OCR, Flatten forms, Add password.
 - Highlight text: drag on “Interactive” worked.
-- Pages rail: thumbnail + overflow on the page.
+- Pages rail: thumbnail + overflow on the page. **Organizer works** (blank insert, rotate/delete menu, phone Add/Paste/Select, PDF tools Organize). Syncing… on local is #2158.
 - Stamp presets: Draft issue, For review, Check print, Approved, etc. **Placement works** (APPROVED on the page, Undo on). 3 clicks.
 - Page scale: architectural presets + Calibrate. **Drag a length, type 10', Apply** → `10' 0"` and a 5' bar. Same idea as Bluebeam / Drawboard calibrate.
 - Align: left / centres / right / top / middles / bottom + Space evenly. Arrange bring/send. Group. Matches Drawboard arrange.
@@ -167,7 +169,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch: #2131–#2166, #2178, #2179 as commits land. Listed probes (shortcuts, onboarding, a11y chips, Pages) are done. Next unused: Bookmarks / Search text, or View Fit/Dark.
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch: #2131–#2166, #2178, #2179, #2188 as commits land. Next unused: View Fit / Dark pages.
 
 ## Live sync architecture (pass 8)
 
@@ -215,3 +217,11 @@ Six-page `?testPdf=e2e/prog-06-mixed-page-sizes.pdf`, 1440 and phone 390.
 - PDF tools… (More export options) → **Organize pages**: six pictures with turn/remove and Organize. Works — do not file.
 - Pages strip **Syncing…** on this local drawing: same as Library #2158. Comment only.
 - Evidence: `qa-evidence` `b89424c53` `evidence/audit-pages/`.
+
+## Search text + Bookmarks (watch 07:00 UTC)
+
+`?testPdf=clickable-link-test.pdf`, 1440 and phone 390.
+
+- Search text “Interactive”: **1 match**, Page 1 snippet, highlight on the heading. Phone Search same. OK — do not file.
+- Desktop Add bookmark: name **Door schedule**, Create **disabled** until **Current page**. Then Door schedule · P 1. Phone Add auto-fills the page (code). Filed #2188.
+- Evidence: `qa-evidence` `24d7ffc6f` `evidence/audit-search/`.
