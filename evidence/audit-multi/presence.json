@@ -1,0 +1,12 @@
+{
+  "owner": {
+    "hasGroup": true,
+    "text": "OO EE",
+    "faces": 2
+  },
+  "editor": {
+    "hasGroup": true,
+    "text": "EE OO",
+    "faces": 2
+  }
+}

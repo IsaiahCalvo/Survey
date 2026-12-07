@@ -1,0 +1,92 @@
+{
+  "findings": [
+    {
+      "title": "Invited editor on a Pro owner\u2019s survey is told to upgrade instead of walking the sheet",
+      "kind": "Compare",
+      "severity": "high",
+      "steps": [
+        "Olive Owner (Pro) shares E2E Survey Agent Drawing.pdf with Eddie Editor (Free, role Editor)",
+        "Both open the drawing. Survey mode shows E2E Doors and D-1-17",
+        "Eddie tries to answer Cables Pulled"
+      ],
+      "wrong": "Toast: \u201cSurvey templates are part of the Pro plan. Please upgrade to use this tool.\u201d Y/N stay unusable for the invited editor.",
+      "expected": "Fieldwire punch and SafetyCulture inspections bill the project/org. An invited editor on a Pro owner\u2019s survey can tap Y/N without buying Pro themselves.",
+      "evidence": [
+        "/tmp/audit-evidence/watch-multi/editor-rail.png",
+        "/tmp/audit-evidence/watch-multi/owner-rail.png"
+      ]
+    }
+  ],
+  "checked": [
+    "owner sign-in: 1734ms gated=false",
+    "editor sign-in: 2759ms gated=false",
+    "Live sync owner: no offline banner",
+    "Live sync editor: no offline banner",
+    "Realtime WS owner: [{\"opened\":true,\"closed\":null,\"error\":null,\"url\":\"ws://127.0.0.1:5199/?token=REDACTED\"},{\"opened\":true,\"closed\":null,\"error\":null,\"url\":\"ws://127.0.0.1:54421/realtime/v1/websocket?apikey=REDACTED\"}]",
+    "Realtime WS editor: [{\"opened\":true,\"closed\":null,\"error\":null,\"url\":\"ws://127.0.0.1:5199/?token=REDACTED\"},{\"opened\":true,\"closed\":null,\"error\":null,\"url\":\"ws://127.0.0.1:54421/realtime/v1/websocket?apikey=REDACTED\"}]",
+    "Presence owner: group=true text=OO EE faces=2",
+    "Presence editor: group=true text=EE OO faces=2",
+    "Presence other user: other tester visible",
+    "Survey rail: owner has Cables Pulled",
+    "Editor Pro toast: Survey templates are part of the Pro plan",
+    "Editor Y disabled: false",
+    "Cable Y to editor: 342ms",
+    "Split answers owner: frameY=true doorN=true",
+    "Split answers editor: frameY=true doorN=true",
+    "Same-line dual answer: owner N=true NA=false; editor N=true NA=false; copy=false",
+    "Same-line converged: both windows match",
+    "Stroke to editor: 29ms",
+    "Rect to editor: did not appear",
+    "Conflict dual-drag: geoms match; copy=false"
+  ],
+  "timings": [
+    {
+      "name": "owner-sign-in",
+      "ms": 1734
+    },
+    {
+      "name": "editor-sign-in",
+      "ms": 2759
+    },
+    {
+      "name": "owner-survey-open",
+      "ms": 1622
+    },
+    {
+      "name": "editor-survey-open",
+      "ms": 1274
+    },
+    {
+      "name": "owner-cable-yes-click",
+      "ms": 154
+    },
+    {
+      "name": "cable-yes-appear-editor",
+      "ms": 342
+    },
+    {
+      "name": "frame-yes-appear-editor",
+      "ms": 4
+    },
+    {
+      "name": "door-no-appear-owner",
+      "ms": 16
+    },
+    {
+      "name": "owner-pen-commit",
+      "ms": 832
+    },
+    {
+      "name": "stroke-appear-editor",
+      "ms": 29
+    },
+    {
+      "name": "rect-appear-editor",
+      "ms": null
+    },
+    {
+      "name": "conflict-dual-drag",
+      "ms": 516
+    }
+  ]
+}
