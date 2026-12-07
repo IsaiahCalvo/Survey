@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `b66b81545` audit-a11y-watch.
+Evidence: `qa-evidence` latest `0638684ba` audit-multi.
 
 ## Existing GitHub state
 
@@ -29,6 +29,7 @@ Evidence: `qa-evidence` latest `b66b81545` audit-a11y-watch.
 - Watch 2026-12-07 10:30 UTC: `main` still `ae1e379ef`. Share menu still #2137. Annotated PDF export 16915 B, **0 `/Annot`** vs fixture 16 — filed #2219. CSV OK 659 B. No xlsx. Print is Cmd+P, not Share.
 - Watch 2026-12-07 11:00 UTC: `main` still `ae1e379ef`. Keyboard Tab on chrome has names + 2 px rings. PDF name field has no aria-label and no outline — filed #2221. Do not re-file #2179 / #2166.
 - Watch **11:05 UTC closed**. `main` still `ae1e379ef`. No fix claims on #2131–#2190. Did not start another watch. Slowness: editor open consistently **3.5–4.5 s** (flag). Undo ~400 ms. Export PDF dialog 224 ms. Dedicated slowness probe not reached.
+- Watch **11:05–14:05 UTC** `survey-web-audit-watch-2222-plus`. Recheck #2131–#2222 only if `main` moves (`ae1e379ef` unchanged — skipped). Probe 1 multi-user: Olive Owner + Eddie Editor on **E2E Survey Agent Drawing.pdf**. Presence OO+EE, Live sync on, WS open. Cable Y → editor **342 ms**. Door N → owner **16 ms**. Pen stroke **29 ms**. Dual-drag converged. Filed **#2226** (Free editor Survey toast). No lost answers.
 
 ## Pass log
 
@@ -79,6 +80,7 @@ Evidence: `qa-evidence` latest `b66b81545` audit-a11y-watch.
 | [2203](https://github.com/IsaiahCalvo/Survey/issues/2203) | [Audit-Mobile] Phone bottom Survey is a globe and Spaces has no word | medium |
 | [2219](https://github.com/IsaiahCalvo/Survey/issues/2219) | [Audit-Feature] Annotated PDF export drops original links and has no mark dictionaries | high |
 | [2221](https://github.com/IsaiahCalvo/Survey/issues/2221) | [Audit-A11y] PDF name field has no accessible name and no focus ring | medium |
+| [2226](https://github.com/IsaiahCalvo/Survey/issues/2226) | [Audit-UX] Invited Free editor is told Survey is Pro while they can still walk the sheet | medium |
 
 ## Checked and OK (do not re-file)
 
@@ -183,7 +185,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch 08:05–11:05 UTC **closed**. Do not start another 3-hour watch unless asked. `main` still `ae1e379ef`. #2167 stays closed.
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch 08:05–11:05 UTC **closed**. Watch **11:05–14:05** `survey-web-audit-watch-2222-plus` is running. Recheck #2131–#2222 only when `main` moves. Do not re-file live stroke delay (29 ms) or dual-drag CRDT merge. #2226 is the Free-editor Survey toast. `main` still `ae1e379ef`.
 
 ## Live sync architecture (pass 8)
 
@@ -387,3 +389,21 @@ Evidence: `qa-evidence` `b66b81545` `evidence/audit-a11y-watch/`.
 | Reload | **3413** | Flag (same class as open) |
 
 No dedicated slowness probe this window. Do not file a second “open is slow” ticket without a profile; log only.
+
+## Multi-user (watch 11:05 UTC, probe 1)
+
+Two Vault testers on **E2E Survey Agent Drawing.pdf** (local e2e 5199 + CLI Realtime). Official stack up; not a #2167 local-stack miss.
+
+| Check | Result |
+| --- | --- |
+| Presence | OO + EE, 2 faces, both windows |
+| Live sync | on; WS `127.0.0.1:54421/realtime/v1/websocket` open |
+| Cable Y owner → editor | **342 ms** |
+| Door N editor → owner | **16 ms** (“changed on another screen (EE)”) |
+| Concurrent different lines | both answers kept |
+| Same-line N vs N/A | converged on N; no conflict copy |
+| Pen stroke → editor | **29 ms** + live “Olive” cursor |
+| Dual-drag same rect | geoms match; no lock warning (same as pass 8, not re-filed) |
+| Free editor taps Survey | Pro upgrade toast — **#2226**. Y/N still work |
+
+Evidence: `qa-evidence` `0638684ba` `evidence/audit-multi/`.
