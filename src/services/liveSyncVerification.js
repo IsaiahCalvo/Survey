@@ -215,7 +215,7 @@ export async function runLiveSyncVerification({
   pass(VERIFY_STEP.BUSINESS_FILE, { driveType: eligibility.driveType ?? null });
 
   // Steps 4–6: one read-only workbook session, always closed.
-  const driveId = template?.sharePointDriveId || undefined;
+  const driveId = template?.sharePointDriveId || template?.graphDriveId || undefined;
   let resolvedFileId = fileId || null;
   let sessionId = null;
 
