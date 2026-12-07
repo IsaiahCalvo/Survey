@@ -31,7 +31,7 @@ export const WALKTHRU_BRAND = {
 export const PLOT_BRAND = {
   name: 'Plot',
   logoUrl: null,
-  link: null,
+  link: { href: 'https://plot.kalvoe.com', label: 'plot.kalvoe.com' },
 };
 
 /** The From name for a template: each app's own invites come from that app. */

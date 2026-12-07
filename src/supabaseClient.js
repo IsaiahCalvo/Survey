@@ -15,6 +15,8 @@ import {
 } from './services/checkpointBodyFetch.js';
 import { computeRealtimeReconnectDelayMs } from './utils/realtimePolicy.js';
 
+import { createKalvoeSharedAuthStorage, KALVOE_AUTH_KEY } from './utils/kalvoeSharedAuthStorage.js';
+
 const env = import.meta.env || {};
 
 // 2026-06-04 — Auth-token lock acquire-timeout clamp.
@@ -44,9 +46,12 @@ const supabaseProjectRef = (() => {
     return null;
   }
 })();
-const SUPABASE_AUTH_STORAGE_KEY = supabaseProjectRef
-  ? `sb-${supabaseProjectRef}-auth-token`
+const sharedAuthStorage = supabaseProjectRef === 'cvamwtpsuvxvjdnotbeg'
+  ? createKalvoeSharedAuthStorage()
   : null;
+const SUPABASE_AUTH_STORAGE_KEY = sharedAuthStorage ? KALVOE_AUTH_KEY : (
+  supabaseProjectRef ? `sb-${supabaseProjectRef}-auth-token` : null
+);
 
 if (!supabaseUrl || !supabaseAnonKey) {
   console.warn('Supabase credentials not found. Running in offline mode.');
@@ -66,6 +71,7 @@ export const supabase = supabaseUrl && supabaseAnonKey
         persistSession: true,
         detectSessionInUrl: true,
         lock: clampedAuthLock,
+        ...(sharedAuthStorage ? { storage: sharedAuthStorage } : {}),
         ...(SUPABASE_AUTH_STORAGE_KEY ? { storageKey: SUPABASE_AUTH_STORAGE_KEY } : {}),
       },
       realtime: {
@@ -103,6 +109,7 @@ export const isAuthRefreshTokenError = (error) => {
 export const clearSupabaseAuthStorage = () => {
   if (typeof window === 'undefined') return;
   try {
+    sharedAuthStorage?.removeItem(KALVOE_AUTH_KEY);
     if (SUPABASE_AUTH_STORAGE_KEY) {
       window.localStorage?.removeItem(SUPABASE_AUTH_STORAGE_KEY);
       window.sessionStorage?.removeItem(SUPABASE_AUTH_STORAGE_KEY);

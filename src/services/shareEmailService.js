@@ -15,7 +15,7 @@ import { supabase } from '../supabaseClient';
 // inline, not imported, because tests load this file on its own; the other
 // invite service holds the same lines and tests/inviteLinkOrigin.test.mjs
 // checks both.
-const INVITE_LINK_ORIGIN = 'https://surveytool.app';
+const INVITE_LINK_ORIGIN = 'https://survey.kalvoe.com';
 function currentInviteLinkOrigin() {
   return INVITE_LINK_ORIGIN;
 }

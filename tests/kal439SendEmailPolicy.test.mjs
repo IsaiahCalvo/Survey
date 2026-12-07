@@ -276,10 +276,10 @@ test('user sends get a server-built subject and links pinned to our own origin',
   );
   assert.ok(userTemplateSubject('document-shared', { sharedByName: 'x'.repeat(300) }).length < 140);
 
-  assert.equal(pinLinkToApp('https://surveytool.app/?docId=1'), 'https://surveytool.app/?docId=1');
-  assert.equal(pinLinkToApp('https://evil.example/login?x=1#y'), 'https://surveytool.app/login?x=1#y');
-  assert.equal(pinLinkToApp('file:///Applications/Survey/index.html?docId=9'), 'https://surveytool.app/?docId=9');
-  assert.equal(pinLinkToApp('javascript:alert(1)'), 'https://surveytool.app/');
+  assert.equal(pinLinkToApp('https://surveytool.app/?docId=1'), 'https://survey.kalvoe.com/?docId=1');
+  assert.equal(pinLinkToApp('https://evil.example/login?x=1#y'), 'https://survey.kalvoe.com/login?x=1#y');
+  assert.equal(pinLinkToApp('file:///Applications/Survey/index.html?docId=9'), 'https://survey.kalvoe.com/?docId=9');
+  assert.equal(pinLinkToApp('javascript:alert(1)'), 'https://survey.kalvoe.com/');
   assert.equal(pinLinkToApp('not a url'), '#');
   assert.equal(pinLinkToApp(''), '#');
 });

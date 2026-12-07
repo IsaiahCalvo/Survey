@@ -21,6 +21,7 @@
    clip them or force a scrollbar. Because the portal renders OUTSIDE the
    `.survey-hub` root, those popups use literal hex colors, not CSS vars.
 */
+import ProjectPlotDrawings from '../projectItems/ProjectPlotDrawings.jsx';
 import { isJobProject } from '../suite/jobProjects.js';
 import { splitFileNameMiddle } from './fileNameDisplay.js';
 import { canManageProject, canManageProjectFile, projectSelectionCan } from './projectFilePermissions.js';
@@ -250,6 +251,7 @@ export default function ProjectsFolderTree({
   onAddFromWalkthru = null,
   onAddFromJobFile = null,
   onSendBackToPlot = null,
+  onSendProjectTransfer = null,
   walkthruTabOn = false,
 }) {
   // Nightly offline-docs: "Make available offline" in the file menu.
@@ -655,6 +657,12 @@ export default function ProjectsFolderTree({
     const row = (collabByProject.get(proj.id) || []).find((r) => r?.user_id === user.id && (r.status == null || r.status === 'active'));
     return row?.role === 'owner' || row?.role === 'editor' ? row.role : 'viewer';
   };
+  const sendButtons = (project) => onSendProjectTransfer && projectRoleFor(project) !== 'viewer' && (
+    <>
+      <button type="button" className="btn" onClick={() => onSendProjectTransfer(project, 'plot')}>Send to Plot</button>
+      <button type="button" className="btn" onClick={() => onSendProjectTransfer(project, 'walkthru')}>Send to Walkthru</button>
+    </>
+  );
   const itemMembers = (proj) => {
     if (!proj) return [];
     const activeIds = new Set((collabByProject.get(proj.id) || [])
@@ -1490,7 +1498,8 @@ export default function ProjectsFolderTree({
                   {/* KAL-758 (Nightly 'suite'): field changes back to Plot. In
                       the header only on a Project a job came into (KAL-779);
                       the Project's menu always has it. */}
-                  {onSendBackToPlot && isJobProject(open?.id) ? (
+                  {sendButtons(open)}
+                  {onSendBackToPlot && projectRoleFor(open) !== 'viewer' && isJobProject(open?.id) ? (
                     <button className="btn" data-project-send-plot onClick={() => onSendBackToPlot(open)}><Icon name="download" size={12} />Send back to Plot</button>
                   ) : null}
                   {/* Manage Team — opens the Manage Team modal (NOT the share
@@ -1524,6 +1533,7 @@ export default function ProjectsFolderTree({
                 </div>
               </div>
 
+              {walkthruTabOn && !isPhoneLayout() && <ProjectPlotDrawings projectId={open.id} />}
               {(tabsOn || deskWalksOn) && <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} walkthru={deskWalksOn} />}
               {deskWalksOn && listTab === 'walkthru' ? (isPhoneLayout() ? <div style={{ flex: 1 }} /> : (
                 <ProjectWalkthruPanel project={open} walks={deskWalks.walks} documents={openFiles} loading={deskWalks.loading} />
@@ -1795,6 +1805,7 @@ export default function ProjectsFolderTree({
                     <span>{mobileDrillAllFiles.length} {mobileDrillAllFiles.length === 1 ? 'file' : 'files'} · {projectLastEditedLabel(mobileDrillProject.id)}{accessOn && mobileDrillProject.closed_at ? <span className="project-closed-chip" data-project-closed>Closed</span> : null}</span>
                     {accessOn && mobileDrillProject.description ? <div className="project-description-line" data-project-description>{mobileDrillProject.description}</div> : null}
                   </div>
+                  {walkthruTabOn && <ProjectPlotDrawings projectId={mobileDrillProject.id} />}
                   {(tabsOn || phoneWalksOn) && <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} walkthru={phoneWalksOn} />}
                   {phoneWalksOn && listTab === 'walkthru' ? (
                     <ProjectWalkthruPanel project={mobileDrillProject} walks={phoneWalks.walks} documents={mobileDrillAllFiles} loading={phoneWalks.loading} phone />
@@ -1832,8 +1843,8 @@ export default function ProjectsFolderTree({
                     </SectionIconActions>
                   </div>
                   {(
-                    (projectRoleFor(mobileDrillProject) !== 'viewer' && (onAddFromWalkthru || onAddFromJobFile || onAddFromDrive))
-                    || (onSendBackToPlot && isJobProject(mobileDrillProject?.id))
+                    (projectRoleFor(mobileDrillProject) !== 'viewer' && (onAddFromWalkthru || onAddFromJobFile || onAddFromDrive || onSendProjectTransfer
+                      || (onSendBackToPlot && isJobProject(mobileDrillProject?.id))))
                   ) ? (
                     <div className="projects-mobile-handoff-actions" data-mobile-project-handoff="">
                       {projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromWalkthru ? (
@@ -1851,7 +1862,8 @@ export default function ProjectsFolderTree({
                           <Icon name="oneDrive" size={12} />From OneDrive
                         </button>
                       ) : null}
-                      {onSendBackToPlot && isJobProject(mobileDrillProject?.id) ? (
+                      {sendButtons(mobileDrillProject)}
+                      {onSendBackToPlot && projectRoleFor(mobileDrillProject) !== 'viewer' && isJobProject(mobileDrillProject?.id) ? (
                         <button type="button" className="btn" data-project-send-plot onClick={() => onSendBackToPlot(mobileDrillProject)}>
                           <Icon name="download" size={12} />Send back to Plot
                         </button>
@@ -2518,7 +2530,7 @@ export default function ProjectsFolderTree({
               ...(onAddFromDrive ? [{ icon: 'oneDrive', label: 'Add from OneDrive', reason: viewerBlocked, onClick: () => onAddFromDrive(proj) }] : []),
               ...(onAddFromWalkthru ? [{ icon: 'pagePin', label: 'Add a Walkthru walk', reason: viewerBlocked, onClick: () => onAddFromWalkthru(proj) }] : []),
               ...(onAddFromJobFile ? [{ icon: 'upload', label: 'Add a job file', reason: viewerBlocked, onClick: () => onAddFromJobFile(proj) }] : []),
-              ...(onSendBackToPlot ? [{ icon: 'download', label: 'Send back to Plot', onClick: () => onSendBackToPlot(proj) }] : []),
+              ...(onSendBackToPlot ? [{ icon: 'download', label: 'Send back to Plot', reason: viewerBlocked, onClick: () => onSendBackToPlot(proj) }] : []),
               menuGroupLine('keep'),
               {
                 // Pin / unpin — toggles local pinned state; the row floats to
@@ -2562,6 +2574,10 @@ export default function ProjectsFolderTree({
               { label: 'Paste', disabled: !clipboard, onClick: () => pasteFile() },
               menuGroupLine('tools'),
               ...(onPdfTools ? [{ label: 'PDF tools…', onClick: () => onPdfTools([f]) }] : []),
+              ...(onSendProjectTransfer && projectRoleFor(open) !== 'viewer' ? [
+                { label: 'Send to Plot', onClick: () => onSendProjectTransfer(open, 'plot', { documentId: f.id }) },
+                { label: 'Send to Walkthru', onClick: () => onSendProjectTransfer(open, 'walkthru', { documentId: f.id }) },
+              ] : []),
               { label: 'Delete', danger: true, reason: canManage ? null : noManageTitle, onClick: () => deleteFiles([fileMenu.id]) },
               { label: 'Share', reason: canManage ? null : noManageTitle, onClick: () => onShareDocument ? onShareDocument([f]) : onShare && onShare(open) },
               menuGroupLine('keep'),

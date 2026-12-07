@@ -67,6 +67,6 @@ test('Welcome page cross-links the Kal Voe Suite and keeps static SEO tags (#167
   const html = read('public/welcome/index.html');
   assert.match(html, /href="https:\/\/kalvoe\.com\/"/);
   assert.match(html, /Walkthru.*Plot.*Survey/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/surveytool\.app\/welcome"/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/survey\.kalvoe\.com\/welcome"/);
   assert.match(html, /property="og:title"/);
 });

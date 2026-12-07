@@ -66,7 +66,7 @@ const TILE = EMAIL_TILE;
 const BORDER = EMAIL_FRAME;
 const LINE = EMAIL_LINE;
 
-export const EMAIL_LOGO_URL = 'https://surveytool.app/logo192.png';
+export const EMAIL_LOGO_URL = 'https://survey.kalvoe.com/logo192.png';
 
 // System font stack (email-safe).
 export const EMAIL_FONT =
@@ -202,7 +202,7 @@ export interface EmailBrand {
 const SURVEY_BRAND: Required<EmailBrand> = {
   name: 'Survey',
   logoUrl: EMAIL_LOGO_URL,
-  link: { href: 'https://surveytool.app', label: 'surveytool.app' },
+  link: { href: 'https://survey.kalvoe.com', label: 'survey.kalvoe.com' },
 };
 
 // Dark-mode stylesheet: base (light) styles are inline; these class/descendant

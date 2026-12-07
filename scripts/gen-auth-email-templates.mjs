@@ -218,7 +218,7 @@ if (previewIdx !== -1) {
   const previewDir = process.argv[previewIdx + 1];
   mkdirSync(previewDir, { recursive: true });
   const SUBS = {
-    '{{ .ConfirmationURL }}': 'https://surveytool.app/auth/v1/verify?token=abc123',
+    '{{ .ConfirmationURL }}': 'https://survey.kalvoe.com/auth/v1/verify?token=abc123',
     '{{ .Email }}': 'isaiah@rivertoncivil.com',
     '{{ .NewEmail }}': 'i.calvo@rivertoncivil.com',
     '{{ .OldEmail }}': 'old@rivertoncivil.com',

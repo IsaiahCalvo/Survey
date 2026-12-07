@@ -3,7 +3,7 @@ import { WORKSPACE_AGENT_TOOLS } from '../../supabase/functions/_shared/workspac
 import { PLOT_TOOLS, WALKTHRU_TOOLS } from './docs-companion-tools.mjs';
 import { code, codeBlock, esc, link, list, note, p, table } from './docs-layout.mjs';
 
-const SURVEY = 'https://surveytool.app/mcp';
+const SURVEY = 'https://survey.kalvoe.com/mcp';
 const SURVEY_ALT = 'https://survey.kalvoe.com/mcp';
 const WALKTHRU = 'https://walkthru.kalvoe.com/api/mcp';
 const DEVICE_AUTH = 'https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/agent-auth';
@@ -172,7 +172,7 @@ export function agentGuide(apps) {
       ['remote-mcp', 'Remote MCP and shared device sign-in', table('Hosted endpoints', ['App', 'Streamable HTTP URL', 'Sign-in'], [
         ['Survey', `${link(SURVEY, SURVEY)} or ${link(SURVEY_ALT, SURVEY_ALT)}`, 'Use OAuth with PKCE in a compatible client, or pass an approved read-only device token.'],
         ['Walkthru', code(WALKTHRU), 'Use the same approved device token. Walkthru also accepts a user access token issued for its own Supabase project.'],
-      ]) + note('Walkthru’s HTTP MCP endpoint is in the release source. On December 3, 2026, the public URL still returned a web page to an MCP request. Enable this connection once the host serves an MCP response.') + p(`The Survey device-code flow grants read access. Walkthru limits this shared token to records the token holder owns. Survey item writes need the connector-writes flag, a write-approved connection and the right document role. Use ${link('https://surveytool.app/agent-link', 'Survey agent access settings')} to revoke a grant.`) +
+      ]) + note('Walkthru’s HTTP MCP endpoint is in the release source. On December 3, 2026, the public URL still returned a web page to an MCP request. Enable this connection once the host serves an MCP response.') + p(`The Survey device-code flow grants read access. Walkthru limits this shared token to records the token holder owns. Survey item writes need the connector-writes flag, a write-approved connection and the right document role. Use ${link('https://survey.kalvoe.com/agent-link', 'Survey agent access settings')} to revoke a grant.`) +
         list([
           `POST a start request to ${code(DEVICE_AUTH)} with a JSON body and ${code('Content-Type: application/json')}.`,
           `Show the person the returned ${code('user_code')} and open their ${code('verification_uri_complete')}. Keep the ${code('device_code')} private.`,
@@ -181,7 +181,7 @@ export function agentGuide(apps) {
         ], 'ol') +
         codeBlock('Start the Survey device-code flow', `curl -X POST '${DEVICE_AUTH}' \\\n  -H 'Content-Type: application/json' \\\n  -d '{"action":"start","agent_name":"My Kal Voe agent"}'`) +
         codeBlock('Exchange or refresh a device credential', '{"action":"token","device_code":"<device_code>"}\n{"action":"refresh","refresh_token":"<srt_ refresh_token>"}') +
-        p(`Clients should send ${code('initialize')}, then ${code('notifications/initialized')}, before discovering tools. For raw HTTP use ${code('Accept: application/json, text/event-stream')} and send the negotiated ${code('MCP-Protocol-Version')} on later calls. ${link('https://surveytool.app/auth.md', 'Survey authentication reference')}`), 'OAuth PKCE Streamable HTTP device code sat_ srt_ remote MCP authentication read write permissions'],
+        p(`Clients should send ${code('initialize')}, then ${code('notifications/initialized')}, before discovering tools. For raw HTTP use ${code('Accept: application/json, text/event-stream')} and send the negotiated ${code('MCP-Protocol-Version')} on later calls. ${link('https://survey.kalvoe.com/auth.md', 'Survey authentication reference')}`), 'OAuth PKCE Streamable HTTP device code sat_ srt_ remote MCP authentication read write permissions'],
       ['plot-stdio', 'Plot local stdio MCP', p(`The Plot CLI, including ${code('plot mcp')}, and WebMCP ship on Plot’s current release branch ${code('claude/gallant-brahmagupta-12ilw6')}. The web build is live at ${link('https://plot-66z.pages.dev', 'plot-66z.pages.dev')} and rolling out to ${link('https://plot.kalvoe.com', 'plot.kalvoe.com')}.`) +
         p(`Install dependencies in the Plot checkout with ${code('npm ci')} and use Node 22.18 or later. Point the MCP client at the local entry script and a saved .plt. Use the same executable as the ${link('/docs/plot#cli', 'Plot CLI')}, with the ${code('mcp')} command.`) +
         codeBlock('Start Plot MCP with a local file', 'plot mcp --file /absolute/path/Job.plt') +

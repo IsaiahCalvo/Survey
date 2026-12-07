@@ -21,6 +21,8 @@
  * every failure degrades to "not available offline", never to a broken open.
  */
 
+import { readAuthStorageItem } from '../utils/kalvoeSharedAuthStorage.js';
+
 const DB_NAME = 'survey-offline-docs-v1';
 const DB_VERSION = 1;
 const DOC_STORE = 'docs';
@@ -603,7 +605,7 @@ export function bindOfflineDocumentsToAuth(client, store, { storage = globalThis
   const sessionStored = () => {
     try {
       const own = client.auth.storageKey;
-      if (own) return Boolean(storage?.getItem(own));
+      if (own) return Boolean(readAuthStorageItem(own, storage));
       for (let i = 0; i < (storage?.length || 0); i += 1) {
         const key = storage.key(i);
         if (key && /^sb-.*-auth-token$/.test(key) && storage.getItem(key)) return true;

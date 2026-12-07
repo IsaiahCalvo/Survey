@@ -18,7 +18,7 @@
 */
 import { useState, useEffect, lazy, Suspense, startTransition } from 'react';
 import { OPEN_SETTINGS_EVENT } from './openSettings.js';
-import { readItemLink, requestItemLink, withoutItemLink } from '../projectItems/itemLink.js';
+import { ITEM_LINK_EVENT, readItemLink, requestItemLink, withoutItemLink } from '../projectItems/itemLink.js';
 import { useTooltip } from '../components/Tooltip';
 import { isFeatureOn } from '../featureFlags.js';
 import { notifyLibraryChanged } from '../hooks/libraryChangeBus.js';
@@ -75,6 +75,7 @@ export default function SurveyHub({
   onAddFromWalkthru = null,
   onAddFromJobFile = null,
   onSendBackToPlot = null,
+  onSendProjectTransfer = null,
   walkthruTabOn = false,
   onOpenFromGoogleDrive = null,
   /* PDFs dragged in from the computer: (files, { projectId, projectName }).
@@ -164,11 +165,21 @@ export default function SurveyHub({
     return () => window.removeEventListener(OPEN_SETTINGS_EVENT, onOpen);
   }, [user]);
 
+  useEffect(() => {
+    if (!user) return undefined;
+    const openLinkedProject = (event) => {
+      if (event.detail?.projectId) setTab('projects');
+    };
+    window.addEventListener(ITEM_LINK_EVENT, openLinkedProject);
+    return () => window.removeEventListener(ITEM_LINK_EVENT, openLinkedProject);
+  }, [user]);
+
   // An "assigned to you" email links to ?project=&item=&kind= (Nightly
   // 'item-assign-email'): show Projects once signed in; the project list opens
   // the item when that project is listed. The query goes, so a reload stays put.
   useEffect(() => {
     if (!user || typeof window === 'undefined') return;
+    if (new URLSearchParams(window.location.search).has('transfer')) return;
     const link = readItemLink(window.location.href);
     if (!link) return;
     window.history.replaceState(window.history.state, '', withoutItemLink(window.location.href));
@@ -344,6 +355,7 @@ export default function SurveyHub({
             onAddFromWalkthru={onAddFromWalkthru}
             onAddFromJobFile={onAddFromJobFile}
             onSendBackToPlot={onSendBackToPlot}
+            onSendProjectTransfer={onSendProjectTransfer}
             walkthruTabOn={walkthruTabOn}
             onUpload={onUpload}
             onDropFiles={onDropFiles}

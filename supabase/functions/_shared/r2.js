@@ -105,9 +105,13 @@ export async function presignGet(config, key, { expiresIn = 300, now = new Date(
 
 // A link anyone holding it can PUT one object to until it runs out. When
 // reservedBytes is set, the HTTP client's Content-Length must match it.
-export async function presignPut(config, key, { expiresIn = 600, now = new Date(), reservedBytes = undefined } = {}) {
-  const headers = reservedBytes === undefined ? {} : { 'content-length': String(reservedBytes) };
-  const signedHeaders = reservedBytes === undefined ? 'host' : 'content-length;host';
+/** @param {{expiresIn?: number, now?: Date, reservedBytes?: number, contentType?: string}} [options] */
+export async function presignPut(config, key, options = {}) {
+  const { expiresIn = 600, now = new Date(), reservedBytes, contentType } = options;
+  const headers = {};
+  if (reservedBytes !== undefined) headers['content-length'] = String(reservedBytes);
+  if (contentType) headers['content-type'] = contentType;
+  const signedHeaders = [...Object.keys(headers), 'host'].sort().join(';');
   const base = { 'X-Amz-Algorithm': 'AWS4-HMAC-SHA256', 'X-Amz-Date': amzDate(now), 'X-Amz-Expires': String(expiresIn), 'X-Amz-SignedHeaders': signedHeaders };
   const date = base['X-Amz-Date'].slice(0, 8);
   base['X-Amz-Credential'] = `${config.accessKeyId}/${date}/${config.region}/s3/aws4_request`;

@@ -1,4 +1,4 @@
-// The MCP connector answers at its function address and at surveytool.app/mcp
+// The MCP connector answers at its function address and at survey.kalvoe.com/mcp
 // (vercel.json rewrite with ?via=site). Agents refuse sign-in metadata whose
 // resource is not the address they connected to, so each must get its own.
 import test from 'node:test';
@@ -11,7 +11,7 @@ const FN = 'https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/survey-mcp';
 test('a request through the site rewrite is answered with the site address', () => {
   assert.equal(mcpPublicUrl(`${FN}?via=site`, FN), SITE_MCP_URL);
   assert.equal(mcpPublicUrl(`${FN}/.well-known/oauth-protected-resource?via=site`, FN), SITE_MCP_URL);
-  assert.equal(mcpMetadataUrl(SITE_MCP_URL), 'https://surveytool.app/.well-known/oauth-protected-resource/mcp');
+  assert.equal(mcpMetadataUrl(SITE_MCP_URL), 'https://survey.kalvoe.com/.well-known/oauth-protected-resource/mcp');
 });
 
 test('the old function address keeps its own address', () => {

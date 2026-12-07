@@ -317,7 +317,7 @@ export function signOnLinks(supabaseUrl) {
 
 export function itSetupText({ companyName, links, domains = [] }) {
   return [
-    `Set up Survey (surveytool.app) as a SAML app for ${companyName || 'our company'}.`,
+    `Set up Survey (survey.kalvoe.com) as a SAML app for ${companyName || 'our company'}.`,
     '',
     `Entity ID / Audience / Identifier: ${links.entityId}`,
     `ACS URL / Reply URL / Single sign-on URL: ${links.acsUrl}`,

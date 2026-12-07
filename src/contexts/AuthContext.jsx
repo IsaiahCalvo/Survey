@@ -10,7 +10,8 @@
  * `features` gating flags.
  * Also pushes developer-mode state to the Electron main process.
  */
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createLinkedIdentityActions } from '../utils/linkedIdentities.js';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   supabase,
   isSupabaseAvailable,
@@ -32,6 +33,11 @@ import { createBackoffState } from '../utils/pollingBackoff.js';
 // redirect, so it returns to the current page instead.
 function authRedirectTarget() {
   if (window.electronAPI) return window.location.href.split('#')[0];
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('project') && params.has('transfer')) {
+    const query = new URLSearchParams({ project: params.get('project'), transfer: params.get('transfer') });
+    return `${window.location.origin}${window.location.pathname}?${query}`;
+  }
   if (/^\/mobile(?:\/|$)/.test(window.location.pathname)) {
     return `${window.location.origin}/mobile`;
   }
@@ -994,7 +1000,11 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const linkedIdentityActions = useMemo(
+    () => createLinkedIdentityActions(supabase?.auth, authRedirectTarget), [],
+  );
   const value = {
+    ...linkedIdentityActions,
     user,
     session,
     restoringStoredSession,

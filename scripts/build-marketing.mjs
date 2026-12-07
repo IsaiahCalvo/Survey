@@ -13,7 +13,7 @@ import { APP_PRICES, SUITE_PRICE, ENTERPRISE_PRICE, TRIAL_DAYS, money, appYearSa
 const ICONS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'marketing-icons.json'), 'utf8'));
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
-export const ORIGIN = 'https://surveytool.app';
+export const ORIGIN = 'https://survey.kalvoe.com';
 export const SUITE_ORIGIN = 'https://kalvoe.com';
 // Inlined so first paint doesn't wait on a stylesheet request.
 const CSS = readFileSync(join(root, 'welcome', 'site.css'), 'utf8').replace(/\/\*[^]*?\*\//g, '').replace(/\n+/g, '');
@@ -88,7 +88,7 @@ const FAQ = [
   ['How do site surveys work?', 'Build a checklist template once: the things you check and the questions you ask at each one. On site, drop a marker where each item is, answer Y, N or N/A, and add a note, a photo or a voice note. Export the data and you get a spreadsheet file (.xlsx) with one sheet per category plus a summary. It opens in Excel, Google Sheets, Numbers or LibreOffice. Link a Microsoft 365 workbook and edits made there come back onto the plan.'],
   ['What are spaces and regions?', 'A space is a named set of pages with a region drawn on each page. Turn it on and everything outside the region dims, so you work on one part of a sheet at a time. Markups made inside a space belong to it. We have not found this in any other PDF app.'],
   ['Which markup tools are free?', 'All of them: pen with pressure, highlighter, partial eraser, rectangle, ellipse, polygon, cloud, polyline, line, arrow, count markers, measuring, text, callouts, text highlight and strike-through, OCR and page tools. Drawboard PDF charges for callouts, measuring, OCR and page tools. Survey does not.'],
-  ['Do I need to install anything?', 'No. Survey runs in Chrome, Edge and Safari on computers, tablets and phones. Open surveytool.app and sign in.'],
+  ['Do I need to install anything?', 'No. Survey runs in Chrome, Edge and Safari on computers, tablets and phones. Open survey.kalvoe.com and sign in.'],
   ['Does it work with a pen on a tablet?', 'Yes. Apple Pencil or any stylus draws, and your fingers pan and zoom, so you never mark the page by mistake.'],
   ['How do count markers work?', 'Pick a category, tap each item on the plan, and Survey numbers the markers and keeps a running total for every category. Export the totals as a spreadsheet when you are done.'],
   ['Is Survey free?', `Yes. You can mark up a PDF with no sign-up: pick Continue without an account, or use the free PDF tools. A free account adds 1 project, 5 documents, 100MB of storage and every markup tool, with no card needed. Survey Pro is ${PRO_M} a month or ${PRO_Y} a year, with a ${TRIAL}. Walkthru Pro is the same price, and Plot is free while in early access. The Kal Voe Suite has all three apps for ${SUITE_M} a month or ${SUITE_Y} a year, flat.`],
@@ -531,7 +531,7 @@ const home = page({
     <p class="fine">No card. Nothing to install. Computer, tablet and phone.</p>
   </div>
   <div class="stage">
-    <div class="win"><div class="win-bar"><i></i><i></i><i></i><span>surveytool.app</span></div><div class="win-shot"><img src="/welcome/survey.webp" srcset="/welcome/survey-800.webp 800w, /welcome/survey.webp 1600w" sizes="(max-width: 1180px) 100vw, 1120px" width="1600" height="1000" fetchpriority="high" decoding="async" alt="Survey on a floor plan: outlets and data points marked on the plan, and the survey panel with Data point 2 answered Patched Y, Tested N and the note Patch lead missing at desk 14" />
+    <div class="win"><div class="win-bar"><i></i><i></i><i></i><span>survey.kalvoe.com</span></div><div class="win-shot"><img src="/welcome/survey.webp" srcset="/welcome/survey-800.webp 800w, /welcome/survey.webp 1600w" sizes="(max-width: 1180px) 100vw, 1120px" width="1600" height="1000" fetchpriority="high" decoding="async" alt="Survey on a floor plan: outlets and data points marked on the plan, and the survey panel with Data point 2 answered Patched Y, Tested N and the note Patch lead missing at desk 14" />
       <span class="demo-ring" aria-hidden="true"></span><svg class="demo-cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8.2-6.3 1.4L9.6 19z"/></svg></div></div>
     <div class="float chip-float" aria-hidden="true"><span class="chip-dot"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Data point 2 answered<small>Patched Y · Tested N · 1 note</small></span></div>
     ${heroSheet()}
@@ -809,7 +809,7 @@ ${WHATS_NEW.length > 2 ? `<details class="older"><summary>Earlier changes</summa
 });
 
 // ---------- Use Survey with your AI ----------
-const MCP_URL = 'https://surveytool.app/mcp';
+const MCP_URL = 'https://survey.kalvoe.com/mcp';
 const AI_FAQ = [
   ['Which AI tools can use Survey?',
     `Any that speak the open connector standard (MCP). Claude and ChatGPT both let you add a custom connector, which reads your drawings. It acts for you, with your plan and your role on each drawing.`],
@@ -820,7 +820,7 @@ const AI_FAQ = [
   ['What can no agent ever do?',
     `Pay, change your plan, delete your account, use your linked sign-ins, let other agents in, or change your email or password. Those stay with you.`],
   ['How do I stop an agent?',
-    `A Claude or ChatGPT connector, or any agent you let in with a sign-in, you remove at <a href="${ORIGIN}/agent-link">surveytool.app/agent-link</a>; removal is instant.`],
+    `A Claude or ChatGPT connector, or any agent you let in with a sign-in, you remove at <a href="${ORIGIN}/agent-link">survey.kalvoe.com/agent-link</a>; removal is instant.`],
   ['Where do my files go?',
     `Nowhere new. The connector reads the same Survey account you already use.`],
 ];
@@ -828,7 +828,7 @@ const AI_STEPS = [
   ['Open your AI tool\'s connector settings', 'In Claude: Settings, then Connectors, then Add custom connector. ChatGPT has the same kind of setting.'],
   ['Paste Survey\'s address', `Use <code>${MCP_URL}</code> as the server URL.`],
   ['Sign in to Survey', 'Your AI tool sends you to Survey to sign in and press Allow. Make a free account there first if you have none. The connector now reads your drawings as you.'],
-  ['Remove it whenever you like', `Manage and remove connectors and other signed-in agents at <a href="${ORIGIN}/agent-link">surveytool.app/agent-link</a>.`],
+  ['Remove it whenever you like', `Manage and remove connectors and other signed-in agents at <a href="${ORIGIN}/agent-link">survey.kalvoe.com/agent-link</a>.`],
 ];
 const useWithAi = page({
   path: '/use-with-ai', crumb: 'Use with AI',
@@ -871,7 +871,7 @@ const useWithAi = page({
 <section class="sec tight"><div class="wrap narrow">
   <h2>You are always in charge</h2>
   <p>An agent only ever has your rights. If you can only view a drawing, so can its agent.</p>
-  <p>To stop an agent: remove a Claude or ChatGPT connector, or any agent you let in with a sign-in, at <a href="${ORIGIN}/agent-link">surveytool.app/agent-link</a>. Removal takes effect at once.</p>
+  <p>To stop an agent: remove a Claude or ChatGPT connector, or any agent you let in with a sign-in, at <a href="${ORIGIN}/agent-link">survey.kalvoe.com/agent-link</a>. Removal takes effect at once.</p>
 </div></section>
 
 <section class="sec tight"><div class="wrap narrow"><h2>Questions</h2>${faqList(AI_FAQ)}</div></section>
@@ -881,7 +881,7 @@ ${cta('Connect your AI and try it on a drawing')}`,
 const notFound = page({
   path: '/404', title: 'Page not found | Survey', desc: 'This page does not exist.',
   body: `<section class="page-head"><div class="wrap narrow"><h1>We can't find that page</h1><p class="lede">The link may be old. Try the <a href="/welcome">home page</a> or <a href="${APP}">open Survey</a>.</p></div></section>`,
-}).replace('<link rel="canonical" href="https://surveytool.app/404" />', '<meta name="robots" content="noindex" />');
+}).replace('<link rel="canonical" href="https://survey.kalvoe.com/404" />', '<meta name="robots" content="noindex" />');
 
 const useIndex = page({
   path: '/use-cases', crumb: 'Use cases',
