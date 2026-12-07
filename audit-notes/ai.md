@@ -269,9 +269,22 @@ Still no Talk/STT commit. Walkthru fallback-chain probe (mocked): OpenAI empty J
 
 Still no Talk/STT commit. Walkthru paid-ai-guard: looping Transcribe after fail creates a new job (failed not unique); daily 3-hour cap counts only successes. 8/hour is the brake. Survey Talk does not retry `monthly_cap_reached`. Walkthru [#839](https://github.com/IsaiahCalvo/Walkthu/issues/839).
 
+## Watch 9 (2026-12-07T08:10Z)
+
+Still no Talk/STT commit. Cost per session from prompt sizes in the product files (`ceil(chars/4)`):
+
+- One OpenAI Talk turn: **$0.0017** (system prompt 6,834 chars / 1,709 tokens).
+- One 40-clip Groq Talk session: **$0.0014**. OpenAI clips: **$0.04**.
+- One 10 min live Talk: **$1.00** (hold **$1.50**).
+- One Walkthru gpt-6-luna summary: **$0.0007**. 15 min STT + summary: **$0.068**.
+
+At **1,000 walks**: Groq clips $1.44; OpenAI clips $40 (under $150); live 10 min **$1,000 over $150**; Walkthru summary $0.73; Walkthru STT+summary **$68.23 over $50**. 3 users at the 3h/day cap = $72.90 of gpt-transcribe. Survey OpenAI cap defaults to $200/user, above the $150 pocket.
+
+See `ai-harness/results/cost-scale.md`.
+
 ## What is next
 
-- Idle ticks: cost model, latency, local-model swap, Survey STT robustness.
+- Idle ticks: latency, local-model swap, Survey STT robustness.
 - Tester: live hinted Whisper / Groq on the same 24 real clips (`harness.mjs --stt`).
 - Spanish path (`lang=es`) still not live-tested.
 - Watch until 08:35 UTC.
