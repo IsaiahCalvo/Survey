@@ -135,10 +135,15 @@ test('Acrobat colour change and delete come back with "Upload as new version"', 
     await page.waitForTimeout(2_000);
 
     // Export: readable in Acrobat, with Survey's fingerprint on each mark.
+    // Export PDF… opens the export dialog (stable since #2267); Annotated is
+    // its default.
     await page.getByRole('button', { name: 'Share or export', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Export PDF…', exact: true }).click();
+    const exportDialog = page.getByRole('dialog', { name: 'Export PDF' });
+    await expect(exportDialog).toBeVisible();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('menuitem', { name: 'Export annotated PDF', exact: true }).click(),
+      exportDialog.locator('.xpdf-go').click(),
     ]);
     const exported = readFileSync(await download.path());
     const doc = await PDFDocument.load(exported);
