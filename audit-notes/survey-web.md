@@ -514,3 +514,98 @@ Throwaway `?testPdf=clickable-link-test.pdf`. Open **3480 ms** (#2230).
 | Highlighter | Yes — freehand yellow | 336 ms | Highlight text is rollout `text-highlight-tool`; default Text row is Text / Callout / Redact area | not filed (rollout, like Dark pages) |
 
 Evidence: `qa-evidence` `d5f3edf26` `evidence/audit-tools-watch/`.
+
+## Icon clarity (watch 14:09 UTC, probe 2)
+
+Construction PM, no tooltip. 158 controls; **90 icon-only**. Open 3961 / 2942 ms.
+
+Worst without a word: Survey **globe**, Spaces **crop box**, Counter **red 1**. Same class as **#2166** / **#2203** / **#2134**. Commented on #2166. No new issue.
+
+Evidence: `qa-evidence` `bf330d3ab` `evidence/audit-icons-pm/`.
+
+## Issues / punch vs Fieldwire (watch 14:09 UTC, probe 3)
+
+Olive Owner, throwaway **E2E Sample Project**, `project-issues` + `project-photos`. ISS-1 made-up hinge.
+
+| Job | Clicks | Time |
+| --- | --- | --- |
+| Open Issues | 3 | 763+506 ms |
+| Create ISS-1 | 3 | 564 ms |
+| Status Open | 2 | 312 ms |
+| Assign Eddie | 2 | 309 ms |
+| Due 24 Dec | 1 | 23 ms |
+| Photo | 2 (+ menu, picker did not open) | 4813 ms |
+| Filter hinge | 2 | 529 ms |
+| Export CSV | 2 | 321 ms |
+| **Total** | **17** | vs Fieldwire ~4–5 on-plan |
+
+Not on the sheet — already **#2140** (commented). CSV not photo punch PDF — **#2240**. Empty state OK. No new issue.
+
+Evidence: `qa-evidence` `a2888e884` `evidence/audit-punch-watch/`.
+
+## Multi-user (watch 14:09 UTC, probe 4)
+
+Olive Owner + Eddie Editor on throwaway **E2E Sample Drawing.pdf**. Local e2e 5199.
+
+| Check | Result | Time |
+| --- | --- | --- |
+| Presence | Owner `OO EE`; Editor `EE OO`. Live sync on | sign-in 1916 / 3340 ms; open 1951 / 1619 ms |
+| Live cursor | Both ways (`data-remote-cursor`) | wiggle 1609 ms |
+| Live updates | Owner rectangle on editor | **20 ms** |
+| Dual-drag | Geoms match; no conflict copy | 349 ms |
+| Comments / @mentions | Left-rail comments icon present. Selection-bar Comment not proven (mark not selected). Not filed. | — |
+
+No new issue. Evidence: `qa-evidence` `935d83259` `evidence/audit-multi2/`.
+
+## Measurement accuracy (watch 14:09 UTC, probe 5)
+
+Throwaway `_audit-scale.pdf`: true 5.00 in line, 2×3 in rect = 6.00 sq in, three dots. Open **2847 ms** (#2230).
+
+| Check | True | Readout | Time |
+| --- | --- | --- | --- |
+| Calibrate 5 in | 5.00 in paper | Unit `in`; display stayed ft′in″ | drag 366 / apply 148 ms |
+| Length | 5.00 in | **5″** | 285 ms |
+| Area | 6.00 sq in | **0.04 ft²** (5.76 sq in, 4% off) | 601 ms |
+| Count | 3 dots | **1, 2, 3** | 734 ms |
+
+Filed **#2249**. Evidence: `qa-evidence` `af320dad1` `evidence/audit-scale-watch/`.
+
+## Large document (watch 14:09 UTC, probe 6)
+
+Throwaway `_audit-220.pdf` (220 pages, vector text). Heap **210 MB** (limit 4192).
+
+| Check | Time | Note |
+| --- | --- | --- |
+| Open / first canvas | **3366 / 3196 ms** | Same class as **#2230** |
+| Jump page 2 | 560 ms | Landed |
+| Jump page 150 | **1123 ms** | Landed; rail shows 150. Flag >1 s |
+| Thumbnail strip | 1310 ms (includes 800 ms wait) | 8 thumbs; Pages still **Syncing…** (#2158) |
+| Search `PAGE 150` | 1849 ms (includes 1200 ms wait) | **1 match**, yellow highlight |
+| Markup rectangle on 150 | 271 ms | 1 mark |
+| Memory | 210 MB | Fine vs 1,000-mark 3.9 GB (#2176) |
+
+No new issue (open slowness already #2230). Evidence: `qa-evidence` `148068319` `evidence/audit-large220/`.
+
+## Empty / error / loading (watch 14:09 UTC, probe 7)
+
+| Surface | Copy | Helpful? |
+| --- | --- | --- |
+| Guest Documents first paint | Blank pane | No — still **#2139** |
+| HubPreview loading | Loading documents… | Yes |
+| HubPreview error | Couldn't load documents. Check your connection and try again. Try again | Yes |
+| Guest `.txt` / `.png` | Upload takes a PDF or a photo | Yes (+ Welcome back **#2160**) |
+| Guest 65 MB PDF | Please sign in to upload documents | No size line — **#2178** |
+| Olive `.txt` | Upload takes a PDF or a photo | Yes |
+| Olive corrupt / 65 MB PDF | Review: **No picture**, Problems 0, then saved | No — **#2252** |
+| After Upload of 65 MB | Couldn't open this PDF (corrupted / not valid) | Yes — but only after it is a document |
+| Bookmarks | No bookmarks yet. Create one to get started. | Yes |
+| Search no match | No matches for “ZZZ-NO-MATCH-AUDIT” | Yes |
+| Labels | No labels yet | Yes |
+
+Evidence: `qa-evidence` `a85885794` `evidence/audit-empty-watch/`.
+
+## Recheck open UI issues (watch 14:09 UTC, probe 8)
+
+`main` still `ae1e379ef`. `origin/nightly` moved from notes `c16d19248` to `9fb44305b` (**docs: standardize free PR checks** — no product UI). No comments claiming a fix. Did not close.
+
+Still true in this watch: **#2166** icons (probe 2), **#2140** punch (probe 3), **#2248** Cloud+ (probe 1), **#2230** open 3.4 s / jump 150 1.1 s (commented), **#2139** blank first paint also on signed-in Olive (commented). **#2167** stays closed.
