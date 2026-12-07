@@ -471,3 +471,7 @@ Until **14:39 UTC**. Same rules. Spend log `ai-spend-watch3.json` starts at **$0
 ### Probe 1 — deterministic replacement map
 
 Every cloud call site classified. **Live is the only Survey call that needs a frontier model** (and only if duplex stays). Talk 40/48, Look tags, Walkthru notes, and STT can be rules or local Whisper. Busy OpenAI user / month ~**$7.90 → ~$0.40**. Heavy bill is Live **$150** (#2195) + Walkthru STT **~$68** (#843). Groq Talk/Look/STT save **$0** (#2210). See `audit-notes/contracts/replacement-map.md`. Commented on #2157 #2195.
+
+### Probe 2 — local model bake-off (timer 11:55Z)
+
+SHAs unchanged. Spend $0. Ollama `qwen2.5:1.5b` and `qwen2.5:3b` on the 48 Talk gold lines + 3 Walkthru walks (draft contract prompt). **1.5B 0/37 designed tools** (always `tool=none`). **3B 7/37** (3 undo, 2 entity, 2 answers); invented **D-129**. Grammar-v2 still **42/48**. Walkthru rules 9/9 IDs; 3B 7/9 and leaked schema text as rooms. Do not swap Talk/Summary to 1–3B until grammar/rules ship. See `ai-harness/results/watch3-bakeoff.md`. Commented on #2157 and Walkthu #795.
