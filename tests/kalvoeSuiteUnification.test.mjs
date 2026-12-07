@@ -180,10 +180,10 @@ test('direct sender commits with the ZIP byte count before opening each target',
         assert.equal(name, 'suite-transfer');
         ops.push(body.op);
         assert.equal(body.bytes, blob.size);
-        return { data: { transferId, uploadUrl: 'https://storage.example/upload' } };
+        return { data: { transferId, uploadUrl: 'https://acct.r2.cloudflarestorage.com/upload' } };
       } } },
       fetchImpl: async (url, request) => {
-        assert.equal(url, 'https://storage.example/upload');
+        assert.equal(url, 'https://acct.r2.cloudflarestorage.com/upload');
         assert.equal(request.headers['Content-Type'], 'application/zip');
         assert.equal(request.body, blob);
         ops.push(request.method);
@@ -199,7 +199,7 @@ test('direct receiver checks project, target and bytes, and removes only its own
   const location = { href: `https://survey.kalvoe.com/?project=${projectId}&transfer=${transferId}&mobileNav=tabs#view` };
   const link = readSuiteTransferLink(location.href);
   assert.deepEqual(link, { projectId, transferId });
-  const data = { projectId, targetApp: 'survey', kind: 'kvjob', downloadUrl: 'https://storage.example/file', bytes: 3 };
+  const data = { projectId, targetApp: 'survey', kind: 'kvjob', downloadUrl: 'https://acct.r2.cloudflarestorage.com/file', bytes: 3 };
   const args = { ...link, client: { functions: { invoke: async (_name, { body }) => {
     assert.deepEqual(body, { op: 'download', transferId });
     return { data };
