@@ -43,21 +43,56 @@ export function lineWasSaid(lineText, heard, { shared = [] } = {}) {
 const ALL_SAID = /\b(all|every|everything|fully|complete|completed|done|finished|whole|entire)\b/i;
 // Words that cover every line of a module of that kind, as the module rules
 // tell the model (surveyAgentMeaning.js): "D-117 installed" is every
-// installation line; "it works" or "no power" is every commissioning line.
+// installation line; "it works" is every commissioning line.
 const KIND_ALL_SAID = {
   installation: /\b(install|installed|installs|mounted|prepped|all in|it'?s in|is in)\b/i,
-  commissioning: /\b(works?|working|tested|passed|good|online|programmed|checks out|doesn'?t work|not working|failed|dead|offline|no power)\b/i,
+  commissioning: /\b(works?|working|tested|passed|good|online|programmed|checks out)\b/i,
 };
+// A fault ("no power", "dead") covers every commissioning line too, but only
+// with a fail answer: fault words never write Y (#2302 recheck: "D-1-17 has
+// no power" set all three lines to Y). It is checked before the pass words,
+// since "not working" holds "working".
+const FAULT_SAID = /\b(no power|not working|doesn'?t work|does not work|won'?t work|failed|fails|dead|offline|not online|broken|no signal)\b/i;
 
 /**
- * Whether the words cover every line at once ("all done", "fully
- * installed"; "D-117 installed" in an installation module).
+ * The words with every fault phrase taken out: a line named only inside a
+ * fault ("Power at door" in "no power") can take a fail answer, never a pass.
  */
-export function allLinesSaid(heard, moduleName = null) {
+export function withoutFaults(heard) {
+  return String(heard || '').replace(new RegExp(FAULT_SAID.source, 'gi'), ' ');
+}
+
+/**
+ * What the words let one answer cover at once: 'any' for every line with
+ * any answer ("all done", "fully installed"; "D-117 installed" in an
+ * installation module), 'bad' for every line with a fail answer only (a
+ * fault in a commissioning module), or null. `fault` is the fault word heard.
+ */
+export function linesCover(heard, moduleName = null) {
   const text = String(heard || '');
-  if (ALL_SAID.test(text)) return true;
-  const kindTest = KIND_ALL_SAID[moduleKind(moduleName)];
-  return Boolean(kindTest && kindTest.test(text));
+  const kind = moduleKind(moduleName);
+  const fault = text.match(FAULT_SAID)?.[0] || null;
+  if (kind === 'commissioning' && fault) return { cover: 'bad', fault };
+  const kindTest = KIND_ALL_SAID[kind];
+  if (kindTest && kindTest.test(text)) return { cover: 'any', fault };
+  // Installation lines are steps, not tests: "everything is installed, no
+  // power" is still every line installed, with the power in the note.
+  if (ALL_SAID.test(text)) return { cover: fault && kind !== 'installation' ? 'bad' : 'any', fault };
+  return { cover: null, fault };
+}
+
+/** Whether the words cover every line at once, with some answer. */
+export function allLinesSaid(heard, moduleName = null) {
+  return linesCover(heard, moduleName).cover != null;
+}
+
+const KNOWN_BAD = new Set(['n', 'no', 'fail', 'failed', 'poor', 'missing', 'damaged', 'not working', 'open', 'bad']);
+
+/** Whether an answer is a fail answer: its tone in the set, else its word. */
+export function isFailAnswer(set, value) {
+  const found = (Array.isArray(set) ? set : []).find((a) => a != null && String(a.value) === String(value));
+  if (found?.tone) return found.tone === 'bad';
+  return KNOWN_BAD.has(String(value ?? '').trim().toLowerCase());
 }
 
 // The words a typed turn's answers must come from (#2302): what the person

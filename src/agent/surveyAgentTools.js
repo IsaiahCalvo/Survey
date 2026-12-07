@@ -3,7 +3,7 @@
 // answers it through the Survey panel's own writes (the "bridge" the panel
 // publishes), so sync, Excel rows, auto-entity and role checks behave exactly
 // as if the person had tapped. Every write returns a change with an undo.
-import { allLinesSaid, lineWasSaid } from './saidLines.js';
+import { isFailAnswer, lineWasSaid, linesCover, withoutFaults } from './saidLines.js';
 import { APP_ONLY_KINDS, answerSetFor, itemAnswerHint, itemAnswerSpec, itemKind, typedAnswer } from '../services/answerSets.js';
 import { categoriesOf, checklistOf, entitiesOf, itemText, modulesOf } from '../services/templateConfigShape.js';
 import { MARK_COLOR_HEX, normalizeItemName, scoreItemName } from '../../supabase/functions/_shared/surveyAgentSpec.js';
@@ -271,6 +271,18 @@ export function mayAddNamed(turnText, itemName) {
   if (asked) return true;
   const tag = squash(itemName);
   return !tag || !squash(turnText).includes(tag);
+}
+
+// What set_answers held back and why (#2302), said back so the model asks or
+// keeps it in the note.
+function heldText(notSaid, faultOnly, faultHeld, fault, set) {
+  const quote = (list) => list.map((t) => `"${t}"`).join(', ');
+  const pass = set.find((a) => !isFailAnswer(set, a.value))?.value || 'Y';
+  return [
+    notSaid.length ? `the person did not speak about ${quote(notSaid)}.` : '',
+    faultOnly.length ? `${quote(faultOnly)} came up only in "${fault}", a fault.` : '',
+    faultHeld || faultOnly.length ? `A fault never sets "${pass}".` : '',
+  ].filter(Boolean).join(' ');
 }
 
 export function createSurveyAgentToolbox({
@@ -919,8 +931,14 @@ export function createSurveyAgentToolbox({
       const heardNow = typeof heard === 'function' ? heard() : heard;
       const notSaid = [];
       // Words that cover every line ("all done"; "installed" in an
-      // installation module) hold nothing back.
-      if (heardNow != null && (named.length || allLines) && !allLinesSaid(heardNow, entry?.module?.name)) {
+      // installation module) hold nothing back. A fault ("no power" in a
+      // commissioning module) covers every line with a fail answer only.
+      const { cover, fault } = heardNow != null ? linesCover(heardNow, entry?.module?.name) : { cover: 'any', fault: null };
+      const failOnly = cover === 'bad';
+      let faultHeld = false;
+      const faultOnly = [];
+      const setValues = answerSetFor(b.template);
+      if (heardNow != null && (named.length || allLines) && cover !== 'any') {
         const own = entry ? activeChecklist(entry.category) : [];
         const everyLine = own.length > 1
           ? itemText(own[0]).split(/[^A-Za-z0-9]+/).filter((w) => w && own.every((l) => lineWasSaid(itemText(l), w)))
@@ -929,16 +947,46 @@ export function createSurveyAgentToolbox({
         const anyLine = new Map(categoryIndex(b.template).list.flatMap(({ category }) => activeChecklist(category)).map((l) => [l.id, l]));
         named = named.filter((a) => {
           const line = anyLine.get(a?.checklist_item_id);
-          if (!line || lineWasSaid(itemText(line), heardNow, { shared })) return true;
+          const fails = isFailAnswer(setValues, a?.value);
+          // A line named only inside a fault ("no power" and "Power at door")
+          // takes a fail answer, never a pass.
+          const words = fault && !fails ? withoutFaults(heardNow) : heardNow;
+          if (!line || lineWasSaid(itemText(line), words, { shared })) return true;
+          if (failOnly && fails) return true;
+          if (fault && !fails && lineWasSaid(itemText(line), heardNow, { shared })) {
+            faultOnly.push(itemText(line));
+            return false;
+          }
+          if (failOnly) faultHeld = true;
           notSaid.push(itemText(line));
           return false;
         });
-        if (allLines) {
+        if (allLines && failOnly && isFailAnswer(setValues, allLines)) {
+          // A fault on its own: every line fails, as the module rules say.
+        } else if (allLines) {
+          if (failOnly) faultHeld = true;
           notSaid.push('every line');
           allLines = null;
         }
-        if (notSaid.length && !named.length && !allLines && !addition && !entitySaid) {
-          throw new ToolError(`Nothing set: the person did not speak about ${notSaid.map((t) => `"${t}"`).join(', ')}. Answer only the lines they named; put a finding with no line of its own in the note.`);
+        if ((notSaid.length || faultOnly.length) && !named.length && !allLines && !addition && !entitySaid) {
+          throw new ToolError(`Nothing set: ${heldText(notSaid, faultOnly, faultHeld, fault, setValues)} ${faultHeld || faultOnly.length ? 'Set a fail answer on the lines the fault covers, with the reason in the note, or ask.' : 'Answer only the lines they named; put a finding with no line of its own in the note.'}`);
+        }
+      }
+      // Even when the words cover every line ("installed, but no power"), a
+      // line named only inside the fault ("Power at door") never takes a pass.
+      const faultLines = new Set();
+      if (heardNow != null && fault && cover === 'any' && entry) {
+        const shared = [nameOf(marker), entry.category?.name, entry.module?.name].filter(Boolean);
+        for (const l of activeChecklist(entry.category)) {
+          if (lineWasSaid(itemText(l), heardNow, { shared }) && !lineWasSaid(itemText(l), withoutFaults(heardNow), { shared })) faultLines.add(l.id);
+        }
+        named = named.filter((a) => {
+          if (!faultLines.has(a?.checklist_item_id) || isFailAnswer(setValues, a?.value)) return true;
+          faultOnly.push(itemText(activeChecklist(entry.category).find((l) => l.id === a.checklist_item_id)));
+          return false;
+        });
+        if (allLines && !isFailAnswer(setValues, allLines) && faultLines.size) {
+          faultOnly.push(...activeChecklist(entry.category).filter((l) => faultLines.has(l.id)).map((l) => itemText(l)));
         }
       }
       const entity = entityFor(b, entitySaid);
@@ -976,7 +1024,8 @@ export function createSurveyAgentToolbox({
       if (allLines && !allowed.includes(allLines)) throw new ToolError(`"${allLines}" is not an allowed answer. Allowed: ${allowed.join(', ')}.`);
       const own = named.filter((a) => checklist.has(a.checklist_item_id));
       const given = new Set(own.map((a) => a.checklist_item_id));
-      const list = [...own, ...(allLines ? lines.filter((l) => !given.has(l.id) && itemKind(l) === 'choice').map((l) => ({ checklist_item_id: l.id, value: allLines })) : [])];
+      const skipAll = (l) => faultLines.has(l.id) && !isFailAnswer(setValues, allLines);
+      const list = [...own, ...(allLines ? lines.filter((l) => !given.has(l.id) && itemKind(l) === 'choice' && !skipAll(l)).map((l) => ({ checklist_item_id: l.id, value: allLines })) : [])];
       // Every other module is checked before anything is written, so a turn
       // never half-writes and then reports only the failure.
       for (const { entry: other } of elsewhere.values()) siblingFor(b, itemId, marker, other);
@@ -1030,7 +1079,7 @@ export function createSurveyAgentToolbox({
       return {
         content: [
           what ? `Set ${what} on ${nameOf(marker)}${idNote}.` : '',
-          notSaid.length ? `Not set, since the person did not speak about it: ${notSaid.map((t) => `"${t}"`).join(', ')}.` : '',
+          notSaid.length || faultOnly.length ? `Not set: ${heldText(notSaid, faultOnly, faultHeld, fault, setValues)}` : '',
           elsewhereText,
           entitySet ? (what ? entitySet.content : entitySet.content.replace(/\.$/, `${idNote}.`)) : '',
         ].filter(Boolean).join(' '),
