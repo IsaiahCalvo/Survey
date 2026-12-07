@@ -282,9 +282,22 @@ At **1,000 walks**: Groq clips $1.44; OpenAI clips $40 (under $150); live 10 min
 
 Filed [#2195](https://github.com/IsaiahCalvo/Survey/issues/2195) (live Talk vs $150) and Walkthru [#843](https://github.com/IsaiahCalvo/Walkthu/issues/843) (cloud STT vs $50). See `ai-harness/results/cost-scale.md`.
 
-## What is next
+## Watch stop (2026-12-07T08:35Z)
 
-- Idle ticks: latency, local-model swap, Survey STT robustness.
-- Tester: live hinted Whisper / Groq on the same 24 real clips (`harness.mjs --stt`).
+Window 05:25–08:35 UTC. Survey `main` stayed `ae1e379ef`. Walkthru `master` stayed `e2712a0f`. No Talk/STT commit landed. Closed issues stayed closed (Survey #1923 #1910; Walkthru #569 #629 #539 #538 #631). Whisper hint tuning stayed stopped.
+
+**Probes run this watch:** failure copy, prompt injection, determinism, Walkthru surfaces, fallback chain, paid-ai-guard, cost scale.
+
+**Not run (time):** latency end-to-end, local-model swap on the 48-line set, Survey STT robustness with local whisper.cpp.
+
+**Open [Audit-AI] at stop:** Survey #2147 #2148 #2149 #2150 #2151 #2157 #2182 #2184 #2187 #2195. Walkthru #793 #794 #795 #796 #797 #836 #837 #839 #843.
+
+**Filed this watch:** Walkthru #836 (all-fail copy), #837 (empty JSON double bill), #839 (retry storm vs daily cap), #843 (1,000 walks vs $50). Survey #2195 (100 live Talk vs $150).
+
+## Left for a later pass
+
+- Latency: record-stop → transcript → tool call → UI, flag >2 s.
+- Local-model swap: grammar-v2 + tool schema on 48 lines via a 1–3B Ollama model.
+- Survey STT robustness with local whisper.cpp (noise, crosstalk, D-117, 4.2, hardware terms).
+- Tester: live hinted Whisper / Groq on the 24 real clips (`harness.mjs --stt`).
 - Spanish path (`lang=es`) still not live-tested.
-- Watch until 08:35 UTC.
