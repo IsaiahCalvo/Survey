@@ -1,0 +1,597 @@
+{
+  "webmcp": [
+    {
+      "name": "survey_whoami",
+      "description": "Who the agent is acting for in Survey: signed in or not, and the plan. Agents get the same plan and document roles as this user.",
+      "required": [],
+      "properties": [],
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "survey_list_projects",
+      "description": "List the Survey projects this user can see (own and shared).",
+      "required": [],
+      "properties": [],
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "survey_list_documents",
+      "description": "List the PDFs this user can see, newest first. Optionally only one project.",
+      "required": [],
+      "properties": [
+        "project_id"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "survey_get_document_role",
+      "description": "This user's role on a document: owner, editor or viewer. The agent has the same role.",
+      "required": [
+        "document_id"
+      ],
+      "properties": [
+        "document_id"
+      ],
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "survey_get_open_document",
+      "description": "Get the PDF open in Survey: page count and the page on screen.",
+      "required": [],
+      "properties": [],
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "survey_go_to_page",
+      "description": "Scroll the open PDF in Survey to a page (1 is the first page).",
+      "required": [
+        "page"
+      ],
+      "properties": [
+        "page"
+      ],
+      "annotations": {}
+    },
+    {
+      "name": "survey_open_document",
+      "description": "Open a Survey drawing by document id. Optionally enter Survey mode with an accessible template.",
+      "required": [
+        "document_id"
+      ],
+      "properties": [
+        "document_id",
+        "template_id"
+      ],
+      "annotations": {}
+    },
+    {
+      "name": "survey_add_marker",
+      "description": "Add a Survey marker box to the open PDF, in the selected survey module. Needs survey mode on with a template chosen, and editor or owner access. Coordinates are PDF points from the top-left of the page.",
+      "required": [
+        "page",
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": [
+        "page",
+        "category_id",
+        "name",
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "annotations": {}
+    },
+    {
+      "name": "survey_list_markers",
+      "description": "List the Survey markers on the open PDF: id, page, name and box. Use an id with survey_edit_marker or survey_delete_marker, or with the survey_* item tools.",
+      "required": [],
+      "properties": [],
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "survey_edit_marker",
+      "description": "Move or resize a Survey marker box on the open PDF. Give the marker id (from survey_list_markers or survey_find_items) and the new box. Needs editor or owner access, and only a marker the person could move by hand changes. Coordinates are PDF points from the top-left of the page.",
+      "required": [
+        "marker_id",
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "properties": [
+        "marker_id",
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "annotations": {}
+    },
+    {
+      "name": "survey_delete_marker",
+      "description": "Delete a Survey marker from the open PDF. It also clears that item’s answers; the marker is kept in trash for 30 days and there is one Undo. Because this is hard to take back, it does NOTHING unless confirm is true, which the agent should set only after the person has agreed. Needs editor or owner access.",
+      "required": [
+        "marker_id"
+      ],
+      "properties": [
+        "marker_id",
+        "confirm"
+      ],
+      "annotations": {}
+    },
+    {
+      "name": "survey_get_context",
+      "description": "The open survey: its template categories with checklist items (ids, text, and for lines that take what was said an answer_kind of text, number, score, count, date or many with its unit, min, max, scale, issueAt, issueIfPast or options), the allowed answers, the entities, how many items each category has, and the item the person has selected, if any. Needs Survey mode open with a template.",
+      "required": [],
+      "properties": [],
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "survey_find_items",
+      "description": "Search the items in this survey by name, forgiving of speech-to-text spelling (\"D one seventeen\" finds D-117). Returns up to 5 best matches with their category and a score from 0 to 1. Needs Survey mode open with a template.",
+      "required": [
+        "query",
+        "category_id"
+      ],
+      "properties": [
+        "query",
+        "category_id"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "survey_get_item",
+      "description": "One item: name, category, entity, each checklist item with its current answer, the note text and how many photos it has. Needs Survey mode open with a template.",
+      "required": [
+        "item_id"
+      ],
+      "properties": [
+        "item_id"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "survey_set_answers",
+      "description": "Record what the person said about one item in one step: checklist answers, a note for the rest, and an entity. Give item_id, or item_name as heard (a tag, or kind, number and floor like \"camera twelve fourth floor\"); a name is used only when one item clearly fits, else nothing changes and it says which fit. Only the lines listed change, plus every other line when all_lines is set. Needs Survey mode open with a template.",
+      "required": [],
+      "properties": [
+        "item_id",
+        "item_name",
+        "answers",
+        "all_lines",
+        "note",
+        "entity"
+      ],
+      "annotations": {}
+    },
+    {
+      "name": "survey_add_note",
+      "description": "Add cleanly written text to the end of an item's note. Never removes what is already there. Needs Survey mode open with a template.",
+      "required": [
+        "item_id",
+        "text"
+      ],
+      "properties": [
+        "item_id",
+        "text"
+      ],
+      "annotations": {}
+    },
+    {
+      "name": "survey_set_entity",
+      "description": "Set the item's entity (its colored status or owner) to one of the template's entities, or null to clear it. Needs Survey mode open with a template.",
+      "required": [
+        "item_id",
+        "entity_id"
+      ],
+      "properties": [
+        "item_id",
+        "entity_id"
+      ],
+      "annotations": {}
+    },
+    {
+      "name": "survey_find_on_plan",
+      "description": "Search the plan sheets' text for a tag, for example \"D-117\", to find an item that is on the plan but not yet in the survey. Returns up to 10 places with a match id and page; already_item means an item already sits there. When nothing matches exactly but the words hold a number, by_kind_and_number lists what find_described would find. Needs Survey mode open with a template.",
+      "required": [
+        "text"
+      ],
+      "properties": [
+        "text"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "survey_find_described",
+      "description": "Find a device described by kind and number, not tag (\"camera 6 on the 4th floor\"), among survey items and tags on every plan sheet; the floor may be in the tag (C-4-06, 4W-CAM-06, CAM-406) or the sheet title. Returns the best items and plan tags (match ids for show_on_plan, create_item, mark_on_plan), scored 0 to 1. With no number but a place (\"the camera by the stairs\"), number null: it returns items (else plan tags) of that kind nearest a label printed on the plan, by_place true, with clear true on the one clearly nearest; ask when none is clear. Needs Survey mode open with a template.",
+      "required": [
+        "description",
+        "kind",
+        "number",
+        "floor",
+        "wing"
+      ],
+      "properties": [
+        "description",
+        "kind",
+        "number",
+        "floor",
+        "wing"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "survey_read_scanned_pages",
+      "description": "Scanned sheets have no text, so their tags cannot be found (find tools report pages_without_text). This reads them with text recognition on the device, up to 4 pages a call, a few seconds each; the current page first when pages is null. Then search again. Needs Survey mode open with a template.",
+      "required": [
+        "pages"
+      ],
+      "properties": [
+        "pages"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "survey_rename_item",
+      "description": "Update the name, tag, or description of an existing Survey item when asked. Needs Survey mode open with a template.",
+      "required": [
+        "item_id"
+      ],
+      "properties": [
+        "item_id",
+        "name",
+        "tag",
+        "description"
+      ],
+      "annotations": {}
+    },
+    {
+      "name": "survey_move_item",
+      "description": "Move an existing item to the given page and box top-left coordinates in PDF points. Needs Survey mode open with a template.",
+      "required": [
+        "item_id",
+        "page",
+        "x",
+        "y"
+      ],
+      "properties": [
+        "item_id",
+        "page",
+        "x",
+        "y"
+      ],
+      "annotations": {}
+    },
+    {
+      "name": "survey_create_item",
+      "description": "Add a new item at a plan match or at an explicit page, x and y in PDF points from the top-left. Only when the person asked for it or said yes, or described a device by kind and number (not its tag) and said what to record on it. A tag they said that is not an item: ask first. Needs Survey mode open with a template.",
+      "required": [
+        "name",
+        "category_id"
+      ],
+      "properties": [
+        "name",
+        "category_id",
+        "plan_match_id",
+        "page",
+        "x",
+        "y",
+        "entity_id"
+      ],
+      "annotations": {}
+    },
+    {
+      "name": "survey_add_all_from_plan",
+      "description": "Add every tag shaped like an example (for example all doors like \"D-117\") on one plan page as new items of one category, skipping tags that are already items. Only when the person asked for it. Needs Survey mode open with a template.",
+      "required": [
+        "category_id",
+        "like",
+        "page",
+        "entity_id"
+      ],
+      "properties": [
+        "category_id",
+        "like",
+        "page",
+        "entity_id"
+      ],
+      "annotations": {}
+    },
+    {
+      "name": "survey_show_item",
+      "description": "Show the item to the person: open it in the survey list and go to it on the plan. Needs Survey mode open with a template.",
+      "required": [
+        "item_id"
+      ],
+      "properties": [
+        "item_id"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "survey_add_photo",
+      "description": "Attach a photo to an item from image data (editor). Pass the image as base64 (a data: URL is fine); the limit is 20MB. The photo is added to the item's note, and one Undo takes it back. Needs Survey mode open with a template.",
+      "required": [
+        "item_id",
+        "image_base64"
+      ],
+      "properties": [
+        "item_id",
+        "image_base64"
+      ],
+      "annotations": {}
+    },
+    {
+      "name": "survey_export",
+      "description": "A plain-text summary of the survey counts to hand to the person: each category with how many items it has, and the breakdown by status. Read-only. Needs Survey mode open with a template.",
+      "required": [],
+      "properties": [],
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    }
+  ],
+  "httpWorkspace": [
+    {
+      "name": "list_templates",
+      "description": "List active Survey templates you can access, including shared templates. Use next_offset to page.",
+      "required": [],
+      "properties": [
+        "limit",
+        "offset"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
+      }
+    },
+    {
+      "name": "get_template",
+      "description": "Get a template configuration, including module, category, checklist and entity ids.",
+      "required": [
+        "template_id"
+      ],
+      "properties": [
+        "template_id"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
+      }
+    },
+    {
+      "name": "create_template",
+      "description": "Create a Pro template in one call. Supply a name and modules (or spaces), with categories and checklist lines, plus optional entities.",
+      "required": [
+        "name"
+      ],
+      "properties": [
+        "name",
+        "modules",
+        "spaces",
+        "entities"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": false
+      }
+    },
+    {
+      "name": "update_template",
+      "description": "Update a template you can edit. Supplied modules or entities replace that collection. Fetch the template first, keep its stable ids, and pass its updated_at for conflict detection.",
+      "required": [
+        "template_id",
+        "expected_updated_at"
+      ],
+      "properties": [
+        "template_id",
+        "expected_updated_at",
+        "name",
+        "modules",
+        "spaces",
+        "entities"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "delete_template",
+      "description": "Move a template you own to Survey Archive. Set confirm to true only after the user agrees.",
+      "required": [
+        "template_id",
+        "confirm"
+      ],
+      "properties": [
+        "template_id",
+        "confirm"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "idempotentHint": true,
+        "destructiveHint": true
+      }
+    },
+    {
+      "name": "create_project",
+      "description": "Create an empty Survey Project within your plan limits.",
+      "required": [
+        "name"
+      ],
+      "properties": [
+        "name"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": false
+      }
+    },
+    {
+      "name": "upload_pdf",
+      "description": "Attach a base64 PDF to a Survey Project. Identical content already in that Project is reused.",
+      "required": [
+        "project_id",
+        "filename",
+        "file_base64"
+      ],
+      "properties": [
+        "project_id",
+        "filename",
+        "file_base64",
+        "template_id"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "idempotentHint": true,
+        "destructiveHint": false
+      }
+    },
+    {
+      "name": "import_excel",
+      "description": "Create a Pro template from an .xlsx workbook. Each visible worksheet becomes a category and its column headers become checklist lines. On a Survey export, use the embedded module, category and checklist mapping.",
+      "required": [
+        "name",
+        "file_base64"
+      ],
+      "properties": [
+        "name",
+        "file_base64",
+        "header_row",
+        "module_name"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": false
+      }
+    },
+    {
+      "name": "prepare_kvjob_upload",
+      "description": "Get a signed upload URL for a .kvjob up to 64 MiB. Upload the file, then pass storage_path to import_kvjob or export_kvjob_return.",
+      "required": [
+        "project_id"
+      ],
+      "properties": [
+        "project_id"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": false
+      }
+    },
+    {
+      "name": "import_kvjob",
+      "description": "Import a Walkthru or Plot .kvjob into a Survey Project using an existing template and module. Preview mapping first. Library links match automatically and exact-name matches need confirmation.",
+      "required": [
+        "project_id",
+        "template_id",
+        "module_id"
+      ],
+      "properties": [
+        "project_id",
+        "template_id",
+        "module_id",
+        "file_base64",
+        "storage_path",
+        "preview",
+        "confirm_name_matches"
+      ],
+      "annotations": {
+        "readOnlyHint": false,
+        "idempotentHint": false,
+        "destructiveHint": false
+      }
+    },
+    {
+      "name": "export_kvjob_return",
+      "description": "Create a .kvjob return from the original job and the current Survey Project. Save file_base64 or fetch download_url, then reopen the file in Plot.",
+      "required": [
+        "project_id"
+      ],
+      "properties": [
+        "project_id",
+        "file_base64",
+        "storage_path"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "destructiveHint": false
+      }
+    }
+  ],
+  "voiceUnprefixed": [
+    "get_survey_context",
+    "find_items",
+    "get_item",
+    "set_answers",
+    "add_note",
+    "set_entity",
+    "attach_media",
+    "take_photo",
+    "find_on_plan",
+    "find_described",
+    "read_scanned_pages",
+    "show_on_plan",
+    "rename_item",
+    "move_item",
+    "create_item",
+    "add_all_from_plan",
+    "undo_last_turn",
+    "survey_status",
+    "walk_summary",
+    "show_item",
+    "remember",
+    "ask_which_page",
+    "forget",
+    "tidy_notes"
+  ]
+}

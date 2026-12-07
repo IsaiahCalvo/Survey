@@ -1,0 +1,77 @@
+{
+  "pass": 4,
+  "date": "2026-12-07",
+  "docker": "unavailable",
+  "auth": "mocked / locally minted only. No live accounts.",
+  "closedRecheck": {
+    "walkthuAuditClosed": 0,
+    "plotAuditClosed": 0,
+    "surveyAuditClosed": 0,
+    "ignored": ["Plot #32 chore", "Survey Tester issues"]
+  },
+  "sessions": {
+    "walkthru": {
+      "surface": "handleServerRequest + local JWT signed.user.jwt + sat_ a*64",
+      "user": "pass4-local@example.test",
+      "timingsMs": {
+        "initialize": 24,
+        "toolsList": 3,
+        "whoamiJwt": 4,
+        "whoamiSat": 5,
+        "createWalkthrough": 6,
+        "addFloor": 14,
+        "createNodeNodeTypeId": { "ok": false, "ms": 4, "error": "Category not found." },
+        "createNode": 5,
+        "addPhoto": { "ok": false, "ms": 2, "error": "Unknown or missing tool name." },
+        "upsertNote": 3,
+        "exportKvjob": 3,
+        "downloadKvjob": 28
+      },
+      "export": { "fileName": "Pass4 School.kvjob", "sourceApp": "walkthru", "items": 1, "pages": 1 }
+    },
+    "plot": {
+      "surface": "bin/plot.mjs, PLOT_JOBS_ROOT=/tmp/plot-jobs-pass4",
+      "timingsMs": {
+        "help": 854,
+        "jobNew": 950,
+        "deviceAddCamera": { "ok": false, "ms": 853, "error": "There is no Block \"Camera\"." },
+        "deviceAddVerkada": 979,
+        "photoAdd": { "ok": false, "ms": 847, "error": "Plot has no command \"photo add\"." },
+        "exportKvjob": 1224,
+        "shareInvite": { "ok": false, "ms": 855, "error": "Plot has no command \"share invite\"." },
+        "importWalkthruKvjobDry": 1725
+      },
+      "handoffFromWalkthru": {
+        "from": "walkthru",
+        "pages": 1,
+        "devices": 0,
+        "notInJob": ["Camera / Camera 1"]
+      }
+    },
+    "survey": {
+      "surface": "fakeDb workspace tools + WebMCP toolbox, local minted JWT",
+      "user": "pass4-local@example.test",
+      "timingsMs": {
+        "whoami": 0,
+        "createProject": 2,
+        "uploadPdf": 24,
+        "importPlotKvjob": 338,
+        "addPhotoWebMcp": 1,
+        "exportSummary": 0,
+        "exportKvjobReturn": 359,
+        "httpAddPhoto": { "ok": false, "error": "HTTP MCP has no add_photo" }
+      },
+      "importPlot": { "added": 0, "notInModule": ["Cameras x1"], "documents": 7 },
+      "photo": "Added a photo to C-1-01.",
+      "return": { "sourceApp": "survey", "items": 8, "pages": 7 }
+    }
+  },
+  "webmcpCatalogs": {
+    "walkthru": 22,
+    "plotBrowser": 22,
+    "plotStdio": 25,
+    "surveyWebmcp": 27,
+    "surveyHttpWorkspace": 11,
+    "surveyVoice": 24
+  }
+}
