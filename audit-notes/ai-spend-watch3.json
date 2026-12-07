@@ -4,5 +4,5 @@
   "budget_usd": { "survey": 150, "walkthru": 50 },
   "jobs": [],
   "total_usd": 0,
-  "note": "No live OpenAI/Groq/Gemini/Deepgram/AssemblyAI keys. Probe 5 drove the Talk toolbox with fakes. Local stack down. Pockets unused."
+  "note": "No live OpenAI/Groq/Gemini/Deepgram/AssemblyAI keys. Probe 6 used local Ollama qwen2.5 1.5b/3b (not billed to pockets). Local stack down."
 }

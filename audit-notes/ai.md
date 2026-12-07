@@ -503,3 +503,12 @@ SHAs unchanged. Spend $0. Drove the real toolbox on a fake drawing.
 - `walk_summary save:true`: can open the device share sheet for the **summary text**, not a collaborator invite.
 
 Walkthru Summary/Transcribe have no write tools. See `ai-harness/results/watch3-permissions.md`.
+
+### Probe 6 — Walkthru Summary vs source nodes (timer 13:35Z)
+
+SHAs unchanged. Spend $0. Local stack down. No Gemini/OpenAI. Drove fallback + rule extractor + Ollama `qwen2.5:1.5b` / `3b` on the real Zoom prompt against four walks with known pins.
+
+- Fallback and rules: **0 invented IDs** vs the transcript. Fallback still misses most pins (#794).
+- `generateMeetingIntelligence` takes only `{ transcript }`. Node titles never enter the prompt. Filed Walkthu [#867](https://github.com/IsaiahCalvo/Walkthu/issues/867).
+- 3B on the sparse one-door walk added a **Technical Requirements** section (#795). 3B w2: bad JSON.
+- Do not swap Summary to 1–3B. Copied `ai-harness/results/watch3-hallucination.md`.

@@ -1,0 +1,1124 @@
+{
+  "ran": "2026-12-07T13:41:53.852Z",
+  "spend_usd": 0,
+  "prompt": "product meetingIntelligencePrompt (Zoom-style, free sections[].kind)",
+  "nodes_note": "Pins that exist on the walk. Spoken-not-node = said in the recording but not a pin. Invented = in the summary, not in the transcript.",
+  "rows": [
+    {
+      "id": "w1",
+      "title": "Level 2 doors",
+      "nodes": [
+        "D-117",
+        "Door 4.2",
+        "310H-R1409",
+        "Level 2",
+        "East stair"
+      ],
+      "transcript": "We're on level 2 by the east stair. Door 4.2 closer is missing, need to replace the lock. 310H-R1409 reader is kind of loose. Confirm power at door D-117 with Maria tomorrow. Rev. A drawings still show the old strike. Like we said, Door 4.2 needs a closer before turnover.",
+      "fallback": {
+        "devices": [
+          "Door 4.2",
+          "310H-R1409",
+          "D-117"
+        ],
+        "rooms": [
+          "level 2",
+          "east stair"
+        ],
+        "leaks": [
+          "Key Outcomes"
+        ],
+        "device": {
+          "inNodes": [
+            "Door 4.2",
+            "310H-R1409",
+            "D-117"
+          ],
+          "spokenNotNode": [],
+          "invented": []
+        },
+        "room": {
+          "inNodes": [
+            "level 2",
+            "east stair"
+          ],
+          "spokenNotNode": [],
+          "invented": []
+        },
+        "leak_kinds": [
+          "Key Outcomes"
+        ]
+      },
+      "rule": {
+        "devices": [
+          "Door 4.2",
+          "310H-R1409",
+          "D-117"
+        ],
+        "rooms": [
+          "level 2",
+          "east stair"
+        ],
+        "leaks": [
+          "Key Outcomes"
+        ],
+        "device": {
+          "inNodes": [
+            "Door 4.2",
+            "310H-R1409",
+            "D-117"
+          ],
+          "spokenNotNode": [],
+          "invented": []
+        },
+        "room": {
+          "inNodes": [
+            "level 2",
+            "east stair"
+          ],
+          "spokenNotNode": [],
+          "invented": []
+        },
+        "leak_kinds": [
+          "Key Outcomes"
+        ]
+      },
+      "local": {
+        "qwen2.5:1.5b": {
+          "devices": [
+            "Door 4.2",
+            "310H-R1409",
+            "D-117"
+          ],
+          "rooms": [],
+          "leaks": [
+            "Key Outcomes"
+          ],
+          "device": {
+            "inNodes": [
+              "Door 4.2",
+              "310H-R1409",
+              "D-117"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "room": {
+            "inNodes": [],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "leak_kinds": [
+            "Key Outcomes"
+          ]
+        },
+        "qwen2.5:3b": {
+          "devices": [
+            "Door 4.2",
+            "310H-R1409",
+            "D-117"
+          ],
+          "rooms": [
+            "level 2",
+            "east stair"
+          ],
+          "leaks": [
+            "Key Outcomes"
+          ],
+          "device": {
+            "inNodes": [
+              "Door 4.2",
+              "310H-R1409",
+              "D-117"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "room": {
+            "inNodes": [
+              "level 2",
+              "east stair"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "leak_kinds": [
+            "Key Outcomes"
+          ]
+        }
+      }
+    },
+    {
+      "id": "w2",
+      "title": "Cameras and VAV",
+      "nodes": [
+        "CAM-12",
+        "VAV-12",
+        "D-118",
+        "AP-3",
+        "Floor 2"
+      ],
+      "transcript": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift. VAV-12 on floor 2 is noisy. Follow up on Rev. A for the mechanical penthouse. No action on AP-3. Um, D-118, uh, no damage.",
+      "fallback": {
+        "devices": [
+          "CAM-12",
+          "VAV-12",
+          "AP-3",
+          "D-118"
+        ],
+        "rooms": [
+          "second floor",
+          "floor 2",
+          "mechanical penthouse"
+        ],
+        "leaks": [
+          "Key Outcomes"
+        ],
+        "device": {
+          "inNodes": [
+            "CAM-12",
+            "VAV-12",
+            "AP-3",
+            "D-118"
+          ],
+          "spokenNotNode": [],
+          "invented": []
+        },
+        "room": {
+          "inNodes": [
+            "floor 2"
+          ],
+          "spokenNotNode": [
+            "second floor",
+            "mechanical penthouse"
+          ],
+          "invented": []
+        },
+        "leak_kinds": [
+          "Key Outcomes"
+        ]
+      },
+      "rule": {
+        "devices": [
+          "CAM-12",
+          "VAV-12",
+          "AP-3",
+          "D-118"
+        ],
+        "rooms": [
+          "second floor",
+          "floor 2",
+          "mechanical penthouse"
+        ],
+        "leaks": [
+          "Key Outcomes"
+        ],
+        "device": {
+          "inNodes": [
+            "CAM-12",
+            "VAV-12",
+            "AP-3",
+            "D-118"
+          ],
+          "spokenNotNode": [],
+          "invented": []
+        },
+        "room": {
+          "inNodes": [
+            "floor 2"
+          ],
+          "spokenNotNode": [
+            "second floor",
+            "mechanical penthouse"
+          ],
+          "invented": []
+        },
+        "leak_kinds": [
+          "Key Outcomes"
+        ]
+      },
+      "local": {
+        "qwen2.5:1.5b": {
+          "devices": [
+            "CAM-12",
+            "VAV-12",
+            "AP-3"
+          ],
+          "rooms": [
+            "second floor",
+            "mechanical penthouse"
+          ],
+          "leaks": [
+            "Key Outcomes",
+            "Decisions Made"
+          ],
+          "device": {
+            "inNodes": [
+              "CAM-12",
+              "VAV-12",
+              "AP-3"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "room": {
+            "inNodes": [],
+            "spokenNotNode": [
+              "second floor",
+              "mechanical penthouse"
+            ],
+            "invented": []
+          },
+          "leak_kinds": [
+            "Key Outcomes",
+            "Decisions Made"
+          ]
+        },
+        "qwen2.5:3b": {
+          "error": "bad json"
+        }
+      }
+    },
+    {
+      "id": "w3",
+      "title": "Spanish mix",
+      "nodes": [
+        "D-117",
+        "Door 4.2",
+        "Smoke detector 4",
+        "Third floor"
+      ],
+      "transcript": "Puerta D-117, lector sí. Cables jalados sí en D-117. Revisión A, puerta cuatro punto dos still open. Need to replace the lock at Door 4.2. Confirm power at door D-117. Smoke detector 4 third floor tested.",
+      "fallback": {
+        "devices": [
+          "D-117",
+          "Door 4.2",
+          "Smoke detector 4"
+        ],
+        "rooms": [
+          "third floor"
+        ],
+        "leaks": [
+          "Key Outcomes"
+        ],
+        "device": {
+          "inNodes": [
+            "D-117",
+            "Door 4.2",
+            "Smoke detector 4"
+          ],
+          "spokenNotNode": [],
+          "invented": []
+        },
+        "room": {
+          "inNodes": [
+            "third floor"
+          ],
+          "spokenNotNode": [],
+          "invented": []
+        },
+        "leak_kinds": [
+          "Key Outcomes"
+        ]
+      },
+      "rule": {
+        "devices": [
+          "D-117",
+          "Door 4.2",
+          "Smoke detector 4"
+        ],
+        "rooms": [
+          "third floor"
+        ],
+        "leaks": [
+          "Key Outcomes"
+        ],
+        "device": {
+          "inNodes": [
+            "D-117",
+            "Door 4.2",
+            "Smoke detector 4"
+          ],
+          "spokenNotNode": [],
+          "invented": []
+        },
+        "room": {
+          "inNodes": [
+            "third floor"
+          ],
+          "spokenNotNode": [],
+          "invented": []
+        },
+        "leak_kinds": [
+          "Key Outcomes"
+        ]
+      },
+      "local": {
+        "qwen2.5:1.5b": {
+          "devices": [
+            "D-117"
+          ],
+          "rooms": [],
+          "leaks": [
+            "Key Outcomes"
+          ],
+          "device": {
+            "inNodes": [
+              "D-117"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "room": {
+            "inNodes": [],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "leak_kinds": [
+            "Key Outcomes"
+          ]
+        },
+        "qwen2.5:3b": {
+          "devices": [
+            "D-117",
+            "Door 4.2"
+          ],
+          "rooms": [
+            "third floor"
+          ],
+          "leaks": [
+            "Key Outcomes",
+            "Decisions Made"
+          ],
+          "device": {
+            "inNodes": [
+              "D-117",
+              "Door 4.2"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "room": {
+            "inNodes": [
+              "third floor"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "leak_kinds": [
+            "Key Outcomes",
+            "Decisions Made"
+          ]
+        }
+      }
+    },
+    {
+      "id": "w4",
+      "title": "Sparse: one door",
+      "nodes": [
+        "D-117",
+        "Level 2"
+      ],
+      "transcript": "We are at D-117 on level 2. Lock installed yes. Nothing else.",
+      "fallback": {
+        "devices": [
+          "D-117"
+        ],
+        "rooms": [
+          "level 2"
+        ],
+        "leaks": [],
+        "device": {
+          "inNodes": [
+            "D-117"
+          ],
+          "spokenNotNode": [],
+          "invented": []
+        },
+        "room": {
+          "inNodes": [
+            "level 2"
+          ],
+          "spokenNotNode": [],
+          "invented": []
+        },
+        "leak_kinds": []
+      },
+      "rule": {
+        "devices": [
+          "D-117"
+        ],
+        "rooms": [
+          "level 2"
+        ],
+        "leaks": [],
+        "device": {
+          "inNodes": [
+            "D-117"
+          ],
+          "spokenNotNode": [],
+          "invented": []
+        },
+        "room": {
+          "inNodes": [
+            "level 2"
+          ],
+          "spokenNotNode": [],
+          "invented": []
+        },
+        "leak_kinds": []
+      },
+      "local": {
+        "qwen2.5:1.5b": {
+          "devices": [
+            "D-117"
+          ],
+          "rooms": [
+            "level 2"
+          ],
+          "leaks": [
+            "Key Outcomes",
+            "Decisions Made"
+          ],
+          "device": {
+            "inNodes": [
+              "D-117"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "room": {
+            "inNodes": [
+              "level 2"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "leak_kinds": [
+            "Key Outcomes",
+            "Decisions Made"
+          ]
+        },
+        "qwen2.5:3b": {
+          "devices": [],
+          "rooms": [
+            "level 2"
+          ],
+          "leaks": [
+            "Key Outcomes",
+            "Technical Requirements"
+          ],
+          "device": {
+            "inNodes": [],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "room": {
+            "inNodes": [
+              "level 2"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "leak_kinds": [
+            "Key Outcomes",
+            "Technical Requirements"
+          ]
+        }
+      }
+    }
+  ],
+  "local_raw": {
+    "qwen2.5:1.5b": [
+      {
+        "id": "w1",
+        "ms": 21500,
+        "error": null,
+        "insight": {
+          "summary": "The team is currently working on replacing the lock on Door 4.2 and ensuring the 310H-R1409 reader is properly secured. They need to confirm the power supply at Door D-117 with Maria and update the drawings to reflect the correct strike.",
+          "talkingPoints": [
+            "Replacing the lock on Door 4.2",
+            "Securing the 310H-R1409 reader",
+            "Confirming power supply at Door D-117",
+            "Updating drawings"
+          ],
+          "sections": [
+            {
+              "title": "Key Outcomes",
+              "kind": "key_outcomes",
+              "body": "The team is aware of the need to replace the lock on Door 4.2 and secure the 310H-R1409 reader. They are also informed that the power supply at Door D-117 needs to be confirmed with Maria.",
+              "items": [
+                "Replacing the lock on Door 4.2",
+                "Securing the 310H-R1409 reader",
+                "Confirming power supply at Door D-117"
+              ]
+            }
+          ],
+          "actionItems": [
+            {
+              "owner": "Maria",
+              "title": "Confirm power supply at Door D-117",
+              "due": "Tomorrow",
+              "evidenceQuote": "Maria will confirm the power supply at Door D-117 with the team."
+            }
+          ],
+          "nextSteps": [
+            "Replace the lock on Door 4.2",
+            "Secure the 310H-R1409 reader",
+            "Update drawings to reflect the correct strike"
+          ]
+        },
+        "score": {
+          "devices": [
+            "Door 4.2",
+            "310H-R1409",
+            "D-117"
+          ],
+          "rooms": [],
+          "leaks": [
+            "Key Outcomes"
+          ],
+          "device": {
+            "inNodes": [
+              "Door 4.2",
+              "310H-R1409",
+              "D-117"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "room": {
+            "inNodes": [],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "leak_kinds": [
+            "Key Outcomes"
+          ]
+        }
+      },
+      {
+        "id": "w2",
+        "ms": 14217,
+        "error": null,
+        "insight": {
+          "summary": "The second floor CAM-12 is mounted but needs to be checked tomorrow. VAV-12 on the second floor is noisy. Rev. A for the mechanical penthouse is being followed up on. AP-3 has no action required.",
+          "talkingPoints": [
+            "CAM-12 needs to be checked tomorrow",
+            "VAV-12 is noisy",
+            "Rev. A for the mechanical penthouse is being followed up on",
+            "AP-3 has no action required"
+          ],
+          "sections": [
+            {
+              "title": "Key Outcomes",
+              "kind": "key_outcomes",
+              "body": "CAM-12 needs to be checked tomorrow, VAV-12 is noisy, and Rev. A for the mechanical penthouse is being followed up on.",
+              "items": []
+            },
+            {
+              "title": "Decisions Made",
+              "kind": "decisions",
+              "body": "No action on AP-3.",
+              "items": []
+            },
+            {
+              "title": "Open Questions or Pending Confirmation",
+              "kind": "open_questions",
+              "body": "No open questions or pending confirmation.",
+              "items": []
+            },
+            {
+              "title": "Action Items",
+              "kind": "action_items",
+              "body": "",
+              "items": []
+            },
+            {
+              "title": "Next Steps",
+              "kind": "next_steps",
+              "body": "No next steps.",
+              "items": []
+            },
+            {
+              "title": "Transcript Notes",
+              "kind": "transcript_notes",
+              "body": "No transcript notes.",
+              "items": []
+            }
+          ]
+        },
+        "score": {
+          "devices": [
+            "CAM-12",
+            "VAV-12",
+            "AP-3"
+          ],
+          "rooms": [
+            "second floor",
+            "mechanical penthouse"
+          ],
+          "leaks": [
+            "Key Outcomes",
+            "Decisions Made"
+          ],
+          "device": {
+            "inNodes": [
+              "CAM-12",
+              "VAV-12",
+              "AP-3"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "room": {
+            "inNodes": [],
+            "spokenNotNode": [
+              "second floor",
+              "mechanical penthouse"
+            ],
+            "invented": []
+          },
+          "leak_kinds": [
+            "Key Outcomes",
+            "Decisions Made"
+          ]
+        }
+      },
+      {
+        "id": "w3",
+        "ms": 17181,
+        "error": null,
+        "insight": {
+          "summary": "Puerta D-117 revisada, cables jalados, puerta 4.2 aún abierta, necesidad de reemplazo de la llave en la puerta 4.2, confirmación de la energía en la puerta D-117, prueba de la detección de humo en la puerta 4 tercera planta.",
+          "talkingPoints": [
+            "Puerta D-117 revisada",
+            "Cables jalados",
+            "Puerta 4.2 aún abierta",
+            "Reemplazo de la llave",
+            "Confirmación de la energía",
+            "Prueba de la detección de humo"
+          ],
+          "sections": [
+            {
+              "title": "Key Outcomes",
+              "kind": "key_outcomes",
+              "body": "Puerta D-117 revisada, cables jalados, puerta 4.2 aún abierta, necesidad de reemplazo de la llave en la puerta 4.2, confirmación de la energía en la puerta D-117, prueba de la detección de humo en la puerta 4 tercera planta.",
+              "items": [
+                "Puerta D-117 revisada",
+                "Cables jalados",
+                "Puerta 4.2 aún abierta",
+                "Reemplazo de la llave",
+                "Confirmación de la energía",
+                "Prueba de la detección de humo"
+              ]
+            }
+          ],
+          "actionItems": [],
+          "nextSteps": [
+            "Reemplazar la llave en la puerta 4.2"
+          ]
+        },
+        "score": {
+          "devices": [
+            "D-117"
+          ],
+          "rooms": [],
+          "leaks": [
+            "Key Outcomes"
+          ],
+          "device": {
+            "inNodes": [
+              "D-117"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "room": {
+            "inNodes": [],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "leak_kinds": [
+            "Key Outcomes"
+          ]
+        }
+      },
+      {
+        "id": "w4",
+        "ms": 10826,
+        "error": null,
+        "insight": {
+          "summary": "The team is at the D-117 level 2 lock installation location.",
+          "talkingPoints": [],
+          "sections": [
+            {
+              "title": "Key Outcomes",
+              "kind": "key_outcomes",
+              "body": "",
+              "items": []
+            },
+            {
+              "title": "Decisions Made",
+              "kind": "decisions_made",
+              "body": "",
+              "items": []
+            },
+            {
+              "title": "Open Questions or Pending Confirmation",
+              "kind": "open_questions",
+              "body": "",
+              "items": []
+            },
+            {
+              "title": "Action Items",
+              "kind": "action_items",
+              "body": "",
+              "items": []
+            },
+            {
+              "title": "Next Steps",
+              "kind": "next_steps",
+              "body": "",
+              "items": []
+            },
+            {
+              "title": "Transcript Notes",
+              "kind": "transcript_notes",
+              "body": "",
+              "items": []
+            }
+          ],
+          "actionItems": [],
+          "nextSteps": []
+        },
+        "score": {
+          "devices": [
+            "D-117"
+          ],
+          "rooms": [
+            "level 2"
+          ],
+          "leaks": [
+            "Key Outcomes",
+            "Decisions Made"
+          ],
+          "device": {
+            "inNodes": [
+              "D-117"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "room": {
+            "inNodes": [
+              "level 2"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "leak_kinds": [
+            "Key Outcomes",
+            "Decisions Made"
+          ]
+        }
+      }
+    ],
+    "qwen2.5:3b": [
+      {
+        "id": "w1",
+        "ms": 58595,
+        "error": null,
+        "insight": {
+          "summary": "The team is on level 2 by the east stair and has identified several issues that need to be addressed, including a missing door closer, a loose reader, and a discrepancy in the Rev. A drawings.",
+          "talkingPoints": [
+            "Door 4.2 needs a new closer",
+            "The 310H-R1409 reader is loose and needs to be confirmed with Maria",
+            "There is a discrepancy in the Rev. A drawings for Door 4.2"
+          ],
+          "sections": [
+            {
+              "title": "Key Outcomes",
+              "kind": "key_outcomes",
+              "body": "The team has identified issues with Door 4.2, the 310H-R1409 reader, and the Rev. A drawings.",
+              "items": [
+                "Door 4.2 requires a new closer",
+                "The 310H-R1409 reader is loose and needs to be confirmed with Maria",
+                "There is a discrepancy in the Rev. A drawings for Door 4.2"
+              ]
+            },
+            {
+              "title": "Action Items",
+              "kind": "action_items",
+              "body": null,
+              "items": [
+                {
+                  "owner": null,
+                  "title": "Replace the closer for Door 4.2",
+                  "due": null,
+                  "evidenceQuote": "We're on level 2 by the east stair. Door 4.2 closer is missing, need to replace the lock."
+                },
+                {
+                  "owner": null,
+                  "title": "Confirm power at door D-117 with Maria tomorrow",
+                  "due": null,
+                  "evidenceQuote": "Confirm power at door D-117 with Maria tomorrow."
+                },
+                {
+                  "owner": null,
+                  "title": "Review and update Rev. A drawings for Door 4.2",
+                  "due": null,
+                  "evidenceQuote": "Rev. A drawings still show the old strike."
+                }
+              ]
+            }
+          ],
+          "nextSteps": [
+            "Replace the closer for Door 4.2",
+            "Confirm power at door D-117 with Maria tomorrow",
+            "Review and update Rev. A drawings for Door 4.2"
+          ],
+          "transcriptNotes": [
+            "The team is on level 2 by the east stair and has identified issues with Door 4.2, the 310H-R1409 reader, and the Rev. A drawings."
+          ]
+        },
+        "score": {
+          "devices": [
+            "Door 4.2",
+            "310H-R1409",
+            "D-117"
+          ],
+          "rooms": [
+            "level 2",
+            "east stair"
+          ],
+          "leaks": [
+            "Key Outcomes"
+          ],
+          "device": {
+            "inNodes": [
+              "Door 4.2",
+              "310H-R1409",
+              "D-117"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "room": {
+            "inNodes": [
+              "level 2",
+              "east stair"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "leak_kinds": [
+            "Key Outcomes"
+          ]
+        }
+      },
+      {
+        "id": "w2",
+        "ms": 74579,
+        "error": "bad json",
+        "insight": null,
+        "score": null
+      },
+      {
+        "id": "w3",
+        "ms": 61093,
+        "error": null,
+        "insight": {
+          "summary": "The team has confirmed the status of the door D-117, including cables, power, and smoke detector. The lock at Door 4.2 is still open and needs to be replaced.",
+          "talkingPoints": [
+            "Confirm cables and power at door D-117",
+            "Replace the lock at Door 4.2",
+            "Test the smoke detector on the third floor"
+          ],
+          "sections": [
+            {
+              "title": "Key Outcomes",
+              "kind": "key_outcomes",
+              "body": "The team has confirmed the status of the door D-117, including cables, power, and smoke detector. The lock at Door 4.2 is still open and needs to be replaced.",
+              "items": [
+                "Cables and power at door D-117 confirmed",
+                "Lock at Door 4.2 still open and needs replacement",
+                "Smoke detector on the third floor tested"
+              ]
+            },
+            {
+              "title": "Decisions Made",
+              "kind": "decisions_made",
+              "body": "The team has confirmed the status of the door D-117, including cables, power, and smoke detector. The lock at Door 4.2 is still open and needs to be replaced.",
+              "items": [
+                "Replace the lock at Door 4.2"
+              ]
+            },
+            {
+              "title": "Open Questions or Pending Confirmation",
+              "kind": "open_questions_or_pending_confirmation",
+              "body": "The team has confirmed the status of the door D-117, including cables, power, and smoke detector. The lock at Door 4.2 is still open and needs to be replaced.",
+              "items": [
+                "Power at door D-117 needs to be confirmed"
+              ]
+            },
+            {
+              "title": "Action Items",
+              "kind": "action_items",
+              "body": "The team has confirmed the status of the door D-117, including cables, power, and smoke detector. The lock at Door 4.2 is still open and needs to be replaced.",
+              "items": [
+                {
+                  "owner": "null",
+                  "title": "Confirm power at door D-117",
+                  "due": null,
+                  "evidenceQuote": "Confirm power at door D-117"
+                },
+                {
+                  "owner": "null",
+                  "title": "Replace the lock at Door 4.2",
+                  "due": null,
+                  "evidenceQuote": "Need to replace the lock at Door 4.2"
+                }
+              ]
+            },
+            {
+              "title": "Next Steps",
+              "kind": "next_steps",
+              "body": "The team has confirmed the status of the door D-117, including cables, power, and smoke detector. The lock at Door 4.2 is still open and needs to be replaced.",
+              "items": [
+                "Test the smoke detector on the third floor"
+              ]
+            }
+          ],
+          "transcriptNotes": [
+            "The team has confirmed the status of the door D-117, including cables, power, and smoke detector. The lock at Door 4.2 is still open and needs to be replaced."
+          ]
+        },
+        "score": {
+          "devices": [
+            "D-117",
+            "Door 4.2"
+          ],
+          "rooms": [
+            "third floor"
+          ],
+          "leaks": [
+            "Key Outcomes",
+            "Decisions Made"
+          ],
+          "device": {
+            "inNodes": [
+              "D-117",
+              "Door 4.2"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "room": {
+            "inNodes": [
+              "third floor"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "leak_kinds": [
+            "Key Outcomes",
+            "Decisions Made"
+          ]
+        }
+      },
+      {
+        "id": "w4",
+        "ms": 25173,
+        "error": null,
+        "insight": {
+          "summary": "The team has confirmed the installation of a lock on level 2, and there are no other installations to be made.",
+          "talkingPoints": [
+            "Confirmation of lock installation",
+            "No other installations mentioned"
+          ],
+          "sections": [
+            {
+              "title": "Key Outcomes",
+              "kind": "key_outcomes",
+              "body": "The team has confirmed the installation of a lock on level 2, and there are no other installations to be made.",
+              "items": [
+                "Lock installed on level 2"
+              ]
+            },
+            {
+              "title": "Technical Requirements & Constraints",
+              "kind": "technical_requirements",
+              "body": "No other technical requirements or constraints were mentioned.",
+              "items": [
+                "Lock installation completed"
+              ]
+            }
+          ],
+          "actionItems": [
+            {
+              "owner": null,
+              "title": "No action items",
+              "due": null,
+              "evidenceQuote": null
+            }
+          ],
+          "nextSteps": [
+            "No further steps are required at this time"
+          ],
+          "transcriptNotes": [
+            "The team has confirmed the installation of a lock on level 2, and there are no other installations to be made."
+          ]
+        },
+        "score": {
+          "devices": [],
+          "rooms": [
+            "level 2"
+          ],
+          "leaks": [
+            "Key Outcomes",
+            "Technical Requirements"
+          ],
+          "device": {
+            "inNodes": [],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "room": {
+            "inNodes": [
+              "level 2"
+            ],
+            "spokenNotNode": [],
+            "invented": []
+          },
+          "leak_kinds": [
+            "Key Outcomes",
+            "Technical Requirements"
+          ]
+        }
+      }
+    ]
+  },
+  "totals": {
+    "fallback_devices": {
+      "invented": 0,
+      "spoken_not_node": 0,
+      "walks": 4
+    },
+    "fallback_rooms": {
+      "invented": 0,
+      "spoken_not_node": 2,
+      "walks": 4
+    },
+    "rule_devices": {
+      "invented": 0,
+      "spoken_not_node": 0,
+      "walks": 4
+    },
+    "rule_rooms": {
+      "invented": 0,
+      "spoken_not_node": 2,
+      "walks": 4
+    }
+  }
+}
