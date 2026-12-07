@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8">
+<title>Watch 3 bake-off</title>
+<style>
+  body { font: 15px/1.45 ui-sans-serif, system-ui; background: #111; color: #eee; padding: 24px; max-width: 980px; }
+  table { border-collapse: collapse; margin: 12px 0 20px; }
+  th, td { border: 1px solid #444; padding: 6px 10px; text-align: left; }
+  th { background: #222; }
+  .ok { color: #7dce7d; }
+  .bad { color: #ff6b8a; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { color: #ccc; }
+</style>
+<h1>Local 1.5B / 3B vs grammar on recorded fixtures</h1>
+<p>Watch 3 probe 2. Spend $0. Ollama qwen2.5. Draft contract prompt, not the 22k product dump. Cloud model not run.</p>
+<table>
+  <tr><th>path</th><th>Talk gold-ok</th><th>designed tool-correct</th><th>Walkthru IDs</th></tr>
+  <tr><td>Product grammar</td><td>24/48 handled</td><td>24/37</td><td>—</td></tr>
+  <tr><td>grammar-v2</td><td class="ok">42/48</td><td class="ok">40 handled</td><td class="ok">rules 9/9</td></tr>
+  <tr><td>qwen2.5:1.5b</td><td class="bad">6/48</td><td class="bad">0/37 (all tool=none)</td><td>5/9 + prompt-leak rooms</td></tr>
+  <tr><td>qwen2.5:3b</td><td>15/48</td><td class="bad">7/37</td><td>7/9; invented D-129 / schema text</td></tr>
+</table>
+<p class="ok">Takeaway: ship grammar-v2 and the Walkthru rule extractor. A 1–3B does not beat them on these fixtures.</p>

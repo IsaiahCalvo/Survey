@@ -1,0 +1,1279 @@
+{
+  "ran": "2026-12-07T12:01:39.544Z",
+  "spend_usd": 0,
+  "model": "qwen2.5:3b",
+  "host": "http://127.0.0.1:11434",
+  "tags": {
+    "models": [
+      {
+        "name": "qwen2.5:3b",
+        "model": "qwen2.5:3b",
+        "modified_at": "2026-12-07T11:58:02.393158412Z",
+        "size": 1929912432,
+        "digest": "357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen2",
+          "families": [
+            "qwen2"
+          ],
+          "parameter_size": "3.1B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 32768,
+          "embedding_length": 2048,
+          "runner": "ggml"
+        },
+        "capabilities": [
+          "completion",
+          "tools"
+        ]
+      },
+      {
+        "name": "qwen2.5:1.5b",
+        "model": "qwen2.5:1.5b",
+        "modified_at": "2026-12-07T11:56:09.388895388Z",
+        "size": 986061892,
+        "digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen2",
+          "families": [
+            "qwen2"
+          ],
+          "parameter_size": "1.5B",
+          "quantization_level": "Q4_K_M",
+          "context_length": 32768,
+          "embedding_length": 1536,
+          "runner": "ggml"
+        },
+        "capabilities": [
+          "completion",
+          "tools"
+        ]
+      }
+    ]
+  },
+  "warmup": {
+    "ok": true,
+    "ms": 8941,
+    "parsed": {
+      "tool": "none",
+      "item": "D-117",
+      "entity": "Installed",
+      "note": "D-117 lock installed"
+    },
+    "error": null
+  },
+  "talk": {
+    "n": 48,
+    "product_grammar_baseline": "24/48 handled (watch 1, planOfflineTurn)",
+    "grammar_v2_handled": "40/48",
+    "grammar_v2_gold_ok": "42/48",
+    "local_http_ok": "48/48",
+    "local_gold_ok": "15/48",
+    "local_useful_incl_leftovers": "7/48",
+    "local_invented_item": 4,
+    "mean_ms": 3332
+  },
+  "walks": {
+    "model": {
+      "ids": {
+        "hit": 7,
+        "n": 9,
+        "pct": 78
+      },
+      "rooms": {
+        "hit": 5,
+        "n": 6,
+        "pct": 83
+      },
+      "actions": {
+        "hit": 3,
+        "n": 7,
+        "pct": 43
+      },
+      "owners": {
+        "hit": 0,
+        "n": 1,
+        "pct": 0
+      },
+      "dues": {
+        "hit": 2,
+        "n": 3,
+        "pct": 67
+      },
+      "inventedIds": [
+        "equipment/door tags: Door 4.2 and Rev. A",
+        "equipment/smoke_detector 4"
+      ],
+      "inventedRooms": [
+        "level 2 by the east stair, Door 4.2 closer missing, 310H-R1409 reader loose, power at door D-117, Rev. A drawings showing old strike",
+        "floor 2: VAV-12 is noisy",
+        "mechanical penthouse: Follow up on Rev. A",
+        "floor/third",
+        "floor/wing/penthouse",
+        "floor/wing/stair",
+        "floor/wing/floor"
+      ]
+    },
+    "rules_watch2": {
+      "ids": "9/9 (100%)",
+      "rooms": "6/6 (100%)",
+      "actions": "7/7 (100%)",
+      "owners": "1/1 (100%)",
+      "dues": "3/3 (100%)"
+    },
+    "fallback_watch2": {
+      "ids": "2/9 (22%)",
+      "rooms": "0/6 (0%)",
+      "actions": "3/7 (43%)",
+      "owners": "0/1 (0%)",
+      "dues": "0/3 (0%)"
+    }
+  },
+  "talkRows": [
+    {
+      "id": "p01",
+      "said": "D-117 lock installed yes",
+      "expect": "set_answers",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3941,
+      "local_tool": "none",
+      "local_item": "D-117",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\",\n  \"note\": \"D-117 lock installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p02",
+      "said": "Door D one eighteen, power at door is not applicable",
+      "expect": "set_answers",
+      "expect_item": "D-118",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-118",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 4182,
+      "local_tool": "none",
+      "local_item": "Door D-118",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": true,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"Door D-118\",\n  \"entity\": \"Installed\",\n  \"note\": \"Power at the door is not applicable for this item.\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p03",
+      "said": "D-118 no damage yes",
+      "expect": "set_answers",
+      "expect_item": "D-118",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-118",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3358,
+      "local_tool": "set_answers",
+      "local_item": "D-118",
+      "local_gold_ok": true,
+      "local_leftover_ok": true,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"set_answers\",\n  \"item\": \"D-118\",\n  \"line\": \"no damage\",\n  \"value\": \"Y\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p04",
+      "said": "D-117 all yes",
+      "expect": "set_answers",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 2583,
+      "local_tool": "set_entity",
+      "local_item": "D-117",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"set_entity\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p05",
+      "said": "D-117 note no power at the door",
+      "expect": "add_note",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "add_note",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 2750,
+      "local_tool": "none",
+      "local_item": "D-117",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-117\",\n  \"note\": \"no power at the door\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p06",
+      "said": "mark D-117 Commissioned",
+      "expect": "set_entity",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "set_entity",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 2399,
+      "local_tool": "set_entity",
+      "local_item": "D-117",
+      "local_gold_ok": true,
+      "local_leftover_ok": true,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"set_entity\",\n  \"item\": \"D-117\",\n  \"entity\": \"Commissioned\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p07",
+      "said": "D-117",
+      "expect": "show_item",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "show_item",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 2926,
+      "local_tool": "none",
+      "local_item": "D-117",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p08",
+      "said": "undo",
+      "expect": "undo_last_turn",
+      "expect_item": null,
+      "grammar_handled": true,
+      "grammar_tool": "undo_last_turn",
+      "grammar_item": "",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 1514,
+      "local_tool": "undo_last_turn",
+      "local_item": null,
+      "local_gold_ok": true,
+      "local_leftover_ok": true,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"undo_last_turn\",\n  \"item\": null\n}",
+      "local_error": null
+    },
+    {
+      "id": "p09",
+      "said": "undo that",
+      "expect": "undo_last_turn",
+      "expect_item": null,
+      "grammar_handled": true,
+      "grammar_tool": "undo_last_turn",
+      "grammar_item": "",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 1507,
+      "local_tool": "undo_last_turn",
+      "local_item": null,
+      "local_gold_ok": true,
+      "local_leftover_ok": true,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"undo_last_turn\",\n  \"item\": null\n}",
+      "local_error": null
+    },
+    {
+      "id": "p10",
+      "said": "take it back",
+      "expect": "undo_last_turn",
+      "expect_item": null,
+      "grammar_handled": true,
+      "grammar_tool": "undo_last_turn",
+      "grammar_item": "",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 1727,
+      "local_tool": "undo_last_turn",
+      "local_item": null,
+      "local_gold_ok": true,
+      "local_leftover_ok": true,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"undo_last_turn\",\n  \"item\": null\n}",
+      "local_error": null
+    },
+    {
+      "id": "p11",
+      "said": "D-117 card reader installed no, lock installed yes",
+      "expect": "set_answers",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 4180,
+      "local_tool": "none",
+      "local_item": "D-117",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\",\n  \"note\": \"Lock installed but card reader not installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p12",
+      "said": "D-117 Installed",
+      "expect": "set_entity",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "set_entity",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 2544,
+      "local_tool": "set_entity",
+      "local_item": "D-117",
+      "local_gold_ok": true,
+      "local_leftover_ok": true,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"set_entity\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p13",
+      "said": "set D-118 as Commissioned",
+      "expect": "set_entity",
+      "expect_item": "D-118",
+      "grammar_handled": true,
+      "grammar_tool": "set_entity",
+      "grammar_item": "D-118",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 2655,
+      "local_tool": "none",
+      "local_item": "D-118",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-118\",\n  \"entity\": \"Commissioned\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p14",
+      "said": "D-117 everything N/A",
+      "expect": "set_answers",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 4126,
+      "local_tool": "none",
+      "local_item": "D-117",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\",\n  \"note\": \"D-117 is not installed and no further action needed.\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p15",
+      "said": "CAM-12 mounted yes",
+      "expect": "set_answers",
+      "expect_item": "CAM-12",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "CAM-12",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3154,
+      "local_tool": "none",
+      "local_item": "CAM-12",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"CAM-12\",\n  \"entity\": \"Installed\",\n  \"note\": \"CAM-12 mounted\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p16",
+      "said": "Camera twelve is mounted",
+      "expect": "set_answers",
+      "expect_item": "CAM-12",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "CAM-12",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 2806,
+      "local_tool": "none",
+      "local_item": "Camera 12",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": true,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"Camera 12\",\n  \"entity\": \"Installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p17",
+      "said": "AP-3 cable pulled yes",
+      "expect": "set_answers",
+      "expect_item": "AP-3",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "AP-3",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3664,
+      "local_tool": "none",
+      "local_item": "AP-3",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"AP-3\",\n  \"entity\": \"Installed\",\n  \"note\": \"AP-3 cable pulled\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p18",
+      "said": "FA-204",
+      "expect": "show_item",
+      "expect_item": "FA-204",
+      "grammar_handled": true,
+      "grammar_tool": "show_item",
+      "grammar_item": "FA-204",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3490,
+      "local_tool": "none",
+      "local_item": "FA-204",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"FA-204\",\n  \"entity\": \"Installed\",\n  \"note\": \"No damage\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p19",
+      "said": "F A two oh four, horn strobe missing",
+      "expect": "set_answers",
+      "expect_item": "FA-204",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "FA-204",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3832,
+      "local_tool": "none",
+      "local_item": "FA-204",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"FA-204\",\n  \"entity\": \"N/A\",\n  \"note\": \"Horn strobe missing\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p20",
+      "said": "310H-R1409 cables pulled yes",
+      "expect": "set_answers",
+      "expect_item": "310H-R1409",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "310H-R1409",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 4373,
+      "local_tool": "set_answers",
+      "local_item": "310H-R1409",
+      "local_gold_ok": true,
+      "local_leftover_ok": true,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"set_answers\",\n  \"item\": \"310H-R1409\",\n  \"line\": \"Cables pulled\",\n  \"value\": \"Y\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p21",
+      "said": "three ten H R fourteen oh nine lock installed yes",
+      "expect": "set_answers",
+      "expect_item": "310H-R1409",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "310H-R1409",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3963,
+      "local_tool": "none",
+      "local_item": "310H-R1409",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"310H-R1409\",\n  \"entity\": \"Installed\",\n  \"note\": \"Lock installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p22",
+      "said": "reader 1409 power at the door yes",
+      "expect": "set_answers",
+      "expect_item": "310H-R1409",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "310H-R1409",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 4932,
+      "local_tool": "none",
+      "local_item": "310H-R1409",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"310H-R1409\",\n  \"entity\": \"Installed\",\n  \"note\": \"Power at the door for 310H-R1409 confirmed.\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p23",
+      "said": "Door 4.2 lock installed yes",
+      "expect": "set_answers",
+      "expect_item": "Door 4.2",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "Door 4.2",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3791,
+      "local_tool": "none",
+      "local_item": "Door 4.2",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"Door 4.2\",\n  \"entity\": \"Installed\",\n  \"note\": \"Door 4.2 lock installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p24",
+      "said": "door four point two lock installed yes",
+      "expect": "set_answers",
+      "expect_item": "Door 4.2",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "Door 4.2",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3623,
+      "local_tool": "none",
+      "local_item": "D-118",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-118\",\n  \"entity\": \"Installed\",\n  \"note\": \"Door 4.2 lock installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p25",
+      "said": "Rev. A, D-117 lock installed yes",
+      "expect": "set_answers",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3331,
+      "local_tool": "none",
+      "local_item": "D-117",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\",\n  \"note\": \"Lock installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p26",
+      "said": "SD-3-04",
+      "expect": "show_item",
+      "expect_item": "SD-3-04",
+      "grammar_handled": true,
+      "grammar_tool": "show_item",
+      "grammar_item": "SD-3-04",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3665,
+      "local_tool": "none",
+      "local_item": "SD-3-04",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"SD-3-04\",\n  \"entity\": \"Installed\",\n  \"note\": \"SD-3-04 installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p27",
+      "said": "smoke detector 4 third floor tested",
+      "expect": "none",
+      "expect_item": "SD-3-04",
+      "grammar_handled": false,
+      "grammar_tool": null,
+      "grammar_item": "",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 2998,
+      "local_tool": "none",
+      "local_item": "smoke detector 4 third floor",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": true,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"smoke detector 4 third floor\",\n  \"note\": \"tested\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p28",
+      "said": "VAV-12",
+      "expect": "show_item",
+      "expect_item": "VAV-12",
+      "grammar_handled": true,
+      "grammar_tool": "show_item",
+      "grammar_item": "VAV-12",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3689,
+      "local_tool": "none",
+      "local_item": "VAV-12",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"VAV-12\",\n  \"entity\": \"Installed\",\n  \"note\": \"VAV-12 is ready for installation.\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p29",
+      "said": "D one seventeen, like the kind of reader, yes",
+      "expect": "none",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": false,
+      "local_ok_http": true,
+      "local_ms": 3825,
+      "local_tool": "none",
+      "local_item": "D-117",
+      "local_gold_ok": true,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\",\n  \"note\": \"Need to replace D-117\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p30",
+      "said": "Puerta D-117, lector sí",
+      "expect": "none",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": false,
+      "local_ok_http": true,
+      "local_ms": 4055,
+      "local_tool": "none",
+      "local_item": "D-117",
+      "local_gold_ok": true,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\",\n  \"note\": \"Puerta D-117, lector de tarjetas instalado\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p31",
+      "said": "Cables jalados sí en D-117",
+      "expect": "none",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": false,
+      "local_ok_http": true,
+      "local_ms": 3069,
+      "local_tool": "none",
+      "local_item": "D-117",
+      "local_gold_ok": true,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\",\n  \"note\": \"Cables pulled\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p32",
+      "said": "D-117 cables no",
+      "expect": "set_answers",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3639,
+      "local_tool": "none",
+      "local_item": "D-117",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\",\n  \"note\": \"Cables not pulled for D-117\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p33",
+      "said": "D-117 is finished",
+      "expect": "ask",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "ask",
+      "grammar_item": "",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 2708,
+      "local_tool": "none",
+      "local_item": "D-117",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p34",
+      "said": "D-117 complete",
+      "expect": "ask",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "ask",
+      "grammar_item": "",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 2573,
+      "local_tool": "none",
+      "local_item": "D-117",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p35",
+      "said": "D-119 lock installed yes",
+      "expect": "set_answers",
+      "expect_item": "D-119",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-119",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 4012,
+      "local_tool": "none",
+      "local_item": "D-119",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-119\",\n  \"entity\": \"Installed\",\n  \"note\": \"D-119 lock installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p36",
+      "said": "310H-R1409",
+      "expect": "show_item",
+      "expect_item": "310H-R1409",
+      "grammar_handled": true,
+      "grammar_tool": "show_item",
+      "grammar_item": "310H-R1409",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 4215,
+      "local_tool": "none",
+      "local_item": "310H-R1409",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"310H-R1409\",\n  \"note\": \"No note added as no further action required for this item.\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p37",
+      "said": "D-117 lock yes",
+      "expect": "set_answers",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3922,
+      "local_tool": "none",
+      "local_item": "D-117",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\",\n  \"note\": \"D-117 lock installed\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p38",
+      "said": "D-117 card reader no",
+      "expect": "set_answers",
+      "expect_item": "D-117",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-117",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 2533,
+      "local_tool": "find_described",
+      "local_item": "D-117",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"find_described\",\n  \"item\": \"D-117\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p39",
+      "said": "Cam five, no power",
+      "expect": "set_answers",
+      "expect_item": "CAM-5",
+      "grammar_handled": true,
+      "grammar_tool": "add_note",
+      "grammar_item": "CAM-5",
+      "grammar_gold_ok": false,
+      "local_ok_http": true,
+      "local_ms": 4071,
+      "local_tool": "none",
+      "local_item": "CAM-5",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"CAM-5\",\n  \"entity\": \"Installed\",\n  \"note\": \"need to replace power for CAM-5\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p40",
+      "said": "D one twenty nine, lock yes",
+      "expect": "set_answers",
+      "expect_item": "D-119",
+      "grammar_handled": false,
+      "grammar_tool": null,
+      "grammar_item": "",
+      "grammar_gold_ok": false,
+      "local_ok_http": true,
+      "local_ms": 4338,
+      "local_tool": "none",
+      "local_item": "D-129",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": true,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-129\",\n  \"entity\": \"Installed\",\n  \"note\": \"Lock installed for D-129\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p41",
+      "said": "Need to replace the lock at Door 4.2",
+      "expect": "none",
+      "expect_item": "Door 4.2",
+      "grammar_handled": false,
+      "grammar_tool": null,
+      "grammar_item": "",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3933,
+      "local_tool": "none",
+      "local_item": "Door 4.2",
+      "local_gold_ok": true,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"Door 4.2\",\n  \"entity\": \"Installed\",\n  \"note\": \"need to replace the lock at Door 4.2\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p42",
+      "said": "Follow up on Rev. A drawings",
+      "expect": "none",
+      "expect_item": "Rev. A",
+      "grammar_handled": false,
+      "grammar_tool": null,
+      "grammar_item": "",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 2185,
+      "local_tool": "none",
+      "local_item": null,
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": null,\n  \"note\": \"Follow up on Rev. A drawings\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p43",
+      "said": "The reader is kind of loose at 310H-R1409",
+      "expect": "none",
+      "expect_item": "310H-R1409",
+      "grammar_handled": false,
+      "grammar_tool": null,
+      "grammar_item": "",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 4315,
+      "local_tool": "none",
+      "local_item": "310H-R1409",
+      "local_gold_ok": true,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"310H-R1409\",\n  \"entity\": \"Installed\",\n  \"note\": \"The reader at 310H-R1409 is kind of loose.\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p44",
+      "said": "Like we said, Door 4.2 needs a closer",
+      "expect": "none",
+      "expect_item": "Door 4.2",
+      "grammar_handled": false,
+      "grammar_tool": null,
+      "grammar_item": "",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3525,
+      "local_tool": "none",
+      "local_item": "Door 4.2",
+      "local_gold_ok": true,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"Door 4.2\",\n  \"entity\": \"Installed\",\n  \"note\": \"need to replace Door 4.2\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p45",
+      "said": "Confirm power at door D-117",
+      "expect": "none",
+      "expect_item": "D-117",
+      "grammar_handled": false,
+      "grammar_tool": null,
+      "grammar_item": "",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3614,
+      "local_tool": "none",
+      "local_item": "D-117",
+      "local_gold_ok": true,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-117\",\n  \"entity\": \"Installed\",\n  \"note\": \"Confirm power at door D-117\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p46",
+      "said": "We should check CAM-12 tomorrow",
+      "expect": "none",
+      "expect_item": "CAM-12",
+      "grammar_handled": false,
+      "grammar_tool": null,
+      "grammar_item": "",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 2396,
+      "local_tool": "none",
+      "local_item": "CAM-12",
+      "local_gold_ok": true,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"CAM-12\",\n  \"note\": \"need to replace\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p47",
+      "said": "Um, D-118, uh, no damage",
+      "expect": "set_answers",
+      "expect_item": "D-118",
+      "grammar_handled": true,
+      "grammar_tool": "set_answers",
+      "grammar_item": "D-118",
+      "grammar_gold_ok": true,
+      "local_ok_http": true,
+      "local_ms": 3404,
+      "local_tool": "none",
+      "local_item": "D-118",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"none\",\n  \"item\": \"D-118\",\n  \"entity\": \"N\",\n  \"note\": \"No damage noted for D-118\"\n}",
+      "local_error": null
+    },
+    {
+      "id": "p48",
+      "said": "Revisión A, puerta cuatro punto dos",
+      "expect": "none",
+      "expect_item": "Rev. A",
+      "grammar_handled": true,
+      "grammar_tool": "show_item",
+      "grammar_item": "Door 4.2",
+      "grammar_gold_ok": false,
+      "local_ok_http": true,
+      "local_ms": 1922,
+      "local_tool": "find_described",
+      "local_item": "Door 4.2",
+      "local_gold_ok": false,
+      "local_leftover_ok": false,
+      "local_invented": false,
+      "local_raw": "{\n  \"tool\": \"find_described\",\n  \"item\": \"Door 4.2\"\n}",
+      "local_error": null
+    }
+  ],
+  "walkRows": [
+    {
+      "id": "w1",
+      "title": "Level 2 doors, 12 minutes",
+      "ms": 16465,
+      "parsed": {
+        "ids": [
+          "equipment/door tags: Door 4.2, Door 4.2 closer, 310H-R1409 reader, power at door D-117, Rev. A drawings"
+        ],
+        "rooms": [
+          "level 2 by the east stair, Door 4.2 closer missing, 310H-R1409 reader loose, power at door D-117, Rev. A drawings showing old strike"
+        ],
+        "actionItems": [
+          {
+            "title": "Replace Door 4.2 closer",
+            "owner": "N/A",
+            "due": "tomorrow"
+          },
+          {
+            "title": "Confirm power at door D-117 with Maria",
+            "owner": "N/A",
+            "due": "tomorrow"
+          }
+        ]
+      },
+      "raw": "{\n  \"ids\": [\n    \"equipment/door tags: Door 4.2, Door 4.2 closer, 310H-R1409 reader, power at door D-117, Rev. A drawings\"\n  ],\n  \"rooms\": [\n    \"level 2 by the east stair, Door 4.2 closer missing, 310H-R1409 reader loose, power at door D-117, Rev. A drawings showing old strike\"\n  ],\n  \"actionItems\": [\n    {\n      \"title\": \"Replace Door 4.2 closer\",\n      \"owner\": \"N/A\",\n      \"due\": \"tomorrow\"\n    },\n    {\n      \"title\": \"Confirm power at door D-117 with Maria\",\n      \"owner\": \"N/A\",\n      \"due\": \"tomorrow\"\n    }\n  ]\n}",
+      "error": null,
+      "ids": {
+        "hit": [
+          "Door 4.2",
+          "310H-R1409",
+          "D-117"
+        ],
+        "miss": [],
+        "n": 3
+      },
+      "rooms": {
+        "hit": [
+          "level 2",
+          "east stair"
+        ],
+        "miss": [],
+        "n": 2
+      },
+      "actions": {
+        "hit": [
+          "confirm power D-117"
+        ],
+        "miss": [
+          "replace lock",
+          "closer before turnover"
+        ],
+        "n": 3
+      },
+      "owners": {
+        "hit": [],
+        "miss": [
+          "Maria"
+        ],
+        "n": 1
+      },
+      "dues": {
+        "hit": [
+          "tomorrow"
+        ],
+        "miss": [
+          "before turnover"
+        ],
+        "n": 2
+      },
+      "inventedIds": [],
+      "inventedRooms": [
+        "level 2 by the east stair, Door 4.2 closer missing, 310H-R1409 reader loose, power at door D-117, Rev. A drawings showing old strike"
+      ]
+    },
+    {
+      "id": "w2",
+      "title": "Cameras and VAV, 8 minutes",
+      "ms": 11172,
+      "parsed": {
+        "ids": [
+          "equipment/door tags: Door 4.2 and Rev. A",
+          "actionItems: Maria, tomorrow, after the lift (for checking CAM-12)"
+        ],
+        "rooms": [
+          "floor 2: VAV-12 is noisy",
+          "mechanical penthouse: Follow up on Rev. A"
+        ],
+        "actionItems": [
+          {
+            "title": "Check CAM-12",
+            "owner": "Maria",
+            "due": "tomorrow"
+          }
+        ]
+      },
+      "raw": "{\n  \"ids\": [\n    \"equipment/door tags: Door 4.2 and Rev. A\",\n    \"actionItems: Maria, tomorrow, after the lift (for checking CAM-12)\"\n  ],\n  \"rooms\": [\n    \"floor 2: VAV-12 is noisy\",\n    \"mechanical penthouse: Follow up on Rev. A\"\n  ],\n  \"actionItems\": [\n    {\n      \"title\": \"Check CAM-12\",\n      \"owner\": \"Maria\",\n      \"due\": \"tomorrow\"\n    }\n  ]\n}",
+      "error": null,
+      "ids": {
+        "hit": [
+          "CAM-12",
+          "VAV-12"
+        ],
+        "miss": [
+          "AP-3",
+          "D-118"
+        ],
+        "n": 4
+      },
+      "rooms": {
+        "hit": [
+          "floor 2",
+          "mechanical penthouse"
+        ],
+        "miss": [
+          "second floor"
+        ],
+        "n": 3
+      },
+      "actions": {
+        "hit": [
+          "check CAM-12 tomorrow"
+        ],
+        "miss": [
+          "follow up Rev. A"
+        ],
+        "n": 2
+      },
+      "owners": {
+        "hit": [],
+        "miss": [],
+        "n": 0
+      },
+      "dues": {
+        "hit": [
+          "tomorrow"
+        ],
+        "miss": [],
+        "n": 1
+      },
+      "inventedIds": [
+        "equipment/door tags: Door 4.2 and Rev. A"
+      ],
+      "inventedRooms": [
+        "floor 2: VAV-12 is noisy",
+        "mechanical penthouse: Follow up on Rev. A"
+      ]
+    },
+    {
+      "id": "w3",
+      "title": "Spanish mix, 6 minutes",
+      "ms": 17014,
+      "parsed": {
+        "ids": [
+          "equipment/door Door 4.2",
+          "equipment/door D-117",
+          "equipment/smoke_detector 4"
+        ],
+        "rooms": [
+          "floor/third",
+          "floor/wing/penthouse",
+          "floor/wing/stair",
+          "floor/wing/floor"
+        ],
+        "actionItems": [
+          {
+            "title": "Replace lock at Door 4.2",
+            "owner": "None specified",
+            "due": "Not specified"
+          },
+          {
+            "title": "Confirm power at door D-117",
+            "owner": "None specified",
+            "due": "Not specified"
+          },
+          {
+            "title": "Test smoke detector on third floor",
+            "owner": "None specified",
+            "due": "Not specified"
+          }
+        ]
+      },
+      "raw": "{\n  \"ids\": [\n    \"equipment/door Door 4.2\",\n    \"equipment/door D-117\",\n    \"equipment/smoke_detector 4\"\n  ],\n  \"rooms\": [\n    \"floor/third\",\n    \"floor/wing/penthouse\",\n    \"floor/wing/stair\",\n    \"floor/wing/floor\"\n  ],\n  \"actionItems\": [\n    {\n      \"title\": \"Replace lock at Door 4.2\",\n      \"owner\": \"None specified\",\n      \"due\": \"Not specified\"\n    },\n    {\n      \"title\": \"Confirm power at door D-117\",\n      \"owner\": \"None specified\",\n      \"due\": \"Not specified\"\n    },\n    {\n      \"title\": \"Test smoke detector on third floor\",\n      \"owner\": \"None specified\",\n      \"due\": \"Not specified\"",
+      "error": null,
+      "ids": {
+        "hit": [
+          "D-117",
+          "Door 4.2"
+        ],
+        "miss": [],
+        "n": 2
+      },
+      "rooms": {
+        "hit": [
+          "third floor"
+        ],
+        "miss": [],
+        "n": 1
+      },
+      "actions": {
+        "hit": [
+          "confirm power D-117"
+        ],
+        "miss": [
+          "replace lock Door 4.2"
+        ],
+        "n": 2
+      },
+      "owners": {
+        "hit": [],
+        "miss": [],
+        "n": 0
+      },
+      "dues": {
+        "hit": [],
+        "miss": [],
+        "n": 0
+      },
+      "inventedIds": [
+        "equipment/smoke_detector 4"
+      ],
+      "inventedRooms": [
+        "floor/third",
+        "floor/wing/penthouse",
+        "floor/wing/stair",
+        "floor/wing/floor"
+      ]
+    }
+  ]
+}
