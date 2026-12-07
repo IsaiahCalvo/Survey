@@ -619,3 +619,5 @@ Probes 3 (Talk 20-turn) and 4 (Walkthru Summary on real STT) stay parked: no Gro
 ### Timer 14:50Z — SHA-stable idle
 
 Fetched `origin/main` / `origin/master`. Still `ae1e379ef` / `e2712a0f`. Local stack down. No `OPENAI_*` / `GROQ_*` in env. Did not re-run probes 1–2 / 5–6. Next unused (`talk-session-e2e`, `walkthru-summary-real-stt`) still need a live key. Spend **$0.00**.
+
+15:15Z: same SHAs, still no Groq/OpenAI in env. Idle. Spend **$0.00**.
