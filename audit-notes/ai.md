@@ -202,11 +202,28 @@ Real EdAcc tags stayed **4/6**. Synth job tags stayed 0/6. Nearby-door leak fell
 
 See `ai-harness/results/watch-2-names.md`.
 
+## Watch 3 (2026-12-07T06:08Z)
+
+Still no Talk/STT commit. Survey `main` `ae1e379ef`, Walkthru `master` `e2712a0f`. Whisper probes stopped (diminishing returns). New ground: **failure modes**, mocked, no key.
+
+| case | honest copy? | work kept? |
+| --- | --- | --- |
+| Survey no key | yes — “not set up on the server yet” | yes |
+| Survey 429 monthly cap / busy | yes | yes (busy queues the unsent turn) |
+| Survey 429 speech limit | **no** — same “check your connection” line | yes |
+| Survey dropped fetch | yes as network | yes (queued if nothing wrote) |
+| Survey malformed tool JSON | yes — told to the model, follow-up shown | yes (no write) |
+| Survey network after a write | yes; error card has Undo | **yes — note stays** |
+| Walkthru no key / 429 / timeout | yes | yes — recording on disk |
+| Walkthru malformed Summary JSON | **no** — still silent first-two-sentences (#794) | yes |
+
+Thirteen Survey server codes have no `ERROR_TEXT` line, so a quota or a down model looks like the network. New issue after evidence lands. Hanging fetch is still #2151.
+
+See `ai-harness/results/failure-modes.md`. Product tests `tests/surveyAgent.test.mjs` 38/38.
+
 ## What is next
 
+- Idle ticks (no whisper): prompt injection in a PDF/note; mocked temp&gt;0 ×10 tool-choice; Walkthru polish/chat/ask inventory + rule drafts.
 - Tester: live hinted Whisper / Groq on the same 24 real clips (`harness.mjs --stt`).
-- Re-hint with **each** tag, no range, and rescore local base.
 - Spanish path (`lang=es`) still not live-tested.
-- Hands-free barge-in vs own-voice loop on a real mic.
-- 4 MB clip cap vs a long held Talk.
-- Watch: recheck AI issues as commits land (3 h).
+- Watch until 08:35 UTC.
