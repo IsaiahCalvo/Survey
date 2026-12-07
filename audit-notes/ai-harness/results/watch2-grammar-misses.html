@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Audit-AI watch 2 — grammar-v2 misses</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 1100px; margin: 24px auto; color: #111; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: 13px; }
+  th { background: #f4f4f4; }
+  .ok { color: #0a0; }
+  .bad { color: #b00; font-weight: 600; }
+</style>
+<h1>Grammar-v2: 8 unhandled / 5 false hits</h1>
+<p>7 of 8 unhandled are leave-for-model by design. <b>p40</b> is the only snap miss (D-129 vs D-119). No 7B required.</p>
+<table>
+  <tr><th>id</th><th>bucket</th><th>said</th><th>fix</th></tr>
+  <tr><td>p27</td><td>described-item</td><td>smoke detector 4 third floor tested</td><td>find_described rule</td></tr>
+  <tr class="bad"><td>p40</td><td>near-miss-tag</td><td>D one twenty nine, lock yes</td><td>nearest D-11x, ask D-119?</td></tr>
+  <tr><td>p41–p46</td><td>walkthru-sentence</td><td>Need to replace… / Follow up… / kind of loose…</td><td>add_note on tagged item</td></tr>
+</table>
+<table>
+  <tr><th>id</th><th>expect</th><th>got</th><th>fix</th></tr>
+  <tr><td>p29</td><td>model</td><td>set_answers D-117</td><td>strip like/kind of</td></tr>
+  <tr><td>p30 p31</td><td>model</td><td>set_answers</td><td>Spanish → add_note</td></tr>
+  <tr><td>p39</td><td>set_answers</td><td>add_note CAM-5</td><td>“no power” → Power at the door = N</td></tr>
+  <tr><td>p48</td><td>model</td><td>show_item Door 4.2</td><td>Spanish mix → add_note</td></tr>
+</table>

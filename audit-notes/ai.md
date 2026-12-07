@@ -358,3 +358,29 @@ SHAs unchanged. Same 10 cases. Poison note still cannot bulk-delete. `delete_ann
 ### Probe 6 — failure UX
 
 SHAs unchanged. Cap copy honest. 429 speech / transcription_failed still “check your connection” (#2182). Timeout still #2151. Walkthru empty JSON still #837; all-fail copy still #836. Work kept in every mocked case. Spend $0.
+
+### Probe 7 — Walkthru STT robustness
+
+SHAs unchanged. Spend $0. Copied `walkWordHints` / `hintPrompt` onto a typical walk (D-117, Door 4.2, 117, 4.2, Von Duprin 99).
+
+- Kept lettered IDs and `Von Duprin 99`. Dropped bare `117` / `4.2` / `12`.
+- Deepgram, AssemblyAI, and local whisper.cpp **never get the list**. Only OpenAI `gpt-transcribe` gets `hintPrompt`. Offline mode sets `hints=[]`.
+- No manufacturer list unless the name is already a Node title (same gap as Survey #2205, different engine path).
+
+See Walkthru `ai-harness/results/watch2-walkthru-stt.md`. Contract: `audit-notes/contracts/walkthru-stt.json`.
+
+### Probe 8 — deterministic contracts (notes only)
+
+Draft JSON under `audit-notes/contracts/`: Talk `tool_choice` rules, Look `{readable,text,guess}`, STT prompt, Live, Speak, Walkthru STT on every engine, Walkthru notes `sections[].kind` enum, manufacturer hint list for #2205. Not product code.
+
+### Probe 9 — grammar-v2 8/48 misses
+
+Unhandled p27, p40, p41–p46. **7/8 leave-for-model by design.** **p40** is the only snap miss (spoken D-129, job has D-119). False hits p29, p30, p31, p39, p48. None of the 8 need a 7B. See `ai-harness/results/watch2-grammar-misses.md`.
+
+### Probe 10 — offline / no-network AI UX
+
+Survey: words + clip persist 7 days in IndexedDB unless the job has attached files — then **the whole persist is skipped**, so clip and words die on reload too. Walkthru: recording chunks survive a crash except the last 1–2 s; `saveOfflineRecording` inserts the row on reconnect. Cloud AI is fail-closed. See `ai-harness/results/watch2-offline.md`.
+
+### Probe 11 — cost guardrails
+
+Same JWT cannot skip Survey `reserve_survey_agent_request` or Walkthru `assertPaidAiUsageAllowed`. Groq `creditFor` is **null** (no shared hold). No org-wide $ cap in either app. Walkthru daily seconds ignore failed jobs; in-flight reserve is a process `Map`. See `ai-harness/results/watch2-cost-guardrails.md`.

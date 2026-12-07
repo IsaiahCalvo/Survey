@@ -1,0 +1,38 @@
+{
+  "$comment": "Audit draft for Walkthru cloud + local STT. Product: only OpenAI gpt-transcribe receives hintPrompt. Deepgram, AssemblyAI, and local whisper.cpp ignore hints. Offline mode forces hints=[].",
+  "call_sites": [
+    "apps/web/src/lib/openai-transcription-provider.ts",
+    "apps/web/src/lib/deepgram-transcription-provider.ts",
+    "apps/web/src/lib/assemblyai-transcription-provider.ts",
+    "apps/web/src/lib/local-transcription.ts",
+    "apps/web/src/lib/transcription-word-hints.ts",
+    "apps/web/src/lib/transcription-job-worker.ts"
+  ],
+  "product_today": {
+    "openai": {
+      "gets_hints": true,
+      "form": "prompt = 'A site walk. Names that may come up: ${words}.'",
+      "max_chars": 700,
+      "max_hints": 60
+    },
+    "deepgram": { "gets_hints": false, "keywords_param": "unused" },
+    "assemblyai": { "gets_hints": false, "word_boost": "unused" },
+    "whisper_cpp": { "gets_hints": false, "cli": "no --prompt", "worker": "hints=[] when mode=offline" },
+    "walkWordHints": "drops any token without a letter (117, 4.2, 12)"
+  },
+  "draft": {
+    "hint_list": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 60 },
+      "maxItems": 60
+    },
+    "order": ["node categories", "lettered node titles", "manufacturer-hints.json"],
+    "keep": ["D-117", "Door 4.2", "CAM-12", "IDF-2", "Von Duprin 99", "Room 12"],
+    "drop": ["117", "4.2", "12"],
+    "openai": { "prompt": "A site walk. Names that may come up: ${words}." },
+    "deepgram": { "keywords": "hints joined as keywords=word:intensifier" },
+    "assemblyai": { "word_boost": "hints" },
+    "whisper_cpp": { "args": ["--prompt", "hintPrompt(hints)"] },
+    "offline_mode": "still pass hints to local whisper; do not empty the list"
+  }
+}

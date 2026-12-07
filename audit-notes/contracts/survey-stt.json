@@ -1,0 +1,27 @@
+{
+  "$comment": "Audit draft for survey-agent action=transcribe and the client transcriptionHints().",
+  "call_site": "supabase/functions/survey-agent/index.ts action=transcribe",
+  "client_hints": "src/agent/voiceLoop.js transcriptionHints() — checklist lines + marker names only",
+  "product_today": {
+    "response_format": "json",
+    "temperature": 0,
+    "prompt": "checklist + marker names, no manufacturers (#2205)"
+  },
+  "draft": {
+    "response_format": "json",
+    "schema": {
+      "type": "object",
+      "required": ["text"],
+      "properties": {
+        "text": { "type": "string" },
+        "language": { "type": "string", "enum": ["en", "es"] }
+      }
+    },
+    "prompt_parts": [
+      "open item names (D-117, Door 4.2, CAM-12, …)",
+      "checklist line names (Lock installed, Power at the door, …)",
+      "manufacturer-hints.json manufacturers then units"
+    ],
+    "max_prompt_chars": 700
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "$comment": "Audit draft for survey-agent action=live (OpenAI Realtime).",
+  "call_site": "supabase/functions/_shared/surveyAgentLive.js",
+  "model_default": "gpt-realtime-2.1-mini",
+  "product_today": {
+    "tool_choice": "auto",
+    "temperature": null,
+    "claim_check": false,
+    "hold_usd": 1.5,
+    "max_minutes": 15
+  },
+  "draft": {
+    "tools": "same as survey-talk.json",
+    "tool_choice": "same per-turn rules as Talk",
+    "claim_check": true,
+    "note": "Live must not write without a tool, and must not skip the person's confirm on delete_annotation (#2149 #2184)."
+  }
+}

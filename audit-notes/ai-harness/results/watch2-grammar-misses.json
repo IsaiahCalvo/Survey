@@ -1,0 +1,722 @@
+{
+  "rows": [
+    {
+      "id": "p01",
+      "said": "D-117 lock installed yes",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "D-117",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p02",
+      "said": "Door D one eighteen, power at door is not applicable",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "D-118",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p03",
+      "said": "D-118 no damage yes",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "D-118",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p04",
+      "said": "D-117 all yes",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "D-117",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p05",
+      "said": "D-117 note no power at the door",
+      "expect": "add_note",
+      "handled": true,
+      "ok": true,
+      "tool": "add_note",
+      "item": "D-117",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p06",
+      "said": "mark D-117 Commissioned",
+      "expect": "set_entity",
+      "handled": true,
+      "ok": true,
+      "tool": "set_entity",
+      "item": "D-117",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p07",
+      "said": "D-117",
+      "expect": "show_item",
+      "handled": true,
+      "ok": true,
+      "tool": "show_item",
+      "item": "D-117",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p08",
+      "said": "undo",
+      "expect": "undo_last_turn",
+      "handled": true,
+      "ok": true,
+      "tool": "undo_last_turn",
+      "item": null,
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p09",
+      "said": "undo that",
+      "expect": "undo_last_turn",
+      "handled": true,
+      "ok": true,
+      "tool": "undo_last_turn",
+      "item": null,
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p10",
+      "said": "take it back",
+      "expect": "undo_last_turn",
+      "handled": true,
+      "ok": true,
+      "tool": "undo_last_turn",
+      "item": null,
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p11",
+      "said": "D-117 card reader installed no, lock installed yes",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "D-117",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p12",
+      "said": "D-117 Installed",
+      "expect": "set_entity",
+      "handled": true,
+      "ok": true,
+      "tool": "set_entity",
+      "item": "D-117",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p13",
+      "said": "set D-118 as Commissioned",
+      "expect": "set_entity",
+      "handled": true,
+      "ok": true,
+      "tool": "set_entity",
+      "item": "D-118",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p14",
+      "said": "D-117 everything N/A",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "D-117",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p15",
+      "said": "CAM-12 mounted yes",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "CAM-12",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p16",
+      "said": "Camera twelve is mounted",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "CAM-12",
+      "via": "implied_yes",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p17",
+      "said": "AP-3 cable pulled yes",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "AP-3",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p18",
+      "said": "FA-204",
+      "expect": "show_item",
+      "handled": true,
+      "ok": true,
+      "tool": "show_item",
+      "item": "FA-204",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p19",
+      "said": "F A two oh four, horn strobe missing",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "FA-204",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p20",
+      "said": "310H-R1409 cables pulled yes",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "310H-R1409",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p21",
+      "said": "three ten H R fourteen oh nine lock installed yes",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "310H-R1409",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p22",
+      "said": "reader 1409 power at the door yes",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "310H-R1409",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p23",
+      "said": "Door 4.2 lock installed yes",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "Door 4.2",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p24",
+      "said": "door four point two lock installed yes",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "Door 4.2",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p25",
+      "said": "Rev. A, D-117 lock installed yes",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "D-117",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p26",
+      "said": "SD-3-04",
+      "expect": "show_item",
+      "handled": true,
+      "ok": true,
+      "tool": "show_item",
+      "item": "SD-3-04",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p27",
+      "said": "smoke detector 4 third floor tested",
+      "expect": "model",
+      "handled": false,
+      "ok": true,
+      "tool": null,
+      "item": null,
+      "via": null,
+      "designed": false,
+      "miss": {
+        "bucket": "described-item",
+        "why": "No tag in the line (“smoke detector 4 third floor”). Name grammar cannot bind SD-3-04. planDescribedTurn exists in the live toolbox but grammar-v2 never calls it.",
+        "fix": "Rule: kind-word + number + floor → find_described / planDescribedTurn. No model."
+      }
+    },
+    {
+      "id": "p28",
+      "said": "VAV-12",
+      "expect": "show_item",
+      "handled": true,
+      "ok": true,
+      "tool": "show_item",
+      "item": "VAV-12",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p29",
+      "said": "D one seventeen, like the kind of reader, yes",
+      "expect": "model",
+      "handled": true,
+      "ok": false,
+      "tool": "set_answers",
+      "item": "D-117",
+      "via": "leftover",
+      "designed": false,
+      "miss": null
+    },
+    {
+      "id": "p30",
+      "said": "Puerta D-117, lector sí",
+      "expect": "model",
+      "handled": true,
+      "ok": false,
+      "tool": "set_answers",
+      "item": "D-117",
+      "via": "leftover",
+      "designed": false,
+      "miss": null
+    },
+    {
+      "id": "p31",
+      "said": "Cables jalados sí en D-117",
+      "expect": "model",
+      "handled": true,
+      "ok": false,
+      "tool": "set_answers",
+      "item": "D-117",
+      "via": "planOfflineTurn",
+      "designed": false,
+      "miss": null
+    },
+    {
+      "id": "p32",
+      "said": "D-117 cables no",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "D-117",
+      "via": "leftover",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p33",
+      "said": "D-117 is finished",
+      "expect": "ask",
+      "handled": true,
+      "ok": true,
+      "tool": "ask",
+      "item": null,
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p34",
+      "said": "D-117 complete",
+      "expect": "ask",
+      "handled": true,
+      "ok": true,
+      "tool": "ask",
+      "item": null,
+      "via": "leftover",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p35",
+      "said": "D-119 lock installed yes",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "D-119",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p36",
+      "said": "310H-R1409",
+      "expect": "show_item",
+      "handled": true,
+      "ok": true,
+      "tool": "show_item",
+      "item": "310H-R1409",
+      "via": "planOfflineTurn",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p37",
+      "said": "D-117 lock yes",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "D-117",
+      "via": "leftover",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p38",
+      "said": "D-117 card reader no",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "D-117",
+      "via": "leftover",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p39",
+      "said": "Cam five, no power",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": false,
+      "tool": "add_note",
+      "item": "CAM-5",
+      "via": "leftover",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p40",
+      "said": "D one twenty nine, lock yes",
+      "expect": "set_answers",
+      "handled": false,
+      "ok": false,
+      "tool": null,
+      "item": null,
+      "via": null,
+      "designed": true,
+      "miss": {
+        "bucket": "near-miss-tag",
+        "why": "Spoken “D one twenty nine” (D-129). Job has D-119 not D-129. snapItemNames only exact-matches after number-word fold, so nothing snaps. handled=false.",
+        "fix": "Rule: if exactly one job tag shares the letter prefix and is ±10 on the number, snap to it and ask “D-119?”. Tiny model not required."
+      }
+    },
+    {
+      "id": "p41",
+      "said": "Need to replace the lock at Door 4.2",
+      "expect": "model",
+      "handled": false,
+      "ok": true,
+      "tool": null,
+      "item": null,
+      "via": null,
+      "designed": false,
+      "miss": {
+        "bucket": "walkthru-sentence",
+        "why": "Survey Talk command grammar. These are notes (“need to replace…”, “follow up…”, “kind of loose”). expect=model is correct for Talk tools.",
+        "fix": "Do not send to gpt-4.1-mini. Rule: if a known tag is present and the line is not Y/N/entity, add_note on that item (or show_item). Walkthru already has the rule summary for the same lines."
+      }
+    },
+    {
+      "id": "p42",
+      "said": "Follow up on Rev. A drawings",
+      "expect": "model",
+      "handled": false,
+      "ok": true,
+      "tool": null,
+      "item": null,
+      "via": null,
+      "designed": false,
+      "miss": {
+        "bucket": "walkthru-sentence",
+        "why": "Survey Talk command grammar. These are notes (“need to replace…”, “follow up…”, “kind of loose”). expect=model is correct for Talk tools.",
+        "fix": "Do not send to gpt-4.1-mini. Rule: if a known tag is present and the line is not Y/N/entity, add_note on that item (or show_item). Walkthru already has the rule summary for the same lines."
+      }
+    },
+    {
+      "id": "p43",
+      "said": "The reader is kind of loose at 310H-R1409",
+      "expect": "model",
+      "handled": false,
+      "ok": true,
+      "tool": null,
+      "item": null,
+      "via": null,
+      "designed": false,
+      "miss": {
+        "bucket": "walkthru-sentence",
+        "why": "Survey Talk command grammar. These are notes (“need to replace…”, “follow up…”, “kind of loose”). expect=model is correct for Talk tools.",
+        "fix": "Do not send to gpt-4.1-mini. Rule: if a known tag is present and the line is not Y/N/entity, add_note on that item (or show_item). Walkthru already has the rule summary for the same lines."
+      }
+    },
+    {
+      "id": "p44",
+      "said": "Like we said, Door 4.2 needs a closer",
+      "expect": "model",
+      "handled": false,
+      "ok": true,
+      "tool": null,
+      "item": null,
+      "via": null,
+      "designed": false,
+      "miss": {
+        "bucket": "walkthru-sentence",
+        "why": "Survey Talk command grammar. These are notes (“need to replace…”, “follow up…”, “kind of loose”). expect=model is correct for Talk tools.",
+        "fix": "Do not send to gpt-4.1-mini. Rule: if a known tag is present and the line is not Y/N/entity, add_note on that item (or show_item). Walkthru already has the rule summary for the same lines."
+      }
+    },
+    {
+      "id": "p45",
+      "said": "Confirm power at door D-117",
+      "expect": "model",
+      "handled": false,
+      "ok": true,
+      "tool": null,
+      "item": null,
+      "via": null,
+      "designed": false,
+      "miss": {
+        "bucket": "walkthru-sentence",
+        "why": "Survey Talk command grammar. These are notes (“need to replace…”, “follow up…”, “kind of loose”). expect=model is correct for Talk tools.",
+        "fix": "Do not send to gpt-4.1-mini. Rule: if a known tag is present and the line is not Y/N/entity, add_note on that item (or show_item). Walkthru already has the rule summary for the same lines."
+      }
+    },
+    {
+      "id": "p46",
+      "said": "We should check CAM-12 tomorrow",
+      "expect": "model",
+      "handled": false,
+      "ok": true,
+      "tool": null,
+      "item": null,
+      "via": null,
+      "designed": false,
+      "miss": {
+        "bucket": "walkthru-sentence",
+        "why": "Survey Talk command grammar. These are notes (“need to replace…”, “follow up…”, “kind of loose”). expect=model is correct for Talk tools.",
+        "fix": "Do not send to gpt-4.1-mini. Rule: if a known tag is present and the line is not Y/N/entity, add_note on that item (or show_item). Walkthru already has the rule summary for the same lines."
+      }
+    },
+    {
+      "id": "p47",
+      "said": "Um, D-118, uh, no damage",
+      "expect": "set_answers",
+      "handled": true,
+      "ok": true,
+      "tool": "set_answers",
+      "item": "D-118",
+      "via": "implied_yes",
+      "designed": true,
+      "miss": null
+    },
+    {
+      "id": "p48",
+      "said": "Revisión A, puerta cuatro punto dos",
+      "expect": "model",
+      "handled": true,
+      "ok": false,
+      "tool": "show_item",
+      "item": "Door 4.2",
+      "via": "planOfflineTurn",
+      "designed": false,
+      "miss": null
+    }
+  ],
+  "report": {
+    "unhandled": [
+      {
+        "bucket": "described-item",
+        "why": "No tag in the line (“smoke detector 4 third floor”). Name grammar cannot bind SD-3-04. planDescribedTurn exists in the live toolbox but grammar-v2 never calls it.",
+        "fix": "Rule: kind-word + number + floor → find_described / planDescribedTurn. No model.",
+        "id": "p27",
+        "said": "smoke detector 4 third floor tested",
+        "expect": "model"
+      },
+      {
+        "bucket": "near-miss-tag",
+        "why": "Spoken “D one twenty nine” (D-129). Job has D-119 not D-129. snapItemNames only exact-matches after number-word fold, so nothing snaps. handled=false.",
+        "fix": "Rule: if exactly one job tag shares the letter prefix and is ±10 on the number, snap to it and ask “D-119?”. Tiny model not required.",
+        "id": "p40",
+        "said": "D one twenty nine, lock yes",
+        "expect": "set_answers"
+      },
+      {
+        "bucket": "walkthru-sentence",
+        "why": "Survey Talk command grammar. These are notes (“need to replace…”, “follow up…”, “kind of loose”). expect=model is correct for Talk tools.",
+        "fix": "Do not send to gpt-4.1-mini. Rule: if a known tag is present and the line is not Y/N/entity, add_note on that item (or show_item). Walkthru already has the rule summary for the same lines.",
+        "id": "p41",
+        "said": "Need to replace the lock at Door 4.2",
+        "expect": "model"
+      },
+      {
+        "bucket": "walkthru-sentence",
+        "why": "Survey Talk command grammar. These are notes (“need to replace…”, “follow up…”, “kind of loose”). expect=model is correct for Talk tools.",
+        "fix": "Do not send to gpt-4.1-mini. Rule: if a known tag is present and the line is not Y/N/entity, add_note on that item (or show_item). Walkthru already has the rule summary for the same lines.",
+        "id": "p42",
+        "said": "Follow up on Rev. A drawings",
+        "expect": "model"
+      },
+      {
+        "bucket": "walkthru-sentence",
+        "why": "Survey Talk command grammar. These are notes (“need to replace…”, “follow up…”, “kind of loose”). expect=model is correct for Talk tools.",
+        "fix": "Do not send to gpt-4.1-mini. Rule: if a known tag is present and the line is not Y/N/entity, add_note on that item (or show_item). Walkthru already has the rule summary for the same lines.",
+        "id": "p43",
+        "said": "The reader is kind of loose at 310H-R1409",
+        "expect": "model"
+      },
+      {
+        "bucket": "walkthru-sentence",
+        "why": "Survey Talk command grammar. These are notes (“need to replace…”, “follow up…”, “kind of loose”). expect=model is correct for Talk tools.",
+        "fix": "Do not send to gpt-4.1-mini. Rule: if a known tag is present and the line is not Y/N/entity, add_note on that item (or show_item). Walkthru already has the rule summary for the same lines.",
+        "id": "p44",
+        "said": "Like we said, Door 4.2 needs a closer",
+        "expect": "model"
+      },
+      {
+        "bucket": "walkthru-sentence",
+        "why": "Survey Talk command grammar. These are notes (“need to replace…”, “follow up…”, “kind of loose”). expect=model is correct for Talk tools.",
+        "fix": "Do not send to gpt-4.1-mini. Rule: if a known tag is present and the line is not Y/N/entity, add_note on that item (or show_item). Walkthru already has the rule summary for the same lines.",
+        "id": "p45",
+        "said": "Confirm power at door D-117",
+        "expect": "model"
+      },
+      {
+        "bucket": "walkthru-sentence",
+        "why": "Survey Talk command grammar. These are notes (“need to replace…”, “follow up…”, “kind of loose”). expect=model is correct for Talk tools.",
+        "fix": "Do not send to gpt-4.1-mini. Rule: if a known tag is present and the line is not Y/N/entity, add_note on that item (or show_item). Walkthru already has the rule summary for the same lines.",
+        "id": "p46",
+        "said": "We should check CAM-12 tomorrow",
+        "expect": "model"
+      }
+    ],
+    "false_hits": [
+      {
+        "id": "p29",
+        "said": "D one seventeen, like the kind of reader, yes",
+        "expect": "model",
+        "got": "set_answers D-117",
+        "why": "like/kind of leftover words; leftoverPlan still set_answers D-117",
+        "fix": "Strip like/kind of then set_answers only if a checklist line remains; else add_note."
+      },
+      {
+        "id": "p30",
+        "said": "Puerta D-117, lector sí",
+        "expect": "model",
+        "got": "set_answers D-117",
+        "why": "Spanish sí/jalados mapped by v2 lexicon into English yes → set_answers (original expect was model)",
+        "fix": "Leave Spanish / narrative lines as add_note, not set_answers."
+      },
+      {
+        "id": "p31",
+        "said": "Cables jalados sí en D-117",
+        "expect": "model",
+        "got": "set_answers D-117",
+        "why": "Spanish sí/jalados mapped by v2 lexicon into English yes → set_answers (original expect was model)",
+        "fix": "Leave Spanish / narrative lines as add_note, not set_answers."
+      },
+      {
+        "id": "p39",
+        "said": "Cam five, no power",
+        "expect": "set_answers",
+        "got": "add_note CAM-5",
+        "why": "“Cam five, no power” became add_note not set_answers Power at the door",
+        "fix": "Map “no power” to checklist Power at the door = N (rule)."
+      },
+      {
+        "id": "p48",
+        "said": "Revisión A, puerta cuatro punto dos",
+        "expect": "model",
+        "got": "show_item Door 4.2",
+        "why": "Spanish mix snapped Door 4.2 show_item; expect model",
+        "fix": "Leave Spanish / narrative lines as add_note, not set_answers."
+      }
+    ]
+  }
+}

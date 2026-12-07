@@ -1,0 +1,31 @@
+{
+  "$comment": "Audit draft for survey-agent action=look. Product today returns free text from a vision chat completion (T=0.1, no tools, no json_schema).",
+  "call_site": "supabase/functions/survey-agent/index.ts action=look",
+  "model_default": "Groq meta-llama/llama-4-scout-17b-16e-instruct",
+  "product_today": {
+    "response": "{ text: string }",
+    "temperature": 0.1,
+    "tools": false,
+    "json_schema": false
+  },
+  "draft": {
+    "temperature": 0,
+    "tool_choice": "none",
+    "response_format": {
+      "type": "json_schema",
+      "name": "survey_look",
+      "strict": true,
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["readable", "text", "guess"],
+        "properties": {
+          "readable": { "type": "boolean", "description": "true only if a label or number is actually visible" },
+          "text": { "type": ["string", "null"], "description": "Exact characters from the photo, or null" },
+          "guess": { "type": "boolean", "description": "always false; the model must not invent a tag" }
+        }
+      }
+    }
+  },
+  "fallback_no_model": "Tesseract already in the app for scanned pages. If OCR empty, say cannot tell. Do not call a 7B for this."
+}

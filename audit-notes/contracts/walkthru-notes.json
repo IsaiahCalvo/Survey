@@ -1,0 +1,60 @@
+{
+  "$comment": "Audit draft for Walkthru Summary. Product OpenAI json_schema already exists; sections[].kind is a free string so 3/5 runs pick different kind sets (#795).",
+  "call_site": "apps/web/src/lib/meeting-intelligence-server.ts",
+  "product_today": {
+    "openai": {
+      "path": "/v1/responses",
+      "format": { "type": "json_schema", "name": "walkthrough_meeting_intelligence" },
+      "sections_kind": "string"
+    },
+    "gemini": { "responseMimeType": "application/json", "kind": "free string" },
+    "ollama": { "format": "json", "timeout": null },
+    "fallback": "first two sentences, no model"
+  },
+  "draft": {
+    "temperature": 0,
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "talkingPoints", "sections", "actionItems", "nextSteps", "documentJson"],
+      "properties": {
+        "summary": { "type": "string" },
+        "talkingPoints": { "type": "array", "items": { "type": "string" } },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "kind", "body", "items"],
+            "properties": {
+              "title": { "type": "string" },
+              "kind": {
+                "type": "string",
+                "enum": ["key_outcomes", "discussion_notes", "issues", "rooms", "devices", "action_items", "next_steps"]
+              },
+              "body": { "type": "string" },
+              "items": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "actionItems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["owner", "title", "due", "evidenceQuote"],
+            "properties": {
+              "owner": { "type": ["string", "null"] },
+              "title": { "type": "string" },
+              "due": { "type": ["string", "null"] },
+              "evidenceQuote": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "nextSteps": { "type": "array", "items": { "type": "string" } },
+        "documentJson": { "type": "object" }
+      }
+    },
+    "no_model_ok": "pass-3 walk-summary.mjs already fills these keys from rules"
+  }
+}

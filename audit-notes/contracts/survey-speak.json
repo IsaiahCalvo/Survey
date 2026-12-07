@@ -1,0 +1,12 @@
+{
+  "$comment": "TTS is not a reasoning call. No JSON schema. Keep device Pocket / speechSynthesis as the default.",
+  "call_site": "supabase/functions/survey-agent/index.ts action=speak",
+  "product_today": {
+    "openai": "gpt-4o-mini-tts voice marin, response_format from speaker()",
+    "groq": "Orpheus"
+  },
+  "draft": {
+    "skip_cloud_when": "device voice available",
+    "input": { "type": "string", "maxChars": 4000 }
+  }
+}

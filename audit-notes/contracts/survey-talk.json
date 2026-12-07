@@ -1,0 +1,85 @@
+{
+  "$comment": "Audit draft. Mirrors buildSurveyAgentTools in surveyAgentSpec.js. Product today: tool_choice auto, temperature 0.2 (dropped to host default 1 if refused — #2187).",
+  "call_site": "supabase/functions/survey-agent/index.ts action=turn",
+  "model_default": "gpt-4.1-mini or Groq openai/gpt-oss-120b",
+  "product_today": {
+    "tool_choice": "auto",
+    "temperature": 0.2,
+    "json_schema": false,
+    "additionalProperties": false
+  },
+  "draft": {
+    "temperature": 0,
+    "never_drop_temperature": true,
+    "tool_choice_rules": [
+      { "when": "grammar handled (planOfflineTurn)", "tool_choice": "none", "skip_model": true },
+      { "when": "line matches circle|box|cloud and markup closed", "tool_choice": { "type": "function", "function": { "name": "open_markup_tools" } } },
+      { "when": "markup open and circle|box|cloud", "tool_choice": { "type": "function", "function": { "name": "mark_on_plan" } } },
+      { "when": "Y/N/N/A + item name", "tool_choice": { "type": "function", "function": { "name": "set_answers" } } },
+      { "when": "entity word + item", "tool_choice": { "type": "function", "function": { "name": "set_entity" } } },
+      { "when": "note leftover", "tool_choice": { "type": "function", "function": { "name": "add_note" } } },
+      { "when": "bare item name", "tool_choice": { "type": "function", "function": { "name": "show_item" } } },
+      { "when": "undo", "tool_choice": { "type": "function", "function": { "name": "undo_last_turn" } } },
+      { "when": "kind + number + floor, no tag", "tool_choice": { "type": "function", "function": { "name": "find_described" } } }
+    ]
+  },
+  "enums": {
+    "answer_value": "from open template (Y, N, N/A, …) — already an enum on set_answers unless typedLines",
+    "all_lines": ["Y", "N", "N/A", null],
+    "mark_on_plan.shape": ["circle", "box", "cloud"],
+    "mark_on_plan.color": ["red", "orange", "yellow", "green", "blue", "purple", "black", null],
+    "remember.kind": ["name", "wording", "state", "placement"],
+    "walk_summary.scope": ["walk", "page", "all"],
+    "find_described.wing": ["west", "east", "north", "south", null]
+  },
+  "tools": [
+    { "name": "get_survey_context", "required": [] },
+    { "name": "find_items", "required": ["query", "category_id"] },
+    { "name": "get_item", "required": ["item_id"] },
+    { "name": "set_answers", "required": [], "one_of": ["item_id", "item_name"] },
+    { "name": "add_note", "required": ["item_id", "text"] },
+    { "name": "set_entity", "required": ["item_id", "entity_id"] },
+    { "name": "attach_media", "required": ["item_id", "attachment_ids"] },
+    { "name": "take_photo", "required": ["item_id"] },
+    { "name": "find_on_plan", "required": ["text"] },
+    { "name": "find_described", "required": ["description", "kind", "number", "floor", "wing"] },
+    { "name": "read_scanned_pages", "required": ["pages"] },
+    { "name": "show_on_plan", "required": ["plan_match_id"] },
+    { "name": "rename_item", "required": ["item_id"] },
+    { "name": "move_item", "required": ["item_id", "page", "x", "y"] },
+    { "name": "create_item", "required": ["name", "category_id"] },
+    { "name": "add_all_from_plan", "required": ["category_id", "like", "page", "entity_id"] },
+    { "name": "undo_last_turn", "required": [] },
+    { "name": "survey_status", "required": ["page", "all_pages", "category_id", "floor"] },
+    { "name": "walk_summary", "required": ["scope", "page", "save"] },
+    { "name": "show_item", "required": ["item_id"] },
+    { "name": "remember", "required": ["kind", "heard", "means"] },
+    { "name": "ask_which_page", "required": ["plan_match_ids", "question"] },
+    { "name": "forget", "required": ["heard"] },
+    { "name": "tidy_notes", "required": ["from", "to"] },
+    { "name": "offer_checklist_line", "required": ["category_id", "text", "item_id", "answer"] },
+    { "name": "offer_category", "required": ["name"] },
+    { "name": "ask_about_photo", "required": ["item_id", "photo", "attachment_id", "question"] },
+    { "name": "open_markup_tools", "required": [] },
+    { "name": "mark_on_plan", "required": ["shape", "item_id", "plan_match_id", "on_screen", "color"], "exactly_one_of": ["item_id", "plan_match_id", "on_screen"] }
+  ],
+  "markup_tools_unprefixed": [
+    "list_annotations",
+    "add_text_note",
+    "edit_text_note",
+    "delete_annotation",
+    "add_line",
+    "add_polygon",
+    "add_callout",
+    "add_highlight",
+    "edit_callout",
+    "recolor_highlight",
+    "add_circle",
+    "add_box",
+    "add_cloud"
+  ],
+  "delete_annotation": {
+    "required": ["annotation_id", "confirm"],
+    "note": "confirm must be the person's yes this turn, never model-set true (#2184)."
+  }
+}
