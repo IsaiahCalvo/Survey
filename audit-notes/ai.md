@@ -532,3 +532,30 @@ SHAs unchanged. Spend $0. Drove `usageWarning` + settings copy.
 - Privacy shows remaining **requests / %**. Chat silent until ≤100 requests or ≤10%. App **does** stop (`monthly_cap_reached` / `credit_used_up`).
 - Walkthru settings never show remaining STT hours. Filed [Walkthu #869](https://github.com/IsaiahCalvo/Walkthu/issues/869). Server still stops on 2/8/3h (#843 has no $ cap).
 - See `ai-harness/results/watch3-metering.md`. Commented on #2195 and Walkthu #843.
+
+## Watch 3 wrap — per-probe table (14:29Z)
+
+SHAs never moved. Local stack down. **Total AI spend: $0.00.**
+
+| # | Probe | Result | Issue | Cost | Timing |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Replacement map | Live is the spend; typical OpenAI ~$7.90 → ~$0.40 leftover notes | comments [#2195](https://github.com/IsaiahCalvo/Survey/issues/2195) [#2157](https://github.com/IsaiahCalvo/Survey/issues/2157) [Walkthu #843](https://github.com/IsaiahCalvo/Walkthu/issues/843) | $0 | ~11:40Z |
+| 2 | Bake-off | 1.5B 0/37, 3B 7/37 invented D-129, grammar 42/48 | comments #2157 Walkthu #795 | $0 | ~11:55Z |
+| 3 | Caching | Talk prefix 97%; STT/Look/Speak no SHA | **[#2231](https://github.com/IsaiahCalvo/Survey/issues/2231)** | $0 | ~12:20Z |
+| 4 | Talk failures | hang-up mid-batch no Undo; first utterance dropped | **[#2235](https://github.com/IsaiahCalvo/Survey/issues/2235)** **[#2234](https://github.com/IsaiahCalvo/Survey/issues/2234)**; #1923 | $0 | ~12:45Z |
+| 5 | Permissions | rename/move no confirm; annotation delete extras always bound | **[#2238](https://github.com/IsaiahCalvo/Survey/issues/2238)**; #2184 | $0 | ~13:10Z |
+| 6 | Summary vs nodes | fallback invents 0 IDs; prompt never gets pins | [Walkthu **#867**](https://github.com/IsaiahCalvo/Walkthu/issues/867); #795 | $0 | ~13:35Z |
+| 7 | Prompt size | compactHistory at turn 16; 15 min notes 3440 tok | **[#2243](https://github.com/IsaiahCalvo/Survey/issues/2243)** | $0 | ~14:00Z |
+| 8 | Metering UI | Usage tab is storage not Talk $; Walkthru no remaining STT hours | **[#2250](https://github.com/IsaiahCalvo/Survey/issues/2250)** [Walkthu **#869**](https://github.com/IsaiahCalvo/Walkthu/issues/869) | $0 | ~14:25Z |
+
+**Filed this watch:** Survey #2231 #2234 #2235 #2238 #2243 #2250. Walkthu #867 #869. HTML: `ai-harness/results/watch3-wrap.html`.
+
+## Watch 4 (started 14:29Z, stop 17:29Z, OpenAI cap $15)
+
+Timers: `ai-audit-watch4` every 1500s, `ai-audit-watch4-stop` once 10800s. Spend log `ai-spend-watch4.json`.
+
+### Probe 1 — STT accuracy for real (14:32Z)
+
+10 made-up clips, 38.65 s, espeak + jobsite mix. Local whisper.cpp tiny/base/small with Survey and Walkthru hint strings. **Cloud gpt-4o-mini-transcribe / gpt-transcribe not run** — Composio OpenAI has no active connection. Spend **$0.00**.
+
+Best local: **small + Survey hint, mean WER 0.161, tags 11/16, 1933 ms**. Unhinted small WER 0.476 / tags 8/16. `310H-R1409` still → `310H-R1400`; Caribbean `CAM-2-14` → `CDM-2-40`; `mullion` → mulio. No new issue; comments on [#2205](https://github.com/IsaiahCalvo/Survey/issues/2205) and Walkthu #857. See `ai-harness/results/watch4-stt.md`.

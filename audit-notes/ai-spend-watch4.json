@@ -1,0 +1,15 @@
+{
+  "watch": 4,
+  "ceiling_usd": 15,
+  "total_usd": 0,
+  "jobs": [
+    {
+      "probe": 1,
+      "name": "stt-accuracy-real",
+      "when": "2026-12-07T14:32:00Z",
+      "engine": "whisper.cpp tiny/base/small local",
+      "openai_usd": 0,
+      "note": "Composio openai not connected. Cloud gpt-4o-mini-transcribe / gpt-transcribe deferred. 10 clips 38.65s."
+    }
+  ]
+}

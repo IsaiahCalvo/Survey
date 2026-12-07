@@ -1,0 +1,1459 @@
+{
+  "when": "2026-12-07T14:32:15.322Z",
+  "engine": "whisper.cpp local",
+  "openai": "not connected — Composio openai pending",
+  "total_audio_sec": 38.65,
+  "spend_usd": 0,
+  "summary": {
+    "tiny/none": {
+      "n": 10,
+      "mean_wer": 0.885,
+      "tag_acc": "3/16",
+      "tag_pct": 18.8,
+      "mean_ms": 407
+    },
+    "tiny/survey": {
+      "n": 10,
+      "mean_wer": 0.662,
+      "tag_acc": "9/16",
+      "tag_pct": 56.3,
+      "mean_ms": 436
+    },
+    "tiny/walkthu": {
+      "n": 10,
+      "mean_wer": 0.535,
+      "tag_acc": "10/16",
+      "tag_pct": 62.5,
+      "mean_ms": 427
+    },
+    "base/none": {
+      "n": 10,
+      "mean_wer": 0.703,
+      "tag_acc": "4/16",
+      "tag_pct": 25,
+      "mean_ms": 672
+    },
+    "base/survey": {
+      "n": 10,
+      "mean_wer": 0.457,
+      "tag_acc": "10/16",
+      "tag_pct": 62.5,
+      "mean_ms": 659
+    },
+    "base/walkthu": {
+      "n": 10,
+      "mean_wer": 0.507,
+      "tag_acc": "10/16",
+      "tag_pct": 62.5,
+      "mean_ms": 646
+    },
+    "small/none": {
+      "n": 10,
+      "mean_wer": 0.476,
+      "tag_acc": "8/16",
+      "tag_pct": 50,
+      "mean_ms": 1790
+    },
+    "small/survey": {
+      "n": 10,
+      "mean_wer": 0.161,
+      "tag_acc": "11/16",
+      "tag_pct": 68.8,
+      "mean_ms": 1933
+    },
+    "small/walkthu": {
+      "n": 10,
+      "mean_wer": 0.224,
+      "tag_acc": "11/16",
+      "tag_pct": 68.8,
+      "mean_ms": 1909
+    }
+  },
+  "rows": [
+    {
+      "id": "c01",
+      "model": "tiny",
+      "hint": "none",
+      "gold": "Pull Cat6A to the IDF on level 2.",
+      "hyp": "full cat sick say it's a good idea if I'm playable too.",
+      "wer": 1.5,
+      "tag_needed": 2,
+      "tag_found": 0,
+      "tag_missing": [
+        "Cat6A",
+        "IDF"
+      ],
+      "ms": 658,
+      "sec": 3.42,
+      "note": "jobsite 5 dB generator"
+    },
+    {
+      "id": "c02",
+      "model": "tiny",
+      "hint": "none",
+      "gold": "Camera CAM-2-14 is mounted on the mullion.",
+      "hyp": "Camera.com/14 is mounted on the Merleyen.",
+      "wer": 0.429,
+      "tag_needed": 2,
+      "tag_found": 0,
+      "tag_missing": [
+        "CAM-2-14",
+        "mullion"
+      ],
+      "ms": 338,
+      "sec": 3.85,
+      "note": "GB accent"
+    },
+    {
+      "id": "c03",
+      "model": "tiny",
+      "hint": "none",
+      "gold": "D-117 lock installed yes.",
+      "hyp": "The 117-lock install, yes.",
+      "wer": 0.75,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "D-117"
+      ],
+      "ms": 353,
+      "sec": 3.44,
+      "note": "jobsite 10 dB generator"
+    },
+    {
+      "id": "c04",
+      "model": "tiny",
+      "hint": "none",
+      "gold": "Confirm power at door D-117.",
+      "hyp": "confirmed by the Raktori 100 and Servantine.",
+      "wer": 1.4,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "D-117"
+      ],
+      "ms": 411,
+      "sec": 3.51,
+      "note": "Scottish accent"
+    },
+    {
+      "id": "c05",
+      "model": "tiny",
+      "hint": "none",
+      "gold": "CAM-2-14 on the west mullion is aimed.",
+      "hyp": "See him, do dash 40 under waste, Molly and him.",
+      "wer": 1.429,
+      "tag_needed": 2,
+      "tag_found": 0,
+      "tag_missing": [
+        "CAM-2-14",
+        "mullion"
+      ],
+      "ms": 486,
+      "sec": 3.67,
+      "note": "Caribbean accent"
+    },
+    {
+      "id": "c06",
+      "model": "tiny",
+      "hint": "none",
+      "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "hyp": "The cat sick say run in the IDF is labeled C.A.M.2-14.",
+      "wer": 0.444,
+      "tag_needed": 3,
+      "tag_found": 2,
+      "tag_missing": [
+        "Cat6A"
+      ],
+      "ms": 430,
+      "sec": 4.94,
+      "note": "trade terms + tag"
+    },
+    {
+      "id": "c07",
+      "model": "tiny",
+      "hint": "none",
+      "gold": "The mullion at Door 4.2 is cracked.",
+      "hyp": "The Malian at door 4.2 is cracked.",
+      "wer": 0.143,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "mullion"
+      ],
+      "ms": 298,
+      "sec": 2.98,
+      "note": "GB accent"
+    },
+    {
+      "id": "c08",
+      "model": "tiny",
+      "hint": "none",
+      "gold": "310H-R1409 reader is kind of loose.",
+      "hyp": "300th NHR-1,400th high-reader is kind of loose.",
+      "wer": 0.667,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "310H-R1409"
+      ],
+      "ms": 358,
+      "sec": 5.41,
+      "note": "jobsite 10 dB hammer"
+    },
+    {
+      "id": "c09",
+      "model": "tiny",
+      "hint": "none",
+      "gold": "Need to replace the lock at Door 4.2.",
+      "hyp": "and let your Eplac and the lock are to the point twice.",
+      "wer": 1.25,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "Door 4.2"
+      ],
+      "ms": 426,
+      "sec": 4.39,
+      "note": "German-phoneme English"
+    },
+    {
+      "id": "c10",
+      "model": "tiny",
+      "hint": "none",
+      "gold": "VAV-12 on floor 2 is noisy.",
+      "hyp": "The A.V. 12 month lore 2 is noisy.",
+      "wer": 0.833,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "VAV-12"
+      ],
+      "ms": 313,
+      "sec": 3.04,
+      "note": "US"
+    },
+    {
+      "id": "c01",
+      "model": "tiny",
+      "hint": "survey",
+      "gold": "Pull Cat6A to the IDF on level 2.",
+      "hyp": "The full cat6A took the IDF on level 2.",
+      "wer": 0.375,
+      "tag_needed": 2,
+      "tag_found": 2,
+      "tag_missing": [],
+      "ms": 346,
+      "sec": 3.42,
+      "note": "jobsite 5 dB generator"
+    },
+    {
+      "id": "c02",
+      "model": "tiny",
+      "hint": "survey",
+      "gold": "Camera CAM-2-14 is mounted on the mullion.",
+      "hyp": "CAM-2-14 is mounted on the mollian.",
+      "wer": 0.286,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "mullion"
+      ],
+      "ms": 366,
+      "sec": 3.85,
+      "note": "GB accent"
+    },
+    {
+      "id": "c03",
+      "model": "tiny",
+      "hint": "survey",
+      "gold": "D-117 lock installed yes.",
+      "hyp": "D-117, lock-ins tall, yes.",
+      "wer": 0.5,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 351,
+      "sec": 3.44,
+      "note": "jobsite 10 dB generator"
+    },
+    {
+      "id": "c04",
+      "model": "tiny",
+      "hint": "survey",
+      "gold": "Confirm power at door D-117.",
+      "hyp": "Confirm, player, authority, 100 and servant in.",
+      "wer": 1.2,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "D-117"
+      ],
+      "ms": 447,
+      "sec": 3.51,
+      "note": "Scottish accent"
+    },
+    {
+      "id": "c05",
+      "model": "tiny",
+      "hint": "survey",
+      "gold": "CAM-2-14 on the west mullion is aimed.",
+      "hyp": "C-M-2-14, Underway, muliolyn, D-117.",
+      "wer": 1,
+      "tag_needed": 2,
+      "tag_found": 0,
+      "tag_missing": [
+        "CAM-2-14",
+        "mullion"
+      ],
+      "ms": 391,
+      "sec": 3.67,
+      "note": "Caribbean accent"
+    },
+    {
+      "id": "c06",
+      "model": "tiny",
+      "hint": "survey",
+      "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "hyp": "Cat6A run in the IDF is enabled CAM-2-14.",
+      "wer": 0.222,
+      "tag_needed": 3,
+      "tag_found": 3,
+      "tag_missing": [],
+      "ms": 386,
+      "sec": 4.94,
+      "note": "trade terms + tag"
+    },
+    {
+      "id": "c07",
+      "model": "tiny",
+      "hint": "survey",
+      "gold": "The mullion at Door 4.2 is cracked.",
+      "hyp": "The Malianat Door 4.2 is cracked.",
+      "wer": 0.286,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "mullion"
+      ],
+      "ms": 331,
+      "sec": 2.98,
+      "note": "GB accent"
+    },
+    {
+      "id": "c08",
+      "model": "tiny",
+      "hint": "survey",
+      "gold": "310H-R1409 reader is kind of loose.",
+      "hyp": "300th NH-R1000-4009 Reader is kind of loose.",
+      "wer": 0.333,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "310H-R1409"
+      ],
+      "ms": 425,
+      "sec": 5.41,
+      "note": "jobsite 10 dB hammer"
+    },
+    {
+      "id": "c09",
+      "model": "tiny",
+      "hint": "survey",
+      "gold": "Need to replace the lock at Door 4.2.",
+      "hyp": "The name of the name is \"Tor Eplacula Lock-A\" \"Tor Eplacula Lock-A\" \"Tor Eplung T-My\"",
+      "wer": 1.75,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "Door 4.2"
+      ],
+      "ms": 975,
+      "sec": 4.39,
+      "note": "German-phoneme English"
+    },
+    {
+      "id": "c10",
+      "model": "tiny",
+      "hint": "survey",
+      "gold": "VAV-12 on floor 2 is noisy.",
+      "hyp": "VAV-12.4.2 is noisy.",
+      "wer": 0.667,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 338,
+      "sec": 3.04,
+      "note": "US"
+    },
+    {
+      "id": "c01",
+      "model": "tiny",
+      "hint": "walkthu",
+      "gold": "Pull Cat6A to the IDF on level 2.",
+      "hyp": "The full cat6A took the IDF on level 2.",
+      "wer": 0.375,
+      "tag_needed": 2,
+      "tag_found": 2,
+      "tag_missing": [],
+      "ms": 342,
+      "sec": 3.42,
+      "note": "jobsite 5 dB generator"
+    },
+    {
+      "id": "c02",
+      "model": "tiny",
+      "hint": "walkthu",
+      "gold": "Camera CAM-2-14 is mounted on the mullion.",
+      "hyp": "CAM-2-14 is mounted on the molyan.",
+      "wer": 0.286,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "mullion"
+      ],
+      "ms": 363,
+      "sec": 3.85,
+      "note": "GB accent"
+    },
+    {
+      "id": "c03",
+      "model": "tiny",
+      "hint": "walkthu",
+      "gold": "D-117 lock installed yes.",
+      "hyp": "ID-117-Larkin's tall, yes.",
+      "wer": 0.75,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 356,
+      "sec": 3.44,
+      "note": "jobsite 10 dB generator"
+    },
+    {
+      "id": "c04",
+      "model": "tiny",
+      "hint": "walkthu",
+      "gold": "Confirm power at door D-117.",
+      "hyp": "Confirm Player-A-4-1-H-R140.",
+      "wer": 0.8,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "D-117"
+      ],
+      "ms": 447,
+      "sec": 3.51,
+      "note": "Scottish accent"
+    },
+    {
+      "id": "c05",
+      "model": "tiny",
+      "hint": "walkthu",
+      "gold": "CAM-2-14 on the west mullion is aimed.",
+      "hyp": "C-M-2-14, Underway, mullion, D-117.",
+      "wer": 0.857,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "CAM-2-14"
+      ],
+      "ms": 372,
+      "sec": 3.67,
+      "note": "Caribbean accent"
+    },
+    {
+      "id": "c06",
+      "model": "tiny",
+      "hint": "walkthu",
+      "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "hyp": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "wer": 0,
+      "tag_needed": 3,
+      "tag_found": 3,
+      "tag_missing": [],
+      "ms": 377,
+      "sec": 4.94,
+      "note": "trade terms + tag"
+    },
+    {
+      "id": "c07",
+      "model": "tiny",
+      "hint": "walkthu",
+      "gold": "The mullion at Door 4.2 is cracked.",
+      "hyp": "The Malianat Door 4.2 is cracked.",
+      "wer": 0.286,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "mullion"
+      ],
+      "ms": 337,
+      "sec": 2.98,
+      "note": "GB accent"
+    },
+    {
+      "id": "c08",
+      "model": "tiny",
+      "hint": "walkthu",
+      "gold": "310H-R1409 reader is kind of loose.",
+      "hyp": "300th NHR1000-4009 Reader is kind of loose.",
+      "wer": 0.333,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "310H-R1409"
+      ],
+      "ms": 377,
+      "sec": 5.41,
+      "note": "jobsite 10 dB hammer"
+    },
+    {
+      "id": "c09",
+      "model": "tiny",
+      "hint": "walkthu",
+      "gold": "Need to replace the lock at Door 4.2.",
+      "hyp": "The next door is black and the lock are Door 3.2.",
+      "wer": 1,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "Door 4.2"
+      ],
+      "ms": 962,
+      "sec": 4.39,
+      "note": "German-phoneme English"
+    },
+    {
+      "id": "c10",
+      "model": "tiny",
+      "hint": "walkthu",
+      "gold": "VAV-12 on floor 2 is noisy.",
+      "hyp": "VAV-12.4.2 is noisy.",
+      "wer": 0.667,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 341,
+      "sec": 3.04,
+      "note": "US"
+    },
+    {
+      "id": "c01",
+      "model": "base",
+      "hint": "none",
+      "gold": "Pull Cat6A to the IDF on level 2.",
+      "hyp": "The bowl can't succeed, so it's a good idea if I'm level 2.",
+      "wer": 1.375,
+      "tag_needed": 2,
+      "tag_found": 0,
+      "tag_missing": [
+        "Cat6A",
+        "IDF"
+      ],
+      "ms": 894,
+      "sec": 3.42,
+      "note": "jobsite 5 dB generator"
+    },
+    {
+      "id": "c02",
+      "model": "base",
+      "hint": "none",
+      "gold": "Camera CAM-2-14 is mounted on the mullion.",
+      "hyp": "Camera CIM-2-40 is mounted on the Merlion.",
+      "wer": 0.286,
+      "tag_needed": 2,
+      "tag_found": 0,
+      "tag_missing": [
+        "CAM-2-14",
+        "mullion"
+      ],
+      "ms": 624,
+      "sec": 3.85,
+      "note": "GB accent"
+    },
+    {
+      "id": "c03",
+      "model": "base",
+      "hint": "none",
+      "gold": "D-117 lock installed yes.",
+      "hyp": "D-117 lock install, yes.",
+      "wer": 0.25,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 612,
+      "sec": 3.44,
+      "note": "jobsite 10 dB generator"
+    },
+    {
+      "id": "c04",
+      "model": "base",
+      "hint": "none",
+      "gold": "Confirm power at door D-117.",
+      "hyp": "confirm pyra.d117.",
+      "wer": 0.8,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 717,
+      "sec": 3.51,
+      "note": "Scottish accent"
+    },
+    {
+      "id": "c05",
+      "model": "base",
+      "hint": "none",
+      "gold": "CAM-2-14 on the west mullion is aimed.",
+      "hyp": "CDM 2-40 under West Mollia is aimed.",
+      "wer": 0.571,
+      "tag_needed": 2,
+      "tag_found": 0,
+      "tag_missing": [
+        "CAM-2-14",
+        "mullion"
+      ],
+      "ms": 650,
+      "sec": 3.67,
+      "note": "Caribbean accent"
+    },
+    {
+      "id": "c06",
+      "model": "base",
+      "hint": "none",
+      "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "hyp": "The cat-sick A-Run in the IDF is labeled C-A-M-2-14.",
+      "wer": 0.333,
+      "tag_needed": 3,
+      "tag_found": 2,
+      "tag_missing": [
+        "Cat6A"
+      ],
+      "ms": 672,
+      "sec": 4.94,
+      "note": "trade terms + tag"
+    },
+    {
+      "id": "c07",
+      "model": "base",
+      "hint": "none",
+      "gold": "The mullion at Door 4.2 is cracked.",
+      "hyp": "The mullier at 4.2 is cracked.",
+      "wer": 0.286,
+      "tag_needed": 2,
+      "tag_found": 0,
+      "tag_missing": [
+        "mullion",
+        "Door 4.2"
+      ],
+      "ms": 598,
+      "sec": 2.98,
+      "note": "GB accent"
+    },
+    {
+      "id": "c08",
+      "model": "base",
+      "hint": "none",
+      "gold": "310H-R1409 reader is kind of loose.",
+      "hyp": "300 and HR 1,400 high and reverb is kind of loose",
+      "wer": 1.5,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "310H-R1409"
+      ],
+      "ms": 600,
+      "sec": 5.41,
+      "note": "jobsite 10 dB hammer"
+    },
+    {
+      "id": "c09",
+      "model": "base",
+      "hint": "none",
+      "gold": "Need to replace the lock at Door 4.2.",
+      "hyp": "and let the player unlock Art Dorthy Punct 2.",
+      "wer": 1.125,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "Door 4.2"
+      ],
+      "ms": 752,
+      "sec": 4.39,
+      "note": "German-phoneme English"
+    },
+    {
+      "id": "c10",
+      "model": "base",
+      "hint": "none",
+      "gold": "VAV-12 on floor 2 is noisy.",
+      "hyp": "Behind me, dwell on floor 2 is noisy.",
+      "wer": 0.5,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "VAV-12"
+      ],
+      "ms": 599,
+      "sec": 3.04,
+      "note": "US"
+    },
+    {
+      "id": "c01",
+      "model": "base",
+      "hint": "survey",
+      "gold": "Pull Cat6A to the IDF on level 2.",
+      "hyp": "The full cat6A took the IDF on Level 2.",
+      "wer": 0.375,
+      "tag_needed": 2,
+      "tag_found": 2,
+      "tag_missing": [],
+      "ms": 728,
+      "sec": 3.42,
+      "note": "jobsite 5 dB generator"
+    },
+    {
+      "id": "c02",
+      "model": "base",
+      "hint": "survey",
+      "gold": "Camera CAM-2-14 is mounted on the mullion.",
+      "hyp": "Camera CAM-2-14 is mounted on the mulion.",
+      "wer": 0.143,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "mullion"
+      ],
+      "ms": 678,
+      "sec": 3.85,
+      "note": "GB accent"
+    },
+    {
+      "id": "c03",
+      "model": "base",
+      "hint": "survey",
+      "gold": "D-117 lock installed yes.",
+      "hyp": "D-117 lock install, yes.",
+      "wer": 0.25,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 632,
+      "sec": 3.44,
+      "note": "jobsite 10 dB generator"
+    },
+    {
+      "id": "c04",
+      "model": "base",
+      "hint": "survey",
+      "gold": "Confirm power at door D-117.",
+      "hyp": "Confirm PyRot.D-117.",
+      "wer": 0.8,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 585,
+      "sec": 3.51,
+      "note": "Scottish accent"
+    },
+    {
+      "id": "c05",
+      "model": "base",
+      "hint": "survey",
+      "gold": "CAM-2-14 on the west mullion is aimed.",
+      "hyp": "CDM-2-40, under-West, mullion is aimed.",
+      "wer": 0.571,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "CAM-2-14"
+      ],
+      "ms": 627,
+      "sec": 3.67,
+      "note": "Caribbean accent"
+    },
+    {
+      "id": "c06",
+      "model": "base",
+      "hint": "survey",
+      "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "hyp": "The cat6A run in the IDF is labeled CAM-2-14.",
+      "wer": 0,
+      "tag_needed": 3,
+      "tag_found": 3,
+      "tag_missing": [],
+      "ms": 659,
+      "sec": 4.94,
+      "note": "trade terms + tag"
+    },
+    {
+      "id": "c07",
+      "model": "base",
+      "hint": "survey",
+      "gold": "The mullion at Door 4.2 is cracked.",
+      "hyp": "The mulion at Door 4.2 is cracked.",
+      "wer": 0.143,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "mullion"
+      ],
+      "ms": 620,
+      "sec": 2.98,
+      "note": "GB accent"
+    },
+    {
+      "id": "c08",
+      "model": "base",
+      "hint": "survey",
+      "gold": "310H-R1409 reader is kind of loose.",
+      "hyp": "300HR1409, VAV-129, VAV-129.",
+      "wer": 1,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "310H-R1409"
+      ],
+      "ms": 646,
+      "sec": 5.41,
+      "note": "jobsite 10 dB hammer"
+    },
+    {
+      "id": "c09",
+      "model": "base",
+      "hint": "survey",
+      "gold": "Need to replace the lock at Door 4.2.",
+      "hyp": "The platform is a platform for the local community.",
+      "wer": 1.125,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "Door 4.2"
+      ],
+      "ms": 815,
+      "sec": 4.39,
+      "note": "German-phoneme English"
+    },
+    {
+      "id": "c10",
+      "model": "base",
+      "hint": "survey",
+      "gold": "VAV-12 on floor 2 is noisy.",
+      "hyp": "VHV-12 on floor 2 is noisy.",
+      "wer": 0.167,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "VAV-12"
+      ],
+      "ms": 596,
+      "sec": 3.04,
+      "note": "US"
+    },
+    {
+      "id": "c01",
+      "model": "base",
+      "hint": "walkthu",
+      "gold": "Pull Cat6A to the IDF on level 2.",
+      "hyp": "Full cat6A, IDF, CAM-2-14.",
+      "wer": 0.75,
+      "tag_needed": 2,
+      "tag_found": 2,
+      "tag_missing": [],
+      "ms": 624,
+      "sec": 3.42,
+      "note": "jobsite 5 dB generator"
+    },
+    {
+      "id": "c02",
+      "model": "base",
+      "hint": "walkthu",
+      "gold": "Camera CAM-2-14 is mounted on the mullion.",
+      "hyp": "Camera CAM-2-14 is mounted on the mulion.",
+      "wer": 0.143,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "mullion"
+      ],
+      "ms": 635,
+      "sec": 3.85,
+      "note": "GB accent"
+    },
+    {
+      "id": "c03",
+      "model": "base",
+      "hint": "walkthu",
+      "gold": "D-117 lock installed yes.",
+      "hyp": "D-117 lock install DS.",
+      "wer": 0.5,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 579,
+      "sec": 3.44,
+      "note": "jobsite 10 dB generator"
+    },
+    {
+      "id": "c04",
+      "model": "base",
+      "hint": "walkthu",
+      "gold": "Confirm power at door D-117.",
+      "hyp": "Confirm Palette.D-117.",
+      "wer": 0.8,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 590,
+      "sec": 3.51,
+      "note": "Scottish accent"
+    },
+    {
+      "id": "c05",
+      "model": "base",
+      "hint": "walkthu",
+      "gold": "CAM-2-14 on the west mullion is aimed.",
+      "hyp": "C-A-M-2-40 under waste mullion is aimed.",
+      "wer": 0.571,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "CAM-2-14"
+      ],
+      "ms": 703,
+      "sec": 3.67,
+      "note": "Caribbean accent"
+    },
+    {
+      "id": "c06",
+      "model": "base",
+      "hint": "walkthu",
+      "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "hyp": "The cat6A run in the IDF is labeled CAM-2-14.",
+      "wer": 0,
+      "tag_needed": 3,
+      "tag_found": 3,
+      "tag_missing": [],
+      "ms": 650,
+      "sec": 4.94,
+      "note": "trade terms + tag"
+    },
+    {
+      "id": "c07",
+      "model": "base",
+      "hint": "walkthu",
+      "gold": "The mullion at Door 4.2 is cracked.",
+      "hyp": "The mulion at Door 4.2 is cracked.",
+      "wer": 0.143,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "mullion"
+      ],
+      "ms": 616,
+      "sec": 2.98,
+      "note": "GB accent"
+    },
+    {
+      "id": "c08",
+      "model": "base",
+      "hint": "walkthu",
+      "gold": "310H-R1409 reader is kind of loose.",
+      "hyp": "300HR1409, VAV-129.",
+      "wer": 1,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "310H-R1409"
+      ],
+      "ms": 623,
+      "sec": 5.41,
+      "note": "jobsite 10 dB hammer"
+    },
+    {
+      "id": "c09",
+      "model": "base",
+      "hint": "walkthu",
+      "gold": "Need to replace the lock at Door 4.2.",
+      "hyp": "The next door is a placker lockout door 3.2.",
+      "wer": 1,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "Door 4.2"
+      ],
+      "ms": 812,
+      "sec": 4.39,
+      "note": "German-phoneme English"
+    },
+    {
+      "id": "c10",
+      "model": "base",
+      "hint": "walkthu",
+      "gold": "VAV-12 on floor 2 is noisy.",
+      "hyp": "VHV-12 on floor 2 is noisy.",
+      "wer": 0.167,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "VAV-12"
+      ],
+      "ms": 627,
+      "sec": 3.04,
+      "note": "US"
+    },
+    {
+      "id": "c01",
+      "model": "small",
+      "hint": "none",
+      "gold": "Pull Cat6A to the IDF on level 2.",
+      "hyp": "Polecat 68 of the IDF on level 2.",
+      "wer": 0.375,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "Cat6A"
+      ],
+      "ms": 2490,
+      "sec": 3.42,
+      "note": "jobsite 5 dB generator"
+    },
+    {
+      "id": "c02",
+      "model": "small",
+      "hint": "none",
+      "gold": "Camera CAM-2-14 is mounted on the mullion.",
+      "hyp": "Camera CAM 2-14 is mounted on the mullion.",
+      "wer": 0.286,
+      "tag_needed": 2,
+      "tag_found": 2,
+      "tag_missing": [],
+      "ms": 1813,
+      "sec": 3.85,
+      "note": "GB accent"
+    },
+    {
+      "id": "c03",
+      "model": "small",
+      "hint": "none",
+      "gold": "D-117 lock installed yes.",
+      "hyp": "D117 lock installed, yes.",
+      "wer": 0.25,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 1791,
+      "sec": 3.44,
+      "note": "jobsite 10 dB generator"
+    },
+    {
+      "id": "c04",
+      "model": "small",
+      "hint": "none",
+      "gold": "Confirm power at door D-117.",
+      "hyp": "Confirm Paratoid 117.",
+      "wer": 0.8,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 1609,
+      "sec": 3.51,
+      "note": "Scottish accent"
+    },
+    {
+      "id": "c05",
+      "model": "small",
+      "hint": "none",
+      "gold": "CAM-2-14 on the west mullion is aimed.",
+      "hyp": "C.D.M. 2-40 on the west molyan is aimed.",
+      "wer": 0.429,
+      "tag_needed": 2,
+      "tag_found": 0,
+      "tag_missing": [
+        "CAM-2-14",
+        "mullion"
+      ],
+      "ms": 1758,
+      "sec": 3.67,
+      "note": "Caribbean accent"
+    },
+    {
+      "id": "c06",
+      "model": "small",
+      "hint": "none",
+      "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "hyp": "The cat sick Sarah in the IDF is labeled CAM 2-14.",
+      "wer": 0.556,
+      "tag_needed": 3,
+      "tag_found": 2,
+      "tag_missing": [
+        "Cat6A"
+      ],
+      "ms": 1801,
+      "sec": 4.94,
+      "note": "trade terms + tag"
+    },
+    {
+      "id": "c07",
+      "model": "small",
+      "hint": "none",
+      "gold": "The mullion at Door 4.2 is cracked.",
+      "hyp": "The Malia at door 4.2 is cracked.",
+      "wer": 0.143,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "mullion"
+      ],
+      "ms": 1678,
+      "sec": 2.98,
+      "note": "GB accent"
+    },
+    {
+      "id": "c08",
+      "model": "small",
+      "hint": "none",
+      "gold": "310H-R1409 reader is kind of loose.",
+      "hyp": "310 HR 1400 i'm reader is kinda loose",
+      "wer": 1.167,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "310H-R1409"
+      ],
+      "ms": 1649,
+      "sec": 5.41,
+      "note": "jobsite 10 dB hammer"
+    },
+    {
+      "id": "c09",
+      "model": "small",
+      "hint": "none",
+      "gold": "Need to replace the lock at Door 4.2.",
+      "hyp": "it to replace the lock at 4.2.",
+      "wer": 0.25,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "Door 4.2"
+      ],
+      "ms": 1676,
+      "sec": 4.39,
+      "note": "German-phoneme English"
+    },
+    {
+      "id": "c10",
+      "model": "small",
+      "hint": "none",
+      "gold": "VAV-12 on floor 2 is noisy.",
+      "hyp": "behind me 12 on floor 2 is noisy.",
+      "wer": 0.5,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "VAV-12"
+      ],
+      "ms": 1634,
+      "sec": 3.04,
+      "note": "US"
+    },
+    {
+      "id": "c01",
+      "model": "small",
+      "hint": "survey",
+      "gold": "Pull Cat6A to the IDF on level 2.",
+      "hyp": "Polcat6A to the IDF on level 2.",
+      "wer": 0.25,
+      "tag_needed": 2,
+      "tag_found": 2,
+      "tag_missing": [],
+      "ms": 1865,
+      "sec": 3.42,
+      "note": "jobsite 5 dB generator"
+    },
+    {
+      "id": "c02",
+      "model": "small",
+      "hint": "survey",
+      "gold": "Camera CAM-2-14 is mounted on the mullion.",
+      "hyp": "Camera CAM-2-14 is mounted on the mulioN.",
+      "wer": 0.143,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "mullion"
+      ],
+      "ms": 2183,
+      "sec": 3.85,
+      "note": "GB accent"
+    },
+    {
+      "id": "c03",
+      "model": "small",
+      "hint": "survey",
+      "gold": "D-117 lock installed yes.",
+      "hyp": "D-117 lock installed, yes.",
+      "wer": 0,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 1834,
+      "sec": 3.44,
+      "note": "jobsite 10 dB generator"
+    },
+    {
+      "id": "c04",
+      "model": "small",
+      "hint": "survey",
+      "gold": "Confirm power at door D-117.",
+      "hyp": "Confirm power at door D-117.",
+      "wer": 0,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 1948,
+      "sec": 3.51,
+      "note": "Scottish accent"
+    },
+    {
+      "id": "c05",
+      "model": "small",
+      "hint": "survey",
+      "gold": "CAM-2-14 on the west mullion is aimed.",
+      "hyp": "CDM-2-40 on the west, mulion is aimed.",
+      "wer": 0.286,
+      "tag_needed": 2,
+      "tag_found": 0,
+      "tag_missing": [
+        "CAM-2-14",
+        "mullion"
+      ],
+      "ms": 2095,
+      "sec": 3.67,
+      "note": "Caribbean accent"
+    },
+    {
+      "id": "c06",
+      "model": "small",
+      "hint": "survey",
+      "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "hyp": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "wer": 0,
+      "tag_needed": 3,
+      "tag_found": 3,
+      "tag_missing": [],
+      "ms": 2070,
+      "sec": 4.94,
+      "note": "trade terms + tag"
+    },
+    {
+      "id": "c07",
+      "model": "small",
+      "hint": "survey",
+      "gold": "The mullion at Door 4.2 is cracked.",
+      "hyp": "The mulio at door 4.2 is cracked.",
+      "wer": 0.143,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "mullion"
+      ],
+      "ms": 1874,
+      "sec": 2.98,
+      "note": "GB accent"
+    },
+    {
+      "id": "c08",
+      "model": "small",
+      "hint": "survey",
+      "gold": "310H-R1409 reader is kind of loose.",
+      "hyp": "310H-R1400, I'm reader is kinda loose.",
+      "wer": 0.667,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "310H-R1409"
+      ],
+      "ms": 1875,
+      "sec": 5.41,
+      "note": "jobsite 10 dB hammer"
+    },
+    {
+      "id": "c09",
+      "model": "small",
+      "hint": "survey",
+      "gold": "Need to replace the lock at Door 4.2.",
+      "hyp": "You need to replace the lock at Door 4.2.",
+      "wer": 0.125,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 1818,
+      "sec": 4.39,
+      "note": "German-phoneme English"
+    },
+    {
+      "id": "c10",
+      "model": "small",
+      "hint": "survey",
+      "gold": "VAV-12 on floor 2 is noisy.",
+      "hyp": "VAV-12 on floor 2 is noisy.",
+      "wer": 0,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 1767,
+      "sec": 3.04,
+      "note": "US"
+    },
+    {
+      "id": "c01",
+      "model": "small",
+      "hint": "walkthu",
+      "gold": "Pull Cat6A to the IDF on level 2.",
+      "hyp": "Polcat6A, IDF, CAM-2-14.",
+      "wer": 0.875,
+      "tag_needed": 2,
+      "tag_found": 2,
+      "tag_missing": [],
+      "ms": 1890,
+      "sec": 3.42,
+      "note": "jobsite 5 dB generator"
+    },
+    {
+      "id": "c02",
+      "model": "small",
+      "hint": "walkthu",
+      "gold": "Camera CAM-2-14 is mounted on the mullion.",
+      "hyp": "Camera CAM-2-14 is mounted on the mulioN.",
+      "wer": 0.143,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "mullion"
+      ],
+      "ms": 1967,
+      "sec": 3.85,
+      "note": "GB accent"
+    },
+    {
+      "id": "c03",
+      "model": "small",
+      "hint": "walkthu",
+      "gold": "D-117 lock installed yes.",
+      "hyp": "D-117 lock installed, yes.",
+      "wer": 0,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 1777,
+      "sec": 3.44,
+      "note": "jobsite 10 dB generator"
+    },
+    {
+      "id": "c04",
+      "model": "small",
+      "hint": "walkthu",
+      "gold": "Confirm power at door D-117.",
+      "hyp": "Confirm power at door D-117.",
+      "wer": 0,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 1822,
+      "sec": 3.51,
+      "note": "Scottish accent"
+    },
+    {
+      "id": "c05",
+      "model": "small",
+      "hint": "walkthu",
+      "gold": "CAM-2-14 on the west mullion is aimed.",
+      "hyp": "CDM-2-40 on the west, mulion is aimed.",
+      "wer": 0.286,
+      "tag_needed": 2,
+      "tag_found": 0,
+      "tag_missing": [
+        "CAM-2-14",
+        "mullion"
+      ],
+      "ms": 1894,
+      "sec": 3.67,
+      "note": "Caribbean accent"
+    },
+    {
+      "id": "c06",
+      "model": "small",
+      "hint": "walkthu",
+      "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "hyp": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "wer": 0,
+      "tag_needed": 3,
+      "tag_found": 3,
+      "tag_missing": [],
+      "ms": 1961,
+      "sec": 4.94,
+      "note": "trade terms + tag"
+    },
+    {
+      "id": "c07",
+      "model": "small",
+      "hint": "walkthu",
+      "gold": "The mullion at Door 4.2 is cracked.",
+      "hyp": "The mulio at door 4.2 is cracked.",
+      "wer": 0.143,
+      "tag_needed": 2,
+      "tag_found": 1,
+      "tag_missing": [
+        "mullion"
+      ],
+      "ms": 1905,
+      "sec": 2.98,
+      "note": "GB accent"
+    },
+    {
+      "id": "c08",
+      "model": "small",
+      "hint": "walkthu",
+      "gold": "310H-R1409 reader is kind of loose.",
+      "hyp": "310H-R1400, I'm reader is kinda loose.",
+      "wer": 0.667,
+      "tag_needed": 1,
+      "tag_found": 0,
+      "tag_missing": [
+        "310H-R1409"
+      ],
+      "ms": 1905,
+      "sec": 5.41,
+      "note": "jobsite 10 dB hammer"
+    },
+    {
+      "id": "c09",
+      "model": "small",
+      "hint": "walkthu",
+      "gold": "Need to replace the lock at Door 4.2.",
+      "hyp": "You need to replace the lock at door 4.2.",
+      "wer": 0.125,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 1931,
+      "sec": 4.39,
+      "note": "German-phoneme English"
+    },
+    {
+      "id": "c10",
+      "model": "small",
+      "hint": "walkthu",
+      "gold": "VAV-12 on floor 2 is noisy.",
+      "hyp": "VAV-12 on floor 2 is noisy.",
+      "wer": 0,
+      "tag_needed": 1,
+      "tag_found": 1,
+      "tag_missing": [],
+      "ms": 2035,
+      "sec": 3.04,
+      "note": "US"
+    }
+  ]
+}

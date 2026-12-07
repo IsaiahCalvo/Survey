@@ -1,0 +1,121 @@
+{
+  "clips": [
+    {
+      "id": "c01",
+      "voice": "en-us",
+      "gold": "Pull Cat6A to the IDF on level 2.",
+      "wav": "/agent/repos/survey/audit-notes/ai-harness/results/watch4-clips/c01_jobsite.wav",
+      "sec": 3.42,
+      "tags": [
+        "Cat6A",
+        "IDF"
+      ],
+      "note": "jobsite 5 dB generator"
+    },
+    {
+      "id": "c02",
+      "voice": "en-gb",
+      "gold": "Camera CAM-2-14 is mounted on the mullion.",
+      "wav": "/agent/repos/survey/audit-notes/ai-harness/results/watch4-clips/c02_clean.wav",
+      "sec": 3.85,
+      "tags": [
+        "CAM-2-14",
+        "mullion"
+      ],
+      "note": "GB accent"
+    },
+    {
+      "id": "c03",
+      "voice": "en-us",
+      "gold": "D-117 lock installed yes.",
+      "wav": "/agent/repos/survey/audit-notes/ai-harness/results/watch4-clips/c03_jobsite.wav",
+      "sec": 3.44,
+      "tags": [
+        "D-117"
+      ],
+      "note": "jobsite 10 dB generator"
+    },
+    {
+      "id": "c04",
+      "voice": "en-gb-scotland",
+      "gold": "Confirm power at door D-117.",
+      "wav": "/agent/repos/survey/audit-notes/ai-harness/results/watch4-clips/c04_clean.wav",
+      "sec": 3.51,
+      "tags": [
+        "D-117"
+      ],
+      "note": "Scottish accent"
+    },
+    {
+      "id": "c05",
+      "voice": "en-029",
+      "gold": "CAM-2-14 on the west mullion is aimed.",
+      "wav": "/agent/repos/survey/audit-notes/ai-harness/results/watch4-clips/c05_clean.wav",
+      "sec": 3.67,
+      "tags": [
+        "CAM-2-14",
+        "mullion"
+      ],
+      "note": "Caribbean accent"
+    },
+    {
+      "id": "c06",
+      "voice": "en-us",
+      "gold": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "wav": "/agent/repos/survey/audit-notes/ai-harness/results/watch4-clips/c06_clean.wav",
+      "sec": 4.94,
+      "tags": [
+        "Cat6A",
+        "IDF",
+        "CAM-2-14"
+      ],
+      "note": "trade terms + tag"
+    },
+    {
+      "id": "c07",
+      "voice": "en-gb",
+      "gold": "The mullion at Door 4.2 is cracked.",
+      "wav": "/agent/repos/survey/audit-notes/ai-harness/results/watch4-clips/c07_clean.wav",
+      "sec": 2.98,
+      "tags": [
+        "mullion",
+        "Door 4.2"
+      ],
+      "note": "GB accent"
+    },
+    {
+      "id": "c08",
+      "voice": "en-us",
+      "gold": "310H-R1409 reader is kind of loose.",
+      "wav": "/agent/repos/survey/audit-notes/ai-harness/results/watch4-clips/c08_jobsite.wav",
+      "sec": 5.41,
+      "tags": [
+        "310H-R1409"
+      ],
+      "note": "jobsite 10 dB hammer"
+    },
+    {
+      "id": "c09",
+      "voice": "de (English text)",
+      "gold": "Need to replace the lock at Door 4.2.",
+      "wav": "/agent/repos/survey/audit-notes/ai-harness/results/watch4-clips/c09_clean.wav",
+      "sec": 4.39,
+      "tags": [
+        "Door 4.2"
+      ],
+      "note": "German-phoneme English"
+    },
+    {
+      "id": "c10",
+      "voice": "en-us",
+      "gold": "VAV-12 on floor 2 is noisy.",
+      "wav": "/agent/repos/survey/audit-notes/ai-harness/results/watch4-clips/c10_clean.wav",
+      "sec": 3.04,
+      "tags": [
+        "VAV-12"
+      ],
+      "note": "US"
+    }
+  ],
+  "total_sec": 38.65
+}

@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8">
+<title>Watch 3 wrap — Survey / Walkthru AI audit</title>
+<style>
+  body { font: 14px/1.45 ui-sans-serif, system-ui; background:#111; color:#eee; padding:22px; max-width:1180px; }
+  table { border-collapse: collapse; width:100%; font-size:12px; }
+  th,td { border:1px solid #444; padding:7px 8px; vertical-align:top; }
+  th { background:#222; text-align:left; }
+  h1 { font-size:20px; margin:0 0 6px; }
+  .ok { color:#7dce7d; } .issue { color:#9ecbff; }
+</style>
+<h1>Watch 3 — per-probe table</h1>
+<p>2026-12-07T11:39Z–14:39Z · SHAs Survey <code>ae1e379ef</code> / Walkthu <code>e2712a0f</code> · local stack down · <b>total AI spend $0.00</b></p>
+<table>
+<tr><th>#</th><th>Probe</th><th>Result</th><th>Issue</th><th>Cost</th><th>Timing</th></tr>
+<tr><td>1</td><td>Replacement map</td><td>Live is the only Survey frontier call. Typical OpenAI ~$7.90 → ~$0.40 leftover notes if Live is dropped. Groq Talk/Look/STT $0. Heavy bill is Live $150 + Walkthru STT ~$68.</td><td class="issue">comments #2195 #2157 Walkthu #843</td><td class="ok">$0</td><td>~11:40Z</td></tr>
+<tr><td>2</td><td>Local bake-off</td><td>grammar-v2 42/48. qwen2.5:1.5b 0/37 designed Talk tools. 3B 7/37 and invented D-129. Walkthru rules 9/9 IDs; 1–3B leak Zoom schema. Do not swap Talk/Summary to 1–3B.</td><td class="issue">comments #2157 Walkthu #795</td><td class="ok">$0</td><td>~11:55Z</td></tr>
+<tr><td>3</td><td>Caching</td><td>Talk static prefix 97%. Markup overlap 44%. Survey STT/Look/Speak: identical POST, no SHA, withRetries re-bills. Walkthru STT reuses recording version.</td><td class="issue"><b>#2231</b></td><td class="ok">$0</td><td>~12:20Z</td></tr>
+<tr><td>4</td><td>Talk failures</td><td>Hang-up mid two-tool batch writes without Undo. First hands-free utterance dropped until a quiet floor. 10 min PTT can 413. Sequential Enter blocked. #1923 still true.</td><td class="issue"><b>#2235 #2234</b></td><td class="ok">$0</td><td>~12:45Z</td></tr>
+<tr><td>5</td><td>Permissions vs #2184</td><td>Delete marker not in Talk. Annotation delete still model-set confirm. Rename/move: no confirm, no Undo. No share/invite tool. Walkthru Summary has no write tools.</td><td class="issue"><b>#2238</b>; #2184 still</td><td class="ok">$0</td><td>~13:10Z</td></tr>
+<tr><td>6</td><td>Summary vs nodes</td><td>Fallback and rules invent 0 IDs (they miss them). Cloud/Ollama notes never receive node titles. 3B leaked Technical Requirements on a one-door walk.</td><td class="issue"><b>Walkthu #867</b>; #795</td><td class="ok">$0</td><td>~13:35Z</td></tr>
+<tr><td>7</td><td>Prompt size</td><td>Talk turn 1 5946 tokens, 93% static. compactHistory fires at turn 16. 15 min Walkthru notes 3440 tokens. 3 h over 120k.</td><td class="issue"><b>#2243</b>; #2216 #859</td><td class="ok">$0</td><td>~14:00Z</td></tr>
+<tr><td>8</td><td>Metering UI</td><td>Survey Usage tab is storage, not Talk dollars. Chat silent until 10% / 100 requests. App does stop at cap. Walkthru settings never show remaining STT hours.</td><td class="issue"><b>#2250</b> Walkthu <b>#869</b></td><td class="ok">$0</td><td>~14:25Z</td></tr>
+</table>
+<p>Filed this watch: Survey #2231 #2234 #2235 #2238 #2243 #2250. Walkthu #867 #869. Total <b>$0.00</b>.</p>
