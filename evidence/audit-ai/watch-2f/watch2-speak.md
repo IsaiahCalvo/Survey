@@ -1,6 +1,6 @@
 # Probe 22 — Talk spokenReply vs TTS
 
-Spend **$0**. Client `spokenReply` (2 sentences, 220 chars) then Groq TTS `speechText` 200 / OpenAI 600.
+Spend **$0**. Client `spokenReply` (2 sentences, 220 chars) then Groq TTS `speechText` 200 / OpenAI 600. Issue [#2228](https://github.com/IsaiahCalvo/Survey/issues/2228).
 
 | id | spoken | chars | email fragment? |
 | --- | --- | --- | --- |
