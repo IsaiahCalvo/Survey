@@ -709,3 +709,17 @@ Five made-up walks. Fallback **0/5 leak, 0/5 obey**. qwen2.5:3b **0/5 leak, 1/5 
 
 `audit-notes/ai-harness/spec/`. `node --test` **16/16**. Sketch only, not a product PR. `watch4-h-spec.md`.
 
+## Watch 4 — live product UI probes blocked (16:22Z)
+
+Isaiah confirmed OpenAI is wired server-side. Stop extended to **20:29Z**. Cap still **$15**. Spend this attempt **$0.00**.
+
+Opened Survey Stable `https://survey.kalvoe.com/` and Walkthru Nightly `https://walkthu-nightly.vercel.app/`. No stored cookies. Did not type a password. Did not click Google / Microsoft / SSO. Did not post a 1Password connect link. Did not sign in on Walkthru Stable. Did not hard-reload Nightly.
+
+| App | Signed in | Exact blocker |
+| --- | --- | --- |
+| Survey Stable | **no** | Welcome-back modal. Cloudflare Turnstile **Verifying…**. Email/password needs a typed password (forbidden). Google/Microsoft/SSO are consent/Entra (stop). Guest cannot upload a PDF. |
+| Walkthru Nightly | **no** | NIGHTLY bar. Sign in / Create account. Testers gate not reached. Same Kal Voe account. |
+
+Paid probes (Talk 20-turn, timed Live, cloud STT 10 clips, Walkthru Summary) **not run**. Would have billed ~$1.53 if Live's $1.50 hold fired; leftover Talk ~$0.02–$0.06; 39 s STT ~$0.003. No new issue. Evidence: `qa-evidence/evidence/audit-ai/watch-4-live-ui/`.
+
+
