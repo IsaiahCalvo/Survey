@@ -18,6 +18,7 @@ import {
   checkFileExistsInDrive,
   uploadFileToDrive,
   getTemplateIdFromExcel,
+  getSharedDriveFolder,
 } from '../src/services/excelGraphService.js';
 function mockGraph({ getResult, putResult, getError, putError } = {}) {
   const calls = [];
@@ -89,7 +90,7 @@ test('uploadExcelFile normalizes content shapes and rejects missing auth', async
   assert.equal((await uploadExcelFile(fallback.client, '/a.xlsx', 'raw-bytes')).id, 'u5');
 
   const fail = mockGraph({ putError: new Error('boom') });
-  await assert.rejects(() => uploadExcelFile(fail.client, '/a.xlsx', [1]), /Failed to upload Excel file/);
+  await assert.rejects(() => uploadExcelFile(fail.client, '/a.xlsx', [1]), /Microsoft could not save the workbook/);
 });
 test('metadata/id/etag/drive helpers', async () => {
   await assert.rejects(() => getFileMetadata(null, '/x'), /Not authenticated/);
@@ -261,7 +262,7 @@ test('upload by id / to drive and listing/existence helpers', async () => {
   );
   await assert.rejects(
     () => uploadFileToDrive(mockGraph({ putError: new Error('drive-fail') }).client, 'd', 'root', 'a.xlsx', [1]),
-    /Failed to upload file/,
+    /Microsoft could not save the workbook/,
   );
 
   await assert.rejects(() => listFolders(null), /Not authenticated/);
@@ -325,7 +326,7 @@ test('upload by id / to drive and listing/existence helpers', async () => {
   await assert.rejects(() => checkFileExists(null, '/', 'a.xlsx'), /Not authenticated/);
   assert.deepEqual(
     await checkFileExists(mockGraph({ getResult: { id: 'fx' } }).client, '/Documents', 'a.xlsx'),
-    { exists: true, fileId: 'fx' },
+    { exists: true, fileId: 'fx', eTag: undefined, isFile: false },
   );
   assert.deepEqual(
     await checkFileExists(
@@ -343,15 +344,15 @@ test('upload by id / to drive and listing/existence helpers', async () => {
   await assert.rejects(() => checkFileExistsInDrive(null, 'd', 'root', 'a.xlsx'), /Not authenticated/);
   assert.deepEqual(
     await checkFileExistsInDrive(
-      mockGraph({ getResult: { value: [{ id: 'fx2', name: 'a.xlsx' }] } }).client,
+      mockGraph({ getResult: { id: 'fx2', name: 'a.xlsx', eTag: 'v1', file: {} } }).client,
       'd1',
       'root',
       'a.xlsx',
     ),
-    { exists: true, fileId: 'fx2' },
+    { exists: true, fileId: 'fx2', eTag: 'v1', isFile: true },
   );
   assert.deepEqual(
-    await checkFileExistsInDrive(mockGraph({ getResult: { value: [] } }).client, 'd1', 'root', 'a.xlsx'),
+    await checkFileExistsInDrive(mockGraph({ getError: { statusCode: 404 } }).client, 'd1', 'root', 'a.xlsx'),
     { exists: false },
   );
   await assert.rejects(
@@ -412,5 +413,75 @@ test('getTemplateIdFromExcel reads _SurveyMetadata via exceljs', async () => {
     );
   } finally {
     globalThis.fetch = prevFetch;
+  }
+});
+
+test('new exports fail on collisions and copies ask Graph for an unused name', async () => {
+  const duplicate = mockGraph({ putError: { statusCode: 409, code: 'nameAlreadyExists' } });
+  await assert.rejects(
+    uploadExcelFile(duplicate.client, "/R&D/a #1.xlsx", [1], { conflictBehavior: 'fail' }),
+    { statusCode: 409, code: 'nameAlreadyExists' },
+  );
+  assert.deepEqual(duplicate.calls[0], [
+    'api', '/me/drive/root:/R%26D/a%20%231.xlsx:/content?@microsoft.graph.conflictBehavior=fail',
+  ]);
+  const copy = mockGraph({ putResult: { id: 'copy', name: 'a #1 (1).xlsx' } });
+  assert.equal(
+    (await uploadFileToDrive(copy.client, 'd', 'root', 'a #1.xlsx', [1], { conflictBehavior: 'rename' })).name,
+    'a #1 (1).xlsx',
+  );
+  assert.deepEqual(copy.calls[0], [
+    'api', '/drives/d/items/root:/a%20%231.xlsx:/content?@microsoft.graph.conflictBehavior=rename',
+  ]);
+});
+
+test('SharePoint overwrite is conditional on the version the user reviewed', async () => {
+  const changed = mockGraph({ putError: { statusCode: 412 } });
+  await assert.rejects(
+    uploadFileContentById(changed.client, 'item', [1], { driveId: 'shared', ifMatch: 'v1' }),
+    { statusCode: 412 },
+  );
+  assert.deepEqual(changed.calls[0], ['api', '/drives/shared/items/item/content']);
+  assert.ok(changed.calls.some(([method, name, value]) => method === 'header' && name === 'If-Match' && value === 'v1'));
+});
+
+test('folder discovery follows Graph pagination', async () => {
+  const next = 'https://graph.microsoft.com/v1.0/sites?$skiptoken=next';
+  const graph = mockGraph({ getResult: (calls) => calls.at(-2)[1] === next
+    ? { value: [{ id: 'second' }] }
+    : { value: [{ id: 'first' }], '@odata.nextLink': next }
+  });
+  assert.deepEqual(await listSharePointSites(graph.client), [{ id: 'first' }, { id: 'second' }]);
+});
+
+test('shared folder links resolve to the owning drive without following external URLs', async () => {
+  const url = 'https://contoso.sharepoint.com/:f:/s/team/example';
+  const graph = mockGraph({ getResult: { id: 'item', name: 'Reports', folder: {}, parentReference: { driveId: 'owner' } } });
+  assert.deepEqual(await getSharedDriveFolder(graph.client, url), { id: 'item', name: 'Reports', driveId: 'owner' });
+  assert.deepEqual(graph.calls[0], ['api', `/shares/u!${Buffer.from(url).toString('base64url')}/driveItem`]);
+  await assert.rejects(getSharedDriveFolder(graph.client, 'https://sharepoint.com.example.org/x'), /folder link/);
+  await assert.rejects(getSharedDriveFolder(mockGraph({ getResult: { id: 'file' } }).client, url), /shared folder/);
+});
+
+test('linked SharePoint workbook metadata, version and download stay on the owning drive', async () => {
+  const graph = mockGraph({ getResult: { id: 'item', eTag: 'v2' } });
+  assert.equal((await getFileById(graph.client, 'item', 'site-drive')).id, 'item');
+  assert.equal((await getFileETag(graph.client, 'item', 'site-drive')).eTag, 'v2');
+  assert.deepEqual(graph.calls.filter(([method]) => method === 'api'), [
+    ['api', '/drives/site-drive/items/item'],
+    ['api', '/drives/site-drive/items/item'],
+  ]);
+  const signed = mockGraph({ getResult: { '@microsoft.graph.downloadUrl': 'https://tenant.sharepoint.com/download' } });
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async (url, options) => {
+      assert.equal(url, 'https://tenant.sharepoint.com/download');
+      assert.equal(options?.headers, undefined);
+      return new Response(new Uint8Array([1]));
+    };
+    assert.equal((await downloadExcelFile(signed.client, 'item', 'site-drive')).byteLength, 1);
+    assert.deepEqual(signed.calls[0], ['api', '/drives/site-drive/items/item']);
+  } finally {
+    globalThis.fetch = originalFetch;
   }
 });

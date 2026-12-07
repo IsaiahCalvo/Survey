@@ -8,6 +8,7 @@ import { agentLinkResumeUrl } from './home/agentLinkPending';
 import { installNativeDownloadShim } from './mobile/nativeDownloadShim';
 import { installNativeDeepLinks } from './mobile/nativeDeepLinks';
 import { isTeamsTab, startTeamsTab } from './teams/teamsHost';
+import { readTeamsMicrosoftPopup, runTeamsMicrosoftPopup } from './teams/teamsMicrosoftAuth';
 import { installDialogDragGuard } from './utils/dialogDragGuard';
 import { installSuiteLook } from './suiteLook';
 import { moveToNewAddressIfSafe } from './utils/addressMove';
@@ -504,9 +505,18 @@ console.warn = (...args) => {
   originalWarn(...args);
 };
 
+// Teams returns the Graph code to the tab before mounting the Survey session.
+const teamsMicrosoftPopup = readTeamsMicrosoftPopup(window);
+let devRouteActive = Boolean(teamsMicrosoftPopup);
+if (teamsMicrosoftPopup) {
+  const root = document.getElementById('root');
+  root.textContent = 'Connecting Microsoft 365…';
+  runTeamsMicrosoftPopup(window, teamsMicrosoftPopup).catch(() => {
+    root.textContent = 'Microsoft sign-in could not finish. Close this window and try again.';
+  });
+}
 // DEV-ONLY: Test route bypass — skips auth, dashboard, and all Supabase services
-let devRouteActive = false;
-if (import.meta.env.DEV) {
+if (!teamsMicrosoftPopup && import.meta.env.DEV) {
   const params = new URLSearchParams(window.location.search);
   if (params.get('pdfImportDebug') === '1') {
     window.__PDF_IMPORT_DEBUG = true;

@@ -283,7 +283,7 @@ import {
   planFamilyPaste,
 } from './utils/familyClipboard.js';
 import { clampNudgeDelta, flushPendingNudges } from './utils/annotationFamilyRules.js';
-import { checkFileExists, checkFileExistsInDrive, downloadExcelFile, downloadExcelFileByPath, getFileById, getFileETag, getFileMetadata, getTemplateIdFromExcel, uploadExcelFile, uploadFileContentById, uploadFileToDrive } from './services/excelGraphService';
+import { checkFileExists, checkFileExistsInDrive, downloadExcelFile, downloadExcelFileByPath, getFileById, getFileETag, getFileMetadata, uploadExcelFile, uploadFileContentById, uploadFileToDrive } from './services/excelGraphService';
 import { checkSessionSupport, closeWorkbookSession, createWorkbookSession, getFileIdFromPath, getUsedRange, getWorksheets, refreshWorkbookSession, updateCellRange } from './services/excelSessionService';
 import { LIVE_SYNC_GATE_REASON, resolveLiveSyncEligibility } from './services/liveSyncEligibility';
 import { VERIFY_STEP, runLiveSyncVerification } from './services/liveSyncVerification';
@@ -16976,7 +16976,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           if (linkedFileId && selectedTemplate.graphDriveId) {
             workbookLocation = { driveId: selectedTemplate.graphDriveId, itemId: linkedFileId, driveType: selectedTemplate.graphDriveType ?? null, capabilityTier: exportCapabilityTier(selectedTemplate) };
           } else if (linkedFileId && graphClient) {
-            try { workbookLocation = workbookLocationFromDriveItem(await getFileById(graphClient, linkedFileId)); } catch { /* register as before */ }
+            try { workbookLocation = workbookLocationFromDriveItem(await getFileById(graphClient, linkedFileId, selectedTemplate?.sharePointDriveId)); } catch { /* register as before */ }
           }
         }
         const capabilityTier = !targetPath ? 'local'
@@ -17001,7 +17001,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
               if (!graphClient) throw new Error('not signed in to Microsoft');
               const linkedFileId = oneDriveFileId || selectedTemplate.oneDriveFileId;
               linkedData = linkedFileId
-                ? await downloadExcelFile(graphClient, linkedFileId)
+                ? await downloadExcelFile(graphClient, linkedFileId, selectedTemplate?.sharePointDriveId)
                 : await downloadExcelFileByPath(graphClient, selectedTemplate.oneDriveApiPath || targetPath);
             } else {
               linkedData = await window.electronAPI.readFile(targetPath);
@@ -17636,7 +17636,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
                 if (oneDriveFileId) {
                   // Prefer upload by file ID (more reliable, tracks file across moves/renames)
                   try {
-                    await uploadFileContentById(graphClient, oneDriveFileId, workbookBuffer, { ifMatch: uploadIfMatch(pulledVersion) });
+                    await uploadFileContentById(graphClient, oneDriveFileId, workbookBuffer, { ifMatch: uploadIfMatch(pulledVersion), driveId: selectedTemplate?.sharePointDriveId });
                   } catch (uploadErr) {
                     if (isVersionMismatch(uploadErr)) { stopForNewerWorkbook(); return; }
                     throw uploadErr;
@@ -17901,11 +17901,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
           // For OneDrive files, check by file ID first (tracks moves/renames)
           if (graphClient && fileId) {
-            const fileInfo = await getFileById(graphClient, fileId);
+            const fileInfo = await getFileById(graphClient, fileId, selectedTemplate?.sharePointDriveId);
 
             if (fileInfo) {
               // File exists! Check if it was moved
-              const newPath = fileInfo.parentReference?.path
+              const newPath = !selectedTemplate?.sharePointDriveId && fileInfo.parentReference?.path
                 ? `${fileInfo.parentReference.path.replace('/drive/root:', '')}/${fileInfo.name}`
                 : null;
 
@@ -18006,7 +18006,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         deferredExcelCheckTimerRef.current = null;
       }
     };
-  }, [selectedTemplate?.linkedExcelPath, selectedTemplate?.isOneDrive, selectedTemplate?.oneDriveFileId, selectedTemplate?.id, selectedTemplate?.supabaseId, graphClient, updateSupabaseTemplate, sanitizeTemplateConfig, ensureFreshToken, getInteractionPerfResumeDelay, isInteractionPerfWindowActive, msNeedsReconnect, clearExcelSyncCheckpoint]);
+  }, [selectedTemplate?.linkedExcelPath, selectedTemplate?.isOneDrive, selectedTemplate?.oneDriveFileId, selectedTemplate?.sharePointDriveId, selectedTemplate?.id, selectedTemplate?.supabaseId, graphClient, updateSupabaseTemplate, sanitizeTemplateConfig, ensureFreshToken, getInteractionPerfResumeDelay, isInteractionPerfWindowActive, msNeedsReconnect, clearExcelSyncCheckpoint]);
 
   // Keep handleUnlinkExcel for manual unlinking if needed in future
   const handleUnlinkExcel = useCallback(async () => {
@@ -18074,7 +18074,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (selectedTemplate.isOneDrive && selectedTemplate.oneDriveFileId && graphClient) {
         // Get OneDrive file metadata
         try {
-          const metadata = await getFileById(graphClient, selectedTemplate.oneDriveFileId);
+          const metadata = await getFileById(graphClient, selectedTemplate.oneDriveFileId, selectedTemplate?.sharePointDriveId);
           if (metadata?.lastModifiedDateTime) {
             excelTimestamp = new Date(metadata.lastModifiedDateTime);
           }
@@ -18169,7 +18169,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         // Show the locked file modal
         setExcelLockedFilePath(selectedTemplate.linkedExcelPath);
         setExcelLockedIsOneDrive(selectedTemplate.isOneDrive || false);
-        setPendingExcelSyncCallback(() => () => pushToExcelWithRetry(true, { afterPull }));
+        setPendingExcelSyncCallback(() => () => pushToExcelWithRetry(true, { afterPull, pulledVersion, retried }));
         setShowExcelLockedModal(true);
       } else {
         // For other errors, just log - don't interrupt the save flow
@@ -18226,6 +18226,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     isExportInProgressRef.current = true;
     setIsExportingToOneDrive(true);
 
+    let saved = false;
     try {
       // Ensure we have a fresh token before making the API call
       if (ensureFreshToken) {
@@ -18244,22 +18245,24 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         fileName = selection.fileName;
         const folder = selection.folder;
 
-        if (folder.type === 'sharepoint' && folder.driveId) {
-          // Upload to SharePoint document library
+        const { existingFile, conflictBehavior = 'fail' } = selection;
+        if (existingFile) {
+          uploadResult = await uploadFileContentById(graphClient, existingFile.fileId, exportPendingData.buffer, {
+            driveId: folder.driveId,
+            ifMatch: existingFile.eTag,
+          });
+        } else if (folder.driveId) {
           uploadResult = await uploadFileToDrive(
             graphClient,
             folder.driveId,
             folder.folderId || 'root',
             fileName,
-            exportPendingData.buffer
+            exportPendingData.buffer,
+            { conflictBehavior }
           );
-          oneDriveApiPath = `/drives/${folder.driveId}/items/${uploadResult?.id}`;
         } else {
-          // Upload to OneDrive personal
-          oneDriveApiPath = folder.folderPath === '/'
-            ? `/${fileName}`
-            : `${folder.folderPath}/${fileName}`;
-          uploadResult = await uploadExcelFile(graphClient, oneDriveApiPath, exportPendingData.buffer);
+          const destination = `${folder.folderPath === '/' ? '' : folder.folderPath}/${fileName}`;
+          uploadResult = await uploadExcelFile(graphClient, destination, exportPendingData.buffer, { conflictBehavior });
         }
       } else {
         // Legacy behavior: auto-save to /Documents
@@ -18268,6 +18271,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         uploadResult = await uploadExcelFile(graphClient, oneDriveApiPath, exportPendingData.buffer);
       }
 
+      if (selection) {
+        const folder = selection.folder;
+        fileName = uploadResult?.name || fileName;
+        oneDriveApiPath = folder.driveId
+          ? `/drives/${folder.driveId}/items/${uploadResult?.id}`
+          : `${folder.folderPath === '/' ? '' : folder.folderPath}/${fileName}`;
+      }
+      saved = true;
       const oneDriveFileId = uploadResult?.id;
       // Tell the server where the workbook now lives (drive, item, work or personal
       // from Microsoft's drive type). It registered before the save, as a local file,
@@ -18315,7 +18326,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         oneDriveApiPath: oneDriveApiPath, // Keep the API path for reference
         oneDriveFileId: oneDriveFileId, // Unique file ID for tracking (persists across moves)
         isOneDrive: true,
-        isSharePoint: selection?.folder?.type === 'sharepoint',
+        isSharePoint: Boolean(selection?.folder?.driveId),
         sharePointDriveId: selection?.folder?.driveId || null,
         graphDriveId: savedLocation?.driveId || null,
         graphDriveType: savedLocation?.driveType || null,
@@ -18357,80 +18368,61 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       return true;
     } catch (error) {
       console.error('Failed to export to OneDrive:', error);
-      showToast(getExportErrorMessage(error), 'error');
+      const message = error.statusCode === 412
+        ? 'This workbook changed while you were saving. Check the file before overwriting it.'
+        : error.code === 'nameAlreadyExists'
+          ? 'This name is already in use. Choose another name or confirm an overwrite.'
+          : getExportErrorMessage(error);
+      showToast(message, 'error');
+      if (selection && !saved) setShowOneDriveSaveModal(true);
       return false;
     } finally {
       isExportInProgressRef.current = false;
       setIsExportingToOneDrive(false);
       setIsExporting(false);
-      setExportPendingData(null);
+      if (saved || !selection) setExportPendingData(null);
       setPendingOneDriveExport(false);
       setOneDriveSaveSelection(null);
     }
   }, [exportPendingData, graphClient, pdfFile, selectedTemplate, updateSupabaseTemplate, handleTemplatesChange, appTemplates, ensureFreshToken, markExcelSyncCheckpoint]);
 
-  // Handler for OneDrive save modal - checks for duplicates before saving
   const handleOneDriveSave = useCallback(async (selection) => {
-    if (!selection || !selection.folder || !graphClient) return;
+    if (!selection?.folder || !graphClient || isExportInProgressRef.current) return;
 
     setShowOneDriveSaveModal(false);
     setIsExportingToOneDrive(true);
-
     try {
-      // Check if file already exists
-      let existingFileInfo = null;
-      const folder = selection.folder;
-      const fileName = selection.fileName;
-
-      if (folder.type === 'sharepoint' && folder.driveId) {
-        // Check in SharePoint drive
-        existingFileInfo = await checkFileExistsInDrive(
-          graphClient,
-          folder.driveId,
-          folder.folderId || 'root',
-          fileName
-        );
-      } else {
-        // Check in OneDrive personal
-        existingFileInfo = await checkFileExists(graphClient, folder.folderPath, fileName);
+      if (ensureFreshToken && !await ensureFreshToken()) {
+        throw new Error('Microsoft session expired. Please reconnect your account.');
       }
-
-      if (existingFileInfo?.exists && existingFileInfo?.fileId) {
-        // File exists - check template ID
-        const existingMeta = await getTemplateIdFromExcel(graphClient, existingFileInfo.fileId);
-        const currentTemplateId = selectedTemplate?.supabaseId || selectedTemplate?.id || '';
-
-        if (existingMeta?.templateId && existingMeta.templateId !== currentTemplateId) {
-          // Different template detected - show warning modal
-          setTemplateOverwriteData({
-            fileName: fileName,
-            existingTemplateName: existingMeta.templateName || 'Unknown template',
-            currentTemplateName: selectedTemplate?.name || 'Current template',
-            folder: folder,
-            selection: selection
-          });
-          setShowTemplateOverwriteWarning(true);
-          setIsExportingToOneDrive(false);
-          return;
-        }
+      const { folder, fileName } = selection;
+      const existingFile = folder.driveId
+        ? await checkFileExistsInDrive(graphClient, folder.driveId, folder.folderId || 'root', fileName)
+        : await checkFileExists(graphClient, folder.folderPath, fileName);
+      if (existingFile.exists) {
+        setTemplateOverwriteData({ fileName, selection, existingFile });
+        setShowTemplateOverwriteWarning(true);
+        return;
       }
-
-      // No conflict or same template - proceed with export
       await performOneDriveExport(selection);
     } catch (error) {
-      console.error('Error checking for duplicate file:', error);
-      // Proceed with export anyway if check fails
-      await performOneDriveExport(selection);
+      console.error('Error checking the OneDrive destination:', error);
+      showToast('Could not check the destination. Check your Microsoft connection and try again.', 'error');
+      setShowOneDriveSaveModal(true);
+    } finally {
+      setIsExportingToOneDrive(false);
     }
-  }, [graphClient, selectedTemplate, performOneDriveExport]);
+  }, [graphClient, ensureFreshToken, performOneDriveExport]);
 
-  // Handler for template overwrite confirmation
-  const handleTemplateOverwriteConfirm = useCallback(async () => {
+  const handleTemplateOverwriteConfirm = useCallback(async (saveAsCopy) => {
+    const { selection, existingFile } = templateOverwriteData || {};
     setShowTemplateOverwriteWarning(false);
-    if (templateOverwriteData?.selection) {
-      await performOneDriveExport(templateOverwriteData.selection);
-    }
     setTemplateOverwriteData(null);
+    if (selection) {
+      await performOneDriveExport(saveAsCopy
+        ? { ...selection, conflictBehavior: 'rename' }
+        : { ...selection, existingFile });
+    }
   }, [templateOverwriteData, performOneDriveExport]);
 
   // Handler for template overwrite cancel
@@ -20696,7 +20688,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           // file for OneDrive/SharePoint links. Path is the fallback for real roots.
           if (oneDriveFileId || selectedTemplate.oneDriveFileId) {
             const fileId = oneDriveFileId || selectedTemplate.oneDriveFileId;
-            fileData = await downloadExcelFile(graphClient, fileId);
+            fileData = await downloadExcelFile(graphClient, fileId, selectedTemplate?.sharePointDriveId);
           } else {
             const apiPath = selectedTemplate.oneDriveApiPath || selectedTemplate.linkedExcelPath;
             fileData = await downloadExcelFileByPath(graphClient, apiPath);
@@ -20865,7 +20857,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [selectedTemplate, graphClient, ensureFreshToken, executeExcelImport, pdfFile?.id]);
 
   readLinkedWorkbookVersionRef.current = (targetPath) => readWorkbookVersion(selectedTemplate?.isOneDrive
-    ? { oneDriveFileId: oneDriveFileId || selectedTemplate.oneDriveFileId || null, getDriveItem: (id) => getFileETag(graphClient, id) }
+    ? { oneDriveFileId: oneDriveFileId || selectedTemplate.oneDriveFileId || null, getDriveItem: (id) => getFileETag(graphClient, id, selectedTemplate?.sharePointDriveId) }
     : { localPath: targetPath, getFileStats: window.electronAPI?.getFileStats });
 
   // Pull before push (Excel audit W5). The pull's marker changes commit first; the
@@ -20977,7 +20969,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           }
           if (oneDriveFileId || selectedTemplate.oneDriveFileId) {
             const fileId = oneDriveFileId || selectedTemplate.oneDriveFileId;
-            fileData = await downloadExcelFile(graphClient, fileId);
+            fileData = await downloadExcelFile(graphClient, fileId, selectedTemplate?.sharePointDriveId);
           } else {
             const apiPath = selectedTemplate.oneDriveApiPath || selectedTemplate.linkedExcelPath;
             fileData = await downloadExcelFileByPath(graphClient, apiPath);
@@ -21339,7 +21331,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
         // Get file ID from path - use oneDriveApiPath for Graph API calls
         const apiPath = selectedTemplate.oneDriveApiPath || selectedTemplate.linkedExcelPath;
-        const fileId = await getFileIdFromPath(graphClient, apiPath, sharePointDriveId);
+        const fileId = selectedTemplate.oneDriveFileId || await getFileIdFromPath(graphClient, apiPath, sharePointDriveId);
         if (!isMounted) return;
         setOneDriveFileId(fileId);
 
@@ -21396,7 +21388,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
           // Get initial ETag for change detection
           try {
-            const metadata = await getFileETag(graphClient, fileId);
+            const metadata = await getFileETag(graphClient, fileId, sharePointDriveId);
             if (!isMounted) return;
             lastKnownETagRef.current = metadata?.eTag || null;
           } catch (etagErr) {
@@ -21510,7 +21502,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         if (useFallbackSync) {
           // ETag-based polling for personal accounts
           // Only check metadata - efficient because we don't download the file unless it changed
-          const metadata = await getFileETag(graphClient, oneDriveFileId);
+          const metadata = await getFileETag(graphClient, oneDriveFileId, selectedTemplate?.sharePointDriveId);
           if (!metadata) {
             console.warn('[LiveSync] File not found');
             return;
@@ -21599,7 +21591,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         // Update ETag after push to avoid detecting our own changes
         if (useFallbackSync) {
           try {
-            const metadata = await getFileETag(graphClient, oneDriveFileId);
+            const metadata = await getFileETag(graphClient, oneDriveFileId, selectedTemplate?.sharePointDriveId);
             if (metadata?.eTag) {
               lastKnownETagRef.current = metadata.eTag;
             }
@@ -45603,11 +45595,11 @@ ${pageBlocks}
       {/* Template Overwrite Warning Modal */}
       <TemplateOverwriteWarningModal
         isOpen={showTemplateOverwriteWarning}
-        onConfirm={handleTemplateOverwriteConfirm}
+        onConfirm={() => handleTemplateOverwriteConfirm(false)}
+        onSaveCopy={() => handleTemplateOverwriteConfirm(true)}
+        canOverwrite={Boolean(templateOverwriteData?.existingFile?.isFile && templateOverwriteData?.existingFile?.eTag)}
         onCancel={handleTemplateOverwriteCancel}
         fileName={templateOverwriteData?.fileName || ''}
-        existingTemplateName={templateOverwriteData?.existingTemplateName || 'Unknown template'}
-        currentTemplateName={templateOverwriteData?.currentTemplateName || 'Current template'}
       />
 
       {/* Microsoft Login Modal */}
@@ -45874,9 +45866,8 @@ ${pageBlocks}
         isOpen={showExcelLockedModal}
         onRetry={() => {
           setShowExcelLockedModal(false);
-          if (pendingExcelSyncCallback) {
-            pendingExcelSyncCallback();
-          }
+          setPendingExcelSyncCallback(null);
+          pendingExcelSyncCallback?.();
         }}
         onCancel={() => {
           setShowExcelLockedModal(false);
