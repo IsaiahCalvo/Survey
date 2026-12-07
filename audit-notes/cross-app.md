@@ -225,6 +225,8 @@ Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/`.
 
 Filed https://github.com/IsaiahCalvo/Survey/issues/2174 — ids/names carry to Plot; Survey PDFs show as 0 documents. Recheck comments on #2107, Walkthu #741, Plot #740. Watch mode 3h on the open audit set.
 
+Watch probe (no new commits): sign-out. Cookies clear; the other open app stays signed in until reload. Filed https://github.com/IsaiahCalvo/Survey/issues/2180. Walkthru still unsigned (local TLS). Next unused probe: rename/delete a Survey project.
+
 ## Next (uncovered)
 
 - Walkthru signed-in canvas once Node trusts the local issuer (or a real HTTPS cert).
