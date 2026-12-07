@@ -1,0 +1,1 @@
+Pass 4b probe 26 (09:41 UTC). Same Survey `?project=&doc=` URL: Survey opens the PDF (5107 ms). Plot opens P12 and lists the file (~16 s). Walkthru stays on the walk list (4488 ms). Open in Survey href works. Filed inbound deep-link miss. Comment #2202 / #2174.
