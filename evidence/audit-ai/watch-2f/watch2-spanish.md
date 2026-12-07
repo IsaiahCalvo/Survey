@@ -1,6 +1,6 @@
 # Probe 19 — Spanish site speech vs English-only Talk
 
-Spend **$0**. Product `planOfflineTurn` vs scratch `grammar-v2`. `AGENT_LANG` is hardcoded `en` (owner 2026-10-26).
+Spend **$0**. Product `planOfflineTurn` vs scratch `grammar-v2`. `AGENT_LANG` is hardcoded `en` (owner 2026-10-26). Issue [#2218](https://github.com/IsaiahCalvo/Survey/issues/2218).
 
 Device locale es-MX → **en-US**. Server still has `SURVEY_AGENT_LANGUAGES = en, es` and a Spanish system note, but the app never sends `lang: es`.
 
