@@ -7,14 +7,15 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` commit `65774618d` (pass 8 official-realtime collab) plus `9caa4d7ee` (pass 7 collab + icons). Earlier leftover/share still on `b1fac65f5`.
+Evidence: `qa-evidence` commit `1c512ea9a` (pass 8 onboard), `a226300f0` (shortcuts), `65774618d` (official-realtime collab), `9caa4d7ee` (pass 7 collab + icons). Earlier leftover/share still on `b1fac65f5`.
 
 ## Existing GitHub state
 
 - `audit` label exists (purple).
 - Parallel auditors already filed `[Audit-Arch]`, `[Audit-Agent]`, `[Audit-CrossApp]` (about #2107–#2130).
 - This run files `[Audit-UI]`, `[Audit-UX]`, `[Audit-Mobile]`, `[Audit-Compare]`, `[Audit-Feature]` only. Searched before filing; no duplicates.
-- Closed audit issues rechecked 2026-12-07 05:03 UTC: #2145 `[Audit-Arch]` three phone paths (`not_planned`); **#2167 closed `not_planned` as a local-stack artifact** (see pass 8). Nothing to reopen. #2131–#2166 still open; no product commit on `main` since this audit started that would fix them.
+- Closed audit issues rechecked 2026-12-07 05:03 UTC: #2145 `[Audit-Arch]` three phone paths (`not_planned`); **#2167 closed `not_planned` as a local-stack artifact** (see pass 8). Nothing to reopen.
+- Watch 2026-12-07 05:30 UTC: still no product commit on `main` since 2026-12-06. #2131–#2166 open. #2167 stayed closed (second auditor 05:09 confirmed live, did not reopen). #2147 / #2157 AI comments only. New #2178 from this watch’s onboarding probe.
 
 ## Pass log
 
@@ -28,7 +29,7 @@ Evidence: `qa-evidence` commit `65774618d` (pass 8 official-realtime collab) plu
 | 5 / 5b / 5c | Stamp, calibrate, arrange/align/group, snapshot, signature, hyperlink, audio, Library, guest Upload PDF, timings | done | leftover Stamp panel, Library, Welcome back, 2 people, stamps vs Dynamic |
 | 6 / 6b / 6c | Local signed-in share, guest links, collab, timings | done | Nightly tester gate, guest-join overlap; Share… works with `viewer-share` |
 | 7 | Realtime collab (3 users), icon sweep, Walkthru/Plot pen-handle-zoom, closed-issue recheck | done | #2167 was local-stack (closed pass 8); #2166 unlabeled desktop icons; #2110 comment |
-| 8 | Trace Live sync vs local stack; retime collab on CLI Realtime; watch-mode keyboard probe | done | #2167 closed `not_planned`; shortcuts overlay OK (no new issue) |
+| 8 | Trace Live sync vs local stack; retime collab on CLI Realtime; watch-mode keyboard + onboarding probes | done | #2167 closed `not_planned`; shortcuts OK; #2178 sample drawing; #2160 copy comment |
 
 ## Issues filed this run
 
@@ -58,6 +59,7 @@ Evidence: `qa-evidence` commit `65774618d` (pass 8 official-realtime collab) plu
 | [2163](https://github.com/IsaiahCalvo/Survey/issues/2163) | [Audit-UI] Guest join card sits under Upload PDF on an empty Documents home | medium |
 | [2167](https://github.com/IsaiahCalvo/Survey/issues/2167) | [Audit-Feature] Presence shows other people while Live sync is offline and new strokes never appear | high — **closed `not_planned` pass 8 (local-stack JWT decrypt, not product)** |
 | [2166](https://github.com/IsaiahCalvo/Survey/issues/2166) | [Audit-UI] Desktop toolbars are unlabeled icons a first-time user cannot name | medium |
+| [2178](https://github.com/IsaiahCalvo/Survey/issues/2178) | [Audit-UX] Try a sample drawing asks a guest to sign in | high |
 
 ## Checked and OK (do not re-file)
 
@@ -86,6 +88,7 @@ Evidence: `qa-evidence` commit `65774618d` (pass 8 official-realtime collab) plu
 - Audio note: Record / Choose file / Insert. Drawboard-like.
 - Library: Save to library “Two boxes” appears. Empty starter vs Bluebeam Tool Chest is #2162. Syncing… on mock is #2158.
 - Guest Upload PDF: after Continue without an account, Upload opens the editor. Welcome back covering Upload is #2160.
+- **Try a sample drawing (guest):** empty home CTA fetches `sample-floor-plan.pdf` then `uploadBrowserPdf` fails without a user (`Please sign in to upload documents.` + Welcome back). Filed #2178.
 - Signed-in owner Home Share opens Document access (Invite, people, Guest links). **#2138 does not apply to a signed-in owner.**
 - Share or export with `viewer-share` on lists **Share…** first, then exports. **#2137 still applies when that rollout flag is off** (Nightly local default).
 - Guest links: Make link copies a one-time URL; a signed-out guest sees “You're invited as a guest”, types a name, agrees, joins as `Guest: Gus Guest` (view-only by default).
@@ -161,7 +164,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch: #2131–#2166 as commits land.
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch: #2131–#2166 and #2178 as commits land. Next unused probes: a11y chrome chips, then Pages / page organizer.
 
 ## Live sync architecture (pass 8)
 
@@ -181,3 +184,12 @@ Local: `npm run e2e:stack:up` **without** `E2E_REALTIME=off`. Do not `docker run
 ## Keyboard shortcuts probe (watch, nothing else changed)
 
 `?` and the left-rail Keyboard shortcuts button both open the sheet (39ms). Undo / copy / zoom / pen rows present. Esc closes. Contrast OK in computed styles. No new issue.
+
+## Brand-new-user onboarding probe (watch 05:30 UTC)
+
+Fresh browser, no cookies, Nightly `http://127.0.0.1:5173`.
+
+- `/` first paint: **Welcome back** (login), not Create account. `/?signup=1` is Create account. Phone 390 same. Comment on #2160 (copy, not a second ticket).
+- Continue without an account → empty Documents home: “No documents yet”, **Upload PDF**, **Try a sample drawing**. Distinct from #2139 (first-paint empty list).
+- Try a sample drawing → Welcome back again + toast **Please sign in to upload documents.** Product: `useSampleDrawing` → `onDropFiles(..., { sample: true })` → `uploadBrowserPdf` requires `user` unless `deviceFilesOn()`. Filed #2178.
+- Evidence: `qa-evidence` `1c512ea9a` `evidence/audit-onboard/`.
