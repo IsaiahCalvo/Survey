@@ -11,8 +11,6 @@
      isPro      — legacy prop; templates now stay visible in the hub
      onOpenDocument(doc)   — open a document in the PDF viewer
      onUpload()            — start the upload flow
-     onOpenFromDrive()     — open a PDF from OneDrive (null hides it)
-     onOpenFromGoogleDrive() — open a PDF from Google Drive (null hides it)
      onCreateProject()     — start the new-project flow
      onCreateTemplate()    — start the new-template flow
 */
@@ -70,7 +68,8 @@ export default function SurveyHub({
   initialMobileDetailOpen = false,
   onOpenDocument,
   onUpload,
-  onOpenFromDrive = null,
+  onSuiteImport,
+  onSendDocument,
   onAddFromDrive = null,
   onImportOffice = null,
   onAddFromWalkthru = null,
@@ -78,7 +77,6 @@ export default function SurveyHub({
   onSendBackToPlot = null,
   onSendProjectTransfer = null,
   walkthruTabOn = false,
-  onOpenFromGoogleDrive = null,
   /* PDFs dragged in from the computer: (files, { projectId, projectName }).
      Without it the home screen takes no drops (the dev preview). */
   onDropFiles,
@@ -116,11 +114,11 @@ export default function SurveyHub({
 }) {
   if (guest) {
     onUpload = null;
+    onSuiteImport = null;
+    onSendDocument = null;
     onDropFiles = null;
-    onOpenFromDrive = null;
     onAddFromDrive = null;
     onImportOffice = null;
-    onOpenFromGoogleDrive = null;
     onCreateProject = null;
   }
   const tip = useTooltip();
@@ -318,9 +316,8 @@ export default function SurveyHub({
           projects={projects}
           onOpenDocument={(document) => onOpenDocument?.(document, 'documents')}
           onUpload={onUpload}
-          onOpenFromDrive={onOpenFromDrive}
-          onImportOffice={onImportOffice}
-          onOpenFromGoogleDrive={onOpenFromGoogleDrive}
+          onSuiteImport={onSuiteImport}
+          onSendDocument={onSendDocument}
           onDropFiles={onDropFiles}
           uploadBusy={uploadBusy}
           onShare={shareDocuments}
@@ -350,6 +347,7 @@ export default function SurveyHub({
             initialMobileOpen={initialMobileDetailOpen}
             onOpenDocument={(document) => onOpenDocument?.(document, 'projects')}
             onCreateProject={onCreateProject}
+            onSuiteImport={onSuiteImport}
             createdProjectId={createdProjectId}
             onCreatedProjectOpened={onCreatedProjectOpened}
             onRenameProject={onRenameProject}

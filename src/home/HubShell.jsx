@@ -16,6 +16,7 @@ import { isDocumentDrag, readDocumentDragIds } from './documentSelection.js';
 import { isFeatureOn, releaseChannel } from '../featureFlags.js';
 import { NIGHTLY_COLOR } from '../nightlyBrand.js';
 import { walkthruAppUrl } from '../suite/suiteApps.js';
+import './suiteImport.css';
 
 const IS_MAC = typeof navigator !== 'undefined'
   && /(Mac|iPhone|iPod|iPad)/i.test(`${navigator.platform || ''} ${navigator.userAgent || ''}`);
@@ -360,6 +361,11 @@ const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = 
               </div>
             </div>
             <div style={{ height: 1, background: 'var(--ink-500)' }} />
+            <div className="suite-app-switcher" role="group" aria-label="Kal Voe apps">
+              {['Survey', 'Walkthru', 'Plot'].map((app) => (
+                <a key={app} role="menuitem" className="hub-menu__item" href={`https://${app.toLowerCase()}.kalvoe.com`} aria-current={app === 'Survey' ? 'page' : undefined}>{app}</a>
+              ))}
+            </div>
             <div className="profile-menu-actions" style={{ padding: 4 }}>
               {showArchive && (
                 <button

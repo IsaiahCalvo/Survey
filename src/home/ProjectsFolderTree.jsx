@@ -229,6 +229,7 @@ export default function ProjectsFolderTree({
   onNav,
   onOpenDocument,
   onCreateProject,
+  onSuiteImport,
   createdProjectId,
   onCreatedProjectOpened,
   onRenameProject,
@@ -750,7 +751,9 @@ export default function ProjectsFolderTree({
     // Defer to the host flow if provided, otherwise create a local project so
     // the button is never a dead no-op.
     if (onCreateProject) {
-      onCreateProject();
+      if (onSuiteImport) {
+        onSuiteImport({ actions: [{ key: 'project', label: 'Create project', run: onCreateProject }] });
+      } else onCreateProject();
       return;
     }
     const id = nextLocalId();
@@ -762,7 +765,7 @@ export default function ProjectsFolderTree({
     };
     setLocalProjects((prev) => [proj, ...prev]);
     setOpenId(id);
-  }, [onCreateProject, localProjects, user]);
+  }, [onCreateProject, onSuiteImport, localProjects, user]);
 
   const duplicateProjects = useCallback(async (ids) => {
     const targets = pickByIds(localProjects, ids);
@@ -879,6 +882,7 @@ export default function ProjectsFolderTree({
   const addFiles = useCallback((forProject) => {
     const target = forProject || open;
     if (!target) return;
+    if (onSuiteImport) { onSuiteImport({ project: target }); return; }
     // Real upload path: hand the destination project id to the host so the
     // file is uploaded and saved INTO that project, surviving tab switches
     // and reloads. `open: false` — a file added to a project is just saved
@@ -890,7 +894,7 @@ export default function ProjectsFolderTree({
       fileInputRef.current.value = ''; // allow re-picking the same file
       fileInputRef.current.click();
     }
-  }, [open, onUpload]);
+  }, [open, onSuiteImport, onUpload]);
 
   // Receives the real File objects chosen in the OS picker and maps each into
   // the document shape, attaching them to the pending project.
@@ -1486,19 +1490,19 @@ export default function ProjectsFolderTree({
                   {projectRoleFor(open) !== 'viewer' ? (
                     <button className="btn" onClick={() => addFiles(open)}><Icon name="upload" size={12} />Add files</button>
                   ) : null}
-                  {onAddFromDrive && projectRoleFor(open) !== 'viewer' ? (
+                  {!onSuiteImport && onAddFromDrive && projectRoleFor(open) !== 'viewer' ? (
                     <button className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(open)}><Icon name="oneDrive" size={12} />Link PDF from OneDrive</button>
                   ) : null}
-                  {onImportOffice && projectRoleFor(open) !== 'viewer' ? (
+                  {!onSuiteImport && onImportOffice && projectRoleFor(open) !== 'viewer' ? (
                     <button type="button" className="btn" onClick={() => onImportOffice(open)}><Icon name="oneDrive" size={12} />From OneDrive / SharePoint</button>
                   ) : null}
                   {/* Kal Voe suite (KAL-594, Nightly flag 'suite'): a Walkthru
                       walk's plan and nodes, as Survey Markers. */}
-                  {onAddFromWalkthru && projectRoleFor(open) !== 'viewer' ? (
+                  {!onSuiteImport && onAddFromWalkthru && projectRoleFor(open) !== 'viewer' ? (
                     <button className="btn" data-project-add-walkthru onClick={() => onAddFromWalkthru(open)}><Icon name="pagePin" size={12} />From Walkthru</button>
                   ) : null}
                   {/* KAL-617 (Nightly 'suite'): a job file (.kvjob) from Plot. */}
-                  {onAddFromJobFile && projectRoleFor(open) !== 'viewer' ? (
+                  {!onSuiteImport && onAddFromJobFile && projectRoleFor(open) !== 'viewer' ? (
                     <button className="btn" data-project-add-job onClick={() => onAddFromJobFile(open)}><Icon name="upload" size={12} />From a job file</button>
                   ) : null}
                   {/* KAL-758 (Nightly 'suite'): field changes back to Plot. In
@@ -1853,22 +1857,22 @@ export default function ProjectsFolderTree({
                       || (onSendBackToPlot && isJobProject(mobileDrillProject?.id))))
                   ) ? (
                     <div className="projects-mobile-handoff-actions" data-mobile-project-handoff="">
-                      {projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromWalkthru ? (
+                      {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromWalkthru ? (
                         <button type="button" className="btn" data-project-add-walkthru onClick={() => onAddFromWalkthru(mobileDrillProject)}>
                           <Icon name="pagePin" size={12} />From Walkthru
                         </button>
                       ) : null}
-                      {projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromJobFile ? (
+                      {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromJobFile ? (
                         <button type="button" className="btn" data-project-add-job onClick={() => onAddFromJobFile(mobileDrillProject)}>
                           <Icon name="upload" size={12} />From a job file
                         </button>
                       ) : null}
-                      {projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromDrive ? (
+                      {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromDrive ? (
                         <button type="button" className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(mobileDrillProject)}>
                           <Icon name="oneDrive" size={12} />Link PDF from OneDrive
                         </button>
                       ) : null}
-                      {projectRoleFor(mobileDrillProject) !== 'viewer' && onImportOffice ? (
+                      {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onImportOffice ? (
                         <button type="button" className="btn" onClick={() => onImportOffice(mobileDrillProject)}>
                           <Icon name="oneDrive" size={12} />From OneDrive / SharePoint
                         </button>
@@ -2611,6 +2615,7 @@ export default function ProjectsFolderTree({
           project={exportProject}
           documents={localDocs.filter((d) => d.project_id === exportProject.id)}
           lookupMember={lookupMember}
+          onSend={onSendProjectTransfer && projectRoleFor(exportProject) !== 'viewer' ? (app) => onSendProjectTransfer(exportProject, app) : null}
           onClose={() => setExportProject(null)}
         />
       )}

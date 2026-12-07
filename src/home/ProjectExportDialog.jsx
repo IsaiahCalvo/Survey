@@ -36,7 +36,7 @@ function Check({ on, label, onToggle, attr }) {
   );
 }
 
-export default function ProjectExportDialog({ project, documents = [], lookupMember, onClose }) {
+export default function ProjectExportDialog({ project, documents = [], lookupMember, onSend, onClose }) {
   const { downloadDocument } = useStorage();
   const [marks, setMarks] = useState('marks');
   const [revisions, setRevisions] = useState('current');
@@ -118,6 +118,10 @@ export default function ProjectExportDialog({ project, documents = [], lookupMem
       )}
     >
       <div className="xpdf-body project-export__body">
+        {onSend && <div className="suite-import-actions">
+          <button type="button" className="hub-btn dialog-touch-pad" disabled={busy || !files} onClick={() => onSend('walkthru')}>Send to Walkthru</button>
+          <button type="button" className="hub-btn dialog-touch-pad" disabled={busy || !files} onClick={() => onSend('plot')}>Send to Plot</button>
+        </div>}
         <div className="xpdf-section">
           <span className="xpdf-label" id="project-export-marks">Files</span>
           <ButtonGroup labelledBy="project-export-marks" fill className="xpdf-modes" value={marks} options={MARKS.map((o) => ({ ...o, disabled: busy }))} onChange={setMarks} />

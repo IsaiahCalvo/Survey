@@ -40,7 +40,6 @@ import { isPhoneLayout } from '../utils/layoutMode.js';
 import { canManageDocument, manageSelectionBlock, shareBlockReason } from './documentPermissions.js';
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import MenuRows from '../components/MenuRows.jsx';
-import DialogCard from '../components/DialogCard.jsx';
 import NewDocumentDialog from './NewDocumentDialog.jsx';
 import PaperTemplatesDialog, { createNotebookPaperFile } from './PaperTemplatesDialog.jsx';
 import { useSampleDrawing } from './useSampleDrawing.js';
@@ -253,11 +252,8 @@ export default function DocumentsLedger({
   onNav,
   onOpenDocument,
   onUpload,
-  // drive-sync-back (Nightly): opens the OneDrive picker; null hides it.
-  onOpenFromDrive = null,
-  onImportOffice = null,
-  // drive-sync-back (Nightly): opens Google's Drive picker; null hides it.
-  onOpenFromGoogleDrive = null,
+  onSuiteImport,
+  onSendDocument,
   onDropFiles,
   uploadBusy = false,
   onShare,
@@ -323,15 +319,12 @@ export default function DocumentsLedger({
   // Nightly 'new-document': New makes a blank document (desktop) or opens a
   // small New sheet with Upload and Blank document (phone).
   const [newDocumentOn] = useState(() => isFeatureOn('new-document'));
-  const [newSheetOpen, setNewSheetOpen] = useState(false);
   const [newDocOpen, setNewDocOpen] = useState(false);
   const canCreateBlank = newDocumentOn && Boolean(onDropFiles);
   // Nightly 'home-templates' (Drawboard's + menu > Create): Notebook paper in
   // one tap and Other templates. New then opens a menu on desktop.
   const [templatesOn] = useState(() => isFeatureOn('home-templates'));
   const canCreateTemplates = templatesOn && Boolean(onDropFiles);
-  const canCreate = canCreateBlank || canCreateTemplates;
-  const [newMenu, setNewMenu] = useState(null);
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const makeNotebookPaper = async () => {
     try {
@@ -1014,56 +1007,18 @@ export default function DocumentsLedger({
       <div className="documents-mobile-search-actions hub-mobile-search-actions">
         <Search placeholder={tagsReady ? 'Search documents and labels...' : 'Search documents...'} value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" width="100%" />
         {mobileSortControl}
-        {canCreate || onOpenFromDrive || onImportOffice || onOpenFromGoogleDrive ? (
-          <button className="btn primary hub-mobile-primary-action" data-home-new="phone" disabled={uploadBusy} aria-haspopup="dialog" onClick={() => setNewSheetOpen(true)}>
+        {(onSuiteImport || onUpload) && (
+          <button className="btn primary hub-mobile-primary-action" data-home-new="phone" disabled={uploadBusy} aria-haspopup={onSuiteImport ? 'dialog' : undefined} onClick={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload()}>
             {uploadBusy ? uploadButtonBody : (<><Icon name="plus" size={12} />New</>)}
           </button>
-        ) : onUpload ? (
-          <button className="btn primary hub-mobile-primary-action" disabled={uploadBusy} onClick={() => onUpload()}>{uploadButtonBody}</button>
-        ) : null}
+        )}
       </div>
       <div className="documents-desktop-search">
         <Search placeholder={tagsReady ? 'Search documents and labels...' : 'Search documents...'} value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" />
       </div>
-      {canCreateTemplates ? (
-        <button
-          className="btn documents-desktop-new"
-          data-home-new="desktop"
-          disabled={uploadBusy}
-          aria-haspopup="menu"
-          aria-expanded={Boolean(newMenu)}
-          onClick={(e) => { const trigger = e.currentTarget; setNewMenu(newMenu ? null : { rect: trigger.getBoundingClientRect(), trigger, fromKeyboard: e.detail === 0 }); }}
-        >
+      {onSuiteImport && (
+        <button className="btn documents-desktop-new" data-home-new="desktop" disabled={uploadBusy} aria-haspopup="dialog" onClick={() => onSuiteImport({ actions: createItems })}>
           <Icon name="plus" size={12} />New
-        </button>
-      ) : canCreateBlank && (
-        <button className="btn documents-desktop-new" data-home-new="desktop" disabled={uploadBusy} aria-haspopup="dialog" onClick={() => setNewDocOpen(true)}>
-          <Icon name="plus" size={12} />New
-        </button>
-      )}
-      {newMenu && (
-        <DocumentActionMenu
-          anchorRect={newMenu.rect}
-          returnFocusTo={newMenu.trigger}
-          focusFirst={newMenu.fromKeyboard}
-          minWidth={190}
-          items={createItems.map((it) => ({ label: it.label, icon: it.icon, onClick: () => { setNewMenu(null); it.run(); } }))}
-          onClose={() => setNewMenu(null)}
-        />
-      )}
-      {onOpenFromDrive && (
-        <button className="btn documents-desktop-new" data-home-onedrive="desktop" aria-label="Open from OneDrive" {...tip('Open a linked PDF from OneDrive', 'below')} onClick={() => onOpenFromDrive()}>
-          <Icon name="oneDrive" size={12} /><span className="documents-desktop-label">Link PDF</span>
-        </button>
-      )}
-      {onImportOffice && (
-        <button className="btn documents-desktop-new" aria-label="Import from OneDrive / SharePoint" {...tip('Import from OneDrive / SharePoint', 'below')} onClick={() => onImportOffice()}>
-          <Icon name="oneDrive" size={12} /><span className="documents-desktop-label">OneDrive / SharePoint</span>
-        </button>
-      )}
-      {onOpenFromGoogleDrive && (
-        <button className="btn documents-desktop-new" data-home-googledrive="desktop" aria-label="Open from Google Drive" {...tip('Open a PDF from Google Drive', 'below')} onClick={() => onOpenFromGoogleDrive()}>
-          <Icon name="googleDrive" size={12} /><span className="documents-desktop-label">Google Drive</span>
         </button>
       )}
       {registerOn && !sharedViewEmpty && (
@@ -1071,32 +1026,8 @@ export default function DocumentsLedger({
           <Icon name="download" size={12} /><span className="documents-desktop-label">Export list</span>
         </button>
       )}
-      {onUpload && (
-        <button className="btn primary documents-desktop-upload" disabled={uploadBusy} onClick={() => onUpload()}>{uploadButtonBody}</button>
-      )}
-      {newSheetOpen && (
-        <DialogCard title="New" onClose={() => setNewSheetOpen(false)} width={320} atRoot cardProps={{ 'data-home-new-sheet': 'true' }}>
-          <div role="menu" aria-label="New" style={{ display: 'grid', gap: 4 }}>
-            {[
-              ...(onUpload ? [{ key: 'upload', icon: 'upload', label: 'Upload PDF', run: () => onUpload() }] : []),
-              ...(onOpenFromDrive ? [{ key: 'onedrive', icon: 'oneDrive', label: 'Link PDF', run: () => onOpenFromDrive() }] : []),
-              ...(onImportOffice ? [{ key: 'office', icon: 'oneDrive', label: 'OneDrive / SharePoint', run: () => onImportOffice() }] : []),
-              ...(onOpenFromGoogleDrive ? [{ key: 'googledrive', icon: 'googleDrive', label: 'Open from Google Drive', run: () => onOpenFromGoogleDrive() }] : []),
-              ...createItems,
-            ].map((row) => (
-              <button
-                key={row.key}
-                type="button"
-                role="menuitem"
-                className="hub-btn dialog-touch-pad"
-                style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, justifyContent: 'flex-start', width: '100%' }}
-                onClick={() => { setNewSheetOpen(false); row.run(); }}
-              >
-                <Icon name={row.icon} size={14} />{row.label}
-              </button>
-            ))}
-          </div>
-        </DialogCard>
+      {(onSuiteImport || onUpload) && (
+        <button className="btn primary documents-desktop-upload" disabled={uploadBusy} onClick={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload()}>{uploadButtonBody}</button>
       )}
       {newDocOpen && (
         <NewDocumentDialog
@@ -1476,7 +1407,7 @@ export default function DocumentsLedger({
                       description={onUpload ? "Upload a PDF, or drag one here, to start marking it up." : "Nothing has been shared with you yet."}
                       actionIcon="upload"
                       actionLabel={onUpload ? "Upload PDF" : undefined}
-                      onAction={() => onUpload && onUpload()}
+                      onAction={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload?.()}
                       {...sampleAction}
                     />
                   </div>
@@ -1823,7 +1754,7 @@ export default function DocumentsLedger({
                 description={onUpload ? "Upload a PDF to start marking it up." : "Nothing has been shared with you yet."}
                 actionIcon="upload"
                 actionLabel={onUpload ? "Upload PDF" : undefined}
-                onAction={() => onUpload && onUpload()}
+                onAction={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload?.()}
                 {...sampleAction}
               />
             ) : (
@@ -1978,6 +1909,10 @@ export default function DocumentsLedger({
               label: 'Download',
               onClick: () => { requestHomeDownload(doc.raw.id); onOpenDocument(doc.raw); },
             }] : []),
+            ...(onSendDocument && canDownloadDoc(doc.raw) ? [
+              { label: 'Send to Walkthru', onClick: () => onSendDocument(doc.raw, 'walkthru') },
+              { label: 'Send to Plot', onClick: () => onSendDocument(doc.raw, 'plot') },
+            ] : []),
             { label: 'Delete', danger: true, reason: manageSelectionBlock([doc.raw], user?.id, 'delete'), onClick: () => onDelete && onDelete([doc.raw]) },
             { label: 'Share', reason: manageSelectionBlock([doc.raw], user?.id, 'share'), onClick: () => onShare && onShare([doc.raw]) },
             {

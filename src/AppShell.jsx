@@ -6906,6 +6906,11 @@ export default function App({ devPreviewReturnTab = null }) {
           ensureFreshToken={ensureFreshToken}
           connectMicrosoft={msLogin}
           fileName={activeTab?.name || activeTab?.file?.name || ''}
+          onSend={user?.id && !user.is_anonymous && documents.some((row) => row.id === persistableDocumentId(activeTab)) ? (app) => {
+            const row = documents.find((doc) => doc.id === persistableDocumentId(activeTab));
+            setExportPdfDialogOpen(false);
+            dashboardRef.current?.sendDocumentTransfer(row, app);
+          } : null}
           onClose={() => setExportPdfDialogOpen(false)}
         />
       )}
