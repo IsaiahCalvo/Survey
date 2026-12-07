@@ -260,7 +260,7 @@ Probe 6 (switcher nightly vs stable hosts, 07:16 UTC): hrefs only; did not click
 - Plot: email + Sign out, no switcher (Plot #740).
 - Product host bug: `suiteTransferUrl` calls `walkthruAppUrl()` with no channel, so **Send to Walkthru** would open stable `walkthru.kalvoe.com` even from Nightly. Survey origin in that helper is hardcoded stable. Plot never gets `?nightly=1`.
 
-Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/pass3-switcher.json`, `pass3-switcher-walk-menu.png`, `pass3-switcher-plot.png`. Commented #2107.
+Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/pass3-switcher.json`, `pass3-switcher-walk-menu.png`, `pass3-switcher-plot.png`. Filed https://github.com/IsaiahCalvo/Survey/issues/2190. Commented #2107.
 
 The ordered watch-probe list is complete. Watch ticks until 08:17 UTC recheck commits only.
 
