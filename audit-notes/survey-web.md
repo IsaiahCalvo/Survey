@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `a1c70a8e8` audit-slow-watch.
+Evidence: `qa-evidence` latest `0a878f5d0` audit-large-watch.
 
 ## Existing GitHub state
 
@@ -436,3 +436,14 @@ Local Nightly Vite `?testPdf=clickable-link-test.pdf` (23 KB) and local e2e Open
 HTML TTFB 19 ms. 247 Vite modules, 13.8 MB decoded. After JS arrives there are still **~2.6 s** to `pdf_loaded`. Long tasks 729 ms. Heap 146 MB. Warm cache does not help. Filed **#2230**.
 
 Evidence: `qa-evidence` `a1c70a8e8` `evidence/audit-slow-watch/`.
+
+## Large documents (watch 12:35 UTC, probe 4)
+
+| Check | Result |
+| --- | --- |
+| 120-page PDF open | Draw **3938 ms**, heap 150 MB. Same class as #2230 |
+| Page jump | Probe hit zoom spinner, not the pager — not filed |
+| 50 MB PDF (localhost) | Draw **3260 ms**, heap 295 MB. Renders. No WAN, not filed |
+| 1,000 rectangles | All land. Heap **3889 / 4192 MB**. Tab lives. Same as **#2176** (commented; pen dies at ~624) |
+
+No new issue. Evidence: `qa-evidence` `0a878f5d0` `evidence/audit-large-watch/`.
