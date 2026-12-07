@@ -346,7 +346,11 @@ Survey last name → **Olive Probe8** / **OP**. Plot still `e2e-owner@example.co
 
 Evidence: `qa-evidence` `evidence/audit-cross-app/pass4/p8-*.png`. Filed from this probe.
 
-Remaining this watch: 9 names/dates/counts, 10 comments/mentions, 11 slowest cross-app step.
+### Probe 9 — names / dates / counts (08:29 UTC)
+
+Same name **E2E Sample Project** in Survey, Walkthru Projects, and Plot. Counts differ: Survey 14 files + team of 3; Walkthru project detail lists those PDFs but Walkthroughs **None linked yet** (walk is **E2E Sample Walk**, 57/55, 3h ago); Plot **0 documents**. Still [#2174](https://github.com/IsaiahCalvo/Survey/issues/2174). No new issue.
+
+Remaining this watch: 10 comments/mentions, 11 slowest cross-app step.
 
 ## Access notes
 
