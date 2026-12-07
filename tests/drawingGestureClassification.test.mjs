@@ -131,25 +131,26 @@ test('Space tap is blocked inside dialogs and menus', () => {
 
 test('viewer touch routing counts only non-palm touches', () => {
   const src = read('src/components/PdfjsViewerContainer.jsx');
-  assert.match(src, /from '\.\.\/utils\/touchContact(\.js)?'/);
+  assert.match(src, /isStylusPalm\(touch\)\) rejectedTouches\.add\(touch.identifier\)/);
+  assert.match(src, /filter\(\(touch\) => !rejectedTouches\.has\(touch.identifier\)\)/);
   // onTouchStart / onTouchMove / onTouchEnd all classify by the filtered list.
   const start = src.slice(src.indexOf('const onTouchStart = (event) =>'), src.indexOf('const onTouchMove = (event) =>'));
-  assert.match(start, /withoutPalmTouches\(event\.touches\)/);
+  assert.match(start, /acceptedTouches\(event\.touches\)/);
   assert.doesNotMatch(start, /event\.touches\.length/, 'touchstart must not count a palm as a finger');
   const move = src.slice(src.indexOf('const onTouchMove = (event) =>'), src.indexOf('const onTouchEnd = (event) =>'));
-  assert.match(move, /withoutPalmTouches\(event\.touches\)/);
+  assert.match(move, /acceptedTouches\(event\.touches\)/);
   assert.doesNotMatch(move, /event\.touches\.length/);
-  // A palm lifting is ignored, unless it was the last contact of a gesture
-  // (a finger that spread to palm size) - then the gesture still ends, so
-  // a pan or pinch can never be left hanging.
+  // Rejected contacts stay out of the gesture until they lift.
   const end = src.slice(src.indexOf('const onTouchEnd = (event) =>'), src.indexOf('const stopNativeGesture = (event) =>'));
-  assert.match(end, /if \(isPalmOnlyChange\(event\) && \(touches\.length > 0 \|\| !mobileTouchRef\.current\)\) \{/);
+  assert.match(end, /const palmOnly = isPalmOnlyChange\(event\)/);
+  assert.match(end, /rejectedTouches\.delete\(touch.identifier\)/);
+  assert.match(end, /if \(palmOnly\) \{/);
   assert.doesNotMatch(end, /event\.touches\.length/);
 });
 
 test('SVG layer swallows palm presses before any tool sees them', () => {
   const src = read('src/components/SVGAnnotationLayer.jsx');
-  assert.match(src, /onPointerDownCapture=\{[^}]*isPalmContact\(e\)/);
+  assert.match(src, /onPointerDownCapture=\{[^}]*isStylusPalm\(e\)/);
 });
 
 test('SVG layer waits for the shape drag threshold before drawing a shape', () => {
