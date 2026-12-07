@@ -1,0 +1,37 @@
+{
+  "utc": "2026-12-07T13:30:22.764Z",
+  "findings": [
+    {
+      "id": "photo-report-gap",
+      "title": "Survey reports are PPTX/PDF/XLSX/CSV of the walk; no photo report or punch PDF like Fieldwire / SafetyCulture"
+    }
+  ],
+  "checked": [
+    "time open survey rail: 2450ms",
+    "Report button: 1",
+    "Export data: 3",
+    "time open Report menu: 165ms",
+    "report formats: Projects | Templates | Library | PowerPoint (.pptx) | PDF (.pdf) | Excel with chart (.xlsx) | CSV table (.csv)",
+    "formats pptx/pdf/xlsx/csv: true/true/true/true",
+    "time CSV report click: 105ms",
+    "csv download: E2E Doors report.csv 166B",
+    "punch list copy in rail: false",
+    "photo report copy: false",
+    "rail text: Home E2E Survey Agent Drawing.pdf Survey E2E Doors Exit OO Installation D Survey Nightly Documents All files 2 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 2 files Ctrl K OneDrive Google Drive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels E2E Sample Drawing.pdf 13 marks E2E Sample Project 8 hours ago 11:41 AM Dec 7, 2026 Add label E2E Survey Agent Drawing.p",
+    "share menu: Home clickable-link-test.pdf DU Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K OneDrive Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. Upload PDF Try a sample drawing Inter"
+  ],
+  "timings": [
+    {
+      "name": "open survey rail",
+      "ms": 2450
+    },
+    {
+      "name": "open Report menu",
+      "ms": 165
+    },
+    {
+      "name": "CSV report click",
+      "ms": 105
+    }
+  ]
+}
