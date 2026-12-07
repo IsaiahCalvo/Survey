@@ -266,7 +266,7 @@ The first ordered watch-probe list is complete. New list from 07:17 UTC (one pro
 
 1. Same user, two Survey tabs/devices, one project — **done, pass, no new issue.**
 2. Multi-user invitee (seeded Eddie/Vera only) — **done. Live evidence on #2111 / #2174. No new issue. Survey roles hold.**
-3. Walkthru offline mid-walk, then sync; Survey/Plot visibility.
+3. Walkthru offline mid-walk, then sync — **done. Pin outbox works. kvjob still omits uncategorized nodes (#2189). Photos inconclusive.**
 4. 50+ item walk with photos through kvjob and suite-transfer (time + size).
 5. Deleted project in one app: what the other two show.
 6. Expired token in one app; do the others recover or loop?
@@ -308,11 +308,23 @@ No duplicate of #2111. Commented https://github.com/IsaiahCalvo/Survey/issues/21
 
 Evidence: `qa-evidence` `pass3-inv-*.png`, `pass3-invitee.json`, `pass3-invitee-manage.json`.
 
+### Probe 3 — Walkthru offline mid-walk (07:44 UTC)
+
+Local stack 200s. `NODE_EXTRA_CA_CERTS` still set. Olive Owner. E2E Sample Walk.
+
+- Node tool while **online**: **Node 2** at 0.25/0.25 (`275b505c-…`).
+- `context.setOffline(true)`: chrome **Offline · 1 saved locally**. Placed **Node 3** at 0.75/0.3 (`b5982c19-…`).
+- Back online: **Up to date**. REST has CAM-1 + Node 2 + Node 3.
+- Photos: Add media did not add a `media_assets` row (still CAM-1 only). In-app Upload/Link/Media, not a native file picker. Not filed.
+- kvjob **2174 B** (unchanged). New pins have **No category**, so the package still only ships CAM-1. Survey/Plot do not see them. Commented https://github.com/IsaiahCalvo/Survey/issues/2189#issuecomment-7475366913.
+
+Evidence: `qa-evidence` `pass3-off3-offline-place.png`, `pass3-off3-online.png`, `pass3-offline3.json`.
+
 ## Next (uncovered)
 
 - Hardware pinch / trackpad.
 - `suite-transfer` on an edge runtime that can create the worker isolate.
-- Probe 3 next tick: Walkthru offline mid-walk, then sync; Survey/Plot visibility.
+- Probe 4 next tick: 50+ item walk with photos through kvjob and suite-transfer (time + size). suite-transfer still 503 locally.
 
 ## Access notes
 
