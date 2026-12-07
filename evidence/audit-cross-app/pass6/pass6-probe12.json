@@ -1,0 +1,159 @@
+{
+  "startedAt": "2026-12-07T14:20:33.546Z",
+  "steps": [
+    {
+      "step": "vera-sign",
+      "at": "2026-12-07T14:20:39.122Z",
+      "ms": 3793,
+      "who": "Home Survey Nightly Documents Projects Templates Library Archive VV Vera Viewer Synced · Free Documents 0 files Loading documents… NIGHTLY"
+    },
+    {
+      "step": "survey-list",
+      "at": "2026-12-07T14:20:41.974Z",
+      "hasSeed": true,
+      "hasP12": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive VV Vera Viewer Synced · Free Projects 1 project Ctrl K New project E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs Manage team Open all Files Issues Tasks Activity Photos Files 14 Name Last edited by Edited E2E Survey Agent Drawing.pdf OO Olive Today E2E Sample Drawing.pdf OO Olive Today Pass3 walk rt3 - O01 Camera Details.pdf OO Olive Today Pass3 walk rt3 - G01 Schedules.pdf OO Olive Today Pass3 walk rt3 - C01 Video System Diagram.pdf OO Olive Today Pass3 walk rt3 - B02 First floor.pdf OO Olive Today Pass3 walk rt3 - B01 First Floor Plan.pdf OO Olive Today Pass3 walk rt3 - A03 Drawing List.pdf OO Olive Today Pass3 walk rt3 - A02 Legend.pdf OO Olive Today Pass3 walk rt3 - A01 Cover Page.pdf OO Olive Today Pass3 kvjob - B01 First Floor Plan.pdf OO Olive Today Pass3 kvjob - A03 Drawing List.pdf OO Olive Today Pass3 kvjob - A02 Legend.pdf OO Olive Today Pass3 kvjob - A01 Cover Page.pdf OO Olive Today Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewer NIGHTLY"
+    },
+    {
+      "step": "survey-seed",
+      "at": "2026-12-07T14:20:44.677Z",
+      "addFiles": false,
+      "sendPlot": false,
+      "sendWalk": false,
+      "manageTeam": true,
+      "upload": false,
+      "newProject": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive VV Vera Viewer Synced · Free Projects 1 project Ctrl K New project E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs Manage team Open all Files Issues Tasks Activity Photos Files 14 Name Last edited by Edited E2E Survey Agent Drawing.pdf OO Olive Today E2E Sample Drawing.pdf OO Olive Today Pass3 walk rt3 - O01 Camera Details.pdf OO Olive Today Pass3 walk rt3 - G01 Schedules.pdf OO Olive Today Pass3 walk rt3 - C01 Video System Diagram.pdf OO Olive Today Pass3 walk rt3 - B02 First floor.pdf OO Olive Today Pass3 walk rt3 - B01 First Floor Plan.pdf OO Olive Today Pass3 walk rt3 - A03 Drawing List.pdf OO Olive Today Pass3 walk rt3 - A02 Legend.pdf OO Olive Today Pass3 walk rt3 - A01 Cover Page.pdf OO Olive Today Pass3 kvjob - B01 First Floor Plan.pdf OO Olive Today Pass3 kvjob - A03 Drawing List.pdf OO Olive Today Pass3 kvjob - A02 Legend.pdf OO Olive Today Pass3 kvjob - A01 Cover Page.pdf OO Olive Today Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewer NIGHTLY"
+    },
+    {
+      "step": "doc-rows",
+      "at": "2026-12-07T14:20:46.109Z",
+      "rowCount": 14,
+      "first": "E2E Survey Agent Drawing.pdf OO Olive Today"
+    },
+    {
+      "step": "survey-file-menu",
+      "at": "2026-12-07T14:20:46.568Z",
+      "items": [
+        {
+          "text": "Documents",
+          "disabled": false,
+          "aria": null
+        },
+        {
+          "text": "Templates",
+          "disabled": false,
+          "aria": null
+        },
+        {
+          "text": "Library",
+          "disabled": false,
+          "aria": null
+        },
+        {
+          "text": "Rename",
+          "disabled": true,
+          "aria": "true"
+        },
+        {
+          "text": "Duplicate",
+          "disabled": false,
+          "aria": null
+        },
+        {
+          "text": "Move to project",
+          "disabled": false,
+          "aria": null
+        },
+        {
+          "text": "Copy to project",
+          "disabled": false,
+          "aria": null
+        },
+        {
+          "text": "Copy",
+          "disabled": false,
+          "aria": null
+        },
+        {
+          "text": "Paste",
+          "disabled": true,
+          "aria": null
+        },
+        {
+          "text": "PDF tools…",
+          "disabled": false,
+          "aria": null
+        },
+        {
+          "text": "Share",
+          "disabled": true,
+          "aria": "true"
+        },
+        {
+          "text": "Lock document",
+          "disabled": true,
+          "aria": null
+        },
+        {
+          "text": "Make available offline",
+          "disabled": false,
+          "aria": null
+        },
+        {
+          "text": "Delete",
+          "disabled": true,
+          "aria": "true"
+        }
+      ],
+      "snippet": " Today Pass3 walk rt3 - A02 Legend.pdf OO Olive Today Pass3 walk rt3 - A01 Cover Page.pdf OO Olive Today Pass3 kvjob - B01 First Floor Plan.pdf OO Olive Today Pass3 kvjob - A03 Drawing List.pdf OO Olive Today Pass3 kvjob - A02 Legend.pdf OO Olive Today Pass3 kvjob - A01 Cover Page.pdf OO Olive Today Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewer NIGHTLY Rename Duplicate Move to project Copy to project Copy Paste PDF tools… Share Lock document Make available offline Delete"
+    },
+    {
+      "step": "plot-home",
+      "at": "2026-12-07T14:20:52.885Z",
+      "ms": 4309,
+      "newProject": true,
+      "hasSeed": true,
+      "hasP12": false,
+      "localDrawings": true,
+      "snippet": "Plot e2e-viewer@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 3 documents Dec 7, 2026, 2:07 PM E2E Sample Project 0 documents"
+    },
+    {
+      "step": "plot-seed-4s",
+      "at": "2026-12-07T14:20:57.665Z",
+      "newDocument": false,
+      "viewNote": true,
+      "openInSurvey": false,
+      "snippet": "Plot e2e-viewer@example.com Sign out Open… Projects Documents Templates Blocks Typicals All projects E2E Sample Project You can view this project. Ask an editor to add documents. No Plot documents in this project yet."
+    },
+    {
+      "step": "plot-seed-16s",
+      "at": "2026-12-07T14:21:09.933Z",
+      "ms": 16000,
+      "newDocument": false,
+      "viewNote": true,
+      "openInSurvey": true,
+      "hasP18": true,
+      "snippet": "Plot e2e-viewer@example.com Sign out Open… Projects Documents Templates Blocks Typicals All projects E2E Sample Project You can view this project. Ask an editor to add documents. No Plot documents in this project yet. Survey documents E2E Sample Drawing.pdf Open in Survey E2E Survey Agent Drawing.pdf Open in Survey P18-live-1796634624232.pdf Open in Survey Pass3 kvjob - A01 Cover Page.pdf Open in Survey Pass3 kvjob - A02 Legend.pdf Open in Survey Pass3 kvjob - A03 Drawing List.pdf Open in Survey Pass3 kvjob - B01 First Floor Plan.pdf Open in Survey Pass3 walk rt3 - A01 Cover Page.pdf Open in Survey Pass3 walk rt3 - A02 Legend.pdf Open in Survey Pass3 walk rt3 - A03 Drawing List.pdf Open in Survey Pass3 walk rt3 - B01 First Floor Plan.pdf Open in Survey Pass3 walk rt3 - B02 First floor.pdf Open in Survey Pass3 walk rt3 - C01 Video System Diagram.pdf Open in Survey Pass3 walk rt3 - G01 Schedules.pdf Open in Survey Pass3 walk rt3 - O01 Camera Details.pdf Open in Survey"
+    },
+    {
+      "step": "walk",
+      "at": "2026-12-07T14:21:15.572Z",
+      "ms": 5340,
+      "testerGate": true,
+      "walkthroughs": false,
+      "hasSeed": false,
+      "hasP12": false,
+      "newWalk": false,
+      "snippet": "Walkthru Nightly is for testers This test copy has features that are not finished. Your account is not on the tester list, so use the normal app instead. Sign out NIGHTLY"
+    },
+    {
+      "step": "olive-restored",
+      "at": "2026-12-07T14:21:23.030Z",
+      "ms": 6860,
+      "survey": true,
+      "plot": true,
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Wal"
+    }
+  ]
+}
