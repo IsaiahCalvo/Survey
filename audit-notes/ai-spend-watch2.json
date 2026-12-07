@@ -1,0 +1,8 @@
+{
+  "watch": 2,
+  "started_at": "2026-12-07T08:36:00Z",
+  "budget_usd": { "survey": 150, "walkthru": 50 },
+  "jobs": [],
+  "total_usd": 0,
+  "note": "No live keys in this VM. Every probe this watch is mocked or local whisper.cpp unless a job is logged here."
+}

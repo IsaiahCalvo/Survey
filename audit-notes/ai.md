@@ -301,3 +301,18 @@ Window 05:25–08:35 UTC. Survey `main` stayed `ae1e379ef`. Walkthru `master` st
 - Survey STT robustness with local whisper.cpp (noise, crosstalk, D-117, 4.2, hardware terms).
 - Tester: live hinted Whisper / Groq on the 24 real clips (`harness.mjs --stt`).
 - Spanish path (`lang=es`) still not live-tested.
+
+## Watch 2 start (2026-12-07T08:36Z)
+
+New 3-hour window until **11:36 UTC**. Same rules. Spend log `ai-spend-watch2.json` starts at **$0**. Watch issues: #2184 #2187 #2195, Walkthru #836 #837 #839 #843. SHAs unchanged.
+
+### Probe 1 — determinism 5×
+
+Same Survey markup line “circle D-117” ×5 and the same Walkthru walk ×5. Mocked. Spend $0.
+
+- Markup tools closed, T=0.2: **open_markup_tools 5/5**. At T=1 (the refused-0.2 fallback): **4 different first tools**, including `add_all_from_plan`.
+- Markup tools open, T=0.2: **mark_on_plan 5/5**. At T=1: mark_on_plan 4/5, `remember` 1/5.
+- Walkthru notes: **5/5 different summary strings**, **3/5 different section-kind sets**. Heuristic fallback identical.
+- Pin: `tool_choice` for circle/cloud; never drop temperature to 1 (#2187); enum `sections[].kind`; rule summary (#795).
+
+See `ai-harness/results/watch2-determinism.md`.

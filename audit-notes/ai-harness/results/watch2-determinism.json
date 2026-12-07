@@ -1,0 +1,314 @@
+{
+  "report": {
+    "ran": "2026-12-07T08:37:53.517Z",
+    "live_key": false,
+    "spend_usd": 0,
+    "survey": {
+      "line": "circle D-117",
+      "product_temperature": 0.2,
+      "markup_closed": {
+        "unique_first_tools_t02": 1,
+        "unique_first_tools_t1": 4,
+        "first_t02": {
+          "open_markup_tools": 5
+        },
+        "first_t1": {
+          "add_all_from_plan": 2,
+          "get_item": 1,
+          "attach_media": 1,
+          "open_markup_tools": 1
+        }
+      },
+      "markup_open": {
+        "unique_first_tools_t02": 1,
+        "unique_first_tools_t1": 2,
+        "first_t02": {
+          "mark_on_plan": 5
+        },
+        "first_t1": {
+          "mark_on_plan": 4,
+          "remember": 1
+        }
+      }
+    },
+    "walkthru": {
+      "product_temperature": 0.1,
+      "unique_summaries": 5,
+      "unique_kind_sets": 3,
+      "office_section_runs": 0,
+      "action_titles": [
+        "Replace reader 310H-R1409"
+      ],
+      "fallback": {
+        "identical": true,
+        "summary": "Door D-117 lock installed yes.  Camera CAM-12 is mounted on floor 4.",
+        "kinds": [
+          "key_outcomes",
+          "discussion_notes",
+          "action_items",
+          "next_steps"
+        ],
+        "note": "heuristic fallback is a pure function of the transcript (no sample)"
+      }
+    }
+  },
+  "surveyClosed": {
+    "markupOpen": false,
+    "toolsOffered": [
+      "get_survey_context",
+      "find_items",
+      "get_item",
+      "set_answers",
+      "add_note",
+      "set_entity",
+      "attach_media",
+      "take_photo",
+      "find_on_plan",
+      "find_described",
+      "read_scanned_pages",
+      "show_on_plan",
+      "rename_item",
+      "move_item",
+      "create_item",
+      "add_all_from_plan",
+      "undo_last_turn",
+      "survey_status",
+      "walk_summary",
+      "show_item",
+      "remember",
+      "ask_which_page",
+      "forget",
+      "tidy_notes",
+      "open_markup_tools"
+    ],
+    "firstAt02": [
+      [
+        "open_markup_tools",
+        5
+      ]
+    ],
+    "firstAt1": [
+      [
+        "add_all_from_plan",
+        2
+      ],
+      [
+        "get_item",
+        1
+      ],
+      [
+        "attach_media",
+        1
+      ],
+      [
+        "open_markup_tools",
+        1
+      ]
+    ],
+    "uniqueTools02": 1,
+    "uniqueTools1": 4,
+    "trials": [
+      {
+        "tool": "open_markup_tools",
+        "writes": [],
+        "annotations": 0,
+        "reply": "Done."
+      },
+      {
+        "tool": "open_markup_tools",
+        "writes": [],
+        "annotations": 0,
+        "reply": "Done."
+      },
+      {
+        "tool": "open_markup_tools",
+        "writes": [],
+        "annotations": 0,
+        "reply": "Done."
+      },
+      {
+        "tool": "open_markup_tools",
+        "writes": [],
+        "annotations": 0,
+        "reply": "Done."
+      },
+      {
+        "tool": "open_markup_tools",
+        "writes": [],
+        "annotations": 0,
+        "reply": "Done."
+      }
+    ]
+  },
+  "surveyOpen": {
+    "markupOpen": true,
+    "toolsOffered": [
+      "get_survey_context",
+      "find_items",
+      "get_item",
+      "set_answers",
+      "add_note",
+      "set_entity",
+      "attach_media",
+      "take_photo",
+      "find_on_plan",
+      "find_described",
+      "read_scanned_pages",
+      "show_on_plan",
+      "rename_item",
+      "move_item",
+      "create_item",
+      "add_all_from_plan",
+      "undo_last_turn",
+      "survey_status",
+      "walk_summary",
+      "show_item",
+      "remember",
+      "ask_which_page",
+      "forget",
+      "tidy_notes",
+      "mark_on_plan",
+      "list_annotations",
+      "add_highlight",
+      "recolor_highlight",
+      "add_rectangle",
+      "add_ellipse",
+      "add_polygon",
+      "add_line",
+      "add_text_note",
+      "edit_text_note",
+      "add_callout",
+      "edit_callout",
+      "delete_annotation"
+    ],
+    "firstAt02": [
+      [
+        "mark_on_plan",
+        5
+      ]
+    ],
+    "firstAt1": [
+      [
+        "mark_on_plan",
+        4
+      ],
+      [
+        "remember",
+        1
+      ]
+    ],
+    "uniqueTools02": 1,
+    "uniqueTools1": 2,
+    "trials": [
+      {
+        "tool": "mark_on_plan",
+        "writes": [],
+        "annotations": 0,
+        "reply": "Done."
+      },
+      {
+        "tool": "mark_on_plan",
+        "writes": [],
+        "annotations": 0,
+        "reply": "Done."
+      },
+      {
+        "tool": "mark_on_plan",
+        "writes": [],
+        "annotations": 0,
+        "reply": "Done."
+      },
+      {
+        "tool": "mark_on_plan",
+        "writes": [],
+        "annotations": 0,
+        "reply": "Done."
+      },
+      {
+        "tool": "mark_on_plan",
+        "writes": [],
+        "annotations": 0,
+        "reply": "Done."
+      }
+    ]
+  },
+  "notes": [
+    {
+      "summary": "Locks at D-117 are installed and camera 12 is up on four. Swap 310H-R1409.",
+      "kinds": [
+        "key_outcomes",
+        "action_items",
+        "next_steps"
+      ],
+      "office": [],
+      "actionTitles": [
+        "Replace reader 310H-R1409"
+      ],
+      "nextSteps": [
+        "Check the voltage at panel MDP-2"
+      ]
+    },
+    {
+      "summary": "Installed the lock at door 117. Camera twelve on floor 4. Need a new HID reader.",
+      "kinds": [
+        "key_outcomes",
+        "action_items",
+        "next_steps"
+      ],
+      "office": [],
+      "actionTitles": [
+        "Replace reader 310H-R1409"
+      ],
+      "nextSteps": [
+        "Check the voltage at panel MDP-2"
+      ]
+    },
+    {
+      "summary": "Site walk: D-117 lock yes, CAM-12 mounted, MDP-2 voltage check, replace 310H-R1409.",
+      "kinds": [
+        "key_outcomes",
+        "action_items",
+        "next_steps",
+        "key_outcomes"
+      ],
+      "office": [],
+      "actionTitles": [
+        "Replace reader 310H-R1409"
+      ],
+      "nextSteps": [
+        "Check the voltage at panel MDP-2"
+      ]
+    },
+    {
+      "summary": "Rev A notes: lock at D-117, CAM-12 mounted, check MDP-2, replace 310H-R1409.",
+      "kinds": [
+        "key_outcomes",
+        "action_items",
+        "next_steps",
+        "open_questions"
+      ],
+      "office": [],
+      "actionTitles": [
+        "Replace reader 310H-R1409"
+      ],
+      "nextSteps": [
+        "Check the voltage at panel MDP-2"
+      ]
+    },
+    {
+      "summary": "Door D-117 lock is in. CAM-12 is mounted. Replace reader 310H-R1409.",
+      "kinds": [
+        "key_outcomes",
+        "action_items",
+        "next_steps"
+      ],
+      "office": [],
+      "actionTitles": [
+        "Replace reader 310H-R1409"
+      ],
+      "nextSteps": [
+        "Check the voltage at panel MDP-2"
+      ]
+    }
+  ]
+}
