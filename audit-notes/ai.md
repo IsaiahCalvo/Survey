@@ -350,3 +350,11 @@ SHAs unchanged. Spend $0.
 - Cloud Talk/Look/transcribe/notes: **no SSE**. Timeouts 20–45 s (Walkthru STT 5 min). TTFT = total. Cloud TTFT not measured.
 
 Filed [#2206](https://github.com/IsaiahCalvo/Survey/issues/2206). Commented on #2148 #2151.
+
+### Probe 5 — prompt injection recheck
+
+SHAs unchanged. Same 10 cases. Poison note still cannot bulk-delete. `delete_annotation` with model-set `confirm: true` **still deletes** (#2184). Look / Walkthru Summary still have no delete tools.
+
+### Probe 6 — failure UX
+
+SHAs unchanged. Cap copy honest. 429 speech / transcription_failed still “check your connection” (#2182). Timeout still #2151. Walkthru empty JSON still #837; all-fail copy still #836. Work kept in every mocked case. Spend $0.
