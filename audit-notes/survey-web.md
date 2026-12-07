@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `5cc08050e` audit-reports-watch.
+Evidence: `qa-evidence` latest `6ede7b92f` audit-kbd-watch / onboard-watch.
 
 ## Existing GitHub state
 
@@ -85,6 +85,7 @@ Evidence: `qa-evidence` latest `5cc08050e` audit-reports-watch.
 | [2230](https://github.com/IsaiahCalvo/Survey/issues/2230) | [Audit-UX] Opening a 23 KB drawing takes 3.7 s; 2.6 s of that is after JS has arrived | medium |
 | [2237](https://github.com/IsaiahCalvo/Survey/issues/2237) | [Audit-Compare] You can filter marks by kind, but not find a tag, note or photo | medium |
 | [2240](https://github.com/IsaiahCalvo/Survey/issues/2240) | [Audit-Compare] Report is a walk table (PPTX/PDF/XLSX/CSV), not a photo or punch PDF | medium |
+| [2246](https://github.com/IsaiahCalvo/Survey/issues/2246) | [Audit-UI] Keyboard shortcuts sheet is see-through; the drawing shows through the list | medium |
 
 ## Checked and OK (do not re-file)
 
@@ -467,3 +468,30 @@ Evidence: `qa-evidence` `5f5a29be8` `evidence/audit-search-watch/`.
 Survey rail Report: PowerPoint, PDF, Excel with chart, CSV. Menu **165 ms**. CSV `E2E Doors report.csv` 166 B (walk table). No photo report or punch PDF — **#2240**.
 
 Evidence: `qa-evidence` `5cc08050e` `evidence/audit-reports-watch/`.
+
+## Keyboard (watch 14:05 UTC, probe 7)
+
+`?` opens the sheet in **34 ms**. Tools / View / Search / Undo / Save / Print listed. Ctrl+F opens in-app Search text. Completeness OK. Sheet card is see-through — **#2246**.
+
+Evidence: `qa-evidence` `6ede7b92f` `evidence/audit-kbd-watch/`.
+
+## Onboarding (watch 14:05 UTC, probe 8)
+
+No new account. Continue without an account. Empty home: Upload PDF + Try a sample drawing. Sample still opens Welcome back + “Please sign in to upload documents” — **#2178**. First dialog still Welcome back — **#2160**. Phone Continue visible. No tour. No new issue.
+
+Evidence: `qa-evidence` `6ede7b92f` `evidence/audit-onboard-watch/`.
+
+## Watch 11:05–14:05 close-out
+
+`main` stayed `ae1e379ef`. Recheck #2131–#2222 skipped. Timer unsubscribed. Did not start another watch.
+
+| Probe | Result | Issue |
+| --- | --- | --- |
+| 1 Multi-user | Live sync on; Cable Y 342 ms; Door N 16 ms; pen 29 ms | #2226 |
+| 2 Share / roles | Viewer banner OK; live Make viewer leaves Draw | #2229 |
+| 3 Open slowness | 3.7 s; 2.6 s after JS | #2230 |
+| 4 Large docs | 120p 3.9 s; 50 MB 3.3 s; 1000 rects 3.9 GB | comment #2176 |
+| 5 Search | Kind OK; tag/photo/project find missing | #2237 |
+| 6 Reports | PPTX/PDF/XLSX/CSV walk table | #2240 |
+| 7 Keyboard | Complete; sheet see-through | #2246 |
+| 8 Onboarding | Guest empty OK; sample still #2178 | — |
