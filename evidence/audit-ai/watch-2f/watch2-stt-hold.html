@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Probe 21 — Talk STT credit hold</title>
+<style>
+body{font:16px/1.45 -apple-system,Segoe UI,sans-serif;background:#131315;color:#e8e7e2;margin:0;padding:32px}
+h1{color:#fff;font-size:22px} table{border-collapse:collapse;max-width:1100px} td,th{border:1px solid #333;padding:8px 10px;text-align:left}
+th{background:#1e1e22} .bad{color:#f0a0a0} .ok{color:#9fdfb0} .muted{color:#9a9a97} code{color:#f0e6c8}
+</style></head><body>
+<h1>Talk STT hold trusts duration_ms; OpenAI bills the file</h1>
+<p class="muted">Spend $0. Walkthru holds <code>max(stated, bytes/1500)</code>. Survey holds the client’s wall clock, cap 600 s. Groq hold is already null (#2210).</p>
+<table>
+<tr><th>Case</th><th>Survey hold</th><th>Walkthru hold</th><th>12 kbps in those bytes</th></tr>
+<tr><td>Honest 15 s webm</td><td class="ok">15 s</td><td>21 s</td><td>21 s</td></tr>
+<tr><td>Honest 10 min webm</td><td class="ok">600 s (cap)</td><td>800 s</td><td>800 s</td></tr>
+<tr><td>4 MB, duration omitted</td><td class="bad">600 s</td><td>2796 s</td><td class="bad">~47 min</td></tr>
+<tr><td>4 MB, client says 15 s</td><td class="bad">15 s ($0.00075)</td><td>2796 s</td><td class="bad">~47 min</td></tr>
+<tr><td>duration_ms = 1000</td><td class="bad">1 s</td><td>43 s</td><td>43 s</td></tr>
+</table>
+<p>In-app MediaRecorder sends wall clock, so a normal clip matches. The hold does not cover the longest audio 4 MB can hold. OpenAI still transcribes the whole file.</p>
+</body></html>
