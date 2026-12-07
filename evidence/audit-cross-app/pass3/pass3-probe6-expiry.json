@@ -1,0 +1,19 @@
+{
+  "probe": 6,
+  "at": "2026-12-07T08:10:25.146Z",
+  "stack": "official local e2e",
+  "who": "Olive Owner",
+  "cookies": {
+    "names": ["kv_sb_auth.0", "kv_sb_auth.1"],
+    "domain": ".kalvoe.com",
+    "secure": true,
+    "sameSite": "Lax"
+  },
+  "expiredHow": "set expires_at in the shared cookie ~2 minutes in the past; refresh_token left in place",
+  "result": {
+    "loop": false,
+    "surveyStayedSignedIn": true,
+    "plotStayedSignedIn": true,
+    "walkthruStayedSignedIn": true
+  }
+}
