@@ -25,6 +25,8 @@ test('a failed look is said, never described', async () => {
   const toolbox = recorder({ isError: true, content: 'Photo questions are not on here.' });
   const note = await photoLookNote({ files: [photo('f1')], said: 'Is the reader mounted', photosOn: true, toolbox });
   assert.match(note, /could not look \(Photo questions are not on here\.\)/);
+  // Said plainly, not "could not determine" (tester note on PR 2294).
+  assert.match(note, /say plainly "I couldn't look at the photo just now\."/);
   assert.match(note, /don't describe the photo/);
 });
 
@@ -33,6 +35,8 @@ test('photo questions off: the turn is told it cannot see the photo, and nothing
   const note = await photoLookNote({ files: [photo('f1')], said: 'what is this?', photosOn: false, toolbox });
   assert.equal(toolbox.calls.length, 0);
   assert.match(note, /cannot see the attached photo.*Never say you looked/);
+  // Asked about the photo with photo questions off: said first, not a deflection.
+  assert.match(note, /first say plainly: "I can't see photos here\."/);
 });
 
 test('no look for a plain attach, a non-photo file, or no files', async () => {

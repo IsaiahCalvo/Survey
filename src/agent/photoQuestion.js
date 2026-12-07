@@ -26,7 +26,7 @@ export async function photoLookNote({ files = [], said = '', photosOn = false, t
   const photos = (files || []).filter((f) => f?.kind === 'photo');
   if (!photos.length) return '';
   if (!photosOn || typeof toolbox?.run !== 'function') {
-    return '\n[You cannot see the attached photo here. Never say you looked at it or describe what it shows.]';
+    return '\n[You cannot see the attached photo here. If the message asks about the photo, first say plainly: "I can\'t see photos here." Never say you looked at it or describe what it shows.]';
   }
   if (!asksAQuestion(said)) return '';
   const lines = [];
@@ -34,5 +34,5 @@ export async function photoLookNote({ files = [], said = '', photosOn = false, t
     const r = await toolbox.run('ask_about_photo', { item_id: null, photo: null, attachment_id: f.id, question: String(said).trim() });
     lines.push(r?.isError ? `${f.name || f.id}: could not look (${r.content})` : `${f.name || f.id}: ${r?.content || ''}`);
   }
-  return `\n[ask_about_photo already looked at the attached photo for this question: ${lines.join(' | ')}. Answer from that; don't call ask_about_photo again for it. If it could not look, say so and don't describe the photo.]`;
+  return `\n[ask_about_photo already looked at the attached photo for this question: ${lines.join(' | ')}. Answer from that; don't call ask_about_photo again for it. If it could not look, say plainly "I couldn't look at the photo just now." and don't describe the photo or guess what it shows.]`;
 }
