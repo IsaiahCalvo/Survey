@@ -249,7 +249,7 @@ Probe: same three lines **10×** through Talk (`tool_choice: auto`, product **T=
 
 T=0.2 is peaked. The live hole: if the host refuses 0.2, the server strips `temperature` and the default is **1**. That is the T=1.0 row.
 
-Pin: grammar first; `tool_choice` required when grammar matches; strict `item_id` on `set_answers` (#2150); on a temperature 400 retry at 0, not 1. Walkthru Summary already has OpenAI `json_schema`.
+Pin: grammar first; `tool_choice` required when grammar matches; strict `item_id` on `set_answers` (#2150); on a temperature 400 retry at 0, not 1. Walkthru Summary already has OpenAI `json_schema`. New issue: [#2187](https://github.com/IsaiahCalvo/Survey/issues/2187).
 
 See `ai-harness/results/determinism.md`.
 
