@@ -1,0 +1,15 @@
+{
+  "findings": [],
+  "checked": [
+    "View rail labels: Paper, Thin PDF lines, Page grid, Snapping, Hide all marks",
+    "Page grid: 1",
+    "Page grid pressed: null",
+    "Grid overlay: {\"aria\":\"page-grid-menu\"}",
+    "Paper: 1",
+    "Paper menu: Home clickable-link-test.pdf DU Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K One",
+    "Thin PDF lines: 1",
+    "Thin menu: Home clickable-link-test.pdf DU Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Document",
+    "Hide all marks: 1",
+    "Hide pressed: true"
+  ]
+}
