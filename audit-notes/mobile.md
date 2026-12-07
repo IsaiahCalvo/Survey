@@ -85,4 +85,18 @@ Documents Search stayed above a 336px keyboard (`covered: false`). No walk-level
 
 Walkthru new: [#871](https://github.com/IsaiahCalvo/Walkthu/issues/871) Notes under the keyboard.
 
-Next: W2 probe 4 slow network.
+### W2 probe 4 DONE (~15:16 UTC)
+
+Fast 3G + 400 ms RTT + photo pending. Cold **434760 ms**. Photo **26836 ms**. Evidence `qa-evidence` `ec7707ec` `evidence/audit-mobile/w2/slow/`. Walkthru `8b980448`.
+
+| Load | `/mobile` |
+| --- | --- |
+| Fast 3G | blank **90 s**, never Welcome back / Documents |
+| 400 ms RTT unauth | blank 2 s, Welcome back **51026 ms** over No documents yet |
+| 400 ms RTT signed-in | Documents search **50591 ms** |
+
+Camera on coarse pointer uses the native file picker; picture lands. Delayed writes showed **Live sync is offline**, not Saving….
+
+New: [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253) blank Fast 3G. Walkthru [#873](https://github.com/IsaiahCalvo/Walkthu/issues/873). Comments `#2139`.
+
+Next: W2 probe 5 camera and photo flow parity.
