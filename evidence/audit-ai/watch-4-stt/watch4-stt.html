@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8">
+<title>Watch 4 probe 1 — STT accuracy</title>
+<style>
+  body { font: 14px/1.45 ui-sans-serif, system-ui; background:#111; color:#eee; padding:22px; max-width:1180px; }
+  table { border-collapse: collapse; width:100%; font-size:12px; }
+  th,td { border:1px solid #444; padding:6px 8px; vertical-align:top; }
+  th { background:#222; text-align:left; }
+  h1 { font-size:20px; margin:0 0 6px; }
+  .ok { color:#7dce7d; } .no { color:#ff6b8a; } .mid { color:#ffd27d; }
+  code { color:#cde; }
+</style>
+<h1>Watch 4 probe 1 — STT on 10 construction clips</h1>
+<p>2026-12-07T14:32Z · 38.65 s made-up audio (espeak-ng accents + generator/hammer) · <b>OpenAI spend $0.00</b> (Composio openai not connected) · Survey/Walkthu SHAs unchanged</p>
+<p>Product path simulated: Survey prompt <code>Construction site survey. Words and item names: …</code> (edge transcribe). Walkthru prompt <code>A site walk. Names that may come up: …</code> (hintPrompt, 700 char). Engine this tick: local whisper.cpp tiny/base/small. Cloud gpt-4o-mini-transcribe / gpt-transcribe / Groq turbo <span class="no">not run</span>.</p>
+<table>
+<tr><th>Engine</th><th>Hint</th><th>Mean WER</th><th>Tag acc</th><th>Mean latency</th></tr>
+<tr><td>whisper tiny</td><td>none</td><td class="no">0.885</td><td class="no">3/16 (19%)</td><td>407 ms</td></tr>
+<tr><td>whisper tiny</td><td>Survey</td><td class="mid">0.662</td><td class="mid">9/16 (56%)</td><td>436 ms</td></tr>
+<tr><td>whisper tiny</td><td>Walkthru</td><td class="mid">0.535</td><td class="mid">10/16 (62%)</td><td>427 ms</td></tr>
+<tr><td>whisper base</td><td>none</td><td class="no">0.703</td><td class="no">4/16 (25%)</td><td>672 ms</td></tr>
+<tr><td>whisper base</td><td>Survey</td><td class="mid">0.457</td><td class="mid">10/16 (62%)</td><td>659 ms</td></tr>
+<tr><td>whisper base</td><td>Walkthru</td><td class="mid">0.507</td><td class="mid">10/16 (62%)</td><td>646 ms</td></tr>
+<tr><td>whisper small</td><td>none</td><td class="mid">0.476</td><td class="mid">8/16 (50%)</td><td>1790 ms</td></tr>
+<tr><td class="ok">whisper small</td><td class="ok">Survey (best)</td><td class="ok">0.161</td><td class="ok">11/16 (69%)</td><td>1933 ms</td></tr>
+<tr><td>whisper small</td><td>Walkthru</td><td class="ok">0.224</td><td class="ok">11/16 (69%)</td><td>1909 ms</td></tr>
+<tr><td>gpt-4o-mini-transcribe</td><td>Survey</td><td colspan="3" class="no">blocked — no OpenAI key / Composio connection. ~$0.002 for 39 s at $0.003/min if connected.</td></tr>
+<tr><td>Walkthru gpt-transcribe</td><td>Walkthru</td><td colspan="3" class="no">same block. ~$0.003 at $0.0045/min.</td></tr>
+</table>
+<p>Hard tags even with Survey hint + small: <code>310H-R1409</code> → <code>310H-R1400</code>; <code>mullion</code> → mulio/mulion; Caribbean <code>CAM-2-14</code> → <code>CDM-2-40</code>. D-117 / VAV-12 / Cat6A+IDF (clean) / Door 4.2 hit. Probe 2 will score a dictionary pass on these.</p>
