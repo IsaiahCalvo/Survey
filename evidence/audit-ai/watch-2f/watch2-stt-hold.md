@@ -1,6 +1,6 @@
 # Probe 21 — Talk STT credit hold vs audio OpenAI bills
 
-Spend **$0**. No live STT. Survey holds `duration_ms` (wall clock). Walkthru holds `max(stated, bytes/1500)` because OpenAI bills what it hears. Groq Talk STT hold is already **null** (#2210).
+Spend **$0**. No live STT. Survey holds `duration_ms` (wall clock). Walkthru holds `max(stated, bytes/1500)` because OpenAI bills what it hears. Groq Talk STT hold is already **null** (#2210). Issue [#2223](https://github.com/IsaiahCalvo/Survey/issues/2223).
 
 | case | Survey hold | Walkthru hold | 12 kbps audio in those bytes | under-hold? |
 | --- | --- | --- | --- | --- |
