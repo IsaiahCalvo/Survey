@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `5f5a29be8` audit-search-watch.
+Evidence: `qa-evidence` latest `5cc08050e` audit-reports-watch.
 
 ## Existing GitHub state
 
@@ -84,6 +84,7 @@ Evidence: `qa-evidence` latest `5f5a29be8` audit-search-watch.
 | [2229](https://github.com/IsaiahCalvo/Survey/issues/2229) | [Audit-UX] Making an open editor a Viewer leaves Draw tools on that tab | high |
 | [2230](https://github.com/IsaiahCalvo/Survey/issues/2230) | [Audit-UX] Opening a 23 KB drawing takes 3.7 s; 2.6 s of that is after JS has arrived | medium |
 | [2237](https://github.com/IsaiahCalvo/Survey/issues/2237) | [Audit-Compare] You can filter marks by kind, but not find a tag, note or photo | medium |
+| [2240](https://github.com/IsaiahCalvo/Survey/issues/2240) | [Audit-Compare] Report is a walk table (PPTX/PDF/XLSX/CSV), not a photo or punch PDF | medium |
 
 ## Checked and OK (do not re-file)
 
@@ -460,3 +461,9 @@ No new issue. Evidence: `qa-evidence` `0a878f5d0` `evidence/audit-large-watch/`.
 | vs Bluebeam | Kind filter matches Markups List; no comment/subject find |
 
 Evidence: `qa-evidence` `5f5a29be8` `evidence/audit-search-watch/`.
+
+## Reports (watch 13:30 UTC, probe 6)
+
+Survey rail Report: PowerPoint, PDF, Excel with chart, CSV. Menu **165 ms**. CSV `E2E Doors report.csv` 166 B (walk table). No photo report or punch PDF — **#2240**.
+
+Evidence: `qa-evidence` `5cc08050e` `evidence/audit-reports-watch/`.
