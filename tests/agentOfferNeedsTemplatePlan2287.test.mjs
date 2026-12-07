@@ -40,3 +40,17 @@ test('with canEditTemplate false the offer tools refuse, so nothing is offered',
   assert.equal(r.isError, true);
   assert.match(r.content, /cannot change the template, so do not offer/);
 });
+
+test("on a plan without templates the agent is told to say the plan can't save them, not 'not editable'", async () => {
+  const src = readFileSync(new URL('../src/SurveySpacesRail.jsx', import.meta.url), 'utf8');
+  assert.match(src, /templatePlanBlocked: !planCanEditTemplates,/);
+  const template = { id: 't1', modules: [{ id: 'm1', name: 'Install', categories: [{ id: 'c1', name: 'Door', checklist: [{ id: 'i1', text: 'Hinge' }] }] }] };
+  const bridge = { template, markers: {}, canEdit: true, canEditTemplate: false, templatePlanBlocked: true, addChecklistLine: () => {}, addCategory: () => {} };
+  const toolbox = createSurveyAgentToolbox({ getBridge: () => bridge, offered: new Set() });
+  const r = await toolbox.run('offer_checklist_line', { category_id: 'c1', text: 'Closer' });
+  assert.equal(r.isError, true);
+  assert.match(r.content, /This plan can't save template changes; Pro, Enterprise and Developer plans can\./);
+  const ctx = JSON.parse((await toolbox.run('get_survey_context', {})).content);
+  assert.equal(ctx.template_editable, false);
+  assert.match(ctx.template_note, /This plan can't save template changes/);
+});

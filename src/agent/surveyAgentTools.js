@@ -396,11 +396,15 @@ export function createSurveyAgentToolbox({
     throw new ToolError(`No item named ${heard}. Check with find_items, find_described or find_on_plan; nothing changed.`);
   };
   const nameOf = (marker) => marker?.name || 'Unnamed item';
+  // On a plan without templates (Free) the agent says that plainly, not
+  // "the template is not editable" (#2287 tester note).
+  const PLAN_NO_TEMPLATES = "This plan can't save template changes; Pro, Enterprise and Developer plans can. Tell the person that in those words, do not offer, and keep it in the note.";
   // Only someone who may change the template sees an offer (KAL-529).
   const templateEditable = (b) => b.canEdit !== false && b.canEditTemplate === true
     && typeof b.addChecklistLine === 'function' && typeof b.addCategory === 'function';
   const offerAllowed = (b) => {
     if (!offered) throw new ToolError('Offering template changes is not on here.');
+    if (b.templatePlanBlocked === true) throw new ToolError(PLAN_NO_TEMPLATES);
     if (!templateEditable(b)) throw new ToolError('This person cannot change the template, so do not offer. Keep it in the note.');
   };
   // Uploads files to an item's note, as a person adding them would.
@@ -816,6 +820,7 @@ export function createSurveyAgentToolbox({
           page_on_screen: b.getCurrentPage?.() || null,
           can_edit: b.canEdit !== false,
           ...(offered ? { template_editable: templateEditable(b) } : {}),
+          ...(offered && b.templatePlanBlocked === true ? { template_note: "This plan can't save template changes (Pro, Enterprise and Developer can)." } : {}),
           // Names and note wording this project taught the agent.
           ...(memory && b.projectId ? { learned: learnedForModel(memoryRows(b)) } : {}),
           // Which sheets a device goes on (sheetKind.js): the project's rule, else the floor plan.

@@ -1790,9 +1790,10 @@ const SurveySpacesRail = ({
       // the line stayed only in this document and the "template updated"
       // prompt came back on every open (#2287).
       canEditTemplate: canEditSurveyMarkers !== false && Boolean(selectedTemplate)
-        && planCanEditTemplates
-        && !(selectedTemplate.sharedFrom && !selectedTemplate.sharedFrom.canEdit)
+        && !(selectedTemplate.sharedFrom && !selectedTemplate.sharedFrom.canEdit) && planCanEditTemplates
         && typeof addChecklistItemToCurrentTemplate === 'function',
+      // Why not, when it is the plan: the agent says so plainly.
+      templatePlanBlocked: !planCanEditTemplates,
       addChecklistLine: (moduleId, categoryId, text) => addChecklistItemToCurrentTemplate?.(moduleId, categoryId, text),
       addCategory: (moduleId, name) => addCategoryToCurrentTemplate?.(moduleId, name),
       selectedMarkerId: Object.keys(expandedSurveyMarkers || {}).find((id) => expandedSurveyMarkers[id] && surveyMarkers?.[id]) || null,
