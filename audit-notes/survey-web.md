@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `e1f5f9afd` audit-compare plus snap `c3d1c1e0f`.
+Evidence: `qa-evidence` latest `1721ba3e7` audit-icons-watch; compare `e1f5f9afd`; snap `c3d1c1e0f`.
 
 ## Existing GitHub state
 
@@ -23,6 +23,7 @@ Evidence: `qa-evidence` latest `e1f5f9afd` audit-compare plus snap `c3d1c1e0f`.
 - Watch 2026-12-07 08:00 UTC: `main` still `ae1e379ef`. No comments claiming a fix on #2131–#2167. #2167 stayed closed. Paper / Thin PDF lines / Page grid / Hide all marks work with rollout flags. No new issue.
 - Watch 08:05 closed. New 3-hour watch `survey-web-audit-watch-2131-2190` until **11:05 UTC**. Recheck #2131–#2190: no fix claims; do not close. `main` still `ae1e379ef`. Snapping probe: desktop Marks/Drawing + 3 px snap work; phone Snap is behind #2133. No new issue.
 - Watch 2026-12-07 08:30 UTC: `main` still `ae1e379ef`. Comments on 2133/2168/2170/2171/2180/2183/2157 are other auditors, not product fixes. Filed #2198 (no markup Status vs Bluebeam). Overlay still #2142.
+- Watch 2026-12-07 09:00 UTC: `main` still `ae1e379ef`. No fix comments on #2131–#2190 (only our #2142 note). Icon inventory: 79 icon-only; desktop still #2166. Phone bottom Survey is a globe / Spaces unlabeled — filed #2203. Phone View card Grid/Snap/Dark are labelled.
 
 ## Pass log
 
@@ -70,6 +71,7 @@ Evidence: `qa-evidence` latest `e1f5f9afd` audit-compare plus snap `c3d1c1e0f`.
 | [2179](https://github.com/IsaiahCalvo/Survey/issues/2179) | [Audit-UI] Nightly tag is 4.23:1, under WCAG AA | medium |
 | [2188](https://github.com/IsaiahCalvo/Survey/issues/2188) | [Audit-UX] Add bookmark leaves Create off until you press Current page | medium |
 | [2198](https://github.com/IsaiahCalvo/Survey/issues/2198) | [Audit-Compare] Marks have no Accepted or Rejected status like Bluebeam’s Markups List | medium |
+| [2203](https://github.com/IsaiahCalvo/Survey/issues/2203) | [Audit-Mobile] Phone bottom Survey is a globe and Spaces has no word | medium |
 
 ## Checked and OK (do not re-file)
 
@@ -174,7 +176,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch #2131–#2190 until 11:05 UTC. Next unused: icon clarity (every icon-only button, first-time name, suggested label).
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch #2131–#2190 until 11:05 UTC. Next unused: pens and handles vs Walkthru and Plot (smoothness, hit targets, selection).
 
 ## Live sync architecture (pass 8)
 
@@ -286,3 +288,21 @@ Public docs: [Bluebeam Markups List](https://support.bluebeam.com/user-manual/me
 | Inspection score / scheduled check / action from a fail | SafetyCulture 9K templates, every answer can start an action | Walk templates on markers; no score, no schedule on this drawing | Noted, not a second ticket |
 
 Evidence: `qa-evidence` `e1f5f9afd` `evidence/audit-compare/`.
+
+## Icon clarity (watch 09:00 UTC)
+
+79 icon-only buttons on 1440 + 390 (`?testPdf=clickable-link-test.pdf`). Glyph only, no hover.
+
+| Class | Controls |
+| --- | --- |
+| Clear | Undo, Redo, Pan, Search, Zoom ±, Prev/Next page, Back, Close |
+| Guessable | Pages, Bookmarks, Layers, Library, Annotations, Share-or-export, CSV |
+| Opaque (already #2166) | Insert, Spaces, Survey, Draw/Shapes/Text/Measure groups, Rectangle Select vs Select, desktop Snap magnet, View chevron |
+| Phone View card | Grid / Snap / Dark **have words** — do not file |
+| Phone Measure rail | still #2134 |
+| Phone 11 px View | still #2133 |
+| **New** | Phone bottom: Pages has a word; Spaces is a bounding-box; Survey is a **globe**. Filed #2203 |
+
+Timings: desktop editor 4313 ms; Draw 554; Measure 674; Annotations 494; phone editor 3112 ms.
+
+Evidence: `qa-evidence` `1721ba3e7` `evidence/audit-icons-watch/`.
