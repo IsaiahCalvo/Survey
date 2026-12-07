@@ -1,0 +1,128 @@
+{
+  "startedAt": "2026-12-07T11:40:51.726Z",
+  "steps": [
+    {
+      "step": "survey-before",
+      "at": "2026-12-07T11:41:08.636Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "plot-before",
+      "at": "2026-12-07T11:41:39.278Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665 (Copy).pdf Open in Survey P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "walk-before",
+      "at": "2026-12-07T11:41:42.440Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665 (Copy).pdf Open in Survey Send from Survey to import P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "duplicate",
+      "at": "2026-12-07T11:41:47.111Z",
+      "ms": 4299,
+      "hasCopy": true
+    },
+    {
+      "step": "survey-open-tab",
+      "at": "2026-12-07T11:42:52.515Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Tod"
+    },
+    {
+      "step": "after-archive-hub",
+      "at": "2026-12-07T11:43:00.293Z",
+      "hasCopy": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "after-archive-open-tab",
+      "at": "2026-12-07T11:43:00.296Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Tod"
+    },
+    {
+      "step": "after-archive-plot-live",
+      "at": "2026-12-07T11:43:00.301Z",
+      "hasCopy": true,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665 (Copy).pdf Open in Survey P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "after-archive-walk-live",
+      "at": "2026-12-07T11:43:00.305Z",
+      "hasCopy": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665 (Copy).pdf Open in Survey Send from Survey to import P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "archive-list",
+      "at": "2026-12-07T11:43:03.070Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Archive 4 items All types Ctrl K Name Type Archived ↓ Days remaining P15-once-292665.pdf Document Dec 7, 2026 30 days P15-once-292665 (Copy).pdf Document Dec 7, 2026 30 days P18-live-1796634624232.pdf Document Dec 7, 2026 30 days Renamed UI 06:22 Project Dec 7, 2026 30 days NIGHTLY"
+    },
+    {
+      "step": "delete-forever",
+      "at": "2026-12-07T11:43:12.534Z",
+      "ms": 7923,
+      "archiveStillHasCopy": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Archive 3 items All Restore Delete forever All types Ctrl K Name Type Archived ↓ Days remaining P15-once-292665.pdf Document Dec 7, 2026 30 days P18-live-1796634624232.pdf Document Dec 7, 2026 30 days Renamed UI 06:22 Project Dec 7, 2026 30 days NIGHTLY Deleted 1 item."
+    },
+    {
+      "step": "open-tab-after-forever",
+      "at": "2026-12-07T11:43:12.537Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "plot-live-after-forever",
+      "at": "2026-12-07T11:43:12.779Z",
+      "hasCopy": true,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665 (Copy).pdf Open in Survey P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "walk-live-after-forever",
+      "at": "2026-12-07T11:43:13.029Z",
+      "hasCopy": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665 (Copy).pdf Open in Survey Send from Survey to import P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "plot-reload",
+      "at": "2026-12-07T11:43:29.660Z",
+      "ms": 16501,
+      "hasCopy": true,
+      "hasP15": true,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665 (Copy).pdf Open in Survey P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "walk-reload",
+      "at": "2026-12-07T11:43:32.801Z",
+      "ms": 3141,
+      "hasCopy": true,
+      "hasP15": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665 (Copy).pdf Open in Survey Send from Survey to import P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "open-tab-reload",
+      "at": "2026-12-07T11:43:35.999Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Archive 3 items All types Ctrl K Name Type Archived ↓ Days remaining P15-once-292665.pdf Document Dec 7, 2026 30 days P18-live-1796634624232.pdf Document Dec 7, 2026 30 days Renamed UI 06:22 Project Dec 7, 2026 30 days NIGHTLY"
+    },
+    {
+      "step": "plot-home-delete-ui",
+      "at": "2026-12-07T11:43:39.064Z",
+      "hasDelete": true,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents P12 Survey 292665 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "plot-local-menu",
+      "at": "2026-12-07T11:43:42.302Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents P12 Survey 292665 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "walk-home-delete-ui",
+      "at": "2026-12-07T11:43:43.743Z",
+      "hasSelect": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 6h ago"
+    },
+    {
+      "step": "survey-final",
+      "at": "2026-12-07T11:43:47.839Z",
+      "hasP15": false,
+      "hasCopy": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665 (Copy).pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    }
+  ]
+}

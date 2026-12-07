@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "step": "copy-row",
+      "at": "2026-12-07T11:47:40.168Z",
+      "count": 2,
+      "copyRows": 1
+    },
+    {
+      "step": "menu-text",
+      "at": "2026-12-07T11:47:46.531Z",
+      "snippet": "u From a job file Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P15-once-292665 (Copy).pdf OO Olive Today P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY Rename Duplicate Move to project Copy to project Copy Paste PDF tools… Send to Plot Send to Walkthru Share Lock document Make available offline Delete"
+    },
+    {
+      "step": "after-archive",
+      "at": "2026-12-07T11:48:22.540Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Archive 3 items All types Ctrl K Name Type Archived ↓ Days remaining P15-once-292665 (Copy).pdf Document Dec 7, 2026 30 days P18-live-1796634624232.pdf Document Dec 7, 2026 30 days Renamed UI 06:22 Project Dec 7, 2026 30 days NIGHTLY"
+    },
+    {
+      "step": "archive-page",
+      "at": "2026-12-07T11:48:24.922Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Archive 3 items All types Ctrl K Name Type Archived ↓ Days remaining P15-once-292665 (Copy).pdf Document Dec 7, 2026 30 days P18-live-1796634624232.pdf Document Dec 7, 2026 30 days Renamed UI 06:22 Project Dec 7, 2026 30 days NIGHTLY"
+    },
+    {
+      "step": "forever",
+      "at": "2026-12-07T11:48:34.096Z",
+      "ms": 8503,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Archive 2 items All Restore Delete forever All types Ctrl K Name Type Archived ↓ Days remaining P18-live-1796634624232.pdf Document Dec 7, 2026 30 days Renamed UI 06:22 Project Dec 7, 2026 30 days NIGHTLY Deleted 1 item."
+    },
+    {
+      "step": "p12",
+      "at": "2026-12-07T11:48:37.954Z",
+      "hasOrig": true,
+      "hasCopy": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "plot",
+      "at": "2026-12-07T11:48:56.452Z",
+      "hasCopy": false,
+      "hasOrig": true,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665.pdf Open in Survey"
+    },
+    {
+      "step": "walk",
+      "at": "2026-12-07T11:48:59.861Z",
+      "hasCopy": false,
+      "hasOrig": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    }
+  ]
+}
