@@ -1,0 +1,584 @@
+{
+  "when": "2026-12-07T18:16:01.282Z",
+  "spend_usd": 0,
+  "product": {
+    "AGENT_LANG": "en",
+    "transcribe_call": "SurveyAgentPanel.jsx always sends lang: AGENT_LANG (en)",
+    "server": "survey-agent appends form language when body.lang is set; Spanish hint prompt exists but is never used"
+  },
+  "byMode": {
+    "product_en": {
+      "keyword": "7/14",
+      "d117": "4/7"
+    },
+    "en_nohint": {
+      "keyword": "3/14",
+      "d117": "0/7"
+    },
+    "es": {
+      "keyword": "8/14",
+      "d117": "5/7"
+    },
+    "auto": {
+      "keyword": "3/14",
+      "d117": "0/7"
+    }
+  },
+  "rows": [
+    {
+      "id": "es-installed",
+      "gold": "D-117 está instalada",
+      "mode": "product_en",
+      "lang": "en",
+      "hyp": "D-117 is installed.",
+      "ms": 9745,
+      "hits": "1/2",
+      "hit_list": [
+        "D-117"
+      ],
+      "tags": {
+        "tags": [
+          "D-117"
+        ],
+        "sources": [
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          },
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          }
+        ]
+      },
+      "grammar": "set_entity"
+    },
+    {
+      "id": "es-installed",
+      "gold": "D-117 está instalada",
+      "mode": "en_nohint",
+      "lang": "en",
+      "hyp": "*gibberish*",
+      "ms": 8641,
+      "hits": "0/2",
+      "hit_list": [],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-installed",
+      "gold": "D-117 está instalada",
+      "mode": "es",
+      "lang": "es",
+      "hyp": "D-117 está instalada.",
+      "ms": 7615,
+      "hits": "2/2",
+      "hit_list": [
+        "D-117",
+        "instalad"
+      ],
+      "tags": {
+        "tags": [
+          "D-117"
+        ],
+        "sources": [
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          },
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          }
+        ]
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-installed",
+      "gold": "D-117 está instalada",
+      "mode": "auto",
+      "lang": "auto",
+      "hyp": "Venone, se venesta in salama.",
+      "ms": 11278,
+      "hits": "0/2",
+      "hit_list": [],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-no-power",
+      "gold": "D-117 está instalada pero no tiene corriente",
+      "mode": "product_en",
+      "lang": "en",
+      "hyp": "D-117 is installed but has no current.",
+      "ms": 6968,
+      "hits": "1/2",
+      "hit_list": [
+        "D-117"
+      ],
+      "tags": {
+        "tags": [
+          "D-117"
+        ],
+        "sources": [
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          },
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          }
+        ]
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-no-power",
+      "gold": "D-117 está instalada pero no tiene corriente",
+      "mode": "en_nohint",
+      "lang": "en",
+      "hyp": "The O.N.S.E.N.E. is installed but has no power.",
+      "ms": 8306,
+      "hits": "0/2",
+      "hit_list": [],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-no-power",
+      "gold": "D-117 está instalada pero no tiene corriente",
+      "mode": "es",
+      "lang": "es",
+      "hyp": "D-117 está instalada pero no tiene corriente.",
+      "ms": 7635,
+      "hits": "2/2",
+      "hit_list": [
+        "D-117",
+        "corriente"
+      ],
+      "tags": {
+        "tags": [
+          "D-117"
+        ],
+        "sources": [
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          },
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          }
+        ]
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-no-power",
+      "gold": "D-117 está instalada pero no tiene corriente",
+      "mode": "auto",
+      "lang": "auto",
+      "hyp": "The onion is installed but it has no color.",
+      "ms": 11262,
+      "hits": "0/2",
+      "hit_list": [],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-works",
+      "gold": "D-117 funciona",
+      "mode": "product_en",
+      "lang": "en",
+      "hyp": "V-O-N-S-E-M-FUNCIONA.",
+      "ms": 6634,
+      "hits": "1/2",
+      "hit_list": [
+        "funciona"
+      ],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-works",
+      "gold": "D-117 funciona",
+      "mode": "en_nohint",
+      "lang": "en",
+      "hyp": "V-O-N-S-A-V-E-M FUNCIONA",
+      "ms": 6110,
+      "hits": "1/2",
+      "hit_list": [
+        "funciona"
+      ],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-works",
+      "gold": "D-117 funciona",
+      "mode": "es",
+      "lang": "es",
+      "hyp": "V-ON7 funciona.",
+      "ms": 7892,
+      "hits": "1/2",
+      "hit_list": [
+        "funciona"
+      ],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-works",
+      "gold": "D-117 funciona",
+      "mode": "auto",
+      "lang": "auto",
+      "hyp": "V-O-N-S-E-V-E-N funciona.",
+      "ms": 9710,
+      "hits": "1/2",
+      "hit_list": [
+        "funciona"
+      ],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-cables",
+      "gold": "Cables jalados sí en D-117",
+      "mode": "product_en",
+      "lang": "en",
+      "hyp": "Cowles, halabos, C-M-B-O-N-E-S-E-L-N.",
+      "ms": 7556,
+      "hits": "0/2",
+      "hit_list": [],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-cables",
+      "gold": "Cables jalados sí en D-117",
+      "mode": "en_nohint",
+      "lang": "en",
+      "hyp": "Cowles, halabos, and bionic ewen.",
+      "ms": 7987,
+      "hits": "0/2",
+      "hit_list": [],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-cables",
+      "gold": "Cables jalados sí en D-117",
+      "mode": "es",
+      "lang": "es",
+      "hyp": "Cales, calabos y en D-117.",
+      "ms": 7221,
+      "hits": "1/2",
+      "hit_list": [
+        "D-117"
+      ],
+      "tags": {
+        "tags": [
+          "D-117"
+        ],
+        "sources": [
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          },
+          {
+            "raw": "D-117.",
+            "canon": "D-117"
+          }
+        ]
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-cables",
+      "gold": "Cables jalados sí en D-117",
+      "mode": "auto",
+      "lang": "auto",
+      "hyp": "ស្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក ឡ្ក",
+      "ms": 84156,
+      "hits": "0/2",
+      "hit_list": [],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-lector",
+      "gold": "Puerta D-117 lector sí",
+      "mode": "product_en",
+      "lang": "en",
+      "hyp": "Word and item names are listed here.",
+      "ms": 6222,
+      "hits": "0/2",
+      "hit_list": [],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-lector",
+      "gold": "Puerta D-117 lector sí",
+      "mode": "en_nohint",
+      "lang": "en",
+      "hyp": "*gibberish*",
+      "ms": 5414,
+      "hits": "0/2",
+      "hit_list": [],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-lector",
+      "gold": "Puerta D-117 lector sí",
+      "mode": "es",
+      "lang": "es",
+      "hyp": "Puebla neonenseueñextorsi.",
+      "ms": 7575,
+      "hits": "0/2",
+      "hit_list": [],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-lector",
+      "gold": "Puerta D-117 lector sí",
+      "mode": "auto",
+      "lang": "auto",
+      "hyp": "Where can I own a seven-legged horsey?",
+      "ms": 8669,
+      "hits": "0/2",
+      "hit_list": [],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-no",
+      "gold": "D-117 no",
+      "mode": "product_en",
+      "lang": "en",
+      "hyp": "D-117, no.",
+      "ms": 5137,
+      "hits": "1/1",
+      "hit_list": [
+        "D-117"
+      ],
+      "tags": {
+        "tags": [
+          "D-117"
+        ],
+        "sources": [
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          },
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          }
+        ]
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-no",
+      "gold": "D-117 no",
+      "mode": "en_nohint",
+      "lang": "en",
+      "hyp": "*gibberish*",
+      "ms": 5656,
+      "hits": "0/1",
+      "hit_list": [],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-no",
+      "gold": "D-117 no",
+      "mode": "es",
+      "lang": "es",
+      "hyp": "D-117, no.",
+      "ms": 5347,
+      "hits": "1/1",
+      "hit_list": [
+        "D-117"
+      ],
+      "tags": {
+        "tags": [
+          "D-117"
+        ],
+        "sources": [
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          },
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          }
+        ]
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "es-no",
+      "gold": "D-117 no",
+      "mode": "auto",
+      "lang": "auto",
+      "hyp": "*gibberish*",
+      "ms": 9546,
+      "hits": "0/1",
+      "hit_list": [],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "en-installed",
+      "gold": "D-117 lock installed yes",
+      "mode": "product_en",
+      "lang": "en",
+      "hyp": "D-117 lock installed, yes.",
+      "ms": 5804,
+      "hits": "3/3",
+      "hit_list": [
+        "D-117",
+        "lock",
+        "installed"
+      ],
+      "tags": {
+        "tags": [
+          "D-117"
+        ],
+        "sources": [
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          },
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          }
+        ]
+      },
+      "grammar": "set_answers"
+    },
+    {
+      "id": "en-installed",
+      "gold": "D-117 lock installed yes",
+      "mode": "en_nohint",
+      "lang": "en",
+      "hyp": "The 117 lock installed, yes.",
+      "ms": 5443,
+      "hits": "2/3",
+      "hit_list": [
+        "lock",
+        "installed"
+      ],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "en-installed",
+      "gold": "D-117 lock installed yes",
+      "mode": "es",
+      "lang": "es",
+      "hyp": "D-117 loco instalado, sí.",
+      "ms": 5801,
+      "hits": "1/3",
+      "hit_list": [
+        "D-117"
+      ],
+      "tags": {
+        "tags": [
+          "D-117"
+        ],
+        "sources": [
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          },
+          {
+            "raw": "D-117",
+            "canon": "D-117"
+          }
+        ]
+      },
+      "grammar": "leave"
+    },
+    {
+      "id": "en-installed",
+      "gold": "D-117 lock installed yes",
+      "mode": "auto",
+      "lang": "auto",
+      "hyp": "The 117 lock installed, yes.",
+      "ms": 9166,
+      "hits": "2/3",
+      "hit_list": [
+        "lock",
+        "installed"
+      ],
+      "tags": {
+        "tags": [],
+        "sources": []
+      },
+      "grammar": "leave"
+    }
+  ]
+}
