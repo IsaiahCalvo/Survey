@@ -71,4 +71,10 @@ Tap targets + screen-reader labels at 390×844. Catalog **8145 ms**. Evidence `q
 
 Survey home: 3 icon-only, 0 unlabeled chrome, Select named Select but looks like List view → [#2245](https://github.com/IsaiahCalvo/Survey/issues/2245). Plan: 22 icon-only, 13 under 44. Measure tools have SR names (`Length`, `Perimeter`, `Area`) but stay visually unlabeled 28×28 (`#2134`). Globe/Spaces `#2203`. Sizes `#2168`.
 
-Next: W2 probe 2 large text 200% + color-scheme.
+### W2 probe 2 DONE (~14:27 UTC)
+
+200% OS text + color-scheme. **25664 ms**. Evidence `qa-evidence` `369cc5ea`. Home/plan/Welcome back pixel-identical at 100% vs 200% and dark vs light (meanΔ 0). Forced `color-scheme: dark`. Cream `#2169` commented stale on these screens.
+
+New: [#2251](https://github.com/IsaiahCalvo/Survey/issues/2251) ignores 200% system text. Walkthru [#870](https://github.com/IsaiahCalvo/Walkthu/issues/870).
+
+Next: W2 probe 3 keyboard and safe areas.
