@@ -1,0 +1,216 @@
+{"id": "a01", "file": "a01_clean.wav", "cond": "clean", "model": "small", "text": "and I am participating C-15P2", "ms": 2039.6, "source": "edacc", "said": "And I am participant C thirteen P two"}
+{"id": "a01", "file": "a01_generator10.wav", "cond": "generator10", "model": "small", "text": "and I am participating in C-13E2", "ms": 1731.6, "source": "edacc", "said": "And I am participant C thirteen P two"}
+{"id": "a01", "file": "a01_generator5.wav", "cond": "generator5", "model": "small", "text": "and I am about to start from C132.", "ms": 1770.5, "source": "edacc", "said": "And I am participant C thirteen P two"}
+{"id": "a01", "file": "a01_hammer10.wav", "cond": "hammer10", "model": "small", "text": "and I am participant C15P2", "ms": 2162.7, "source": "edacc", "said": "And I am participant C thirteen P two"}
+{"id": "a02", "file": "a02_clean.wav", "cond": "clean", "model": "small", "text": "I am participant number FC67P2.", "ms": 1909.1, "source": "edacc", "said": "Hi, I'm participant number F C six seven P two"}
+{"id": "a02", "file": "a02_generator10.wav", "cond": "generator10", "model": "small", "text": "I am participant number FC67P2", "ms": 1921.6, "source": "edacc", "said": "Hi, I'm participant number F C six seven P two"}
+{"id": "a02", "file": "a02_generator5.wav", "cond": "generator5", "model": "small", "text": "Hi, I'm participant number FC67P2.", "ms": 2088.2, "source": "edacc", "said": "Hi, I'm participant number F C six seven P two"}
+{"id": "a02", "file": "a02_hammer10.wav", "cond": "hammer10", "model": "small", "text": "I am participant number FC67P2", "ms": 1910.7, "source": "edacc", "said": "Hi, I'm participant number F C six seven P two"}
+{"id": "a03", "file": "a03_clean.wav", "cond": "clean", "model": "small", "text": "Hello and my number is C3P2.", "ms": 2018.3, "source": "edacc", "said": "Hello, and my number is C three P two"}
+{"id": "a03", "file": "a03_generator10.wav", "cond": "generator10", "model": "small", "text": "Hello, and my number is C3P2.", "ms": 2054.3, "source": "edacc", "said": "Hello, and my number is C three P two"}
+{"id": "a03", "file": "a03_generator5.wav", "cond": "generator5", "model": "small", "text": "Hello, and my number is C3P2.", "ms": 2006.7, "source": "edacc", "said": "Hello, and my number is C three P two"}
+{"id": "a03", "file": "a03_hammer10.wav", "cond": "hammer10", "model": "small", "text": "Hello and my number is C3P2.", "ms": 2050.3, "source": "edacc", "said": "Hello, and my number is C three P two"}
+{"id": "a04", "file": "a04_clean.wav", "cond": "clean", "model": "small", "text": "Yeah, my participant number is FC19P2.", "ms": 1960.6, "source": "edacc", "said": "Yeah, my participant number is, um, F C nineteen P two"}
+{"id": "a04", "file": "a04_generator10.wav", "cond": "generator10", "model": "small", "text": "yeah my passport number is FC19 P2", "ms": 1736.8, "source": "edacc", "said": "Yeah, my participant number is, um, F C nineteen P two"}
+{"id": "a04", "file": "a04_generator5.wav", "cond": "generator5", "model": "small", "text": "my passport number is FC19 P2", "ms": 1836.9, "source": "edacc", "said": "Yeah, my participant number is, um, F C nineteen P two"}
+{"id": "a04", "file": "a04_hammer10.wav", "cond": "hammer10", "model": "small", "text": "yeah my participate number is FC19 P2", "ms": 1841.0, "source": "edacc", "said": "Yeah, my participant number is, um, F C nineteen P two"}
+{"id": "a05", "file": "a05_clean.wav", "cond": "clean", "model": "small", "text": "I am participating in SP5702.", "ms": 1844.6, "source": "edacc", "said": "Hey, I'm participant F C five seven P two"}
+{"id": "a05", "file": "a05_generator10.wav", "cond": "generator10", "model": "small", "text": "A. I'm purchasing FB57P2.", "ms": 1875.4, "source": "edacc", "said": "Hey, I'm participant F C five seven P two"}
+{"id": "a05", "file": "a05_generator5.wav", "cond": "generator5", "model": "small", "text": "I am purchased by XB570P2", "ms": 1866.2, "source": "edacc", "said": "Hey, I'm participant F C five seven P two"}
+{"id": "a05", "file": "a05_hammer10.wav", "cond": "hammer10", "model": "small", "text": "I am purchasing the SP570P2.", "ms": 1920.7, "source": "edacc", "said": "Hey, I'm participant F C five seven P two"}
+{"id": "a06", "file": "a06_clean.wav", "cond": "clean", "model": "small", "text": "Hi, my Hatishivan number is FC67B2.", "ms": 2024.5, "source": "edacc", "said": "Hi, my participant number is F C six seven P two"}
+{"id": "a06", "file": "a06_generator10.wav", "cond": "generator10", "model": "small", "text": "Hi, my potassium number is FC67B2.", "ms": 2000.8, "source": "edacc", "said": "Hi, my participant number is F C six seven P two"}
+{"id": "a06", "file": "a06_generator5.wav", "cond": "generator5", "model": "small", "text": "Hi, my petition is number E, FC67B2.", "ms": 1961.2, "source": "edacc", "said": "Hi, my participant number is F C six seven P two"}
+{"id": "a06", "file": "a06_hammer10.wav", "cond": "hammer10", "model": "small", "text": "Hi, my cookie stupid number is FC67B2.", "ms": 1984.0, "source": "edacc", "said": "Hi, my participant number is F C six seven P two"}
+{"id": "p01", "file": "p01_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 1918.4, "source": "synth", "said": "D-117 lock installed yes"}
+{"id": "p01", "file": "p01_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm beeping)", "ms": 1786.2, "source": "synth", "said": "D-117 lock installed yes"}
+{"id": "p01", "file": "p01_generator5.wav", "cond": "generator5", "model": "small", "text": "[Motorcycle sounds]", "ms": 2054.7, "source": "synth", "said": "D-117 lock installed yes"}
+{"id": "p01", "file": "p01_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1874.3, "source": "synth", "said": "D-117 lock installed yes"}
+{"id": "p02", "file": "p02_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 2001.3, "source": "synth", "said": "Door D one eighteen, power at door is not applicable"}
+{"id": "p02", "file": "p02_generator10.wav", "cond": "generator10", "model": "small", "text": "[Music]", "ms": 1985.1, "source": "synth", "said": "Door D one eighteen, power at door is not applicable"}
+{"id": "p02", "file": "p02_generator5.wav", "cond": "generator5", "model": "small", "text": "[Motorcycle sounds]", "ms": 4393.1, "source": "synth", "said": "Door D one eighteen, power at door is not applicable"}
+{"id": "p02", "file": "p02_hammer10.wav", "cond": "hammer10", "model": "small", "text": "[Music]", "ms": 1878.8, "source": "synth", "said": "Door D one eighteen, power at door is not applicable"}
+{"id": "p03", "file": "p03_clean.wav", "cond": "clean", "model": "small", "text": "[BEEPING]", "ms": 1685.8, "source": "synth", "said": "D-118 no damage yes"}
+{"id": "p03", "file": "p03_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEPING]", "ms": 1758.2, "source": "synth", "said": "D-118 no damage yes"}
+{"id": "p03", "file": "p03_generator5.wav", "cond": "generator5", "model": "small", "text": "(phone ringing)", "ms": 1849.8, "source": "synth", "said": "D-118 no damage yes"}
+{"id": "p03", "file": "p03_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm blaring)", "ms": 1778.2, "source": "synth", "said": "D-118 no damage yes"}
+{"id": "p04", "file": "p04_clean.wav", "cond": "clean", "model": "small", "text": "[BEEPING]", "ms": 1718.3, "source": "synth", "said": "D-117 all yes"}
+{"id": "p04", "file": "p04_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEPING]", "ms": 1777.6, "source": "synth", "said": "D-117 all yes"}
+{"id": "p04", "file": "p04_generator5.wav", "cond": "generator5", "model": "small", "text": "[BEEPING]", "ms": 1777.7, "source": "synth", "said": "D-117 all yes"}
+{"id": "p04", "file": "p04_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1665.4, "source": "synth", "said": "D-117 all yes"}
+{"id": "p05", "file": "p05_clean.wav", "cond": "clean", "model": "small", "text": "[Metal clanking]", "ms": 1992.2, "source": "synth", "said": "D-117 note no power at the door"}
+{"id": "p05", "file": "p05_generator10.wav", "cond": "generator10", "model": "small", "text": "[beep beep beep beep beep beep beep]", "ms": 1757.1, "source": "synth", "said": "D-117 note no power at the door"}
+{"id": "p05", "file": "p05_generator5.wav", "cond": "generator5", "model": "small", "text": "[BEEPING]", "ms": 4592.3, "source": "synth", "said": "D-117 note no power at the door"}
+{"id": "p05", "file": "p05_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1700.5, "source": "synth", "said": "D-117 note no power at the door"}
+{"id": "p06", "file": "p06_clean.wav", "cond": "clean", "model": "small", "text": "[INAUDIBLE]", "ms": 1970.2, "source": "synth", "said": "mark D-117 Commissioned"}
+{"id": "p06", "file": "p06_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm beeping)", "ms": 1711.8, "source": "synth", "said": "mark D-117 Commissioned"}
+{"id": "p06", "file": "p06_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1736.1, "source": "synth", "said": "mark D-117 Commissioned"}
+{"id": "p06", "file": "p06_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1716.2, "source": "synth", "said": "mark D-117 Commissioned"}
+{"id": "p07", "file": "p07_clean.wav", "cond": "clean", "model": "small", "text": "[ELECTRONIC BEEPING]", "ms": 1816.8, "source": "synth", "said": "D-117"}
+{"id": "p07", "file": "p07_generator10.wav", "cond": "generator10", "model": "small", "text": "(phone beeps)", "ms": 1715.4, "source": "synth", "said": "D-117"}
+{"id": "p07", "file": "p07_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1755.3, "source": "synth", "said": "D-117"}
+{"id": "p07", "file": "p07_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(phone beeps)", "ms": 1810.7, "source": "synth", "said": "D-117"}
+{"id": "p08", "file": "p08_clean.wav", "cond": "clean", "model": "small", "text": "[BEEP]", "ms": 1790.3, "source": "synth", "said": "undo"}
+{"id": "p08", "file": "p08_generator10.wav", "cond": "generator10", "model": "small", "text": "(beeping)", "ms": 1716.1, "source": "synth", "said": "undo"}
+{"id": "p08", "file": "p08_generator5.wav", "cond": "generator5", "model": "small", "text": "(beeping)", "ms": 1724.0, "source": "synth", "said": "undo"}
+{"id": "p08", "file": "p08_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(beeping)", "ms": 1699.1, "source": "synth", "said": "undo"}
+{"id": "p09", "file": "p09_clean.wav", "cond": "clean", "model": "small", "text": "[MUTTERING]", "ms": 1849.2, "source": "synth", "said": "undo that"}
+{"id": "p09", "file": "p09_generator10.wav", "cond": "generator10", "model": "small", "text": "(beeping)", "ms": 1751.4, "source": "synth", "said": "undo that"}
+{"id": "p09", "file": "p09_generator5.wav", "cond": "generator5", "model": "small", "text": "(beeping)", "ms": 1686.2, "source": "synth", "said": "undo that"}
+{"id": "p09", "file": "p09_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(beeping)", "ms": 1744.1, "source": "synth", "said": "undo that"}
+{"id": "p10", "file": "p10_clean.wav", "cond": "clean", "model": "small", "text": "[INAUDIBLE]", "ms": 1791.3, "source": "synth", "said": "take it back"}
+{"id": "p10", "file": "p10_generator10.wav", "cond": "generator10", "model": "small", "text": "[Metal clunking]", "ms": 1918.5, "source": "synth", "said": "take it back"}
+{"id": "p10", "file": "p10_generator5.wav", "cond": "generator5", "model": "small", "text": "[INAUDIBLE]", "ms": 1878.0, "source": "synth", "said": "take it back"}
+{"id": "p10", "file": "p10_hammer10.wav", "cond": "hammer10", "model": "small", "text": "[INAUDIBLE]", "ms": 2033.1, "source": "synth", "said": "take it back"}
+{"id": "p11", "file": "p11_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 1954.2, "source": "synth", "said": "D-117 card reader installed no, lock installed yes"}
+{"id": "p11", "file": "p11_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEPING]", "ms": 1790.8, "source": "synth", "said": "D-117 card reader installed no, lock installed yes"}
+{"id": "p11", "file": "p11_generator5.wav", "cond": "generator5", "model": "small", "text": "[Motorcycle sounds]", "ms": 1936.3, "source": "synth", "said": "D-117 card reader installed no, lock installed yes"}
+{"id": "p11", "file": "p11_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(upbeat music)", "ms": 1874.6, "source": "synth", "said": "D-117 card reader installed no, lock installed yes"}
+{"id": "p12", "file": "p12_clean.wav", "cond": "clean", "model": "small", "text": "[MUTTERING]", "ms": 1935.8, "source": "synth", "said": "D-117 Installed"}
+{"id": "p12", "file": "p12_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEPING]", "ms": 1764.8, "source": "synth", "said": "D-117 Installed"}
+{"id": "p12", "file": "p12_generator5.wav", "cond": "generator5", "model": "small", "text": "[Motorcycle engine]", "ms": 2216.8, "source": "synth", "said": "D-117 Installed"}
+{"id": "p12", "file": "p12_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1958.8, "source": "synth", "said": "D-117 Installed"}
+{"id": "p13", "file": "p13_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 2268.6, "source": "synth", "said": "set D-118 as Commissioned"}
+{"id": "p13", "file": "p13_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm beeping)", "ms": 1839.8, "source": "synth", "said": "set D-118 as Commissioned"}
+{"id": "p13", "file": "p13_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1734.9, "source": "synth", "said": "set D-118 as Commissioned"}
+{"id": "p13", "file": "p13_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1790.3, "source": "synth", "said": "set D-118 as Commissioned"}
+{"id": "p14", "file": "p14_clean.wav", "cond": "clean", "model": "small", "text": "[Evil laugh]", "ms": 1988.7, "source": "synth", "said": "D-117 everything N/A"}
+{"id": "p14", "file": "p14_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm blaring)", "ms": 1966.0, "source": "synth", "said": "D-117 everything N/A"}
+{"id": "p14", "file": "p14_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm blaring)", "ms": 2013.1, "source": "synth", "said": "D-117 everything N/A"}
+{"id": "p14", "file": "p14_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm blaring)", "ms": 1824.8, "source": "synth", "said": "D-117 everything N/A"}
+{"id": "p15", "file": "p15_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 2047.7, "source": "synth", "said": "CAM-12 mounted yes"}
+{"id": "p15", "file": "p15_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEPING]", "ms": 2082.7, "source": "synth", "said": "CAM-12 mounted yes"}
+{"id": "p15", "file": "p15_generator5.wav", "cond": "generator5", "model": "small", "text": "[MOTORCYCLE BEEPING]", "ms": 2147.9, "source": "synth", "said": "CAM-12 mounted yes"}
+{"id": "p15", "file": "p15_hammer10.wav", "cond": "hammer10", "model": "small", "text": "[BEEP BEEP BEEP]", "ms": 1849.0, "source": "synth", "said": "CAM-12 mounted yes"}
+{"id": "p16", "file": "p16_clean.wav", "cond": "clean", "model": "small", "text": "[Multiple voices]", "ms": 1972.2, "source": "synth", "said": "Camera twelve is mounted"}
+{"id": "p16", "file": "p16_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEP BEEP BEEP BEEP BEEP]", "ms": 1888.5, "source": "synth", "said": "Camera twelve is mounted"}
+{"id": "p16", "file": "p16_generator5.wav", "cond": "generator5", "model": "small", "text": "[BEEP BEEP BEEP BEEP BEEP BEEP]", "ms": 1926.8, "source": "synth", "said": "Camera twelve is mounted"}
+{"id": "p16", "file": "p16_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm blaring)", "ms": 1818.8, "source": "synth", "said": "Camera twelve is mounted"}
+{"id": "p17", "file": "p17_clean.wav", "cond": "clean", "model": "small", "text": "[Multiple voices]", "ms": 1898.1, "source": "synth", "said": "AP-3 cable pulled yes"}
+{"id": "p17", "file": "p17_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm beeping)", "ms": 1812.8, "source": "synth", "said": "AP-3 cable pulled yes"}
+{"id": "p17", "file": "p17_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1790.2, "source": "synth", "said": "AP-3 cable pulled yes"}
+{"id": "p17", "file": "p17_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm blaring)", "ms": 1782.5, "source": "synth", "said": "AP-3 cable pulled yes"}
+{"id": "p18", "file": "p18_clean.wav", "cond": "clean", "model": "small", "text": "[BEEP]", "ms": 1982.9, "source": "synth", "said": "FA-204"}
+{"id": "p18", "file": "p18_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEP]", "ms": 1989.9, "source": "synth", "said": "FA-204"}
+{"id": "p18", "file": "p18_generator5.wav", "cond": "generator5", "model": "small", "text": "[Metal clunking]", "ms": 1999.2, "source": "synth", "said": "FA-204"}
+{"id": "p18", "file": "p18_hammer10.wav", "cond": "hammer10", "model": "small", "text": "[Metal clunking]", "ms": 1960.2, "source": "synth", "said": "FA-204"}
+{"id": "p19", "file": "p19_clean.wav", "cond": "clean", "model": "small", "text": "So, so, so, so, so, so,", "ms": 4088.6, "source": "synth", "said": "F A two oh four, horn strobe missing"}
+{"id": "p19", "file": "p19_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEPING]", "ms": 1864.4, "source": "synth", "said": "F A two oh four, horn strobe missing"}
+{"id": "p19", "file": "p19_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1854.2, "source": "synth", "said": "F A two oh four, horn strobe missing"}
+{"id": "p19", "file": "p19_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1853.9, "source": "synth", "said": "F A two oh four, horn strobe missing"}
+{"id": "p20", "file": "p20_clean.wav", "cond": "clean", "model": "small", "text": "[BEEPING]", "ms": 5341.9, "source": "synth", "said": "310H-R1409 cables pulled yes"}
+{"id": "p20", "file": "p20_generator10.wav", "cond": "generator10", "model": "small", "text": "[ELECTRONIC BEEPING]", "ms": 1971.9, "source": "synth", "said": "310H-R1409 cables pulled yes"}
+{"id": "p20", "file": "p20_generator5.wav", "cond": "generator5", "model": "small", "text": "[BEEPING]", "ms": 1973.6, "source": "synth", "said": "310H-R1409 cables pulled yes"}
+{"id": "p20", "file": "p20_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1763.9, "source": "synth", "said": "310H-R1409 cables pulled yes"}
+{"id": "p21", "file": "p21_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 2130.8, "source": "synth", "said": "three ten H R fourteen oh nine lock installed yes"}
+{"id": "p21", "file": "p21_generator10.wav", "cond": "generator10", "model": "small", "text": "[ELECTRONIC BEEPING]", "ms": 2274.0, "source": "synth", "said": "three ten H R fourteen oh nine lock installed yes"}
+{"id": "p21", "file": "p21_generator5.wav", "cond": "generator5", "model": "small", "text": "(radio static)", "ms": 2438.6, "source": "synth", "said": "three ten H R fourteen oh nine lock installed yes"}
+{"id": "p21", "file": "p21_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 2129.4, "source": "synth", "said": "three ten H R fourteen oh nine lock installed yes"}
+{"id": "p22", "file": "p22_clean.wav", "cond": "clean", "model": "small", "text": "[BEEPING]", "ms": 4439.7, "source": "synth", "said": "reader 1409 power at the door yes"}
+{"id": "p22", "file": "p22_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEPING]", "ms": 1778.7, "source": "synth", "said": "reader 1409 power at the door yes"}
+{"id": "p22", "file": "p22_generator5.wav", "cond": "generator5", "model": "small", "text": "[Music]", "ms": 1907.8, "source": "synth", "said": "reader 1409 power at the door yes"}
+{"id": "p22", "file": "p22_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1750.2, "source": "synth", "said": "reader 1409 power at the door yes"}
+{"id": "p23", "file": "p23_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 4884.5, "source": "synth", "said": "Door 4.2 lock installed yes"}
+{"id": "p23", "file": "p23_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEPING]", "ms": 2103.4, "source": "synth", "said": "Door 4.2 lock installed yes"}
+{"id": "p23", "file": "p23_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1909.0, "source": "synth", "said": "Door 4.2 lock installed yes"}
+{"id": "p23", "file": "p23_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm blaring)", "ms": 1731.5, "source": "synth", "said": "Door 4.2 lock installed yes"}
+{"id": "p24", "file": "p24_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC PLAYING]", "ms": 1815.4, "source": "synth", "said": "door four point two lock installed yes"}
+{"id": "p24", "file": "p24_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm beeping)", "ms": 1797.0, "source": "synth", "said": "door four point two lock installed yes"}
+{"id": "p24", "file": "p24_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1755.0, "source": "synth", "said": "door four point two lock installed yes"}
+{"id": "p24", "file": "p24_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1773.9, "source": "synth", "said": "door four point two lock installed yes"}
+{"id": "p25", "file": "p25_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 1878.8, "source": "synth", "said": "Rev. A, D-117 lock installed yes"}
+{"id": "p25", "file": "p25_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm beeping)", "ms": 1791.6, "source": "synth", "said": "Rev. A, D-117 lock installed yes"}
+{"id": "p25", "file": "p25_generator5.wav", "cond": "generator5", "model": "small", "text": "(radio static)", "ms": 1930.0, "source": "synth", "said": "Rev. A, D-117 lock installed yes"}
+{"id": "p25", "file": "p25_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1844.8, "source": "synth", "said": "Rev. A, D-117 lock installed yes"}
+{"id": "p26", "file": "p26_clean.wav", "cond": "clean", "model": "small", "text": "[BEEP]", "ms": 1849.8, "source": "synth", "said": "SD-3-04"}
+{"id": "p26", "file": "p26_generator10.wav", "cond": "generator10", "model": "small", "text": "[ELECTRONIC BEEPING]", "ms": 1912.7, "source": "synth", "said": "SD-3-04"}
+{"id": "p26", "file": "p26_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1834.8, "source": "synth", "said": "SD-3-04"}
+{"id": "p26", "file": "p26_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(beeping)", "ms": 2454.8, "source": "synth", "said": "SD-3-04"}
+{"id": "p27", "file": "p27_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 2077.9, "source": "synth", "said": "smoke detector 4 third floor tested"}
+{"id": "p27", "file": "p27_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEP BEEP BEEP BEEP BEEP BEEP BEEP BEEP BEEP BEEP BEEP BEEP]", "ms": 2072.8, "source": "synth", "said": "smoke detector 4 third floor tested"}
+{"id": "p27", "file": "p27_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1817.7, "source": "synth", "said": "smoke detector 4 third floor tested"}
+{"id": "p27", "file": "p27_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1770.2, "source": "synth", "said": "smoke detector 4 third floor tested"}
+{"id": "p28", "file": "p28_clean.wav", "cond": "clean", "model": "small", "text": "[BLANK_AUDIO]", "ms": 1859.5, "source": "synth", "said": "VAV-12"}
+{"id": "p28", "file": "p28_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEP]", "ms": 1950.0, "source": "synth", "said": "VAV-12"}
+{"id": "p28", "file": "p28_generator5.wav", "cond": "generator5", "model": "small", "text": "[INAUDIBLE]", "ms": 1978.9, "source": "synth", "said": "VAV-12"}
+{"id": "p28", "file": "p28_hammer10.wav", "cond": "hammer10", "model": "small", "text": "[BEEP]", "ms": 1928.8, "source": "synth", "said": "VAV-12"}
+{"id": "p29", "file": "p29_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 2075.1, "source": "synth", "said": "D one seventeen, like the kind of reader, yes"}
+{"id": "p29", "file": "p29_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm beeping)", "ms": 1782.9, "source": "synth", "said": "D one seventeen, like the kind of reader, yes"}
+{"id": "p29", "file": "p29_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm blaring)", "ms": 1745.7, "source": "synth", "said": "D one seventeen, like the kind of reader, yes"}
+{"id": "p29", "file": "p29_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm blaring)", "ms": 1789.2, "source": "synth", "said": "D one seventeen, like the kind of reader, yes"}
+{"id": "p30", "file": "p30_clean.wav", "cond": "clean", "model": "small", "text": "[Metal clanking]", "ms": 1917.0, "source": "synth", "said": "Puerta D-117, lector s\u00ed"}
+{"id": "p30", "file": "p30_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm beeping)", "ms": 1855.5, "source": "synth", "said": "Puerta D-117, lector s\u00ed"}
+{"id": "p30", "file": "p30_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1828.8, "source": "synth", "said": "Puerta D-117, lector s\u00ed"}
+{"id": "p30", "file": "p30_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1794.1, "source": "synth", "said": "Puerta D-117, lector s\u00ed"}
+{"id": "p31", "file": "p31_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 1954.4, "source": "synth", "said": "Cables jalados s\u00ed en D-117"}
+{"id": "p31", "file": "p31_generator10.wav", "cond": "generator10", "model": "small", "text": "[ELECTRONIC BEEPING]", "ms": 1818.8, "source": "synth", "said": "Cables jalados s\u00ed en D-117"}
+{"id": "p31", "file": "p31_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1829.6, "source": "synth", "said": "Cables jalados s\u00ed en D-117"}
+{"id": "p31", "file": "p31_hammer10.wav", "cond": "hammer10", "model": "small", "text": "[Music]", "ms": 1930.1, "source": "synth", "said": "Cables jalados s\u00ed en D-117"}
+{"id": "p32", "file": "p32_clean.wav", "cond": "clean", "model": "small", "text": "[INAUDIBLE]", "ms": 1946.7, "source": "synth", "said": "D-117 cables no"}
+{"id": "p32", "file": "p32_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm blaring)", "ms": 1779.6, "source": "synth", "said": "D-117 cables no"}
+{"id": "p32", "file": "p32_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm blaring)", "ms": 1739.1, "source": "synth", "said": "D-117 cables no"}
+{"id": "p32", "file": "p32_hammer10.wav", "cond": "hammer10", "model": "small", "text": "[Metal clunking]", "ms": 1989.5, "source": "synth", "said": "D-117 cables no"}
+{"id": "p33", "file": "p33_clean.wav", "cond": "clean", "model": "small", "text": "shh shh shh shh shh", "ms": 4100.5, "source": "synth", "said": "D-117 is finished"}
+{"id": "p33", "file": "p33_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm beeping)", "ms": 1761.9, "source": "synth", "said": "D-117 is finished"}
+{"id": "p33", "file": "p33_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1699.2, "source": "synth", "said": "D-117 is finished"}
+{"id": "p33", "file": "p33_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(beeping)", "ms": 1776.5, "source": "synth", "said": "D-117 is finished"}
+{"id": "p34", "file": "p34_clean.wav", "cond": "clean", "model": "small", "text": "[BEEPING]", "ms": 1808.0, "source": "synth", "said": "D-117 complete"}
+{"id": "p34", "file": "p34_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEPING]", "ms": 1817.8, "source": "synth", "said": "D-117 complete"}
+{"id": "p34", "file": "p34_generator5.wav", "cond": "generator5", "model": "small", "text": "[BEEPING]", "ms": 1869.3, "source": "synth", "said": "D-117 complete"}
+{"id": "p34", "file": "p34_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1894.5, "source": "synth", "said": "D-117 complete"}
+{"id": "p35", "file": "p35_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 2119.0, "source": "synth", "said": "D-119 lock installed yes"}
+{"id": "p35", "file": "p35_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm beeping)", "ms": 1761.3, "source": "synth", "said": "D-119 lock installed yes"}
+{"id": "p35", "file": "p35_generator5.wav", "cond": "generator5", "model": "small", "text": "[Motorcycle sounds]", "ms": 1989.6, "source": "synth", "said": "D-119 lock installed yes"}
+{"id": "p35", "file": "p35_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1781.9, "source": "synth", "said": "D-119 lock installed yes"}
+{"id": "p36", "file": "p36_clean.wav", "cond": "clean", "model": "small", "text": "[ELECTRONIC BEEPING]", "ms": 1768.0, "source": "synth", "said": "310H-R1409"}
+{"id": "p36", "file": "p36_generator10.wav", "cond": "generator10", "model": "small", "text": "(phone ringing)", "ms": 1787.8, "source": "synth", "said": "310H-R1409"}
+{"id": "p36", "file": "p36_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1727.5, "source": "synth", "said": "310H-R1409"}
+{"id": "p36", "file": "p36_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(phone ringing)", "ms": 1770.7, "source": "synth", "said": "310H-R1409"}
+{"id": "p37", "file": "p37_clean.wav", "cond": "clean", "model": "small", "text": "[BEEPING]", "ms": 1827.2, "source": "synth", "said": "D-117 lock yes"}
+{"id": "p37", "file": "p37_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm beeping)", "ms": 1740.4, "source": "synth", "said": "D-117 lock yes"}
+{"id": "p37", "file": "p37_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1698.0, "source": "synth", "said": "D-117 lock yes"}
+{"id": "p37", "file": "p37_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1789.9, "source": "synth", "said": "D-117 lock yes"}
+{"id": "p38", "file": "p38_clean.wav", "cond": "clean", "model": "small", "text": "[BEEPING]", "ms": 1753.4, "source": "synth", "said": "D-117 card reader no"}
+{"id": "p38", "file": "p38_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm blaring)", "ms": 1853.5, "source": "synth", "said": "D-117 card reader no"}
+{"id": "p38", "file": "p38_generator5.wav", "cond": "generator5", "model": "small", "text": "[Motorcycle engine]", "ms": 1991.6, "source": "synth", "said": "D-117 card reader no"}
+{"id": "p38", "file": "p38_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm blaring)", "ms": 1838.1, "source": "synth", "said": "D-117 card reader no"}
+{"id": "p39", "file": "p39_clean.wav", "cond": "clean", "model": "small", "text": "[INAUDIBLE]", "ms": 1909.8, "source": "synth", "said": "Cam five, no power"}
+{"id": "p39", "file": "p39_generator10.wav", "cond": "generator10", "model": "small", "text": "[Metal clunking]", "ms": 2102.6, "source": "synth", "said": "Cam five, no power"}
+{"id": "p39", "file": "p39_generator5.wav", "cond": "generator5", "model": "small", "text": "(phone ringing)", "ms": 1829.0, "source": "synth", "said": "Cam five, no power"}
+{"id": "p39", "file": "p39_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm blaring)", "ms": 1785.1, "source": "synth", "said": "Cam five, no power"}
+{"id": "p40", "file": "p40_clean.wav", "cond": "clean", "model": "small", "text": "Okay, see ya, see ya, see ya, see ya.", "ms": 4261.1, "source": "synth", "said": "D one twenty nine, lock yes"}
+{"id": "p40", "file": "p40_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEPING]", "ms": 1873.3, "source": "synth", "said": "D one twenty nine, lock yes"}
+{"id": "p40", "file": "p40_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1982.5, "source": "synth", "said": "D one twenty nine, lock yes"}
+{"id": "p40", "file": "p40_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 2023.4, "source": "synth", "said": "D one twenty nine, lock yes"}
+{"id": "p41", "file": "p41_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 1891.7, "source": "synth", "said": "Need to replace the lock at Door 4.2"}
+{"id": "p41", "file": "p41_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEPING]", "ms": 4267.0, "source": "synth", "said": "Need to replace the lock at Door 4.2"}
+{"id": "p41", "file": "p41_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1914.4, "source": "synth", "said": "Need to replace the lock at Door 4.2"}
+{"id": "p41", "file": "p41_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(upbeat music)", "ms": 2042.1, "source": "synth", "said": "Need to replace the lock at Door 4.2"}
+{"id": "p42", "file": "p42_clean.wav", "cond": "clean", "model": "small", "text": "[Metal clattering]", "ms": 2350.2, "source": "synth", "said": "Follow up on Rev. A drawings"}
+{"id": "p42", "file": "p42_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm beeping)", "ms": 2347.8, "source": "synth", "said": "Follow up on Rev. A drawings"}
+{"id": "p42", "file": "p42_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1787.7, "source": "synth", "said": "Follow up on Rev. A drawings"}
+{"id": "p42", "file": "p42_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 4338.9, "source": "synth", "said": "Follow up on Rev. A drawings"}
+{"id": "p43", "file": "p43_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 2005.4, "source": "synth", "said": "The reader is kind of loose at 310H-R1409"}
+{"id": "p43", "file": "p43_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEPING]", "ms": 4713.2, "source": "synth", "said": "The reader is kind of loose at 310H-R1409"}
+{"id": "p43", "file": "p43_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm blaring)", "ms": 1804.3, "source": "synth", "said": "The reader is kind of loose at 310H-R1409"}
+{"id": "p43", "file": "p43_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm blaring)", "ms": 1774.5, "source": "synth", "said": "The reader is kind of loose at 310H-R1409"}
+{"id": "p44", "file": "p44_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 2022.8, "source": "synth", "said": "Like we said, Door 4.2 needs a closer"}
+{"id": "p44", "file": "p44_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEPING]", "ms": 4557.9, "source": "synth", "said": "Like we said, Door 4.2 needs a closer"}
+{"id": "p44", "file": "p44_generator5.wav", "cond": "generator5", "model": "small", "text": "(radio static)", "ms": 1980.5, "source": "synth", "said": "Like we said, Door 4.2 needs a closer"}
+{"id": "p44", "file": "p44_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(upbeat music)", "ms": 1828.4, "source": "synth", "said": "Like we said, Door 4.2 needs a closer"}
+{"id": "p45", "file": "p45_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 2052.6, "source": "synth", "said": "Confirm power at door D-117"}
+{"id": "p45", "file": "p45_generator10.wav", "cond": "generator10", "model": "small", "text": "[Metal clanking]", "ms": 1926.5, "source": "synth", "said": "Confirm power at door D-117"}
+{"id": "p45", "file": "p45_generator5.wav", "cond": "generator5", "model": "small", "text": "(radio static)", "ms": 1891.5, "source": "synth", "said": "Confirm power at door D-117"}
+{"id": "p45", "file": "p45_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm blaring)", "ms": 1867.8, "source": "synth", "said": "Confirm power at door D-117"}
+{"id": "p46", "file": "p46_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC]", "ms": 1895.7, "source": "synth", "said": "We should check CAM-12 tomorrow"}
+{"id": "p46", "file": "p46_generator10.wav", "cond": "generator10", "model": "small", "text": "(beeping)", "ms": 4337.1, "source": "synth", "said": "We should check CAM-12 tomorrow"}
+{"id": "p46", "file": "p46_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1813.6, "source": "synth", "said": "We should check CAM-12 tomorrow"}
+{"id": "p46", "file": "p46_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(beeping)", "ms": 3974.4, "source": "synth", "said": "We should check CAM-12 tomorrow"}
+{"id": "p47", "file": "p47_clean.wav", "cond": "clean", "model": "small", "text": "[MUSIC PLAYING]", "ms": 1772.0, "source": "synth", "said": "Um, D-118, uh, no damage"}
+{"id": "p47", "file": "p47_generator10.wav", "cond": "generator10", "model": "small", "text": "(alarm beeping)", "ms": 1773.0, "source": "synth", "said": "Um, D-118, uh, no damage"}
+{"id": "p47", "file": "p47_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1814.4, "source": "synth", "said": "Um, D-118, uh, no damage"}
+{"id": "p47", "file": "p47_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 1769.9, "source": "synth", "said": "Um, D-118, uh, no damage"}
+{"id": "p48", "file": "p48_clean.wav", "cond": "clean", "model": "small", "text": "Thank you so much for watching this video. I hope you enjoyed it.", "ms": 1847.4, "source": "synth", "said": "Revisi\u00f3n A, puerta cuatro punto dos"}
+{"id": "p48", "file": "p48_generator10.wav", "cond": "generator10", "model": "small", "text": "[BEEPING]", "ms": 1744.1, "source": "synth", "said": "Revisi\u00f3n A, puerta cuatro punto dos"}
+{"id": "p48", "file": "p48_generator5.wav", "cond": "generator5", "model": "small", "text": "(alarm beeping)", "ms": 1727.2, "source": "synth", "said": "Revisi\u00f3n A, puerta cuatro punto dos"}
+{"id": "p48", "file": "p48_hammer10.wav", "cond": "hammer10", "model": "small", "text": "(alarm beeping)", "ms": 2038.3, "source": "synth", "said": "Revisi\u00f3n A, puerta cuatro punto dos"}

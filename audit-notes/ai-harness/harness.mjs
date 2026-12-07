@@ -6,7 +6,7 @@
 //
 // STT JSONL rows: { "id": "p01", "text": "..." } or { "file": "p01_clean.wav", "text": "..." }.
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { planOfflineTurn } from '../../src/agent/offlineHelper.js';
 import { cleanTranscript, snapItemNames } from '../../src/agent/voiceLoop.js';
@@ -184,42 +184,52 @@ function summarize(rows) {
   };
 }
 
-const sttArg = process.argv.includes('--stt') ? process.argv[process.argv.indexOf('--stt') + 1] : null;
-const stt = loadStt(sttArg);
-
-function run(label, hypOf) {
-  const rows = phrases.phrases.map((p) => judgePhrase(p, hypOf(p)));
-  return { label, summary: summarize(rows), rows };
-}
-
-const gold = run('gold_said', (p) => p.said);
-const heard = run('heard_or_said', (p) => p.heard || p.said);
-const fromStt = stt.size ? run('stt_file', (p) => stt.get(p.id) || p.said) : null;
-
-mkdirSync(outDir, { recursive: true });
-const report = {
-  when: new Date().toISOString(),
-  stt_file: sttArg || null,
-  gold,
-  heard,
-  ...(fromStt ? { stt: fromStt } : {}),
-};
-writeFileSync(join(outDir, 'score.json'), JSON.stringify(report, null, 2));
-
-const md = [];
-md.push('# Construction phrase harness', '');
-md.push(`Phrases: ${phrases.phrases.length}. No live STT. Gold = perfect transcript. Heard = typical STT errors where listed.`, '');
-for (const runRow of [gold, heard, fromStt].filter(Boolean)) {
-  md.push(`## ${runRow.label}`, '');
-  md.push('| metric | value |', '| --- | --- |');
-  for (const [k, v] of Object.entries(runRow.summary)) md.push(`| ${k} | ${v} |`);
-  md.push('');
-  const misses = runRow.rows.filter((r) => r.parser !== 'ok' && r.parser !== 'ok_needs_model');
-  md.push(`Parser misses / wrong (${misses.length}):`, '');
-  for (const r of misses.slice(0, 20)) {
-    md.push(`- ${r.id}: said “${r.said}” → tool ${r.tool || 'none'} item ${r.item || '-'} (${r.parser})`);
+function isMain() {
+  try {
+    return resolve(process.argv[1] || '') === fileURLToPath(import.meta.url);
+  } catch {
+    return false;
   }
-  md.push('');
 }
-writeFileSync(join(outDir, 'score.md'), md.join('\n'));
-console.log(md.join('\n'));
+
+if (isMain()) {
+  const sttArg = process.argv.includes('--stt') ? process.argv[process.argv.indexOf('--stt') + 1] : null;
+  const stt = loadStt(sttArg);
+
+  function run(label, hypOf) {
+    const rows = phrases.phrases.map((p) => judgePhrase(p, hypOf(p)));
+    return { label, summary: summarize(rows), rows };
+  }
+
+  const gold = run('gold_said', (p) => p.said);
+  const heard = run('heard_or_said', (p) => p.heard || p.said);
+  const fromStt = stt.size ? run('stt_file', (p) => stt.get(p.id) || p.said) : null;
+
+  mkdirSync(outDir, { recursive: true });
+  const report = {
+    when: new Date().toISOString(),
+    stt_file: sttArg || null,
+    gold,
+    heard,
+    ...(fromStt ? { stt: fromStt } : {}),
+  };
+  writeFileSync(join(outDir, 'score.json'), JSON.stringify(report, null, 2));
+
+  const md = [];
+  md.push('# Construction phrase harness', '');
+  md.push(`Phrases: ${phrases.phrases.length}. No live STT. Gold = perfect transcript. Heard = typical STT errors where listed.`, '');
+  for (const runRow of [gold, heard, fromStt].filter(Boolean)) {
+    md.push(`## ${runRow.label}`, '');
+    md.push('| metric | value |', '| --- | --- |');
+    for (const [k, v] of Object.entries(runRow.summary)) md.push(`| ${k} | ${v} |`);
+    md.push('');
+    const misses = runRow.rows.filter((r) => r.parser !== 'ok' && r.parser !== 'ok_needs_model');
+    md.push(`Parser misses / wrong (${misses.length}):`, '');
+    for (const r of misses.slice(0, 20)) {
+      md.push(`- ${r.id}: said “${r.said}” → tool ${r.tool || 'none'} item ${r.item || '-'} (${r.parser})`);
+    }
+    md.push('');
+  }
+  writeFileSync(join(outDir, 'score.md'), md.join('\n'));
+  console.log(md.join('\n'));
+}

@@ -1,0 +1,216 @@
+{"id": "a01", "file": "a01_clean.wav", "cond": "clean", "model": "tiny", "text": "and I am participating in the scene for team P2.", "ms": 430.6, "source": "edacc", "said": "And I am participant C thirteen P two"}
+{"id": "a01", "file": "a01_generator10.wav", "cond": "generator10", "model": "tiny", "text": "and I am participating in the scene.", "ms": 360.9, "source": "edacc", "said": "And I am participant C thirteen P two"}
+{"id": "a01", "file": "a01_generator5.wav", "cond": "generator5", "model": "tiny", "text": "and I hope to see the thing.", "ms": 290.7, "source": "edacc", "said": "And I am participant C thirteen P two"}
+{"id": "a01", "file": "a01_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "And I am going to see 13 and 2.", "ms": 300.8, "source": "edacc", "said": "And I am participant C thirteen P two"}
+{"id": "a02", "file": "a02_clean.wav", "cond": "clean", "model": "tiny", "text": "I'm participant number Fc67P2.", "ms": 386.5, "source": "edacc", "said": "Hi, I'm participant number F C six seven P two"}
+{"id": "a02", "file": "a02_generator10.wav", "cond": "generator10", "model": "tiny", "text": "I'm participant number FC67P2.", "ms": 349.9, "source": "edacc", "said": "Hi, I'm participant number F C six seven P two"}
+{"id": "a02", "file": "a02_generator5.wav", "cond": "generator5", "model": "tiny", "text": "I'm participate number FC 67 P2.", "ms": 286.2, "source": "edacc", "said": "Hi, I'm participant number F C six seven P two"}
+{"id": "a02", "file": "a02_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "I'm participant number FC67P2.", "ms": 292.3, "source": "edacc", "said": "Hi, I'm participant number F C six seven P two"}
+{"id": "a03", "file": "a03_clean.wav", "cond": "clean", "model": "tiny", "text": "Hello, and my number is 3p2.", "ms": 296.5, "source": "edacc", "said": "Hello, and my number is C three P two"}
+{"id": "a03", "file": "a03_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Hello, and my number is 3p2.", "ms": 292.4, "source": "edacc", "said": "Hello, and my number is C three P two"}
+{"id": "a03", "file": "a03_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Hello, and my number is 3p2.", "ms": 295.7, "source": "edacc", "said": "Hello, and my number is C three P two"}
+{"id": "a03", "file": "a03_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Hello, and my number is 3p2.", "ms": 296.0, "source": "edacc", "said": "Hello, and my number is C three P two"}
+{"id": "a04", "file": "a04_clean.wav", "cond": "clean", "model": "tiny", "text": "My personal number is FC 19, P2.", "ms": 310.4, "source": "edacc", "said": "Yeah, my participant number is, um, F C nineteen P two"}
+{"id": "a04", "file": "a04_generator10.wav", "cond": "generator10", "model": "tiny", "text": "My personal number is FC 19, P2.", "ms": 295.4, "source": "edacc", "said": "Yeah, my participant number is, um, F C nineteen P two"}
+{"id": "a04", "file": "a04_generator5.wav", "cond": "generator5", "model": "tiny", "text": "My personal number is FC 19, P2.", "ms": 299.0, "source": "edacc", "said": "Yeah, my participant number is, um, F C nineteen P two"}
+{"id": "a04", "file": "a04_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "My personal number is FC 19, P2.", "ms": 292.1, "source": "edacc", "said": "Yeah, my participant number is, um, F C nineteen P two"}
+{"id": "a05", "file": "a05_clean.wav", "cond": "clean", "model": "tiny", "text": "A.I.M.F.F.F.F.F.F.F.F.F.F.F.", "ms": 990.4, "source": "edacc", "said": "Hey, I'm participant F C five seven P two"}
+{"id": "a05", "file": "a05_generator10.wav", "cond": "generator10", "model": "tiny", "text": "And I'm gonna pass this card at the Fc5-ServyP2.", "ms": 464.4, "source": "edacc", "said": "Hey, I'm participant F C five seven P two"}
+{"id": "a05", "file": "a05_generator5.wav", "cond": "generator5", "model": "tiny", "text": "And I'm personally charged at the Fc5-S&P2.", "ms": 423.8, "source": "edacc", "said": "Hey, I'm participant F C five seven P two"}
+{"id": "a05", "file": "a05_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "And I'm part of this part of the FC5SWP tool.", "ms": 435.2, "source": "edacc", "said": "Hey, I'm participant F C five seven P two"}
+{"id": "a06", "file": "a06_clean.wav", "cond": "clean", "model": "tiny", "text": "Hi, my Hati Shibonown-Were EFC6732.", "ms": 471.8, "source": "edacc", "said": "Hi, my participant number is F C six seven P two"}
+{"id": "a06", "file": "a06_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Hi, my petition to the number E F167B2.", "ms": 325.3, "source": "edacc", "said": "Hi, my participant number is F C six seven P two"}
+{"id": "a06", "file": "a06_generator5.wav", "cond": "generator5", "model": "tiny", "text": "I applied the patient number E s b6c7c2.", "ms": 1031.8, "source": "edacc", "said": "Hi, my participant number is F C six seven P two"}
+{"id": "a06", "file": "a06_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Hi, I took these given number E 1667 V2.", "ms": 383.1, "source": "edacc", "said": "Hi, my participant number is F C six seven P two"}
+{"id": "p01", "file": "p01_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 390.8, "source": "synth", "said": "D-117 lock installed yes"}
+{"id": "p01", "file": "p01_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Did it poop? Did it poop?", "ms": 344.4, "source": "synth", "said": "D-117 lock installed yes"}
+{"id": "p01", "file": "p01_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Did it post? Did it post?", "ms": 393.1, "source": "synth", "said": "D-117 lock installed yes"}
+{"id": "p01", "file": "p01_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Good, good, good, good, good, good, good, good.", "ms": 317.7, "source": "synth", "said": "D-117 lock installed yes"}
+{"id": "p02", "file": "p02_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 328.9, "source": "synth", "said": "Door D one eighteen, power at door is not applicable"}
+{"id": "p02", "file": "p02_generator10.wav", "cond": "generator10", "model": "tiny", "text": "(speaking in foreign language)", "ms": 1328.4, "source": "synth", "said": "Door D one eighteen, power at door is not applicable"}
+{"id": "p02", "file": "p02_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Oh! Oh! Oh! Oh! Oh! Oh! Oh! Oh! Oh! Oh! Oh!", "ms": 316.2, "source": "synth", "said": "Door D one eighteen, power at door is not applicable"}
+{"id": "p02", "file": "p02_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(mimics)", "ms": 318.8, "source": "synth", "said": "Door D one eighteen, power at door is not applicable"}
+{"id": "p03", "file": "p03_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 262.0, "source": "synth", "said": "D-118 no damage yes"}
+{"id": "p03", "file": "p03_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Did it pop pop, did it?", "ms": 281.5, "source": "synth", "said": "D-118 no damage yes"}
+{"id": "p03", "file": "p03_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Look, look, look, look, look.", "ms": 283.9, "source": "synth", "said": "D-118 no damage yes"}
+{"id": "p03", "file": "p03_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "It is poop, poop, poop, it is", "ms": 783.3, "source": "synth", "said": "D-118 no damage yes"}
+{"id": "p04", "file": "p04_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 264.3, "source": "synth", "said": "D-117 all yes"}
+{"id": "p04", "file": "p04_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Did it pop? Did it?", "ms": 275.2, "source": "synth", "said": "D-117 all yes"}
+{"id": "p04", "file": "p04_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Did it pop? Did it?", "ms": 275.7, "source": "synth", "said": "D-117 all yes"}
+{"id": "p04", "file": "p04_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Did it pop? Did it?", "ms": 271.0, "source": "synth", "said": "D-117 all yes"}
+{"id": "p05", "file": "p05_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 314.2, "source": "synth", "said": "D-117 note no power at the door"}
+{"id": "p05", "file": "p05_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Hey, hey, hey, hey, hey, hey, hey, hey, hey.", "ms": 985.8, "source": "synth", "said": "D-117 note no power at the door"}
+{"id": "p05", "file": "p05_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Hey, hey, hey, hey, hey, hey, hey!", "ms": 644.4, "source": "synth", "said": "D-117 note no power at the door"}
+{"id": "p05", "file": "p05_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(singing in foreign language)", "ms": 1080.0, "source": "synth", "said": "D-117 note no power at the door"}
+{"id": "p06", "file": "p06_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 271.3, "source": "synth", "said": "mark D-117 Commissioned"}
+{"id": "p06", "file": "p06_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Oh, there it is. Oh, there it is.", "ms": 532.6, "source": "synth", "said": "mark D-117 Commissioned"}
+{"id": "p06", "file": "p06_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Oh, there it is. Oh, there it is.", "ms": 318.3, "source": "synth", "said": "mark D-117 Commissioned"}
+{"id": "p06", "file": "p06_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Oh, no, no, no, no, no, no!", "ms": 661.0, "source": "synth", "said": "mark D-117 Commissioned"}
+{"id": "p07", "file": "p07_clean.wav", "cond": "clean", "model": "tiny", "text": "[Bell]", "ms": 324.9, "source": "synth", "said": "D-117"}
+{"id": "p07", "file": "p07_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Did it?", "ms": 260.7, "source": "synth", "said": "D-117"}
+{"id": "p07", "file": "p07_generator5.wav", "cond": "generator5", "model": "tiny", "text": "[Bell]", "ms": 291.1, "source": "synth", "said": "D-117"}
+{"id": "p07", "file": "p07_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 304.3, "source": "synth", "said": "D-117"}
+{"id": "p08", "file": "p08_clean.wav", "cond": "clean", "model": "tiny", "text": "[BEEPING]", "ms": 406.7, "source": "synth", "said": "undo"}
+{"id": "p08", "file": "p08_generator10.wav", "cond": "generator10", "model": "tiny", "text": "(coughs)", "ms": 313.2, "source": "synth", "said": "undo"}
+{"id": "p08", "file": "p08_generator5.wav", "cond": "generator5", "model": "tiny", "text": "[cackling]", "ms": 280.8, "source": "synth", "said": "undo"}
+{"id": "p08", "file": "p08_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "[laughs]", "ms": 277.9, "source": "synth", "said": "undo"}
+{"id": "p09", "file": "p09_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 267.7, "source": "synth", "said": "undo that"}
+{"id": "p09", "file": "p09_generator10.wav", "cond": "generator10", "model": "tiny", "text": "You pooped off?", "ms": 314.3, "source": "synth", "said": "undo that"}
+{"id": "p09", "file": "p09_generator5.wav", "cond": "generator5", "model": "tiny", "text": "You pooped, you pooped!", "ms": 295.7, "source": "synth", "said": "undo that"}
+{"id": "p09", "file": "p09_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "You're pooped, huh?", "ms": 314.6, "source": "synth", "said": "undo that"}
+{"id": "p10", "file": "p10_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 264.5, "source": "synth", "said": "take it back"}
+{"id": "p10", "file": "p10_generator10.wav", "cond": "generator10", "model": "tiny", "text": "So, did this go?", "ms": 328.5, "source": "synth", "said": "take it back"}
+{"id": "p10", "file": "p10_generator5.wav", "cond": "generator5", "model": "tiny", "text": "So, this is tough.", "ms": 318.8, "source": "synth", "said": "take it back"}
+{"id": "p10", "file": "p10_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "So, this is it.", "ms": 354.6, "source": "synth", "said": "take it back"}
+{"id": "p11", "file": "p11_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 369.1, "source": "synth", "said": "D-117 card reader installed no, lock installed yes"}
+{"id": "p11", "file": "p11_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Did it stop? Did it stop? Did it stop? Did it stop? Did it stop?", "ms": 929.0, "source": "synth", "said": "D-117 card reader installed no, lock installed yes"}
+{"id": "p11", "file": "p11_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Did it stop? Did it stop? Did it stop? Did it stop? Did it stop?", "ms": 311.6, "source": "synth", "said": "D-117 card reader installed no, lock installed yes"}
+{"id": "p11", "file": "p11_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "It's something, it's something, it's something, it's something, it's something, it's something", "ms": 316.2, "source": "synth", "said": "D-117 card reader installed no, lock installed yes"}
+{"id": "p12", "file": "p12_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 284.8, "source": "synth", "said": "D-117 Installed"}
+{"id": "p12", "file": "p12_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Did it be chocolate?", "ms": 306.0, "source": "synth", "said": "D-117 Installed"}
+{"id": "p12", "file": "p12_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Did it hit the top?", "ms": 339.5, "source": "synth", "said": "D-117 Installed"}
+{"id": "p12", "file": "p12_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Hey, hey, hey, hey, hey, hey, hey, hey", "ms": 686.3, "source": "synth", "said": "D-117 Installed"}
+{"id": "p13", "file": "p13_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 315.9, "source": "synth", "said": "set D-118 as Commissioned"}
+{"id": "p13", "file": "p13_generator10.wav", "cond": "generator10", "model": "tiny", "text": "It's very, very tough, it's really tough.", "ms": 412.4, "source": "synth", "said": "set D-118 as Commissioned"}
+{"id": "p13", "file": "p13_generator5.wav", "cond": "generator5", "model": "tiny", "text": "It's very, very tough, it's very tough, it's very tough.", "ms": 318.6, "source": "synth", "said": "set D-118 as Commissioned"}
+{"id": "p13", "file": "p13_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(mimicking)", "ms": 506.9, "source": "synth", "said": "set D-118 as Commissioned"}
+{"id": "p14", "file": "p14_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 269.0, "source": "synth", "said": "D-117 everything N/A"}
+{"id": "p14", "file": "p14_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Good, good, good, good, good, good, good.", "ms": 291.5, "source": "synth", "said": "D-117 everything N/A"}
+{"id": "p14", "file": "p14_generator5.wav", "cond": "generator5", "model": "tiny", "text": "[Music]", "ms": 305.1, "source": "synth", "said": "D-117 everything N/A"}
+{"id": "p14", "file": "p14_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "*Sounds of a dog*", "ms": 800.5, "source": "synth", "said": "D-117 everything N/A"}
+{"id": "p15", "file": "p15_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 266.8, "source": "synth", "said": "CAM-12 mounted yes"}
+{"id": "p15", "file": "p15_generator10.wav", "cond": "generator10", "model": "tiny", "text": "F*ck it! F*ck it! *f*ck it! F*ck it!", "ms": 330.4, "source": "synth", "said": "CAM-12 mounted yes"}
+{"id": "p15", "file": "p15_generator5.wav", "cond": "generator5", "model": "tiny", "text": "(speaking in foreign language)", "ms": 301.3, "source": "synth", "said": "CAM-12 mounted yes"}
+{"id": "p15", "file": "p15_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "F**k it. F**k it. F**k it.", "ms": 1031.3, "source": "synth", "said": "CAM-12 mounted yes"}
+{"id": "p16", "file": "p16_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 258.7, "source": "synth", "said": "Camera twelve is mounted"}
+{"id": "p16", "file": "p16_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Probably not to say to this problem.", "ms": 354.8, "source": "synth", "said": "Camera twelve is mounted"}
+{"id": "p16", "file": "p16_generator5.wav", "cond": "generator5", "model": "tiny", "text": "I'm not sure if I can get this one.", "ms": 352.8, "source": "synth", "said": "Camera twelve is mounted"}
+{"id": "p16", "file": "p16_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(speaking in foreign language)", "ms": 322.0, "source": "synth", "said": "Camera twelve is mounted"}
+{"id": "p17", "file": "p17_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 292.0, "source": "synth", "said": "AP-3 cable pulled yes"}
+{"id": "p17", "file": "p17_generator10.wav", "cond": "generator10", "model": "tiny", "text": "pop the pop the pop the pop the pop the pop the pop the pop the pop", "ms": 677.3, "source": "synth", "said": "AP-3 cable pulled yes"}
+{"id": "p17", "file": "p17_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Pop it pop it pop it pop it pop it", "ms": 330.3, "source": "synth", "said": "AP-3 cable pulled yes"}
+{"id": "p17", "file": "p17_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Puppet Puppet Puppet Puppet Puppet Puppet Puppet Puppet Puppet", "ms": 338.7, "source": "synth", "said": "AP-3 cable pulled yes"}
+{"id": "p18", "file": "p18_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 275.3, "source": "synth", "said": "FA-204"}
+{"id": "p18", "file": "p18_generator10.wav", "cond": "generator10", "model": "tiny", "text": "(mimics)", "ms": 376.6, "source": "synth", "said": "FA-204"}
+{"id": "p18", "file": "p18_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Top it in it!", "ms": 299.7, "source": "synth", "said": "FA-204"}
+{"id": "p18", "file": "p18_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Copy the video!", "ms": 281.1, "source": "synth", "said": "FA-204"}
+{"id": "p19", "file": "p19_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 294.1, "source": "synth", "said": "F A two oh four, horn strobe missing"}
+{"id": "p19", "file": "p19_generator10.wav", "cond": "generator10", "model": "tiny", "text": "(mimicking)", "ms": 347.1, "source": "synth", "said": "F A two oh four, horn strobe missing"}
+{"id": "p19", "file": "p19_generator5.wav", "cond": "generator5", "model": "tiny", "text": "What's up? What's up? What's up?", "ms": 657.2, "source": "synth", "said": "F A two oh four, horn strobe missing"}
+{"id": "p19", "file": "p19_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(mimicking)", "ms": 1140.4, "source": "synth", "said": "F A two oh four, horn strobe missing"}
+{"id": "p20", "file": "p20_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 363.5, "source": "synth", "said": "310H-R1409 cables pulled yes"}
+{"id": "p20", "file": "p20_generator10.wav", "cond": "generator10", "model": "tiny", "text": "(mouse clicking)", "ms": 361.1, "source": "synth", "said": "310H-R1409 cables pulled yes"}
+{"id": "p20", "file": "p20_generator5.wav", "cond": "generator5", "model": "tiny", "text": "(mimics music)", "ms": 367.6, "source": "synth", "said": "310H-R1409 cables pulled yes"}
+{"id": "p20", "file": "p20_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(mimics music)", "ms": 369.6, "source": "synth", "said": "310H-R1409 cables pulled yes"}
+{"id": "p21", "file": "p21_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 266.7, "source": "synth", "said": "three ten H R fourteen oh nine lock installed yes"}
+{"id": "p21", "file": "p21_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Puppet Puppet Puppet Puppet Puppet Puppet Puppet Puppet", "ms": 1020.8, "source": "synth", "said": "three ten H R fourteen oh nine lock installed yes"}
+{"id": "p21", "file": "p21_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Get it, get it, get it, get it, get it, get it, get it, get it", "ms": 958.0, "source": "synth", "said": "three ten H R fourteen oh nine lock installed yes"}
+{"id": "p21", "file": "p21_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Fiddles Fiddles Fiddles Fiddles Fiddles Fiddles", "ms": 348.1, "source": "synth", "said": "three ten H R fourteen oh nine lock installed yes"}
+{"id": "p22", "file": "p22_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 275.0, "source": "synth", "said": "reader 1409 power at the door yes"}
+{"id": "p22", "file": "p22_generator10.wav", "cond": "generator10", "model": "tiny", "text": "(mimics)", "ms": 361.3, "source": "synth", "said": "reader 1409 power at the door yes"}
+{"id": "p22", "file": "p22_generator5.wav", "cond": "generator5", "model": "tiny", "text": "It's okay, it's okay, it's okay.", "ms": 355.9, "source": "synth", "said": "reader 1409 power at the door yes"}
+{"id": "p22", "file": "p22_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(mimicking)", "ms": 374.1, "source": "synth", "said": "reader 1409 power at the door yes"}
+{"id": "p23", "file": "p23_clean.wav", "cond": "clean", "model": "tiny", "text": "Thank you for watching.", "ms": 287.4, "source": "synth", "said": "Door 4.2 lock installed yes"}
+{"id": "p23", "file": "p23_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Look, look, look, look, look, look, look.", "ms": 332.8, "source": "synth", "said": "Door 4.2 lock installed yes"}
+{"id": "p23", "file": "p23_generator5.wav", "cond": "generator5", "model": "tiny", "text": "(speaking in foreign language)", "ms": 889.4, "source": "synth", "said": "Door 4.2 lock installed yes"}
+{"id": "p23", "file": "p23_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(speaking in foreign language)", "ms": 332.0, "source": "synth", "said": "Door 4.2 lock installed yes"}
+{"id": "p24", "file": "p24_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 369.7, "source": "synth", "said": "door four point two lock installed yes"}
+{"id": "p24", "file": "p24_generator10.wav", "cond": "generator10", "model": "tiny", "text": "(mimics)", "ms": 867.8, "source": "synth", "said": "door four point two lock installed yes"}
+{"id": "p24", "file": "p24_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Oh no, don't worry, don't worry, don't worry, don't worry, don't worry.", "ms": 1234.0, "source": "synth", "said": "door four point two lock installed yes"}
+{"id": "p24", "file": "p24_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(mimics)", "ms": 339.4, "source": "synth", "said": "door four point two lock installed yes"}
+{"id": "p25", "file": "p25_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 323.8, "source": "synth", "said": "Rev. A, D-117 lock installed yes"}
+{"id": "p25", "file": "p25_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Hit pop, hit it pop, hit pop, hit it pop, hit it", "ms": 905.7, "source": "synth", "said": "Rev. A, D-117 lock installed yes"}
+{"id": "p25", "file": "p25_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Hit pop, hit it pop, hit pop, hit it pop, hit it", "ms": 988.4, "source": "synth", "said": "Rev. A, D-117 lock installed yes"}
+{"id": "p25", "file": "p25_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "It's pop, it's pop, it's pop, it's pop, it's it's", "ms": 993.0, "source": "synth", "said": "Rev. A, D-117 lock installed yes"}
+{"id": "p26", "file": "p26_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 303.0, "source": "synth", "said": "SD-3-04"}
+{"id": "p26", "file": "p26_generator10.wav", "cond": "generator10", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 342.9, "source": "synth", "said": "SD-3-04"}
+{"id": "p26", "file": "p26_generator5.wav", "cond": "generator5", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 302.9, "source": "synth", "said": "SD-3-04"}
+{"id": "p26", "file": "p26_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 311.7, "source": "synth", "said": "SD-3-04"}
+{"id": "p27", "file": "p27_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 326.7, "source": "synth", "said": "smoke detector 4 third floor tested"}
+{"id": "p27", "file": "p27_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Puppuppuppuppuppuppuppuppuppupp", "ms": 1061.8, "source": "synth", "said": "smoke detector 4 third floor tested"}
+{"id": "p27", "file": "p27_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Don't let it touch it, don't let it touch it.", "ms": 375.8, "source": "synth", "said": "smoke detector 4 third floor tested"}
+{"id": "p27", "file": "p27_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Puppuppuppuppuppuppuppuppuppuppuppuppuppuppuppuppuppuppuppuppuppuppuppuppuppupp", "ms": 1221.8, "source": "synth", "said": "smoke detector 4 third floor tested"}
+{"id": "p28", "file": "p28_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 305.6, "source": "synth", "said": "VAV-12"}
+{"id": "p28", "file": "p28_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Fuck it!", "ms": 324.0, "source": "synth", "said": "VAV-12"}
+{"id": "p28", "file": "p28_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Fuck it!", "ms": 330.6, "source": "synth", "said": "VAV-12"}
+{"id": "p28", "file": "p28_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Fuck it!", "ms": 300.3, "source": "synth", "said": "VAV-12"}
+{"id": "p29", "file": "p29_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 325.3, "source": "synth", "said": "D one seventeen, like the kind of reader, yes"}
+{"id": "p29", "file": "p29_generator10.wav", "cond": "generator10", "model": "tiny", "text": "(music)", "ms": 286.7, "source": "synth", "said": "D one seventeen, like the kind of reader, yes"}
+{"id": "p29", "file": "p29_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Oh, baby, baby, baby, baby, baby, baby, baby", "ms": 336.0, "source": "synth", "said": "D one seventeen, like the kind of reader, yes"}
+{"id": "p29", "file": "p29_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(mimics)", "ms": 301.3, "source": "synth", "said": "D one seventeen, like the kind of reader, yes"}
+{"id": "p30", "file": "p30_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 305.7, "source": "synth", "said": "Puerta D-117, lector s\u00ed"}
+{"id": "p30", "file": "p30_generator10.wav", "cond": "generator10", "model": "tiny", "text": "It's not pitted, pitted, pitted.", "ms": 297.5, "source": "synth", "said": "Puerta D-117, lector s\u00ed"}
+{"id": "p30", "file": "p30_generator5.wav", "cond": "generator5", "model": "tiny", "text": "It's up, it's it's it's up", "ms": 368.5, "source": "synth", "said": "Puerta D-117, lector s\u00ed"}
+{"id": "p30", "file": "p30_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Who did stop? Who did stop? Who did stop?", "ms": 338.7, "source": "synth", "said": "Puerta D-117, lector s\u00ed"}
+{"id": "p31", "file": "p31_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 337.8, "source": "synth", "said": "Cables jalados s\u00ed en D-117"}
+{"id": "p31", "file": "p31_generator10.wav", "cond": "generator10", "model": "tiny", "text": "This is probably...", "ms": 1005.8, "source": "synth", "said": "Cables jalados s\u00ed en D-117"}
+{"id": "p31", "file": "p31_generator5.wav", "cond": "generator5", "model": "tiny", "text": "- I got this, I got this, I got this, I got it.", "ms": 442.5, "source": "synth", "said": "Cables jalados s\u00ed en D-117"}
+{"id": "p31", "file": "p31_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(speaking in foreign language)", "ms": 349.5, "source": "synth", "said": "Cables jalados s\u00ed en D-117"}
+{"id": "p32", "file": "p32_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 301.4, "source": "synth", "said": "D-117 cables no"}
+{"id": "p32", "file": "p32_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Did it talk this book?", "ms": 272.1, "source": "synth", "said": "D-117 cables no"}
+{"id": "p32", "file": "p32_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Did it touch this book?", "ms": 368.9, "source": "synth", "said": "D-117 cables no"}
+{"id": "p32", "file": "p32_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Did it talk this book?", "ms": 279.8, "source": "synth", "said": "D-117 cables no"}
+{"id": "p33", "file": "p33_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 325.2, "source": "synth", "said": "D-117 is finished"}
+{"id": "p33", "file": "p33_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Hey, hey, hey, hey, hey, hey, hey", "ms": 289.3, "source": "synth", "said": "D-117 is finished"}
+{"id": "p33", "file": "p33_generator5.wav", "cond": "generator5", "model": "tiny", "text": "You're a bitch, you're a bitch, you're a bitch.", "ms": 337.7, "source": "synth", "said": "D-117 is finished"}
+{"id": "p33", "file": "p33_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "*Sounds of the \"Bad\" in the background*", "ms": 349.3, "source": "synth", "said": "D-117 is finished"}
+{"id": "p34", "file": "p34_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 341.3, "source": "synth", "said": "D-117 complete"}
+{"id": "p34", "file": "p34_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Did it top, did it?", "ms": 322.4, "source": "synth", "said": "D-117 complete"}
+{"id": "p34", "file": "p34_generator5.wav", "cond": "generator5", "model": "tiny", "text": "It's a top fidget.", "ms": 350.3, "source": "synth", "said": "D-117 complete"}
+{"id": "p34", "file": "p34_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Did it pop?", "ms": 385.3, "source": "synth", "said": "D-117 complete"}
+{"id": "p35", "file": "p35_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 296.1, "source": "synth", "said": "D-119 lock installed yes"}
+{"id": "p35", "file": "p35_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Did it poop? Did it poop?", "ms": 377.7, "source": "synth", "said": "D-119 lock installed yes"}
+{"id": "p35", "file": "p35_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Did it post? Did it post?", "ms": 369.6, "source": "synth", "said": "D-119 lock installed yes"}
+{"id": "p35", "file": "p35_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Good, good, good, good, good, good, good, good.", "ms": 329.5, "source": "synth", "said": "D-119 lock installed yes"}
+{"id": "p36", "file": "p36_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 326.2, "source": "synth", "said": "310H-R1409"}
+{"id": "p36", "file": "p36_generator10.wav", "cond": "generator10", "model": "tiny", "text": "(upbeat music)", "ms": 299.4, "source": "synth", "said": "310H-R1409"}
+{"id": "p36", "file": "p36_generator5.wav", "cond": "generator5", "model": "tiny", "text": "(upbeat music)", "ms": 421.2, "source": "synth", "said": "310H-R1409"}
+{"id": "p36", "file": "p36_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(upbeat music)", "ms": 267.6, "source": "synth", "said": "310H-R1409"}
+{"id": "p37", "file": "p37_clean.wav", "cond": "clean", "model": "tiny", "text": "[BLANK_AUDIO]", "ms": 308.9, "source": "synth", "said": "D-117 lock yes"}
+{"id": "p37", "file": "p37_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Did it post it?", "ms": 268.7, "source": "synth", "said": "D-117 lock yes"}
+{"id": "p37", "file": "p37_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Did it, did it?", "ms": 352.2, "source": "synth", "said": "D-117 lock yes"}
+{"id": "p37", "file": "p37_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Did it pop?", "ms": 360.2, "source": "synth", "said": "D-117 lock yes"}
+{"id": "p38", "file": "p38_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 277.1, "source": "synth", "said": "D-117 card reader no"}
+{"id": "p38", "file": "p38_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Hit it, hit it, jump, hit it, jump, hit it, jump.", "ms": 440.5, "source": "synth", "said": "D-117 card reader no"}
+{"id": "p38", "file": "p38_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Hit it, hit it, hit it, hit it, hit it!", "ms": 1257.4, "source": "synth", "said": "D-117 card reader no"}
+{"id": "p38", "file": "p38_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(singing in foreign language)", "ms": 401.0, "source": "synth", "said": "D-117 card reader no"}
+{"id": "p39", "file": "p39_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 267.9, "source": "synth", "said": "Cam five, no power"}
+{"id": "p39", "file": "p39_generator10.wav", "cond": "generator10", "model": "tiny", "text": "*Sounds of the game*", "ms": 446.1, "source": "synth", "said": "Cam five, no power"}
+{"id": "p39", "file": "p39_generator5.wav", "cond": "generator5", "model": "tiny", "text": "I'm just kidding, I'm just kidding", "ms": 373.7, "source": "synth", "said": "Cam five, no power"}
+{"id": "p39", "file": "p39_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(speaking in foreign language)", "ms": 379.4, "source": "synth", "said": "Cam five, no power"}
+{"id": "p40", "file": "p40_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 399.9, "source": "synth", "said": "D one twenty nine, lock yes"}
+{"id": "p40", "file": "p40_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Oh, did it, did it, did it, did it!", "ms": 439.4, "source": "synth", "said": "D one twenty nine, lock yes"}
+{"id": "p40", "file": "p40_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Oh, this is it, this is it, this is it.", "ms": 816.8, "source": "synth", "said": "D one twenty nine, lock yes"}
+{"id": "p40", "file": "p40_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Oh, good, good, good, good, good, good.", "ms": 960.7, "source": "synth", "said": "D one twenty nine, lock yes"}
+{"id": "p41", "file": "p41_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 303.5, "source": "synth", "said": "Need to replace the lock at Door 4.2"}
+{"id": "p41", "file": "p41_generator10.wav", "cond": "generator10", "model": "tiny", "text": "P-P-P-P-P-P", "ms": 822.8, "source": "synth", "said": "Need to replace the lock at Door 4.2"}
+{"id": "p41", "file": "p41_generator5.wav", "cond": "generator5", "model": "tiny", "text": "(speaking in foreign language)", "ms": 507.0, "source": "synth", "said": "Need to replace the lock at Door 4.2"}
+{"id": "p41", "file": "p41_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Pity poop. Pity poop. Pity poop. Pity poop.", "ms": 343.2, "source": "synth", "said": "Need to replace the lock at Door 4.2"}
+{"id": "p42", "file": "p42_clean.wav", "cond": "clean", "model": "tiny", "text": "Thank you very much.", "ms": 274.3, "source": "synth", "said": "Follow up on Rev. A drawings"}
+{"id": "p42", "file": "p42_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Oh, oh, oh, oh, oh, oh, oh.", "ms": 385.3, "source": "synth", "said": "Follow up on Rev. A drawings"}
+{"id": "p42", "file": "p42_generator5.wav", "cond": "generator5", "model": "tiny", "text": "(speaking in foreign language)", "ms": 332.1, "source": "synth", "said": "Follow up on Rev. A drawings"}
+{"id": "p42", "file": "p42_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(laughing)", "ms": 376.0, "source": "synth", "said": "Follow up on Rev. A drawings"}
+{"id": "p43", "file": "p43_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 969.8, "source": "synth", "said": "The reader is kind of loose at 310H-R1409"}
+{"id": "p43", "file": "p43_generator10.wav", "cond": "generator10", "model": "tiny", "text": "(speaking in foreign language)", "ms": 892.3, "source": "synth", "said": "The reader is kind of loose at 310H-R1409"}
+{"id": "p43", "file": "p43_generator5.wav", "cond": "generator5", "model": "tiny", "text": "It's good, it's good, it's good, it's good", "ms": 830.3, "source": "synth", "said": "The reader is kind of loose at 310H-R1409"}
+{"id": "p43", "file": "p43_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(singing in foreign language)", "ms": 382.5, "source": "synth", "said": "The reader is kind of loose at 310H-R1409"}
+{"id": "p44", "file": "p44_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 258.3, "source": "synth", "said": "Like we said, Door 4.2 needs a closer"}
+{"id": "p44", "file": "p44_generator10.wav", "cond": "generator10", "model": "tiny", "text": "(mimics)", "ms": 393.6, "source": "synth", "said": "Like we said, Door 4.2 needs a closer"}
+{"id": "p44", "file": "p44_generator5.wav", "cond": "generator5", "model": "tiny", "text": "He did it! He did it! He did it! He did it!", "ms": 772.7, "source": "synth", "said": "Like we said, Door 4.2 needs a closer"}
+{"id": "p44", "file": "p44_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(singing in foreign language)", "ms": 384.3, "source": "synth", "said": "Like we said, Door 4.2 needs a closer"}
+{"id": "p45", "file": "p45_clean.wav", "cond": "clean", "model": "tiny", "text": "Thank you very much for watching.", "ms": 281.4, "source": "synth", "said": "Confirm power at door D-117"}
+{"id": "p45", "file": "p45_generator10.wav", "cond": "generator10", "model": "tiny", "text": "Go, go, go, go, go, go", "ms": 884.6, "source": "synth", "said": "Confirm power at door D-117"}
+{"id": "p45", "file": "p45_generator5.wav", "cond": "generator5", "model": "tiny", "text": "OK, OK, OK, OK, OK, OK, OK.", "ms": 956.4, "source": "synth", "said": "Confirm power at door D-117"}
+{"id": "p45", "file": "p45_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "Okay, put it up, put it up, put it up.", "ms": 307.8, "source": "synth", "said": "Confirm power at door D-117"}
+{"id": "p46", "file": "p46_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 318.2, "source": "synth", "said": "We should check CAM-12 tomorrow"}
+{"id": "p46", "file": "p46_generator10.wav", "cond": "generator10", "model": "tiny", "text": "It's over, it's over, it's over, it's over", "ms": 455.1, "source": "synth", "said": "We should check CAM-12 tomorrow"}
+{"id": "p46", "file": "p46_generator5.wav", "cond": "generator5", "model": "tiny", "text": "Hit the button, hit the button, hit the button", "ms": 938.0, "source": "synth", "said": "We should check CAM-12 tomorrow"}
+{"id": "p46", "file": "p46_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(singing in foreign language)", "ms": 331.5, "source": "synth", "said": "We should check CAM-12 tomorrow"}
+{"id": "p47", "file": "p47_clean.wav", "cond": "clean", "model": "tiny", "text": "[MUSIC PLAYING]", "ms": 300.4, "source": "synth", "said": "Um, D-118, uh, no damage"}
+{"id": "p47", "file": "p47_generator10.wav", "cond": "generator10", "model": "tiny", "text": "And it's good, it's good, it's good.", "ms": 808.8, "source": "synth", "said": "Um, D-118, uh, no damage"}
+{"id": "p47", "file": "p47_generator5.wav", "cond": "generator5", "model": "tiny", "text": "It's good, it's good, it's good.", "ms": 391.6, "source": "synth", "said": "Um, D-118, uh, no damage"}
+{"id": "p47", "file": "p47_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "and it's a little too pop pop", "ms": 464.5, "source": "synth", "said": "Um, D-118, uh, no damage"}
+{"id": "p48", "file": "p48_clean.wav", "cond": "clean", "model": "tiny", "text": "[INAUDIBLE]", "ms": 272.0, "source": "synth", "said": "Revisi\u00f3n A, puerta cuatro punto dos"}
+{"id": "p48", "file": "p48_generator10.wav", "cond": "generator10", "model": "tiny", "text": "(speaking in foreign language)", "ms": 385.8, "source": "synth", "said": "Revisi\u00f3n A, puerta cuatro punto dos"}
+{"id": "p48", "file": "p48_generator5.wav", "cond": "generator5", "model": "tiny", "text": "That's it! That's it! That's it! That's it! That's it! That's it!", "ms": 943.3, "source": "synth", "said": "Revisi\u00f3n A, puerta cuatro punto dos"}
+{"id": "p48", "file": "p48_hammer10.wav", "cond": "hammer10", "model": "tiny", "text": "(speaking in foreign language)", "ms": 327.8, "source": "synth", "said": "Revisi\u00f3n A, puerta cuatro punto dos"}

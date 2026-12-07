@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Audit-AI pass 3 — grammar v2 + local Whisper + Walkthru rules</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 960px; margin: 24px auto; color: #111; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 18px; margin-top: 28px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+  th { background: #f4f4f4; }
+  .ok { color: #0a5; font-weight: 600; }
+  code { font-size: 13px; }
+</style>
+<h1>Audit-AI pass 3 (no live key)</h1>
+<p>Offline only. Same 48 Survey commands + 216 clips (54 phrases × clean / generator10 / generator5 / hammer10). No OpenAI or Groq key. whisper.cpp 1.9.6-dev, 4 CPU threads, English.</p>
+
+<h2>1. Scratch grammar (not product)</h2>
+<table>
+  <tr><th>Check</th><th>Result</th></tr>
+  <tr><td>Pass 2 product grammar</td><td>24/48 handled</td></tr>
+  <tr><td>Pass 3 scratch (spoken tags, implied yes, filler / Rev. A, Spanish yes/no)</td><td class="ok">40/48 handled, 42/48 gold_ok</td></tr>
+  <tr><td>Lines that should not need a model</td><td>35/37</td></tr>
+  <tr><td>Still left for a model</td><td>p27 described item, p40 D-129 not on job, p41–p46 Walkthru notes</td></tr>
+</table>
+<p>Newly handled vs pass 2: “Camera twelve is mounted”, “three ten H R fourteen oh nine”, “reader 1409”, “four point two”, “Rev. A, D-117…”, “Um, D-118…”, “Puerta D-117, lector sí”, “lock yes”, prefix lines.</p>
+
+<h2>2. whisper.cpp vs gold (judge real EdAcc, not formant synth)</h2>
+<table>
+  <tr><th>Model</th><th>Real n=24 WER</th><th>Real tag acc</th><th>Mean ms</th><th>p50</th><th>p95</th><th>Synth n=192 WER</th></tr>
+  <tr><td>tiny (75 MB)</td><td>0.746</td><td>8/24</td><td>400</td><td>325</td><td>990</td><td>1.466</td></tr>
+  <tr><td>base (142 MB)</td><td>0.736</td><td>11/24</td><td>628</td><td>608</td><td>839</td><td>1.187</td></tr>
+  <tr><td>small (466 MB)</td><td>0.680</td><td>12/24</td><td>1938</td><td>1961</td><td>2088</td><td>1.089</td></tr>
+  <tr><td>Gold transcript (no STT)</td><td>0</td><td>42/54 phrases</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+</table>
+<p>Clean real samples (small): a03 “C three P two” → “C3P2” (tag hit). a02 “F C six seven P two” → “FC67P2” (tag hit, WER still high because gold is spelled out). a01 still misses C13P2. Tiny on Jamaican a05 hallucinated letters. Formant synth is not speech — ignore that WER.</p>
+<p>Cheap local STT gets about <strong>half the ID tags</strong> on real accents, in 0.4–2 s per short clip. Gold + grammar is still the write path; tiny/base are a preview, not a replacement for hinted cloud Whisper.</p>
+
+<h2>3. Walkthru rule Summary (3 made-up walks)</h2>
+<table>
+  <tr><th></th><th>Current fallback</th><th>Rule scratch (same JSON keys)</th></tr>
+  <tr><td>Shape</td><td>Zoom: Key Outcomes, Marketing Strategy…</td><td>rooms, devices, issues, follow-ups inside the same <code>MeetingIntelligence</code> keys</td></tr>
+  <tr><td>w1 actions</td><td>1 (only “Confirm power…”)</td><td>3 (need to replace, confirm with Maria tomorrow, needs a closer)</td></tr>
+  <tr><td>w2 “We should check CAM-12”</td><td>missed (verb not at start)</td><td>kept</td></tr>
+  <tr><td>Rev. A</td><td>“Follow up on Rev.” + leftover</td><td>one sentence</td></tr>
+  <tr><td>Owner / due</td><td>always null</td><td>Maria, tomorrow, before turnover</td></tr>
+</table>
+
+<h2>4. Closed AI issues (not refiled)</h2>
+<ul>
+  <li>Survey #1923 hang-up: <code>callNo</code> still in liveTalk.js.</li>
+  <li>Survey #1910 add-on-mention: remaining gap is live claim check (#2149).</li>
+  <li>Walkthru #569 / #539 Door 4.2 on Audio: splitter still keeps the number. Summary still splits Rev. A (#794).</li>
+  <li>Walkthru #629 body timeout: still on Gemini/OpenAI fetch. Ollama still unbounded (#797).</li>
+  <li>Walkthru #538 / #631: not reopened; even-spread clocks remain #793.</li>
+</ul>

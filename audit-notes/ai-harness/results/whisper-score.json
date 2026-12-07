@@ -1,0 +1,308 @@
+{
+  "base": {
+    "all": {
+      "n": 216,
+      "wer": 1.137,
+      "tag_acc": "23/216",
+      "ms_mean": 702,
+      "ms_p50": 637,
+      "ms_p95": 1372
+    },
+    "real_edacc": {
+      "n": 24,
+      "wer": 0.736,
+      "tag_acc": "11/24",
+      "ms_mean": 628,
+      "ms_p50": 608,
+      "ms_p95": 839
+    },
+    "synth": {
+      "n": 192,
+      "wer": 1.187,
+      "tag_acc": "12/192",
+      "ms_mean": 712,
+      "ms_p50": 641,
+      "ms_p95": 1386
+    },
+    "clean": {
+      "n": 54,
+      "wer": 1.054,
+      "tag_acc": "6/54",
+      "ms_mean": 636,
+      "ms_p50": 592,
+      "ms_p95": 854
+    },
+    "generator10": {
+      "n": 54,
+      "wer": 1.138,
+      "tag_acc": "6/54",
+      "ms_mean": 721,
+      "ms_p50": 642,
+      "ms_p95": 1372
+    },
+    "generator5": {
+      "n": 54,
+      "wer": 1.261,
+      "tag_acc": "6/54",
+      "ms_mean": 761,
+      "ms_p50": 677,
+      "ms_p95": 1478
+    },
+    "hammer10": {
+      "n": 54,
+      "wer": 1.093,
+      "tag_acc": "5/54",
+      "ms_mean": 692,
+      "ms_p50": 647,
+      "ms_p95": 1429
+    },
+    "samples": [
+      {
+        "id": "a01",
+        "said": "And I am participant C thirteen P two",
+        "hyp": "and I expand C, 13, P2.",
+        "wer": 0.625,
+        "ms": 612.9
+      },
+      {
+        "id": "a02",
+        "said": "Hi, I'm participant number F C six seven P two",
+        "hyp": "I am participant number FC67P2.",
+        "wer": 0.8,
+        "ms": 538.1
+      },
+      {
+        "id": "a03",
+        "said": "Hello, and my number is C three P two",
+        "hyp": "Hello and my number is 3p2.",
+        "wer": 0.444,
+        "ms": 555.3
+      },
+      {
+        "id": "a04",
+        "said": "Yeah, my participant number is, um, F C nineteen P two",
+        "hyp": "Yeah, my passport number is FC19 P2.",
+        "wer": 0.636,
+        "ms": 557.3
+      },
+      {
+        "id": "a05",
+        "said": "Hey, I'm participant F C five seven P two",
+        "hyp": "And I'm working as part of FB57P2.",
+        "wer": 0.889,
+        "ms": 838.7
+      },
+      {
+        "id": "a06",
+        "said": "Hi, my participant number is F C six seven P two",
+        "hyp": "Hi, my position number is FC 6722.",
+        "wer": 0.636,
+        "ms": 853.5
+      }
+    ]
+  },
+  "small": {
+    "all": {
+      "n": 216,
+      "wer": 1.043,
+      "tag_acc": "24/216",
+      "ms_mean": 2054,
+      "ms_p50": 1874,
+      "ms_p95": 4261
+    },
+    "real_edacc": {
+      "n": 24,
+      "wer": 0.68,
+      "tag_acc": "12/24",
+      "ms_mean": 1938,
+      "ms_p50": 1961,
+      "ms_p95": 2088
+    },
+    "synth": {
+      "n": 192,
+      "wer": 1.089,
+      "tag_acc": "12/192",
+      "ms_mean": 2069,
+      "ms_p50": 1860,
+      "ms_p95": 4267
+    },
+    "clean": {
+      "n": 54,
+      "wer": 1.063,
+      "tag_acc": "6/54",
+      "ms_mean": 2223,
+      "ms_p50": 1954,
+      "ms_p95": 4440
+    },
+    "generator10": {
+      "n": 54,
+      "wer": 1.042,
+      "tag_acc": "6/54",
+      "ms_mean": 2064,
+      "ms_p50": 1854,
+      "ms_p95": 4337
+    },
+    "generator5": {
+      "n": 54,
+      "wer": 1.049,
+      "tag_acc": "6/54",
+      "ms_mean": 1978,
+      "ms_p50": 1866,
+      "ms_p95": 2439
+    },
+    "hammer10": {
+      "n": 54,
+      "wer": 1.02,
+      "tag_acc": "6/54",
+      "ms_mean": 1952,
+      "ms_p50": 1841,
+      "ms_p95": 2455
+    },
+    "samples": [
+      {
+        "id": "a01",
+        "said": "And I am participant C thirteen P two",
+        "hyp": "and I am participating C-15P2",
+        "wer": 0.625,
+        "ms": 2039.6
+      },
+      {
+        "id": "a02",
+        "said": "Hi, I'm participant number F C six seven P two",
+        "hyp": "I am participant number FC67P2.",
+        "wer": 0.8,
+        "ms": 1909.1
+      },
+      {
+        "id": "a03",
+        "said": "Hello, and my number is C three P two",
+        "hyp": "Hello and my number is C3P2.",
+        "wer": 0.444,
+        "ms": 2018.3
+      },
+      {
+        "id": "a04",
+        "said": "Yeah, my participant number is, um, F C nineteen P two",
+        "hyp": "Yeah, my participant number is FC19P2.",
+        "wer": 0.545,
+        "ms": 1960.6
+      },
+      {
+        "id": "a05",
+        "said": "Hey, I'm participant F C five seven P two",
+        "hyp": "I am participating in SP5702.",
+        "wer": 1,
+        "ms": 1844.6
+      },
+      {
+        "id": "a06",
+        "said": "Hi, my participant number is F C six seven P two",
+        "hyp": "Hi, my Hatishivan number is FC67B2.",
+        "wer": 0.636,
+        "ms": 2024.5
+      }
+    ]
+  },
+  "tiny": {
+    "all": {
+      "n": 216,
+      "wer": 1.386,
+      "tag_acc": "20/216",
+      "ms_mean": 442,
+      "ms_p50": 338,
+      "ms_p95": 1006
+    },
+    "real_edacc": {
+      "n": 24,
+      "wer": 0.746,
+      "tag_acc": "8/24",
+      "ms_mean": 400,
+      "ms_p50": 325,
+      "ms_p95": 990
+    },
+    "synth": {
+      "n": 192,
+      "wer": 1.466,
+      "tag_acc": "12/192",
+      "ms_mean": 447,
+      "ms_p50": 339,
+      "ms_p95": 1006
+    },
+    "clean": {
+      "n": 54,
+      "wer": 1.051,
+      "tag_acc": "5/54",
+      "ms_mean": 337,
+      "ms_p50": 306,
+      "ms_p95": 472
+    },
+    "generator10": {
+      "n": 54,
+      "wer": 1.493,
+      "tag_acc": "5/54",
+      "ms_mean": 489,
+      "ms_p50": 361,
+      "ms_p95": 1021
+    },
+    "generator5": {
+      "n": 54,
+      "wer": 1.578,
+      "tag_acc": "5/54",
+      "ms_mean": 491,
+      "ms_p50": 356,
+      "ms_p95": 1032
+    },
+    "hammer10": {
+      "n": 54,
+      "wer": 1.423,
+      "tag_acc": "5/54",
+      "ms_mean": 450,
+      "ms_p50": 348,
+      "ms_p95": 1080
+    },
+    "samples": [
+      {
+        "id": "a01",
+        "said": "And I am participant C thirteen P two",
+        "hyp": "and I am participating in the scene for team P2.",
+        "wer": 0.875,
+        "ms": 430.6
+      },
+      {
+        "id": "a02",
+        "said": "Hi, I'm participant number F C six seven P two",
+        "hyp": "I'm participant number Fc67P2.",
+        "wer": 0.7,
+        "ms": 386.5
+      },
+      {
+        "id": "a03",
+        "said": "Hello, and my number is C three P two",
+        "hyp": "Hello, and my number is 3p2.",
+        "wer": 0.444,
+        "ms": 296.5
+      },
+      {
+        "id": "a04",
+        "said": "Yeah, my participant number is, um, F C nineteen P two",
+        "hyp": "My personal number is FC 19, P2.",
+        "wer": 0.727,
+        "ms": 310.4
+      },
+      {
+        "id": "a05",
+        "said": "Hey, I'm participant F C five seven P two",
+        "hyp": "A.I.M.F.F.F.F.F.F.F.F.F.F.F.",
+        "wer": 1,
+        "ms": 990.4
+      },
+      {
+        "id": "a06",
+        "said": "Hi, my participant number is F C six seven P two",
+        "hyp": "Hi, my Hati Shibonown-Were EFC6732.",
+        "wer": 0.818,
+        "ms": 471.8
+      }
+    ]
+  }
+}

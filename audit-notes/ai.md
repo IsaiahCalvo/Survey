@@ -114,9 +114,48 @@ Live talk is the only Survey path that can see $150. Cloud STT minutes are the W
 - Walkthru #569 Door 4.2 on Audio lines: splitter still keeps the number. Summary still splits Rev. A (#794).
 - Walkthru #629 provider body timeout: still in `billable-provider-fetch.ts`. Ollama still has no timeout (#797).
 
+## Pass 3 (no live key)
+
+Still offline. Scratch scripts only; product `planOfflineTurn` / `snapItemNames` untouched.
+
+### Grammar v2 (same 48 commands)
+
+Rules in `ai-harness/grammar-v2-rules.md`, prototype `grammar-v2.mjs`:
+
+- Spoken tags: `point` as decimal, 8-word snap, unique digit tail (`1409` → 310H-R1409).
+- Implied yes: “is mounted” → mounted Y; `missing`/`broken` → N.
+- Strip fillers and `Rev. A` / `Revisión A` before parse.
+- Spanish lexicon: sí/no, lector, cables jalados, puerta, montado.
+
+Score on gold transcripts: **40/48 handled** (was 24/48). **42/48** matched the original expect (including honest “leave for a model” on Walkthru notes). 35/37 of the lines that should not need a model now match. Left on the table: described “smoke detector 4” (p27), “D one twenty nine” with no D-129 (p40), Walkthru sentences p41–p46.
+
+Commented on #2157. Evidence: `grammar-v2.md`.
+
+### Local Whisper (216 clips)
+
+whisper.cpp tiny / base / small, English, 4 threads. Formant synth is not speech — **judge the 24 real EdAcc files**.
+
+| model | real WER | real tags | mean ms | p50 | p95 |
+| --- | --- | --- | --- | --- | --- |
+| tiny | 0.746 | 8/24 | 400 | 325 | 990 |
+| base | 0.736 | 11/24 | 628 | 608 | 839 |
+| small | 0.680 | 12/24 | 1938 | 1961 | 2088 |
+| gold | 0 | 42/54 phrases | — | — | — |
+
+Small heard a03 as “C3P2” (tag hit). Tiny/base collapsed “C three P two” to “3p2” (missed the C). Tiny hallucinated Jamaican a05. Synth WER ~1.1–1.5 on all three — ignore.
+
+Cheap local STT gets about half the IDs, in 0.4–2 s. Not a replacement for hinted cloud Whisper on Talk. Fits as an on-device preview (#2147).
+
+### Closed issues rechecked (not refiled)
+
+- #1923: `callNo` still gates tools after hang-up.
+- #1910: blank `turnText` still allows add; live claim check remains #2149.
+- Walkthru #569/#539 Door 4.2 on Audio still one line. Summary `Rev. A` split remains #794.
+
 ## What is next
 
-- Tester: live STT on this set (`harness.mjs --stt`).
+- Tester: live hinted Whisper / Groq on the same 24 real clips (`harness.mjs --stt`).
 - Spanish path (`lang=es`) still not live-tested.
 - Hands-free barge-in vs own-voice loop on a real mic.
 - 4 MB clip cap vs a long held Talk.
+- Local `whisper-large-v3-turbo` or hinted tiny with the job tag list (not in this VM).
