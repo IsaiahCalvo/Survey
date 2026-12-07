@@ -18,6 +18,12 @@ const LINES = [
   'aimed',
 ];
 
+const LOCATION_FLUFF = new Set([
+  'on', 'at', 'the', 'a', 'an', 'in', 'of', 'and',
+  'west', 'east', 'north', 'south',
+  'mullion', 'floor', 'level', 'two', '2',
+]);
+
 const LINE_SHORT = [
   ['card reader installed', /\b(?:card\s+)?reader\b/i],
   ['cables pulled', /\bcables\b/i],
@@ -211,9 +217,10 @@ function consumeChecklist(after) {
         i += line.n + ans.n;
         continue;
       }
-      if (i + line.n >= words.length) {
+      const rest = words.slice(i + line.n);
+      if (rest.every((w) => LOCATION_FLUFF.has(w))) {
         out.push(`${line.line} yes`);
-        i += line.n;
+        i = words.length;
         continue;
       }
     }
