@@ -1,0 +1,42 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Audit-AI watch 3 — failure modes (mocked, no live key)</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 980px; margin: 24px auto; color: #111; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 18px; margin-top: 28px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  .ok { color: #0a5; font-weight: 600; }
+  .bad { color: #b00; font-weight: 600; }
+  code { font-size: 13px; }
+</style>
+<h1>Watch 3 — no key, 429, timeout, malformed JSON</h1>
+<p>Mocked product path. No OpenAI/Groq key, no spend. Survey Talk + Walkthru Transcribe/Summary. Question: does each app show honest copy, and is the drawing / recording kept?</p>
+
+<h2>Survey Talk</h2>
+<table>
+  <tr><th>Case</th><th>Copy the person sees</th><th>Honest?</th><th>Work kept?</th></tr>
+  <tr><td>No key / no Supabase</td><td>“The Survey agent is not set up on the server yet.”</td><td class="ok">yes</td><td class="ok">yes — no write</td></tr>
+  <tr><td>429 monthly cap</td><td>“You reached this month's Survey agent limit.”</td><td class="ok">yes</td><td class="ok">yes — no write</td></tr>
+  <tr><td>429 busy</td><td>“The agent is busy. Try again in a moment.”</td><td class="ok">yes</td><td class="ok">yes — unsent turn queued</td></tr>
+  <tr><td>429 speech limit</td><td>“The Survey agent could not answer. Check your connection and try again.”</td><td class="bad">NO — this is a quota, not the network</td><td class="ok">yes</td></tr>
+  <tr><td>Dropped fetch (timeout shape)</td><td>same connection line</td><td class="ok">yes for a dropped call</td><td class="ok">yes — queued if nothing wrote</td></tr>
+  <tr><td>Malformed tool JSON</td><td>follow-up from the model (“I need a valid item.”)</td><td class="ok">yes — no crash</td><td class="ok">yes — no write</td></tr>
+  <tr><td>Network after a tool already wrote</td><td>connection line + Undo on the error card</td><td class="ok">yes about the fail</td><td class="ok">yes — note stays; Undo is offered</td></tr>
+</table>
+<p>Existing product tests <code>tests/surveyAgent.test.mjs</code> 38/38, including 429 mapping, hanging timeout option, failed request keeps history empty and hands back <code>err.changes</code>, bad tool JSON reported to the model.</p>
+<p>Thirteen server codes still have no named line, so they look like a connection problem: <code>speech_not_set_up</code>, <code>speech_unavailable</code>, <code>speech_limit_reached</code>, <code>transcription_not_set_up</code>, <code>transcription_failed</code>, <code>model_unavailable</code>, <code>photos_not_set_up</code>, <code>guest_not_allowed</code>, <code>too_large</code>, <code>bad_json</code>, <code>unsupported_audio</code>, <code>audio_too_large</code>, <code>settle_failed</code>.</p>
+<p>A hanging Survey fetch is still <a href="https://github.com/IsaiahCalvo/Survey/issues/2151">#2151</a>: the client passes 30s/45s to invoke, but does not abort the server call.</p>
+
+<h2>Walkthru</h2>
+<table>
+  <tr><th>Case</th><th>Copy</th><th>Honest?</th><th>Work kept?</th></tr>
+  <tr><td>No cloud key / cloud off</td><td>“Cloud AI is currently disabled.” Local whisper.cpp still runs.</td><td class="ok">yes</td><td class="ok">yes — recording on disk</td></tr>
+  <tr><td>429 / busy jobs</td><td>“AI rate limit reached. Try again later.” / “Too many AI jobs are already running.”</td><td class="ok">yes</td><td class="ok">yes</td></tr>
+  <tr><td>Provider timeout</td><td>“The provider timed out. Retry in a moment.” Transcribe stays enabled.</td><td class="ok">yes</td><td class="ok">yes — recording kept, job failed with retry</td></tr>
+  <tr><td>Malformed job output</td><td>jobs path: “The provider returned output we could not use.”</td><td class="ok">yes on Transcribe</td><td class="ok">yes</td></tr>
+  <tr><td>Malformed Summary JSON</td><td>Gemini then GPT then first-two-sentences. Summary tab does not say the model failed.</td><td class="bad">NO — still #794</td><td class="ok">yes — audio and Nodes untouched</td></tr>
+</table>
+<p>Stored provider payloads are replaced with “The job failed. Retry or contact support if it continues.” so a stack dump does not leak into the UI.</p>
