@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8">
+<title>Watch 3 caching</title>
+<style>
+  body { font: 15px/1.45 ui-sans-serif, system-ui; background: #111; color: #eee; padding: 24px; }
+  table { border-collapse: collapse; margin: 12px 0 20px; }
+  th, td { border: 1px solid #444; padding: 6px 10px; }
+  th { background: #222; }
+  .ok { color: #7dce7d; }
+  .bad { color: #ff6b8a; }
+  h1 { font-size: 20px; }
+</style>
+<h1>Identical prompts / audio — cache-hit potential</h1>
+<p>Watch 3 probe 3. Spend $0. Talk static prefix 97% of a first turn. Groq counts it. Survey STT/Look/Speak have no hash.</p>
+<table>
+  <tr><th>site</th><th>today</th><th>identical retry</th></tr>
+  <tr><td>Talk</td><td class="ok">provider prefix cache</td><td>still a model call</td></tr>
+  <tr><td>STT / Look / Speak</td><td class="bad">none + withRetries</td><td class="bad">re-billed</td></tr>
+  <tr><td>Walkthru STT</td><td class="ok">job reuse on recording version</td><td class="ok">hit</td></tr>
+  <tr><td>Walkthru notes</td><td class="ok">sha256(text) + transcript id</td><td class="ok">hit</td></tr>
+</table>
+<p>OpenAI busy-user prefix: ~$0.883 → ~$0.442 if the automatic cache hits. Groq Talk $0.</p>
