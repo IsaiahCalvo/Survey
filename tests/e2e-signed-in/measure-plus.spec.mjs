@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
-import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { adminClient, apiClientFor, expect, pickMeasureTool, signIn, test } from './helpers.mjs';
 
 async function onePagePdf(text) {
   const pdf = await PDFDocument.create();
@@ -34,8 +34,7 @@ async function openDocument(page, name, text) {
 }
 
 async function drawLength(page, surface, x1, x2, y, { dimPreview = false } = {}) {
-  await page.locator('[data-measure-tool="menu"]').filter({ visible: true }).first().click();
-  await page.locator('[data-measure-tool="length"]').click();
+  await pickMeasureTool(page, 'length');
   const box = await surface.boundingBox();
   await page.mouse.move(box.x + x1, box.y + y);
   await page.mouse.down();
@@ -52,10 +51,7 @@ async function drawLength(page, surface, x1, x2, y, { dimPreview = false } = {})
 }
 
 async function openScaleDialog(page) {
-  const menu = page.locator('[data-measure-tool="menu"]').filter({ visible: true });
-  if (!(await menu.count())) await page.getByRole('button', { name: 'Shapes', exact: true }).click();
-  await menu.first().click();
-  await page.getByText('Page scale…').click();
+  await pickMeasureTool(page, 'scale');
   return page.getByRole('dialog', { name: 'Set page scale' });
 }
 
@@ -98,7 +94,6 @@ test('custom scale reads feet-inches, Units restamp the line, Set as default car
   try {
     await signIn(page, owner);
     const surface = await openDocument(page, nameA, 'Formats page A');
-    await page.getByRole('button', { name: 'Shapes', exact: true }).click();
 
     // Custom: 1″ on the sheet = 8′, feet-inches at 1/4.
     let dialog = await openScaleDialog(page);
@@ -281,7 +276,6 @@ test('custom scale reads feet-inches, Units restamp the line, Set as default car
     // A file with no scale of its own starts at the default.
     await page.getByRole('button', { name: `Close ${nameA}` }).click();
     const surfaceB = await openDocument(page, nameB, 'Formats page B');
-    await page.getByRole('button', { name: 'Shapes', exact: true }).click();
     const readingB = await drawLength(page, surfaceB, 150, 450, 300);
     await expect(readingB).toHaveText(/^[\d,]+\.\d{3} ft$/);
     await expect(readingB).not.toContainText('no scale');
@@ -292,8 +286,7 @@ test('custom scale reads feet-inches, Units restamp the line, Set as default car
     await page.keyboard.press('Escape');
     const sb = await surfaceB.boundingBox();
     const perimeterAt = async (x0, y0, close) => {
-      await page.locator('[data-measure-tool="menu"]').click();
-      await page.locator('[data-measure-tool="perimeter"]').click();
+      await pickMeasureTool(page, 'perimeter');
       const pts = [[x0, y0], [x0 + 120, y0], [x0 + 120, y0 + 60], [x0, y0 + 60]];
       for (const [x, y] of pts.slice(0, 3)) await page.mouse.click(sb.x + x, sb.y + y);
       if (close) {
@@ -373,7 +366,6 @@ test('calibrate: Drawboard\'s note with a close x; a traced span typed as 40\' r
   try {
     await signIn(page, owner);
     const surface = await openDocument(page, name, 'Calibrate page');
-    await page.getByRole('button', { name: 'Shapes', exact: true }).click();
     let dialog = await openScaleDialog(page);
     await dialog.getByText('Calibrate instead').click();
     await expect(dialog).toBeHidden();
@@ -404,7 +396,7 @@ test('calibrate: Drawboard\'s note with a close x; a traced span typed as 40\' r
     await expect(surface.locator('.measure-labels .measure-label[data-measure-kind="length"]')).toHaveCount(0);
     // Length stays armed after calibrating: a new one over the same span
     // elsewhere reads the same.
-    await expect(page.locator('[data-measure-tool="length"][aria-pressed="true"], [data-measure-tool="menu"][aria-pressed="true"]').first()).toBeVisible();
+    await expect(page.locator('[data-measure-tool="length"][aria-pressed="true"]').first()).toBeVisible();
     await page.mouse.move(box.x + 150, box.y + 480);
     await page.mouse.down();
     await page.mouse.move(box.x + 450, box.y + 480, { steps: 8 });
@@ -481,7 +473,6 @@ test('custom scales: an applied one is listed in Set page scale and the Measurem
   try {
     await signIn(page, owner);
     const surface = await openDocument(page, name, 'Custom scales page');
-    await page.getByRole('button', { name: 'Shapes', exact: true }).click();
     let dialog = await openScaleDialog(page);
     await expect(dialog.locator('[data-measure-custom-scales]')).toHaveCount(0);
     await dialog.locator('[data-measure-scale-kind-option="custom"]').click();
@@ -581,7 +572,6 @@ test('Measurement card: Add scale gives the mark a new custom scale; Edit scale 
   try {
     await signIn(page, owner);
     const surface = await openDocument(page, name, 'Add scale page');
-    await page.getByRole('button', { name: 'Shapes', exact: true }).click();
     let dialog = await openScaleDialog(page);
     await dialog.locator('[data-measure-preset-option="1/4"]').click();
     await dialog.locator('[data-measure-apply]').click();
@@ -645,7 +635,6 @@ test('without the flag the dialog has no custom scale, units or default', async 
   try {
     await signIn(page, owner);
     const surface = await openDocument(page, name, 'Formats page off');
-    await page.getByRole('button', { name: 'Shapes', exact: true }).click();
     const dialog = await openScaleDialog(page);
     await expect(dialog.locator('[data-measure-preset-option="1/4"]')).toBeVisible();
     for (const sel of ['[data-measure-custom-scales]', '[data-measure-scale-kind]', '[data-measure-display]', '[data-measure-precision]', '[data-measure-set-default]', '[data-measure-apply-existing]']) {
@@ -685,9 +674,7 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
         const surface = page.locator('.survey-pdfjs-page-div[data-page-number="1"]').filter({ visible: true }).first();
         await expect(surface.locator('canvas').first()).toBeVisible({ timeout: 60_000 });
         await page.waitForTimeout(1200);
-        await page.getByRole('button', { name: 'Shapes', exact: true }).filter({ visible: true }).first().tap();
-        await page.locator('[data-measure-tool="menu"]').filter({ visible: true }).first().tap();
-        await page.getByText('Page scale…').filter({ visible: true }).first().tap();
+        await pickMeasureTool(page, 'scale', { touch: true });
         const dialog = page.getByRole('dialog', { name: 'Set page scale' });
         await expect(dialog).toBeVisible();
         await dialog.locator('[data-measure-scale-kind-option="custom"]').tap();

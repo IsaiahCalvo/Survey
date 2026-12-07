@@ -40,6 +40,23 @@ function getTokenFromPath() {
   return m ? decodeURIComponent(m[1]) : null;
 }
 
+// A Plot job's invite links here with ?app=plot (Plot has no web sign-in of
+// its own). Kept per token through the sign-in round trip, which drops the
+// query.
+const PLOT_INVITE_STORE = 'survey.invite.fromPlot.v1';
+function inviteFromPlot(token) {
+  if (typeof window === 'undefined' || !token) return false;
+  try {
+    if (new URLSearchParams(window.location.search).get('app') === 'plot') {
+      window.localStorage.setItem(PLOT_INVITE_STORE, token);
+      return true;
+    }
+    return window.localStorage.getItem(PLOT_INVITE_STORE) === token;
+  } catch (_e) {
+    return false;
+  }
+}
+
 function goHome() {
   if (typeof window !== 'undefined') {
     try { window.localStorage.removeItem(PENDING_KEY); } catch (_e) { /* ignore */ }
@@ -66,6 +83,7 @@ export default function InviteAcceptPage() {
   const auth = useContext(AuthContext) || {};
   const user = auth?.user || null;
   const [token] = useState(getTokenFromPath);
+  const [fromPlot] = useState(() => inviteFromPlot(token));
   const [phase, setPhase] = useState('loading'); // loading | needs-auth | result
   const [result, setResult] = useState(null); // { status, effectiveRole, intendedRole, upgradeRequired, documentId }
   const [error, setError] = useState('');
@@ -142,8 +160,14 @@ export default function InviteAcceptPage() {
           const intended = (result.intendedRole || 'editor').toLowerCase();
           return withUpgradeHint('You have Viewer access for now.', `Upgrade to Pro or higher to unlock ${intended.charAt(0).toUpperCase() + intended.slice(1)} access.`);
         }
+        if (fromPlot && kindNoun === 'project') {
+          return `You now have ${(result.effectiveRole || 'viewer')} access to this Plot job. Open Plot on your computer and sign in with ${user?.email || 'this email'}: the job shows on Plot's Projects page.`;
+        }
         return `You now have ${(result.effectiveRole || 'viewer')} access to this ${kindNoun}.`;
       case 'already_accepted':
+        if (fromPlot && kindNoun === 'project') {
+          return `Your access is still active. Open Plot on your computer and sign in with ${user?.email || 'this email'} to see the job.`;
+        }
         return 'This invite was used previously. Your access is still active.';
       case 'wrong_account':
         return 'This invite was sent to a different email address. Sign out and sign back in with the invited email to accept.';
@@ -222,7 +246,7 @@ export default function InviteAcceptPage() {
         <div style={{ padding: '20px 22px 14px', borderBottom: `1px solid ${C.rule}`, display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ width: 4, height: 32, background: accent, borderRadius: 2, flex: 'none' }} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 11, letterSpacing: 0, color: C.muted, fontWeight: 600 }}>Survey · Invite</div>
+            <div style={{ fontSize: 11, letterSpacing: 0, color: C.muted, fontWeight: 600 }}>{fromPlot ? 'Plot' : 'Survey'} · Invite</div>
             <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em', marginTop: 4 }}>{heading}</div>
           </div>
         </div>
@@ -263,7 +287,13 @@ export default function InviteAcceptPage() {
                 <button onClick={signUp} style={btnPrimary(accent)}>Create free account</button>
               </>
             )}
-            {phase === 'result' && (
+            {phase === 'result' && fromPlot && result?.status !== 'wrong_account' && (
+              <span style={{ color: C.muted, fontSize: 12 }}>You can close this tab.</span>
+            )}
+            {phase === 'result' && fromPlot && result?.status === 'wrong_account' && (
+              <button onClick={switchAccount} style={btnPrimary(accent)}>Sign out and switch</button>
+            )}
+            {phase === 'result' && !fromPlot && (
               <>
                 <button onClick={goHome} style={btnGhost()}>Back to Survey</button>
                 {result?.status === 'accepted' && (

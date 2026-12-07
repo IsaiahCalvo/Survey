@@ -54,12 +54,13 @@ function fakeViewer(prefs = {}) {
   return viewer;
 }
 
-test('pinned tools: follows its /flags row on every channel', () => {
+test('pinned tools: defaults to on and respects a cached rollout choice', () => {
   assert.equal(FEATURE_FLAGS['pinned-tools'].stage, 'rollout');
-  assert.equal(isFeatureOn('pinned-tools', { storage: memoryStorage(), env: {} }), false);
+  assert.equal(isFeatureOn('pinned-tools', { storage: memoryStorage(), env: {} }), true);
   assert.equal(isFeatureOn('pinned-tools', { storage: memoryStorage({ 'survey.flags.server': JSON.stringify({ 'pinned-tools': true }) }), env: {} }), true);
-  const migration = readFileSync(new URL('../supabase/migrations/20261025093000_pinned_tools_flag.sql', import.meta.url), 'utf8');
-  assert.match(migration, /'pinned-tools', 'off'/);
+  assert.equal(isFeatureOn('pinned-tools', { storage: memoryStorage({ 'survey.flags.server': JSON.stringify({ 'pinned-tools': false }) }), env: {} }), false);
+  const migration = readFileSync(new URL('../supabase/migrations/20261207161000_pinned_tools_default_on.sql', import.meta.url), 'utf8');
+  assert.match(migration, /set mode = 'on'\s+where key = 'pinned-tools'/);
 });
 
 test('pinned tools: a pin keeps only the settings its tool uses', () => {

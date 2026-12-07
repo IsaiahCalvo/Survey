@@ -58,17 +58,13 @@ name: ios-signed-in
     start: 35%, 60%
     end: 60%, 50%
     duration: 400
+- tapOn: "Measure"
 - tapOn: "Counter"
 - tapOn:
     point: 40%, 40%
 - takeScreenshot: 04-counter-after-arrow
-# #1055: revision cloud and the Measure menu. Tapping Shapes again would close
-# the strip the Counter pick left open, so only open it if Cloud is hidden.
-- runFlow:
-    when:
-      notVisible: "Cloud"
-    commands:
-      - tapOn: "Shapes"
+# #1055: revision cloud in Shapes and the separate Measure strip.
+- tapOn: "Shapes"
 - tapOn: "Cloud"
 - swipe:
     start: 30%, 70%
@@ -76,13 +72,15 @@ name: ios-signed-in
     duration: 400
 - takeScreenshot: 04b-revision-cloud
 - tapOn: "Measure"
-- takeScreenshot: 04c-measure-menu
+- assertVisible: "Page scale"
+- assertVisible: "Length"
+- takeScreenshot: 04c-measure-strip
 # Leave the draw tool so the menu taps do not draw.
 - tapOn:
     text: "Pan"
     optional: true
-- tapOn: "More document options"
-- takeScreenshot: 05-more-menu
+- tapOn: "Share or export"
+- takeScreenshot: 05-share-menu
 - tapOn: "Export annotated PDF"
 # The iOS share sheet shows a Copy / Save to Files row.
 - extendedWaitUntil:

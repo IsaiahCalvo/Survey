@@ -39,16 +39,24 @@ drifts from those, those two win — fix this note.
 > Allow on Survey's own consent screen, and the token acts as that person, with
 > the same role on each document (a viewer only reads) and the same plan,
 > enforced by the database. The person sees and removes agents at
-> surveytool.app/agent-link. Tools are read-only today (write tools are added
-> in the browser, as the signed-in person).
+> surveytool.app/agent-link. A person can approve workspace writes for a remote agent.
 
-**Tools (read-only)**
+**Read tools**
 
 - `list_projects` — the projects this user can see
 - `list_documents` — the PDFs this user can see
 - `list_survey_items` — the survey items on a document
 - `find_survey_items` — search a document's items
 - `get_survey_item` — one item's detail
+- `get_survey_context`, `get_document_role`, `export_survey`
+- `list_templates`, `get_template`, `export_kvjob_return`
+
+**Write tools**
+
+- With write approval, `create_template`, `update_template`, `delete_template`,
+  `create_project`, `upload_pdf`, `import_excel`, `import_kvjob`
+- With write approval and connector changes enabled, `set_answers`, `add_note`,
+  `set_entity`, `create_item`, `undo_change`
 
 ## Where you might list it
 

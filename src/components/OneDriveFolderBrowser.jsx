@@ -6,10 +6,12 @@
  * with tabbed My-Drive vs SharePoint browsing, breadcrumbs, and loading/error states,
  * reporting the chosen destination through onFolderSelect. Embedded in OneDriveFileSaveModal.
  */
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { COLORS, TYPOGRAPHY, BORDERS } from '../theme';
 import Icon from '../Icons';
+import { ListRowsSkeleton } from './Skeleton.jsx';
 import {
+  getSharedDriveFolder,
   listFolders,
   listDriveItems,
   listSharePointSites,
@@ -75,6 +77,11 @@ const OneDriveFolderBrowser = ({
   const [activeSource, setActiveSource] = useState(initialSource);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [filter, setFilter] = useState('');
+  const [sharingUrl, setSharingUrl] = useState('');
+  const requestId = useRef(0);
+  const matchesFilter = (item) => (item.displayName || item.name || '').toLowerCase().includes(filter.trim().toLowerCase());
+
 
   // Navigation state for My Drive
   const [currentPath, setCurrentPath] = useState('/');
@@ -96,18 +103,23 @@ const OneDriveFolderBrowser = ({
   const loadMyDriveFolders = useCallback(async (path = '/') => {
     if (!graphClient) return;
 
+    const id = ++requestId.current;
+    setFolders([]);
     setLoading(true);
+    setFilter('');
     setError(null);
 
     try {
       const folderList = await listFolders(graphClient, path);
+      if (id !== requestId.current) return;
       setFolders(folderList);
-      setCurrentPath(path);
+
     } catch (err) {
+      if (id !== requestId.current) return;
       console.error('Error loading folders:', err);
       setError('Failed to load folders. Please try again.');
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [graphClient]);
 
@@ -115,13 +127,18 @@ const OneDriveFolderBrowser = ({
   const loadSharePointSites = useCallback(async () => {
     if (!graphClient) return;
 
+    const id = ++requestId.current;
+    setSharePointSites([]);
     setLoading(true);
+    setFilter('');
     setError(null);
 
     try {
       const sites = await listSharePointSites(graphClient);
+      if (id !== requestId.current) return;
       setSharePointSites(sites);
     } catch (err) {
+      if (id !== requestId.current) return;
       // Check if it's a personal Microsoft account (MSA) error - expected, no need to log
       if (err.message?.includes('MSA') || err.message?.includes('not supported')) {
         setError('SharePoint is not available for personal Microsoft accounts. Please use "My OneDrive" instead, or sign in with a Microsoft 365 Business account.');
@@ -132,7 +149,7 @@ const OneDriveFolderBrowser = ({
       }
       setSharePointSites([]);
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [graphClient]);
 
@@ -140,20 +157,25 @@ const OneDriveFolderBrowser = ({
   const loadSiteLibraries = useCallback(async (siteId) => {
     if (!graphClient) return;
 
+    const id = ++requestId.current;
+    setSiteLibraries([]);
     setLoading(true);
+    setFilter('');
     setError(null);
 
     try {
       const libraries = await listSiteDocumentLibraries(graphClient, siteId);
+      if (id !== requestId.current) return;
       setSiteLibraries(libraries);
       setSelectedLibrary(null);
       setLibraryFolders([]);
       setLibraryPath([]);
     } catch (err) {
+      if (id !== requestId.current) return;
       console.error('Error loading document libraries:', err);
       setError('Failed to load document libraries. Please try again.');
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [graphClient]);
 
@@ -161,17 +183,22 @@ const OneDriveFolderBrowser = ({
   const loadLibraryFolders = useCallback(async (driveId, folderId = 'root') => {
     if (!graphClient) return;
 
+    const id = ++requestId.current;
+    setLibraryFolders([]);
     setLoading(true);
+    setFilter('');
     setError(null);
 
     try {
       const items = await listDriveItems(graphClient, driveId, folderId, true);
+      if (id !== requestId.current) return;
       setLibraryFolders(items);
     } catch (err) {
+      if (id !== requestId.current) return;
       console.error('Error loading library folders:', err);
       setError('Failed to load folders. Please try again.');
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }, [graphClient]);
 
@@ -182,11 +209,32 @@ const OneDriveFolderBrowser = ({
     } else if (activeSource === SOURCE_TYPES.SHAREPOINT) {
       loadSharePointSites();
     }
+    return () => { requestId.current += 1; };
   }, [activeSource, loadMyDriveFolders, loadSharePointSites]);
+
+  const clearDestination = () => {
+    requestId.current += 1;
+    setLoading(false);
+    setFilter('');
+    setError(null);
+    setSelectedFolder(null);
+    onFolderSelect?.(null);
+  };
+
+  const switchSource = (source) => {
+    if (source === activeSource) return;
+    clearDestination();
+    setCurrentPath('/');
+    setPathHistory([{ path: '/', name: 'My files' }]);
+    setSelectedSite(null);
+    setSelectedLibrary(null);
+    setActiveSource(source);
+  };
 
   // Handle folder click in My Drive
   const handleMyDriveFolderClick = (folder) => {
     const newPath = currentPath === '/' ? `/${folder.name}` : `${currentPath}/${folder.name}`;
+    setCurrentPath(newPath);
     setPathHistory([...pathHistory, { path: newPath, name: folder.name }]);
     loadMyDriveFolders(newPath);
 
@@ -213,6 +261,7 @@ const OneDriveFolderBrowser = ({
   const handleBreadcrumbClick = (index) => {
     const newHistory = pathHistory.slice(0, index + 1);
     const targetPath = newHistory[newHistory.length - 1].path;
+    setCurrentPath(targetPath);
     setPathHistory(newHistory);
     loadMyDriveFolders(targetPath);
 
@@ -246,6 +295,35 @@ const OneDriveFolderBrowser = ({
   const handleSiteSelect = (site) => {
     setSelectedSite(site);
     loadSiteLibraries(site.id);
+  };
+
+  const openSharedFolder = async () => {
+    const id = ++requestId.current;
+    setLoading(true);
+    setError(null);
+    try {
+      const folder = await getSharedDriveFolder(graphClient, sharingUrl.trim());
+      if (id !== requestId.current) return;
+      setSelectedLibrary({ id: folder.driveId, name: folder.name });
+      setLibraryPath([{ id: folder.id, name: folder.name }]);
+      chooseSharedFolder(folder.driveId, [{ id: folder.id, name: folder.name }]);
+      await loadLibraryFolders(folder.driveId, folder.id);
+    } catch {
+      if (id !== requestId.current) return;
+      setError('Could not open this shared folder. Check the link and your Microsoft access.');
+      setLoading(false);
+    }
+  };
+
+  const chooseSharedFolder = (driveId, path) => {
+    const current = path.at(-1);
+    onFolderSelect?.({
+      type: SOURCE_TYPES.SHARED,
+      driveId,
+      folderId: current.id,
+      folderName: current.name,
+      folderPath: path.map((part) => part.name).join('/'),
+    });
   };
 
   // Handle document library selection
@@ -282,6 +360,10 @@ const OneDriveFolderBrowser = ({
     const newPath = [...libraryPath, { id: folder.id, name: folder.name }];
     setLibraryPath(newPath);
     loadLibraryFolders(selectedLibrary.id, folder.id);
+    if (activeSource === SOURCE_TYPES.SHARED) {
+      chooseSharedFolder(selectedLibrary.id, newPath);
+      return;
+    }
 
     // Update selection
     setSelectedFolder({
@@ -300,7 +382,7 @@ const OneDriveFolderBrowser = ({
         driveId: selectedLibrary.id,
         driveName: selectedLibrary.name,
         folderId: folder.id,
-        folderPath: newPath.map(p => p.name).join('/'),
+        folderPath: '/' + newPath.slice(1).map(p => p.name).join('/'),
         folderName: folder.name
       });
     }
@@ -312,6 +394,10 @@ const OneDriveFolderBrowser = ({
     setLibraryPath(newPath);
     const targetFolderId = newPath[newPath.length - 1].id;
     loadLibraryFolders(selectedLibrary.id, targetFolderId);
+    if (activeSource === SOURCE_TYPES.SHARED) {
+      chooseSharedFolder(selectedLibrary.id, newPath);
+      return;
+    }
 
     // Update selection
     setSelectedFolder({
@@ -330,7 +416,7 @@ const OneDriveFolderBrowser = ({
         driveId: selectedLibrary.id,
         driveName: selectedLibrary.name,
         folderId: targetFolderId,
-        folderPath: newPath.map(p => p.name).join('/'),
+        folderPath: '/' + newPath.slice(1).map(p => p.name).join('/'),
         folderName: newPath[newPath.length - 1].name
       });
     }
@@ -338,6 +424,7 @@ const OneDriveFolderBrowser = ({
 
   // Go back to sites list
   const handleBackToSites = () => {
+    clearDestination();
     setSelectedSite(null);
     setSiteLibraries([]);
     setSelectedLibrary(null);
@@ -347,10 +434,15 @@ const OneDriveFolderBrowser = ({
 
   // Go back to libraries list
   const handleBackToLibraries = () => {
+    clearDestination();
     setSelectedLibrary(null);
     setLibraryFolders([]);
     setLibraryPath([]);
   };
+
+  const visibleItems = (activeSource === SOURCE_TYPES.MY_DRIVE
+    ? folders
+    : selectedLibrary ? libraryFolders : selectedSite ? siteLibraries : sharePointSites).filter(matchesFilter);
 
   return (
     <div style={{
@@ -364,7 +456,7 @@ const OneDriveFolderBrowser = ({
         borderBottom: `1px solid ${COLORS.border.default}`,
       }}>
         <button
-          onClick={() => setActiveSource(SOURCE_TYPES.MY_DRIVE)}
+          onClick={() => switchSource(SOURCE_TYPES.MY_DRIVE)}
           onMouseEnter={(e) => {
             if (activeSource !== SOURCE_TYPES.MY_DRIVE) {
               e.currentTarget.style.borderBottom = `2px solid ${COLORS.modal.borderActive}`;
@@ -391,11 +483,11 @@ const OneDriveFolderBrowser = ({
         >
           <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
             <Icon name="oneDrive" size={20} />
-            My OneDrive
+            My files
           </span>
         </button>
         <button
-          onClick={() => setActiveSource(SOURCE_TYPES.SHAREPOINT)}
+          onClick={() => switchSource(SOURCE_TYPES.SHAREPOINT)}
           onMouseEnter={(e) => {
             if (activeSource !== SOURCE_TYPES.SHAREPOINT) {
               e.currentTarget.style.borderBottom = `2px solid ${COLORS.modal.borderActive}`;
@@ -422,8 +514,45 @@ const OneDriveFolderBrowser = ({
         >
           SharePoint sites
         </button>
+        <button
+          type="button"
+          className="hub-btn"
+          style={{ flex: 1 }}
+          aria-pressed={activeSource === SOURCE_TYPES.SHARED}
+          onClick={() => switchSource(SOURCE_TYPES.SHARED)}
+        >
+          Shared
+        </button>
       </div>
 
+      {activeSource === SOURCE_TYPES.SHARED && !selectedLibrary && (
+        <form onSubmit={(event) => { event.preventDefault(); void openSharedFolder(); }} style={{ padding: 12 }}>
+          <label htmlFor="onedrive-share-link">Shared folder link</label>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input
+              id="onedrive-share-link"
+              className="hub-input"
+              type="url"
+              value={sharingUrl}
+              onChange={(event) => setSharingUrl(event.target.value)}
+              style={{ flex: 1, minWidth: 0 }}
+              required
+            />
+            <button className="hub-btn" disabled={loading || !graphClient}>Open folder</button>
+          </div>
+        </form>
+      )}
+      {!loading && !error && (activeSource !== SOURCE_TYPES.SHARED || selectedLibrary) && (
+        <input
+          className="hub-input"
+          type="search"
+          aria-label="Filter this list"
+          placeholder="Filter this list"
+          value={filter}
+          onChange={(event) => setFilter(event.target.value)}
+          style={{ margin: 12, width: 'calc(100% - 24px)' }}
+        />
+      )}
       {/* Content area */}
       <div style={{ minHeight: '300px', maxHeight: '400px', overflowY: 'auto' }}>
         {/* Error display */}
@@ -442,17 +571,9 @@ const OneDriveFolderBrowser = ({
           </div>
         )}
 
-        {/* Loading indicator */}
-        {loading && (
-          <div style={{
-            padding: '40px',
-            textAlign: 'center',
-            color: COLORS.text.muted,
-            fontSize: TYPOGRAPHY.fontSize.sm,
-            fontFamily: TYPOGRAPHY.fontFamily.default,
-          }}>
-            Loading...
-          </div>
+        {loading && <ListRowsSkeleton rows={4} label="Loading folders…" bare />}
+        {filter.trim() && !visibleItems.length && !loading && !error && (
+          <p role="status" style={{ padding: '0 12px' }}>No matches</p>
         )}
 
         {/* My Drive content */}
@@ -513,7 +634,7 @@ const OneDriveFolderBrowser = ({
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                {folders.map((folder) => (
+                {folders.filter(matchesFilter).map((folder) => (
                   <button
                     key={folder.id}
                     onClick={() => handleMyDriveFolderClick(folder)}
@@ -559,10 +680,10 @@ const OneDriveFolderBrowser = ({
         )}
 
         {/* SharePoint content */}
-        {!loading && activeSource === SOURCE_TYPES.SHAREPOINT && (
+        {!loading && (activeSource === SOURCE_TYPES.SHAREPOINT || (activeSource === SOURCE_TYPES.SHARED && selectedLibrary)) && (
           <div style={{ padding: '12px' }}>
             {/* Sites list */}
-            {!selectedSite && (
+            {activeSource === SOURCE_TYPES.SHAREPOINT && !selectedSite && (
               <>
                 {sharePointSites.length === 0 && !error ? (
                   <div style={{
@@ -581,7 +702,7 @@ const OneDriveFolderBrowser = ({
                   </div>
                 ) : sharePointSites.length === 0 ? null : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    {sharePointSites.map((site) => (
+                    {sharePointSites.filter(matchesFilter).map((site) => (
                       <button
                         key={site.id}
                         onClick={() => handleSiteSelect(site)}
@@ -647,7 +768,7 @@ const OneDriveFolderBrowser = ({
                   </div>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    {siteLibraries.map((library) => (
+                    {siteLibraries.filter(matchesFilter).map((library) => (
                       <button
                         key={library.id}
                         onClick={() => handleLibrarySelect(library)}
@@ -691,7 +812,7 @@ const OneDriveFolderBrowser = ({
             {/* Folders within a library */}
             {selectedLibrary && (
               <>
-                <BackButton onClick={handleBackToLibraries} label="Back to libraries" />
+                <BackButton onClick={handleBackToLibraries} label={activeSource === SOURCE_TYPES.SHARED ? "Back to shared link" : "Back to libraries"} />
 
                 {/* Library breadcrumb */}
                 <div style={{
@@ -748,7 +869,7 @@ const OneDriveFolderBrowser = ({
                   </div>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    {libraryFolders.map((folder) => (
+                    {libraryFolders.filter(matchesFilter).map((folder) => (
                       <button
                         key={folder.id}
                         onClick={() => handleLibraryFolderClick(folder)}

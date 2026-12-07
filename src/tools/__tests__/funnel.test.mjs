@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { noteFreeToolStep, takeFreeToolFunnel } from '../funnel.js';
+import { noteFreeToolResultFromLink, noteFreeToolStep, takeFreeToolFunnel } from '../funnel.js';
 
 function memoryStorage() {
   const m = new Map();
@@ -23,6 +23,17 @@ test('an older account is a signed-in use, not a signup; nothing about the file 
   assert.doesNotMatch([...s.m.values()].join(''), /\.pdf|name/i);
   const out = takeFreeToolFunnel({ id: 'u1', created_at: '2025-01-01T00:00:00Z' }, s, T0 + 1000);
   assert.deepEqual(out, { event: 'free_tool_used_signed_in', properties: { tool: 'merge-pdf', madeFile: true, openedInSurvey: false } });
+});
+
+test('a tool result link preserves attribution without storing a filename or counting an open', () => {
+  const s = memoryStorage();
+  const user = { id: 'u', created_at: new Date(T0).toISOString() };
+  noteFreeToolResultFromLink('customer drawing.pdf', s, T0);
+  assert.equal(takeFreeToolFunnel(user, s, T0), null);
+  noteFreeToolResultFromLink('merge-pdf', s, T0);
+  assert.deepEqual(takeFreeToolFunnel(user, s, T0).properties, {
+    tool: 'merge-pdf', madeFile: true, openedInSurvey: false, minutesToSignup: 0,
+  });
 });
 
 test('a new tool starts a new visit; old visits and signed-out reads are ignored', () => {

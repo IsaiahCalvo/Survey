@@ -8,6 +8,8 @@
 //
 //   node scripts/check-migration-order.mjs [baseRef]   (default origin/main)
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -19,6 +21,17 @@ const MIGRATION = /^(\d{14})_[^/]+\.sql$/;
 // version was recorded as applied there by hand (INSERT INTO
 // supabase_migrations.schema_migrations), so `supabase db push` skips it.
 export const BASELINE_MIGRATION = '20241220000000_baseline.sql';
+
+// These exact Walkthru migrations already ran on the shared production database.
+const SHARED_MIGRATIONS = {
+  '20261204010000_walkthru_invite_confirmed_email_and_r2_ns.sql': '22678d655eb18d2d6f19c38d7e6aea3425b157213c1baf86d167deb58a1ef939',
+  '20261204010100_walkthru_agent_write_tools.sql': 'fcbbb1dc5a6fd585fbb6feed5399bebfb17a75556c39bde1c8ad956e67dbb476',
+};
+
+export function isSharedMigration(file, contents) {
+  const expected = SHARED_MIGRATIONS[basename(file)];
+  return Boolean(expected && createHash('sha256').update(contents).digest('hex') === expected);
+}
 
 export function findOutOfOrderMigrations(baseFiles, addedFiles) {
   const versions = (files) => files.map((f) => basename(f)).filter((n) => MIGRATION.test(n)).sort();
@@ -40,7 +53,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const dir = 'supabase/migrations/';
   const baseFiles = git(['ls-tree', '--name-only', baseRef, dir]);
   const added = git(['diff', '--name-only', '--diff-filter=A', baseRef, 'HEAD', '--', dir]);
-  const { newest, late } = findOutOfOrderMigrations(baseFiles, added);
+  const newMigrations = added.filter((file) => !isSharedMigration(file, readFileSync(file)));
+  const { newest, late } = findOutOfOrderMigrations(baseFiles, newMigrations);
   if (late.length) {
     console.error(`These new migrations sort at or before ${newest}, the newest on ${baseRef}:`);
     for (const name of late) console.error(`  ${name}`);

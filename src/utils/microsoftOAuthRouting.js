@@ -1,22 +1,37 @@
+import { MS_STATE_TAG, NEW_ORIGIN } from './addressMove.js';
+
 const currentLocation = () => (typeof window === 'undefined' ? null : window.location);
 
-const PRODUCTION_ORIGIN = 'https://surveytool.app';
+const LEGACY_ORIGIN = 'https://surveytool.app';
 const REGISTERED_REDIRECT_ORIGINS = new Map([
-  [PRODUCTION_ORIGIN, PRODUCTION_ORIGIN],
-  ['https://www.surveytool.app', PRODUCTION_ORIGIN],
+  [LEGACY_ORIGIN, LEGACY_ORIGIN],
+  ['https://www.surveytool.app', LEGACY_ORIGIN],
+  // Registered in Survey's Microsoft app on 2026-12-06 (KAL-899), so a
+  // sign-in started here comes straight back here.
+  [NEW_ORIGIN, NEW_ORIGIN],
   ['http://localhost:5173', 'http://localhost:5173'],
 ]);
 
 const registeredOriginFor = (location) => {
   const candidate = typeof location?.origin === 'string' ? location.origin : '';
-  return REGISTERED_REDIRECT_ORIGINS.get(candidate) || PRODUCTION_ORIGIN;
+  return REGISTERED_REDIRECT_ORIGINS.get(candidate) || NEW_ORIGIN;
 };
 
 export const microsoftRedirectUriFor = (location = currentLocation()) => {
-  if (!location) return 'https://surveytool.app/';
+  if (!location) return `${NEW_ORIGIN}/`;
   const path = /^\/mobile(?:\/|$)/.test(location.pathname || '') ? '/mobile' : '/';
   return new URL(path, registeredOriginFor(location)).toString();
 };
+
+// If a sign-in started on survey.kalvoe.com ever had to return through
+// surveytool.app, the tag tells surveytool.app to send that return on to the
+// new address, where the PKCE keys were saved (KAL-899). The new address is
+// now registered with Microsoft, so it returns to itself and needs no tag.
+export const microsoftStateFor = (state, location = currentLocation()) => (
+  location?.origin === NEW_ORIGIN && registeredOriginFor(location) !== NEW_ORIGIN
+    ? `${state}${MS_STATE_TAG}`
+    : state
+);
 
 export const microsoftReturnUrlFor = (location = currentLocation()) => {
   if (!location) return '/';
@@ -32,3 +47,32 @@ export const cleanMicrosoftReturnUrl = (returnUrl, origin) => {
   target.searchParams.delete('error_description');
   return `${target.pathname}${target.search}${target.hash}`;
 };
+
+export function microsoftOAuthErrorMessage(code) {
+  switch (code) {
+    case 'access_denied':
+      return 'Microsoft access was declined. Try again or ask your Microsoft 365 admin for access.';
+    case 'consent_required':
+      return 'Microsoft needs your permission again. Reconnect your Microsoft account.';
+    case 'interaction_required':
+    case 'login_required':
+    case 'invalid_grant':
+      return 'Your Microsoft sign-in expired. Reconnect your Microsoft account.';
+    default:
+      return 'Microsoft sign-in could not finish. Try connecting again.';
+  }
+}
+
+// Folder discovery and pagination need a fresh token even when no save is in progress.
+export async function microsoftGraphAccessToken({ readToken, readExpiry, refresh, now = () => Date.now() / 1000 }) {
+  const expiresAt = readExpiry();
+  if (expiresAt && expiresAt <= now() + 60) {
+    await refresh();
+  }
+  const token = readToken();
+  const currentExpiry = readExpiry();
+  if (!token || (currentExpiry && currentExpiry <= now())) {
+    throw Object.assign(new Error('Microsoft session expired. Reconnect your Microsoft account.'), { statusCode: 401 });
+  }
+  return token;
+}

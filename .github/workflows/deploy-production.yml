@@ -139,6 +139,8 @@ jobs:
           kits-admin
           notify-comment-mentions
           pdf-file-url
+          plot-job-file
+          qa-session-link
           send-profile-change-notification
           sheet-sync
           stripe-webhook
@@ -146,6 +148,7 @@ jobs:
           suite-entitlement
           survey-agent
           survey-mcp
+          suite-transfer
           survey-undo
 
       - name: Verify database, functions, Stripe, and endpoint health

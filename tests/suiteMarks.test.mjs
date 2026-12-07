@@ -8,7 +8,7 @@ import test from 'node:test';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
-const OLD_GOLD = /#(d8a84e|edc26d|b6904a|654500)/i;
+const OLD_GOLD = /#(654500)/i;
 
 function htmlUnder(dir) {
   const out = [];
@@ -22,8 +22,8 @@ function htmlUnder(dir) {
 
 test('suite marks: the tab icon is coral in both tab-strip modes', () => {
   const svg = read('public/favicon.svg');
-  assert.ok(svg.includes('.m { stroke: #ba4f2c; }'), 'deep coral on a light tab strip');
-  assert.ok(svg.includes('{ .m { stroke: #e07a5e; } }'), 'bright coral on a dark tab strip');
+  assert.ok(svg.includes('.m { stroke: #8b6500; }'), 'deep coral on a light tab strip');
+  assert.ok(svg.includes('{ .m { stroke: #d8a84e; } }'), 'bright coral on a dark tab strip');
   assert.doesNotMatch(svg, OLD_GOLD);
 });
 
@@ -46,9 +46,9 @@ test('suite marks: the installed app opens on the suite ground', () => {
   assert.match(read('android/app/src/main/res/values/ic_launcher_background.xml'), /#131315/);
 });
 
-test('suite marks: a filled button on the public pages has words that pass 4.5:1', () => {
-  const css = read('public/welcome/site.css');
-  // Light: white on the deep coral. Dark: dark words on the bright coral.
-  assert.ok(css.includes('--accent-fill:#ba4f2c;--accent-ink:#ffffff'), 'light pair');
-  assert.ok(css.includes('--accent-fill:#e07a5e;--accent-ink:#131315'), 'dark pair');
+test('suite marks: a filled public button uses the shared high-contrast pair', () => {
+  const css = read('public/kal-voe/static/site-shell.css');
+  assert.match(css, /\.btn\.primary\{background:var\(--ink-btn\);color:var\(--panel\)\}/);
+  assert.match(css, /--panel:#ffffff;[^]*?--ink-btn:#131315/);
+  assert.match(css, /--panel:#1c1c1e;[^]*?--ink-btn:#e8e7e2/);
 });

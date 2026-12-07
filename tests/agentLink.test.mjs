@@ -50,7 +50,7 @@ test('refresh keys: hashed, one use, cleared on remove', () => {
 
 test('agent-auth start caps pending codes per caller address, storing only a hash', () => {
   const fn = read('supabase/functions/agent-auth/index.ts');
-  assert.match(fn, /includes\('agent_link_ip_limit'\)\) return json\(429, \{ error: 'slow_down' \}\)/);
+  assert.match(fn, /includes\('agent_link_ip_limit'\)\) return rateLimitResponse\(corsHeaders, 60, 'slow_down'\)/);
   assert.match(fn, /client_ip_hash: ipHash/);
   assert.doesNotMatch(fn, /client_ip:/);
   const sql = read('supabase/migrations/20261021190100_agent_link_ip_limit.sql');
@@ -58,4 +58,23 @@ test('agent-auth start caps pending codes per caller address, storing only a has
   // Count and insert are serialized per address, so parallel calls cannot all pass.
   assert.match(sql, /pg_advisory_xact_lock\(hashtextextended\('agent_links_ip:' \|\| NEW\.client_ip_hash/);
   assert.match(sql, /BEFORE INSERT ON public\.agent_links/);
+});
+
+test('approval shows the requested apps and submits that same list', () => {
+  const page = read('src/home/AgentLinkPage.jsx');
+  assert.match(page, /rpc\('preview_agent_link'/);
+  assert.match(page, /request\.requested_apps\.map\(\(app\) => AGENT_APP_LABELS\[app\]\)/);
+  assert.match(page, /p_allowed_apps: request\.requested_apps/);
+  assert.match(page, /request\.requested_write &&/);
+  const sql = read('supabase/migrations/20261204030000_agent_link_app_audience.sql');
+  assert.match(sql, /allowed_apps text\[\] not null default array\['survey', 'walkthru', 'plot'\]/);
+  assert.match(sql, /AND requested_apps = p_allowed_apps/);
+  assert.match(sql, /link\.last_used_at, link\.allowed_apps/);
+});
+
+test('connected agent rows render approved app badges', () => {
+  const panel = read('src/components/ConnectedAgentsPanel.jsx');
+  assert.match(panel, /agent\.allowed_apps\?\.map/);
+  assert.match(panel, /className="account-agent-app"\>\{AGENT_APP_LABELS\[app\]\}/);
+  assert.match(panel, /onClick=\{\(\) => revoke\(agent\.id\)\}/);
 });

@@ -2201,7 +2201,15 @@ const BookmarksPanel = ({
             action="add"
             label="Add bookmark"
             aria-expanded={showCreateMenu}
-            onClick={() => setShowCreateMenu(!showCreateMenu)}
+            onClick={() => {
+              const hasPageDraft = newBookmarkPages && newBookmarkPages !== autoBookmarkPagesRef.current;
+              if (!showCreateMenu && !hasPageDraft && pageNum > 0) {
+                const autoPage = String(numPages ? Math.min(pageNum, numPages) : pageNum);
+                autoBookmarkPagesRef.current = autoPage;
+                setNewBookmarkPages(autoPage);
+              }
+              setShowCreateMenu(!showCreateMenu);
+            }}
           />
               {/* In the rail's title row the menu spans the row: the icons'
                   own box is only as wide as two buttons (and their loadout

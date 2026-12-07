@@ -75,6 +75,7 @@ export function buildSurveyMarkerRow({
       // ones the marker carries (a marker made in Survey has no stored
       // suiteId; its own id stands in, see suiteMarkerFields.js).
       ...suiteFieldsFromRowData(annotation),
+      ...(typeof annotation.description === 'string' ? { description: annotation.description } : {}),
     },
   };
 }
@@ -106,6 +107,7 @@ export function mapSurveyMarkerRowToLocalAnnotation(row) {
     entityName: row.entity_name,
     checklistResponses: row.checklist_responses || {},
     ...suiteFieldsFromRowData(annotationData),
+    ...(typeof annotationData.description === 'string' ? { description: annotationData.description } : {}),
     ...(annotationData.tracking && typeof annotationData.tracking === 'object' ? { tracking: annotationData.tracking } : {}),
     changedBy: row.changed_by,
     changedDate: row.changed_date,

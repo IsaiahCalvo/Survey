@@ -10,13 +10,16 @@
  * `features` gating flags.
  * Also pushes developer-mode state to the Electron main process.
  */
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createLinkedIdentityActions } from '../utils/linkedIdentities.js';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   supabase,
   isSupabaseAvailable,
   readStartupSession,
   recoverSupabaseAuthSession,
 } from '../supabaseClient';
+import { watchKalvoeAccount } from '../utils/kalvoeSharedAuthStorage.js';
+import { readStoredAuthUser } from '../utils/storedAuthUser.js';
 import { requestAccountDeletion, unlinkOAuthProvider } from '../utils/accountPlatform';
 import { tierAfterFailedRead, writeLastKnownTier } from '../services/lastKnownTier.js';
 import { retryAuthServerHiccups } from '../components/authFlow.js';
@@ -31,6 +34,11 @@ import { createBackoffState } from '../utils/pollingBackoff.js';
 // redirect, so it returns to the current page instead.
 function authRedirectTarget() {
   if (window.electronAPI) return window.location.href.split('#')[0];
+  const params = new URLSearchParams(window.location.search);
+  if (params.has('project') && params.has('transfer')) {
+    const query = new URLSearchParams({ project: params.get('project'), transfer: params.get('transfer') });
+    return `${window.location.origin}${window.location.pathname}?${query}`;
+  }
   if (/^\/mobile(?:\/|$)/.test(window.location.pathname)) {
     return `${window.location.origin}/mobile`;
   }
@@ -187,6 +195,7 @@ const inFlightTierByUser = new Map();
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [session, setSession] = useState(null);
+  const [restoringStoredSession, setRestoringStoredSession] = useState(false);
   const [loading, setLoading] = useState(true);
   const [subscriptionTier, setSubscriptionTier] = useState('free');
   const [loadingTier, setLoadingTier] = useState(true);
@@ -462,6 +471,7 @@ export const AuthProvider = ({ children }) => {
       // (b) `getUser()` rejects the cached token as expired/invalid.
       session = await runDevAutoLoginIfNeeded(session);
 
+      setRestoringStoredSession(false);
       setSession(session);
       setUserIfIdentityChanged(session?.user ?? null);
       setLoading(false);
@@ -477,12 +487,17 @@ export const AuthProvider = ({ children }) => {
     // Get initial session. If the cached refresh token is corrupted, clear it
     // and continue boot instead of leaving the app stuck half-signed-out.
     //
-    // 2026-10-07 (phone loading): a saved sign-in whose refresh could not
-    // reach the network is NOT a signed-out start. `loading` stays true (the
-    // home keeps its quiet "Loading documents…") and the read is tried again
-    // when the connection returns, the app comes back to the front, or with
-    // exponential backoff (5 s -> 10 s -> 20 s -> 40 s -> 60 s max, #1773)
-    // so an Auth 504 outage does not hammer /auth/v1/token every 5 s.
+    // Let the device library open while Supabase validates the saved session.
+    // Keep the cloud list reads paused until validation returns a real session.
+    const storedUser = readStoredAuthUser(supabase.auth.storageKey);
+    if (storedUser) {
+      setRestoringStoredSession(true);
+      setUserIfIdentityChanged(storedUser);
+      setLoading(false);
+    }
+
+    // Retry failed auth refreshes when the API comes back, including outages
+    // where the phone still has network connectivity.
     const AUTH_BOOT_RETRY_BASE_MS = 5_000;
     const AUTH_BOOT_RETRY_MAX_MS = 60_000;
     let bootDone = false;
@@ -593,7 +608,7 @@ export const AuthProvider = ({ children }) => {
       // A real auth event (the token refresh that finally got through, a
       // sign-in, a sign-out) settles a start-up that was waiting for the
       // network; the handler below then sets the user and ends `loading`.
-      if (bootWaitingForRetry || bootRetryTimer) {
+      if (!bootDone) {
         bootDone = true;
         stopBootRetry();
       }
@@ -602,6 +617,7 @@ export const AuthProvider = ({ children }) => {
       // identity actually changed — a TOKEN_REFRESHED event carries a new
       // session object with an identical user, and churning `user` would
       // re-resolve / re-download an already-open document for no reason.
+      setRestoringStoredSession(false);
       setSession(session);
       setUserIfIdentityChanged(session?.user ?? null);
       setLoading(false);
@@ -622,6 +638,15 @@ export const AuthProvider = ({ children }) => {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (loading || restoringStoredSession || !isSupabaseAvailable()) return undefined;
+    return watchKalvoeAccount(window, () => userRef.current?.id ?? null, () => {
+      // Reopen from the new cookie through normal boot. This drops the old
+      // account's in-memory documents and tabs without clearing the shared cookie.
+      window.location.reload();
+    });
+  }, [loading, restoringStoredSession]);
 
   // 2026-04-26 — Tell the Electron main process whether to enable
   // developer mode (Reload + Toggle DevTools menu items, Cmd+R / Cmd+Shift+I
@@ -985,9 +1010,14 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const linkedIdentityActions = useMemo(
+    () => createLinkedIdentityActions(supabase?.auth, authRedirectTarget), [],
+  );
   const value = {
+    ...linkedIdentityActions,
     user,
     session,
+    restoringStoredSession,
     // db-sync #8: first paint gates on auth readiness ONLY, never the
     // subscription-tier SELECT. `subscriptionTier` initializes to the safe
     // 'free' default (above) and the tier SELECT resolves asynchronously,

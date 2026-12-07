@@ -24,7 +24,7 @@ import {
   preserveTransientPagePresentationState,
   setMetaValue as setMetaValueOnDoc,
 } from '../services/annotationDocStore.js';
-import { applyReconcileSwaps } from '../utils/annotationReconcile.js';
+import { applyReconcileSwaps, applySurveyMarkerReconcile } from '../utils/annotationReconcile.js';
 import {
   bulkImportSliceSize,
   heldImportMarksGone,
@@ -65,7 +65,7 @@ import {
 } from '../services/annotationStoreCompaction.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { showToast } from '../utils/toast';
-import { offlineDocuments, isNetworkFailure, openedFromUnverifiedCopy, unverifiedCopySha, forgetUnverifiedCopy, OFFLINE_COPY_OPENED_EVENT } from '../services/offlineDocuments.js';
+import { offlineDocuments, isNetworkFailure, openedFromUnverifiedCopy, unverifiedCopySha, forgetUnverifiedCopy, holdOfflineCopy, heldOfflineCopy, heldOfflineCopySha, releaseOfflineCopy, OFFLINE_COPY_OPENED_EVENT } from '../services/offlineDocuments.js';
 import { isDeviceDocumentId } from '../services/deviceFiles.js';
 import { sealCutoverIfCovered } from '../services/legacyCutoverSeal.js';
 import { loadAllNonSurveyMarkerAnnotations } from '../services/annotationCloudSync.js';
@@ -150,8 +150,11 @@ async function serverAnswers(supabase, documentId) {
    either hash is missing (a page save can clear the server's), which is
    treated like 'stale': stay on the device copy until the tab reopens. */
 function unverifiedCopyVerdict(documentId, answer) {
-  if (!openedFromUnverifiedCopy(documentId)) return 'ok';
-  const mine = unverifiedCopySha(documentId);
+  // A held copy (#1997) is checked against the file its offline marks were
+  // drawn on, in every tab, however the PDF on screen was opened.
+  const held = heldOfflineCopy(documentId);
+  if (!held && !openedFromUnverifiedCopy(documentId)) return 'ok';
+  const mine = (held && heldOfflineCopySha(documentId)) || unverifiedCopySha(documentId);
   if (!answer?.sha || !mine) return 'unknown';
   return answer.sha === String(mine).toLowerCase() ? 'ok' : 'stale';
 }
@@ -547,6 +550,7 @@ export function useAnnotationDoc({
       if (cancelled) return;
       offlineOpenRef.current = { ...offlineOpenRef.current, documentId, networkFailed: false, reopening: true };
       forgetUnverifiedCopy(documentId);
+      releaseOfflineCopy(documentId);
       setOpenRetryTick((tick) => tick + 1);
     };
     // Ask the server; reconnect only once it answers (and, for an unverified
@@ -555,19 +559,42 @@ export function useAnnotationDoc({
     // down once the server answers and marks being drawn are not interrupted.
     let copyNoticeShown = false;
     let scheduleOfflineRetry = null;
+    // The person's own choice to put held offline marks on the server's
+    // current file (#1997, Codex PR 2004). Until then nothing is sent. A
+    // reload opens that file and sends the marks; erasing marks first drops
+    // them.
+    const askMoveHeldMarks = () => {
+      if (cancelled) return;
+      showToast('Put your offline marks on the newer version for everyone on this document? Erase any you don’t want first.', 'warn', {
+        duration: 0,
+        action: {
+          label: 'Put them on',
+          onClick: () => {
+            forgetUnverifiedCopy(documentId);
+            releaseOfflineCopy(documentId);
+            try { globalThis.location?.reload(); } catch { setOpenRetryTick((tick) => tick + 1); }
+          },
+        },
+      });
+    };
     const tryServerAgain = () => {
       serverAnswers(supabase, documentId).then((answer) => {
         if (cancelled) return undefined;
         if (!answer) return scheduleOfflineRetry();
         const verdict = unverifiedCopyVerdict(documentId, answer);
         if (verdict !== 'ok') {
-          // Server marks must not land on a PDF that may be old. Stay on
-          // the device copy and say how to get the latest.
+          // Server marks must not land on a PDF that may be old, and the
+          // offline marks must not land on a newer PDF's sheets, now or after
+          // a reopen (#1997): hold the copy they were drawn on, on this device.
+          holdOfflineCopy(documentId, heldOfflineCopySha(documentId) || unverifiedCopySha(documentId));
           if (!copyNoticeShown) {
             copyNoticeShown = true;
             showToast(verdict === 'stale'
-              ? 'A newer version of this document is on the server. Close and reopen it to get it; your marks stay on this device until then.'
-              : 'This offline copy couldn’t be checked against the server. Close and reopen the document to sync; your marks stay on this device until then.', 'warn', { duration: 12_000 });
+              ? 'A newer version of this document is on the server. Your offline marks stay on this device with the version they were drawn on. Nothing was sent.'
+              : 'This offline copy couldn’t be checked against the server. Your offline marks stay with it on this device. Nothing was sent.', 'warn', {
+              duration: 15_000,
+              action: { label: 'Move them…', onClick: askMoveHeldMarks },
+            });
           }
           return undefined;
         }
@@ -584,7 +611,8 @@ export function useAnnotationDoc({
       }, Math.min(OFFLINE_RETRY_MAX_MS, OFFLINE_RETRY_BASE_MS * (2 ** retries)));
     };
     const reconnectNow = () => {
-      if (openedFromUnverifiedCopy(documentId)) tryServerAgain();
+      // Held: only the server showing the held file again releases it.
+      if (openedFromUnverifiedCopy(documentId) || heldOfflineCopy(documentId)) tryServerAgain();
       else reopenOnline();
     };
     let blockedReason = null;
@@ -620,11 +648,47 @@ export function useAnnotationDoc({
       if (!deviceOnly && supabase && isFeatureOn('offline-docs')) {
         try {
           await offlineDocuments().load(userId);
-          openLocal = offlineDocuments().isPinned(userId, documentId)
-            && (globalThis.navigator?.onLine === false || offlineOpenRef.current.networkFailed
-              || openedFromUnverifiedCopy(documentId));
+          // A hold opens on the device even with the copy gone (removed, or
+          // cleared by a sign-out): its offline marks must never be sent
+          // onto the newer file until the person chooses to move them.
+          openLocal = heldOfflineCopy(documentId)
+            || (offlineDocuments().isPinned(userId, documentId)
+              && (globalThis.navigator?.onLine === false || offlineOpenRef.current.networkFailed
+                || openedFromUnverifiedCopy(documentId)));
         } catch { openLocal = false; }
         if (cancelled) return;
+        // #1997 (Codex recheck3): held, but the copy the marks were drawn on
+        // is gone from this device (removed, or cleared by a sign-out). The PDF
+        // on screen is then the newer file, so the held marks must not paint
+        // on it. Open nothing: the store stays unavailable (read-only, nothing
+        // sent), the notice says why, and Move them… or the server showing the
+        // held file again ends it.
+        let heldCopyGone = false;
+        try {
+          heldCopyGone = heldOfflineCopy(documentId) && !offlineDocuments().isPinned(userId, documentId);
+        } catch { heldCopyGone = false; }
+        if (heldCopyGone) {
+          openInProgressRef.current = false;
+          settleOpenWaiters(false);
+          setAnnotationsByPage({});
+          setInitialHydration({
+            ready: false,
+            source: ANNOTATION_HYDRATION_UNAVAILABLE_SOURCE,
+            count: 0,
+            documentId,
+            error: 'held offline marks: the version they were drawn on is not on this device',
+          });
+          if (!copyNoticeShown) {
+            copyNoticeShown = true;
+            showToast('A newer version of this document is on the server. Your offline marks were drawn on an older version that is no longer on this device, so they are hidden here. Nothing was sent.', 'warn', {
+              duration: 15_000,
+              action: { label: 'Move them…', onClick: askMoveHeldMarks },
+            });
+          }
+          openedLocal = true;
+          if (globalThis.navigator?.onLine !== false) tryServerAgain();
+          return;
+        }
       }
       try {
         handle = await openAnnotationDoc({
@@ -1089,6 +1153,9 @@ export function useAnnotationDoc({
           ));
         }
         if (hasSurvey) {
+          if (openingBaseline) {
+            handle.applySurveyMarkers(storeSurvey);
+          }
           setSurveyMarkers((previousMarkers) => (
             openingBaseline
               ? mergeOpeningKeyedEdits({ next: storeSurvey, baseline: openingBaseline.surveyMarkers, current: previousMarkers })
@@ -1260,7 +1327,8 @@ export function useAnnotationDoc({
     importTurnRef.current = turn;
     nextImportTurn().then(() => {
       if (importTurnRef.current !== turn) return; // another document, or none
-      const pausedFor = (capturePauseRef?.current?.until || 0) - Date.now();
+      const pause = capturePauseRef?.current;
+      const pausedFor = pause?.held ? 1500 : (pause?.until || 0) - Date.now();
       if (pausedFor > 0) {
         setTimeout(() => {
           if (importTurnRef.current !== turn) return;
@@ -1324,7 +1392,8 @@ export function useAnnotationDoc({
   captureIntoStoreRef.current = (annotationsByPage, { importTurn = false, drain = false } = {}) => {
     const h = handleRef.current;
     if (!h || !readyRef.current) return;
-    if (!drain && capturePauseRef?.current?.until && Date.now() < capturePauseRef.current.until) {
+    const pause = capturePauseRef?.current;
+    if (!drain && (pause?.held || Date.now() < (pause?.until || 0))) {
       if (importTurn && heldImportKeysRef.current.size > 0) scheduleImportTurn();
       return;
     }
@@ -1675,12 +1744,16 @@ export function useAnnotationDoc({
   }, [spaces]);
 
   // Capture survey-marker (highlight) changes into their keyed map (minimal
-  // per-marker diff; no-op when unchanged). The Y.Doc is now the source of truth
-  // for highlights — hydrate, realtime, and durability all flow through here.
+  // per-field/line/part diff against what the screen last showed; no-op when
+  // unchanged). If the doc holds merged fields/answers the screen had not
+  // painted yet, reconcile swaps the screen's stale marker with the merged copy.
   useEffect(() => {
     const h = handleRef.current;
     if (!h || !readyRef.current) return;
-    h.applySurveyMarkers(surveyMarkers);
+    const result = h.applySurveyMarkers(surveyMarkers);
+    if (result?.reconcile?.length) {
+      setSurveyMarkers((previousMarkers) => applySurveyMarkerReconcile(previousMarkers, result.reconcile));
+    }
   }, [surveyMarkers]);
 
   // Cmd/Ctrl+S → drain pending appends + write a fresh snapshot.

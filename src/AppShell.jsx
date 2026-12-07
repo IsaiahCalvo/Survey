@@ -14,9 +14,11 @@ import CounterSeriesMenu, { counterSeriesMenuWidth } from './components/CounterS
 // in PDFViewer's publisher effects, not here — preserve that contract.
 // (Note: CLAUDE.md still says the guard lives in AppShell; that line is stale.)
 
+import { registerAgentDocumentOpener } from './agent/webmcp.js';
 import PageGridToggle, { PageGridGlyph } from './components/PageGridToggle';
 import DarkPagesToggle, { DarkPagesGlyph } from './components/DarkPagesToggle';
 import { applyDarkPages, loadDarkPages } from './utils/darkPages';
+import { applyPageGrid, loadPageGrid } from './utils/pageGrid';
 import { applyThinLines, ensureThinLinesFilters, loadThinLines } from './utils/thinLines';
 import './styles/thinLines.css';
 import './styles/darkPages.css';
@@ -128,6 +130,7 @@ import { tabWrapperHiding } from './utils/tabBehind.js';
 import FileDropOverlay from './components/FileDropOverlay.jsx';
 import { useMSGraph } from './contexts/MSGraphContext';
 import { startsInSignUp, useOptionalAuth } from './components/OptionalAuthPrompt';
+import { FREE_TOOL_RESULT_PARAM, noteFreeToolResultFromLink } from './tools/funnel.js';
 import { useStorage, useTemplates } from './hooks/useDatabase';
 import { composeTextColor, splitTextColor } from './utils/textColorOpacity';
 
@@ -137,7 +140,7 @@ const HISTORY_GLYPH = 14;
 import { TooltipChipHost, TooltipContext, TooltipProvider, makeTooltipBinding } from './components/Tooltip';
 import { measureStripRect, useViewerTopOverlayRef, subscribeViewerTopOverlays } from './utils/viewerTopOverlay.js';
 import DismissBarrier from './components/DismissBarrier.jsx';
-import PencilModeControl, { usePencilMode } from './components/PencilModeControl.jsx';
+import PencilModeControl from './components/PencilModeControl.jsx';
 import { PinIcon, getPinnedToolsStore, usePinnedTools } from './pinnedTools/pinnedToolsShared.jsx';
 import { FLAGS_CHANGED_EVENT, isFeatureOn } from './featureFlags.js';
 import { quickColoursForTool } from './utils/quickStylePresets.js';
@@ -990,7 +993,6 @@ export default function App({ devPreviewReturnTab = null }) {
   );
   // drawboardAudit C2: the right rail's Pencil-only switch (shown once a pen
   // has been used on this device).
-  const { penSeen: pencilModeSeen, drawMode: pencilModeDrawMode } = usePencilMode();
 
   // UX 2026-07-14 (rail-footer redesign): page-fit mode glyphs shared by the
   // rail footer's fit trigger and its popup options. Hoisted to component
@@ -1602,8 +1604,21 @@ export default function App({ devPreviewReturnTab = null }) {
       return;
     }
 
-    // Check if this file is already open in a tab (excluding home tab)
-    const existingTab = tabs.find(tab => isSameDocumentTab(tab, file, filePath));
+    // Check if this file is already open in a tab (excluding home tab).
+    // replaceOpen comes from a toast's Undo, whose callback holds the tabs of
+    // an older render (the deleted copy's tab still listed): read the
+    // current ones, or Undo closed the only real tab (#2031 recheck).
+    const openTabs = options?.replaceOpen ? (tabsRef.current || tabs) : tabs;
+    const existingTab = openTabs.find(tab => isSameDocumentTab(tab, file, filePath));
+    // replaceOpen (a deleted open version, or its Undo): the copy that takes
+    // its place gets the open tab, so the strip never shows two tabs of one
+    // file (#2031). Already open elsewhere: the gone copy's tab closes.
+    const replaceOpenTabId = options?.replaceOpen && activeTabIdRef.current !== HOME_TAB_ID
+      ? activeTabIdRef.current
+      : null;
+    if (existingTab && replaceOpenTabId && existingTab.id !== replaceOpenTabId) {
+      setTimeout(() => closeTabsNowRef.current?.([replaceOpenTabId]), 0);
+    }
 
     if (existingTab) {
       // Clear the opening flag in case it was set (shouldn't happen, but just in case)
@@ -1655,7 +1670,7 @@ export default function App({ devPreviewReturnTab = null }) {
     // in the strip instead of adding a tab.
     // Decided on the newest strip (not this render's), so overlapping opens
     // never replace a tab that is already gone.
-    const replaceTabId = options?.replaceTabId;
+    const replaceTabId = options?.replaceTabId || replaceOpenTabId;
     setTabs(prev => (replaceTabId && replaceTabId !== HOME_TAB_ID && prev.some((tab) => tab.id === replaceTabId)
       ? prev.map((tab) => (tab.id === replaceTabId ? newTab : tab))
       : [...prev, newTab]));
@@ -1686,10 +1701,16 @@ export default function App({ devPreviewReturnTab = null }) {
   useEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.get('open') !== 'tools') return;
+    const toolFile = url.searchParams.get('toolFile');
     url.searchParams.delete('open');
+    url.searchParams.delete('toolFile');
     window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
     import('./tools/handoff.js')
-      .then(({ takeHandoff }) => takeHandoff())
+      .then(async ({ takeHandoff }) => {
+        if (!toolFile) return takeHandoff();
+        const { isToolHandoffId } = await import('./tools/surveyHandoff.js');
+        return isToolHandoffId(toolFile) ? takeHandoff(toolFile) : null;
+      })
       .then((file) => { if (file) handleDocumentSelect(file); })
       .catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1697,6 +1718,12 @@ export default function App({ devPreviewReturnTab = null }) {
   // A free tool (/tools) used before signing in or signing up: report which
   // one, once, now that analytics can take the event (src/tools/funnel.js).
   useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has(FREE_TOOL_RESULT_PARAM)) {
+      noteFreeToolResultFromLink(url.searchParams.get(FREE_TOOL_RESULT_PARAM));
+      url.searchParams.delete(FREE_TOOL_RESULT_PARAM);
+      window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+    }
     if (!user?.id) return;
     Promise.all([import('./tools/funnel.js'), import('./utils/surveyAnalytics')])
       .then(([{ takeFreeToolFunnel }, { trackSurveyAnalyticsEvent }]) => {
@@ -2258,6 +2285,37 @@ export default function App({ devPreviewReturnTab = null }) {
 
   // Stable identities for the memoised home screen and tab strip.
   const stableDocumentSelect = useStableHandler(handleDocumentSelect);
+  const agentRailRef = useRef(rightRailApi);
+  agentRailRef.current = rightRailApi;
+  useEffect(() => registerAgentDocumentOpener(async (documentId, templateId, ctx, signal) => {
+    if (templateId && !ctx.features?.some((feature) => feature === 'survey_tools' || feature === 'all')) {
+      throw new Error('Survey templates require a plan with advanced Survey.');
+    }
+    const { data: drawing, error } = await supabase.from('documents')
+      .select('*').eq('id', documentId).eq('archived', false)
+      .is('user_archived_at', null).is('superseded_by', null).single();
+    if (error || !drawing?.file_path) throw new Error('Could not open that drawing.');
+    signal?.throwIfAborted();
+    stableDocumentSelect({ ...drawing, filePath: drawing.file_path, supabaseFilePath: drawing.file_path }, drawing.file_path);
+    if (!templateId) return;
+    const deadline = Date.now() + 10000;
+    let requested = false;
+    while (Date.now() < deadline) {
+      signal?.throwIfAborted();
+      const rail = agentRailRef.current;
+      if (rail?.pdfFile?.id === documentId) {
+        const template = rail.surveyTemplates?.find((entry) => entry.id === templateId || entry.supabaseId === templateId);
+        if (template && rail.selectedTemplate?.id === template.id && rail.showSurveyPanel) return;
+        if (template && !requested) {
+          rail.onSelectSurveyTemplate(template);
+          requested = true;
+        }
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    throw new Error('The drawing opened, but Survey mode could not start with that template.');
+  }), [stableDocumentSelect]);
+
   const stableDocumentOpenStart = useStableHandler((doc) => {
     setPendingDocumentOpen({ name: doc?.name || '' });
   });
@@ -2624,9 +2682,7 @@ export default function App({ devPreviewReturnTab = null }) {
   // Nightly 'survey-mode-tools' (owner 2026-11-23): the Survey chip beside
   // Undo / Redo says you are in Survey mode and leaves it.
   const [surveyModeChipEnabled] = useState(() => isFeatureOn('survey-mode-tools'));
-  // Export PDF choices (Survey Nightly only, beta flag 'export-modes'):
-  // components/ExportPdfDialog.jsx. The phone header asks with an event.
-  const [exportModesEnabled] = useState(() => isFeatureOn('export-modes'));
+  // The phone header opens the shared export dialog with an event.
   const [exportPdfDialogOpen, setExportPdfDialogOpen] = useState(false);
   // Share from inside a document (Drawboard PDF Pro trial audit 2026-11-09:
   // Drawboard shares from its viewer top bar; Survey only from Home). The
@@ -2650,12 +2706,12 @@ export default function App({ devPreviewReturnTab = null }) {
   useEffect(() => {
     if (!canFetchChunksNow()) return;
     if (pinnedToolsEnabled) PinnedToolsDockChunk.load().catch(() => {});
-    if (exportModesEnabled) ExportPdfDialogChunk.load().catch(() => {});
+    ExportPdfDialogChunk.load().catch(() => {});
     if (viewerShareEnabled) {
       ShareModalChunk.load().catch(() => {});
       AccessManagementModalChunk.load().catch(() => {});
     }
-  }, [pinnedToolsEnabled, exportModesEnabled, viewerShareEnabled]);
+  }, [pinnedToolsEnabled, viewerShareEnabled]);
   const openViewerShareRef = useRef(openViewerShare);
   openViewerShareRef.current = openViewerShare;
   useEffect(() => {
@@ -2665,11 +2721,10 @@ export default function App({ devPreviewReturnTab = null }) {
     return () => window.removeEventListener(OPEN_VIEWER_SHARE_EVENT, open);
   }, [viewerShareEnabled]);
   useEffect(() => {
-    if (!exportModesEnabled) return undefined;
     const open = () => setExportPdfDialogOpen(true);
     window.addEventListener(OPEN_EXPORT_PDF_EVENT, open);
     return () => window.removeEventListener(OPEN_EXPORT_PDF_EVENT, open);
-  }, [exportModesEnabled]);
+  }, []);
 
   // Version history (Survey Nightly only, beta flag 'document-versions'):
   // components/DocumentVersionsButton.jsx.
@@ -2744,9 +2799,11 @@ export default function App({ devPreviewReturnTab = null }) {
   const [snapContentEnabled] = useState(() => isFeatureOn('snap-content'));
   const [paperOverlaysEnabled] = useState(() => isFeatureOn('paper-overlays'));
   const [thinLinesEnabled] = useState(() => isFeatureOn('thin-lines'));
-  // The saved Thin PDF lines and Dark pages show from the first page, not
-  // only once their controls (inside the View card) are opened (#1644, #1643).
+  // The saved Thin PDF lines, Dark pages and Page grid show from the first
+  // page, not only once their controls (inside the View card) are opened
+  // (#1644, #1643, #2051).
   useEffect(() => {
+    applyPageGrid(loadPageGrid());
     if (thinLinesEnabled) {
       applyThinLines(loadThinLines());
       ensureThinLinesFilters();
@@ -3168,17 +3225,18 @@ export default function App({ devPreviewReturnTab = null }) {
       if (subHost && subHost.style.display !== 'none') {
         const subRect = subHost.getBoundingClientRect();
         if (subRect.height > 0) {
-          chromeBottom = Math.max(chromeBottom, subRect.bottom);
+          chromeBottom = isMobileViewer
+            ? topRect.bottom + subRect.height
+            : Math.max(chromeBottom, subRect.bottom);
         }
       }
 
-      // Published for the few things hung from the top bar (chromeInsets.js),
-      // not on :root: a custom property there restyles the whole document, and
-      // tabs with and without the Survey row would pay it on every switch.
-      // Phone-only CSS still reads it from :root; there only the front tab's
-      // chrome exists.
-      const chromeTopPx = `${Math.round(chromeBottom)}px`;
-      publishChromeInset('top', chromeTopPx);
+      // Scoped consumers and banners need the whole chrome stack. The mobile
+      // sub-toolbar positions itself from the root inset, so that inset must
+      // end at the header. Including the sub-toolbar would move it down each
+      // time its contents change and the observer measures it again.
+      publishChromeInset('top', `${Math.round(chromeBottom)}px`);
+      const chromeTopPx = `${Math.round(topRect.bottom)}px`;
       if (isMobileViewer && document.documentElement.style.getPropertyValue('--app-chrome-top') !== chromeTopPx) {
         document.documentElement.style.setProperty('--app-chrome-top', chromeTopPx);
       }
@@ -3401,11 +3459,11 @@ export default function App({ devPreviewReturnTab = null }) {
       kind={pill.kind}
       value={pill.value}
       mixed={pill.mixed}
+      minimum={pill.minimum}
       color={pill.color}
-      onChange={(next) => {
-        if (pill.channel === 'fill') bottomToolbarApi?.handleFillOpacityChange?.(next);
-        else bottomToolbarApi?.handleStrokeOpacityChange?.(next);
-      }}
+      onChange={pill.channel === 'fill'
+        ? bottomToolbarApi?.handleFillOpacityChange
+        : bottomToolbarApi?.handleStrokeOpacityChange}
     />
   ), { canCompact: !pill.mixed, label: OPACITY_LABELS[pill.kind] });
 
@@ -3652,6 +3710,9 @@ export default function App({ devPreviewReturnTab = null }) {
           const gridOn = isGridMode(pageSpread);
           // 'auto' or 2 to 6 while Grid is on (KAL-711: Auto, Drawboard).
           const columns = gridOn ? pageSpread.slice(5) : null;
+          // Across (KAL-716) stacks a Grid's pages in columns, so the number
+          // is pages down each column: say so (#2052).
+          const gridAcross = gridOn && pageDirection === 'horizontal' && isFeatureOn('page-direction-all');
           const refit = () => {
             const fit = api.zoomMode;
             if (fit && fit !== ZOOM_MODES.MANUAL) {
@@ -3684,7 +3745,7 @@ export default function App({ devPreviewReturnTab = null }) {
               })}
               {gridOn && (
                 <div role="group" aria-labelledby="page-grid-columns" className="rail-flyout__columns">
-                  <span id="page-grid-columns" className="rail-flyout__label">Columns</span>
+                  <span id="page-grid-columns" className="rail-flyout__label">{gridAcross ? 'Rows' : 'Columns'}</span>
                   <span className="rail-flyout__steps">
                     {['auto', ...GRID_COLUMN_CHOICES.map(String)].map((n) => (
                       <button
@@ -3692,7 +3753,7 @@ export default function App({ devPreviewReturnTab = null }) {
                         type="button"
                         role="menuitemradio"
                         aria-checked={n === columns}
-                        aria-label={n === 'auto' ? 'Columns from the page count' : `${n} columns`}
+                        aria-label={n === 'auto' ? `${gridAcross ? 'Rows' : 'Columns'} from the page count` : `${n} ${gridAcross ? 'rows' : 'columns'}`}
                         data-grid-columns={n}
                         className={n === 'auto' ? 'rail-flyout__step rail-flyout__step--word' : 'rail-flyout__step'}
                         onClick={() => { if (n !== columns) choose(`grid-${n}`); }}
@@ -3781,10 +3842,29 @@ export default function App({ devPreviewReturnTab = null }) {
     const viewLook = (labelled, on) => (labelled
       ? { className: 'view-drawer__toggle', 'data-on': on ? 'true' : undefined }
       : { style: { ...footerBtn(), color: on ? 'var(--text-1)' : 'var(--text-3)' } });
-    const viewWord = (labelled, word) => (labelled ? <span className="view-drawer__word">{viewToggleWord(word, viewCardCalm)}</span> : null);
     // withSnapping (#1985): the phone's View card keeps Snapping, since the
     // phone has no rail to hold it.
-    const viewButtons = (tipSide, labelled = false, { withSnapping = false } = {}) => (
+    const viewButtons = (tipSide, labelled = false, { withSnapping = false } = {}) => {
+      const viewWord = (word) => (labelled
+        ? <span className="view-drawer__word">{viewToggleWord(word, viewCardCalm || !withSnapping)}</span>
+        : null);
+      const pinFilterButton = ({ open, ref, onClick, on }) => (
+        <button
+          ref={ref}
+          type="button"
+          onClick={onClick}
+          aria-label="Comments, issues and tasks"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          data-pin-filter-toggle="true"
+          {...chromeTip(open ? undefined : 'Comments, issues and tasks', tipSide)}
+          {...viewLook(labelled, on || open)}
+        >
+          <Icon name="pagePin" size={RAIL_CONTROL_GLYPH} color="currentColor" />
+          {viewWord('On the page')}
+        </button>
+      );
+      return (
       <>
           {/* Nightly 'paper-overlays' (Drawboard Projects VT-46):
               a paper pattern over every page, beside the grid. */}
@@ -3802,7 +3882,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 {...viewLook(labelled, on || open)}
               >
                 <PaperOverlayGlyph size={RAIL_CONTROL_GLYPH} />
-                {viewWord(labelled, 'Paper')}
+                {viewWord('Paper')}
               </button>
             )} />
           )}
@@ -3822,7 +3902,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 {...viewLook(labelled, on || open)}
               >
                 <ThinLinesGlyph size={RAIL_CONTROL_GLYPH} />
-                {viewWord(labelled, 'Thin lines')}
+                {viewWord('Thin lines')}
               </button>
             )} />
           )}
@@ -3843,7 +3923,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 {...viewLook(labelled, on || open)}
               >
                 <PageGridGlyph size={RAIL_CONTROL_GLYPH} />
-                {viewWord(labelled, 'Page grid')}
+                {viewWord('Page grid')}
               </button>
             )} />
           ) : (
@@ -3857,7 +3937,7 @@ export default function App({ devPreviewReturnTab = null }) {
               {...viewLook(labelled, on)}
             >
               <PageGridGlyph size={RAIL_CONTROL_GLYPH} />
-              {viewWord(labelled, 'Page grid')}
+              {viewWord('Page grid')}
             </button>
           ))} />
           {/* Owner 2026-10-22: snapping's switch, beside the grid
@@ -3881,7 +3961,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 {...viewLook(labelled, on || open)}
               >
                 <SnappingGlyph size={RAIL_CONTROL_GLYPH} off={!on} />
-                {viewWord(labelled, 'Snapping')}
+                {viewWord('Snapping')}
               </button>
             )} />
           ) : (
@@ -3896,7 +3976,7 @@ export default function App({ devPreviewReturnTab = null }) {
               {...viewLook(labelled, on)}
             >
               <SnappingGlyph size={RAIL_CONTROL_GLYPH} off={!on} />
-              {viewWord(labelled, 'Snapping')}
+              {viewWord('Snapping')}
             </button>
           )} />
           )}
@@ -3912,7 +3992,7 @@ export default function App({ devPreviewReturnTab = null }) {
               {...viewLook(labelled, on)}
             >
               <DarkPagesGlyph size={RAIL_CONTROL_GLYPH} />
-              {viewWord(labelled, 'Dark pages')}
+              {viewWord('Dark pages')}
             </button>
           )} />
           {hideMarksEnabled && (
@@ -3926,33 +4006,24 @@ export default function App({ devPreviewReturnTab = null }) {
               {...viewLook(labelled, allMarksHidden)}
             >
               <EyeGlyph open={!allMarksHidden} size={RAIL_CONTROL_GLYPH} />
-              {viewWord(labelled, 'Hide marks')}
+              {viewWord('Hide marks')}
             </button>
           )}
           {/* Nightly 'comment-pins': the "On the page" card (comments,
               issues and tasks dropped on the page). The View drawer
               leaves it out: the Page comment tool's own menu holds
-              the same switches (PinControls.jsx). */}
+              the same switches (PinControls.jsx). A Viewer can't open
+              that tool, so the drawer keeps the card for them (Gemini
+              review of PR 1994). */}
           {pinsOn && !labelled && (
-            <PinFilterMenu renderButton={({ open, ref, onClick, on }) => (
-              <button
-                ref={ref}
-                type="button"
-                onClick={onClick}
-                aria-label="Comments, issues and tasks"
-                aria-haspopup="dialog"
-                aria-expanded={open}
-                data-pin-filter-toggle="true"
-                {...chromeTip(open ? undefined : 'Comments, issues and tasks', tipSide)}
-                {...viewLook(labelled, on || open)}
-              >
-                <Icon name="pagePin" size={RAIL_CONTROL_GLYPH} color="currentColor" />
-                {viewWord(labelled, 'On the page')}
-              </button>
-            )} />
+            <PinFilterMenu renderButton={pinFilterButton} />
+          )}
+          {pinsOn && labelled && textViewOnly && (
+            <PinFilterMenu renderButton={pinFilterButton} />
           )}
       </>
-    );
+      );
+    };
     // Nightly 'view-strip' (owner 2026-11-24, drawer 2026-11-25): the
     // View drawer the rail's Page fit button slides out
     // (ViewStripMenu.jsx): even rows of choices (Fit, Pages,
@@ -4027,6 +4098,9 @@ export default function App({ devPreviewReturnTab = null }) {
       const fitNow = fitOptions.find((o) => o.id === api.zoomMode);
       const spreadNow = PAGE_SPREAD_OPTIONS.find((o) => (o.id === 'grid' ? gridOn : o.id === pageSpread));
       const scrollNow = scrollChoices.find(([id]) => id === scroll);
+      // Across (KAL-716) stacks a Grid's pages in columns, so the number is
+      // pages down each column: the row says so (#2052).
+      const gridAcross = gridOn && scroll === 'across';
       const columnChoices = ['auto', ...GRID_COLUMN_CHOICES.map(String)];
       return (
         <>
@@ -4049,9 +4123,9 @@ export default function App({ devPreviewReturnTab = null }) {
                 on: o.id === 'grid' ? gridOn : o.id === pageSpread,
                 onPick: () => { setPageSpreadMode(o.id); refit(); },
               })))}
-              {row('view-card-columns', 'Columns', gridOn ? (columns === 'auto' ? 'Auto' : `${columns} across`) : 'Grid only', columnChoices.map((n) => cell({
+              {row('view-card-columns', gridAcross ? 'Rows' : 'Columns', gridOn ? (columns === 'auto' ? 'Auto' : `${columns} ${gridAcross ? 'down' : 'across'}`) : 'Grid only', columnChoices.map((n) => cell({
                 key: n,
-                label: n === 'auto' ? 'Columns from the page count' : `${n} columns`,
+                label: n === 'auto' ? `${gridAcross ? 'Rows' : 'Columns'} from the page count` : `${n} ${gridAcross ? 'rows' : 'columns'}`,
                 text: n === 'auto' ? 'Auto' : n,
                 'data-grid-columns': n,
                 on: gridOn && n === columns,
@@ -4079,7 +4153,7 @@ export default function App({ devPreviewReturnTab = null }) {
         </>
       );
     };
-    return { atFirstPage, atLastPage, fitMode, fitIconMode, footerBtn, footerFieldBoxStyle, pageSlotWidest, zoomValue, pageValue, fitMenu, viewLook, viewWord, viewButtons, viewCardBody };
+    return { atFirstPage, atLastPage, fitMode, fitIconMode, footerBtn, footerFieldBoxStyle, pageSlotWidest, zoomValue, pageValue, fitMenu, viewLook, viewButtons, viewCardBody };
   };
 
   return (
@@ -4158,6 +4232,7 @@ export default function App({ devPreviewReturnTab = null }) {
             // same View card as the desktop rail's Page fit.
             viewCard={viewStripEnabled && bottomToolbarApi ? () => buildRailFooterParts(bottomToolbarApi).viewCardBody({ withSnapping: true }) : null}
             viewCardCalm={viewCardCalm}
+            canShare={Boolean(activeShareDocId && user?.id && !user.is_anonymous)}
           />
         ) : (
         <div
@@ -4292,7 +4367,7 @@ export default function App({ devPreviewReturnTab = null }) {
                     activeShareDocId && user?.id && !user.is_anonymous
                       ? { label: 'Share…', icon: 'share', title: 'Invite people or copy a link to this document.', onSelect: openViewerShare }
                       : null,
-                    exportModesEnabled && typeof bottomToolbarApi.exportPdfWithOptions === 'function'
+                    typeof bottomToolbarApi.exportPdfWithOptions === 'function'
                       ? {
                         separatorBefore: true,
                         label: 'Export PDF…',
@@ -4343,7 +4418,7 @@ export default function App({ devPreviewReturnTab = null }) {
               <ExportMenu
                 tooltip={chromeTip('More export options', 'below')}
                 items={[
-                  exportModesEnabled && typeof bottomToolbarApi.exportPdfWithOptions === 'function'
+                  typeof bottomToolbarApi.exportPdfWithOptions === 'function'
                     ? {
                       label: 'Export PDF…',
                       icon: 'download',
@@ -4476,6 +4551,9 @@ export default function App({ devPreviewReturnTab = null }) {
           {bottomToolbarApi && (
             <div
               data-tool-toolbar="true"
+              // A Commenter's bar stays live for Page comment; each tool they
+              // can't use is aria-disabled and dims on its own (ReadOnlyGate.css).
+              data-can-comment={toolsViewOnly && !textViewOnly ? 'true' : undefined}
               style={{
                 position: 'relative',
                 // RULED 2026-09-26 owner: fixed centred groups + animated
@@ -4679,7 +4757,9 @@ export default function App({ devPreviewReturnTab = null }) {
                   leaveAreasMode();
                   if (bottomToolbarApi.activeCategoryDropdown === 'review') return;
                   bottomToolbarApi.setActiveCategoryDropdown('review');
-                  if (!REVIEW_TOOL_IDS.includes(bottomToolbarApi.activeTool)) {
+                  // A Commenter opens the row for Page comment; Text box and
+                  // Callout stay unarmed, since they can't draw.
+                  if (!toolsViewOnly && !REVIEW_TOOL_IDS.includes(bottomToolbarApi.activeTool)) {
                     bottomToolbarApi.setActiveTool(bottomToolbarApi.lastReviewTool, { source: 'category-tab' });
                   }
                 }}
@@ -4722,13 +4802,15 @@ export default function App({ devPreviewReturnTab = null }) {
                   <button
                     type="button"
                     onClick={() => {
-                      if (toolsViewOnly) return;
+                      // A Commenter opens Insert for Page comment (wave 1
+                      // recheck: it moved here from Text with five groups).
+                      if (textViewOnly) return;
                       leaveAreasMode();
                       if (toolBarGroup === 'insert' && bottomToolbarApi.activeCategoryDropdown === 'insert') return;
                       bottomToolbarApi.armToolGroup?.('insert');
                     }}
-                    {...chromeTip(toolsViewOnly ? 'View only' : 'Insert', 'below')}
-                    aria-disabled={toolsViewOnly || undefined}
+                    {...chromeTip(textViewOnly ? 'View only' : 'Insert', 'below')}
+                    aria-disabled={textViewOnly || undefined}
                     className={`btn chrome-control ${toolGroupPressed('insert') ? 'btn-active' : 'btn-default'}`}
                     aria-pressed={toolGroupPressed('insert')}
                     data-tool-group="true"
@@ -6518,7 +6600,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 dot between current page and total. */}
             {isViewerVisible && !isMobileViewer && bottomToolbarApi && (() => {
               const api = bottomToolbarApi;
-              const { atFirstPage, atLastPage, fitMode, fitIconMode, footerBtn, footerFieldBoxStyle, pageSlotWidest, zoomValue, pageValue, fitMenu, viewLook, viewWord, viewButtons, viewCardBody } = buildRailFooterParts(api);
+              const { atFirstPage, atLastPage, fitMode, fitIconMode, footerBtn, footerFieldBoxStyle, pageSlotWidest, zoomValue, pageValue, fitMenu, viewLook, viewButtons, viewCardBody } = buildRailFooterParts(api);
               // Owner 2026-10-07 (Drawboard rail): the Survey rail never
               // widens now - its open panel stands BESIDE it - so the footer
               // is always this vertical stack at the foot of the 48px rail
@@ -6609,11 +6691,10 @@ export default function App({ devPreviewReturnTab = null }) {
                           aria-haspopup="dialog"
                           aria-expanded={open}
                           data-view-strip-toggle="true"
-                          {...chromeTip(open ? undefined : `View: ${api.zoomDropdownLabel}`, 'left')}
+                          {...chromeTip(open ? undefined : 'View', 'left')}
                           style={{ ...footerBtn(), position: 'relative', width: `${RAIL_SPLIT_CONTROL_W}px`, color: open ? 'var(--text-1)' : (fitMode !== ZOOM_MODES.MANUAL ? 'var(--text-2)' : 'var(--text-3)') }}
                         >
-                          {/* The caret points left: the drawer slides out over
-                              the page. The glyph is the current fit's. */}
+                          {/* The caret points toward the card. The glyph shows the fit mode. */}
                           <Icon name="chevronLeft" size={RAIL_CARET} color="currentColor" style={{ position: 'absolute', left: '2px', top: 0, bottom: 0, margin: 'auto 0' }} />
                           <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             {renderFitIcon(fitIconMode, RAIL_CONTROL_GLYPH)}
@@ -6690,21 +6771,13 @@ export default function App({ devPreviewReturnTab = null }) {
                         <Icon name={isFullscreen ? 'focusModeExit' : 'focusMode'} size={RAIL_CONTROL_GLYPH} color="currentColor" />
                       </button>
                     )}
-                    {/* drawboardAudit C2: the Pencil-only switch sits where
-                        Drawboard keeps it - the utility end of the bar holding
-                        the page controls. Nothing renders (no rule either)
-                        until a pen has been used on this device. */}
-                    {pencilModeSeen && (
-                      <>
-                        <div style={{ width: '24px', height: '1px', background: 'var(--surface-3)', margin: '4px 0' }} />
-                        <PencilModeControl
-                          surface="desktop"
-                          glyph={RAIL_CONTROL_GLYPH}
-                          style={footerBtn()}
-                          buttonProps={chromeTip(pencilModeDrawMode === 'pen' ? 'Annotate with Pencil only' : 'Annotate with Pencil or Touch', 'left')}
-                        />
-                      </>
-                    )}
+                    <div style={{ width: '24px', height: '1px', background: 'var(--surface-3)', margin: '4px 0' }} />
+                    <PencilModeControl
+                      surface="desktop"
+                      glyph={RAIL_CONTROL_GLYPH}
+                      style={footerBtn()}
+                      buttonProps={chromeTip('Drawing preferences', 'left')}
+                    />
                   </div>
                 );
             })()}
@@ -6825,30 +6898,35 @@ export default function App({ devPreviewReturnTab = null }) {
       {hideMarksEnabled && allMarksHidden && Boolean(isViewerVisible) && (
         <MarksHiddenChip />
       )}
-      {exportModesEnabled && (
+      {exportPdfDialogOpen && (
         <ExportPdfDialog
           open={exportPdfDialogOpen && Boolean(bottomToolbarApi?.exportPdfWithOptions)}
           api={bottomToolbarApi}
+          graphClient={graphClient}
+          ensureFreshToken={ensureFreshToken}
+          connectMicrosoft={msLogin}
           fileName={activeTab?.name || activeTab?.file?.name || ''}
           onClose={() => setExportPdfDialogOpen(false)}
         />
       )}
-      {viewerShareEnabled && viewerShare && (
+      {viewerShareEnabled && (
         // Over the open document, whose viewer sits at z-index 5000 (the
         // Home dialogs' own 1300 only ever covers Home).
         <div data-viewer-share-dialogs="" style={{ position: 'absolute', top: 0, left: 0, width: 0, zIndex: 6500 }}>
         <Suspense fallback={null}>
-          <ShareModal
-            open={!viewerShare.manage}
-            kind="document"
-            name={viewerShare.name}
-            item={viewerShare.item}
-            onClose={() => setViewerShare(null)}
-          />
+          {viewerShare && !viewerShare.manage && (
+            <ShareModal
+              open
+              kind="document"
+              name={viewerShare.name}
+              item={viewerShare.item}
+              onClose={() => setViewerShare(null)}
+            />
+          )}
           <AccessManagementModal
-            open={viewerShare.manage}
+            open={!!viewerShare?.manage}
             kind="document"
-            item={viewerShare.item}
+            item={viewerShare?.item}
             user={user}
             onClose={() => setViewerShare(null)}
           />

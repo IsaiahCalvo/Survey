@@ -288,7 +288,7 @@ export function adaptLink(fabricObj, { pdfDoc, page, pageHeight }) {
   return registerAnnotationDict(pdfDoc, dict);
 }
 
-export function adaptRedact(fabricObj, { pdfDoc, page, pageHeight }) {
+export function adaptRedact(fabricObj, { pdfDoc, page, pageHeight, actionType }) {
   const dict = buildTextMarkupDict({
     subtype: 'Redact',
     fabricObj,
@@ -300,7 +300,7 @@ export function adaptRedact(fabricObj, { pdfDoc, page, pageHeight }) {
     includeContents: false,
   });
   if (!dict) return null;
-  dict.IC = [0, 0, 0];
+  if (actionType === 'pdf-apply-redactions-source') dict.IC = [0, 0, 0];
   dict.C = [0, 0, 0];
   dict.CA = 1;
   attachMarkedForRedactionAppearance(pdfDoc, dict);

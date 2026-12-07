@@ -21,6 +21,8 @@
  * every failure degrades to "not available offline", never to a broken open.
  */
 
+import { readAuthStorageItem } from '../utils/kalvoeSharedAuthStorage.js';
+
 const DB_NAME = 'survey-offline-docs-v1';
 const DB_VERSION = 1;
 const DOC_STORE = 'docs';
@@ -442,6 +444,80 @@ export function unverifiedCopySha(documentId) {
 export function forgetUnverifiedCopy(documentId) {
   unverifiedCopies.delete(documentId);
 }
+
+// #1997, close and reopen (Codex, PR 2004): once the server showed another
+// file than the kept copy the offline marks were drawn on, the copy is held.
+// The hold outlives the tab, so a reopen keeps opening that same kept copy
+// and its device marks (nothing is sent) instead of laying the marks on the
+// new file's sheets. It is released only when the server shows the held
+// file again (the reconnect verdict is 'ok').
+const HELD_COPIES_KEY = 'survey.offlineHeldCopies.v1';
+const heldCopiesMemory = new Map();
+function readHeldCopies() {
+  try {
+    const raw = globalThis.localStorage?.getItem(HELD_COPIES_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return new Map([...heldCopiesMemory, ...Object.entries(parsed)]);
+    }
+  } catch { /* blocked storage: memory only */ }
+  return new Map(heldCopiesMemory);
+}
+function writeHeldCopies(map) {
+  heldCopiesMemory.clear();
+  for (const [k, v] of map) heldCopiesMemory.set(k, v);
+  try { globalThis.localStorage?.setItem(HELD_COPIES_KEY, JSON.stringify(Object.fromEntries(map))); } catch { /* memory only */ }
+}
+// A hold is { sha, path }: the kept file's own SHA-256 and its storage path,
+// so the PDF open (which knows only the path) keeps to the held copy too.
+// Older holds were the bare SHA string.
+function heldEntry(value) {
+  if (value && typeof value === 'object') return { sha: value.sha ? String(value.sha).toLowerCase() : '', path: value.path || '' };
+  return { sha: value ? String(value).toLowerCase() : '', path: '' };
+}
+export function holdOfflineCopy(documentId, sha, path = '') {
+  if (!documentId) return;
+  const map = readHeldCopies();
+  const before = heldEntry(map.get(documentId));
+  map.set(documentId, { sha: sha ? String(sha).toLowerCase() : before.sha, path: path || before.path });
+  writeHeldCopies(map);
+}
+export function heldOfflineCopy(documentId) {
+  return Boolean(documentId) && readHeldCopies().has(documentId);
+}
+// The SHA-256 of the file the held offline marks were drawn on ('' if unknown).
+export function heldOfflineCopySha(documentId) {
+  if (!documentId) return '';
+  const map = readHeldCopies();
+  return map.has(documentId) ? heldEntry(map.get(documentId)).sha : '';
+}
+export function heldOfflineCopyPath(path) {
+  if (!path) return false;
+  for (const value of readHeldCopies().values()) {
+    if (heldEntry(value).path === path) return true;
+  }
+  return false;
+}
+// True when the PDF at `path` must open from its kept copy because a hold is
+// on its document (#1997, Codex recheck3): a hold made by the reconnect check
+// knows only the document, so the kept copy's own entry names the path too.
+export async function isHeldOfflinePath(actorId, path, store = offlineDocuments()) {
+  if (!path) return false;
+  if (heldOfflineCopyPath(path)) return true;
+  if (!actorId || !store) return false;
+  try {
+    await store.load(actorId);
+    const kept = store.pinnedPathEntry(actorId, path);
+    return Boolean(kept && heldOfflineCopy(kept.documentId));
+  } catch {
+    return false;
+  }
+}
+export function releaseOfflineCopy(documentId) {
+  const map = readHeldCopies();
+  if (!map.delete(documentId)) return;
+  writeHeldCopies(map);
+}
 async function bytesSha256(bytes) {
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) return null;
@@ -458,32 +534,38 @@ export async function readPdfWithOfflineCopy({
   await store.load(actorId);
   const kept = store.pinnedPathEntry(actorId, path);
   if (!kept) return read();
-  const openCopy = async (fallbackError, { checkCurrent = false } = {}) => {
+  const openCopy = async (fallbackError, { checkCurrent = false, unverifiedOpen = false } = {}) => {
     const copy = await store.readByPath(actorId, path);
     if (!copy) throw fallbackError;
-    let unverified = false;
-    if (checkCurrent && typeof currentSha === 'function') {
-      // No answer in time: the copy opens (a server out of reach often hangs
-      // rather than fails), but it is marked unverified so the marks open
-      // from the device copy too and never load from the database onto what
-      // may be an old PDF (useAnnotationDoc reads openedFromUnverifiedCopy).
-      const now = await Promise.resolve().then(() => currentSha(copy.documentId ?? kept.documentId)).catch((err) => {
-        if (err?.code === CURRENT_SHA_TIMEOUT) unverified = true;
-        return null;
-      });
-      if (now) {
-        const mine = await bytesSha256(copy.bytes).catch(() => null);
-        if (mine && mine !== String(now).toLowerCase()) throw fallbackError;
-      }
-    }
     const docId = copy.documentId ?? kept.documentId;
-    if (unverified) unverifiedCopies.set(docId, await bytesSha256(copy.bytes).catch(() => null));
+    const verify = checkCurrent && typeof currentSha === 'function';
+    const [mine, now] = await Promise.all([
+      unverifiedOpen || verify ? bytesSha256(copy.bytes).catch(() => null) : null,
+      verify ? Promise.resolve().then(() => currentSha(docId)).catch(() => null) : null,
+    ]);
+    // A failed lookup, a malformed hash, or an unreadable local hash leaves
+    // the copy unverified. Hold its marks until the server confirms the PDF.
+    const usable = typeof now === 'string' && /^[0-9a-f]{64}$/i.test(now);
+    if (usable && mine && mine !== now.toLowerCase()) throw fallbackError;
+    const unverified = unverifiedOpen || (verify && (!usable || !mine));
+    if (unverified) unverifiedCopies.set(docId, mine);
     else unverifiedCopies.delete(docId);
     try { onOfflineCopy?.({ path, documentId: copy.documentId, ...(unverified ? { unverified: true } : {}) }); } catch { /* listener */ }
     return new Blob([copy.bytes], { type: 'application/pdf' });
   };
   // The device says it has no network: don't wait out request timeouts.
-  if (navigatorRef?.onLine === false) return openCopy(new TypeError('Failed to fetch'));
+  // #1997: nobody can vouch for the copy, so it opens unverified with its
+  // own SHA-256. On reconnect the marks join the server only once it shows
+  // that very file; a newer file elsewhere (sheets swapped, a new version)
+  // keeps them on the device instead of landing on the wrong sheet.
+  if (navigatorRef?.onLine === false) return openCopy(new TypeError('Failed to fetch'), { unverifiedOpen: true });
+  // Held (the server has another file than the one these offline marks were
+  // drawn on): keep opening the kept copy, unverified, so the reconnect check
+  // runs again and the marks never land on the new file's sheets.
+  if (heldOfflineCopy(kept.documentId)) {
+    holdOfflineCopy(kept.documentId, null, path);
+    return openCopy(new TypeError('Failed to fetch'), { unverifiedOpen: true });
+  }
   let blob;
   try {
     blob = await read();
@@ -523,7 +605,7 @@ export function bindOfflineDocumentsToAuth(client, store, { storage = globalThis
   const sessionStored = () => {
     try {
       const own = client.auth.storageKey;
-      if (own) return Boolean(storage?.getItem(own));
+      if (own) return Boolean(readAuthStorageItem(own, storage));
       for (let i = 0; i < (storage?.length || 0); i += 1) {
         const key = storage.key(i);
         if (key && /^sb-.*-auth-token$/.test(key) && storage.getItem(key)) return true;

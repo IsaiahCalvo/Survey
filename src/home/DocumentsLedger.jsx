@@ -255,6 +255,7 @@ export default function DocumentsLedger({
   onUpload,
   // drive-sync-back (Nightly): opens the OneDrive picker; null hides it.
   onOpenFromDrive = null,
+  onImportOffice = null,
   // drive-sync-back (Nightly): opens Google's Drive picker; null hides it.
   onOpenFromGoogleDrive = null,
   onDropFiles,
@@ -1013,7 +1014,7 @@ export default function DocumentsLedger({
       <div className="documents-mobile-search-actions hub-mobile-search-actions">
         <Search placeholder={tagsReady ? 'Search documents and labels...' : 'Search documents...'} value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" width="100%" />
         {mobileSortControl}
-        {canCreate || onOpenFromDrive || onOpenFromGoogleDrive ? (
+        {canCreate || onOpenFromDrive || onImportOffice || onOpenFromGoogleDrive ? (
           <button className="btn primary hub-mobile-primary-action" data-home-new="phone" disabled={uploadBusy} aria-haspopup="dialog" onClick={() => setNewSheetOpen(true)}>
             {uploadBusy ? uploadButtonBody : (<><Icon name="plus" size={12} />New</>)}
           </button>
@@ -1051,8 +1052,13 @@ export default function DocumentsLedger({
         />
       )}
       {onOpenFromDrive && (
-        <button className="btn documents-desktop-new" data-home-onedrive="desktop" aria-label="Open from OneDrive" {...tip('Open a PDF from OneDrive', 'below')} onClick={() => onOpenFromDrive()}>
-          <Icon name="oneDrive" size={12} /><span className="documents-desktop-label">OneDrive</span>
+        <button className="btn documents-desktop-new" data-home-onedrive="desktop" aria-label="Open from OneDrive" {...tip('Open a linked PDF from OneDrive', 'below')} onClick={() => onOpenFromDrive()}>
+          <Icon name="oneDrive" size={12} /><span className="documents-desktop-label">Link PDF</span>
+        </button>
+      )}
+      {onImportOffice && (
+        <button className="btn documents-desktop-new" aria-label="Import from OneDrive / SharePoint" {...tip('Import from OneDrive / SharePoint', 'below')} onClick={() => onImportOffice()}>
+          <Icon name="oneDrive" size={12} /><span className="documents-desktop-label">OneDrive / SharePoint</span>
         </button>
       )}
       {onOpenFromGoogleDrive && (
@@ -1073,7 +1079,8 @@ export default function DocumentsLedger({
           <div role="menu" aria-label="New" style={{ display: 'grid', gap: 4 }}>
             {[
               ...(onUpload ? [{ key: 'upload', icon: 'upload', label: 'Upload PDF', run: () => onUpload() }] : []),
-              ...(onOpenFromDrive ? [{ key: 'onedrive', icon: 'oneDrive', label: 'Open from OneDrive', run: () => onOpenFromDrive() }] : []),
+              ...(onOpenFromDrive ? [{ key: 'onedrive', icon: 'oneDrive', label: 'Link PDF', run: () => onOpenFromDrive() }] : []),
+              ...(onImportOffice ? [{ key: 'office', icon: 'oneDrive', label: 'OneDrive / SharePoint', run: () => onImportOffice() }] : []),
               ...(onOpenFromGoogleDrive ? [{ key: 'googledrive', icon: 'googleDrive', label: 'Open from Google Drive', run: () => onOpenFromGoogleDrive() }] : []),
               ...createItems,
             ].map((row) => (

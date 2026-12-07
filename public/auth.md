@@ -1,16 +1,20 @@
 # Survey: sign-in for AI agents
 
-Survey (https://surveytool.app) lets AI agents act for a signed-in user.
+Survey (https://survey.kalvoe.com) lets AI agents act for a signed-in user.
 
 ## In the browser (WebMCP)
 
-If your agent runs inside the user's browser and the browser supports WebMCP,
-Survey offers tools through `document.modelContext` while the user is signed in.
-No extra sign-in is needed: tools act as that user, with that user's plan and
-that user's role on each document. Every write goes through the same path as a
-human tap (so sync, Excel rows, auto-entity and role checks all apply), and a
-viewer's agent can read but not write. (The user can turn WebMCP off with
-`localStorage['survey.webmcp'] = 'off'`.)
+Open Survey in a WebMCP-capable browser and sign in. If your build requires
+it, enable `#enable-webmcp-testing` and reload Survey. Give the agent's
+browser integration access to the Survey tab, then ask it to list the
+tools on that tab. Use the remote connector below if your client supports
+HTTP MCP only. [Browser setup](https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/webmcp)
+
+Survey supports `document.modelContext` and the earlier
+`navigator.modelContext` API. The open tab supplies the user's sign-in,
+plan and roles. To turn WebMCP off, set `localStorage['survey.webmcp'] = 'off'`
+on that Survey origin and reload. For templates, Projects and imports, see
+[Workspace tools](#workspace-tools-and-example-prompts).
 
 Always there:
 
@@ -91,7 +95,9 @@ back:
 Supported flows: `user_claimed` (the user confirms a code). Agent-verified
 flows are not supported yet.
 
-Scopes: `read` (read-only; the user can remove the agent at any time).
+Scope `read` grants the remote MCP read tools. The user can revoke the
+grant at any time. Send the access token to either MCP URL as
+`Authorization: Bearer <sat_…>`. Request `scope: "read write"` at device start to ask for workspace changes. The person must approve write access on the link screen.
 
 Endpoint: `POST https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/agent-auth`
 with a JSON body.
@@ -114,7 +120,7 @@ with a JSON body.
 4. Check the token: `{"action": "whoami"}` with header
    `Authorization: Bearer <access_token>`.
 
-Users see and remove agents at https://surveytool.app/agent-link.
+Users see and remove agents at https://survey.kalvoe.com/agent-link.
 
 ## Outside the browser: act as the person (OAuth 2.1)
 
@@ -125,7 +131,7 @@ the database itself.
 
 - Discovery: `https://cvamwtpsuvxvjdnotbeg.supabase.co/.well-known/oauth-authorization-server/auth/v1`
 - Authorize: `https://cvamwtpsuvxvjdnotbeg.supabase.co/auth/v1/oauth/authorize`
-  (the person lands on `https://surveytool.app/oauth/consent`; they can create
+  (the person lands on `https://survey.kalvoe.com/oauth/consent`; they can create
   a free account there first)
 - Token: `https://cvamwtpsuvxvjdnotbeg.supabase.co/auth/v1/oauth/token`
 - Scope: leave it out or ask for `email`. Don't ask for `openid`.
@@ -133,7 +139,7 @@ the database itself.
   `Authorization: Bearer <access_token>` and
   `apikey: sb_publishable_TbwXDm3ybv24oQMBMxlUfQ_kcJ_Byrx` (Survey's public key).
 
-The person sees and removes agents at https://surveytool.app/agent-link.
+The person sees and removes agents at https://survey.kalvoe.com/agent-link.
 Removing one takes effect at once: its next request gets HTTP 403 and its
 refresh token stops working. Start over to be let in again.
 
@@ -156,21 +162,22 @@ your AgentID and your owner next to your name on /agent-link.
 
 ## Outside the browser: remote MCP server
 
-For agents that speak MCP (Claude and ChatGPT connectors, scripts):
+Use `https://survey.kalvoe.com/mcp` or `https://surveytool.app/mcp` with
+Streamable HTTP (JSON-RPC over POST, stateless). Keep the same URL through
+sign-in and subsequent calls. The older address
+`https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/survey-mcp` still
+works. Each endpoint reports its own address in the sign-in metadata.
 
-- Server URL: `https://surveytool.app/mcp`
-  (MCP over HTTP POST, JSON-RPC, no session). The older address
-  `https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/survey-mcp` still works; each answers with its own address in the
-  sign-in metadata.
-- Sign-in: the OAuth 2.1 flow above. Without a token the server answers 401
+- Sign in with the OAuth 2.1 flow above or pass an approved read-only
+  `sat_` token in the Authorization header. Without a token the server answers 401
   with `WWW-Authenticate: Bearer resource_metadata="<server URL>/.well-known/oauth-protected-resource"`,
   which points to Survey's authorization server, so MCP clients find the sign-in
   on their own. Dynamic client registration is on.
 - Read tools (always): `list_projects`, `list_documents`,
   `list_survey_items`, `find_survey_items`, `get_survey_item`,
-  `get_document_role` (this person's role on a document) and
-  `get_survey_context` (a document's survey template: categories, checklist
-  items and entities). The list tools are paged: pass `limit` and `offset`,
+  `list_templates`, `get_template`, `get_document_role`, `export_survey`
+  and `get_survey_context` (a document's categories, checklist items and
+  entities). The list tools are paged: pass `limit` and `offset`,
   and the reply's `next_offset` (when not null) is the `offset` for the next
   page — so a big survey never fills your context at once.
 - Write tools (`set_answers`, `add_note`, `set_entity`, `create_item`) appear
@@ -192,12 +199,78 @@ For agents that speak MCP (Claude and ChatGPT connectors, scripts):
     It restores the item to what it was before that change; if the change
     created the item, the item is removed. So act first and undo if it was
     wrong — you need not ask the person before each change.
-  Every write returns a `change_id`; keep it if you may want to undo. They all
+  These survey item writes return a `change_id` you can use to undo them. They
   write through the document's live collaboration state, so an open app
   converges to the change. A viewer's agent, or a read-only agent, cannot write.
 - Every call runs as the person, so the agent sees exactly their documents.
 
-In Claude: Settings > Connectors > Add custom connector, paste the server URL.
+### Connect your client
+
+- **Antigravity** — add a Survey entry under `mcpServers` in
+  `mcp_config.json` with `serverUrl` set to either Survey MCP URL. Complete
+  the client's OAuth flow when offered, or configure the entry's
+  `headers.Authorization` with an approved device bearer token.
+  [Antigravity MCP setup](https://antigravity.google/docs/mcp/)
+- **Claude** — in Settings → Connectors → Add custom connector, paste
+  either URL and sign in. In Claude Code, run
+  `claude mcp add --transport http survey https://survey.kalvoe.com/mcp`,
+  then use `/mcp` to connect.
+  [Claude Code MCP setup](https://code.claude.com/docs/en/mcp)
+- **Codex** — run `codex mcp add survey --url https://survey.kalvoe.com/mcp`
+  and `codex mcp login survey`. For read-only device credentials, use
+  `bearer_token_env_var` in the Survey entry of your Codex MCP configuration.
+  [Codex MCP setup](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+- **Grok** — in Grok Build, add a remote HTTP server named `survey` with
+  either URL in your MCP settings. In the Grok API, add a tool with
+  `type: "mcp"`, `server_label: "survey"`, the Survey `server_url`, and
+  `headers.Authorization` containing your Survey bearer credential.
+  [Grok remote MCP API](https://docs.grok.com/developers/tools/remote-mcp)
+- **Cursor** — add
+  `{"mcpServers":{"survey":{"url":"https://survey.kalvoe.com/mcp"}}}`
+  to your MCP settings, then use the connector's sign-in action.
+  [Cursor MCP setup](https://cursor.com/docs/context/mcp)
+
+### Workspace tools and example prompts
+
+HTTP names are shown below. In a Survey tab, WebMCP names have a `survey_`
+prefix. Workspace changes require an approved write grant for remote agents.
+WebMCP uses the person's browser session. Survey checks Project roles and
+plan limits. Upload and import require Project editor access. Return export
+requires viewer access and is available to read-only agents.
+
+In WebMCP, `survey_open_document` opens a drawing and accepts an optional
+`template_id` to enter Survey mode. Use `survey_read_scanned_pages` for OCR,
+`survey_find_described` to locate plan tags, and `survey_add_all_from_plan`
+to place matching items. `survey_add_marker` accepts a category and a name
+and returns the created marker id.
+
+| Task | Tools | Try asking |
+| --- | --- | --- |
+| Build a template | `list_templates`, `get_template`, `create_template`, `update_template`, `delete_template` | “Create a Security Walk template with a Ground Floor module, Door and Camera categories, three checks each, and Open and Verified entities.” |
+| Attach a floor plan | `create_project`, `upload_pdf` | “Create North Lobby in Survey and attach the bytes from lobby.pdf to it.” |
+| Turn a workbook into a template | `import_excel` | “Create a template called Door Audit from audit.xlsx. The headers are on row 2.” |
+| Bring in a Walkthru or Plot job | `import_kvjob` | “Preview this job in North Lobby using the Security Walk template. Show me the exact-name category matches before importing.” |
+| Return field changes | `export_kvjob_return` | “Use the original Plot job to export a return from North Lobby. Save the returned bytes as the supplied .kvjob filename.” |
+
+Fetch a template before updating it. Send its `updated_at` value as
+`expected_updated_at` and keep ids for existing modules, categories, checklist
+items and entities. Modules and entities supplied in an update replace those
+collections. `delete_template` moves the owned template to Archive after
+confirmation. Creating a template or importing Excel requires Pro.
+
+Encode file bytes mechanically as standard base64 in `file_base64`. Agent
+file calls accept up to 3 MiB. The PDF must open without a password. A retry
+with the same PDF in the same Project reuses its document. Pass `template_id`
+to link an owned template on upload. The response includes per-page dimensions. Excel import
+reads .xlsx worksheet headers to create checklists and uses Survey's
+embedded sheet and column maps when present. Use the app to attach a
+larger PDF or move a larger job.
+
+For a job import, pass the Project, template and module ids. Preview is the
+default. After reviewing the preview, pass `preview: false` and confirm any
+exact-name matches. The result reports items outside the chosen module and
+assets left out. For a return, pass the same original file and Project id,
+then decode the returned `file_base64` to the supplied filename.
 
 ## Rules for agents
 

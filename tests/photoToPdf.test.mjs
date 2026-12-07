@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PDFDocument } from 'pdf-lib';
 import { fitPhotoSize, isPhotoFile, photoDpi, photoPdfName, photoToPdfFile, photosAsPdfs } from '../src/home/photoToPdf.js';
+import { OFFICE_IMPORT_ACCEPT } from '../src/services/officeDriveImport.js';
 
 // Smallest JPEG pdf-lib will embed: start, a size header, end.
 function tinyJpeg(width, height) {
@@ -62,6 +63,9 @@ test('a mixed drop swaps photos for PDFs and reports the unreadable ones', async
 
 test('the Upload picker takes photos only with the flag on', () => {
   const src = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
-  assert.match(src, /accept=\{photoUploadOn \? PHOTO_ACCEPT : 'application\/pdf'\}/);
+  assert.match(src, /accept=\{photoUploadOn \? `\$\{PHOTO_ACCEPT\},\$\{OFFICE_IMPORT_ACCEPT\}` : OFFICE_IMPORT_ACCEPT\}/);
   assert.match(src, /isFeatureOn\('photo-upload'\)/);
+  const officeTypes = OFFICE_IMPORT_ACCEPT.split(',');
+  assert.ok(officeTypes.includes('application/pdf'));
+  assert.ok(officeTypes.includes('.vsdx'));
 });

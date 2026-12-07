@@ -4,7 +4,7 @@
 // status page and What's new. Our own words. Pure.
 
 // The marketing site (scripts/build-marketing.mjs ORIGIN and its pages).
-export const SITE_ORIGIN = 'https://surveytool.app';
+export const SITE_ORIGIN = 'https://survey.kalvoe.com';
 
 export const HELP_LINKS = Object.freeze([
   Object.freeze({ id: 'faq', label: 'Questions and answers', note: 'Answers, and how to email us', path: '/faq' }),

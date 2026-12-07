@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { deepLinkRoute } from '../src/mobile/nativeDeepLinks.js';
 
 import {
   buildAppDestination,
@@ -118,12 +119,14 @@ test('Microsoft callback routing preserves mobile/native flags and strips only O
   );
   assert.throws(() => cleanMicrosoftReturnUrl('https://evil.example/', location.origin), /cross-origin/);
 
-  assert.equal(microsoftRedirectUriFor({ origin: 'null', protocol: 'file:', pathname: '/index.html' }), 'https://surveytool.app/');
-  assert.equal(microsoftRedirectUriFor({ origin: 'capacitor://localhost', protocol: 'capacitor:', pathname: '/mobile' }), 'https://surveytool.app/mobile');
-  assert.equal(microsoftRedirectUriFor({ origin: 'http://localhost:5174', protocol: 'http:', pathname: '/' }), 'https://surveytool.app/');
-  assert.equal(microsoftRedirectUriFor({ origin: 'http://127.0.0.1:5173', protocol: 'http:', pathname: '/' }), 'https://surveytool.app/');
+  assert.equal(microsoftRedirectUriFor({ origin: 'null', protocol: 'file:', pathname: '/index.html' }), 'https://survey.kalvoe.com/');
+  assert.equal(microsoftRedirectUriFor({ origin: 'capacitor://localhost', protocol: 'capacitor:', pathname: '/mobile' }), 'https://survey.kalvoe.com/mobile');
+  assert.equal(microsoftRedirectUriFor({ origin: 'http://localhost:5174', protocol: 'http:', pathname: '/' }), 'https://survey.kalvoe.com/');
+  assert.equal(microsoftRedirectUriFor({ origin: 'http://127.0.0.1:5173', protocol: 'http:', pathname: '/' }), 'https://survey.kalvoe.com/');
   assert.equal(microsoftRedirectUriFor({ origin: 'https://www.surveytool.app', protocol: 'https:', pathname: '/' }), 'https://surveytool.app/');
   assert.equal(microsoftRedirectUriFor({ origin: 'http://localhost:5173', protocol: 'http:', pathname: '/' }), 'http://localhost:5173/');
+  assert.equal(microsoftRedirectUriFor({ origin: 'https://survey.kalvoe.com', protocol: 'https:', pathname: '/projects' }), 'https://survey.kalvoe.com/');
+  assert.equal(microsoftRedirectUriFor({ origin: 'https://survey.kalvoe.com', protocol: 'https:', pathname: '/mobile' }), 'https://survey.kalvoe.com/mobile');
 });
 
 test('account deletion safely resumes after every completed stage', async () => {
@@ -245,15 +248,14 @@ test('subscription timeout settles and a deterministic retry can recover', async
 });
 
 test('Stripe success/cancel returns preserve the Expo route and reject open redirects', () => {
-  const requested = 'https://surveytool.app/mobile?mobileNav=tabs&nativeShell=expo';
-  const resolved = resolveBillingReturnUrl(requested, 'https://surveytool.app');
-  assert.equal(resolved, requested);
-  assert.equal(withBillingResult(resolved, 'success'), `${requested}&billing=success`);
-  assert.equal(withBillingResult(resolved, 'cancelled'), `${requested}&billing=cancelled`);
-  assert.equal(
-    resolveBillingReturnUrl('https://evil.example/steal', 'https://surveytool.app'),
-    'https://surveytool.app/',
-  );
+  for (const origin of ['https://survey.kalvoe.com', 'https://surveytool.app']) {
+    const requested = `${origin}/mobile?mobileNav=tabs&nativeShell=expo`;
+    const resolved = resolveBillingReturnUrl(requested, 'null');
+    assert.equal(resolved, requested);
+    assert.equal(withBillingResult(resolved, 'success'), `${requested}&billing=success`);
+    assert.equal(withBillingResult(resolved, 'cancelled'), `${requested}&billing=cancelled`);
+    assert.equal(resolveBillingReturnUrl('https://evil.example/steal', origin), 'https://survey.kalvoe.com/');
+  }
   assert.equal(
     resolveBillingReturnUrl('http://localhost:5173/mobile?nativeShell=expo', 'http://localhost:5173'),
     'http://localhost:5173/mobile?nativeShell=expo',
@@ -267,13 +269,18 @@ test('native shell deep links and Android bridge messages are strict and platfor
   assert.equal(expoConfig.expo.ios.bundleIdentifier, 'com.kalvoe.survey.expo');
   assert.ok(!expoConfig.expo.scheme.includes('com.kalvoe.survey'));
 
-  assert.equal(
-    resolveSurveyDeepLink('https://surveytool.app/mobile?docId=abc'),
-    'https://surveytool.app/mobile?docId=abc&mobileNav=tabs&nativeShell=expo',
-  );
+  for (const origin of ['https://survey.kalvoe.com', 'https://surveytool.app']) {
+    assert.equal(
+      resolveSurveyDeepLink(`${origin}/mobile?docId=abc`),
+      `${origin}/mobile?docId=abc&mobileNav=tabs&nativeShell=expo`,
+    );
+    assert.equal(deepLinkRoute(`${origin}/invite/abc?source=email`), '/invite/abc?source=email');
+    assert.ok(read('android/app/src/main/AndroidManifest.xml').includes(`android:host="${new URL(origin).hostname}" android:pathPrefix="/invite/"`));
+    assert.ok(read('ios/App/App/App.entitlements').includes(`<string>applinks:${new URL(origin).hostname}</string>`));
+  }
   assert.equal(
     resolveSurveyDeepLink('com.kalvoe.survey.expo:?path=%2Fmobile%3FdocId%3Dabc'),
-    'https://surveytool.app/mobile?docId=abc&mobileNav=tabs&nativeShell=expo',
+    'https://survey.kalvoe.com/mobile?docId=abc&mobileNav=tabs&nativeShell=expo',
   );
   assert.equal(resolveSurveyDeepLink('https://evil.example/mobile'), null);
   assert.equal(resolveSurveyDeepLink('com.kalvoe.survey.expo:?path=//evil.example'), null);

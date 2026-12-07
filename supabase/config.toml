@@ -140,7 +140,7 @@ enable_signup = true
 # Allow/disallow anonymous sign-ins to your project.
 enable_anonymous_sign_ins = false
 # Allow/disallow testing manual linking of accounts
-enable_manual_linking = false
+enable_manual_linking = true
 # Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
 minimum_password_length = 6
 # Passwords that do not meet the following requirements will be rejected as weak. Supported values
@@ -449,6 +449,7 @@ verify_jwt = false
 # itself.
 [functions.survey-mcp]
 verify_jwt = false
+import_map = "./functions/deno.json"
 
 # The person's "Undo" on /agent-link, reversing one recorded connector write on
 # their own token. Answers a CORS preflight without a token and checks the
@@ -461,8 +462,22 @@ verify_jwt = false
 [functions.pdf-file-url]
 verify_jwt = false
 
+# KAL-581 Plot job files. Browser-invoked from Plot (desktop localhost and the web):
+# the gateway JWT check would refuse the CORS preflight, so the function checks the
+# caller's token itself (every role read goes through PostgREST with it).
+[functions.plot-job-file]
+verify_jwt = false
+
 # Comment @mention email (Nightly). Browser-invoked: answers the CORS
 # preflight, then does its own auth (auth.getUser on the Bearer JWT) and only
 # emails for the caller's own fresh comment.
 [functions.notify-comment-mentions]
+verify_jwt = false
+
+# Verify the caller in the function so both legacy and asymmetric user JWTs work.
+[functions.suite-transfer]
+verify_jwt = false
+
+# QA callers authenticate with the function's dedicated bearer secret.
+[functions.qa-session-link]
 verify_jwt = false

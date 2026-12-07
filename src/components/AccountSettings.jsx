@@ -27,6 +27,7 @@ import {
   deleteAccountButtonState,
   isAccountDeletionConfirmed,
 } from './accountDeletionConfirm';
+import ConnectedAgentsPanel from './ConnectedAgentsPanel.jsx';
 import CrashReportsPanel from './CrashReportsPanel';
 import CompanyPanel from './company/CompanyPanel.jsx';
 import { isFeatureOn } from '../featureFlags.js';
@@ -50,7 +51,6 @@ import {
 } from '../utils/annotationPreferences';
 import {
   buildBillingReturnUrl,
-  canUnlinkProvider,
   isGoogleSignInHidden,
   isPurchaseUiHidden,
   openDeferredExternalDestination,
@@ -75,8 +75,10 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
     updatePassword,
     signIn,
     signOut,
-    signInWithGoogle,
-    unlinkProvider,
+    getLinkedIdentities,
+    linkGoogleAccount,
+    linkMicrosoftAccount,
+    unlinkIdentityAccount,
     deleteAccount,
     resetPassword,
     refreshSubscriptionTier,
@@ -93,6 +95,25 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
   if (message) lastNoteRef.current.message = message;
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState('general');
+  const [identities, setIdentities] = useState([]);
+  const [identitiesLoaded, setIdentitiesLoaded] = useState(false);
+  const [identityBusy, setIdentityBusy] = useState(false);
+  const [identityError, setIdentityError] = useState('');
+  useEffect(() => {
+    if (activeTab !== 'connected-services' || !user?.id) return undefined;
+    let current = true;
+    setIdentityError('');
+    setIdentitiesLoaded(false);
+    getLinkedIdentities().then((rows) => {
+      if (current) {
+        setIdentities(rows);
+        setIdentitiesLoaded(true);
+      }
+    }).catch((error) => {
+      if (current) setIdentityError(error.message || 'Could not load sign-in methods.');
+    });
+    return () => { current = false; };
+  }, [activeTab, user?.id, getLinkedIdentities]);
   // Read once per open, like every flag: a /flags change shows on reload.
   const [companyOn] = useState(() => isFeatureOn(COMPANY_FLAG));
   const [subscriptionViewTab, setSubscriptionViewTab] = useState('manage'); // 'manage' or 'usage'
@@ -859,6 +880,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
 
                 {!isEditing && (
                   <>
+                <ConnectedAgentsPanel key={user.id} />
                 {/* Account actions: one row each, words on the left and the
                     button on the right, as the Annotations tab lays out its
                     settings. Delete sits last, away from the everyday ones. */}
@@ -1481,55 +1503,47 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                   </div>
                 </div>
 
-                {/* Google Drive — hidden in the store apps unless already
-                    linked elsewhere (see isGoogleSignInHidden; the row stays
-                    so it can be disconnected). */}
-                {(!isGoogleSignInHidden() || user?.app_metadata?.provider === 'google' || user?.identities?.some(id => id.provider === 'google')) && (
-                <div className="account-connected-account" style={{ marginTop: '16px' }}>
-                  <div className="account-connected-account-info">
-                    <div className="account-connected-account-icon">
-                      <Icon name="google" size={24} />
-                    </div>
-                    <div className="account-connected-account-details">
-                      <div className="account-connected-account-name">Google</div>
-                      {user?.app_metadata?.provider === 'google' || user?.identities?.some(id => id.provider === 'google') ? (
-                        <div className="account-connected-account-status account-connected-account-status-connected">
-                          Connected as {user.email}
+                <h3 style={{ marginTop: '24px' }}>Connected Sign-In Methods</h3>
+                {identityBusy && <p role="status">Updating sign-in methods…</p>}
+                {identityError && <p role="alert">{identityError}</p>}
+                {[
+                  ['google', 'Google', linkGoogleAccount, 'google'],
+                  ['azure', 'Microsoft', linkMicrosoftAccount, 'oneDrive'],
+                ].filter(([provider]) => provider !== 'google' || (!isGoogleSignInHidden() || user?.app_metadata?.provider === 'google'
+                  || identities.some((identity) => identity.provider === 'google')))
+                  .flatMap(([provider, label, link, icon]) => {
+                    const matches = identities.filter((identity) => identity.provider === provider);
+                    return (matches.length ? matches : [null]).map((identity) => (
+                      <div className="account-connected-account" key={identity?.identity_id || provider}>
+                        <div className="account-connected-account-info">
+                          <div className="account-connected-account-icon"><Icon name={icon} size={24} /></div>
+                          <div>
+                            <div className="account-connected-account-name">{label}</div>
+                            <div className="account-connected-account-status">
+                              {identity ? (identity.identity_data?.email || 'Connected') : 'Available to link'}
+                            </div>
+                          </div>
                         </div>
-                      ) : (
-                        <div className="account-connected-account-status">
-                          Not connected. Connect to sign in with Google too.
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div className="account-connected-account-actions">
-                    <button
-                      className="account-btn-secondary"
-                      onClick={async () => {
-                        const googleConnected = Boolean(user?.app_metadata?.provider === 'google'
-                          || user?.identities?.some((id) => id.provider === 'google'));
-                        try {
-                          if (!googleConnected) {
-                            await signInWithGoogle();
-                            return;
-                          }
-                          const check = canUnlinkProvider(user, 'google');
-                          if (!check.allowed && check.reason === 'last-sign-in-method') {
-                            throw new Error('Add another sign-in method before disconnecting Google.');
-                          }
-                          await unlinkProvider('google');
-                          setMessage('Google has been disconnected.');
-                        } catch (err) {
-                          setError(err?.message || 'Failed to update Google connection.');
-                        }
-                      }}
-                    >
-                      {user?.app_metadata?.provider === 'google' || user?.identities?.some(id => id.provider === 'google') ? 'Disconnect' : 'Connect'}
-                    </button>
-                  </div>
-                </div>
-                )}
+                        <button type="button" className="account-btn-secondary"
+                          disabled={identityBusy || !identitiesLoaded || (identity && identities.length <= 1)}
+                          onClick={async () => {
+                            setIdentityBusy(true);
+                            setIdentityError('');
+                            try {
+                              if (identity) setIdentities(await unlinkIdentityAccount(identity));
+                              else await link();
+                            } catch (error) {
+                              setIdentityError(error.message || 'Could not update sign-in methods.');
+                            } finally {
+                              setIdentityBusy(false);
+                            }
+                          }}
+                        >
+                          {identity ? 'Unlink' : `Link ${label}`}
+                        </button>
+                      </div>
+                    ));
+                  })}
               </section>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { AGENT_APP_LABELS } from '../utils/agentAppLabels.js';
 /* `/agent-link`: the user lets an AI agent in by typing the code the agent
  * showed them (the "user claimed" flow in /auth.md). `/oauth/consent`: the
  * consent screen for outside agents signing in through the Supabase OAuth
@@ -220,6 +221,7 @@ function AgentLinkScreen() {
   const user = auth.user || null;
   const [consentId] = useState(consentIdFromUrl);
   const [code, setCode] = useState(codeFromUrl);
+  const [request, setRequest] = useState(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [links, setLinks] = useState([]);
@@ -254,7 +256,7 @@ function AgentLinkScreen() {
   const loadLinks = useCallback(async () => {
     if (!user) return;
     const { data } = await supabase.from('agent_links')
-      .select('id, agent_name, status, token_expires_at, approved_at')
+      .select('id, agent_name, status, token_expires_at, approved_at, scopes')
       .neq('status', 'revoked')
       .order('approved_at', { ascending: false });
     setLinks(data || []);
@@ -298,16 +300,34 @@ function AgentLinkScreen() {
     return () => { live = false; };
   }, [user, consentId]);
 
-  const approve = async () => {
+  const review = async () => {
     if (code.length !== 8) { setMessage('The code has 8 letters and numbers.'); return; }
     setBusy(true);
-    const { data, error } = await supabase.rpc('approve_agent_link', { p_user_code: code });
+    const { data, error } = await supabase.rpc('preview_agent_link', { p_user_code: code });
+    setBusy(false);
+    if (error || !data?.[0]) {
+      setMessage('Could not find an active request for that code.');
+      return;
+    }
+    setRequest(data[0]);
+    setMessage('');
+  };
+
+  const approve = async (write) => {
+    if (!request) return;
+    setBusy(true);
+    const { data, error } = await supabase.rpc('approve_agent_link', {
+      p_user_code: code,
+      p_write: write,
+      p_allowed_apps: request.requested_apps,
+    });
     setBusy(false);
     if (error) setMessage('Could not check that code. Try again.');
     else if (!data) setMessage('That code is wrong, used, or more than 10 minutes old. Ask the agent for a new one.');
     else {
-      setMessage(`Done. "${data}" can now read your Survey data. Remove it below at any time.`);
+      setMessage(`Done. "${data}" can now access the approved apps. Remove it below at any time.`);
       setCode('');
+      setRequest(null);
       try { clearPendingAgentCode(window.localStorage); } catch { /* storage blocked */ }
       loadLinks();
     }
@@ -348,7 +368,7 @@ function AgentLinkScreen() {
         <p style={{ margin: '8px 0 16px', color: C.inkSoft }}>
           {consentId ? `A Kal Voe app or an AI agent asked to use your ${SUITE_ACCOUNT_NAME}.` : 'An AI agent asked to use Survey for you.'} The account is yours: it uses your email, starts on the free plan, and only you can pay or change it.
           {consentId ? ' After you sign in, you\'ll see which one is asking and choose.'
-            : code ? ` After you sign in, you'll press Allow for code ${code}.` : ''}
+            : code ? ` After you sign in, you can review the request for code ${code}.` : ''}
         </p>
         <button style={btn} onClick={() => setAuthOpen(true)}>Sign in or sign up</button>
         <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} initialMode="signup" />
@@ -372,28 +392,42 @@ function AgentLinkScreen() {
         lastActive[g.client?.id] && `last active ${when(lastActive[g.client?.id])}`,
       ].filter(Boolean).join(', '),
     })),
-    ...links.map((l) => ({ key: `l:${l.id}`, name: l.agent_name, remove: () => revoke(l.id), note: l.approved_at ? `allowed ${when(l.approved_at)}, read only` : 'read only' })),
+    ...links.map((l) => ({ key: `l:${l.id}`, name: l.agent_name, remove: () => revoke(l.id), note: l.approved_at ? `allowed ${when(l.approved_at)}, ${l.scopes?.includes('write') ? 'read and write' : 'read only'}` : 'pending' })),
   ];
   const agentName = (clientId) => grants.find((g) => g.client?.id === clientId)?.client?.name || 'Removed agent';
 
   return (
     <div style={card}>
-      <h2 style={{ marginTop: 0 }}>Let an AI agent use Survey</h2>
+      <h2 style={{ marginTop: 0 }}>Let an AI agent access your apps</h2>
       {consentId && user ? (
         <Consent authorizationId={consentId} />
       ) : (
         <>
-          <p style={{ fontSize: 14, margin: '8px 0 16px', color: C.inkSoft }}>Type the code your agent showed you. It gets read-only access to your account until you remove it (at most 30 days without being used). Only enter codes from agents you started.</p>
+          <p style={{ fontSize: 14, margin: '8px 0 16px', color: C.inkSoft }}>Type the code your agent showed you. Choose read access, or allow workspace changes if the agent requested them. Access lasts until you remove it (at most 30 days without being used). Only enter codes from agents you started.</p>
           <div style={{ display: 'flex', gap: 8 }}>
             <input
               aria-label="Agent code"
               value={code}
-              onChange={(e) => setCode(normalizeAgentCode(e.target.value))}
+              disabled={busy}
+              onChange={(e) => {
+                setCode(normalizeAgentCode(e.target.value));
+                setRequest(null);
+                setMessage('');
+              }}
               placeholder="ABCD2345"
               style={{ flex: 1, minWidth: 0, padding: 10, fontSize: 18, letterSpacing: 2, borderRadius: 8, border: `1px solid ${C.ruleStrong}`, background: C.bg, color: C.ink }}
             />
-            <button style={btn} disabled={busy} onClick={approve}>Allow</button>
+            <button style={btn} disabled={busy} onClick={review}>Review request</button>
           </div>
+          {request && (
+            <div>
+              <p>{request.agent_name} requests access to {request.requested_apps.map((app) => AGENT_APP_LABELS[app]).join(', ')}.</p>
+              <button style={btn} disabled={busy} onClick={() => approve(false)}>Allow reading</button>
+              {request.requested_write && (
+                <button style={btn} disabled={busy} onClick={() => approve(true)}>Allow workspace changes</button>
+              )}
+            </div>
+          )}
           {message && <p style={{ fontSize: 14 }}>{message}</p>}
         </>
       )}

@@ -12,6 +12,7 @@ import {
     EMAIL_LIST_STYLE as LIST,
 } from '../_shared/emailLayout.ts';
 import { resolveBrevoApiKey } from './config.ts';
+import { SUITE_TEMPLATES, emailSenderFor } from './suiteTemplates.ts';
 import { parseBody, s } from '../_shared/inputSchema.js';
 import { inviteMessage } from '../_shared/inviteMessage.js';
 import { agentOverLimit, AGENT_RATE_LIMITED_MESSAGE } from '../_shared/agentSession.ts';
@@ -28,7 +29,7 @@ import { GUEST_REFUSED_MESSAGE, isGuestUser } from '../_shared/guestSession.js';
 // Transactional email via Brevo. Consolidated 2026-07-05 so the whole app uses
 // ONE email service — Brevo also sends the Supabase Auth login/reset emails.
 const BREVO_API_KEY = resolveBrevoApiKey(Deno.env.get('BREVO_API_KEY'));
-const EMAIL_SENDER = { name: 'Survey', email: 'no-reply@surveytool.app' };
+const EMAIL_FROM = Deno.env.get('KALVOE_EMAIL_FROM');
 
 type CallerContext =
     | { type: 'service' }
@@ -146,6 +147,36 @@ function policyDeps(authHeader: string) {
             }
             return null;
         },
+        // Walkthru invites (walkthru schema). These database functions hand
+        // back an invite only to someone who manages it (seeing the row is
+        // not enough: the invited person can see their own).
+        findWalkthruInviteForMail: async (inviteId: string) => {
+            const { data, error } = await caller
+                .schema('walkthru')
+                .rpc('walkthrough_invite_mail', { p_invite_id: inviteId });
+            const row = Array.isArray(data) ? data[0] : data;
+            if (error || !row) return null;
+            return {
+                email: row.invitee_email,
+                walkthroughId: row.walkthrough_id,
+                walkthroughName: row.walkthrough_name,
+                role: row.role,
+            };
+        },
+        findWalkthruCompanyInviteForMail: async (inviteId: string) => {
+            const { data, error } = await caller
+                .schema('walkthru')
+                .rpc('organization_invite_mail', { p_invite_id: inviteId });
+            const row = Array.isArray(data) ? data[0] : data;
+            if (error || !row) return null;
+            return {
+                email: row.invited_email,
+                organizationName: row.organization_name,
+                role: row.role,
+                token: row.token,
+                expiresAt: row.expires_at,
+            };
+        },
         claimSendBudget: async (template: string, recipient: string, isInvite: boolean) => {
             const { data, error } = await caller.rpc('claim_email_send', {
                 p_template: template,
@@ -216,7 +247,8 @@ Deno.serve(async (req) => {
                 { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
             );
         }
-        const { to, subject, template, data } = parsed.value as { to?: string, subject?: string, template?: string, data?: Record<string, any> };
+        const { to, subject, template } = parsed.value as { to?: string, subject?: string, template?: string };
+        let data = (parsed.value as { data?: Record<string, any> }).data;
 
         if (!to || !subject || !template) {
             return new Response(
@@ -241,7 +273,7 @@ Deno.serve(async (req) => {
                 );
             }
             const verdict = await authorizeUserSend(
-                { template: String(template), to: String(to) },
+                { template: String(template), to: String(to), data: data || {} },
                 policyDeps(caller.authHeader),
             );
             if (!verdict.ok) {
@@ -255,6 +287,8 @@ Deno.serve(async (req) => {
                 );
             }
             recipient = verdict.recipient;
+            // Walkthru invites: the email is built from the invite record.
+            if (verdict.mailData) data = { ...verdict.mailData, ...(data?.message ? { message: data.message } : null) };
         }
         const safeSubject = caller.type === 'user'
             ? userTemplateSubject(String(template), data || {})
@@ -265,6 +299,9 @@ Deno.serve(async (req) => {
         // docs/design/email-style-guide.md. Reskins preserve each message's
         // information and links; copy is sentence case per the copy style guide.
         const templates = {
+            // Walkthru and Plot invites: same frame, each app's own name.
+            ...SUITE_TEMPLATES,
+
             // Sent when a plan starts: the trial end, price, billing period,
             // automatic renewal and how to cancel, as auto-renewal law wants.
             'subscription-started': (data: any) => renderEmailLayout({
@@ -461,9 +498,15 @@ Deno.serve(async (req) => {
         const safeData: Record<string, unknown> = {};
         for (const [k, val] of Object.entries(data || {})) {
             if (k === 'message') { safeData[k] = escapeHtml(inviteMessage(val)); continue; }
-            if (typeof val !== 'string') { safeData[k] = val; continue; }
+            if (typeof val !== 'string') {
+                // Numbers and true/false can't carry markup. A signed-in
+                // caller's lists, objects and nulls never reach a template.
+                if (typeof val === 'number' || typeof val === 'boolean') safeData[k] = val;
+                else if (caller.type !== 'user') safeData[k] = val;
+                continue;
+            }
             if (!URL_FIELDS.has(k)) { safeData[k] = escapeHtml(val); continue; }
-            if (caller.type === 'user') { safeData[k] = escapeHtml(pinLinkToApp(val)); continue; }
+            if (caller.type === 'user') { safeData[k] = escapeHtml(pinLinkToApp(val, String(template))); continue; }
             safeData[k] = /^https?:\/\//i.test(val) ? escapeHtml(val) : '#';
         }
         const html = getTemplate(safeData);
@@ -478,7 +521,7 @@ Deno.serve(async (req) => {
                 'accept': 'application/json',
             },
             body: JSON.stringify({
-                sender: EMAIL_SENDER,
+                sender: emailSenderFor(String(template), EMAIL_FROM),
                 to: [{ email: recipient }],
                 subject: safeSubject,
                 htmlContent: html,

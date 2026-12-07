@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
       bodyHtml:
         `<p style="${P}">Hello ${escapeHtml(userName)},</p>` +
         `<p style="${P}">This email confirms that the following information on your Survey account was recently changed: <strong>${escapeHtml(fieldList)}</strong>. If you made this change, no action is needed.</p>` +
-        `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="em-tile" ` +
+        `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="em-tile em-lead" ` +
         `style="margin:20px 0 0;background-color:${EMAIL_TILE};border:1px solid ${EMAIL_FRAME};border-left:4px solid ${EMAIL_CORAL};border-radius:8px;">` +
         `<tr><td style="padding:14px 16px;font-family:-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;line-height:1.5;">` +
         `<span class="em-ink" style="color:${EMAIL_INK};"><strong>If this wasn't you:</strong> reset your password immediately and contact us at ` +
@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
-        'api-key': BREVO_API_KEY,
+        'api-key': String(BREVO_API_KEY),
         'content-type': 'application/json',
         'accept': 'application/json',
       },

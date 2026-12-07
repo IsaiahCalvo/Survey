@@ -1,5 +1,4 @@
-// Smart ink (beta flag 'smart-ink', Drawboard's hold to straighten): rest the
-// pen for half a second at the end of a stroke and it snaps - the preview
+// Hold to shape: rest the pen for 450 ms at the end of a stroke and it snaps - the preview
 // turns into the shape at once - then lands as a real Line / Rectangle /
 // Ellipse in the pen's colour. Released without the rest, it stays ink.
 import crypto from 'node:crypto';
@@ -90,7 +89,6 @@ for (const size of [{ name: 'desktop', width: 1400, height: 900 }, { name: 'phon
     const doc = await seedDoc(admin, owner, `Smart ink ${size.name}`);
     try {
       await page.setViewportSize({ width: size.width, height: size.height });
-      await page.addInitScript(() => localStorage.setItem('survey.flag.smart-ink', '1'));
       await signIn(page, E2E_ACCOUNTS.owner);
       await openDoc(page, doc);
       await page.keyboard.press('p');
@@ -122,13 +120,14 @@ for (const size of [{ name: 'desktop', width: 1400, height: 900 }, { name: 'phon
   });
 }
 
-test('smart ink: with the flag off a resting stroke stays ink', async ({ page }) => {
+test('hold to shape: with the preference off a resting stroke stays ink', async ({ page }) => {
   test.setTimeout(180_000);
   const admin = adminClient();
   const owner = await apiClientFor(E2E_ACCOUNTS.owner);
   const doc = await seedDoc(admin, owner, 'Smart ink off');
   try {
     await page.setViewportSize({ width: 1400, height: 900 });
+    await page.addInitScript(() => localStorage.setItem('survey:hold-to-shape', 'false'));
     await signIn(page, E2E_ACCOUNTS.owner);
     await openDoc(page, doc);
     await page.keyboard.press('p');

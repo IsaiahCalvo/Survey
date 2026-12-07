@@ -1,6 +1,6 @@
 import Stripe from 'npm:stripe@20.4.1';
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
-import { companyBillingStatus, companyIdOf } from '../_shared/companyBilling.js';
+import { acceptsCompanySubscription, companyBillingStatus, companyIdOf } from '../_shared/companyBilling.js';
 import { paymentStillOwed, subscriptionDbStatus } from '../_shared/stripeSubscriptionState.js';
 import { PLAN_NAMES, planForPrice, planIncludesSurvey } from '../_shared/suitePlans.js';
 
@@ -168,11 +168,26 @@ Deno.serve(async (req) => {
                 break;
             }
 
+            case 'customer.updated': {
+                if (!Object.hasOwn(event.data.previous_attributes || {}, 'email')) break;
+                const customer = event.data.object as Stripe.Customer;
+                for await (const subscription of stripe.subscriptions.list({ customer: customer.id, status: 'all' })) {
+                    await syncSuiteEntitlement(supabase, subscription);
+                }
+                break;
+            }
+
             case 'customer.subscription.created':
+            case 'customer.subscription.paused':
+            case 'customer.subscription.resumed':
             case 'customer.subscription.updated': {
                 const subscription = await liveSubscription(event.data.object as Stripe.Subscription);
                 await syncSuiteEntitlement(supabase, subscription);
-                await handleSubscriptionUpdate(supabase, subscription, event.data.previous_attributes);
+                if (subscription.status === 'unpaid' || subscription.status === 'paused') {
+                    await handleSubscriptionDeleted(supabase, subscription, { retainSubscriptionId: true });
+                } else {
+                    await handleSubscriptionUpdate(supabase, subscription, event.data.previous_attributes);
+                }
                 break;
             }
 
@@ -258,8 +273,13 @@ async function handleCheckoutCompleted(supabase: any, session: Stripe.Checkout.S
     console.log('Subscription status:', subscription.status);
     console.log('Trial end:', subscription.trial_end);
 
-    // Determine status based on trial
-    const status = subscription.status === 'trialing' ? 'trialing' : 'active';
+    const status = subscriptionDbStatus(subscription.status);
+    if (status !== 'active' && status !== 'trialing' && status !== 'past_due') return;
+
+    const { data: currentOwner, error: ownerError } = await supabase.from('user_subscriptions')
+        .select('user_id').eq('stripe_subscription_id', subscriptionId).maybeSingle();
+    if (ownerError) failWrite('checking checkout subscription owner', ownerError);
+    if (currentOwner && currentOwner.user_id !== userId) return;
 
     // SECURITY: grant the tier that matches the ACTUAL price paid, never the
     // client-supplied metadata.tier — a price/tier mismatch must never grant an
@@ -457,7 +477,7 @@ async function handleSubscriptionUpdate(supabase: any, subscription: Stripe.Subs
                     {
                         firstName: user.user.user_metadata?.firstName || user.user.user_metadata?.first_name,
                         endDate,
-                        portalUrl: 'https://surveytool.app',
+                        portalUrl: 'https://survey.kalvoe.com',
                     }
                 );
             }
@@ -509,7 +529,11 @@ async function restoreAfterUpgrade(supabase: any, userId: string) {
 }
 
 // Handle subscription deletion (cancellation)
-async function handleSubscriptionDeleted(supabase: any, subscription: Stripe.Subscription) {
+async function handleSubscriptionDeleted(
+    supabase: any,
+    subscription: Stripe.Subscription,
+    { retainSubscriptionId = false } = {},
+) {
     console.log('=== handleSubscriptionDeleted START ===');
     console.log('Stripe subscription ID:', subscription.id);
 
@@ -529,12 +553,14 @@ async function handleSubscriptionDeleted(supabase: any, subscription: Stripe.Sub
         return;
     }
 
+    if (retainSubscriptionId && userSubscription.tier === 'free' && userSubscription.status === 'canceled') return;
+
     const { data: updatedData, error } = await supabase
         .from('user_subscriptions')
         .update({
             tier: 'free',
             status: 'canceled',
-            stripe_subscription_id: null,
+            stripe_subscription_id: retainSubscriptionId ? subscription.id : null,
             stripe_price_id: null,
             trial_ends_at: null,
         })
@@ -609,7 +635,7 @@ async function sendSubscriptionStarted(supabase: any, session: Stripe.Checkout.S
             'subscription-started',
             to,
             trialEndDate ? `Your ${planName} trial has started` : `Your ${planName} subscription has started`,
-            { firstName, planName, amount, interval, trialEndDate, portalUrl: 'https://surveytool.app' },
+            { firstName, planName, amount, interval, trialEndDate, portalUrl: 'https://survey.kalvoe.com' },
         );
     } catch (error) {
         console.error('Could not send the subscription confirmation:', error);
@@ -647,7 +673,7 @@ async function handleTrialWillEnd(supabase: any, subscription: Stripe.Subscripti
                     firstName: user.user.user_metadata?.firstName || user.user.user_metadata?.first_name,
                     daysLeft: daysLeft,
                     trialEndDate: trialEndDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-                    portalUrl: 'https://surveytool.app'
+                    portalUrl: 'https://survey.kalvoe.com'
                 }
             );
         }
@@ -695,7 +721,7 @@ async function handlePaymentSucceeded(supabase: any, invoice: Stripe.Invoice) {
                     amount: (invoice.amount_paid / 100).toFixed(2),
                     planName: 'Pro Monthly',
                     nextBillingDate: invoice.period_end ? new Date(invoice.period_end * 1000).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '',
-                    portalUrl: 'https://surveytool.app'
+                    portalUrl: 'https://survey.kalvoe.com'
                 }
             );
         }
@@ -733,7 +759,7 @@ async function handlePaymentFailed(supabase: any, invoice: Stripe.Invoice) {
                 invoice.customer_email,
                 'Payment Failed - Action Required',
                 {
-                    portalUrl: 'https://surveytool.app'
+                    portalUrl: 'https://survey.kalvoe.com'
                 }
             );
         }
@@ -764,14 +790,13 @@ async function handleCompanyEvent(supabase: any, orgId: string, event: Stripe.Ev
     const billingStatus = deleted ? 'canceled' : companyBillingStatus(subscription.status);
     // A late event from an earlier plan must not end the plan bought since.
     const { data: current, error: readError } = await supabase.from('organizations')
-        .select('stripe_subscription_id').eq('id', orgId).maybeSingle();
+        .select('stripe_subscription_id, billing_status').eq('id', orgId).maybeSingle();
     if (readError) failWrite('reading company billing', readError);
     if (!current) {
         console.error(`Company ${orgId} not found for subscription ${subscription.id}`);
         return;
     }
-    if (current.stripe_subscription_id && current.stripe_subscription_id !== subscription.id
-        && billingStatus !== 'active' && billingStatus !== 'trialing') {
+    if (!acceptsCompanySubscription(current, subscription.id)) {
         console.log(`Company ${orgId}: ${event.type} for older subscription ${subscription.id}; ignored`);
         return;
     }
@@ -783,7 +808,10 @@ async function handleCompanyEvent(supabase: any, orgId: string, event: Stripe.Ev
         stripe_subscription_id: subscription.id,
         updated_at: new Date().toISOString(),
     };
-    const { data, error } = await supabase.from('organizations').update(update).eq('id', orgId).select('id');
+    const write = supabase.from('organizations').update(update).eq('id', orgId).eq('billing_status', current.billing_status);
+    const { data, error } = await (current.stripe_subscription_id
+        ? write.eq('stripe_subscription_id', current.stripe_subscription_id)
+        : write.is('stripe_subscription_id', null)).select('id');
     if (error) failWrite('updating company billing', error);
     if (!data?.length) {
         console.error(`Company ${orgId} not found for subscription ${subscription.id}`);
@@ -849,7 +877,7 @@ async function syncSuiteEntitlement(supabase: any, subscription: Stripe.Subscrip
         stripe_price_id: price?.id ?? null,
         email,
         plan,
-        status: subscription.status,
+        status: ['unpaid', 'paused'].includes(subscription.status) ? 'canceled' : subscription.status,
         current_period_end: period.end ? new Date(period.end * 1000).toISOString() : null,
         cancel_at: cancelAt ? new Date(cancelAt * 1000).toISOString() : null,
         updated_at: new Date().toISOString(),

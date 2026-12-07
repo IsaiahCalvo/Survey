@@ -1,0 +1,1005 @@
+[
+  {
+    "name": "jobs",
+    "usage": "plot jobs"
+  },
+  {
+    "name": "job new",
+    "usage": "plot job new <job folder> --name \"Project name\" [--systems \"Access Control and Video Surveillance\"] [--job-number 24-118]"
+  },
+  {
+    "name": "job show",
+    "usage": "plot job show <job>"
+  },
+  {
+    "name": "job rename",
+    "usage": "plot job rename <job> --name \"New project name\""
+  },
+  {
+    "name": "job issue",
+    "usage": "plot job issue <job> [--out name.pdf | /full/path.pdf] [--from 1 --to 4] [--paper 11x17]"
+  },
+  {
+    "name": "job export-kvjob",
+    "usage": "plot job export-kvjob <job> [--out name.kvjob | /full/path.kvjob]"
+  },
+  {
+    "name": "job field-changes",
+    "usage": "plot job field-changes <job> <file.kvjob> [--pick <suiteId>=<Tag>]... [--accept all|1,3,4]"
+  },
+  {
+    "name": "job import-kvjob",
+    "usage": "plot job import-kvjob <job> <walk.kvjob> [--block <Category>=<Block>]... [--dry-run]"
+  },
+  {
+    "name": "job check",
+    "usage": "plot job check <job> [--all]"
+  },
+  {
+    "name": "undo",
+    "usage": "plot undo <job> [--dry-run]"
+  },
+  {
+    "name": "redo",
+    "usage": "plot redo <job> [--dry-run]"
+  },
+  {
+    "name": "history",
+    "usage": "plot history <job>"
+  },
+  {
+    "name": "sheet list",
+    "usage": "plot sheet list <job>"
+  },
+  {
+    "name": "sheet add",
+    "usage": "plot sheet add <job> --section B [--name \"Second Floor\"] [--floor 2] [--before B01]"
+  },
+  {
+    "name": "sheet diagram",
+    "usage": "plot sheet diagram <job> [--section C] [--name \"System Diagram\"] [--system lens|paging|clock]"
+  },
+  {
+    "name": "sheet duplicate",
+    "usage": "plot sheet duplicate <job> <sheet> --floor 3 [--no-devices] [--title T] [--keep-patch] [--keep-location]"
+  },
+  {
+    "name": "sheet number-by-floor",
+    "usage": "plot sheet number-by-floor <job> [--section B]"
+  },
+  {
+    "name": "sheet delete",
+    "usage": "plot sheet delete <job> <sheet> [--devices unplace|delete]"
+  },
+  {
+    "name": "sheet title",
+    "usage": "plot sheet title <job> <sheet> --field systemsDescription|projectName|site|address|drawingTitle|companyName|companyAddress|companyPhone|companySite|legalLine --value \"First Floor Plan\""
+  },
+  {
+    "name": "sheet own-site",
+    "usage": "plot sheet own-site <job> <sheet> [--off]"
+  },
+  {
+    "name": "sheet set",
+    "usage": "plot sheet set <job> <sheet> --in-set on|off"
+  },
+  {
+    "name": "sheet print",
+    "usage": "plot sheet print <job> <sheet> --draft [--out name.pdf]"
+  },
+  {
+    "name": "job fire-alarm",
+    "usage": "plot job fire-alarm <job> [yes|no|auto]"
+  },
+  {
+    "name": "job locks",
+    "usage": "plot job locks <job> [others|typical] [--dry-run]"
+  },
+  {
+    "name": "job operators",
+    "usage": "plot job operators <job> [contractor|others] [--dry-run]"
+  },
+  {
+    "name": "job alarm",
+    "usage": "plot job alarm <job> [verkada|dsc|bosch|napco] [--dry-run]"
+  },
+  {
+    "name": "job furnish",
+    "usage": "plot job furnish <job> [owner|contractor] [--dry-run]"
+  },
+  {
+    "name": "job recorder",
+    "usage": "plot job recorder <job> [owner|contractor] [--dry-run]"
+  },
+  {
+    "name": "job purge",
+    "usage": "plot job purge <job> [--dry-run] [--all]"
+  },
+  {
+    "name": "job symbols",
+    "usage": "plot job symbols <job> [--set line|color] [--ink black|color]"
+  },
+  {
+    "name": "sheet north",
+    "usage": "plot sheet north <job> <sheet> [--deg 30] [--off | --on | --unknown | --on-plan] [--corner lower-left] [--shift -3,0]"
+  },
+  {
+    "name": "sheet floor",
+    "usage": "plot sheet floor <job> <sheet> --floor 2"
+  },
+  {
+    "name": "block list",
+    "usage": "plot block list <job>"
+  },
+  {
+    "name": "block typical",
+    "usage": "plot block typical <job> <block> --typical A1|none"
+  },
+  {
+    "name": "sheet plan",
+    "usage": "plot sheet plan <job> <sheet> --file /full/path/plan.pdf [--page 2] [--printed \"1/8\\\" = 1'-0\\\"\" [--dpi 300] [--shrunk 51%]] [--scale \"3/32\\\" = 1'-0\\\"\" | --fit] [--at x,y] [--crop x0,y0,x1,y1] [--whole-file] | --crop auto | --fit (the plan already there, as it is) | --file new.png --swap | --crop x0,y0,x1,y1 | --uncrop | --remove"
+  },
+  {
+    "name": "sheet rotate-plan",
+    "usage": "plot sheet rotate-plan <job> <sheet> [--ccw | --by -6.2 [--keep-routes]]"
+  },
+  {
+    "name": "sheet key-plan",
+    "usage": "plot sheet key-plan <job> <sheet> (--from-plan x0,y0,x1,y1 [--mark x0,y0,x1,y1] | --file /full/path/key.png) [--width 2.2]  |  plot sheet key-plan <job> <sheet> --plot"
+  },
+  {
+    "name": "sheet move-plan",
+    "usage": "plot sheet move-plan <job> <sheet> --by 1.5,-0.5"
+  },
+  {
+    "name": "sheet clean-scan",
+    "usage": "plot sheet clean-scan <job> <sheet[,sheet]|all> [--ground auto|50..100] [--speck 0.015] [--darken 0..100] [--photo on|off] [--erase-color ff0000,00a0ff|none] [--tolerance 60] [--straighten auto|-15..15]  |  plot sheet clean-scan <job> <sheet[,sheet]|all> --off"
+  },
+  {
+    "name": "sheet resize-plan",
+    "usage": "plot sheet resize-plan <job> <sheet> --by 1.25 [--about x,y]  |  plot sheet resize-plan <job> <sheet> --fit"
+  },
+  {
+    "name": "sheet elevation",
+    "usage": "plot sheet elevation <job> <sheet> on|off"
+  },
+  {
+    "name": "sheet scale",
+    "usage": "plot sheet scale <job> <sheet> --from x,y --to x,y --length \"240'\" [--snap \"3/32\\\" = 1'-0\\\"\"] [--pages this|all]  |  plot sheet scale <job> <sheet> --nts [off]  |  plot sheet scale <job> <sheet> --scale \"1\\\" = 20'-0\\\"\" (no floor plan) | --scale none (takes the scale off, floor plan or not)  |  plot sheet scale <job> <sheet> --printed \"3/32\\\" = 1'-0\\\"\" | --printed none (the scale the PDF plan says it is, alone or with --from --to --length)"
+  },
+  {
+    "name": "plan text",
+    "usage": "plot plan text <file.pdf> [--page 4] [--find \"^C-\\d\"] [--box x,y,w,h] [--strokes [--color 16324f]] [--job <job> --sheet B01]"
+  },
+  {
+    "name": "sheet line-up",
+    "usage": "plot sheet line-up <job> <sheet> --at x,y --to <sheet> --to-at x,y [--at x,y --to-at x,y | --turn deg] | --off"
+  },
+  {
+    "name": "sheet plan-layers",
+    "usage": "plot sheet plan-layers <job> <sheet> [--list] [--hide A-FURN,A-ANNO-DIMS] [--show A-FURN] [--all on|off]"
+  },
+  {
+    "name": "shape list",
+    "usage": "plot shape list <job> <sheet>"
+  },
+  {
+    "name": "shape hatches",
+    "usage": "plot shape hatches"
+  },
+  {
+    "name": "shape hatch",
+    "usage": "plot shape hatch <job> <sheet> --at x,y [--fill solid|hatch:ANSI31] [--fill-color 555555] [--hatch-scale 0.5] [--hatch-angle 45]"
+  },
+  {
+    "name": "shape picture",
+    "usage": "plot shape picture <job> <sheet> --file /full/path/photo.jpg --box x,y,w[,h]"
+  },
+  {
+    "name": "shape svg",
+    "usage": "plot shape svg <job> <sheet> --file /full/path/drawing.svg [--at x,y]"
+  },
+  {
+    "name": "shape wipeout",
+    "usage": "plot shape wipeout <job> <sheet> --box x,y,w,h | --points \"x,y x,y x,y\" | --line \"x,y x,y\" --thick 0.08 | --ids a,b [--color plan|wall|paper|5a5f63] [--pick x,y]"
+  },
+  {
+    "name": "shape text",
+    "usage": "plot shape text <job> <sheet> (--at x,y | --center x,y) --text \"ROOM 104\" [--size 9.82 | --size 6pt] [--color 000000] [--bold | --regular] [--rotate 90] [--font arial|calibri|verdana (prints as DejaVu Sans)] [--italic] [--width 1.5] [--background none|white|border]  |  plot shape text <job> --ids a,b [--size 12 | --size 6pt] [--bold | --regular] [--rotate 0] [--font arial|calibri|verdana|plot] [--italic | --upright] [--color 000000]"
+  },
+  {
+    "name": "shape move",
+    "usage": "plot shape move <job> <ids> --by 0.5,-0.25"
+  },
+  {
+    "name": "shape delete",
+    "usage": "plot shape delete <job> [<sheet>] <ids>  |  plot shape delete <job> [<sheet>] --ids a,b"
+  },
+  {
+    "name": "shape to-wall",
+    "usage": "plot shape to-wall <job> <ids> [--thick 0.06] [--color 000000]"
+  },
+  {
+    "name": "shape style",
+    "usage": "plot shape style <job> <ids> [--fill none|solid|hatch:ANSI31] [--fill-color 1e6fd9] [--hatch-scale 0.5] [--hatch-angle 45] [--line-color 16324f] [--line-weight 0.02] [--line-dash solid|dash|dashdot|hidden|center|phantom|dotted]"
+  },
+  {
+    "name": "shape break-line",
+    "usage": "plot shape break-line <job> <sheet> --from x,y --to x,y [--size 1] [--line-weight 0.01] [--line-color 000000]"
+  },
+  {
+    "name": "sheet notes",
+    "usage": "plot sheet notes <job> --make-live [--dry-run] | plot sheet notes <job> all|B01,B02 --add \"words\" | --from-library \"Field verify\" | plot sheet notes <job> <sheet> [--list | --add \"words\" | --from-library \"Field verify\" | --edit 3 [--text \"words\"] [--number 2] | --delete 3 | --marker 3 --at x,y | --move x,y]"
+  },
+  {
+    "name": "notes library list",
+    "usage": "plot notes library list"
+  },
+  {
+    "name": "notes library add",
+    "usage": "plot notes library add \"<name>\" --text \"words\""
+  },
+  {
+    "name": "notes library remove",
+    "usage": "plot notes library remove \"<name>\""
+  },
+  {
+    "name": "text replace",
+    "usage": "plot text replace <job> --find X --with Y [--case] [--word] [--hits <id,id>] [--dry-run]"
+  },
+  {
+    "name": "device list",
+    "usage": "plot device list <job> [--sheet B01] [--block GW]"
+  },
+  {
+    "name": "device add",
+    "usage": "plot device add <job> --block <name> [--sheet B01 --at x,y [--at x,y ...] | --sheet B01 --doors 101A,101B] [--floor 2] [--description, --location, --model, --mountHeight, --door, --hardware, --panel ACP-1, --hub GW-1-02 (pins a wireless lock to that gateway or hub, over the nearest one; none goes back to the nearest), --zone (a paging zone; an amplifier lists its channels' zones split by commas, and a zone name that holds a comma goes in quotes), --tap \"2 W @ 25 V\" (a paging speaker's tap and line voltage: the speaker detail, the AV and Paging Schedule and closet amps follow it; blank takes the Typical's, 1 W @ 70 V), --fireRelease, --surface, --ceilingType (a new SPK in a lay-in grid ceiling, like --ceilingType \"2x2 grid\", takes V20, the 2x2 drop-in; one whose --location says stair takes V22, the angled wall speaker), --wallType, --exitSupply, --closet \"IDF 1\"|none (runs to no closet)|floor (back to the floor rule), --tag, --oldTag (its tag on the drawings you rebuilt from, kept for find and printed nowhere), --oldModel \"Analog dome\" (the unit a Replace Device takes off; an analog or coax one gets new cable, never --reuse-cable), --kept \"lock, contact, rex\" (what of an access control door stays on a retrofit: reader, lock, contact, REX, all or none; kept parts are not bought; device status --keep sets it with the cable), --spot assumed|unknown (a spot nobody has confirmed: the plan prints a ? by the symbol and the Pending RFI Log lists it; blank or known clears it), --lockModel \"HES 9400-630\" (this door's lock when it differs from its Typical's; the BOM buys it), --cableLength 85 (a cable length in feet typed by hand, for a Sheet with no scale to measure on; it wins over Plot's own length, blank measures again; TBD when nobody knows the length yet: the Length cell prints TBD and Issue says so once), --extender yes (a PoE extender midway on a long CAT6 run: the run may go 590 ft and the BOM buys a TRENDnet TPE-P521ES), --lockPower \"at door\" (a supply at the door powers this door's lock, as a TD53 strike on a local supply: Plot gives it no panel lock output and its power run is a few feet at the door; blank goes back to the panel's lock supply), --link sure-fi (a door that reaches its panel over a Sure-Fi wireless reader link: its cables stop at the Sure-Fi Remote Interface at the door, the riser draws it across a wireless link, and the BOM buys one Access Pro kit; blank is wired), --leaves 2 (a pair of doors on a single-door Typical: each Typical row marked one per leaf buys twice, and on a Typical that marks none the door contact buys twice and the lock stays on one leaf; the reply says which under leaves; blank is one door), --alarmDelay \"Entry/Exit Delay\" (an alarm contact or motion's zone type for the Intrusion Zone Schedule: Instant, Entry/Exit Delay, Exit Only, Interior Follower, 24 Hour), --alarmArea \"1A\" (the burglary area an alarm point arms with, Bosch's area or DSC's partition: the Intrusion Zone Schedule prints an Area column once any Device has one), --wireGuard yes (a wire guard over an alarm motion sensor or glass break, as in a gym: the BOM buys an STI-9621 for a motion and an STI-9604 for a glass break; blank takes it off), --reach cable|cell|wifi (how it reaches the network: the owner's LAN, an LTE modem straight to the cloud, or its own Wi-Fi gateway at the Device such as a Verkada GW31-E on a pole, which homes it to no closet and pulls no cable; blank follows the model, and the System Diagram draws a cell Device under a cell cloud and a Wi-Fi Device on a dashed wireless link; a Device that reaches its closet over a point-to-point link already drawn between buildings takes --switch with the radio at its own building, like --switch PTP-1-02: its cable runs to that radio and measures there), --channel24 1 --channel5 36 --channel6 37 --txPower \"14 dBm\" --antenna \"Omni, down\" (a Wi-Fi access point's radio plan from a predictive survey: its channel on each band, transmit power and antenna or aim; the Wi-Fi Schedule prints them once any access point has one), --recordKbps 7068 --fps 10 --motion 40 --recordDays 30 (what a recorder camera records at, for the Storage and Bandwidth table; blank takes 10 FPS, 100 %, 30 days and the 4K/5M rate), --typical A1 (prints that Typical on its detail Sheet, like L01, and adds that Sheet when needed; a library code the job lacks, like A7, comes in from the library; library:V2 takes the library's V2 even when the job has its own V2), --cable \"2xA1\", --alternate 1 (prices it in Add Alternate 1, apart from the base bid: the Bill of Materials lists it after the base lines and its schedule row says Add Alternate 1 in a Bid column; 0 puts it back in the base bid), and the Patching fields --switch --switchPort --patchPanelPort --vlan --ip --subnetMask --gateway --mac]  |  plot device add <job> --from devices.json|devices.csv|-"
+  },
+  {
+    "name": "device import",
+    "usage": "plot device import <job> (--survey points.json | --system-surveyor layout.pdf | --edc-visio design.pdf | --markups marked.pdf) --sheet B01 [--page 1] [--clip x0,y0,x1,y1] [--map \"NDEB=CR:C3,CM42=C:N1\"] [--dry-run]  |  plot device import <job> --verkada-csv export.csv [--map \"TD33=IC:A9\"]"
+  },
+  {
+    "name": "device set",
+    "usage": "plot device set <job> <device...> [--description, --location, --model, --mountHeight, --door, --hardware, --panel ACP-1, --hub GW-1-02 (pins a wireless lock to that gateway or hub, over the nearest one; none goes back to the nearest), --zone (a paging zone; an amplifier lists its channels' zones split by commas, and a zone name that holds a comma goes in quotes), --tap \"2 W @ 25 V\" (a paging speaker's tap and line voltage: the speaker detail, the AV and Paging Schedule and closet amps follow it; blank takes the Typical's, 1 W @ 70 V), --fireRelease, --surface, --ceilingType (a new SPK in a lay-in grid ceiling, like --ceilingType \"2x2 grid\", takes V20, the 2x2 drop-in; one whose --location says stair takes V22, the angled wall speaker), --wallType, --exitSupply, --closet \"IDF 1\"|none (runs to no closet)|floor (back to the floor rule), --tag, --oldTag (its tag on the drawings you rebuilt from, kept for find and printed nowhere), --oldModel \"Analog dome\" (the unit a Replace Device takes off; an analog or coax one gets new cable, never --reuse-cable), --kept \"lock, contact, rex\" (what of an access control door stays on a retrofit: reader, lock, contact, REX, all or none; kept parts are not bought; device status --keep sets it with the cable), --spot assumed|unknown (a spot nobody has confirmed: the plan prints a ? by the symbol and the Pending RFI Log lists it; blank or known clears it), --lockModel \"HES 9400-630\" (this door's lock when it differs from its Typical's; the BOM buys it), --cableLength 85 (a cable length in feet typed by hand, for a Sheet with no scale to measure on; it wins over Plot's own length, blank measures again; TBD when nobody knows the length yet: the Length cell prints TBD and Issue says so once), --extender yes (a PoE extender midway on a long CAT6 run: the run may go 590 ft and the BOM buys a TRENDnet TPE-P521ES), --lockPower \"at door\" (a supply at the door powers this door's lock, as a TD53 strike on a local supply: Plot gives it no panel lock output and its power run is a few feet at the door; blank goes back to the panel's lock supply), --link sure-fi (a door that reaches its panel over a Sure-Fi wireless reader link: its cables stop at the Sure-Fi Remote Interface at the door, the riser draws it across a wireless link, and the BOM buys one Access Pro kit; blank is wired), --leaves 2 (a pair of doors on a single-door Typical: each Typical row marked one per leaf buys twice, and on a Typical that marks none the door contact buys twice and the lock stays on one leaf; the reply says which under leaves; blank is one door), --alarmDelay \"Entry/Exit Delay\" (an alarm contact or motion's zone type for the Intrusion Zone Schedule: Instant, Entry/Exit Delay, Exit Only, Interior Follower, 24 Hour), --alarmArea \"1A\" (the burglary area an alarm point arms with, Bosch's area or DSC's partition: the Intrusion Zone Schedule prints an Area column once any Device has one), --wireGuard yes (a wire guard over an alarm motion sensor or glass break, as in a gym: the BOM buys an STI-9621 for a motion and an STI-9604 for a glass break; blank takes it off), --reach cable|cell|wifi (how it reaches the network: the owner's LAN, an LTE modem straight to the cloud, or its own Wi-Fi gateway at the Device such as a Verkada GW31-E on a pole, which homes it to no closet and pulls no cable; blank follows the model, and the System Diagram draws a cell Device under a cell cloud and a Wi-Fi Device on a dashed wireless link; a Device that reaches its closet over a point-to-point link already drawn between buildings takes --switch with the radio at its own building, like --switch PTP-1-02: its cable runs to that radio and measures there), --channel24 1 --channel5 36 --channel6 37 --txPower \"14 dBm\" --antenna \"Omni, down\" (a Wi-Fi access point's radio plan from a predictive survey: its channel on each band, transmit power and antenna or aim; the Wi-Fi Schedule prints them once any access point has one), --recordKbps 7068 --fps 10 --motion 40 --recordDays 30 (what a recorder camera records at, for the Storage and Bandwidth table; blank takes 10 FPS, 100 %, 30 days and the 4K/5M rate), --typical A1 (prints that Typical on its detail Sheet, like L01, and adds that Sheet when needed; a library code the job lacks, like A7, comes in from the library; library:V2 takes the library's V2 even when the job has its own V2), --cable \"2xA1\", --alternate 1 (prices it in Add Alternate 1, apart from the base bid: the Bill of Materials lists it after the base lines and its schedule row says Add Alternate 1 in a Bid column; 0 puts it back in the base bid), and the Patching fields --switch --switchPort --patchPanelPort --vlan --ip --subnetMask --gateway --mac] [--at x,y] [--within \"x,y x,y\"|\"room name\"]"
+  },
+  {
+    "name": "device move",
+    "usage": "plot device move <job> <device...> (--by dx,dy | --to x,y | --sheet B03 [--to x,y])  |  plot device move <job> --from moves.json|moves.csv|-"
+  },
+  {
+    "name": "device delete",
+    "usage": "plot device delete <job> <device...> [--gap]"
+  },
+  {
+    "name": "device unplace",
+    "usage": "plot device unplace <job> <device...> [--location \"Client to designate\"]"
+  },
+  {
+    "name": "device status",
+    "usage": "plot device status <job> <device...|all|B01> new|existing|relocate|remove|future|owner|replace [--to x,y] [--from \"IC-1-01 (exterior door)\"] [--reuse-cable] [--keep lock,contact,rex,reader,cable]"
+  },
+  {
+    "name": "device cable-length",
+    "usage": "plot device cable-length <job> <device> <feet|measure> [--cable A1] [--n 2]"
+  },
+  {
+    "name": "device cable-tag",
+    "usage": "plot device cable-tag <job> <device> <tag|auto> [--cable U4] [--n 2]"
+  },
+  {
+    "name": "device cable-port",
+    "usage": "plot device cable-port <job> <device> <port|none> [--cable A1] [--n 2] [--switch \"SW-MDF\"]"
+  },
+  {
+    "name": "device aim",
+    "usage": "plot device aim <job> <device...> --deg 90 | --deg 135,225,290 | --at x,y | --away x,y | --along"
+  },
+  {
+    "name": "device renumber",
+    "usage": "plot device renumber <job> <device...> | --block SPK [--order given|old-tag|plan] [--across job|floor]"
+  },
+  {
+    "name": "cable list",
+    "usage": "plot cable list <job>"
+  },
+  {
+    "name": "cable add",
+    "usage": "plot cable add <job> --code L6 --description \"18AWG 2C\" --application \"Lock power\" [--installation \"Plenum, Indoor\"] [--maker M] [--partNumber P] [--existing [yes|no]] [--by others]"
+  },
+  {
+    "name": "cable edit",
+    "usage": "plot cable edit <job> <code|all> [--code --description --application --installation --maker --partNumber] [--existing yes|no] [--by others|edc]"
+  },
+  {
+    "name": "cable delete",
+    "usage": "plot cable delete <job> <code>"
+  },
+  {
+    "name": "act",
+    "usage": "plot act <job> --action '<json>' | --actions <file.json|-> [--label \"words\"] [--dry-run]"
+  },
+  {
+    "name": "actions",
+    "usage": "plot actions [type]"
+  },
+  {
+    "name": "device along",
+    "usage": "plot device along <job> (<device...> | --block PA --sheet B01) --path (B01/1 | <shape id>) (--count 6 | --every 20') [--ends half|ends] [--reverse] [--dry-run]"
+  },
+  {
+    "name": "device grid",
+    "usage": "plot device grid <job> <device...> --rows 3 --cols 4 --row-gap 20' --col-gap 25' [--up] [--left] [--angle 0] [--dry-run]"
+  },
+  {
+    "name": "device note",
+    "usage": "plot device note <job> <device...> --text \"Remount to Wall not Ceiling\" [--at x,y] [--color d32f2f]"
+  },
+  {
+    "name": "device strobe-typicals",
+    "usage": "plot device strobe-typicals <job>"
+  },
+  {
+    "name": "typical list",
+    "usage": "plot typical list <job>"
+  },
+  {
+    "name": "typical show",
+    "usage": "plot typical show <job> <code|library:code> [--wiring-spec]"
+  },
+  {
+    "name": "typical new",
+    "usage": "plot typical new <job> --kind door|camera|intercom|misc|av|network|lens|clock|alarm [--family A] [--wiring spec.json | --from-library <code or id> [--again]] [--title --subtitle --ingress --egress --fireAlarm --note --cable-rule --default-cable] [--force: take wiring that fails its lint]"
+  },
+  {
+    "name": "typical edit",
+    "usage": "plot typical edit <job> <code> [--title (the words after the code, like Detail) --subtitle --ingress --egress --fireAlarm --note (repeat) --cable-rule --default-cable \"L4\" --pin true|false --patch json [--replace-parts]]"
+  },
+  {
+    "name": "typical wiring",
+    "usage": "plot typical wiring <job> <code> --wiring spec.json [--keep-parts | --file-parts: take the file's parts over rows typed on the Typical] [--file-notes: take the file's notes over notes edited on the Typical] [--force: take wiring that fails its lint] [--title --subtitle --ingress --egress --fireAlarm --note --cable-rule --default-cable]"
+  },
+  {
+    "name": "typical terminal",
+    "usage": "plot typical terminal <job> <code> --edit '<json>'  (op: land, addTerminal, renameTerminal, setTerminal, deleteTerminal, moveTerminal, addConductor, deleteConductor, replacePart, setHome, setWallMount)"
+  },
+  {
+    "name": "typical swap-part",
+    "usage": "plot typical swap-part <job> <code> <drawn part: key number, part id or model> (--part <library part id or name, or a camera or mount model Plot knows> | --from <library Typical code>[:<part id>] | --as \"<maker> <part number>\") [--part-name \"<what the part is>\"]"
+  },
+  {
+    "name": "typical code",
+    "usage": "plot typical code <job> <code> (--to A10 | --family A --number 3)"
+  },
+  {
+    "name": "typical renumber",
+    "usage": "plot typical renumber <job>"
+  },
+  {
+    "name": "typical delete",
+    "usage": "plot typical delete <job> <code>"
+  },
+  {
+    "name": "typical render",
+    "usage": "plot typical render <job> <code> --out file.svg [--png file.png]"
+  },
+  {
+    "name": "typical save-to-library",
+    "usage": "plot typical save-to-library <job> <code> [--replace] [--dry-run]"
+  },
+  {
+    "name": "check",
+    "usage": "plot check <job> [code...]"
+  },
+  {
+    "name": "heights list",
+    "usage": "plot heights list <job>"
+  },
+  {
+    "name": "heights set",
+    "usage": "plot heights set <job> <part> <inches> [--from floor|frame|ceiling]"
+  },
+  {
+    "name": "heights reset",
+    "usage": "plot heights reset <job> <part>"
+  },
+  {
+    "name": "spec presets",
+    "usage": "plot spec presets [word]"
+  },
+  {
+    "name": "spec preset",
+    "usage": "plot spec preset \"Door B4\" [--out file.json]"
+  },
+  {
+    "name": "spec from",
+    "usage": "plot spec from <job> <code> [--out file.json]"
+  },
+  {
+    "name": "spec check",
+    "usage": "plot spec check <spec.json>"
+  },
+  {
+    "name": "spec render",
+    "usage": "plot spec render <spec.json> --out file.svg [--png file.png]"
+  },
+  {
+    "name": "library list",
+    "usage": "plot library list"
+  },
+  {
+    "name": "part show",
+    "usage": "plot part show <library part id or name> [--out file.json]"
+  },
+  {
+    "name": "part check",
+    "usage": "plot part check <part.json>"
+  },
+  {
+    "name": "part save",
+    "usage": "plot part save <part.json> --name \"Altronix AL400ULACM\" [--force: save a part that fails part check]"
+  },
+  {
+    "name": "stencil list",
+    "usage": "plot stencil list [maker]"
+  },
+  {
+    "name": "closet list",
+    "usage": "plot closet list <job>"
+  },
+  {
+    "name": "closet add",
+    "usage": "plot closet add <job> --floor 2 [--name \"IDF 2\"] [--room 2-14] [--building Gym] [--kind room|pole|outdoor] [--contents \"PP (C6),SW (By Others)\"] [--verify on] [--place assumed|unknown] [--wall new|existing] [--backbone none|existing|new]"
+  },
+  {
+    "name": "closet edit",
+    "usage": "plot closet edit <job> <closet> [--name \"IDF 3\"] [--room 3-02] [--floor 3] [--building Gym] [--kind room|pole|outdoor] [--contents \"PP (C6)\"] [--verify on|off] [--place known|assumed|unknown] [--backbone none|existing|new]"
+  },
+  {
+    "name": "closet delete",
+    "usage": "plot closet delete <job> <closet>"
+  },
+  {
+    "name": "closet floor-rule",
+    "usage": "plot closet floor-rule <job> --floor 2 --closet \"IDF 1\"|none [--building Gym]"
+  },
+  {
+    "name": "closet wall",
+    "usage": "plot closet wall <job> <closet> [--wall new|existing] [--network edc|others] [--switches aruba|meraki|eagleeye] [--rack auto|4|6|8|10|12|18|25|42|45|existing|none] [--plot wall,network,rack,switches|all]  |  plot closet wall <job> <closet>|all --patch-panels others|edc"
+  },
+  {
+    "name": "closet photo",
+    "usage": "plot closet photo <job> <closet> [--file /full/path/wall.jpg] [--scale ax,ay,bx,by,inches] [--area x,y,w,h | --area all] [--box \"Electrical panel LP-1:x,y,w,h\"]... [--clear-boxes] | --remove"
+  },
+  {
+    "name": "closet spot",
+    "usage": "plot closet spot <job> <closet> --sheet B01 [--at x,y] [--label x,y (the middle of the words) [--knee x,y] [--tip x,y] [--width 2.6]] [--only] [--riser] [--place known|assumed|unknown]"
+  },
+  {
+    "name": "closet land-all",
+    "usage": "plot closet land-all <job> [<closet>]"
+  },
+  {
+    "name": "closet amps",
+    "usage": "plot closet amps <job> [<closet>] [--per-area]"
+  },
+  {
+    "name": "closet backup",
+    "usage": "plot closet backup <job> <closet>"
+  },
+  {
+    "name": "sheet building",
+    "usage": "plot sheet building <job> <sheet> --building \"Gym\""
+  },
+  {
+    "name": "gear list",
+    "usage": "plot gear list <job> [<closet>]"
+  },
+  {
+    "name": "gear catalog",
+    "usage": "plot gear catalog <job>"
+  },
+  {
+    "name": "gear set",
+    "usage": "plot gear set <job> <closet>|all <box> [--model UPS3000|SMT3000RM2U|\"typed part\"|plot] [--maker Eaton] [--description \"UPS 1500VA\"] [--size 12x16 | --units 2] [--amps 4.2] [--by others|owner|edc|plot] [--offset 6,-2|plot] [--open-ports 9|plot] [--stand floor|wall]"
+  },
+  {
+    "name": "gear add",
+    "usage": "plot gear add <job> <closet>|all <catalog id or part number> [--tag FE-2] [--model \"typed part\" --maker --description --units|--size --amps]"
+  },
+  {
+    "name": "gear hide",
+    "usage": "plot gear hide <job> <closet> <box> [--show]"
+  },
+  {
+    "name": "gear reset",
+    "usage": "plot gear reset <job> <closet> [<box>]"
+  },
+  {
+    "name": "hand-gear new",
+    "usage": "plot hand-gear new <job> [--kind wall|panel] [--section G] [--title \"Owner Rack, Room 104\"] [--scale 1]"
+  },
+  {
+    "name": "hand-gear parts",
+    "usage": "plot hand-gear parts [--kind wall|panel]"
+  },
+  {
+    "name": "hand-gear list",
+    "usage": "plot hand-gear list <job> [<sheet>]"
+  },
+  {
+    "name": "hand-gear add",
+    "usage": "plot hand-gear add <job> <sheet> <part> [--x 24 --y 12] [--rack RACK-1 [--u 5]] [--tag UPS-1] [--by-others]  |  --typed <part number> [--maker] [--description] [--w 12 --h 16 | --units 2] [--amps 1.5]"
+  },
+  {
+    "name": "hand-gear move",
+    "usage": "plot hand-gear move <job> <sheet> <box> [--x 30 --y 10] [--rack RACK-1 [--u 7]] [--to G06]"
+  },
+  {
+    "name": "hand-gear edit",
+    "usage": "plot hand-gear edit <job> <sheet> <box> [--tag UPS-2] [--by-others on|off]"
+  },
+  {
+    "name": "hand-gear delete",
+    "usage": "plot hand-gear delete <job> <sheet> <box>"
+  },
+  {
+    "name": "hand-gear closet",
+    "usage": "plot hand-gear closet <job> <sheet> --closet MDF|none"
+  },
+  {
+    "name": "hand-gear scale",
+    "usage": "plot hand-gear scale <job> <sheet> <1/2|3/4|1|1-1/2|3>"
+  },
+  {
+    "name": "riser show",
+    "usage": "plot riser show <job>"
+  },
+  {
+    "name": "riser main",
+    "usage": "plot riser main <job> <closet>"
+  },
+  {
+    "name": "riser backbone add",
+    "usage": "plot riser backbone add <job> --from \"IDF 1\" --to MDF [--cables \"N1, (2)A4\"] [--existing on]"
+  },
+  {
+    "name": "riser backbone edit",
+    "usage": "plot riser backbone edit <job> --from \"IDF 1\" [--to MDF] [--number 2] [--cables \"N1, (2)A4\"] [--new-to \"IDF 2\"] [--length 120|none] [--existing on|off]"
+  },
+  {
+    "name": "riser backbone remove",
+    "usage": "plot riser backbone remove <job> --from \"IDF 1\" [--to MDF] [--number 2]"
+  },
+  {
+    "name": "riser sites",
+    "usage": "plot riser sites <job> separate|campus"
+  },
+  {
+    "name": "riser systems",
+    "usage": "plot riser systems <job> (--hide access,paging | --show all)"
+  },
+  {
+    "name": "riser statuses",
+    "usage": "plot riser statuses <job> (--show existing,remove | --hide existing | --show default) [--include remove] [--exclude future]"
+  },
+  {
+    "name": "pathway list",
+    "usage": "plot pathway list <job> [--sheet B01]"
+  },
+  {
+    "name": "pathway gc",
+    "usage": "plot pathway gc <job>"
+  },
+  {
+    "name": "pathway size",
+    "usage": "plot pathway size <job> [--sheet B01]"
+  },
+  {
+    "name": "pathway add",
+    "usage": "plot pathway add <job> --sheet B01 --kind homeRun|conduit|jHooks|tray|existingConduit --points \"1,1 5,1 5,4\" [--square [deg]] [--size 3/4\"|none] [--material rgs|emt|pvc] [--pull-boxes 2] [--by others] [--to IDF-1] [--spacing 4] [--beyond 150 | --continues B01/2[@x,y]] [--devices C-1-01,C-1-02 [--only]] [--joins B01/1] | plot pathway add <job> --from routes.json"
+  },
+  {
+    "name": "pathway edit",
+    "usage": "plot pathway edit <job> <B01/1> [--kind homeRun|conduit|jHooks|tray|existingConduit] [--size 1\"|none] [--material rgs|emt|pvc|none] [--pull-boxes 2|none] [--by others|edc] [--to IDF-2|none] [--label x,y|auto] [--spacing 5] [--beyond 150|none | --continues B01/2[@x,y]] [--points \"...\"] [--square [deg]] [--devices C-1-01,...|none]"
+  },
+  {
+    "name": "pathway delete",
+    "usage": "plot pathway delete <job> <B01/1...>"
+  },
+  {
+    "name": "device tag",
+    "usage": "plot device tag <job> <device...> (--at dx,dy [--knee kx,ky] | --back)"
+  },
+  {
+    "name": "device symbol",
+    "usage": "plot device symbol <job> <device...> (--by=dx,dy | --at=dx,dy | --back) [--no-mark | --show-mark]"
+  },
+  {
+    "name": "matchline add",
+    "usage": "plot matchline add <job> --sheet B01 --from x,y --to x,y [--target B02]"
+  },
+  {
+    "name": "matchline list",
+    "usage": "plot matchline list <job>"
+  },
+  {
+    "name": "matchline target",
+    "usage": "plot matchline target <job> <B01/1> --target B02|none"
+  },
+  {
+    "name": "schedule list",
+    "usage": "plot schedule list <job>"
+  },
+  {
+    "name": "schedule show",
+    "usage": "plot schedule show <job> <schedule> [--site \"De Vries Park\"]"
+  },
+  {
+    "name": "schedule sheets",
+    "usage": "plot schedule sheets <job> <access|camera|storage|cable|av|bom|lens|zones|amps|stations|clocks|intrusion|demo|wifi|patching|door|camera-grid> [--off] [--own-sheet|--share]  |  plot schedule sheets <job> door --remove --sheet I02 (takes an old table off a Sheet)"
+  },
+  {
+    "name": "schedule columns",
+    "usage": "plot schedule columns <job> <schedule> [--print \"Cable Tag,From,To,Length\"] [--order \"To,From\"] [--sort From [--desc]] [--reset]"
+  },
+  {
+    "name": "schedule rounding",
+    "usage": "plot schedule rounding <job> [up|up-tenth|nearest]"
+  },
+  {
+    "name": "schedule allowances",
+    "usage": "plot schedule allowances <job> [--closet-slack <ft>] [--device-slack <ft>] [--ceiling <ft>|off] [--floor-height <ft>] [--waste <percent>]"
+  },
+  {
+    "name": "schedule existing",
+    "usage": "plot schedule existing <job> [each|device|off]"
+  },
+  {
+    "name": "schedule desk-stations",
+    "usage": "plot schedule desk-stations <job> [auto|on|off]"
+  },
+  {
+    "name": "schedule licenses",
+    "usage": "plot schedule licenses <job> [1|3|5|10|none|on] [--intercom 1|3|5|10|same] [--door 1|3|5|10|same] [--count LIC-CAM-3Y-CAP=38] [--part LIC-BX-MA-3Y-CAP=LIC-BX-MB-3Y-CAP] [--plot LIC-CAM-3Y-CAP]"
+  },
+  {
+    "name": "schedule set",
+    "usage": "plot schedule set <job> <schedule> --row C-1-01 --col Location --value \"Corridor 104\" | --reset"
+  },
+  {
+    "name": "schedule note",
+    "usage": "plot schedule note <job> <schedule> [--row C-1-01 --col Location [--text \"Verify with the PM\" | --delete]]"
+  },
+  {
+    "name": "schedule import",
+    "usage": "plot schedule import <job> <schedule> --file cable.xlsx|rows.csv [--keep plot|excel] [--dry-run]"
+  },
+  {
+    "name": "schedule export",
+    "usage": "plot schedule export <job> <schedule> [--out cable.xlsx]"
+  },
+  {
+    "name": "bom items",
+    "usage": "plot bom items <job>"
+  },
+  {
+    "name": "bom add",
+    "usage": "plot bom add <job> --description \"Card pack, 50 cards\" [--item \"Cards\"] [--maker Verkada] [--part EV3] [--qty 2] [--system \"Access Control\"] [--where \"Front desk\"] [--option] [--alternate 1]"
+  },
+  {
+    "name": "bom set",
+    "usage": "plot bom set <job> --id bi1|--ref EV3 [--item ...] [--description ...] [--maker ...] [--part ...] [--qty ...] [--system ...] [--where ...] [--option yes|no] [--alternate 1|0]"
+  },
+  {
+    "name": "bom remove",
+    "usage": "plot bom remove <job> --id bi1|--ref EV3"
+  },
+  {
+    "name": "demo add",
+    "usage": "plot demo add <job> [<closet>|all] --description \"Analog video recorder\" [--room \"Main Office 101\"] [--sheet B02] [--model \"DVR-16\"] [--qty 2]"
+  },
+  {
+    "name": "demo list",
+    "usage": "plot demo list <job>"
+  },
+  {
+    "name": "demo remove",
+    "usage": "plot demo remove <job> <id>|all"
+  },
+  {
+    "name": "paging group",
+    "usage": "plot paging group <job> [--name \"Page All Pavilion\" --zones 7,8 | --zones all [--building Pavilion]] [--remove]"
+  },
+  {
+    "name": "paging colors",
+    "usage": "plot paging colors <job> on|off"
+  },
+  {
+    "name": "paging outdoor",
+    "usage": "plot paging outdoor <job> [--building \"North Campus\"] [--horns 0 | --clear]"
+  },
+  {
+    "name": "paging music",
+    "usage": "plot paging music <job> --closet \"MDF\" [--qty 1]"
+  },
+  {
+    "name": "table list",
+    "usage": "plot table list <job>"
+  },
+  {
+    "name": "table add",
+    "usage": "plot table add <job> --title \"Owner Equipment\" [--section G] [--columns \"Tag,Description,Location\"] [--file owner.xlsx]"
+  },
+  {
+    "name": "table columns",
+    "usage": "plot table columns <job> <table> [--add \"Qty,Room\"] [--rename \"Item=Tag\"] [--remove Notes] [--move Qty --before Notes] [--title \"New name\"]"
+  },
+  {
+    "name": "table rows",
+    "usage": "plot table rows <job> <table> [--add '[[\"OE-1\",\"Smart board\"]]'] [--row 3 --col Location --value \"Room 104\" | --reset] [--delete 3,4] [--insert 2] [--clear]"
+  },
+  {
+    "name": "table import",
+    "usage": "plot table import <job> <table> --file owner.xlsx [--keep plot|excel] [--dry-run]"
+  },
+  {
+    "name": "table export",
+    "usage": "plot table export <job> <table> [--out owner.xlsx]"
+  },
+  {
+    "name": "patching apply",
+    "usage": "plot patching apply <job> [--keep plot|excel] [--block TAG=Block ...]"
+  },
+  {
+    "name": "front show",
+    "usage": "plot front show <job>"
+  },
+  {
+    "name": "front add",
+    "usage": "plot front add <job>"
+  },
+  {
+    "name": "front set",
+    "usage": "plot front set <job> [--jobNumber 24-118] [--submittalNumber SE-011] [--basisLine \"Up to Bulletin 8\"] [--status \"Submitted\"|\"For Record\"|\"As Built\"|\"Budgetary\"|\"None\"|\"Custom\"] [--customStatus \"For Bid\"] [--addresses \"231 Woodside Ave.; 381 Woodside Ave.\"]"
+  },
+  {
+    "name": "front combine",
+    "usage": "plot front combine <job> on|off"
+  },
+  {
+    "name": "front legend",
+    "usage": "plot front legend <job> <block> [show|hide] [--words \"Fixed dome camera\" | --words \"\"] [--order 1]"
+  },
+  {
+    "name": "front abbreviation",
+    "usage": "plot front abbreviation <job> <CODE> (--meaning \"Request to Exit\" | --meaning \"\" to remove | show | hide)"
+  },
+  {
+    "name": "front rfi",
+    "usage": "plot front rfi <job> [--gc 112] [--se 7] [--description \"Ceiling height at the Gym doors\"] [--edit 1] [--delete 1]"
+  },
+  {
+    "name": "front cover-picture",
+    "usage": "plot front cover-picture <job> --file /full/path/aerial.png | --remove"
+  },
+  {
+    "name": "device photo",
+    "usage": "plot device photo <job> <device> (--file /full/path/photo.jpg [--note \"Mount left of the conduit\"] [--rotate 90] | --note \"words\" | --rotate 90|180|270|0 | --remove)"
+  },
+  {
+    "name": "front attachment add",
+    "usage": "plot front attachment add <job> --title \"Manufacturer cut sheets\" [--file /full/path/cut-sheets.pdf]"
+  },
+  {
+    "name": "front attachment edit",
+    "usage": "plot front attachment edit <job> <row> [--title \"Fire alarm narrative\"] [--file /full/path/narrative.pdf | --file \"\"]"
+  },
+  {
+    "name": "front attachment delete",
+    "usage": "plot front attachment delete <job> <row>"
+  },
+  {
+    "name": "front revision",
+    "usage": "plot front revision <job> --description \"Issued for Submittal\" [--number 1] [--date 10/02/26] [--basis \"Up to Bulletin 8\"] [--by IC] [--sheets A01,B01] | --edit 1 [--description \"...\"] [--date ..] [--by ..] [--number ..] [--basis ..] [--sheet B01] [--leave-out B02,B03] [--put-in B02] [--use-set B01] | --delete 1"
+  },
+  {
+    "name": "panel list",
+    "usage": "plot panel list <job>"
+  },
+  {
+    "name": "panel show",
+    "usage": "plot panel show <job> <ACP>"
+  },
+  {
+    "name": "panel set",
+    "usage": "plot panel set <job> <ACP> [--model AC42|AC41|AC12|LP1502|MP1502|MonitorCast|LNL-X3300|LNL-X4420|AMAG|\"iSTAR Ultra SE\"|LENS|\"Brivo ACS6100\"|V1000|V100|\"\"] [--room 1-03] [--controller ACP-1-01|none] [--enclosure Trove1|MC-T1MK1F4SMC|...|\"\"] [--battery \"<maker> <part> 12V 5Ah\"|\"\"] [--batteries N|\"\"] [--elevator-room \"EMR 5-08\"|\"\"] [--power lifesafety|altronix|\"\"]  |  plot panel set <job> all --power lifesafety|altronix|\"\""
+  },
+  {
+    "name": "panel assign",
+    "usage": "plot panel assign <job> <door device...> --panel <ACP>|none  |  plot panel assign <job> --pairs \"D-1-01=AC12-1-01,D-1-02=AC12-1-02\""
+  },
+  {
+    "name": "panel port",
+    "usage": "plot panel port <job> <door device> --board B --port \"Reader 2\" | --plot"
+  },
+  {
+    "name": "panel supply",
+    "usage": "plot panel supply <job> <ACP> <LPS1|DPS1> --model AL600ULACM | --model none | --plot"
+  },
+  {
+    "name": "panel board",
+    "usage": "plot panel board <job> <ACP> --hide B | --show B | --add MR52"
+  },
+  {
+    "name": "panel at-door",
+    "usage": "plot panel at-door <job> <door...|all|B01> [--reuse-cable] [--dry-run]"
+  },
+  {
+    "name": "block find",
+    "usage": "plot block find <job> \"paging adapter\""
+  },
+  {
+    "name": "block add",
+    "usage": "plot block add <job> --name PA --figure camera|cardReader|door|contact|motion|button|acp|intercom|switch|wap|chair|table|sofa|speaker|equipment|lockdown|strobe|buttonBox|lensPanel|sign|clock|clockIp|clockWired|clockTwo|clockGuard|clockDigital|clockMaster|repeater|keypad|rex|hub|gateway|airSensor|dataOutlet|alarmPanel|siren|alarmContact|alarmMotion|alarmGlass|deskStation|viewingStation|lock|handhole|cameraPole [--prefix PA] [--category Paging] [--typical V11]"
+  },
+  {
+    "name": "block edit",
+    "usage": "plot block edit <job> <block> [--name \"Existing ACP\"] [--symbol ACP|none] [--figure camera|cardReader|door|contact|motion|button|acp|intercom|switch|wap|chair|table|sofa|speaker|equipment|lockdown|strobe|buttonBox|lensPanel|sign|clock|clockIp|clockWired|clockTwo|clockGuard|clockDigital|clockMaster|repeater|keypad|rex|hub|gateway|airSensor|dataOutlet|alarmPanel|siren|alarmContact|alarmMotion|alarmGlass|deskStation|viewingStation|lock|handhole|cameraPole] [--category Network]"
+  },
+  {
+    "name": "block delete",
+    "usage": "plot block delete <job> <block>"
+  },
+  {
+    "name": "device block",
+    "usage": "plot device block <job> <tag>[,<tag>...] --block <block>"
+  },
+  {
+    "name": "device view",
+    "usage": "plot device view <job> <camera> [--heading 90] [--heads 0,80,190,270|even] [--outward 45] [--angle 60] [--purpose detect|observe|recognize|identify] [--reach 30|none]"
+  },
+  {
+    "name": "device range",
+    "usage": "plot device range <job> <device> [--reach 200] [--angle 10] [--heading 90] [--kind circle|beam] [--aim <other radio>] [--reset]"
+  },
+  {
+    "name": "sheet layer",
+    "usage": "plot sheet layer <job> <sheet[,sheet]|all> [<layer> --show|--hide|--lock|--unlock|--print|--no-print|--opacity 0..100|--weight <in>|default|--dash <kind>|--isolate] [--unisolate]"
+  },
+  {
+    "name": "sheet display",
+    "usage": "plot sheet display <job> <sheet[,sheet]|all> [--tone auto|faded|photo|color] [--opacity 60] [--contrast auto|0..90] [--weight 0..2]"
+  },
+  {
+    "name": "paging room",
+    "usage": "plot paging room <job> <sheet> [--name \"Stair A\" --area \"x,y x,y\" | \"x,y x,y x,y ...\" [--high]] [--name \"Main Area\" --high | --low]"
+  },
+  {
+    "name": "paging coverage",
+    "usage": "plot paging coverage <job> <sheet> [--area \"x,y x,y\" | \"x,y x,y x,y ...\"]"
+  },
+  {
+    "name": "camera coverage",
+    "usage": "plot camera coverage <job> <sheet> [--area \"x,y x,y\" | \"x,y x,y x,y ...\" | \"<room or area name>\" | plan] [--level detect|observe|recognize|identify] [--model CH63-E [--height 25]]"
+  },
+  {
+    "name": "camera room",
+    "usage": "plot camera room <job> <sheet> [--name \"Corridor 2\" --area \"x,y x,y\" | \"x,y x,y x,y ...\"] [--name \"Corridor 2\" --remove]"
+  },
+  {
+    "name": "gateway place",
+    "usage": "plot gateway place <job> [--sheet B01] [--locks 8] [--dry-run]"
+  },
+  {
+    "name": "device part",
+    "usage": "plot device part <job> <device> [<part> (--sheet B03 --at x,y | --tag EXT-1 | --aim E | --clear)] | --from rows.json"
+  },
+  {
+    "name": "page lock",
+    "usage": "plot page lock <job> <sheet>... | --all [--revision 1]"
+  },
+  {
+    "name": "page update",
+    "usage": "plot page update <job> <sheet>... | --all"
+  },
+  {
+    "name": "page compare",
+    "usage": "plot page compare <job> <sheet>"
+  },
+  {
+    "name": "page detach",
+    "usage": "plot page detach <job> <sheet>"
+  },
+  {
+    "name": "page list",
+    "usage": "plot page list <job>"
+  },
+  {
+    "name": "page show",
+    "usage": "plot page show <job> <sheet>"
+  },
+  {
+    "name": "page render",
+    "usage": "plot page render <job> <sheet> [--png file.png] [--pdf file.pdf] [--dpi 100] [--crop x,y,w,h | --viewport-crop x,y,w,h]"
+  },
+  {
+    "name": "page dxf",
+    "usage": "plot page dxf <job> <sheet> [--out name.dxf]"
+  },
+  {
+    "name": "viewport list",
+    "usage": "plot viewport list <job> [--sheet B01]"
+  },
+  {
+    "name": "viewport add",
+    "usage": "plot viewport add <job> --sheet B01 --crop x,y,w,h [--scale 1/4\"] [--title \"MDF (120)\"] [--at x,y] [--size w,h] [--rotate 90] [--shape \"x,y x,y x,y ..\" | --notch tr[,w,h]] [--callout box|cloud]"
+  },
+  {
+    "name": "viewport set",
+    "usage": "plot viewport set <job> <B01/2> [--title ..] [--scale 1/4\"] [--at x,y] [--size w,h] [--center x,y] [--rotate 90] [--lock|--unlock] [--hide-layer L,..] [--show-layer L,..] [--shape \"x,y x,y x,y ..\" | --notch tr[,w,h] | --rect] [--callout box|cloud|none] [--floor 2|none] [--building X]"
+  },
+  {
+    "name": "viewport remove",
+    "usage": "plot viewport remove <job> <B01/2...>"
+  },
+  {
+    "name": "sheet area list",
+    "usage": "plot sheet area list <job> [--sheet B01]"
+  },
+  {
+    "name": "sheet area add",
+    "usage": "plot sheet area add <job> <sheet> --rect x,y,w,h --floor P1 [--building \"Annex\"] [--name \"Basement Floor Plan\"] [--scale \"1/8\" = 1'-0\"\"] [--pin x,y --ref B01 --to X,Y]"
+  },
+  {
+    "name": "sheet area set",
+    "usage": "plot sheet area set <job> <sheet> --area 2 [--rect x,y,w,h] [--floor 2] [--building \"Annex\"|\"\"] [--name ...] [--scale \"1/8\" = 1'-0\"\"|none] [--pin x,y --ref B01 --to X,Y|--pin none]"
+  },
+  {
+    "name": "sheet area remove",
+    "usage": "plot sheet area remove <job> <sheet> --area 2|all"
+  },
+  {
+    "name": "override list",
+    "usage": "plot override list <job> [--page C01] [--unused]"
+  },
+  {
+    "name": "override clear",
+    "usage": "plot override clear <job> <key>... | --page C01 | --unused | --all"
+  },
+  {
+    "name": "labor show",
+    "usage": "plot labor show <job> [--devices]",
+    "nightly": true
+  },
+  {
+    "name": "labor export",
+    "usage": "plot labor export <job> [--out labor.xlsx|labor.csv|labor.tsv]",
+    "nightly": true
+  },
+  {
+    "name": "labor rates",
+    "usage": "plot labor rates [<job>]",
+    "nightly": true
+  },
+  {
+    "name": "labor calculators",
+    "usage": "plot labor calculators <job> [--use access,intercom,verkada,ipro,video,nyquist,lens,cabling,demolition] [--default]",
+    "nightly": true
+  },
+  {
+    "name": "labor set",
+    "usage": "plot labor set <job> [--rate ipro.indoor] [--hours 1.5] [--dollars 120] [--crew ipro] [--perHour 160] [--training 2] [--clear]",
+    "nightly": true
+  },
+  {
+    "name": "labor line",
+    "usage": "plot labor line <job> [--task \"Move the PA rack and reconnect it\"] [--hours 8 | --dollars 950] [--qty 1] [--per job] [--system Paging] [--crew lens-install | --perHour 175] [--note \"...\"] [--alternate 1] [--id 2] [--remove]",
+    "nightly": true
+  },
+  {
+    "name": "labor save",
+    "usage": "plot labor save <job>",
+    "nightly": true
+  }
+]

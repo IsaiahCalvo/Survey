@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 const jsx = readFileSync(new URL('../src/components/KeyboardShortcutsOverlay.jsx', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/components/KeyboardShortcutsOverlay.css', import.meta.url), 'utf8');
 
-test('the sheet wears the panel fill every dialog card wears', () => {
-  assert.match(jsx, /background: 'var\(--surface-2\)',\s*borderRadius: BORDERS\.radius\.dialog/);
+test('the sheet uses the raised surface token', () => {
+  assert.match(jsx, /background: COLORS\.background\.elevated,\s*borderRadius: BORDERS\.radius\.dialog/);
   assert.doesNotMatch(jsx, /background: COLORS\.background\.secondary/);
 });
 

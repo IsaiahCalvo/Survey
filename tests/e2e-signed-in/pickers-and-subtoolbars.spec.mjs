@@ -4,7 +4,7 @@
 // 2026-10-28 a plain list of heads with a Both ends switch), and Set page
 // scale is a chip dialog.
 import { E2E_ACCOUNTS } from './accounts.mjs';
-import { expect, openSampleDocument, signIn, test } from './helpers.mjs';
+import { expect, openSampleDocument, pickMeasureTool, signIn, test } from './helpers.mjs';
 
 const ROW = '[data-chrome-format-row]';
 
@@ -104,16 +104,14 @@ test('row 2 swaps between regular and text settings; the arrow and scale pickers
   await page.keyboard.press('Escape');
 
   // #13: Set page scale.
-  await page.locator('[data-measure-tool="menu"]').click();
-  await page.getByText('Page scale…').click();
+  await pickMeasureTool(page, 'scale');
   const dialog = page.getByRole('dialog', { name: 'Set page scale' });
   await expect(dialog).toBeVisible();
   await expect(dialog.locator('select')).toHaveCount(0);
   await dialog.locator('[data-measure-preset-option="1/8"]').click();
   await dialog.locator('[data-measure-apply]').click();
   await expect(dialog).toBeHidden();
-  await page.locator('[data-measure-tool="menu"]').click();
-  await page.getByText('Page scale…').click();
+  await pickMeasureTool(page, 'scale');
   await expect(dialog).toContainText('now 1/8" = 1\'');
   await expect(dialog.locator('[data-measure-preset-option="1/8"]')).toHaveAttribute('aria-checked', 'true');
   await page.keyboard.press('Escape');

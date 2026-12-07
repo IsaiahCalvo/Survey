@@ -1,15 +1,10 @@
-/* Spotlight (Nightly flag spotlight). Drawboard's presenter frame is a 1px
-   #5BD183 line round the canvas with a green tab in its top right corner
-   (about 149 x 28, rounded only bottom left), white 13px semi-bold text and a
-   round-ended Stop pill. The green is Spotlight's own: it means "live view",
-   not "picked" (gold) and not a status dot (--success). */
-:root { --spotlight-ink: #5bd183; --spotlight-on-ink: #0d2a18; }
+/* Spotlight uses the same accent as the rest of the viewer. */
 
 .spotlight-frame {
   position: absolute;
   inset: 0;
   z-index: 5350;
-  border: 1px solid var(--spotlight-ink);
+  border: 1px solid var(--accent);
   pointer-events: none;
 }
 .spotlight-tab {
@@ -22,8 +17,8 @@
   height: 28px;
   padding: 0 4px 0 12px;
   border-bottom-left-radius: 4px;
-  background: var(--spotlight-ink);
-  color: var(--spotlight-on-ink);
+  background: var(--accent);
+  color: var(--accent-text);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -34,13 +29,13 @@
   padding: 0 10px;
   border: none;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--spotlight-on-ink) 18%, transparent);
-  color: var(--spotlight-on-ink);
+  background: color-mix(in srgb, var(--accent-text) 18%, transparent);
+  color: var(--accent-text);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
 }
-.spotlight-tab__stop:hover { background: color-mix(in srgb, var(--spotlight-on-ink) 28%, transparent); }
+.spotlight-tab__stop:hover { background: color-mix(in srgb, var(--accent-text) 28%, transparent); }
 .spotlight-frame.is-phone .spotlight-tab { height: 32px; }
 .spotlight-frame.is-phone .spotlight-tab__stop { height: 26px; padding: 0 12px; }
 
@@ -66,7 +61,7 @@
 }
 .spotlight-chip.is-phone { top: calc(var(--mobile-top-bar-height, 48px) + 8px); font-size: 13px; }
 .spotlight-chip__dot,
-.spotlight-me__dot { flex: none; width: 8px; height: 8px; border-radius: 999px; background: var(--spotlight-ink); }
+.spotlight-me__dot { flex: none; width: 8px; height: 8px; border-radius: 999px; background: var(--accent); }
 .spotlight-chip__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .spotlight-chip__btn {
   flex: none;
@@ -81,8 +76,9 @@
 }
 .spotlight-chip.is-phone .spotlight-chip__btn { height: 36px; padding: 0 14px; }
 .spotlight-chip__btn:hover { background: var(--surface-3); }
-.spotlight-chip__btn.is-primary { border-color: transparent; background: var(--spotlight-ink); color: var(--spotlight-on-ink); font-weight: 600; }
-.spotlight-chip__btn.is-primary:hover { background: color-mix(in srgb, var(--spotlight-ink) 86%, white); }
+.spotlight-chip__btn.is-primary { border-color: transparent; background: var(--accent); color: var(--accent-text); font-weight: 600; }
+.spotlight-chip__btn.is-primary:hover:not(:is(:active, [data-press])) { background: var(--accent-light); }
+.spotlight-chip__btn.is-primary:is(:active, [data-press]) { background-color: var(--accent-press) !important; }
 
 /* In the people list: one row under the names. */
 .spotlight-me {

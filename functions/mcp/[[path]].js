@@ -1,14 +1,12 @@
 const MCP_UPSTREAM_BASE = 'https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/survey-mcp';
 
-async function proxyMcp(request, suffix = '') {
+export async function proxyMcp(request, suffix = '') {
   const incomingUrl = new URL(request.url);
   const target = new URL(`${MCP_UPSTREAM_BASE}${suffix}`);
   for (const [k, v] of incomingUrl.searchParams.entries()) {
     target.searchParams.append(k, v);
   }
-  if (!target.searchParams.has('via')) {
-    target.searchParams.set('via', 'site');
-  }
+  target.searchParams.set('via', incomingUrl.hostname === 'survey.kalvoe.com' ? 'suite' : 'site');
 
   const headers = new Headers(request.headers);
   headers.delete('host');

@@ -114,11 +114,10 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
   }, { timeout: 30_000 }).toBe(true);
 
   // 4. Export the marked-up PDF.
-  if (phone) await page.getByRole('button', { name: 'More document options' }).click();
-  if (phone) await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'Share or export', exact: true }).click();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Export annotated PDF' }).first().click(),
+    page.getByRole('menuitem', { name: 'Export annotated PDF', exact: true }).click(),
   ]);
   const exported = readFileSync(await download.path());
   expect(download.suggestedFilename()).toBe('clickable-link-test-annotated.pdf');
@@ -149,8 +148,9 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
   await expect(share.or(invite).first()).toBeVisible();
   if (await invite.isVisible()) await invite.click();
   await share.getByRole('button', { name: 'Copy link' }).click();
-  const link = (await share.getByText(/\/invite\//).textContent()).trim();
-  expect(link).toMatch(/\/invite\/[A-Za-z0-9_-]+$/);
+  const link = new URL((await share.getByText(/\/invite\//).textContent()).trim());
+  expect(link.origin).toBe('https://surveytool.app');
+  expect(link.pathname).toMatch(/^\/invite\/[A-Za-z0-9_-]+$/);
 
   // 6. The invitee opens the link signed out, signs up, and lands back on the
   // invite, which gives them the document with the owner's markup.
@@ -160,7 +160,8 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
     (route) => route.abort('blockedbyclient'),
   );
   const guest = await inviteeContext.newPage();
-  await guest.goto(link);
+  // The invite points to the public app. Follow its route on the local stack.
+  await guest.goto(new URL(`${link.pathname}${link.search}${link.hash}`, page.url()).href);
   await guest.getByRole('button', { name: 'Sign in to continue' }).click();
   await signUp(guest, invitee);
   await expect(guest.getByText('Welcome!')).toBeVisible({ timeout: 60_000 });

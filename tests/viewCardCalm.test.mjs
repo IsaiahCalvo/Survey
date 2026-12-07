@@ -23,7 +23,7 @@ test('flag on: one short word each, all different', () => {
   assert.equal(new Set(calm).size, calm.length);
 });
 
-test('the calm card is five equal columns on a 12px rhythm (CSS)', () => {
+test('the calm card is compact with five equal columns (CSS)', () => {
   assert.equal(VIEW_TOGGLE_COLUMNS, 5);
   const css = read('src/components/ViewStripMenu.css');
   const rule = (sel) => {
@@ -32,24 +32,22 @@ test('the calm card is five equal columns on a 12px rhythm (CSS)', () => {
     return css.slice(at, css.indexOf('}', at));
   };
   const calm = ".view-drawer[data-calm='true']";
-  assert.match(rule(calm), /width: 320px;/);
-  assert.match(rule(calm), /padding: 12px;/);
-  assert.match(rule(`${calm} .view-drawer__rows`), /gap: 12px;/);
+  assert.match(rule('.view-drawer'), /width: 304px;/);
+  assert.match(rule('.view-drawer'), /padding: 8px 10px;/);
+  assert.match(rule(`${calm} .view-drawer__rows`), /gap: 6px;/);
   assert.match(rule(`${calm} .view-drawer__row`), /grid-template-columns: 72px minmax\(0, 1fr\);/);
-  assert.match(rule(`${calm} .view-drawer__row`), /column-gap: 12px;/);
+  assert.match(rule(`${calm} .view-drawer__row`), /column-gap: 8px;/);
   assert.match(rule(`${calm} .view-drawer__seg`), /width: auto;/);
   assert.match(rule(`${calm} .view-drawer__toggles`), new RegExp(`grid-template-columns: repeat\\(${VIEW_TOGGLE_COLUMNS}, minmax\\(0, 1fr\\)\\);`));
   assert.match(rule(`${calm} .view-drawer__toggles`), /grid-auto-flow: row;/);
-  assert.match(rule(`${calm} .view-drawer__toggle`), /height: 48px;/);
-  // Flag off keeps the old drawer (its own rule, untouched).
-  assert.match(rule('.view-drawer'), /width: 364px;/);
+  assert.match(rule(`${calm} .view-drawer__toggle`), /height: 36px;/);
   assert.match(rule('.view-drawer__toggles'), /grid-auto-columns: minmax\(0, 1fr\);/);
 });
 
 test('the bar wires the calm card to the flag; names stay tooltips (source)', () => {
   const shell = read('src/AppShell.jsx');
   assert.match(shell, /const \[viewCardCalm\] = useState\(\(\) => isFeatureOn\('suite-match'\)\);/);
-  assert.match(shell, /<span className="view-drawer__word">\{viewToggleWord\(word, viewCardCalm\)\}<\/span>/);
+  assert.match(shell, /<span className="view-drawer__word">\{viewToggleWord\(word, viewCardCalm \|\| !withSnapping\)\}<\/span>/);
   assert.match(shell, /<ViewStripMenu calm=\{viewCardCalm\} renderButton=/);
   // Each view button keeps its full name as the shared tooltip and aria-label.
   for (const name of ['Paper', 'Thin PDF lines', 'Page grid', 'Dark pages', 'Hide all marks']) {

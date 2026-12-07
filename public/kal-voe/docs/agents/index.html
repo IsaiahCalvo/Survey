@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI agents, WebMCP, MCP and CLI | Kal Voe</title>
+<meta name="description" content="Give an agent named tools for real work in Survey, Walkthru and Plot. Choose the browser tab, a hosted connection or a local Plot job." />
+<link rel="canonical" href="https://kalvoe.com/docs/agents" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#131315" media="(prefers-color-scheme: dark)" />
+<link rel="preload" href="/kal-voe/static/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/kal-voe/static/site-shell.css?v=1a820919f4" />
+<script src="/kal-voe/static/suite.js?v=69628a6db9" defer></script>
+<link rel="icon" href="/kal-voe/static/kalvoe.svg" type="image/svg+xml" />
+<link rel="icon" href="/kal-voe/static/favicon.ico" sizes="32x32" />
+<link rel="apple-touch-icon" href="/kal-voe/static/apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Kal Voe" />
+<meta property="og:title" content="AI agents, WebMCP, MCP and CLI | Kal Voe" />
+<meta property="og:description" content="Give an agent named tools for real work in Survey, Walkthru and Plot. Choose the browser tab, a hosted connection or a local Plot job." />
+<meta property="og:url" content="https://kalvoe.com/docs/agents" />
+<meta property="og:image" content="https://kalvoe.com/kal-voe/static/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="/kal-voe/static/suite.css?v=33bf7394f9" />
+<link rel="stylesheet" href="/kal-voe/static/docs.css?v=f585b48fd4" />
+<script src="/kal-voe/static/docs.js?v=b8101e2513" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kalvoe.com/#org","name":"Kal Voe","url":"https://kalvoe.com/","logo":"https://kalvoe.com/kal-voe/logo-512.png","email":"isaiahcalvo123@gmail.com"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="/"><img src="/kal-voe/static/kalvoe.svg" width="30" height="30" alt="" /><span>Kal Voe</span></a>
+    <div class="nav-links">
+      <div class="menu" data-menu><button type="button" aria-expanded="false" aria-controls="products-menu">Products <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="menu-pop" id="products-menu"><a href="/walkthru"><img src="/kal-voe/static/walkthru.svg" width="40" height="40" alt="" /><b>Walkthru</b><small>Record site photos, notes and measurements.</small></a><a href="/plot"><img src="/kal-voe/static/plot.svg" width="40" height="40" alt="" /><b>Plot</b><small>Turn the walk into shop drawings, schedules and issued PDFs.</small></a><a href="/survey"><img src="/kal-voe/static/survey.svg" width="40" height="40" alt="" /><b>Survey</b><small>Mark up drawings, run surveys and track installs.</small></a></div>
+      </div>
+      <a href="/pricing">Pricing</a><a href="/tools">Free Tools</a><a href="/docs" aria-current="location">Docs</a>
+    </div>
+    <div class="mobile-links"><a href="/pricing">Pricing</a><a href="/tools">Free Tools</a></div>
+    <div class="nav-end">
+      <a class="btn ghost sm hide-sm" href="https://survey.kalvoe.com/?signin=1">Sign in</a>
+      <a class="btn primary sm hide-sm" href="/buy">Buy</a>
+      <button class="burger" type="button" aria-expanded="false" aria-label="Menu" aria-controls="mobile-nav"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+  </nav>
+  <nav class="mnav" id="mobile-nav" aria-label="Mobile"><a href="/walkthru"><img src="/kal-voe/static/walkthru.svg" width="28" height="28" alt="" />Walkthru</a><a href="/plot"><img src="/kal-voe/static/plot.svg" width="28" height="28" alt="" />Plot</a><a href="/survey"><img src="/kal-voe/static/survey.svg" width="28" height="28" alt="" />Survey</a><a href="/docs" aria-current="location">Docs</a><a href="https://survey.kalvoe.com/?signin=1">Sign in</a><a class="btn primary" href="/buy">Buy</a></nav>
+</div></header>
+<main id="main">
+<div class="wrap docs-grid">
+  <aside class="docs-rail" data-docs-rail>
+    <button type="button" class="btn ghost sm docs-toggle" aria-expanded="false" aria-controls="docs-rail-body" hidden>Browse this guide</button>
+    <div class="docs-rail-body" id="docs-rail-body">
+      <form class="docs-search" role="search" data-docs-search hidden>
+        <label for="docs-query">Find a topic</label>
+        <input type="search" id="docs-query" placeholder="Try “offline” or “MCP”" autocomplete="off" />
+        <p class="sr" data-search-status role="status"></p>
+        <p class="docs-no-results" data-no-results hidden>No matching topics.</p>
+        <ul class="docs-search-results" data-search-results hidden><li hidden data-search-item="Kal Voe Documentation Overview Find setup and workflow guides for Survey, Walkthru and Plot, plus references for the Plot CLI and AI integrations."><a href="/docs">Kal Voe Documentation</a><small>Overview</small></li>
+<li hidden data-search-item="Quick start Overview "><a href="/docs#quick-start">Quick start</a><small>Overview</small></li>
+<li hidden data-search-item="Suite workflow (.kvjob) Overview field changes package import export handoff as built stage field return"><a href="/docs#suite-workflow">Suite workflow (.kvjob)</a><small>Overview</small></li>
+<li hidden data-search-item="Choose an app Overview "><a href="/docs#choose-an-app">Choose an app</a><small>Overview</small></li>
+<li hidden data-search-item="Survey guide Survey Mark up and measure PDF plans, run structured site surveys and turn field results into a workbook."><a href="/docs/survey">Survey guide</a><small>Survey</small></li>
+<li hidden data-search-item="Start a Survey project Survey "><a href="/docs/survey#start">Start a Survey project</a><small>Survey</small></li>
+<li hidden data-search-item="PDF markup and calibration Survey scale distance area length OCR count annotations PDF"><a href="/docs/survey#markup-and-calibration">PDF markup and calibration</a><small>Survey</small></li>
+<li hidden data-search-item="Templates and checklists Survey Y N N/A check checklists excel templates categories status entities marker"><a href="/docs/survey#templates-and-checklists">Templates and checklists</a><small>Survey</small></li>
+<li hidden data-search-item="Spaces, Sheet Sets, Issues and Reviews Survey sheet set drawing revisions issue tracking review stamps project areas"><a href="/docs/survey#project-organization">Spaces, Sheet Sets, Issues and Reviews</a><small>Survey</small></li>
+<li hidden data-search-item="Offline work and multi-tab sync Survey multi tab multi-tab offline device local cloud save sync no signal"><a href="/docs/survey#offline-and-sync">Offline work and multi-tab sync</a><small>Survey</small></li>
+<li hidden data-search-item="Microsoft 365 and Google Sheets Survey Excel Microsoft 365 OneDrive Google Sheets two way live spreadsheets sync workbook export"><a href="/docs/survey#live-spreadsheets">Microsoft 365 and Google Sheets</a><small>Survey</small></li>
+<li hidden data-search-item="Devices and keyboard shortcuts Survey native iOS Android desktop Mac Windows phones ipad keyboard shortcuts hotkeys"><a href="/docs/survey#devices-and-shortcuts">Devices and keyboard shortcuts</a><small>Survey</small></li>
+<li hidden data-search-item="Survey WebMCP and hosted MCP Survey agent API connector WebMCP MCP OAuth remote hosted token"><a href="/docs/survey#agent-access">Survey WebMCP and hosted MCP</a><small>Survey</small></li>
+<li hidden data-search-item="Survey compared with PDF review tools Survey "><a href="/docs/survey#alternatives">Survey compared with PDF review tools</a><small>Survey</small></li>
+<li hidden data-search-item="Walkthru guide Walkthru Add photos, notes and recordings to a floor plan, then share the site walk with your team."><a href="/docs/walkthru">Walkthru guide</a><small>Walkthru</small></li>
+<li hidden data-search-item="Start a floor plan walk Walkthru floorplan pdf field walk site capture"><a href="/docs/walkthru#start">Start a floor plan walk</a><small>Walkthru</small></li>
+<li hidden data-search-item="Nodes, Categories and templates Walkthru node category template default field template setup"><a href="/docs/walkthru#nodes-and-categories">Nodes, Categories and templates</a><small>Walkthru</small></li>
+<li hidden data-search-item="Voice recording, transcription and recovery Walkthru voice audio AI transcript offline recording recovery upload no signal"><a href="/docs/walkthru#recording-and-offline">Voice recording, transcription and recovery</a><small>Walkthru</small></li>
+<li hidden data-search-item="Email invites, public shares and exports Walkthru public share email invite PDF CSV report export kvjob handoff Plot"><a href="/docs/walkthru#sharing-and-export">Email invites, public shares and exports</a><small>Walkthru</small></li>
+<li hidden data-search-item="Walkthru WebMCP and HTTP MCP Walkthru agent API WebMCP MCP OAuth remote shared sat token"><a href="/docs/walkthru#agent-access">Walkthru WebMCP and HTTP MCP</a><small>Walkthru</small></li>
+<li hidden data-search-item="Walkthru compared with field tools Walkthru "><a href="/docs/walkthru#alternatives">Walkthru compared with field tools</a><small>Walkthru</small></li>
+<li hidden data-search-item="Plot guide and CLI reference Plot Draw building systems plans, reuse install details and issue coordinated sheets and schedules."><a href="/docs/plot">Plot guide and CLI reference</a><small>Plot</small></li>
+<li hidden data-search-item="Start a design in Plot Plot CAD building systems shop drawings Job PLT floor plan"><a href="/docs/plot#start">Start a design in Plot</a><small>Plot</small></li>
+<li hidden data-search-item="Typicals and the Typicals Library Plot typicals library wiring typical reusable installation details terminal cable"><a href="/docs/plot#typicals">Typicals and the Typicals Library</a><small>Plot</small></li>
+<li hidden data-search-item="Devices, tags, Sheets and Schedules Plot placement tagging renumber devices symbols stencil schedule sheet viewport"><a href="/docs/plot#devices-and-sheets">Devices, tags, Sheets and Schedules</a><small>Plot</small></li>
+<li hidden data-search-item="Import .kvjob and apply field changes Plot field-changes export-kvjob import-kvjob suite walkthru survey return"><a href="/docs/plot#job-handoff">Import .kvjob and apply field changes</a><small>Plot</small></li>
+<li hidden data-search-item="Plot CLI reference Plot terminal command flags job new typical library sheet device block tags schedule actions --dry-run --nightly"><a href="/docs/plot#cli">Plot CLI reference</a><small>Plot</small></li>
+<li hidden data-search-item="Plot WebMCP and local stdio Plot "><a href="/docs/plot#agent-access">Plot WebMCP and local stdio</a><small>Plot</small></li>
+<li hidden data-search-item="Plot compared with drawing tools Plot "><a href="/docs/plot#alternatives">Plot compared with drawing tools</a><small>Plot</small></li>
+<li hidden data-search-item="AI agents, WebMCP, MCP and CLI AI agents Give an agent named tools for real work in Survey, Walkthru and Plot. Choose the browser tab, a hosted connection or a local Plot job."><a href="/docs/agents">AI agents, WebMCP, MCP and CLI</a><small>AI agents</small></li>
+<li hidden data-search-item="Choose where your agent runs AI agents how agent native developer AI programming transport"><a href="/docs/agents#how-it-works">Choose where your agent runs</a><small>AI agents</small></li>
+<li hidden data-search-item="Browser WebMCP AI agents zero setup navigator.modelContext document.modelContext browser chrome WebMCP"><a href="/docs/agents#browser-webmcp">Browser WebMCP</a><small>AI agents</small></li>
+<li hidden data-search-item="Remote MCP and shared device sign-in AI agents OAuth PKCE Streamable HTTP device code sat_ srt_ remote MCP authentication read write permissions"><a href="/docs/agents#remote-mcp">Remote MCP and shared device sign-in</a><small>AI agents</small></li>
+<li hidden data-search-item="Plot local stdio MCP AI agents stdio local PLT PLOT_URL environment PLOT_JOBS_ROOT"><a href="/docs/agents#plot-stdio">Plot local stdio MCP</a><small>AI agents</small></li>
+<li hidden data-search-item="Copy a client configuration AI agents Antigravity Claude Code Desktop Codex Grok Cursor config install token setup TOML JSON"><a href="/docs/agents#client-configs">Copy a client configuration</a><small>AI agents</small></li>
+<li hidden data-search-item="Tool catalogs AI agents tool names tools/list schema Survey Walkthru Plot WebMCP MCP workspace annotation methods"><a href="/docs/agents#tool-catalog">Tool catalogs</a><small>AI agents</small></li>
+<li hidden data-search-item="Prompts you can try AI agents end to end recipe templates typicals uploaded PDF Excel spreadsheet .kvjob workflow automation"><a href="/docs/agents#prompt-recipes">Prompts you can try</a><small>AI agents</small></li>
+<li hidden data-search-item="Kal Voe vs. Adobe, Drawboard, Bluebeam and Autodesk Compare Compare PDF review, field capture and CAD choices by what they do, what they cost and how the tools work together."><a href="/compare">Kal Voe vs. Adobe, Drawboard, Bluebeam and Autodesk</a><small>Compare</small></li>
+<li hidden data-search-item="Compare by the work you do Compare "><a href="/compare#capabilities">Compare by the work you do</a><small>Compare</small></li>
+<li hidden data-search-item="What carries from field to design Compare "><a href="/compare#handoff">What carries from field to design</a><small>Compare</small></li>
+<li hidden data-search-item="Compare published prices Compare cost seats comparison prices $24 $60 $250 bluebeam adobe autocad drawboard fieldwire"><a href="/compare#pricing">Compare published prices</a><small>Compare</small></li>
+<li hidden data-search-item="Try the work on your own plans Compare "><a href="/compare#evaluate">Try the work on your own plans</a><small>Compare</small></li></ul>
+      </form>
+      <div data-docs-navigation>
+        <nav class="docs-links" aria-label="Docs"><a href="/docs">Overview</a>
+<a href="/docs/survey">Survey</a>
+<a href="/docs/walkthru">Walkthru</a>
+<a href="/docs/plot">Plot</a>
+<a href="/docs/agents" aria-current="page">AI agents</a>
+<a href="/docs#suite-workflow">Suite workflow</a>
+<a href="/compare">Compare</a></nav>
+        <nav class="docs-links docs-local" aria-label="On this page"><p>On this page</p><a href="#how-it-works">Choose where your agent runs</a>
+<a href="#browser-webmcp">Browser WebMCP</a>
+<a href="#remote-mcp">Remote MCP and shared device sign-in</a>
+<a href="#plot-stdio">Plot local stdio MCP</a>
+<a href="#client-configs">Copy a client configuration</a>
+<a href="#tool-catalog">Tool catalogs</a>
+<a href="#prompt-recipes">Prompts you can try</a></nav>
+      </div>
+    </div>
+  </aside>
+  <article class="docs-article">
+    <header class="docs-head">
+      <p class="docs-crumb"><a href="/docs">Documentation</a></p>
+      <h1>AI agents, WebMCP, MCP and CLI</h1>
+      <p class="lede">Give an agent named tools for real work in Survey, Walkthru and Plot. Choose the browser tab, a hosted connection or a local Plot job.</p>
+    </header>
+    <section class="docs-section" aria-labelledby="how-it-works"><h2 id="how-it-works" tabindex="-1">Choose where your agent runs</h2><p>Kal Voe gives agents structured inputs and names for the same work people do in the apps. An agent can use a template, place a Device or review a returned field change through an app tool. The signed-in role, plan and enabled features still control access.</p><div class="docs-table-scroll" tabindex="0" role="region" aria-label="Agent connection options">
+  <table class="docs-table"><caption>Agent connection options</caption>
+    <thead><tr><th scope="col">Connection</th><th scope="col">Where it fits</th></tr></thead>
+    <tbody><tr><th scope="row"><a href="#browser-webmcp">Browser WebMCP</a></th><td>Survey, Walkthru and Plot in a compatible browser tab. Uses the current tab’s session or open job.</td></tr>
+<tr><th scope="row"><a href="#remote-mcp">Remote MCP</a></th><td>Survey and Walkthru over Streamable HTTP. Use Survey OAuth or an approved read-only device credential.</td></tr>
+<tr><th scope="row"><a href="#plot-stdio">Plot stdio and CLI</a></th><td>Work with a local .plt or a running local Plot server. The MCP client starts the process.</td></tr></tbody>
+  </table>
+</div></section>
+<section class="docs-section" aria-labelledby="browser-webmcp"><h2 id="browser-webmcp" tabindex="-1">Browser WebMCP</h2><p>Open <a href="https://survey.kalvoe.com">Survey</a>, <a href="https://walkthru.kalvoe.com">Walkthru</a> or <a href="https://plot.kalvoe.com">Plot</a>. Sign in to Survey or Walkthru, or open a Plot Job. Use a build with agent tools enabled. Give a WebMCP-capable browser agent access to the tab and ask it to discover tools. There is no server URL to add for the tab. Some Chromium builds need the preview flag. <a href="https://developer.chrome.com/docs/ai/webmcp">Browser requirements</a></p><figure class="docs-code">
+  <figcaption><span>Check for WebMCP in the current tab</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Check for WebMCP in the current tab"><code>Boolean(document.modelContext?.registerTool || navigator.modelContext?.registerTool)</code></pre>
+</figure><p>The apps support the current <code>document.modelContext</code> interface and the earlier <code>navigator.modelContext</code> interface where available. Start with <code>survey_whoami</code>, <code>walkthru_whoami</code> or <code>plot_get_project</code>. To disable registration, set the app’s <code>survey.webmcp</code>, <code>walkthru.webmcp</code> or <code>plot.webmcp</code> local storage setting to <code>off</code> and reload.</p></section>
+<section class="docs-section" aria-labelledby="remote-mcp"><h2 id="remote-mcp" tabindex="-1">Remote MCP and shared device sign-in</h2><div class="docs-table-scroll" tabindex="0" role="region" aria-label="Hosted endpoints">
+  <table class="docs-table"><caption>Hosted endpoints</caption>
+    <thead><tr><th scope="col">App</th><th scope="col">Streamable HTTP URL</th><th scope="col">Sign-in</th></tr></thead>
+    <tbody><tr><th scope="row">Survey</th><td><a href="https://survey.kalvoe.com/mcp">https://survey.kalvoe.com/mcp</a> or <a href="https://survey.kalvoe.com/mcp">https://survey.kalvoe.com/mcp</a></td><td>Use OAuth with PKCE in a compatible client, or pass an approved read-only device token.</td></tr>
+<tr><th scope="row">Walkthru</th><td><code>https://walkthru.kalvoe.com/api/mcp</code></td><td>Use the same approved device token. Walkthru also accepts a user access token issued for its own Supabase project.</td></tr></tbody>
+  </table>
+</div><p class="docs-note">Walkthru’s HTTP MCP endpoint is in the release source. On December 3, 2026, the public URL still returned a web page to an MCP request. Enable this connection once the host serves an MCP response.</p><p>The Survey device-code flow grants read access. Walkthru limits this shared token to records the token holder owns. Survey item writes need the connector-writes flag, a write-approved connection and the right document role. Use <a href="https://survey.kalvoe.com/agent-link">Survey agent access settings</a> to revoke a grant.</p><ol><li>POST a start request to <code>https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/agent-auth</code> with a JSON body and <code>Content-Type: application/json</code>.</li><li>Show the person the returned <code>user_code</code> and open their <code>verification_uri_complete</code>. Keep the <code>device_code</code> private.</li><li>Poll with the token request at the returned interval. Use the approved <code>sat_</code> access token in the bearer header on every call. It lasts one hour.</li><li>Use the refresh action with the <code>srt_</code> refresh token to get a new pair. Refresh tokens are single use and expire after 30 days.</li></ol><figure class="docs-code">
+  <figcaption><span>Start the Survey device-code flow</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Start the Survey device-code flow"><code>curl -X POST 'https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/agent-auth' \
+  -H 'Content-Type: application/json' \
+  -d '{&quot;action&quot;:&quot;start&quot;,&quot;agent_name&quot;:&quot;My Kal Voe agent&quot;}'</code></pre>
+</figure><figure class="docs-code">
+  <figcaption><span>Exchange or refresh a device credential</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Exchange or refresh a device credential"><code>{&quot;action&quot;:&quot;token&quot;,&quot;device_code&quot;:&quot;&lt;device_code&gt;&quot;}
+{&quot;action&quot;:&quot;refresh&quot;,&quot;refresh_token&quot;:&quot;&lt;srt_ refresh_token&gt;&quot;}</code></pre>
+</figure><p>Clients should send <code>initialize</code>, then <code>notifications/initialized</code>, before discovering tools. For raw HTTP use <code>Accept: application/json, text/event-stream</code> and send the negotiated <code>MCP-Protocol-Version</code> on later calls. <a href="https://survey.kalvoe.com/auth.md">Survey authentication reference</a></p></section>
+<section class="docs-section" aria-labelledby="plot-stdio"><h2 id="plot-stdio" tabindex="-1">Plot local stdio MCP</h2><p>The Plot CLI, including <code>plot mcp</code>, and WebMCP ship on Plot’s current release branch <code>claude/gallant-brahmagupta-12ilw6</code>. The web build is live at <a href="https://plot-66z.pages.dev">plot-66z.pages.dev</a> and rolling out to <a href="https://plot.kalvoe.com">plot.kalvoe.com</a>.</p><p>Install dependencies in the Plot checkout with <code>npm ci</code> and use Node 22.18 or later. Point the MCP client at the local entry script and a saved .plt. Use the same executable as the <a href="/docs/plot#cli">Plot CLI</a>, with the <code>mcp</code> command.</p><figure class="docs-code">
+  <figcaption><span>Start Plot MCP with a local file</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Start Plot MCP with a local file"><code>plot mcp --file /absolute/path/Job.plt</code></pre>
+</figure><p>For a running local Plot server, start the app with <code>npm run dev</code>, remove the <code>--file</code> pair, and give the server process <code>PLOT_URL</code>. Pass a <code>job</code> when calling tools. File paths then refer to the machine that runs that Plot server.</p><figure class="docs-code">
+  <figcaption><span>Plot stdio over a running local Plot server</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Plot stdio over a running local Plot server"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;plot&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;/absolute/path/to/Plot/bin/plot.mjs&quot;,
+        &quot;mcp&quot;
+      ],
+      &quot;env&quot;: {
+        &quot;PLOT_URL&quot;: &quot;http://127.0.0.1:5173&quot;
+      }
+    }
+  }
+}</code></pre>
+</figure></section>
+<section class="docs-section" aria-labelledby="client-configs"><h2 id="client-configs" tabindex="-1">Copy a client configuration</h2><p>Copy the example for your client. Connect the Walkthru entry once its endpoint returns MCP responses. Use a private configuration or a secret-backed environment variable for <code>KALVOE_SAT</code>. Replace file paths with your own. For Survey read-only access, use the same bearer token setting used for Walkthru. For Survey OAuth, keep the Survey entry free of the bearer setting and use the client’s sign-in.</p><h3>Antigravity</h3><p>In the MCP manager, open the raw <code>mcp_config.json</code>. The Walkthru entry uses a bearer header. Paste the credential into your private client config and replace it when refreshed. <a href="https://antigravity.google/docs/mcp">Antigravity MCP help</a></p><figure class="docs-code">
+  <figcaption><span>Antigravity MCP JSON</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Antigravity MCP JSON"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;survey&quot;: {
+      &quot;serverUrl&quot;: &quot;https://survey.kalvoe.com/mcp&quot;
+    },
+    &quot;walkthru&quot;: {
+      &quot;serverUrl&quot;: &quot;https://walkthru.kalvoe.com/api/mcp&quot;,
+      &quot;headers&quot;: {
+        &quot;Authorization&quot;: &quot;Bearer &lt;approved sat_ access token&gt;&quot;
+      }
+    },
+    &quot;plot&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;/absolute/path/to/Plot/bin/plot.mjs&quot;,
+        &quot;mcp&quot;,
+        &quot;--file&quot;,
+        &quot;/absolute/path/Job.plt&quot;
+      ]
+    }
+  }
+}</code></pre>
+</figure><h3>Claude Code and Claude Desktop</h3><p>For Claude Code, add this to <code>.mcp.json</code> in your project. Start Claude Code with the token environment variable available. Run <code>/mcp</code> to check the servers and sign in to Survey. <a href="https://code.claude.com/docs/en/mcp">Claude Code MCP help</a></p><figure class="docs-code">
+  <figcaption><span>Claude Code MCP JSON</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Claude Code MCP JSON"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;survey&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;https://survey.kalvoe.com/mcp&quot;
+    },
+    &quot;walkthru&quot;: {
+      &quot;type&quot;: &quot;http&quot;,
+      &quot;url&quot;: &quot;https://walkthru.kalvoe.com/api/mcp&quot;,
+      &quot;headers&quot;: {
+        &quot;Authorization&quot;: &quot;Bearer ${KALVOE_SAT}&quot;
+      }
+    },
+    &quot;plot&quot;: {
+      &quot;type&quot;: &quot;stdio&quot;,
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;/absolute/path/to/Plot/bin/plot.mjs&quot;,
+        &quot;mcp&quot;,
+        &quot;--file&quot;,
+        &quot;/absolute/path/Job.plt&quot;
+      ]
+    }
+  }
+}</code></pre>
+</figure><p>In Claude Desktop, add Survey and Walkthru as separate custom connectors. Use the Survey URL below with OAuth. For Walkthru use its URL and a private request header named <code>Authorization</code>, with the value <code>Bearer &lt;approved sat_ access token&gt;</code>. Choose <strong>No sign in</strong> for the header-based Walkthru setup where your connector settings support it. <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude remote connectors</a></p><figure class="docs-code">
+  <figcaption><span>Claude Desktop connector URLs</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Claude Desktop connector URLs"><code>Survey:   https://survey.kalvoe.com/mcp
+Walkthru: https://walkthru.kalvoe.com/api/mcp</code></pre>
+</figure><p>For local Plot, add this to <code>claude_desktop_config.json</code> from Desktop’s developer settings and restart the app. <a href="https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop">Claude Desktop local setup</a></p><figure class="docs-code">
+  <figcaption><span>Claude Desktop local Plot JSON</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Claude Desktop local Plot JSON"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;plot&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;/absolute/path/to/Plot/bin/plot.mjs&quot;,
+        &quot;mcp&quot;,
+        &quot;--file&quot;,
+        &quot;/absolute/path/Job.plt&quot;
+      ]
+    }
+  }
+}</code></pre>
+</figure><h3>Codex</h3><p>Add these entries to <code>~/.codex/config.toml</code>. Run <code>codex mcp login survey</code> for OAuth, then <code>codex mcp list</code> to check the entries. <a href="https://developers.openai.com/codex/mcp">Codex MCP help</a></p><figure class="docs-code">
+  <figcaption><span>Codex MCP TOML</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Codex MCP TOML"><code>[mcp_servers.survey]
+url = &quot;https://survey.kalvoe.com/mcp&quot;
+
+[mcp_servers.walkthru]
+url = &quot;https://walkthru.kalvoe.com/api/mcp&quot;
+bearer_token_env_var = &quot;KALVOE_SAT&quot;
+
+[mcp_servers.plot]
+command = &quot;node&quot;
+args = [&quot;/absolute/path/to/Plot/bin/plot.mjs&quot;,&quot;mcp&quot;,&quot;--file&quot;,&quot;/absolute/path/Job.plt&quot;]</code></pre>
+</figure><h3>Grok Build</h3><p>In the Grok Build CLI, add the entries to <code>~/.grok/config.toml</code>. Start sign-in for Survey from the MCP controls. <a href="https://docs.grok.com/build/features/mcp-servers">Grok Build MCP help</a></p><figure class="docs-code">
+  <figcaption><span>Grok Build CLI MCP TOML</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Grok Build CLI MCP TOML"><code>[mcp_servers.survey]
+url = &quot;https://survey.kalvoe.com/mcp&quot;
+
+[mcp_servers.walkthru]
+url = &quot;https://walkthru.kalvoe.com/api/mcp&quot;
+bearer_token_env_var = &quot;KALVOE_SAT&quot;
+
+[mcp_servers.plot]
+command = &quot;node&quot;
+args = [&quot;/absolute/path/to/Plot/bin/plot.mjs&quot;,&quot;mcp&quot;,&quot;--file&quot;,&quot;/absolute/path/Job.plt&quot;]</code></pre>
+</figure><p>For the Grok Build Agents Window, use this in the user-level <code>mcp.json</code> and make the token available to the client process.</p><figure class="docs-code">
+  <figcaption><span>Grok Build Agents Window MCP JSON</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Grok Build Agents Window MCP JSON"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;survey&quot;: {
+      &quot;url&quot;: &quot;https://survey.kalvoe.com/mcp&quot;
+    },
+    &quot;walkthru&quot;: {
+      &quot;url&quot;: &quot;https://walkthru.kalvoe.com/api/mcp&quot;,
+      &quot;headers&quot;: {
+        &quot;Authorization&quot;: &quot;Bearer ${KALVOE_SAT}&quot;
+      }
+    },
+    &quot;plot&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;/absolute/path/to/Plot/bin/plot.mjs&quot;,
+        &quot;mcp&quot;,
+        &quot;--file&quot;,
+        &quot;/absolute/path/Job.plt&quot;
+      ]
+    }
+  }
+}</code></pre>
+</figure><h3>Cursor</h3><p>Use the private user-level MCP file <code>~/.cursor/mcp.json</code>. Launch the client with the token environment variable available, then use the connector’s sign-in action for Survey. <a href="https://cursor.com/docs/context/mcp">Cursor MCP help</a></p><figure class="docs-code">
+  <figcaption><span>Cursor MCP JSON</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Cursor MCP JSON"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;survey&quot;: {
+      &quot;url&quot;: &quot;https://survey.kalvoe.com/mcp&quot;
+    },
+    &quot;walkthru&quot;: {
+      &quot;url&quot;: &quot;https://walkthru.kalvoe.com/api/mcp&quot;,
+      &quot;headers&quot;: {
+        &quot;Authorization&quot;: &quot;Bearer ${env:KALVOE_SAT}&quot;
+      }
+    },
+    &quot;plot&quot;: {
+      &quot;command&quot;: &quot;node&quot;,
+      &quot;args&quot;: [
+        &quot;/absolute/path/to/Plot/bin/plot.mjs&quot;,
+        &quot;mcp&quot;,
+        &quot;--file&quot;,
+        &quot;/absolute/path/Job.plt&quot;
+      ]
+    }
+  }
+}</code></pre>
+</figure></section>
+<section class="docs-section" aria-labelledby="tool-catalog"><h2 id="tool-catalog" tabindex="-1">Tool catalogs</h2><p>These tools are in the current app releases or release source. Ask the client to discover what your deployment offers before making calls. For HTTP or stdio, use <code>tools/list</code> to see the tools and exact input schemas available to your session.</p><div class="docs-table-scroll" tabindex="0" role="region" aria-label="Survey WebMCP · open tab and Survey items">
+  <table class="docs-table"><caption>Survey WebMCP · open tab and Survey items</caption>
+    <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th></tr></thead>
+    <tbody><tr><th scope="row"><code>survey_whoami</code></th><td>Read whether the current user is signed in, their plan and their enabled features.</td></tr>
+<tr><th scope="row"><code>survey_list_projects</code></th><td>List accessible Projects.</td></tr>
+<tr><th scope="row"><code>survey_list_documents</code></th><td>List accessible documents, optionally by Project.</td></tr>
+<tr><th scope="row"><code>survey_get_document_role</code></th><td>Look up access to a document.</td></tr>
+<tr><th scope="row"><code>survey_open_document</code></th><td>Open a document and optionally select a Survey template.</td></tr>
+<tr><th scope="row"><code>survey_get_open_document</code></th><td>Read the current PDF and page.</td></tr>
+<tr><th scope="row"><code>survey_go_to_page</code></th><td>Go to a page on the open PDF.</td></tr>
+<tr><th scope="row"><code>survey_add_marker</code></th><td>Add a named Survey marker and return its ID.</td></tr>
+<tr><th scope="row"><code>survey_list_markers</code></th><td>List marker IDs, pages and bounds.</td></tr>
+<tr><th scope="row"><code>survey_edit_marker</code></th><td>Move or resize a marker box.</td></tr>
+<tr><th scope="row"><code>survey_delete_marker</code></th><td>Delete a marker after confirmation.</td></tr>
+<tr><th scope="row"><code>survey_get_context</code></th><td>Read Categories, checklists and entities for the open survey.</td></tr>
+<tr><th scope="row"><code>survey_find_items</code></th><td>Find items by name.</td></tr>
+<tr><th scope="row"><code>survey_get_item</code></th><td>Read an item and its checklist answers.</td></tr>
+<tr><th scope="row"><code>survey_set_answers</code></th><td>Record checklist answers.</td></tr>
+<tr><th scope="row"><code>survey_add_note</code></th><td>Append a note.</td></tr>
+<tr><th scope="row"><code>survey_set_entity</code></th><td>Set or clear the item’s entity.</td></tr>
+<tr><th scope="row"><code>survey_show_item</code></th><td>Go to a known item on the plan.</td></tr>
+<tr><th scope="row"><code>survey_read_scanned_pages</code></th><td>Run text recognition on scanned pages.</td></tr>
+<tr><th scope="row"><code>survey_find_described</code></th><td>Find a device by its kind, number and location.</td></tr>
+<tr><th scope="row"><code>survey_add_all_from_plan</code></th><td>Add matching plan tags as items in a Category.</td></tr>
+<tr><th scope="row"><code>survey_find_on_plan</code></th><td>Find a location or text on the plan.</td></tr>
+<tr><th scope="row"><code>survey_create_item</code></th><td>Place a Survey item at a plan match or explicit page coordinates.</td></tr>
+<tr><th scope="row"><code>survey_rename_item</code></th><td>Update an item’s name, tag or description.</td></tr>
+<tr><th scope="row"><code>survey_move_item</code></th><td>Move an item to the given page and coordinates.</td></tr>
+<tr><th scope="row"><code>survey_add_photo</code></th><td>Attach a photo from base64 bytes.</td></tr>
+<tr><th scope="row"><code>survey_export</code></th><td>Read a text summary of counts and status.</td></tr></tbody>
+  </table>
+</div><p>Survey can also register the following WebMCP tools when the Nightly <code>annotation-agent</code> flag is on.</p><ul><li><code>survey_list_annotations</code></li><li><code>survey_add_highlight</code></li><li><code>survey_recolor_highlight</code></li><li><code>survey_add_rectangle</code></li><li><code>survey_add_ellipse</code></li><li><code>survey_add_polygon</code></li><li><code>survey_add_line</code></li><li><code>survey_add_text_note</code></li><li><code>survey_edit_text_note</code></li><li><code>survey_add_callout</code></li><li><code>survey_edit_callout</code></li><li><code>survey_delete_annotation</code></li></ul><div class="docs-table-scroll" tabindex="0" role="region" aria-label="Survey HTTP · read">
+  <table class="docs-table"><caption>Survey HTTP · read</caption>
+    <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th></tr></thead>
+    <tbody><tr><th scope="row"><code>list_projects</code></th><td>List accessible Projects.</td></tr>
+<tr><th scope="row"><code>list_documents</code></th><td>List documents, optionally by Project.</td></tr>
+<tr><th scope="row"><code>list_survey_items</code></th><td>Page through documented survey items.</td></tr>
+<tr><th scope="row"><code>find_survey_items</code></th><td>Find items by name in one document.</td></tr>
+<tr><th scope="row"><code>get_survey_item</code></th><td>Read an item, its answers, status and notes.</td></tr>
+<tr><th scope="row"><code>get_document_role</code></th><td>Read your document access.</td></tr>
+<tr><th scope="row"><code>get_survey_context</code></th><td>Read the document’s Categories, checklists and entities.</td></tr>
+<tr><th scope="row"><code>export_survey</code></th><td>Read a summary or CSV for one document.</td></tr></tbody>
+  </table>
+</div><div class="docs-table-scroll" tabindex="0" role="region" aria-label="Survey HTTP · approved survey item writes">
+  <table class="docs-table"><caption>Survey HTTP · approved survey item writes</caption>
+    <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th></tr></thead>
+    <tbody><tr><th scope="row"><code>set_answers</code></th><td>Set checklist answers and return a change ID.</td></tr>
+<tr><th scope="row"><code>add_note</code></th><td>Append an item note and return a change ID.</td></tr>
+<tr><th scope="row"><code>set_entity</code></th><td>Set or clear the item entity and return a change ID.</td></tr>
+<tr><th scope="row"><code>create_item</code></th><td>Add an item by Category, page and bounds.</td></tr>
+<tr><th scope="row"><code>undo_change</code></th><td>Undo a write using its change ID.</td></tr></tbody>
+  </table>
+</div><div class="docs-table-scroll" tabindex="0" role="region" aria-label="Survey workspace · browser and HTTP">
+  <table class="docs-table"><caption>Survey workspace · browser and HTTP</caption>
+    <thead><tr><th scope="col">HTTP name</th><th scope="col">WebMCP name</th><th scope="col">Access and use</th></tr></thead>
+    <tbody><tr><th scope="row"><code>list_templates</code></th><td><code>survey_list_templates</code></td><td><strong>Read.</strong> List active Survey templates you can access, including shared templates. Use next_offset to page.</td></tr>
+<tr><th scope="row"><code>get_template</code></th><td><code>survey_get_template</code></td><td><strong>Read.</strong> Get a template configuration, including module, category, checklist and entity ids.</td></tr>
+<tr><th scope="row"><code>create_template</code></th><td><code>survey_create_template</code></td><td><strong>Write.</strong> Create a Pro template in one call. Supply a name and modules (or spaces), with categories and checklist lines, plus optional entities.</td></tr>
+<tr><th scope="row"><code>update_template</code></th><td><code>survey_update_template</code></td><td><strong>Write.</strong> Update a template you can edit. Supplied modules or entities replace that collection. Fetch the template first, keep its stable ids, and pass its updated_at for conflict detection.</td></tr>
+<tr><th scope="row"><code>delete_template</code></th><td><code>survey_delete_template</code></td><td><strong>Write.</strong> Move a template you own to Survey Archive. Set confirm to true only after the user agrees.</td></tr>
+<tr><th scope="row"><code>create_project</code></th><td><code>survey_create_project</code></td><td><strong>Write.</strong> Create an empty Survey Project within your plan limits.</td></tr>
+<tr><th scope="row"><code>upload_pdf</code></th><td><code>survey_upload_pdf</code></td><td><strong>Write.</strong> Attach a base64 PDF to a Survey Project. Identical content already in that Project is reused.</td></tr>
+<tr><th scope="row"><code>import_excel</code></th><td><code>survey_import_excel</code></td><td><strong>Write.</strong> Create a Pro template from an .xlsx workbook. Each visible worksheet becomes a category and its column headers become checklist lines. On a Survey export, use the embedded module, category and checklist mapping.</td></tr>
+<tr><th scope="row"><code>prepare_kvjob_upload</code></th><td><code>survey_prepare_kvjob_upload</code></td><td><strong>Write.</strong> Get a signed upload URL for a .kvjob up to 64 MiB. Upload the file, then pass storage_path to import_kvjob or export_kvjob_return.</td></tr>
+<tr><th scope="row"><code>import_kvjob</code></th><td><code>survey_import_kvjob</code></td><td><strong>Write.</strong> Import a Walkthru or Plot .kvjob into a Survey Project using an existing template and module. Preview mapping first. Library links match automatically and exact-name matches need confirmation.</td></tr>
+<tr><th scope="row"><code>export_kvjob_return</code></th><td><code>survey_export_kvjob_return</code></td><td><strong>Read.</strong> Create a .kvjob return from the original job and the current Survey Project. Save file_base64 or fetch download_url, then reopen the file in Plot.</td></tr></tbody>
+  </table>
+</div><div class="docs-table-scroll" tabindex="0" role="region" aria-label="Walkthru · browser and HTTP">
+  <table class="docs-table"><caption>Walkthru · browser and HTTP</caption>
+    <thead><tr><th scope="col">Tool</th><th scope="col">Operation</th><th scope="col">What it does</th></tr></thead>
+    <tbody><tr><th scope="row"><code>walkthru_whoami</code></th><td>read</td><td>Read the active Walkthru identity and its access scope.</td></tr>
+<tr><th scope="row"><code>walkthru_list_templates</code></th><td>read</td><td>List templates you can access with pagination.</td></tr>
+<tr><th scope="row"><code>walkthru_get_template</code></th><td>read</td><td>Read a template and its Categories.</td></tr>
+<tr><th scope="row"><code>walkthru_create_template</code></th><td>create</td><td>Create a personal template.</td></tr>
+<tr><th scope="row"><code>walkthru_update_template</code></th><td>update</td><td>Rename a template or change its description.</td></tr>
+<tr><th scope="row"><code>walkthru_delete_template</code></th><td>delete</td><td>Delete a template. Its Categories remain in your library.</td></tr>
+<tr><th scope="row"><code>walkthru_upsert_category</code></th><td>update</td><td>Create or update a template Category. Icon sets its glyph. Fields and defaults are JSON objects.</td></tr>
+<tr><th scope="row"><code>walkthru_delete_category</code></th><td>delete</td><td>Delete a Category from its template.</td></tr>
+<tr><th scope="row"><code>walkthru_list_walkthroughs</code></th><td>read</td><td>List walkthroughs you can access with pagination.</td></tr>
+<tr><th scope="row"><code>walkthru_get_walkthrough</code></th><td>read</td><td>Read a walkthrough and its floors. Use list_nodes to read its nodes.</td></tr>
+<tr><th scope="row"><code>walkthru_create_walkthrough</code></th><td>create</td><td>Create a walkthrough without a floor plan. Add a plan in Walkthru before placing nodes.</td></tr>
+<tr><th scope="row"><code>walkthru_list_nodes</code></th><td>read</td><td>List a walkthrough's nodes with pagination and an optional floor filter.</td></tr>
+<tr><th scope="row"><code>walkthru_create_node</code></th><td>create</td><td>Place an automatically named node on a floor. Page indexes are zero-based and coordinates run from 0 to 1.</td></tr>
+<tr><th scope="row"><code>walkthru_update_node</code></th><td>update</td><td>Edit a node's title, floor, position, Category or Location.</td></tr>
+<tr><th scope="row"><code>walkthru_delete_node</code></th><td>delete</td><td>Delete a node and its attached notes and media from the walkthrough.</td></tr>
+<tr><th scope="row"><code>walkthru_export_kvjob</code></th><td>read</td><td>Get an authenticated download URL for a .kvjob package for Plot or Survey.</td></tr></tbody>
+  </table>
+</div><div class="docs-table-scroll" tabindex="0" role="region" aria-label="Plot · WebMCP and local stdio">
+  <table class="docs-table"><caption>Plot · WebMCP and local stdio</caption>
+    <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th></tr></thead>
+    <tbody><tr><th scope="row"><code>plot_list_commands</code></th><td>List available Plot commands and how to call them.</td></tr>
+<tr><th scope="row"><code>plot_run_command</code></th><td>Run a Plot command. Discover names and arguments with plot_list_commands.</td></tr>
+<tr><th scope="row"><code>plot_list_typicals</code></th><td>List the Typicals in the project.</td></tr>
+<tr><th scope="row"><code>plot_get_typical</code></th><td>Read a Typical's parts, operation, notes and wiring.</td></tr>
+<tr><th scope="row"><code>plot_create_typical</code></th><td>Add a blank Typical, a library copy, or a Typical drawn from a wiring spec.</td></tr>
+<tr><th scope="row"><code>plot_update_typical</code></th><td>Change a job Typical's fields or replace its wiring.</td></tr>
+<tr><th scope="row"><code>plot_delete_typical</code></th><td>Delete an unused Typical.</td></tr>
+<tr><th scope="row"><code>plot_place_typical</code></th><td>Place a Device of a Block and assign it this Typical.</td></tr>
+<tr><th scope="row"><code>plot_get_project</code></th><td>Read the project summary.</td></tr>
+<tr><th scope="row"><code>plot_list_sheets</code></th><td>List Sheets and their drawing numbers.</td></tr>
+<tr><th scope="row"><code>plot_list_devices</code></th><td>List Devices, optionally filtered by Sheet or Block.</td></tr>
+<tr><th scope="row"><code>plot_list_symbols</code></th><td>List Blocks from the project's stencil.</td></tr>
+<tr><th scope="row"><code>plot_export_kvjob</code></th><td>Download the package in the browser or write one on the local machine in stdio mode.</td></tr>
+<tr><th scope="row"><code>plot_import_kvjob</code></th><td>Import a Walkthru .kvjob as plan Sheets and Devices.</td></tr>
+<tr><th scope="row"><code>plot_apply_field_changes</code></th><td>Preview or accept changes from a returned Survey or Walkthru .kvjob.</td></tr></tbody>
+  </table>
+</div><p>Plot WebMCP import and return tools accept <code>packageBase64</code>. Plot stdio uses <code>packagePath</code>. Discover desk actions with <code>plot_run_command</code> and <code>{ &quot;command&quot;: &quot;actions&quot; }</code> in the browser. For stdio, pass CLI words as an <code>argv</code> array. <a href="/docs/plot#cli">Plot CLI reference</a></p></section>
+<section class="docs-section" aria-labelledby="prompt-recipes"><h2 id="prompt-recipes" tabindex="-1">Prompts you can try</h2><figure class="docs-code">
+  <figcaption><span>Walkthru · build a template</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Walkthru · build a template"><code>In my signed-in Walkthru tab, use walkthru_create_template to make a “Security Site Walk” template. Use walkthru_upsert_category to add Doors and Cameras. Use the tool schema for fields and defaults. Read the finished template back with walkthru_get_template.</code></pre>
+</figure>
+<figure class="docs-code">
+  <figcaption><span>Survey · build a checklist template</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Survey · build a checklist template"><code>With Survey Pro and write access, create a “Door Commissioning” template with a Ground Floor module and Doors Category. Add checklist lines for reader, lock and door contact. Add Open and Verified entities. Use create_template on HTTP or survey_create_template in my tab, and return the new template ID.</code></pre>
+</figure>
+<figure class="docs-code">
+  <figcaption><span>Survey · attach a PDF and import an Excel template</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Survey · attach a PDF and import an Excel template"><code>Create a Survey Project called North Lobby. Attach the unencrypted lobby.pdf with upload_pdf. Use import_excel to create a template from door-audit.xlsx with headers on row 2. Base64-encode the files from bytes and check that each is at most 3 MiB before sending it. Report the document and template IDs.</code></pre>
+</figure>
+<figure class="docs-code">
+  <figcaption><span>Plot · place a library Typical</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Plot · place a library Typical"><code>In my sample Plot Job, use plot_list_symbols and plot_list_sheets to find the camera Block and B01. Use plot_create_typical with fromLibrary set to the exact library code I provide, then plot_get_typical to check the wiring. Use plot_place_typical at viewport point 12,8 and report the new Device tag.</code></pre>
+</figure>
+<figure class="docs-code">
+  <figcaption><span>Suite · pass a job from the walk to the field</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Suite · pass a job from the walk to the field"><code>Use walkthru_export_kvjob on my Nightly walk and fetch the authenticated download. Preview plot_import_kvjob with dryRun true and show any unmapped Categories. After I choose the Block mapping, apply the import in Plot and export to Survey with plot_export_kvjob. Preview import_kvjob in my Survey Nightly Project using the chosen template and module. Keep the original Plot package. Once field edits are ready, export_kvjob_return from Survey and preview plot_apply_field_changes. Show me the numbered changes before accepting any.</code></pre>
+</figure><p>For Survey template edits pass <code>expected_updated_at</code> from the template you fetched and preserve existing IDs. For Walkthru writes use a signed-in tab or a compatible user credential. For Survey file calls use standard base64 in <code>file_base64</code>. Use the app for larger work. See the <a href="/docs#suite-workflow">suite handoff guide</a> for the same steps by hand.</p></section>
+  </article>
+  <p class="sr" role="status" data-copy-status></p>
+</div>
+</main>
+<footer class="foot"><div class="wrap">
+  <div class="foot-grid">
+    <div><a class="brand" href="/"><img src="/kal-voe/static/kalvoe.svg" width="28" height="28" alt="" /><span>Kal Voe</span></a><p>Three apps for building systems teams, from the first site walk to closeout. One account for Walkthru and Survey; Plot accounts are coming soon.</p></div>
+    <div><p class="foot-h">Apps</p><a href="/walkthru"><img src="/kal-voe/static/walkthru.svg" width="20" height="20" alt="" />Walkthru</a><a href="/plot"><img src="/kal-voe/static/plot.svg" width="20" height="20" alt="" />Plot</a><a href="/survey"><img src="/kal-voe/static/survey.svg" width="20" height="20" alt="" />Survey</a></div>
+    <div><p class="foot-h">Resources</p><a href="/docs">Docs</a><a href="/tools">Free Tools</a><a href="/compare">Compare</a><a href="/pricing">Pricing</a><a href="/buy?app=suite">Get the suite</a><a href="/buy">Buy one app</a><a href="mailto:isaiahcalvo123@gmail.com?subject=Kal%20Voe%20Enterprise">Enterprise</a></div>
+    <div><p class="foot-h">Open</p><a href="https://walkthru.kalvoe.com">Walkthru app</a><a href="https://plot.kalvoe.com">Plot app</a><a href="https://survey.kalvoe.com">Survey app</a></div>
+  </div>
+  <div class="legal"><span>&copy; 2026 Kal Voe LLC, New Jersey, United States.</span><span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:isaiahcalvo123@gmail.com">Contact</a><a href="https://survey.kalvoe.com/status">Status</a><a href="https://survey.kalvoe.com/delete-account">Delete account</a></span></div>
+</div></footer>
+</body>
+</html>

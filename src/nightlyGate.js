@@ -1,12 +1,14 @@
 // Survey Nightly is for the people who run Survey and the testers they list at
 // /flags (can_use_nightly() in the database). Anyone else who signs in here is
-// sent back to surveytool.app. If the check fails or errors, fail closed so
+// sent back to Survey stable. If the check fails or errors, fail closed so
 // unapproved accounts are never admitted on a transient RPC failure (#1599).
 // The one exception is a check that can't reach the server at all (offline,
 // #1941): an account this device last saw approved keeps its offline work,
 // and the check runs again when the connection comes back.
+import { createKalvoeSharedAuthStorage, KALVOE_AUTH_KEY } from './utils/kalvoeSharedAuthStorage.js';
+
 const GATE_ID = 'survey-nightly-gate';
-const STABLE_URL = 'https://surveytool.app';
+const STABLE_URL = 'https://survey.kalvoe.com';
 
 function removeGate(doc) {
   doc.getElementById(GATE_ID)?.remove();
@@ -51,6 +53,7 @@ export async function signOutFromNightlyGate(supabase, storage = globalThis.loca
     }
   }
   try {
+    if (supabase?.auth?.storageKey === KALVOE_AUTH_KEY) createKalvoeSharedAuthStorage().removeItem(KALVOE_AUTH_KEY);
     if (storage && typeof storage.length === 'number') {
       const keys = [];
       for (let i = 0; i < storage.length; i += 1) {

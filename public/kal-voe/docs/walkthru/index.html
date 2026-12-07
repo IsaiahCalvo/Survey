@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Walkthru guide | Kal Voe</title>
+<meta name="description" content="Add photos, notes and recordings to a floor plan, then share the site walk with your team." />
+<link rel="canonical" href="https://kalvoe.com/docs/walkthru" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#131315" media="(prefers-color-scheme: dark)" />
+<link rel="preload" href="/kal-voe/static/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/kal-voe/static/site-shell.css?v=1a820919f4" />
+<script src="/kal-voe/static/suite.js?v=69628a6db9" defer></script>
+<link rel="icon" href="/kal-voe/static/kalvoe.svg" type="image/svg+xml" />
+<link rel="icon" href="/kal-voe/static/favicon.ico" sizes="32x32" />
+<link rel="apple-touch-icon" href="/kal-voe/static/apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Kal Voe" />
+<meta property="og:title" content="Walkthru guide | Kal Voe" />
+<meta property="og:description" content="Add photos, notes and recordings to a floor plan, then share the site walk with your team." />
+<meta property="og:url" content="https://kalvoe.com/docs/walkthru" />
+<meta property="og:image" content="https://kalvoe.com/kal-voe/static/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="/kal-voe/static/suite.css?v=33bf7394f9" />
+<link rel="stylesheet" href="/kal-voe/static/docs.css?v=f585b48fd4" />
+<script src="/kal-voe/static/docs.js?v=b8101e2513" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kalvoe.com/#org","name":"Kal Voe","url":"https://kalvoe.com/","logo":"https://kalvoe.com/kal-voe/logo-512.png","email":"isaiahcalvo123@gmail.com"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="/"><img src="/kal-voe/static/kalvoe.svg" width="30" height="30" alt="" /><span>Kal Voe</span></a>
+    <div class="nav-links">
+      <div class="menu" data-menu><button type="button" aria-expanded="false" aria-controls="products-menu">Products <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="menu-pop" id="products-menu"><a href="/walkthru"><img src="/kal-voe/static/walkthru.svg" width="40" height="40" alt="" /><b>Walkthru</b><small>Record site photos, notes and measurements.</small></a><a href="/plot"><img src="/kal-voe/static/plot.svg" width="40" height="40" alt="" /><b>Plot</b><small>Turn the walk into shop drawings, schedules and issued PDFs.</small></a><a href="/survey"><img src="/kal-voe/static/survey.svg" width="40" height="40" alt="" /><b>Survey</b><small>Mark up drawings, run surveys and track installs.</small></a></div>
+      </div>
+      <a href="/pricing">Pricing</a><a href="/tools">Free Tools</a><a href="/docs" aria-current="location">Docs</a>
+    </div>
+    <div class="mobile-links"><a href="/pricing">Pricing</a><a href="/tools">Free Tools</a></div>
+    <div class="nav-end">
+      <a class="btn ghost sm hide-sm" href="https://survey.kalvoe.com/?signin=1">Sign in</a>
+      <a class="btn primary sm hide-sm" href="/buy">Buy</a>
+      <button class="burger" type="button" aria-expanded="false" aria-label="Menu" aria-controls="mobile-nav"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+  </nav>
+  <nav class="mnav" id="mobile-nav" aria-label="Mobile"><a href="/walkthru"><img src="/kal-voe/static/walkthru.svg" width="28" height="28" alt="" />Walkthru</a><a href="/plot"><img src="/kal-voe/static/plot.svg" width="28" height="28" alt="" />Plot</a><a href="/survey"><img src="/kal-voe/static/survey.svg" width="28" height="28" alt="" />Survey</a><a href="/docs" aria-current="location">Docs</a><a href="https://survey.kalvoe.com/?signin=1">Sign in</a><a class="btn primary" href="/buy">Buy</a></nav>
+</div></header>
+<main id="main">
+<div class="wrap docs-grid">
+  <aside class="docs-rail" data-docs-rail>
+    <button type="button" class="btn ghost sm docs-toggle" aria-expanded="false" aria-controls="docs-rail-body" hidden>Browse this guide</button>
+    <div class="docs-rail-body" id="docs-rail-body">
+      <form class="docs-search" role="search" data-docs-search hidden>
+        <label for="docs-query">Find a topic</label>
+        <input type="search" id="docs-query" placeholder="Try “offline” or “MCP”" autocomplete="off" />
+        <p class="sr" data-search-status role="status"></p>
+        <p class="docs-no-results" data-no-results hidden>No matching topics.</p>
+        <ul class="docs-search-results" data-search-results hidden><li hidden data-search-item="Kal Voe Documentation Overview Find setup and workflow guides for Survey, Walkthru and Plot, plus references for the Plot CLI and AI integrations."><a href="/docs">Kal Voe Documentation</a><small>Overview</small></li>
+<li hidden data-search-item="Quick start Overview "><a href="/docs#quick-start">Quick start</a><small>Overview</small></li>
+<li hidden data-search-item="Suite workflow (.kvjob) Overview field changes package import export handoff as built stage field return"><a href="/docs#suite-workflow">Suite workflow (.kvjob)</a><small>Overview</small></li>
+<li hidden data-search-item="Choose an app Overview "><a href="/docs#choose-an-app">Choose an app</a><small>Overview</small></li>
+<li hidden data-search-item="Survey guide Survey Mark up and measure PDF plans, run structured site surveys and turn field results into a workbook."><a href="/docs/survey">Survey guide</a><small>Survey</small></li>
+<li hidden data-search-item="Start a Survey project Survey "><a href="/docs/survey#start">Start a Survey project</a><small>Survey</small></li>
+<li hidden data-search-item="PDF markup and calibration Survey scale distance area length OCR count annotations PDF"><a href="/docs/survey#markup-and-calibration">PDF markup and calibration</a><small>Survey</small></li>
+<li hidden data-search-item="Templates and checklists Survey Y N N/A check checklists excel templates categories status entities marker"><a href="/docs/survey#templates-and-checklists">Templates and checklists</a><small>Survey</small></li>
+<li hidden data-search-item="Spaces, Sheet Sets, Issues and Reviews Survey sheet set drawing revisions issue tracking review stamps project areas"><a href="/docs/survey#project-organization">Spaces, Sheet Sets, Issues and Reviews</a><small>Survey</small></li>
+<li hidden data-search-item="Offline work and multi-tab sync Survey multi tab multi-tab offline device local cloud save sync no signal"><a href="/docs/survey#offline-and-sync">Offline work and multi-tab sync</a><small>Survey</small></li>
+<li hidden data-search-item="Microsoft 365 and Google Sheets Survey Excel Microsoft 365 OneDrive Google Sheets two way live spreadsheets sync workbook export"><a href="/docs/survey#live-spreadsheets">Microsoft 365 and Google Sheets</a><small>Survey</small></li>
+<li hidden data-search-item="Devices and keyboard shortcuts Survey native iOS Android desktop Mac Windows phones ipad keyboard shortcuts hotkeys"><a href="/docs/survey#devices-and-shortcuts">Devices and keyboard shortcuts</a><small>Survey</small></li>
+<li hidden data-search-item="Survey WebMCP and hosted MCP Survey agent API connector WebMCP MCP OAuth remote hosted token"><a href="/docs/survey#agent-access">Survey WebMCP and hosted MCP</a><small>Survey</small></li>
+<li hidden data-search-item="Survey compared with PDF review tools Survey "><a href="/docs/survey#alternatives">Survey compared with PDF review tools</a><small>Survey</small></li>
+<li hidden data-search-item="Walkthru guide Walkthru Add photos, notes and recordings to a floor plan, then share the site walk with your team."><a href="/docs/walkthru">Walkthru guide</a><small>Walkthru</small></li>
+<li hidden data-search-item="Start a floor plan walk Walkthru floorplan pdf field walk site capture"><a href="/docs/walkthru#start">Start a floor plan walk</a><small>Walkthru</small></li>
+<li hidden data-search-item="Nodes, Categories and templates Walkthru node category template default field template setup"><a href="/docs/walkthru#nodes-and-categories">Nodes, Categories and templates</a><small>Walkthru</small></li>
+<li hidden data-search-item="Voice recording, transcription and recovery Walkthru voice audio AI transcript offline recording recovery upload no signal"><a href="/docs/walkthru#recording-and-offline">Voice recording, transcription and recovery</a><small>Walkthru</small></li>
+<li hidden data-search-item="Email invites, public shares and exports Walkthru public share email invite PDF CSV report export kvjob handoff Plot"><a href="/docs/walkthru#sharing-and-export">Email invites, public shares and exports</a><small>Walkthru</small></li>
+<li hidden data-search-item="Walkthru WebMCP and HTTP MCP Walkthru agent API WebMCP MCP OAuth remote shared sat token"><a href="/docs/walkthru#agent-access">Walkthru WebMCP and HTTP MCP</a><small>Walkthru</small></li>
+<li hidden data-search-item="Walkthru compared with field tools Walkthru "><a href="/docs/walkthru#alternatives">Walkthru compared with field tools</a><small>Walkthru</small></li>
+<li hidden data-search-item="Plot guide and CLI reference Plot Draw building systems plans, reuse install details and issue coordinated sheets and schedules."><a href="/docs/plot">Plot guide and CLI reference</a><small>Plot</small></li>
+<li hidden data-search-item="Start a design in Plot Plot CAD building systems shop drawings Job PLT floor plan"><a href="/docs/plot#start">Start a design in Plot</a><small>Plot</small></li>
+<li hidden data-search-item="Typicals and the Typicals Library Plot typicals library wiring typical reusable installation details terminal cable"><a href="/docs/plot#typicals">Typicals and the Typicals Library</a><small>Plot</small></li>
+<li hidden data-search-item="Devices, tags, Sheets and Schedules Plot placement tagging renumber devices symbols stencil schedule sheet viewport"><a href="/docs/plot#devices-and-sheets">Devices, tags, Sheets and Schedules</a><small>Plot</small></li>
+<li hidden data-search-item="Import .kvjob and apply field changes Plot field-changes export-kvjob import-kvjob suite walkthru survey return"><a href="/docs/plot#job-handoff">Import .kvjob and apply field changes</a><small>Plot</small></li>
+<li hidden data-search-item="Plot CLI reference Plot terminal command flags job new typical library sheet device block tags schedule actions --dry-run --nightly"><a href="/docs/plot#cli">Plot CLI reference</a><small>Plot</small></li>
+<li hidden data-search-item="Plot WebMCP and local stdio Plot "><a href="/docs/plot#agent-access">Plot WebMCP and local stdio</a><small>Plot</small></li>
+<li hidden data-search-item="Plot compared with drawing tools Plot "><a href="/docs/plot#alternatives">Plot compared with drawing tools</a><small>Plot</small></li>
+<li hidden data-search-item="AI agents, WebMCP, MCP and CLI AI agents Give an agent named tools for real work in Survey, Walkthru and Plot. Choose the browser tab, a hosted connection or a local Plot job."><a href="/docs/agents">AI agents, WebMCP, MCP and CLI</a><small>AI agents</small></li>
+<li hidden data-search-item="Choose where your agent runs AI agents how agent native developer AI programming transport"><a href="/docs/agents#how-it-works">Choose where your agent runs</a><small>AI agents</small></li>
+<li hidden data-search-item="Browser WebMCP AI agents zero setup navigator.modelContext document.modelContext browser chrome WebMCP"><a href="/docs/agents#browser-webmcp">Browser WebMCP</a><small>AI agents</small></li>
+<li hidden data-search-item="Remote MCP and shared device sign-in AI agents OAuth PKCE Streamable HTTP device code sat_ srt_ remote MCP authentication read write permissions"><a href="/docs/agents#remote-mcp">Remote MCP and shared device sign-in</a><small>AI agents</small></li>
+<li hidden data-search-item="Plot local stdio MCP AI agents stdio local PLT PLOT_URL environment PLOT_JOBS_ROOT"><a href="/docs/agents#plot-stdio">Plot local stdio MCP</a><small>AI agents</small></li>
+<li hidden data-search-item="Copy a client configuration AI agents Antigravity Claude Code Desktop Codex Grok Cursor config install token setup TOML JSON"><a href="/docs/agents#client-configs">Copy a client configuration</a><small>AI agents</small></li>
+<li hidden data-search-item="Tool catalogs AI agents tool names tools/list schema Survey Walkthru Plot WebMCP MCP workspace annotation methods"><a href="/docs/agents#tool-catalog">Tool catalogs</a><small>AI agents</small></li>
+<li hidden data-search-item="Prompts you can try AI agents end to end recipe templates typicals uploaded PDF Excel spreadsheet .kvjob workflow automation"><a href="/docs/agents#prompt-recipes">Prompts you can try</a><small>AI agents</small></li>
+<li hidden data-search-item="Kal Voe vs. Adobe, Drawboard, Bluebeam and Autodesk Compare Compare PDF review, field capture and CAD choices by what they do, what they cost and how the tools work together."><a href="/compare">Kal Voe vs. Adobe, Drawboard, Bluebeam and Autodesk</a><small>Compare</small></li>
+<li hidden data-search-item="Compare by the work you do Compare "><a href="/compare#capabilities">Compare by the work you do</a><small>Compare</small></li>
+<li hidden data-search-item="What carries from field to design Compare "><a href="/compare#handoff">What carries from field to design</a><small>Compare</small></li>
+<li hidden data-search-item="Compare published prices Compare cost seats comparison prices $24 $60 $250 bluebeam adobe autocad drawboard fieldwire"><a href="/compare#pricing">Compare published prices</a><small>Compare</small></li>
+<li hidden data-search-item="Try the work on your own plans Compare "><a href="/compare#evaluate">Try the work on your own plans</a><small>Compare</small></li></ul>
+      </form>
+      <div data-docs-navigation>
+        <nav class="docs-links" aria-label="Docs"><a href="/docs">Overview</a>
+<a href="/docs/survey">Survey</a>
+<a href="/docs/walkthru" aria-current="page">Walkthru</a>
+<a href="/docs/plot">Plot</a>
+<a href="/docs/agents">AI agents</a>
+<a href="/docs#suite-workflow">Suite workflow</a>
+<a href="/compare">Compare</a></nav>
+        <nav class="docs-links docs-local" aria-label="On this page"><p>On this page</p><a href="#start">Start a floor plan walk</a>
+<a href="#nodes-and-categories">Nodes, Categories and templates</a>
+<a href="#recording-and-offline">Voice recording, transcription and recovery</a>
+<a href="#sharing-and-export">Email invites, public shares and exports</a>
+<a href="#agent-access">Walkthru WebMCP and HTTP MCP</a>
+<a href="#alternatives">Walkthru compared with field tools</a></nav>
+      </div>
+    </div>
+  </aside>
+  <article class="docs-article">
+    <header class="docs-head">
+      <p class="docs-crumb"><a href="/docs">Documentation</a></p>
+      <h1>Walkthru guide</h1>
+      <p class="lede">Add photos, notes and recordings to a floor plan, then share the site walk with your team.</p>
+      <a class="btn ghost sm" href="https://walkthru.kalvoe.com">Open Walkthru</a>
+    </header>
+    <section class="docs-section" aria-labelledby="start"><h2 id="start" tabindex="-1">Start a floor plan walk</h2><ol><li>Create a walkthrough and add a PDF floor plan. Use floors and pages to keep points tied to the correct drawing.</li><li>Choose a template or set up Categories for the work, such as Doors, Cameras or Existing Equipment.</li><li>Place Nodes where you find items on the plan. Add their notes, photos or audio while you are at the location.</li><li>Review the plan and Node list after the walk. Fill in any missing details, then share or export.</li></ol></section>
+<section class="docs-section" aria-labelledby="nodes-and-categories"><h2 id="nodes-and-categories" tabindex="-1">Nodes, Categories and templates</h2><p>A Node marks one finding or item at a point on the plan. A Category gives it a type, name, color and icon so your team can use the same labels through the walk. Make or reuse templates to start jobs with a shared set of Categories.</p><p>Open a Node to correct its title, location or Category and review its notes and media. Use the Node list to find points that need more detail.</p></section>
+<section class="docs-section" aria-labelledby="recording-and-offline"><h2 id="recording-and-offline" tabindex="-1">Voice recording, transcription and recovery</h2><p>Record audio in the walk and stop the recording when finished. Attach or review the capture in the context of the walk. Transcription runs after recording stops. Its availability depends on plan and server settings.</p><ol><li>Open the plan while connected before going into a low-signal area.</li><li>If an upload stalls, return to the same app and device to check pending uploads. If the mobile app closes mid-capture, reopen it on the same device so it can recover the recording.</li><li>Keep the local app data until you see the audio in the walk. Check the transcript against the recording for room numbers, names and model numbers.</li></ol><p class="docs-note">Walkthru can save recording work locally. Transcription uses the configured server and needs access to that server.</p></section>
+<section class="docs-section" aria-labelledby="sharing-and-export"><h2 id="sharing-and-export" tabindex="-1">Email invites, public shares and exports</h2><ul><li><strong>Email invite.</strong> Invite collaborators by email and choose the access the share dialog offers. Use invites when the person needs signed-in access.</li><li><strong>Public share.</strong> Copy the public link for a read-only review. Check what the link shows before sharing field photos or notes.</li><li><strong>PDF and CSV.</strong> Export the PDF when a reviewer needs the plan and walk context. Use CSV for a tabular list of Nodes. The markups list has its own CSV export.</li><li><strong>Suite package.</strong> In Walkthru Nightly with Suite enabled, export a .kvjob to carry plan data into Plot. Preview the import and check the Category-to-Block match in Plot. See the <a href="/docs#suite-workflow">Suite workflow</a>.</li></ul></section>
+<section class="docs-section" aria-labelledby="agent-access"><h2 id="agent-access" tabindex="-1">Walkthru WebMCP and HTTP MCP</h2><p>When agent tools are available in your Walkthru build, use WebMCP in a signed-in tab and start with <code>walkthru_whoami</code>. The remote MCP endpoint is <code>https://walkthru.kalvoe.com/api/mcp</code> over Streamable HTTP. The same Survey-issued <code>sat_</code> credential can read your own records, including records on company walks. See <a href="/docs/agents">Agent setup and tool catalog</a> for rollout status and write access.</p></section>
+<section class="docs-section" aria-labelledby="alternatives"><h2 id="alternatives" tabindex="-1">Walkthru compared with field tools</h2><div class="docs-table-scroll" tabindex="0" role="region" aria-label="Choosing a tool alongside Walkthru">
+  <table class="docs-table"><caption>Choosing a tool alongside Walkthru</caption>
+    <thead><tr><th scope="col">Alternative</th><th scope="col">Where it fits</th></tr></thead>
+    <tbody><tr><th scope="row"><a href="https://help.autodesk.com/cloudhelp/ENU/Build-GS/files/Getting_Started_Build_PG_Users.html">Autodesk Construction Cloud / PlanGrid</a></th><td>Autodesk Forma Build covers project-wide construction workflows and is Autodesk’s path for PlanGrid users. Walkthru focuses on a site visit and its handoff to the systems design team.</td></tr>
+<tr><th scope="row"><a href="https://www.fieldwire.com/pricing/">Fieldwire</a></th><td>Fieldwire has plan-based task management, checklists and reporting. Walkthru is a fit when the core job is capturing conversations and evidence at points on a floor plan.</td></tr>
+<tr><th scope="row">Camera roll and spreadsheet</th><td>Manual capture works for a small visit. Walkthru keeps the floor, point, media and export together so the office can trace each finding to the plan.</td></tr></tbody>
+  </table>
+</div><p>See the <a href="/compare">suite comparison</a>.</p></section>
+  </article>
+  <p class="sr" role="status" data-copy-status></p>
+</div>
+</main>
+<footer class="foot"><div class="wrap">
+  <div class="foot-grid">
+    <div><a class="brand" href="/"><img src="/kal-voe/static/kalvoe.svg" width="28" height="28" alt="" /><span>Kal Voe</span></a><p>Three apps for building systems teams, from the first site walk to closeout. One account for Walkthru and Survey; Plot accounts are coming soon.</p></div>
+    <div><p class="foot-h">Apps</p><a href="/walkthru"><img src="/kal-voe/static/walkthru.svg" width="20" height="20" alt="" />Walkthru</a><a href="/plot"><img src="/kal-voe/static/plot.svg" width="20" height="20" alt="" />Plot</a><a href="/survey"><img src="/kal-voe/static/survey.svg" width="20" height="20" alt="" />Survey</a></div>
+    <div><p class="foot-h">Resources</p><a href="/docs">Docs</a><a href="/tools">Free Tools</a><a href="/compare">Compare</a><a href="/pricing">Pricing</a><a href="/buy?app=suite">Get the suite</a><a href="/buy">Buy one app</a><a href="mailto:isaiahcalvo123@gmail.com?subject=Kal%20Voe%20Enterprise">Enterprise</a></div>
+    <div><p class="foot-h">Open</p><a href="https://walkthru.kalvoe.com">Walkthru app</a><a href="https://plot.kalvoe.com">Plot app</a><a href="https://survey.kalvoe.com">Survey app</a></div>
+  </div>
+  <div class="legal"><span>&copy; 2026 Kal Voe LLC, New Jersey, United States.</span><span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:isaiahcalvo123@gmail.com">Contact</a><a href="https://survey.kalvoe.com/status">Status</a><a href="https://survey.kalvoe.com/delete-account">Delete account</a></span></div>
+</div></footer>
+</body>
+</html>

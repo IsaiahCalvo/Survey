@@ -110,7 +110,7 @@ const HistoryButton = ({ isActive, onClick, round = false }) => {
       /* The circle is a child, not the button's own background, so the app's
          glyph-only press rule shrinks the whole circle instead of wiping its
          fill; filled and edged like the sync pill beside it. */
-      <span style={{
+      <span className="history-round-plate" style={{
         width: '24px',
         height: '24px',
         boxSizing: 'border-box',
@@ -423,8 +423,15 @@ const PDFSidebar = React.forwardRef(({
       return undefined;
     }
     setPanelLeaving(true);
-    const timer = window.setTimeout(() => setPanelLeaving(false), PANEL_SLIDE_MS);
-    return () => window.clearTimeout(timer);
+    // The slide's clock starts on the frame that first draws it: a close that
+    // also re-fits the page (Fit width) can hold the main thread past 200 ms
+    // before that frame, and a timer started here then took the panel away
+    // with its slide still at 0 ms (Codex, Dec 3: 390 wide, one-look on).
+    let timer = 0;
+    const frame = window.requestAnimationFrame(() => {
+      timer = window.setTimeout(() => setPanelLeaving(false), PANEL_SLIDE_MS);
+    });
+    return () => { window.cancelAnimationFrame(frame); window.clearTimeout(timer); };
   }, [isCollapsed, mobileMode]);
   // Desktop: the rail is laid out open from the moment a panel opens until
   // its closing slide ends - the one width change at each end of the motion.
@@ -1467,6 +1474,23 @@ const PDFSidebar = React.forwardRef(({
           rail and the panel (owner 2026-09-23 layout: faces on the left, sync
           in the middle, History on the right), under a full-width hairline.
           Closed, it is the rail's vertical stack above. */}
+      {/* Closing: the band leaves with the panel instead of in one frame. An
+          empty copy lies over the panel's foot (negative margin: no room
+          taken, so the rail's own stack is already at its resting place) and
+          RailFootFlip sizes it and pulls it back to the rail's edge as the
+          panel slides under the rail; sync, History and the faces glide out of
+          it into the rail. */}
+      {showFooter && isCollapsed && !mobileMode && panelLeaving && (
+        <div data-presence-footer="leaving" aria-hidden="true" inert style={{
+          display: 'none',
+          flex: '0 0 auto',
+          pointerEvents: 'none',
+          borderTop: '1px solid var(--border)',
+          background: 'var(--panel-bg)',
+          position: 'relative',
+          zIndex: 1,
+        }} />
+      )}
       {showFooter && !isCollapsed && (
         <div data-chrome-rail="true" data-presence-footer="expanded" style={{
           flex: '0 0 auto',

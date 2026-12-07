@@ -1,7 +1,5 @@
 // Phone finger-draw guard (docs/GESTURE-CONTRACT.md P6): a phone with no pen
-// seen must let one finger run the active tool. Desktop/tablet may move the
-// default to Pencil only, but a phone without a pen would then have no way
-// to draw (the Pencil-only control is offered only once a pen was used).
+// seen must let one finger run the active tool by default.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
@@ -42,10 +40,11 @@ test('phone with no pen seen: default draw mode lets a finger draw', () => {
   assert.equal(resolveTouchStartRoute({ touches: [finger], changedTouches: [finger], drawMode }), 'tool');
 });
 
-test('phone with no pen seen ignores a stored Pencil-only mode (finger still draws)', () => {
+test('phone honors an explicit Stylus-only choice before a pen has been used', () => {
   storage.clear();
   storage.set(DRAW_MODE_STORAGE_KEY, DRAW_MODES.PEN);
   const { drawMode } = loadPencilModeState(fakeStorage);
-  assert.equal(drawMode, DRAW_MODES.TOUCH);
-  assert.equal(pointerMayUseTool('touch', drawMode), true);
+  assert.equal(drawMode, DRAW_MODES.PEN);
+  assert.equal(pointerMayUseTool('touch', drawMode), false);
+  assert.equal(resolveTouchStartRoute({ touches: [finger], changedTouches: [finger], drawMode }), 'pan');
 });

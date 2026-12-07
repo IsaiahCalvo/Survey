@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { walkthruAppUrl } from '../src/suite/suiteApps.js';
 
 test('Open Walkthru goes to the matching copy of Walkthru', () => {
-  assert.equal(walkthruAppUrl('nightly'), 'https://walkthu-nightly.vercel.app');
-  assert.equal(walkthruAppUrl('stable'), 'https://walkthru.tools');
-  assert.equal(walkthruAppUrl('anything-else'), 'https://walkthru.tools');
+  assert.equal(walkthruAppUrl('nightly'), 'https://walkthru-nightly.kalvoe.com');
+  assert.equal(walkthruAppUrl('stable'), 'https://walkthru.kalvoe.com');
+  assert.equal(walkthruAppUrl('anything-else'), 'https://walkthru.kalvoe.com');
 });
 
 test('Open Walkthru sits behind the suite flag in the account menu', () => {

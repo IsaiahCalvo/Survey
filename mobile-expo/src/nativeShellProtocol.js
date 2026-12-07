@@ -1,4 +1,9 @@
-const DEFAULT_SURVEY_URL = 'https://surveytool.app/mobile';
+const DEFAULT_SURVEY_URL = 'https://survey.kalvoe.com/mobile';
+
+export function isSurveyOrigin(origin, configuredOrigin = new URL(DEFAULT_SURVEY_URL).origin) {
+  return origin === configuredOrigin || origin === 'https://surveytool.app'
+    || origin === 'https://survey.kalvoe.com';
+}
 
 const normalizeSurveyUrl = (rawUrl) => {
   const url = new URL(rawUrl || DEFAULT_SURVEY_URL);
@@ -11,9 +16,8 @@ export function resolveSurveyDeepLink(rawUrl) {
   if (!rawUrl) return null;
   try {
     const incoming = new URL(rawUrl);
-    const surveyOrigin = new URL(DEFAULT_SURVEY_URL).origin;
     if (['http:', 'https:'].includes(incoming.protocol)) {
-      if (incoming.origin !== surveyOrigin) return null;
+      if (!isSurveyOrigin(incoming.origin)) return null;
       return normalizeSurveyUrl(incoming.toString());
     }
     if (incoming.protocol !== 'com.kalvoe.survey.expo:') return null;
@@ -21,7 +25,7 @@ export function resolveSurveyDeepLink(rawUrl) {
     const embeddedUrl = incoming.searchParams.get('url');
     if (embeddedUrl) {
       const parsedEmbedded = new URL(embeddedUrl);
-      if (parsedEmbedded.origin !== surveyOrigin) return null;
+      if (!isSurveyOrigin(parsedEmbedded.origin)) return null;
       return normalizeSurveyUrl(parsedEmbedded.toString());
     }
     const path = incoming.searchParams.get('path');

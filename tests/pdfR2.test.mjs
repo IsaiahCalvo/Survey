@@ -288,13 +288,15 @@ test('delete sweep also keeps the bucket CORS rule set, under the cap', async ()
   const rpcCalls = [];
   const db = (answer) => ({ rpc: async (name, args) => { rpcCalls.push([name, args]); return answer; } });
   const puts = [];
-  const put = async (c) => { puts.push(c.bucket); };
+  const put = async (c, options) => { puts.push([c.bucket, options]); };
   assert.equal(await ensureR2Cors(db({ data: true }), null, { put }), 'off');
   assert.equal(await ensureR2Cors(db({ data: true }), config, { dryRun: true, put }), 'dry_run');
   assert.deepEqual(puts, []);
   assert.equal(await ensureR2Cors(db({ data: true }), config, { put }), 'set');
   assert.deepEqual(rpcCalls.at(-1), ['r2_reserve', { p_class_a: 1, p_class_b: 0 }]);
-  assert.deepEqual(puts, ['survey-pdfs']);
+  assert.deepEqual(puts, [['survey-pdfs', {
+    methods: ['GET', 'HEAD', 'PUT'], headers: ['range', 'content-type'],
+  }]]);
   assert.equal(await ensureR2Cors(db({ data: false }), config, { put }), 'over_budget');
   assert.match(await ensureR2Cors(db({ error: { message: 'down' } }), config, { put }), /^failed: down/);
   assert.match(await ensureR2Cors(db({ data: true }), config, { put: async () => { throw new Error('R2 PUT cors 403'); } }), /403/);

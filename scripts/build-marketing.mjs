@@ -4,7 +4,8 @@
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { TOOLS as PDF_TOOLS, TOOL_PATHS } from './free-tools-catalog.mjs';
+import { TOOLS as PDF_TOOLS } from './free-tools-catalog.mjs';
+import { MAIL, MAIL_TO, SITE as SUITE_ORIGIN, footer, nav, shellHead } from './suite-site/site-shell.mjs';
 import { WHATS_NEW } from './whats-new.mjs';
 import { toolIcon } from './free-tool-icons.mjs';
 import { APP_PRICES, SUITE_PRICE, ENTERPRISE_PRICE, TRIAL_DAYS, money, appYearSave, SEPARATE_MONTHLY, SEPARATE_YEARLY, SUITE_SAVE_MONTHLY, SUITE_SAVE_YEARLY, SUITE_YEAR_SAVE } from './pricing.mjs';
@@ -13,7 +14,8 @@ import { APP_PRICES, SUITE_PRICE, ENTERPRISE_PRICE, TRIAL_DAYS, money, appYearSa
 const ICONS = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'marketing-icons.json'), 'utf8'));
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
-export const ORIGIN = 'https://surveytool.app';
+export const ORIGIN = 'https://survey.kalvoe.com';
+export { SUITE_ORIGIN };
 // Inlined so first paint doesn't wait on a stylesheet request.
 const CSS = readFileSync(join(root, 'welcome', 'site.css'), 'utf8').replace(/\/\*[^]*?\*\//g, '').replace(/\n+/g, '');
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -29,23 +31,6 @@ const SUITE_Y = money(SUITE_PRICE.yearly);
 const ENT_M = money(ENTERPRISE_PRICE.monthly);
 const TRIAL = `${TRIAL_DAYS}-day free trial`;
 const BUY = 'https://kalvoe.com/buy';
-const MAIL = 'mailto:isaiahcalvo123@gmail.com';
-
-// Free PDF tools live at /tools/* (scripts/build-free-tools.mjs builds them).
-// The footer lists the most used ones; the nav links the /tools hub.
-const TOOL_LINKS = [
-  ...['merge-pdf', 'split-pdf', 'compress-pdf', 'jpg-to-pdf', 'pdf-to-jpg'].map((id) => [`/tools/${id}`, PDF_TOOLS.find((t) => t.id === id).name]),
-  ['/tools', 'All free tools'],
-];
-
-const NAV = [
-  ['https://kalvoe.com/', 'Kal Voe Suite'],
-  ['/features', 'Features'],
-  ['/pricing', 'Pricing'],
-  ...(TOOL_LINKS.length ? [['/tools', 'Free PDF tools']] : []),
-  ['/faq', 'FAQ'],
-];
-
 const USES = [
   { slug: 'field-surveys', name: 'Field surveys', title: 'Field surveys on drawings',
     desc: 'Walk a site with the plans on a tablet, count what is there, tag what needs work and export the totals as data.',
@@ -87,7 +72,7 @@ const FAQ = [
   ['How do site surveys work?', 'Build a checklist template once: the things you check and the questions you ask at each one. On site, drop a marker where each item is, answer Y, N or N/A, and add a note, a photo or a voice note. Export the data and you get a spreadsheet file (.xlsx) with one sheet per category plus a summary. It opens in Excel, Google Sheets, Numbers or LibreOffice. Link a Microsoft 365 workbook and edits made there come back onto the plan.'],
   ['What are spaces and regions?', 'A space is a named set of pages with a region drawn on each page. Turn it on and everything outside the region dims, so you work on one part of a sheet at a time. Markups made inside a space belong to it. We have not found this in any other PDF app.'],
   ['Which markup tools are free?', 'All of them: pen with pressure, highlighter, partial eraser, rectangle, ellipse, polygon, cloud, polyline, line, arrow, count markers, measuring, text, callouts, text highlight and strike-through, OCR and page tools. Drawboard PDF charges for callouts, measuring, OCR and page tools. Survey does not.'],
-  ['Do I need to install anything?', 'No. Survey runs in Chrome, Edge and Safari on computers, tablets and phones. Open surveytool.app and sign in.'],
+  ['Do I need to install anything?', 'No. Survey runs in Chrome, Edge and Safari on computers, tablets and phones. Open survey.kalvoe.com and sign in.'],
   ['Does it work with a pen on a tablet?', 'Yes. Apple Pencil or any stylus draws, and your fingers pan and zoom, so you never mark the page by mistake.'],
   ['How do count markers work?', 'Pick a category, tap each item on the plan, and Survey numbers the markers and keeps a running total for every category. Export the totals as a spreadsheet when you are done.'],
   ['Is Survey free?', `Yes. You can mark up a PDF with no sign-up: pick Continue without an account, or use the free PDF tools. A free account adds 1 project, 5 documents, 100MB of storage and every markup tool, with no card needed. Survey Pro is ${PRO_M} a month or ${PRO_Y} a year, with a ${TRIAL}. Walkthru Pro is the same price, and Plot is free while in early access. The Kal Voe Suite has all three apps for ${SUITE_M} a month or ${SUITE_Y} a year, flat.`],
@@ -281,11 +266,7 @@ const PLANS = [
 ];
 const enterpriseLine = () => `<p class="center note" style="margin-top:24px">Enterprise is ${ENT_M} per user a month and adds seat management, 1TB shared team storage, an audit log, priority support, and company single sign-on (SSO, coming soon). <a href="${MAIL}">Contact us</a> to set it up.</p>`;
 
-// One glyph that morphs: the sun's core grows while a masked "bite" slides in to
-// carve a crescent, and the rays spin and shrink away (site.css drives it).
-const ICON_THEME = '<svg class="sm" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><mask id="sm-cut"><rect width="24" height="24" fill="#fff"/><circle class="sm-bite" cx="12" cy="12" r="8" fill="#000"/></mask><circle class="sm-core" cx="12" cy="12" r="5" mask="url(#sm-cut)"/><g class="sm-rays"><path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></g></svg>';
-
-export const ORG = { '@type': 'Organization', '@id': ORIGIN + '/#org', name: 'Kal Voe', url: 'https://kalvoe.com/', logo: ORIGIN + '/logo512.png', email: 'isaiahcalvo123@gmail.com' };
+export const ORG = { '@type': 'Organization', '@id': ORIGIN + '/#org', name: 'Kal Voe', url: 'https://kalvoe.com/', logo: ORIGIN + '/logo512.png', email: MAIL_TO };
 const SOFTWARE = {
   '@type': 'SoftwareApplication', '@id': ORIGIN + '/#app', name: 'Survey by Kal Voe', url: ORIGIN + '/',
   applicationCategory: 'BusinessApplication', operatingSystem: 'Web browser, macOS, Windows, iPadOS, Android',
@@ -303,14 +284,19 @@ const SOFTWARE = {
   ],
 };
 
-export function page({ path, title, desc, body, schema = [], crumb, crumbs, scripts = '' }) {
-  const url = ORIGIN + path;
-  const graph = [ORG, ...schema];
+export function page({ path, title, desc, body, schema = [], crumb, crumbs, scripts = '', suiteTools = false }) {
+  const origin = suiteTools ? SUITE_ORIGIN : ORIGIN;
+  const url = origin + path;
+  const brand = suiteTools ? 'Kal Voe' : 'Survey';
+  const home = suiteTools ? '/' : '/welcome';
+  const favicon = suiteTools ? '/kal-voe/static/kalvoe.svg' : '/favicon.svg';
+  const socialImage = suiteTools ? '/kal-voe/static/og.png' : '/welcome/og.jpg';
+  const org = suiteTools ? { ...ORG, '@id': origin + '/#org', logo: origin + favicon } : ORG;
+  const graph = [org, ...schema];
   const trail = crumbs || (crumb ? [[crumb, path]] : null);
-  if (trail) graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Home', '/welcome'], ...trail].map(([name, p], i) => (
-    { '@type': 'ListItem', position: i + 1, name, item: ORIGIN + p }
+  if (trail) graph.push({ '@type': 'BreadcrumbList', itemListElement: [['Home', home], ...trail].map(([name, p], i) => (
+    { '@type': 'ListItem', position: i + 1, name, item: origin + p }
   )) });
-  const nav = NAV.map(([h, l]) => `<a href="${h}"${h === path || path.startsWith(h + '/') ? ' aria-current="page"' : ''}>${l}</a>`).join('');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -319,54 +305,28 @@ export function page({ path, title, desc, body, schema = [], crumb, crumbs, scri
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}" />
 <link rel="canonical" href="${url}" />
-<meta name="theme-color" content="#131315" />
+${shellHead}
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="Survey" />
+<meta property="og:site_name" content="${brand}" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(desc)}" />
 <meta property="og:url" content="${url}" />
-<meta property="og:image" content="${ORIGIN}/welcome/og.jpg" />
+<meta property="og:image" content="${origin}${socialImage}" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(desc)}" />
-<meta name="twitter:image" content="${ORIGIN}/welcome/og.jpg" />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" media="print" data-font-css />
+<meta name="twitter:image" content="${origin}${socialImage}" />
+<link rel="icon" href="${favicon}" type="image/svg+xml" />
 <style>${CSS}</style>
-<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap nav">
-  <a class="brand" href="/welcome"><img src="/logo192.png" alt="" width="28" height="28" />Survey</a>
-  <nav class="links" aria-label="Main">${nav}</nav>
-  <div class="right">
-    <button class="theme" type="button" aria-label="Dark theme" aria-pressed="false">${ICON_THEME}</button>
-    <a class="login" href="${APP}">Log in</a>
-    <a class="btn primary" href="${SIGNUP}">Start free</a>
-    <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
-  </div>
-</div>
-<nav class="mnav" id="mnav" aria-label="Mobile" hidden>${nav}<a href="${APP}">Log in</a></nav>
-</header>
+${nav(path, origin)}
 <main id="main">
 ${body}
 </main>
-<footer class="foot"><div class="wrap">
-  <div class="fgrid">
-    <div><a class="brand" href="/welcome"><img src="/logo192.png" alt="" width="28" height="28" />Survey</a><p>PDF markup for construction drawings. Every tool free. Site surveys you can export as data.</p></div>
-    <div><h2 class="fh">Product</h2><a href="/features">Features</a><a href="/devices">Devices</a><a href="/pricing">Pricing</a><a href="/faq">FAQ</a><a href="/use-with-ai">Use with AI</a><a href="/whats-new">What's new</a></div>
-    <div><h2 class="fh">Use cases</h2>${USES.map((u) => `<a href="/use-cases/${u.slug}">${u.name}</a>`).join('')}</div>
-    <div><h2 class="fh">Compare</h2>${COMPARE.map((c) => `<a href="/compare/${c.slug}">Survey vs ${c.them.split(' ')[0]}</a>`).join('')}</div>${TOOL_LINKS.length ? `
-    <div><h2 class="fh">Free PDF tools</h2>${TOOL_LINKS.map(([h, l]) => `<a href="${h}">${l}</a>`).join('')}</div>` : ''}
-    <div><h2 class="fh">Get started</h2><a href="${APP}">Log in</a><a href="${SIGNUP}">Start free</a><a href="${MAIL}">Contact</a><a href="/status">Status</a></div>
-    <div><h2 class="fh">Legal</h2><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/delete-account">Delete account</a><a href="https://kalvoe.com/">Kal Voe</a></div>
-  </div>
-  <p class="copy">© <span class="yr">2026</span> Kal Voe LLC. Survey is made by Kal Voe LLC, New Jersey, United States.</p>
-</div></footer>
+${footer(path, origin)}
 <script src="/welcome/site.js" defer></script>${scripts}
 </body>
 </html>
@@ -513,13 +473,13 @@ const home = page({
   schema: [SOFTWARE, { '@type': 'WebSite', '@id': ORIGIN + '/#site', name: 'Survey', url: ORIGIN + '/welcome', publisher: { '@id': ORIGIN + '/#org' } }],
   body: `<section class="hero hero-c"><div class="wrap">
   <div class="hero-copy">
-    <h1>Mark up the plans. Survey the site. Export the data.</h1>
-    <p class="lede">PDF markup and site surveys for construction drawings, on every screen your crew uses. Every markup tool is free, and surveys done on the plan come back as a spreadsheet the office can use the same day.</p>
+    <h1>PDF markup and field surveys for construction</h1>
+    <p class="lede">Mark up drawings for free on web, desktop or mobile. Run surveys on the plan and export the answers to a spreadsheet.</p>
     <div class="cta"><a class="btn primary lg" href="${SIGNUP}">Start free</a><a class="btn ghost lg" href="#how">See how it works</a></div>
     <p class="fine">No card. Nothing to install. Computer, tablet and phone.</p>
   </div>
   <div class="stage">
-    <div class="win"><div class="win-bar"><i></i><i></i><i></i><span>surveytool.app</span></div><div class="win-shot"><img src="/welcome/survey.webp" srcset="/welcome/survey-800.webp 800w, /welcome/survey.webp 1600w" sizes="(max-width: 1180px) 100vw, 1120px" width="1600" height="1000" fetchpriority="high" decoding="async" alt="Survey on a floor plan: outlets and data points marked on the plan, and the survey panel with Data point 2 answered Patched Y, Tested N and the note Patch lead missing at desk 14" />
+    <div class="win"><div class="win-bar"><i></i><i></i><i></i><span>survey.kalvoe.com</span></div><div class="win-shot"><img src="/welcome/survey.webp" srcset="/welcome/survey-800.webp 800w, /welcome/survey.webp 1600w" sizes="(max-width: 1180px) 100vw, 1120px" width="1600" height="1000" fetchpriority="high" decoding="async" alt="Survey on a floor plan: outlets and data points marked on the plan, and the survey panel with Data point 2 answered Patched Y, Tested N and the note Patch lead missing at desk 14" />
       <span class="demo-ring" aria-hidden="true"></span><svg class="demo-cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8.2-6.3 1.4L9.6 19z"/></svg></div></div>
     <div class="float chip-float" aria-hidden="true"><span class="chip-dot"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Data point 2 answered<small>Patched Y · Tested N · 1 note</small></span></div>
     ${heroSheet()}
@@ -581,7 +541,7 @@ const features = page({
   desc: 'Site surveys on the plan that export as a spreadsheet, spaces and regions, templates, count markers, pen, partial eraser, polygon, callouts, measuring and OCR. All markup tools free.',
   schema: [SOFTWARE],
   body: `<section class="page-head"><div class="wrap">
-  <h1>Everything you do on a drawing set, in one app</h1>
+  <h1>Markup, measurements and counts on PDF plans</h1>
   <p class="lede">Three things no other PDF app does, then every markup tool you would expect, free.</p>
   <nav class="jump" aria-label="On this page">${[...ONLY.map((f) => [f.id, f.kicker || f.name]), ['tools', 'Markup tools'], ['count', 'Count markers'], ['compare', 'Survey vs Drawboard'], ['free-pdf-tools', 'Free PDF tools']].map(([id, n]) => `<a href="#${id}">${n}</a>`).join('')}</nav>
 </div></section>
@@ -617,7 +577,7 @@ const devices = page({
   title: 'Survey on computer, tablet and phone | Survey',
   desc: 'Survey runs in the browser on a computer, tablet or phone. Your projects and markups sync to every device.',
   body: `<section class="page-head"><div class="wrap">
-  <h1>One project on every screen</h1>
+  <h1>Survey on web, desktop and mobile</h1>
   <p class="lede">Survey runs in your browser, so there is nothing to install. Sign in on any device and your drawings and markups are there.</p>
 </div></section>
 <section class="sec"><div class="wrap dev-rows">
@@ -666,7 +626,7 @@ const pricing = page({
   desc: `Mark up a PDF with no sign-up, or start a free account with every markup tool. Survey Pro is ${PRO_M}/mo or ${PRO_Y}/yr with a ${TRIAL}. The Kal Voe Suite has all 3 apps for ${SUITE_M}/mo (${SUITE_Y}/yr), flat. Enterprise is ${ENT_M}/user/mo.`,
   schema: [SOFTWARE, faqSchema(PRICE_FAQ)],
   body: `<section class="page-head"><div class="wrap">
-  <h1>Start free. Pick one app or the full suite.</h1>
+  <h1>Survey pricing</h1>
   <p class="lede">Mark up a PDF with no sign-up, or make a free account and get every markup tool with no time limit. When you need more, Survey Pro is ${PRO_M} a month or ${PRO_Y} a year, and the Kal Voe Suite has Walkthru, Plot and Survey for ${SUITE_M} a month, flat. Both start with a ${TRIAL}.</p>
 </div></section>
 <section class="sec tight"><div class="wrap">${billing()}${plans()}${enterpriseLine()}</div></section>
@@ -797,7 +757,7 @@ ${WHATS_NEW.length > 2 ? `<details class="older"><summary>Earlier changes</summa
 });
 
 // ---------- Use Survey with your AI ----------
-const MCP_URL = 'https://surveytool.app/mcp';
+const MCP_URL = 'https://survey.kalvoe.com/mcp';
 const AI_FAQ = [
   ['Which AI tools can use Survey?',
     `Any that speak the open connector standard (MCP). Claude and ChatGPT both let you add a custom connector, which reads your drawings. It acts for you, with your plan and your role on each drawing.`],
@@ -808,7 +768,7 @@ const AI_FAQ = [
   ['What can no agent ever do?',
     `Pay, change your plan, delete your account, use your linked sign-ins, let other agents in, or change your email or password. Those stay with you.`],
   ['How do I stop an agent?',
-    `A Claude or ChatGPT connector, or any agent you let in with a sign-in, you remove at <a href="${ORIGIN}/agent-link">surveytool.app/agent-link</a>; removal is instant.`],
+    `A Claude or ChatGPT connector, or any agent you let in with a sign-in, you remove at <a href="${ORIGIN}/agent-link">survey.kalvoe.com/agent-link</a>; removal is instant.`],
   ['Where do my files go?',
     `Nowhere new. The connector reads the same Survey account you already use.`],
 ];
@@ -816,7 +776,7 @@ const AI_STEPS = [
   ['Open your AI tool\'s connector settings', 'In Claude: Settings, then Connectors, then Add custom connector. ChatGPT has the same kind of setting.'],
   ['Paste Survey\'s address', `Use <code>${MCP_URL}</code> as the server URL.`],
   ['Sign in to Survey', 'Your AI tool sends you to Survey to sign in and press Allow. Make a free account there first if you have none. The connector now reads your drawings as you.'],
-  ['Remove it whenever you like', `Manage and remove connectors and other signed-in agents at <a href="${ORIGIN}/agent-link">surveytool.app/agent-link</a>.`],
+  ['Remove it whenever you like', `Manage and remove connectors and other signed-in agents at <a href="${ORIGIN}/agent-link">survey.kalvoe.com/agent-link</a>.`],
 ];
 const useWithAi = page({
   path: '/use-with-ai', crumb: 'Use with AI',
@@ -859,7 +819,7 @@ const useWithAi = page({
 <section class="sec tight"><div class="wrap narrow">
   <h2>You are always in charge</h2>
   <p>An agent only ever has your rights. If you can only view a drawing, so can its agent.</p>
-  <p>To stop an agent: remove a Claude or ChatGPT connector, or any agent you let in with a sign-in, at <a href="${ORIGIN}/agent-link">surveytool.app/agent-link</a>. Removal takes effect at once.</p>
+  <p>To stop an agent: remove a Claude or ChatGPT connector, or any agent you let in with a sign-in, at <a href="${ORIGIN}/agent-link">survey.kalvoe.com/agent-link</a>. Removal takes effect at once.</p>
 </div></section>
 
 <section class="sec tight"><div class="wrap narrow"><h2>Questions</h2>${faqList(AI_FAQ)}</div></section>
@@ -869,7 +829,7 @@ ${cta('Connect your AI and try it on a drawing')}`,
 const notFound = page({
   path: '/404', title: 'Page not found | Survey', desc: 'This page does not exist.',
   body: `<section class="page-head"><div class="wrap narrow"><h1>We can't find that page</h1><p class="lede">The link may be old. Try the <a href="/welcome">home page</a> or <a href="${APP}">open Survey</a>.</p></div></section>`,
-}).replace('<link rel="canonical" href="https://surveytool.app/404" />', '<meta name="robots" content="noindex" />');
+}).replace('<link rel="canonical" href="https://survey.kalvoe.com/404" />', '<meta name="robots" content="noindex" />');
 
 const useIndex = page({
   path: '/use-cases', crumb: 'Use cases',
@@ -911,7 +871,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     writeFileSync(f, html);
   }
 
-  const urls = ['/welcome', '/features', '/devices', '/pricing', '/faq', '/use-cases', '/use-with-ai', '/status', '/delete-account', '/whats-new', ...USES.map((u) => '/use-cases/' + u.slug), ...COMPARE.map((c) => '/compare/' + c.slug), ...TOOL_PATHS, '/privacy.html', '/terms.html'];
+  const urls = ['/welcome', '/features', '/devices', '/pricing', '/faq', '/use-cases', '/use-with-ai', '/status', '/delete-account', '/whats-new', ...USES.map((u) => '/use-cases/' + u.slug), ...COMPARE.map((c) => '/compare/' + c.slug), '/privacy.html', '/terms.html'];
   writeFileSync(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${ORIGIN}${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}
@@ -942,8 +902,8 @@ Pricing:
 - [Use Survey with your AI](${ORIGIN}/use-with-ai): connect Claude or ChatGPT to read your drawings as you, with your plan and role (read-only); what it can and cannot do, and how to turn it off. MCP server: ${MCP_URL}
 ${USES.map((u) => `- [${u.name}](${ORIGIN}/use-cases/${u.slug}): ${u.desc}`).join('\n')}
 ${COMPARE.map((c) => `- [Survey vs ${c.them}](${ORIGIN}/compare/${c.slug}): ${c.desc}`).join('\n')}
-- [Free PDF tools](${ORIGIN}/tools): ${PDF_TOOLS.length} tools to merge, split, compress, OCR scans, compare two PDFs, sign, lock and convert PDFs in the browser, several files at once; no sign-in, files never leave the device
-${PDF_TOOLS.map((t) => `- [${t.name}](${ORIGIN}/tools/${t.id}): ${t.short}`).join('\n')}
+- [Free PDF tools](${SUITE_ORIGIN}/tools): ${PDF_TOOLS.length} tools to merge, split, compress, OCR scans, compare two PDFs, sign, lock and convert PDFs in the browser, several files at once; no sign-in, files never leave the device
+${PDF_TOOLS.map((t) => `- [${t.name}](${SUITE_ORIGIN}/tools/${t.id}): ${t.short}`).join('\n')}
 
 ## Optional
 

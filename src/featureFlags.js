@@ -19,6 +19,8 @@
 //   4. the server's answer for this person, saved from the last load
 //      (feature_flags table: off, testers only, or on for everyone)
 //   5. default: off
+//      (a rollout flag marked defaultOn: true counts as on while there is
+//      no answer yet, so a first visit or blocked storage still shows it)
 // Test builds skip step 0 so tests can still turn beta flags on: dev servers
 // (vite dev) and `--mode e2e` builds (the e2e harness and the native-app walks,
 // which run against a throwaway local database, never production). Moving a feature to stable = change its stage to
@@ -47,6 +49,11 @@ export const FEATURE_FLAGS = Object.freeze({
   // 2026-11-28 (KAL-853): mark-library and review-stamps moved to rollout,
   // after #1832 made the library read and listen only while its panel or the
   // Save to library card is open, and the database held through a morning.
+  // 2026-12-02 (owner: finished Nightly pieces go stable once tested):
+  // one-look (gold look), view-strip, page-comments-one and marker-tap-card
+  // moved to rollout; their /flags rows were turned on.
+  // 2026-12-03: Wave 2 and 2b move to rollout with their /flags rows on.
+  // suite-match follows once its phone fixes land.
   // On surveytool.app since 2026-11-09 (owner: "let's deploy it", with a
   // "Beta" tag under its tool icon).
   'smart-fill': Object.freeze({
@@ -146,6 +153,7 @@ export const FEATURE_FLAGS = Object.freeze({
   'pinned-tools': Object.freeze({
     label: 'Pinned tools dock (favourite tools with their own colour and width)',
     stage: 'rollout',
+    defaultOn: true,
   }),
   'counter-list': Object.freeze({
     label: 'Counts list: rename, recolour and reorder counts in one place',
@@ -163,10 +171,10 @@ export const FEATURE_FLAGS = Object.freeze({
     label: 'Export PDF choices: annotated, flattened or plain, and which pages',
     stage: 'rollout',
   }),
-  // Owner 2026-11-12: back to Nightly only.
   'grid-settings': Object.freeze({
     label: 'Page grid spacing: fine, normal, wide or custom (paper or drawing units)',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'spline-polyline': Object.freeze({
     label: 'Curved polyline: bend smoothly through the clicked corners',
@@ -235,12 +243,12 @@ export const FEATURE_FLAGS = Object.freeze({
   // This should be some native thing." Trackpad bounce at the page edges done
   // the way Safari and Chrome do it on a Mac (src/utils/elasticEdges.js).
   'native-bounce': Object.freeze({ label: 'Viewer: trackpad bounce at the page edges works like Safari and Chrome on a Mac (springs back the moment your fingers lift, never hits a wall)', stage: 'beta' }),
-  'view-strip': Object.freeze({ label: 'Right rail: Page fit slides out the View drawer with Fit, Pages, Scroll and the view buttons (Paper, Thin PDF lines, Page grid and more)', stage: 'beta' }),
+  'view-strip': Object.freeze({ label: 'Right rail: Page fit slides out the View drawer with Fit, Pages, Scroll and the view buttons (Paper, Thin PDF lines, Page grid and more)', stage: 'rollout', defaultOn: true }),
   // Owner 2026-11-26: regroup the top tool bar as Drawboard PDF does (Draw,
   // Shapes, Text, Measure, Insert) instead of a 19-button Text row.
-  'tool-groups-five': Object.freeze({ label: 'Top bar: five tool groups as in Drawboard (Draw, Shapes, Text, Measure, Insert); Measure and Insert get their own rows', stage: 'beta' }),
-  'page-comments-one': Object.freeze({ label: 'Comments: one way to comment on a page. The Comments panel\'s + places a Page comment pin, and pin threads in the panel say what they are and open their card', stage: 'beta' }),
-  'share-export-one': Object.freeze({ label: 'Top bar: Share and Export are one Share button; its menu shares first, then every export', stage: 'beta' }),
+  'tool-groups-five': Object.freeze({ label: 'Top bar: five tool groups as in Drawboard (Draw, Shapes, Text, Measure, Insert); Measure and Insert get their own rows', stage: 'rollout', defaultOn: true }),
+  'page-comments-one': Object.freeze({ label: 'Comments: one way to comment on a page. The Comments panel\'s + places a Page comment pin, and pin threads in the panel say what they are and open their card', stage: 'rollout', defaultOn: true }),
+  'share-export-one': Object.freeze({ label: 'Top bar: Share and Export are one Share button; its menu shares first, then every export', stage: 'rollout', defaultOn: true }),
   'paper-overlays': Object.freeze({ label: 'Viewer: Paper button (rail) lays notebook, graph, isometric, hex or music paper over every page; this sitting only', stage: 'rollout' }),
   // Drawboard Projects parity spec SS-31 / MS-30 (2026-11-10): a subject on
   // any mark, shown in the Markups list and written as the PDF's /Subj.
@@ -303,11 +311,6 @@ export const FEATURE_FLAGS = Object.freeze({
   // Drawboard phone apps (2026-11-10): night / glare reading.
   'dark-pages': Object.freeze({
     label: 'Dark pages: show PDF pages light-on-dark (marks keep their colours)',
-    stage: 'rollout',
-  }),
-  // Drawboard (2026-11-10): rest the pen at the end of a stroke to straighten it.
-  'smart-ink': Object.freeze({
-    label: 'Smart ink: hold the pen still at the end of a stroke to snap it to a line, rectangle or ellipse',
     stage: 'rollout',
   }),
   // Drawboard (2026-11-10): every mark in one list, with search, filters,
@@ -412,11 +415,13 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'lazy-accepted-shadow': Object.freeze({
     label: 'Open: keep the second copy of the marks only in the background worker until something needs it here',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'open-visible-first': Object.freeze({
     label: 'Open: build the marks of the page on screen first, the pages around it after it has drawn',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'back-button': Object.freeze({
     label: 'Back (browser or Android) closes the open sheet, then the document, instead of leaving Survey',
@@ -541,7 +546,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'marker-tap-card': Object.freeze({
     label: 'Marker tap card: a tapped Survey Marker shows its Category, Tag and checklist items; Expand opens the Survey panel on it',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'stamp-tool': Object.freeze({
     label: "Stamp tool: Drawboard's twelve preset stamps in a Stamp card; pick one, then click the page to drop it",
@@ -647,7 +653,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'image-camera': Object.freeze({
     label: 'Camera on Image: take a photo with the camera and drop it on the page',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'ruler-tool': Object.freeze({
     label: 'Ruler: a straight edge you move and turn on the page; pen lines drawn along it come out straight',
@@ -684,35 +691,42 @@ export const FEATURE_FLAGS = Object.freeze({
   // Drawboard's Horizontal for every view (KAL-716): pairs and Grid columns run left to right.
   'page-direction-all': Object.freeze({
     label: 'Page view: Horizontal for Double, Cover and Grid (pages stack in columns that run left to right)',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'phone-sign': Object.freeze({ label: 'Add signature: Phone tab (scan a QR code, sign on the phone, it lands on the Draw pad)', stage: 'beta' }),
   // Drawboard's More menu (KAL-718): one mark's look put on other marks.
   'copy-format': Object.freeze({
     label: 'Copy format / Paste format in the mark menu: give marks the line, fill, width, style and arrow heads of another',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard's More menu (KAL-720): a copy of the picked marks on other pages.
   'apply-to-pages': Object.freeze({
     label: 'Apply to pages in the mark menu: a copy of the picked marks in the same spot on all pages or the pages typed',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard's Edit Note (KAL-721): a written note on any mark.
   'mark-note': Object.freeze({
     label: 'A note on any mark: Edit note in the mark menu and the properties panel; shown in the Markups list and exported as the PDF comment',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'measure-draw-readout': Object.freeze({
     label: 'Measure: the length and angle beside the pointer while a Length is drawn',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'markup-group-by': Object.freeze({
     label: 'Group the Markups list by kind, page or person',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'flip-marks': Object.freeze({
     label: 'Flip horizontal / vertical in the mark menu: the pick mirrors as one piece, words stay readable',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'group-marks': Object.freeze({
     label: 'Group / Ungroup in the mark menu: a click on any member picks the whole group',
@@ -751,7 +765,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // Nightly, follow docs/suite/survey-gold-flip.md.
   'one-look': Object.freeze({
     label: 'Suite look: dark grey and gold',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Owner 2026-11-23: Survey mode gets its own tools in the pinned tools bar
   // (Rectangle / Freehand / Smart fill markers, entities, modules,
@@ -760,7 +775,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // replaces the survey bar's "Done").
   'survey-mode-tools': Object.freeze({
     label: 'Survey mode: survey tools in the pinned tools bar, and a Survey chip in the tool bar to see and leave Survey mode',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Owner 2026-11-29: Survey and Walkthru belong together. Pen menu sized like
   // Walkthru's with no cut-off words, opacity menus for pen, highlighter and
@@ -801,13 +817,21 @@ function read(storage, key) {
   }
 }
 
+// The server's last answer, kept in memory only when it could not be saved
+// (blocked storage, private browsing), so this visit still follows it.
+let unsavedAnswer = null;
+
 function readCache(storage) {
+  // A newer server answer that could not be saved beats an older saved one
+  // (Codex, PR 1994: a stale cache kept a rolled-back flag on).
+  if (unsavedAnswer) return unsavedAnswer;
   try {
     const parsed = JSON.parse(read(storage, FLAG_CACHE_KEY) || 'null');
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
   } catch {
-    return null;
+    // fall through to the unsaved answer
   }
+  return unsavedAnswer;
 }
 
 export function releaseChannel(env = readEnv()) {
@@ -833,7 +857,12 @@ export function isFeatureOn(key, { storage = safeStorage(), env = readEnv() } = 
   if (def.stage === 'beta' && def.nightlyOn !== false && releaseChannel(env) === 'nightly') return true;
   if (def.env && env?.[def.env] === '1') return true;
   const cached = readCache(storage);
-  return cached?.[key] === true;
+  if (cached && Object.prototype.hasOwnProperty.call(cached, key)) return cached[key] === true;
+  // No answer yet (a first visit, blocked storage, a slow server): a rollout
+  // flag that is on for everyone says so itself (defaultOn), so it shows from
+  // the first paint. The server's answer, once saved, still decides. Test
+  // builds keep the old default so seeded flags stay in charge.
+  return def.stage === 'rollout' && def.defaultOn === true && !isTestBuild(env);
 }
 
 // Features read their flag once at load. A browser that has never been to
@@ -894,11 +923,26 @@ export async function refreshFeatureFlags(supabase, {
       for (const key of Object.keys(FEATURE_FLAGS)) next[key] = data[key] === true;
       const before = JSON.stringify(readCache(storage) || {});
       const after = JSON.stringify(next);
-      if (before === after) return false;
-      try {
-        storage?.setItem(FLAG_CACHE_KEY, after);
-      } catch {
+      if (before === after) {
+        // Same answer, but it only lives in memory because an earlier save
+        // failed: save it now that storage may take it, so the next visit
+        // can't fall back to an older saved answer (Codex, PR 1994 retest 2).
+        if (unsavedAnswer && storage) {
+          try {
+            storage.setItem(FLAG_CACHE_KEY, after);
+            unsavedAnswer = null;
+          } catch {
+            // still blocked; keep following the answer in memory
+          }
+        }
         return false;
+      }
+      try {
+        if (!storage) throw new Error('no storage');
+        storage.setItem(FLAG_CACHE_KEY, after);
+        unsavedAnswer = null;
+      } catch {
+        unsavedAnswer = next;
       }
       try {
         globalThis.dispatchEvent?.(new CustomEvent(FLAGS_CHANGED_EVENT, { detail: next }));

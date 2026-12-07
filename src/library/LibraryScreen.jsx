@@ -27,6 +27,7 @@ import {
   manageRefusal,
 } from './libraryModel.js';
 import { suiteLibraryStore } from './suiteLibrary.js';
+import { libraryStatusLine } from './libraryStore.js';
 import { useTemplatesNeedPro } from '../home/useTemplatesNeedPro.js';
 import { TEMPLATE_PLAN_MESSAGE, isTemplatePlanError } from '../home/templatePersistence.js';
 
@@ -40,11 +41,7 @@ function useLibraryState(store) {
 }
 
 function statusLine(state) {
-  const waiting = state.outbox.length;
-  if (state.status === 'not-on-server') return `Saved on this device. The library is not on the server yet${waiting ? ` (${waiting} waiting)` : ''}.`;
-  if (state.status === 'offline') return `No connection. ${waiting} change${waiting === 1 ? '' : 's'} will sync when you are back online.`;
-  if (state.status === 'syncing') return 'Syncing…';
-  return 'Synced';
+  return libraryStatusLine(state);
 }
 
 // The menu opens under its More button, right edges lined up, as the

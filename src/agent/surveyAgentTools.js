@@ -422,6 +422,7 @@ export function createSurveyAgentToolbox({
   // What the person said this turn (runSurveyAgentTurn, live talk), for the
   // add rule in create_item. null: not known, so the rule stays out.
   let turnText = null;
+  let markupOpenedThisTurn = false;
   const extras = new Map((extraTools || []).map((t) => [String(t.name).replace(/^survey_/, ''), t]));
 
   // Where new items go: a category from the template, and maybe an entity.
@@ -436,14 +437,25 @@ export function createSurveyAgentToolbox({
   };
   const sameNamed = (b, categoryId, name) => Object.entries(b.markers || {}).find(([, m]) => m?.categoryId === categoryId
     && normalizeItemName(m.name) === normalizeItemName(name));
-  const addItem = (b, entry, entity, name, page, tagBox) => b.createItem({
+  const addItem = (b, entry, entity, name, page, tagBox, explicitBounds) => b.createItem({
     name,
     moduleId: entry.module.id,
     categoryId: entry.category.id,
     entityId: entity?.id || null,
     page,
-    bounds: markerBoxAroundTag(tagBox, b.getPageSize?.(page) || null),
+    bounds: explicitBounds || markerBoxAroundTag(tagBox, b.getPageSize?.(page) || null),
   });
+  const coordinateBox = (b, page, x, y, width, height) => {
+    const size = Number.isInteger(page) && page > 0 ? b.getPageSize?.(page) : null;
+    if (!size || ![x, y, width, height].every(Number.isFinite) || x < 0 || y < 0
+      || width <= 0 || height <= 0 || x + width > size.width || y + height > size.height) {
+      throw new ToolError('Give a page and coordinates that fit inside the drawing.');
+    }
+    return { x, y, width, height };
+  };
+  const patchItem = (b, itemId, patch) => {
+    if (!b.patchItem?.(itemId, patch)?.ok) throw new ToolError('This item cannot be changed here. Check its lock and edit access.');
+  };
   const createdChange = (b, itemId, label) => ({ itemId, documentId: b.documentId || null, label, fields: [{ type: 'create' }] });
 
   // A spot just right of an item's box (or of a tag found on the plan), or
@@ -1180,12 +1192,35 @@ export function createSurveyAgentToolbox({
       return { content: `Showing "${match.text}" on page ${match.page}.` };
     },
 
-    create_item({ name, category_id: categoryId, plan_match_id: matchId, entity_id: entityId = null } = {}) {
+    rename_item({ item_id: itemId, name, tag, description } = {}) {
+      const b = bridge();
+      writable(b);
+      const marker = markerOf(b, itemId);
+      const patch = {};
+      if (typeof (name ?? tag) === 'string' && (name ?? tag).trim()) patch.name = (name ?? tag).trim().slice(0, 120);
+      if (typeof description === 'string') patch.description = description.trim().slice(0, 2000);
+      if (!Object.keys(patch).length) throw new ToolError('Give a name, tag, or description.');
+      patchItem(b, itemId, patch);
+      return { content: `Updated ${patch.name || nameOf(marker)}.` };
+    },
+
+    move_item({ item_id: itemId, page, x, y } = {}) {
+      const b = bridge();
+      writable(b);
+      const marker = markerOf(b, itemId);
+      const bounds = coordinateBox(b, page, x, y, marker.bounds?.width, marker.bounds?.height);
+      patchItem(b, itemId, { pageNumber: page, bounds });
+      return { content: `Moved ${nameOf(marker)} to page ${page}.` };
+    },
+
+    create_item({ name, category_id: categoryId, plan_match_id: matchId, entity_id: entityId = null, page, x, y } = {}) {
       const b = bridge();
       const { entry, entity } = itemTarget(b, categoryId, entityId);
       const itemName = String(name || '').trim().slice(0, 120);
       if (!itemName) throw new ToolError('Give the item a name.');
-      const match = planMatches.get(matchId);
+      const explicit = [page, x, y].some((value) => value != null);
+      const bounds = explicit ? coordinateBox(b, page, x, y, 24, 24) : null;
+      const match = explicit ? { page } : planMatches.get(matchId);
       if (!match) throw new ToolError(`No plan match ${matchId}. Use find_on_plan first.`);
       const same = sameNamed(b, categoryId, itemName);
       if (same) throw new ToolError(`${nameOf(same[1])} already exists (id ${same[0]}).`);
@@ -1195,7 +1230,7 @@ export function createSurveyAgentToolbox({
       if (!mayAddNamed(turnText, itemName)) {
         throw new ToolError(`${itemName} isn't in this survey; it is on page ${match.page} of the plan. Nothing was added. Ask: "${itemName} isn't in this survey. Want me to add it?" Add it only if they say yes.`);
       }
-      const itemId = addItem(b, entry, entity, itemName, match.page, match.box);
+      const itemId = addItem(b, entry, entity, itemName, match.page, match.box, bounds);
       if (!itemId) throw new ToolError('The item could not be added. Is Survey mode open on this document?');
       return {
         content: `Added ${itemName} (${entry.category.name}) on page ${match.page}, id ${itemId}.`,
@@ -1460,6 +1495,7 @@ export function createSurveyAgentToolbox({
     },
     // The server sends the markup tools on the model's next step.
     open_markup_tools() {
+      markupOpenedThisTurn = true;
       return { content: 'The annotation tools are ready.' };
     },
 
@@ -1476,16 +1512,24 @@ export function createSurveyAgentToolbox({
   return {
     /** What the person said this turn; create_item's add rule reads it. */
     setTurnText(text) {
+      markupOpenedThisTurn = false;
       turnText = typeof text === 'string' ? text : null;
     },
     /** Live talk: the person is speaking and their words aren't in yet. */
     setTurnPending() {
+      markupOpenedThisTurn = false;
       turnText = TURN_PENDING;
     },
     async run(name, input) {
       const extra = extras.get(name);
       if (extra) {
         try {
+          if (name === 'delete_annotation') {
+            if (!markupOpenedThisTurn) throw new ToolError('Open the markup tools before requesting deletion.');
+            if (documentId !== undefined && (getBridge()?.documentId || null) !== (documentId || null)) {
+              throw new ToolError('The open document changed. Nothing was deleted.');
+            }
+          }
           if (extra.access?.minRole === 'editor' && getBridge()?.canEdit === false) {
             throw new ToolError('This person can only view this document, so nothing can be changed.');
           }

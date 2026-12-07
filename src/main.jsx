@@ -8,8 +8,14 @@ import { agentLinkResumeUrl } from './home/agentLinkPending';
 import { installNativeDownloadShim } from './mobile/nativeDownloadShim';
 import { installNativeDeepLinks } from './mobile/nativeDeepLinks';
 import { isTeamsTab, startTeamsTab } from './teams/teamsHost';
+import { readTeamsMicrosoftPopup, runTeamsMicrosoftPopup } from './teams/teamsMicrosoftAuth';
 import { installDialogDragGuard } from './utils/dialogDragGuard';
 import { installSuiteLook } from './suiteLook';
+import { moveToNewAddressIfSafe } from './utils/addressMove';
+
+// KAL-899: a web visit to surveytool.app moves to survey.kalvoe.com when
+// nothing would be stranded here. Settles at once on every other address.
+const addressMove = moveToNewAddressIfSafe().catch(() => false);
 
 // The suite look (dark grey and gold; Nightly flag 'one-look'):
 // set before anything renders, so no screen shows the old colours first.
@@ -26,7 +32,10 @@ installNativeDeepLinks();
 // /teams inside Teams; the Teams library is never loaded anywhere else).
 if (isTeamsTab()) startTeamsTab();
 // WebMCP agent tools: loaded only in browsers that offer them.
-if (typeof document !== 'undefined' && document.modelContext) {
+if (typeof window !== 'undefined' && (
+  typeof window.navigator?.modelContext?.registerTool === 'function'
+  || typeof window.document?.modelContext?.registerTool === 'function'
+)) {
   Promise.all([
     import('./agent/webmcp'),
     import('./supabaseClient'),
@@ -55,7 +64,12 @@ if (typeof window !== 'undefined') {
       });
       return refresh();
     })
-    .catch((err) => console.warn('[flags] not loaded', err));
+    .catch((err) => console.warn('[flags] not loaded', err))
+    // A brand-new browser has no saved flags when the look is put on at the
+    // top of this file, so it is put on again once the server's first answer
+    // is in (wave 1 recheck: one-look was on in the code but not on the page).
+    // The first render waits on this chain (waitForFirstFlags).
+    .then(() => installSuiteLook());
 }
 // Crash reports (Settings -> Crash reports): the full record stays on this device...
 installCrashLog({
@@ -491,9 +505,17 @@ console.warn = (...args) => {
   originalWarn(...args);
 };
 
-// DEV-ONLY: Test route bypass — skips auth, dashboard, and all Supabase services
-let devRouteActive = false;
-if (import.meta.env.DEV) {
+// Teams returns the Graph code to the tab before mounting the Survey session.
+const teamsMicrosoftPopup = readTeamsMicrosoftPopup(window);
+let devRouteActive = Boolean(teamsMicrosoftPopup);
+if (teamsMicrosoftPopup) {
+  const root = document.getElementById('root');
+  root.textContent = 'Connecting Microsoft 365…';
+  runTeamsMicrosoftPopup(window, teamsMicrosoftPopup).catch(() => {
+    root.textContent = 'Microsoft sign-in could not finish. Close this window and try again.';
+  });
+} else if (import.meta.env.DEV) {
+  // Test routes skip auth, the dashboard, and all Supabase services.
   const params = new URLSearchParams(window.location.search);
   if (params.get('pdfImportDebug') === '1') {
     window.__PDF_IMPORT_DEBUG = true;
@@ -683,7 +705,9 @@ if (!devRouteActive && isKitsRoute) {
 
 // Features read their flag once at load: a brand-new browser waits (briefly)
 // for the server's first flag answer before the first render.
-if (!devRouteActive) waitForFirstFlags(firstFlagsAnswer).then(() => {
+if (!devRouteActive) Promise.all([waitForFirstFlags(firstFlagsAnswer), addressMove]).then(([, moved]) => {
+  // The page is on its way to survey.kalvoe.com: don't start the app here.
+  if (moved) return;
   createRoot(document.getElementById('root')).render(
     <ErrorBoundary>
       <AuthProvider>

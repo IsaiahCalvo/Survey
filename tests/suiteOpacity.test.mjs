@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   OPACITY_LABELS,
-  OPACITY_PRESETS,
   highlighterInkOpacity,
-  opacityMenuRows,
+  opacitySliderKey,
+  opacitySliderMinimum,
   opacityPillText,
   suiteOpacityPills,
 } from '../src/utils/suiteOpacity.js';
@@ -18,41 +18,25 @@ const MENU = read('src/components/OpacityMenu.jsx');
 const MENU_CSS = read('src/components/OpacityMenu.css');
 const SVG_LAYER = read('src/components/SVGAnnotationLayer.jsx');
 
-test("the presets are Walkthru's: 100, 75, 50, 25 and 10%", () => {
-  assert.deepEqual([...OPACITY_PRESETS], [100, 75, 50, 25, 10]);
+test('the pill reports custom, mixed, and legacy zero values', () => {
   assert.deepEqual(OPACITY_LABELS, { opacity: 'Opacity', border: 'Border opacity', fill: 'Fill opacity' });
-});
-
-test('a preset value checks its own row and adds none', () => {
-  const rows = opacityMenuRows(75);
-  assert.deepEqual(rows.map((row) => row.label), ['100%', '75%', '50%', '25%', '10%']);
-  assert.deepEqual(rows.filter((row) => row.active).map((row) => row.value), [75]);
-  assert.equal(rows.some((row) => row.extra), false);
-});
-
-test("a slider value that is not a preset shows as an extra checked row at the top", () => {
-  const rows = opacityMenuRows(63);
-  assert.deepEqual(rows.map((row) => row.label), ['63%', '100%', '75%', '50%', '25%', '10%']);
-  assert.equal(rows[0].active, true);
-  assert.equal(rows[0].extra, true);
-  assert.equal(rows.filter((row) => row.active).length, 1);
-  // A fraction rounds to the percent the pill shows.
-  assert.equal(opacityMenuRows(62.6)[0].label, '63%');
-  assert.equal(opacityPillText(62.6), '63%');
-  // A border switched off (0%) is a row of its own too.
-  assert.equal(opacityMenuRows(0)[0].label, '0%');
-});
-
-test('picked marks that differ say "Mixed" and check no row', () => {
+  assert.equal(opacityPillText(36.6), '37%');
+  assert.equal(opacityPillText(0), '0%');
   assert.equal(opacityPillText(40, { mixed: true }), 'Mixed');
-  const rows = opacityMenuRows(40, { mixed: true });
-  assert.equal(rows.length, 5);
-  assert.equal(rows.some((row) => row.active), false);
+  assert.equal(opacityPillText(undefined), '100%');
 });
 
-test('no value reads as 100%', () => {
-  assert.equal(opacityPillText(undefined), '100%');
-  assert.equal(opacityMenuRows(null)[0].active, true);
+test('slider keys step by 1 or 10 percent and respect the channel bounds', () => {
+  for (const [key, direction] of [['ArrowLeft', -1], ['ArrowDown', -1], ['ArrowRight', 1], ['ArrowUp', 1]]) {
+    assert.equal(opacitySliderKey(key, 37, 0, false), 37 + direction);
+    assert.equal(opacitySliderKey(key, 37, 0, true), 37 + 10 * direction);
+  }
+  assert.equal(opacitySliderKey('Home', 37, opacitySliderMinimum('opacity')), 0);
+  assert.equal(opacitySliderKey('Home', 37, opacitySliderMinimum('fill')), 1);
+  assert.equal(opacitySliderKey('End', 37, 1), 100);
+  assert.equal(opacitySliderKey('ArrowUp', 99, 1, true), 100);
+  assert.equal(opacitySliderKey('ArrowDown', 2, 1, true), 1);
+  assert.equal(opacitySliderKey('Escape', 37, 1), null);
 });
 
 test("highlighter: with the flag off a new stroke's opacity is exactly today's", () => {
@@ -72,8 +56,8 @@ test("highlighter: with the flag on the default still draws today's 50%, and the
   // Past 60% the menu's value is drawn (the old cap made 100% draw 60%).
   assert.equal(highlighterInkOpacity(75, true), 75);
   assert.equal(highlighterInkOpacity(100, true), 100);
-  // Unset or 0% still falls back to 50%, never an invisible stroke.
-  assert.equal(highlighterInkOpacity(0, true), 50);
+  // Only an unset value falls back to the default.
+  assert.equal(highlighterInkOpacity(0, true), 0);
   assert.equal(highlighterInkOpacity(undefined, true), 50);
 });
 
@@ -114,11 +98,13 @@ test('the armed highlighter has no pill while it draws one fixed amber (quick co
 test('shapes get Border opacity, then Fill opacity only once they have a fill', () => {
   const noFill = suiteOpacityPills(api({ activeTool: 'rect', contextTool: 'rect', fillOpacity: 0 }));
   assert.deepEqual(noFill.map((pill) => pill.kind), ['border']);
+  assert.equal(noFill[0].minimum, 1);
   const filled = suiteOpacityPills(api({ activeTool: 'ellipse', contextTool: 'ellipse', fillColor: '#00ff00', fillOpacity: 40 }));
   assert.deepEqual(filled.map((pill) => [pill.slot, pill.kind, pill.channel, pill.value, pill.color]), [
     ['opacity', 'border', 'stroke', 100, '#ff0000'],
     ['fill-opacity', 'fill', 'fill', 40, '#00ff00'],
   ]);
+  assert.equal(filled[0].minimum, 0);
   const transparent = suiteOpacityPills(api({ contextTool: 'polygon', fillColor: 'transparent', fillOpacity: 100 }));
   assert.deepEqual(transparent.map((pill) => pill.kind), ['border']);
   // Picked shapes whose fills differ (some have none) still offer Fill.
@@ -144,7 +130,7 @@ test('the pills sit right after the width pill, only with the flag', () => {
   assert.ok(width > 0 && pills > width && pills < start, 'width, then opacity, then the counter start');
   assert.match(APP_SHELL, /suiteOpacityPills\(bottomToolbarApi, \{ quickColours: isFeatureOn\('tool-quick-colours'\) \}\)/);
   // The pill writes the very value the colour picker's slider writes.
-  assert.match(APP_SHELL, /if \(pill\.channel === 'fill'\) bottomToolbarApi\?\.handleFillOpacityChange\?\.\(next\);\s*else bottomToolbarApi\?\.handleStrokeOpacityChange\?\.\(next\);/);
+  assert.match(APP_SHELL, /onChange=\{pill\.channel === 'fill'\s*\? bottomToolbarApi\?\.handleFillOpacityChange\s*: bottomToolbarApi\?\.handleStrokeOpacityChange\}/);
   // A setting of the row like any other: it collapses or moves into More.
   assert.match(APP_SHELL, /toolbarSlot\(pill\.slot, \(compact\) => \(\s*<OpacityMenu/);
 });
@@ -154,15 +140,13 @@ test("the pill: the chrome pill, its own width, the shared tooltip, 'Opacity: 63
   assert.match(MENU, /width="var\(--chrome-field-w-opacity\)"/);
   assert.match(MENU, /triggerProps=\{\{ 'aria-label': `\$\{label\}: \$\{text\}` \}\}/);
   assert.doesNotMatch(MENU, /\btitle=/);
-  // Picking the value already set changes nothing (no undo step).
-  assert.match(MENU, /if \(next !== current\) onChange\?\.\(next\);/);
   // The three marks: half-filled circle, hollow square, filled square.
   assert.match(MENU, /kind === 'opacity'[\s\S]*<circle[\s\S]*kind === 'border'[\s\S]*fill="none"[\s\S]*fill="currentColor"/);
 });
 
-test("the row's swatch: 14px of the colour over a checkerboard with an inner edge", () => {
-  assert.match(MENU_CSS, /\.opacity-swatch \{[^}]*width: 14px;[^}]*height: 14px;/);
-  assert.match(MENU_CSS, /linear-gradient\(45deg, #cfcfcf 25%, transparent 25%\)/);
-  assert.match(MENU_CSS, /linear-gradient\(-45deg, #cfcfcf 25%, transparent 25%\)/);
-  assert.match(MENU_CSS, /box-shadow: inset 0 0 0 1px var\(--border\)/);
+test('the slider track shows ink over a checkerboard', () => {
+  assert.match(MENU, /role="slider"/);
+  assert.doesNotMatch(MENU, /renderOption|listbox/);
+  assert.ok(MENU_CSS.includes('linear-gradient(to right, transparent, var(--opacity-paint))'));
+  assert.ok(MENU_CSS.includes('repeating-conic-gradient'));
 });

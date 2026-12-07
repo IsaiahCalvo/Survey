@@ -73,7 +73,7 @@ test('account settings wires real deletion, unlink, truthful email status, retry
   assert.match(auth, /unlinkOAuthProvider\(\{/);
   assert.match(auth, /requestAccountDeletion\(supabase\.functions\)/);
   assert.match(settings, /await deleteAccount\(\)/);
-  assert.match(settings, /await unlinkProvider\('google'\)/);
+  assert.match(settings, /await unlinkIdentityAccount\(identity\)/);
   assert.doesNotMatch(settings, /\? signOut : signInWithGoogle/);
   assert.match(settings, /notificationSent[\s\S]*A confirmation email has been sent/);
   assert.match(settings, /subscriptionError[\s\S]*Retry/);
@@ -134,7 +134,7 @@ test('native shell accepts only trusted Survey links and remounts the WebView', 
   const source = read('mobile-expo/App.tsx');
   const protocol = read('mobile-expo/src/nativeShellProtocol.js');
   assert.match(source, /BackHandler, Linking, Platform/);
-  assert.match(protocol, /incoming\.origin !== surveyOrigin/);
+  assert.match(protocol, /!isSurveyOrigin\(incoming\.origin\)/);
   assert.match(protocol, /incoming\.protocol !== 'com\.kalvoe\.survey\.expo:'/);
   assert.match(source, /Linking\.getInitialURL\(\)/);
   assert.match(source, /Linking\.addEventListener\('url'/);

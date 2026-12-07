@@ -1,4 +1,6 @@
+import { callerIp, edgeRateLimit, rateLimitResponse } from '../_shared/requestRateLimit.js';
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
+import { AGENT_APPS } from '../_shared/surveyDeviceToken.ts';
 import { parseBody, s } from '../_shared/inputSchema.js';
 
 const corsHeaders = {
@@ -57,19 +59,12 @@ async function newKeys() {
 
 const BODY_SCHEMA = {
   action: s.string({ max: 40, optional: true }),
+  scope: s.enum(['read', 'read write', 'write'], { optional: true }),
+  apps: s.array(s.enum([...AGENT_APPS]), { max: AGENT_APPS.length, optional: true }),
   agent_name: s.string({ max: 400, optional: true }),
   device_code: s.string({ max: 200, optional: true }),
   refresh_token: s.string({ max: 200, optional: true }),
 };
-
-// Prefer the headers the edge proxy sets itself over x-forwarded-for, whose
-// first entry a caller can write.
-function callerIp(req: Request) {
-  return (req.headers.get('cf-connecting-ip')
-    || req.headers.get('x-real-ip')
-    || (req.headers.get('x-forwarded-for') || '').split(',')[0]
-    || '').trim();
-}
 
 const siteUrl = () => (Deno.env.get('SITE_URL') || 'https://surveytool.app').replace(/\/$/, '');
 
@@ -83,6 +78,18 @@ Deno.serve(async (req) => {
     { auth: { persistSession: false } },
   );
 
+  const bearer = req.headers.get('Authorization')?.match(/^Bearer (sat_[0-9a-f]{64})$/i)?.[1];
+  try {
+    const ipRetry = await edgeRateLimit(admin, 'agent-auth-ip', callerIp(req), bearer ? 240 : 60);
+    if (ipRetry) return rateLimitResponse(corsHeaders, ipRetry);
+    if (bearer) {
+      const retry = await edgeRateLimit(admin, 'agent-auth-token', bearer, 120);
+      if (retry) return rateLimitResponse(corsHeaders, retry);
+    }
+  } catch {
+    return json(503, { error: 'rate_limit_unavailable' });
+  }
+
   let raw: unknown = {};
   try { raw = await req.json(); } catch { /* empty body */ }
   const parsed = parseBody(BODY_SCHEMA, raw ?? {});
@@ -91,24 +98,30 @@ Deno.serve(async (req) => {
   const action = String(body.action || '');
 
   if (action === 'start') {
+    const requestedApps = (body.apps ?? ['survey']) as string[];
+    if (!requestedApps.length || new Set(requestedApps).size !== requestedApps.length) {
+      return json(400, { error: 'invalid_request', detail: 'Choose one or more distinct apps.' });
+    }
     const agentName = String(body.agent_name || '').trim().slice(0, 80);
     if (!agentName) return json(400, { error: 'agent_name_required' });
     // Old unclaimed codes are useless; drop them so the table stays small.
     await admin.from('agent_links').delete()
       .eq('status', 'pending').lt('code_expires_at', new Date().toISOString());
     const ip = callerIp(req);
-    const ipHash = ip ? await sha256(`agent-start:${ip}`) : null;
+    const ipHash = await sha256(`agent-start:${ip}`);
     const deviceCode = randomSecret('sdc_');
     const userCode = randomCode(8);
     const { error } = await admin.from('agent_links').insert({
       agent_name: agentName,
+      requested_apps: requestedApps,
+      requested_write: body.scope === 'read write' || body.scope === 'write',
       user_code: userCode,
       device_code_hash: await sha256(deviceCode),
       client_ip_hash: ipHash,
     });
     // A trigger allows five unclaimed codes per address (agent_link_ip_limit
     // migration); it locks per address, so parallel calls cannot slip past.
-    if (error?.message?.includes('agent_link_ip_limit')) return json(429, { error: 'slow_down' });
+    if (error?.message?.includes('agent_link_ip_limit')) return rateLimitResponse(corsHeaders, 60, 'slow_down');
     if (error) return json(500, { error: 'could_not_start' });
     return json(200, {
       device_code: deviceCode,
@@ -168,14 +181,17 @@ Deno.serve(async (req) => {
   if (action === 'whoami') {
     const match = (req.headers.get('Authorization') || '').match(/^Bearer\s+(sat_[0-9a-f]{64})$/);
     if (!match) return json(401, { error: 'invalid_token' });
+    const hash = await sha256(match[1]);
     const { data: link } = await admin.from('agent_links')
       .select('user_id, agent_name, scopes, status, token_expires_at')
-      .eq('token_hash', await sha256(match[1]))
+      .eq('token_hash', hash)
       .maybeSingle();
     if (!link || link.status !== 'approved' || !link.token_expires_at
       || new Date(link.token_expires_at) < new Date()) {
       return json(401, { error: 'invalid_token' });
     }
+    await admin.from('agent_links').update({ last_used_at: new Date().toISOString() })
+      .eq('token_hash', hash).eq('status', 'approved');
     return json(200, {
       user_id: link.user_id,
       agent_name: link.agent_name,

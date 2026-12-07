@@ -1,3 +1,4 @@
+import { stripeCheckoutHistory, suiteCheckoutHistory } from '../_shared/stripeCheckoutHistory.js';
 
 import Stripe from "npm:stripe@20.4.1";
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8'
@@ -150,7 +151,7 @@ Deno.serve(async (req) => {
         // Check if user already has a Stripe customer ID
         const { data: subscription, error: subscriptionError } = await supabase
             .from('user_subscriptions')
-            .select('stripe_customer_id')
+            .select('stripe_customer_id, stripe_subscription_id, status, tier, trial_ends_at')
             .eq('user_id', user.id)
             .maybeSingle();
         if (subscriptionError) throw subscriptionError;
@@ -162,10 +163,12 @@ Deno.serve(async (req) => {
         // Validate before trusting; on resource_missing, clear the stored id so
         // a fresh live customer is created instead of failing the checkout.
         let storedCustomerId = subscription?.stripe_customer_id ?? null;
+        let storedCustomerEmail = null;
         if (storedCustomerId) {
             try {
                 const existing = await stripe.customers.retrieve(storedCustomerId);
-                if ((existing as { deleted?: boolean }).deleted) storedCustomerId = null;
+                if (existing.deleted) storedCustomerId = null;
+                else storedCustomerEmail = existing.email?.trim().toLowerCase() ?? null;
             } catch (err) {
                 if ((err as { code?: string })?.code === 'resource_missing') {
                     storedCustomerId = null;
@@ -213,6 +216,30 @@ Deno.serve(async (req) => {
 
         const billingReturnUrl = resolveBillingReturnUrl(returnUrl, req.headers.get('origin'));
 
+        const email = user.email?.trim().toLowerCase();
+        const stored = await suiteCheckoutHistory(supabase, email);
+        const history = await stripeCheckoutHistory(stripe, email, customerId);
+        const personalLive = subscription?.stripe_subscription_id
+            && ['active', 'trialing', 'past_due'].includes(subscription.status);
+        const liveCustomerId = history.liveCustomerId || stored.liveCustomerId || (personalLive && customerId);
+        if (!company && liveCustomerId) {
+            let portalUrl = null;
+            if (user.email_confirmed_at && liveCustomerId === storedCustomerId && storedCustomerEmail === email) {
+                try {
+                    portalUrl = (await stripe.billingPortal.sessions.create({
+                        customer: liveCustomerId, return_url: billingReturnUrl,
+                    })).url;
+                } catch (error) {
+                    console.error('Could not create billing portal:', error);
+                }
+            }
+            return new Response(JSON.stringify({ error: 'A subscription already exists.', code: 'already_subscribed', portalUrl }), {
+                status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            });
+        }
+        const trial = tier === 'pro' && !stored.hadSubscription && !history.hadSubscription
+            && !subscription?.stripe_subscription_id && !subscription?.trial_ends_at;
+
         // Create checkout session
         const sessionParams: Stripe.Checkout.SessionCreateParams = {
             customer: customerId,
@@ -245,7 +272,7 @@ Deno.serve(async (req) => {
         }
 
         // Add 7-day trial for Pro tier
-        if (tier === 'pro') {
+        if (trial) {
             sessionParams.subscription_data = {
                 ...sessionParams.subscription_data,
                 trial_period_days: 7,
@@ -257,7 +284,7 @@ Deno.serve(async (req) => {
         // billing"). Stripe already shows the price and billing period above.
         sessionParams.custom_text = {
             submit: {
-                message: tier === 'pro'
+                message: trial
                     ? 'Your 7-day free trial starts today. Unless you cancel before it ends, it becomes a paid subscription at the price shown and renews automatically each billing period until you cancel. Cancel any time in Survey under Settings, Subscription. We email you to confirm.'
                     : 'Your subscription renews automatically each billing period at the price shown until you cancel. Cancel any time in Survey under Settings, Subscription. We email you to confirm.',
             },

@@ -14,6 +14,7 @@ export const WATCHED = [
   'mfa_totp_enroll_enabled', 'mfa_totp_verify_enabled',
   'rate_limit_otp', 'rate_limit_verify', 'rate_limit_email_sent', 'rate_limit_token_refresh',
   'db_max_pool_size', 'db_max_pool_size_unit',
+  'security_manual_linking_enabled',
   'security_update_password_require_current_password',
   'security_update_password_require_reauthentication',
   'external_anonymous_users_enabled', 'rate_limit_anonymous_users',
@@ -31,6 +32,10 @@ export const WATCHED = [
 export const WALKTHRU_REDIRECTS = [
   'walkthrough://**',
   'exp://**',
+  'https://walkthru.kalvoe.com/**',
+  'https://www.walkthru.kalvoe.com/**',
+  'https://plot.kalvoe.com/**',
+  'https://survey.kalvoe.com/**',
   'https://walkthru.tools/**',
   'https://www.walkthru.tools/**',
   'https://walkthrough-ashen.vercel.app/**',
@@ -58,6 +63,7 @@ export function planAuthPatch(current) {
     mailer_autoconfirm: false,
     mfa_totp_enroll_enabled: true,
     mfa_totp_verify_enabled: true,
+    security_manual_linking_enabled: true,
     security_update_password_require_current_password: true,
     // Guest links (Nightly, flag 'guest-links') sign guests in anonymously;
     // Isaiah approved turning this on 2026-10-28. Turnstile still guards it.

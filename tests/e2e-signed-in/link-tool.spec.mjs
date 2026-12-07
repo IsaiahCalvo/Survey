@@ -2,7 +2,7 @@
 // Shift+H, drag a box, "New hyperlink" asks where it goes (a page, a website,
 // an area), Create makes a link mark. A click only picks it; "Go to ..." on
 // the picked bar follows it; Link edits it. Phone web and phone app: the
-// Text group's Hyperlink and a finger drag make one too.
+// Insert group's Hyperlink and a finger drag make one too.
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { seedSheet } from './seedSheet.mjs';
 import { expect, signIn, test } from './helpers.mjs';
@@ -151,6 +151,7 @@ test('without the flag there is no Hyperlink button and Shift+H does nothing', a
     const box = await surface.boundingBox();
     await page.keyboard.press('t');
     await expect(page.getByRole('button', { name: 'Callout', exact: true }).filter({ visible: true }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Insert', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Hyperlink', exact: true }).filter({ visible: true })).toHaveCount(0);
     await page.keyboard.press('Escape');
     await page.keyboard.press('m');
@@ -168,7 +169,7 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
   test.describe(`link tool, ${layout.name}`, () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-    test('Hyperlink in the Text group, a finger drag, a page link; Go to shows on the picked bar', async ({ page }) => {
+    test('Hyperlink in the Insert group, a finger drag, a page link; Go to shows on the picked bar', async ({ page }) => {
       test.setTimeout(150_000);
       await flagOn(page, true);
       if (layout.native) {
@@ -179,7 +180,7 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
       const sheet = await seedSheet(`Link tool ${layout.native ? 'app' : 'web'}`, { pages: 2 });
       try {
         const { surface, marks } = await openSheet(page, sheet, { tap: true });
-        await page.getByRole('button', { name: 'Text', exact: true }).filter({ visible: true }).first().tap();
+        await page.getByRole('button', { name: 'Insert', exact: true }).filter({ visible: true }).first().tap();
         await page.getByRole('button', { name: 'Hyperlink', exact: true }).filter({ visible: true }).last().tap();
         await page.waitForTimeout(300);
         const box = await surface.boundingBox();

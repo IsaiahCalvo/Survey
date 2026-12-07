@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   KNOWN_DOCUMENT_ROLES,
+  createDocumentRoleRefresh,
   fetchMyDocumentRole,
   resolveReadOnlyReason,
 } from '../src/lib/collab/documentRole.js';
@@ -42,4 +43,28 @@ test('resolveReadOnlyReason prefers revoked over viewer', () => {
   assert.equal(resolveReadOnlyReason({ accessRevoked: false, docRole: 'viewer' }), 'viewer');
   assert.equal(resolveReadOnlyReason({ accessRevoked: false, docRole: 'owner' }), null);
   assert.equal(resolveReadOnlyReason(), null);
+});
+
+test('an open editor becomes read-only and a failed refresh cannot restore edit access', async () => {
+  const answers = ['editor', 'viewer', null];
+  const changes = [];
+  const watch = createDocumentRoleRefresh(async () => answers.shift(), (role) => changes.push(role));
+  await watch.refresh();
+  await watch.refresh();
+  await watch.refresh();
+  assert.deepEqual(changes, ['editor', 'viewer']);
+  assert.equal(resolveReadOnlyReason({ docRole: watch.role }), 'viewer');
+});
+
+test('a late editor response cannot undo a newer viewer role', async () => {
+  let finishOld;
+  const oldRole = new Promise((resolve) => { finishOld = resolve; });
+  const answers = [oldRole, Promise.resolve('viewer')];
+  const changes = [];
+  const watch = createDocumentRoleRefresh(() => answers.shift(), (role) => changes.push(role));
+  const pending = watch.refresh();
+  await watch.refresh();
+  finishOld('editor');
+  await pending;
+  assert.deepEqual(changes, ['viewer']);
 });

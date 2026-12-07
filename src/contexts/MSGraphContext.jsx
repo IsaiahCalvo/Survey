@@ -8,12 +8,16 @@
  */
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from './AuthContext';
+import { authenticateTeamsMicrosoft, isTeamsTab } from '../teams/teamsHost';
 import { supabase, isSupabaseAvailable } from '../supabaseClient';
 import { buildConnectionMarkerRow, buildMainAuthAccount } from '../services/microsoftConnectionMarker';
 import {
     cleanMicrosoftReturnUrl,
+    microsoftGraphAccessToken,
+    microsoftOAuthErrorMessage,
     microsoftRedirectUriFor,
     microsoftReturnUrlFor,
+    microsoftStateFor,
 } from '../utils/microsoftOAuthRouting';
 
 export { microsoftRedirectUriFor, microsoftReturnUrlFor } from '../utils/microsoftOAuthRouting';
@@ -112,17 +116,19 @@ export const MSGraphProvider = ({ children }) => {
         lastErrorCode: null
     });
 
+    const ensureFreshTokenRef = useRef(null);
+
     // Initialize Graph client
     const initializeGraphClient = useCallback(async (accessToken) => {
         tokenRef.current = accessToken;
         const { Client } = await import('@microsoft/microsoft-graph-client');
         const client = Client.init({
             authProvider: (done) => {
-                if (tokenRef.current) {
-                    done(null, tokenRef.current);
-                } else {
-                    done(new Error('No access token available'), null);
-                }
+                microsoftGraphAccessToken({
+                    readToken: () => tokenRef.current,
+                    readExpiry: () => tokenMetadataRef.current?.expires_at,
+                    refresh: () => ensureFreshTokenRef.current?.(),
+                }).then((token) => done(null, token), (error) => done(error, null));
             }
         });
         setGraphClient(client);
@@ -292,6 +298,8 @@ export const MSGraphProvider = ({ children }) => {
                         errorCode === 'invalid_client' ||
                         errorCode === 'unauthorized_client' ||
                         errorCode === 'interaction_required' ||
+                        errorCode === 'consent_required' ||
+                        errorCode === 'login_required' ||
                         errorDescription.includes('invalid_grant') ||
                         errorDescription.includes('invalid_client') ||
                         errorDescription.includes('unauthorized_client') ||
@@ -316,7 +324,6 @@ export const MSGraphProvider = ({ children }) => {
                                 await supabase
                                     .from('connected_services')
                                     .update({
-                                        is_connected: false,
                                         metadata: {}
                                     })
                                     .eq('user_id', user.id)
@@ -447,8 +454,13 @@ export const MSGraphProvider = ({ children }) => {
                     if (isMounted) {
                         setIsAuthenticated(false);
                         setGraphClient(null);
-                        setAccount(null);
-                        setNeedsReconnect(storedData?.is_connected && !storedData?.metadata?.refresh_token);
+                        const reconnect = Boolean(storedData?.is_connected);
+                        setAccount(reconnect ? {
+                            username: storedData.account_email,
+                            name: storedData.account_name,
+                            homeAccountId: storedData.account_id,
+                        } : null);
+                        setNeedsReconnect(reconnect);
                     }
                     setIsLoading(false);
                     setConnectionRestored(true);
@@ -681,6 +693,8 @@ export const MSGraphProvider = ({ children }) => {
         return true;
     }, [user, needsReconnect, fetchStoredTokens, refreshAccessToken, storeTokens, setTokenMetadataCache]);
 
+    ensureFreshTokenRef.current = ensureFreshToken;
+
     const clearOAuthSession = useCallback(() => {
         sessionStorage.removeItem('ms_pkce_verifier');
         sessionStorage.removeItem('ms_oauth_state');
@@ -721,14 +735,8 @@ export const MSGraphProvider = ({ children }) => {
         });
 
         if (!tokenResponse.ok) {
-            let errorMessage = 'Token exchange failed';
-            try {
-                const errorData = await tokenResponse.json();
-                errorMessage = errorData.error_description || errorData.error || errorMessage;
-            } catch {
-                // Ignore parse errors and keep fallback message
-            }
-            throw new Error(errorMessage);
+            const errorData = await tokenResponse.json().catch(() => null);
+            throw new Error(microsoftOAuthErrorMessage(errorData?.error));
         }
 
         const tokens = await tokenResponse.json();
@@ -774,7 +782,10 @@ export const MSGraphProvider = ({ children }) => {
     }, [storeTokens, initializeGraphClient]);
 
     // Login using direct OAuth flow (not Supabase linkIdentity)
+    const loginInProgress = useRef(false);
     const login = useCallback(async () => {
+        if (loginInProgress.current) return false;
+        loginInProgress.current = true;
         try {
             setError(null);
 
@@ -804,7 +815,7 @@ export const MSGraphProvider = ({ children }) => {
                 .replace(/\//g, '_')
                 .replace(/=+$/, '');
 
-            const state = crypto.randomUUID();
+            const state = microsoftStateFor(crypto.randomUUID());
             const redirectUri = microsoftRedirectUriFor();
 
             // Store PKCE verifier for later use
@@ -825,6 +836,13 @@ export const MSGraphProvider = ({ children }) => {
             authUrl.searchParams.set('code_challenge_method', 'S256');
             authUrl.searchParams.set('prompt', 'select_account');
 
+            if (isTeamsTab()) {
+                const result = await authenticateTeamsMicrosoft(window.location, authUrl.toString());
+                const success = await completeOAuthLogin(result?.code, result?.state);
+                clearOAuthSession();
+                return success;
+            }
+
             // In Electron, use a dedicated OAuth window so app state (open PDF/export flow) is preserved.
             if (window?.electronAPI?.openOAuthWindow) {
                 const oauthResult = await window.electronAPI.openOAuthWindow(authUrl.toString(), redirectUri);
@@ -835,7 +853,7 @@ export const MSGraphProvider = ({ children }) => {
                 const callbackUrl = new URL(oauthResult.url);
                 const callbackError = callbackUrl.searchParams.get('error');
                 if (callbackError) {
-                    throw new Error(callbackUrl.searchParams.get('error_description') || callbackError);
+                    throw new Error(microsoftOAuthErrorMessage(callbackError));
                 }
 
                 const code = callbackUrl.searchParams.get('code');
@@ -856,6 +874,8 @@ export const MSGraphProvider = ({ children }) => {
             clearOAuthSession();
             setError(err.message);
             throw err;
+        } finally {
+            loginInProgress.current = false;
         }
     }, [clearOAuthSession, completeOAuthLogin, adoptMainAuthResult]);
 
@@ -871,7 +891,7 @@ export const MSGraphProvider = ({ children }) => {
         const returnUrl = sessionStorage.getItem(MS_OAUTH_RETURN_URL_KEY) || microsoftReturnUrlFor();
 
         if (errorParam) {
-            setError(urlParams.get('error_description') || errorParam);
+            setError(microsoftOAuthErrorMessage(errorParam));
             clearOAuthSession();
             restoreMicrosoftReturnUrl(returnUrl);
             return false;

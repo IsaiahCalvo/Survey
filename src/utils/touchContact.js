@@ -39,7 +39,7 @@ export function contactSizePx(contact) {
 }
 
 /**
- * Is this PointerEvent or Touch a palm (contact wider than the limit)?
+ * Is this PointerEvent or Touch at least as wide as the palm limit?
  * Pointer events from a mouse or pen, and stylus touches, never are.
  */
 export function isPalmContact(contact, limitPx = PALM_CONTACT_MIN_PX) {
@@ -47,7 +47,7 @@ export function isPalmContact(contact, limitPx = PALM_CONTACT_MIN_PX) {
   const pointerType = contact.pointerType;
   if (pointerType && pointerType !== 'touch') return false;
   if (contact.touchType === 'stylus') return false;
-  return contactSizePx(contact) > limitPx;
+  return contactSizePx(contact) >= limitPx;
 }
 
 /**

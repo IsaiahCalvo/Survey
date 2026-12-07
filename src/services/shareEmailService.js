@@ -8,11 +8,22 @@
  */
 import { supabase } from '../supabaseClient';
 
+// Copied invite links use the same site as the invite emails
+// (send-invite-email's CANONICAL_ORIGIN), on every channel: the desktop app
+// (file://) and phones (capacitor://) have no web address of their own, and
+// an emailed link always opens the live app, so a copied one does too. Kept
+// inline, not imported, because tests load this file on its own; the other
+// invite service holds the same lines and tests/inviteLinkOrigin.test.mjs
+// checks both.
+const INVITE_LINK_ORIGIN = 'https://survey.kalvoe.com';
+function currentInviteLinkOrigin() {
+  return INVITE_LINK_ORIGIN;
+}
+
+// Same address as the invite emails (desktop and phone builds have no web
+// origin of their own).
 function appOrigin() {
-  if (typeof window !== 'undefined' && window.location && window.location.origin) {
-    return window.location.origin;
-  }
-  return 'https://survey.app';
+  return currentInviteLinkOrigin();
 }
 
 async function invokeSendEmail({ to, subject, template, data }) {

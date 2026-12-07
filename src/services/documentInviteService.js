@@ -20,6 +20,18 @@ import {
   sendInviteEmailSmart,
 } from './shareEmailService';
 
+// Copied invite links use the same site as the invite emails
+// (send-invite-email's CANONICAL_ORIGIN), on every channel: the desktop app
+// (file://) and phones (capacitor://) have no web address of their own, and
+// an emailed link always opens the live app, so a copied one does too. Kept
+// inline, not imported, because tests load this file on its own; the other
+// invite service holds the same lines and tests/inviteLinkOrigin.test.mjs
+// checks both.
+const INVITE_LINK_ORIGIN = 'https://survey.kalvoe.com';
+function currentInviteLinkOrigin() {
+  return INVITE_LINK_ORIGIN;
+}
+
 // 'commenter': owner 2026-11-24, offered by the Nightly pickers only.
 const ROLE_SET = new Set(['viewer', 'commenter', 'editor', 'owner']);
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
@@ -442,6 +454,5 @@ export async function acceptDocumentInvite(token) {
  */
 export function buildInviteUrl(invite) {
   if (!invite?.token) return '';
-  const origin = (typeof window !== 'undefined' && window.location && window.location.origin) || 'https://survey.app';
-  return `${origin}/invite/${invite.token}`;
+  return `${currentInviteLinkOrigin()}/invite/${invite.token}`;
 }

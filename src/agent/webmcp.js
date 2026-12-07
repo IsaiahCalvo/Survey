@@ -3,14 +3,16 @@
 // acts as the signed-in user: every tool passes checkAgentAccess (same role,
 // same plan as the human) and every request carries the human's sign-in, so
 // the database's own rules still apply. Off unless the browser offers
-// document.modelContext (Chrome flag or origin trial) and the user has not
+// a ModelContext API (Chrome flag or origin trial) and the user has not
 // turned it off with localStorage 'survey.webmcp' = 'off'.
 import { checkAgentAccess, planFeatures } from './agentAccess.js';
 import { buildSurveyAgentTools } from '../../supabase/functions/_shared/surveyAgentSpec.js';
-import { createSurveyAgentToolbox } from './surveyAgentTools.js';
+import { createSurveyAgentToolbox, surveyAgentBridge } from './surveyAgentTools.js';
 import { ANNOTATION_AGENT_FLAG } from '../../supabase/functions/_shared/annotationAgentSpec.js';
 import { buildAnnotationTools } from './annotationTools.js';
 import { isFeatureOn } from '../featureFlags.js';
+import { categoriesOf, modulesOf } from '../../supabase/functions/_shared/services/templateConfigShape.js';
+import { WORKSPACE_AGENT_TOOLS } from '../../supabase/functions/_shared/workspaceAgentSpec.js';
 
 // General-annotation agent write tools (text notes, shapes, highlights,
 // callouts) ship behind this flag, off by default; see src/featureFlags.js and
@@ -32,6 +34,11 @@ const SURVEY_ITEM_TOOLS = {
   set_entity: { name: 'survey_set_entity', access: { signIn: true, minRole: 'editor' } },
   show_item: { name: 'survey_show_item', access: { minRole: 'viewer' }, readOnly: true },
   find_on_plan: { name: 'survey_find_on_plan', access: { minRole: 'viewer' }, readOnly: true },
+  read_scanned_pages: { name: 'survey_read_scanned_pages', access: { minRole: 'viewer' }, readOnly: true },
+  find_described: { name: 'survey_find_described', access: { minRole: 'viewer' }, readOnly: true },
+  add_all_from_plan: { name: 'survey_add_all_from_plan', access: { signIn: true, minRole: 'editor' } },
+  rename_item: { name: 'survey_rename_item', access: { signIn: true, minRole: 'editor' } },
+  move_item: { name: 'survey_move_item', access: { signIn: true, minRole: 'editor' } },
   create_item: { name: 'survey_create_item', access: { signIn: true, minRole: 'editor' } },
   add_photo: { name: 'survey_add_photo', access: { signIn: true, minRole: 'editor' } },
   export_summary: { name: 'survey_export', access: { minRole: 'viewer' }, readOnly: true },
@@ -80,6 +87,13 @@ function activeViewer() {
 }
 
 const documents = new Set();
+const documentOpeners = new Set();
+
+export function registerAgentDocumentOpener(open) {
+  documentOpeners.add(open);
+  return () => documentOpeners.delete(open);
+}
+
 
 // The active PDF tab registers here so agents can change its document.
 export function registerAgentDocument(handle) {
@@ -111,18 +125,48 @@ export function makeAccessReader(supabase, tierLimits) {
     if (!userId) return { signedIn: false, features: [] };
     const { data: sub } = await supabase.from('user_subscriptions')
       .select('tier, status').eq('user_id', userId).maybeSingle();
-    const tier = sub && ['active', 'trialing'].includes(sub.status) ? sub.tier : 'free';
+    const tier = sub && ['active', 'trialing', 'past_due'].includes(sub.status) ? sub.tier : 'free';
     let role = null;
     if (args.document_id) {
       if (!UUID.test(String(args.document_id))) throw new Error('document_id must be a document id.');
       const { data: r } = await supabase.rpc('get_my_document_role', { doc_id: args.document_id });
       role = r || null;
     }
-    return { signedIn: true, userId, tier, features: planFeatures(tier, tierLimits), role };
+    return { signedIn: true, userId, tier, features: planFeatures(tier, tierLimits), role, accessToken: data.session.access_token };
   };
 }
 
-export function buildAgentTools({ getViewer = activeViewer, getDocument = activeDocument, supabase = null, readAccess = async () => ({ signedIn: false }), surveyToolbox = createSurveyAgentToolbox(), includeAnnotationTools = false } = {}) {
+function workspaceTools(supabase) {
+  return WORKSPACE_AGENT_TOOLS.map((tool) => ({
+    ...tool,
+    name: `survey_${tool.name}`,
+    access: { signIn: true },
+    execute: async (args, ctx, options) => {
+      if (!ctx.accessToken) throw new Error('Sign in to Survey first.');
+      const { data, error } = await supabase.functions.invoke('survey-mcp', {
+        signal: options?.signal,
+        headers: { Authorization: `Bearer ${ctx.accessToken}` },
+        body: { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool.name, arguments: args } },
+      });
+      if (error?.context?.status === 413) {
+        const body = await error.context.json().catch(() => null);
+        throw new Error(body?.error?.message || body?.message || (typeof body?.error === 'string' ? body.error : 'The upload is too large.'));
+      }
+      if (error || data?.error) throw new Error('Could not reach the Survey tool. Try again.');
+      if (data?.result?.isError) throw new Error(data.result.content?.[0]?.text || 'The tool failed.');
+      const result = data?.result?.content;
+      if (!Array.isArray(result)) throw new Error('The Survey tool returned no result.');
+      return result.map((item) => item?.text ?? '').filter(Boolean).join('\n');
+    },
+  }));
+}
+
+const REPLACES_DATA = new Set([
+  'survey_add_all_from_plan', 'survey_edit_marker', 'survey_delete_marker', 'survey_rename_item', 'survey_move_item', 'survey_set_answers', 'survey_set_entity',
+  'survey_edit_text_note', 'survey_delete_annotation', 'survey_edit_callout', 'survey_recolor_highlight',
+]);
+
+export function buildAgentTools({ getViewer = activeViewer, getDocument = activeDocument, supabase = null, readAccess = async () => ({ signedIn: false }), surveyToolbox = createSurveyAgentToolbox(), includeAnnotationTools = false, confirmAnnotationDelete } = {}) {
   const need = () => {
     const viewer = getViewer();
     if (!viewer) throw new Error('No document is open in Survey.');
@@ -217,33 +261,64 @@ export function buildAgentTools({ getViewer = activeViewer, getDocument = active
       },
     },
     {
+      name: 'survey_open_document',
+      description: 'Open a Survey drawing by document id. Optionally enter Survey mode with an accessible template.',
+      inputSchema: {
+        type: 'object',
+        properties: { document_id: { type: 'string' }, template_id: { type: 'string' } },
+        required: ['document_id'],
+      },
+      access: { signIn: true, minRole: 'viewer' },
+      execute: async ({ document_id, template_id }, ctx, options) => {
+        const open = [...documentOpeners].at(-1);
+        if (!open) throw new Error('Open the Survey workspace first.');
+        await open(document_id, template_id, ctx, options?.signal);
+        return text({ document_id, ...(template_id ? { template_id } : {}) });
+      },
+    },
+    {
       name: 'survey_add_marker',
       description: 'Add a Survey marker box to the open PDF, in the selected survey module. Needs survey mode on with a template chosen, and editor or owner access. Coordinates are PDF points from the top-left of the page.',
       inputSchema: {
         type: 'object',
         properties: {
           page: { type: 'integer', minimum: 1 },
+          category_id: { type: 'string' },
+          name: { type: 'string', minLength: 1, maxLength: 120 },
           x: { type: 'number', minimum: 0 },
           y: { type: 'number', minimum: 0 },
-          width: { type: 'number', exclusiveMinimum: 2 },
-          height: { type: 'number', exclusiveMinimum: 2 },
+          width: { type: 'number', minimum: 2 },
+          height: { type: 'number', minimum: 2 },
         },
         required: ['page', 'x', 'y', 'width', 'height'],
       },
       access: { signIn: true, minRole: 'editor' },
       documentScoped: true,
-      execute: async ({ page, x, y, width, height }, _ctx) => {
+      execute: async ({ page, x, y, width, height, category_id, name }) => {
         const doc = getDocument();
         if (!doc.surveyReady()) throw new Error('Turn on Survey mode and pick a template first.');
         const size = doc.getPageSize(Number(page));
         if (!size) throw new Error('That page is not in the open document.');
         const box = [x, y, width, height].map(Number);
-        if (box.some((n) => !Number.isFinite(n)) || box[2] <= 2 || box[3] <= 2
+        if (box.some((n) => !Number.isFinite(n)) || box[2] < 2 || box[3] < 2
           || box[0] < 0 || box[1] < 0 || box[0] + box[2] > size.width || box[1] + box[3] > size.height) {
           throw new Error(`The box must fit inside the page (${size.width} x ${size.height} points).`);
         }
-        doc.addSurveyMarker(Number(page), { x: box[0], y: box[1], width: box[2], height: box[3] });
-        return `Added a Survey marker on page ${page}.`;
+        const bridge = surveyAgentBridge.current;
+        if (bridge?.canEdit === false) throw new Error('This drawing cannot be edited.');
+        const modules = bridge?.documentId === doc.documentId ? modulesOf(bridge.template) : [];
+        const choices = modules.flatMap((module) => categoriesOf(module).map((category) => ({ module, category })));
+        const target = category_id
+          ? choices.find(({ category }) => category.id === category_id)
+          : choices.find(({ module }) => module.id === bridge?.moduleId) ?? choices[0];
+        if (!target) throw new Error('Choose a category from survey_get_context.');
+        const label = name?.trim() || target.category.name;
+        const id = doc.createSurveyMarker({
+          page: Number(page), moduleId: target.module.id, categoryId: target.category.id, name: label,
+          bounds: { x: box[0], y: box[1], width: box[2], height: box[3] },
+        });
+        if (!id) throw new Error('Could not place the Survey marker.');
+        return text({ id, category_id: target.category.id, name: label });
       },
     },
     {
@@ -267,8 +342,8 @@ export function buildAgentTools({ getViewer = activeViewer, getDocument = active
           marker_id: { type: 'string' },
           x: { type: 'number', minimum: 0 },
           y: { type: 'number', minimum: 0 },
-          width: { type: 'number', exclusiveMinimum: 2 },
-          height: { type: 'number', exclusiveMinimum: 2 },
+          width: { type: 'number', minimum: 2 },
+          height: { type: 'number', minimum: 2 },
         },
         required: ['marker_id', 'x', 'y', 'width', 'height'],
       },
@@ -320,7 +395,8 @@ export function buildAgentTools({ getViewer = activeViewer, getDocument = active
         return `Deleted ${label}. It is in the trash for 30 days, and the last change can be undone.`;
       },
     },
-    ...(includeAnnotationTools ? buildAnnotationTools({ getDocument, text }) : []),
+    ...(supabase ? workspaceTools(supabase) : []),
+    ...(includeAnnotationTools ? buildAnnotationTools({ getDocument, text, confirmDelete: confirmAnnotationDelete }) : []),
     ...surveyItemTools(surveyToolbox),
   ];
   return tools.map((tool) => ({
@@ -341,18 +417,44 @@ export function buildAgentTools({ getViewer = activeViewer, getDocument = active
   }));
 }
 
+const webMcpInstallations = new WeakMap();
+
 export function installWebMcp(win = typeof window !== 'undefined' ? window : undefined, deps = {}) {
-  const modelContext = win?.document?.modelContext;
-  if (!modelContext || typeof modelContext.registerTool !== 'function') return null;
+  const installed = webMcpInstallations.get(win);
+  if (installed && !installed.signal.aborted) return installed;
+  const standard = win?.navigator?.modelContext;
+  const modelContext = typeof standard?.registerTool === 'function' ? standard : win?.document?.modelContext;
+  if (typeof modelContext?.registerTool !== 'function') return null;
   try {
     if (win.localStorage?.getItem('survey.webmcp') === 'off') return null;
   } catch { /* storage blocked: stay on */ }
   const readAccess = deps.supabase ? makeAccessReader(deps.supabase, deps.tierLimits) : undefined;
   const controller = new AbortController();
+  webMcpInstallations.set(win, controller);
   const includeAnnotationTools = isFeatureOn(ANNOTATION_AGENT_FLAG);
   for (const { access: _access, documentScoped: _scoped, ...tool } of buildAgentTools({ supabase: deps.supabase, readAccess, includeAnnotationTools })) {
-    Promise.resolve(modelContext.registerTool(tool, { signal: controller.signal }))
-      .catch((err) => console.warn('[webmcp] could not add tool', tool.name, err));
+    const readOnly = tool.annotations?.readOnlyHint === true;
+    const standardTool = {
+      ...tool,
+      annotations: {
+        readOnlyHint: readOnly,
+        idempotentHint: readOnly || tool.name === 'survey_go_to_page',
+        destructiveHint: REPLACES_DATA.has(tool.name),
+        consequentialHint: !readOnly && tool.name !== 'survey_go_to_page',
+        untrustedContentHint: true,
+        ...tool.annotations,
+      },
+      execute: async (args, options) => {
+        const result = await tool.execute(args, options);
+        return typeof result === 'string' ? result : text(result);
+      },
+    };
+    const onError = (err) => console.warn('[webmcp] could not add tool', tool.name, err);
+    try {
+      Promise.resolve(modelContext.registerTool(standardTool, { signal: controller.signal })).catch(onError);
+    } catch (error) {
+      onError(error);
+    }
   }
   return controller;
 }

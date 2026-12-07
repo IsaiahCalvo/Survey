@@ -1,51 +1,38 @@
-// Kal Voe suite site. One small file: menus, the app launcher, the mobile nav,
+// Kal Voe suite site. One small file: the product and mobile menus,
 // the monthly/yearly switch, the buy page, and the demo timelines.
 // The marketing CSP only allows 'self' scripts, so nothing here is inline.
 (() => {
   'use strict';
-  const $ = (s, r = document) => r.querySelector(s);
+  const $ = (s, r = document) => r ? r.querySelector(s) : null;
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  /* ---------- Menus (Products, app launcher, mobile nav) ---------- */
-  const closeAll = (except) => {
-    $$('[data-menu][data-open]').forEach((m) => {
-      if (m === except) return;
-      m.removeAttribute('data-open');
-      const b = $('button[aria-expanded]', m);
-      if (b) b.setAttribute('aria-expanded', 'false');
-    });
-  };
-  $$('[data-menu]').forEach((menu) => {
-    const btn = $(':scope > button', menu);
-    if (!btn) return;
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const open = !menu.hasAttribute('data-open');
-      closeAll(menu);
-      menu.toggleAttribute('data-open', open);
-      btn.setAttribute('aria-expanded', String(open));
-    });
-  });
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('[data-menu]')) closeAll();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape') return;
-    const open = $('[data-menu][data-open]');
-    closeAll();
-    const top = $('.top[data-open]');
-    if (top) top.removeAttribute('data-open');
-    const b = open && $('button[aria-expanded]', open);
-    if (b) b.focus();
-  });
+  /* ---------- Menus ---------- */
+  const menu = $('[data-menu]');
+  const products = $(':scope > button', menu);
   const burger = $('.burger');
-  if (burger) {
-    burger.addEventListener('click', () => {
-      const top = burger.closest('.top');
-      const open = !top.hasAttribute('data-open');
-      top.toggleAttribute('data-open', open);
-      burger.setAttribute('aria-expanded', String(open));
+  const top = burger?.closest('.top');
+  const setOpen = (panel, button, open) => {
+    panel.toggleAttribute('data-open', open);
+    button.setAttribute('aria-expanded', String(open));
+  };
+  if (products && burger && top) {
+    products.addEventListener('click', () => setOpen(menu, products, !menu.hasAttribute('data-open')));
+    burger.addEventListener('click', () => setOpen(top, burger, !top.hasAttribute('data-open')));
+    document.addEventListener('click', (event) => {
+      if (!menu.contains(event.target)) setOpen(menu, products, false);
+      if (!top.contains(event.target) || event.target.closest('.mnav a')) setOpen(top, burger, false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (menu.hasAttribute('data-open')) {
+        setOpen(menu, products, false);
+        products.focus();
+      }
+      if (top.hasAttribute('data-open')) {
+        setOpen(top, burger, false);
+        burger.focus();
+      }
     });
   }
 
@@ -75,7 +62,16 @@
   if (buy && cfgEl) {
     const cfg = JSON.parse(cfgEl.textContent);
     const params = new URLSearchParams(location.search);
-    const want = params.get('app');
+    let want = params.get('app');
+    if (!want && document.referrer) {
+      try {
+        const ref = new URL(document.referrer);
+        if (ref.origin === location.origin) {
+          const slug = ref.pathname.replace(/^\/+|\/+$/g, '');
+          if (slug && Object.prototype.hasOwnProperty.call(cfg.products, slug)) want = slug;
+        }
+      } catch { /* ignore invalid referrer */ }
+    }
     const radio = $$('input[name="plan"]', buy);
     const ready = (r) => { const p = cfg.products[r.value]; return p && p.checkout && !p.soon; };
     const pick = radio.find((r) => r.value === want) || radio.find((r) => r.value === 'suite' && ready(r)) || radio.find(ready) || radio[0];
@@ -128,9 +124,10 @@
       open.hidden = true;
       $('#buy-how').textContent = 'You’ll pay on a secure Stripe checkout page. Cancel before the trial ends and you won’t be charged.';
     };
-    const fail = () => {
+    const fail = (message = 'Could not open checkout. Try again.') => {
       go.disabled = false;
       go.textContent = 'Continue to checkout';
+      err.textContent = message;
       err.hidden = false;
     };
     buy.addEventListener('submit', async (e) => {
@@ -149,10 +146,10 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(body),
         });
-        const data = res.ok ? await res.json() : null;
+        const data = await res.json();
         const url = data && typeof data.url === 'string' ? data.url : '';
         if (url.startsWith('https://checkout.stripe.com/')) location.assign(url);
-        else fail();
+        else fail(typeof data?.error === 'string' ? data.error : undefined);
       } catch {
         fail();
       }

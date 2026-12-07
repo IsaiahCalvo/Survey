@@ -42,9 +42,9 @@ test('an empty or missing bundle gives empty folders', () => {
 test('the walk opens in Walkthru: Nightly opens Walkthru Nightly', () => {
   assert.equal(
     projectWalkUrl('nightly', 'p 1', 'w1'),
-    'https://walkthu-nightly.vercel.app/survey-projects/p%201/walks/w1',
+    'https://walkthru-nightly.kalvoe.com/survey-projects/p%201/walks/w1',
   );
-  assert.match(projectWalkUrl('stable', 'p', 'w'), /^https:\/\/walkthru\.tools\/survey-projects\/p\/walks\/w$/);
+  assert.equal(projectWalkUrl('stable', 'p', 'w'), 'https://walkthru.kalvoe.com/survey-projects/p/walks/w');
 });
 
 test('durations read as minutes and seconds', () => {
@@ -99,7 +99,7 @@ test('listing maps the database rows; reading goes through the walkthru schema',
 test('wired in: the hand-off records the walk, the project shows the tab behind suite', () => {
   const dash = read('src/Dashboard.jsx');
   assert.match(dash, /recordProjectWalk\(supabase, project\.id, walk\.walk\.id\)/);
-  assert.match(dash, /walkthruTabOn=\{suiteOn && Boolean\(user\)\}/);
+  assert.match(dash, /walkthruTabOn=\{Boolean\(user && !user\.is_anonymous\)\}/);
   const tree = read('src/home/ProjectsFolderTree.jsx');
   assert.match(tree, /useProjectWalks\(\{ projectId: open\?\.id, enabled: walkthruTabOn \}\)/);
   assert.equal((tree.match(/listTab !== 'files' && listTab !== 'walkthru'/g) || []).length, 2);

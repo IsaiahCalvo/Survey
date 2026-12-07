@@ -7,12 +7,9 @@ export const SUITE_PLANS = ['survey', 'walkthru', 'plot', 'suite'];
 
 // Plot Pro has no paid features yet: Plot is free in full, and comes with the
 // suite. Its price exists in Stripe but nothing sells it on its own until it does.
-// Walkthru Pro and the Suite wait until Walkthru turns a paid plan on by itself
-// (Walkthru reads suite_entitlements with KALVOE_SUITE_KEY). Until then nobody
-// is asked for a card for something that would not unlock. Move them back into
-// SELLABLE_PLANS, and drop `soon` on the buy page, once that is live.
-export const PENDING_PLANS = ['walkthru', 'suite'];
-export const SELLABLE_PLANS = ['survey'];
+/** @type {string[]} */
+export const PENDING_PLANS = [];
+export const SELLABLE_PLANS = ['survey', 'walkthru', 'suite'];
 
 export const LOOKUP_KEYS = {
   survey: { monthly: 'survey_pro_monthly', yearly: 'survey_pro_yearly' },
@@ -83,12 +80,12 @@ export function cleanEmail(value) {
   return email;
 }
 
-/** Constant-time string compare for the shared app key. */
-export function sameSecret(a, b) {
+export async function sameSecret(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
-  let diff = a.length ^ b.length;
-  for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
-    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
-  }
+  const encoder = new TextEncoder();
+  const [left, right] = await Promise.all([a, b].map(async (value) =>
+    new Uint8Array(await crypto.subtle.digest('SHA-256', encoder.encode(value)))));
+  let diff = 0;
+  for (let i = 0; i < left.length; i += 1) diff |= left[i] ^ right[i];
   return diff === 0;
 }

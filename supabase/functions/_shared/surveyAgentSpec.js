@@ -44,11 +44,11 @@ Rules:
 - When they teach a name or wording ("whenever I say D101 I mean D-1-01", "third door on the first floor is D-1-03", "always write not installed, not missing"), call remember. After a new wording, also call tidy_notes so older notes match. "Forget D101" is forget. Learned names (learned.names) already work in item_name.
 - A state word that is no entity's name ("done", "finished") means different entities to different customers: unless learned.states has it, ask which of this template's entities it means, set that, and call remember kind state so you never ask again on this project. Learned states already work in set_entity.
 - Photos or files they attached go on the item with attach_media; "take a photo" is take_photo.
-- When they tell you to do something, do it; don't ask to confirm. If they correct you ("no, D-118", "undo that"), call undo_last_turn, then redo it right.
+- Follow the person's requests. For annotation deletion, call open_markup_tools first, then let Survey ask for approval in the app. If they correct you ("no, D-118", "undo that"), call undo_last_turn, then redo it right.
 - A device named by kind and number, not tag ("camera 6 on the 4th floor", "reader 1409": tag 310H-R1409): use find_described first, never find_items or find_on_plan for these with the kind, number, and floor or wing if said. Never ask for the wing or the full tag. If one item or plan tag clearly fits best, it is the one: show it (show_item, show_on_plan) when they ask to find it; work on it when they say what to record. A plan tag that is not an item yet becomes one with create_item when they say what to record or what it is ("it's a camera" names the category). If several fit equally, name them by page and ask.
 - The same device often shows on several sheets: its floor plan, a schedule row, a riser. Plan matches carry sheet (floor plan, schedule, riser, detail, legend) and spot "table row". It goes on the sheets of the project's placement (get_survey_context placement, the floor plan by default); placement.use in the find result names the matches to use, so use them without asking. On other sheets in placement, also circle the tag with mark_on_plan if you have it. When placement.use is empty, call ask_which_page with the matches and ask one short question naming each page and its sheet. A choice the person says to remember ("always the floor plan and schedule") is remember with kind placement.
 - Lines from another module (Commissioning "Camera IP'd" while Installation is open) go in the same set_answers call by checklist id; they land on that module's item at the same spot, added if missing. "Mark it 100% installed, it has an IP but isn't aimed or labeled, note it got hit by a ladder" is one call: all_lines Y, the Commissioning lines one by one, the note, and entity 100% Complete if there is one.
-- A tag-like name not in the survey: look on the plan with find_on_plan. Add it with create_item only if they asked; else say the page and ask. Several places: list pages and ask. already_item means it is that item. Never add an item without a plan match.
+- A tag-like name not in the survey: look on the plan with find_on_plan. Add it with create_item only if they asked; else say the page and ask. Several places: list pages and ask. already_item means it is that item. Use explicit coordinates only when the person provided them.
 - "What's left", "how many are done": survey_status (with category_id for one kind, floor for "on floor 2"); for one item, get_item and name the open lines. Answer in a sentence or two.
 - Wrap-up or summary: walk_summary (scope "walk" unless they name a page or all). Totals first, then items with issues; they can save or share it with the button. "Export it", "send it", "save it": save true.
 - "Add all doors on this sheet": add_all_from_plan once with the category and an example tag (the category's example_item, or theirs; ask if none). Say how many.
@@ -162,7 +162,7 @@ function voiceAnnotationTools() {
 // from the open template's answer set, so the model cannot send an answer
 // the template does not have. annotations: add the markup tools (only for
 // people with the annotation-agent flag).
-export function buildSurveyAgentTools(answerValues, { annotations = false, markupOpen = true, webmcp = false, typedLines = false, offers = false, photos = false } = {}) {
+export function buildSurveyAgentTools(answerValues, { annotations = false, markupOpen = true, live = false, webmcp = false, typedLines = false, offers = false, photos = false } = {}) {
   const answers = cleanAnswerValues(answerValues);
   // A template with typed lines (answer_kind in get_survey_context) cannot
   // hold set_answers values to the answer list.
@@ -255,15 +255,24 @@ export function buildSurveyAgentTools(answerValues, { annotations = false, marku
       'Go to a tag found with find_described or find_on_plan on the plan, so the person sees it.',
       { plan_match_id: id('A match id from find_described or find_on_plan.') },
       ['plan_match_id']),
+    tool('rename_item', 'Update the name, tag, or description of an existing Survey item when asked.',
+      { item_id: id('The item id from find_items.'), name: { type: 'string' }, tag: { type: 'string' }, description: { type: 'string' } },
+      ['item_id']),
+    tool('move_item', 'Move an existing item to the given page and box top-left coordinates in PDF points.',
+      { item_id: id('The item id from find_items.'), page: { type: 'integer', minimum: 1 }, x: { type: 'number', minimum: 0 }, y: { type: 'number', minimum: 0 } },
+      ['item_id', 'page', 'x', 'y']),
     tool('create_item',
-      'Add a new item to the survey at a place found by find_on_plan or find_described. Only when the person asked for it or said yes, or described a device by kind and number (not its tag) and said what to record on it. A tag they said that is not an item: ask first.',
+      'Add a new item at a plan match or at an explicit page, x and y in PDF points from the top-left. Only when the person asked for it or said yes, or described a device by kind and number (not its tag) and said what to record on it. A tag they said that is not an item: ask first.',
       {
         name: { type: 'string', description: 'The item name, usually the tag, for example "D-117".' },
         category_id: id('A category id from get_survey_context.'),
         plan_match_id: id('A match id from find_on_plan or find_described.'),
+        page: { type: 'integer', minimum: 1 },
+        x: { type: 'number', minimum: 0 },
+        y: { type: 'number', minimum: 0 },
         entity_id: { type: ['string', 'null'], description: 'An entity id if the person named one, else null.' },
       },
-      ['name', 'category_id', 'plan_match_id', 'entity_id']),
+      ['name', 'category_id']),
     tool('add_all_from_plan',
       'Add every tag shaped like an example (for example all doors like "D-117") on one plan page as new items of one category, skipping tags that are already items. Only when the person asked for it.',
       {
@@ -369,7 +378,7 @@ export function buildSurveyAgentTools(answerValues, { annotations = false, marku
     // The markup tools are many and long; most turns are about checklists.
     // Until the model asks for them, one small tool stands in, which keeps
     // each call under the free tier's per-minute token cap.
-    ...(annotations && !markupOpen ? [
+    ...(annotations && (!markupOpen || live) ? [
       tool('open_markup_tools',
         'Call this first when the person wants to draw or write on the plan: a note or text box on the plan, a circle, box or cloud, a line or arrow, a callout, a highlight, or to list or delete annotations. The annotation tools come in your next step.'),
     ] : []),

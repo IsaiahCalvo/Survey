@@ -1,6 +1,7 @@
 // Survey media strip (owner 2026-10-01, audit §3/§4): 64px thumbnails - a
 // photo, a video's poster frame, an audio tile with its length - that open a
 // full-screen viewer. Remove: long-press on the phone, a hover ✕ on desktop.
+import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../Icons';
@@ -140,11 +141,11 @@ function MediaThumb({ item, variant, canRemove, onOpen, onRemove }) {
 function PendingThumb({ upload }) {
   const pct = Math.round((upload.progress || 0) * 100);
   return (
-    <div className={`survey-media-thumb is-${upload.kind} is-pending`} data-testid="survey-media-pending">
+    <div className={`survey-media-thumb is-${upload.kind} is-pending${upload.waiting ? ' is-waiting' : ''}`} data-testid="survey-media-pending">
       <div
         className="survey-media-tile"
         role="progressbar"
-        aria-label={`Uploading ${upload.name || mediaKindLabel(upload.kind)}`}
+        aria-label={`${upload.waiting ? 'Waiting for a signal to upload' : 'Uploading'} ${upload.name || mediaKindLabel(upload.kind)}`}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct}
@@ -174,13 +175,13 @@ function MediaViewerStage({ item }) {
   if (!url) return <div className="survey-media-viewer__loading">Loading…</div>;
   if (item.kind === 'photo') return <img className="survey-media-viewer__photo" src={url} alt={item.name || 'Photo'} />;
   if (item.kind === 'video') {
-    return <video key={url} className="survey-media-viewer__video" src={url} controls playsInline autoPlay data-testid="survey-media-viewer-video" />;
+    return <video key={url} className="survey-media-viewer__video" src={url} controls tabIndex={0} playsInline autoPlay data-testid="survey-media-viewer-video" />;
   }
   return (
     <div className="survey-media-viewer__audio">
       <span className="survey-media-viewer__audio-glyph"><Icon name="mic" size={40} color="currentColor" /></span>
       {item.durationMs ? <span className="survey-media-viewer__audio-length">{formatMediaDuration(item.durationMs)}</span> : null}
-      <audio key={url} src={url} controls autoPlay data-testid="survey-media-viewer-audio" />
+      <audio key={url} src={url} controls tabIndex={0} autoPlay data-testid="survey-media-viewer-audio" />
     </div>
   );
 }
@@ -188,20 +189,19 @@ function MediaViewerStage({ item }) {
 /** Full screen: the photo, the video player or the audio player. */
 export function SurveyMediaViewer({ items, index, onIndexChange, onClose, onRemove }) {
   const item = items[index];
-  const closeRef = useRef(null);
+  const dialogRef = useRef(null);
+  useFocusTrap(dialogRef, Boolean(item), { onEscape: onClose });
   useEffect(() => {
-    closeRef.current?.focus();
     const onKey = (event) => {
-      if (event.key === 'Escape') { event.stopPropagation(); onClose(); }
-      else if (event.key === 'ArrowLeft' && items.length > 1) onIndexChange((index - 1 + items.length) % items.length);
+      if (event.key === 'ArrowLeft' && items.length > 1) onIndexChange((index - 1 + items.length) % items.length);
       else if (event.key === 'ArrowRight' && items.length > 1) onIndexChange((index + 1) % items.length);
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [index, items.length, onClose, onIndexChange]);
+  }, [index, items.length, onIndexChange]);
   if (!item || typeof document === 'undefined') return null;
   return createPortal(
-    <div className="survey-media-viewer" role="dialog" aria-modal="true" aria-label={`${mediaKindLabel(item.kind)} viewer`} data-testid="survey-media-viewer">
+    <div ref={dialogRef} className="survey-media-viewer" role="dialog" aria-modal="true" aria-label={`${mediaKindLabel(item.kind)} viewer`} data-testid="survey-media-viewer">
       <div className="survey-media-viewer__bar">
         <span className="survey-media-viewer__title">
           {item.name || mediaKindLabel(item.kind)}
@@ -212,7 +212,7 @@ export function SurveyMediaViewer({ items, index, onIndexChange, onClose, onRemo
             <Icon name="trash" size={18} color="currentColor" />
           </button>
         ) : null}
-        <button ref={closeRef} type="button" className="survey-media-viewer__btn" aria-label="Close viewer" onClick={onClose}>
+        <button data-autofocus="" type="button" className="survey-media-viewer__btn" aria-label="Close viewer" onClick={onClose}>
           <Icon name="close" size={18} color="currentColor" />
         </button>
       </div>

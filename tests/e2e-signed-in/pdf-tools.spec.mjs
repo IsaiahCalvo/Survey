@@ -50,10 +50,10 @@ test('owner rotates a document from the Documents list and saves it as a new doc
   expect(original.name).toBe(E2E_DOCUMENT.name);
 });
 
-test('the viewer export menu opens PDF tools on the open document', async ({ page }) => {
+test('the viewer Share menu opens PDF tools on the open document', async ({ page }) => {
   await signIn(page, E2E_ACCOUNTS.owner);
   await openSampleDocument(page);
-  await page.getByRole('button', { name: 'More export options' }).click();
+  await page.getByRole('button', { name: 'Share or export', exact: true }).click();
   await page.getByRole('menuitem', { name: 'PDF tools…' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText(E2E_DOCUMENT.name)).toBeVisible();

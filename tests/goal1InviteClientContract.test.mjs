@@ -92,7 +92,7 @@ test('GOAL-1 wiring: index.ts is a thin wrapper — caller-scoped RLS lookup and
 
 test('GOAL-1 wiring: handler derives recipient/URL from the row, canonical origin only', () => {
   const text = read('supabase/functions/send-invite-email/handler.js');
-  match(text, /CANONICAL_ORIGIN = 'https:\/\/surveytool\.app'/);
+  match(text, /CANONICAL_ORIGIN = 'https:\/\/survey\.kalvoe\.com'/);
   match(text, /\$\{CANONICAL_ORIGIN\}\/invite\/\$\{encodeURIComponent\(row\.token\)\}/);
   // Recipient always comes from the row.
   match(text, /row\.target_email/);

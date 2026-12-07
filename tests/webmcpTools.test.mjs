@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildAgentTools, installWebMcp, makeAccessReader } from '../src/agent/webmcp.js';
+import { buildAgentTools, installWebMcp, makeAccessReader, registerAgentDocumentOpener } from '../src/agent/webmcp.js';
 import { checkAgentAccess } from '../src/agent/agentAccess.js';
 
 const TIERS = {
@@ -119,6 +119,8 @@ test('install only when the browser offers WebMCP and not turned off', () => {
   assert.equal(installWebMcp(off), null);
 });
 
+import { surveyAgentBridge } from '../src/agent/surveyAgentTools.js';
+
 const DOC_ID = '0b6f2a52-1d1f-4a35-9a43-1a2b3c4d5e6f';
 const fakeDoc = (ready = true) => {
   const added = [];
@@ -135,7 +137,7 @@ const fakeDoc = (ready = true) => {
     documentId: DOC_ID,
     surveyReady: () => ready,
     getPageSize: (p) => (p === 1 ? { width: 612, height: 792 } : null),
-    addSurveyMarker: (page, b) => added.push({ page, ...b }),
+    createSurveyMarker: (entry) => { added.push(entry); return 'marker-new'; },
     listSurveyMarkers: () => Object.values(markers),
     getSurveyMarker: (id) => markers[id] || null,
     editSurveyMarker: (id, b) => { if (!markers[id]) return { ok: false }; edited.push({ id, ...b }); return { ok: true }; },
@@ -146,13 +148,20 @@ const markerTools = (role, doc) => {
   const sb = fakeSupabase({ role });
   return tool(buildAgentTools({ supabase: sb, getDocument: () => doc, readAccess: makeAccessReader(sb, TIERS) }), 'survey_add_marker');
 };
+const markerTemplate = { modules: [{ id: 'floor', categories: [{ id: 'door', name: 'Door' }] }] };
 const box = { page: 1, x: 10, y: 20, width: 100, height: 50 };
 
-test('editor and owner agents can add a marker', async () => {
+test('editor and owner agents can add a marker', async (t) => {
+  surveyAgentBridge.current = { documentId: DOC_ID, template: markerTemplate };
+  t.after(() => { surveyAgentBridge.current = null; });
   for (const role of ['editor', 'owner']) {
     const doc = fakeDoc();
-    assert.match(await markerTools(role, doc).execute(box), /Added/);
-    assert.deepEqual(doc.added, [{ page: 1, x: 10, y: 20, width: 100, height: 50 }]);
+    const result = JSON.parse(await markerTools(role, doc).execute({ ...box, category_id: 'door', name: 'D-117' }));
+    assert.deepEqual(result, { id: 'marker-new', category_id: 'door', name: 'D-117' });
+    assert.deepEqual(doc.added, [{
+      page: 1, categoryId: 'door', moduleId: 'floor', name: 'D-117',
+      bounds: { x: 10, y: 20, width: 100, height: 50 },
+    }]);
   }
 });
 
@@ -172,7 +181,9 @@ test('marker must fit the page and needs survey mode', async () => {
   assert.equal(doc.added.length, 0);
 });
 
-test('agent cannot pick another document id to borrow its role', async () => {
+test('agent cannot pick another document id to borrow its role', async (t) => {
+  surveyAgentBridge.current = { documentId: DOC_ID, template: markerTemplate };
+  t.after(() => { surveyAgentBridge.current = null; });
   const doc = fakeDoc();
   const sb = fakeSupabase({ role: 'editor' });
   const add = tool(buildAgentTools({ supabase: sb, getDocument: () => doc, readAccess: makeAccessReader(sb, TIERS) }), 'survey_add_marker');
@@ -280,11 +291,11 @@ const fakeAnnoDoc = () => {
     recolorHighlight: (id, patch) => { editedNotes.push({ kind: 'highlight', id, ...patch }); return { ok: true }; },
   };
 };
-const annoTools = (role, doc) => {
+const annoTools = (role, doc, confirmAnnotationDelete) => {
   const sb = fakeSupabase({ role });
-  return buildAgentTools({ supabase: sb, getDocument: () => doc, readAccess: makeAccessReader(sb, TIERS), includeAnnotationTools: true });
+  return buildAgentTools({ supabase: sb, getDocument: () => doc, readAccess: makeAccessReader(sb, TIERS), includeAnnotationTools: true, confirmAnnotationDelete });
 };
-const annoTool = (role, doc, name) => tool(annoTools(role, doc), name);
+const annoTool = (role, doc, name, approve = () => true) => tool(annoTools(role, doc, approve), name);
 
 test('annotation tools are absent unless the flag turns them on', () => {
   const off = buildAgentTools({ getDocument: () => fakeAnnoDoc(), readAccess: open });
@@ -343,14 +354,13 @@ test('editor can change a note; refusals come through, not false success', async
   await assert.rejects(annoTool('editor', notText, 'survey_edit_text_note').execute({ annotation_id: 'a1', text: 'x' }), /not a text note/);
 });
 
-test('delete annotation needs confirm:true and editor access', async () => {
+test('delete annotation needs app approval and editor access', async () => {
   const doc = fakeAnnoDoc();
-  const del = (args) => annoTool('editor', doc, 'survey_delete_annotation').execute(args);
-  assert.match(await del({ annotation_id: 'a1' }), /Not deleted.*confirm: true/s);
+  const declined = annoTool('editor', doc, 'survey_delete_annotation', () => false);
+  assert.match(await declined.execute({ annotation_id: 'a1', confirm: true }), /Not deleted/);
   assert.equal(doc.deletedNotes.length, 0);
-  assert.match(await del({ annotation_id: 'a1', confirm: false }), /Not deleted/);
-  assert.equal(doc.deletedNotes.length, 0);
-  assert.match(await del({ annotation_id: 'a1', confirm: true }), /Deleted annotation a1/);
+  const approved = annoTool('editor', doc, 'survey_delete_annotation');
+  assert.match(await approved.execute({ annotation_id: 'a1' }), /Deleted annotation a1/);
   assert.deepEqual(doc.deletedNotes, ['a1']);
   await assert.rejects(annoTool('editor', fakeAnnoDoc(), 'survey_delete_annotation').execute({ annotation_id: 'gone', confirm: true }), /No annotation/);
   await assert.rejects(annoTool('viewer', fakeAnnoDoc(), 'survey_delete_annotation').execute({ annotation_id: 'a1', confirm: true }), /viewer.*needs editor/);
@@ -497,4 +507,26 @@ test('a save blocked by a locked sibling is reported, not a false success', asyn
   await assert.rejects(annoTool('editor', editBlocked, 'survey_edit_text_note').execute({ annotation_id: 'a1', text: 'x' }), /locked annotation blocked the change/);
   const delBlocked = { ...fakeAnnoDoc(), deleteAnnotation: () => ({ ok: false, reason: 'locked' }) };
   await assert.rejects(annoTool('owner', delBlocked, 'survey_delete_annotation').execute({ annotation_id: 'a1', confirm: true }), /locked annotation blocked the delete/);
+});
+
+test('WebMCP opens a visible drawing with its requested template', async (t) => {
+  const seen = [];
+  t.after(registerAgentDocumentOpener(async (id, template) => seen.push([id, template])));
+  const sb = fakeSupabase({ role: 'viewer' });
+  const tools = buildAgentTools({ supabase: sb, readAccess: makeAccessReader(sb, TIERS) });
+  const open = tool(tools, 'survey_open_document');
+  assert.deepEqual(JSON.parse(await open.execute({ document_id: DOC_ID, template_id: 'template-1' })),
+    { document_id: DOC_ID, template_id: 'template-1' });
+  assert.deepEqual(seen, [[DOC_ID, 'template-1']]);
+  for (const name of ['survey_read_scanned_pages', 'survey_find_described', 'survey_add_all_from_plan']) {
+    assert.ok(tool(tools, name)?.inputSchema?.properties);
+  }
+});
+
+test('WebMCP reports the backend upload limit', async () => {
+  const sb = { functions: { invoke: async () => ({
+    error: { context: new Response(JSON.stringify({ error: { message: 'The MCP request is too large.' } }), { status: 413 }) },
+  }) } };
+  const tools = buildAgentTools({ supabase: sb, readAccess: async () => ({ signedIn: true, accessToken: 'test' }) });
+  await assert.rejects(tool(tools, 'survey_upload_pdf').execute({}), /The MCP request is too large/);
 });

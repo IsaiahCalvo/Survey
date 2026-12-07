@@ -31,6 +31,22 @@
 // @ts-check
 
 /**
+ * @typedef {{
+ *   id?: string|number,
+ *   annotationId?: string,
+ *   authorId?: string,
+ *   meta?: { authorId?: string },
+ *   data?: { id?: string|number, authorId?: string, userId?: string, lockedBy?: string, legacyCallout?: { lockedBy?: string } },
+ *   locked?: boolean,
+ *   lockedBy?: string,
+ *   userId?: string,
+ *   annotationData?: { userId?: string },
+ *   lastModifiedBy?: string,
+ * }} PermissionMark
+ * @typedef {string|null|undefined} UserId
+ */
+
+/**
  * @param {string|null|undefined} userId
  * @param {string|null|undefined} documentOwnerId
  * @returns {boolean}
@@ -49,6 +65,7 @@ export function isOwner(userId, documentOwnerId) {
  * Only an explicit local-only file (no document id) may treat its opener as
  * owner; a registered cloud document with missing owner metadata stays
  * unresolved so destructive paths fail closed.
+ * @param {{ documentId?: string|null, documentOwnerId: UserId, viewerId: UserId }} args
  */
 export function resolveDocumentOwnerId({
   documentId,
@@ -71,7 +88,7 @@ export function resolveDocumentOwnerId({
  *   > data.authorId (legacy fabric field)
  *   > data.userId (pre-v2.4 fallback)
  *
- * @param {object|null|undefined} annotation
+ * @param {PermissionMark|null|undefined} annotation
  * @returns {string|null}
  */
 export function getAnnotationAuthorId(annotation) {
@@ -99,7 +116,7 @@ export function getAnnotationAuthorId(annotation) {
  * system-fixed objects (imports, text markup) and also keep a mark out of
  * area selection. A user-locked mark stays selectable and visible.
  *
- * @param {object|null|undefined} mark
+ * @param {PermissionMark|null|undefined} mark
  * @returns {string|null}
  */
 export function getMarkLockedBy(mark) {
@@ -118,7 +135,7 @@ export function getMarkLockedBy(mark) {
 }
 
 /**
- * @param {object|null|undefined} mark
+ * @param {PermissionMark|null|undefined} mark
  * @returns {boolean}
  */
 export function isUserLocked(mark) {
@@ -131,7 +148,7 @@ export function isUserLocked(mark) {
  * sees the lock but cannot change it. Pass `surveyMarker` for a Survey Marker
  * (its author lives in different fields), `annotation` for everything else.
  *
- * @param {{ annotation?: object, surveyMarker?: object, viewerId: string|null|undefined, documentOwnerId: string|null|undefined }} args
+ * @param {{ annotation?: PermissionMark, surveyMarker?: PermissionMark, viewerId: string|null|undefined, documentOwnerId: string|null|undefined }} args
  * @returns {boolean}
  */
 export function canToggleLock({ annotation, surveyMarker, viewerId, documentOwnerId }) {
@@ -166,7 +183,7 @@ export function canToggleLock({ annotation, surveyMarker, viewerId, documentOwne
  * Accepts the canonical destructured options shape:
  *   canModify({ viewerId, documentOwnerId, annotation })
  *
- * @param {{ annotation: object, viewerId: string|null|undefined, documentOwnerId: string|null|undefined }} args
+ * @param {{ annotation: PermissionMark, viewerId: string|null|undefined, documentOwnerId: string|null|undefined }} args
  * @returns {boolean}
  */
 export function canModify({ annotation, viewerId, documentOwnerId }) {
@@ -184,7 +201,7 @@ export function canModify({ annotation, viewerId, documentOwnerId }) {
  * user-locked ones included — is selectable by an authenticated edit session;
  * what the selection may then DO is decided by canModify / canDelete.
  *
- * @param {{ annotation: object, viewerId: string|null|undefined, documentOwnerId: string|null|undefined }} args
+ * @param {{ annotation: PermissionMark, viewerId: string|null|undefined, documentOwnerId: string|null|undefined }} args
  * @returns {boolean}
  */
 export function canSelect({ annotation, viewerId, documentOwnerId }) {
@@ -204,7 +221,7 @@ export function canSelect({ annotation, viewerId, documentOwnerId }) {
  * object stays in the normal annotation ownership lane.
  *
  * @param {{
- *   annotation: object,
+ *   annotation: PermissionMark,
  *   knownSurveyMarkerIds: Set<string>,
  *   canEraseSurveyMarker: ((annotationId: string) => boolean)|null|undefined,
  *   viewerId: string|null|undefined,
@@ -249,6 +266,7 @@ export function canEraseCanvasAnnotation({
  * Revalidate a callout eraser commit against the live model. Preview hit lists
  * are advisory: stale/forged ids, locked callouts, and unresolved identity are
  * dropped here before the destructive callback runs.
+ * @param {{ annotationIds: (string|number)[], annotations: PermissionMark[], viewerId: UserId, documentOwnerId: UserId }} args
  */
 export function filterEraserCommitIds({
   annotationIds,
@@ -273,7 +291,7 @@ export function filterEraserCommitIds({
   );
   return annotationIds.filter((annotationId) => {
     const annotation = byId.get(String(annotationId));
-    return annotation?.locked !== true && canModify({
+    return annotation != null && annotation.locked !== true && canModify({
       annotation,
       viewerId,
       documentOwnerId,
@@ -288,7 +306,7 @@ export function filterEraserCommitIds({
  * viewers are stopped by ReadOnlyGate before delete handlers run. (Selection
  * uses canSelect, which admits locked marks.)
  *
- * @param {{ annotation: object, viewerId: string|null|undefined, documentOwnerId: string|null|undefined }} args
+ * @param {{ annotation: PermissionMark, viewerId: string|null|undefined, documentOwnerId: string|null|undefined }} args
  * @returns {boolean}
  */
 export function canDelete({ annotation, viewerId, documentOwnerId }) {
@@ -307,7 +325,7 @@ export function canDelete({ annotation, viewerId, documentOwnerId }) {
  *     ?? surveyMarker.lastModifiedBy        // legacy/edited markers
  *     ?? null
  *
- * @param {object|null|undefined} surveyMarker
+ * @param {PermissionMark|null|undefined} surveyMarker
  * @returns {string|null}
  */
 export function getSurveyMarkerAuthorId(surveyMarker) {
@@ -328,7 +346,7 @@ export function getSurveyMarkerAuthorId(surveyMarker) {
  * unlocks it. While the document owner id is unknown, only the viewer's own
  * markers (marker-specific author chain above) stay editable.
  *
- * @param {{ surveyMarker: object, viewerId: string|null|undefined, documentOwnerId: string|null|undefined }} args
+ * @param {{ surveyMarker: PermissionMark, viewerId: string|null|undefined, documentOwnerId: string|null|undefined }} args
  * @returns {boolean}
  */
 export function canModifySurveyMarker({ surveyMarker, viewerId, documentOwnerId }) {
@@ -340,6 +358,7 @@ export function canModifySurveyMarker({ surveyMarker, viewerId, documentOwnerId 
   return typeof authorId === 'string' && authorId === viewerId;
 }
 
+/** @param {{ surveyMarker: PermissionMark, viewerId: UserId, documentOwnerId: UserId }} args */
 export function canCommitSurveyMarkerErase({
   surveyMarker,
   viewerId,
@@ -365,8 +384,8 @@ export function canCommitSurveyMarkerErase({
  *
  *   filterByAuthor({ viewerId, documentOwnerId, annotations })
  *
- * @param {{ annotations: Array<object>, viewerId: string|null|undefined, documentOwnerId: string|null|undefined }} args
- * @returns {Array<object>}
+ * @param {{ annotations: PermissionMark[], viewerId: string|null|undefined, documentOwnerId: string|null|undefined }} args
+ * @returns {PermissionMark[]}
  */
 export function filterByAuthor({ annotations, viewerId, documentOwnerId }) {
   if (!Array.isArray(annotations)) return [];

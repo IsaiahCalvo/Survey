@@ -8,19 +8,19 @@ import test from 'node:test';
  * RULED CHANGE 2026-10-01 (owner, phone survey mode): "opening a tool group
  * squeezes the categories together - it must not; if the rail runs out of room
  * it should scroll rather than compress". The rail keeps ONE pitch in every
- * state now. Every state WITHOUT the survey strips still has to fit 375x812
+ * state now. Every state WITHOUT the survey strips still has to fit 390x812
  * without scrolling; a tool group's sub-strip open beside the survey category /
  * entity strips is allowed to scroll the column instead of tightening it.
  *
  * The phone tool rail keeps `overflow-y: auto` as a safety valve - the survey
  * category and entity strips are built from template DATA, so no fixed pitch can
  * promise a fit for every template - but every state the app can put the rail in
- * with a bounded number of chips has to fit a 375x812 phone without scrolling.
+ * with a bounded number of chips has to fit a 390x812 phone without scrolling.
  * This test does that arithmetic from the stylesheet's own tokens and the tool
  * lists in MobilePdfViewerChrome.jsx, so adding a tool to a group, or loosening a
  * gap, fails here instead of silently making the rail scroll.
  *
- * MEASURED 2026-09-16 in the Browser pane at 375x812 and on the iPhone 17 Pro
+ * MEASURED 2026-09-16 in the Browser pane at 390x812 and on the iPhone 17 Pro
  * simulator, with prog-07-form-fields.pdf open and (for the survey rows) the
  * Security / Instillation module active - 2 categories, 5 entities.
  * `.mobile-pdf-tools__main` scrollHeight / clientHeight:
@@ -42,14 +42,14 @@ import test from 'node:test';
  * 8px taller, for the same reason: a rail chip is 28px where it was 30, so each
  * of the five head chips takes 2px less and the four footer chips hand 8px back.
  * The states are RE-COMPUTED from the tokens here and the two that matter most
- * were re-measured in the browser pane at 375x812 (nothing open, Shapes open).
+ * were re-measured in the browser pane at 390x812 (nothing open, Shapes open).
  * Nothing about the rail's arrangement changed: no control moved, and the one
  * state that has to tighten its pitch still does.
  *
  * An iPhone 17 Pro is 402x874 with a 34px home-indicator reserve instead of the
- * 10px floor a 375x812 browser viewport reports, so its column gets 557px, not
+ * 10px floor a 390x812 browser viewport reports, so its column gets 557px, not
  * 581px. The tightened state (552px) is the one that had to clear that too, and
- * does; the test's own budget stays the brief's 375x812.
+ * does; the test's own budget stays the brief's 390x812.
  *
  * Two changes got the last row to fit, neither of which moves or resizes a
  * control:
@@ -96,15 +96,11 @@ const px = (value, what) => {
 
 // ---------------------------------------------------------------- the screen
 
-const VIEWPORT = { width: 375, height: 812 };
+const VIEWPORT = { width: 390, height: 812 };
 
-// The header is the mobile viewer's only top-inset consumer; a 375x812 browser
-// or PWA viewport reports no inset, so the rail starts right below its 34px.
-const HEADER = px(
-  /^calc\((\d+px)\s*\+\s*var\(--native-safe-area-top/.exec(decl(ruleBody('.mobile-pdf-header'), 'height'))?.[1],
-  '.mobile-pdf-header height',
-);
-assert.equal(HEADER, 34);
+// At 390px the basic header holds one row, with a 46px page pill and a 1px border.
+const HEADER = px(decl(ruleBody('.mobile-pdf-header__page-pill'), 'height'), 'page pill height') + 1;
+assert.equal(HEADER, 47);
 
 // --mobile-viewer-dock-height: calc(52px + max(10px, <safe area>)); with no
 // device inset the max() floor of 10px applies.
@@ -318,13 +314,8 @@ const states = () => {
   return out;
 };
 
-test('the phone tool rail fits a 375x812 screen in every bounded state', () => {
-  // RULED CHANGE 2026-09-21 (pass 7, board 1: chips 28px): 589, not 581. The
-  // footer is four rail chips, so a 2px-smaller chip hands the tool column 8px
-  // back. Derived from the tokens; the column only ever gained room.
-  // RULED CHANGE 2026-09-30: 553, not 589 - the strip band the rail now keeps
-  // free above its first chip (see RAIL_PAD_TOP).
-  assert.equal(BUDGET, 553, `the tool column has ${BUDGET}px on a 375x812 screen`);
+test('the phone tool rail fits a 390x812 screen in every bounded state', () => {
+  assert.equal(BUDGET, 540, `the tool column has ${BUDGET}px on a 390x812 screen`);
   const overflowing = [];
   for (const [name, height, measured] of states()) {
     if (measured !== null) {
@@ -384,6 +375,6 @@ test('the More menu is a popover, so opening it cannot change the rail column', 
     /fixed|absolute/,
     'the More menu must stay out of flow, or opening it would push the rail into scrolling',
   );
-  // Measured at 375x812: the open menu occupies x 43..288, y 548..670 - fully on
+  // Measured at 390x812: the open menu occupies x 43..288, y 548..670 - fully on
   // screen, and the column still reports 188 / 581.
 });

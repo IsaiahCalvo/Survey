@@ -39,6 +39,7 @@ import { grantRememberedDocumentTemplates } from '../services/sharedTemplates.js
 import { supabase } from '../supabaseClient';
 import { accessInviteRows, memberIdentity, withOwnerRow, sortAccessMembers, openedLabel, projectAccessRows } from './accessRows';
 import AccessSortSelect from './AccessSortSelect.jsx';
+import MotionPresence from '../components/MotionPresence.jsx';
 import { presenceInitials } from '../components/presenceIdentity.js';
 import { USER_INITIALS_INK, userColorFill } from '../utils/userColors.js';
 import { Icon } from './HubShell';
@@ -285,6 +286,9 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
       return;
     }
     setStatus(`Removed ${member.email || 'collaborator'}.`);
+    // #2000: the template access this drawing gave them goes too (the
+    // database also does this on its own when the row is deleted).
+    void grantRememberedDocumentTemplates({ client: supabase, documentId, user: currentUser });
     if (member.email) {
       sendAccessRemovedEmail({
         email: member.email,
@@ -325,7 +329,9 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
     refresh();
   };
 
-  if (!open) return null;
+  if (!open) {
+    return <><MotionPresence open={false} /></>;
+  }
 
   // One person, one row: an email invite for someone who is already an active
   // member (e.g. their invite email failed after access was granted) is not
@@ -343,8 +349,7 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
     })
     : members;
 
-  return (
-    <>
+  const dialog = (
       <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: C.scrim, backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1300, fontFamily: 'var(--font-ui)' }}>
         <div ref={cardRef} role="dialog" aria-modal="true" aria-label={`${labelForKind(kind)}: ${documentName}`} onClick={(e) => e.stopPropagation()} style={{ width: 620, maxWidth: '94vw', background: C.card, border: `1px solid ${C.rule}`, borderRadius: 'var(--radius-dialog)', boxShadow: 'var(--shadow-dialog)', color: C.ink, overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '88vh' }}>
           <div style={{ padding: '16px 18px 14px', borderBottom: `1px solid ${C.rule}`, display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -550,7 +555,11 @@ export default function AccessManagementModal({ open, onClose, kind = 'document'
           </div>
         </div>
       </div>
+  );
 
+  return (
+    <>
+      <MotionPresence open>{dialog}</MotionPresence>
       <ShareModal
         open={inviteOpen}
         onClose={() => { setInviteOpen(false); refresh(); }}

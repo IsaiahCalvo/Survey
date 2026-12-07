@@ -1,6 +1,6 @@
 # Kal Voe & Survey
 
-> Kal Voe makes three connected apps for building systems teams — Walkthru (site walks), Plot (contractor shop drawings and schedules, currently free with no account while in early access; Plot accounts coming soon), and Survey (PDF markup and site surveys at https://surveytool.app) — with one shared account for Walkthru and Survey.
+> Kal Voe makes three connected apps for building systems teams — Walkthru (site walks), Plot (contractor shop drawings and schedules, currently free with no account while in early access; Plot accounts coming soon), and Survey (PDF markup and site surveys at https://survey.kalvoe.com) — with one shared account for Walkthru and Survey.
 
 Every markup tool in Survey is free: pen with pressure, highlighter, partial eraser, rectangle, ellipse, polygon, cloud, polyline, line, arrow, count markers with running totals, measuring, text, callouts, text markup, OCR and page tools (Drawboard PDF charges for callouts, measuring, OCR, merge and split). Three things no other PDF app does: site surveys on the plan (checklist templates, markers with Y/N/N/A answers, notes, photos and voice notes) that export as a spreadsheet (.xlsx, one sheet per category plus a summary, opens in Excel, Google Sheets, Numbers or LibreOffice) and sync back from a linked Microsoft 365 workbook; spaces and regions (a named set of pages with a region on each, everything outside dims, markups inside belong to the space); and survey templates reused across projects.
 
@@ -14,78 +14,78 @@ Pricing:
 ## Pages
 
 - [Kal Voe Suite](https://kalvoe.com/): Walkthru, Plot and Survey workflow and unified account
-- [Survey Home](https://surveytool.app/welcome): what Survey is and who it is for
-- [Features](https://surveytool.app/features): site surveys with data export, spaces and regions, templates, every markup tool free, count markers, Survey vs Drawboard PDF
-- [Devices](https://surveytool.app/devices): desktop, tablet and phone
-- [Pricing](https://surveytool.app/pricing): free with no sign-up, free account, Pro, Kal Voe Suite and Enterprise
-- [FAQ](https://surveytool.app/faq): common questions
-- [Use Survey with your AI](https://surveytool.app/use-with-ai): connect Claude or ChatGPT to read your drawings as you, with your plan and role (read-only); what it can and cannot do, and how to turn it off. MCP server: https://surveytool.app/mcp
-- [Field surveys](https://surveytool.app/use-cases/field-surveys): Walk a site with the plans on a tablet, count what is there, tag what needs work and export the totals as data.
-- [Punch lists](https://surveytool.app/use-cases/punch-lists): Mark punch items right on the floor plan with numbered markers and notes, then share the marked-up set with your team.
-- [As-builts](https://surveytool.app/use-cases/as-builts): Red-line the drawings with what was really built: moved walls, rerouted runs, added fixtures. Keep it with the project.
-- [Survey vs Bluebeam Revu](https://surveytool.app/compare/bluebeam): An honest look at Survey and Bluebeam Revu for marking up and counting on construction drawings: what each does best and who each one fits.
-- [Survey vs Drawboard PDF](https://surveytool.app/compare/drawboard): Survey and Drawboard PDF side by side: the same markup tools, which ones cost money in each, and what Survey does that Drawboard does not.
-- [Free PDF tools](https://surveytool.app/tools): 58 tools to merge, split, compress, OCR scans, compare two PDFs, sign, lock and convert PDFs in the browser, several files at once; no sign-in, files never leave the device
-- [Merge PDF](https://surveytool.app/tools/merge-pdf): Combine several PDFs into one file.
-- [Split PDF](https://surveytool.app/tools/split-pdf): Break one PDF into several files.
-- [Compress PDF](https://surveytool.app/tools/compress-pdf): Make a PDF smaller to email or upload.
-- [Rotate PDF](https://surveytool.app/tools/rotate-pdf): Turn some or all pages the right way up.
-- [Organize pages](https://surveytool.app/tools/organize-pdf): Reorder, turn and remove pages in one go.
-- [Delete pages](https://surveytool.app/tools/delete-pages): Take pages out of a PDF.
-- [Extract pages](https://surveytool.app/tools/extract-pages): Save chosen pages as a new PDF.
-- [JPG to PDF](https://surveytool.app/tools/jpg-to-pdf): Turn photos into one PDF.
-- [PNG to PDF](https://surveytool.app/tools/png-to-pdf): Turn PNG images into a PDF.
-- [Image to PDF](https://surveytool.app/tools/image-to-pdf): WebP, GIF, BMP, TIFF, JPG or PNG to PDF.
-- [Text to PDF](https://surveytool.app/tools/txt-to-pdf): Turn a .txt file into a clean PDF.
-- [PDF to JPG](https://surveytool.app/tools/pdf-to-jpg): Save each page as a JPG image.
-- [PDF to PNG](https://surveytool.app/tools/pdf-to-png): Save each page as a sharp PNG.
-- [PDF to text](https://surveytool.app/tools/pdf-to-txt): Copy all the words out of a PDF.
-- [Add page numbers](https://surveytool.app/tools/add-page-numbers): Number the pages of a PDF.
-- [Add watermark](https://surveytool.app/tools/watermark-pdf): Stamp words like DRAFT, or a logo, across pages.
-- [Headers and footers](https://surveytool.app/tools/add-header-footer): Add text to the top or bottom corners of every page.
-- [Flatten PDF](https://surveytool.app/tools/flatten-pdf): Lock markups and form answers into the page.
-- [Crop PDF](https://surveytool.app/tools/crop-pdf): Trim the white edges off every page.
-- [Edit PDF details](https://surveytool.app/tools/edit-pdf-details): Change the title, author and keywords.
-- [Remove markups](https://surveytool.app/tools/remove-annotations): Strip comments and markups off a PDF.
-- [Word to PDF](https://surveytool.app/tools/word-to-pdf): Turn a Word .docx file into a PDF.
-- [TIFF to PDF](https://surveytool.app/tools/tiff-to-pdf): Turn TIFF scans and faxes into a PDF.
-- [Sign PDF](https://surveytool.app/tools/sign-pdf): Draw or type your signature onto a PDF.
-- [Protect PDF](https://surveytool.app/tools/protect-pdf): Lock a PDF with a password.
-- [Unlock PDF](https://surveytool.app/tools/unlock-pdf): Take the password off a PDF you can open.
-- [OCR PDF](https://surveytool.app/tools/ocr-pdf): Make a scanned PDF searchable.
-- [Compare PDFs](https://surveytool.app/tools/compare-pdf): See what changed between two versions of a PDF.
-- [Resize PDF pages](https://surveytool.app/tools/resize-pdf): Change the page size to Letter, A4, A3 or ARCH D.
-- [Pages per sheet](https://surveytool.app/tools/n-up-pdf): Put 2, 4, 6 or 9 pages on one sheet.
-- [Make a booklet](https://surveytool.app/tools/booklet-pdf): Print a PDF as a folded, stapled booklet.
-- [Reverse PDF](https://surveytool.app/tools/reverse-pdf): Flip the page order so the last page comes first.
-- [Insert blank pages](https://surveytool.app/tools/add-blank-pages): Add empty pages after every page or where you choose.
-- [Repair PDF](https://surveytool.app/tools/repair-pdf): Fix a PDF that won't open or shows errors.
-- [Split by bookmarks](https://surveytool.app/tools/split-by-bookmarks): One PDF per chapter or sheet, from its bookmarks.
-- [Remove hidden data](https://surveytool.app/tools/sanitize-pdf): Strip metadata, scripts and attachments from a PDF.
-- [Fast web view](https://surveytool.app/tools/fast-web-view): Make a big PDF open fast online, page 1 first.
-- [Extract images](https://surveytool.app/tools/extract-images): Save every picture inside a PDF.
-- [Remove blank pages](https://surveytool.app/tools/remove-blank-pages): Find empty pages and take them out.
-- [PDF to TIFF](https://surveytool.app/tools/pdf-to-tiff): Save a PDF as one multi-page TIFF.
-- [PDF to BMP](https://surveytool.app/tools/pdf-to-bmp): Save each page as a BMP picture.
-- [Grayscale PDF](https://surveytool.app/tools/grayscale-pdf): Make a PDF black and white.
-- [PDF to Word](https://surveytool.app/tools/pdf-to-word): Turn a PDF into a Word file you can edit.
-- [PDF to Markdown](https://surveytool.app/tools/pdf-to-markdown): Turn a PDF into Markdown for AI tools and notes.
-- [PDF to DOCX](https://surveytool.app/tools/pdf-to-docx): Save a PDF as a .docx file.
-- [Split PDF by size](https://surveytool.app/tools/split-by-size): Split a big PDF into parts under a size, like 10 MB.
-- [PDF page sizes](https://surveytool.app/tools/pdf-page-sizes): See every page's size and the facts about a PDF.
-- [Add image to PDF](https://surveytool.app/tools/add-image-to-pdf): Put a logo, stamp or signature on PDF pages.
-- [RTF to PDF](https://surveytool.app/tools/rtf-to-pdf): Turn an .rtf document into a PDF.
-- [HTML to PDF](https://surveytool.app/tools/html-to-pdf): Turn a saved web page (.html) into a PDF.
-- [DOCX to PDF](https://surveytool.app/tools/docx-to-pdf): Turn a .docx file into a PDF.
-- [BMP to PDF](https://surveytool.app/tools/bmp-to-pdf): Turn BMP images into a PDF.
-- [GIF to PDF](https://surveytool.app/tools/gif-to-pdf): Turn GIF images into a PDF.
-- [PDF to GIF](https://surveytool.app/tools/pdf-to-gif): Save each page as a GIF picture.
-- [PDF to HTML](https://surveytool.app/tools/pdf-to-html): Turn a PDF into a web page.
-- [PDF to RTF](https://surveytool.app/tools/pdf-to-rtf): Get the words of a PDF in an RTF file.
-- [View PDF](https://surveytool.app/tools/pdf-viewer): Open and read a PDF in your browser.
-- [PDF to PDF/A](https://surveytool.app/tools/pdf-to-pdfa): Make a PDF/A copy for long-term keeping.
+- [Survey Home](https://survey.kalvoe.com/welcome): what Survey is and who it is for
+- [Features](https://survey.kalvoe.com/features): site surveys with data export, spaces and regions, templates, every markup tool free, count markers, Survey vs Drawboard PDF
+- [Devices](https://survey.kalvoe.com/devices): desktop, tablet and phone
+- [Pricing](https://survey.kalvoe.com/pricing): free with no sign-up, free account, Pro, Kal Voe Suite and Enterprise
+- [FAQ](https://survey.kalvoe.com/faq): common questions
+- [Use Survey with your AI](https://survey.kalvoe.com/use-with-ai): connect Claude or ChatGPT to read your drawings as you, with your plan and role (read-only); what it can and cannot do, and how to turn it off. MCP server: https://survey.kalvoe.com/mcp
+- [Field surveys](https://survey.kalvoe.com/use-cases/field-surveys): Walk a site with the plans on a tablet, count what is there, tag what needs work and export the totals as data.
+- [Punch lists](https://survey.kalvoe.com/use-cases/punch-lists): Mark punch items right on the floor plan with numbered markers and notes, then share the marked-up set with your team.
+- [As-builts](https://survey.kalvoe.com/use-cases/as-builts): Red-line the drawings with what was really built: moved walls, rerouted runs, added fixtures. Keep it with the project.
+- [Survey vs Bluebeam Revu](https://survey.kalvoe.com/compare/bluebeam): An honest look at Survey and Bluebeam Revu for marking up and counting on construction drawings: what each does best and who each one fits.
+- [Survey vs Drawboard PDF](https://survey.kalvoe.com/compare/drawboard): Survey and Drawboard PDF side by side: the same markup tools, which ones cost money in each, and what Survey does that Drawboard does not.
+- [Free PDF tools](https://kalvoe.com/tools): 58 tools to merge, split, compress, OCR scans, compare two PDFs, sign, lock and convert PDFs in the browser, several files at once; no sign-in, files never leave the device
+- [Merge PDF](https://kalvoe.com/tools/merge-pdf): Combine several PDFs into one file.
+- [Split PDF](https://kalvoe.com/tools/split-pdf): Break one PDF into several files.
+- [Compress PDF](https://kalvoe.com/tools/compress-pdf): Make a PDF smaller to email or upload.
+- [Rotate PDF](https://kalvoe.com/tools/rotate-pdf): Turn some or all pages the right way up.
+- [Organize pages](https://kalvoe.com/tools/organize-pdf): Reorder, turn and remove pages in one go.
+- [Delete pages](https://kalvoe.com/tools/delete-pages): Take pages out of a PDF.
+- [Extract pages](https://kalvoe.com/tools/extract-pages): Save chosen pages as a new PDF.
+- [JPG to PDF](https://kalvoe.com/tools/jpg-to-pdf): Turn photos into one PDF.
+- [PNG to PDF](https://kalvoe.com/tools/png-to-pdf): Turn PNG images into a PDF.
+- [Image to PDF](https://kalvoe.com/tools/image-to-pdf): WebP, GIF, BMP, TIFF, JPG or PNG to PDF.
+- [Text to PDF](https://kalvoe.com/tools/txt-to-pdf): Turn a .txt file into a clean PDF.
+- [PDF to JPG](https://kalvoe.com/tools/pdf-to-jpg): Save each page as a JPG image.
+- [PDF to PNG](https://kalvoe.com/tools/pdf-to-png): Save each page as a sharp PNG.
+- [PDF to text](https://kalvoe.com/tools/pdf-to-txt): Copy all the words out of a PDF.
+- [Add page numbers](https://kalvoe.com/tools/add-page-numbers): Number the pages of a PDF.
+- [Add watermark](https://kalvoe.com/tools/watermark-pdf): Stamp words like DRAFT, or a logo, across pages.
+- [Headers and footers](https://kalvoe.com/tools/add-header-footer): Add text to the top or bottom corners of every page.
+- [Flatten PDF](https://kalvoe.com/tools/flatten-pdf): Lock markups and form answers into the page.
+- [Crop PDF](https://kalvoe.com/tools/crop-pdf): Trim the white edges off every page.
+- [Edit PDF details](https://kalvoe.com/tools/edit-pdf-details): Change the title, author and keywords.
+- [Remove markups](https://kalvoe.com/tools/remove-annotations): Strip comments and markups off a PDF.
+- [Word to PDF](https://kalvoe.com/tools/word-to-pdf): Turn a Word .docx file into a PDF.
+- [TIFF to PDF](https://kalvoe.com/tools/tiff-to-pdf): Turn TIFF scans and faxes into a PDF.
+- [Sign PDF](https://kalvoe.com/tools/sign-pdf): Draw or type your signature onto a PDF.
+- [Protect PDF](https://kalvoe.com/tools/protect-pdf): Lock a PDF with a password.
+- [Unlock PDF](https://kalvoe.com/tools/unlock-pdf): Take the password off a PDF you can open.
+- [OCR PDF](https://kalvoe.com/tools/ocr-pdf): Make a scanned PDF searchable.
+- [Compare PDFs](https://kalvoe.com/tools/compare-pdf): See what changed between two versions of a PDF.
+- [Resize PDF pages](https://kalvoe.com/tools/resize-pdf): Change the page size to Letter, A4, A3 or ARCH D.
+- [Pages per sheet](https://kalvoe.com/tools/n-up-pdf): Put 2, 4, 6 or 9 pages on one sheet.
+- [Make a booklet](https://kalvoe.com/tools/booklet-pdf): Print a PDF as a folded, stapled booklet.
+- [Reverse PDF](https://kalvoe.com/tools/reverse-pdf): Flip the page order so the last page comes first.
+- [Insert blank pages](https://kalvoe.com/tools/add-blank-pages): Add empty pages after every page or where you choose.
+- [Repair PDF](https://kalvoe.com/tools/repair-pdf): Fix a PDF that won't open or shows errors.
+- [Split by bookmarks](https://kalvoe.com/tools/split-by-bookmarks): One PDF per chapter or sheet, from its bookmarks.
+- [Remove hidden data](https://kalvoe.com/tools/sanitize-pdf): Strip metadata, scripts and attachments from a PDF.
+- [Fast web view](https://kalvoe.com/tools/fast-web-view): Make a big PDF open fast online, page 1 first.
+- [Extract images](https://kalvoe.com/tools/extract-images): Save every picture inside a PDF.
+- [Remove blank pages](https://kalvoe.com/tools/remove-blank-pages): Find empty pages and take them out.
+- [PDF to TIFF](https://kalvoe.com/tools/pdf-to-tiff): Save a PDF as one multi-page TIFF.
+- [PDF to BMP](https://kalvoe.com/tools/pdf-to-bmp): Save each page as a BMP picture.
+- [Grayscale PDF](https://kalvoe.com/tools/grayscale-pdf): Make a PDF black and white.
+- [PDF to Word](https://kalvoe.com/tools/pdf-to-word): Turn a PDF into a Word file you can edit.
+- [PDF to Markdown](https://kalvoe.com/tools/pdf-to-markdown): Turn a PDF into Markdown for AI tools and notes.
+- [PDF to DOCX](https://kalvoe.com/tools/pdf-to-docx): Save a PDF as a .docx file.
+- [Split PDF by size](https://kalvoe.com/tools/split-by-size): Split a big PDF into parts under a size, like 10 MB.
+- [PDF page sizes](https://kalvoe.com/tools/pdf-page-sizes): See every page's size and the facts about a PDF.
+- [Add image to PDF](https://kalvoe.com/tools/add-image-to-pdf): Put a logo, stamp or signature on PDF pages.
+- [RTF to PDF](https://kalvoe.com/tools/rtf-to-pdf): Turn an .rtf document into a PDF.
+- [HTML to PDF](https://kalvoe.com/tools/html-to-pdf): Turn a saved web page (.html) into a PDF.
+- [DOCX to PDF](https://kalvoe.com/tools/docx-to-pdf): Turn a .docx file into a PDF.
+- [BMP to PDF](https://kalvoe.com/tools/bmp-to-pdf): Turn BMP images into a PDF.
+- [GIF to PDF](https://kalvoe.com/tools/gif-to-pdf): Turn GIF images into a PDF.
+- [PDF to GIF](https://kalvoe.com/tools/pdf-to-gif): Save each page as a GIF picture.
+- [PDF to HTML](https://kalvoe.com/tools/pdf-to-html): Turn a PDF into a web page.
+- [PDF to RTF](https://kalvoe.com/tools/pdf-to-rtf): Get the words of a PDF in an RTF file.
+- [View PDF](https://kalvoe.com/tools/pdf-viewer): Open and read a PDF in your browser.
+- [PDF to PDF/A](https://kalvoe.com/tools/pdf-to-pdfa): Make a PDF/A copy for long-term keeping.
 
 ## Optional
 
-- [Privacy policy](https://surveytool.app/privacy.html)
-- [Terms of service](https://surveytool.app/terms.html)
+- [Privacy policy](https://survey.kalvoe.com/privacy.html)
+- [Terms of service](https://survey.kalvoe.com/terms.html)

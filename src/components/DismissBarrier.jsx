@@ -70,6 +70,7 @@ export default function DismissBarrier({
   insideSelector = '',
   passthroughSelector = '',
   dismissOnEscape = true,
+  blurFieldOnEscape = true,
   mode = 'light',
   menu = false,
 }) {
@@ -165,6 +166,7 @@ export default function DismissBarrier({
       typingField,
       passes: (target) => passesOwn(target),
       escape: dismissOnEscape,
+      blurFieldOnEscape,
     });
 
     document.addEventListener('pointerdown', onPointerDown, true);
@@ -176,7 +178,7 @@ export default function DismissBarrier({
       window.removeEventListener('pointerdown', markPointerDown, true);
       document.removeEventListener('click', onClick, true);
     };
-  }, [active, canDismiss, dismissOnEscape, mode]);
+  }, [active, canDismiss, dismissOnEscape, blurFieldOnEscape, mode]);
 
   return null;
 }

@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Plot guide and CLI reference | Kal Voe</title>
+<meta name="description" content="Draw building systems plans, reuse install details and issue coordinated sheets and schedules." />
+<link rel="canonical" href="https://kalvoe.com/docs/plot" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#131315" media="(prefers-color-scheme: dark)" />
+<link rel="preload" href="/kal-voe/static/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/kal-voe/static/site-shell.css?v=1a820919f4" />
+<script src="/kal-voe/static/suite.js?v=69628a6db9" defer></script>
+<link rel="icon" href="/kal-voe/static/kalvoe.svg" type="image/svg+xml" />
+<link rel="icon" href="/kal-voe/static/favicon.ico" sizes="32x32" />
+<link rel="apple-touch-icon" href="/kal-voe/static/apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Kal Voe" />
+<meta property="og:title" content="Plot guide and CLI reference | Kal Voe" />
+<meta property="og:description" content="Draw building systems plans, reuse install details and issue coordinated sheets and schedules." />
+<meta property="og:url" content="https://kalvoe.com/docs/plot" />
+<meta property="og:image" content="https://kalvoe.com/kal-voe/static/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="/kal-voe/static/suite.css?v=33bf7394f9" />
+<link rel="stylesheet" href="/kal-voe/static/docs.css?v=f585b48fd4" />
+<script src="/kal-voe/static/docs.js?v=b8101e2513" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://kalvoe.com/#org","name":"Kal Voe","url":"https://kalvoe.com/","logo":"https://kalvoe.com/kal-voe/logo-512.png","email":"isaiahcalvo123@gmail.com"}]}</script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="/"><img src="/kal-voe/static/kalvoe.svg" width="30" height="30" alt="" /><span>Kal Voe</span></a>
+    <div class="nav-links">
+      <div class="menu" data-menu><button type="button" aria-expanded="false" aria-controls="products-menu">Products <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="menu-pop" id="products-menu"><a href="/walkthru"><img src="/kal-voe/static/walkthru.svg" width="40" height="40" alt="" /><b>Walkthru</b><small>Record site photos, notes and measurements.</small></a><a href="/plot"><img src="/kal-voe/static/plot.svg" width="40" height="40" alt="" /><b>Plot</b><small>Turn the walk into shop drawings, schedules and issued PDFs.</small></a><a href="/survey"><img src="/kal-voe/static/survey.svg" width="40" height="40" alt="" /><b>Survey</b><small>Mark up drawings, run surveys and track installs.</small></a></div>
+      </div>
+      <a href="/pricing">Pricing</a><a href="/tools">Free Tools</a><a href="/docs" aria-current="location">Docs</a>
+    </div>
+    <div class="mobile-links"><a href="/pricing">Pricing</a><a href="/tools">Free Tools</a></div>
+    <div class="nav-end">
+      <a class="btn ghost sm hide-sm" href="https://survey.kalvoe.com/?signin=1">Sign in</a>
+      <a class="btn primary sm hide-sm" href="/buy">Buy</a>
+      <button class="burger" type="button" aria-expanded="false" aria-label="Menu" aria-controls="mobile-nav"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </div>
+  </nav>
+  <nav class="mnav" id="mobile-nav" aria-label="Mobile"><a href="/walkthru"><img src="/kal-voe/static/walkthru.svg" width="28" height="28" alt="" />Walkthru</a><a href="/plot"><img src="/kal-voe/static/plot.svg" width="28" height="28" alt="" />Plot</a><a href="/survey"><img src="/kal-voe/static/survey.svg" width="28" height="28" alt="" />Survey</a><a href="/docs" aria-current="location">Docs</a><a href="https://survey.kalvoe.com/?signin=1">Sign in</a><a class="btn primary" href="/buy">Buy</a></nav>
+</div></header>
+<main id="main">
+<div class="wrap docs-grid">
+  <aside class="docs-rail" data-docs-rail>
+    <button type="button" class="btn ghost sm docs-toggle" aria-expanded="false" aria-controls="docs-rail-body" hidden>Browse this guide</button>
+    <div class="docs-rail-body" id="docs-rail-body">
+      <form class="docs-search" role="search" data-docs-search hidden>
+        <label for="docs-query">Find a topic</label>
+        <input type="search" id="docs-query" placeholder="Try “offline” or “MCP”" autocomplete="off" />
+        <p class="sr" data-search-status role="status"></p>
+        <p class="docs-no-results" data-no-results hidden>No matching topics.</p>
+        <ul class="docs-search-results" data-search-results hidden><li hidden data-search-item="Kal Voe Documentation Overview Find setup and workflow guides for Survey, Walkthru and Plot, plus references for the Plot CLI and AI integrations."><a href="/docs">Kal Voe Documentation</a><small>Overview</small></li>
+<li hidden data-search-item="Quick start Overview "><a href="/docs#quick-start">Quick start</a><small>Overview</small></li>
+<li hidden data-search-item="Suite workflow (.kvjob) Overview field changes package import export handoff as built stage field return"><a href="/docs#suite-workflow">Suite workflow (.kvjob)</a><small>Overview</small></li>
+<li hidden data-search-item="Choose an app Overview "><a href="/docs#choose-an-app">Choose an app</a><small>Overview</small></li>
+<li hidden data-search-item="Survey guide Survey Mark up and measure PDF plans, run structured site surveys and turn field results into a workbook."><a href="/docs/survey">Survey guide</a><small>Survey</small></li>
+<li hidden data-search-item="Start a Survey project Survey "><a href="/docs/survey#start">Start a Survey project</a><small>Survey</small></li>
+<li hidden data-search-item="PDF markup and calibration Survey scale distance area length OCR count annotations PDF"><a href="/docs/survey#markup-and-calibration">PDF markup and calibration</a><small>Survey</small></li>
+<li hidden data-search-item="Templates and checklists Survey Y N N/A check checklists excel templates categories status entities marker"><a href="/docs/survey#templates-and-checklists">Templates and checklists</a><small>Survey</small></li>
+<li hidden data-search-item="Spaces, Sheet Sets, Issues and Reviews Survey sheet set drawing revisions issue tracking review stamps project areas"><a href="/docs/survey#project-organization">Spaces, Sheet Sets, Issues and Reviews</a><small>Survey</small></li>
+<li hidden data-search-item="Offline work and multi-tab sync Survey multi tab multi-tab offline device local cloud save sync no signal"><a href="/docs/survey#offline-and-sync">Offline work and multi-tab sync</a><small>Survey</small></li>
+<li hidden data-search-item="Microsoft 365 and Google Sheets Survey Excel Microsoft 365 OneDrive Google Sheets two way live spreadsheets sync workbook export"><a href="/docs/survey#live-spreadsheets">Microsoft 365 and Google Sheets</a><small>Survey</small></li>
+<li hidden data-search-item="Devices and keyboard shortcuts Survey native iOS Android desktop Mac Windows phones ipad keyboard shortcuts hotkeys"><a href="/docs/survey#devices-and-shortcuts">Devices and keyboard shortcuts</a><small>Survey</small></li>
+<li hidden data-search-item="Survey WebMCP and hosted MCP Survey agent API connector WebMCP MCP OAuth remote hosted token"><a href="/docs/survey#agent-access">Survey WebMCP and hosted MCP</a><small>Survey</small></li>
+<li hidden data-search-item="Survey compared with PDF review tools Survey "><a href="/docs/survey#alternatives">Survey compared with PDF review tools</a><small>Survey</small></li>
+<li hidden data-search-item="Walkthru guide Walkthru Add photos, notes and recordings to a floor plan, then share the site walk with your team."><a href="/docs/walkthru">Walkthru guide</a><small>Walkthru</small></li>
+<li hidden data-search-item="Start a floor plan walk Walkthru floorplan pdf field walk site capture"><a href="/docs/walkthru#start">Start a floor plan walk</a><small>Walkthru</small></li>
+<li hidden data-search-item="Nodes, Categories and templates Walkthru node category template default field template setup"><a href="/docs/walkthru#nodes-and-categories">Nodes, Categories and templates</a><small>Walkthru</small></li>
+<li hidden data-search-item="Voice recording, transcription and recovery Walkthru voice audio AI transcript offline recording recovery upload no signal"><a href="/docs/walkthru#recording-and-offline">Voice recording, transcription and recovery</a><small>Walkthru</small></li>
+<li hidden data-search-item="Email invites, public shares and exports Walkthru public share email invite PDF CSV report export kvjob handoff Plot"><a href="/docs/walkthru#sharing-and-export">Email invites, public shares and exports</a><small>Walkthru</small></li>
+<li hidden data-search-item="Walkthru WebMCP and HTTP MCP Walkthru agent API WebMCP MCP OAuth remote shared sat token"><a href="/docs/walkthru#agent-access">Walkthru WebMCP and HTTP MCP</a><small>Walkthru</small></li>
+<li hidden data-search-item="Walkthru compared with field tools Walkthru "><a href="/docs/walkthru#alternatives">Walkthru compared with field tools</a><small>Walkthru</small></li>
+<li hidden data-search-item="Plot guide and CLI reference Plot Draw building systems plans, reuse install details and issue coordinated sheets and schedules."><a href="/docs/plot">Plot guide and CLI reference</a><small>Plot</small></li>
+<li hidden data-search-item="Start a design in Plot Plot CAD building systems shop drawings Job PLT floor plan"><a href="/docs/plot#start">Start a design in Plot</a><small>Plot</small></li>
+<li hidden data-search-item="Typicals and the Typicals Library Plot typicals library wiring typical reusable installation details terminal cable"><a href="/docs/plot#typicals">Typicals and the Typicals Library</a><small>Plot</small></li>
+<li hidden data-search-item="Devices, tags, Sheets and Schedules Plot placement tagging renumber devices symbols stencil schedule sheet viewport"><a href="/docs/plot#devices-and-sheets">Devices, tags, Sheets and Schedules</a><small>Plot</small></li>
+<li hidden data-search-item="Import .kvjob and apply field changes Plot field-changes export-kvjob import-kvjob suite walkthru survey return"><a href="/docs/plot#job-handoff">Import .kvjob and apply field changes</a><small>Plot</small></li>
+<li hidden data-search-item="Plot CLI reference Plot terminal command flags job new typical library sheet device block tags schedule actions --dry-run --nightly"><a href="/docs/plot#cli">Plot CLI reference</a><small>Plot</small></li>
+<li hidden data-search-item="Plot WebMCP and local stdio Plot "><a href="/docs/plot#agent-access">Plot WebMCP and local stdio</a><small>Plot</small></li>
+<li hidden data-search-item="Plot compared with drawing tools Plot "><a href="/docs/plot#alternatives">Plot compared with drawing tools</a><small>Plot</small></li>
+<li hidden data-search-item="AI agents, WebMCP, MCP and CLI AI agents Give an agent named tools for real work in Survey, Walkthru and Plot. Choose the browser tab, a hosted connection or a local Plot job."><a href="/docs/agents">AI agents, WebMCP, MCP and CLI</a><small>AI agents</small></li>
+<li hidden data-search-item="Choose where your agent runs AI agents how agent native developer AI programming transport"><a href="/docs/agents#how-it-works">Choose where your agent runs</a><small>AI agents</small></li>
+<li hidden data-search-item="Browser WebMCP AI agents zero setup navigator.modelContext document.modelContext browser chrome WebMCP"><a href="/docs/agents#browser-webmcp">Browser WebMCP</a><small>AI agents</small></li>
+<li hidden data-search-item="Remote MCP and shared device sign-in AI agents OAuth PKCE Streamable HTTP device code sat_ srt_ remote MCP authentication read write permissions"><a href="/docs/agents#remote-mcp">Remote MCP and shared device sign-in</a><small>AI agents</small></li>
+<li hidden data-search-item="Plot local stdio MCP AI agents stdio local PLT PLOT_URL environment PLOT_JOBS_ROOT"><a href="/docs/agents#plot-stdio">Plot local stdio MCP</a><small>AI agents</small></li>
+<li hidden data-search-item="Copy a client configuration AI agents Antigravity Claude Code Desktop Codex Grok Cursor config install token setup TOML JSON"><a href="/docs/agents#client-configs">Copy a client configuration</a><small>AI agents</small></li>
+<li hidden data-search-item="Tool catalogs AI agents tool names tools/list schema Survey Walkthru Plot WebMCP MCP workspace annotation methods"><a href="/docs/agents#tool-catalog">Tool catalogs</a><small>AI agents</small></li>
+<li hidden data-search-item="Prompts you can try AI agents end to end recipe templates typicals uploaded PDF Excel spreadsheet .kvjob workflow automation"><a href="/docs/agents#prompt-recipes">Prompts you can try</a><small>AI agents</small></li>
+<li hidden data-search-item="Kal Voe vs. Adobe, Drawboard, Bluebeam and Autodesk Compare Compare PDF review, field capture and CAD choices by what they do, what they cost and how the tools work together."><a href="/compare">Kal Voe vs. Adobe, Drawboard, Bluebeam and Autodesk</a><small>Compare</small></li>
+<li hidden data-search-item="Compare by the work you do Compare "><a href="/compare#capabilities">Compare by the work you do</a><small>Compare</small></li>
+<li hidden data-search-item="What carries from field to design Compare "><a href="/compare#handoff">What carries from field to design</a><small>Compare</small></li>
+<li hidden data-search-item="Compare published prices Compare cost seats comparison prices $24 $60 $250 bluebeam adobe autocad drawboard fieldwire"><a href="/compare#pricing">Compare published prices</a><small>Compare</small></li>
+<li hidden data-search-item="Try the work on your own plans Compare "><a href="/compare#evaluate">Try the work on your own plans</a><small>Compare</small></li></ul>
+      </form>
+      <div data-docs-navigation>
+        <nav class="docs-links" aria-label="Docs"><a href="/docs">Overview</a>
+<a href="/docs/survey">Survey</a>
+<a href="/docs/walkthru">Walkthru</a>
+<a href="/docs/plot" aria-current="page">Plot</a>
+<a href="/docs/agents">AI agents</a>
+<a href="/docs#suite-workflow">Suite workflow</a>
+<a href="/compare">Compare</a></nav>
+        <nav class="docs-links docs-local" aria-label="On this page"><p>On this page</p><a href="#start">Start a design in Plot</a>
+<a href="#typicals">Typicals and the Typicals Library</a>
+<a href="#devices-and-sheets">Devices, tags, Sheets and Schedules</a>
+<a href="#job-handoff">Import .kvjob and apply field changes</a>
+<a href="#cli">Plot CLI reference</a>
+<a href="#agent-access">Plot WebMCP and local stdio</a>
+<a href="#alternatives">Plot compared with drawing tools</a></nav>
+      </div>
+    </div>
+  </aside>
+  <article class="docs-article">
+    <header class="docs-head">
+      <p class="docs-crumb"><a href="/docs">Documentation</a></p>
+      <h1>Plot guide and CLI reference</h1>
+      <p class="lede">Draw building systems plans, reuse install details and issue coordinated sheets and schedules.</p>
+      <a class="btn ghost sm" href="https://plot.kalvoe.com">Open Plot</a>
+    </header>
+    <section class="docs-section" aria-labelledby="start"><h2 id="start" tabindex="-1">Start a design in Plot</h2><p>Plot is CAD for building systems. Use it to place devices on floor plans and prepare shop drawings for systems such as access control and video surveillance. Plot is in early access.</p><ol><li>Open a sample or create a Job. For local work the Job stores its design in a .plt file.</li><li>Set up the plan Sheets, bring in a floor plan and confirm the view scale before you place Devices.</li><li>Check tags, schedules and drawing output before issuing the PDF set.</li></ol></section>
+<section class="docs-section" aria-labelledby="typicals"><h2 id="typicals" tabindex="-1">Typicals and the Typicals Library</h2><p>A Typical is a reusable install detail. It can describe parts, how their terminals connect and how a device should be installed. Devices point to the Typical so the drawing keeps a link to its detail.</p><ol><li>Find the closest detail in the Typicals Library and bring a copy into the current Job.</li><li>Check the parts, wiring and notes before assigning Devices to it. Details edited in a job belong to that job.</li><li>Use Typical references on the plans and check the generated detail Sheets before issue.</li></ol></section>
+<section class="docs-section" aria-labelledby="devices-and-sheets"><h2 id="devices-and-sheets" tabindex="-1">Devices, tags, Sheets and Schedules</h2><ul><li><strong>Block and Device.</strong> A Block is the symbol from the stencil. A Device is one instance of that Block, either placed on a Sheet or held on the Schedule.</li><li><strong>Placement and tags.</strong> Choose a Block and drop it on a plan Sheet. Assign a Typical and check the generated tag. Use Device renumbering when the plan order or tag sequence changes.</li><li><strong>Sheets.</strong> A Sheet carries a drawing number and Viewport. Use the plan Sheets for placement and detail Sheets for install drawings. Viewport coordinates in CLI placement examples are inches, with y increasing down the Sheet.</li><li><strong>Schedules.</strong> Review the Device and cable data in the job Schedules. Change devices in the model so the schedule reflects the actual design.</li></ul></section>
+<section class="docs-section" aria-labelledby="job-handoff"><h2 id="job-handoff" tabindex="-1">Import .kvjob and apply field changes</h2><p>Preview the Walkthru package before importing it. Use the exact Category name and the Block shown by Plot if you need to make a match. Keep the Plot export, then preview the Survey return and accept the numbered changes you want. See the <a href="/docs#suite-workflow">Suite workflow</a>.</p><figure class="docs-code">
+  <figcaption><span>Plot package commands</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Plot package commands"><code>plot job import-kvjob &quot;Maple School&quot; ./Walk.kvjob --dry-run
+plot job import-kvjob &quot;Maple School&quot; ./Walk.kvjob --block &quot;Cameras=C&quot; --dry-run
+plot job export-kvjob &quot;Maple School&quot; --out /absolute/path/For-Survey.kvjob
+plot job field-changes &quot;Maple School&quot; ./Field-Return.kvjob
+plot job field-changes &quot;Maple School&quot; ./Field-Return.kvjob --accept 1,3</code></pre>
+</figure><p>The Block code and numbered changes are examples. Use the values from your preview. Remove <code>--dry-run</code> from the import once the mapping is right.</p></section>
+<section class="docs-section" aria-labelledby="cli"><h2 id="cli" tabindex="-1">Plot CLI reference</h2><p>Use Node 22.18 or later and run <code>npm ci</code> in your Plot checkout. The examples use <code>plot</code> as shorthand for <code>node bin/plot.mjs</code> from that checkout. Set <code>PLOT_JOBS_ROOT</code> or use <code>--root &lt;folder&gt;</code> to point commands at a jobs folder.</p><figure class="docs-code">
+  <figcaption><span>Set a jobs folder and read help</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Set a jobs folder and read help"><code>export PLOT_JOBS_ROOT=&quot;/absolute/path/to/Plot Jobs&quot;
+node bin/plot.mjs help
+node bin/plot.mjs job import-kvjob --help</code></pre>
+</figure><p>Commands run on local .plt files by default. Set <code>PLOT_URL</code> to send commands to the local Plot development server, started with <code>npm run dev</code>. Command replies are JSON, except help. Use a job folder name if it has one PLT, or a path such as <code>Folder/File.plt</code> when you need to pick the file. Run <code>plot &lt;command&gt; --help</code> for your installed version.</p><p class="docs-note">Use <code>--dry-run</code> where supported to preview writes. File-writing commands such as <code>job new</code>, <code>job issue</code> and <code>sheet print</code> reject it. In the interactive shell, keep the job name and path in quotes when they contain spaces.</p><figure class="docs-code">
+  <figcaption><span>Inspect a job and its design</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Inspect a job and its design"><code>plot job show &quot;Maple School&quot;
+plot sheet list &quot;Maple School&quot;
+plot block list &quot;Maple School&quot;
+plot typical list &quot;Maple School&quot;
+plot device list &quot;Maple School&quot;
+plot schedule list &quot;Maple School&quot;</code></pre>
+</figure><figure class="docs-code">
+  <figcaption><span>Preview design edits</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Preview design edits"><code>plot sheet add &quot;Maple School&quot; --section B --name &quot;Second Floor&quot; --floor 2 --dry-run
+plot typical new &quot;Maple School&quot; --kind camera --title &quot;Lobby Camera&quot; --dry-run
+plot device add &quot;Maple School&quot; --block C --sheet B01 --at 12,8 --dry-run</code></pre>
+</figure><figure class="docs-code">
+  <figcaption><span>Preview camera renumbering after placement</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Preview camera renumbering after placement"><code>plot device renumber &quot;Maple School&quot; --block C --order plan --across floor --dry-run</code></pre>
+</figure><figure class="docs-code">
+  <figcaption><span>Connect to a local Plot session</span><button type="button" class="btn ghost sm" data-copy hidden>Copy</button></figcaption>
+  <pre tabindex="0" aria-label="Connect to a local Plot session"><code>PLOT_URL=http://127.0.0.1:5173 plot job show &quot;Maple School&quot;
+plot mcp --file /absolute/path/Job.plt</code></pre>
+</figure><p>The reference includes standard commands and Nightly commands. For Nightly use <code>--nightly</code> or set <code>PLOT_NIGHTLY=1</code>. Optional arguments are in brackets. Vertical bars separate choices. Replace sample tags, Blocks and Sheet numbers with values from your Job.</p><div class="docs-commands"><details><summary>act (1)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot act commands">
+  <table class="docs-table"><caption>plot act commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>act</code></th><td><code>plot act &lt;job&gt; --action '&lt;json&gt;' | --actions &lt;file.json|-&gt; [--label &quot;words&quot;] [--dry-run]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>actions (1)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot actions commands">
+  <table class="docs-table"><caption>plot actions commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>actions</code></th><td><code>plot actions [type]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>block (6)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot block commands">
+  <table class="docs-table"><caption>plot block commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>block list</code></th><td><code>plot block list &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>block typical</code></th><td><code>plot block typical &lt;job&gt; &lt;block&gt; --typical A1|none</code></td></tr>
+<tr><th scope="row"><code>block find</code></th><td><code>plot block find &lt;job&gt; &quot;paging adapter&quot;</code></td></tr>
+<tr><th scope="row"><code>block add</code></th><td><code>plot block add &lt;job&gt; --name PA --figure camera|cardReader|door|contact|motion|button|acp|intercom|switch|wap|chair|table|sofa|speaker|equipment|lockdown|strobe|buttonBox|lensPanel|sign|clock|clockIp|clockWired|clockTwo|clockGuard|clockDigital|clockMaster|repeater|keypad|rex|hub|gateway|airSensor|dataOutlet|alarmPanel|siren|alarmContact|alarmMotion|alarmGlass|deskStation|viewingStation|lock|handhole|cameraPole [--prefix PA] [--category Paging] [--typical V11]</code></td></tr>
+<tr><th scope="row"><code>block edit</code></th><td><code>plot block edit &lt;job&gt; &lt;block&gt; [--name &quot;Existing ACP&quot;] [--symbol ACP|none] [--figure camera|cardReader|door|contact|motion|button|acp|intercom|switch|wap|chair|table|sofa|speaker|equipment|lockdown|strobe|buttonBox|lensPanel|sign|clock|clockIp|clockWired|clockTwo|clockGuard|clockDigital|clockMaster|repeater|keypad|rex|hub|gateway|airSensor|dataOutlet|alarmPanel|siren|alarmContact|alarmMotion|alarmGlass|deskStation|viewingStation|lock|handhole|cameraPole] [--category Network]</code></td></tr>
+<tr><th scope="row"><code>block delete</code></th><td><code>plot block delete &lt;job&gt; &lt;block&gt;</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>bom (4)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot bom commands">
+  <table class="docs-table"><caption>plot bom commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>bom items</code></th><td><code>plot bom items &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>bom add</code></th><td><code>plot bom add &lt;job&gt; --description &quot;Card pack, 50 cards&quot; [--item &quot;Cards&quot;] [--maker Verkada] [--part EV3] [--qty 2] [--system &quot;Access Control&quot;] [--where &quot;Front desk&quot;] [--option] [--alternate 1]</code></td></tr>
+<tr><th scope="row"><code>bom set</code></th><td><code>plot bom set &lt;job&gt; --id bi1|--ref EV3 [--item ...] [--description ...] [--maker ...] [--part ...] [--qty ...] [--system ...] [--where ...] [--option yes|no] [--alternate 1|0]</code></td></tr>
+<tr><th scope="row"><code>bom remove</code></th><td><code>plot bom remove &lt;job&gt; --id bi1|--ref EV3</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>cable (4)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot cable commands">
+  <table class="docs-table"><caption>plot cable commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>cable list</code></th><td><code>plot cable list &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>cable add</code></th><td><code>plot cable add &lt;job&gt; --code L6 --description &quot;18AWG 2C&quot; --application &quot;Lock power&quot; [--installation &quot;Plenum, Indoor&quot;] [--maker M] [--partNumber P] [--existing [yes|no]] [--by others]</code></td></tr>
+<tr><th scope="row"><code>cable edit</code></th><td><code>plot cable edit &lt;job&gt; &lt;code|all&gt; [--code --description --application --installation --maker --partNumber] [--existing yes|no] [--by others|edc]</code></td></tr>
+<tr><th scope="row"><code>cable delete</code></th><td><code>plot cable delete &lt;job&gt; &lt;code&gt;</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>camera (2)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot camera commands">
+  <table class="docs-table"><caption>plot camera commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>camera coverage</code></th><td><code>plot camera coverage &lt;job&gt; &lt;sheet&gt; [--area &quot;x,y x,y&quot; | &quot;x,y x,y x,y ...&quot; | &quot;&lt;room or area name&gt;&quot; | plan] [--level detect|observe|recognize|identify] [--model CH63-E [--height 25]]</code></td></tr>
+<tr><th scope="row"><code>camera room</code></th><td><code>plot camera room &lt;job&gt; &lt;sheet&gt; [--name &quot;Corridor 2&quot; --area &quot;x,y x,y&quot; | &quot;x,y x,y x,y ...&quot;] [--name &quot;Corridor 2&quot; --remove]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>check (1)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot check commands">
+  <table class="docs-table"><caption>plot check commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>check</code></th><td><code>plot check &lt;job&gt; [code...]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>closet (11)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot closet commands">
+  <table class="docs-table"><caption>plot closet commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>closet list</code></th><td><code>plot closet list &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>closet add</code></th><td><code>plot closet add &lt;job&gt; --floor 2 [--name &quot;IDF 2&quot;] [--room 2-14] [--building Gym] [--kind room|pole|outdoor] [--contents &quot;PP (C6),SW (By Others)&quot;] [--verify on] [--place assumed|unknown] [--wall new|existing] [--backbone none|existing|new]</code></td></tr>
+<tr><th scope="row"><code>closet edit</code></th><td><code>plot closet edit &lt;job&gt; &lt;closet&gt; [--name &quot;IDF 3&quot;] [--room 3-02] [--floor 3] [--building Gym] [--kind room|pole|outdoor] [--contents &quot;PP (C6)&quot;] [--verify on|off] [--place known|assumed|unknown] [--backbone none|existing|new]</code></td></tr>
+<tr><th scope="row"><code>closet delete</code></th><td><code>plot closet delete &lt;job&gt; &lt;closet&gt;</code></td></tr>
+<tr><th scope="row"><code>closet floor-rule</code></th><td><code>plot closet floor-rule &lt;job&gt; --floor 2 --closet &quot;IDF 1&quot;|none [--building Gym]</code></td></tr>
+<tr><th scope="row"><code>closet wall</code></th><td><code>plot closet wall &lt;job&gt; &lt;closet&gt; [--wall new|existing] [--network edc|others] [--switches aruba|meraki|eagleeye] [--rack auto|4|6|8|10|12|18|25|42|45|existing|none] [--plot wall,network,rack,switches|all]  |  plot closet wall &lt;job&gt; &lt;closet&gt;|all --patch-panels others|edc</code></td></tr>
+<tr><th scope="row"><code>closet photo</code></th><td><code>plot closet photo &lt;job&gt; &lt;closet&gt; [--file /full/path/wall.jpg] [--scale ax,ay,bx,by,inches] [--area x,y,w,h | --area all] [--box &quot;Electrical panel LP-1:x,y,w,h&quot;]... [--clear-boxes] | --remove</code></td></tr>
+<tr><th scope="row"><code>closet spot</code></th><td><code>plot closet spot &lt;job&gt; &lt;closet&gt; --sheet B01 [--at x,y] [--label x,y (the middle of the words) [--knee x,y] [--tip x,y] [--width 2.6]] [--only] [--riser] [--place known|assumed|unknown]</code></td></tr>
+<tr><th scope="row"><code>closet land-all</code></th><td><code>plot closet land-all &lt;job&gt; [&lt;closet&gt;]</code></td></tr>
+<tr><th scope="row"><code>closet amps</code></th><td><code>plot closet amps &lt;job&gt; [&lt;closet&gt;] [--per-area]</code></td></tr>
+<tr><th scope="row"><code>closet backup</code></th><td><code>plot closet backup &lt;job&gt; &lt;closet&gt;</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>demo (3)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot demo commands">
+  <table class="docs-table"><caption>plot demo commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>demo add</code></th><td><code>plot demo add &lt;job&gt; [&lt;closet&gt;|all] --description &quot;Analog video recorder&quot; [--room &quot;Main Office 101&quot;] [--sheet B02] [--model &quot;DVR-16&quot;] [--qty 2]</code></td></tr>
+<tr><th scope="row"><code>demo list</code></th><td><code>plot demo list &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>demo remove</code></th><td><code>plot demo remove &lt;job&gt; &lt;id&gt;|all</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>device (24)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot device commands">
+  <table class="docs-table"><caption>plot device commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>device list</code></th><td><code>plot device list &lt;job&gt; [--sheet B01] [--block GW]</code></td></tr>
+<tr><th scope="row"><code>device add</code></th><td><code>plot device add &lt;job&gt; --block &lt;name&gt; [--sheet B01 --at x,y [--at x,y ...] | --sheet B01 --doors 101A,101B] [--floor 2] [--description, --location, --model, --mountHeight, --door, --hardware, --panel ACP-1, --hub GW-1-02 (pins a wireless lock to that gateway or hub, over the nearest one; none goes back to the nearest), --zone (a paging zone; an amplifier lists its channels' zones split by commas, and a zone name that holds a comma goes in quotes), --tap &quot;2 W @ 25 V&quot; (a paging speaker's tap and line voltage: the speaker detail, the AV and Paging Schedule and closet amps follow it; blank takes the Typical's, 1 W @ 70 V), --fireRelease, --surface, --ceilingType (a new SPK in a lay-in grid ceiling, like --ceilingType &quot;2x2 grid&quot;, takes V20, the 2x2 drop-in; one whose --location says stair takes V22, the angled wall speaker), --wallType, --exitSupply, --closet &quot;IDF 1&quot;|none (runs to no closet)|floor (back to the floor rule), --tag, --oldTag (its tag on the drawings you rebuilt from, kept for find and printed nowhere), --oldModel &quot;Analog dome&quot; (the unit a Replace Device takes off; an analog or coax one gets new cable, never --reuse-cable), --kept &quot;lock, contact, rex&quot; (what of an access control door stays on a retrofit: reader, lock, contact, REX, all or none; kept parts are not bought; device status --keep sets it with the cable), --spot assumed|unknown (a spot nobody has confirmed: the plan prints a ? by the symbol and the Pending RFI Log lists it; blank or known clears it), --lockModel &quot;HES 9400-630&quot; (this door's lock when it differs from its Typical's; the BOM buys it), --cableLength 85 (a cable length in feet typed by hand, for a Sheet with no scale to measure on; it wins over Plot's own length, blank measures again; TBD when nobody knows the length yet: the Length cell prints TBD and Issue says so once), --extender yes (a PoE extender midway on a long CAT6 run: the run may go 590 ft and the BOM buys a TRENDnet TPE-P521ES), --lockPower &quot;at door&quot; (a supply at the door powers this door's lock, as a TD53 strike on a local supply: Plot gives it no panel lock output and its power run is a few feet at the door; blank goes back to the panel's lock supply), --link sure-fi (a door that reaches its panel over a Sure-Fi wireless reader link: its cables stop at the Sure-Fi Remote Interface at the door, the riser draws it across a wireless link, and the BOM buys one Access Pro kit; blank is wired), --leaves 2 (a pair of doors on a single-door Typical: each Typical row marked one per leaf buys twice, and on a Typical that marks none the door contact buys twice and the lock stays on one leaf; the reply says which under leaves; blank is one door), --alarmDelay &quot;Entry/Exit Delay&quot; (an alarm contact or motion's zone type for the Intrusion Zone Schedule: Instant, Entry/Exit Delay, Exit Only, Interior Follower, 24 Hour), --alarmArea &quot;1A&quot; (the burglary area an alarm point arms with, Bosch's area or DSC's partition: the Intrusion Zone Schedule prints an Area column once any Device has one), --wireGuard yes (a wire guard over an alarm motion sensor or glass break, as in a gym: the BOM buys an STI-9621 for a motion and an STI-9604 for a glass break; blank takes it off), --reach cable|cell|wifi (how it reaches the network: the owner's LAN, an LTE modem straight to the cloud, or its own Wi-Fi gateway at the Device such as a Verkada GW31-E on a pole, which homes it to no closet and pulls no cable; blank follows the model, and the System Diagram draws a cell Device under a cell cloud and a Wi-Fi Device on a dashed wireless link; a Device that reaches its closet over a point-to-point link already drawn between buildings takes --switch with the radio at its own building, like --switch PTP-1-02: its cable runs to that radio and measures there), --channel24 1 --channel5 36 --channel6 37 --txPower &quot;14 dBm&quot; --antenna &quot;Omni, down&quot; (a Wi-Fi access point's radio plan from a predictive survey: its channel on each band, transmit power and antenna or aim; the Wi-Fi Schedule prints them once any access point has one), --recordKbps 7068 --fps 10 --motion 40 --recordDays 30 (what a recorder camera records at, for the Storage and Bandwidth table; blank takes 10 FPS, 100 %, 30 days and the 4K/5M rate), --typical A1 (prints that Typical on its detail Sheet, like L01, and adds that Sheet when needed; a library code the job lacks, like A7, comes in from the library; library:V2 takes the library's V2 even when the job has its own V2), --cable &quot;2xA1&quot;, --alternate 1 (prices it in Add Alternate 1, apart from the base bid: the Bill of Materials lists it after the base lines and its schedule row says Add Alternate 1 in a Bid column; 0 puts it back in the base bid), and the Patching fields --switch --switchPort --patchPanelPort --vlan --ip --subnetMask --gateway --mac]  |  plot device add &lt;job&gt; --from devices.json|devices.csv|-</code></td></tr>
+<tr><th scope="row"><code>device import</code></th><td><code>plot device import &lt;job&gt; (--survey points.json | --system-surveyor layout.pdf | --edc-visio design.pdf | --markups marked.pdf) --sheet B01 [--page 1] [--clip x0,y0,x1,y1] [--map &quot;NDEB=CR:C3,CM42=C:N1&quot;] [--dry-run]  |  plot device import &lt;job&gt; --verkada-csv export.csv [--map &quot;TD33=IC:A9&quot;]</code></td></tr>
+<tr><th scope="row"><code>device set</code></th><td><code>plot device set &lt;job&gt; &lt;device...&gt; [--description, --location, --model, --mountHeight, --door, --hardware, --panel ACP-1, --hub GW-1-02 (pins a wireless lock to that gateway or hub, over the nearest one; none goes back to the nearest), --zone (a paging zone; an amplifier lists its channels' zones split by commas, and a zone name that holds a comma goes in quotes), --tap &quot;2 W @ 25 V&quot; (a paging speaker's tap and line voltage: the speaker detail, the AV and Paging Schedule and closet amps follow it; blank takes the Typical's, 1 W @ 70 V), --fireRelease, --surface, --ceilingType (a new SPK in a lay-in grid ceiling, like --ceilingType &quot;2x2 grid&quot;, takes V20, the 2x2 drop-in; one whose --location says stair takes V22, the angled wall speaker), --wallType, --exitSupply, --closet &quot;IDF 1&quot;|none (runs to no closet)|floor (back to the floor rule), --tag, --oldTag (its tag on the drawings you rebuilt from, kept for find and printed nowhere), --oldModel &quot;Analog dome&quot; (the unit a Replace Device takes off; an analog or coax one gets new cable, never --reuse-cable), --kept &quot;lock, contact, rex&quot; (what of an access control door stays on a retrofit: reader, lock, contact, REX, all or none; kept parts are not bought; device status --keep sets it with the cable), --spot assumed|unknown (a spot nobody has confirmed: the plan prints a ? by the symbol and the Pending RFI Log lists it; blank or known clears it), --lockModel &quot;HES 9400-630&quot; (this door's lock when it differs from its Typical's; the BOM buys it), --cableLength 85 (a cable length in feet typed by hand, for a Sheet with no scale to measure on; it wins over Plot's own length, blank measures again; TBD when nobody knows the length yet: the Length cell prints TBD and Issue says so once), --extender yes (a PoE extender midway on a long CAT6 run: the run may go 590 ft and the BOM buys a TRENDnet TPE-P521ES), --lockPower &quot;at door&quot; (a supply at the door powers this door's lock, as a TD53 strike on a local supply: Plot gives it no panel lock output and its power run is a few feet at the door; blank goes back to the panel's lock supply), --link sure-fi (a door that reaches its panel over a Sure-Fi wireless reader link: its cables stop at the Sure-Fi Remote Interface at the door, the riser draws it across a wireless link, and the BOM buys one Access Pro kit; blank is wired), --leaves 2 (a pair of doors on a single-door Typical: each Typical row marked one per leaf buys twice, and on a Typical that marks none the door contact buys twice and the lock stays on one leaf; the reply says which under leaves; blank is one door), --alarmDelay &quot;Entry/Exit Delay&quot; (an alarm contact or motion's zone type for the Intrusion Zone Schedule: Instant, Entry/Exit Delay, Exit Only, Interior Follower, 24 Hour), --alarmArea &quot;1A&quot; (the burglary area an alarm point arms with, Bosch's area or DSC's partition: the Intrusion Zone Schedule prints an Area column once any Device has one), --wireGuard yes (a wire guard over an alarm motion sensor or glass break, as in a gym: the BOM buys an STI-9621 for a motion and an STI-9604 for a glass break; blank takes it off), --reach cable|cell|wifi (how it reaches the network: the owner's LAN, an LTE modem straight to the cloud, or its own Wi-Fi gateway at the Device such as a Verkada GW31-E on a pole, which homes it to no closet and pulls no cable; blank follows the model, and the System Diagram draws a cell Device under a cell cloud and a Wi-Fi Device on a dashed wireless link; a Device that reaches its closet over a point-to-point link already drawn between buildings takes --switch with the radio at its own building, like --switch PTP-1-02: its cable runs to that radio and measures there), --channel24 1 --channel5 36 --channel6 37 --txPower &quot;14 dBm&quot; --antenna &quot;Omni, down&quot; (a Wi-Fi access point's radio plan from a predictive survey: its channel on each band, transmit power and antenna or aim; the Wi-Fi Schedule prints them once any access point has one), --recordKbps 7068 --fps 10 --motion 40 --recordDays 30 (what a recorder camera records at, for the Storage and Bandwidth table; blank takes 10 FPS, 100 %, 30 days and the 4K/5M rate), --typical A1 (prints that Typical on its detail Sheet, like L01, and adds that Sheet when needed; a library code the job lacks, like A7, comes in from the library; library:V2 takes the library's V2 even when the job has its own V2), --cable &quot;2xA1&quot;, --alternate 1 (prices it in Add Alternate 1, apart from the base bid: the Bill of Materials lists it after the base lines and its schedule row says Add Alternate 1 in a Bid column; 0 puts it back in the base bid), and the Patching fields --switch --switchPort --patchPanelPort --vlan --ip --subnetMask --gateway --mac] [--at x,y] [--within &quot;x,y x,y&quot;|&quot;room name&quot;]</code></td></tr>
+<tr><th scope="row"><code>device move</code></th><td><code>plot device move &lt;job&gt; &lt;device...&gt; (--by dx,dy | --to x,y | --sheet B03 [--to x,y])  |  plot device move &lt;job&gt; --from moves.json|moves.csv|-</code></td></tr>
+<tr><th scope="row"><code>device delete</code></th><td><code>plot device delete &lt;job&gt; &lt;device...&gt; [--gap]</code></td></tr>
+<tr><th scope="row"><code>device unplace</code></th><td><code>plot device unplace &lt;job&gt; &lt;device...&gt; [--location &quot;Client to designate&quot;]</code></td></tr>
+<tr><th scope="row"><code>device status</code></th><td><code>plot device status &lt;job&gt; &lt;device...|all|B01&gt; new|existing|relocate|remove|future|owner|replace [--to x,y] [--from &quot;IC-1-01 (exterior door)&quot;] [--reuse-cable] [--keep lock,contact,rex,reader,cable]</code></td></tr>
+<tr><th scope="row"><code>device cable-length</code></th><td><code>plot device cable-length &lt;job&gt; &lt;device&gt; &lt;feet|measure&gt; [--cable A1] [--n 2]</code></td></tr>
+<tr><th scope="row"><code>device cable-tag</code></th><td><code>plot device cable-tag &lt;job&gt; &lt;device&gt; &lt;tag|auto&gt; [--cable U4] [--n 2]</code></td></tr>
+<tr><th scope="row"><code>device cable-port</code></th><td><code>plot device cable-port &lt;job&gt; &lt;device&gt; &lt;port|none&gt; [--cable A1] [--n 2] [--switch &quot;SW-MDF&quot;]</code></td></tr>
+<tr><th scope="row"><code>device aim</code></th><td><code>plot device aim &lt;job&gt; &lt;device...&gt; --deg 90 | --deg 135,225,290 | --at x,y | --away x,y | --along</code></td></tr>
+<tr><th scope="row"><code>device renumber</code></th><td><code>plot device renumber &lt;job&gt; &lt;device...&gt; | --block SPK [--order given|old-tag|plan] [--across job|floor]</code></td></tr>
+<tr><th scope="row"><code>device along</code></th><td><code>plot device along &lt;job&gt; (&lt;device...&gt; | --block PA --sheet B01) --path (B01/1 | &lt;shape id&gt;) (--count 6 | --every 20') [--ends half|ends] [--reverse] [--dry-run]</code></td></tr>
+<tr><th scope="row"><code>device grid</code></th><td><code>plot device grid &lt;job&gt; &lt;device...&gt; --rows 3 --cols 4 --row-gap 20' --col-gap 25' [--up] [--left] [--angle 0] [--dry-run]</code></td></tr>
+<tr><th scope="row"><code>device note</code></th><td><code>plot device note &lt;job&gt; &lt;device...&gt; --text &quot;Remount to Wall not Ceiling&quot; [--at x,y] [--color d32f2f]</code></td></tr>
+<tr><th scope="row"><code>device strobe-typicals</code></th><td><code>plot device strobe-typicals &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>device tag</code></th><td><code>plot device tag &lt;job&gt; &lt;device...&gt; (--at dx,dy [--knee kx,ky] | --back)</code></td></tr>
+<tr><th scope="row"><code>device symbol</code></th><td><code>plot device symbol &lt;job&gt; &lt;device...&gt; (--by=dx,dy | --at=dx,dy | --back) [--no-mark | --show-mark]</code></td></tr>
+<tr><th scope="row"><code>device photo</code></th><td><code>plot device photo &lt;job&gt; &lt;device&gt; (--file /full/path/photo.jpg [--note &quot;Mount left of the conduit&quot;] [--rotate 90] | --note &quot;words&quot; | --rotate 90|180|270|0 | --remove)</code></td></tr>
+<tr><th scope="row"><code>device block</code></th><td><code>plot device block &lt;job&gt; &lt;tag&gt;[,&lt;tag&gt;...] --block &lt;block&gt;</code></td></tr>
+<tr><th scope="row"><code>device view</code></th><td><code>plot device view &lt;job&gt; &lt;camera&gt; [--heading 90] [--heads 0,80,190,270|even] [--outward 45] [--angle 60] [--purpose detect|observe|recognize|identify] [--reach 30|none]</code></td></tr>
+<tr><th scope="row"><code>device range</code></th><td><code>plot device range &lt;job&gt; &lt;device&gt; [--reach 200] [--angle 10] [--heading 90] [--kind circle|beam] [--aim &lt;other radio&gt;] [--reset]</code></td></tr>
+<tr><th scope="row"><code>device part</code></th><td><code>plot device part &lt;job&gt; &lt;device&gt; [&lt;part&gt; (--sheet B03 --at x,y | --tag EXT-1 | --aim E | --clear)] | --from rows.json</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>front (12)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot front commands">
+  <table class="docs-table"><caption>plot front commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>front show</code></th><td><code>plot front show &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>front add</code></th><td><code>plot front add &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>front set</code></th><td><code>plot front set &lt;job&gt; [--jobNumber 24-118] [--submittalNumber SE-011] [--basisLine &quot;Up to Bulletin 8&quot;] [--status &quot;Submitted&quot;|&quot;For Record&quot;|&quot;As Built&quot;|&quot;Budgetary&quot;|&quot;None&quot;|&quot;Custom&quot;] [--customStatus &quot;For Bid&quot;] [--addresses &quot;231 Woodside Ave.; 381 Woodside Ave.&quot;]</code></td></tr>
+<tr><th scope="row"><code>front combine</code></th><td><code>plot front combine &lt;job&gt; on|off</code></td></tr>
+<tr><th scope="row"><code>front legend</code></th><td><code>plot front legend &lt;job&gt; &lt;block&gt; [show|hide] [--words &quot;Fixed dome camera&quot; | --words &quot;&quot;] [--order 1]</code></td></tr>
+<tr><th scope="row"><code>front abbreviation</code></th><td><code>plot front abbreviation &lt;job&gt; &lt;CODE&gt; (--meaning &quot;Request to Exit&quot; | --meaning &quot;&quot; to remove | show | hide)</code></td></tr>
+<tr><th scope="row"><code>front rfi</code></th><td><code>plot front rfi &lt;job&gt; [--gc 112] [--se 7] [--description &quot;Ceiling height at the Gym doors&quot;] [--edit 1] [--delete 1]</code></td></tr>
+<tr><th scope="row"><code>front cover-picture</code></th><td><code>plot front cover-picture &lt;job&gt; --file /full/path/aerial.png | --remove</code></td></tr>
+<tr><th scope="row"><code>front attachment add</code></th><td><code>plot front attachment add &lt;job&gt; --title &quot;Manufacturer cut sheets&quot; [--file /full/path/cut-sheets.pdf]</code></td></tr>
+<tr><th scope="row"><code>front attachment edit</code></th><td><code>plot front attachment edit &lt;job&gt; &lt;row&gt; [--title &quot;Fire alarm narrative&quot;] [--file /full/path/narrative.pdf | --file &quot;&quot;]</code></td></tr>
+<tr><th scope="row"><code>front attachment delete</code></th><td><code>plot front attachment delete &lt;job&gt; &lt;row&gt;</code></td></tr>
+<tr><th scope="row"><code>front revision</code></th><td><code>plot front revision &lt;job&gt; --description &quot;Issued for Submittal&quot; [--number 1] [--date 10/02/26] [--basis &quot;Up to Bulletin 8&quot;] [--by IC] [--sheets A01,B01] | --edit 1 [--description &quot;...&quot;] [--date ..] [--by ..] [--number ..] [--basis ..] [--sheet B01] [--leave-out B02,B03] [--put-in B02] [--use-set B01] | --delete 1</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>gateway (1)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot gateway commands">
+  <table class="docs-table"><caption>plot gateway commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>gateway place</code></th><td><code>plot gateway place &lt;job&gt; [--sheet B01] [--locks 8] [--dry-run]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>gear (6)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot gear commands">
+  <table class="docs-table"><caption>plot gear commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>gear list</code></th><td><code>plot gear list &lt;job&gt; [&lt;closet&gt;]</code></td></tr>
+<tr><th scope="row"><code>gear catalog</code></th><td><code>plot gear catalog &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>gear set</code></th><td><code>plot gear set &lt;job&gt; &lt;closet&gt;|all &lt;box&gt; [--model UPS3000|SMT3000RM2U|&quot;typed part&quot;|plot] [--maker Eaton] [--description &quot;UPS 1500VA&quot;] [--size 12x16 | --units 2] [--amps 4.2] [--by others|owner|edc|plot] [--offset 6,-2|plot] [--open-ports 9|plot] [--stand floor|wall]</code></td></tr>
+<tr><th scope="row"><code>gear add</code></th><td><code>plot gear add &lt;job&gt; &lt;closet&gt;|all &lt;catalog id or part number&gt; [--tag FE-2] [--model &quot;typed part&quot; --maker --description --units|--size --amps]</code></td></tr>
+<tr><th scope="row"><code>gear hide</code></th><td><code>plot gear hide &lt;job&gt; &lt;closet&gt; &lt;box&gt; [--show]</code></td></tr>
+<tr><th scope="row"><code>gear reset</code></th><td><code>plot gear reset &lt;job&gt; &lt;closet&gt; [&lt;box&gt;]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>hand-gear (9)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot hand-gear commands">
+  <table class="docs-table"><caption>plot hand-gear commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>hand-gear new</code></th><td><code>plot hand-gear new &lt;job&gt; [--kind wall|panel] [--section G] [--title &quot;Owner Rack, Room 104&quot;] [--scale 1]</code></td></tr>
+<tr><th scope="row"><code>hand-gear parts</code></th><td><code>plot hand-gear parts [--kind wall|panel]</code></td></tr>
+<tr><th scope="row"><code>hand-gear list</code></th><td><code>plot hand-gear list &lt;job&gt; [&lt;sheet&gt;]</code></td></tr>
+<tr><th scope="row"><code>hand-gear add</code></th><td><code>plot hand-gear add &lt;job&gt; &lt;sheet&gt; &lt;part&gt; [--x 24 --y 12] [--rack RACK-1 [--u 5]] [--tag UPS-1] [--by-others]  |  --typed &lt;part number&gt; [--maker] [--description] [--w 12 --h 16 | --units 2] [--amps 1.5]</code></td></tr>
+<tr><th scope="row"><code>hand-gear move</code></th><td><code>plot hand-gear move &lt;job&gt; &lt;sheet&gt; &lt;box&gt; [--x 30 --y 10] [--rack RACK-1 [--u 7]] [--to G06]</code></td></tr>
+<tr><th scope="row"><code>hand-gear edit</code></th><td><code>plot hand-gear edit &lt;job&gt; &lt;sheet&gt; &lt;box&gt; [--tag UPS-2] [--by-others on|off]</code></td></tr>
+<tr><th scope="row"><code>hand-gear delete</code></th><td><code>plot hand-gear delete &lt;job&gt; &lt;sheet&gt; &lt;box&gt;</code></td></tr>
+<tr><th scope="row"><code>hand-gear closet</code></th><td><code>plot hand-gear closet &lt;job&gt; &lt;sheet&gt; --closet MDF|none</code></td></tr>
+<tr><th scope="row"><code>hand-gear scale</code></th><td><code>plot hand-gear scale &lt;job&gt; &lt;sheet&gt; &lt;1/2|3/4|1|1-1/2|3&gt;</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>heights (3)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot heights commands">
+  <table class="docs-table"><caption>plot heights commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>heights list</code></th><td><code>plot heights list &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>heights set</code></th><td><code>plot heights set &lt;job&gt; &lt;part&gt; &lt;inches&gt; [--from floor|frame|ceiling]</code></td></tr>
+<tr><th scope="row"><code>heights reset</code></th><td><code>plot heights reset &lt;job&gt; &lt;part&gt;</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>history (1)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot history commands">
+  <table class="docs-table"><caption>plot history commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>history</code></th><td><code>plot history &lt;job&gt;</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>job (16)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot job commands">
+  <table class="docs-table"><caption>plot job commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>job new</code></th><td><code>plot job new &lt;job folder&gt; --name &quot;Project name&quot; [--systems &quot;Access Control and Video Surveillance&quot;] [--job-number 24-118]</code></td></tr>
+<tr><th scope="row"><code>job show</code></th><td><code>plot job show &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>job rename</code></th><td><code>plot job rename &lt;job&gt; --name &quot;New project name&quot;</code></td></tr>
+<tr><th scope="row"><code>job issue</code></th><td><code>plot job issue &lt;job&gt; [--out name.pdf | /full/path.pdf] [--from 1 --to 4] [--paper 11x17]</code></td></tr>
+<tr><th scope="row"><code>job export-kvjob</code></th><td><code>plot job export-kvjob &lt;job&gt; [--out name.kvjob | /full/path.kvjob]</code></td></tr>
+<tr><th scope="row"><code>job field-changes</code></th><td><code>plot job field-changes &lt;job&gt; &lt;file.kvjob&gt; [--pick &lt;suiteId&gt;=&lt;Tag&gt;]... [--accept all|1,3,4]</code></td></tr>
+<tr><th scope="row"><code>job import-kvjob</code></th><td><code>plot job import-kvjob &lt;job&gt; &lt;walk.kvjob&gt; [--block &lt;Category&gt;=&lt;Block&gt;]... [--dry-run]</code></td></tr>
+<tr><th scope="row"><code>job check</code></th><td><code>plot job check &lt;job&gt; [--all]</code></td></tr>
+<tr><th scope="row"><code>job fire-alarm</code></th><td><code>plot job fire-alarm &lt;job&gt; [yes|no|auto]</code></td></tr>
+<tr><th scope="row"><code>job locks</code></th><td><code>plot job locks &lt;job&gt; [others|typical] [--dry-run]</code></td></tr>
+<tr><th scope="row"><code>job operators</code></th><td><code>plot job operators &lt;job&gt; [contractor|others] [--dry-run]</code></td></tr>
+<tr><th scope="row"><code>job alarm</code></th><td><code>plot job alarm &lt;job&gt; [verkada|dsc|bosch|napco] [--dry-run]</code></td></tr>
+<tr><th scope="row"><code>job furnish</code></th><td><code>plot job furnish &lt;job&gt; [owner|contractor] [--dry-run]</code></td></tr>
+<tr><th scope="row"><code>job recorder</code></th><td><code>plot job recorder &lt;job&gt; [owner|contractor] [--dry-run]</code></td></tr>
+<tr><th scope="row"><code>job purge</code></th><td><code>plot job purge &lt;job&gt; [--dry-run] [--all]</code></td></tr>
+<tr><th scope="row"><code>job symbols</code></th><td><code>plot job symbols &lt;job&gt; [--set line|color] [--ink black|color]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>jobs (1)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot jobs commands">
+  <table class="docs-table"><caption>plot jobs commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>jobs</code></th><td><code>plot jobs</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>labor (7)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot labor commands">
+  <table class="docs-table"><caption>plot labor commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>labor show</code> · Nightly</th><td><code>plot labor show &lt;job&gt; [--devices]</code></td></tr>
+<tr><th scope="row"><code>labor export</code> · Nightly</th><td><code>plot labor export &lt;job&gt; [--out labor.xlsx|labor.csv|labor.tsv]</code></td></tr>
+<tr><th scope="row"><code>labor rates</code> · Nightly</th><td><code>plot labor rates [&lt;job&gt;]</code></td></tr>
+<tr><th scope="row"><code>labor calculators</code> · Nightly</th><td><code>plot labor calculators &lt;job&gt; [--use access,intercom,verkada,ipro,video,nyquist,lens,cabling,demolition] [--default]</code></td></tr>
+<tr><th scope="row"><code>labor set</code> · Nightly</th><td><code>plot labor set &lt;job&gt; [--rate ipro.indoor] [--hours 1.5] [--dollars 120] [--crew ipro] [--perHour 160] [--training 2] [--clear]</code></td></tr>
+<tr><th scope="row"><code>labor line</code> · Nightly</th><td><code>plot labor line &lt;job&gt; [--task &quot;Move the PA rack and reconnect it&quot;] [--hours 8 | --dollars 950] [--qty 1] [--per job] [--system Paging] [--crew lens-install | --perHour 175] [--note &quot;...&quot;] [--alternate 1] [--id 2] [--remove]</code></td></tr>
+<tr><th scope="row"><code>labor save</code> · Nightly</th><td><code>plot labor save &lt;job&gt;</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>library (1)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot library commands">
+  <table class="docs-table"><caption>plot library commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>library list</code></th><td><code>plot library list</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>matchline (3)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot matchline commands">
+  <table class="docs-table"><caption>plot matchline commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>matchline add</code></th><td><code>plot matchline add &lt;job&gt; --sheet B01 --from x,y --to x,y [--target B02]</code></td></tr>
+<tr><th scope="row"><code>matchline list</code></th><td><code>plot matchline list &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>matchline target</code></th><td><code>plot matchline target &lt;job&gt; &lt;B01/1&gt; --target B02|none</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>notes (3)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot notes commands">
+  <table class="docs-table"><caption>plot notes commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>notes library list</code></th><td><code>plot notes library list</code></td></tr>
+<tr><th scope="row"><code>notes library add</code></th><td><code>plot notes library add &quot;&lt;name&gt;&quot; --text &quot;words&quot;</code></td></tr>
+<tr><th scope="row"><code>notes library remove</code></th><td><code>plot notes library remove &quot;&lt;name&gt;&quot;</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>override (2)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot override commands">
+  <table class="docs-table"><caption>plot override commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>override list</code></th><td><code>plot override list &lt;job&gt; [--page C01] [--unused]</code></td></tr>
+<tr><th scope="row"><code>override clear</code></th><td><code>plot override clear &lt;job&gt; &lt;key&gt;... | --page C01 | --unused | --all</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>page (8)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot page commands">
+  <table class="docs-table"><caption>plot page commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>page lock</code></th><td><code>plot page lock &lt;job&gt; &lt;sheet&gt;... | --all [--revision 1]</code></td></tr>
+<tr><th scope="row"><code>page update</code></th><td><code>plot page update &lt;job&gt; &lt;sheet&gt;... | --all</code></td></tr>
+<tr><th scope="row"><code>page compare</code></th><td><code>plot page compare &lt;job&gt; &lt;sheet&gt;</code></td></tr>
+<tr><th scope="row"><code>page detach</code></th><td><code>plot page detach &lt;job&gt; &lt;sheet&gt;</code></td></tr>
+<tr><th scope="row"><code>page list</code></th><td><code>plot page list &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>page show</code></th><td><code>plot page show &lt;job&gt; &lt;sheet&gt;</code></td></tr>
+<tr><th scope="row"><code>page render</code></th><td><code>plot page render &lt;job&gt; &lt;sheet&gt; [--png file.png] [--pdf file.pdf] [--dpi 100] [--crop x,y,w,h | --viewport-crop x,y,w,h]</code></td></tr>
+<tr><th scope="row"><code>page dxf</code></th><td><code>plot page dxf &lt;job&gt; &lt;sheet&gt; [--out name.dxf]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>paging (6)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot paging commands">
+  <table class="docs-table"><caption>plot paging commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>paging group</code></th><td><code>plot paging group &lt;job&gt; [--name &quot;Page All Pavilion&quot; --zones 7,8 | --zones all [--building Pavilion]] [--remove]</code></td></tr>
+<tr><th scope="row"><code>paging colors</code></th><td><code>plot paging colors &lt;job&gt; on|off</code></td></tr>
+<tr><th scope="row"><code>paging outdoor</code></th><td><code>plot paging outdoor &lt;job&gt; [--building &quot;North Campus&quot;] [--horns 0 | --clear]</code></td></tr>
+<tr><th scope="row"><code>paging music</code></th><td><code>plot paging music &lt;job&gt; --closet &quot;MDF&quot; [--qty 1]</code></td></tr>
+<tr><th scope="row"><code>paging room</code></th><td><code>plot paging room &lt;job&gt; &lt;sheet&gt; [--name &quot;Stair A&quot; --area &quot;x,y x,y&quot; | &quot;x,y x,y x,y ...&quot; [--high]] [--name &quot;Main Area&quot; --high | --low]</code></td></tr>
+<tr><th scope="row"><code>paging coverage</code></th><td><code>plot paging coverage &lt;job&gt; &lt;sheet&gt; [--area &quot;x,y x,y&quot; | &quot;x,y x,y x,y ...&quot;]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>panel (8)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot panel commands">
+  <table class="docs-table"><caption>plot panel commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>panel list</code></th><td><code>plot panel list &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>panel show</code></th><td><code>plot panel show &lt;job&gt; &lt;ACP&gt;</code></td></tr>
+<tr><th scope="row"><code>panel set</code></th><td><code>plot panel set &lt;job&gt; &lt;ACP&gt; [--model AC42|AC41|AC12|LP1502|MP1502|MonitorCast|LNL-X3300|LNL-X4420|AMAG|&quot;iSTAR Ultra SE&quot;|LENS|&quot;Brivo ACS6100&quot;|V1000|V100|&quot;&quot;] [--room 1-03] [--controller ACP-1-01|none] [--enclosure Trove1|MC-T1MK1F4SMC|...|&quot;&quot;] [--battery &quot;&lt;maker&gt; &lt;part&gt; 12V 5Ah&quot;|&quot;&quot;] [--batteries N|&quot;&quot;] [--elevator-room &quot;EMR 5-08&quot;|&quot;&quot;] [--power lifesafety|altronix|&quot;&quot;]  |  plot panel set &lt;job&gt; all --power lifesafety|altronix|&quot;&quot;</code></td></tr>
+<tr><th scope="row"><code>panel assign</code></th><td><code>plot panel assign &lt;job&gt; &lt;door device...&gt; --panel &lt;ACP&gt;|none  |  plot panel assign &lt;job&gt; --pairs &quot;D-1-01=AC12-1-01,D-1-02=AC12-1-02&quot;</code></td></tr>
+<tr><th scope="row"><code>panel port</code></th><td><code>plot panel port &lt;job&gt; &lt;door device&gt; --board B --port &quot;Reader 2&quot; | --plot</code></td></tr>
+<tr><th scope="row"><code>panel supply</code></th><td><code>plot panel supply &lt;job&gt; &lt;ACP&gt; &lt;LPS1|DPS1&gt; --model AL600ULACM | --model none | --plot</code></td></tr>
+<tr><th scope="row"><code>panel board</code></th><td><code>plot panel board &lt;job&gt; &lt;ACP&gt; --hide B | --show B | --add MR52</code></td></tr>
+<tr><th scope="row"><code>panel at-door</code></th><td><code>plot panel at-door &lt;job&gt; &lt;door...|all|B01&gt; [--reuse-cable] [--dry-run]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>part (3)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot part commands">
+  <table class="docs-table"><caption>plot part commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>part show</code></th><td><code>plot part show &lt;library part id or name&gt; [--out file.json]</code></td></tr>
+<tr><th scope="row"><code>part check</code></th><td><code>plot part check &lt;part.json&gt;</code></td></tr>
+<tr><th scope="row"><code>part save</code></th><td><code>plot part save &lt;part.json&gt; --name &quot;Altronix AL400ULACM&quot; [--force: save a part that fails part check]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>patching (1)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot patching commands">
+  <table class="docs-table"><caption>plot patching commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>patching apply</code></th><td><code>plot patching apply &lt;job&gt; [--keep plot|excel] [--block TAG=Block ...]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>pathway (6)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot pathway commands">
+  <table class="docs-table"><caption>plot pathway commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>pathway list</code></th><td><code>plot pathway list &lt;job&gt; [--sheet B01]</code></td></tr>
+<tr><th scope="row"><code>pathway gc</code></th><td><code>plot pathway gc &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>pathway size</code></th><td><code>plot pathway size &lt;job&gt; [--sheet B01]</code></td></tr>
+<tr><th scope="row"><code>pathway add</code></th><td><code>plot pathway add &lt;job&gt; --sheet B01 --kind homeRun|conduit|jHooks|tray|existingConduit --points &quot;1,1 5,1 5,4&quot; [--square [deg]] [--size 3/4&quot;|none] [--material rgs|emt|pvc] [--pull-boxes 2] [--by others] [--to IDF-1] [--spacing 4] [--beyond 150 | --continues B01/2[@x,y]] [--devices C-1-01,C-1-02 [--only]] [--joins B01/1] | plot pathway add &lt;job&gt; --from routes.json</code></td></tr>
+<tr><th scope="row"><code>pathway edit</code></th><td><code>plot pathway edit &lt;job&gt; &lt;B01/1&gt; [--kind homeRun|conduit|jHooks|tray|existingConduit] [--size 1&quot;|none] [--material rgs|emt|pvc|none] [--pull-boxes 2|none] [--by others|edc] [--to IDF-2|none] [--label x,y|auto] [--spacing 5] [--beyond 150|none | --continues B01/2[@x,y]] [--points &quot;...&quot;] [--square [deg]] [--devices C-1-01,...|none]</code></td></tr>
+<tr><th scope="row"><code>pathway delete</code></th><td><code>plot pathway delete &lt;job&gt; &lt;B01/1...&gt;</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>plan (1)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot plan commands">
+  <table class="docs-table"><caption>plot plan commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>plan text</code></th><td><code>plot plan text &lt;file.pdf&gt; [--page 4] [--find &quot;^C-\d&quot;] [--box x,y,w,h] [--strokes [--color 16324f]] [--job &lt;job&gt; --sheet B01]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>redo (1)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot redo commands">
+  <table class="docs-table"><caption>plot redo commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>redo</code></th><td><code>plot redo &lt;job&gt; [--dry-run]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>riser (8)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot riser commands">
+  <table class="docs-table"><caption>plot riser commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>riser show</code></th><td><code>plot riser show &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>riser main</code></th><td><code>plot riser main &lt;job&gt; &lt;closet&gt;</code></td></tr>
+<tr><th scope="row"><code>riser backbone add</code></th><td><code>plot riser backbone add &lt;job&gt; --from &quot;IDF 1&quot; --to MDF [--cables &quot;N1, (2)A4&quot;] [--existing on]</code></td></tr>
+<tr><th scope="row"><code>riser backbone edit</code></th><td><code>plot riser backbone edit &lt;job&gt; --from &quot;IDF 1&quot; [--to MDF] [--number 2] [--cables &quot;N1, (2)A4&quot;] [--new-to &quot;IDF 2&quot;] [--length 120|none] [--existing on|off]</code></td></tr>
+<tr><th scope="row"><code>riser backbone remove</code></th><td><code>plot riser backbone remove &lt;job&gt; --from &quot;IDF 1&quot; [--to MDF] [--number 2]</code></td></tr>
+<tr><th scope="row"><code>riser sites</code></th><td><code>plot riser sites &lt;job&gt; separate|campus</code></td></tr>
+<tr><th scope="row"><code>riser systems</code></th><td><code>plot riser systems &lt;job&gt; (--hide access,paging | --show all)</code></td></tr>
+<tr><th scope="row"><code>riser statuses</code></th><td><code>plot riser statuses &lt;job&gt; (--show existing,remove | --hide existing | --show default) [--include remove] [--exclude future]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>schedule (13)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot schedule commands">
+  <table class="docs-table"><caption>plot schedule commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>schedule list</code></th><td><code>plot schedule list &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>schedule show</code></th><td><code>plot schedule show &lt;job&gt; &lt;schedule&gt; [--site &quot;De Vries Park&quot;]</code></td></tr>
+<tr><th scope="row"><code>schedule sheets</code></th><td><code>plot schedule sheets &lt;job&gt; &lt;access|camera|storage|cable|av|bom|lens|zones|amps|stations|clocks|intrusion|demo|wifi|patching|door|camera-grid&gt; [--off] [--own-sheet|--share]  |  plot schedule sheets &lt;job&gt; door --remove --sheet I02 (takes an old table off a Sheet)</code></td></tr>
+<tr><th scope="row"><code>schedule columns</code></th><td><code>plot schedule columns &lt;job&gt; &lt;schedule&gt; [--print &quot;Cable Tag,From,To,Length&quot;] [--order &quot;To,From&quot;] [--sort From [--desc]] [--reset]</code></td></tr>
+<tr><th scope="row"><code>schedule rounding</code></th><td><code>plot schedule rounding &lt;job&gt; [up|up-tenth|nearest]</code></td></tr>
+<tr><th scope="row"><code>schedule allowances</code></th><td><code>plot schedule allowances &lt;job&gt; [--closet-slack &lt;ft&gt;] [--device-slack &lt;ft&gt;] [--ceiling &lt;ft&gt;|off] [--floor-height &lt;ft&gt;] [--waste &lt;percent&gt;]</code></td></tr>
+<tr><th scope="row"><code>schedule existing</code></th><td><code>plot schedule existing &lt;job&gt; [each|device|off]</code></td></tr>
+<tr><th scope="row"><code>schedule desk-stations</code></th><td><code>plot schedule desk-stations &lt;job&gt; [auto|on|off]</code></td></tr>
+<tr><th scope="row"><code>schedule licenses</code></th><td><code>plot schedule licenses &lt;job&gt; [1|3|5|10|none|on] [--intercom 1|3|5|10|same] [--door 1|3|5|10|same] [--count LIC-CAM-3Y-CAP=38] [--part LIC-BX-MA-3Y-CAP=LIC-BX-MB-3Y-CAP] [--plot LIC-CAM-3Y-CAP]</code></td></tr>
+<tr><th scope="row"><code>schedule set</code></th><td><code>plot schedule set &lt;job&gt; &lt;schedule&gt; --row C-1-01 --col Location --value &quot;Corridor 104&quot; | --reset</code></td></tr>
+<tr><th scope="row"><code>schedule note</code></th><td><code>plot schedule note &lt;job&gt; &lt;schedule&gt; [--row C-1-01 --col Location [--text &quot;Verify with the PM&quot; | --delete]]</code></td></tr>
+<tr><th scope="row"><code>schedule import</code></th><td><code>plot schedule import &lt;job&gt; &lt;schedule&gt; --file cable.xlsx|rows.csv [--keep plot|excel] [--dry-run]</code></td></tr>
+<tr><th scope="row"><code>schedule export</code></th><td><code>plot schedule export &lt;job&gt; &lt;schedule&gt; [--out cable.xlsx]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>shape (12)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot shape commands">
+  <table class="docs-table"><caption>plot shape commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>shape list</code></th><td><code>plot shape list &lt;job&gt; &lt;sheet&gt;</code></td></tr>
+<tr><th scope="row"><code>shape hatches</code></th><td><code>plot shape hatches</code></td></tr>
+<tr><th scope="row"><code>shape hatch</code></th><td><code>plot shape hatch &lt;job&gt; &lt;sheet&gt; --at x,y [--fill solid|hatch:ANSI31] [--fill-color 555555] [--hatch-scale 0.5] [--hatch-angle 45]</code></td></tr>
+<tr><th scope="row"><code>shape picture</code></th><td><code>plot shape picture &lt;job&gt; &lt;sheet&gt; --file /full/path/photo.jpg --box x,y,w[,h]</code></td></tr>
+<tr><th scope="row"><code>shape svg</code></th><td><code>plot shape svg &lt;job&gt; &lt;sheet&gt; --file /full/path/drawing.svg [--at x,y]</code></td></tr>
+<tr><th scope="row"><code>shape wipeout</code></th><td><code>plot shape wipeout &lt;job&gt; &lt;sheet&gt; --box x,y,w,h | --points &quot;x,y x,y x,y&quot; | --line &quot;x,y x,y&quot; --thick 0.08 | --ids a,b [--color plan|wall|paper|5a5f63] [--pick x,y]</code></td></tr>
+<tr><th scope="row"><code>shape text</code></th><td><code>plot shape text &lt;job&gt; &lt;sheet&gt; (--at x,y | --center x,y) --text &quot;ROOM 104&quot; [--size 9.82 | --size 6pt] [--color 000000] [--bold | --regular] [--rotate 90] [--font arial|calibri|verdana (prints as DejaVu Sans)] [--italic] [--width 1.5] [--background none|white|border]  |  plot shape text &lt;job&gt; --ids a,b [--size 12 | --size 6pt] [--bold | --regular] [--rotate 0] [--font arial|calibri|verdana|plot] [--italic | --upright] [--color 000000]</code></td></tr>
+<tr><th scope="row"><code>shape move</code></th><td><code>plot shape move &lt;job&gt; &lt;ids&gt; --by 0.5,-0.25</code></td></tr>
+<tr><th scope="row"><code>shape delete</code></th><td><code>plot shape delete &lt;job&gt; [&lt;sheet&gt;] &lt;ids&gt;  |  plot shape delete &lt;job&gt; [&lt;sheet&gt;] --ids a,b</code></td></tr>
+<tr><th scope="row"><code>shape to-wall</code></th><td><code>plot shape to-wall &lt;job&gt; &lt;ids&gt; [--thick 0.06] [--color 000000]</code></td></tr>
+<tr><th scope="row"><code>shape style</code></th><td><code>plot shape style &lt;job&gt; &lt;ids&gt; [--fill none|solid|hatch:ANSI31] [--fill-color 1e6fd9] [--hatch-scale 0.5] [--hatch-angle 45] [--line-color 16324f] [--line-weight 0.02] [--line-dash solid|dash|dashdot|hidden|center|phantom|dotted]</code></td></tr>
+<tr><th scope="row"><code>shape break-line</code></th><td><code>plot shape break-line &lt;job&gt; &lt;sheet&gt; --from x,y --to x,y [--size 1] [--line-weight 0.01] [--line-color 000000]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>sheet (30)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot sheet commands">
+  <table class="docs-table"><caption>plot sheet commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>sheet list</code></th><td><code>plot sheet list &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>sheet add</code></th><td><code>plot sheet add &lt;job&gt; --section B [--name &quot;Second Floor&quot;] [--floor 2] [--before B01]</code></td></tr>
+<tr><th scope="row"><code>sheet diagram</code></th><td><code>plot sheet diagram &lt;job&gt; [--section C] [--name &quot;System Diagram&quot;] [--system lens|paging|clock]</code></td></tr>
+<tr><th scope="row"><code>sheet duplicate</code></th><td><code>plot sheet duplicate &lt;job&gt; &lt;sheet&gt; --floor 3 [--no-devices] [--title T] [--keep-patch] [--keep-location]</code></td></tr>
+<tr><th scope="row"><code>sheet number-by-floor</code></th><td><code>plot sheet number-by-floor &lt;job&gt; [--section B]</code></td></tr>
+<tr><th scope="row"><code>sheet delete</code></th><td><code>plot sheet delete &lt;job&gt; &lt;sheet&gt; [--devices unplace|delete]</code></td></tr>
+<tr><th scope="row"><code>sheet title</code></th><td><code>plot sheet title &lt;job&gt; &lt;sheet&gt; --field systemsDescription|projectName|site|address|drawingTitle|companyName|companyAddress|companyPhone|companySite|legalLine --value &quot;First Floor Plan&quot;</code></td></tr>
+<tr><th scope="row"><code>sheet own-site</code></th><td><code>plot sheet own-site &lt;job&gt; &lt;sheet&gt; [--off]</code></td></tr>
+<tr><th scope="row"><code>sheet set</code></th><td><code>plot sheet set &lt;job&gt; &lt;sheet&gt; --in-set on|off</code></td></tr>
+<tr><th scope="row"><code>sheet print</code></th><td><code>plot sheet print &lt;job&gt; &lt;sheet&gt; --draft [--out name.pdf]</code></td></tr>
+<tr><th scope="row"><code>sheet north</code></th><td><code>plot sheet north &lt;job&gt; &lt;sheet&gt; [--deg 30] [--off | --on | --unknown | --on-plan] [--corner lower-left] [--shift -3,0]</code></td></tr>
+<tr><th scope="row"><code>sheet floor</code></th><td><code>plot sheet floor &lt;job&gt; &lt;sheet&gt; --floor 2</code></td></tr>
+<tr><th scope="row"><code>sheet plan</code></th><td><code>plot sheet plan &lt;job&gt; &lt;sheet&gt; --file /full/path/plan.pdf [--page 2] [--printed &quot;1/8\&quot; = 1'-0\&quot;&quot; [--dpi 300] [--shrunk 51%]] [--scale &quot;3/32\&quot; = 1'-0\&quot;&quot; | --fit] [--at x,y] [--crop x0,y0,x1,y1] [--whole-file] | --crop auto | --fit (the plan already there, as it is) | --file new.png --swap | --crop x0,y0,x1,y1 | --uncrop | --remove</code></td></tr>
+<tr><th scope="row"><code>sheet rotate-plan</code></th><td><code>plot sheet rotate-plan &lt;job&gt; &lt;sheet&gt; [--ccw | --by -6.2 [--keep-routes]]</code></td></tr>
+<tr><th scope="row"><code>sheet key-plan</code></th><td><code>plot sheet key-plan &lt;job&gt; &lt;sheet&gt; (--from-plan x0,y0,x1,y1 [--mark x0,y0,x1,y1] | --file /full/path/key.png) [--width 2.2]  |  plot sheet key-plan &lt;job&gt; &lt;sheet&gt; --plot</code></td></tr>
+<tr><th scope="row"><code>sheet move-plan</code></th><td><code>plot sheet move-plan &lt;job&gt; &lt;sheet&gt; --by 1.5,-0.5</code></td></tr>
+<tr><th scope="row"><code>sheet clean-scan</code></th><td><code>plot sheet clean-scan &lt;job&gt; &lt;sheet[,sheet]|all&gt; [--ground auto|50..100] [--speck 0.015] [--darken 0..100] [--photo on|off] [--erase-color ff0000,00a0ff|none] [--tolerance 60] [--straighten auto|-15..15]  |  plot sheet clean-scan &lt;job&gt; &lt;sheet[,sheet]|all&gt; --off</code></td></tr>
+<tr><th scope="row"><code>sheet resize-plan</code></th><td><code>plot sheet resize-plan &lt;job&gt; &lt;sheet&gt; --by 1.25 [--about x,y]  |  plot sheet resize-plan &lt;job&gt; &lt;sheet&gt; --fit</code></td></tr>
+<tr><th scope="row"><code>sheet elevation</code></th><td><code>plot sheet elevation &lt;job&gt; &lt;sheet&gt; on|off</code></td></tr>
+<tr><th scope="row"><code>sheet scale</code></th><td><code>plot sheet scale &lt;job&gt; &lt;sheet&gt; --from x,y --to x,y --length &quot;240'&quot; [--snap &quot;3/32\&quot; = 1'-0\&quot;&quot;] [--pages this|all]  |  plot sheet scale &lt;job&gt; &lt;sheet&gt; --nts [off]  |  plot sheet scale &lt;job&gt; &lt;sheet&gt; --scale &quot;1\&quot; = 20'-0\&quot;&quot; (no floor plan) | --scale none (takes the scale off, floor plan or not)  |  plot sheet scale &lt;job&gt; &lt;sheet&gt; --printed &quot;3/32\&quot; = 1'-0\&quot;&quot; | --printed none (the scale the PDF plan says it is, alone or with --from --to --length)</code></td></tr>
+<tr><th scope="row"><code>sheet line-up</code></th><td><code>plot sheet line-up &lt;job&gt; &lt;sheet&gt; --at x,y --to &lt;sheet&gt; --to-at x,y [--at x,y --to-at x,y | --turn deg] | --off</code></td></tr>
+<tr><th scope="row"><code>sheet plan-layers</code></th><td><code>plot sheet plan-layers &lt;job&gt; &lt;sheet&gt; [--list] [--hide A-FURN,A-ANNO-DIMS] [--show A-FURN] [--all on|off]</code></td></tr>
+<tr><th scope="row"><code>sheet notes</code></th><td><code>plot sheet notes &lt;job&gt; --make-live [--dry-run] | plot sheet notes &lt;job&gt; all|B01,B02 --add &quot;words&quot; | --from-library &quot;Field verify&quot; | plot sheet notes &lt;job&gt; &lt;sheet&gt; [--list | --add &quot;words&quot; | --from-library &quot;Field verify&quot; | --edit 3 [--text &quot;words&quot;] [--number 2] | --delete 3 | --marker 3 --at x,y | --move x,y]</code></td></tr>
+<tr><th scope="row"><code>sheet building</code></th><td><code>plot sheet building &lt;job&gt; &lt;sheet&gt; --building &quot;Gym&quot;</code></td></tr>
+<tr><th scope="row"><code>sheet layer</code></th><td><code>plot sheet layer &lt;job&gt; &lt;sheet[,sheet]|all&gt; [&lt;layer&gt; --show|--hide|--lock|--unlock|--print|--no-print|--opacity 0..100|--weight &lt;in&gt;|default|--dash &lt;kind&gt;|--isolate] [--unisolate]</code></td></tr>
+<tr><th scope="row"><code>sheet display</code></th><td><code>plot sheet display &lt;job&gt; &lt;sheet[,sheet]|all&gt; [--tone auto|faded|photo|color] [--opacity 60] [--contrast auto|0..90] [--weight 0..2]</code></td></tr>
+<tr><th scope="row"><code>sheet area list</code></th><td><code>plot sheet area list &lt;job&gt; [--sheet B01]</code></td></tr>
+<tr><th scope="row"><code>sheet area add</code></th><td><code>plot sheet area add &lt;job&gt; &lt;sheet&gt; --rect x,y,w,h --floor P1 [--building &quot;Annex&quot;] [--name &quot;Basement Floor Plan&quot;] [--scale &quot;1/8&quot; = 1'-0&quot;&quot;] [--pin x,y --ref B01 --to X,Y]</code></td></tr>
+<tr><th scope="row"><code>sheet area set</code></th><td><code>plot sheet area set &lt;job&gt; &lt;sheet&gt; --area 2 [--rect x,y,w,h] [--floor 2] [--building &quot;Annex&quot;|&quot;&quot;] [--name ...] [--scale &quot;1/8&quot; = 1'-0&quot;&quot;|none] [--pin x,y --ref B01 --to X,Y|--pin none]</code></td></tr>
+<tr><th scope="row"><code>sheet area remove</code></th><td><code>plot sheet area remove &lt;job&gt; &lt;sheet&gt; --area 2|all</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>spec (5)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot spec commands">
+  <table class="docs-table"><caption>plot spec commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>spec presets</code></th><td><code>plot spec presets [word]</code></td></tr>
+<tr><th scope="row"><code>spec preset</code></th><td><code>plot spec preset &quot;Door B4&quot; [--out file.json]</code></td></tr>
+<tr><th scope="row"><code>spec from</code></th><td><code>plot spec from &lt;job&gt; &lt;code&gt; [--out file.json]</code></td></tr>
+<tr><th scope="row"><code>spec check</code></th><td><code>plot spec check &lt;spec.json&gt;</code></td></tr>
+<tr><th scope="row"><code>spec render</code></th><td><code>plot spec render &lt;spec.json&gt; --out file.svg [--png file.png]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>stencil (1)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot stencil commands">
+  <table class="docs-table"><caption>plot stencil commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>stencil list</code></th><td><code>plot stencil list [maker]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>table (6)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot table commands">
+  <table class="docs-table"><caption>plot table commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>table list</code></th><td><code>plot table list &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>table add</code></th><td><code>plot table add &lt;job&gt; --title &quot;Owner Equipment&quot; [--section G] [--columns &quot;Tag,Description,Location&quot;] [--file owner.xlsx]</code></td></tr>
+<tr><th scope="row"><code>table columns</code></th><td><code>plot table columns &lt;job&gt; &lt;table&gt; [--add &quot;Qty,Room&quot;] [--rename &quot;Item=Tag&quot;] [--remove Notes] [--move Qty --before Notes] [--title &quot;New name&quot;]</code></td></tr>
+<tr><th scope="row"><code>table rows</code></th><td><code>plot table rows &lt;job&gt; &lt;table&gt; [--add '[[&quot;OE-1&quot;,&quot;Smart board&quot;]]'] [--row 3 --col Location --value &quot;Room 104&quot; | --reset] [--delete 3,4] [--insert 2] [--clear]</code></td></tr>
+<tr><th scope="row"><code>table import</code></th><td><code>plot table import &lt;job&gt; &lt;table&gt; --file owner.xlsx [--keep plot|excel] [--dry-run]</code></td></tr>
+<tr><th scope="row"><code>table export</code></th><td><code>plot table export &lt;job&gt; &lt;table&gt; [--out owner.xlsx]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>text (1)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot text commands">
+  <table class="docs-table"><caption>plot text commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>text replace</code></th><td><code>plot text replace &lt;job&gt; --find X --with Y [--case] [--word] [--hits &lt;id,id&gt;] [--dry-run]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>typical (12)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot typical commands">
+  <table class="docs-table"><caption>plot typical commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>typical list</code></th><td><code>plot typical list &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>typical show</code></th><td><code>plot typical show &lt;job&gt; &lt;code|library:code&gt; [--wiring-spec]</code></td></tr>
+<tr><th scope="row"><code>typical new</code></th><td><code>plot typical new &lt;job&gt; --kind door|camera|intercom|misc|av|network|lens|clock|alarm [--family A] [--wiring spec.json | --from-library &lt;code or id&gt; [--again]] [--title --subtitle --ingress --egress --fireAlarm --note --cable-rule --default-cable] [--force: take wiring that fails its lint]</code></td></tr>
+<tr><th scope="row"><code>typical edit</code></th><td><code>plot typical edit &lt;job&gt; &lt;code&gt; [--title (the words after the code, like Detail) --subtitle --ingress --egress --fireAlarm --note (repeat) --cable-rule --default-cable &quot;L4&quot; --pin true|false --patch json [--replace-parts]]</code></td></tr>
+<tr><th scope="row"><code>typical wiring</code></th><td><code>plot typical wiring &lt;job&gt; &lt;code&gt; --wiring spec.json [--keep-parts | --file-parts: take the file's parts over rows typed on the Typical] [--file-notes: take the file's notes over notes edited on the Typical] [--force: take wiring that fails its lint] [--title --subtitle --ingress --egress --fireAlarm --note --cable-rule --default-cable]</code></td></tr>
+<tr><th scope="row"><code>typical terminal</code></th><td><code>plot typical terminal &lt;job&gt; &lt;code&gt; --edit '&lt;json&gt;'  (op: land, addTerminal, renameTerminal, setTerminal, deleteTerminal, moveTerminal, addConductor, deleteConductor, replacePart, setHome, setWallMount)</code></td></tr>
+<tr><th scope="row"><code>typical swap-part</code></th><td><code>plot typical swap-part &lt;job&gt; &lt;code&gt; &lt;drawn part: key number, part id or model&gt; (--part &lt;library part id or name, or a camera or mount model Plot knows&gt; | --from &lt;library Typical code&gt;[:&lt;part id&gt;] | --as &quot;&lt;maker&gt; &lt;part number&gt;&quot;) [--part-name &quot;&lt;what the part is&gt;&quot;]</code></td></tr>
+<tr><th scope="row"><code>typical code</code></th><td><code>plot typical code &lt;job&gt; &lt;code&gt; (--to A10 | --family A --number 3)</code></td></tr>
+<tr><th scope="row"><code>typical renumber</code></th><td><code>plot typical renumber &lt;job&gt;</code></td></tr>
+<tr><th scope="row"><code>typical delete</code></th><td><code>plot typical delete &lt;job&gt; &lt;code&gt;</code></td></tr>
+<tr><th scope="row"><code>typical render</code></th><td><code>plot typical render &lt;job&gt; &lt;code&gt; --out file.svg [--png file.png]</code></td></tr>
+<tr><th scope="row"><code>typical save-to-library</code></th><td><code>plot typical save-to-library &lt;job&gt; &lt;code&gt; [--replace] [--dry-run]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>undo (1)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot undo commands">
+  <table class="docs-table"><caption>plot undo commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>undo</code></th><td><code>plot undo &lt;job&gt; [--dry-run]</code></td></tr></tbody>
+  </table>
+</div></details>
+<details><summary>viewport (4)</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="plot viewport commands">
+  <table class="docs-table"><caption>plot viewport commands</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>viewport list</code></th><td><code>plot viewport list &lt;job&gt; [--sheet B01]</code></td></tr>
+<tr><th scope="row"><code>viewport add</code></th><td><code>plot viewport add &lt;job&gt; --sheet B01 --crop x,y,w,h [--scale 1/4&quot;] [--title &quot;MDF (120)&quot;] [--at x,y] [--size w,h] [--rotate 90] [--shape &quot;x,y x,y x,y ..&quot; | --notch tr[,w,h]] [--callout box|cloud]</code></td></tr>
+<tr><th scope="row"><code>viewport set</code></th><td><code>plot viewport set &lt;job&gt; &lt;B01/2&gt; [--title ..] [--scale 1/4&quot;] [--at x,y] [--size w,h] [--center x,y] [--rotate 90] [--lock|--unlock] [--hide-layer L,..] [--show-layer L,..] [--shape &quot;x,y x,y x,y ..&quot; | --notch tr[,w,h] | --rect] [--callout box|cloud|none] [--floor 2|none] [--building X]</code></td></tr>
+<tr><th scope="row"><code>viewport remove</code></th><td><code>plot viewport remove &lt;job&gt; &lt;B01/2...&gt;</code></td></tr></tbody>
+  </table>
+</div></details>
+      <details><summary>mcp</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="Plot’s stdio server">
+  <table class="docs-table"><caption>Plot’s stdio server</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>mcp</code></th><td><code>plot mcp [--file &lt;path&gt;] [--root &lt;folder&gt;]</code></td></tr></tbody>
+  </table>
+</div></details>
+      <details><summary>help</summary><div class="docs-table-scroll" tabindex="0" role="region" aria-label="Plot command help">
+  <table class="docs-table"><caption>Plot command help</caption>
+    <thead><tr><th scope="col">Command</th><th scope="col">Usage</th></tr></thead>
+    <tbody><tr><th scope="row"><code>help</code></th><td><code>plot help [topic]</code></td></tr>
+<tr><th scope="row"><code>--help</code></th><td><code>plot &lt;command&gt; --help</code></td></tr></tbody>
+  </table>
+</div></details>
+    </div></section>
+<section class="docs-section" aria-labelledby="agent-access"><h2 id="agent-access" tabindex="-1">Plot WebMCP and local stdio</h2><p>Open a project to use its WebMCP tools in a supported browser. To work from a local client, run <code>plot mcp</code> over stdio with a .plt file or a running local Plot server. See <a href="/docs/agents">Agent setup and tool catalog</a>.</p></section>
+<section class="docs-section" aria-labelledby="alternatives"><h2 id="alternatives" tabindex="-1">Plot compared with drawing tools</h2><div class="docs-table-scroll" tabindex="0" role="region" aria-label="Choosing a tool alongside Plot">
+  <table class="docs-table"><caption>Choosing a tool alongside Plot</caption>
+    <thead><tr><th scope="col">Alternative</th><th scope="col">Where it fits</th></tr></thead>
+    <tbody><tr><th scope="row"><a href="https://www.autodesk.com/products/autocad/overview?tab=subscription&amp;term=1-YEAR">Autodesk AutoCAD</a></th><td>AutoCAD is broad 2D and 3D CAD with DWG workflows and discipline toolsets. Plot gives building systems teams job-specific Device, Typical and schedule workflows.</td></tr>
+<tr><th scope="row"><a href="https://www.microsoft.com/en-us/microsoft-365/visio/flowchart-software">Microsoft Visio</a> / <a href="https://www.d-tools.com/">D-Tools</a></th><td>Visio is a general diagramming tool. D-Tools supports integrators with proposals, design and project delivery. Plot centers on floor plans, installation details and issued sheets.</td></tr>
+<tr><th scope="row"><a href="https://www.rayon.design/">Rayon</a></th><td>Rayon is a browser-based CAD tool for drawing and collaborating on floor plans. Plot links placed Devices to tags, install details and schedules.</td></tr></tbody>
+  </table>
+</div><p>See the <a href="/compare">suite comparison</a>.</p></section>
+  </article>
+  <p class="sr" role="status" data-copy-status></p>
+</div>
+</main>
+<footer class="foot"><div class="wrap">
+  <div class="foot-grid">
+    <div><a class="brand" href="/"><img src="/kal-voe/static/kalvoe.svg" width="28" height="28" alt="" /><span>Kal Voe</span></a><p>Three apps for building systems teams, from the first site walk to closeout. One account for Walkthru and Survey; Plot accounts are coming soon.</p></div>
+    <div><p class="foot-h">Apps</p><a href="/walkthru"><img src="/kal-voe/static/walkthru.svg" width="20" height="20" alt="" />Walkthru</a><a href="/plot"><img src="/kal-voe/static/plot.svg" width="20" height="20" alt="" />Plot</a><a href="/survey"><img src="/kal-voe/static/survey.svg" width="20" height="20" alt="" />Survey</a></div>
+    <div><p class="foot-h">Resources</p><a href="/docs">Docs</a><a href="/tools">Free Tools</a><a href="/compare">Compare</a><a href="/pricing">Pricing</a><a href="/buy?app=suite">Get the suite</a><a href="/buy">Buy one app</a><a href="mailto:isaiahcalvo123@gmail.com?subject=Kal%20Voe%20Enterprise">Enterprise</a></div>
+    <div><p class="foot-h">Open</p><a href="https://walkthru.kalvoe.com">Walkthru app</a><a href="https://plot.kalvoe.com">Plot app</a><a href="https://survey.kalvoe.com">Survey app</a></div>
+  </div>
+  <div class="legal"><span>&copy; 2026 Kal Voe LLC, New Jersey, United States.</span><span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:isaiahcalvo123@gmail.com">Contact</a><a href="https://survey.kalvoe.com/status">Status</a><a href="https://survey.kalvoe.com/delete-account">Delete account</a></span></div>
+</div></footer>
+</body>
+</html>

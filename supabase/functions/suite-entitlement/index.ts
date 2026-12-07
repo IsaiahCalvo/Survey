@@ -8,6 +8,7 @@
 // instead, so the app can offer "Manage billing".
 import Stripe from 'npm:stripe@20.4.1';
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
+import { exchangeSurveyDeviceToken } from '../_shared/surveyDeviceToken.ts';
 import { parseBody, s } from '../_shared/inputSchema.js';
 import { ACTIVE_STATUSES, cleanEmail, sameSecret, suiteReturnUrl } from '../_shared/suitePlans.js';
 
@@ -23,11 +24,35 @@ Deno.serve(async (req) => {
     if (req.method !== 'POST') return json({ error: 'Use POST.' }, 405);
 
     const expected = Deno.env.get('SUITE_ENTITLEMENT_KEY') ?? '';
-    if (!sameSecret(req.headers.get('x-kalvoe-suite-key') ?? '', expected)) {
+    if (!await sameSecret(req.headers.get('x-kalvoe-suite-key') ?? '', expected)) {
         return json({ error: 'Not allowed.' }, 401);
     }
 
     try {
+        if (new URL(req.url).pathname.endsWith('/suite-entitlement/exchange')) {
+            const parsed = parseBody({
+                token: s.string({ max: 68 }),
+                app: s.enum(['walkthru']),
+            }, await req.json().catch(() => null));
+            if (!parsed.ok) return json({ error: 'invalid_request' }, 400);
+
+            const secret = Deno.env.get('SURVEY_DEVICE_TOKEN_JWT_SECRET') || Deno.env.get('SUPABASE_JWT_SECRET');
+            if (!secret) return json({ error: 'exchange_unavailable' }, 503);
+            const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+                auth: { persistSession: false },
+            });
+            const grant = await exchangeSurveyDeviceToken(admin, parsed.value.token as string, secret, { requiredApp: 'walkthru' });
+            if (!grant) return json({ error: 'invalid_token' }, 401);
+            if ('error' in grant) return json(grant, 403);
+            return json({
+                userId: grant.userId,
+                access: grant.scopes.includes('write') ? 'write' : 'read',
+                allowedApps: grant.allowedApps,
+                jwt: grant.jwt,
+                expiresIn: grant.expiresIn,
+            });
+        }
+
         const parsed = parseBody({
             email: s.string({ max: 254 }),
             action: s.enum(['status', 'portal'], { optional: true }),

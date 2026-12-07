@@ -1,13 +1,13 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
   "manifestVersion": "1.17",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "id": "25f0ade2-e40f-45c8-832b-52188a970d47",
   "developer": {
     "name": "Kal Voe LLC",
-    "websiteUrl": "https://surveytool.app",
-    "privacyUrl": "https://surveytool.app/privacy.html",
-    "termsOfUseUrl": "https://surveytool.app/terms.html"
+    "websiteUrl": "https://survey.kalvoe.com",
+    "privacyUrl": "https://survey.kalvoe.com/privacy.html",
+    "termsOfUseUrl": "https://survey.kalvoe.com/terms.html"
   },
   "name": {
     "short": "Survey",
@@ -50,6 +50,7 @@
     }
   ],
   "validDomains": [
+    "survey.kalvoe.com",
     "surveytool.app",
     "surveytool-nightly.vercel.app"
   ]

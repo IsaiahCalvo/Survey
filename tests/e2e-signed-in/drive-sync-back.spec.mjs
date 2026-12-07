@@ -271,7 +271,7 @@ for (const layout of [
         await serveDriveActions(context, drive);
         await signIn(page, E2E_ACCOUNTS.owner);
         await page.locator('[data-home-new="phone"]').filter({ visible: true }).first().tap();
-        await page.getByRole('menuitem', { name: 'Open from OneDrive' }).tap();
+        await page.getByRole('menuitem', { name: 'Link PDF' }).tap();
         const picker = page.locator('[data-drive-picker="true"]');
         await picker.locator('.sheet-sync-folder-list:not(.drive-picker-recent)').getByRole('listitem').filter({ hasText: 'Plans' }).tap();
         await picker.locator(`[data-drive-file="${name}"]`).tap();

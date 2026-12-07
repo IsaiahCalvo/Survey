@@ -401,7 +401,11 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
         sessions.set(fileId, { id, at: now() });
         return result;
       } catch (error) {
-        if (attempt === 0 && isSessionGone(error)) { sessions.delete(fileId); continue; }
+        // `once`: a positional row delete is never sent twice: Excel may have
+        // done it before the session dropped, and a replay at the same row
+        // number takes the next item's row (#2011). The round finds the
+        // rows again by Row ID instead.
+        if (attempt === 0 && isSessionGone(error)) { sessions.delete(fileId); if (!options.once) continue; }
         throw error;
       }
     }
@@ -418,7 +422,7 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
   // `deadline`: stop between batches once past it (see WRITE_BUDGET_MS).
   // `allow`: statuses that answer null instead of failing the batch.
   // `refused`: what an allowed failure answers instead of null.
-  async function workbookBatch(fileId, ops, { parallel = false, size = BATCH_SIZE, deadline = null, allow = [], refused = null } = {}) {
+  async function workbookBatch(fileId, ops, { parallel = false, size = BATCH_SIZE, deadline = null, allow = [], refused = null, retrySession = true } = {}) {
     const bodies = [];
     for (let i = 0; i < ops.length; i += size) {
       if (deadline != null && i > 0 && now() > deadline) {
@@ -445,7 +449,12 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
         if (!failed) { sessions.set(fileId, { id, at: now() }); bodies.push(...answers.map((a) => (Number(a.status) < 300 ? a.body ?? null : refused))); break; }
         const headers = { get: (k) => failed.headers?.[k] ?? failed.headers?.[String(k).toLowerCase()] ?? failed.headers?.[String(k).replace(/^\w/, (c) => c.toUpperCase())] ?? null };
         const error = graphError(Number(failed.status), failed.body, headers, 'batch');
-        if (attempt === 0 && isSessionGone(error)) { sessions.delete(fileId); continue; }
+        const anySucceeded = answers.some((a) => Number(a.status) < 300);
+        if (isSessionGone(error)) sessions.delete(fileId);
+        // Never replay a batch chunk after partial progress or when session
+        // retry is disabled (e.g. positional row deletes): replaying deletes
+        // by row number removes shifted rows (#2011).
+        if (attempt === 0 && isSessionGone(error) && retrySession && failed.id != null && !anySucceeded) continue;
         // In order, every op before the failed one went through.
         if (!parallel && failed.id != null) error.done = i + Number(failed.id) - 1;
         throw error;
@@ -491,7 +500,7 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
       const [addresses, verb, body] = steps[i];
       try {
         for (const address of addresses) {
-          await workbook(fileId, 'POST', `${sheetPath(sheetId)}/range(address='${address}')/${verb}`, { body, where: 'deleteRows', discard: true });
+          await workbook(fileId, 'POST', `${sheetPath(sheetId)}/range(address='${address}')/${verb}`, { body, where: 'deleteRows', discard: true, once: verb === 'delete' });
         }
         return;
       } catch (err) {
@@ -704,12 +713,14 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
       // Graph answers with a redirect to a signed download link.
       const response = await fetchWithTimeout(fetchImpl, `${baseUrl}/${fileId}/content`, { headers: { Authorization: `Bearer ${token}` } }, timeoutMs);
       if (!response.ok) throw graphError(response.status, null, response.headers, 'content');
+      // Too big to read: said so, not passed off as "no merges", so the round
+      // holds the blanks it can't tell from merged cells (#2010, #2016).
       if (Number(response.headers.get('content-length')) > MERGES_MAX_BYTES) {
         try { await response.body?.cancel?.(); } catch { /* closed */ }
-        return none;
+        return { ...none, uninspected: true };
       }
       const bytes = new Uint8Array(await response.arrayBuffer());
-      if (bytes.length > MERGES_MAX_BYTES) return none;
+      if (bytes.length > MERGES_MAX_BYTES) return { ...none, uninspected: true };
       return mergesFromXlsx(bytes, sheets, cells);
     },
 
@@ -890,7 +901,7 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
       const ops = runs.map(({ sheetId, from, to }) => ({ method: 'POST', path: `${sheetPath(sheetId)}/range(address='${from + 1}:${to + 1}')/delete`, body: { shift: 'Up' } }));
       let done = 0;
       if (ops.length > 2) {
-        try { await workbookBatch(fileId, ops, { deadline: now() + WRITE_BUDGET_MS }); return; } catch (err) {
+        try { await workbookBatch(fileId, ops, { deadline: now() + WRITE_BUDGET_MS, retrySession: false }); return; } catch (err) {
           // A PivotTable beside the list stopped one: the rest go one by one.
           if (!isShiftBlocked(err) || err.done == null) throw err;
           done = err.done;
@@ -1071,7 +1082,9 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
         const top = await call('GET', `${target.base}?$select=name`, { where: 'folder' }).catch(() => null);
         folderLabel = [top?.name || 'SharePoint', ...target.sub.split('/').filter(Boolean)].join(' › ');
       }
-      return { fileId, url: created.webUrl, sheetIds, folder: String(folder || ''), ...(folderLabel ? { folderLabel } : {}), title: String(created.name || '').replace(/\.xlsx$/i, '') || undefined };
+      // Read the drive item after upload instead of relying on the upload response's link.
+      const canonical = await call('GET', `${fileId}?$select=webUrl`, { where: 'item' }).catch(() => null);
+      return { fileId, url: canonical?.webUrl || created.webUrl, sheetIds, folder: String(folder || ''), ...(folderLabel ? { folderLabel } : {}), title: String(created.name || '').replace(/\.xlsx$/i, '') || undefined };
     },
 
     /** `scopes` from the layout (a third `layout` argument is no longer needed). */
@@ -1079,8 +1092,17 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
     // allows 100), and a refused add failed every round after a category with
     // a long name was added to the template. Names are made Excel-safe and
     // kept clear of the sheets already there.
-    async addTabs(fileId, scopes) {
+    async addTabs(fileId, scopes, _layout = null, { leftover = [] } = {}) {
       if (!scopes?.length) return {};
+      // Tabs an earlier round added and could not finish (#2015): taken away
+      // first, when they hold no more than their heading row, so the new tabs
+      // get their own names back.
+      for (const id of leftover) {
+        try {
+          const used = await usedRange(fileId, id, 'rowCount');
+          if (Number(used?.rowCount) <= 1) await workbook(fileId, 'DELETE', sheetPath(id), { where: 'worksheets', discard: true });
+        } catch { /* gone already, or not ours to take: named apart below */ }
+      }
       const list = await workbook(fileId, 'GET', 'worksheets?$select=name', { where: 'worksheets' });
       const had = new Set((list?.value || []).map((s) => s.name));
       const names = excelSheetNames(scopes.map((s) => s.title), [...had]);
@@ -1103,7 +1125,11 @@ export function createMsGraphProvider({ getAccessToken, fetch: fetchImpl = globa
           const now = await workbook(fileId, 'GET', 'worksheets?$select=id,name', { where: 'worksheets' });
           const ours = (now?.value || []).filter((s) => names.includes(s.name) && !had.has(s.name));
           if (ours.length) await workbookBatch(fileId, ours.map((s) => ({ method: 'DELETE', path: sheetPath(s.id) })), { parallel: true });
-        } catch { /* the next round's names step around them */ }
+        } catch {
+          // Not taken away (the sign-in failed too): the round keeps their
+          // IDs, and the next one takes them away before adding (#2015).
+          if (Object.keys(sheetIds).length) err.leftoverSheetIds = { ...sheetIds };
+        }
         throw err;
       }
       // Formats are a nicety: a refused one must not fail the tabs.

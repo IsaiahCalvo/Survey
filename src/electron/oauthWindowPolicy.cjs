@@ -46,6 +46,7 @@ const ALLOWED_AUTH_ORIGINS = Object.freeze([
 // Vite dev server used by `npm run dev:electron`; the packaged app runs from
 // file:// and falls back to the production origin.
 const ALLOWED_REDIRECT_ORIGINS = Object.freeze([
+  'https://survey.kalvoe.com',
   'https://surveytool.app',
   'https://www.surveytool.app',
   'http://localhost:5173',

@@ -5,7 +5,7 @@
 // copy is filled before the user leaves signal.
 import { useCallback, useEffect, useState } from 'react';
 import { isFeatureOn, FLAGS_CHANGED_EVENT } from '../featureFlags.js';
-import { offlineDocuments, OFFLINE_DOCS_CHANGED_EVENT } from '../services/offlineDocuments.js';
+import { offlineDocuments, heldOfflineCopy, OFFLINE_DOCS_CHANGED_EVENT } from '../services/offlineDocuments.js';
 import { supabase } from '../supabaseClient';
 import { showToast } from '../utils/toast';
 
@@ -91,6 +91,12 @@ export function useOfflineDocumentActions({ userId, downloadDocument, fileStamp 
   const toggle = useCallback(async (row) => {
     if (!row?.id || !userId) return;
     if (offlineDocuments().isPinned(userId, row.id)) {
+      // #1997: offline marks held back from a newer version live on this
+      // copy; removing it would leave them with no sheet to sit on.
+      if (heldOfflineCopy(row.id)) {
+        showToast('This copy has offline marks that weren’t sent, because a newer version is on the server. Open it and choose Move them… first.', 'warn');
+        return;
+      }
       await offlineDocuments().unpin(userId, row.id);
       showToast(`${row.name || 'Document'} is no longer kept on this device`, 'info');
       return;

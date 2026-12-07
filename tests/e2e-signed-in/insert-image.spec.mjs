@@ -1,8 +1,8 @@
-// Nightly 'insert-image' (Drawboard parity, t2-tools-deep.md gap 4): the Text
+// Nightly 'insert-image' (Drawboard parity, t2-tools-deep.md gap 4): the Insert
 // group's Image button picks a picture; with a mouse it follows the pointer
 // and lands where the page is clicked (tester report #1633), as a mark that
 // moves like a shape; a pasted picture lands under the pointer; one Undo takes
-// each away. Phone web and phone app: Image in the Text group drops it too.
+// each away. Phone web and phone app: Image in the Insert group drops it too.
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { seedSheet } from './seedSheet.mjs';
 import { expect, signIn, test } from './helpers.mjs';
@@ -47,7 +47,7 @@ test('Image places a picture at the click at 150 x 75 pt; it moves like a shape;
   try {
     const { box, marks } = await openSheet(page, sheet);
     const png = Buffer.from(await picturePng(page), 'base64');
-    await page.keyboard.press('t');
+    await page.getByRole('button', { name: 'Insert', exact: true }).click();
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Image', exact: true }).filter({ visible: true }).first().click();
     await (await chooser).setFiles({ name: 'valve.png', mimeType: 'image/png', buffer: png });
@@ -110,6 +110,7 @@ test('without the flag there is no Image button and a pasted picture does nothin
     const png = await picturePng(page);
     await page.keyboard.press('t');
     await expect(page.getByRole('button', { name: 'Callout', exact: true }).filter({ visible: true }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Insert', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Image', exact: true }).filter({ visible: true })).toHaveCount(0);
     await page.mouse.move(box.x + 120, box.y + 120);
     await page.evaluate((b64) => {
@@ -129,7 +130,7 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
   test.describe(`insert image, ${layout.name}`, () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-    test('Image in the Text group drops the picture mid-page', async ({ page }) => {
+    test('Image in the Insert group drops the picture mid-page', async ({ page }) => {
       test.setTimeout(150_000);
       await flagOn(page, true);
       if (layout.native) {
@@ -141,7 +142,7 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
       try {
         const { marks } = await openSheet(page, sheet, { tap: true });
         const png = Buffer.from(await picturePng(page), 'base64');
-        await page.getByRole('button', { name: 'Text', exact: true }).filter({ visible: true }).first().tap();
+        await page.getByRole('button', { name: 'Insert', exact: true }).filter({ visible: true }).first().tap();
         const chooser = page.waitForEvent('filechooser');
         await page.getByRole('button', { name: 'Image', exact: true }).filter({ visible: true }).last().tap();
         await (await chooser).setFiles({ name: 'photo.png', mimeType: 'image/png', buffer: png });

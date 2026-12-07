@@ -21,7 +21,7 @@ async function openWithStamp(page, sheet) {
 async function chooseStamp(page) {
   const stampButton = page.getByRole('button', { name: 'Stamp', exact: true }).filter({ visible: true }).first();
   if (!(await stampButton.isVisible().catch(() => false))) {
-    await page.getByRole('button', { name: 'Text', exact: true }).filter({ visible: true }).first().click();
+    await page.getByRole('button', { name: 'Insert', exact: true }).filter({ visible: true }).first().click();
   }
   await stampButton.click();
   await expect(page.locator('[data-stamp-picker]')).toBeVisible();

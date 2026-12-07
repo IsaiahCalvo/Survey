@@ -1,5 +1,5 @@
 // Nightly 'stamp-tool' (Drawboard Projects' Stamp, checked live 2026-11-10,
-// stamps-and-captions.md): the Text group's Stamp button opens a card with
+// stamps-and-captions.md): the Insert group's Stamp button opens a card with
 // the twelve presets; pick one and each click on the page drops a 120 x 60 pt
 // stamp centred on it. Phone: a tap on a preset drops it mid-page.
 import { E2E_ACCOUNTS } from './accounts.mjs';
@@ -45,7 +45,7 @@ test('Stamp opens the card; a picked preset drops on each click, centred, 120 x 
   try {
     const box = await pageDiv.boundingBox();
     const scale = box.width / 612;
-    await page.keyboard.press('t');
+    await page.getByRole('button', { name: 'Insert', exact: true }).click();
     await page.getByRole('button', { name: 'Stamp', exact: true }).filter({ visible: true }).first().click();
     await expect(card(page)).toBeVisible();
     await expect(tiles(page)).toHaveCount(12);
@@ -100,6 +100,7 @@ test('without the flag there is no Stamp button', async ({ page }) => {
   try {
     await page.keyboard.press('t');
     await expect(page.getByRole('button', { name: 'Callout', exact: true }).filter({ visible: true }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Insert', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Stamp', exact: true }).filter({ visible: true })).toHaveCount(0);
   } finally {
     await sheet.remove();
@@ -110,7 +111,7 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
   test.describe(`stamp tool, ${layout.name}`, () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-    test('the Text group has Stamp; a tap on a preset drops it on the page', async ({ page }) => {
+    test('the Insert group has Stamp; a tap on a preset drops it on the page', async ({ page }) => {
       test.setTimeout(150_000);
       await flags(page, true);
       if (layout.native) {
@@ -120,7 +121,7 @@ for (const layout of [{ name: 'phone web', native: false }, { name: 'phone app',
       }
       const { sheet, marks } = await openSheet(page, `Stamps ${layout.native ? 'app' : 'web'}`, true);
       try {
-        await page.getByRole('button', { name: 'Text', exact: true }).filter({ visible: true }).first().tap();
+        await page.getByRole('button', { name: 'Insert', exact: true }).filter({ visible: true }).first().tap();
         await page.getByRole('button', { name: 'Stamp', exact: true }).filter({ visible: true }).last().tap();
         await expect(card(page)).toBeVisible();
         await expect(tiles(page)).toHaveCount(12);

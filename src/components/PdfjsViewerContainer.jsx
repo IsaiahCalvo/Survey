@@ -24,7 +24,7 @@
  * method or callback (PDFViewer assumes the handle never throws).
  */
 import { stepMountWindow } from '../utils/mountWindowStep.js';
-import { isLayoutMotionQuiet, LAYOUT_MOTION_EVENT } from '../utils/viewerMotion.js';
+import { holdViewersForLayoutMotion, isLayoutMotionQuiet, LAYOUT_MOTION_EVENT } from '../utils/viewerMotion.js';
 import { registerAgentViewer } from '../agent/webmcp';
 import '../styles/pageReveal.css';
 import {
@@ -43,7 +43,6 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import pdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { extractPdfOutlineBookmarks } from '../utils/bookmarkOutline';
 import { resolvePinchCommitCursor, resolvePinchEndTransition } from '../utils/mobilePinchGesture';
-import { isPalmContact, withoutPalmTouches } from '../utils/touchContact';
 import { isSpaceTap, isSpaceTapBlockedTarget } from '../utils/spaceTapToggle';
 import { createFocusModalityTracker, spaceBelongsToFocusedControl } from '../utils/spaceKeyControls';
 import { createPanMomentumRunner, createPanVelocityTracker, isGlideSlowEnoughToSharpen, PAN_MOMENTUM_DEFAULTS, panEventTime } from '../utils/panMomentum';
@@ -93,12 +92,12 @@ import { getViewportScrollbarAxis } from '../utils/pdfViewportScrollbar';
 import { computeDetailTileBox, resolveDetailTileStyle } from '../utils/pdfDetailTileGeometry.js';
 import { LIVE_ZOOM_EVENT } from '../utils/liveZoomEvents.js';
 import { createZoomGlide, retargetZoomGlide, stepZoomGlide } from '../utils/zoomGlide.js';
-import { startPageGlide } from '../utils/pageScrollGlide.js';
+import { PAGE_GLIDE_MS, startPageGlide } from '../utils/pageScrollGlide.js';
 import { FLY_SCROLL_MS, flyDurationMs, flyPanAt, isPointInBand } from '../utils/viewerFlyTo.js';
 import { isLiveFormWidgetTarget } from '../utils/formWidgetPointerTargets.js';
 import { isSelectionGrabPress } from '../hooks/useSelectionGrabHandoff.js';
 import {
-  DRAW_MODES, hasStylusTouch, isPenDown, isPencilOnly, resolveTouchStartRoute, resolveViewerPressRoute, subscribeGatedPointers,
+  DRAW_MODES, hasStylusTouch, isPenDown, isPencilOnly, isStylusPalm, resolveTouchStartRoute, resolveViewerPressRoute, subscribeGatedPointers,
 } from '../utils/pencilMode.js';
 import {
   PAN_TEXT_CLICK_SLOP_PX, PAN_TEXT_HOVER_MS, PAN_TEXT_LEAVE_GRACE_MS, hasLivePdfTextSelection, isPanTextTarget,
@@ -119,7 +118,7 @@ import {
   subscribeViewerTopOverlays,
 } from '../utils/viewerTopOverlay.js';
 import { buildVisiblePageStack, pagedRowIndex, pagedRows, pagedRowSpread } from '../utils/visiblePageLayout.js';
-import { gridColumns, isGridMode, rowMembers, steppedSpreadPage, stripSpreadMode } from '../utils/pageSpreads.js';
+import { gridColumns, isGridMode, rowMembers, steppedSpreadPage, stripColumnBox, stripColumnPageCount, stripSpreadMode } from '../utils/pageSpreads.js';
 import { usePageContinuous, usePageDirection, usePageSpreadMode } from '../utils/pageSpreadSetting.js';
 import { computeFitScale, pickCurrentPage, pickCurrentPageInColumns, resolveFitPageLanding } from '../utils/pageNavigationMath.js';
 import { createPageRasterQueue } from '../utils/pageRasterQueue.js';
@@ -1158,7 +1157,9 @@ const VIEWPORT_SCROLLBAR_HOLD_MS = 700;
 // scroller, so the scroller's own pointer/wheel listeners never see them: a
 // thumb drag or a rail wheel would otherwise write scrollTop every pointermove
 // while a coast wrote it every frame, and the two would fight each other.
-function ViewportScrollbars({ scrollerRef, previewMetrics, contentKey = null, disabled = false, onScrollbarGrab }) {
+function ViewportScrollbars({
+  scrollerRef, previewMetrics, contentKey = null, disabled = false, onScrollbarGrab, isBandMotionActive,
+}) {
   const scrollbarGrabRef = useRef(onScrollbarGrab);
   scrollbarGrabRef.current = onScrollbarGrab;
   const takeScrollerFromGlide = useCallback(() => { scrollbarGrabRef.current?.(); }, []);
@@ -1298,8 +1299,10 @@ function ViewportScrollbars({ scrollerRef, previewMetrics, contentKey = null, di
     const onScroll = () => {
       // A side panel's open/close moves the page; that is not a scroll the
       // user made, so the rails stay hidden (utils/viewerMotion.js).
-      if (!isLayoutMotionQuiet()) showThenFade();
       requestFrame();
+      // A busy render can outlast the timed hold before the glide paints.
+      if (isBandMotionActive()) return;
+      if (!isLayoutMotionQuiet()) showThenFade();
     };
     // Rails already up when a panel starts moving the page fade out for the
     // motion, unless the person is holding or pointing at one.
@@ -1333,7 +1336,7 @@ function ViewportScrollbars({ scrollerRef, previewMetrics, contentKey = null, di
       // ResizeObserver runs before paint; commit the measured axes in this frame.
       flushSync(() => {
         setMeasuredMetrics(metrics);
-        if (resized && maxScroll > 0 && !isLayoutMotionQuiet()) showThenFade();
+        if (resized && maxScroll > 0 && !isLayoutMotionQuiet() && !isBandMotionActive()) showThenFade();
       });
       lastBox = { width: box.width, height: box.height };
       requestFrame();
@@ -1347,7 +1350,7 @@ function ViewportScrollbars({ scrollerRef, previewMetrics, contentKey = null, di
       scroller.removeEventListener('scroll', onScroll);
       document.removeEventListener(LAYOUT_MOTION_EVENT, onLayoutMotion);
     };
-  }, [disabled, requestFrame, scrollerRef, showThenFade]);
+  }, [disabled, isBandMotionActive, requestFrame, scrollerRef, showThenFade]);
 
   useLayoutEffect(() => {
     if (!previewMetrics || disabled) return;
@@ -1898,6 +1901,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // tx/ty (px), plus `anim` while it eases/springs back to identity.
   // panExcessRef is the one-finger pan's finger travel past an edge.
   const elasticRef = useRef(null);
+  const isBandMotionActive = useCallback(() => Boolean(
+    bandCentreGlideRef.current || elasticRef.current?.stallSafe,
+  ), []);
   const elasticRafRef = useRef(0);
   // Desktop wheel/trackpad edge overscroll (screen px), owned by the wheel
   // controller alone and drawn on top of any other live transform.
@@ -2081,6 +2087,12 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   const clampHorizontalScroll = useCallback(() => {
     const el = scrollerRef.current;
     if (!el || zoomInteractionRef.current || mobileTouchRef.current?.mode === 'pinch') return;
+    // A side room change not yet in the DOM (syncSideRoom just ran, its
+    // commit is pending): the max below is for the new room while the content
+    // still has the old one, so a clamp now dropped the page sideways for a
+    // frame (KAL-863: 110 px right on closing Search). The room's own layout
+    // effect moves scrollLeft with it.
+    if (appliedSideRoomRef.current !== sideRoomRef.current) return;
     const maxLeft = getHorizontalScrollMax(scaleRef.current);
     const nextLeft = Math.min(Math.max(0, el.scrollLeft), maxLeft);
     if (Math.abs(el.scrollLeft - nextLeft) > 0.5) el.scrollLeft = nextLeft;
@@ -2245,9 +2257,16 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         // A Grid view fits N of page 1's width (the other pages' sizes come later).
         const gridN = gridColumns(spreadModeRef.current, pdf.numPages);
         const firstPair = spreadModeRef.current === 'double' ? sizes[1] || firstSize : firstSize;
-        const firstRowW = gridN ? gridN * firstSize.w + (gridN - 1) * metrics.gap
+        let firstRowW = gridN ? gridN * firstSize.w + (gridN - 1) * metrics.gap
           : spreadModeRef.current === 'single' ? firstSize.w : firstSize.w + metrics.gap + firstPair.w;
-        const firstRowH = spreadModeRef.current === 'double' ? Math.max(firstSize.h, firstPair.h) : firstSize.h;
+        let firstRowH = spreadModeRef.current === 'double' ? Math.max(firstSize.h, firstPair.h) : firstSize.h;
+        // Across (Horizontal Double, Cover or Grid) fits the first column:
+        // its pages one above the other (#2052).
+        const columnN = stripViewRef.current ? stripColumnPageCount(stripSpreadMode(spreadModeRef.current), pdf.numPages) : 0;
+        if (columnN) {
+          firstRowW = firstSize.w;
+          firstRowH = columnN * firstSize.h + (columnN - 1) * metrics.gap;
+        }
         const fitPageScale = hasViewport ? computeFitScale({
           mode: 'fitPage',
           pageW: firstRowW,
@@ -2842,13 +2861,17 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     let raf = 0;
     let lastWidth = 0;
     const observed = new Set();
-    const measure = () => {
+    const measure = (now = false) => {
       raf = 0;
       if (isInTabBehind(el) || !el.clientWidth || !el.clientHeight) return;
       const widthChanged = lastWidth > 0 && Math.abs(el.clientWidth - lastWidth) > 0.5;
       lastWidth = el.clientWidth;
-      const panels = getViewerSideOccluders()
-        .filter((node) => node?.isConnected && node.getAttribute?.('data-viewer-occluder') === 'side');
+      const registered = getViewerSideOccluders().filter((node) => node?.isConnected);
+      const leftRail = registered.find((node) => node.classList.contains('left-rail') && node.getClientRects().length);
+      // The leaving rail keeps its full layout box while it slides out.
+      // Fit to its resting state; other consumers still see its occluder.
+      const panels = registered.filter((node) => node.getAttribute('data-viewer-occluder') === 'side'
+        && !node.matches('.left-rail.is-collapsed'));
       const next = computeSideOverlayInsets(
         el.getBoundingClientRect(),
         panels.map(occluderRestingRect),
@@ -2856,12 +2879,29 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       const prev = sideInsetRef.current;
       if (next.left !== prev.left || next.right !== prev.right) {
         sideInsetRef.current = next;
-        syncSideRoom();
         // Desktop/tablet pass 2026-10-21 (item 1): a panel that now covers
         // part of a fitted page re-fits it to the band between the panels
-        // (and a band-driven re-fit grows back when the panel closes). Next
-        // frame, once the side room and its scroll compensation are applied.
-        requestAnimationFrame(() => { refitForBand(); requestCentre(); });
+        // (and a band-driven re-fit grows back when the panel closes), once
+        // the side room and its scroll compensation are applied.
+        if (now) {
+          // A panel opening or closing (its occluder attribute flipped): the
+          // panel starts sliding this frame, so the page must too. Waiting two
+          // frames (this measure's, then the re-fit's) started the page's
+          // glide ~50 ms after the panel's, a beat behind (Codex, Dec 2).
+          const leftRailChanged = Boolean(leftRail && next.left !== prev.left);
+          const slide = leftRailChanged
+            ? leftRail.querySelector('.left-rail__panel')?.getAnimations?.().find(
+              (animation) => animation.animationName === 'leftRailPanelIn' || animation.animationName === 'leftRailPanelOut',
+            )
+            : undefined;
+          holdViewersForLayoutMotion();
+          flushSync(() => syncSideRoom());
+          refitForBand({ leftRailChanged, slide });
+          centreNow(slide);
+        } else {
+          syncSideRoom();
+          requestAnimationFrame(() => { refitForBand(); requestCentre(); });
+        }
       } else if (widthChanged) {
         requestCentre();
       }
@@ -2899,7 +2939,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         maxScrollLeft: el.scrollWidth - el.clientWidth,
       });
     };
-    const centreInBand = () => {
+    const centreInBand = (slide) => {
       centreRaf = 0;
       if (!el.isConnected || isInTabBehind(el) || !(el.clientWidth > 0)) return;
       // Wait out the side room commit, a zoom (its anchor or glide) and a
@@ -2908,12 +2948,14 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         || appliedSideRoomRef.current !== sideRoomRef.current;
       quietFrames = busy ? 0 : quietFrames + 1;
       if (quietFrames < 2) {
-        if (centreTries++ < 60) centreRaf = requestAnimationFrame(centreInBand);
+        if (centreTries++ < 60) centreRaf = requestAnimationFrame(() => centreInBand());
         return;
       }
       const target = bandCentreTarget();
       if (target == null || Math.abs(target - el.scrollLeft) < 0.5) return;
       cancelCentreGlide();
+      // The scroll bars stay hidden through the end of the centring glide.
+      holdViewersForLayoutMotion(PAGE_GLIDE_MS + 50);
       let glide = null;
       // The side room is held while it glides (the scroll handler would
       // otherwise shrink it under the glide) and settled once it ends.
@@ -2921,6 +2963,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         el,
         to: target,
         axis: 'left',
+        fromFirstFrame: true,
+        pairedAnimation: slide,
         shouldStop: () => Boolean(gestureRef.current || pendingAnchorRef.current || zoomGlideRef.current),
         onEnd: () => {
           if (glide && bandCentreGlideRef.current !== glide) return;
@@ -2933,9 +2977,21 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const requestCentre = () => {
       centreTries = 0;
       quietFrames = 0;
-      if (!centreRaf) centreRaf = requestAnimationFrame(centreInBand);
+      if (!centreRaf) centreRaf = requestAnimationFrame(() => centreInBand());
     };
-    const refitForBand = () => {
+    // A panel's flip, measured at once: the side room is already applied
+    // (flushSync), so when no re-fit is on its way the centring glide starts
+    // now, with the panel's slide, instead of after two still frames (Fit page
+    // on a wide window, where the page keeps its size: 3 frames behind the
+    // panel on every open, Dec 2). A re-fit under way still waits as before.
+    const centreNow = (slide) => {
+      if (centreRaf) cancelAnimationFrame(centreRaf);
+      centreRaf = 0;
+      centreTries = 0;
+      quietFrames = 1;
+      centreInBand(slide);
+    };
+    const refitForBand = ({ leftRailChanged = false, slide } = {}) => {
       const lastFit = lastFitRef.current;
       if (!lastFit || !(lastFit.scale > 0) || gestureRef.current || !el.isConnected) return;
       const s = scaleRef.current;
@@ -2954,15 +3010,32 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // Tag the commit so the app keeps its fit mode instead of reading
       // this self-run re-fit as a manual zoom (onZoomChanged fitMode).
       autoFitModeRef.current = lastFit.mode;
-      zoomToScaleRef.current?.(lastFit.mode, { auto: true, band: true });
+      holdViewersForLayoutMotion();
+      zoomToScaleRef.current?.(lastFit.mode, {
+        auto: true,
+        band: true,
+        bandRefitGlides: leftRailChanged || bandRefitGlides,
+        slide,
+      });
       if (Math.abs(scaleRef.current - s) <= 1e-4) autoFitModeRef.current = null;
+      // The new scale lays out on a later commit, which on a big set can land
+      // after the hold above has run out; its scroll writes would then show
+      // the scroll bars (Codex, Dec 2: 390 wide, from ~480 ms, past 1 s). The
+      // anchor holds again when it lands (see the anchor's layout effect).
+      if (pendingAnchorRef.current) pendingAnchorRef.current.layoutMotion = true;
     };
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(measure);
     };
     const ro = new ResizeObserver(schedule);
     ro.observe(el);
-    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(schedule) : null;
+    // The attribute flips in the same commit that starts the panel's slide:
+    // measure at once rather than next frame (see `now` in measure).
+    const measureNow = () => {
+      if (raf) cancelAnimationFrame(raf);
+      measure(true);
+    };
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(measureNow) : null;
     const forget = (node) => {
       ro.unobserve(node);
       node.removeEventListener('transitionend', schedule);
@@ -3001,7 +3074,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     };
     // pageCount: the scroller only mounts once the document has pages (see the
     // strip measurer above).
-  }, [syncSideRoom, pageSizes?.length || 0]);
+  }, [syncSideRoom, pageSizes?.length || 0, bandRefitGlides]);
 
   // Hold the page still when the LEFT room changes (right room is added after
   // the content and moves nothing).
@@ -3019,6 +3092,21 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       snapshotScrollTop: snapshot,
     });
     el.scrollLeft = compensateScrollLeftForSideRoom(base, previous.left, sideRoom.left);
+    // A band re-fit's ease still running pivots on a point in the content's
+    // own box. The side room just moved every page in that box, so the pivot
+    // moves with them; left behind, the page jumped by the shift times
+    // (1 - zoom) for a frame (Dec 3: 79 px closing a panel at 390 wide). This
+    // commit already drew the old pivot, so the node gets the new one before
+    // paint too.
+    const ease = elasticRef.current;
+    if (ease && !gestureRef.current) {
+      ease.ax += sideRoom.left - previous.left;
+      const node = contentRef.current;
+      if (node) {
+        const [, y = '0px'] = (node.style.transformOrigin || '').split(' ');
+        node.style.transformOrigin = `${ease.ax}px ${y}`;
+      }
+    }
   }, [sideRoom]);
 
   // Hold the shared centre line still when the column changes width at the
@@ -3080,6 +3168,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     pendingAnchorRef.current = null;
     const el = scrollerRef.current;
     if (!el) return;
+    // A panel's band re-fit: its scroll writes are the panel moving the page.
+    if (p.layoutMotion) holdViewersForLayoutMotion();
     const maxLeft = getHorizontalScrollMax(scale);
     const maxTop = Math.max(0, el.scrollHeight - el.clientHeight);
     el.scrollLeft = Math.min(Math.max(0, p.left), maxLeft);
@@ -3439,7 +3529,15 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     if (!e?.anim) return;
     const a = e.anim;
     // A release's first frame already moves one frame's worth (see `lead`).
-    if (!Number.isFinite(a.t0)) a.t0 = now - (a.lead || 0);
+    if (!Number.isFinite(a.t0)) {
+      // The CSS slide can still be pending on the first rAF after a busy
+      // layout. Keep the old PDF box until its clock starts.
+      if (a.slide?.pending && a.slide.startTime == null) {
+        elasticRafRef.current = requestAnimationFrame(stepElastic);
+        return;
+      }
+      a.t0 = a.slide?.startTime ?? now - (a.lead || 0);
+    }
     // A side panel's glide (stallSafe) runs while the panel mounts and the
     // page redraws: a frame that comes late does not skip the glide ahead,
     // it carries on from where it was, so the move always shows instead of
@@ -3543,8 +3641,12 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       ty0: e.ty,
       vx0: vx,
       vy0: vy,
-      lead: zoomed ? 1000 / 60 : lead,
+      // e.withSlide: a band re-fit beside a panel's slide (a CSS transition
+      // started in the same task, whose first frame shows its start) takes no
+      // frame of lead, so the page and the panel start on the same frame.
+      lead: zoomed ? (e.withSlide ? 0 : 1000 / 60) : lead,
       stallSafe: Boolean(e.stallSafe),
+      slide: e.slide,
     };
     if (!zoomed && Number.isFinite(now)) {
       if (elasticRafRef.current) cancelAnimationFrame(elasticRafRef.current);
@@ -5090,7 +5192,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // seam: stamp it on anything that must eat the gesture instead of
       // panning. Never on an annotation carrier — Drawboard pans from an
       // unselected annotation, so that drag has to reach the scroller.
-      if (nativeTarget?.closest?.('[data-pan-interactive="true"]')) return true;
+      const interactive = nativeTarget?.closest?.('[data-pan-interactive="true"]');
+      if (interactive && !(fingerActsAsPan(event) && interactive.hasAttribute('data-svg-annotation-layer'))) return true;
       // Pencil-only mode: a finger is the Pan tool, so the Text Select layer
       // is not its native target (an Apple Pencil still selects text).
       if (fingerActsAsPan(event)) return false;
@@ -5132,22 +5235,24 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       startPanInertia(release.vx, release.vy, { elastic: release.elastic, touch: true });
     };
 
-    // Drawboard audit C1 (palm rejection): a contact wider than 120 px is a
-    // resting hand, not a finger (utils/touchContact.js). A touch event that
-    // only reports palms changes nothing - no stroke, no pan, no pinch, and a
-    // stroke or pinch already under way carries on. Every finger count below
-    // leaves palms out, so a palm beside a pen or a finger is not a 2nd finger.
+    // Keep rejected contacts out of pan and pinch until they leave the glass.
+    const rejectedTouches = new Set();
+    const acceptedTouches = (list) => Array.from(list || []).filter((touch) => !rejectedTouches.has(touch.identifier));
     const isPalmOnlyChange = (event) => {
       const changed = event.changedTouches;
-      return Boolean(changed && changed.length > 0 && withoutPalmTouches(changed).length === 0);
+      return Boolean(changed?.length && acceptedTouches(changed).length === 0);
     };
 
     const onTouchStart = (event) => {
+      for (const touch of Array.from(event.changedTouches || [])) {
+        if (isStylusPalm(touch)) rejectedTouches.add(touch.identifier);
+        else rejectedTouches.delete(touch.identifier);
+      }
       if (isPalmOnlyChange(event)) {
         event.preventDefault();
         return;
       }
-      const touches = withoutPalmTouches(event.touches);
+      const touches = acceptedTouches(event.touches);
       widgetTapCandidate = null;
       widgetTapPromotedToPan = false;
       // Owner 2026-10-07 ("it's panning and dragging it at the same time"): a
@@ -5175,10 +5280,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         }
         return;
       }
-      if (isPencilOnly() || isPenDown() || hasStylusTouch(event.touches)) {
+      if (isPencilOnly() || isPenDown() || hasStylusTouch(touches)) {
         const route = resolveTouchStartRoute({
-          touches: event.touches,
-          changedTouches: event.changedTouches,
+          touches,
+          changedTouches: acceptedTouches(event.changedTouches),
           penDown: isPenDown(),
           toolIsPan: interactionModeRef.current === 'Pan',
         });
@@ -5243,7 +5348,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         event.preventDefault();
         return;
       }
-      const touches = withoutPalmTouches(event.touches);
+      const touches = acceptedTouches(event.touches);
       if (widgetTapCandidate) {
         if (touches.length !== 1) { widgetTapCandidate = null; return; }
         const touch = touches[0];
@@ -5383,10 +5488,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     };
 
     const onTouchEnd = (event) => {
-      const touches = withoutPalmTouches(event.touches);
-      // A palm lifting changes nothing - unless it was the last contact of a
-      // gesture (a finger that spread into palm size): that gesture still ends.
-      if (isPalmOnlyChange(event) && (touches.length > 0 || !mobileTouchRef.current)) {
+      const touches = acceptedTouches(event.touches);
+      const palmOnly = isPalmOnlyChange(event);
+      for (const touch of Array.from(event.changedTouches || [])) rejectedTouches.delete(touch.identifier);
+      if (palmOnly) {
         event.preventDefault();
         return;
       }
@@ -5463,6 +5568,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // shade, focus loss), end the gesture like a cancel, so a pull past an
     // edge or a pinch past a limit springs home instead of hanging there.
     const abortTouch = () => {
+      rejectedTouches.clear();
       if (!mobileTouchRef.current) return;
       onTouchEnd({ touches: [], target: el, preventDefault() {}, stopPropagation() {} });
     };
@@ -5598,7 +5704,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       if (onHandle(event.target)) { press.cancel(); return; }
       const t = event.touches[0];
       // A resting palm never opens the page menu (Drawboard audit C1).
-      if (isPalmContact(t)) { press.cancel(); return; }
+      if (isStylusPalm(t)) { press.cancel(); return; }
       const input = hasStylusTouch(event.touches) ? 'pen' : 'touch';
       if (!longPressMayArm(input, drawMode())) { press.cancel(); return; }
       press.start(t.clientX, t.clientY, input);
@@ -5692,9 +5798,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     if (isFit) {
       const metrics = layoutMetricsRef.current;
       // A spread view fits the whole row (both pages), as Drawboard does.
-      // Horizontal's one row is the whole document: it fits the page.
+      // Horizontal's one row is the whole document: it fits the page, or
+      // in Double, Cover and Grid the page's column (#2052).
       const rowDim = spreadPlaceRef.current && !spreadPlaceRef.current.strip ? stackPtRef.current[rowLeader(pageIndex)] : null;
-      const pageDim = (rowDim && !rowDim.hidden ? rowDim : dimsPtRef.current[pageIndex]) || { w: 612, h: 792 };
+      const columnDim = stripColumnBox(spreadPlaceRef.current, dimsPtRef.current, pageIndex);
+      const pageDim = columnDim || (rowDim && !rowDim.hidden ? rowDim : dimsPtRef.current[pageIndex]) || { w: 612, h: 792 };
       const d = { ...pageDim, w: resolveFitPageWidth({ phone: phoneLayout, mode: target, pageWidth: pageDim.w, widestPageWidth: widestPagePtRef.current }) };
       const fitRecord = {
         mode: target,
@@ -5729,6 +5837,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const before = scaleRef.current;
     // KAL-819: where the page is on screen before a band re-fit (see the end).
     // Read from the page itself: the side room is not in the layout's row box.
+    const { bandRefitGlides } = options ?? {};
     const flipFromNode = band && bandRefitGlides && !prefersReducedMotion()
       ? el.querySelector(`.survey-pdfjs-page-div[data-page-number="${pageIndex + 1}"]`)
       : null;
@@ -5759,8 +5868,12 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // In a spread view the fit lands the whole row, centred in the band.
     const box = rowBoxAtScaleRef.current(pageIndex, s);
     if (!box) return;
+    // A column fit (Across Double, Cover or Grid) lands the column's top.
+    const columnLift = stripColumnBox(spreadPlaceRef.current, dimsPtRef.current, pageIndex)
+      ? (spreadPlaceRef.current.offsetY?.[pageIndex] || 0) * s
+      : 0;
     const landing = resolveFitPageLanding({
-      pageTop: topAt(pageIndex, s),
+      pageTop: topAt(pageIndex, s) - columnLift,
       pageLeft: box.left,
       pageWidth: box.width,
       gap: layoutMetricsRef.current.gap * s,
@@ -5785,7 +5898,12 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         if (pageGlideRef.current?.isRunning()) pageGlideRef.current.retarget(Math.max(0, landTop));
         else el.scrollTop = Math.max(0, landTop);
       }
-      el.scrollLeft = landLeft;
+      // A band re-fit that keeps the zoom only moves the page sideways, and
+      // the centring glide that follows every band re-fit (centreInBand)
+      // carries it to this same spot; writing it here jumped the page in one
+      // frame (Dec 2: 100 px at 390 wide, opening the panel again after a
+      // Fit page taken with it open).
+      if (!band) el.scrollLeft = landLeft;
       // A zoom that has not laid out yet (the first fit, when a panel was
       // open at load) would land its older anchor over this one on commit and
       // leave the page under the panel.
@@ -5797,7 +5915,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         };
       }
     }
-    // KAL-819 (Nightly; owner 2026-11-17: every app must feel right, motion
+    // KAL-819 (owner 2026-11-17: every app must feel right, motion
     // included): a panel opening or closing re-fits the page in one commit,
     // as before, but it no longer snaps. The new layout is drawn from where
     // the page was (the same leftover transform a zoom-limit ease uses) and
@@ -5824,13 +5942,16 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
           ty: 0,
           anim: null,
           stallSafe: true,
+          // Beside the panel's slide: start on the same frame (no lead).
+          withSlide: true,
+          slide: options?.slide,
         };
         // The anchor folds any scroll clamp into this leftover (no jump).
         anchor.elastic = true;
         releaseElastic();
       }
     }
-  }, [applyAnchoredScale, bandRefitGlides, getPageLeftAtScale, getHorizontalScrollMax, phoneLayout, releaseElastic, stopElastic]);
+  }, [applyAnchoredScale, getPageLeftAtScale, getHorizontalScrollMax, phoneLayout, releaseElastic, stopElastic]);
   zoomToScaleRef.current = zoomToScale;
 
   // Nightly 'zoom-to-area' (Drawboard PDF Pro trial audit 2026-11-09):
@@ -7392,6 +7513,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       contentKey={`${layout.contentW}|${layout.contentHeight}|${layout.padTop}|${renderedLiveZoom}|${liveTranslateX}|${liveTranslateY}|${numPages}`}
       disabled={isMobileSurface}
       onScrollbarGrab={stopGlideForScrollbar}
+      isBandMotionActive={isBandMotionActive}
     />
     </>
   );

@@ -5,7 +5,8 @@ import { ToolError } from './errors.js';
 import { protectPdf, unlockPdf, looksEncrypted } from './qpdf.js';
 import { parsePageSet, parseRangeGroups, formatPageSet, everyN } from './ranges.js';
 import { makeZipBlob } from './zip.js';
-import { noteFreeToolStep } from './funnel.js';
+import { FREE_TOOL_RESULT_PARAM, noteFreeToolStep } from './funnel.js';
+import { sendToolPdf, SURVEY_ORIGIN, TOOL_ORIGIN } from './surveyHandoff.js';
 import {
   canvasCodec, openPdfjs, closePdfjs, renderPage, renderScan, prepareImage, gifToImages, saveFile, canvasToBytes, releaseCanvas, runQpdf,
 } from './browser.js';
@@ -28,6 +29,8 @@ const MULTIPLE = root.hasAttribute('data-multiple');
 // the same options, and the results come back in one ZIP.
 const BATCH = root.hasAttribute('data-batch');
 const batching = () => BATCH && S.files.length > 1;
+const onSuite = window.location.origin === TOOL_ORIGIN;
+const surveyApp = onSuite ? SURVEY_ORIGIN : '';
 // Tools a finished PDF can go on to ("id:Name|id:Name"), from the page build.
 const NEXT = (root.dataset.next || '').split('|').filter(Boolean).map((p) => p.split(':'));
 
@@ -439,6 +442,8 @@ const custom = T.makeView?.({ h });
 // ---------------------------------------------------------------- state
 
 const S = { files: [], opts: {}, busy: false, error: '', result: null, moreOpen: false };
+let surveyHandoffError = '';
+let sendingToSurvey = false;
 let keySeq = 0;
 // The text box an 'insert' option types into.
 let lastText = null;
@@ -588,6 +593,7 @@ function dispose(item) {
 }
 
 function disposeAll() {
+  surveyHandoffError = '';
   S.files.forEach(dispose);
   S.files = [];
 }
@@ -954,6 +960,14 @@ async function run() {
     S.result = outputs[0];
     remember();
     noteFreeToolStep('result', TOOL_ID);
+    if (onSuite) {
+      // The account links leave this origin. Carry the tool id without the PDF.
+      for (const link of document.querySelectorAll('a[href="/?signup=1"], a[href="/?signin=1"]')) {
+        const destination = new URL(link.href);
+        destination.searchParams.set(FREE_TOOL_RESULT_PARAM, TOOL_ID);
+        link.href = destination.toString();
+      }
+    }
   } catch (err) {
     if (!(err instanceof ToolError)) console.error(err);
     S.error = err instanceof ToolError ? err.message : 'Something went wrong with this file. Try again, or try a different file.';
@@ -968,6 +982,7 @@ const sizeOf = (r) => (r.bytes ? r.bytes.length : r.size);
 function resultView() {
   const r = S.result;
   const lines = [];
+  if (surveyHandoffError) lines.push(h('p', { class: 'terr', role: 'alert' }, surveyHandoffError));
   if (TOOL_ID === 'compress-pdf') {
     const parts = r.parts || [r];
     const before = parts.reduce((n, p) => n + p.before, 0);
@@ -991,8 +1006,8 @@ function resultView() {
     r.type === PDF_TYPE && r.bytes
       ? h('div', { class: 'rapp' },
         h('p', {}, 'Want to mark it up? Survey adds pens, shapes, clouds and counts, free.'),
-        h('button', { type: 'button', class: 'btn ghost', onclick: () => openInSurvey(r) }, 'Open in Survey'))
-      : h('p', { class: 'fine' }, 'Want to mark up PDFs? ', h('a', { href: '/?open=app' }, 'Open Survey free'), '.'),
+        h('button', { type: 'button', class: 'btn ghost', onclick: () => openInSurvey(r), disabled: sendingToSurvey }, 'Open in Survey'))
+      : h('p', { class: 'fine' }, 'Want to mark up PDFs? ', h('a', { href: `${surveyApp}/?open=app` }, 'Open Survey free'), '.'),
     r.type === PDF_TYPE && NEXT.length
       ? h('div', { class: 'rnext' }, h('p', {}, 'Continue with'),
         h('div', { class: 'rnext-btns' }, NEXT.map(([id, name]) => h('button', { type: 'button', class: 'btn ghost', onclick: () => continueWith(r, id) }, name))))
@@ -1024,8 +1039,24 @@ async function takeHandedFile() {
   render();
 }
 
-// Hand the PDF to the app on this site; it stays in this browser throughout.
+// Pass the PDF to Survey without uploading it.
 async function openInSurvey(r) {
+  if (onSuite) {
+    if (sendingToSurvey) return;
+    sendingToSurvey = true;
+    surveyHandoffError = '';
+    render();
+    try {
+      const file = new File([r.bytes], r.name, { type: PDF_TYPE });
+      await sendToolPdf(file, TOOL_ID, S.result === r);
+    } catch {
+      surveyHandoffError = 'Survey could not open the file. Allow pop-ups and try again, or download the PDF and open it in Survey.';
+    } finally {
+      sendingToSurvey = false;
+      render();
+    }
+    return;
+  }
   try {
     const { putHandoff } = await import('./handoff.js');
     await putHandoff(r.bytes, r.name);
@@ -1049,7 +1080,8 @@ function dropzone() {
 
 let pickLabel;
 function render() {
-  const err = S.error && h('p', { class: 'terr', role: 'alert' }, S.error);
+  const message = surveyHandoffError || S.error;
+  const err = message && h('p', { class: 'terr', role: 'alert' }, message);
   if (S.result) {
     root.replaceChildren(resultView());
     return;
@@ -1068,7 +1100,10 @@ function render() {
     h('button', { type: 'button', class: 'btn ghost', onclick: pickFiles, disabled: !!S.busy }, MULTIPLE ? 'Add more' : 'Change file'));
   const hint = T.hint && h('p', { class: 'thint' }, T.hint);
   const action = h('div', { class: 'tbar' },
-    h('button', { type: 'button', class: 'btn primary lg', onclick: T.act ? () => T.act(S.files[0], { openInSurvey }) : run, disabled: !!S.busy }, S.busy ? 'Working…' : root.dataset.action),
+    h('button', { type: 'button', class: 'btn primary lg', onclick: T.act ? () => T.act(S.files[0], { openInSurvey }) : run, disabled: !!S.busy || sendingToSurvey }, S.busy ? 'Working…' : root.dataset.action),
+    surveyHandoffError && T.act && h('button', {
+      type: 'button', class: 'btn ghost', onclick: () => saveFile(S.files[0].bytes, S.files[0].name, PDF_TYPE),
+    }, 'Download PDF'),
     h('span', { class: 'tprog', 'data-progress': true, 'aria-live': 'polite' }, S.busy && S.busy !== 'Working…' ? S.busy : ''));
   root.replaceChildren(h('div', { class: 'work' }, head, hint || '', h('div', { class: 'wbody' }, h('div', { class: 'wview' }, view), optionsView() || ''), err || '', action));
 }

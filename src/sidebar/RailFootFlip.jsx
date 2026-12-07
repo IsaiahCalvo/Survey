@@ -19,11 +19,13 @@
  */
 import { Component } from 'react';
 import { prefersReducedMotion } from '../surveyRailMorph.js';
-import { RAIL_FOOT_FLIP_EASE, RAIL_FOOT_FLIP_MS, measureRailFlipBoxes, railFootFlipFrames } from './railFootFlip.js';
+import { RAIL_FOOT_FLIP_EASE, RAIL_FOOT_FLIP_MS, keepFlipStartOnScreen, measureRailFlipBoxes, railFootFlipFrames } from './railFootFlip.js';
 
 const FLIP_ID = 'rail-foot-flip';
 // Further than anything in the foot travels on its way into the band.
 const BAND_CLIP_REACH = 400;
+// The desktop panel beside the rail (PDFSidebar panelFrameProps).
+const PANEL_SELECTOR = '.left-rail__panel';
 
 function cancelFlips(node) {
   node.getAnimations?.().forEach((animation) => {
@@ -35,10 +37,24 @@ export default class RailFootFlip extends Component {
   getSnapshotBeforeUpdate(prevProps) {
     if (prevProps.watch === this.props.watch || !this.props.enabled) return null;
     if (prefersReducedMotion()) return null;
-    return measureRailFlipBoxes(this.props.rootRef?.current);
+    const root = this.props.rootRef?.current;
+    const boxes = measureRailFlipBoxes(root);
+    // The open band's box, for the copy that carries it away on a close.
+    const band = root?.querySelector?.('[data-presence-footer="expanded"]');
+    if (band) boxes.bandRect = band.getBoundingClientRect();
+    // And the open panel's height: it keeps it while it slides away.
+    const panel = this.props.watch ? root?.querySelector?.(PANEL_SELECTOR) : null;
+    if (panel) boxes.panelHeight = panel.getBoundingClientRect().height;
+    return boxes;
   }
 
-  componentDidUpdate(_prevProps, _prevState, before) {
+  componentDidUpdate(prevProps, _prevState, before) {
+    if (prevProps.watch !== this.props.watch) this.leavingPanelHeight = this.props.watch ? before?.panelHeight : 0;
+    this.holdPanelHeight();
+    if (!before && this.leavingBand) {
+      if (this.props.watch) this.drawLeavingBand(this.props.rootRef?.current);
+      else this.leavingBand = null;
+    }
     if (!before || before.size === 0) return;
     const root = this.props.rootRef?.current;
     if (!root?.querySelectorAll) return;
@@ -51,7 +67,7 @@ export default class RailFootFlip extends Component {
       cancelFlips(node);
       const frames = railFootFlipFrames(from, node.getBoundingClientRect());
       if (!frames) return;
-      node.animate(frames, { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE, id: FLIP_ID });
+      node.animate(keepFlipStartOnScreen(frames, node.getBoundingClientRect(), 0), { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE, id: FLIP_ID });
     });
     // The one-row band arrives with the panel: it opens out from the rail's
     // edge as the panel slides out from under the rail.
@@ -68,6 +84,57 @@ export default class RailFootFlip extends Component {
         ], { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE, id: FLIP_ID });
       }
     }
+    // Closing: the band went in this commit. An empty copy of it
+    // (PDFSidebar, data-presence-footer="leaving") lies where it was, over
+    // the panel's foot only, so the leaving panel never grows taller in one
+    // frame; it shrinks back to the rail's edge with the panel's slide, and
+    // the panel drops it once the slide ends. The copy mounts in the commit
+    // right after this one (PDFSidebar sets panelLeaving in a layout effect,
+    // still before the frame is painted), so the band's box waits for it.
+    this.leavingBand = this.props.watch && before.bandRect ? before.bandRect : null;
+    this.drawLeavingBand(root);
+  }
+
+  // Closing: the band leaves the layout in the close's commit, so the column
+  // the panel sits in is a band taller (41px) at once. The leaving panel keeps
+  // the height it had, so its box never stretches mid-slide (Codex, Dec 2);
+  // the band's copy covers the strip under it. Like the copy, the leaving
+  // panel is drawn from the commit after the close's (PDFSidebar renders it
+  // again once panelLeaving is set, in a layout effect, before the frame is
+  // painted), so this runs on every update and holds the first panel it
+  // finds. It drops out of the DOM when its slide ends; a panel that turns
+  // back mid-slide (reopened) fills its column again, under the band that
+  // came back with it.
+  holdPanelHeight() {
+    const panel = this.props.rootRef?.current?.querySelector?.(PANEL_SELECTOR);
+    const height = this.props.watch ? this.leavingPanelHeight : 0;
+    if (height > 0 && panel?.style && panel !== this.heldPanel) {
+      panel.style.height = `${height}px`;
+      this.heldPanel = panel;
+    } else if (!this.props.watch && this.heldPanel) {
+      this.heldPanel.style.height = '';
+      this.heldPanel = null;
+    }
+  }
+
+  drawLeavingBand(root) {
+    const rect = this.leavingBand;
+    const leaving = rect && root?.querySelector?.('[data-presence-footer="leaving"]');
+    if (!leaving) return;
+    this.leavingBand = null;
+    const railW = this.props.railWidth || 48;
+    const { width: w, height: h } = rect;
+    if (!(w > railW && h > 0) || typeof leaving.animate !== 'function') return;
+    Object.assign(leaving.style, {
+      display: 'block',
+      boxSizing: 'border-box',
+      height: `${h}px`,
+      marginTop: `${-h}px`,
+    });
+    leaving.animate([
+      { clipPath: `inset(0px 0px 0px ${railW}px)` },
+      { clipPath: `inset(0px ${Math.round(w - railW)}px 0px ${railW}px)` },
+    ], { duration: RAIL_FOOT_FLIP_MS, easing: RAIL_FOOT_FLIP_EASE, id: FLIP_ID, fill: 'forwards' });
   }
 
   render() {

@@ -15,7 +15,6 @@ export function subscriptionDbStatus(stripeStatus) {
       return stripeStatus;
     case 'unpaid':
     case 'paused':
-      return 'past_due';
     case 'incomplete_expired':
       return 'canceled';
     default:

@@ -24,6 +24,7 @@ import {
 } from '../services/surveyMediaService';
 import { extractWalkthruNoteText } from '../suite/walkthruNoteText.js';
 import { deleteSurveyMediaOrQueue, retrySurveyMediaDeletesSoon } from '../services/surveyMediaDeleteQueue';
+import { isWaitForSignalError, listQueuedSurveyMedia, onSurveyMediaQueueChange, queueSurveyMediaUpload } from '../services/surveyMediaUploadQueue.js';
 import SurveyMediaStrip, { mediaKindLabel } from './SurveyMediaStrip';
 import { SurveyAudioRecorderBar, SurveyMediaUploadTile, useAudioRecorder } from './SurveyMediaCapture';
 import { useTooltip } from './Tooltip';
@@ -254,6 +255,29 @@ export default function SurveyMarkerNotes({
     || (import.meta.env.DEV ? globalThis.__surveyMediaTestDocumentId : null)
     || null;
   const [pending, setPending] = useState([]);
+  // Files waiting on this device for a signal (#1978), shown as pending tiles.
+  const [waiting, setWaiting] = useState([]);
+  useEffect(() => {
+    if (!documentId || !markerId) { setWaiting([]); return undefined; }
+    let live = true;
+    const urls = [];
+    const load = () => listQueuedSurveyMedia(documentId, markerId).then((rows) => {
+      if (!live) return;
+      urls.splice(0).forEach((url) => URL.revokeObjectURL(url));
+      setWaiting(rows.map((row) => {
+        const previewUrl = row.kind === 'photo' && row.blob && typeof URL !== 'undefined' ? URL.createObjectURL(row.blob) : null;
+        if (previewUrl) urls.push(previewUrl);
+        return { key: `waiting-${row.key}`, kind: row.kind, name: row.name, progress: 0, previewUrl, waiting: true };
+      }));
+    });
+    load();
+    const off = onSurveyMediaQueueChange((docId) => { if (docId === documentId) load(); });
+    return () => {
+      live = false;
+      off();
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [documentId, markerId]);
   // Its own confirm, portalled above the phone sheet and the media viewer
   // (the rail's shared one renders inside the rail, under the sheet).
   const [askConfirm, confirmDialogElement] = useConfirmDialog();
@@ -307,7 +331,15 @@ export default function SurveyMarkerNotes({
         finish();
         // Storage is reachable: retry any media removal that failed earlier.
         retrySurveyMediaDeletesSoon();
-      }).catch((error) => {
+      }).catch(async (error) => {
+        if (isWaitForSignalError(error)) {
+          // #1978: no signal. The file waits on this device and uploads when
+          // the signal is back (SurveySpacesRail flushes the queue).
+          await queueSurveyMediaUpload({ documentId, markerId, file, kind, durationMs });
+          finish();
+          showToast(`No signal. "${file.name || mediaKindLabel(kind).toLowerCase()}" is saved on this device and uploads when you're back online.`, 'info');
+          return;
+        }
         finish();
         console.warn('[surveyMedia] upload failed', error);
         showToast(
@@ -380,7 +412,8 @@ export default function SurveyMarkerNotes({
       if (files.length) uploadFiles(files);
     },
   } : {};
-  const hasMedia = items.length > 0 || pending.length > 0;
+  const shownPending = waiting.length ? [...pending, ...waiting] : pending;
+  const hasMedia = items.length > 0 || shownPending.length > 0;
 
   return (
     <div
@@ -411,7 +444,7 @@ export default function SurveyMarkerNotes({
         <SurveyMediaStrip
           variant={variant}
           items={items}
-          pending={pending}
+          pending={shownPending}
           canRemove={canEdit}
           onRemove={removeItem}
           onDropFiles={null}

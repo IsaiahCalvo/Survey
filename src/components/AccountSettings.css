@@ -1353,3 +1353,12 @@
     white-space: normal;
   }
 }
+
+.account-agent-app {
+  display: inline-block;
+  margin-inline-end: 6px;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font-size: 0.875em;
+}

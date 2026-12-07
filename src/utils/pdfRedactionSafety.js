@@ -94,6 +94,7 @@ export function sanitizeUnappliedRedactionsForExport(pdfDoc) {
       if (subtypeName !== 'Redact') continue;
       dict.delete(PDFName.of('Contents'));
       dict.delete(PDFName.of('OverlayText'));
+      dict.delete(PDFName.of('IC'));
       // Drop the source appearance first. If a malformed mark has no usable
       // rectangle, emitting no appearance is safer than retaining an opaque one.
       dict.delete(PDFName.of('AP'));

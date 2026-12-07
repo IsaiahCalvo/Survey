@@ -17,7 +17,7 @@ import { isFeatureOn } from '../featureFlags.js';
 // Kept here (tiny) so a plain link never loads the file reader.
 const isOpenedFileUrl = (url) => typeof url === 'string' && /^(file|content):\/\//i.test(url);
 
-const APP_HOSTS = new Set(['surveytool.app', 'www.surveytool.app']);
+const APP_HOSTS = new Set(['surveytool.app', 'www.surveytool.app', 'survey.kalvoe.com']);
 const APP_PATH = /^\/invite\/[^/?#]+/;
 
 /** The in-app path for a tapped link, or null when the app does not handle it. */

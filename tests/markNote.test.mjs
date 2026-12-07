@@ -99,8 +99,9 @@ test('export writes the note as /Contents, keeps a mark\'s own words, and re-imp
   assert.equal(markNoteOf(restored), 'Door swings in');
 });
 
-test('wiring: beta flag, panel box, page layer, menu row, list, migration', () => {
-  assert.equal(FEATURE_FLAGS['mark-note']?.stage, 'beta');
+test('wiring: rollout flag, panel box, page layer, menu row, list, migration', () => {
+  assert.equal(FEATURE_FLAGS['mark-note']?.stage, 'rollout');
+  assert.equal(FEATURE_FLAGS['mark-note']?.defaultOn, true);
   const panel = readFileSync(new URL('../src/components/SelectionPropertiesPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /isFeatureOn\('mark-note'\)/);
   assert.match(panel, /op: 'note'/);

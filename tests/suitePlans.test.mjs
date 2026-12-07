@@ -31,9 +31,9 @@ describe('suite plans', () => {
     assert.equal(planIncludesSurvey('walkthru'), false);
   });
 
-  it('does not sell Plot on its own while it has no paid features', () => {
-    assert.deepEqual(SELLABLE_PLANS, ['survey']);
-    assert.deepEqual(PENDING_PLANS, ['walkthru', 'suite']);
+  it('sells Survey Pro, Walkthru Pro and the Suite while Plot is free', () => {
+    assert.deepEqual(SELLABLE_PLANS, ['survey', 'walkthru', 'suite']);
+    assert.deepEqual(PENDING_PLANS, []);
   });
 
   it('only returns buyers to our own sites', () => {
@@ -47,15 +47,15 @@ describe('suite plans', () => {
     assert.equal(suiteReturnUrl(undefined), DEFAULT_RETURN_URL);
   });
 
-  it('cleans emails and compares the app key safely', () => {
+  it('cleans emails and compares the app key safely', async () => {
     assert.equal(cleanEmail('  Someone@Example.COM '), 'someone@example.com');
     assert.equal(cleanEmail('not an email'), null);
     assert.equal(cleanEmail(42), null);
-    assert.equal(sameSecret('abc', 'abc'), true);
-    assert.equal(sameSecret('abc', 'abd'), false);
-    assert.equal(sameSecret('abc', 'abcd'), false);
-    assert.equal(sameSecret('', ''), false);
-    assert.equal(sameSecret(undefined, 'abc'), false);
+    assert.equal(await sameSecret('abc', 'abc'), true);
+    assert.equal(await sameSecret('abc', 'abd'), false);
+    assert.equal(await sameSecret('abc', 'abcd'), false);
+    assert.equal(await sameSecret('', ''), false);
+    assert.equal(await sameSecret(undefined, 'abc'), false);
   });
 });
 

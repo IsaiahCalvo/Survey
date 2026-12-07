@@ -5,6 +5,7 @@ import path from 'node:path';
 import { MARKETING_CSP } from '../functions/_lib/securityHeaders.js';
 import { onRequest as middleware } from '../functions/_middleware.js';
 import { buildAll, PAGES, HIDDEN_PAGES, BUY_PRODUCTS, APPS, SUITE, ENTERPRISE } from '../scripts/build-suite-site.mjs';
+import { TOOL_PATHS } from '../scripts/free-tools-catalog.mjs';
 import { CHECKOUT_ENDPOINT, TRIAL_DAYS } from '../scripts/pricing.mjs';
 
 const root = path.resolve(process.cwd());
@@ -32,13 +33,13 @@ test('Every suite page has its own canonical URL, the Kal Voe icons and no inlin
       assert.ok(/\bsrc="/.test(tag) || /type="application\/(?:ld\+)?json"/.test(tag), `${p} has inline script ${tag}`);
     }
   }
-  for (const f of ['static/suite.css', 'static/suite.js', 'static/kalvoe.svg', 'static/og.png', 'static/favicon.ico', 'favicon.ico', 'apple-touch-icon.png']) {
+  for (const f of ['static/site-shell.css', 'static/suite.css', 'static/suite.js', 'static/kalvoe.svg', 'static/og.png', 'static/favicon.ico', 'favicon.ico', 'apple-touch-icon.png']) {
     assert.ok(fs.existsSync(path.join(site, f)), `missing public/kal-voe/${f}`);
   }
 });
 
 test('Suite pages only link to pages that exist', () => {
-  const known = new Set([...PAGES, ...HIDDEN_PAGES, '/privacy.html', '/terms.html']);
+  const known = new Set([...PAGES, ...HIDDEN_PAGES, ...TOOL_PATHS, '/privacy.html', '/terms.html']);
   for (const p of [...PAGES, ...HIDDEN_PAGES]) {
     const html = read(pageFile(p));
     for (const [, href] of html.matchAll(/href="(\/[^"#]*)"/g)) {
@@ -76,6 +77,7 @@ test('Each app page shows the free tiers, then sells that app alone and in the s
   for (const id of ['suite', 'walkthru', 'survey']) {
     const product = config.products[id];
     assert.equal(product.checkout, true, `${id} has real checkout`);
+    assert.ok(!product.soon, `${id} can continue to checkout`);
     assert.ok(product.monthly > 0 && product.yearly > 0, `${id} has monthly and yearly prices`);
   }
   assert.ok(config.products.plot.free && config.products.plot.fallback, 'plot opens the app for free');
@@ -131,6 +133,38 @@ test('kalvoe.com serves each suite page from public/kal-voe at the root', async 
   assert.ok(seen.includes('/kal-voe/does-not-exist/'));
 });
 
+test('the suite serves the existing PDF tool bundles from the apex', async () => {
+  const { env, seen } = assetsFor({
+    '/tools/': 'tools hub',
+    '/tools/merge-pdf/': 'merge tool',
+    '/kal-voe/404.html': 'not found',
+  });
+  const get = (url, method = 'GET') => middleware({
+    request: new Request(url, { method }), env, next: async () => new Response('Survey fallback'),
+  });
+
+  for (const [route, body] of [['/tools', 'tools hub'], ['/tools/merge-pdf', 'merge tool']]) {
+    const res = await get(`https://kalvoe.com${route}?q=merge`);
+    assert.equal(res.status, 200);
+    assert.equal(await res.text(), body);
+    assert.equal(res.headers.get('Content-Security-Policy'), MARKETING_CSP);
+    assert.equal((await get(`https://kalvoe.com${route}`, 'HEAD')).status, 200);
+
+    const slug = route.slice('/tools'.length);
+    const toolHtml = fs.readFileSync(path.join(root, 'tools', slug, 'index.html'), 'utf8');
+    assert.ok(toolHtml.includes(`<link rel="canonical" href="https://kalvoe.com${route}" />`));
+    assert.ok(read('sitemap.xml').includes(`<loc>https://kalvoe.com${route}</loc>`));
+  }
+
+  assert.ok(seen.includes('/tools/'));
+  assert.ok(seen.includes('/tools/merge-pdf/'));
+  assert.equal((await get('https://kalvoe.com/tools/no-such-tool')).status, 404);
+  assert.equal((await get('https://kalvoe.com/tools/open-in-survey')).status, 404);
+
+  const previous = await get('https://survey.kalvoe.com/tools/merge-pdf');
+  assert.equal(await previous.text(), 'Survey fallback');
+});
+
 test('kalvoe.com keeps one URL per page and moves old /kal-voe paths to the root', async () => {
   const next = async () => new Response('passthrough');
   const get = (u) => middleware({ request: new Request(u), env: {}, next });
@@ -166,14 +200,16 @@ test('Suite pages on other hosts send visitors to kalvoe.com, matching vercel.js
   assert.ok(!vercel.rewrites.some((r) => r.source === '/kal-voe'), 'old /kal-voe rewrite removed');
 });
 
-test('App subdomains open each app', async () => {
-  const get = (u) => middleware({ request: new Request(u), env: {}, next: async () => new Response('x') });
-  const own = await get('https://survey.kalvoe.com/projects?id=7');
-  assert.notEqual(own.status, 302, 'survey.kalvoe.com serves Survey itself');
-  for (const [host, target] of [['walkthru.kalvoe.com', 'https://walkthru.tools'], ['plot.kalvoe.com', APPS.plot.url]]) {
-    const res = await get(`https://${host}/projects?id=7`);
-    assert.equal(res.status, 302, host);
-    assert.equal(res.headers.get('location'), `${target}/projects?id=7`, host);
+test('Suite links use the app domains directly and middleware leaves app requests alone', async () => {
+  assert.equal(APPS.walkthru.url, 'https://walkthru.kalvoe.com');
+  assert.equal(APPS.plot.url, 'https://plot.kalvoe.com');
+  assert.equal(APPS.survey.url, 'https://survey.kalvoe.com');
+
+  for (const origin of ['https://survey.kalvoe.com', APPS.walkthru.url, APPS.plot.url]) {
+    const request = new Request(`${origin}/projects?id=7`);
+    const res = await middleware({ request, env: {}, next: async () => new Response(request.url) });
+    assert.equal(res.status, 200, origin);
+    assert.equal(await res.text(), request.url);
   }
 });
 
@@ -232,7 +268,11 @@ test('Muse audit: no leaked ${...} templates, honest Suite math & 100GB storage,
   ];
   for (const rel of filesToCheck) {
     const text = fs.readFileSync(path.join(root, rel), 'utf8');
-    assert.ok(!/\$\{[A-Za-z0-9_]+\}/.test(text), `${rel} contains uninterpolated template literal`);
+    // MCP config examples intentionally contain a client-side environment reference.
+    const checked = rel === 'public/kal-voe/docs/agents/index.html'
+      ? text.replaceAll('Bearer ${KALVOE_SAT}', 'Bearer ENV_TOKEN')
+      : text;
+    assert.ok(!/\$\{[A-Za-z0-9_]+\}/.test(checked), `${rel} contains uninterpolated template literal`);
     assert.ok(!/50GB/i.test(text), `${rel} still contains contradicted 50GB storage claim`);
     assert.ok(!/so all three would be \$36\. The suite is \$24, so you/i.test(text), `${rel} still makes false immediate $12 savings claim`);
   }
@@ -265,10 +305,11 @@ test('Muse audit: yearly toggle updates pricing compare table and /buy radio lab
 
 test('Muse audit: accessible focus-visible ring, opaque mobile header/subnav, unique H2s, non-H2 footer headings, and sitemap', () => {
   const css = read('static/suite.css');
-  assert.match(css, /--focus:#0062e6/);
-  assert.match(css, /:focus-visible[^{]*\{[^}]*outline:2px solid var\(--focus\);outline-offset:2px/);
+  const shell = read('static/site-shell.css');
+  assert.match(shell, /--focus:#0062e6/);
+  assert.match(shell, /:focus-visible[^{]*\{[^}]*outline:2px solid var\(--focus\);outline-offset:2px/);
   assert.match(css, /\.choice label:has\(input:focus-visible\)\{[^}]*outline:2px solid var\(--focus\)/);
-  assert.match(css, /@media \(max-width:900px\)\{[^}]*\.top\{background:var\(--panel\);backdrop-filter:none/);
+  assert.match(shell, /@media \(max-width:900px\)\{[^}]*\.top\{background:var\(--panel\);backdrop-filter:none/);
   assert.match(css, /@media \(max-width:900px\)\{[^}]*\.subnav\{background:var\(--panel\);backdrop-filter:none/);
 
   for (const p of PAGES) {
@@ -298,7 +339,7 @@ test('kalvoe.com pages load their font from kalvoe.com, not a second host', () =
   // until two extra connections opened, so the page showed blank for a moment.
   assert.ok(!pricing.includes('fonts.googleapis.com'), 'no Google Fonts stylesheet');
   assert.ok(pricing.includes('<link rel="preload" href="/kal-voe/static/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />'));
-  const css = fs.readFileSync(path.join(kv, 'static', 'suite.css'), 'utf8');
+  const css = fs.readFileSync(path.join(kv, 'static', 'site-shell.css'), 'utf8');
   assert.match(css, /@font-face\{font-family:"Figtree"[^}]*url\(\/kal-voe\/static\/figtree-latin\.woff2\)/);
   const font = fs.readFileSync(path.join(kv, 'static', 'figtree-latin.woff2'));
   assert.equal(font.subarray(0, 4).toString('latin1'), 'wOF2');
@@ -318,4 +359,26 @@ test('Plot pages list cable runs, risers and a bill of materials as available, a
   assert.match(plot, /bill of materials/i);
   assert.match(plot, /slack, ceiling drop and floor height/);
   assert.match(fs.readFileSync(path.join(root, 'public', 'kal-voe', 'pricing', 'index.html'), 'utf8'), /free while in early access/);
+});
+
+
+test('Suite navigation keeps Pricing and Free Tools together with one product menu', () => {
+  for (const route of PAGES) {
+    const html = read(pageFile(route));
+    const header = html.match(/<header class="top">[\s\S]*?<\/header>/)?.[0];
+    const products = header.match(/<div class="menu-pop"[^>]*>(.*?)<\/div>/)?.[1];
+    assert.equal((header.match(/aria-controls="products-menu"/g) || []).length, 1, route);
+    assert.deepEqual([...products.matchAll(/href="([^"]+)"/g)].map((match) => match[1]), ['/walkthru', '/plot', '/survey'], route);
+    assert.equal((header.match(/href="\/pricing"[^>]*>Pricing<\/a><a href="\/tools"[^>]*>Free Tools<\/a>/g) || []).length, 2, route);
+    assert.doesNotMatch(header, /launcher|Open an app|href="\/compare"/, route);
+    assert.match(header, /href="\/docs"/, route);
+    assert.match(html.match(/<footer[\s\S]*?<\/footer>/)?.[0], /href="\/compare"/, route);
+  }
+  assert.match(read('static/site-shell.css'), /html,body\{[^}]*overscroll-behavior:none\}/);
+  assert.match(read('static/docs.css'), /html, body\s*\{\s*overscroll-behavior: none/);
+  assert.match(read('static/site-shell.css'), /\.top\{position:sticky;top:0;z-index:100/);
+  for (const app of Object.keys(APPS)) {
+    assert.match(read(pageFile(`/${app}`)), new RegExp(`href="/docs/${app}"`));
+  }
+  assert.match(read('pricing/index.html'), /href="\/compare">Compare Kal Voe with/);
 });

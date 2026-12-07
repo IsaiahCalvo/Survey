@@ -83,12 +83,11 @@ export function buildAnnotationToolSpecs() {
     },
     {
       name: 'survey_delete_annotation',
-      description: 'Delete a normal annotation (text note, shape, highlight or callout — not a Survey marker, which has survey_delete_marker) by id. Because this is hard to take back, it does NOTHING unless confirm is true, which the agent should set only after the person has agreed. One Undo restores it. Needs editor or owner access.',
+      description: 'Request deletion of a normal annotation (text note, shape, highlight or callout) by id. Survey asks the person to approve the deletion in the app. One Undo restores it. Needs editor or owner access.',
       inputSchema: {
         type: 'object',
         properties: {
           annotation_id: { type: 'string' },
-          confirm: { type: 'boolean', description: 'Leave false (or unset) to check first; set true only after the person has agreed to delete.' },
         },
         required: ['annotation_id'],
       },

@@ -1,16 +1,9 @@
+import { proxyMcp } from './mcp/[[path]].js';
 import { applySecurityHeaders } from './_lib/securityHeaders.js';
 
 const KAL_VOE_HOST = 'kalvoe.com';
 const KAL_VOE_PAGE = '/kal-voe/';
 const KAL_VOE_ROOT = '/kal-voe';
-
-// Other apps' subdomains, if ever attached to this Pages project, send visitors
-// to that app. survey.kalvoe.com is not here: it serves Survey itself, as it does
-// on Vercel today, so sign-ins and saved work on that address keep working.
-const KAL_VOE_APP_HOSTS = new Map([
-  ['walkthru.kalvoe.com', 'https://walkthru.tools'],
-  ['plot.kalvoe.com', 'https://plot-taupe-eight.vercel.app'],
-]);
 
 // Paths on kalvoe.com that keep their normal Survey handling.
 function isKalVoePassthrough(pathname) {
@@ -18,6 +11,8 @@ function isKalVoePassthrough(pathname) {
     pathname.startsWith('/api/') ||
     pathname.startsWith('/.well-known/') ||
     pathname.startsWith('/assets/') ||
+    pathname.startsWith('/ocr/') ||
+    pathname === '/welcome/site.js' ||
     pathname === '/mcp' ||
     pathname.startsWith('/mcp/') ||
     pathname === '/privacy' ||
@@ -33,10 +28,13 @@ function hasExtension(pathname) {
 
 // Cloudflare Pages Pretty URLs redirects `.html` requests (e.g. /privacy.html -> 308 /privacy,
 // /kal-voe/404.html -> 308 /kal-voe/404) and serves the file at the extensionless path.
-// Ask for the extensionless path first, then fall back to `.html` (following one same-origin
+// Ask for the extensionless path first using a clean unconditional GET/HEAD request (so
+// browser If-None-Match / If-Modified-Since headers never turn an asset hit into 304 and
+// leak back into Pages' 308 redirect), then fall back to `.html` (following one same-origin
 // asset redirect if needed) so both live Pages and unit-test asset mocks work cleanly.
 async function fetchHtmlAsset(env, origin, prettyPath, htmlPath, request) {
-  const reqFor = (p) => new Request(new URL(p, origin).toString(), request);
+  const method = request?.method === 'HEAD' ? 'HEAD' : 'GET';
+  const reqFor = (p) => new Request(new URL(p, origin).toString(), { method });
   const prettyRes = await env.ASSETS.fetch(reqFor(prettyPath));
   if (prettyRes.ok) return prettyRes;
 
@@ -66,7 +64,7 @@ async function serveKalVoe(url, request, env) {
   if (isKalVoePassthrough(pathname)) return null;
 
   if (pathname === '/' && (url.searchParams.has('signin') || url.searchParams.has('signup'))) {
-    const surveyUrl = new URL('/', 'https://surveytool.app');
+    const surveyUrl = new URL('/', 'https://survey.kalvoe.com');
     surveyUrl.search = url.search;
     return applySecurityHeaders(Response.redirect(surveyUrl.toString(), 302), KAL_VOE_PAGE);
   }
@@ -87,7 +85,9 @@ async function serveKalVoe(url, request, env) {
   }
 
   if (!env?.ASSETS?.fetch) return null;
-  const assetPath = hasExtension(pathname)
+  // The tool pages are Vite entry points, so they live next to the Survey app.
+  const toolPage = /^\/tools(?:\/[a-z0-9-]+)?$/.test(pathname) && pathname !== '/tools/open-in-survey';
+  const assetPath = toolPage ? `${pathname}/` : hasExtension(pathname)
     ? `${KAL_VOE_ROOT}${pathname}`
     : `${KAL_VOE_ROOT}${pathname === '/' ? '/' : `${pathname}/`}`;
   const res = await env.ASSETS.fetch(new Request(new URL(assetPath, url.origin).toString(), request));
@@ -148,17 +148,15 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const { pathname } = url;
 
+  if (pathname === '/.well-known/oauth-protected-resource/mcp') {
+    return proxyMcp(request, '/.well-known/oauth-protected-resource');
+  }
+
   if (url.hostname === `www.${KAL_VOE_HOST}`) {
     url.protocol = 'https:';
     url.hostname = KAL_VOE_HOST;
     url.port = '';
     return applySecurityHeaders(Response.redirect(url.toString(), 308), pathname);
-  }
-
-  const appHost = KAL_VOE_APP_HOSTS.get(url.hostname);
-  if (appHost) {
-    const target = new URL(pathname + url.search, appHost);
-    return applySecurityHeaders(Response.redirect(target.toString(), 302), pathname);
   }
 
   if (url.hostname === KAL_VOE_HOST && (request.method === 'GET' || request.method === 'HEAD')) {
@@ -174,8 +172,22 @@ export async function onRequest(context) {
   const legalPage = (request.method === 'GET' || request.method === 'HEAD') ? LEGAL_PAGES.get(pathname) : null;
   if (legalPage && env?.ASSETS?.fetch) {
     const [prettyPath, htmlPath] = legalPage;
-    const legalRes = await fetchHtmlAsset(env, url.origin, prettyPath, htmlPath, request);
-    if (legalRes.ok) {
+    let legalRes = null;
+    if (url.hostname === KAL_VOE_HOST) {
+      const suiteLegal = await fetchHtmlAsset(
+        env,
+        url.origin,
+        `${KAL_VOE_ROOT}${prettyPath}/`,
+        `${KAL_VOE_ROOT}${prettyPath}`,
+        request,
+      );
+      if (suiteLegal.ok) legalRes = suiteLegal;
+    }
+    if (!legalRes) {
+      const fallbackLegal = await fetchHtmlAsset(env, url.origin, prettyPath, htmlPath, request);
+      if (fallbackLegal.ok) legalRes = fallbackLegal;
+    }
+    if (legalRes) {
       return applySecurityHeaders(
         new Response(legalRes.body, { status: 200, statusText: 'OK', headers: legalRes.headers }),
         htmlPath,

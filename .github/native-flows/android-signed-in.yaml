@@ -47,24 +47,16 @@ name: android-signed-in
 - extendedWaitUntil:
     visible: ".*Open link https://claude.com.*"
     timeout: 60000
-- tapOn: "More document options"
-- takeScreenshot: 04-more-menu
-- tapOn: "Export annotated PDF"
-# Android's share sheet (the system chooser) lists apps and a "Share" title.
+- tapOn: "Share or export"
+- takeScreenshot: 04-share-menu
+- tapOn:
+    text: "Export annotated PDF"
+    retryTapIfNoChange: false
+# Match the chooser's labels without matching the app's Share or export button.
 - extendedWaitUntil:
-    visible: ".*(Share|share|Copy|Nearby|Drive).*"
+    visible: "^(Share( with.*)?|Sharing.*|Copy|Copy link|Nearby Share|Quick Share|Drive)$"
     timeout: 30000
 - takeScreenshot: 05-share-sheet
-# #1006: the phone top bar's Export button goes to the same share sheet.
-- pressKey: Back
-- extendedWaitUntil:
-    visible: "Export"
-    timeout: 30000
-- tapOn: "Export"
-- extendedWaitUntil:
-    visible: ".*(Share|share|Copy|Nearby|Drive).*"
-    timeout: 30000
-- takeScreenshot: 06-share-sheet-top-bar
 - pressKey: Back
 - extendedWaitUntil:
     visible: "More document options"

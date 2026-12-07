@@ -205,6 +205,41 @@ export function placeSpreadPages(dims, mode, gapPt = 0) {
   return { leader, offsetX, offsetY, stack, rows, strip };
 }
 
+/**
+ * The box of the column a page stands in, in a Horizontal Double, Cover or
+ * Grid ({ w, h } in points, gap included), else null. A fit measures this,
+ * as a vertical spread fits its row (#2052): Across + Grid 3 fits the three
+ * pages of a column, not one page.
+ */
+export function stripColumnBox(place, dims, index) {
+  const column = place?.strip && Array.isArray(place.columns)
+    ? place.columns.find((list) => list.includes(index))
+    : null;
+  if (!column?.length) return null;
+  let w = 0;
+  let h = 0;
+  column.forEach((i) => {
+    const dim = dims?.[i];
+    if (!dim) return;
+    w = Math.max(w, dim.w);
+    h = Math.max(h, (place.offsetY?.[i] || 0) + dim.h);
+  });
+  return w > 0 && h > 0 ? { w, h } : null;
+}
+
+/**
+ * Pages a column holds in a Horizontal Double, Cover or Grid ('strip-...'
+ * modes), for the fit taken on open. 0 when the view isn't turned on its
+ * side.
+ */
+export function stripColumnPageCount(mode, pageCount = 0) {
+  const spread = normalizeSpreadMode(mode);
+  const base = stripBase(spread);
+  if (!base) return 0;
+  if (isGridMode(base)) return Math.min(Math.max(1, Number(pageCount) || 0), gridColumns(base, pageCount));
+  return Math.min(2, Math.max(1, Number(pageCount) || 0));
+}
+
 /** The pages of the row a page sits in (one index, or the whole row). */
 export function rowMembers(place, index) {
   if (!place) return [index];

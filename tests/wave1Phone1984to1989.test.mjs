@@ -13,8 +13,7 @@ test('#1984: phone Share sits at the top bar right end, in its own group; More d
   assert.match(chrome.slice(at, at + 400), /<ExportMenu\s+triggerIcon="share"/);
   assert.match(chrome, /data-share-right=\{shareExportOne \? 'true' : undefined\}/);
   const css = read('src/mobile/mobilePdfViewer.css');
-  assert.match(css, /\.mobile-pdf-header__share \{\s*position: absolute;\s*right: 7px;/);
-  assert.match(css, /\.mobile-pdf-header\[data-share-right='true'\] \.mobile-pdf-header__history \{\s*right: calc\(7px \+ var\(--mobile-control-h\) \+ 4px\);/);
+  assert.match(css, /\.mobile-pdf-header__share \{\s*margin-left: auto;/);
   assert.match(chrome, /const \[exportsInShare\] = useState\(\(\) => isFeatureOn\('share-export-one'\)\);/);
   const more = chrome.slice(chrome.indexOf('aria-label="More document options">'));
   assert.ok(more.indexOf('{!exportsInShare && (') < more.indexOf('Export annotated PDF'));

@@ -38,8 +38,9 @@ test('by kind stays the default', () => {
   assert.deepEqual(MARKUP_GROUPINGS.map((g) => g.label), ['Kind', 'Page', 'Person']);
 });
 
-test('wiring: Nightly flag, the pick in the panel, kept on the device', () => {
-  assert.equal(FEATURE_FLAGS['markup-group-by']?.stage, 'beta');
+test('wiring: rollout flag, the pick in the panel, kept on the device', () => {
+  assert.equal(FEATURE_FLAGS['markup-group-by']?.stage, 'rollout');
+  assert.equal(FEATURE_FLAGS['markup-group-by']?.defaultOn, true);
   const panel = readFileSync(new URL('../src/sidebar/MarkupsPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /isFeatureOn\('markup-group-by'\)/);
   assert.match(panel, /groupMarkupRows\(shown, \{ by: groupBy, labelFor \}\)/);

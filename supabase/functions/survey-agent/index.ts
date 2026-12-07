@@ -589,6 +589,7 @@ Deno.serve(async (req) => {
     const tools = buildSurveyAgentTools(body.answer_values, {
       annotations: await annotationsOn(),
       markupOpen: true,
+      live: true,
       typedLines: body.typed_lines === true,
       offers: body.offers === true,
       photos: false,

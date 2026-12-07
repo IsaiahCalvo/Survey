@@ -15,11 +15,11 @@ import {
   loadNativeDiagnosticState,
   mergeNativeDiagnosticStates,
 } from './src/nativeDiagnosticStore.js';
-import { parseNativeShellMessage, resolveSurveyDeepLink } from './src/nativeShellProtocol.js';
+import { isSurveyOrigin, parseNativeShellMessage, resolveSurveyDeepLink } from './src/nativeShellProtocol.js';
 
 export { resolveSurveyDeepLink } from './src/nativeShellProtocol.js';
 
-const DEFAULT_SURVEY_URL = 'https://surveytool.app/mobile';
+const DEFAULT_SURVEY_URL = 'https://survey.kalvoe.com/mobile';
 const GOOGLE_IOS_CLIENT_ID = '88293580204-481ecgudu1qgmlh2nvdhip13jtqj0iku.apps.googleusercontent.com';
 const GOOGLE_REDIRECT_URI = 'com.googleusercontent.apps.88293580204-481ecgudu1qgmlh2nvdhip13jtqj0iku:/oauthredirect';
 
@@ -98,7 +98,7 @@ function isExternalNavigationUrl(url: string) {
   try {
     const parsed = new URL(url);
     return (parsed.protocol === 'https:' || parsed.protocol === 'http:')
-      && parsed.origin !== SURVEY_ORIGIN;
+      && !isSurveyOrigin(parsed.origin, SURVEY_ORIGIN);
   } catch {
     return false;
   }
@@ -488,7 +488,7 @@ function SurveyApp() {
 
   const handleWebMessage = (event: WebViewMessageEvent) => {
     try {
-      if (new URL(event.nativeEvent.url).origin !== SURVEY_ORIGIN) return;
+      if (!isSurveyOrigin(new URL(event.nativeEvent.url).origin, SURVEY_ORIGIN)) return;
       const message = parseNativeShellMessage(event.nativeEvent.data);
       if (!message) return;
       if (message?.type === 'survey:google-sign-in' && typeof message.requestId === 'string') {
@@ -500,7 +500,7 @@ function SurveyApp() {
         flushNativeAnalyticsEvents();
         flushCrashNotes();
       } else if (message?.type === 'survey:location' && typeof message.url === 'string') {
-        if (new URL(message.url).origin === SURVEY_ORIGIN) lastSurveyUrlRef.current = message.url;
+        if (isSurveyOrigin(new URL(message.url).origin, SURVEY_ORIGIN)) lastSurveyUrlRef.current = message.url;
       } else if (message?.type === 'survey:native-analytics-ack' && Array.isArray(message.ids)) {
         for (const id of message.ids) nativeAnalyticsInFlightRef.current.delete(String(id));
         pendingNativeAnalyticsRef.current = acknowledgeNativeAnalyticsEvents(
@@ -535,7 +535,7 @@ function SurveyApp() {
     setCanGoBack(state.canGoBack);
     setExternalNavigationActive(isExternalNavigationUrl(state.url));
     try {
-      if (new URL(state.url).origin === SURVEY_ORIGIN) lastSurveyUrlRef.current = state.url;
+      if (isSurveyOrigin(new URL(state.url).origin, SURVEY_ORIGIN)) lastSurveyUrlRef.current = state.url;
     } catch { /* not a URL */ }
   };
 

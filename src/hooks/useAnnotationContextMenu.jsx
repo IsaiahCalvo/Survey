@@ -606,8 +606,10 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
   // not grouped. `objs` are the members' page objects (callouts as their
   // projected objects); `indices` the ordinary marks' page indexes.
   const barDockOn = isFeatureOn('toolbar-settings');
-  const subjectEditOn = isFeatureOn('mark-subject') && isFeatureOn('properties-panel');
-  const noteEditOn = isFeatureOn('mark-note') && isFeatureOn('properties-panel');
+  // Both open the properties panel, which a phone never shows (Drawboard
+  // has no panel on a phone), so the phone menu leaves them out (#2053).
+  const subjectEditOn = !mobileMode && isFeatureOn('mark-subject') && isFeatureOn('properties-panel');
+  const noteEditOn = !mobileMode && isFeatureOn('mark-note') && isFeatureOn('properties-panel');
   const groupMarksOn = isFeatureOn('group-marks')
     && typeof groupSelection === 'function' && typeof ungroupSelection === 'function';
   const groupIdOfObject = (obj) => (obj?.data?.type === 'callout'
@@ -1678,7 +1680,8 @@ export function renderAnnotationContextMenu(annotationContextMenu, closeAnnotati
           border: '1px solid var(--border)',
           borderRadius: 'var(--radius-md)',
           boxShadow: 'var(--shadow-popover)',
-          zIndex: 10000,
+          // The desktop offline notice must not intercept page menu rows.
+          zIndex: ctx.kind === 'page' ? 100001 : 10000,
           minWidth: 160,
           padding: 4,
           // Design review 2026-10-27: the action menu row (tokens.css --menu-*).

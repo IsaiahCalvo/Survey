@@ -8,7 +8,9 @@
  *     decide visibility — NEVER the service role;
  *   - service-role client ONLY for auth.admin.inviteUserByEmail;
  *   - caller-JWT fetch to the deployed send-email function for the
- *     existing-account branch. The payload remains fully server-derived.
+ *     existing-account branch. send-email applies KALVOE_EMAIL_FROM and the
+ *     template’s app name. Supabase Auth controls the From address for new
+ *     accounts. The fallback payload remains fully server-derived.
  */
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { handleSendInviteEmail, CORS_HEADERS } from './handler.js';
@@ -42,6 +44,9 @@ Deno.serve(async (req) => {
     message: s.string({ max: 4000, optional: true }),
     companyInviteId: s.string({ max: 64, optional: true }),
     appOrigin: s.string({ max: 200, optional: true }),
+    // 'plot' when Plot sends a Project invite: the email says Plot and its
+    // link tells Survey's invite page to point back to Plot.
+    app: s.string({ max: 16, optional: true }),
   }, raw ?? {});
   const body: unknown = parsed.ok ? parsed.value : null;
 

@@ -57,9 +57,7 @@ export function buildTextMarkupRenderSpec(obj, index = 0) {
   const lineWidth = Number.isFinite(data.lineWidth) ? Math.max(0, data.lineWidth) : 1.2;
 
   if (type === 'highlight' || type === 'redact') {
-    const isUnappliedImportedRedaction = type === 'redact'
-      && obj?.isPdfImported
-      && data.applied !== true;
+    const isUnappliedRedaction = type === 'redact' && data.applied !== true;
     return {
       type,
       shapeId,
@@ -69,9 +67,9 @@ export function buildTextMarkupRenderSpec(obj, index = 0) {
       // its first and last letters; imported ones keep their own quads.
       runs: (type === 'highlight' && !obj?.isPdfImported ? quads.map(padTextHighlightQuad) : quads).map(quadPolygon),
       closed: true,
-      fill: isUnappliedImportedRedaction ? null : type === 'redact' ? '#000000' : color,
-      stroke: isUnappliedImportedRedaction ? UNAPPLIED_REDACTION_WARNING_COLOR : null,
-      strokeWidth: isUnappliedImportedRedaction ? lineWidth : null,
+      fill: isUnappliedRedaction ? null : type === 'redact' ? '#000000' : color,
+      stroke: isUnappliedRedaction ? UNAPPLIED_REDACTION_WARNING_COLOR : null,
+      strokeWidth: isUnappliedRedaction ? lineWidth : null,
       opacity: type === 'redact' ? 1 : opacity,
       multiply: data.overlapMode === 'layered',
       overlapMode: data.overlapMode,

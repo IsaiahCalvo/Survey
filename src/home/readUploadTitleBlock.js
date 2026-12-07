@@ -5,7 +5,9 @@ import { displaySheetNumber, readSheetFromFileName, readTitleBlock } from '../ut
 
 // Past this size the file name alone decides: parsing a huge set just for
 // one sheet number would hold up the upload.
-const MAX_BYTES = 60 * 1024 * 1024;
+export const UPLOAD_REVIEW_MAX_BYTES = 60 * 1024 * 1024;
+export const UPLOAD_REVIEW_SIZE_ERROR = 'This PDF exceeds the 60 MB upload review limit.';
+export const UNREADABLE_PDF_ERROR = 'Survey could not read this PDF. It may be damaged, encrypted, or incomplete.';
 const TIME_LIMIT_MS = 4000;
 
 /** pdf.js text items of one page, as { str, x, y, w, h } in display space (y down). */
@@ -63,7 +65,7 @@ async function readFirstPage(bytes, loadPdfjs) {
 export async function readUploadSheet({ bytes, fileName, loadPdfjs }) {
   const fromName = readSheetFromFileName(fileName);
   let fromPage = { sheetNumber: null, sheetLabel: null, revision: null };
-  if (bytes?.byteLength && bytes.byteLength <= MAX_BYTES && loadPdfjs) {
+  if (bytes?.byteLength && bytes.byteLength <= UPLOAD_REVIEW_MAX_BYTES && loadPdfjs) {
     let timer;
     try {
       fromPage = await Promise.race([
@@ -135,7 +137,8 @@ export async function readUploadPage({ bytes, fileName, loadPdfjs, page: pageNum
   let fromPage = { sheetNumber: null, sheetLabel: null, revision: null };
   let pageCount = null;
   let picture = null;
-  if (bytes?.byteLength && bytes.byteLength <= MAX_BYTES && loadPdfjs) {
+  let readable = false;
+  if (bytes?.byteLength && bytes.byteLength <= UPLOAD_REVIEW_MAX_BYTES && loadPdfjs) {
     let task;
     let timer;
     try {
@@ -150,7 +153,8 @@ export async function readUploadPage({ bytes, fileName, loadPdfjs, page: pageNum
         });
         const doc = await task.promise;
         pageCount = doc.numPages;
-        const page = await doc.getPage(Math.min(Math.max(1, pageNumber), doc.numPages));
+        const page = await doc.getPage(pageNumber);
+        readable = true;
         const viewport = page.getViewport({ scale: 1 });
         const content = await page.getTextContent();
         const pieces = textItemsToPieces(content.items, viewport);
@@ -181,5 +185,6 @@ export async function readUploadPage({ bytes, fileName, loadPdfjs, page: pageNum
     source: fromPage.sheetNumber ? 'title-block' : (fromName.sheetNumber ? 'file-name' : null),
     pageCount,
     crop: picture,
+    ...(readable ? {} : { error: bytes?.byteLength > UPLOAD_REVIEW_MAX_BYTES ? UPLOAD_REVIEW_SIZE_ERROR : UNREADABLE_PDF_ERROR }),
   };
 }

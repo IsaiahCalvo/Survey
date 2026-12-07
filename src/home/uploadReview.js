@@ -8,6 +8,7 @@
 // same row fields, plus fileIndex / page / pageCount / discipline / crop.
 // Pure: no React, no Supabase, so node tests import it.
 
+import { UNREADABLE_PDF_ERROR } from './readUploadTitleBlock.js';
 import { disciplineFromNumber } from '../sheets/sheetRegister.js';
 import { uploadCheckProblems, uploadFileName, uploadSheet, withSheetReading } from './uploadCheck.js';
 
@@ -41,6 +42,7 @@ export function withReviewReading(row, reading) {
     ...withSheetReading(row, reading),
     pageCount: row.page ? row.pageCount : (Number(reading?.pageCount) || row.pageCount || null),
     crop: reading?.crop || row.crop || null,
+    error: reading?.error || (reading ? null : UNREADABLE_PDF_ERROR),
   };
 }
 
@@ -128,6 +130,7 @@ export function reviewProblems(rows, existing = []) {
   }
   const batch = new Map();
   for (const row of rows || []) {
+    if (row.error) errors[row.key] = row.error;
     if (errors[row.key]) continue;
     const n = squash(row.sheet);
     const r = squash(row.revision);

@@ -107,3 +107,14 @@ export async function pickValue(page, scope, name, optionLabel) {
   await page.getByRole('listbox', { name }).getByRole('option', { name: optionLabel, exact: true }).click();
   await expect(page.getByRole('listbox', { name })).toHaveCount(0);
 }
+
+export async function pickMeasureTool(page, tool, { touch = false } = {}) {
+  const control = page.locator(`[data-measure-tool="${tool}"]`).filter({ visible: true });
+  if (!(await control.isVisible())) {
+    const group = page.getByRole('button', { name: 'Measure', exact: true });
+    if (touch) await group.tap();
+    else await group.click();
+  }
+  if (touch) await control.tap();
+  else await control.click();
+}

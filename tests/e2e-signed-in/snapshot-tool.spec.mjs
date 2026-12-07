@@ -62,7 +62,7 @@ test.describe('desktop', () => {
       await page.keyboard.press('Escape');
       const marksBefore = await page.locator('[data-overlay-page="1"] [data-annotation-id]').count();
 
-      await page.keyboard.press('t');
+      await page.getByRole('button', { name: 'Insert', exact: true }).click();
       await page.getByRole('button', { name: 'Snapshot', exact: true }).filter({ visible: true }).first().click();
       await expect(page.locator('[data-snapshot-tool="true"]')).toHaveCount(1);
 
@@ -113,6 +113,7 @@ test.describe('desktop', () => {
       await openSheet(page, sheet);
       await page.keyboard.press('t');
       await expect(page.getByRole('button', { name: 'Callout', exact: true }).filter({ visible: true }).first()).toBeVisible();
+      await page.getByRole('button', { name: 'Insert', exact: true }).click();
       await expect(page.getByRole('button', { name: 'Snapshot', exact: true })).toHaveCount(0);
     } finally {
       await sheet.remove();

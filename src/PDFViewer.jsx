@@ -219,6 +219,8 @@ import {
   inkPenTypeOf,
   isFilledInkPath,
   planGroupUpdate,
+  recordDragBaseline,
+  restoreDragBaseline,
   resolveGroupWrite,
   resolveGroupPaintWrite,
   rebuildInkAsPenType,
@@ -281,7 +283,7 @@ import {
   planFamilyPaste,
 } from './utils/familyClipboard.js';
 import { clampNudgeDelta, flushPendingNudges } from './utils/annotationFamilyRules.js';
-import { checkFileExists, checkFileExistsInDrive, downloadExcelFile, downloadExcelFileByPath, getFileById, getFileETag, getFileMetadata, getTemplateIdFromExcel, uploadExcelFile, uploadFileContentById, uploadFileToDrive } from './services/excelGraphService';
+import { checkFileExists, checkFileExistsInDrive, downloadExcelFile, downloadExcelFileByPath, getFileById, getFileETag, getFileMetadata, uploadExcelFile, uploadFileContentById, uploadFileToDrive } from './services/excelGraphService';
 import { checkSessionSupport, closeWorkbookSession, createWorkbookSession, getFileIdFromPath, getUsedRange, getWorksheets, refreshWorkbookSession, updateCellRange } from './services/excelSessionService';
 import { LIVE_SYNC_GATE_REASON, resolveLiveSyncEligibility } from './services/liveSyncEligibility';
 import { VERIFY_STEP, runLiveSyncVerification } from './services/liveSyncVerification';
@@ -307,7 +309,7 @@ import { fromFabricGroup, toFabricGroup } from './utils/calloutEditAdapter';
 import { getActivePageRegionId, getPageAnnotationVisibilityState, isAnnotationVisibleInSurveyMode, isSurveyVisibilityContext, normalizePageRegions, normalizeRegionVisibility, shouldStampActiveRegionId } from './utils/annotationVisibilityRules';
 // KAL-88 — shared creation scope stamp (Decision 11 companion); used by the
 // counter drop so counters scope exactly like pen/shape/text creations.
-import { applyScope as applyAnnotationCreationScope, applyPasteScope, buildBoundaryShapeCommitJSON, buildLineCommitJSON, buildPolyShapeCommitJSON, isTapeMark, toggleTapeRevealed } from './utils/annotationCreationCommit';
+import { applyScope as applyAnnotationCreationScope, applyPasteScope, buildBoundaryShapeCommitJSON, buildLineCommitJSON, buildPolyShapeCommitJSON, composeAnnotationColor, isTapeMark, toggleTapeRevealed } from './utils/annotationCreationCommit';
 import { dashForLineStyle, isDashLineStyle } from './utils/lineStyleOptions.js';
 import { createCallout as makeCalloutDraft, defaultCalloutStyle } from './components/Callout/types';
 import { shouldAutoSelectAfterCommit } from './utils/autoSelectAfterCommit';
@@ -359,7 +361,7 @@ import {
   resolveRegionRestoreCascade,
 } from './services/annotationTrashHistory';
 // KAL-307: server-minted workbook registration (one live workbook per survey).
-import { registerWorkbook, embedRegistrationIntoMetaSheet, readRegistrationFromMetaSheet, bindWorkbookLocation, exportCapabilityTier, workbookLocationFromDriveItem } from './services/workbookRegistration';
+import { registerWorkbook, embedRegistrationIntoMetaSheet, readRegistrationFromMetaSheet, bindWorkbookLocation, workbookLinkDriveFields, exportCapabilityTier, workbookLocationFromDriveItem } from './services/workbookRegistration';
 import { EXPORT_REGISTRATION, resolveExportRegistration } from './services/excelExportRegistration';
 import { matchSheetToCategory, readColumnMap, readSheetMap, renameMovedHeaders, writeSheetMap } from './services/excelSheetMap';
 import { belongsToAnotherSurvey, readWorkbookSurvey, writeWorkbookSurvey } from './services/excelWorkbookSurvey';
@@ -475,10 +477,11 @@ import { chooseCloudPdfOpenPath, shouldRetryStreamedOpenWithDownload, tryOpenClo
 import { getAnnotationBBox, getAnnotationWorldAABB, getGroupBBox } from './utils/svgBoundingBox.js';
 import { useAnnotationContextMenu, renderAnnotationContextMenu } from './hooks/useAnnotationContextMenu.jsx';
 import { usePageOperations } from './hooks/usePageOperations.js';
+import { applySheetMoveSaves, applySheetMovesToPageState, planSheetFixes, readSheetNotes, sheetKeys, sheetNote, writeSheetNotes } from './utils/pageRecordsMarkSheets.js';
 import { IDLE_REMOTE_PDF_STATE, PAGE_OP_BLOCKED_MESSAGE, PAGE_OP_SYNC_FLAG, clearedPdfVersion, isPageOpBlocked, newPdfVersionToken, framePageChanges, noteFramePageChanges, operationRewritesPdf, pendingPdfVersion, reframeMarks, reframeSurveyMarkers, remotePdfLoaded, remotePdfVersionStep, savedPdfVersion, splitFramePageChanges, notedMarksOnPages, marksInDeletedSlices, stampableOperation } from './utils/pageOpSync.js';
 import { usePageViewDocument } from './hooks/usePageViewDocument.js';
 import { getPageViewBase, pageViewRecords } from './utils/pageViewDocument.js';
-import { PAGE_RECORDS_FLAG, PAGE_RECORDS_META_KEY, isIdentityPageRecords, normalizePageRecords, pageRecordsBaseSha, pageRecordsFitBase, pageRecordsToOperations, pageRecordsValue } from './utils/pageRecords.js';
+import { identifyPageRecords, PAGE_RECORDS_FLAG, PAGE_RECORDS_META_KEY, isIdentityPageRecords, newPageRecordsRev, normalizePageRecords, pageRecordsBaseSha, pageRecordsFitBase, pageRecordsToOperations, pageRecordsValue, resolveIncomingPageRecords } from './utils/pageRecords.js';
 import { SUITE_PAGE_LOCATIONS_META_KEY } from './suite/walkthruHandoff.js';
 import { mutatePdfPagesOffThread } from './utils/pdfPageMutationOffThread.js';
 import { destroyPdfDocument, pdfOrDestroy } from './utils/destroyPdfDocument.js';
@@ -3783,8 +3786,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // holds off: the drag's in-between values stay on this screen and only the
   // released value is written — one write instead of one per frame, and no
   // late echo of an in-between value can land after the release. The hold is
-  // time-boxed: if a release never arrives, it lifts itself after 1.5s and
-  // captures whatever is on screen, so nothing can be left unsaved.
+  // time-boxed for the color picker. The opacity dialog owns pointer capture
+  // and explicitly ends its hold on commit, cancel, or unmount.
   const annotationCapturePauseRef = useRef({ until: 0, timer: null });
   // The hold belongs to one open document and one mounted viewer.
   useEffect(() => () => {
@@ -5780,6 +5783,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // Region annotation visibility state
   const [activeRegionId, setActiveRegionId] = useState(null);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const linkedWorkbookDriveId = selectedTemplate?.sharePointDriveId || selectedTemplate?.graphDriveId || undefined;
   // Database ids for templates made here that are still being created (#1893).
   const cloudTemplateIdsRef = useRef(null);
   if (!cloudTemplateIdsRef.current) cloudTemplateIdsRef.current = createTemplateCloudIdTracker();
@@ -9639,7 +9643,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
   }, [pickBarTool, focusedTextMarkupPaint, handlePatchSelectedAnnotation, pdfId, updateToolPreference]);
 
-  const handleStrokeOpacityChange = useCallback((opacity) => {
+  const handleStrokeOpacityChange = useCallback((opacity, options) => {
     const previousStrokeOpacity = strokeOpacityStateRef.current;
     strokeOpacityStateRef.current = opacity;
     setStrokeOpacity(opacity);
@@ -9661,7 +9665,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (isJustDrawnMarkSelected() && isEditableShapeSelected()) patchSelectedStroke(nextNumberColor);
       return;
     }
-    if (writeGroupPaint('strokeOpacity', opacity, previousStrokeOpacity)) return;
+    if (writeGroupPaint('strokeOpacity', opacity, options?.force ? null : previousStrokeOpacity)) return;
     if (isCalloutSelected()) {
       handlePatchSelectedCallout({ borderOpacity: Math.max(0, Math.min(1, (Number(opacity) || 0) / 100)) });
     } else if (selectedToolbarAnnotationRef.current?.annotation?.data?.type === 'text-markup') {
@@ -9708,7 +9712,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
   }, [pickBarTool, counterSeriesList, pdfId, updateToolPreference, handlePatchSelectedAnnotation, composeColorForPatch, handlePatchSelectedCallout]);
 
-  const handleFillOpacityChange = useCallback((opacity) => {
+  const handleFillOpacityChange = useCallback((opacity, options) => {
     const previousFillOpacity = fillOpacityStateRef.current;
     fillOpacityStateRef.current = opacity;
     setFillOpacity(opacity);
@@ -9730,7 +9734,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (isJustDrawnMarkSelected() && isFillableShapeSelected()) patchSelectedFill(nextFillColor);
       return;
     }
-    if (writeGroupPaint('fillOpacity', opacity, previousFillOpacity)) return;
+    if (writeGroupPaint('fillOpacity', opacity, options?.force ? null : previousFillOpacity)) return;
     if (isCalloutSelected()) {
       handlePatchSelectedCallout({ fillOpacity: Math.max(0, Math.min(1, (Number(opacity) || 0) / 100)) });
     } else if (isFillableShapeSelected()) {
@@ -9738,13 +9742,31 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
   }, [pickBarTool, counterSeriesList, pdfId, updateToolPreference, handlePatchSelectedAnnotation, composeColorForPatch, handlePatchSelectedCallout]);
 
+  const restoreOpacityPreview = () => {
+    const byPage = annotationsByPageRef.current || {};
+    const baseline = groupDragBaselineRef.current;
+    const nextByPage = restoreDragBaseline(byPage, Object.keys(byPage), baseline);
+    const action = buildTextMarkupDocumentAction(byPage, nextByPage);
+    if (action) {
+      commitTextMarkupDocumentTransactionRef.current?.({ action, nextByPage }, {
+        source: 'toolbar:opacity-cancel',
+        applyWithoutOwnedStep: true,
+        skipHistory: true,
+      });
+    }
+  };
+
   // The paint handlers as the toolbars see them: the same writes, plus the
   // colour picker's optional drag phase (see paintPhaseRef). The phase is set
   // only for the synchronous duration of the write it belongs to.
   const runWithPaintPhase = (options, write) => {
     const phase = options?.phase;
     const pause = annotationCapturePauseRef.current;
-    if (phase === 'preview' || phase === 'settle') {
+    if (phase === 'preview' && options?.hold) {
+      clearTimeout(pause.timer);
+      pause.timer = null;
+      pause.held = true;
+    } else if (phase === 'preview' || phase === 'settle') {
       pause.until = Date.now() + 1500;
       clearTimeout(pause.timer);
       pause.timer = setTimeout(() => {
@@ -9755,6 +9777,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }, 1600);
     } else if (phase === 'commit') {
       // Lift the hold BEFORE the commit's write, so its render is captured.
+      pause.held = false;
       pause.until = 0;
       clearTimeout(pause.timer);
       pause.timer = null;
@@ -9781,7 +9804,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         });
         paintDragTouchedByPageRef.current.clear();
       }
-      if (phase === 'commit') {
+      if (phase === 'cancel') pause.held = false;
+      if (phase === 'commit' || phase === 'cancel') {
         // The released value always reaches the shared document, even when
         // the commit itself changed nothing on screen (the last preview was
         // already the released value, or the selection went away mid-drag):
@@ -9794,14 +9818,28 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     runWithPaintPhase(options, () => handleStrokeColorChange(color))
   ), [handleStrokeColorChange]);
   const handleStrokeOpacityChangePhased = useCallback((opacity, options) => (
-    runWithPaintPhase(options, () => handleStrokeOpacityChange(opacity))
-  ), [handleStrokeOpacityChange]);
+    runWithPaintPhase(options, () => {
+      if (options?.phase !== 'cancel') return handleStrokeOpacityChange(opacity, options);
+      if (pickBarToolRef.current === pickBarTool) {
+        strokeOpacityStateRef.current = opacity;
+        setStrokeOpacity(opacity);
+      }
+      restoreOpacityPreview();
+    })
+  ), [handleStrokeOpacityChange, pickBarTool]);
   const handleFillColorChangePhased = useCallback((color, options) => (
     runWithPaintPhase(options, () => handleFillColorChange(color))
   ), [handleFillColorChange]);
   const handleFillOpacityChangePhased = useCallback((opacity, options) => (
-    runWithPaintPhase(options, () => handleFillOpacityChange(opacity))
-  ), [handleFillOpacityChange]);
+    runWithPaintPhase(options, () => {
+      if (options?.phase !== 'cancel') return handleFillOpacityChange(opacity, options);
+      if (pickBarToolRef.current === pickBarTool) {
+        fillOpacityStateRef.current = opacity;
+        setFillOpacity(opacity);
+      }
+      restoreOpacityPreview();
+    })
+  ), [handleFillOpacityChange, pickBarTool]);
   const handleTextMarkupPaintChangePhased = useCallback((color, opacity, options) => (
     runWithPaintPhase(options, () => handleTextMarkupPaintChange(color, opacity))
   ), [handleTextMarkupPaintChange]);
@@ -15590,14 +15628,22 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // Another window changed the pages and this one has not reloaded yet: a
   // mark new to a page was drawn on the old pages (handleSaveAnnotations
   // calls this; the marks move with the pages after the reload).
+  // #2044: with page records, each new mark also notes its sheet
+  // (noteMarkSheetsRef, set below once the page list is known).
+  const noteMarkSheetsRef = useRef(null);
+  const keepMarksWithSheetsRef = useRef(null);
   const noteMarksOnOldPages = useCallback((pageNumber, json) => {
     const frame = pageOpSyncRef.current?.frame;
-    if (!frame || !Array.isArray(json?.objects)) return;
+    const noteSheets = noteMarkSheetsRef.current;
+    if ((!frame && !noteSheets) || !Array.isArray(json?.objects)) return;
     const had = new Set((annotationsByPageRef.current?.[pageNumber]?.objects || []).map((obj) => obj?.data?.id));
+    const made = [];
     for (const obj of json.objects) {
       const id = obj?.data?.id;
-      if (id && !had.has(id)) frame.made.add(id);
+      if (id && !had.has(id)) made.push(id);
     }
+    if (frame) made.forEach((id) => frame.made.add(id));
+    if (noteSheets && made.length) noteSheets(pageNumber, made);
   }, []);
   // Pages as records (Nightly 'page-records', utils/pageRecords.js): page
   // changes save a page list with the marks and never rewrite the PDF. A
@@ -15606,7 +15652,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // kept against the bytes the viewer's document was loaded from.
   const pageRecordsRef = useRef(null);
   if (!pageRecordsRef.current) {
-    pageRecordsRef.current = { on: isFeatureOn(PAGE_RECORDS_FLAG), inUse: false, loadedSha: new WeakMap() };
+    // shared: the last list this window took from the shared document (or
+    // the pages before its first change); mine: the lists it saved since
+    // (#1995: a change made at the same time on another device is merged
+    // back in, or the clash is said, instead of one silently dropping).
+    pageRecordsRef.current = { on: isFeatureOn(PAGE_RECORDS_FLAG), inUse: false, loadedSha: new WeakMap(), shared: { rev: null, pages: null }, mine: { revs: new Map(), last: null } };
   }
   const pageViewBaseDoc = pdfDoc ? getPageViewBase(pdfDoc) : null;
   if (pageViewBaseDoc && !pageRecordsRef.current.loadedSha.has(pageViewBaseDoc)) {
@@ -15625,31 +15675,109 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const rec = pageRecordsRef.current;
     return Boolean((rec.on || rec.inUse) && pagePresentationMetaSetRef.current && pageRecordsBase());
   }, [pageRecordsBase]);
-  const writePageRecords = useCallback(() => {
+  const shownPageRecords = useCallback(() => {
+    const loaded = pageRecordsBase();
+    return loaded ? pageViewRecords(loaded.doc) : null;
+  }, [pageRecordsBase]);
+  const writePageRecords = useCallback((pagesBefore = null) => {
     const setMeta = pagePresentationMetaSetRef.current;
     const loaded = pageRecordsBase();
     if (!setMeta || !loaded) return;
     const file = pageOpSyncRef.current.pdfFile;
-    pageRecordsRef.current.inUse = true;
+    const rec = pageRecordsRef.current;
+    rec.inUse = true;
+    const pages = pageViewRecords(loaded.doc);
+    // The first change since the shared list: what it was made from.
+    if (rec.mine.revs.size === 0 && pagesBefore) rec.shared = { ...rec.shared, pages: pagesBefore };
+    const rev = newPageRecordsRev();
+    const parent = rec.mine.last || rec.shared.rev;
+    rec.mine = { revs: new Map([...rec.mine.revs, [rev, pages]]), last: rev };
     setMeta(PAGE_RECORDS_META_KEY, pageRecordsValue({
       writer: pageOpSyncRef.current.writer,
       sha: loaded.sha,
       path: file?.supabaseFilePath || file?.filePath || null,
-      pages: pageViewRecords(loaded.doc),
+      pages,
+      rev,
+      parent,
     }), 'local');
     // A page change is a change for drive save-back too, though no mark moved.
     if (file?.id) announceLocalMarkEdit(file.id);
   }, [pageRecordsBase]);
+  // #2044: a mark this window drew that another device had not seen when it
+  // changed the pages keeps its old page number. Each new mark notes its
+  // sheet on this device; when a page list arrives, a noted mark follows its
+  // sheet, and a sheet deleted under it is put back (utils/pageRecordsMarkSheets.js).
+  noteMarkSheetsRef.current = (pageNumber, ids, replaceSheet = false) => {
+    const docId = pageOpSyncRef.current.pdfFile?.id;
+    if (!ids.length || !docId || !pageRecordsMode()) return;
+    const loaded = pageRecordsBase();
+    // A list notification can update the view ref before React repaints the
+    // page where the user is still finishing a mark.
+    if (!pdfDoc || getPageViewBase(pdfDoc) !== loaded.base) return;
+    const note = sheetNote(pageViewRecords(pdfDoc), pageNumber);
+    if (!note) return;
+    const key = JSON.stringify([docId, loaded.sha]);
+    const notes = readSheetNotes(key);
+    const changed = replaceSheet ? ids : ids.filter((id) => !notes[id]);
+    if (!changed.length) return;
+    for (const id of changed) notes[id] = note;
+    writeSheetNotes(key, notes);
+  };
+  const keepMarksWithSheets = useCallback((request) => {
+    const loaded = pageRecordsBase();
+    if (!pageRecordsMode() || loaded?.base !== request.base || loaded.sha !== request.sha
+      || pageOpSyncRef.current.pdfFile?.id !== request.documentId) return false;
+    const notes = readSheetNotes(JSON.stringify([request.documentId, request.sha]));
+    if (!Object.keys(notes).length) return false;
+    const byPage = annotationsByPageRef.current || {};
+    const plan = planSheetFixes({ pages: pageViewRecords(loaded.doc), byPage, notes });
+    if (plan.restores.length) {
+      // Work against this exact page view. The batch inserts every missing
+      // sheet and puts the marks on them before the page state is published.
+      const restored = restoreSheetsRef.current?.(plan.restores, (next) => {
+        const fix = planSheetFixes({ pages: plan.pages, byPage: next.annotationsByPage, notes });
+        return applySheetMovesToPageState(next, fix.moves);
+      });
+      if (restored) {
+        showToast('Another device deleted a page you had marked before your marks reached it. The page was put back at the end with your marks. Delete it again if you don’t need them.', 'warn', { duration: 12_000 });
+      }
+      return Boolean(restored);
+    }
+
+    // Save both ends together so the same mark id moves in one update.
+    const nextByPage = applySheetMoveSaves(byPage, plan.moves);
+    const commit = commitTextMarkupDocumentTransactionRef.current;
+    if (nextByPage === byPage || typeof commit !== 'function') return false;
+    const actions = [];
+    for (const [page, nextPage] of Object.entries(nextByPage)) {
+      if (nextPage === byPage[page]) continue;
+      const action = buildAnnotationHistoryAction({
+        pageNumber: Number(page), previousPage: byPage[page] || { objects: [] }, nextPage,
+      });
+      if (action) actions.push(action);
+    }
+    return Boolean(commit(
+      { action: { type: 'fabric:document-batch', actions }, nextByPage },
+      { source: 'page-records:keep-sheet', action: 'move-to-page', applyWithoutOwnedStep: true, skipHistory: true },
+    ));
+  }, [pageRecordsBase, pageRecordsMode]);
+  const restoreSheetsRef = useRef(null);
+  keepMarksWithSheetsRef.current = keepMarksWithSheets;
+  const [keepSheetsTick, setKeepSheetsTick] = useState(0);
+  const keepSheetsRequestRef = useRef(null);
   const applyPageViewForPageOps = useCallback((operation) => {
     const records = operation?.type !== 'presentation' && pageRecordsMode();
+    const before = records ? shownPageRecords() : null;
     const previous = applyPageViewOperationToViewer(operation);
-    if (records) writePageRecords();
+    if (records) writePageRecords(before);
     return previous;
-  }, [applyPageViewOperationToViewer, pageRecordsMode, writePageRecords]);
+  }, [applyPageViewOperationToViewer, pageRecordsMode, shownPageRecords, writePageRecords]);
   const restorePageViewForPageOps = useCallback((previous) => {
+    const records = pageRecordsMode();
+    const before = records ? shownPageRecords() : null;
     restorePageViewDocument(previous);
-    if (pageRecordsMode()) writePageRecords();
-  }, [pageRecordsMode, restorePageViewDocument, writePageRecords]);
+    if (records) writePageRecords(before);
+  }, [pageRecordsMode, restorePageViewDocument, shownPageRecords, writePageRecords]);
   const pageOpsBlocked = useCallback(() => (
     isPageOpBlocked(pageOpSyncRef.current.remote, Date.now()) ? PAGE_OP_BLOCKED_MESSAGE : null
   ), []);
@@ -15789,6 +15917,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     redoPageOperation,
     flushPageOperations,
     resetPageSteps,
+    restoreSheets,
   } = usePageOperations({
     pdfFile,
     readPdfBytes: readPageMutationPdfBytes,
@@ -15807,6 +15936,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     blocked: pageOpSyncRef.current.on ? pageOpsBlocked : null,
     recordsMode: pageRecordsMode,
   });
+  restoreSheetsRef.current = restoreSheets;
   // Export, print and redaction writers read bytes with source.arrayBuffer().
   // A cloud document's pdfFile is only metadata (filePath, no bytes), so
   // download it first; a local File or a page-edited file passes through.
@@ -16847,7 +16977,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           if (linkedFileId && selectedTemplate.graphDriveId) {
             workbookLocation = { driveId: selectedTemplate.graphDriveId, itemId: linkedFileId, driveType: selectedTemplate.graphDriveType ?? null, capabilityTier: exportCapabilityTier(selectedTemplate) };
           } else if (linkedFileId && graphClient) {
-            try { workbookLocation = workbookLocationFromDriveItem(await getFileById(graphClient, linkedFileId)); } catch { /* register as before */ }
+            try { workbookLocation = workbookLocationFromDriveItem(await getFileById(graphClient, linkedFileId, linkedWorkbookDriveId)); } catch { /* register as before */ }
           }
         }
         const capabilityTier = !targetPath ? 'local'
@@ -16862,7 +16992,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           register: () => registerWorkbook({
             documentId:     supabaseDocId,
             templateId:     String(supabaseTemplateId),
-            graphDriveId:   targetPath ? (selectedTemplate?.sharePointDriveId || workbookLocation?.driveId || null) : null,
+            graphDriveId:   targetPath ? (linkedWorkbookDriveId || workbookLocation?.driveId || null) : null,
             graphItemId:    targetPath ? (selectedTemplate?.oneDriveFileId || workbookLocation?.itemId || null) : null,
             capabilityTier,
           }),
@@ -16872,7 +17002,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
               if (!graphClient) throw new Error('not signed in to Microsoft');
               const linkedFileId = oneDriveFileId || selectedTemplate.oneDriveFileId;
               linkedData = linkedFileId
-                ? await downloadExcelFile(graphClient, linkedFileId)
+                ? await downloadExcelFile(graphClient, linkedFileId, linkedWorkbookDriveId)
                 : await downloadExcelFileByPath(graphClient, selectedTemplate.oneDriveApiPath || targetPath);
             } else {
               linkedData = await window.electronAPI.readFile(targetPath);
@@ -17493,7 +17623,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
                     const range = `A1:${colLetter(colCount)}${rowCount}`;
 
                     try {
-                      await updateCellRange(graphClient, oneDriveFileId, excelSessionId, sheetName, range, values, selectedTemplate?.sharePointDriveId || undefined);
+                      await updateCellRange(graphClient, oneDriveFileId, excelSessionId, sheetName, range, values, linkedWorkbookDriveId);
                     } catch (sheetErr) {
                       console.warn(`Failed to update sheet "${sheetName}":`, sheetErr);
                       // Continue with other sheets
@@ -17507,7 +17637,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
                 if (oneDriveFileId) {
                   // Prefer upload by file ID (more reliable, tracks file across moves/renames)
                   try {
-                    await uploadFileContentById(graphClient, oneDriveFileId, workbookBuffer, { ifMatch: uploadIfMatch(pulledVersion) });
+                    await uploadFileContentById(graphClient, oneDriveFileId, workbookBuffer, { ifMatch: uploadIfMatch(pulledVersion), driveId: linkedWorkbookDriveId });
                   } catch (uploadErr) {
                     if (isVersionMismatch(uploadErr)) { stopForNewerWorkbook(); return; }
                     throw uploadErr;
@@ -17772,12 +17902,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
           // For OneDrive files, check by file ID first (tracks moves/renames)
           if (graphClient && fileId) {
-            const fileInfo = await getFileById(graphClient, fileId);
+            const fileInfo = await getFileById(graphClient, fileId, linkedWorkbookDriveId);
 
             if (fileInfo) {
               // File exists! Check if it was moved
-              const newPath = fileInfo.parentReference?.path
-                ? `${fileInfo.parentReference.path.replace('/drive/root:', '')}/${fileInfo.name}`
+              const newPath = !selectedTemplate?.sharePointDriveId && fileInfo.parentReference?.path
+                ? `${fileInfo.parentReference.path.replace(/^\/(?:drive|drives\/[^/]+)\/root:/, '')}/${fileInfo.name}`
                 : null;
 
               if (newPath && newPath !== selectedTemplate?.oneDriveApiPath) {
@@ -17877,7 +18007,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         deferredExcelCheckTimerRef.current = null;
       }
     };
-  }, [selectedTemplate?.linkedExcelPath, selectedTemplate?.isOneDrive, selectedTemplate?.oneDriveFileId, selectedTemplate?.id, selectedTemplate?.supabaseId, graphClient, updateSupabaseTemplate, sanitizeTemplateConfig, ensureFreshToken, getInteractionPerfResumeDelay, isInteractionPerfWindowActive, msNeedsReconnect, clearExcelSyncCheckpoint]);
+  }, [selectedTemplate?.linkedExcelPath, selectedTemplate?.isOneDrive, selectedTemplate?.oneDriveFileId, linkedWorkbookDriveId, selectedTemplate?.sharePointDriveId, selectedTemplate?.id, selectedTemplate?.supabaseId, graphClient, updateSupabaseTemplate, sanitizeTemplateConfig, ensureFreshToken, getInteractionPerfResumeDelay, isInteractionPerfWindowActive, msNeedsReconnect, clearExcelSyncCheckpoint]);
 
   // Keep handleUnlinkExcel for manual unlinking if needed in future
   const handleUnlinkExcel = useCallback(async () => {
@@ -17945,7 +18075,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       if (selectedTemplate.isOneDrive && selectedTemplate.oneDriveFileId && graphClient) {
         // Get OneDrive file metadata
         try {
-          const metadata = await getFileById(graphClient, selectedTemplate.oneDriveFileId);
+          const metadata = await getFileById(graphClient, selectedTemplate.oneDriveFileId, linkedWorkbookDriveId);
           if (metadata?.lastModifiedDateTime) {
             excelTimestamp = new Date(metadata.lastModifiedDateTime);
           }
@@ -18040,7 +18170,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         // Show the locked file modal
         setExcelLockedFilePath(selectedTemplate.linkedExcelPath);
         setExcelLockedIsOneDrive(selectedTemplate.isOneDrive || false);
-        setPendingExcelSyncCallback(() => () => pushToExcelWithRetry(true, { afterPull }));
+        setPendingExcelSyncCallback(() => () => pushToExcelWithRetry(true, { afterPull, pulledVersion, retried }));
         setShowExcelLockedModal(true);
       } else {
         // For other errors, just log - don't interrupt the save flow
@@ -18097,6 +18227,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     isExportInProgressRef.current = true;
     setIsExportingToOneDrive(true);
 
+    let saved = false;
     try {
       // Ensure we have a fresh token before making the API call
       if (ensureFreshToken) {
@@ -18115,22 +18246,24 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         fileName = selection.fileName;
         const folder = selection.folder;
 
-        if (folder.type === 'sharepoint' && folder.driveId) {
-          // Upload to SharePoint document library
+        const { existingFile, conflictBehavior = 'fail' } = selection;
+        if (existingFile) {
+          uploadResult = await uploadFileContentById(graphClient, existingFile.fileId, exportPendingData.buffer, {
+            driveId: folder.driveId,
+            ifMatch: existingFile.eTag,
+          });
+        } else if (folder.driveId) {
           uploadResult = await uploadFileToDrive(
             graphClient,
             folder.driveId,
             folder.folderId || 'root',
             fileName,
-            exportPendingData.buffer
+            exportPendingData.buffer,
+            { conflictBehavior }
           );
-          oneDriveApiPath = `/drives/${folder.driveId}/items/${uploadResult?.id}`;
         } else {
-          // Upload to OneDrive personal
-          oneDriveApiPath = folder.folderPath === '/'
-            ? `/${fileName}`
-            : `${folder.folderPath}/${fileName}`;
-          uploadResult = await uploadExcelFile(graphClient, oneDriveApiPath, exportPendingData.buffer);
+          const destination = `${folder.folderPath === '/' ? '' : folder.folderPath}/${fileName}`;
+          uploadResult = await uploadExcelFile(graphClient, destination, exportPendingData.buffer, { conflictBehavior });
         }
       } else {
         // Legacy behavior: auto-save to /Documents
@@ -18139,6 +18272,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         uploadResult = await uploadExcelFile(graphClient, oneDriveApiPath, exportPendingData.buffer);
       }
 
+      if (selection) {
+        const folder = selection.folder;
+        fileName = uploadResult?.name || fileName;
+        oneDriveApiPath = folder.driveId
+          ? `/drives/${folder.driveId}/items/${uploadResult?.id}`
+          : `${folder.folderPath === '/' ? '' : folder.folderPath}/${fileName}`;
+      }
+      saved = true;
       const oneDriveFileId = uploadResult?.id;
       // Tell the server where the workbook now lives (drive, item, work or personal
       // from Microsoft's drive type). It registered before the save, as a local file,
@@ -18186,10 +18327,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         oneDriveApiPath: oneDriveApiPath, // Keep the API path for reference
         oneDriveFileId: oneDriveFileId, // Unique file ID for tracking (persists across moves)
         isOneDrive: true,
-        isSharePoint: selection?.folder?.type === 'sharepoint',
-        sharePointDriveId: selection?.folder?.driveId || null,
-        graphDriveId: savedLocation?.driveId || null,
-        graphDriveType: savedLocation?.driveType || null,
+        ...workbookLinkDriveFields(selection?.folder, savedLocation),
         lastSyncTime: new Date().toISOString()
       };
       setSelectedTemplate(updatedTemplate);
@@ -18228,80 +18366,61 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       return true;
     } catch (error) {
       console.error('Failed to export to OneDrive:', error);
-      showToast(getExportErrorMessage(error), 'error');
+      const message = error.statusCode === 412
+        ? 'This workbook changed while you were saving. Check the file before overwriting it.'
+        : error.code === 'nameAlreadyExists'
+          ? 'This name is already in use. Choose another name or confirm an overwrite.'
+          : getExportErrorMessage(error);
+      showToast(message, 'error');
+      if (selection && !saved) setShowOneDriveSaveModal(true);
       return false;
     } finally {
       isExportInProgressRef.current = false;
       setIsExportingToOneDrive(false);
       setIsExporting(false);
-      setExportPendingData(null);
+      if (saved || !selection) setExportPendingData(null);
       setPendingOneDriveExport(false);
       setOneDriveSaveSelection(null);
     }
   }, [exportPendingData, graphClient, pdfFile, selectedTemplate, updateSupabaseTemplate, handleTemplatesChange, appTemplates, ensureFreshToken, markExcelSyncCheckpoint]);
 
-  // Handler for OneDrive save modal - checks for duplicates before saving
   const handleOneDriveSave = useCallback(async (selection) => {
-    if (!selection || !selection.folder || !graphClient) return;
+    if (!selection?.folder || !graphClient || isExportInProgressRef.current) return;
 
     setShowOneDriveSaveModal(false);
     setIsExportingToOneDrive(true);
-
     try {
-      // Check if file already exists
-      let existingFileInfo = null;
-      const folder = selection.folder;
-      const fileName = selection.fileName;
-
-      if (folder.type === 'sharepoint' && folder.driveId) {
-        // Check in SharePoint drive
-        existingFileInfo = await checkFileExistsInDrive(
-          graphClient,
-          folder.driveId,
-          folder.folderId || 'root',
-          fileName
-        );
-      } else {
-        // Check in OneDrive personal
-        existingFileInfo = await checkFileExists(graphClient, folder.folderPath, fileName);
+      if (ensureFreshToken && !await ensureFreshToken()) {
+        throw new Error('Microsoft session expired. Please reconnect your account.');
       }
-
-      if (existingFileInfo?.exists && existingFileInfo?.fileId) {
-        // File exists - check template ID
-        const existingMeta = await getTemplateIdFromExcel(graphClient, existingFileInfo.fileId);
-        const currentTemplateId = selectedTemplate?.supabaseId || selectedTemplate?.id || '';
-
-        if (existingMeta?.templateId && existingMeta.templateId !== currentTemplateId) {
-          // Different template detected - show warning modal
-          setTemplateOverwriteData({
-            fileName: fileName,
-            existingTemplateName: existingMeta.templateName || 'Unknown template',
-            currentTemplateName: selectedTemplate?.name || 'Current template',
-            folder: folder,
-            selection: selection
-          });
-          setShowTemplateOverwriteWarning(true);
-          setIsExportingToOneDrive(false);
-          return;
-        }
+      const { folder, fileName } = selection;
+      const existingFile = folder.driveId
+        ? await checkFileExistsInDrive(graphClient, folder.driveId, folder.folderId || 'root', fileName)
+        : await checkFileExists(graphClient, folder.folderPath, fileName);
+      if (existingFile.exists) {
+        setTemplateOverwriteData({ fileName, selection, existingFile });
+        setShowTemplateOverwriteWarning(true);
+        return;
       }
-
-      // No conflict or same template - proceed with export
       await performOneDriveExport(selection);
     } catch (error) {
-      console.error('Error checking for duplicate file:', error);
-      // Proceed with export anyway if check fails
-      await performOneDriveExport(selection);
+      console.error('Error checking the OneDrive destination:', error);
+      showToast('Could not check the destination. Check your Microsoft connection and try again.', 'error');
+      setShowOneDriveSaveModal(true);
+    } finally {
+      setIsExportingToOneDrive(false);
     }
-  }, [graphClient, selectedTemplate, performOneDriveExport]);
+  }, [graphClient, ensureFreshToken, performOneDriveExport]);
 
-  // Handler for template overwrite confirmation
-  const handleTemplateOverwriteConfirm = useCallback(async () => {
+  const handleTemplateOverwriteConfirm = useCallback(async (saveAsCopy) => {
+    const { selection, existingFile } = templateOverwriteData || {};
     setShowTemplateOverwriteWarning(false);
-    if (templateOverwriteData?.selection) {
-      await performOneDriveExport(templateOverwriteData.selection);
-    }
     setTemplateOverwriteData(null);
+    if (selection) {
+      await performOneDriveExport(saveAsCopy
+        ? { ...selection, conflictBehavior: 'rename' }
+        : { ...selection, existingFile });
+    }
   }, [templateOverwriteData, performOneDriveExport]);
 
   // Handler for template overwrite cancel
@@ -18367,19 +18486,30 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // intra-run getMarkers() see earlier overlays (correct accumulation for same-marker
   // ops). Each write also fans out to setSurveyMarkers (functional updater → durable
   // via the useAnnotationDoc capture effect).
+  // Excel replay (#2014, Codex PR 2018): markers are read live, not from a
+  // copy taken at the start, so one deleted during the replay stays deleted;
+  // this run's own writes show until the live map has them.
+  const excelMarkersReadyRef = useRef(false);
   const makeMaterializeAccessors = useCallback(() => {
-    const working = { ...(surveyMarkersRef.current || {}) };
+    const written = {};
+    const created = new Set();
     const entities = selectedTemplate?.entities || [];
     return {
-      getMarkers: () => working,
-      writeMarker: (markerId, nextMarker) => {
+      getMarkers: () => {
+        const live = { ...(surveyMarkersRef.current || {}) };
+        for (const [id, m] of Object.entries(written)) if (live[id] || created.has(id)) live[id] = m;
+        return live;
+      },
+      writeMarker: (markerId, nextMarker, { create = false } = {}) => {
         // Re-resolve the entity (id+name+color) from its name so an Excel entity change
         // actually re-colors the marker, not just renames a hidden field (matches the
         // legacy import). Idempotent for non-entity changes.
         const resolved = resolveMarkerEntityFromName(nextMarker, entities);
-        working[markerId] = resolved;
-        setSurveyMarkers((prev) => ({ ...prev, [markerId]: resolved }));
+        written[markerId] = resolved;
+        if (create) created.add(markerId);
+        setSurveyMarkers((prev) => (!create && !prev?.[markerId] ? prev : { ...prev, [markerId]: resolved }));
       },
+      markersReady: () => excelMarkersReadyRef.current,
     };
   }, [selectedTemplate]);
 
@@ -18594,12 +18724,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       const { ops: committedOps, error: fetchErr } =
         await fetchSince({ supabaseClient: supabase, documentId, templateId, sinceRevision });
       if (!fetchErr && Array.isArray(committedOps) && committedOps.length > 0) {
-        const { getMarkers, writeMarker } = makeMaterializeAccessors();
+        const { getMarkers, writeMarker, markersReady } = makeMaterializeAccessors();
         await materializeAcceptedOps({
           ops: committedOps,
           templateId,
           getMarkers,
           writeMarker,
+          markersReady,
           getMeta: excelSyncMetaGetStable,
           setMeta: excelSyncMetaSetStable,
           ack: ({ opUuid, status }) =>
@@ -20555,7 +20686,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           // file for OneDrive/SharePoint links. Path is the fallback for real roots.
           if (oneDriveFileId || selectedTemplate.oneDriveFileId) {
             const fileId = oneDriveFileId || selectedTemplate.oneDriveFileId;
-            fileData = await downloadExcelFile(graphClient, fileId);
+            fileData = await downloadExcelFile(graphClient, fileId, linkedWorkbookDriveId);
           } else {
             const apiPath = selectedTemplate.oneDriveApiPath || selectedTemplate.linkedExcelPath;
             fileData = await downloadExcelFileByPath(graphClient, apiPath);
@@ -20724,7 +20855,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [selectedTemplate, graphClient, ensureFreshToken, executeExcelImport, pdfFile?.id]);
 
   readLinkedWorkbookVersionRef.current = (targetPath) => readWorkbookVersion(selectedTemplate?.isOneDrive
-    ? { oneDriveFileId: oneDriveFileId || selectedTemplate.oneDriveFileId || null, getDriveItem: (id) => getFileETag(graphClient, id) }
+    ? { oneDriveFileId: oneDriveFileId || selectedTemplate.oneDriveFileId || null, getDriveItem: (id) => getFileETag(graphClient, id, linkedWorkbookDriveId) }
     : { localPath: targetPath, getFileStats: window.electronAPI?.getFileStats });
 
   // Pull before push (Excel audit W5). The pull's marker changes commit first; the
@@ -20836,7 +20967,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           }
           if (oneDriveFileId || selectedTemplate.oneDriveFileId) {
             const fileId = oneDriveFileId || selectedTemplate.oneDriveFileId;
-            fileData = await downloadExcelFile(graphClient, fileId);
+            fileData = await downloadExcelFile(graphClient, fileId, linkedWorkbookDriveId);
           } else {
             const apiPath = selectedTemplate.oneDriveApiPath || selectedTemplate.linkedExcelPath;
             fileData = await downloadExcelFileByPath(graphClient, apiPath);
@@ -21175,7 +21306,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     if (!liveSyncEnabled || !selectedTemplate?.isOneDrive || !selectedTemplate?.linkedExcelPath || !graphClient) {
       // Clean up existing session
       if (excelSessionRef.current.sessionId && oneDriveFileId && graphClient) {
-        closeWorkbookSession(graphClient, oneDriveFileId, excelSessionRef.current.sessionId, selectedTemplate?.sharePointDriveId || undefined);
+        closeWorkbookSession(graphClient, oneDriveFileId, excelSessionRef.current.sessionId, linkedWorkbookDriveId);
         excelSessionRef.current = { sessionId: null, expiresAt: null };
         setExcelSessionId(null);
       }
@@ -21188,17 +21319,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     let isMounted = true;
     let sessionRefreshInterval = null;
 
-    // SharePoint/Teams files live in a different drive than the user's own OneDrive;
-    // pass the stored drive id so Graph targets /drives/{id} instead of /me/drive.
-    const sharePointDriveId = selectedTemplate?.sharePointDriveId || undefined;
-
     const initLiveSync = async () => {
       try {
         setLiveSyncStatus('connecting');
 
         // Get file ID from path - use oneDriveApiPath for Graph API calls
         const apiPath = selectedTemplate.oneDriveApiPath || selectedTemplate.linkedExcelPath;
-        const fileId = await getFileIdFromPath(graphClient, apiPath, sharePointDriveId);
+        const fileId = selectedTemplate.oneDriveFileId || await getFileIdFromPath(graphClient, apiPath, linkedWorkbookDriveId);
         if (!isMounted) return;
         setOneDriveFileId(fileId);
 
@@ -21208,13 +21335,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
         if (liveSyncSupported === null || liveSyncSupported === true) {
           try {
-            const support = await checkSessionSupport(graphClient, fileId, sharePointDriveId);
+            const support = await checkSessionSupport(graphClient, fileId, linkedWorkbookDriveId);
             if (!isMounted) return;
             setLiveSyncSupported(support.supported);
 
             if (support.supported) {
               // Create session for business accounts
-              const { sessionId, expiresAt } = await createWorkbookSession(graphClient, fileId, true, sharePointDriveId);
+              const { sessionId, expiresAt } = await createWorkbookSession(graphClient, fileId, true, linkedWorkbookDriveId);
               if (!isMounted) return;
 
               excelSessionRef.current = { sessionId, expiresAt };
@@ -21226,12 +21353,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
               sessionRefreshInterval = setInterval(async () => {
                 if (!isMounted || !excelSessionRef.current.sessionId) return;
                 try {
-                  const refreshed = await refreshWorkbookSession(graphClient, fileId, excelSessionRef.current.sessionId, sharePointDriveId);
+                  const refreshed = await refreshWorkbookSession(graphClient, fileId, excelSessionRef.current.sessionId, linkedWorkbookDriveId);
                   excelSessionRef.current = refreshed;
                 } catch (err) {
                   console.error('Session refresh failed, recreating...', err);
                   try {
-                    const newSession = await createWorkbookSession(graphClient, fileId, true, sharePointDriveId);
+                    const newSession = await createWorkbookSession(graphClient, fileId, true, linkedWorkbookDriveId);
                     excelSessionRef.current = newSession;
                     setExcelSessionId(newSession.sessionId);
                   } catch (recreateErr) {
@@ -21255,7 +21382,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
           // Get initial ETag for change detection
           try {
-            const metadata = await getFileETag(graphClient, fileId);
+            const metadata = await getFileETag(graphClient, fileId, linkedWorkbookDriveId);
             if (!isMounted) return;
             lastKnownETagRef.current = metadata?.eTag || null;
           } catch (etagErr) {
@@ -21284,12 +21411,12 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
       // Close session on cleanup
       if (excelSessionRef.current.sessionId && oneDriveFileId) {
-        closeWorkbookSession(graphClient, oneDriveFileId, excelSessionRef.current.sessionId, sharePointDriveId);
+        closeWorkbookSession(graphClient, oneDriveFileId, excelSessionRef.current.sessionId, linkedWorkbookDriveId);
         excelSessionRef.current = { sessionId: null, expiresAt: null };
       }
       lastKnownETagRef.current = null;
     };
-  }, [liveSyncEnabled, selectedTemplate?.isOneDrive, selectedTemplate?.linkedExcelPath, selectedTemplate?.id, graphClient, liveSyncSupported, oneDriveFileId]);
+  }, [liveSyncEnabled, selectedTemplate?.isOneDrive, selectedTemplate?.linkedExcelPath, selectedTemplate?.id, graphClient, liveSyncSupported, oneDriveFileId, linkedWorkbookDriveId]);
 
   // Row ID writeback drain (Amendment 2026-06-08(b) step 3, Graph side). When —
   // and only when — the SAFE business path is provably available (gate verdict
@@ -21313,7 +21440,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           graphClient,
           documentId: rowIdDocumentId,
           fileId: oneDriveFileId,
-          driveId: selectedTemplate?.sharePointDriveId || undefined,
+          driveId: linkedWorkbookDriveId,
           sessionId: excelSessionId,
           capability: liveSyncGate.capability
         });
@@ -21342,7 +21469,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
     })();
     return () => { cancelled = true; if (msgTimer) clearTimeout(msgTimer); };
-  }, [liveSyncStatus, excelSessionId, oneDriveFileId, graphClient, liveSyncGate, selectedTemplate?.sharePointDriveId, pdfFile?.id, pdfFile?.name, pdfId]);
+  }, [liveSyncStatus, excelSessionId, oneDriveFileId, graphClient, liveSyncGate, linkedWorkbookDriveId, pdfFile?.id, pdfFile?.name, pdfId]);
 
   // Poll for Excel changes when live sync is active
   // Supports both session-based (business) and ETag-based (personal) polling
@@ -21369,7 +21496,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         if (useFallbackSync) {
           // ETag-based polling for personal accounts
           // Only check metadata - efficient because we don't download the file unless it changed
-          const metadata = await getFileETag(graphClient, oneDriveFileId);
+          const metadata = await getFileETag(graphClient, oneDriveFileId, linkedWorkbookDriveId);
           if (!metadata) {
             console.warn('[LiveSync] File not found');
             return;
@@ -21388,7 +21515,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
 
         } else if (excelSessionId) {
           // Session-based polling for business accounts
-          const pollDriveId = selectedTemplate?.sharePointDriveId || undefined;
+          const pollDriveId = linkedWorkbookDriveId;
           const worksheets = await getWorksheets(graphClient, oneDriveFileId, excelSessionId, pollDriveId);
 
           // Read data from each worksheet and compare with last poll
@@ -21430,7 +21557,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         liveSyncPollRef.current = null;
       }
     };
-  }, [liveSyncEnabled, excelSessionId, useFallbackSync, oneDriveFileId, graphClient, liveSyncStatus, handleAutoSyncFromExcel, isInteractionPerfWindowActive]);
+  }, [liveSyncEnabled, excelSessionId, useFallbackSync, oneDriveFileId, graphClient, liveSyncStatus, linkedWorkbookDriveId, handleAutoSyncFromExcel, isInteractionPerfWindowActive]);
 
   // Live sync push to Excel
   // Supports both session-based (cell-level updates) and fallback (full file upload via Graph API)
@@ -21458,7 +21585,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         // Update ETag after push to avoid detecting our own changes
         if (useFallbackSync) {
           try {
-            const metadata = await getFileETag(graphClient, oneDriveFileId);
+            const metadata = await getFileETag(graphClient, oneDriveFileId, linkedWorkbookDriveId);
             if (metadata?.eTag) {
               lastKnownETagRef.current = metadata.eTag;
             }
@@ -21477,7 +21604,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }, 5000);
 
     return () => clearTimeout(pushTimeout);
-  }, [liveSyncEnabled, excelSessionId, useFallbackSync, oneDriveFileId, graphClient, liveSyncStatus, surveyMarkers, selectedTemplate?.linkedExcelPath, handleExportSurveyToExcel]);
+  }, [liveSyncEnabled, excelSessionId, useFallbackSync, oneDriveFileId, graphClient, liveSyncStatus, linkedWorkbookDriveId, surveyMarkers, selectedTemplate?.linkedExcelPath, handleExportSurveyToExcel]);
 
 
   // ============================================
@@ -22895,17 +23022,18 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     return () => clearTimeout(timer);
   }, [holdPagesForMarksUnbounded, pdfFile?.id]);
 
+  const annotationHydratedForDocument = Boolean(
+    normalAnnotationHydration?.ready === true && normalAnnotationHydration?.documentId === pdfFile?.id,
+  );
+
   // Document review (Nightly, flag 'document-review'; home/documentReview.js):
   // the documents list shows each document's markup count. Sent a few
   // seconds after the marks settle, only once the saved marks are loaded
   // (never the empty start), only by someone who can edit, only on change.
   const [documentReviewEnabled] = useState(() => isFeatureOn('document-review'));
   const reportedMarkupCountRef = useRef(null);
-  const marksLoadedForCount = Boolean(
-    normalAnnotationHydration?.ready === true && normalAnnotationHydration?.documentId === pdfFile?.id,
-  );
   useEffect(() => {
-    if (!documentReviewEnabled || !pdfFile?.id || !user?.id || !marksLoadedForCount) return undefined;
+    if (!documentReviewEnabled || !pdfFile?.id || !user?.id || !annotationHydratedForDocument) return undefined;
     if (yjsDocRole === 'viewer' || yjsAccessRevoked || documentLocked) return undefined;
     const documentId = pdfFile.id;
     const timer = setTimeout(() => {
@@ -22918,7 +23046,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }).catch(() => {});
     }, 3000);
     return () => clearTimeout(timer);
-  }, [documentReviewEnabled, pdfFile?.id, user?.id, marksLoadedForCount, yjsDocRole, yjsAccessRevoked, documentLocked, annotationsByPage, surveyMarkers]);
+  }, [documentReviewEnabled, pdfFile?.id, user?.id, annotationHydratedForDocument, yjsDocRole, yjsAccessRevoked, documentLocked, annotationsByPage, surveyMarkers]);
   // Read by Save: whether the shared document already keeps this work safe
   // (its store on this device, or every change already in the cloud).
   const annotationDocHoldsWorkRef = useRef(() => false);
@@ -23100,15 +23228,46 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // and another window's page changes live (no reload, nothing to wait for).
   useEffect(() => {
     if (!pageViewBaseDoc || !normalAnnotationHydration?.ready || normalAnnotationHydration.documentId !== pdfFile?.id) return undefined;
-    const apply = (value, initial) => {
+    const apply = (incoming, initial) => {
       const loaded = pageRecordsBase();
       if (!loaded || loaded.base !== pageViewBaseDoc) return;
-      if (!pageRecordsFitBase(value, loaded.sha, loaded.base.numPages)) return;
-      const { pages } = normalizePageRecords(value);
-      pageRecordsRef.current.inUse = true;
+      if (!pageRecordsFitBase(incoming, loaded.sha, loaded.base.numPages)) return;
+      const normalized = normalizePageRecords(incoming);
+      const value = { ...normalized, pages: identifyPageRecords(normalized.pages) };
+      const rec = pageRecordsRef.current;
+      rec.inUse = true;
+      // #1995: a list another device made at the same time as this
+      // window's change is merged with it, or the clash is said.
+      const arrival = resolveIncomingPageRecords({ value, shared: rec.shared, mine: rec.mine, initial });
+      if (!arrival || arrival.ignore) return;
+      if (arrival.conflict) {
+        showToast('The pages were changed on another device at the same time. Their page order was kept: check the pages you just changed and your marks on them.', 'warn', { duration: 12_000 });
+      }
+      const sharedBefore = rec.shared?.pages || null;
+      const hadOwnChange = rec.mine.revs.size > 0;
+      rec.shared = arrival.shared;
+      rec.mine = arrival.mine;
+      const { pages, merged } = arrival;
       const shown = pageViewRecords(loaded.doc);
-      if (JSON.stringify(shown) === JSON.stringify(pages.map((p) => ({ src: p.src, rot: p.rot, blank: p.blank })))) return;
-      if (!showPageRecords(pages)) return;
+      const sameAsShown = JSON.stringify(shown) === JSON.stringify(pages);
+      if (!sameAsShown && !showPageRecords(pages)) return;
+      if (merged) writePageRecords();
+      // #2044: this device's own marks follow their sheets once the list
+      // shows. The repair runs against the rendered marks below.
+      keepSheetsRequestRef.current = {
+        documentId: pdfFile.id, base: loaded.base, sha: loaded.sha, passes: 3,
+      };
+      setKeepSheetsTick((tick) => tick + 1);
+      // A page this window deleted came back from another device (it put a
+      // marked sheet back): say why, so the delete isn't just undone silently.
+      if (!initial && hadOwnChange && Array.isArray(sharedBefore)) {
+        const shownKeys = new Set(sheetKeys(shown));
+        const earlier = new Set(sheetKeys(sharedBefore));
+        if (sheetKeys(pages).some((key) => !shownKeys.has(key) && earlier.has(key))) {
+          showToast('A page you deleted was put back by another device that had marked it before your delete reached it. Delete it again if it isn’t needed.', 'info', { duration: 12_000 });
+        }
+      }
+      if (sameAsShown) return;
       setPageNum((current) => Math.min(Math.max(1, current), pages.length));
       if (!initial) {
         // The page steps on this window's Undo name the old page numbers.
@@ -23118,7 +23277,21 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     };
     apply(excelSyncMetaGet(PAGE_RECORDS_META_KEY), true);
     return subscribeDocumentMeta(PAGE_RECORDS_META_KEY, (value) => apply(value, false));
-  }, [pageViewBaseDoc, normalAnnotationHydration, pdfFile?.id, pageRecordsBase, showPageRecords, resetPageSteps, dropHistoryAfterPageChange, excelSyncMetaGet, subscribeDocumentMeta]);
+  }, [pageViewBaseDoc, normalAnnotationHydration, pdfFile?.id, pageRecordsBase, showPageRecords, writePageRecords, resetPageSteps, dropHistoryAfterPageChange, excelSyncMetaGet, subscribeDocumentMeta]);
+  useEffect(() => {
+    const request = keepSheetsRequestRef.current;
+    if (!request || request.passes <= 0 || request.documentId !== pdfFile?.id
+      || request.base !== pageViewBaseDoc || !normalAnnotationHydration?.ready
+      || normalAnnotationHydration.documentId !== request.documentId) return undefined;
+    // Wait for the list and marks to render. A newer list cancels this pass;
+    // sync can deliver mark changes in later renders with the same list.
+    const timer = setTimeout(() => {
+      if (keepSheetsRequestRef.current !== request) return;
+      request.passes -= 1;
+      keepMarksWithSheetsRef.current?.(request);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [keepSheetsTick, pdfDoc, annotationsByPage, normalAnnotationHydration, pageViewBaseDoc, pdfFile?.id]);
   pagePresentationMetaSetRef.current = normalAnnotationHydration?.ready
     && normalAnnotationHydration.documentId === pdfFile?.id
     && canRestoreFromHistory ? excelSyncMetaSet : null;
@@ -23216,18 +23389,19 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const [textReviewRemoveEnabled] = useState(() => isFeatureOn('text-review-remove'));
   const textDragToolsOn = textHighlightToolEnabled || textMarkupToolsEnabled || textReviewRemoveEnabled;
   const [insertImageEnabled] = useState(() => isFeatureOn('insert-image'));
+  const libraryPlacementEnabled = markLibraryEnabled || stampToolEnabled || insertImageEnabled || imageCameraEnabled || signatureToolEnabled;
   // Markups list (Nightly 'markup-list'): every mark in one rail panel.
   const [markupListEnabled] = useState(() => isFeatureOn('markup-list'));
   const [libraryDraft, setLibraryDraft] = useState(null);
-  // Round 4: while a stamp, signature or library item is armed, the page's
+  // While an item is armed for placement, the page's
   // own tool steps aside for Select. A tap on the iPad then places the item
   // instead of opening a text box, and the placed item's handles can be grabbed.
   useEffect(() => {
-    if (isActive === false || !(markLibraryEnabled || stampToolEnabled || insertImageEnabled || signatureToolEnabled)) return undefined;
+    if (isActive === false || !libraryPlacementEnabled) return undefined;
     const sync = () => { if (getArmedLibraryItem()) setActiveTool((tool) => (tool === 'select' ? tool : 'select')); };
     sync();
     return subscribeLibraryPlacement(sync);
-  }, [isActive, markLibraryEnabled, stampToolEnabled, insertImageEnabled, signatureToolEnabled]);
+  }, [isActive, libraryPlacementEnabled]);
   useEffect(() => {
     if (!markLibraryEnabled || isActive === false) return;
     markLibraryStore.setContext({ userId: user?.id || null, projectId: pdfFile?.projectId || null });
@@ -23447,6 +23621,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [applyDurableEraseHistoryTransition, pushHistoryDebugEvent]);
   // KAL-309: publish the durable META accessors to the latest-refs the early
   // import-apply callbacks read through (avoids a forward TDZ reference).
+  excelMarkersReadyRef.current = !cloudSyncEnabled
+    || (normalAnnotationHydration?.ready === true && normalAnnotationHydration?.documentId === (pdfFile?.id || null));
   excelSyncMetaGetRef.current = excelSyncMetaGet;
   excelSyncMetaSetRef.current = excelSyncMetaSet;
 
@@ -23463,12 +23639,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const sinceRevision = readFrontier({ getMeta: excelSyncMetaGet, templateId });
     const { ops, error } = await fetchSince({ supabaseClient: supabase, documentId, templateId, sinceRevision });
     if (error || !Array.isArray(ops) || ops.length === 0) return;
-    const { getMarkers, writeMarker } = makeMaterializeAccessors();
+    const { getMarkers, writeMarker, markersReady } = makeMaterializeAccessors();
     await materializeAcceptedOps({
       ops,
       templateId,
       getMarkers,
       writeMarker,
+      markersReady,
       getMeta: excelSyncMetaGet,
       setMeta: excelSyncMetaSet,
       ack: ({ opUuid, status }) =>
@@ -23479,7 +23656,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   reconcileExcelSyncRef.current = reconcileExcelSync;
 
   // Reconcile once when a workbook-capable Survey template becomes active,
-  // without tearing down the document-scoped live hint channel below.
+  // without tearing down the document-scoped live hint channel below. Run it
+  // again once this document's markers finish loading: an accepted edit that
+  // came in before then waited instead of being applied (Grok, PR 2018).
+  const excelMarkersReady = excelMarkersReadyRef.current;
   useEffect(() => {
     if (!pdfFile?.id || !user?.id || !cloudSyncEnabled) return;
     if (!selectedTemplate?.supabaseId && !selectedTemplate?.id) return;
@@ -23490,6 +23670,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     cloudSyncEnabled,
     selectedTemplate?.supabaseId,
     selectedTemplate?.id,
+    excelMarkersReady,
   ]);
 
   useEffect(() => {
@@ -28277,18 +28458,30 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       return;
     }
     if (group === 'insert') {
-      setToolRowHold(null);
       setActiveCategoryDropdown('insert');
-      const shown = [
+      // A Commenter can only leave Page comments: nothing else is armed.
+      const shown = canRestoreFromHistory ? [
         noteToolEnabled && 'sticky-note',
         pinsDocOn && 'pin',
         linkToolOn && 'hyperlink',
         snapshotToolEnabled && 'snapshot',
-      ].filter(Boolean);
+      ].filter(Boolean) : [pinsDocOn && 'pin'].filter(Boolean);
       const tool = shown.includes(lastInsertTool) ? lastInsertTool : shown[0];
+      if (!tool && canRestoreFromHistory && (
+        imageCameraEnabled || insertImageEnabled || audioNoteEnabled || equationToolEnabled || signatureToolEnabled || stampToolEnabled
+      )) {
+        setMeasureMode(null);
+        setActiveTool('pan');
+        setToolRowHold('insert');
+        return;
+      }
+      setToolRowHold(null);
       if (tool) setActiveTool(tool);
     }
-  }, [lastMeasureKind, lastInsertTool, noteToolEnabled, pinsDocOn, linkToolOn, snapshotToolEnabled, suiteMatchOn]);
+  }, [
+    lastMeasureKind, lastInsertTool, noteToolEnabled, pinsDocOn, linkToolOn, snapshotToolEnabled, suiteMatchOn, canRestoreFromHistory,
+    imageCameraEnabled, insertImageEnabled, audioNoteEnabled, equationToolEnabled, signatureToolEnabled, stampToolEnabled,
+  ]);
 
   // Nightly 'page-comments-one': the Comments panel's + arms the Page comment
   // tool here (a Comment pin), so a page comment always has a spot, as in
@@ -28811,6 +29004,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       handleFillColorChange: handleFillColorChangePhased,
       handleFillOpacityChange: handleFillOpacityChangePhased,
       zoomInputValue,
+      zoomScale: scale,
       isZoomMenuOpen,
       zoomDropdownLabel,
       zoomMode,
@@ -28982,6 +29176,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     handleFillColorChangePhased,
     handleFillOpacityChangePhased,
     zoomInputValue,
+    scale,
     isZoomMenuOpen,
     zoomDropdownLabel,
     zoomMode,
@@ -29925,6 +30120,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // undo never reverts a collaborator's change that landed mid-drag (see
     // utils/paintDragHistory.js).
     const paintPhaseNow = paintPhaseRef.current;
+    if (paintPhaseNow === 'preview' && annotationCapturePauseRef.current.held) {
+      recordDragBaseline(
+        groupDragBaselineRef.current,
+        { [interactionPageKey]: normalizedCurrentAnnotations },
+        new Map([[interactionPageKey, normalizedIncomingAnnotations]]),
+      );
+    }
     if (paintPhaseNow) {
       const touched = paintDragTouchedByPageRef.current.get(interactionPageKey) || new Set();
       collectChangedObjectKeys(normalizedCurrentAnnotations, normalizedIncomingAnnotations)
@@ -30471,7 +30673,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // RULED 2026-09-28 owner: open editing + lock — a text-markup transaction
     // that would change a locked mark does not happen at all (it is one
     // atomic group; half of it must not land).
-    {
+    // Sheet recovery updates page addresses the same way a page edit does.
+    if (saveContext?.source !== 'page-records:keep-sheet') {
       const pagesNow = annotationsByPageRef.current || {};
       const touchesLocked = Object.keys(transaction.nextByPage).some((pageKey) => {
         const nextPage = transaction.nextByPage[pageKey];
@@ -30568,6 +30771,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       { source: 'annotation:move-to-page', action: 'move-to-page', applyWithoutOwnedStep: true },
     );
     if (!moved) return false;
+    const movedIds = plan.toIndices.map((index) => plan.toPage.objects[index]?.data?.id).filter(Boolean);
+    noteMarkSheetsRef.current?.(to, movedIds, true);
     // The moved marks stay picked, now on their new page.
     setPendingSvgSelection({ pageNumber: to, annotationIndices: plan.toIndices, surveyMarkerIds: [], exclusive: true, tick: Date.now() });
     return true;
@@ -33503,6 +33708,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         [annotationId]: {
           ...existing,
           pageNumber,
+          ...(existing.suiteOrigin && existing.pageNumber !== pageNumber ? {
+            suiteOrigin: { ...existing.suiteOrigin, surveyPageNumber: existing.suiteOrigin.surveyPageNumber ?? existing.pageNumber },
+          } : {}),
           // Owner 2026-10-13: a freehand / smart-fill marker keeps its outline
           // (drawn in the old box, mapped onto the new one — survey/markerShapes).
           bounds: carryMarkerShape({
@@ -35846,6 +36054,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   agentMarkerStateRef.current = {
     handleSurveyMarkerCreated,
     handleSurveyMarkerBoundsChange,
+    setSurveyMarkers,
     handleDeleteSurveyMarker,
     surveyReady: Boolean(showSurveyPanel && selectedTemplate),
     pageSizes,
@@ -35973,6 +36182,21 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }
         recordAnnotationCommit({ surface: 'webmcp', source: 'survey-marker:bounds', action: 'survey-marker-agent-edit', pageNumber: marker.pageNumber });
         agentMarkerStateRef.current.handleSurveyMarkerBoundsChange(marker.pageNumber, id, bounds, { action: 'agent-edit' });
+        return { ok: true };
+      },
+      patchSurveyMarker: (id, patch) => {
+        const state = agentMarkerStateRef.current;
+        const marker = state.getMarkers()[id];
+        if (!state.surveyReady || !marker || isUserLocked(marker)) return { ok: false };
+        if (state.viewerId && state.documentOwnerId && !canModifySurveyMarker({
+          surveyMarker: marker, viewerId: state.viewerId, documentOwnerId: state.documentOwnerId,
+        })) return { ok: false };
+        if (patch.bounds) {
+          state.handleSurveyMarkerBoundsChange(patch.pageNumber, id, patch.bounds, { action: 'agent-move' });
+        } else {
+          state.addHistoryCheckpoint('survey-marker:agent-rename', { annotationId: id, pageNumber: marker.pageNumber });
+          state.setSurveyMarkers((prev) => prev?.[id] ? { ...prev, [id]: { ...prev[id], ...patch } } : prev);
+        }
         return { ok: true };
       },
       // Delete through the same gated path as the UI (ownership gate, 30-day
@@ -36770,6 +36994,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         height: bounds.height * scaleY,
       },
       selectedMarkup: true,
+      pendingRedaction: annotation.data.markupType === 'redact' && annotation.data.applied === false && !annotation.isPdfImported,
       sourceMarks: rangeMarks.map((entry) => entry.annotation),
       activeMarkupTypes: getTextMarkupRangeTypes(
         annotationsByPageRef.current || {},
@@ -36884,6 +37109,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const selectedMarkup = !options.preferLiveSelection && ['select', 'text-select'].includes(activeTool)
       ? selectedToolbarAnnotationRef.current?.annotation
       : null;
+    if (action === 'redact' && selectedTextMarkupActionSelection?.pendingRedaction && selectedMarkup) {
+      queuePermanentRedactionConfirmation({
+        nextByPage: annotationsByPageRef.current || {},
+        created: [{ annotation: selectedMarkup }],
+      });
+      return;
+    }
     const selection = resolveTextSelectionForAction({
       preferLive: Boolean(options.preferLiveSelection),
       selectedMarkup,
@@ -37180,6 +37412,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       selectionGroupId: generateUUID(),
       markupType: 'redact',
       selectedText: '',
+      applied: false,
       quads: [areaRedactQuad(box)],
       overlapMode: textMarkupOverlapMode,
       authorId: user?.id || null,
@@ -37196,8 +37429,13 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }),
       activeRegionId,
     });
-    queuePermanentRedactionConfirmation(buildTextMarkupGroupCreateTransaction(annotationsByPageRef.current || {}, [scoped]));
-  }, [textMarkupOverlapMode, user?.id, selectedModuleId, activeRegionId, annotationSpaceId, spaces, isRegionOverlayEnabled, queuePermanentRedactionConfirmation]);
+    const transaction = buildTextMarkupGroupCreateTransaction(annotationsByPageRef.current || {}, [scoped]);
+    if (commitTextMarkupDocumentTransaction(transaction, {
+      source: 'text-markup:area-redact',
+      action: 'text-markup-create',
+      selectionGroupId: mark.data.selectionGroupId,
+    })) queuePermanentRedactionConfirmation(transaction);
+  }, [textMarkupOverlapMode, user?.id, selectedModuleId, activeRegionId, annotationSpaceId, spaces, isRegionOverlayEnabled, commitTextMarkupDocumentTransaction, queuePermanentRedactionConfirmation]);
   const textDragKind = typeof textHighlightMode === 'string' ? textHighlightMode : 'highlight';
   useTextHighlightMode({
     on: textDragToolsOn && Boolean(textHighlightMode) && activeTool === 'text-select',
@@ -37737,6 +37975,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         const filteredObjects = pageAnnotations.objects.filter(obj => {
           // Only check rect objects with highlight-like fill colors
           if (obj.type !== 'rect') return true;
+          // Plain shapes can have translucent fills and belong to a module too.
+          if (obj.annotationId == null && obj.needsEntity !== true) return true;
           if (!obj.fill || typeof obj.fill !== 'string') return true;
           if (!obj.fill.includes('rgba')) return true;
           // UX: never treat PDF-imported annotations (e.g. Square / Cloud
@@ -39467,6 +39707,8 @@ ${pageBlocks}
       showSurveyPanel,
       spaces,
       surveyMarkers,
+      surveyMarkersRef,
+      surveyMediaHydrationReady: annotationHydratedForDocument,
       surveyReviewByMarkerId,
       surveyConflictByMarkerId,
       surveyUnplacedRows,
@@ -39619,6 +39861,7 @@ ${pageBlocks}
     showSurveyPanel,
     spaces,
     surveyMarkers,
+    annotationHydratedForDocument,
     surveyReviewByMarkerId,
     surveyConflictByMarkerId,
     surveyUnplacedRows,
@@ -39897,11 +40140,19 @@ ${pageBlocks}
           onCancel={() => {
             // Nightly 'suite-match': the row the card came from stays open
             // with nothing armed, so another measure can be picked.
-            const next = planSetupCancel({ suiteMatch: suiteMatchOn, activeCategoryDropdown });
-            setMeasureDepthDialog(null);
-            setMeasureMode(next.measureMode);
-            setActiveTool(next.activeTool);
-            if (next.holdRow) setToolRowHold(next.holdRow);
+            // A phone pick from the Measure strip leaves no dropdown open,
+            // so the strip it came from is named here (wave 1 recheck:
+            // cancelling Wall area shut the phone's Measure strip).
+            const openNow = activeCategoryDropdown;
+            const cancelFrom = (activeCategoryDropdown) => {
+              const next = planSetupCancel({ suiteMatch: suiteMatchOn, activeCategoryDropdown });
+              setMeasureDepthDialog(null);
+              setMeasureMode(next.measureMode);
+              setActiveTool(next.activeTool);
+              if (next.holdRow && !openNow) setActiveCategoryDropdown(next.holdRow);
+              if (next.holdRow) setToolRowHold(next.holdRow);
+            };
+            cancelFrom(openNow || (mobileMode && suiteMatchOn ? 'measure' : null));
           }}
         />
       )}
@@ -40129,10 +40380,11 @@ ${pageBlocks}
           onClose={() => setPageTemplatePicker(null)}
         />
       )}
-      {/* Nightly 'stamp-tool' and 'signature-tool' place their items the same way. */}
-      {(markLibraryEnabled || stampToolEnabled || insertImageEnabled || signatureToolEnabled) && (
+      {((markLibraryEnabled || stampToolEnabled || insertImageEnabled || signatureToolEnabled) && (
         <MarkLibraryPlacementLayer active={isActive !== false} rootRef={pdfjsWrapperRef} place={placeLibraryItemAt} />
-      )}
+      )) || (imageCameraEnabled && (
+        <MarkLibraryPlacementLayer active={isActive !== false} rootRef={pdfjsWrapperRef} place={placeLibraryItemAt} />
+      ))}
       {markLibraryEnabled && (
         <MarkLibrarySaveDialog open={Boolean(libraryDraft)} payload={libraryDraft} onClose={() => setLibraryDraft(null)} />
       )}
@@ -41481,7 +41733,7 @@ ${pageBlocks}
                                   strokeOpacity={newMarkStyle.strokeOpacity}
                                   fillColor={newMarkStyle.fillColor}
                                   fillOpacity={newMarkStyle.fillOpacity}
-                                  highlightColor="rgba(255, 193, 7, 0.3)"
+                                  highlightColor={composeAnnotationColor(newMarkStyle.strokeColor, newMarkStyle.strokeOpacity)}
                                   strokeWidth={newMarkStyle.strokeWidth}
                                   arrowheadStyle={newMarkStyle.arrowheadStyle}
                                 arrowStartStyle={newMarkStyle.arrowBothEnds ? newMarkStyle.arrowheadStyle : null}
@@ -43149,7 +43401,7 @@ ${pageBlocks}
                     { id: 'text-strikeout', label: 'Strike through text', iconName: 'textStrikeTool', highlightMode: 'strikeout' },
                     { id: 'text-redact', label: 'Redact text', iconName: 'textRedactTool', highlightMode: 'redact' },
                   ] : []),
-                  // Nightly 'area-redact': drag a box over any part of the page to black it out.
+                  // Nightly 'area-redact': drag a box to mark part of the page for redaction.
                   ...(areaRedactEnabled ? [{ id: 'area-redact', label: 'Redact area', iconName: 'areaRedactTool' }] : []),
                   // Nightly 'text-review-remove': drag over words to take their marks off.
                   ...(textReviewRemoveEnabled ? [{ id: 'text-remove', label: 'Remove text marks', iconName: 'textRemoveTool', highlightMode: 'remove' }] : []),
@@ -45339,11 +45591,11 @@ ${pageBlocks}
       {/* Template Overwrite Warning Modal */}
       <TemplateOverwriteWarningModal
         isOpen={showTemplateOverwriteWarning}
-        onConfirm={handleTemplateOverwriteConfirm}
+        onConfirm={() => handleTemplateOverwriteConfirm(false)}
+        onSaveCopy={() => handleTemplateOverwriteConfirm(true)}
+        canOverwrite={Boolean(templateOverwriteData?.existingFile?.isFile && templateOverwriteData?.existingFile?.eTag)}
         onCancel={handleTemplateOverwriteCancel}
         fileName={templateOverwriteData?.fileName || ''}
-        existingTemplateName={templateOverwriteData?.existingTemplateName || 'Unknown template'}
-        currentTemplateName={templateOverwriteData?.currentTemplateName || 'Current template'}
       />
 
       {/* Microsoft Login Modal */}
@@ -45610,9 +45862,8 @@ ${pageBlocks}
         isOpen={showExcelLockedModal}
         onRetry={() => {
           setShowExcelLockedModal(false);
-          if (pendingExcelSyncCallback) {
-            pendingExcelSyncCallback();
-          }
+          setPendingExcelSyncCallback(null);
+          pendingExcelSyncCallback?.();
         }}
         onCancel={() => {
           setShowExcelLockedModal(false);
@@ -45648,7 +45899,7 @@ ${pageBlocks}
             setApplyRedactionsModalOpen(false);
             setPendingRedactionRequest(null);
             setApplyRedactionsError('');
-            showToast('Redaction cancelled — nothing was changed.', 'info');
+            showToast('Permanent redaction cancelled.', 'info');
           }}
           onConfirm={handleApplyPermanentRedactions}
         />,

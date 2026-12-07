@@ -206,6 +206,9 @@ export function buildMarkupRows(byPage, { layerState = null } = {}) {
     const pageScale = pageScaleFromObjects(objects);
     objects.forEach((obj, index) => {
       if (!obj || obj.visible === false || obj?.data?.helper) return;
+      // Imported navigation links use text-markup geometry, but have no visible mark.
+      const pdfSubtype = obj.pdfAnnotationType || obj.data?.pdfAnnotationType;
+      if (pdfSubtype === 'Link' || (obj.isPdfImported && obj.data?.markupType === 'link')) return;
       const kind = kindOf(obj);
       if (SKIP_KINDS.has(kind)) return;
       const listed = KIND_WORD[kind] ? kind : 'mark';

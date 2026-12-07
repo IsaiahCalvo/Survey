@@ -106,13 +106,11 @@ export const evaluateLiveSyncGate = ({
   return refuse(LIVE_SYNC_GATE_REASON.UNCONFIRMED, true);
 };
 
-/**
- * Cache key for the per-drive driveType probe result. driveType is a property
- * of the DRIVE, not the file: SharePoint/Teams files carry sharePointDriveId;
- * everything else lives on the signed-in user's own drive ('me').
- */
-export const liveSyncDriveCacheKey = (template) =>
-  template?.sharePointDriveId ? `drive:${template.sharePointDriveId}` : 'me';
+/** Cache drive-type results by explicit drive ID, or by the signed-in drive. */
+export const liveSyncDriveCacheKey = (template) => {
+  const driveId = template?.sharePointDriveId || template?.graphDriveId;
+  return driveId ? `drive:${driveId}` : 'me';
+};
 
 /**
  * Resolve the gate verdict for the current link, probing Graph lazily.
@@ -184,7 +182,7 @@ export const resolveLiveSyncEligibility = async ({
   }
 
   try {
-    const driveType = await probeDriveType(graphClient, template?.sharePointDriveId || null);
+    const driveType = await probeDriveType(graphClient, template?.sharePointDriveId || template?.graphDriveId || null);
     if (typeof driveType === 'string' && driveType) {
       cache.set(cacheKey, driveType);
     }

@@ -30,16 +30,18 @@ function normalizeRecord(record) {
   if (!record || typeof record !== 'object') return null;
   const rot = normRotation(record.rot || 0);
   if (rot % 90 !== 0) return null;
+  const identity = typeof record.sheetId === 'string' && record.sheetId
+    ? { sheetId: record.sheetId } : {};
   if (record.blank) {
     const width = Number(record.blank.width);
     const height = Number(record.blank.height);
     if (!(width > 0) || !(height > 0)) return null;
     const paper = paperId(record.blank.paper);
-    return { src: null, rot, blank: paper ? { width, height, paper } : { width, height } };
+    return { src: null, rot, blank: paper ? { width, height, paper } : { width, height }, ...identity };
   }
   const src = Number(record.src);
   if (!Number.isInteger(src) || src < 1) return null;
-  return { src, rot, blank: null };
+  return { src, rot, blank: null, ...identity };
 }
 
 /** The records a value holds, or null when it is not a usable list. */
@@ -58,16 +60,142 @@ export function normalizePageRecords(value) {
     base: { sha, path: typeof value.base?.path === 'string' ? value.base.path : null },
     pages,
     at: Number.isFinite(Number(value.at)) && value.at != null ? Number(value.at) : null,
+    rev: typeof value.rev === 'string' && value.rev ? value.rev : null,
+    parent: typeof value.parent === 'string' && value.parent ? value.parent : null,
   };
 }
 
-export function pageRecordsValue({ writer, sha, path = null, pages, at = Date.now() }) {
-  return {
+/**
+ * `rev` names this list; `parent` names the list it was made from (#1995).
+ * Two lists with the same parent were made at the same time on two devices:
+ * the shared document keeps only one of them, and the device whose list was
+ * dropped merges its change back in (mergeConcurrentPageRecords).
+ */
+export function pageRecordsValue({ writer, sha, path = null, pages, at = Date.now(), rev = null, parent = null }) {
+  const value = {
     writer: String(writer),
     base: { sha: String(sha), path: path || null },
     pages: (pages || []).map((record) => normalizeRecord(record)).filter(Boolean),
     at,
   };
+  if (rev) value.rev = String(rev);
+  if (parent) value.parent = String(parent);
+  return value;
+}
+
+export function legacySheetId(record, occurrence) {
+  if (record.blank) return `legacy:blank:${occurrence}`;
+  return occurrence ? `legacy:copy:${record.src}:${occurrence}` : null;
+}
+
+// Give old lists stable ids before the first edit. Original PDF pages keep
+// their source number. Blanks and extra copies need their own identity.
+export function identifyPageRecords(pages) {
+  const used = new Set(pages.map((record) => record?.sheetId).filter(Boolean));
+  const sources = new Map();
+  let blanks = 0;
+  return pages.map((record) => {
+    if (!record || record.sheetId) return record;
+    let occurrence = record.blank ? blanks : (sources.get(record.src) || 0);
+    let id = legacySheetId(record, occurrence);
+    while (used.has(id)) {
+      occurrence += 1;
+      id = legacySheetId(record, occurrence);
+    }
+    if (record.blank) blanks = occurrence + 1;
+    else sources.set(record.src, occurrence + 1);
+    return id ? { ...record, sheetId: id } : record;
+  });
+}
+
+/** A fresh list name. */
+export function newPageRecordsRev() {
+  const uuid = globalThis.crypto?.randomUUID?.();
+  return uuid || `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+}
+
+const sameSlot = (a, b) => Boolean(a && b)
+  && a.sheetId === b.sheetId
+  && (a.blank ? Boolean(b.blank) && a.blank.width === b.blank.width && a.blank.height === b.blank.height
+    && (a.blank.paper || null) === (b.blank.paper || null)
+    : !b.blank && a.src === b.src);
+const sameRecord = (a, b) => sameSlot(a, b) && normRotation(a.rot || 0) === normRotation(b.rot || 0);
+const sameList = (a, b) => a.length === b.length && a.every((record, index) => sameRecord(record, b[index]));
+const sheetIdentity = (record) => record.sheetId ? `id:${record.sheetId}`
+  : record.blank ? `b:${JSON.stringify(record.blank)}` : `s:${record.src}`;
+
+function appendDistinctSheets(parent, kept, appended) {
+  const known = new Set(kept.map(sheetIdentity));
+  const oldSources = new Set(parent.map(sheetIdentity));
+  // Untagged blanks can be identical. Match only occurrences newly added
+  // by both edits, leaving any blanks inherited from the parent alone.
+  const addedBlanks = new Map();
+  for (const pages of [parent, kept]) {
+    const change = pages === parent ? -1 : 1;
+    for (const record of pages) {
+      if (!record.blank || record.sheetId) continue;
+      const id = sheetIdentity(record);
+      addedBlanks.set(id, (addedBlanks.get(id) || 0) + change);
+    }
+  }
+  return [...kept, ...appended.filter((record) => {
+    const id = sheetIdentity(record);
+    if (!record.sheetId && record.blank) {
+      const overlap = addedBlanks.get(id) || 0;
+      if (overlap <= 0) return true;
+      addedBlanks.set(id, overlap - 1);
+      return false;
+    }
+    // An untagged source from the parent could be an extra copy.
+    return !known.has(id) || (!record.sheetId && oldSources.has(id));
+  })];
+}
+// Only pages added at the end; the pages before them untouched.
+const addsAtEndOnly = (from, to) => to.length > from.length && from.every((record, index) => sameRecord(record, to[index]));
+// The same page in every slot; only turns changed.
+const turnsOnly = (from, to) => to.length === from.length && from.every((record, index) => sameSlot(record, to[index]));
+
+/**
+ * Two devices changed the page list at the same time, both from `parent`.
+ * The shared document kept `theirs` and dropped `mine`. Marks are kept by
+ * page number and each device already moved its own marks for its own
+ * change, so the two changes merge only when neither moves a page the
+ * other's marks count on:
+ *   - one side only added pages at the end, and the other kept the page
+ *     count: the other's list, then the added pages;
+ *   - both only turned pages, never the same page two ways.
+ * Returns { pages } (the merged list, to save over `theirs`), { same: true }
+ * when both made the same list, or { conflict: true } when the changes can't
+ * be merged safely (the caller says so; `theirs` stays).
+ */
+export function mergeConcurrentPageRecords({ parent, mine, theirs } = {}) {
+  const norm = (list) => (Array.isArray(list) ? list.map(normalizeRecord) : null);
+  const P = norm(parent);
+  const M = norm(mine);
+  const T = norm(theirs);
+  if (!P || !M || !T || [P, M, T].some((list) => list.some((record) => !record))) return { conflict: true };
+  if (sameList(M, T)) return { same: true };
+  if (sameList(M, P)) return { same: true };
+  if (sameList(T, P)) return { pages: M };
+  if (addsAtEndOnly(P, T) && M.length === P.length) {
+    return { pages: appendDistinctSheets(P, M, T.slice(P.length)) };
+  }
+  if (addsAtEndOnly(P, M) && T.length === P.length) {
+    const pages = appendDistinctSheets(P, T, M.slice(P.length));
+    return pages.length === T.length ? { same: true } : { pages };
+  }
+  if (turnsOnly(P, M) && turnsOnly(P, T)) {
+    const pages = [];
+    for (let index = 0; index < P.length; index += 1) {
+      const was = normRotation(P[index].rot || 0);
+      const a = normRotation(M[index].rot || 0);
+      const b = normRotation(T[index].rot || 0);
+      if (a !== was && b !== was && a !== b) return { conflict: true };
+      pages.push(a !== was ? M[index] : T[index]);
+    }
+    return { pages };
+  }
+  return { conflict: true };
 }
 
 /** The content hash the records are kept against for this file, or null. */
@@ -154,5 +282,40 @@ export function pageRecordsToOperations(pages, baseCount) {
   return {
     operations,
     needsBaseBytes: operations.some((operation) => operation.type === 'restore' && !operation.entry.blank),
+  };
+}
+
+/**
+ * A page list arrived from the shared document (#1995). `shared` is the last
+ * list this window took from it ({ rev, pages }); `mine` is what this window
+ * saved since ({ revs: Map(rev -> pages), last }). Returns:
+ *   { ignore: true }  this window's own list coming back;
+ *   { pages, merged, conflict, shared, mine }  the list to show (merged:
+ *   save it, since it carries this window's change on top of theirs;
+ *   conflict: the two changes clash and theirs was kept), and the new state.
+ */
+export function resolveIncomingPageRecords({ value, shared, mine, initial = false } = {}) {
+  const records = normalizePageRecords(value);
+  if (!records) return null;
+  const { pages: incoming, rev, parent } = records;
+  if (rev && mine?.revs?.has(rev)) return { ignore: true };
+  const pending = mine?.last ? mine.revs.get(mine.last) : null;
+  let merged = null;
+  let conflict = false;
+  // Another device changed the pages from an older list than this window's
+  // latest, and the shared document kept theirs: merge this window's change
+  // back in, or say they clash.
+  if (!initial && pending && parent !== mine.last) {
+    const from = (parent && mine.revs.get(parent)) || shared?.pages || null;
+    const result = mergeConcurrentPageRecords({ parent: from, mine: pending, theirs: incoming });
+    if (result.pages) merged = result.pages;
+    conflict = Boolean(result.conflict);
+  }
+  return {
+    pages: merged || incoming,
+    merged: Boolean(merged),
+    conflict,
+    shared: { rev, pages: incoming },
+    mine: { revs: new Map(), last: null },
   };
 }
