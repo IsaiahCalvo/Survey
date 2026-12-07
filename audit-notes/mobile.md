@@ -128,4 +128,12 @@ Nightly `back-button=1`: zoom closes **8 ms** (plan stays), History **4 ms** (pl
 
 New: [#2261](https://github.com/IsaiahCalvo/Survey/issues/2261) flag off + account menu. Walkthru [#882](https://github.com/IsaiahCalvo/Walkthu/issues/882). Not `#2236`.
 
-Next: W2 probe 8 deep links.
+### W2 probe 8 DONE (~16:56 UTC)
+
+Deep links. **50510 ms**. Evidence `qa-evidence` `1272eb3c` / `b60284fb` `evidence/audit-mobile/w2/deeplinks/`. Walkthru `d6d7ce6e`.
+
+`/invite/` signed out: **Sign in to accept this invite** **1243 ms**. `/mobile?guest=` : join card **1565 ms**, Upload PDF through it (`#2163`). `/mobile?project=&doc=` signed out: Welcome back **1546 ms**. Signed in: viewer **Opening…**. Phone Share is Export PDF/XFDF/ZIP (`viewer-share` off). Native AASA/Android claim **`/invite/` only**.
+
+New: [#2262](https://github.com/IsaiahCalvo/Survey/issues/2262) guest/project stay in the browser; Share exports. Walkthru [#883](https://github.com/IsaiahCalvo/Walkthu/issues/883). Comments `#2163` `#2202`.
+
+W2 probes 1–8 **DONE**. No ninth probe. Wait for the 3-hour window-end.
