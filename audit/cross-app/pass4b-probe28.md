@@ -1,0 +1,1 @@
+Pass 4b probe 28 (10:20 UTC). Plot Sign out 1545 ms clears kv_sb_auth cookies. Survey/Walkthru live tabs stay signed in; reload drops them (3150 / 2594 ms). Comment #2180. No new issue. Session restored Survey-first.
