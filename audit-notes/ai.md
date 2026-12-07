@@ -491,3 +491,15 @@ SHAs unchanged (`ae1e379ef` / `e2712a0f`). Spend $0. No live mic. Drove `createL
 - Speech at t=0 (no quiet floor): `loud = value > (floor ?? value)×2.6` is never true, so the first utterance is dropped. Hammer after a learned floor is discarded. Generator floor still works. Filed [#2234](https://github.com/IsaiahCalvo/Survey/issues/2234).
 
 See `ai-harness/results/watch3-talk-failures.md`.
+
+### Probe 5 — AI tool permissions vs #2184 (timer 13:10Z)
+
+SHAs unchanged. Spend $0. Drove the real toolbox on a fake drawing.
+
+- Delete Survey marker: **not in Talk** (WebMCP `survey_delete_marker` only, model `confirm`).
+- Delete annotation: **#2184 still true** — `confirm: true` deletes even without `open_markup_tools`; extraTools always bound when the flag is on.
+- Rename / move: always listed, **no confirm, no `change`**, so no chat Undo. Wrote `D-117-RENAMED` and page 1. Filed [#2238](https://github.com/IsaiahCalvo/Survey/issues/2238).
+- Share / invite a person: **no Talk tool**.
+- `walk_summary save:true`: can open the device share sheet for the **summary text**, not a collaborator invite.
+
+Walkthru Summary/Transcribe have no write tools. See `ai-harness/results/watch3-permissions.md`.
