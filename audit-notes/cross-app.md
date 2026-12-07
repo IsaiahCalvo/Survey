@@ -366,6 +366,16 @@ Slowest real cross-app step still Plot sign-in ~5.4 s (probe 7). Local suite-tra
 
 Survey **Send to Plot** on the 14-file seed project: Preparing toast at 33 ms, then **154 s**, toast **The project transfer could not be completed.** `POST /functions/v1/suite-transfer` **504**. Plot still 0 documents. Same closed [#2172](https://github.com/IsaiahCalvo/Survey/issues/2172) local worker. Not reopened. Line: `sendProjectTransfer` → `uploadSuiteTransfer` → `functions.invoke('suite-transfer')`.
 
+### Probe 13 — restore archived project (08:44 UTC)
+
+Restored **Probe5 Delete Me**. Survey lists it at once. Plot and Walkthru do not until reload. `?project=` then opens Probe5, not E2E Sample. Same live-tab gap as #2183. No new issue.
+
+### Probe 14 — Walkthru sign-out (08:45 UTC)
+
+Walkthru Sign out clears cookies and shows `/auth`. Open Survey still Olive Owner; open Plot still Sign out. Reload drops both. Same #2180 with Walkthru as the signer-out. No new issue.
+
+No product commits claiming SSO/delete/expiry fixes. Survey `main` still `ae1e379ef`. List 7–11 already done this watch.
+
 ## Access notes
 
 - `gh` as the cloud `cursor` identity could not view Walkthu/Plot until RequestAccess. After grant, git clone worked. Composio GitHub is IsaiahCalvo for filing issues.
