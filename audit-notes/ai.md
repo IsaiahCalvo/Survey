@@ -217,7 +217,7 @@ Still no Talk/STT commit. Survey `main` `ae1e379ef`, Walkthru `master` `e2712a0f
 | Walkthru no key / 429 / timeout | yes | yes — recording on disk |
 | Walkthru malformed Summary JSON | **no** — still silent first-two-sentences (#794) | yes |
 
-Thirteen Survey server codes have no `ERROR_TEXT` line, so a quota or a down model looks like the network. New issue after evidence lands. Hanging fetch is still #2151.
+Thirteen Survey server codes have no `ERROR_TEXT` line, so a quota or a down model looks like the network — [#2182](https://github.com/IsaiahCalvo/Survey/issues/2182). Hanging fetch is still #2151.
 
 See `ai-harness/results/failure-modes.md`. Product tests `tests/surveyAgent.test.mjs` 38/38.
 
