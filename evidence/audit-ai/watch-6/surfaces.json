@@ -1,0 +1,145 @@
+{
+  "ran": "2026-12-07T07:21:07.814Z",
+  "live_key": false,
+  "inventory": [
+    {
+      "surface": "Transcribe",
+      "job": "transcription",
+      "model": "whisper.cpp local, else gpt-transcribe → Deepgram → AssemblyAI",
+      "rule_equiv": "Local whisper.cpp first (already wired). No grammar on this surface.",
+      "in_ui": "yes — Transcribe on the recording"
+    },
+    {
+      "surface": "Polish / cleaned transcript",
+      "job": "transcript_cleaning",
+      "model": "none — cleanTranscriptText + find/replace (Verkada, …)",
+      "rule_equiv": "polish-v2: strip um/uh/you know and sentence-initial Like; keep degree “kind of loose” (#796).",
+      "in_ui": "yes — the cleaned transcript is what the person reads"
+    },
+    {
+      "surface": "Summary / action items",
+      "job": "meeting_notes",
+      "model": "Gemini or OpenAI json_schema or Ollama, else first-two-sentences",
+      "rule_equiv": "pass-3 walk-summary.mjs (rooms, devices, issues, follow-ups anywhere).",
+      "in_ui": "yes — Summary tab"
+    },
+    {
+      "surface": "Line times / diarize",
+      "job": "optional extra on transcription",
+      "model": "WALKTHROUGH_OPENAI_TIMING_MODEL=on; else even-spread clocks",
+      "rule_equiv": "Keep even-spread. Do not turn on diarize by default.",
+      "in_ui": "yes — tapping a line jumps the recording (#793)"
+    },
+    {
+      "surface": "TTS",
+      "job": "tts",
+      "model": "queued job + paid-ai-guard; server action exists",
+      "rule_equiv": "No playback UI yet. Leave off. Browser speechSynthesis later, not a cloud voice.",
+      "in_ui": "no speaker in the viewer"
+    },
+    {
+      "surface": "Chat / Ask",
+      "job": "none",
+      "model": "none — no in-app chat",
+      "rule_equiv": "ask-v2: tag / issue / place lookup in the transcript. No chat model.",
+      "in_ui": "no"
+    },
+    {
+      "surface": "Voice commands",
+      "job": "none",
+      "model": "none — record is ordinary audio",
+      "rule_equiv": "When built, Survey grammar-v2, not a chat model.",
+      "in_ui": "no"
+    }
+  ],
+  "polish": [
+    {
+      "id": "w1",
+      "title": "Level 2 doors, 12 minutes",
+      "product": "We're on level 2 by the east stair. Door 4.2 closer is missing, need to replace the lock. 310H-R1409 reader is loose. Confirm power at door D-117 with Maria tomorrow. Rev A drawings still show the old strike. we said, Door 4.2 needs a closer before turnover.",
+      "v2": "We're on level 2 by the east stair. Door 4.2 closer is missing, need to replace the lock. 310H-R1409 reader is kind of loose. Confirm power at door D-117 with Maria tomorrow. Rev A drawings still show the old strike. we said, Door 4.2 needs a closer before turnover.",
+      "kept_kind_of": true,
+      "product_ate_kind_of": true,
+      "kept_like_we_said": false,
+      "product_ate_like": true
+    },
+    {
+      "id": "w2",
+      "title": "Cameras and VAV, 8 minutes",
+      "product": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift. VAV-12 on floor 2 is noisy. Follow up on Rev A for the mechanical penthouse. No action on AP-3. D-118, no damage.",
+      "v2": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift. VAV-12 on floor 2 is noisy. Follow up on Rev A for the mechanical penthouse. No action on AP-3. D-118, no damage.",
+      "kept_kind_of": false,
+      "product_ate_kind_of": false,
+      "kept_like_we_said": false,
+      "product_ate_like": false
+    },
+    {
+      "id": "w3",
+      "title": "Spanish mix, 6 minutes",
+      "product": "Puerta D-117, lector sí. Cables jalados sí en D-117. Revisión A, puerta cuatro punto dos still open. Need to replace the lock at Door 4.2. Confirm power at door D-117. Smoke detector 4 third floor tested.",
+      "v2": "Puerta D-117, lector sí. Cables jalados sí en D-117. Revisión A, puerta cuatro punto dos still open. Need to replace the lock at Door 4.2. Confirm power at door D-117. Smoke detector 4 third floor tested.",
+      "kept_kind_of": false,
+      "product_ate_kind_of": false,
+      "kept_like_we_said": false,
+      "product_ate_like": false
+    },
+    {
+      "id": "product-test",
+      "title": "Product polish unit test",
+      "product": "we need to, we need to replace the panel. send the report tomorrow.",
+      "v2": "we need to, we need to replace the panel. send the report tomorrow.",
+      "kept_kind_of": false,
+      "product_ate_kind_of": false,
+      "kept_like_we_said": false,
+      "product_ate_like": true
+    }
+  ],
+  "ask": [
+    {
+      "walk": "w1",
+      "q": "Where are we?",
+      "kind": "place",
+      "answer": "We're on level 2 by the east stair."
+    },
+    {
+      "walk": "w1",
+      "q": "Where is Door 4.2?",
+      "kind": "tag",
+      "tag": "Door 4.2",
+      "answer": "Door 4.2 closer is missing, need to replace the lock."
+    },
+    {
+      "walk": "w1",
+      "q": "What is loose?",
+      "kind": "issues",
+      "answer": "310H-R1409 reader is kind of loose."
+    },
+    {
+      "walk": "w1",
+      "q": "D-117",
+      "kind": "tag",
+      "tag": "D-117",
+      "answer": "Confirm power at door D-117 with Maria tomorrow."
+    },
+    {
+      "walk": "w2",
+      "q": "CAM-12",
+      "kind": "tag",
+      "tag": "CAM-12",
+      "answer": "CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift."
+    },
+    {
+      "walk": "w2",
+      "q": "What is noisy?",
+      "kind": "issues",
+      "answer": "VAV-12 on floor 2 is noisy."
+    },
+    {
+      "walk": "w3",
+      "q": "Door 4.2",
+      "kind": "tag",
+      "tag": "Door 4.2",
+      "answer": "Need to replace the lock at Door 4.2."
+    }
+  ]
+}

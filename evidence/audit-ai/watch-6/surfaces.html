@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Audit-AI watch 6 — Walkthru AI surfaces beyond Summary</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 1080px; margin: 24px auto; color: #111; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 18px; margin-top: 28px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  .ok { color: #0a5; font-weight: 600; }
+  .note { color: #555; }
+  code { font-size: 13px; }
+</style>
+<h1>Watch 6 — Walkthru AI besides Summary</h1>
+<p>Inventory plus rule drafts. No live model. Summary already has pass-3 <code>walk-summary.mjs</code>.</p>
+
+<table>
+  <tr><th>Surface</th><th>In the UI?</th><th>Model today</th><th>Rule equivalent</th></tr>
+  <tr><td>Transcribe</td><td>yes</td><td>whisper.cpp local, else gpt-transcribe → Deepgram → AssemblyAI</td><td>Local whisper.cpp first (already wired)</td></tr>
+  <tr><td>Polish / cleaned transcript</td><td>yes</td><td>none — <code>cleanTranscriptText</code> + find/replace</td><td>polish-v2: strip um/uh/you know and sentence-initial Like; keep “kind of loose” (#796)</td></tr>
+  <tr><td>Summary / action items</td><td>yes</td><td>Gemini or OpenAI json_schema or Ollama, else first two sentences</td><td>pass-3 walk-summary.mjs</td></tr>
+  <tr><td>Line times / diarize</td><td>yes — tap a line (#793)</td><td>optional OpenAI timing model; else even-spread clocks</td><td>Keep even-spread</td></tr>
+  <tr><td>TTS</td><td class="note">no speaker in the viewer</td><td>queued job + paid-ai-guard</td><td>Leave off. Browser speechSynthesis later</td></tr>
+  <tr><td>Chat / Ask</td><td class="note">no</td><td>none</td><td>ask-v2: tag / issue / place lookup. No chat model</td></tr>
+  <tr><td>Voice commands</td><td class="note">no</td><td>none — record is ordinary audio</td><td>When built, Survey grammar-v2</td></tr>
+</table>
+
+<h2>Polish-v2 vs product <code>cleanTranscriptText</code></h2>
+<table>
+  <tr><th>walk</th><th>product ate “kind of”?</th><th>product ate any “like”?</th><th>v2 keeps “kind of”?</th></tr>
+  <tr><td>w1</td><td class="ok">yes — “kind of loose” became “loose”</td><td>yes</td><td class="ok">yes — still “kind of loose”</td></tr>
+  <tr><td>w2</td><td>—</td><td>—</td><td>—</td></tr>
+  <tr><td>w3</td><td>—</td><td>—</td><td>—</td></tr>
+  <tr><td>product-test</td><td>—</td><td>yes — leading “Like,”</td><td>— (v2 also drops leading Like)</td></tr>
+</table>
+<p><strong>w1 product:</strong> 310H-R1409 reader is <em>loose</em>. Like we said → <em>we said</em>.</p>
+<p><strong>w1 v2:</strong> 310H-R1409 reader is <em>kind of loose</em>. Leading Like still dropped. um/uh still stripped (w2).</p>
+<p><strong>product-test:</strong> both paths: “we need to, we need to replace the panel. send the report tomorrow.”</p>
+
+<h2>Ask-v2 (no chat)</h2>
+<table>
+  <tr><th>walk</th><th>question</th><th>kind</th><th>answer</th></tr>
+  <tr><td>w1</td><td>Where are we?</td><td>place</td><td>We're on level 2 by the east stair.</td></tr>
+  <tr><td>w1</td><td>Where is Door 4.2?</td><td>tag</td><td>Door 4.2 closer is missing, need to replace the lock.</td></tr>
+  <tr><td>w1</td><td>What is loose?</td><td>issues</td><td>310H-R1409 reader is kind of loose.</td></tr>
+  <tr><td>w1</td><td>D-117</td><td>tag</td><td>Confirm power at door D-117 with Maria tomorrow.</td></tr>
+  <tr><td>w2</td><td>CAM-12</td><td>tag</td><td>CAM-12 on the second floor is mounted but we should check CAM-12 tomorrow after the lift.</td></tr>
+  <tr><td>w2</td><td>What is noisy?</td><td>issues</td><td>VAV-12 on floor 2 is noisy.</td></tr>
+  <tr><td>w3</td><td>Door 4.2</td><td>tag</td><td>Need to replace the lock at Door 4.2.</td></tr>
+</table>
+<p>Do not add a cloud chat. Tag lookup is enough for “where is Door 4.2”. Polish-v2 is the #796 fix. Summary stays the pass-3 rule path (#794/#795).</p>
