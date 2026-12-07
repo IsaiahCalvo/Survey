@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8">
+<title>Watch 3 prompt size budget</title>
+<style>
+  body { font: 14px/1.4 ui-sans-serif, system-ui; background:#111; color:#eee; padding:22px; max-width:1100px; }
+  table { border-collapse: collapse; width:100%; font-size:12px; }
+  th,td { border:1px solid #444; padding:5px 7px; vertical-align:top; }
+  th { background:#222; text-align:left; }
+  .ok { color:#7dce7d; } .warn { color:#f0c36d; }
+  h1 { font-size:20px; margin:0 0 8px; }
+</style>
+<h1>Prompt size budget</h1>
+<p>Watch 3 probe 7 · spend <b>$0</b> · tokens ≈ chars/4 except Look vision tiles</p>
+<p>Typical Survey: 20 Talk turns + 2 Looks. compactHistory fires at turn <b>16</b>. Uncached OpenAI ≈ <b>$0.0552</b>; prefix-cached ≈ <b>$0.0052</b>; Groq <span class="ok">$0</span>.</p>
+<p>Typical Walkthru 15 min notes: <b>3440 tokens</b> (11% static Zoom wrapper). 3 h notes <span class="warn">148893 chars</span> over 120k (#859).</p>
+<table>
+<tr><th>piece</th><th>chars</th><th>tokens</th><th>kind</th><th>trim / cache</th></tr>
+<tr><td>Survey Talk system prompt</td><td>6834</td><td>1709</td><td>static</td><td>Keep. Short construction rules. Not the spend.</td></tr>
+<tr><td>Survey Talk tools JSON (plain)</td><td>15246</td><td>3812</td><td>static</td><td>Largest static piece. Could drop unused tools (add_item, walk_summary) per turn. Markup extras more than double it.</td></tr>
+<tr><td>Survey Talk tools with markup open</td><td>26881</td><td>6721</td><td>static</td><td>Bind extras only after open_markup_tools this turn (#2184).</td></tr>
+<tr><td>Survey Talk tools with photos:true</td><td>16156</td><td>4039</td><td>static</td><td>Keep the flag stable so prefix cache hits (probe 3).</td></tr>
+<tr><td>get_survey_context (24 doors + 8 cams + VAV, 8 checklist lines)</td><td>1029</td><td>258</td><td>static</td><td>Already not every item. Checklist of every category rides along (#2216).</td></tr>
+<tr><td>Talk turn 1 full body</td><td>23783</td><td>5946</td><td>varies</td><td>93% static. Groq prefix-caches this.</td></tr>
+<tr><td>Talk turn 10 full body</td><td>27662</td><td>6916</td><td>varies</td><td>Still under compact. New tokens are the last tool trace.</td></tr>
+<tr><td>Talk turn 20 full body</td><td>26665</td><td>6667</td><td>varies</td><td>compactHistory fired at turn 16 (60-message cap). Chat-so-far prefix cache resets.</td></tr>
+<tr><td>Live session instructions (system + live note)</td><td>7286</td><td>1822</td><td>static</td><td>Live note is 452 chars. Rest is the same Talk system prompt.</td></tr>
+<tr><td>Live client_secrets body (instructions + tools)</td><td>22836</td><td>5709</td><td>static</td><td>Audio in/out dominate Live $; this text is the cached prefix ($0.06/M cached).</td></tr>
+<tr><td>Look 1920×1080 photo (vision tiles, not JPEG bytes)</td><td>400000</td><td>2125</td><td>varies</td><td>Whole JPEG ≤1.5 MB (#2214). OCR first would skip the vision call.</td></tr>
+<tr><td>Walkthru STT hintPrompt (24 long door titles)</td><td>721</td><td>181</td><td>varies</td><td>Capped at 700 chars of names (wrapper makes 721 total). 36 hint strings from 33 titles + 3 categories. Deepgram ignores it (#857).</td></tr>
+<tr><td>Walkthru notes Zoom prompt (no transcript)</td><td>1472</td><td>368</td><td>static</td><td>Marketing/Budget/Customer headings are waste (#795). Small vs a 15-min transcript.</td></tr>
+<tr><td>Walkthru notes 15-min walk (150 wpm)</td><td>13758</td><td>3440</td><td>varies</td><td>11% static. Under 120k cap.</td></tr>
+<tr><td>Walkthru notes 20-min walk</td><td>17853</td><td>4464</td><td>varies</td><td>Still under 120k.</td></tr>
+<tr><td>Walkthru notes 3-hour walk</td><td>148893</td><td>37224</td><td>varies</td><td>OVER 120k cap (148893 chars) — refused, then fallback (#859).</td></tr>
+</table>
