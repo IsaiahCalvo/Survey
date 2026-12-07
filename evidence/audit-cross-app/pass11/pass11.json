@@ -1,0 +1,386 @@
+{
+  "startedAt": "2026-12-07T17:52:43.332Z",
+  "shas": {
+    "survey": "3a12c732166120e88d18ceff59e1ba6968154c8d",
+    "plot": "8092e87089c7aca938790f8b231e9081a8d9483e",
+    "walk": "51516af5c70443381867df4cdd8d51a665ce3e6a"
+  },
+  "steps": [
+    {
+      "step": "olive-sign",
+      "at": "2026-12-07T17:52:47.724Z",
+      "ms": 2148,
+      "already": false
+    },
+    {
+      "step": "survey-menu",
+      "at": "2026-12-07T17:53:25.995Z",
+      "items": [
+        "Settings",
+        "Open Walkthru",
+        "Keyboard shortcuts",
+        "Sign out"
+      ],
+      "openWalkHref": "https://walkthru-nightly.kalvoe.com",
+      "openPlotHref": null,
+      "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro OO Olive Owner e2e-owner@example.com Settings Open Walkthru Keyboard shortcuts Sign out Survey 0.1.48 Build 3a12c7321 · 17:51 Documents 15 files Ctrl K Link PDF OneDrive / SharePoint Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Ope"
+    },
+    {
+      "step": "issue-2107",
+      "at": "2026-12-07T17:53:28.266Z",
+      "status": "still",
+      "openWalkthru": true,
+      "openPlot": false,
+      "items": [
+        "Settings",
+        "Open Walkthru",
+        "Keyboard shortcuts",
+        "Sign out"
+      ]
+    },
+    {
+      "step": "survey-settings",
+      "at": "2026-12-07T17:53:29.169Z",
+      "ms": 903,
+      "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K Link PDF OneDrive / SharePoint Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P15-o"
+    },
+    {
+      "step": "m365-survey-settings",
+      "at": "2026-12-07T17:53:30.620Z",
+      "connectCopy": false,
+      "url": "https://survey.kalvoe.com/",
+      "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K Link PDF OneDrive / SharePoint Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P15-once-292665.pdf P-15 Plumbing 11 marks P12 Survey 292665 6 mins ago 5:39 PM Dec 7, 2026 Add label E2E"
+    },
+    {
+      "step": "p12",
+      "at": "2026-12-07T17:53:33.616Z",
+      "openPlotOnP12": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files Link PDF from OneDrive From OneDrive / SharePoint From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "send-plot",
+      "at": "2026-12-07T17:53:38.656Z",
+      "ms": 3527,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files Link PDF from OneDrive From OneDrive / SharePoint From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "issue-2186",
+      "at": "2026-12-07T17:53:43.807Z",
+      "status": "unclear",
+      "ms": 3527
+    },
+    {
+      "step": "plot-p12",
+      "at": "2026-12-07T17:53:45.374Z",
+      "ms": 1550,
+      "hasPdf": false,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… Import from OneDrive / SharePoint New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Plot couldn't reach its online file store. It tries again later. Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM"
+    },
+    {
+      "step": "issue-2174",
+      "at": "2026-12-07T17:53:46.054Z",
+      "status": "still",
+      "hasPdf": false,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… Import from OneDrive / SharePoint New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Plot couldn't reach its online file store. It tries again later. Name Project Saved P14Live"
+    },
+    {
+      "step": "m365-plot-p12",
+      "at": "2026-12-07T17:53:46.054Z",
+      "mentionsOffice": true
+    },
+    {
+      "step": "m365-plot-settings",
+      "at": "2026-12-07T17:53:49.560Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… Import from OneDrive / SharePoint New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Plot couldn't reach its online file store. It tries again later. Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM"
+    },
+    {
+      "step": "walk-create",
+      "at": "2026-12-07T17:53:57.279Z",
+      "ms": 5038,
+      "opened": false,
+      "alert": "Could not save to the project. Try again.",
+      "snippet": "Home NIGHTLY O Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Could not save to the project. Try again. Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P14LiveWrite Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "issue-890",
+      "at": "2026-12-07T17:53:57.757Z",
+      "status": "still",
+      "ms": 5038,
+      "alert": "Could not save to the project. Try again."
+    },
+    {
+      "step": "survey-roundtrip",
+      "at": "2026-12-07T17:54:00.849Z",
+      "ms": 2263,
+      "markerSurvey": false,
+      "issues": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files Link PDF from OneDrive From OneDrive / SharePoint From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos New issue Cre",
+      "photos": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files Link PDF from OneDrive From OneDrive / SharePoint From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Day Week Mont"
+    },
+    {
+      "step": "issue-2239",
+      "at": "2026-12-07T17:54:00.849Z",
+      "status": "still",
+      "markerSurvey": false,
+      "posted": false
+    },
+    {
+      "step": "issue-2199",
+      "at": "2026-12-07T17:54:00.849Z",
+      "status": "blocked-by-890",
+      "posted": false,
+      "markerSurvey": false
+    },
+    {
+      "step": "plot-roundtrip",
+      "at": "2026-12-07T17:54:04.923Z",
+      "hasMarker": false,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… Import from OneDrive / SharePoint New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM"
+    },
+    {
+      "step": "walk-query-project",
+      "at": "2026-12-07T17:54:18.674Z",
+      "ms": 2772,
+      "landsP12": true,
+      "url": "https://walkthru.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871",
+      "snippet": "Home NIGHTLY O Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P14LiveWrite Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "issue-2217",
+      "at": "2026-12-07T17:54:18.804Z",
+      "status": "fixed",
+      "landsP12": true,
+      "url": "https://walkthru.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871"
+    },
+    {
+      "step": "open-walkthru",
+      "at": "2026-12-07T17:54:20.944Z",
+      "ms": 1851,
+      "url": "https://walkthru-nightly.kalvoe.com/",
+      "dropsProject": true,
+      "snippet": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Pol"
+    },
+    {
+      "step": "issue-2202",
+      "at": "2026-12-07T17:54:23.604Z",
+      "status": "still",
+      "url": "https://walkthru-nightly.kalvoe.com/",
+      "dropsProject": true
+    },
+    {
+      "step": "zoom",
+      "at": "2026-12-07T17:54:29.909Z",
+      "z400": "400%",
+      "zMax": "2063%"
+    },
+    {
+      "step": "issue-2110",
+      "at": "2026-12-07T17:54:29.910Z",
+      "status": "still",
+      "z400": "400%",
+      "zMax": "2063%"
+    },
+    {
+      "step": "icons-survey",
+      "at": "2026-12-07T17:54:29.914Z",
+      "unlabeled": 15,
+      "n": 17,
+      "unlabeledNames": [
+        "Close P15-once-292665.pdf",
+        "Share or export",
+        "Undo",
+        "Redo",
+        "Pan",
+        "Rectangle Select",
+        "Draw",
+        "Shapes",
+        "Text",
+        "Measure",
+        "Insert",
+        "Survey"
+      ]
+    },
+    {
+      "step": "issue-2166",
+      "at": "2026-12-07T17:54:30.087Z",
+      "status": "still",
+      "unlabeled": 15
+    },
+    {
+      "step": "icons-plot",
+      "at": "2026-12-07T17:54:32.413Z",
+      "bottomU": 23,
+      "leftU": 12
+    },
+    {
+      "step": "issue-2269",
+      "at": "2026-12-07T17:54:32.601Z",
+      "status": "still",
+      "bottomU": 23
+    },
+    {
+      "step": "icons-walk",
+      "at": "2026-12-07T17:54:39.835Z",
+      "unlabeled": 22,
+      "n": 26
+    },
+    {
+      "step": "issue-2270",
+      "at": "2026-12-07T17:54:41.606Z",
+      "status": "still",
+      "unlabeled": 22
+    },
+    {
+      "step": "m365-walk-share",
+      "at": "2026-12-07T17:54:42.060Z",
+      "snippet": "Home E2E Sample Walk NIGHTLY O E2E Sample Walk Share walkthrough Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel (.xlsx) to OneDrive / SharePoint Make a live Excel node list Choose a location for live Excel Send to Plot Send to Survey Download job file (.kvjob) Start Up to date C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C 4 260% 1 / 1"
+    },
+    {
+      "step": "profile-names",
+      "at": "2026-12-07T17:54:46.567Z",
+      "plotHasOlive": false,
+      "walkDisplay": false,
+      "walkSet": "Home E2E Sample Walk NIGHTLY O Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Settings General General Nodes Capture & Audio Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in T"
+    },
+    {
+      "step": "issue-2197",
+      "at": "2026-12-07T17:54:49.029Z",
+      "status": "still"
+    },
+    {
+      "step": "vera-sign",
+      "at": "2026-12-07T17:54:54.364Z",
+      "ms": 4266,
+      "already": false
+    },
+    {
+      "step": "vera-plot",
+      "at": "2026-12-07T17:55:01.409Z",
+      "newProject": true,
+      "snippet": "Plot e2e-viewer@example.com Sign out Open… Import from OneDrive / SharePoint New Project Projects Documents Templates Blocks Typicals Projects Local drawings 3 documents Dec 7, 2026, 3:01 PM E2E Sample Project 0 documents"
+    },
+    {
+      "step": "issue-2201",
+      "at": "2026-12-07T17:55:01.941Z",
+      "status": "still",
+      "newProject": true
+    },
+    {
+      "step": "issue-2111",
+      "at": "2026-12-07T17:55:01.941Z",
+      "status": "partial",
+      "plotSeesSeed": true
+    },
+    {
+      "step": "signout-live",
+      "at": "2026-12-07T17:55:09.422Z",
+      "ms": 1528,
+      "livePlotIn": false,
+      "liveWalkIn": true,
+      "plot": "Home P14LiveWrite Issue Revision 0 E A A01 A02 A03 B B01 P14LiveWrite No site address yet. Double-click here to type it. No Systems yet. Double-click here to type them. The date and revision print her",
+      "walk": "Home E2E Sample Walk NIGHTLY O Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Pho"
+    },
+    {
+      "step": "signout-reload",
+      "at": "2026-12-07T17:55:15.906Z",
+      "ms": 4558,
+      "plotIn": false,
+      "walkIn": false
+    },
+    {
+      "step": "issue-2180",
+      "at": "2026-12-07T17:55:22.794Z",
+      "status": "still",
+      "livePlotIn": false,
+      "liveWalkIn": true,
+      "outMs": 1528
+    },
+    {
+      "step": "olive-restore",
+      "at": "2026-12-07T17:55:27.847Z",
+      "ms": 4041,
+      "already": false
+    }
+  ],
+  "issues": {
+    "890": {
+      "status": "still",
+      "ms": 5038,
+      "alert": "Could not save to the project. Try again."
+    },
+    "2107": {
+      "status": "still",
+      "openWalkthru": true,
+      "openPlot": false,
+      "items": [
+        "Settings",
+        "Open Walkthru",
+        "Keyboard shortcuts",
+        "Sign out"
+      ]
+    },
+    "2110": {
+      "status": "still",
+      "z400": "400%",
+      "zMax": "2063%"
+    },
+    "2111": {
+      "status": "partial",
+      "plotSeesSeed": true
+    },
+    "2166": {
+      "status": "still",
+      "unlabeled": 15
+    },
+    "2174": {
+      "status": "still",
+      "hasPdf": false,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… Import from OneDrive / SharePoint New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Plot couldn't reach its online file store. It tries again later. Name Project Saved P14Live"
+    },
+    "2180": {
+      "status": "still",
+      "livePlotIn": false,
+      "liveWalkIn": true,
+      "outMs": 1528
+    },
+    "2186": {
+      "status": "unclear",
+      "ms": 3527
+    },
+    "2197": {
+      "status": "still"
+    },
+    "2199": {
+      "status": "blocked-by-890",
+      "posted": false,
+      "markerSurvey": false
+    },
+    "2201": {
+      "status": "still",
+      "newProject": true
+    },
+    "2202": {
+      "status": "still",
+      "url": "https://walkthru-nightly.kalvoe.com/",
+      "dropsProject": true
+    },
+    "2217": {
+      "status": "fixed",
+      "landsP12": true,
+      "url": "https://walkthru.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871"
+    },
+    "2239": {
+      "status": "still",
+      "markerSurvey": false,
+      "posted": false
+    },
+    "2269": {
+      "status": "still",
+      "bottomU": 23
+    },
+    "2270": {
+      "status": "still",
+      "unlabeled": 22
+    }
+  },
+  "endedAt": "2026-12-07T17:55:29.691Z"
+}

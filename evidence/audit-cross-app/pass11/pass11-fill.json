@@ -1,0 +1,94 @@
+{
+  "startedAt": "2026-12-07T17:56:18.369Z",
+  "steps": [
+    {
+      "step": "olive",
+      "at": "2026-12-07T17:56:22.918Z",
+      "ms": 3274,
+      "already": false
+    },
+    {
+      "step": "survey-settings-open",
+      "at": "2026-12-07T17:56:28.206Z",
+      "hasConnected": false,
+      "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K Link PDF OneDrive / SharePoint Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P15-once-292665.pdf P-15 Plumbing 11 marks P12 Survey 292665 2 mins ago 5:39 PM Dec 7, 2026 Add label E2E Survey Agent Drawing.pdf 10 marks E2E Sample Project 45 mins ago 5:11 PM Dec 7, 2026 Add label E2E "
+    },
+    {
+      "step": "m365-survey-connected",
+      "at": "2026-12-07T17:56:33.529Z",
+      "notConnected": false,
+      "connectBtn": true,
+      "url": "https://survey.kalvoe.com/",
+      "leftApp": false,
+      "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K Link PDF OneDrive / SharePoint Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P15-once-292665.pdf P-15 Plumbing 11 marks P12 Survey 292665 2 mins ago 5:39 PM Dec 7, 2026 Add label E2E Survey Agent Drawing.pdf 10 marks E2E Sample Project 45 mins ago 5:11 PM Dec 7, 2026 Add label E2E Sample Drawing.pdf 16 marks E2E Sample Project 9 hours ago 7:21 AM Dec 7, 2026 Add label Pass3 walk rt3 - O01 Camera Details.pdf O-01 Operations E2E Sample Project — 7:13 AM Dec 7, 2026 Add label Pass"
+    },
+    {
+      "step": "plot-home",
+      "at": "2026-12-07T17:56:41.100Z",
+      "email": true,
+      "oliveName": false,
+      "onedrive": true,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… Import from OneDrive / SharePoint New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "walk-settings",
+      "at": "2026-12-07T17:56:43.935Z",
+      "displayVal": "Olive Owner",
+      "hasOlive": true,
+      "mentionsMs": true,
+      "snippet": "Home NIGHTLY O Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Settings General General Nodes Capture & Audio Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you override at send time. Default expiry Per share 24h 3d 7d 30d Never Watermark On shared canvas Show recipient email + walkthrough name Download Recipient permission Off PDF only PDF + images Sessions Devices currently signed in to this account. This browser e2e-owner@example.com This device Active now Danger zone These actions can’t be undone. Please read carefully. Delete account Permanently remov"
+    },
+    {
+      "step": "walk-settings-other",
+      "at": "2026-12-07T17:56:45.861Z",
+      "snippet": "Home NIGHTLY O Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Settings Nodes General Nodes Capture & Audio Subscription Nodes Control how much of the viewer interface is shown by default. Node toolbar Choose how many node categories stay visible before the rest move into + more. Visible categories Node tool 5 6 8 10 Anything after this number appears in the plus section."
+    },
+    {
+      "step": "walk-home-m365",
+      "at": "2026-12-07T17:56:47.303Z",
+      "onedriveBtn": true,
+      "snippet": "Home NIGHTLY O Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 13h ago"
+    },
+    {
+      "step": "2180-before",
+      "at": "2026-12-07T17:56:57.610Z",
+      "plotEmail": true,
+      "plotSignOut": true,
+      "walkIn": true
+    },
+    {
+      "step": "2180-live",
+      "at": "2026-12-07T17:57:01.863Z",
+      "ms": 2318,
+      "plotEmail": true,
+      "plotSignOut": true,
+      "plotSignIn": false,
+      "walkIn": true,
+      "plot": "Plot e2e-owner@example.com Sign out Open… Import from OneDrive / SharePoint New Project Projects Documents Templates Blocks Typicals Projects Plot couldn't reach its online file store. It tries again later. P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents",
+      "walk": "Home NIGHTLY O Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 13h ago"
+    },
+    {
+      "step": "2180-reload",
+      "at": "2026-12-07T17:57:07.608Z",
+      "plotEmail": false,
+      "plotSignOut": false,
+      "walkIn": false,
+      "plot": "Plot Sign in Connected Accounts Open… Import from OneDrive / SharePoint New Project Projects Documents Templates Blocks Typicals Projects Local drawings 3 documents Dec 7, 2026, 3:01 PM",
+      "walk": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Pol"
+    },
+    {
+      "step": "olive-restore",
+      "at": "2026-12-07T17:57:11.180Z",
+      "ms": 235,
+      "already": false
+    },
+    {
+      "step": "restored",
+      "at": "2026-12-07T17:57:14.879Z",
+      "surveyOlive": true,
+      "plotEmail": true,
+      "walkIn": true
+    }
+  ],
+  "endedAt": "2026-12-07T17:57:15.389Z"
+}
