@@ -406,6 +406,14 @@ verify_jwt = false
 [functions.send-invite-email]
 verify_jwt = false
 
+# Shared email sender. Same reasoning: browser-invoked, and the function checks
+# the caller itself (service key, or auth.getUser on a signed-in user's Bearer
+# JWT; the anon key and guests are refused). Live has run with the gateway
+# check off since 2026-12-07; this keeps the production deploy's drift check
+# in step with it.
+[functions.send-email]
+verify_jwt = false
+
 # Kits admin (/kits). Browser-invoked: answers the CORS preflight, then does its
 # own auth (auth.getUser on the Bearer JWT + is_feature_flag_admin with the
 # caller's token) before using the service role.
