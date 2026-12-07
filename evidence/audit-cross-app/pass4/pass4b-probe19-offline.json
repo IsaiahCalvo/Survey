@@ -1,0 +1,221 @@
+{
+  "startedAt": "2026-12-07T09:15:45.798Z",
+  "net": [
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&user_id=e"
+    },
+    {
+      "status": 200,
+      "method": "HEAD",
+      "url": "/rest/v1/projects?select=*&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&id=in.%28"
+    },
+    {
+      "fail": true,
+      "method": "PATCH",
+      "url": "/rest/v1/projects?id=eq.e9a208d7-646b-4b24-b4e2-9152e096f871&name=eq.P12+Survey+292665&select=*",
+      "err": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "fail": true,
+      "method": "POST",
+      "url": "/rest/v1/rpc/project_people_names",
+      "err": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "fail": true,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&user_id=e",
+      "err": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "fail": true,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&user_id=e",
+      "err": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&user_id=e"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&id=in.%28"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&user_id=e"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&id=in.%28"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&user_id=e"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "HEAD",
+      "url": "/rest/v1/projects?select=*&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&id=in.%28"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&user_id=e"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&id=in.%28"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&user_id=e"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&id=in.%28"
+    }
+  ],
+  "steps": [
+    {
+      "step": "survey-before",
+      "at": "2026-12-07T09:15:51.013Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "survey-offline",
+      "at": "2026-12-07T09:15:51.921Z"
+    },
+    {
+      "step": "survey-offline-after-rename",
+      "at": "2026-12-07T09:15:53.729Z",
+      "offlineMs": 1567,
+      "hasNew": true,
+      "hasOld": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Offline · Pro Projects 3 projects Ctrl K New project P19 Off 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY Failed to rename project: TypeError: Failed to fetch"
+    },
+    {
+      "step": "survey-online",
+      "at": "2026-12-07T09:15:56.863Z",
+      "onlineMs": 2504,
+      "hasNew": false,
+      "hasOld": true,
+      "both": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY Failed to rename project: TypeError: Failed to fetch"
+    },
+    {
+      "step": "survey-reload",
+      "at": "2026-12-07T09:15:59.012Z",
+      "hasNew": false,
+      "hasOld": true,
+      "both": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "plot-after-survey-rename",
+      "at": "2026-12-07T09:16:02.757Z",
+      "ms": 3689,
+      "hasNew": false,
+      "hasOld": true,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents P12 Survey 292665 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "walk-after-survey-rename",
+      "at": "2026-12-07T09:16:06.288Z",
+      "ms": 3512,
+      "hasNew": false,
+      "hasOld": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects P12 Survey 292665 Probe5 Delete Me E2E Sample Project"
+    },
+    {
+      "step": "plot-offline",
+      "at": "2026-12-07T09:16:11.358Z"
+    },
+    {
+      "step": "plot-offline-edit",
+      "at": "2026-12-07T09:16:14.066Z",
+      "hasTyped": false,
+      "hasPlaceholder": true,
+      "jobs": [
+        "P12 Plot 292665"
+      ],
+      "snippet": "A A01 A02 A03 B B01 Title block Type in the title block. Done goes back to the Page. Expand Done P12 Plot 292665 No site address yet. Double-click here to type it. No Systems yet. Double-click here to type them. The date and revision print here after you issue the set. Site picture or aerial Double-click to add one. It prints here. 44 Commerce Way Hackensack, NJ 07601 888-902-4091 easterndatacomm.com Systems Description Page in Set 1 of 4 Drawing Number A01 Drawing Size 11x17 Drawing Scale None P12 Plot 292665 Job Number: Cover Page REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Comme"
+    },
+    {
+      "step": "walk-offline",
+      "at": "2026-12-07T09:16:15.017Z"
+    },
+    {
+      "step": "walk-offline-new",
+      "at": "2026-12-07T09:16:17.293Z",
+      "ms": 2276,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Failed to fetch Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "walk-online",
+      "at": "2026-12-07T09:16:19.424Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Failed to fetch Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    }
+  ],
+  "finishedAt": "2026-12-07T09:16:19.424Z"
+}
