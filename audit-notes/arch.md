@@ -186,7 +186,7 @@ Hashed `vite preview` `:4178` (`index-BmRASeOv.js`). `?testPdf=` is DEV-only; pr
 - `performance.memory` 2790 / 3760 at 5000. Extrapolated OOM **~8–11k**, not 624 / 2000.
 - Root-cause line: `PDFViewer.jsx` **13067** `deepClone(pageState)` in `getAnnotationPageHistorySnapshot`, kept in `undoHistory` ~13386 (cap 50). Caller: `addHistoryCheckpoint` fast path ~13349 from `handleSaveAnnotations` `path:created` ~30499. Live commit in `commitShapeCreation` ~3025 is a **shallow** append. `useSVGInteraction.cloneAnnotations` is **not** on this path. Local-history `cloneJson` of the new stroke (cap 100) is cheap.
 
-Watch timer `audit-arch-watch-3h` still running (`sub_fec769fb-7d02-49e2-9c14-d188b73eb851`). 06:00 and 09:00 ticks: main/nightly SHAs unchanged. One live pen stroke is **4221 bytes**. After 50 strokes, History debug `undoDepth` is **50**, live overlay+SVG share one page object (**256 KB** JSON), undo window ≈ **12.8 MB** JSON (50 independent clones). Guest local undo stays 0. No product PR.
+Watch timer `audit-arch-watch-3h` still running (`sub_fec769fb-7d02-49e2-9c14-d188b73eb851`). 06:00 / 09:00 / 12:00 ticks: main/nightly SHAs unchanged. 12:00 probe: hashed-preview eraser on 50 strokes arms in **70 ms**, drag **671 ms**; overlay stays CSS hidden while a 590×764 bitmap warms. No product PR.
 
 ## Prioritized savings list
 
