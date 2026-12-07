@@ -1,6 +1,6 @@
 # Probe 20 — Talk Whisper hints on a 100-item sheet
 
-Spend **$0**. No live STT. Client `transcriptionHints` (maxNames 12) then server `slice(0, 40).slice(0, 60)`. Sequential D-xxx ranges survive. Long names: the range is longer than 40 chars, so the server cut leaves **4/100**.
+Spend **$0**. No live STT. Client `transcriptionHints` (maxNames 12) then server `slice(0, 40).slice(0, 60)`. Sequential D-xxx ranges survive. Long names: the range is longer than 40 chars, so the server cut leaves **4/100**. Issue [#2220](https://github.com/IsaiahCalvo/Survey/issues/2220).
 
 | sheet | items | client hints | longest range | server slices range? | names covered client | names covered after 40-char slice |
 | --- | --- | --- | --- | --- | --- | --- |
