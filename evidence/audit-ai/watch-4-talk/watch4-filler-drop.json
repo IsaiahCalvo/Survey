@@ -1,0 +1,75 @@
+{
+  "when": "2026-12-07T15:45:11.762Z",
+  "spend_usd": 0,
+  "rows": [
+    {
+      "line": "Confirm power at door D-117.",
+      "base": "leftover",
+      "tokens": 5,
+      "flips": []
+    },
+    {
+      "line": "Camera CAM-2-14 is mounted on the mullion.",
+      "base": "leftover",
+      "tokens": 7,
+      "flips": []
+    },
+    {
+      "line": "The mullion at Door 4.2 is cracked.",
+      "base": "leftover",
+      "tokens": 7,
+      "flips": []
+    },
+    {
+      "line": "310H-R1409 reader is kind of loose.",
+      "base": "leftover",
+      "tokens": 6,
+      "flips": []
+    },
+    {
+      "line": "Need to replace the lock at Door 4.2.",
+      "base": "leftover",
+      "tokens": 8,
+      "flips": []
+    },
+    {
+      "line": "VAV-12 on floor 2 is noisy.",
+      "base": "leftover",
+      "tokens": 6,
+      "flips": []
+    },
+    {
+      "line": "Pull Cat6A to the IDF on level 2.",
+      "base": "leftover",
+      "tokens": 8,
+      "flips": []
+    },
+    {
+      "line": "CAM-2-14 on the west mullion is aimed.",
+      "base": "leftover",
+      "tokens": 7,
+      "flips": []
+    },
+    {
+      "line": "mark D-117 complete",
+      "base": "ask",
+      "tokens": 3,
+      "flips": [
+        {
+          "drop": "mark",
+          "after": "leftover"
+        },
+        {
+          "drop": "complete",
+          "after": "grammar:show_item"
+        }
+      ]
+    },
+    {
+      "line": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "base": "leftover",
+      "tokens": 9,
+      "flips": []
+    }
+  ]
+}
