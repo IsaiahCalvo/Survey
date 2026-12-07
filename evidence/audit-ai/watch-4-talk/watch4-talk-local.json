@@ -1,0 +1,302 @@
+{
+  "when": "2026-12-07T15:42:23.480Z",
+  "spend_usd": 0,
+  "note": "No OpenAI. Product runOfflineTurn on a fake drawing. Leftover POST bodies measured; two leftovers sampled on qwen2.5:1.5b.",
+  "watch3_estimate": {
+    "uncached_20turn_tokens": 133755,
+    "prefix_cached_20turn_tokens": 8709,
+    "compact_at": 16,
+    "session_usd_uncached": 0.0552,
+    "session_usd_cached": 0.0052
+  },
+  "static_tokens": 5520,
+  "compact_fired_at": null,
+  "grammar_turns": 12,
+  "leftover_turns": 8,
+  "billed_tokens_if_openai": 52478,
+  "billed_usd_if_openai": 0.022,
+  "vs_watch3_uncached": {
+    "estimate": 133755,
+    "this_run": 52478,
+    "ratio": 0.392
+  },
+  "leftover_prefix_overlap": [
+    0.983,
+    0.976,
+    0.986,
+    0.986,
+    0.972,
+    0.986,
+    0.966
+  ],
+  "rows": [
+    {
+      "turn": 1,
+      "text": "D-117 lock installed yes",
+      "path": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "writes": 1,
+      "reply": "Set 1 answer on D-117.",
+      "tokens": 0,
+      "usd": 0,
+      "compact": false
+    },
+    {
+      "turn": 2,
+      "text": "Confirm power at door D-117.",
+      "path": "model-leftover",
+      "tools": [],
+      "writes": 0,
+      "reply": "{\"tool\":\"set_answers\",\"item\":\"D-117\",\"line\":null,\"value\":\"Y\",\"note\":null}",
+      "tokens": 6122,
+      "usd": 0.002577,
+      "compact": false,
+      "ollama_ms": 3743,
+      "ollama": {
+        "tool": "set_answers",
+        "item": "D-117",
+        "line": null,
+        "value": "Y",
+        "note": null
+      }
+    },
+    {
+      "turn": 3,
+      "text": "Camera CAM-2-14 is mounted on the mullion.",
+      "path": "model-leftover",
+      "tools": [],
+      "writes": 0,
+      "reply": "{\"tool\":\"set_answers\",\"item\":\"D-117\",\"line\":\"checklist line or null\",\"value\":\"N\",\"note\":\"Camera CAM-2-14 is mounted on the mullion.\"}",
+      "tokens": 6229,
+      "usd": 0.00262,
+      "compact": false,
+      "ollama_ms": 2355,
+      "ollama": {
+        "tool": "set_answers",
+        "item": "D-117",
+        "line": "checklist line or null",
+        "value": "N",
+        "note": "Camera CAM-2-14 is mounted on the mullion."
+      }
+    },
+    {
+      "turn": 4,
+      "text": "D-118 lock installed yes, card reader installed no",
+      "path": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "writes": 1,
+      "reply": "Set 2 answers on D-118.",
+      "tokens": 0,
+      "usd": 0,
+      "compact": false
+    },
+    {
+      "turn": 5,
+      "text": "The mullion at Door 4.2 is cracked.",
+      "path": "model-leftover",
+      "tools": [],
+      "writes": 0,
+      "reply": "would POST gpt-4.1-mini",
+      "tokens": 6384,
+      "usd": 0.002682,
+      "compact": false,
+      "ollama_ms": null,
+      "ollama": null
+    },
+    {
+      "turn": 6,
+      "text": "310H-R1409 reader is kind of loose.",
+      "path": "model-leftover",
+      "tools": [],
+      "writes": 0,
+      "reply": "would POST gpt-4.1-mini",
+      "tokens": 6477,
+      "usd": 0.002719,
+      "compact": false,
+      "ollama_ms": null,
+      "ollama": null
+    },
+    {
+      "turn": 7,
+      "text": "Need to replace the lock at Door 4.2.",
+      "path": "model-leftover",
+      "tools": [],
+      "writes": 0,
+      "reply": "would POST gpt-4.1-mini",
+      "tokens": 6571,
+      "usd": 0.002756,
+      "compact": false,
+      "ollama_ms": null,
+      "ollama": null
+    },
+    {
+      "turn": 8,
+      "text": "VAV-12 on floor 2 is noisy.",
+      "path": "grammar-ask",
+      "tools": [],
+      "writes": 0,
+      "reply": "Which is \"noisy\" for VAV-12: Installed or Commissioned? Nothing changed.",
+      "tokens": 0,
+      "usd": 0,
+      "compact": false
+    },
+    {
+      "turn": 9,
+      "text": "D-119 all yes",
+      "path": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "writes": 1,
+      "reply": "Set 5 answers on D-119.",
+      "tokens": 0,
+      "usd": 0,
+      "compact": false
+    },
+    {
+      "turn": 10,
+      "text": "D-120 lock installed no",
+      "path": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "writes": 1,
+      "reply": "Set 1 answer on D-120.",
+      "tokens": 0,
+      "usd": 0,
+      "compact": false
+    },
+    {
+      "turn": 11,
+      "text": "Pull Cat6A to the IDF on level 2.",
+      "path": "model-leftover",
+      "tools": [],
+      "writes": 0,
+      "reply": "would POST gpt-4.1-mini",
+      "tokens": 6756,
+      "usd": 0.00283,
+      "compact": false,
+      "ollama_ms": null,
+      "ollama": null
+    },
+    {
+      "turn": 12,
+      "text": "CAM-2-14 on the west mullion is aimed.",
+      "path": "model-leftover",
+      "tools": [],
+      "writes": 0,
+      "reply": "would POST gpt-4.1-mini",
+      "tokens": 6851,
+      "usd": 0.002868,
+      "compact": false,
+      "ollama_ms": null,
+      "ollama": null
+    },
+    {
+      "turn": 13,
+      "text": "D-121",
+      "path": "grammar",
+      "tools": [
+        "show_item"
+      ],
+      "writes": 0,
+      "reply": "Showing D-121.",
+      "tokens": 0,
+      "usd": 0,
+      "compact": false
+    },
+    {
+      "turn": 14,
+      "text": "undo",
+      "path": "grammar",
+      "tools": [
+        "undo_last_turn"
+      ],
+      "writes": 0,
+      "reply": "Took back the last changes: 1 reverted.",
+      "tokens": 0,
+      "usd": 0,
+      "compact": false
+    },
+    {
+      "turn": 15,
+      "text": "D-122 lock installed yes",
+      "path": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "writes": 1,
+      "reply": "Set 1 answer on D-122.",
+      "tokens": 0,
+      "usd": 0,
+      "compact": false
+    },
+    {
+      "turn": 16,
+      "text": "mark D-117 complete",
+      "path": "grammar-ask",
+      "tools": [],
+      "writes": 0,
+      "reply": "Which is \"complete\" for D-117: Installed or Commissioned? Nothing changed.",
+      "tokens": 0,
+      "usd": 0,
+      "compact": false
+    },
+    {
+      "turn": 17,
+      "text": "D-123 cables pulled yes",
+      "path": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "writes": 1,
+      "reply": "Set 1 answer on D-123.",
+      "tokens": 0,
+      "usd": 0,
+      "compact": false
+    },
+    {
+      "turn": 18,
+      "text": "The Cat6A run in the IDF is labeled CAM-2-14.",
+      "path": "model-leftover",
+      "tools": [],
+      "writes": 0,
+      "reply": "would POST gpt-4.1-mini",
+      "tokens": 7088,
+      "usd": 0.002963,
+      "compact": false,
+      "ollama_ms": null,
+      "ollama": null
+    },
+    {
+      "turn": 19,
+      "text": "Door 4.2 lock installed yes",
+      "path": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "writes": 1,
+      "reply": "Set 1 answer on Door 4.2.",
+      "tokens": 0,
+      "usd": 0,
+      "compact": false
+    },
+    {
+      "turn": 20,
+      "text": "D-124 all N/A",
+      "path": "grammar",
+      "tools": [
+        "set_answers"
+      ],
+      "writes": 1,
+      "reply": "Set 5 answers on D-124.",
+      "tokens": 0,
+      "usd": 0,
+      "compact": false
+    }
+  ]
+}
