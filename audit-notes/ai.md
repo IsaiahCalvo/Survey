@@ -838,4 +838,19 @@ Drove `createSurveyAgentToolbox` on a fake drawing:
 
 Comment on [#2238](https://github.com/IsaiahCalvo/Survey/issues/2238#issuecomment-7490882829). No new issue. `watch4-2238.md`.
 
+## Watch 4 tick 18:10Z — Survey SHA moved, #2218 local STT pin
+
+Spend **$0**. Survey `main` `be7adb611` → **`002965076`** (#2265 stylus, #2267 Office). AI path empty. Walkthu `master` still `51516af5`. All watch issues still OPEN. Still `/welcome` (Turnstile). Did not retry login. Paid UI parked.
+
+Unused $0: local whisper.cpp medium on 6 Spanish + 1 English espeak clips vs the product `lang: en` pin.
+
+| Mode | Keywords | D-117 |
+| --- | ---: | ---: |
+| product pin (`-l en` + English hint) | 7/14 | 4/7 |
+| en, no hint | 3/14 | 0/7 |
+| `-l es` + Spanish hint | 8/14 | 5/7 |
+| auto | 3/14 | 0/7 |
+
+Product pin **translates**: “D-117 está instalada” → “D-117 is installed.” then `set_entity`. `-l es` keeps the Spanish and product grammar **leaves**. `SurveyAgentPanel.jsx` still always sends `lang: AGENT_LANG` (`en`). Comment on [#2218](https://github.com/IsaiahCalvo/Survey/issues/2218#issuecomment-7491685901). No new issue. `watch4-2218-stt.md`.
+
 

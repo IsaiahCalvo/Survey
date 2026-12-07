@@ -209,6 +209,14 @@
       "engine": "createSurveyAgentToolbox fake drawing",
       "openai_usd": 0,
       "note": "rename D-117-RENAMED, move page 1, no change; delete still needs confirm"
+    },
+    {
+      "probe": "2218",
+      "name": "spanish-stt-language-pin",
+      "when": "2026-12-07T18:16:00Z",
+      "engine": "espeak-ng es-419 + whisper.cpp medium -l en/es/auto",
+      "openai_usd": 0,
+      "note": "product en pin 7/14 keywords 4/7 D-117 and translates; es 8/14 5/7 keeps Spanish"
     }
   ]
 }
