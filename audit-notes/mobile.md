@@ -146,4 +146,20 @@ Airplane mid-stroke: zigzags kept (online +2, mid +2, extra +2, flaky +2; reconn
 
 New: [#2264](https://github.com/IsaiahCalvo/Survey/issues/2264) no keep-working banner without an account. Walkthru [#885](https://github.com/IsaiahCalvo/Walkthu/issues/885). `#611` not reproduced.
 
-Next: W3 probe 2 rotation and tablet.
+### W3 probe 2 DONE (~17:20 UTC)
+
+Rotation and tablet. **21056 ms**. Evidence Walkthru `qa-evidence` `8dd3f830` `evidence/audit-mobile/w3/rotate/`. No password: Continue without an account + sample.
+
+| Viewport | Survey | Walkthru | Time |
+| --- | --- | --- | --- |
+| 360×640 portrait | phone chrome, 0 clipped, Draw on, stroke +2 | phone + Worn tracker; node **oby door** under rail | S 6125 / W 3759 ms |
+| mid-edit → 640×360 | ink kept 71; **6 tools below viewport** (Pen/Highlighter/Eraser) | ink kept 23; tools reflow ⋯; Worn tracker stamp | |
+| back to 360 | 71 kept | 23 kept | |
+| iPad 820×1180 | **desktop** sidebar, zoom 56% | **stretched phone** + Worn tracker | S 6357 / W 3764 ms |
+| mid-edit → 1180×820 | still desktop, 85%, ink kept | still phone, ink +1 | |
+
+State kept (strokes + Draw) on both. Survey landscape clip remains `#2131`. iPad `/mobile` still desktop `#2191`.
+
+New: Walkthru [#888](https://github.com/IsaiahCalvo/Walkthu/issues/888) 360 node clip. Comments `#2131` `#2191`. Walkthru `#842` `#860`.
+
+Next: **W3 probe 3** accessibility (OS 200%, SR labels, 44 px, contrast).
