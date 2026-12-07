@@ -430,3 +430,36 @@ The hole is STT, not replies: every `transcribe` POST sends `lang: en`, so Whisp
 ### Probe 22 — spokenReply vs TTS (timer 11:30Z)
 
 `origin/main` still `ae1e379ef`. Spend $0. `spokenReply` splits on every `.`, so an email becomes two “sentences” and the voice says **Maria Lopez (maria. lopez@example.** URLs are stripped; emails are not. “Rev. A” / “Door 4.2” lose the tail (same class as Walkthu #794). Filed [#2228](https://github.com/IsaiahCalvo/Survey/issues/2228). See `ai-harness/results/watch2-speak.md`.
+
+## Watch 2 end (2026-12-07T11:36Z)
+
+`origin/main` still `ae1e379ef`. `origin/master` still `e2712a0f`. No AI file moved. Watch-list #2184 #2187 #2195 and Walkthu #836 #837 #839 #843 still open. Live OpenAI/Groq/Gemini/Deepgram/AssemblyAI spend **$0.00**. Firecrawl search used ~10 credits (not the $150/$50 pockets).
+
+| Probe | Finding | Issue |
+| --- | --- | --- |
+| 1 Determinism 5× | T=0.2 pins markup; T=1 drifts | #2187 still |
+| 2 Local swap | grammar-v2 40/48, $0 | notes |
+| 3 Survey STT | manufacturers missing 3/8 → 7/8 | [#2205](https://github.com/IsaiahCalvo/Survey/issues/2205) |
+| 4 Latency | no SSE; blank wait past 3 s | [#2206](https://github.com/IsaiahCalvo/Survey/issues/2206) |
+| 5 Injection | `confirm: true` still deletes | #2184 still |
+| 6 Failure UX | “check your connection” | #2182 still |
+| 7 Walkthru STT | 3/4 engines ignore hints | Walkthu [#857](https://github.com/IsaiahCalvo/Walkthu/issues/857) |
+| 8 Contracts | notes only | — |
+| 9 Grammar 8/48 | 7/8 leave-for-model; p40 snap | notes |
+| 10 Offline UX | photo job skips persist | [#2209](https://github.com/IsaiahCalvo/Survey/issues/2209) |
+| 11 Cost guards | Groq hold null | [#2210](https://github.com/IsaiahCalvo/Survey/issues/2210) |
+| 12 Competitors | Look OCR / Talk stage | [#2214](https://github.com/IsaiahCalvo/Survey/issues/2214) [#2215](https://github.com/IsaiahCalvo/Survey/issues/2215) |
+| 13 Summary score | fallback IDs 2/9 vs rules 100% | Walkthu #794/#795 |
+| 14 Look fixtures | PDF text 54/54; JPEG still uploaded | #2214 |
+| 15 Privacy | Walkthru no first-use consent | Walkthu [#858](https://github.com/IsaiahCalvo/Walkthu/issues/858) |
+| 16 Re-verify | SHAs unchanged | — |
+| 17 Talk payload | full template every turn | [#2216](https://github.com/IsaiahCalvo/Survey/issues/2216) |
+| 18 Walkthru caps | 700-char drop; 3 h > 120k | Walkthu [#859](https://github.com/IsaiahCalvo/Walkthu/issues/859) |
+| 19 Spanish STT | Whisper pinned `lang=en` | [#2218](https://github.com/IsaiahCalvo/Survey/issues/2218) |
+| 20 100-item hints | 40-char slice breaks ranges 4/100 | [#2220](https://github.com/IsaiahCalvo/Survey/issues/2220) |
+| 21 STT hold | trusts `duration_ms` | [#2223](https://github.com/IsaiahCalvo/Survey/issues/2223) |
+| 22 spokenReply | splits emails / Rev. A | [#2228](https://github.com/IsaiahCalvo/Survey/issues/2228) |
+
+**Leftover (still true, not refiled):** #2147 desktop STT, #2149 live claim check, #2150 T/schema, #2151 30 s timeout, #2157 grammar 24/48, Walkthu #793 even cues, #796 like/kind of, #797 Ollama timeout, #843 $50 vs 1000 jobs.
+
+**Total AI spend this watch: $0.00.**
