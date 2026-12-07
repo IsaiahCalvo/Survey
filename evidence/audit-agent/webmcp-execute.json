@@ -1,0 +1,104 @@
+{
+  "survey": {
+    "loadMs": 7814,
+    "toolCount": 38,
+    "names": [
+      "survey_whoami",
+      "survey_list_projects",
+      "survey_list_documents",
+      "survey_get_document_role",
+      "survey_get_open_document",
+      "survey_go_to_page",
+      "survey_open_document",
+      "survey_add_marker",
+      "survey_list_markers",
+      "survey_edit_marker",
+      "survey_delete_marker",
+      "survey_list_templates",
+      "survey_get_template",
+      "survey_create_template",
+      "survey_update_template",
+      "survey_delete_template",
+      "survey_create_project",
+      "survey_upload_pdf",
+      "survey_import_excel",
+      "survey_prepare_kvjob_upload",
+      "survey_import_kvjob",
+      "survey_export_kvjob_return",
+      "survey_get_context",
+      "survey_find_items",
+      "survey_get_item",
+      "survey_set_answers",
+      "survey_add_note",
+      "survey_set_entity",
+      "survey_find_on_plan",
+      "survey_find_described",
+      "survey_read_scanned_pages",
+      "survey_rename_item",
+      "survey_move_item",
+      "survey_create_item",
+      "survey_add_all_from_plan",
+      "survey_show_item",
+      "survey_add_photo",
+      "survey_export"
+    ],
+    "whoami": {
+      "ms": 1,
+      "result": "{\"signedIn\":false,\"plan\":null,\"features\":[]}"
+    },
+    "listDocs": {
+      "ms": 1,
+      "error": "Error: Sign in to Survey first. Agents act as the signed-in user."
+    },
+    "openDoc": {
+      "ms": 0,
+      "result": "{\"pageCount\":1,\"currentPage\":1}"
+    }
+  },
+  "plot": {
+    "loadMs": 10901,
+    "toolCount": 22,
+    "names": [
+      "plot_import_visio_stencil",
+      "plot_import_visio_plan",
+      "plot_import_cad_blocks",
+      "plot_create_shape_block",
+      "plot_block_from_shapes",
+      "plot_block_from_image",
+      "plot_import_tabular",
+      "plot_list_commands",
+      "plot_run_command",
+      "plot_list_typicals",
+      "plot_get_typical",
+      "plot_create_typical",
+      "plot_update_typical",
+      "plot_delete_typical",
+      "plot_place_typical",
+      "plot_get_project",
+      "plot_list_sheets",
+      "plot_list_devices",
+      "plot_list_symbols",
+      "plot_export_kvjob",
+      "plot_import_kvjob",
+      "plot_apply_field_changes"
+    ],
+    "getProject": {
+      "ms": 2,
+      "result": "[object Object]"
+    },
+    "listCommands": {
+      "ms": 12,
+      "result": "[object Object]"
+    },
+    "runCommand": {
+      "ms": 6,
+      "result": "[object Object]"
+    }
+  },
+  "walkthru": {
+    "loadMs": 7006,
+    "guestClick": "Try it with no account",
+    "toolCount": 0,
+    "names": []
+  }
+}

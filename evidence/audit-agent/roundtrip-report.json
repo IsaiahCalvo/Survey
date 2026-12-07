@@ -1,0 +1,484 @@
+{
+  "startedAt": "2026-12-07T04:27:45.978Z",
+  "walkthru": {
+    "file": "/tmp/kvjob-roundtrip/walkthru-audit-school.kvjob",
+    "size": 3411,
+    "sourceApp": "walkthru",
+    "items": 1,
+    "annotations": 1,
+    "media": 1
+  },
+  "walkthruSelfImport": {
+    "label": "own export",
+    "sourceApp": "walkthru",
+    "acceptedByWalkthruImporter": false,
+    "importerError": "Zod enum rejects sourceApp \"walkthru\". Walkthru parseImportKvjob (import-kvjob.ts) only accepts sourceApp [\"plot\",\"survey\"].",
+    "items": 1,
+    "annotations": 1,
+    "media": 1,
+    "pinSchemaDrops": {
+      "building": "not on pin schema",
+      "wing": "not on pin schema",
+      "floor": "not on pin schema",
+      "mediaIds": "not on pin schema",
+      "annotations": "parsed as unknown then ignored unless they look like pins"
+    }
+  },
+  "plotHelpUsages": 2,
+  "plotJobNew": {
+    "ok": true,
+    "command": "job new",
+    "result": {
+      "job": "AuditSchool/Audit School.plt",
+      "revision": "565be0a0d0f5cf4a",
+      "project": "Audit School",
+      "sheets": 4,
+      "devices": 0,
+      "placed": 0,
+      "typicals": [],
+      "cableTypes": [
+        "A1",
+        "A4",
+        "A7",
+        "C1",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "E1",
+        "E2",
+        "F1",
+        "G1",
+        "G4",
+        "J1",
+        "J2",
+        "J3",
+        "K2",
+        "K3",
+        "L",
+        "LW",
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5",
+        "L6",
+        "N1",
+        "N2",
+        "N3",
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "SL",
+        "U1",
+        "U1H",
+        "U2",
+        "U3",
+        "U4",
+        "U5",
+        "U6",
+        "U7",
+        "Y1",
+        "Y2"
+      ],
+      "blocks": [
+        "Verkada CD43",
+        "Verkada CD53",
+        "Verkada CD63",
+        "Verkada CD43-E",
+        "Verkada CD52-E",
+        "Verkada CD53-E",
+        "Verkada CD63-E",
+        "Verkada CM42",
+        "Verkada CM41-E",
+        "Verkada CB53-E",
+        "Verkada CB52-E",
+        "Verkada CB62-E",
+        "Verkada CB62-TE",
+        "Verkada CB63-E",
+        "Verkada CH52-E",
+        "Verkada CH53-E",
+        "Verkada CH63-E",
+        "Verkada CY53-E",
+        "Verkada CY63-E",
+        "Verkada CP63-E",
+        "Verkada CP52-E",
+        "Verkada CF83-E",
+        "Verkada CR63-E",
+        "i-PRO WV-S22500-F3L",
+        "i-PRO WV-S22500-V3L",
+        "i-PRO WV-S25500-V3LN",
+        "i-PRO WV-S35402-F2L",
+        "i-PRO WV-S4556L",
+        "i-PRO WV-S15500-V3LN",
+        "i-PRO WV-S4176A",
+        "i-PRO WV-S8543",
+        "i-PRO WV-S8544L",
+        "i-PRO WV-S4576L",
+        "i-PRO WV-U31401-F2L",
+        "i-PRO WV-U2540LA",
+        "i-PRO WV-U85402-V2L",
+        "i-PRO WV-U65301-Z1",
+        "i-PRO WV-S1536LA",
+        "i-PRO WV-U22750-F3L",
+        "i-PRO WV-S66700-Z3",
+        "i-PRO WV-X15302-Z1L",
+        "i-PRO WV-S2236LA",
+        "i-PRO WV-S2536LNA",
+        "i-PRO WV-S4556LA",
+        "i-PRO WV-X66700-Z3S",
+        "i-PRO WV-S4576LA",
+        "i-PRO WV-S32402-F2L",
+        "Hanwha XND-C6083RV",
+        "Hanwha QNV-C8011R",
+        "Hanwha QNV-C9011R",
+        "Hanwha QNV-6082R1",
+        "Hanwha QNV-C8083R",
+        "Hanwha QNF-C9010",
+        "Hanwha PNM-7000VD",
+        "Fisheye camera",
+        "Bullet camera",
+        "C",
+        "Existing camera (by others)",
+        "CR",
+        "GW",
+        "D",
+        "DC",
+        "MD",
+        "PB",
+        "ACP",
+        "IC",
+        "Switch",
+        "WAP",
+        "Data outlet",
+        "Chair",
+        "Table",
+        "Sofa",
+        "SPK",
+        "HRN",
+        "IPS",
+        "AMP",
+        "PA",
+        "PH",
+        "LENS IP",
+        "LENS-2",
+        "LENS-3",
+        "WR",
+        "WHN",
+        "SPC",
+        "ANT",
+        "EXP",
+        "LDB",
+        "LDS",
+        "ST-E",
+        "ST-I",
+        "BB (2 Buttons)",
+        "BB (4 Buttons)",
+        "RSS",
+        "ATS",
+        "CW",
+        "CWG",
+        "CWD",
+        "DW",
+        "CL",
+        "CP",
+        "CPD",
+        "MC",
+        "RPT",
+        "CB",
+        "BP",
+        "BE",
+        "KP",
+        "MS",
+        "SS",
+        "DPC",
+        "WH",
+        "DB",
+        "WDS",
+        "DS",
+        "VS",
+        "SOL",
+        "PTP",
+        "SV"
+      ],
+      "updatedAt": "2026-12-07T04:27:50.038Z"
+    }
+  },
+  "plotDryRun": {
+    "job": "AuditSchool/Audit School.plt",
+    "label": "Import walk Audit School walk",
+    "changed": true,
+    "revision": "565be0a0d0f5cf4a",
+    "changes": {
+      "added": [
+        "Device C-1-01",
+        "Sheet B02",
+        "Sheet C01",
+        "Sheet G01",
+        "Sheet O01",
+        "Typical N1"
+      ],
+      "removed": [],
+      "changed": [
+        "Sheet A01",
+        "Sheet A02",
+        "Sheet A03",
+        "Sheet B01",
+        "Stencil"
+      ]
+    },
+    "dryRun": true,
+    "from": "walkthru",
+    "walk": "Audit School walk",
+    "pages": [
+      {
+        "page": "P01",
+        "sheet": "B02",
+        "title": "Level 1, page 1"
+      }
+    ],
+    "addedSheets": [
+      {
+        "sheet": "C01",
+        "title": "Video System Diagram"
+      },
+      {
+        "sheet": "G01",
+        "title": "Schedules"
+      },
+      {
+        "sheet": "O01",
+        "title": "Camera Details"
+      }
+    ],
+    "devices": 1,
+    "byBlock": {
+      "Verkada CD43": 1
+    },
+    "notInJob": [],
+    "alreadyHere": {
+      "count": 0,
+      "tags": []
+    }
+  },
+  "plotImport": {
+    "job": "AuditSchool/Audit School.plt",
+    "label": "Import walk Audit School walk",
+    "changed": true,
+    "revision": "806ada292284dabc",
+    "changes": {
+      "added": [
+        "Device C-1-01",
+        "Sheet B02",
+        "Sheet C01",
+        "Sheet G01",
+        "Sheet O01",
+        "Typical N1"
+      ],
+      "removed": [],
+      "changed": [
+        "Sheet A01",
+        "Sheet A02",
+        "Sheet A03",
+        "Sheet B01",
+        "Stencil"
+      ]
+    },
+    "from": "walkthru",
+    "walk": "Audit School walk",
+    "pages": [
+      {
+        "page": "P01",
+        "sheet": "B02",
+        "title": "Level 1, page 1"
+      }
+    ],
+    "addedSheets": [
+      {
+        "sheet": "C01",
+        "title": "Video System Diagram"
+      },
+      {
+        "sheet": "G01",
+        "title": "Schedules"
+      },
+      {
+        "sheet": "O01",
+        "title": "Camera Details"
+      }
+    ],
+    "devices": 1,
+    "byBlock": {
+      "Verkada CD43": 1
+    },
+    "notInJob": [],
+    "alreadyHere": {
+      "count": 0,
+      "tags": []
+    }
+  },
+  "plotExport": {
+    "kvjob": "AuditSchool/Audit School.kvjob",
+    "pages": 8,
+    "items": 1,
+    "annotations": 1
+  },
+  "plotExportFile": {
+    "path": "/tmp/plot-jobs/AuditSchool/Audit School.kvjob",
+    "exists": true,
+    "size": 709422
+  },
+  "plotExportManifest": {
+    "sourceApp": "plot",
+    "pages": 8,
+    "items": 1,
+    "annotations": 1,
+    "media": 1,
+    "firstItem": {
+      "suiteId": "11111111-1111-4111-8111-111111111111",
+      "tag": "C-1-01",
+      "library": {
+        "categoryName": "Cameras",
+        "typeName": "Verkada CD43"
+      },
+      "pageId": "B02",
+      "position": {
+        "x": 0.26164011,
+        "y": 0.5
+      },
+      "building": "Main",
+      "wing": "North",
+      "floor": "1",
+      "location": "Lobby",
+      "notes": "Mount height 9 ft",
+      "mediaIds": [
+        "m1"
+      ],
+      "source": {
+        "app": "plot",
+        "nativeId": "8b958885-8c83-49c0-9aa9-397087d588c5",
+        "version": 1
+      }
+    }
+  },
+  "walkthruImportOfPlot": {
+    "label": "plot export",
+    "sourceApp": "plot",
+    "acceptedByWalkthruImporter": true,
+    "importerError": null,
+    "items": 1,
+    "annotations": 1,
+    "media": 1,
+    "pinSchemaDrops": {
+      "building": "not on pin schema",
+      "wing": "not on pin schema",
+      "floor": "not on pin schema",
+      "mediaIds": "not on pin schema",
+      "annotations": "parsed as unknown then ignored unless they look like pins"
+    }
+  },
+  "survey": {
+    "file": "/tmp/kvjob-roundtrip/survey-field-changes.kvjob",
+    "size": 1158659,
+    "walkFloors": 8,
+    "walkNodes": 1,
+    "extras": {
+      "media": 1,
+      "schedules": 0,
+      "riser": false,
+      "noPage": 0
+    },
+    "left": "1 media file",
+    "returnSourceApp": "survey",
+    "counts": {
+      "moved": 0,
+      "retagged": 0,
+      "relocated": 0,
+      "added": 0,
+      "unchanged": 0,
+      "notInSurvey": 1,
+      "markups": 0,
+      "notPlaced": 0
+    },
+    "firstNode": null
+  },
+  "plotFieldPreview": {
+    "from": "survey",
+    "suggestions": [],
+    "next": "Nothing to change: the job already matches the field."
+  },
+  "plotFieldAccept": {
+    "changed": false,
+    "note": "Nothing to change: the job already matches the field."
+  },
+  "timings": [
+    {
+      "name": "walkthru.write_kvjob (constructed with Walkthru package.json shape)",
+      "ms": 37,
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "walkthru.parseImportKvjob of Walkthru export",
+      "ms": 3,
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "plot help",
+      "ms": 3033,
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "plot job new AuditSchool",
+      "ms": 1021,
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "plot job import-kvjob --dry-run",
+      "ms": 3323,
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "plot job import-kvjob",
+      "ms": 2249,
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "plot job export-kvjob",
+      "ms": 2193,
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "walkthru.parseImportKvjob of Plot export",
+      "ms": 4,
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "survey.openJobFile + jobToWalk + writeReturnJob",
+      "ms": 78,
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "plot job field-changes --dry-run",
+      "ms": 1261,
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "plot job field-changes --accept all",
+      "ms": 961,
+      "ok": true,
+      "error": null
+    }
+  ],
+  "finishedAt": "2026-12-07T04:28:00.161Z"
+}

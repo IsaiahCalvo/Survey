@@ -1,0 +1,528 @@
+{
+  "chrome": {
+    "ms": 1367,
+    "native": {
+      "navigatorHas": false,
+      "documentHas": false,
+      "navType": "undefined",
+      "docType": "undefined",
+      "register": "undefined",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+    }
+  },
+  "apps": [
+    {
+      "name": "walkthru",
+      "url": "http://127.0.0.1:5174/",
+      "ms": 8972,
+      "loadError": null,
+      "snapshot": {
+        "href": "http://127.0.0.1:5174/",
+        "title": "Walkthru",
+        "nativeNavigator": true,
+        "toolCount": 0,
+        "tools": [],
+        "optOutWalkthru": null,
+        "optOutSurvey": null,
+        "optOutPlot": null,
+        "bodyText": "Walkthru\nWalk the site with your plans. Every note lands on the right spot.\n\nSet up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back.\n\nSign in\nCreate account\n\nJust need to mark up a PDF? Try it with no account\n\nSign in to your Kal Voe account with Google, Microsoft or your email.\n\nPrivac"
+      },
+      "shot": "/tmp/audit-agent-pass2/walkthru-webmcp.png",
+      "consoleLines": [
+        "[debug] [vite] connecting...",
+        "[debug] [vite] connected.",
+        "[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold"
+      ]
+    },
+    {
+      "name": "survey",
+      "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+      "ms": 8703,
+      "loadError": null,
+      "snapshot": {
+        "href": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+        "title": "Survey",
+        "nativeNavigator": true,
+        "toolCount": 38,
+        "tools": [
+          {
+            "name": "survey_whoami",
+            "description": "Who the agent is acting for in Survey: signed in or not, and the plan. Agents get the same plan and document roles as this user.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_list_projects",
+            "description": "List the Survey projects this user can see (own and shared).",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_list_documents",
+            "description": "List the PDFs this user can see, newest first. Optionally only one project.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_get_document_role",
+            "description": "This user's role on a document: owner, editor or viewer. The agent has the same role.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_get_open_document",
+            "description": "Get the PDF open in Survey: page count and the page on screen.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_go_to_page",
+            "description": "Scroll the open PDF in Survey to a page (1 is the first page).",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_open_document",
+            "description": "Open a Survey drawing by document id. Optionally enter Survey mode with an accessible template.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_add_marker",
+            "description": "Add a Survey marker box to the open PDF, in the selected survey module. Needs survey mode on with a template chosen, and editor or owner access. Coordinates are",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_list_markers",
+            "description": "List the Survey markers on the open PDF: id, page, name and box. Use an id with survey_edit_marker or survey_delete_marker, or with the survey_* item tools.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_edit_marker",
+            "description": "Move or resize a Survey marker box on the open PDF. Give the marker id (from survey_list_markers or survey_find_items) and the new box. Needs editor or owner ac",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_delete_marker",
+            "description": "Delete a Survey marker from the open PDF. It also clears that item’s answers; the marker is kept in trash for 30 days and there is one Undo. Because this is har",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_list_templates",
+            "description": "List active Survey templates you can access, including shared templates. Use next_offset to page.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_get_template",
+            "description": "Get a template configuration, including module, category, checklist and entity ids.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_create_template",
+            "description": "Create a Pro template in one call. Supply a name and modules (or spaces), with categories and checklist lines, plus optional entities.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_update_template",
+            "description": "Update a template you can edit. Supplied modules or entities replace that collection. Fetch the template first, keep its stable ids, and pass its updated_at for",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_delete_template",
+            "description": "Move a template you own to Survey Archive. Set confirm to true only after the user agrees.",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_create_project",
+            "description": "Create an empty Survey Project within your plan limits.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_upload_pdf",
+            "description": "Attach a base64 PDF to a Survey Project. Identical content already in that Project is reused.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_import_excel",
+            "description": "Create a Pro template from an .xlsx workbook. Each visible worksheet becomes a category and its column headers become checklist lines. On a Survey export, use t",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_prepare_kvjob_upload",
+            "description": "Get a signed upload URL for a .kvjob up to 64 MiB. Upload the file, then pass storage_path to import_kvjob or export_kvjob_return.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_import_kvjob",
+            "description": "Import a Walkthru or Plot .kvjob into a Survey Project using an existing template and module. Preview mapping first. Library links match automatically and exact",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_export_kvjob_return",
+            "description": "Create a .kvjob return from the original job and the current Survey Project. Save file_base64 or fetch download_url, then reopen the file in Plot.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_get_context",
+            "description": "The open survey: its template categories with checklist items (ids, text, and for lines that take what was said an answer_kind of text, number, score, count, da",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_find_items",
+            "description": "Search the items in this survey by name, forgiving of speech-to-text spelling (\"D one seventeen\" finds D-117). Returns up to 5 best matches with their category ",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_get_item",
+            "description": "One item: name, category, entity, each checklist item with its current answer, the note text and how many photos it has. Needs Survey mode open with a template.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_set_answers",
+            "description": "Record what the person said about one item in one step: checklist answers, a note for the rest, and an entity. Give item_id, or item_name as heard (a tag, or ki",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_add_note",
+            "description": "Add cleanly written text to the end of an item's note. Never removes what is already there. Needs Survey mode open with a template.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_set_entity",
+            "description": "Set the item's entity (its colored status or owner) to one of the template's entities, or null to clear it. Needs Survey mode open with a template.",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_find_on_plan",
+            "description": "Search the plan sheets' text for a tag, for example \"D-117\", to find an item that is on the plan but not yet in the survey. Returns up to 10 places with a match",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_find_described",
+            "description": "Find a device described by kind and number, not tag (\"camera 6 on the 4th floor\"), among survey items and tags on every plan sheet; the floor may be in the tag ",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_read_scanned_pages",
+            "description": "Scanned sheets have no text, so their tags cannot be found (find tools report pages_without_text). This reads them with text recognition on the device, up to 4 ",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_rename_item",
+            "description": "Update the name, tag, or description of an existing Survey item when asked. Needs Survey mode open with a template.",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_move_item",
+            "description": "Move an existing item to the given page and box top-left coordinates in PDF points. Needs Survey mode open with a template.",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_create_item",
+            "description": "Add a new item at a plan match or at an explicit page, x and y in PDF points from the top-left. Only when the person asked for it or said yes, or described a de",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_add_all_from_plan",
+            "description": "Add every tag shaped like an example (for example all doors like \"D-117\") on one plan page as new items of one category, skipping tags that are already items. O",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_show_item",
+            "description": "Show the item to the person: open it in the survey list and go to it on the plan. Needs Survey mode open with a template.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_add_photo",
+            "description": "Attach a photo to an item from image data (editor). Pass the image as base64 (a data: URL is fine); the limit is 20MB. The photo is added to the item's note, an",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "survey_export",
+            "description": "A plain-text summary of the survey counts to hand to the person: each category with how many items it has, and the breakdown by status. Read-only. Needs Survey ",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          }
+        ],
+        "optOutWalkthru": null,
+        "optOutSurvey": null,
+        "optOutPlot": null,
+        "bodyText": "Home\nclickable-link-test.pdf\nDU\nSurvey\nDocuments\nProjects\nTemplates\nArchive\nDU\nDev Test User\nSynced · Developer\nDocuments\n0 files\nCtrl K\nUpload\nFile\nProject\nLast edited ↓\nSize\nNo documents yet\nUpload a PDF, or drag one here, to start marking it up.\nUpload PDF\nTry a sample drawing\n84%\n1\n1"
+      },
+      "shot": "/tmp/audit-agent-pass2/survey-webmcp.png",
+      "consoleLines": [
+        "[debug] [vite] connecting...",
+        "[debug] [vite] connected.",
+        "[warning] GoTrueClient@kv_sb_auth:0 (2.118.0) 2026-12-07T04:29:04.555Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/packages/core/auth-js/migrations/lockless-coordination.md",
+        "[info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+        "[info] [build] ae1e379 · 04:27",
+        "[log] [Survey build] {version: 0.1.48, runtime: dev-server, build: ae1e379 · 04:27}",
+        "[log] [OpenTiming] pdfid-resolve @ 4868ms clickable-link-test.pdf-23183",
+        "[log] %c[LOAD-TRACE +0ms] ════ OPEN START — clickable-link-test.pdf color:#2196F3;font-weight:bold",
+        "[log] %c[LOAD-TRACE +2ms] watchdog armed — will check in 20s color:#2196F3;font-weight:bold",
+        "[log] %c[LOAD-TRACE +104ms] Local file to ArrayBuffer color:#2196F3;font-weight:bold",
+        "[log] %c[LOAD-TRACE +105ms] configuring pdf.js worker (loadPdfjs) color:#2196F3;font-weight:bold",
+        "[log] %c[LOAD-TRACE +123ms] pdf.js worker ready color:#2196F3;font-weight:bold",
+        "[log] %c[LOAD-TRACE +124ms] Starting PDF.js getDocument color:#2196F3;font-weight:bold",
+        "[debug] [vite] connecting...",
+        "[debug] [vite] connected.",
+        "[log] %c[LOAD-TRACE +536ms] PDF.js document parsed color:#2196F3;font-weight:bold",
+        "[log] %c[LOAD-TRACE +536ms] Calculating page sizes color:#2196F3;font-weight:bold",
+        "[log] %c[LOAD-TRACE +540ms] Page sizes calculated (1 pages) color:#2196F3;font-weight:bold",
+        "[log] %c[LOAD-TRACE +540ms] Importing PDF annotations color:#2196F3;font-weight:bold",
+        "[log] %c[LOAD-TRACE +641ms] PDF ready for rendering color:#2196F3;font-weight:bold",
+        "[log] %c[LOAD-TRACE +641ms] ✅ LOAD COMPLETE — lifting the Loading curtain color:#2196F3;font-weight:bold",
+        "[log] [OpenTiming] first-marks-painted @ 5755ms pdfId=clickable-link-test.pdf-23183",
+        "[debug] [vite] connecting...",
+        "[debug] [vite] connected.",
+        "[debug] [vite] connecting...",
+        "[debug] [vite] connected."
+      ]
+    },
+    {
+      "name": "plot",
+      "url": "http://127.0.0.1:5175/",
+      "ms": 11026,
+      "loadError": null,
+      "snapshot": {
+        "href": "http://127.0.0.1:5175/",
+        "title": "Plot",
+        "nativeNavigator": true,
+        "toolCount": 22,
+        "tools": [
+          {
+            "name": "plot_import_visio_stencil",
+            "description": "Import .vssx or .vsx masters and ports as reusable blocks.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_import_visio_plan",
+            "description": "Place a .vsdx page as a vector floor plan.",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_import_cad_blocks",
+            "description": "Extract reusable blocks from DXF, DWG, or SVG.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_create_shape_block",
+            "description": "Make a reusable block from vector primitives on a 24 by 24 grid.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_block_from_shapes",
+            "description": "Copy drawn shapes on a sheet into a reusable block.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_block_from_image",
+            "description": "Normalize an image and save it as a reusable block.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_import_tabular",
+            "description": "Import Excel, CSV, or TSV rows into devices, a table, or the bill of materials.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_list_commands",
+            "description": "List available Plot commands and how to call them.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_run_command",
+            "description": "Run a Plot command. Discover names and arguments with plot_list_commands.",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_list_typicals",
+            "description": "List the Typicals in the project.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_get_typical",
+            "description": "Read a Typical's parts, operation, notes and wiring.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_create_typical",
+            "description": "Add a blank Typical, a library copy, or a Typical drawn from a wiring spec.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_update_typical",
+            "description": "Change a job Typical's fields or replace its wiring.",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_delete_typical",
+            "description": "Delete an unused Typical.",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_place_typical",
+            "description": "Place a Device on a Section B plan sheet, such as B01, and assign this Typical. Use library:A1 to bring in a library Typical. Plot generates Section L or O deta",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_get_project",
+            "description": "Read the project summary.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_list_sheets",
+            "description": "List Sheets and their drawing numbers.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_list_devices",
+            "description": "List Devices, optionally filtered by Sheet or Block.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_list_symbols",
+            "description": "List Blocks from the project's stencil.",
+            "readOnlyHint": true,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_export_kvjob",
+            "description": "Download the open project as a .kvjob for Survey.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_import_kvjob",
+            "description": "Import a Walkthru .kvjob as plan Sheets and Devices.",
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "hasExecute": true
+          },
+          {
+            "name": "plot_apply_field_changes",
+            "description": "Preview or accept changes from a returned Survey or Walkthru .kvjob.",
+            "readOnlyHint": false,
+            "destructiveHint": true,
+            "hasExecute": true
+          }
+        ],
+        "optOutWalkthru": null,
+        "optOutSurvey": null,
+        "optOutPlot": null,
+        "bodyText": "Plot\nSign in\nOpen…\nNew Project\nProjects\nDocuments\nTemplates\nBlocks\nTypicals\nProjects\n\nNo Projects yet\n\nStart with New Project, or open a saved project.\n\nNew Project\nOpen…"
+      },
+      "shot": "/tmp/audit-agent-pass2/plot-webmcp.png",
+      "consoleLines": [
+        "[debug] [vite] connecting...",
+        "[debug] [vite] connected."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "survey": {
+    "file": "/tmp/kvjob-roundtrip/survey-field-changes.kvjob",
+    "size": 1158691,
+    "left": "1 media file",
+    "counts": {
+      "moved": 0,
+      "retagged": 0,
+      "relocated": 1,
+      "added": 0,
+      "unchanged": 0,
+      "notInSurvey": 0,
+      "markups": 0,
+      "notPlaced": 0
+    },
+    "floorIndex": 4,
+    "walkFloors": 8,
+    "walkNodes": 1,
+    "extras": {
+      "media": 1,
+      "schedules": 0,
+      "riser": false,
+      "noPage": 0
+    },
+    "firstNode": {
+      "title": "C-1-01",
+      "x": 0.26164011,
+      "y": 0.5,
+      "building": "Main",
+      "wing": "North",
+      "location": "Lobby",
+      "origin_page_id": "B02",
+      "page_index": 0
+    }
+  },
+  "plotFieldPreview": {
+    "from": "survey",
+    "suggestions": [
+      {
+        "n": 1,
+        "kind": "description",
+        "words": "C-1-01's field notes and description: \"Mount height 9 ft\" to \"Verified mount. Need longer lead.\""
+      },
+      {
+        "n": 2,
+        "kind": "location",
+        "words": "C-1-01's Location: \"Lobby\" to \"Lobby — field check\""
+      }
+    ],
+    "next": "Accept with --accept all, or name them: --accept 1,3"
+  },
+  "plotFieldAccept": {
+    "job": "AuditSchool/Audit School.plt",
+    "label": "Accept 2 field changes",
+    "changed": true,
+    "revision": "657c6bd32bca0150",
+    "changes": {
+      "added": [],
+      "removed": [],
+      "changed": [
+        "Device C-1-01"
+      ]
+    },
+    "accepted": [
+      {
+        "n": 1,
+        "kind": "description",
+        "words": "C-1-01's field notes and description: \"Mount height 9 ft\" to \"Verified mount. Need longer lead.\""
+      },
+      {
+        "n": 2,
+        "kind": "location",
+        "words": "C-1-01's Location: \"Lobby\" to \"Lobby — field check\""
+      }
+    ]
+  },
+  "timings": [
+    {
+      "name": "survey.openJobFile",
+      "ms": 12,
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "survey.writeReturnJob",
+      "ms": 54,
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "plot job field-changes --dry-run",
+      "ms": 1113,
+      "ok": true,
+      "error": null
+    },
+    {
+      "name": "plot job field-changes --accept all",
+      "ms": 1677,
+      "ok": true,
+      "error": null
+    }
+  ]
+}
