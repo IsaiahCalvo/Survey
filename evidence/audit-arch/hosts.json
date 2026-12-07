@@ -1,0 +1,42 @@
+[
+  {
+    "host": "kalvoe",
+    "base": "https://survey.kalvoe.com",
+    "release_commit": "ae1e379ef76f5acfb8cf746ef52c351c3ab67024",
+    "release_builtAt": "2026-12-07T02:09:31.177Z",
+    "html_status": 200,
+    "html_bytes": 5801,
+    "html_ttfb_s": 0.091,
+    "html_cache_control": "public, max-age=0, must-revalidate",
+    "html_cf_cache": "DYNAMIC",
+    "html_server": "cloudflare",
+    "html_vercel_cache": null,
+    "welcome_status": 200,
+    "welcome_bytes": 92144,
+    "welcome_cache_control": "public, max-age=0, must-revalidate",
+    "welcome_cf_cache": "DYNAMIC",
+    "release_cache_control": "public, max-age=0, must-revalidate",
+    "release_bytes": 91,
+    "error": null
+  },
+  {
+    "host": "surveytool",
+    "base": "https://surveytool.app",
+    "release_commit": "c16d19248ea2af375e7ac1571ce3261a005ed2a3",
+    "release_builtAt": "2026-12-07T01:30:24.165Z",
+    "html_status": 200,
+    "html_bytes": 5801,
+    "html_ttfb_s": 0.195,
+    "html_cache_control": "public, max-age=0, must-revalidate",
+    "html_cf_cache": null,
+    "html_server": "Vercel",
+    "html_vercel_cache": "HIT",
+    "welcome_status": 200,
+    "welcome_bytes": 91856,
+    "welcome_cache_control": "public, max-age=0, must-revalidate",
+    "welcome_cf_cache": null,
+    "release_cache_control": "public, max-age=0, must-revalidate",
+    "release_bytes": 91,
+    "error": null
+  }
+]

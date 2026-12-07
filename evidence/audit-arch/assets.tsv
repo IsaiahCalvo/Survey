@@ -1,0 +1,7 @@
+name	status	wire_bytes	uncompressed	ttfb_s	encoding	cf_cache	cache_control	url
+kalvoe-index	200	3579	6738	0.066742	gzip	HIT	public, max-age=31536000, immutable	https://survey.kalvoe.com/assets/index-D8udY91h.js
+surveytool-index	404	11957	48731	0.035165	gzip		public, max-age=31536000, immutable	https://surveytool.app/assets/index-D8udY91h.js
+kalvoe-polyfill	200	392	670	0.046243	gzip	HIT	public, max-age=31536000, immutable	https://survey.kalvoe.com/assets/modulepreload-polyfill-P2Xu9kJm.js
+kalvoe-preload	200	802	1534	0.043973	gzip	HIT	public, max-age=31536000, immutable	https://survey.kalvoe.com/assets/preload-helper-CRzLMJPS.js
+surveytool-polyfill	200	670	670	0.042421			public, max-age=31536000, immutable	https://surveytool.app/assets/modulepreload-polyfill-P2Xu9kJm.js
+surveytool-preload	200	803	1534	0.042723	gzip		public, max-age=31536000, immutable	https://surveytool.app/assets/preload-helper-CRzLMJPS.js

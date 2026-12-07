@@ -1,0 +1,228 @@
+{
+  "src_code_files": 1550,
+  "src_code_lines": 463788,
+  "src_js_files": 1444,
+  "src_js_lines": 424610,
+  "test_mjs_files": 1638,
+  "workflows": 24,
+  "workflow_names": [
+    "backend-alerts.yml",
+    "backup-drill.yml",
+    "ci.yml",
+    "crash-summary.yml",
+    "dependabot-auto-merge.yml",
+    "deploy-nightly.yml",
+    "deploy-production.yml",
+    "e2e-signed-in.yml",
+    "ios-native.yml",
+    "ios-sim.yml",
+    "license-gate.yml",
+    "live-journey-check.yml",
+    "log-triage.yml",
+    "mobile-app-builds.yml",
+    "monitor.yml",
+    "prune-old-installers.yml",
+    "public-status.yml",
+    "release.yml",
+    "rollback-production.yml",
+    "security-scans.yml",
+    "storage-backup.yml",
+    "storage-cors-probe.yml",
+    "supabase-auth-settings.yml",
+    "toggle-captcha.yml"
+  ],
+  "large_src_files": [
+    {
+      "lines": 46011,
+      "path": "src/PDFViewer.jsx"
+    },
+    {
+      "lines": 11185,
+      "path": "src/components/SVGAnnotationLayer.jsx"
+    },
+    {
+      "lines": 9705,
+      "path": "src/PageAnnotationLayer.jsx"
+    },
+    {
+      "lines": 8904,
+      "path": "src/utils/pdfAnnotationsPdfLib.js"
+    },
+    {
+      "lines": 8459,
+      "path": "src/services/annotationDocSync.js"
+    },
+    {
+      "lines": 7578,
+      "path": "src/hooks/useSVGInteraction.js"
+    },
+    {
+      "lines": 7519,
+      "path": "src/components/PdfjsViewerContainer.jsx"
+    },
+    {
+      "lines": 6956,
+      "path": "src/AppShell.jsx"
+    },
+    {
+      "lines": 6608,
+      "path": "src/utils/pdfAnnotationImporter.js"
+    },
+    {
+      "lines": 6291,
+      "path": "src/home/hub.css"
+    },
+    {
+      "lines": 5179,
+      "path": "src/SurveySpacesRail.jsx"
+    },
+    {
+      "lines": 4868,
+      "path": "src/mobile/mobilePdfViewer.css"
+    },
+    {
+      "lines": 4497,
+      "path": "src/home/TemplatesEditor.jsx"
+    },
+    {
+      "lines": 4427,
+      "path": "src/styles.css"
+    },
+    {
+      "lines": 4370,
+      "path": "src/RegionSelectionTool.jsx"
+    },
+    {
+      "lines": 3961,
+      "path": "src/mobile/MobilePdfViewerChrome.jsx"
+    },
+    {
+      "lines": 3843,
+      "path": "src/Dashboard.jsx"
+    },
+    {
+      "lines": 3289,
+      "path": "src/sidebar/BookmarksPanel.jsx"
+    },
+    {
+      "lines": 2948,
+      "path": "src/components/FabricEraserCanvas.jsx"
+    },
+    {
+      "lines": 2754,
+      "path": "src/viewerShared.js"
+    },
+    {
+      "lines": 2678,
+      "path": "src/home/ProjectsFolderTree.jsx"
+    },
+    {
+      "lines": 2475,
+      "path": "src/utils/svgAnnotationRenderers.jsx"
+    },
+    {
+      "lines": 2169,
+      "path": "src/sidebar/PagesPanel.jsx"
+    },
+    {
+      "lines": 2069,
+      "path": "src/sidebar/SearchTextPanel.jsx"
+    },
+    {
+      "lines": 2032,
+      "path": "src/home/DocumentsLedger.jsx"
+    }
+  ],
+  "public_bytes": 5926219,
+  "public_ocr_bytes": 2952873,
+  "mobile_expo_files": 23,
+  "mobile_expo_go_files": 41,
+  "walkthru_vendor_files": 36,
+  "walkthru_vendor_lines": 9206,
+  "walkthru_vendor_identical": [
+    [
+      "survey-geometry/rotationInputHelpers.js",
+      "src/utils/rotationInputHelpers.js"
+    ],
+    [
+      "survey-geometry/lineDragMath.js",
+      "src/utils/lineDragMath.js"
+    ],
+    [
+      "survey-geometry/lineGeometry.js",
+      "src/utils/lineGeometry.js"
+    ],
+    [
+      "survey-color/components/QuickStyleControls.jsx",
+      "src/components/QuickStyleControls.jsx"
+    ],
+    [
+      "survey-color/components/CompactColorPicker.jsx",
+      "src/components/CompactColorPicker.jsx"
+    ],
+    [
+      "survey-color/hooks/useMenuFocus.js",
+      "src/hooks/useMenuFocus.js"
+    ],
+    [
+      "survey-color/utils/formWidgetPointerTargets.js",
+      "src/utils/formWidgetPointerTargets.js"
+    ],
+    [
+      "survey-color/utils/recentColors.js",
+      "src/utils/recentColors.js"
+    ],
+    [
+      "survey-color/utils/keyboardModality.js",
+      "src/utils/keyboardModality.js"
+    ],
+    [
+      "survey-color/utils/quickStylePresets.js",
+      "src/utils/quickStylePresets.js"
+    ],
+    [
+      "survey-toolbar/hooks/useLoadoutTransition.js",
+      "src/hooks/useLoadoutTransition.js"
+    ],
+    [
+      "survey-toolbar/utils/loadoutTransition.js",
+      "src/utils/loadoutTransition.js"
+    ],
+    [
+      "survey-toolbar/utils/areaToolGlyphs.js",
+      "src/utils/areaToolGlyphs.js"
+    ],
+    [
+      "survey-toolbar/utils/iconMorph.js",
+      "src/utils/iconMorph.js"
+    ]
+  ],
+  "walkthru_vendor_different": [
+    "survey-selection/nativeTextDragSelection.js",
+    "survey-selection/selectModes.js",
+    "survey-selection/arrayExtrema.js",
+    "survey-cloud/pdfAnnotationAppearance.js",
+    "survey-cloud/revisionCloudGeometry.js",
+    "survey-color/styles/swatches.css",
+    "survey-color/components/dismissRules.js",
+    "survey-color/components/Tooltip.jsx",
+    "survey-color/components/DismissBarrier.jsx",
+    "survey-color/components/QuickStyleControls.css"
+  ],
+  "walkthru_vendor_missing_in_survey": [
+    "survey-geometry/lineDragMath.d.ts",
+    "survey-geometry/calloutConnection.js",
+    "survey-geometry/calloutConnection.d.ts",
+    "survey-geometry/lineGeometry.d.ts",
+    "survey-geometry/rotationInputHelpers.d.ts",
+    "survey-selection/useTextDragRepair.js",
+    "survey-selection/useTextDragRepair.d.ts",
+    "survey-selection/lassoGeometry.d.ts",
+    "survey-selection/lassoGeometry.js",
+    "survey-selection/selectModes.d.ts",
+    "survey-cloud/pdfAnnotationAppearance.d.ts",
+    "survey-toolbar/hooks/useLoadoutTransition.d.ts"
+  ],
+  "aiCredit_survey_lines": 67,
+  "aiCredit_walkthru_lines": 96
+}

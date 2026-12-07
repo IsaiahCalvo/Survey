@@ -1,0 +1,19 @@
+access-control-allow-origin: *
+alt-svc: h3=":443"; ma=86400
+cache-control: public, max-age=0, must-revalidate
+cf-cache-status: DYNAMIC
+cf-ray: a660c03e69f6b49c-IAD
+connection: close
+content-security-policy: default-src 'self'; script-src 'self' 'sha256-BGc+jgl/EbMGuqYayQWZd27/gSnabh2TUC+dHMGaq1I=' 'sha256-dcveo2muxWvLrM7H8rn3NZpgPKxGwVXzgVaZei7nzqk=' 'sha256-n3tAjTvPpo6um2+lJHK+WmlF1AnFUNQAHQPkNhpkzMM=' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src https://huggingface.co https://*.hf.co https://api.openai.com 'self' data: blob: https://surveytool.app https://cvamwtpsuvxvjdnotbeg.supabase.co wss://cvamwtpsuvxvjdnotbeg.supabase.co https://*.r2.cloudflarestorage.com https://graph.microsoft.com https://login.microsoftonline.com https://*.sharepoint.com https://*.1drv.com https://*.livefilestore.com https://*.microsoftpersonalcontent.com https://api.onedrive.com https://www.googleapis.com; worker-src 'self' blob:; frame-src 'self' blob: https://challenges.cloudflare.com https://login.microsoftonline.com https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+content-type: text/html; charset=utf-8
+date: Mon, 07 Dec 2026 04:22:44 GMT
+link: <https://fonts.googleapis.com>; rel="preconnect"
+nel: [redacted]
+permissions-policy: camera=(self), microphone=(self), geolocation=()
+referrer-policy: strict-origin-when-cross-origin
+report-to: [redacted]
+server: cloudflare
+strict-transport-security: max-age=31536000
+transfer-encoding: chunked
+x-content-type-options: nosniff
+x-frame-options: DENY

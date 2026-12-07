@@ -1,0 +1,14 @@
+  46011 src/PDFViewer.jsx
+   9705 src/PageAnnotationLayer.jsx
+  11185 src/components/SVGAnnotationLayer.jsx
+   7519 src/components/PdfjsViewerContainer.jsx
+   6956 src/AppShell.jsx
+   8459 src/services/annotationDocSync.js
+   8904 src/utils/pdfAnnotationsPdfLib.js
+   6608 src/utils/pdfAnnotationImporter.js
+   3843 src/Dashboard.jsx
+    649 src/components/LightweightAnnotationOverlay.jsx
+   1932 src/components/collab/YDocProvider.jsx
+   7578 src/hooks/useSVGInteraction.js
+   6291 src/home/hub.css
+ 125640 total

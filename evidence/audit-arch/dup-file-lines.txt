@@ -1,0 +1,6 @@
+  646 /agent/repos/survey/supabase/functions/_shared/suite/jobReturn.js
+  121 /agent/repos/Walkthu/apps/web/src/lib/suite/import-kvjob.ts
+  262 /agent/repos/Plot/src/document/kvjob.ts
+   66 /agent/repos/survey/supabase/functions/_shared/aiCredit.js
+   95 /agent/repos/Walkthu/apps/web/src/lib/ai-credit.ts
+ 1190 total
