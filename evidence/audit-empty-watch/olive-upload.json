@@ -1,0 +1,47 @@
+{
+  "checked": [
+    "time sign-in: 1789ms",
+    "projects copy: Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 1 project Ctrl K New project E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkth",
+    "time olive txt: 1544ms",
+    "olive txt: {\"bits\":[],\"slice\":\"Home Survey Nightly Documents All files 2 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 2 files Ctrl K OneDrive Google Drive Export list Upload Needs review In \"}",
+    "time olive corrupt: 1545ms",
+    "olive corrupt: {\"bits\":[],\"slice\":\"Home Survey Nightly Documents All files 2 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 2 files Ctrl K OneDrive Google Drive Export list Upload Needs review In \"}",
+    "time olive huge: 1541ms",
+    "olive huge: {\"bits\":[],\"slice\":\"Home Survey Nightly Documents All files 2 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 2 files Ctrl K OneDrive Google Drive Export list Upload Needs review In \"}"
+  ],
+  "timings": [
+    {
+      "name": "sign-in",
+      "ms": 1789
+    },
+    {
+      "name": "olive txt",
+      "ms": 1544
+    },
+    {
+      "name": "olive corrupt",
+      "ms": 1545
+    },
+    {
+      "name": "olive huge",
+      "ms": 1541
+    }
+  ],
+  "rows": [
+    {
+      "name": "txt",
+      "bits": [],
+      "slice": "Home Survey Nightly Documents All files 2 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 2 files Ctrl K OneDrive Google Drive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discip"
+    },
+    {
+      "name": "corrupt",
+      "bits": [],
+      "slice": "Home Survey Nightly Documents All files 2 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 2 files Ctrl K OneDrive Google Drive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discip"
+    },
+    {
+      "name": "huge",
+      "bits": [],
+      "slice": "Home Survey Nightly Documents All files 2 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 2 files Ctrl K OneDrive Google Drive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discip"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "checked": [
+    "huge pdf bytes: 68157487",
+    "guest first: ",
+    "time guest home: 1709ms",
+    "SLOW guest home: 1709ms > 1s",
+    "time preview-empty: 753ms",
+    "time preview-loading: 777ms",
+    "time preview-error: 740ms",
+    "time upload txt: 5222ms",
+    "SLOW upload txt: 5222ms > 1s",
+    "time upload png: 5217ms",
+    "SLOW upload png: 5217ms > 1s",
+    "time upload corrupt: 5215ms",
+    "SLOW upload corrupt: 5215ms > 1s",
+    "time upload huge65mb: 5216ms",
+    "SLOW upload huge65mb: 5216ms > 1s",
+    "time editor open: 2670ms",
+    "SLOW editor open: 2670ms > 1s",
+    "first paint loading ms: 74"
+  ],
+  "timings": [
+    {
+      "name": "guest home",
+      "ms": 1709
+    },
+    {
+      "name": "preview-empty",
+      "ms": 753
+    },
+    {
+      "name": "preview-loading",
+      "ms": 777
+    },
+    {
+      "name": "preview-error",
+      "ms": 740
+    },
+    {
+      "name": "upload txt",
+      "ms": 5222
+    },
+    {
+      "name": "upload png",
+      "ms": 5217
+    },
+    {
+      "name": "upload corrupt",
+      "ms": 5215
+    },
+    {
+      "name": "upload huge65mb",
+      "ms": 5216
+    },
+    {
+      "name": "editor open",
+      "ms": 2670
+    }
+  ],
+  "findings": [],
+  "rows": [
+    {
+      "surface": "Guest Documents",
+      "copy": "Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to st",
+      "helpful": true
+    },
+    {
+      "surface": "Guest Projects",
+      "copy": "Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to st",
+      "helpful": false
+    },
+    {
+      "surface": "Guest Templates",
+      "copy": "Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to st",
+      "helpful": true
+    },
+    {
+      "surface": "hubPreview=1&empty=1",
+      "copy": "",
+      "helpful": false
+    },
+    {
+      "surface": "hubPreview=1&hubLoading=documents",
+      "copy": "Survey Nightly Documents Projects Templates Library Archive IC Isaiah Calvo Synced · Developer Documents 0 files Loading documents… NIGHTLY",
+      "helpful": true
+    },
+    {
+      "surface": "hubPreview=1&hubError=documents",
+      "copy": "Survey Nightly Documents Projects Templates Library Archive IC Isaiah Calvo Synced · Developer Documents Couldn't load documents. Check your connection and try again. Try again NIGHTLY",
+      "helpful": true
+    },
+    {
+      "surface": "upload txt",
+      "copy": "Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. Upload PDF Try a samp",
+      "bits": [
+        "Sign in",
+        "No documents",
+        "Sign in",
+        "Sign in",
+        "Sign in",
+        "Upload takes"
+      ],
+      "helpful": true
+    },
+    {
+      "surface": "upload png",
+      "copy": "Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. Upload PDF Try a samp",
+      "bits": [
+        "Sign in",
+        "No documents",
+        "sign in",
+        "Sign in",
+        "Sign in",
+        "Sign in",
+        "Upload takes"
+      ],
+      "helpful": true
+    },
+    {
+      "surface": "upload corrupt",
+      "copy": "Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. Upload PDF Try a samp",
+      "bits": [
+        "Sign in",
+        "No documents",
+        "sign in",
+        "Sign in",
+        "Sign in",
+        "Sign in"
+      ],
+      "helpful": true
+    },
+    {
+      "surface": "upload huge65mb",
+      "copy": "Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. Upload PDF Try a samp",
+      "bits": [
+        "Sign in",
+        "No documents",
+        "sign in",
+        "Sign in",
+        "Sign in",
+        "Sign in"
+      ],
+      "helpful": true
+    },
+    {
+      "surface": "Bookmarks panel",
+      "copy": "Home clickable-link-test.pdf Bookmarks No bookmarks yet. Create one to get started. DU Syncing... Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Do",
+      "helpful": true
+    },
+    {
+      "surface": "Search no match",
+      "copy": "Home clickable-link-test.pdf Search text No matches No matches for “ZZZ-NO-MATCH-AUDIT” DU Syncing... Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Develope",
+      "helpful": true
+    }
+  ]
+}
