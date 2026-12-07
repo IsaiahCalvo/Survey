@@ -1,0 +1,84 @@
+{
+  "startedAt": "2026-12-07T15:22:49.176Z",
+  "steps": [
+    {
+      "step": "olive-open",
+      "at": "2026-12-07T15:23:11.850Z",
+      "oliveMs": 3846,
+      "cookies": [
+        "kv_sb_auth.0@.kalvoe.com",
+        "kv_sb_auth.1@.kalvoe.com"
+      ],
+      "survey": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Wal",
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 10h ago"
+    },
+    {
+      "step": "after-olive-out",
+      "at": "2026-12-07T15:23:19.907Z",
+      "cookies": [],
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Si"
+    },
+    {
+      "step": "vera-in-survey",
+      "at": "2026-12-07T15:23:23.112Z",
+      "ms": 2290,
+      "cookies": [
+        "kv_sb_auth.0@.kalvoe.com",
+        "kv_sb_auth.1@.kalvoe.com"
+      ],
+      "who": true,
+      "hasP12": false,
+      "hasSeed": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive VV Vera Viewer Synced · Free Projects 0 projects Loading projects… NIGHTLY"
+    },
+    {
+      "step": "live-tabs-after-vera",
+      "at": "2026-12-07T15:23:24.389Z",
+      "plotEmailOlive": true,
+      "plotEmailVera": false,
+      "plotHasP12": true,
+      "plotHasP15": true,
+      "walkHasSeedWalk": true,
+      "walkHasP12": false,
+      "walkTesterGate": false,
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Plot couldn't reach its online file store. It tries again later. Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM Survey documents P15-once-292665.pdf Open in Survey",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 10h ago"
+    },
+    {
+      "step": "plot-write-while-vera-cookie",
+      "at": "2026-12-07T15:23:56.102Z",
+      "attempted": false
+    },
+    {
+      "step": "plot-reload",
+      "at": "2026-12-07T15:24:04.848Z",
+      "snippet": "Plot e2e-viewer@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 3 documents Dec 7, 2026, 3:01 PM E2E Sample Project 0 documents",
+      "emailVera": true,
+      "emailOlive": false,
+      "hasP12": false,
+      "hasSeed": true
+    },
+    {
+      "step": "walk-reload",
+      "at": "2026-12-07T15:24:08.873Z",
+      "snippet": "Walkthru Nightly is for testers This test copy has features that are not finished. Your account is not on the tester list, so use the normal app instead. Sign out NIGHTLY",
+      "testerGate": true
+    },
+    {
+      "step": "olive-restored",
+      "at": "2026-12-07T15:24:13.780Z",
+      "ms": 3103,
+      "olive": true,
+      "hasOrig": true,
+      "hasP15Leak": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) P14LiveWrite Open Plot Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team O"
+    },
+    {
+      "step": "suite-restored",
+      "at": "2026-12-07T15:24:19.001Z",
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Pro",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Wal"
+    }
+  ]
+}
