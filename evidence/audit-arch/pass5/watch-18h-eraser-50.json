@@ -1,0 +1,119 @@
+{
+  "recordedAtUtc": "2026-12-07T18:04:56.183Z",
+  "base": "http://127.0.0.1:5188",
+  "n": 50,
+  "crashed": false,
+  "before": {
+    "paintEnabled": "false",
+    "visible": "false",
+    "objectCount": 59,
+    "renderer": "canvas2d",
+    "svgMarks": 58,
+    "canvases": [
+      {
+        "w": 589,
+        "h": 763,
+        "display": "block",
+        "bytes": 1797628
+      },
+      {
+        "w": 0,
+        "h": 0,
+        "display": "none",
+        "bytes": 0
+      },
+      {
+        "w": 300,
+        "h": 150,
+        "display": "block",
+        "bytes": 180000
+      },
+      {
+        "w": 300,
+        "h": 150,
+        "display": "none",
+        "bytes": 180000
+      }
+    ]
+  },
+  "clickToPaintMs": 248,
+  "afterArm": {
+    "paintEnabled": "true",
+    "visible": "false",
+    "objectCount": 59,
+    "renderer": "canvas2d",
+    "svgMarks": 58,
+    "canvases": [
+      {
+        "w": 589,
+        "h": 763,
+        "display": "block",
+        "bytes": 1797628
+      },
+      {
+        "w": 0,
+        "h": 0,
+        "display": "none",
+        "bytes": 0
+      },
+      {
+        "w": 590,
+        "h": 764,
+        "display": "block",
+        "bytes": 1803040
+      },
+      {
+        "w": 300,
+        "h": 150,
+        "display": "none",
+        "bytes": 180000
+      },
+      {
+        "w": 300,
+        "h": 150,
+        "display": "none",
+        "bytes": 180000
+      }
+    ]
+  },
+  "dragMs": 691,
+  "afterDrag": {
+    "paintEnabled": "true",
+    "visible": "false",
+    "objectCount": 52,
+    "renderer": "canvas2d",
+    "svgMarks": 52,
+    "canvases": [
+      {
+        "w": 589,
+        "h": 763,
+        "display": "block",
+        "bytes": 1797628
+      },
+      {
+        "w": 0,
+        "h": 0,
+        "display": "none",
+        "bytes": 0
+      },
+      {
+        "w": 590,
+        "h": 764,
+        "display": "block",
+        "bytes": 1803040
+      },
+      {
+        "w": 300,
+        "h": 150,
+        "display": "none",
+        "bytes": 180000
+      },
+      {
+        "w": 300,
+        "h": 150,
+        "display": "none",
+        "bytes": 180000
+      }
+    ]
+  }
+}

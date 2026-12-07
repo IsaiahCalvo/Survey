@@ -1,0 +1,48 @@
+{
+  "recordedAtUtc": "2026-12-07T18:04:00Z",
+  "watchTick": "2026-12-07T18:00Z",
+  "originMain": "00296507697177094e99ed385780a86d99393e0f",
+  "originMainPrev": "ae1e379ef76f5acfb8cf746ef52c351c3ab67024",
+  "originNightly": "c16d19248ea2af375e7ac1571ce3261a005ed2a3",
+  "kalvoeIndex": "index-BGSTq96-.js",
+  "surveytoolIndex": "index-DHzrZMTI.js",
+  "nightlyIndex": "index-CW4TZKzK.js",
+  "devBase": "http://127.0.0.1:5188",
+  "worktree": "/tmp/survey-main-watch origin/main 002965076",
+  "movedFiles": [
+    "src/PDFViewer.jsx",
+    "src/components/SVGAnnotationLayer.jsx"
+  ],
+  "crash": {
+    "lastOk": 624,
+    "crashedAtStroke": 624,
+    "heapMB": {
+      "0": 83.66,
+      "500": 3133.5,
+      "600": 3908.87,
+      "624": 4204.36
+    },
+    "sampleHeapTopAt500": [
+      "jsxDEV 963.7MB",
+      "deepClone 797.6MB"
+    ],
+    "sampleHeapTopAt624": [
+      "jsxDEV 1473.3MB",
+      "deepClone 831.0MB"
+    ],
+    "historyCloneLine": "PDFViewer.jsx:13067 getAnnotationPageHistorySnapshot deepClone(pageState)",
+    "paintEnabledLine": "PDFViewer.jsx:41466"
+  },
+  "eraser500": {
+    "clickToPaintMs": 361,
+    "dragMs": 852,
+    "svgMarksBefore": 508,
+    "svgMarksAfter": 496
+  },
+  "eraser50": {
+    "clickToPaintMs": 248,
+    "dragMs": 691,
+    "svgMarksBefore": 58,
+    "svgMarksAfter": 52
+  }
+}
