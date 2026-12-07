@@ -262,12 +262,40 @@ Probe 6 (switcher nightly vs stable hosts, 07:16 UTC): hrefs only; did not click
 
 Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/pass3-switcher.json`, `pass3-switcher-walk-menu.png`, `pass3-switcher-plot.png`. Filed https://github.com/IsaiahCalvo/Survey/issues/2190. Commented #2107.
 
-The ordered watch-probe list is complete. Watch ticks until 08:17 UTC recheck commits only.
+The first ordered watch-probe list is complete. New list from 07:17 UTC (one probe per tick, not idle commit-only):
+
+1. Same user, two Survey tabs/devices, one project — **done, pass, no new issue.**
+2. Multi-user invitee (Vault / seeded Eddie/Vera only; no new accounts).
+3. Walkthru offline mid-walk, then sync; Survey/Plot visibility.
+4. 50+ item walk with photos through kvjob and suite-transfer (time + size).
+5. Deleted project in one app: what the other two show.
+6. Expired token in one app; do the others recover or loop?
+
+Watch ticks until 08:17 UTC.
+
+### Probe 1 — two tabs / two windows, same Survey user (07:22 UTC)
+
+Local stack first: Survey/Plot/Walkthru HTTPS 200, Kong auth 200, `supabase_realtime_survey-e2e` healthy. `NODE_EXTRA_CA_CERTS` still set on Walkthru Vite. Olive Owner. Seed drawing `e2e00000-…0101`. No production. No new accounts.
+
+Did **not** reopen #2167: Live sync was **not** offline. Same-browser BroadcastChannel and isolated second context both delivered marks.
+
+| Check | Result |
+| --- | --- |
+| Tab A draws rectangle | Tab B sees id `4c697db2-…` in ~2 ms |
+| Tab B draws | Tab A sees id `72505de0-…` in ~2 ms |
+| Both draw at once | Both new ids (`669f143e-…`, `e336fa3e-…`) on both tabs; counts 14/14; no lost write |
+| Isolated second window draws | First window count 15→16, id `2174a131-…` live; still there after reload |
+| Project rename in tab A | Tab B shows `TwoTab Project 07:22` without reload. Restored to `E2E Sample Project` after. |
+
+Who wins: CRDT merge. New marks from each tab/window all survive. Same-mark opposite drag did not move (select/drag did not take; not filed). Seed name restored.
+
+Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/pass3-twotab*.png`, `pass3-twotab.json`, `pass3-twotab2.json`, `pass3-twotab-rename.json`. Comment on closed #2167.
 
 ## Next (uncovered)
 
 - Hardware pinch / trackpad.
 - `suite-transfer` on an edge runtime that can create the worker isolate.
+- Probe 2 next tick: Eddie Editor / Vera Viewer on the seed project (already listed in Team); what each sees in Walkthru and Plot; role limits. No new accounts.
 
 ## Access notes
 
