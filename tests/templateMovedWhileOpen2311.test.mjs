@@ -49,3 +49,21 @@ test('wiring: every change made from the open copy checks the stored row before 
     assert.ok(guard < body.indexOf('await updateSupabaseTemplate('), `${name} checks before it writes`);
   }
 });
+
+// Tester round 1 on PR 2312: the refusal must reach every caller.
+test('Add Category from the Survey panel says "Category added" only when it saved', () => {
+  const rail = readFileSync(new URL('../src/SurveySpacesRail.jsx', import.meta.url), 'utf8');
+  const body = rail.slice(rail.indexOf('const handleCreateCategoryConfirm'), rail.indexOf('const handleCreateCategoryConfirm') + 900);
+  assert.match(body, /const added = await addCategoryToCurrentTemplate\?\.\(/);
+  assert.match(body, /if \(added\) showToast\('Category added', 'success'\)/);
+});
+
+test('new Excel columns: a refused template change imports nothing and closes the choice', () => {
+  const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
+  const start = viewer.indexOf('const handleNewColumnsDecision = useCallback');
+  const body = viewer.slice(start, viewer.indexOf('}, [pendingNewColumns', start));
+  const guard = body.indexOf('if (!templateToUse) {');
+  assert.ok(guard > body.indexOf('handleModifyCurrentTemplate(newColumnsByCategory)'), 'guard after the template change');
+  assert.ok(guard < body.indexOf('executeExcelImport('), 'guard before any import');
+  assert.match(body.slice(guard, guard + 200), /setPendingNewColumns\(null\);\s*setShowNewColumnsModal\(false\);\s*return;/);
+});

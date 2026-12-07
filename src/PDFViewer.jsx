@@ -20659,6 +20659,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       // Modify the current template and persist to Supabase
       templateToUse = await handleModifyCurrentTemplate(newColumnsByCategory);
     }
+    // No template came back (the stored one changed while this drawing stayed
+    // open, #2311, or the save failed): its own message says why. Import
+    // nothing rather than read rows into a template that isn't there.
+    if (!templateToUse) {
+      setPendingNewColumns(null);
+      setShowNewColumnsModal(false);
+      return;
+    }
 
     // Continue with import using the appropriate function based on sync type
     if (isAutoSync) {
