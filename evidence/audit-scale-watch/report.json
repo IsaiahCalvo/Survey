@@ -1,0 +1,100 @@
+{
+  "checked": [
+    "time open scale pdf: 2847ms",
+    "page box: {\"x\":425.140625,\"y\":120.90625,\"width\":589.703125,\"height\":763.15625}",
+    "line screen: {\"a\":{\"x\":502.22600081699346,\"y\":691.3462752525253},\"b\":{\"x\":833.6931168300653,\"y\":691.3462752525253},\"px\":331.4671160130718}",
+    "time calibrate drag: 366ms",
+    "calibrate dialog: Set page scale Page 1 · no scale yet Real length of the line you drew (4.78 in on paper) Unit in ft yd mm cm m Units Fractional feet and inches (ft′in″) Precision 1/4 Apply to existing measurements (ones on their own scale too) Set as defau",
+    "time apply scale: 148ms",
+    "after calibrate dump: {\"labels\":[],\"numbers\":[\"5″\",\"1 in\"],\"bodyBits\":[\"1 in\"],\"scaleChip\":[\"Close _audit-scale.pdf\",\"Page scale\"]}",
+    "time measure 5in line: 285ms",
+    "length readout: {\"labels\":[],\"numbers\":[\"5″\",\"5″\",\"1 in\"],\"bodyBits\":[\"1 in\"],\"scaleChip\":[\"Close _audit-scale.pdf\",\"Page scale\"]}",
+    "time measure 2x3 area: 601ms",
+    "area readout: {\"labels\":[\"0.04 ft²\",\"0.04 ft²\"],\"numbers\":[\"5″\",\"5″\",\"0.04 ft²\",\"1 in\"],\"bodyBits\":[\"0.04 ft\",\"1 in\"],\"scaleChip\":[\"Close _audit-scale.pdf\",\"Page scale\"]}",
+    "time count three dots: 734ms",
+    "count readout: {\"labels\":[\"0.04 ft²\",\"0.04 ft²\"],\"numbers\":[\"5″\",\"5″\",\"1\",\"2\",\"3\",\"0.04 ft²\"],\"bodyBits\":[\"0.04 ft\"],\"scaleChip\":[\"Close _audit-scale.pdf\",\"Page scale\"]}"
+  ],
+  "timings": [
+    {
+      "name": "open scale pdf",
+      "ms": 2847
+    },
+    {
+      "name": "calibrate drag",
+      "ms": 366
+    },
+    {
+      "name": "apply scale",
+      "ms": 148
+    },
+    {
+      "name": "measure 5in line",
+      "ms": 285
+    },
+    {
+      "name": "measure 2x3 area",
+      "ms": 601
+    },
+    {
+      "name": "count three dots",
+      "ms": 734
+    }
+  ],
+  "findings": [],
+  "lengthDump": {
+    "labels": [],
+    "numbers": [
+      "5″",
+      "5″",
+      "1 in"
+    ],
+    "bodyBits": [
+      "1 in"
+    ],
+    "scaleChip": [
+      "Close _audit-scale.pdf",
+      "Page scale"
+    ]
+  },
+  "areaDump": {
+    "labels": [
+      "0.04 ft²",
+      "0.04 ft²"
+    ],
+    "numbers": [
+      "5″",
+      "5″",
+      "0.04 ft²",
+      "1 in"
+    ],
+    "bodyBits": [
+      "0.04 ft",
+      "1 in"
+    ],
+    "scaleChip": [
+      "Close _audit-scale.pdf",
+      "Page scale"
+    ]
+  },
+  "countDump": {
+    "labels": [
+      "0.04 ft²",
+      "0.04 ft²"
+    ],
+    "numbers": [
+      "5″",
+      "5″",
+      "1",
+      "2",
+      "3",
+      "0.04 ft²"
+    ],
+    "bodyBits": [
+      "0.04 ft"
+    ],
+    "scaleChip": [
+      "Close _audit-scale.pdf",
+      "Page scale"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+Set page scale
+Page 1 · no scale yet
+Real length of the line you drew (4.78 in on paper)
+Unit
+in
+ft
+yd
+mm
+cm
+m
+Units
+Fractional feet and inches (ft′in″)
+Precision
+1/4
+Apply to existing measurements (ones on their own scale too)
+Set as default (new drawings start at this scale)
+Cancel
+Apply
