@@ -615,3 +615,7 @@ From measured Talk tokens (probe 7) + the busy-tech mix (400 turns, 4 Live, 200�
 Comments on [#2195](https://github.com/IsaiahCalvo/Survey/issues/2195) and [Walkthu #843](https://github.com/IsaiahCalvo/Walkthu/issues/843). `watch4-budget.md`.
 
 Probes 3 (Talk 20-turn) and 4 (Walkthru Summary on real STT) stay parked: no Groq/OpenAI in env.
+
+### Timer 14:50Z — SHA-stable idle
+
+Fetched `origin/main` / `origin/master`. Still `ae1e379ef` / `e2712a0f`. Local stack down. No `OPENAI_*` / `GROQ_*` in env. Did not re-run probes 1–2 / 5–6. Next unused (`talk-session-e2e`, `walkthru-summary-real-stt`) still need a live key. Spend **$0.00**.
