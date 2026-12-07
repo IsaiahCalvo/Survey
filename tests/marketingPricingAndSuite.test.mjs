@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { TOOLS } from '../scripts/free-tools-catalog.mjs';
 
 const root = path.resolve(process.cwd());
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -71,17 +72,48 @@ test('Welcome page cross-links the Kal Voe Suite and keeps static SEO tags (#167
   assert.match(html, /property="og:title"/);
 });
 
-test('Survey and Free Tools pages pin the header and expose Pricing beside Free Tools', () => {
-  for (const route of ['welcome', 'features', 'pricing', 'tools', 'tools/merge-pdf']) {
-    const html = read(`${route.startsWith('tools') ? '' : 'public/'}${route}/index.html`);
-    const header = html.match(/<header class="top">[\s\S]*?<\/header>/)?.[0];
-    assert.match(html, /html,body\{overscroll-behavior:none\}/, route);
-    assert.match(html, /\.top\{position:sticky;top:0;z-index:100/, route);
-    assert.equal((header.match(/href="\/pricing"[^>]*>Pricing<\/a><a href="\/tools"[^>]*>Free Tools<\/a>/g) || []).length, 2, route);
-    if (route.startsWith('tools')) {
-      assert.match(header, /<details class="products"><summary>Products<\/summary>/, route);
-      assert.match(header, /href="https:\/\/survey\.kalvoe\.com\/\?signin=1">Sign in/, route);
-      assert.match(header, /href="\/buy">Buy/, route);
-    }
+test('All generated site families share the suite header, footer and theme', () => {
+  const suite = 'public/kal-voe/';
+  const home = read(suite + 'index.html');
+  const sharedHead = /<(?:link|script) [^>]*(?:site-shell\.css|suite\.js|figtree-latin\.woff2)[^>]*>/g;
+  const header = /<header class="top">[\s\S]*?<\/header>/;
+  const footer = /<footer class="foot">[\s\S]*?<\/footer>/;
+  const normalize = (html) => html
+    .replaceAll('href="https://kalvoe.com/', 'href="/')
+    .replace(/ aria-current="(?:page|location)"/g, '')
+    .replace(/\/buy\?app=(?:survey|walkthru)">Buy one app/g, '/buy">Buy one app');
+  const publicPages = ['welcome', 'features', 'pricing', 'faq', 'devices', 'whats-new', 'use-with-ai', 'status', 'delete-account', 'use-cases'];
+  const nestedPages = ['compare', 'use-cases'].flatMap((dir) =>
+    fs.readdirSync(path.join(root, 'public', dir), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => `public/${dir}/${entry.name}/index.html`));
+  const pages = [
+    ...['buy', 'docs', 'docs/survey', 'survey', 'walkthru', 'plot', 'pricing'].map((route) => `${suite}${route}/index.html`),
+    ...publicPages.map((route) => `public/${route}/index.html`),
+    ...nestedPages,
+    'public/404.html',
+    'tools/index.html',
+    'tools/open-in-survey/index.html',
+    ...TOOLS.map(({ id }) => `tools/${id}/index.html`),
+  ];
+  const chrome = (html, pattern) => normalize(html.match(pattern)?.[0] ?? '');
+  assert.ok(chrome(home, header) && chrome(home, footer));
+  assert.equal(home.match(sharedHead)?.length, 3);
+  for (const file of pages) {
+    const html = read(file);
+    assert.deepEqual(html.match(sharedHead), home.match(sharedHead), file);
+    assert.equal(chrome(html, header), chrome(home, header), file);
+    assert.equal(chrome(html, footer), chrome(home, footer), file);
+    assert.doesNotMatch(html, /localStorage\.getItem\('theme'\)|fonts\.googleapis\.com/, file);
   }
+
+  const shell = read(suite + 'static/site-shell.css');
+  assert.match(shell, /--nav-h:68px/);
+  assert.match(shell, /\.nav\{[^}]*height:calc\(var\(--nav-h\) - 1px\)/);
+  assert.match(shell, /\.mnav\{[^}]*100dvh - var\(--nav-h\)/);
+  assert.match(read(suite + 'static/suite.css'), /\.subnav\{position:sticky;top:var\(--nav-h\)/);
+  assert.match(shell, /@media \(prefers-color-scheme:dark\)/);
+  assert.match(read('tools/index.html'), /href="\/tools" aria-current="page">Free Tools/);
+  assert.match(read('tools/merge-pdf/index.html'), /href="\/tools" aria-current="location">Free Tools/);
+  assert.match(read(suite + 'docs/survey/index.html'), /href="\/docs" aria-current="location">Docs/);
 });

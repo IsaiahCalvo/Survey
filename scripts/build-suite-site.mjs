@@ -12,63 +12,29 @@
 //    saving against buying apps one by one worked out.
 //
 // Run: node scripts/build-suite-site.mjs
-import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { TOOLS as PDF_TOOLS, TOOL_PATHS } from './free-tools-catalog.mjs';
-import { ORG as SURVEY_ORG } from './build-marketing.mjs';
+import { APPS, MAIL, MAIL_TO, ORDER, S, SITE, appIcon, footer, nav, shellHead, ver } from './suite-site/site-shell.mjs';
 import * as D from './suite-site/demos.mjs';
 import { esc, renderDocs } from './suite-site/docs-layout.mjs';
 import { hubGuide, plotGuide, surveyGuide, walkthruGuide } from './suite-site/docs-guides.mjs';
 import { agentGuide } from './suite-site/docs-agents.mjs';
 import { compareGuide } from './suite-site/docs-compare.mjs';
-import { APP_PRICES, SUITE_PRICE, ENTERPRISE_PRICE, TRIAL_DAYS, CHECKOUT_ENDPOINT, money, appYearSave, SEPARATE_MONTHLY, SEPARATE_YEARLY, SUITE_SAVE_MONTHLY, SUITE_SAVE_YEARLY, SUITE_YEAR_SAVE } from './pricing.mjs';
+import { SUITE_PRICE, ENTERPRISE_PRICE, TRIAL_DAYS, CHECKOUT_ENDPOINT, money, appYearSave, SEPARATE_MONTHLY, SEPARATE_YEARLY, SUITE_SAVE_MONTHLY, SUITE_SAVE_YEARLY, SUITE_YEAR_SAVE } from './pricing.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'kal-voe');
-export const SITE = 'https://kalvoe.com';
-const S = '/kal-voe/static/';
-// suite.css and suite.js keep one name, so each page asks for them with a
-// short hash of the file: a new deploy is picked up at once, not from a cache.
-const STATIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'kal-voe', 'static');
-const ver = (f) => createHash('sha256').update(readFileSync(join(STATIC_DIR, f))).digest('hex').slice(0, 10);
 const CSS_URL = `${S}suite.css?v=${ver('suite.css')}`;
-const JS_URL = `${S}suite.js?v=${ver('suite.js')}`;
 const DOCS_CSS_URL = `${S}docs.css?v=${ver('docs.css')}`;
 const DOCS_JS_URL = `${S}docs.js?v=${ver('docs.js')}`;
-// The contact address the Survey marketing site already publishes.
-const MAIL_TO = SURVEY_ORG.email;
-const MAIL = 'mailto:' + MAIL_TO;
-const YEAR = 2026;
+
+export { SITE, APPS };
 
 // ---------- Products and prices ----------
 // Prices come from scripts/pricing.mjs, shared with survey.kalvoe.com.
-export const APPS = {
-  walkthru: {
-    id: 'walkthru', name: 'Walkthru', role: 'Walk', color: 'walkthru',
-    url: 'https://walkthru.kalvoe.com', open: 'Open Walkthru',
-    short: 'Record site photos, notes and measurements.',
-    tagline: 'Walk the site. Capture every detail.',
-    ...APP_PRICES.walkthru,
-  },
-  plot: {
-    id: 'plot', name: 'Plot', role: 'Design', color: 'plot',
-    url: 'https://plot.kalvoe.com', open: 'Open Plot',
-    short: 'Turn the walk into shop drawings, schedules and issued PDFs.',
-    tagline: 'Draw the plan your installers build from.',
-    ...APP_PRICES.plot,
-  },
-  survey: {
-    id: 'survey', name: 'Survey', role: 'Verify', color: 'survey',
-    url: 'https://survey.kalvoe.com', open: 'Open Survey',
-    short: 'Mark up drawings, run surveys and track installs.',
-    tagline: 'Verify the build, device by device.',
-    ...APP_PRICES.survey,
-  },
-};
 export const SUITE = { name: 'Kal Voe Suite', ...SUITE_PRICE, storage: '100GB' };
 export const ENTERPRISE = { name: 'Enterprise', ...ENTERPRISE_PRICE };
-const ORDER = ['walkthru', 'plot', 'survey'];
 const separateMonthly = SEPARATE_MONTHLY; // 36
 const suiteSaveMonthly = SUITE_SAVE_MONTHLY; // 12
 const TRIAL = `${TRIAL_DAYS}-day free trial`;
@@ -77,56 +43,11 @@ export { esc };
 
 // ---------- Small pieces ----------
 const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const CHEV = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ARROW = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const BURGER = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
-const appIcon = (id, size = 40, alt = '') => `<img src="${S}${id}.svg" width="${size}" height="${size}" alt="${alt}" />`;
 const checks = (items) => `<ul class="checks">${items.map((t) => `<li>${CHECK}<span>${t}</span></li>`).join('')}</ul>`;
 const li = (items) => items.map((t) => `<li>${CHECK}<span>${t}</span></li>`).join('');
 
-function nav(current) {
-  const prod = ORDER.map((k) => `<a href="/${k}">${appIcon(k, 40)}<b>${APPS[k].name}</b><small>${APPS[k].short}</small></a>`).join('');
-  const link = (href, label) => `<a href="${href}"${current === href ? ' aria-current="page"' : ''}>${label}</a>`;
-  const links = link('/pricing', 'Pricing') + link('/tools', 'Free Tools');
-  return `<header class="top"><div class="wrap">
-  <nav class="nav" aria-label="Main">
-    <a class="brand" href="/">${appIcon('kalvoe', 30)}<span>Kal Voe</span></a>
-    <div class="nav-links">
-      <div class="menu" data-menu><button type="button" aria-expanded="false" aria-controls="products-menu">Products ${CHEV}</button>
-        <div class="menu-pop" id="products-menu">${prod}</div>
-      </div>
-      ${links}${link('/docs', 'Docs')}
-    </div>
-    <div class="mobile-links">${links}</div>
-    <div class="nav-end">
-      <a class="btn ghost sm hide-sm" href="${APPS.survey.url}/?signin=1">Sign in</a>
-      <a class="btn primary sm hide-sm" href="/buy">Buy</a>
-      <button class="burger" type="button" aria-expanded="false" aria-label="Menu" aria-controls="mobile-nav">${BURGER}</button>
-    </div>
-  </nav>
-  <nav class="mnav" id="mobile-nav" aria-label="Mobile">${ORDER.map((k) => `<a href="/${k}">${appIcon(k, 28)}${APPS[k].name}</a>`).join('')}${link('/docs', 'Docs')}<a href="${APPS.survey.url}/?signin=1">Sign in</a><a class="btn primary" href="/buy">Buy</a></nav>
-</div></header>`;
-}
-
-function footer(current) {
-  // Match the current app page for "Buy one app" so Walkthru/Plot never link to Survey (#1837).
-  const oneAppHref = current === '/walkthru'
-    ? '/buy?app=walkthru'
-    : current === '/survey'
-      ? '/buy?app=survey'
-      : '/buy';
-  return `<footer class="foot"><div class="wrap">
-  <div class="foot-grid">
-    <div><a class="brand" href="/">${appIcon('kalvoe', 28)}<span>Kal Voe</span></a><p>Three apps for building systems teams, from the first site walk to closeout. One account for Walkthru and Survey; Plot accounts are coming soon.</p></div>
-    <div><p class="foot-h">Apps</p>${ORDER.map((k) => `<a href="/${k}">${appIcon(k, 20)}${APPS[k].name}</a>`).join('')}</div>
-    <div><p class="foot-h">Resources</p><a href="/docs">Docs</a><a href="/tools">Free Tools</a><a href="/compare">Compare</a><a href="/pricing">Pricing</a><a href="/buy?app=suite">Get the suite</a><a href="${oneAppHref}">Buy one app</a><a href="${MAIL}?subject=Kal%20Voe%20Enterprise">Enterprise</a></div>
-    <div><p class="foot-h">Open</p>${ORDER.map((k) => `<a href="${APPS[k].url}">${APPS[k].name} app</a>`).join('')}</div>
-  </div>
-  <div class="legal"><span>&copy; ${YEAR} Kal Voe LLC, New Jersey, United States.</span><span><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="${MAIL}">Contact</a></span></div>
-</div></footer>`;
-}
-
-function page({ path, title, desc, body, current, schema = [], config, docs = false }) {
+function page({ path, title, desc, body, current = path, schema = [], config, docs = false }) {
   const url = SITE + path;
   const graph = [{ '@type': 'Organization', '@id': SITE + '/#org', name: 'Kal Voe', url: SITE + '/', logo: SITE + '/kal-voe/logo-512.png', email: MAIL_TO }, ...schema];
   return `<!doctype html>
@@ -137,8 +58,7 @@ function page({ path, title, desc, body, current, schema = [], config, docs = fa
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}" />
 <link rel="canonical" href="${url}" />
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#131315" media="(prefers-color-scheme: dark)" />
+${shellHead}
 <link rel="icon" href="${S}kalvoe.svg" type="image/svg+xml" />
 <link rel="icon" href="${S}favicon.ico" sizes="32x32" />
 <link rel="apple-touch-icon" href="${S}apple-touch-icon.png" />
@@ -149,10 +69,9 @@ function page({ path, title, desc, body, current, schema = [], config, docs = fa
 <meta property="og:url" content="${url}" />
 <meta property="og:image" content="${SITE}${S}og.png" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="preload" href="${S}figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="${CSS_URL}" />
 ${docs ? `<link rel="stylesheet" href="${DOCS_CSS_URL}" />\n<script src="${DOCS_JS_URL}" defer></script>\n` : ''}<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })}</script>
-${config ? `<script type="application/json" id="kv-config">${JSON.stringify(config)}</script>\n` : ''}<script src="${JS_URL}" defer></script>
+${config ? `<script type="application/json" id="kv-config">${JSON.stringify(config)}</script>\n` : ''}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -647,7 +566,6 @@ export function buildAll() {
       title: `${DOCS[path].title} | Kal Voe`,
       desc: DOCS[path].desc,
       body: renderDocs(path, DOCS),
-      current: path.startsWith('/docs') ? '/docs' : path,
       docs: true,
     })])),
     '404.html': notFound(),
