@@ -22,10 +22,10 @@ Evidence: `qa-evidence` commit `f0b1d6dc8` under `evidence/audit-*`
 | 1 | Guest home, hub preview, editor chrome 1440/1280, tool groups | done | first-paint empty home |
 | 2 | Confirm Insert/Measure/Share/View/rails; phones 390/430/844 | done | mobile + share + layers + insert |
 | 3 | Competitor gaps (public pages only) | done | overlay/compare, System Surveyor, punch-on-plan |
-| 4 | Export dialog, text tools, arrange, pages/paper | in progress | |
+| 4 | Export dialog, text highlight, pages, PDF tools | done | XFDF empty toast |
 | 5 | Import, real share, multi-user | blocked without local accounts | menus only |
 | 6 | Calibrate + every measure kind drawing for real | queued | |
-| 7 | Library, stamps, snapshot, signature, hyperlink | queued | |
+| 7 | Library, stamps, snapshot, signature, hyperlink, arrange | queued | |
 
 ## Issues filed this run
 
@@ -43,6 +43,7 @@ Evidence: `qa-evidence` commit `f0b1d6dc8` under `evidence/audit-*`
 | [2142](https://github.com/IsaiahCalvo/Survey/issues/2142) | [Audit-Compare] No two-sheet overlay or sheet compare like Bluebeam, PlanGrid, or Fieldwire | high |
 | [2141](https://github.com/IsaiahCalvo/Survey/issues/2141) | [Audit-Compare] No camera coverage, DORI, or catalog BOM like System Surveyor | medium |
 | [2140](https://github.com/IsaiahCalvo/Survey/issues/2140) | [Audit-Compare] Issues and tasks are a project list, not punch pins on the sheet like Fieldwire | medium |
+| [2143](https://github.com/IsaiahCalvo/Survey/issues/2143) | [Audit-Feature] Export annotations says there are no marks while the page is full of them | high |
 
 ## Checked and OK (do not re-file)
 
@@ -59,6 +60,10 @@ Evidence: `qa-evidence` commit `f0b1d6dc8` under `evidence/audit-*`
 - Insert Note, Camera, Image, Hyperlink, Audio note, Equation, Snapshot, Signature, Stamp are present on desktop.
 - 430 portrait matches 390 chrome.
 - Smart fill exists in Survey marker code — do not file “no Dynamic Fill” without a live miss. Version overlay compare exists for the *same* file’s history (`document-versions`) — filed the two-sheet gap instead.
+- Export PDF dialog: Annotated / Flattened / Plain, page picks, Restrict editing. Clear in 2 clicks.
+- PDF tools: Split, Organize, Rotate, Compress, OCR, Flatten forms, Add password. Footer honestly says Survey marks are not included in those tools.
+- Highlight text: drag on “Interactive” worked (2 clicks + drag).
+- Pages rail: thumbnail + overflow on the page.
 
 ## False positives from pass 1 (do not file)
 
@@ -74,4 +79,4 @@ Evidence: `qa-evidence` commit `f0b1d6dc8` under `evidence/audit-*`
 
 ## Next
 
-Export PDF / XFDF / review package dialogs, text highlight/redact, arrange on the selection bar, Pages panel, Library, calibrate a length for real.
+Calibrate a length for real (dismiss the scale card first). Stamp / snapshot / signature / hyperlink. Arrange / align / group on a selected mark. Library without the Pages panel covering the rail. Phone 430 Measure overflow (likely same as 390). Import (Upload PDF on guest home). Do not re-file Export PDF (that dialog is fine).
