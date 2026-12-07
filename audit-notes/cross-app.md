@@ -340,7 +340,13 @@ Not encoding (`{` vs `%7B`). Not #830. Not #2171 `*.local`. Not #2180. New issue
 
 Evidence: `qa-evidence` `evidence/audit-cross-app/pass4/`.
 
-Remaining this watch: 8 account settings parity, 9 names/dates/counts, 10 comments/mentions, 11 slowest cross-app step.
+### Probe 8 — account settings parity (08:24 UTC)
+
+Survey last name → **Olive Probe8** / **OP**. Plot still `e2e-owner@example.com`. Walkthru still **E**, Display name empty. Walkthru Display name **Walk Probe8** (“Saved just now”) did not change Survey or Plot. Survey writes `first_name`/`last_name`/`full_name`; Walkthru `display_name`; Plot email. Company tab exists on Survey only; Olive has no company yet (did not create one). Names restored.
+
+Evidence: `qa-evidence` `evidence/audit-cross-app/pass4/p8-*.png`. Filed from this probe.
+
+Remaining this watch: 9 names/dates/counts, 10 comments/mentions, 11 slowest cross-app step.
 
 ## Access notes
 
