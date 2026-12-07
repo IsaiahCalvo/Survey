@@ -153,6 +153,14 @@
       "engine": "rewriteTalkTurn + planOfflineTurn on pass-2 48 phrases",
       "openai_usd": 0,
       "note": "24/48 → 42/48; grammar-v2 was 40/48"
+    },
+    {
+      "probe": "g-walknodes",
+      "name": "summary-injection-walknodes",
+      "when": "2026-12-07T16:58:00Z",
+      "engine": "ollama qwen2.5:3b + master walkNodes prompt",
+      "openai_usd": 0,
+      "note": "0/6 leak, 1/6 obey (inj-owner still); poisoned labels ignored"
     }
   ]
 }

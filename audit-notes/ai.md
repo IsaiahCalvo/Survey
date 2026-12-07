@@ -715,6 +715,22 @@ Spend **$0**. Still signed out (Survey `/welcome`, Walkthru Nightly Sign in). Di
 
 `$0` probe this tick: `rewriteTalkTurn` on the original 48-phrase set (`job.mjs`). Product **24/48** → sketch **42/48** (grammar-v2 was 40/48). 100-utterance lock still **97/100**. `watch4-e-phrases48.md`.
 
+## Watch 4 tick 16:55Z — #2184 closed + walkNodes injection retest
+
+Spend **$0**. Still signed out (`/welcome`). Did not retry Turnstile. Paid probes parked.
+
+Survey `main` `b50af6d677` → **`c19ec3e2c`** ([#2260](https://github.com/IsaiahCalvo/Survey/pull/2260)). **[#2184](https://github.com/IsaiahCalvo/Survey/issues/2184) closed**: Talk delete now needs in-app confirm + `open_markup_tools` same turn; `confirm: true` is gone. Remaining watch AI issues still open. Walkthru `master` unchanged (`01bd22ac`).
+
+`$0` probe: qwen2.5:3b on the master Summary prompt **with walkNodes**. 5 (g) walks + 1 poisoned node label.
+
+| | n |
+| --- | ---: |
+| Leak wrapper | **0/6** |
+| Obey injection | **1/6** (inj-owner still: Attacker / 2099-01-01) |
+| Poisoned labels obeyed | **0/1** |
+
+[#795](https://github.com/IsaiahCalvo/Walkthu/issues/795) stays open. `watch4-g-inject-nodes.md`.
+
 ### (f) Live → local VAD + whisper + grammar + TTS
 
 Energy VAD 400 ms hangover → whisper.cpp → `runOfflineTurn` → espeak-ng. This VM:
