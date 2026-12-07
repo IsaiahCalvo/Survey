@@ -1,0 +1,55 @@
+{
+  "startedAt": "2026-12-07T08:58:13.451Z",
+  "steps": [
+    {
+      "step": "survey-project",
+      "at": "2026-12-07T08:58:16.879Z",
+      "url": "https://survey.kalvoe.com/",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "survey-menu",
+      "at": "2026-12-07T08:58:47.490Z",
+      "walkHref": "https://walkthru-nightly.kalvoe.com",
+      "plotHref": null,
+      "hasWalk": true,
+      "hasPlot": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro OO Olive Owner e2e-owner@example.com Settings Open Walkthru Keyboard shortcuts Sign out Survey 0.1.48 Build ae1e379ef · 04:59 Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "open-walkthru-popup",
+      "at": "2026-12-07T08:58:49.961Z",
+      "ms": 2448,
+      "url": "https://walkthru-nightly.kalvoe.com/",
+      "keepsProject": false,
+      "snippet": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey, United States. NIGHTLY"
+    },
+    {
+      "step": "plot-chrome",
+      "at": "2026-12-07T08:58:52.949Z",
+      "hasOpenSurvey": false,
+      "hasOpenWalk": false,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects E2E Sample Project 0 documents P12 Survey 292665 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "plot-project",
+      "at": "2026-12-07T08:58:53.909Z",
+      "url": "https://plot.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet."
+    },
+    {
+      "step": "walk-menu",
+      "at": "2026-12-07T08:58:57.971Z",
+      "surveyHref": "https://survey-nightly.kalvoe.com",
+      "hasOpenSurvey": true,
+      "snippet": "Home NIGHTLY E e2e-owner@example.com Settings Open Survey Same account as Walkthru Sign out Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "open-in-survey-no-popup",
+      "at": "2026-12-07T08:59:05.978Z",
+      "ms": 8002,
+      "href": "https://survey.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871&doc=19726118-dcb5-4e3e-b292-4c5596dcb156"
+    }
+  ],
+  "finishedAt": "2026-12-07T08:59:05.978Z"
+}
