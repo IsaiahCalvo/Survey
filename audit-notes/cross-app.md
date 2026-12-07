@@ -235,7 +235,7 @@ Watch probe 06:20 UTC (no new product commits; stack Kong/auth/survey/plot/walk 
 - REST PATCH/DELETE of the earlier `Carryover 05:14:34` (`9a79aa37-…`) showed the same Plot no-reload vs reload split.
 - Plot `refreshSuite` (`src/suite/suite-account.ts` ~160) pulls `plot_my_projects` on auth/online/send, not on `postgres_changes`. Walkthru REST would match; Walkthru UI still unsigned (local TLS). Same pattern as #2180.
 
-Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/pass3-rn-ui-*.png`, `pass3-del-*.png`, `pass3-rename.json`, `pass3-delete-ui.json`.
+Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/pass3-rn-ui-*.png`, `pass3-del-*.png`, `pass3-rename.json`, `pass3-delete-ui.json`. Filed https://github.com/IsaiahCalvo/Survey/issues/2183. Commented on #2174.
 
 Next unused probes: (3) same user two apps open, edit in one see the other; (4) Walkthru walk sent to Survey keeps pins/media; (5) `.kvjob` Walkthru → Plot → Survey with diffs; (6) switcher nightly vs stable hosts.
 
