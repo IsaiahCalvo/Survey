@@ -77,4 +77,12 @@ Survey home: 3 icon-only, 0 unlabeled chrome, Select named Select but looks like
 
 New: [#2251](https://github.com/IsaiahCalvo/Survey/issues/2251) ignores 200% system text. Walkthru [#870](https://github.com/IsaiahCalvo/Walkthu/issues/870).
 
-Next: W2 probe 3 keyboard and safe areas.
+### W2 probe 3 DONE (~14:50 UTC)
+
+Keyboard + safe areas. **103838 ms**. Evidence `qa-evidence` `384a14e5` `evidence/audit-mobile/w2/keyboard/`. Walkthru `656891f3`.
+
+Documents Search stayed above a 336px keyboard (`covered: false`). No walk-level notes sheet to test — still [#2224](https://github.com/IsaiahCalvo/Survey/issues/2224). Plan canvas wait 90s this tick. Chromium `env()` is 0; native shell pads the top — not filed as a notch bug.
+
+Walkthru new: [#871](https://github.com/IsaiahCalvo/Walkthu/issues/871) Notes under the keyboard.
+
+Next: W2 probe 4 slow network.
