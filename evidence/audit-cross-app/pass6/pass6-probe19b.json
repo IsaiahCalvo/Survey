@@ -1,0 +1,192 @@
+{
+  "startedAt": "2026-12-07T16:43:31.618Z",
+  "steps": [
+    {
+      "step": "console",
+      "at": "2026-12-07T16:43:32.868Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 502 ()"
+    },
+    {
+      "step": "console",
+      "at": "2026-12-07T16:43:32.872Z",
+      "type": "warning",
+      "text": "[dev-auto-login] captcha fallback failed {\"message\":\"generate_link_failed\"}"
+    },
+    {
+      "step": "console",
+      "at": "2026-12-07T16:43:32.873Z",
+      "type": "warning",
+      "text": "[dev-auto-login] owner relay failed; check ~/.config/survey/dev-auth.env and restart Vite."
+    },
+    {
+      "step": "console",
+      "at": "2026-12-07T16:43:46.057Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 ()"
+    },
+    {
+      "step": "survey-issues",
+      "at": "2026-12-07T16:43:50.125Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 Done 0 p8-probe-tag Any assignee ID Summary Status Assignee Links Due ISS-1 P8 tags notes photo p8-probe-tag Draft Unassigned — — NIGHTLY"
+    },
+    {
+      "step": "send-plot-poll",
+      "at": "2026-12-07T16:43:58.498Z",
+      "i": 0,
+      "ms": 2526,
+      "url": "https://survey.kalvoe.com/",
+      "toasts": [
+        "Preparing the project for Plot…",
+        "Preparing the project for Plot…"
+      ],
+      "assigns": [],
+      "href": "https://survey.kalvoe.com/",
+      "toastDom": [
+        "Preparing the project for Plot…",
+        "Preparing the project for Plot…",
+        "Preparing the project for Plot…"
+      ]
+    },
+    {
+      "step": "send-walk-poll",
+      "at": "2026-12-07T16:44:02.435Z",
+      "i": 0,
+      "ms": 2519,
+      "url": "https://survey.kalvoe.com/",
+      "toasts": [],
+      "assigns": [],
+      "href": "https://survey.kalvoe.com/",
+      "toastDom": []
+    },
+    {
+      "step": "send-walk-poll",
+      "at": "2026-12-07T16:44:04.941Z",
+      "i": 1,
+      "ms": 5025,
+      "url": "https://survey.kalvoe.com/",
+      "toasts": [],
+      "assigns": [],
+      "href": "https://survey.kalvoe.com/",
+      "toastDom": []
+    },
+    {
+      "step": "net",
+      "at": "2026-12-07T16:44:07.318Z",
+      "status": 503,
+      "url": "https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/suite-transfer"
+    },
+    {
+      "step": "console",
+      "at": "2026-12-07T16:44:07.318Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 ()"
+    },
+    {
+      "step": "send-walk-poll",
+      "at": "2026-12-07T16:44:07.445Z",
+      "i": 2,
+      "ms": 7529,
+      "url": "https://survey.kalvoe.com/",
+      "toasts": [
+        "The project transfer could not be completed.",
+        "The project transfer could not be completed."
+      ],
+      "assigns": [],
+      "href": "https://survey.kalvoe.com/",
+      "toastDom": [
+        "The project transfer could not be completed.",
+        "The project transfer could not be completed.",
+        "The project transfer could not be completed."
+      ]
+    },
+    {
+      "step": "net",
+      "at": "2026-12-07T16:44:09.325Z",
+      "status": 200,
+      "url": "https://plot.kalvoe.com/src/suite/suite-transfer.ts"
+    },
+    {
+      "step": "plot-job-open",
+      "at": "2026-12-07T16:44:17.607Z",
+      "url": "https://plot.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871",
+      "snippet": "A A01 A02 A03 B B01 P14LiveWrite No site address yet. Double-click here to type it. No Systems yet. Double-click here to type them. The date and revision print here after you issue the set. Site picture or aerial Double-click to add one. It prints here. 44 Commerce Way Hackensack, NJ 07601 888-902-4091 easterndatacomm.com Systems Description Page in Set 1 of 4 Drawing Number A01 Drawing Size 11x17 Drawing Scale None P14LiveWrite Cover Page REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared. P14LiveWrite Issue Revision 0 E Next Place the floor plan on B01 A PDF, DXF or picture from the architect. No scale 31%"
+    },
+    {
+      "step": "plot-job-inputs",
+      "at": "2026-12-07T16:44:19.782Z",
+      "inputs": [
+        {
+          "accept": ".vssx,.vsx,.dxf,.dwg,.svg",
+          "aria": "Import Stencil / CAD Blocks",
+          "data": "customBlockFile"
+        },
+        {
+          "accept": ".png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+          "aria": "Upload Image as Custom Block",
+          "data": "customBlockFile"
+        },
+        {
+          "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+          "aria": "",
+          "data": "underlayFile"
+        },
+        {
+          "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+          "aria": "",
+          "data": "underlayFile"
+        },
+        {
+          "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+          "aria": "",
+          "data": "underlayFile"
+        },
+        {
+          "accept": ".vsdx,.vssx,.vsx,.xlsx,.xls,.csv,.tsv,.pdf,.dxf,.dwg,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp,.tif,.tiff,.heic,.heif,.avif",
+          "aria": "",
+          "data": "underlayFile,underlayProxy"
+        },
+        {
+          "accept": ".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf",
+          "aria": "Add a site picture or aerial to the cover",
+          "data": "frontCoverFile"
+        }
+      ]
+    },
+    {
+      "step": "net",
+      "at": "2026-12-07T16:44:20.618Z",
+      "status": 503,
+      "url": "https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/suite-transfer"
+    },
+    {
+      "step": "console",
+      "at": "2026-12-07T16:44:20.619Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 ()"
+    },
+    {
+      "step": "net",
+      "at": "2026-12-07T16:44:21.428Z",
+      "status": 503,
+      "url": "https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/plot-job-file"
+    },
+    {
+      "step": "console",
+      "at": "2026-12-07T16:44:21.428Z",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 ()"
+    },
+    {
+      "step": "plot-set-file",
+      "at": "2026-12-07T16:44:24.803Z",
+      "snippet": "A A01 A02 A03 B B01 Plot couldn't reach its online file store. It tries again later. P14LiveWrite No site address yet. Double-click here to type it. No Systems yet. Double-click here to type them. The date and revision print here after you issue the set. Site picture or aerial Double-click to add one. It prints here. 44 Commerce Way Hackensack, NJ 07601 888-902-4091 easterndatacomm.com Systems Description Page in Set 1 of 4 Drawing Number A01 Drawing Size 11x17 Drawing Scale None P14LiveWrite Cover Page REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared. P14LiveWrite Issue Revision 0 E Next Place the floor plan on B01 A PDF, DXF or picture from the architect. No scale 31%"
+    },
+    {
+      "step": "chrome-pdf",
+      "at": "2026-12-07T16:44:26.919Z",
+      "url": "file:///opt/cursor/artifacts/p6p19-export.pdf",
+      "title": ""
+    }
+  ]
+}

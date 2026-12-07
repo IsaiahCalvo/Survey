@@ -12,5 +12,5 @@ Running HEADs unchanged: Survey `ae1e379ef`, Plot `85c5d4a`, Walkthu `ea1562f`.
 | 16 | Survey Activity is Survey-only. Plot/Walkthru have no bell. Live others keep old name. Walkthru reload lists new filename. Restore ok. | rename 5341 ms; restore 5292 ms | [#2256](https://github.com/IsaiahCalvo/Survey/issues/2256) [#2213](https://github.com/IsaiahCalvo/Survey/issues/2213) [#2239](https://github.com/IsaiahCalvo/Survey/issues/2239) |
 | 17 | Walkthru-only offline. New Walkthrough Failed to fetch; no queue. Reconnect toast stays. Survey/Plot never see it. | offline 2524 ms; reconnect 4003 ms; Survey reload 4285 ms | [#2208](https://github.com/IsaiahCalvo/Survey/issues/2208) |
 | 18 | Projects=folder all three. Files vs Documents vs Survey documents. Plot job=Document vs Plot drawings. Issues only Survey; Nodes only Walkthru. | Survey 11062 ms; Plot 6162 ms; Walk 1922 ms | [#2212](https://github.com/IsaiahCalvo/Survey/issues/2212) |
-| 19 | | | |
+| 19 | Annotated PDF keeps flattened marks (835 ms). ISS-1/tags/notes/photos stay in Survey. Send to Plot/Walkthru 503. Walkthru PDF upload and Plot Place Floor Plan fail local. | export 835 ms; Send Walkthru 7529 ms; Walk upload 5213 ms | [#2239](https://github.com/IsaiahCalvo/Survey/issues/2239) [#2186](https://github.com/IsaiahCalvo/Survey/issues/2186) |
 | 20 | | | |

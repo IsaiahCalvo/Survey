@@ -1,0 +1,155 @@
+{
+  "startedAt": "2026-12-07T16:41:30.783Z",
+  "steps": [
+    {
+      "step": "signed-in",
+      "at": "2026-12-07T16:41:34.887Z",
+      "olive": true
+    },
+    {
+      "step": "survey-p12",
+      "at": "2026-12-07T16:41:45.452Z",
+      "ms": 10559,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY",
+      "hasOrig": true,
+      "hasIss": false
+    },
+    {
+      "step": "send-buttons-p12",
+      "at": "2026-12-07T16:41:49.624Z",
+      "plot": 1,
+      "walk": 1,
+      "labels": [
+        "Share P12 Survey 292665",
+        "Share Probe5 Delete Me",
+        "Share E2E Sample Project",
+        "Send to Plot",
+        "Send to Walkthru",
+        "Share P15-once-292665.pdf"
+      ]
+    },
+    {
+      "step": "survey-editor",
+      "at": "2026-12-07T16:41:53.182Z",
+      "snippet": "Home P15-once-292665.pdf OO Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner 96% 1 1 NIGHTLY",
+      "labels": [
+        "P15-once-292665.pdf",
+        "Close P15-once-292665.pdf",
+        "Share or export",
+        "Share P12 Survey 292665",
+        "Share Probe5 Delete Me",
+        "Share E2E Sample Project",
+        "Issues",
+        "Share P15-once-292665.pdf",
+        "Delete P15-once-292665.pdf",
+        "P15-once-292665.pdf OO Olive Today"
+      ]
+    },
+    {
+      "step": "export-pdf",
+      "at": "2026-12-07T16:41:58.238Z",
+      "ms": 835,
+      "suggested": "P15-once-292665-annotated.pdf",
+      "bytes": 17102
+    },
+    {
+      "step": "before-send",
+      "at": "2026-12-07T16:42:02.171Z",
+      "labels": [
+        "From Walkthru",
+        "Send to Plot",
+        "Send to Walkthru"
+      ],
+      "snippet": "Home P15-once-292665.pdf Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "send-to-plot",
+      "at": "2026-12-07T16:42:10.214Z",
+      "ms": 8040,
+      "url": "https://survey.kalvoe.com/",
+      "plotUrl": null,
+      "assigns": [],
+      "toast": ",,,",
+      "snippet": "Home P15-once-292665.pdf Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "plot-p12-fallback",
+      "at": "2026-12-07T16:42:17.526Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM",
+      "labels": [
+        "Open P12 Survey 292665 · P14LiveWrite"
+      ]
+    },
+    {
+      "step": "send-to-walkthru",
+      "at": "2026-12-07T16:42:27.819Z",
+      "ms": 8028,
+      "url": "https://survey.kalvoe.com/",
+      "walkUrl": null,
+      "assigns": [],
+      "toast": ",,,",
+      "snippet": "Home P15-once-292665.pdf Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "walk-p12-fallback",
+      "at": "2026-12-07T16:42:33.507Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P14LiveWrite Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "plot-file-inputs",
+      "at": "2026-12-07T16:42:37.574Z",
+      "plotInputs": [],
+      "labels": []
+    },
+    {
+      "step": "plot-no-pdf-input",
+      "at": "2026-12-07T16:42:37.593Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM"
+    },
+    {
+      "step": "walk-file-inputs",
+      "at": "2026-12-07T16:42:40.983Z",
+      "walkInputs": [
+        {
+          "accept": ".pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/png,image/jpeg,image/heic,image/heif",
+          "aria": ""
+        }
+      ],
+      "labels": [
+        "New Walkthrough in Project",
+        "PDF only",
+        "PDF + images",
+        "Upload"
+      ]
+    },
+    {
+      "step": "walk-upload-pdf",
+      "at": "2026-12-07T16:42:46.203Z",
+      "ms": 5213,
+      "url": "https://walkthru.kalvoe.com/?section=projects",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P14LiveWrite Open in Plot Send from Plot to import",
+      "alert": "Could not prepare this upload.Retry"
+    },
+    {
+      "step": "survey-final",
+      "at": "2026-12-07T16:42:49.084Z",
+      "hasOrig": true,
+      "olive": true,
+      "snippet": "Home P15-once-292665.pdf Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "plot-final",
+      "at": "2026-12-07T16:42:55.277Z",
+      "url": "https://plot.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM"
+    },
+    {
+      "step": "walk-final",
+      "at": "2026-12-07T16:43:00.082Z",
+      "url": "https://walkthru.kalvoe.com/?section=projects",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects Probe5 Delete Me P12 Survey 292665 E2E Sample Project"
+    }
+  ],
+  "lost": [],
+  "kept": []
+}
