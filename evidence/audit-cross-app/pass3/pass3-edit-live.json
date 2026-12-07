@@ -1,0 +1,156 @@
+{
+  "startedAt": "2026-12-07T06:34:31.648Z",
+  "steps": [
+    {
+      "name": "survey-signin",
+      "ms": 3898,
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "walk-open-project",
+      "ms": 3606,
+      "ok": true,
+      "value": {
+        "hasOrig": true,
+        "api": {
+          "http": 200,
+          "body": {
+            "walks": [],
+            "documents": [
+              {
+                "id": "e2e00000-0000-4000-8000-000000000101",
+                "name": "E2E Sample Drawing.pdf"
+              },
+              {
+                "id": "e2e00000-0000-4000-8000-000000000102",
+                "name": "E2E Survey Agent Drawing.pdf"
+              }
+            ],
+            "drawings": []
+          }
+        },
+        "snippet": "Home\nNIGHTLY\nE\n\nWalkthru Nightly\n\nWalkthroughs\n1\nProjects\nTemplates\n0\nSettings\nAll projects\nE2E Sample Project\nNew Walkthrough in Project\nWalkthroughs\n\nNone linked yet.\n\nSurvey documents\nE2E Sample Drawing.pdf\nOpen in Survey\nSend from Survey to import\nE2E Survey Agent Drawing.pdf\nOpen in Survey\nSend from Survey to import\nPlot drawings\n\nNone linked yet."
+      }
+    },
+    {
+      "name": "survey-noreload",
+      "ms": 2508,
+      "ok": true,
+      "value": {
+        "hasOrig": false,
+        "hasNew": true
+      }
+    },
+    {
+      "name": "walk-noreload",
+      "ms": 528,
+      "ok": true,
+      "value": {
+        "hasOrig": true,
+        "hasNew": false,
+        "api": {
+          "http": 200,
+          "docs": [
+            {
+              "id": "e2e00000-0000-4000-8000-000000000102",
+              "name": "E2E Survey Agent Drawing.pdf"
+            },
+            {
+              "id": "e2e00000-0000-4000-8000-000000000101",
+              "name": "Edited live 06:34.pdf"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "survey-reload",
+      "ms": 1593,
+      "ok": true,
+      "value": {
+        "hasOrig": false,
+        "hasNew": true,
+        "snippet": "Home\nSurvey Nightly\nDocuments\nAll files\n2\nShared by me\n1\nShared with me\n0\nLabels\nNo labels yet\nProjects\nTemplates\nLibrary\nArchive\nOO\nOlive Owner\nSynced · Pro\nDocuments\n2 files\nCtrl K\nOneDrive\nExport list\nUpload\nNeeds review\nIn progress\nReviewed\nRevise and resubmit\nApproved\nMine\nHas marks\nNo marks\nNo discipline\n2\nOpen items\nNo open items\nFile\nSheet\nStatus\nProject\nLast opened\nLast edited ↓\nLabels\nEd"
+      }
+    },
+    {
+      "name": "walk-reload",
+      "ms": 2667,
+      "ok": true,
+      "value": {
+        "hasOrig": false,
+        "hasNew": true,
+        "api": {
+          "http": 200,
+          "docs": [
+            {
+              "id": "e2e00000-0000-4000-8000-000000000102",
+              "name": "E2E Survey Agent Drawing.pdf"
+            },
+            {
+              "id": "e2e00000-0000-4000-8000-000000000101",
+              "name": "Edited live 06:34.pdf"
+            }
+          ]
+        },
+        "snippet": "Home\nNIGHTLY\nE\n\nWalkthru Nightly\n\nWalkthroughs\n1\nProjects\nTemplates\n0\nSettings\nAll projects\nE2E Sample Project\nNew Walkthrough in Project\nWalkthroughs\n\nNone linked yet.\n\nSurvey documents\nE2E Survey Agent Drawing.pdf\nOpen in Survey\nSend from Survey to import\nEdited live 06:34.pdf\nOpen in Survey\nSend from Survey to import\nPlot drawings\n\nNone linked yet."
+      }
+    }
+  ],
+  "docsBefore": [
+    {
+      "id": "e2e00000-0000-4000-8000-000000000101",
+      "name": "E2E Sample Drawing.pdf"
+    },
+    {
+      "id": "e2e00000-0000-4000-8000-000000000102",
+      "name": "E2E Survey Agent Drawing.pdf"
+    }
+  ],
+  "patch": {
+    "http": 200,
+    "body": [
+      {
+        "id": "e2e00000-0000-4000-8000-000000000101",
+        "user_id": "7a846ec4-e0db-45b9-b18f-9013f7af8081",
+        "project_id": "e2e00000-0000-4000-8000-000000000001",
+        "template_id": null,
+        "name": "Edited live 06:34.pdf",
+        "description": null,
+        "file_path": "7a846ec4-e0db-45b9-b18f-9013f7af8081/e2e00000-0000-4000-8000-000000000101.pdf",
+        "file_size": 23183,
+        "page_count": 1,
+        "is_survey_mode": false,
+        "current_page": 1,
+        "zoom_level": 0.96,
+        "created_at": "2026-12-07T04:45:28.63073+00:00",
+        "updated_at": "2026-12-07T06:34:41.294622+00:00",
+        "last_opened_at": null,
+        "tool_preferences": {},
+        "archived": false,
+        "first_opened_device": null,
+        "first_opened_user_tier": null,
+        "first_opened_app_version": null,
+        "cutover_completed_at": "2026-12-07T04:55:56.342+00:00",
+        "locked_at": null,
+        "locked_by": null,
+        "locked_label": null,
+        "annotations_changed_at": null,
+        "content_sha256": "6ef89c5254261021a27ce990af6773b19d5d7b54d90f39984633fe1de6b7c36a",
+        "embedded_import_completed_at": "2026-12-07T04:55:52.065+00:00",
+        "name_aliases": [],
+        "user_archived_at": null,
+        "user_archive_expires_at": null,
+        "user_archived_by": null,
+        "archive_group_id": null,
+        "archived_by_downgrade": false,
+        "superseded_by": null,
+        "sheet_number": null,
+        "sheet_revision": null,
+        "agent_page_sizes": null
+      }
+    ]
+  },
+  "finishedAt": "2026-12-07T06:34:50.822Z"
+}
