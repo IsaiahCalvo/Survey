@@ -98,3 +98,58 @@ test('hanging up while it is still connecting shows no error', async () => {
   assert.equal(f.live.state, 'off');
   assert.equal(errors(f.events).length, 0);
 });
+
+// Recheck on PR 2297: the message came 18 to 19 s after the tap. The wait
+// must start at the tap, and the message must not wait on live_end.
+test('the connect wait starts at the tap, before the mic and the session, and covers them', async () => {
+  const events = [];
+  const timers = [];
+  let openMic = null;
+  const live = createLiveTalk({
+    call: async () => ({ key: 'ek', calls_url: 'https://example.test/calls', live_id: 'L1', max_seconds: 900 }),
+    makeToolbox: () => ({ run: async () => ({ content: '{}' }) }),
+    onEvent: (e) => events.push(e),
+    open: () => new Promise((resolve) => { openMic = resolve; }),
+    connect: async () => { throw new Error('not reached'); },
+    setTimer: (fn, ms) => { timers.push({ fn, ms }); return timers.length; },
+    clearTimer: () => {},
+  });
+  const started = live.start({});
+  const wait = timers.find((t) => t.ms === CONNECT_WAIT_MS);
+  assert.ok(wait, 'set at the tap, while the mic is still opening');
+  wait.fn(); // the mic prompt sat there for the whole wait
+  assert.equal(live.state, 'off');
+  assert.deepEqual(errors(events).map((e) => e.message), [LIVE_NO_CONNECT_MESSAGE]);
+  openMic({ getTracks: () => [{ stop() {} }] });
+  await started;
+  assert.equal(errors(events).length, 1, 'said once');
+});
+
+test('the message shows before the session is settled on the server', async () => {
+  const events = [];
+  let endCalled = false;
+  let finishEnd = null;
+  const channel = { readyState: 'connecting', send() {}, onmessage: null, onopen: null, onerror: null, onclose: null };
+  let drop = null;
+  const live = createLiveTalk({
+    call: (body) => {
+      if (body.action === 'live') return Promise.resolve({ key: 'ek', calls_url: 'https://example.test/calls', live_id: 'L1', max_seconds: 900 });
+      endCalled = true;
+      return new Promise((resolve) => { finishEnd = resolve; }); // live_end is slow
+    },
+    makeToolbox: () => ({ run: async () => ({ content: '{}' }) }),
+    onEvent: (e) => events.push(e),
+    open: async () => ({ getTracks: () => [{ stop() {} }] }),
+    connect: async () => ({ channel, onDrop: (fn) => { drop = fn; }, close: () => {} }),
+    setTimer: () => 1,
+    clearTimer: () => {},
+  });
+  const started = live.start({});
+  for (let i = 0; i < 5; i += 1) await new Promise((r) => setTimeout(r, 0));
+  drop();
+  for (let i = 0; i < 5; i += 1) await new Promise((r) => setTimeout(r, 0));
+  assert.ok(endCalled, 'live_end was asked');
+  assert.deepEqual(errors(events).map((e) => e.message), [LIVE_NO_CONNECT_MESSAGE], 'shown while live_end is still out');
+  finishEnd({ ok: true });
+  await started;
+});

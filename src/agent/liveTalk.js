@@ -88,6 +88,9 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
   let pending = { changes: [], summary: null, offers: [], choice: null };
   let said = '';
   let timer = null;
+  let connectTimer = null;
+  // Fails the wait for the link to open (a drop, a closed channel, a hang-up).
+  let failConnect = null;
   let ending = null;
   // Bumped on every hang-up. A tool call that was still waiting for the
   // person's words when the call ended must not edit anything (#1923).
@@ -201,6 +204,15 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
     async start(options = {}) {
       if (state !== 'off') return;
       setState('connecting');
+      // The connect wait runs from the tap, over the mic, the session and
+      // the link, and says so at once when it runs out (#2288 recheck: it
+      // started after the link and waited on live_end, so ~19 s).
+      connectTimer = setTimer(() => {
+        connectTimer = null;
+        if (state !== 'connecting') return;
+        api.stop();
+        onEvent({ type: 'error', code: 'live_unavailable', message: LIVE_NO_CONNECT_MESSAGE });
+      }, CONNECT_WAIT_MS);
       usage = emptyLiveUsage();
       pending = { changes: [], summary: null, offers: [], choice: null };
       said = '';
@@ -226,7 +238,6 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
         // A link that fails while still connecting (no UDP, a firewall) used
         // to hang up with no word (#2288): fail the wait instead, so the catch
         // below says why. A drop once live says so too.
-        let failConnect = null;
         link.onDrop?.(() => {
           if (failConnect) { failConnect(); return; }
           if (state !== 'on') return;
@@ -235,10 +246,8 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
         });
         await new Promise((resolve, reject) => {
           if (link.channel.readyState === 'open') { resolve(); return; }
-          let waitTimer = null;
-          const done = (fn) => { failConnect = null; if (waitTimer) clearTimer(waitTimer); fn(); };
+          const done = (fn) => { failConnect = null; fn(); };
           failConnect = () => done(() => reject(Object.assign(new Error(LIVE_NO_CONNECT_MESSAGE), { code: 'live_unavailable' })));
-          waitTimer = setTimer(() => failConnect?.(), CONNECT_WAIT_MS);
           link.channel.onopen = () => done(resolve);
           link.channel.onerror = () => failConnect?.();
           link.channel.onclose = () => failConnect?.();
@@ -248,14 +257,17 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
         if (!ctx.isError) {
           send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: `Survey context (from get_survey_context):\n${ctx.content}` }] } });
         }
+        if (connectTimer) clearTimer(connectTimer);
+        connectTimer = null;
         timer = setTimer(() => { api.stop(); }, Math.max(60, Number(session.max_seconds) || 900) * 1000);
         setState('on');
       } catch (err) {
         // Hung up by the person while connecting: no error to show.
+        // The message shows at once; the session settles after (live_end).
         const hungUpHere = state !== 'connecting';
-        await api.stop();
-        if (hungUpHere) return;
-        onEvent({ type: 'error', code: err?.code || 'live_unavailable', message: err?.message || 'The live voice could not start.' });
+        const stopping = api.stop();
+        if (!hungUpHere) onEvent({ type: 'error', code: err?.code || 'live_unavailable', message: err?.message || 'The live voice could not start.' });
+        await stopping;
       }
     },
     /** Hangs up and settles the session on the server. Safe to call again. */
@@ -266,8 +278,11 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
       ending = (async () => {
         if (timer) clearTimer(timer);
         timer = null;
+        if (connectTimer) clearTimer(connectTimer);
+        connectTimer = null;
         link?.close();
         link = null;
+        failConnect?.();
         for (const track of mic?.getTracks?.() || []) track.stop();
         mic = null;
         const id = liveId;
