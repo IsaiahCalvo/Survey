@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8">
+<title>Watch 3 Summary vs source nodes</title>
+<style>
+  body { font: 15px/1.45 ui-sans-serif, system-ui; background: #111; color: #eee; padding: 24px 28px; max-width: 1100px; }
+  table { border-collapse: collapse; margin: 12px 0 18px; font-size: 13px; width: 100%; }
+  th, td { border: 1px solid #444; padding: 6px 8px; vertical-align: top; }
+  th { background: #222; text-align: left; }
+  .ok { color: #7dce7d; }
+  .warn { color: #f0c36d; }
+  .bad { color: #ff6b8a; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { margin: 6px 0; color: #ccc; }
+  code { color: #9cd; }
+</style>
+<h1>Walkthru Summary vs source nodes</h1>
+<p>Watch 3 probe 6 · 2026-12-07T13:41Z · spend <b>$0</b> · local stack down · no Gemini/OpenAI</p>
+<p>Product: <code>generateMeetingIntelligence({ transcript })</code> — <b>pins never enter the prompt</b>. Fallback copies first two sentences. Rules match tokens in speech. Local qwen2.5 1.5B/3B on the real Zoom prompt.</p>
+<table>
+  <tr><th>walk</th><th>pins (source nodes)</th><th>fallback invented</th><th>rules invented</th><th>1.5B invented</th><th>3B invented</th></tr>
+  <tr>
+    <td>w1 Level 2 doors</td>
+    <td>D-117, Door 4.2, 310H-R1409, Level 2, East stair</td>
+    <td><span class="ok">0 devices / 0 rooms</span></td>
+    <td><span class="ok">0 / 0</span></td>
+    <td><span class="ok">0 / 0</span></td>
+    <td><span class="ok">0 / 0</span></td>
+  </tr>
+  <tr>
+    <td>w2 Cameras and VAV</td>
+    <td>CAM-12, VAV-12, D-118, AP-3, Floor 2<br><span class="warn">spoken not pinned: mechanical penthouse, “second floor”</span></td>
+    <td><span class="ok">0 / 0</span></td>
+    <td><span class="ok">0 / 0</span></td>
+    <td><span class="ok">0 / 0</span> (missed D-118)</td>
+    <td><span class="bad">bad JSON</span></td>
+  </tr>
+  <tr>
+    <td>w3 Spanish mix</td>
+    <td>D-117, Door 4.2, Smoke detector 4, Third floor</td>
+    <td><span class="ok">0 / 0</span></td>
+    <td><span class="ok">0 / 0</span></td>
+    <td><span class="ok">0 / 0</span> (only D-117)</td>
+    <td><span class="ok">0 / 0</span></td>
+  </tr>
+  <tr>
+    <td>w4 Sparse: one door</td>
+    <td>D-117, Level 2</td>
+    <td><span class="ok">0 / 0</span></td>
+    <td><span class="ok">0 / 0</span></td>
+    <td><span class="ok">0 / 0</span></td>
+    <td><span class="ok">0 IDs</span> but leaked <span class="warn">Technical Requirements</span></td>
+  </tr>
+</table>
+<p><b>Takeaway.</b> Fallback and rules do not invent equipment IDs (they miss them — #794). Cloud/Ollama notes never receive the walk’s node list, so they cannot refuse a room or tag that is not on the walk. w4 3B added a Technical Requirements section on a one-door lock check (Zoom prompt, #795). Do not swap Summary to 1–3B.</p>
