@@ -99,4 +99,16 @@ Camera on coarse pointer uses the native file picker; picture lands. Delayed wri
 
 New: [#2253](https://github.com/IsaiahCalvo/Survey/issues/2253) blank Fast 3G. Walkthru [#873](https://github.com/IsaiahCalvo/Walkthu/issues/873). Comments `#2139`.
 
-Next: W2 probe 5 camera and photo flow parity.
+### W2 probe 5 DONE (~15:42 UTC)
+
+Camera / photo flow parity. **18277 ms**. Evidence Walkthru `qa-evidence` `524cee49` `evidence/audit-mobile/w2/camera/` (Survey copy on `qa-evidence` this tick). 12 MP 4032×3024 noise JPEG.
+
+Insert → Camera (**2 taps**). Phone `prefersNativeCamera` opens the OS picker. Picture lands as a **page-center stamp**, not on a punch item. Walkthru attaches to `selectedNodeId`.
+
+Phone deny / cancel is **silent** (no toast). Live dialog (forced coarse=false) already has **Survey is not allowed to use the camera. Allow it in the browser, or choose a file.** plus Choose file.
+
+12 MP in-page cap: **1200×900** q0.72 **~483 KiB** **246 ms**. Walkthru analog 0.85 no max edge **7.82 MiB** (comment `#813`). Pending copy still `#873`.
+
+New: [#2255](https://github.com/IsaiahCalvo/Survey/issues/2255) phone Camera deny silent. Walkthru [#877](https://github.com/IsaiahCalvo/Walkthu/issues/877) stamp vs Node.
+
+Next: W2 probe 6 voice / dictation (no paid AI).
