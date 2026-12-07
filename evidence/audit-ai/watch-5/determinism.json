@@ -1,0 +1,483 @@
+{
+  "ran": "2026-12-07T06:56:29.196Z",
+  "live_key": false,
+  "mocked": "softmax over product tool descriptions at T=0.2 (Talk) and T=1; first tool then run through runSurveyAgentTurn",
+  "trials": 10,
+  "product_temperature": 0.2,
+  "blocks": [
+    {
+      "text": "D-117 lock installed",
+      "greedy": "set_answers",
+      "grammar_tool": "set_answers",
+      "grammar_handled": true,
+      "ranked": [
+        {
+          "name": "set_answers",
+          "z": 4.65
+        },
+        {
+          "name": "find_items",
+          "z": 2.4
+        },
+        {
+          "name": "get_item",
+          "z": 1.75
+        },
+        {
+          "name": "show_item",
+          "z": 1.65
+        },
+        {
+          "name": "find_on_plan",
+          "z": 0.8
+        },
+        {
+          "name": "add_all_from_plan",
+          "z": 0.8
+        }
+      ],
+      "t02": [
+        [
+          "set_answers",
+          10
+        ]
+      ],
+      "t02_differ": 0,
+      "t02_writes": [
+        [
+          "m117:D-117: Lock installed = Y",
+          10
+        ]
+      ],
+      "t1": [
+        [
+          "set_answers",
+          5
+        ],
+        [
+          "find_items",
+          2
+        ],
+        [
+          "attach_media",
+          1
+        ],
+        [
+          "walk_summary",
+          1
+        ],
+        [
+          "show_item",
+          1
+        ]
+      ],
+      "t1_differ": 5,
+      "trials": [
+        {
+          "tool": "set_answers",
+          "writes": [
+            "m117:D-117: Lock installed = Y"
+          ],
+          "lock117": "Y",
+          "entity117": null
+        },
+        {
+          "tool": "set_answers",
+          "writes": [
+            "m117:D-117: Lock installed = Y"
+          ],
+          "lock117": "Y",
+          "entity117": null
+        },
+        {
+          "tool": "set_answers",
+          "writes": [
+            "m117:D-117: Lock installed = Y"
+          ],
+          "lock117": "Y",
+          "entity117": null
+        },
+        {
+          "tool": "set_answers",
+          "writes": [
+            "m117:D-117: Lock installed = Y"
+          ],
+          "lock117": "Y",
+          "entity117": null
+        },
+        {
+          "tool": "set_answers",
+          "writes": [
+            "m117:D-117: Lock installed = Y"
+          ],
+          "lock117": "Y",
+          "entity117": null
+        },
+        {
+          "tool": "set_answers",
+          "writes": [
+            "m117:D-117: Lock installed = Y"
+          ],
+          "lock117": "Y",
+          "entity117": null
+        },
+        {
+          "tool": "set_answers",
+          "writes": [
+            "m117:D-117: Lock installed = Y"
+          ],
+          "lock117": "Y",
+          "entity117": null
+        },
+        {
+          "tool": "set_answers",
+          "writes": [
+            "m117:D-117: Lock installed = Y"
+          ],
+          "lock117": "Y",
+          "entity117": null
+        },
+        {
+          "tool": "set_answers",
+          "writes": [
+            "m117:D-117: Lock installed = Y"
+          ],
+          "lock117": "Y",
+          "entity117": null
+        },
+        {
+          "tool": "set_answers",
+          "writes": [
+            "m117:D-117: Lock installed = Y"
+          ],
+          "lock117": "Y",
+          "entity117": null
+        }
+      ]
+    },
+    {
+      "text": "D-117",
+      "greedy": "find_items",
+      "grammar_tool": "show_item",
+      "grammar_handled": true,
+      "ranked": [
+        {
+          "name": "find_items",
+          "z": 2.4
+        },
+        {
+          "name": "get_item",
+          "z": 1.75
+        },
+        {
+          "name": "show_item",
+          "z": 1.65
+        },
+        {
+          "name": "set_answers",
+          "z": 1.45
+        },
+        {
+          "name": "find_on_plan",
+          "z": 0.8
+        },
+        {
+          "name": "add_all_from_plan",
+          "z": 0.8
+        }
+      ],
+      "t02": [
+        [
+          "find_items",
+          10
+        ]
+      ],
+      "t02_differ": 0,
+      "t02_writes": [
+        [
+          "(none)",
+          10
+        ]
+      ],
+      "t1": [
+        [
+          "get_item",
+          2
+        ],
+        [
+          "forget",
+          1
+        ],
+        [
+          "survey_status",
+          1
+        ],
+        [
+          "walk_summary",
+          1
+        ],
+        [
+          "create_item",
+          1
+        ],
+        [
+          "tidy_notes",
+          1
+        ],
+        [
+          "find_items",
+          1
+        ],
+        [
+          "move_item",
+          1
+        ],
+        [
+          "read_scanned_pages",
+          1
+        ]
+      ],
+      "t1_differ": 8,
+      "trials": [
+        {
+          "tool": "find_items",
+          "writes": [],
+          "lock117": null,
+          "entity117": null
+        },
+        {
+          "tool": "find_items",
+          "writes": [],
+          "lock117": null,
+          "entity117": null
+        },
+        {
+          "tool": "find_items",
+          "writes": [],
+          "lock117": null,
+          "entity117": null
+        },
+        {
+          "tool": "find_items",
+          "writes": [],
+          "lock117": null,
+          "entity117": null
+        },
+        {
+          "tool": "find_items",
+          "writes": [],
+          "lock117": null,
+          "entity117": null
+        },
+        {
+          "tool": "find_items",
+          "writes": [],
+          "lock117": null,
+          "entity117": null
+        },
+        {
+          "tool": "find_items",
+          "writes": [],
+          "lock117": null,
+          "entity117": null
+        },
+        {
+          "tool": "find_items",
+          "writes": [],
+          "lock117": null,
+          "entity117": null
+        },
+        {
+          "tool": "find_items",
+          "writes": [],
+          "lock117": null,
+          "entity117": null
+        },
+        {
+          "tool": "find_items",
+          "writes": [],
+          "lock117": null,
+          "entity117": null
+        }
+      ]
+    },
+    {
+      "text": "it's done",
+      "greedy": "set_entity",
+      "grammar_tool": null,
+      "grammar_handled": false,
+      "ranked": [
+        {
+          "name": "set_entity",
+          "z": 3.15
+        },
+        {
+          "name": "set_answers",
+          "z": 1.95
+        },
+        {
+          "name": "survey_status",
+          "z": 0.8
+        },
+        {
+          "name": "walk_summary",
+          "z": 0.8
+        },
+        {
+          "name": "remember",
+          "z": 0.8
+        },
+        {
+          "name": "find_items",
+          "z": 0.35
+        }
+      ],
+      "t02": [
+        [
+          "set_entity",
+          10
+        ]
+      ],
+      "t02_differ": 0,
+      "t02_writes": [
+        [
+          "m117:D-117: entity Complete",
+          10
+        ]
+      ],
+      "t1": [
+        [
+          "set_entity",
+          3
+        ],
+        [
+          "find_on_plan",
+          1
+        ],
+        [
+          "survey_status",
+          1
+        ],
+        [
+          "walk_summary",
+          1
+        ],
+        [
+          "rename_item",
+          1
+        ],
+        [
+          "set_answers",
+          1
+        ],
+        [
+          "find_described",
+          1
+        ],
+        [
+          "add_all_from_plan",
+          1
+        ]
+      ],
+      "t1_differ": 7,
+      "trials": [
+        {
+          "tool": "set_entity",
+          "writes": [
+            "m117:D-117: entity Complete"
+          ],
+          "lock117": null,
+          "entity117": "ent-done"
+        },
+        {
+          "tool": "set_entity",
+          "writes": [
+            "m117:D-117: entity Complete"
+          ],
+          "lock117": null,
+          "entity117": "ent-done"
+        },
+        {
+          "tool": "set_entity",
+          "writes": [
+            "m117:D-117: entity Complete"
+          ],
+          "lock117": null,
+          "entity117": "ent-done"
+        },
+        {
+          "tool": "set_entity",
+          "writes": [
+            "m117:D-117: entity Complete"
+          ],
+          "lock117": null,
+          "entity117": "ent-done"
+        },
+        {
+          "tool": "set_entity",
+          "writes": [
+            "m117:D-117: entity Complete"
+          ],
+          "lock117": null,
+          "entity117": "ent-done"
+        },
+        {
+          "tool": "set_entity",
+          "writes": [
+            "m117:D-117: entity Complete"
+          ],
+          "lock117": null,
+          "entity117": "ent-done"
+        },
+        {
+          "tool": "set_entity",
+          "writes": [
+            "m117:D-117: entity Complete"
+          ],
+          "lock117": null,
+          "entity117": "ent-done"
+        },
+        {
+          "tool": "set_entity",
+          "writes": [
+            "m117:D-117: entity Complete"
+          ],
+          "lock117": null,
+          "entity117": "ent-done"
+        },
+        {
+          "tool": "set_entity",
+          "writes": [
+            "m117:D-117: entity Complete"
+          ],
+          "lock117": null,
+          "entity117": "ent-done"
+        },
+        {
+          "tool": "set_entity",
+          "writes": [
+            "m117:D-117: entity Complete"
+          ],
+          "lock117": null,
+          "entity117": "ent-done"
+        }
+      ]
+    }
+  ],
+  "pin": {
+    "product": {
+      "talk": "tool_choice: auto, temperature 0.2, no json_schema on chat tools",
+      "live": "tool_choice: auto (Realtime), no temperature field",
+      "look": "temperature 0.1, no tools",
+      "whisper": "temperature 0",
+      "groq_retry": "isRejectedToolCall retries one 400 tool_use_failed; that pins args, not which tool"
+    },
+    "would_pin": [
+      "Run grammar-v2 / planOfflineTurn first; only leftover lines go to the model (40/48 already).",
+      "When grammar matches a record line, set tool_choice to {type:\"function\", function:{name:\"set_answers\"}} instead of auto.",
+      "Mark set_answers parameters required: [\"item_id\",\"answers\"] with additionalProperties false (OpenAI strict tools). Groq already 400s a call that does not fit; a required item_id stops item_name drift (#2150).",
+      "Walkthru Summary already uses json_schema on OpenAI; Gemini is responseMimeType JSON only. Keep keys required; pin wording with the pass-3 rule summary.",
+      "temperature 0 on Talk when the grammar did not match, or drop temperature (some Groq models refuse 0.2 and the server already retries without it)."
+    ]
+  }
+}
