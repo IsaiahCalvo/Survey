@@ -1,0 +1,108 @@
+{
+  "ran": "2026-12-07T14:26:07.004Z",
+  "spend_usd": 0,
+  "findings": {
+    "survey_usage_tab_is_storage": true,
+    "survey_privacy_shows_requests_not_dollars": true,
+    "survey_chat_warns_late": true,
+    "survey_stops_over_cap": true,
+    "survey_stops_credit": true,
+    "survey_default_cap_openai_200": true,
+    "survey_request_cap_3000": true,
+    "walkthru_plan_copy_vague": true,
+    "walkthru_quota_copy": true,
+    "walkthru_credit_copy": true,
+    "walkthru_3h_day": true,
+    "walkthru_no_dollar_cap_in_guard": true
+  },
+  "warningRows": [
+    {
+      "left": {
+        "requests": 2000,
+        "cost_share": 0.9
+      },
+      "text": null
+    },
+    {
+      "left": {
+        "requests": 40,
+        "cost_share": 0.9
+      },
+      "text": "Almost at this month's Survey agent limit: about 40 requests left."
+    },
+    {
+      "left": {
+        "requests": 2000,
+        "cost_share": 0.05
+      },
+      "text": "Almost at this month's Survey agent limit."
+    },
+    {
+      "left": {
+        "requests": 0,
+        "cost_share": 0.5
+      },
+      "text": "You reached this month's Survey agent limit."
+    },
+    {
+      "left": {
+        "requests": 2000,
+        "cost_share": 1
+      },
+      "text": null
+    }
+  ],
+  "rows": [
+    {
+      "who": "Survey user — Subscription → Usage",
+      "sees": "Projects / documents / storage bars only",
+      "dollars": "no",
+      "stops": "n/a (not AI)",
+      "note": "UsageIndicator is plan limits, not Talk."
+    },
+    {
+      "who": "Survey user — Account → Privacy → Survey agent",
+      "sees": "Remaining requests + % of monthly allowance",
+      "dollars": "no",
+      "stops": "yes, at 0 requests or 0% (status over_cap)",
+      "note": "Fetched only on Privacy tab. No $ spent, no Live hold. Groq % stays 100% (#2210)."
+    },
+    {
+      "who": "Survey user — Talk chat",
+      "sees": "nothing until ≤100 requests or ≤10% left",
+      "dollars": "no",
+      "stops": "yes: \"You reached this month's Survey agent limit.\" / \"The Survey agent used up this month's AI allowance. It starts again next month.\"",
+      "note": "Live $1.50 holds still count on OpenAI (#2195) with no $ in the chip."
+    },
+    {
+      "who": "Survey admin / org",
+      "sees": "no in-app AI spend board",
+      "dollars": "no",
+      "stops": "per-user caps only",
+      "note": "survey_agent_usage is per user_id. No company rollup in UI."
+    },
+    {
+      "who": "Walkthru user — Settings / plan picker",
+      "sees": "“usage limits depend on account configuration”",
+      "dollars": "no",
+      "stops": "not shown in advance",
+      "note": "no remaining STT hours or notes chars."
+    },
+    {
+      "who": "Walkthru user — after Transcribe fails",
+      "sees": "“Your quota has been reached.” / “This month's AI allowance is used up.”",
+      "dollars": "no",
+      "stops": "yes: paid-ai-guard 2 active / 8 per hour / 3 h STT per day; notes 120k / 300k day; monthly credit hold",
+      "note": "No $50 pocket (#843). Fail-loop can skip daily seconds (#839)."
+    },
+    {
+      "who": "Walkthru admin / Enterprise",
+      "sees": "plan copy: “dynamic AI usage metered separately”",
+      "dollars": "Stripe usage events, not an in-app $ meter",
+      "stops": "contract, not the $50 pocket",
+      "note": "billing_usage_events exist; no settings row for remaining minutes."
+    }
+  ],
+  "dollarInUsageTab": true,
+  "walkthruSettingsHasHours": false
+}
