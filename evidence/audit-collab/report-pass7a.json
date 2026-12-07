@@ -1,0 +1,104 @@
+{
+  "findings": [
+    {
+      "title": "A stroke does not appear for the other person while both are on the drawing",
+      "kind": "Feature",
+      "severity": "high",
+      "steps": [
+        "Owner and editor open the same drawing",
+        "Owner draws a pen stroke"
+      ],
+      "wrong": "The editor still has the old mark count after 12 seconds.",
+      "expected": "The stroke shows up for the other person in about a second, like Bluebeam Studio.",
+      "evidence": [
+        "/tmp/audit-evidence/pass7-collab/owner-stroke.png",
+        "/tmp/audit-evidence/pass7-collab/editor-after-stroke.png"
+      ]
+    },
+    {
+      "title": "A comment on a mark does not show up for the other person",
+      "kind": "Feature",
+      "severity": "medium",
+      "steps": [
+        "Owner selects a rectangle",
+        "Press Comment",
+        "Type a note",
+        "Enter"
+      ],
+      "wrong": "The editor does not see the comment text.",
+      "expected": "Bluebeam / Drawboard show mark comments to everyone on the drawing.",
+      "evidence": [
+        "/tmp/audit-evidence/pass7-collab/owner-comment.png",
+        "/tmp/audit-evidence/pass7-collab/editor-comment.png"
+      ]
+    },
+    {
+      "title": "Two people can drag the same mark with no conflict warning",
+      "kind": "UX",
+      "severity": "medium",
+      "steps": [
+        "Owner and editor both select the same rectangle",
+        "Both drag it at once"
+      ],
+      "wrong": "Nothing tells either person the other is editing it. Last write wins.",
+      "expected": "Bluebeam Studio / Fieldwire lock or warn when two people grab the same markup.",
+      "evidence": [
+        "/tmp/audit-evidence/pass7-collab/conflict-owner.png",
+        "/tmp/audit-evidence/pass7-collab/conflict-editor.png"
+      ]
+    }
+  ],
+  "checked": [
+    "owner sign-in: 1733ms gated=false",
+    "editor sign-in: 2825ms gated=false",
+    "viewer sign-in: 2857ms gated=false",
+    "Live sync banner before stroke: no offline banner",
+    "Presence: group=true faces=2 eddie=true vera=true",
+    "Stroke to editor: did not appear in 12s (marks 39->39)",
+    "Stroke to viewer: no new mark (39->39)",
+    "Rect to editor: did not appear",
+    "Owner comment: posted",
+    "Editor sees comment: panel=0 text missing",
+    "Lock: no Lock menuitem",
+    "Conflict dual-drag: no conflict copy (last write likely wins silently)",
+    "Viewer draw: no Draw control (locator.click: Timeout 4000ms exceeded.)"
+  ],
+  "timings": [
+    {
+      "name": "owner-sign-in",
+      "ms": 1733
+    },
+    {
+      "name": "editor-sign-in",
+      "ms": 2825
+    },
+    {
+      "name": "viewer-sign-in",
+      "ms": 2857
+    },
+    {
+      "name": "owner-pdf-open",
+      "ms": 2496
+    },
+    {
+      "name": "editor-pdf-open",
+      "ms": 1839
+    },
+    {
+      "name": "viewer-pdf-open",
+      "ms": 2241
+    },
+    {
+      "name": "owner-pen-commit",
+      "ms": 810
+    },
+    {
+      "name": "stroke-appear-editor",
+      "ms": null
+    },
+    {
+      "name": "conflict-dual-drag",
+      "ms": 228
+    }
+  ]
+}

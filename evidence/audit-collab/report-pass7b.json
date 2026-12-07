@@ -1,0 +1,113 @@
+{
+  "findings": [
+    {
+      "title": "Live sync is still offline after turning realtime on",
+      "kind": "Feature",
+      "severity": "high",
+      "steps": [
+        "Start the local realtime container",
+        "Open the same drawing as owner and editor"
+      ],
+      "wrong": "The owner still sees Live sync is offline.",
+      "expected": "With realtime up, two people on one drawing stay live, like Bluebeam Studio.",
+      "evidence": [
+        "/tmp/audit-evidence/pass7b-collab/live-offline.png"
+      ]
+    },
+    {
+      "title": "A stroke does not appear for the other person while both are on the drawing",
+      "kind": "Feature",
+      "severity": "high",
+      "steps": [
+        "Owner and editor open the same drawing",
+        "Owner draws a pen stroke"
+      ],
+      "wrong": "The editor still has the old mark count after 12 seconds.",
+      "expected": "The stroke shows up for the other person in about a second, like Bluebeam Studio.",
+      "evidence": [
+        "/tmp/audit-evidence/pass7b-collab/owner-stroke.png",
+        "/tmp/audit-evidence/pass7b-collab/editor-after-stroke.png"
+      ]
+    },
+    {
+      "title": "Comment is missing on a selected mark even with mark-comments on",
+      "kind": "UX",
+      "severity": "medium",
+      "steps": [
+        "Select a rectangle"
+      ],
+      "wrong": "The selection bar has no Comment control.",
+      "expected": "A Comment action on the selection, like Bluebeam markup comments.",
+      "evidence": [
+        "/tmp/audit-evidence/pass7b-collab/owner-selected.png"
+      ]
+    },
+    {
+      "title": "Two people can drag the same mark with no conflict warning",
+      "kind": "UX",
+      "severity": "medium",
+      "steps": [
+        "Owner and editor both select the same rectangle",
+        "Both drag it at once"
+      ],
+      "wrong": "Nothing tells either person the other is editing it. Last write wins.",
+      "expected": "Bluebeam Studio / Fieldwire lock or warn when two people grab the same markup.",
+      "evidence": [
+        "/tmp/audit-evidence/pass7b-collab/conflict-owner.png",
+        "/tmp/audit-evidence/pass7b-collab/conflict-editor.png"
+      ]
+    }
+  ],
+  "checked": [
+    "owner sign-in: 1776ms gated=false",
+    "editor sign-in: 2735ms gated=false",
+    "viewer sign-in: 2792ms gated=false",
+    "Live sync banner before stroke: Live sync is offline",
+    "Presence: group=true faces=2 eddie=true vera=true",
+    "Stroke to editor: did not appear in 12s (marks 45->45)",
+    "Stroke to viewer: no new mark (45->45)",
+    "Rect to editor: did not appear",
+    "Owner comment: no Comment on selection bar",
+    "Lock: no Lock menuitem",
+    "Conflict dual-drag: no conflict copy (last write likely wins silently)",
+    "Viewer draw: no Draw control (locator.click: Timeout 4000ms exceeded.)"
+  ],
+  "timings": [
+    {
+      "name": "owner-sign-in",
+      "ms": 1776
+    },
+    {
+      "name": "editor-sign-in",
+      "ms": 2735
+    },
+    {
+      "name": "viewer-sign-in",
+      "ms": 2792
+    },
+    {
+      "name": "owner-pdf-open",
+      "ms": 2098
+    },
+    {
+      "name": "editor-pdf-open",
+      "ms": 1836
+    },
+    {
+      "name": "viewer-pdf-open",
+      "ms": 1802
+    },
+    {
+      "name": "owner-pen-commit",
+      "ms": 838
+    },
+    {
+      "name": "stroke-appear-editor",
+      "ms": null
+    },
+    {
+      "name": "conflict-dual-drag",
+      "ms": 172
+    }
+  ]
+}

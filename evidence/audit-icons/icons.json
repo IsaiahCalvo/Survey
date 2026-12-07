@@ -1,0 +1,1688 @@
+{
+  "openMs": 2019,
+  "count": 30,
+  "shots": [
+    {
+      "aria": "Close clickable-link-test.pdf",
+      "testid": "",
+      "title": "",
+      "className": "",
+      "x": 420,
+      "y": 9,
+      "w": 17,
+      "h": 17,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-00-Close-clickable-link-test-pdf.png",
+      "rel": "icons/icon-00-Close-clickable-link-test-pdf.png"
+    },
+    {
+      "aria": "Share or export",
+      "testid": "",
+      "title": "",
+      "className": "chrome-control",
+      "x": 1402,
+      "y": 37,
+      "w": 28,
+      "h": 28,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-01-Share-or-export.png",
+      "rel": "icons/icon-01-Share-or-export.png"
+    },
+    {
+      "aria": "Undo",
+      "testid": "",
+      "title": "",
+      "className": "btn chrome-control chrome-history",
+      "x": 10,
+      "y": 37,
+      "w": 28,
+      "h": 28,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-02-Undo.png",
+      "rel": "icons/icon-02-Undo.png"
+    },
+    {
+      "aria": "Redo",
+      "testid": "",
+      "title": "",
+      "className": "btn chrome-control chrome-history",
+      "x": 44,
+      "y": 37,
+      "w": 28,
+      "h": 28,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-03-Redo.png",
+      "rel": "icons/icon-03-Redo.png"
+    },
+    {
+      "aria": "Pan",
+      "testid": "",
+      "title": "",
+      "className": "btn chrome-control btn-active",
+      "x": 559,
+      "y": 37,
+      "w": 28,
+      "h": 28,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-04-Pan.png",
+      "rel": "icons/icon-04-Pan.png"
+    },
+    {
+      "aria": "Rectangle Select",
+      "testid": "",
+      "title": "",
+      "className": "btn chrome-control btn-default",
+      "x": 593,
+      "y": 37,
+      "w": 28,
+      "h": 28,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-05-Rectangle-Select.png",
+      "rel": "icons/icon-05-Rectangle-Select.png"
+    },
+    {
+      "aria": "Draw",
+      "testid": "",
+      "title": "",
+      "className": "btn chrome-control btn-default",
+      "x": 638,
+      "y": 37,
+      "w": 28,
+      "h": 28,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-06-Draw.png",
+      "rel": "icons/icon-06-Draw.png"
+    },
+    {
+      "aria": "Shapes",
+      "testid": "",
+      "title": "",
+      "className": "btn chrome-control btn-default",
+      "x": 672,
+      "y": 37,
+      "w": 28,
+      "h": 28,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-07-Shapes.png",
+      "rel": "icons/icon-07-Shapes.png"
+    },
+    {
+      "aria": "Text",
+      "testid": "",
+      "title": "",
+      "className": "btn chrome-control btn-default",
+      "x": 706,
+      "y": 37,
+      "w": 28,
+      "h": 28,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-08-Text.png",
+      "rel": "icons/icon-08-Text.png"
+    },
+    {
+      "aria": "Measure",
+      "testid": "",
+      "title": "",
+      "className": "btn chrome-control btn-default",
+      "x": 740,
+      "y": 37,
+      "w": 28,
+      "h": 28,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-09-Measure.png",
+      "rel": "icons/icon-09-Measure.png"
+    },
+    {
+      "aria": "Insert",
+      "testid": "",
+      "title": "",
+      "className": "btn chrome-control btn-default",
+      "x": 774,
+      "y": 37,
+      "w": 28,
+      "h": 28,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-10-Insert.png",
+      "rel": "icons/icon-10-Insert.png"
+    },
+    {
+      "aria": "Survey",
+      "testid": "",
+      "title": "",
+      "className": "btn chrome-control btn-default",
+      "x": 814,
+      "y": 42,
+      "w": 17,
+      "h": 17,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-11-Survey.png",
+      "rel": "icons/icon-11-Survey.png"
+    },
+    {
+      "aria": "Pages",
+      "testid": "",
+      "title": "",
+      "className": "chrome-icon-btn",
+      "x": 8,
+      "y": 77,
+      "w": 31,
+      "h": 40,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-12-Pages.png",
+      "rel": "icons/icon-12-Pages.png"
+    },
+    {
+      "aria": "Search text",
+      "testid": "",
+      "title": "",
+      "className": "chrome-icon-btn",
+      "x": 8,
+      "y": 121,
+      "w": 31,
+      "h": 40,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-13-Search-text.png",
+      "rel": "icons/icon-13-Search-text.png"
+    },
+    {
+      "aria": "Bookmarks",
+      "testid": "",
+      "title": "",
+      "className": "chrome-icon-btn",
+      "x": 8,
+      "y": 165,
+      "w": 31,
+      "h": 40,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-14-Bookmarks.png",
+      "rel": "icons/icon-14-Bookmarks.png"
+    },
+    {
+      "aria": "Spaces",
+      "testid": "",
+      "title": "",
+      "className": "chrome-icon-btn",
+      "x": 8,
+      "y": 209,
+      "w": 31,
+      "h": 40,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-15-Spaces.png",
+      "rel": "icons/icon-15-Spaces.png"
+    },
+    {
+      "aria": "Layers",
+      "testid": "",
+      "title": "",
+      "className": "chrome-icon-btn",
+      "x": 8,
+      "y": 253,
+      "w": 31,
+      "h": 40,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-16-Layers.png",
+      "rel": "icons/icon-16-Layers.png"
+    },
+    {
+      "aria": "Library",
+      "testid": "",
+      "title": "",
+      "className": "chrome-icon-btn",
+      "x": 8,
+      "y": 297,
+      "w": 31,
+      "h": 40,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-17-Library.png",
+      "rel": "icons/icon-17-Library.png"
+    },
+    {
+      "aria": "Keyboard shortcuts",
+      "testid": "",
+      "title": "",
+      "className": "chrome-icon-btn",
+      "x": 8,
+      "y": 869,
+      "w": 31,
+      "h": 40,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-18-Keyboard-shortcuts.png",
+      "rel": "icons/icon-18-Keyboard-shortcuts.png"
+    },
+    {
+      "aria": "Syncing. Survey is checking whether this document uses live collaboration. Keep this document open while backup finishes.",
+      "testid": "",
+      "title": "",
+      "className": "chrome-icon-btn",
+      "x": 10,
+      "y": 928,
+      "w": 28,
+      "h": 28,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-19-Syncing-Survey-is-checking-whether-this-.png",
+      "rel": "icons/icon-19-Syncing-Survey-is-checking-whether-this-.png"
+    },
+    {
+      "aria": "Select",
+      "testid": "",
+      "title": "",
+      "className": "section-icon-btn mobile-header-select-button",
+      "x": 289,
+      "y": 110,
+      "w": 28,
+      "h": 28,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-20-Select.png",
+      "rel": "icons/icon-20-Select.png"
+    },
+    {
+      "aria": "List view",
+      "testid": "",
+      "title": "",
+      "className": "hub-icon-btn home-view-button__trigger",
+      "x": 1353,
+      "y": 150,
+      "w": 24,
+      "h": 24,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-21-List-view.png",
+      "rel": "icons/icon-21-List-view.png"
+    },
+    {
+      "aria": "Survey",
+      "testid": "",
+      "title": "",
+      "className": "",
+      "x": 1400,
+      "y": 77,
+      "w": 32,
+      "h": 40,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-22-Survey.png",
+      "rel": "icons/icon-22-Survey.png"
+    },
+    {
+      "aria": "Zoom in",
+      "testid": "",
+      "title": "",
+      "className": "",
+      "x": 1404,
+      "y": 696,
+      "w": 24,
+      "h": 24,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-23-Zoom-in.png",
+      "rel": "icons/icon-23-Zoom-in.png"
+    },
+    {
+      "aria": "Zoom out",
+      "testid": "",
+      "title": "",
+      "className": "",
+      "x": 1404,
+      "y": 748,
+      "w": 24,
+      "h": 24,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-24-Zoom-out.png",
+      "rel": "icons/icon-24-Zoom-out.png"
+    },
+    {
+      "aria": "Previous page",
+      "testid": "",
+      "title": "",
+      "className": "",
+      "x": 1404,
+      "y": 789,
+      "w": 24,
+      "h": 24,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-25-Previous-page.png",
+      "rel": "icons/icon-25-Previous-page.png"
+    },
+    {
+      "aria": "Next page",
+      "testid": "",
+      "title": "",
+      "className": "",
+      "x": 1404,
+      "y": 871,
+      "w": 24,
+      "h": 24,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-26-Next-page.png",
+      "rel": "icons/icon-26-Next-page.png"
+    },
+    {
+      "aria": "Fit options",
+      "testid": "",
+      "title": "",
+      "className": "",
+      "x": 1398,
+      "y": 912,
+      "w": 36,
+      "h": 24,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-27-Fit-options.png",
+      "rel": "icons/icon-27-Fit-options.png"
+    },
+    {
+      "aria": "Page grid",
+      "testid": "",
+      "title": "",
+      "className": "",
+      "x": 1404,
+      "y": 940,
+      "w": 24,
+      "h": 24,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-28-Page-grid.png",
+      "rel": "icons/icon-28-Page-grid.png"
+    },
+    {
+      "aria": "Snapping",
+      "testid": "",
+      "title": "",
+      "className": "",
+      "x": 1404,
+      "y": 968,
+      "w": 24,
+      "h": 24,
+      "file": "/tmp/audit-evidence/pass7-icons/icons/icon-29-Snapping.png",
+      "rel": "icons/icon-29-Snapping.png"
+    }
+  ],
+  "extra": [
+    {
+      "group": "Draw",
+      "nested": [
+        {
+          "aria": "Close clickable-link-test.pdf",
+          "x": 420,
+          "y": 9,
+          "w": 17,
+          "h": 17
+        },
+        {
+          "aria": "Share or export",
+          "x": 1402,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Undo",
+          "x": 10,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Redo",
+          "x": 44,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Pan",
+          "x": 559,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Rectangle Select",
+          "x": 593,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Draw",
+          "x": 638,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Shapes",
+          "x": 672,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Text",
+          "x": 706,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Measure",
+          "x": 740,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Insert",
+          "x": 774,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Survey",
+          "x": 814,
+          "y": 42,
+          "w": 17,
+          "h": 17
+        },
+        {
+          "aria": "Pen",
+          "x": 819,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Highlighter",
+          "x": 853,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Eraser",
+          "x": 887,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Pages",
+          "x": 8,
+          "y": 77,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Search text",
+          "x": 8,
+          "y": 121,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Bookmarks",
+          "x": 8,
+          "y": 165,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Spaces",
+          "x": 8,
+          "y": 209,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Layers",
+          "x": 8,
+          "y": 253,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Library",
+          "x": 8,
+          "y": 297,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Keyboard shortcuts",
+          "x": 8,
+          "y": 869,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Syncing. Survey is checking whether this document uses live collaboration. Keep this document open while backup finishes.",
+          "x": 10,
+          "y": 928,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Red",
+          "x": 521,
+          "y": 76,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "aria": "Blue",
+          "x": 547,
+          "y": 76,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "aria": "Black",
+          "x": 573,
+          "y": 76,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "aria": "Custom color",
+          "x": 599,
+          "y": 76,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "aria": "Select",
+          "x": 289,
+          "y": 110,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "List view",
+          "x": 1353,
+          "y": 150,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Open link https://claude.com/",
+          "x": 466,
+          "y": 267,
+          "w": 239,
+          "h": 26
+        },
+        {
+          "aria": "Survey",
+          "x": 1400,
+          "y": 77,
+          "w": 32,
+          "h": 40
+        },
+        {
+          "aria": "Zoom in",
+          "x": 1404,
+          "y": 696,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Zoom out",
+          "x": 1404,
+          "y": 748,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Previous page",
+          "x": 1404,
+          "y": 789,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Next page",
+          "x": 1404,
+          "y": 871,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Fit options",
+          "x": 1398,
+          "y": 912,
+          "w": 36,
+          "h": 24
+        },
+        {
+          "aria": "Page grid",
+          "x": 1404,
+          "y": 940,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Snapping",
+          "x": 1404,
+          "y": 968,
+          "w": 24,
+          "h": 24
+        }
+      ]
+    },
+    {
+      "group": "Shapes",
+      "nested": [
+        {
+          "aria": "Close clickable-link-test.pdf",
+          "x": 420,
+          "y": 9,
+          "w": 17,
+          "h": 17
+        },
+        {
+          "aria": "Share or export",
+          "x": 1402,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Undo",
+          "x": 10,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Redo",
+          "x": 44,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Pan",
+          "x": 559,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Rectangle Select",
+          "x": 593,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Draw",
+          "x": 638,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Shapes",
+          "x": 672,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Text",
+          "x": 706,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Measure",
+          "x": 740,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Insert",
+          "x": 774,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Survey",
+          "x": 814,
+          "y": 42,
+          "w": 17,
+          "h": 17
+        },
+        {
+          "aria": "Rectangle",
+          "x": 819,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Ellipse",
+          "x": 853,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Polygon",
+          "x": 887,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Cloud",
+          "x": 921,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Polyline",
+          "x": 955,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Line",
+          "x": 989,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Arrow",
+          "x": 1023,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Pages",
+          "x": 8,
+          "y": 77,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Search text",
+          "x": 8,
+          "y": 121,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Bookmarks",
+          "x": 8,
+          "y": 165,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Spaces",
+          "x": 8,
+          "y": 209,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Layers",
+          "x": 8,
+          "y": 253,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Library",
+          "x": 8,
+          "y": 297,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Keyboard shortcuts",
+          "x": 8,
+          "y": 869,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Syncing. Survey is checking whether this document uses live collaboration. Keep this document open while backup finishes.",
+          "x": 10,
+          "y": 928,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Border and fill colors",
+          "x": 573,
+          "y": 76,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "aria": "Select",
+          "x": 289,
+          "y": 110,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "List view",
+          "x": 1353,
+          "y": 150,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Open link https://claude.com/",
+          "x": 466,
+          "y": 267,
+          "w": 239,
+          "h": 26
+        },
+        {
+          "aria": "Survey",
+          "x": 1400,
+          "y": 77,
+          "w": 32,
+          "h": 40
+        },
+        {
+          "aria": "Zoom in",
+          "x": 1404,
+          "y": 696,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Zoom out",
+          "x": 1404,
+          "y": 748,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Previous page",
+          "x": 1404,
+          "y": 789,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Next page",
+          "x": 1404,
+          "y": 871,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Fit options",
+          "x": 1398,
+          "y": 912,
+          "w": 36,
+          "h": 24
+        },
+        {
+          "aria": "Page grid",
+          "x": 1404,
+          "y": 940,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Snapping",
+          "x": 1404,
+          "y": 968,
+          "w": 24,
+          "h": 24
+        }
+      ]
+    },
+    {
+      "group": "Text",
+      "nested": [
+        {
+          "aria": "Close clickable-link-test.pdf",
+          "x": 420,
+          "y": 9,
+          "w": 17,
+          "h": 17
+        },
+        {
+          "aria": "Share or export",
+          "x": 1402,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Undo",
+          "x": 10,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Redo",
+          "x": 44,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Pan",
+          "x": 559,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Rectangle Select",
+          "x": 593,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Draw",
+          "x": 638,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Shapes",
+          "x": 672,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Text",
+          "x": 706,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Measure",
+          "x": 740,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Insert",
+          "x": 774,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Survey",
+          "x": 814,
+          "y": 42,
+          "w": 17,
+          "h": 17
+        },
+        {
+          "aria": "Text",
+          "x": 819,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Callout",
+          "x": 853,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Redact area",
+          "x": 887,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Pages",
+          "x": 8,
+          "y": 77,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Search text",
+          "x": 8,
+          "y": 121,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Bookmarks",
+          "x": 8,
+          "y": 165,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Spaces",
+          "x": 8,
+          "y": 209,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Layers",
+          "x": 8,
+          "y": 253,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Library",
+          "x": 8,
+          "y": 297,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Keyboard shortcuts",
+          "x": 8,
+          "y": 869,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Syncing. Survey is checking whether this document uses live collaboration. Keep this document open while backup finishes.",
+          "x": 10,
+          "y": 928,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Border and fill colors",
+          "x": 592,
+          "y": 76,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "aria": "Select",
+          "x": 289,
+          "y": 110,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "List view",
+          "x": 1353,
+          "y": 150,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Open link https://claude.com/",
+          "x": 466,
+          "y": 267,
+          "w": 239,
+          "h": 26
+        },
+        {
+          "aria": "Survey",
+          "x": 1400,
+          "y": 77,
+          "w": 32,
+          "h": 40
+        },
+        {
+          "aria": "Zoom in",
+          "x": 1404,
+          "y": 696,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Zoom out",
+          "x": 1404,
+          "y": 748,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Previous page",
+          "x": 1404,
+          "y": 789,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Next page",
+          "x": 1404,
+          "y": 871,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Fit options",
+          "x": 1398,
+          "y": 912,
+          "w": 36,
+          "h": 24
+        },
+        {
+          "aria": "Page grid",
+          "x": 1404,
+          "y": 940,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Snapping",
+          "x": 1404,
+          "y": 968,
+          "w": 24,
+          "h": 24
+        }
+      ]
+    },
+    {
+      "group": "Measure",
+      "nested": [
+        {
+          "aria": "Close clickable-link-test.pdf",
+          "x": 420,
+          "y": 9,
+          "w": 17,
+          "h": 17
+        },
+        {
+          "aria": "Share or export",
+          "x": 1402,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Undo",
+          "x": 10,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Redo",
+          "x": 44,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Pan",
+          "x": 559,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Rectangle Select",
+          "x": 593,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Draw",
+          "x": 638,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Shapes",
+          "x": 672,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Text",
+          "x": 706,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Measure",
+          "x": 740,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Insert",
+          "x": 774,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Survey",
+          "x": 814,
+          "y": 42,
+          "w": 17,
+          "h": 17
+        },
+        {
+          "aria": "Page scale",
+          "x": 819,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Length",
+          "x": 853,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Perimeter",
+          "x": 887,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Area",
+          "x": 921,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Counter",
+          "x": 955,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Pages",
+          "x": 8,
+          "y": 77,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Search text",
+          "x": 8,
+          "y": 121,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Bookmarks",
+          "x": 8,
+          "y": 165,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Spaces",
+          "x": 8,
+          "y": 209,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Layers",
+          "x": 8,
+          "y": 253,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Library",
+          "x": 8,
+          "y": 297,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Keyboard shortcuts",
+          "x": 8,
+          "y": 869,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Syncing. Survey is checking whether this document uses live collaboration. Keep this document open while backup finishes.",
+          "x": 10,
+          "y": 928,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Red",
+          "x": 529,
+          "y": 76,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "aria": "Blue",
+          "x": 555,
+          "y": 76,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "aria": "Black",
+          "x": 581,
+          "y": 76,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "aria": "Custom color",
+          "x": 607,
+          "y": 76,
+          "w": 22,
+          "h": 22
+        },
+        {
+          "aria": "Select",
+          "x": 289,
+          "y": 110,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "List view",
+          "x": 1353,
+          "y": 150,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Open link https://claude.com/",
+          "x": 466,
+          "y": 267,
+          "w": 239,
+          "h": 26
+        },
+        {
+          "aria": "Survey",
+          "x": 1400,
+          "y": 77,
+          "w": 32,
+          "h": 40
+        },
+        {
+          "aria": "Zoom in",
+          "x": 1404,
+          "y": 696,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Zoom out",
+          "x": 1404,
+          "y": 748,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Previous page",
+          "x": 1404,
+          "y": 789,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Next page",
+          "x": 1404,
+          "y": 871,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Fit options",
+          "x": 1398,
+          "y": 912,
+          "w": 36,
+          "h": 24
+        },
+        {
+          "aria": "Page grid",
+          "x": 1404,
+          "y": 940,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Snapping",
+          "x": 1404,
+          "y": 968,
+          "w": 24,
+          "h": 24
+        }
+      ]
+    },
+    {
+      "group": "Insert",
+      "nested": [
+        {
+          "aria": "Close clickable-link-test.pdf",
+          "x": 420,
+          "y": 9,
+          "w": 17,
+          "h": 17
+        },
+        {
+          "aria": "Share or export",
+          "x": 1402,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Undo",
+          "x": 10,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Redo",
+          "x": 44,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Pan",
+          "x": 559,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Rectangle Select",
+          "x": 593,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Draw",
+          "x": 638,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Shapes",
+          "x": 672,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Text",
+          "x": 706,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Measure",
+          "x": 740,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Insert",
+          "x": 774,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Survey",
+          "x": 814,
+          "y": 42,
+          "w": 17,
+          "h": 17
+        },
+        {
+          "aria": "Image",
+          "x": 819,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Stamp",
+          "x": 853,
+          "y": 37,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Pages",
+          "x": 8,
+          "y": 77,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Search text",
+          "x": 8,
+          "y": 121,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Bookmarks",
+          "x": 8,
+          "y": 165,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Spaces",
+          "x": 8,
+          "y": 209,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Layers",
+          "x": 8,
+          "y": 253,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Library",
+          "x": 8,
+          "y": 297,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Keyboard shortcuts",
+          "x": 8,
+          "y": 869,
+          "w": 31,
+          "h": 40
+        },
+        {
+          "aria": "Syncing. Survey is checking whether this document uses live collaboration. Keep this document open while backup finishes.",
+          "x": 10,
+          "y": 928,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "Select",
+          "x": 289,
+          "y": 110,
+          "w": 28,
+          "h": 28
+        },
+        {
+          "aria": "List view",
+          "x": 1353,
+          "y": 150,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Open link https://claude.com/",
+          "x": 466,
+          "y": 267,
+          "w": 239,
+          "h": 26
+        },
+        {
+          "aria": "Survey",
+          "x": 1400,
+          "y": 77,
+          "w": 32,
+          "h": 40
+        },
+        {
+          "aria": "Zoom in",
+          "x": 1404,
+          "y": 696,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Zoom out",
+          "x": 1404,
+          "y": 748,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Previous page",
+          "x": 1404,
+          "y": 789,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Next page",
+          "x": 1404,
+          "y": 871,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Fit options",
+          "x": 1398,
+          "y": 912,
+          "w": 36,
+          "h": 24
+        },
+        {
+          "aria": "Page grid",
+          "x": 1404,
+          "y": 940,
+          "w": 24,
+          "h": 24
+        },
+        {
+          "aria": "Snapping",
+          "x": 1404,
+          "y": 968,
+          "w": 24,
+          "h": 24
+        }
+      ]
+    }
+  ]
+}
