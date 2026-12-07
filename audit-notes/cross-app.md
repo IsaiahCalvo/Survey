@@ -320,11 +320,27 @@ Local stack 200s. `NODE_EXTRA_CA_CERTS` still set. Olive Owner. E2E Sample Walk.
 
 Evidence: `qa-evidence` `pass3-off3-offline-place.png`, `pass3-off3-online.png`, `pass3-offline3.json`.
 
-## Next (uncovered)
+## Pass 4 watch (08:17–11:17 UTC)
 
-- Hardware pinch / trackpad.
-- `suite-transfer` on an edge runtime that can create the worker isolate.
-- Probe 4 next tick: 50+ item walk with photos through kvjob and suite-transfer (time + size). suite-transfer still 503 locally.
+No product commits claiming SSO/delete/expiry fixes this tick. Survey `main` still `ae1e379ef`. Remote Plot `59c57b9` (KAL-908 layout) and Walkthu `e2712a0` (KAL-906 phone) are chrome, not off-stack proof.
+
+Probe 5 (deleted project) and probe 6 (expired token) are on `audit/cross-app` `pass3-probe5-delete.md` / `pass3-probe6-expiry.md`. Filed #2194 / #2193. No reopen of #2167 / #2172 / #830.
+
+### Probe 7 — one sign-in, each app first (08:18 UTC)
+
+Fresh context per direction. Local e2e Olive. Walkthru CA still set.
+
+| First | Time | Others |
+| --- | --- | --- |
+| Survey 1863 ms | writes `kv_sb_auth.0/.1` `.kalvoe.com` | Plot in 5319 ms, Walkthru in 2320 ms |
+| Plot 5403 ms | same cookie names/domain/sizes, prefix `%7B`, jsonOk | Survey Welcome back, Walkthru Sign in |
+| Walkthru 5151 ms (`/auth`→`/`) | same | Survey Welcome back, Plot Sign in |
+
+Not encoding (`{` vs `%7B`). Not #830. Not #2171 `*.local`. Not #2180. New issue for consume failure.
+
+Evidence: `qa-evidence` `evidence/audit-cross-app/pass4/`.
+
+Remaining this watch: 8 account settings parity, 9 names/dates/counts, 10 comments/mentions, 11 slowest cross-app step.
 
 ## Access notes
 
