@@ -1,0 +1,59 @@
+{
+  "startedAt": "2026-12-07T06:41:50.866Z",
+  "steps": [
+    {
+      "name": "survey-signin",
+      "ms": 5342,
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "walk-open",
+      "ms": 2977,
+      "ok": true,
+      "value": {
+        "cam": false,
+        "cameras": false,
+        "snippet": "Home\nE2E Sample Walk\nNIGHTLY\nE\nE2E Sample Walk\nStart\n4\n100%"
+      }
+    },
+    {
+      "name": "kvjob-download",
+      "ms": 1392,
+      "ok": true,
+      "value": {
+        "http": 200,
+        "type": "application/zip",
+        "disp": "attachment; filename=\"E2E Sample Walk.kvjob\"; filename*=UTF-8''E2E%20Sample%20Walk.kvjob",
+        "mediaLeft": null,
+        "nodesLeft": null,
+        "bytes": 440,
+        "listing": "files 2\npackage.json\t366\nlibrary.json\t2\npkg_keys ['annotations', 'exportedAt', 'format', 'items', 'job', 'media', 'pages', 'sourceApp', 'version']\nitems_type list n 0\nmedia_n 0\npkg_snip {\"format\": \"kalvoe.job\", \"version\": 1, \"sourceApp\": \"walkthru\", \"exportedAt\": \"2026-12-07T06:41:59.754Z\", \"job\": {\"suiteJobId\": \"e2e00000-0000-4000-8000-000000000201\", \"name\": \"E2E Sample Walk\", \"source\": {\"app\": \"walkthru\", \"nativeId\": \"e2e00000-0000-4000-8000-000000000201\"}}, \"pages\": [], \"items\": [], \"annotations\": [], \"media\": []}\n"
+      }
+    },
+    {
+      "name": "walk-send-to-survey",
+      "ms": 62000,
+      "ok": false,
+      "error": "locator.selectOption: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('select').first()\n    - locator resolved to <select aria-label=\"Expiry\" class=\"h-[30px] pointer-coarse:min-h-11 cursor-pointer rounded-[6px] border-0 bg-[var(--bg-elev-2)] px-2.5 text-[12px] font-medium text-[var(--ink-soft)] outline-none hover:bg-[var(--bg-elev-3)] hover:text-[var(--ink)]\">…</select>\n  - attempting select option action\n    2 × waiting for element to be visible and enabled\n      - element is not visible\n    - retrying select option action\n    - waiting 20ms\n    2 × waiting for element to be visible and enabled\n      - element is not visible\n    - retrying select option action\n      - waiting 100ms\n    60 × waiting for element to be visible and enabled\n       - element is not visible\n     - re"
+    },
+    {
+      "name": "survey-add-walk",
+      "ms": 6589,
+      "ok": false,
+      "error": "locator.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for getByRole('menuitem', { name: 'Add a Walkthru walk' })\n"
+    },
+    {
+      "name": "survey-walk-panel",
+      "ms": 1217,
+      "ok": true,
+      "value": {
+        "cam": false,
+        "sampleWalk": false,
+        "photos": false,
+        "snippet": "Home\nSurvey Nightly\nDocuments\nProjects\nTemplates\nLibrary\nArchive\nOO\nOlive Owner\nSynced · Pro\nProjects\n1 project\nCtrl K\nNew\n project\nE2E Sample Project\nO\nE\nV\n3\nSeeded by scripts/e2e-local-supabase.mjs\nAdd files\nFrom OneDrive\nFrom Walkthru\nFrom a job file\nSend to Plot\nSend to Walkthru\nManage team\nOpen all\nFiles\nIssues\nTasks\nActivity\nPhotos\nFiles\n2\nName\nLast edited by\nEdited\nE2E Sample Drawing.pdf\nOO\nOlive\nToday\nE2E Survey Agent Drawing.pdf\nOO\nOlive\nToday\nTeam\nOO\nOlive Owner\nOwner\nEE\nEddie Editor\nEditor\nVV\nVera Viewer\nViewer\nNIGHTLY"
+      }
+    }
+  ],
+  "finishedAt": "2026-12-07T06:43:12.745Z"
+}

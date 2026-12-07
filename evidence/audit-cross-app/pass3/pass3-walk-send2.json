@@ -1,0 +1,28 @@
+{
+  "startedAt": "2026-12-07T06:43:35.649Z",
+  "steps": [
+    {
+      "name": "survey-signin",
+      "ms": 5298,
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "walk-send-menu",
+      "ms": 6134,
+      "ok": true,
+      "value": {
+        "hasSend": 1,
+        "alert": "Could not load projects. You can still save a local job file.",
+        "snippet": "Home\nE2E Sample Walk\nNIGHTLY\nE\nE2E Sample Walk\nShare walkthrough\nDownload node list\nSave node list to OneDrive\nMake a live Excel node list\nSend to Plot\nSend to Survey\nDownload job file (.kvjob)\n\nCould not load projects. You can still save a local job file.\n\nStart\n4\n100%"
+      }
+    },
+    {
+      "name": "survey-from-walkthru",
+      "ms": 2582,
+      "ok": false,
+      "error": "locator.click: Error: strict mode violation: getByLabel('Walk') resolved to 2 elements:\n    1) <div role=\"dialog\" aria-modal=\"true\" data-walkthru-handoff=\"\" aria-label=\"Add a Walkthru walk\">…</div> aka getByRole('dialog', { name: 'Add a Walkthru walk' })\n    2) <button type=\"button\" data-value=\"\" aria-label=\"Walk\" data-state=\"closed\" aria-expanded=\"false\" aria-haspopup=\"dialog\" class=\"chrome-pill annotation-dropdown__trigger\">…</button> aka getByRole('button', { name: 'Walk', exact: true })\n\nCall log:\n  - waiting for getByLabel('Walk')\n"
+    }
+  ],
+  "finishedAt": "2026-12-07T06:43:50.249Z"
+}

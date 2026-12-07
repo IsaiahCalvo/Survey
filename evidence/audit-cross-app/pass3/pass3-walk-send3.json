@@ -1,0 +1,22 @@
+{
+  "startedAt": "2026-12-07T06:44:15.021Z",
+  "steps": [
+    {
+      "name": "pick-walk",
+      "ms": 1486,
+      "ok": true,
+      "value": {
+        "text": "Add a Walkthru walk\nInto E2E Sample Project. Each node with a Category becomes a Survey Marker where it was dropped.\nWalk\nE2E Sample Walk\nTemplate\nE2E Doors\nModule\nInstallation\nIn this walk\n1 page\n1 node\n0 notes\n0 audio clips\n0 site photos\nCategories\nIn Walkthru\nIn this Module\nCameras\n1 node\nNot in this Module\nAdd Cameras to this Module\n\nA link you keep is saved to the library, so the next walk uses it without asking.\n\nNot in this Module: Cameras (1). They are counted, not added.\nCancel\nAdd walk"
+      }
+    },
+    {
+      "name": "send",
+      "ms": 6040,
+      "ok": true,
+      "value": {
+        "result": "Done\n\nNo markers added. 1 marker with no spot yet.\n\nLeft out: First floor (no drawing)."
+      }
+    }
+  ],
+  "finishedAt": "2026-12-07T06:44:27.714Z"
+}
