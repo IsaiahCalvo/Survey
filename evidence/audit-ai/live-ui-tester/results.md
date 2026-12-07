@@ -49,3 +49,8 @@ Most of the gap from local is the way IDs are written. In the 55 s recording, Wa
 - `p3-hyps-original.json`, `p3-hyps-polished.json`, `p3-score-*.json`, `p3-live-transcript-*.txt`
 - `p4-all10-insight.json`, `p4-all10-score-live.json`, `p4-all10-summary-pane.txt`; `p4-all3-*`
 - `timings.txt`; screenshots `p3-all10.png`, `p3-original.png`, `p4-all10-summary.png`, `p4-all3*.png`, `survey-stable-audio-note.png`, `survey-stable-mode.png`
+
+## Issues
+- New: Walkthu #889, IDs written as words in a longer recording: https://github.com/IsaiahCalvo/Walkthu/issues/889
+- Comment: Walkthu #795, Zoom heading leak seen live: https://github.com/IsaiahCalvo/Walkthu/issues/795#issuecomment-7490450097
+- Also from this pass (cleanup): Plot #818: https://github.com/IsaiahCalvo/Plot/issues/818
