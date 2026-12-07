@@ -514,9 +514,8 @@ if (teamsMicrosoftPopup) {
   runTeamsMicrosoftPopup(window, teamsMicrosoftPopup).catch(() => {
     root.textContent = 'Microsoft sign-in could not finish. Close this window and try again.';
   });
-}
-// DEV-ONLY: Test route bypass — skips auth, dashboard, and all Supabase services
-if (!teamsMicrosoftPopup && import.meta.env.DEV) {
+} else if (import.meta.env.DEV) {
+  // Test routes skip auth, the dashboard, and all Supabase services.
   const params = new URLSearchParams(window.location.search);
   if (params.get('pdfImportDebug') === '1') {
     window.__PDF_IMPORT_DEBUG = true;
