@@ -1,0 +1,27 @@
+{
+  "recordedAtUtc": "2026-12-07T04:34:30.447Z",
+  "fixture": "Package 2 - Rev 4 -- IC.pdf",
+  "fixtureBytes": 6396313.6,
+  "pages": 36,
+  "openMs": 4304,
+  "runs": [
+    {
+      "mode": "Plain",
+      "ms": 1528,
+      "bytes": 6292489,
+      "name": "Package 2 - Rev 4 -- IC-plain.pdf"
+    },
+    {
+      "mode": "Flattened",
+      "ms": 9063,
+      "bytes": 7530939,
+      "name": "Package 2 - Rev 4 -- IC-flattened.pdf"
+    },
+    {
+      "mode": "Annotated",
+      "ms": 4524,
+      "bytes": 6300880,
+      "name": "Package 2 - Rev 4 -- IC-annotated.pdf"
+    }
+  ]
+}

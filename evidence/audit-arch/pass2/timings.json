@@ -1,0 +1,490 @@
+{
+  "recordedAtUtc": "2026-12-07T04:30:09.632Z",
+  "base": "http://127.0.0.1:5178",
+  "browser": "156.0.8078.4",
+  "opens": [
+    {
+      "label": "small-1page",
+      "url": "http://127.0.0.1:5178/?testPdf=clickable-link-test.pdf",
+      "mobile": false,
+      "ok": true,
+      "domContentLoadedMs": 63,
+      "firstPageCanvasMs": 4323,
+      "settledMs": 5124,
+      "snap": {
+        "pageCount": 1,
+        "mountedPages": 1,
+        "svgLayers": 1,
+        "svgNodes": 8,
+        "overlays": [
+          {
+            "page": 1,
+            "objects": 9,
+            "paint": "false",
+            "visible": "hidden",
+            "renderer": null,
+            "canvasCount": 2
+          }
+        ],
+        "overlayObjectSum": 9,
+        "overlayCanvases": 2,
+        "overlayPaintEnabled": 0,
+        "workerCanvases": 0,
+        "benchmarkTotal": 0,
+        "heap": {
+          "usedMB": 61,
+          "totalMB": 65
+        }
+      },
+      "errors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    },
+    {
+      "label": "spike-120-plain",
+      "url": "http://127.0.0.1:5178/?testPdf=spike-120-pages.pdf",
+      "mobile": false,
+      "ok": true,
+      "domContentLoadedMs": 44,
+      "firstPageCanvasMs": 2794,
+      "settledMs": 3595,
+      "snap": {
+        "pageCount": 120,
+        "mountedPages": 3,
+        "svgLayers": 3,
+        "svgNodes": 0,
+        "overlays": [],
+        "overlayObjectSum": 0,
+        "overlayCanvases": 0,
+        "overlayPaintEnabled": 0,
+        "workerCanvases": 0,
+        "benchmarkTotal": 0,
+        "heap": {
+          "usedMB": 61,
+          "totalMB": 65
+        }
+      },
+      "errors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    },
+    {
+      "label": "package2-real-marks",
+      "url": "http://127.0.0.1:5178/?testPdf=Package%202%20-%20Rev%204%20--%20IC.pdf",
+      "mobile": false,
+      "ok": true,
+      "domContentLoadedMs": 42,
+      "firstPageCanvasMs": 4742,
+      "settledMs": 5542,
+      "snap": {
+        "pageCount": 36,
+        "mountedPages": 3,
+        "svgLayers": 3,
+        "svgNodes": 0,
+        "overlays": [],
+        "overlayObjectSum": 0,
+        "overlayCanvases": 0,
+        "overlayPaintEnabled": 0,
+        "workerCanvases": 0,
+        "benchmarkTotal": 0,
+        "heap": {
+          "usedMB": 61,
+          "totalMB": 65
+        }
+      },
+      "errors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    },
+    {
+      "label": "small-1page-phone",
+      "url": "http://127.0.0.1:5178/mobile?testPdf=clickable-link-test.pdf&mobileNav=tabs&nativeShell=expo",
+      "mobile": true,
+      "ok": true,
+      "domContentLoadedMs": 43,
+      "firstPageCanvasMs": 2501,
+      "settledMs": 3302,
+      "snap": {
+        "pageCount": 1,
+        "mountedPages": 1,
+        "svgLayers": 1,
+        "svgNodes": 8,
+        "overlays": [
+          {
+            "page": 1,
+            "objects": 9,
+            "paint": "false",
+            "visible": "hidden",
+            "renderer": null,
+            "canvasCount": 2
+          }
+        ],
+        "overlayObjectSum": 9,
+        "overlayCanvases": 2,
+        "overlayPaintEnabled": 0,
+        "workerCanvases": 0,
+        "benchmarkTotal": 0,
+        "heap": {
+          "usedMB": 61,
+          "totalMB": 65
+        }
+      },
+      "errors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    },
+    {
+      "label": "1page-500marks",
+      "url": "http://127.0.0.1:5178/?testPdf=clickable-link-test.pdf&annotationBenchmarkPerPage=500",
+      "mobile": false,
+      "ok": true,
+      "domContentLoadedMs": 36,
+      "firstPageCanvasMs": 2531,
+      "settledMs": 3331,
+      "snap": {
+        "pageCount": 1,
+        "mountedPages": 1,
+        "svgLayers": 1,
+        "svgNodes": 8,
+        "overlays": [
+          {
+            "page": 1,
+            "objects": 509,
+            "paint": "false",
+            "visible": "hidden",
+            "renderer": null,
+            "canvasCount": 2
+          }
+        ],
+        "overlayObjectSum": 509,
+        "overlayCanvases": 2,
+        "overlayPaintEnabled": 0,
+        "workerCanvases": 0,
+        "benchmarkTotal": 500,
+        "heap": {
+          "usedMB": 61,
+          "totalMB": 65
+        }
+      },
+      "errors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    },
+    {
+      "label": "1page-2000marks",
+      "url": "http://127.0.0.1:5178/?testPdf=clickable-link-test.pdf&annotationBenchmarkPerPage=2000",
+      "mobile": false,
+      "ok": true,
+      "domContentLoadedMs": 39,
+      "firstPageCanvasMs": 2637,
+      "settledMs": 5138,
+      "snap": {
+        "pageCount": 1,
+        "mountedPages": 1,
+        "svgLayers": 1,
+        "svgNodes": 8,
+        "overlays": [
+          {
+            "page": 1,
+            "objects": 2009,
+            "paint": "false",
+            "visible": "hidden",
+            "renderer": null,
+            "canvasCount": 2
+          }
+        ],
+        "overlayObjectSum": 2009,
+        "overlayCanvases": 2,
+        "overlayPaintEnabled": 0,
+        "workerCanvases": 0,
+        "benchmarkTotal": 2000,
+        "heap": {
+          "usedMB": 61,
+          "totalMB": 65
+        }
+      },
+      "errors": [
+        "Failed to load resource: net::ERR_FAILED",
+        "Failed to load resource: net::ERR_FAILED"
+      ]
+    }
+  ],
+  "cleanDrawUndo": {
+    "url": "http://127.0.0.1:5178/?testPdf=clickable-link-test.pdf&surveyTemplateWorkflowE2E=1",
+    "ok": true,
+    "firstDrawnMarkMs": 253,
+    "undoMs": 129,
+    "errors": [
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "heavyInteract": {
+    "url": "http://127.0.0.1:5178/?testPdf=clickable-link-test.pdf&annotationBenchmarkPerPage=2000&surveyTemplateWorkflowE2E=1",
+    "ok": true,
+    "firstPageCanvasMs": 2577,
+    "svg500NodesMs": null,
+    "svg500WaitMs": 45019,
+    "settledMs": 49097,
+    "snap": {
+      "pageCount": 1,
+      "mountedPages": 1,
+      "svgLayers": 1,
+      "svgNodes": 8,
+      "overlays": [
+        {
+          "page": 1,
+          "objects": 2009,
+          "paint": "false",
+          "visible": "hidden",
+          "renderer": null,
+          "canvasCount": 2
+        }
+      ],
+      "overlayObjectSum": 2009,
+      "overlayCanvases": 2,
+      "overlayPaintEnabled": 0,
+      "workerCanvases": 0,
+      "benchmarkTotal": 2000,
+      "heap": {
+        "usedMB": 61,
+        "totalMB": 65
+      }
+    },
+    "idleFrames": {
+      "n": 60,
+      "durationMs": 1000,
+      "fps": 60,
+      "avgMs": 16.665000000000024,
+      "p50": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "p99": 16.700000000004366,
+      "maxMs": 16.700000000004366,
+      "over16pct": 16.666666666666668,
+      "over33pct": 0
+    },
+    "panFrames": {
+      "n": 48,
+      "durationMs": 800,
+      "fps": 60,
+      "avgMs": 16.663208333333234,
+      "p50": 16.69999999999709,
+      "p95": 16.700000000004366,
+      "p99": 16.799999999995634,
+      "maxMs": 16.799999999995634,
+      "over16pct": 25,
+      "over33pct": 0
+    },
+    "firstDrawnMarkMs": 311,
+    "nodesAfterDraw": 9,
+    "undoMs": 151,
+    "nodesAfterUndo": 8,
+    "snapAfter": {
+      "pageCount": 1,
+      "mountedPages": 1,
+      "svgLayers": 1,
+      "svgNodes": 8,
+      "overlays": [
+        {
+          "page": 1,
+          "objects": 2009,
+          "paint": "false",
+          "visible": "hidden",
+          "renderer": null,
+          "canvasCount": 2
+        }
+      ],
+      "overlayObjectSum": 2009,
+      "overlayCanvases": 2,
+      "overlayPaintEnabled": 0,
+      "workerCanvases": 0,
+      "benchmarkTotal": 2000,
+      "heap": {
+        "usedMB": 61,
+        "totalMB": 65
+      }
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "heavy120x200": {
+    "url": "http://127.0.0.1:5178/?testPdf=spike-120-pages.pdf&annotationBenchmarkPerPage=200&surveyTemplateWorkflowE2E=1",
+    "ok": true,
+    "firstPageCanvasMs": 2870,
+    "settledMs": 4871,
+    "snap": {
+      "pageCount": 120,
+      "mountedPages": 3,
+      "svgLayers": 3,
+      "svgNodes": 0,
+      "overlays": [
+        {
+          "page": 1,
+          "objects": 200,
+          "paint": "false",
+          "visible": "hidden",
+          "renderer": null,
+          "canvasCount": 2
+        },
+        {
+          "page": 2,
+          "objects": 200,
+          "paint": "false",
+          "visible": "hidden",
+          "renderer": null,
+          "canvasCount": 2
+        },
+        {
+          "page": 3,
+          "objects": 200,
+          "paint": "false",
+          "visible": "hidden",
+          "renderer": null,
+          "canvasCount": 2
+        }
+      ],
+      "overlayObjectSum": 600,
+      "overlayCanvases": 6,
+      "overlayPaintEnabled": 0,
+      "workerCanvases": 0,
+      "benchmarkTotal": 24000,
+      "heap": {
+        "usedMB": 61,
+        "totalMB": 65
+      }
+    },
+    "idleFrames": {
+      "n": 60,
+      "durationMs": 1000,
+      "fps": 60,
+      "avgMs": 16.66500000000001,
+      "p50": 16.699999999999818,
+      "p95": 16.700000000000728,
+      "p99": 16.800000000000182,
+      "maxMs": 16.800000000000182,
+      "over16pct": 15,
+      "over33pct": 0
+    },
+    "afterScrollEnd": {
+      "pageCount": 120,
+      "mountedPages": 3,
+      "svgLayers": 3,
+      "svgNodes": 0,
+      "overlays": [
+        {
+          "page": 118,
+          "objects": 200,
+          "paint": "false",
+          "visible": "hidden",
+          "renderer": null,
+          "canvasCount": 2
+        },
+        {
+          "page": 119,
+          "objects": 200,
+          "paint": "false",
+          "visible": "hidden",
+          "renderer": null,
+          "canvasCount": 2
+        },
+        {
+          "page": 120,
+          "objects": 200,
+          "paint": "false",
+          "visible": "hidden",
+          "renderer": null,
+          "canvasCount": 2
+        }
+      ],
+      "overlayObjectSum": 600,
+      "overlayCanvases": 6,
+      "overlayPaintEnabled": 0,
+      "workerCanvases": 0,
+      "benchmarkTotal": 24000,
+      "heap": {
+        "usedMB": 61,
+        "totalMB": 65
+      }
+    },
+    "panFrames": {
+      "n": 48,
+      "durationMs": 800,
+      "fps": 60,
+      "avgMs": 16.666666666666668,
+      "p50": 16.69999999999891,
+      "p95": 16.799999999999272,
+      "p99": 16.80000000000109,
+      "maxMs": 16.80000000000109,
+      "over16pct": 33.333333333333336,
+      "over33pct": 0
+    },
+    "errors": [
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "export": {
+    "url": "http://127.0.0.1:5178/?testPdf=print-fidelity.pdf",
+    "ok": true,
+    "runs": [
+      {
+        "mode": "Plain",
+        "pages": "All 12 pages",
+        "ms": 77,
+        "bytes": 7397,
+        "name": "print-fidelity-plain.pdf"
+      },
+      {
+        "mode": "Flattened",
+        "pages": "All 12 pages",
+        "ms": 165,
+        "bytes": 15591,
+        "name": "print-fidelity-flattened.pdf"
+      },
+      {
+        "mode": "Annotated",
+        "pages": "All 12 pages",
+        "ms": 55,
+        "bytes": 7723,
+        "name": "print-fidelity-annotated.pdf"
+      }
+    ],
+    "errors": [
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_FAILED"
+    ]
+  },
+  "stt": {
+    "hops": [
+      "browser blobToBase64 of clip",
+      "supabase.functions.invoke survey-agent (timeout 30s)",
+      "edge function transcriber() OpenAI 50µ$/s or Groq 12µ$/s",
+      "retries 1s then 3s on network/server_error/transcription_failed"
+    ],
+    "clientTimeoutMs": 30000,
+    "retryDelaysMs": [
+      1000,
+      3000
+    ],
+    "payloadBytes": 85476,
+    "localMockRoundTripMs": [
+      97,
+      83,
+      83,
+      81,
+      82
+    ],
+    "localMockP50": 83,
+    "localMockP95": 97,
+    "note": "Local mock is compute+JSON only. Live OpenAI/Groq was not called (no paid usage). Worst-case client wait is 30s + 1s + 3s + 30s + 30s if two retries also time out.",
+    "worstCaseClientMs": 94000
+  },
+  "wallMs": 101167
+}
