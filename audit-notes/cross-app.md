@@ -265,7 +265,7 @@ Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/pass3-switcher.json`, `p
 The first ordered watch-probe list is complete. New list from 07:17 UTC (one probe per tick, not idle commit-only):
 
 1. Same user, two Survey tabs/devices, one project — **done, pass, no new issue.**
-2. Multi-user invitee (Vault / seeded Eddie/Vera only; no new accounts).
+2. Multi-user invitee (seeded Eddie/Vera only) — **done. Live evidence on #2111 / #2174. No new issue. Survey roles hold.**
 3. Walkthru offline mid-walk, then sync; Survey/Plot visibility.
 4. 50+ item walk with photos through kvjob and suite-transfer (time + size).
 5. Deleted project in one app: what the other two show.
@@ -291,11 +291,28 @@ Who wins: CRDT merge. New marks from each tab/window all survive. Same-mark oppo
 
 Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/pass3-twotab*.png`, `pass3-twotab.json`, `pass3-twotab2.json`, `pass3-twotab-rename.json`. Comment on closed #2167.
 
+Remote product commits this tick (not pulled into the running local apps): Walkthu `e2712a0` KAL-906 phone layout; Plot `59c57b9` KAL-908 chrome. Neither is off-stack proof for reopen. Plot still has no switcher in the running copy (#740).
+
+### Probe 2 — invitee across three apps (07:28 UTC)
+
+No new accounts. Seeded Eddie Editor / Vera Viewer already on `E2E Sample Project`. Sign-in via Survey. Local stack 200s. Walkthru Vite still has `NODE_EXTRA_CA_CERTS`.
+
+| App | Editor | Viewer |
+| --- | --- | --- |
+| Survey project | Add files / From Walkthru / Send to Plot. Drew `c4912e54-…`. Manage team: “Only the owner can invite.” | Those send/add buttons gone. **View-only access**; draw added 0 marks. Same invite lock. |
+| Walkthru UI | Nightly gate (“for testers”). Local allowlist is owner-only — not a share-table fault. | Same gate. |
+| Walkthru REST | Sees `E2E Sample Walk` because `walkthrough_shares` already lists his email (separate Walkthru grant). | **[]** walks, **[]** shares. Survey `project_collaborators` alone does not grant the walk. |
+| Plot | Sees `E2E Sample Project`, **0 documents**. `plot_list_jobs` `[]`. | Same. `plot_my_projects` role=`viewer`. |
+
+No duplicate of #2111. Commented https://github.com/IsaiahCalvo/Survey/issues/2111#issuecomment-7475009184 and #2174.
+
+Evidence: `qa-evidence` `pass3-inv-*.png`, `pass3-invitee.json`, `pass3-invitee-manage.json`.
+
 ## Next (uncovered)
 
 - Hardware pinch / trackpad.
 - `suite-transfer` on an edge runtime that can create the worker isolate.
-- Probe 2 next tick: Eddie Editor / Vera Viewer on the seed project (already listed in Team); what each sees in Walkthru and Plot; role limits. No new accounts.
+- Probe 3 next tick: Walkthru offline mid-walk, then sync; Survey/Plot visibility.
 
 ## Access notes
 
