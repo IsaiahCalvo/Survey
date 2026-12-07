@@ -10,65 +10,31 @@ Pass date: 7 Dec 2026. Auditor. Walkthru `master` `ea1562ff`. Survey cloned at `
 - Walkthru `npx expo start --web`: blocked — no `react-native-web` in the app. Not added.
 - No Android emulator (`ANDROID_HOME` empty). No iOS simulator on Linux.
 - Survey Expo shell was not pointed at production. Live/Nightly sign-in is forbidden.
+- Survey local Vite was not started: `scripts/bootstrap-dev-env.mjs` writes the live Supabase URL into `.env`. Would have talked to production without a local/mock backend.
+- `npm install --ignore-scripts` (skipped live `.env` write). 47 phone chrome/rail/five-group tests passed.
 - Evidence: reconstructions from source, on `qa-evidence` under `evidence/audit-mobile/`.
 
 ## Already owned (do not re-file)
 
 | Item | Where |
 | --- | --- |
-| Phone layout should follow Survey (tabs, radii, Documents, Settings in avatar, 36px rail) | Linear KAL-906, Walkthru PR 732 (draft, In Review) |
-| Keep zoom while switching iPhone markup tools | KAL-881, PR 680 |
-| Floor plan upload from Files | KAL-887, PR 686 |
-| Every PDF page after a phone upload | KAL-890 (Todo) |
-| Sync a walk created on the phone | KAL-889, PR 687 |
-| Sign in with Apple | KAL-882 |
-| Web-in-browser phone bugs (tap targets, viewport zoom, Node card) | GitHub tester-report issues; those are the **web** app at phone width, not Expo |
+| Three phone shells (Capacitor, Expo WebView, Expo Go prototype) | Survey #2125 (this pass closed duplicate #2145) |
+| Polygon/polyline not tuned for touch | Survey #2146 |
+| Landscape Draw tools / page jumper / plus buttons / Measure icons | Survey #2131, #2133, #2132, #2134 |
+| Phone layout should follow Survey | Linear KAL-906, Walkthru PR 732 |
+| Walkthru native rewrite vs Survey WebView | Walkthru #788 |
 
-## Architecture (the big gap)
+## Architecture
 
-Walkthru’s phone app is a **native Expo rewrite** (`apps/mobile`). Survey’s shipping phone app is the **web app at `/mobile` inside a WebView** (`mobile-expo/App.tsx`), plus a Capacitor shell, plus an unwired Expo Go prototype (`mobile-expo-go`).
+Survey’s shipping phone app is the web app at `/mobile` inside a WebView (`mobile-expo/App.tsx`). Capacitor wraps the same bundle. `mobile-expo-go` is an unwired native prototype.
 
-Isaiah’s rule (desktops nearly the same ⇒ phones should be too) cannot hold while Walkthru reimplements every screen. Survey gets desktop markup, pinch, and suite transfers for free. Walkthru’s native app has a short tool list, a “Pin” label, Settings with three sections, and no send-to-Survey.
-
-**Recommendation:** put both phones on Survey’s model — one shared web `/mobile` viewer in a thin native shell — or extract a shared `packages/mobile-ui` that both native apps import. Do not keep a third Expo Go prototype.
-
-## Screen coverage (Walkthru Expo)
-
-| Screen | File | Status |
-| --- | --- | --- |
-| Sign-in | `AuthScreen.tsx` | Compared. Google/Microsoft only; email behind 5 taps. |
-| Walkthroughs | `DashboardScreen.tsx` | Compared. Layout owned by KAL-906. |
-| Projects | `ProjectsTab.tsx` | Compared. Opens walks in the **browser**. Plot is a URL. No Survey send. Suite flag. |
-| Templates | `TemplatesTab.tsx` | Read-only. “Edit on the web.” |
-| Settings | `SettingsTab.tsx` | Account, Sync, About only. |
-| Plan / capture | `CaptureScreen.tsx` | Draw: pen, line, arrow, callout, eraser. Rail label **Pin**. Camera + silent video. Master audio. Pinch/pan/double-tap in `PlanView.tsx`. |
-| Camera | `CameraCapture.tsx` | Photo + muted video (120s). |
-
-## Screen coverage (Survey phone)
-
-| Screen | File | Status |
-| --- | --- | --- |
-| Shell | `mobile-expo/App.tsx` | WebView of `/mobile`. Default URL is production — not opened. |
-| Hub tabs | `HubShell.jsx` | Documents, Projects, Templates. Settings in avatar. |
-| Viewer | `MobilePdfViewerChrome.jsx` | Full desktop tool groups. Polygon/polyline comment: not tuned for touch. |
-| Auth | `AuthModal.jsx` | Email/password on screen. Google native in Expo. Microsoft flagged. Store apps hide OAuth. |
-| Settings | `AccountSettings.jsx` | Same sections as desktop. |
-| Prototype | `mobile-expo-go/` | Mock data, not wired to sync. |
-
-## Data hand-off
-
-- Walkthru phone → web: outbox to shared Supabase (`walkthru` schema). This path exists.
-- Walkthru phone → Plot: `plotWalkUrl` / `plotProjectUrl` in the browser. No `.kvjob`.
-- Walkthru phone → Survey: **missing**.
-- Shared id: not written on the phone; trigger after sync if the Node has a Category.
-- Survey phone → Plot/Walkthru: same as web (WebView).
-
-## Next (if runtime remains)
-
-- Run Survey `mobile-expo-go` on Expo web with mock data (needs `react-native-web` in that package too).
-- Local Survey Vite at `/mobile` **without** signing in, to screenshot AuthModal for real.
-- Re-check KAL-906 after it merges, then drop layout notes.
+Walkthru reinvented a fourth path (native Expo screens). That is why the phones drift. Recommendation stays: one shared `/mobile` viewer in a thin native shell. Do not grow `mobile-expo-go`.
 
 ## Issues filed this pass
 
-Filled in after GitHub create.
+- https://github.com/IsaiahCalvo/Survey/issues/2146 — polygon/polyline touch finish (medium)
+- https://github.com/IsaiahCalvo/Survey/issues/2145 — closed as duplicate of #2125; new facts commented on #2125
+
+Walkthru counterparts: #784–#791, #788, #802 (no zoom percent on the native plan).
+
+Evidence: Survey `qa-evidence` `ebad4f45` / `a90cf377`.
