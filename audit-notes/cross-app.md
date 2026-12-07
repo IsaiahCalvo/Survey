@@ -188,7 +188,12 @@ Pass 1 open issues 2107–2111, 741–745, 739–743 still open and still true o
 
 ### Issues filed this pass (pass 2)
 
-See GitHub. Evidence: `qa-evidence` `evidence/audit-cross-app/pass2/`.
+Label `audit`. Evidence: `qa-evidence` `evidence/audit-cross-app/pass2/`.
+
+- https://github.com/IsaiahCalvo/Survey/issues/2171 — `*.local` never shares; issuer host must be the production project ref
+- https://github.com/IsaiahCalvo/Survey/issues/2172 — `suite-transfer` hangs 150 s then 504
+- https://github.com/IsaiahCalvo/Walkthu/issues/830 — Survey cookies do not sign Walkthru; kvjob 401 in 60 ms
+- https://github.com/IsaiahCalvo/Plot/issues/787 — Plot `export-kvjob` cannot be imported (`comes from Plot, not Walkthru`)
 
 ## Next (uncovered)
 
