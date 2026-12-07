@@ -707,3 +707,16 @@ Throwaway `_audit-220.pdf`. Heap **224 MB**.
 | 5 220-page PDF | Open 3.1 s; jump 150 1.2 s; markup 293 ms; 224 MB | First canvas 3125 ms | comment **#2230** |
 
 No new GitHub issue this watch. Comments on **#2246** **#2230** **#2139** **#2142**.
+
+### Cycle 17:37 UTC — retest filed issues
+
+All five probes already done this watch. Local Nightly 5173 still up. Evidence `qa-evidence` `7e4a1e78e` `evidence/audit-retest1737/`. No new issue.
+
+| Issue | Still? | Time | Note |
+| --- | --- | --- | --- |
+| **#2246** sheet see-through | Yes | `?` 29 ms | `opacity: 1` / `rgb(33,37,46)` but PDF still shows through the list |
+| **#2230** open slowness | Yes | first canvas **2697 ms**, ready **2817 ms** | Fixture `clickable-link-test.pdf` (220p earlier 3125 ms) |
+| **#2139** blank first paint | Yes | guest wait 601 ms | `innerText` empty; screenshot black pane. After Continue also blank this tick |
+| **#2142** no compare | Yes | — | No Compare/Overlay in aria-labels or Share copy |
+
+Comments: [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7490681275) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7490681262) [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7490681416) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7490681259).
