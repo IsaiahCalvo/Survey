@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `audit-view` plus `24d7ffc6f` (search), `b89424c53` (pages), `4f295d47b` (a11y).
+Evidence: `qa-evidence` latest `345314cd4` audit-view plus `24d7ffc6f` (search), `b89424c53` (pages), `4f295d47b` (a11y).
 
 ## Existing GitHub state
 
@@ -20,6 +20,7 @@ Evidence: `qa-evidence` latest `audit-view` plus `24d7ffc6f` (search), `b89424c5
 - Watch 2026-12-07 06:30 UTC: `main` still `ae1e379ef`. No comments claiming a fix on #2131–#2167. #2167 stayed closed. Pages organizer works; commented Pages **Syncing…** onto #2158. No new issue.
 - Watch 2026-12-07 07:00 UTC: `main` still `ae1e379ef`. No fix comments on #2131–#2167. #2167 stayed closed. Search text OK; desktop Add bookmark Create disabled without Current page — filed #2188.
 - Watch 2026-12-07 07:30 UTC: `main` still `ae1e379ef`. #2167 got a third-auditor keep-closed (live ~2 ms). Fit page/width/height work. Dark pages is a **rollout** flag (not Nightly-auto); with `survey.flag.dark-pages=1` it inverts and keeps mark colours. No new issue. Do not reopen #1643.
+- Watch 2026-12-07 08:00 UTC: `main` still `ae1e379ef`. No comments claiming a fix on #2131–#2167. #2167 stayed closed. Paper / Thin PDF lines / Page grid / Hide all marks work with rollout flags. No new issue.
 
 ## Pass log
 
@@ -74,7 +75,7 @@ Evidence: `qa-evidence` latest `audit-view` plus `24d7ffc6f` (search), `b89424c5
 - Draw / Shapes / Text / Measure / Insert groups exist on Nightly desktop.
 - Pen stroke enables Undo. Rectangle draws and shows a selection bar with author chip.
 - Hub Documents, Projects, Templates, Archive switch.
-- View card: Fit, Pages, Paper, Lines, Grid, Dark, Hide. **Fit page / width / height work.** Dark pages works when rollout flag is on (invert, marks keep colour).
+- View card: Fit, Pages, Paper, Lines, Grid, Dark, Hide. **Fit page / width / height work.** Dark pages works when rollout flag is on (invert, marks keep colour). **Paper** picker (Blank, notebook, Gregg, Pitman, Cornell, engineering/graph papers). **Thin PDF lines** (off / Thin / Medium / Thick + Ignore line weight). **Page grid** Fine/Normal/Wide + spacing. **Hide all marks** clears ink and shows Marks hidden / Show. All OK.
 - Layers panel: PDF opacity, Default layer, Focus on selected layer.
 - Annotations list groups by kind with authors.
 - Survey opens a template picker (Walk Template).
@@ -170,7 +171,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch: #2131–#2166, #2178, #2179, #2188 as commits land. Next unused: Paper / Thin PDF lines / Page grid, or Hide marks.
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch: #2131–#2166, #2178, #2179, #2188 as commits land. Next unused: Snapping, or stop at 08:05 UTC.
 
 ## Live sync architecture (pass 8)
 
@@ -232,3 +233,14 @@ Six-page `?testPdf=e2e/prog-06-mixed-page-sizes.pdf`, 1440 and phone 390.
 - Page fit menu: Fit page / Fit width / Fit height. Fit width 590×763 → 1304×1688 (213%). Fit height back to 590×763. OK.
 - Dark pages control missing until rollout flag is on (`stage: 'rollout'`, Nightly does not auto-enable). With `survey.flag.dark-pages=1`: `html[data-dark-pages]`, page `filter: invert(0.9) hue-rotate(180deg)`, red/purple marks stay. OK — do not file; closed #1643 still closed.
 - Evidence: `qa-evidence` `evidence/audit-view/`.
+
+## Paper / Thin PDF lines / Page grid / Hide marks (watch 08:00 UTC)
+
+`?testPdf=clickable-link-test.pdf`, 1440, flags `paper-overlays` / `thin-lines` / `hide-marks` / `grid-settings` = 1.
+
+- View rail labels present: Paper, Thin PDF lines, Page grid, Snapping, Hide all marks.
+- Page grid menu: Fine / Normal / Wide, Spacing 0.5 in. Toggle off by default — no grid painted until on. OK.
+- Paper: Notetaking (Blank, Notebook, Gregg, Pitman, Cornell) + Grids and graphs. OK.
+- Thin PDF lines: off / Thin / Medium / Thick, Ignore line weight. OK.
+- Hide all marks: rectangle + fixture ink vanish; chip **Marks hidden Show**. OK — do not file.
+- Evidence: `qa-evidence` `evidence/audit-view/` (pass10-paper-menu, pass10-thin-menu, pass10-grid-menu, pass10-before-hide, pass10-marks-hidden).
