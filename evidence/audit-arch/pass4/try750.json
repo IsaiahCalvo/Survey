@@ -1,0 +1,106 @@
+{
+  "recordedAtUtc": "2026-12-07T05:15:24.515Z",
+  "mode": "try",
+  "targets": [
+    750
+  ],
+  "crashed": true,
+  "lastOk": 0,
+  "samples": [
+    {
+      "n": 0,
+      "svgMarks": 8,
+      "svgElements": 60,
+      "svgPaths": 21,
+      "allElements": 647,
+      "canvases": [
+        {
+          "w": 589,
+          "h": 763,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 0,
+          "h": 0,
+          "display": "none",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "renderer": null
+        }
+      ],
+      "overlayObjects": 9,
+      "ydocAnnotationCount": null,
+      "ydocs": [],
+      "mem": {
+        "usedMB": 64,
+        "totalMB": 68,
+        "limitMB": 3760
+      },
+      "dom": {
+        "documents": 11,
+        "nodes": 1132,
+        "jsEventListeners": 1841
+      },
+      "heapUsage": {
+        "usedSize": 83117552,
+        "totalSize": 108789760,
+        "embedderHeapUsedSize": 15455120,
+        "backingStorageSize": 70898688
+      },
+      "heapUsageMB": {
+        "used": 83.12,
+        "total": 108.79
+      },
+      "metrics": {
+        "JSHeapUsedSizeMB": 83.12,
+        "Nodes": 1132,
+        "JSEventListeners": 1841,
+        "LayoutCount": 0,
+        "RecalcStyleCount": 0
+      },
+      "svgListeners": {
+        "total": 1,
+        "types": {
+          "pointerdown": 1
+        }
+      },
+      "sampleHeapError": "cdpSession.send: Protocol error (HeapProfiler.getSamplingProfile): V8 sampling heap profiler was not started."
+    }
+  ],
+  "steps": [],
+  "startMarks": 8,
+  "progress": {
+    "i": 600,
+    "last": 608,
+    "wallMs": 205455
+  },
+  "crashAtUtc": "2026-12-07T05:19:28.959Z",
+  "error": "mouse.up: Target crashed ",
+  "crashedDuring": {
+    "ok": false,
+    "from": 0,
+    "to": 750,
+    "i": 624,
+    "last": 608,
+    "wallMs": 240319,
+    "error": "mouse.up: Target crashed "
+  },
+  "survivedTo": 0
+}

@@ -1,0 +1,259 @@
+{
+  "recordedAtUtc": "2026-12-07T05:07:14.710Z",
+  "mode": "climb",
+  "targets": [
+    500,
+    750,
+    1000,
+    1250,
+    1500,
+    1625,
+    1750,
+    1875,
+    2000
+  ],
+  "crashed": true,
+  "lastOk": 500,
+  "samples": [
+    {
+      "n": 0,
+      "svgMarks": 8,
+      "svgElements": 60,
+      "svgPaths": 21,
+      "allElements": 647,
+      "canvases": [
+        {
+          "w": 589,
+          "h": 763,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 0,
+          "h": 0,
+          "display": "none",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "renderer": null
+        }
+      ],
+      "overlayObjects": 9,
+      "ydocAnnotationCount": null,
+      "ydocs": [],
+      "mem": {
+        "usedMB": 64,
+        "totalMB": 68,
+        "limitMB": 3760
+      },
+      "dom": {
+        "documents": 11,
+        "nodes": 1130,
+        "jsEventListeners": 1842
+      },
+      "heapUsage": {
+        "usedSize": 83065840,
+        "totalSize": 108527616,
+        "embedderHeapUsedSize": 15454184,
+        "backingStorageSize": 70898635
+      },
+      "heapUsageMB": {
+        "used": 83.07,
+        "total": 108.53
+      },
+      "metrics": {
+        "JSHeapUsedSizeMB": 83.07,
+        "Nodes": 1130,
+        "JSEventListeners": 1842,
+        "LayoutCount": 0,
+        "RecalcStyleCount": 0
+      },
+      "svgListeners": {
+        "total": 1,
+        "types": {
+          "pointerdown": 1
+        }
+      },
+      "sampleHeapTop": [
+        {
+          "name": "(V8 API)",
+          "selfMB": 4.807
+        },
+        {
+          "name": "exports.jsxDEV",
+          "selfMB": 3.269
+        },
+        {
+          "name": "react_stack_bottom_frame",
+          "selfMB": 2.3
+        },
+        {
+          "name": "PDFViewer",
+          "selfMB": 0.621
+        },
+        {
+          "name": "resample",
+          "selfMB": 0.492
+        },
+        {
+          "name": "http://127.0.0.1:5178/node_modules/.vite/deps/pdf-lib.js?v=f6d2a8cb",
+          "selfMB": 0.459
+        },
+        {
+          "name": "(BYTECODE_COMPILER)",
+          "selfMB": 0.395
+        },
+        {
+          "name": "http://127.0.0.1:5178/node_modules/.vite/deps/pdfjs-dist_legacy_build_pdf__mjs.js?v=f6d2a8cb",
+          "selfMB": 0.328
+        },
+        {
+          "name": "App",
+          "selfMB": 0.23
+        },
+        {
+          "name": "ReactElement",
+          "selfMB": 0.23
+        }
+      ]
+    },
+    {
+      "n": 500,
+      "svgMarks": 508,
+      "svgElements": 2560,
+      "svgPaths": 1021,
+      "allElements": 3146,
+      "canvases": [
+        {
+          "w": 589,
+          "h": 763,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 0,
+          "h": 0,
+          "display": "none",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "renderer": null
+        }
+      ],
+      "overlayObjects": 509,
+      "ydocAnnotationCount": null,
+      "ydocs": [],
+      "mem": {
+        "usedMB": 64,
+        "totalMB": 68,
+        "limitMB": 3760
+      },
+      "dom": {
+        "documents": 6,
+        "nodes": 3595,
+        "jsEventListeners": 3644
+      },
+      "heapUsage": {
+        "usedSize": 3255757932,
+        "totalSize": 3349127168,
+        "embedderHeapUsedSize": 47706048,
+        "backingStorageSize": 70821781
+      },
+      "heapUsageMB": {
+        "used": 3255.76,
+        "total": 3349.13
+      },
+      "metrics": {
+        "JSHeapUsedSizeMB": 3255.76,
+        "Nodes": 3595,
+        "JSEventListeners": 3644,
+        "LayoutCount": 2002,
+        "RecalcStyleCount": 3959
+      },
+      "svgListeners": {
+        "total": 1,
+        "types": {
+          "pointerdown": 1
+        }
+      },
+      "sampleHeapTop": [
+        {
+          "name": "exports.jsxDEV",
+          "selfMB": 980.764
+        },
+        {
+          "name": "deepClone",
+          "selfMB": 786.206
+        },
+        {
+          "name": "map",
+          "selfMB": 467.085
+        },
+        {
+          "name": "join",
+          "selfMB": 412.353
+        },
+        {
+          "name": "renderPath",
+          "selfMB": 257.419
+        },
+        {
+          "name": "jsxDEVImpl",
+          "selfMB": 246.56
+        },
+        {
+          "name": "http://127.0.0.1:5178/src/components/SVGAnnotationLayer.jsx",
+          "selfMB": 46.069
+        },
+        {
+          "name": "http://127.0.0.1:5178/src/utils/historyNormalization.js",
+          "selfMB": 42.257
+        },
+        {
+          "name": "renderMarkWrapper",
+          "selfMB": 34.346
+        },
+        {
+          "name": "createInkPathAffine",
+          "selfMB": 21.721
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "ok": true,
+      "from": 0,
+      "to": 500,
+      "last": 508,
+      "wallMs": 138893
+    }
+  ],
+  "startMarks": 8,
+  "crashAtUtc": "2026-12-07T05:11:12.893Z",
+  "error": "mouse.up: Target crashed "
+}

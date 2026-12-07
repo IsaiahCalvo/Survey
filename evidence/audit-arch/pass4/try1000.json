@@ -1,0 +1,91 @@
+{
+  "recordedAtUtc": "2026-12-07T05:11:23.078Z",
+  "mode": "try",
+  "targets": [
+    1000
+  ],
+  "crashed": true,
+  "lastOk": 0,
+  "samples": [
+    {
+      "n": 0,
+      "svgMarks": 8,
+      "svgElements": 60,
+      "svgPaths": 21,
+      "allElements": 647,
+      "canvases": [
+        {
+          "w": 589,
+          "h": 763,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 0,
+          "h": 0,
+          "display": "none",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "block",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "renderer": null
+        },
+        {
+          "w": 300,
+          "h": 150,
+          "display": "none",
+          "renderer": null
+        }
+      ],
+      "overlayObjects": 9,
+      "ydocAnnotationCount": null,
+      "ydocs": [],
+      "mem": {
+        "usedMB": 64,
+        "totalMB": 68,
+        "limitMB": 3760
+      },
+      "dom": {
+        "documents": 11,
+        "nodes": 1131,
+        "jsEventListeners": 1841
+      },
+      "heapUsage": {
+        "usedSize": 80337908,
+        "totalSize": 107741184,
+        "embedderHeapUsedSize": 14755568,
+        "backingStorageSize": 70898865
+      },
+      "heapUsageMB": {
+        "used": 80.34,
+        "total": 107.74
+      },
+      "metrics": {
+        "JSHeapUsedSizeMB": 80.34,
+        "Nodes": 1131,
+        "JSEventListeners": 1841,
+        "LayoutCount": 0,
+        "RecalcStyleCount": 0
+      },
+      "svgListeners": {
+        "total": 1,
+        "types": {
+          "pointerdown": 1
+        }
+      },
+      "sampleHeapError": "cdpSession.send: Protocol error (HeapProfiler.getSamplingProfile): V8 sampling heap profiler was not started."
+    }
+  ],
+  "steps": [],
+  "startMarks": 8,
+  "crashAtUtc": "2026-12-07T05:15:11.622Z",
+  "error": "mouse.up: Target crashed "
+}
