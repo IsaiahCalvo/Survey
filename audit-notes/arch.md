@@ -50,6 +50,11 @@ Survey issues:
 Walkthru:
 
 - https://github.com/IsaiahCalvo/Walkthu/issues/777 vendor copy of Survey (high)
+- https://github.com/IsaiahCalvo/Walkthu/issues/778 .kvjob unpacker copy (high)
+
+Plot:
+
+- https://github.com/IsaiahCalvo/Plot/issues/748 .kvjob packer copy (high)
 
 Comment (new facts only) on closed https://github.com/IsaiahCalvo/Survey/issues/1685
 
