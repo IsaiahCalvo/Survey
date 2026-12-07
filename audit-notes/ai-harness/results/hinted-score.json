@@ -1,0 +1,1069 @@
+{
+  "prompt": "Construction site survey. Words and item names: Door, Cameras, Access points, Fire alarm, Smoke detector, VAV, Cables pulled, Card reader installed, Lock installed, Power at the door, No damage, Screws, Mounted, Cable pulled, Horn strobe, Tested, D-117 to D-119, Door 4.2, 310H-R1409, CAM-5, CAM-12, AP-3, FA-204, SD-3-04, VAV-12.",
+  "cloud_hinted": {
+    "ran": false,
+    "reason": "No OpenAI/Groq key. Did not call the cloud transcribe path (no live spend).",
+    "same_prompt": true,
+    "ceiling": "gold transcript + grammar-v2 = 40/48 handled, tag 42/54 on the phrase set."
+  },
+  "gold": {
+    "all": {
+      "n": 48,
+      "wer": 0,
+      "tag_acc": "45/48",
+      "job_tag_acc": "42/44",
+      "grammar_handled": "40/48",
+      "grammar_ok": "42/48",
+      "ms_mean": 0,
+      "ms_p50": 0,
+      "ms_p95": 0
+    },
+    "real_edacc": {
+      "n": 0,
+      "wer": 0,
+      "tag_acc": "0/0",
+      "job_tag_acc": "0/0",
+      "ms_mean": 0,
+      "ms_p50": 0,
+      "grammar_handled": "0/0"
+    },
+    "synth": {
+      "n": 0,
+      "wer": 0,
+      "tag_acc": "0/0",
+      "job_tag_acc": "0/0",
+      "ms_mean": 0,
+      "ms_p50": 0,
+      "grammar_handled": "0/0"
+    },
+    "commands_clean": {
+      "n": 48,
+      "wer": 0,
+      "tag_acc": "45/48",
+      "job_tag_acc": "42/44",
+      "grammar_handled": "40/48",
+      "grammar_ok": "42/48",
+      "ms_mean": 0,
+      "ms_p50": 0,
+      "ms_p95": 0
+    },
+    "commands_all": {
+      "n": 48,
+      "wer": 0,
+      "tag_acc": "45/48",
+      "job_tag_acc": "42/44",
+      "grammar_handled": "40/48",
+      "grammar_ok": "42/48",
+      "ms_mean": 0,
+      "ms_p50": 0,
+      "ms_p95": 0
+    },
+    "samples_clean": [
+      {
+        "id": "p01",
+        "said": "D-117 lock installed yes",
+        "hyp": "D-117 lock installed yes",
+        "tag_ok": true,
+        "handled": true,
+        "tool": "set_answers",
+        "ms": 0
+      },
+      {
+        "id": "p02",
+        "said": "Door D one eighteen, power at door is not applicable",
+        "hyp": "Door D one eighteen, power at door is not applicable",
+        "tag_ok": true,
+        "handled": true,
+        "tool": "set_answers",
+        "ms": 0
+      },
+      {
+        "id": "p03",
+        "said": "D-118 no damage yes",
+        "hyp": "D-118 no damage yes",
+        "tag_ok": true,
+        "handled": true,
+        "tool": "set_answers",
+        "ms": 0
+      },
+      {
+        "id": "p04",
+        "said": "D-117 all yes",
+        "hyp": "D-117 all yes",
+        "tag_ok": true,
+        "handled": true,
+        "tool": "set_answers",
+        "ms": 0
+      },
+      {
+        "id": "p05",
+        "said": "D-117 note no power at the door",
+        "hyp": "D-117 note no power at the door",
+        "tag_ok": true,
+        "handled": true,
+        "tool": "add_note",
+        "ms": 0
+      },
+      {
+        "id": "p06",
+        "said": "mark D-117 Commissioned",
+        "hyp": "mark D-117 Commissioned",
+        "tag_ok": true,
+        "handled": true,
+        "tool": "set_entity",
+        "ms": 0
+      },
+      {
+        "id": "p07",
+        "said": "D-117",
+        "hyp": "D-117",
+        "tag_ok": true,
+        "handled": true,
+        "tool": "show_item",
+        "ms": 0
+      },
+      {
+        "id": "p08",
+        "said": "undo",
+        "hyp": "undo",
+        "tag_ok": true,
+        "handled": true,
+        "tool": "undo_last_turn",
+        "ms": 0
+      },
+      {
+        "id": "p09",
+        "said": "undo that",
+        "hyp": "undo that",
+        "tag_ok": true,
+        "handled": true,
+        "tool": "undo_last_turn",
+        "ms": 0
+      },
+      {
+        "id": "p10",
+        "said": "take it back",
+        "hyp": "take it back",
+        "tag_ok": true,
+        "handled": true,
+        "tool": "undo_last_turn",
+        "ms": 0
+      },
+      {
+        "id": "p11",
+        "said": "D-117 card reader installed no, lock installed yes",
+        "hyp": "D-117 card reader installed no, lock installed yes",
+        "tag_ok": true,
+        "handled": true,
+        "tool": "set_answers",
+        "ms": 0
+      },
+      {
+        "id": "p12",
+        "said": "D-117 Installed",
+        "hyp": "D-117 Installed",
+        "tag_ok": true,
+        "handled": true,
+        "tool": "set_entity",
+        "ms": 0
+      }
+    ],
+    "edacc_clean": []
+  },
+  "unhinted": {
+    "base": {
+      "all": {
+        "n": 216,
+        "wer": 1.137,
+        "tag_acc": "23/216",
+        "job_tag_acc": "0/176",
+        "grammar_handled": "0/192",
+        "grammar_ok": "44/192",
+        "ms_mean": 702,
+        "ms_p50": 637,
+        "ms_p95": 1372
+      },
+      "real_edacc": {
+        "n": 24,
+        "wer": 0.736,
+        "tag_acc": "11/24",
+        "job_tag_acc": "0/0",
+        "grammar_handled": "0/0",
+        "grammar_ok": "0/0",
+        "ms_mean": 628,
+        "ms_p50": 608,
+        "ms_p95": 839
+      },
+      "synth": {
+        "n": 192,
+        "wer": 1.187,
+        "tag_acc": "12/192",
+        "job_tag_acc": "0/176",
+        "grammar_handled": "0/192",
+        "grammar_ok": "44/192",
+        "ms_mean": 712,
+        "ms_p50": 641,
+        "ms_p95": 1386
+      },
+      "commands_clean": {
+        "n": 48,
+        "wer": 1.102,
+        "tag_acc": "3/48",
+        "job_tag_acc": "0/44",
+        "grammar_handled": "0/48",
+        "grammar_ok": "11/48",
+        "ms_mean": 633,
+        "ms_p50": 592,
+        "ms_p95": 846
+      },
+      "commands_all": {
+        "n": 192,
+        "wer": 1.187,
+        "tag_acc": "12/192",
+        "job_tag_acc": "0/176",
+        "grammar_handled": "0/192",
+        "grammar_ok": "44/192",
+        "ms_mean": 712,
+        "ms_p50": 641,
+        "ms_p95": 1386
+      },
+      "samples_clean": [
+        {
+          "id": "p01",
+          "said": "D-117 lock installed yes",
+          "hyp": "[inaudible]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 641.4
+        },
+        {
+          "id": "p02",
+          "said": "Door D one eighteen, power at door is not applicable",
+          "hyp": "(speaking in foreign language)",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 566.8
+        },
+        {
+          "id": "p03",
+          "said": "D-118 no damage yes",
+          "hyp": "(speaking in foreign language)",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 599.5
+        },
+        {
+          "id": "p04",
+          "said": "D-117 all yes",
+          "hyp": "[inaudible]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 591.4
+        },
+        {
+          "id": "p05",
+          "said": "D-117 note no power at the door",
+          "hyp": "(speaking in foreign language)",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 535.2
+        },
+        {
+          "id": "p06",
+          "said": "mark D-117 Commissioned",
+          "hyp": "[inaudible]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 609.6
+        },
+        {
+          "id": "p07",
+          "said": "D-117",
+          "hyp": "[BLANK_AUDIO]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 567.8
+        },
+        {
+          "id": "p08",
+          "said": "undo",
+          "hyp": "[inaudible]",
+          "tag_ok": true,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 609.4
+        },
+        {
+          "id": "p09",
+          "said": "undo that",
+          "hyp": "[inaudible]",
+          "tag_ok": true,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1346.1
+        },
+        {
+          "id": "p10",
+          "said": "take it back",
+          "hyp": "[inaudible]",
+          "tag_ok": true,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 579.3
+        },
+        {
+          "id": "p11",
+          "said": "D-117 card reader installed no, lock installed yes",
+          "hyp": "[speaking in foreign language]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 673
+        },
+        {
+          "id": "p12",
+          "said": "D-117 Installed",
+          "hyp": "[inaudible]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 563.1
+        }
+      ],
+      "edacc_clean": [
+        {
+          "id": "a01",
+          "said": "And I am participant C thirteen P two",
+          "hyp": "and I expand C, 13, P2.",
+          "tag_ok": true,
+          "ms": 612.9
+        },
+        {
+          "id": "a02",
+          "said": "Hi, I'm participant number F C six seven P two",
+          "hyp": "I am participant number FC67P2.",
+          "tag_ok": true,
+          "ms": 538.1
+        },
+        {
+          "id": "a03",
+          "said": "Hello, and my number is C three P two",
+          "hyp": "Hello and my number is 3p2.",
+          "tag_ok": false,
+          "ms": 555.3
+        },
+        {
+          "id": "a04",
+          "said": "Yeah, my participant number is, um, F C nineteen P two",
+          "hyp": "Yeah, my passport number is FC19 P2.",
+          "tag_ok": true,
+          "ms": 557.3
+        },
+        {
+          "id": "a05",
+          "said": "Hey, I'm participant F C five seven P two",
+          "hyp": "And I'm working as part of FB57P2.",
+          "tag_ok": false,
+          "ms": 838.7
+        },
+        {
+          "id": "a06",
+          "said": "Hi, my participant number is F C six seven P two",
+          "hyp": "Hi, my position number is FC 6722.",
+          "tag_ok": false,
+          "ms": 853.5
+        }
+      ]
+    },
+    "small": {
+      "all": {
+        "n": 216,
+        "wer": 1.043,
+        "tag_acc": "24/216",
+        "job_tag_acc": "0/176",
+        "grammar_handled": "0/192",
+        "grammar_ok": "44/192",
+        "ms_mean": 2054,
+        "ms_p50": 1874,
+        "ms_p95": 4261
+      },
+      "real_edacc": {
+        "n": 24,
+        "wer": 0.68,
+        "tag_acc": "12/24",
+        "job_tag_acc": "0/0",
+        "grammar_handled": "0/0",
+        "grammar_ok": "0/0",
+        "ms_mean": 1938,
+        "ms_p50": 1961,
+        "ms_p95": 2088
+      },
+      "synth": {
+        "n": 192,
+        "wer": 1.089,
+        "tag_acc": "12/192",
+        "job_tag_acc": "0/176",
+        "grammar_handled": "0/192",
+        "grammar_ok": "44/192",
+        "ms_mean": 2069,
+        "ms_p50": 1860,
+        "ms_p95": 4267
+      },
+      "commands_clean": {
+        "n": 48,
+        "wer": 1.111,
+        "tag_acc": "3/48",
+        "job_tag_acc": "0/44",
+        "grammar_handled": "0/48",
+        "grammar_ok": "11/48",
+        "ms_mean": 2255,
+        "ms_p50": 1954,
+        "ms_p95": 4440
+      },
+      "commands_all": {
+        "n": 192,
+        "wer": 1.089,
+        "tag_acc": "12/192",
+        "job_tag_acc": "0/176",
+        "grammar_handled": "0/192",
+        "grammar_ok": "44/192",
+        "ms_mean": 2069,
+        "ms_p50": 1860,
+        "ms_p95": 4267
+      },
+      "samples_clean": [
+        {
+          "id": "p01",
+          "said": "D-117 lock installed yes",
+          "hyp": "[MUSIC]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1918.4
+        },
+        {
+          "id": "p02",
+          "said": "Door D one eighteen, power at door is not applicable",
+          "hyp": "[MUSIC]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 2001.3
+        },
+        {
+          "id": "p03",
+          "said": "D-118 no damage yes",
+          "hyp": "[BEEPING]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1685.8
+        },
+        {
+          "id": "p04",
+          "said": "D-117 all yes",
+          "hyp": "[BEEPING]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1718.3
+        },
+        {
+          "id": "p05",
+          "said": "D-117 note no power at the door",
+          "hyp": "[Metal clanking]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1992.2
+        },
+        {
+          "id": "p06",
+          "said": "mark D-117 Commissioned",
+          "hyp": "[INAUDIBLE]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1970.2
+        },
+        {
+          "id": "p07",
+          "said": "D-117",
+          "hyp": "[ELECTRONIC BEEPING]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1816.8
+        },
+        {
+          "id": "p08",
+          "said": "undo",
+          "hyp": "[BEEP]",
+          "tag_ok": true,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1790.3
+        },
+        {
+          "id": "p09",
+          "said": "undo that",
+          "hyp": "[MUTTERING]",
+          "tag_ok": true,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1849.2
+        },
+        {
+          "id": "p10",
+          "said": "take it back",
+          "hyp": "[INAUDIBLE]",
+          "tag_ok": true,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1791.3
+        },
+        {
+          "id": "p11",
+          "said": "D-117 card reader installed no, lock installed yes",
+          "hyp": "[MUSIC]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1954.2
+        },
+        {
+          "id": "p12",
+          "said": "D-117 Installed",
+          "hyp": "[MUTTERING]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1935.8
+        }
+      ],
+      "edacc_clean": [
+        {
+          "id": "a01",
+          "said": "And I am participant C thirteen P two",
+          "hyp": "and I am participating C-15P2",
+          "tag_ok": false,
+          "ms": 2039.6
+        },
+        {
+          "id": "a02",
+          "said": "Hi, I'm participant number F C six seven P two",
+          "hyp": "I am participant number FC67P2.",
+          "tag_ok": true,
+          "ms": 1909.1
+        },
+        {
+          "id": "a03",
+          "said": "Hello, and my number is C three P two",
+          "hyp": "Hello and my number is C3P2.",
+          "tag_ok": true,
+          "ms": 2018.3
+        },
+        {
+          "id": "a04",
+          "said": "Yeah, my participant number is, um, F C nineteen P two",
+          "hyp": "Yeah, my participant number is FC19P2.",
+          "tag_ok": true,
+          "ms": 1960.6
+        },
+        {
+          "id": "a05",
+          "said": "Hey, I'm participant F C five seven P two",
+          "hyp": "I am participating in SP5702.",
+          "tag_ok": false,
+          "ms": 1844.6
+        },
+        {
+          "id": "a06",
+          "said": "Hi, my participant number is F C six seven P two",
+          "hyp": "Hi, my Hatishivan number is FC67B2.",
+          "tag_ok": false,
+          "ms": 2024.5
+        }
+      ]
+    }
+  },
+  "hinted": {
+    "base": {
+      "all": {
+        "n": 216,
+        "wer": 1.114,
+        "tag_acc": "29/216",
+        "job_tag_acc": "4/176",
+        "grammar_handled": "34/192",
+        "grammar_ok": "35/192",
+        "ms_mean": 1137,
+        "ms_p50": 798,
+        "ms_p95": 2153
+      },
+      "real_edacc": {
+        "n": 24,
+        "wer": 0.753,
+        "tag_acc": "13/24",
+        "job_tag_acc": "0/0",
+        "grammar_handled": "0/0",
+        "grammar_ok": "0/0",
+        "ms_mean": 715,
+        "ms_p50": 707,
+        "ms_p95": 879
+      },
+      "synth": {
+        "n": 192,
+        "wer": 1.159,
+        "tag_acc": "16/192",
+        "job_tag_acc": "4/176",
+        "grammar_handled": "34/192",
+        "grammar_ok": "35/192",
+        "ms_mean": 1190,
+        "ms_p50": 861,
+        "ms_p95": 2255
+      },
+      "commands_clean": {
+        "n": 48,
+        "wer": 1.076,
+        "tag_acc": "6/48",
+        "job_tag_acc": "3/44",
+        "grammar_handled": "17/48",
+        "grammar_ok": "8/48",
+        "ms_mean": 1073,
+        "ms_p50": 798,
+        "ms_p95": 2073
+      },
+      "commands_all": {
+        "n": 192,
+        "wer": 1.159,
+        "tag_acc": "16/192",
+        "job_tag_acc": "4/176",
+        "grammar_handled": "34/192",
+        "grammar_ok": "35/192",
+        "ms_mean": 1190,
+        "ms_p50": 861,
+        "ms_p95": 2255
+      },
+      "samples_clean": [
+        {
+          "id": "p01",
+          "said": "D-117 lock installed yes",
+          "hyp": "D-119 to D-119,",
+          "tag_ok": false,
+          "handled": true,
+          "tool": "add_note",
+          "item": "D-119",
+          "ms": 656.7
+        },
+        {
+          "id": "p02",
+          "said": "Door D one eighteen, power at door is not applicable",
+          "hyp": "Door 4.2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1,",
+          "tag_ok": false,
+          "handled": true,
+          "tool": "add_note",
+          "item": "Door 4.2",
+          "ms": 2122.1
+        },
+        {
+          "id": "p03",
+          "said": "D-118 no damage yes",
+          "hyp": "[Pause]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 832.5
+        },
+        {
+          "id": "p04",
+          "said": "D-117 all yes",
+          "hyp": "D-119 to D-119.",
+          "tag_ok": false,
+          "handled": true,
+          "tool": "add_note",
+          "item": "D-119",
+          "ms": 668.4
+        },
+        {
+          "id": "p05",
+          "said": "D-117 note no power at the door",
+          "hyp": "[Pause]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1622.1
+        },
+        {
+          "id": "p06",
+          "said": "mark D-117 Commissioned",
+          "hyp": "[Pause]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 757.4
+        },
+        {
+          "id": "p07",
+          "said": "D-117",
+          "hyp": "D-119 to D-119,",
+          "tag_ok": false,
+          "handled": true,
+          "tool": "add_note",
+          "item": "D-119",
+          "ms": 639
+        },
+        {
+          "id": "p08",
+          "said": "undo",
+          "hyp": "[Music]",
+          "tag_ok": true,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 775.8
+        },
+        {
+          "id": "p09",
+          "said": "undo that",
+          "hyp": "[Music]",
+          "tag_ok": true,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 759.3
+        },
+        {
+          "id": "p10",
+          "said": "take it back",
+          "hyp": "Copy, Copy, Copy.",
+          "tag_ok": true,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1366.5
+        },
+        {
+          "id": "p11",
+          "said": "D-117 card reader installed no, lock installed yes",
+          "hyp": "(Speaking in foreign language)",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 791.2
+        },
+        {
+          "id": "p12",
+          "said": "D-117 Installed",
+          "hyp": "D-119 to D-119,",
+          "tag_ok": false,
+          "handled": true,
+          "tool": "add_note",
+          "item": "D-119",
+          "ms": 691.4
+        }
+      ],
+      "edacc_clean": [
+        {
+          "id": "a01",
+          "said": "And I am participant C thirteen P two",
+          "hyp": "And I'm participating C, 13, P2.",
+          "tag_ok": true,
+          "ms": 635.4
+        },
+        {
+          "id": "a02",
+          "said": "Hi, I'm participant number F C six seven P two",
+          "hyp": "I am participant number FC-67P2.",
+          "tag_ok": true,
+          "ms": 654.8
+        },
+        {
+          "id": "a03",
+          "said": "Hello, and my number is C three P two",
+          "hyp": "Hello and my number is C3P2.",
+          "tag_ok": true,
+          "ms": 847.7
+        },
+        {
+          "id": "a04",
+          "said": "Yeah, my participant number is, um, F C nineteen P two",
+          "hyp": "Yeah, my passport number is FC-19, P2.",
+          "tag_ok": true,
+          "ms": 722.3
+        },
+        {
+          "id": "a05",
+          "said": "Hey, I'm participant F C five seven P two",
+          "hyp": "Air alarm process part SP-57P2.",
+          "tag_ok": false,
+          "ms": 646.7
+        },
+        {
+          "id": "a06",
+          "said": "Hi, my participant number is F C six seven P two",
+          "hyp": "Hi. My position number is F-C-6-7-V-2.",
+          "tag_ok": false,
+          "ms": 683.8
+        }
+      ]
+    },
+    "small": {
+      "all": {
+        "n": 216,
+        "wer": 1.02,
+        "tag_acc": "34/216",
+        "job_tag_acc": "12/176",
+        "grammar_handled": "26/192",
+        "grammar_ok": "35/192",
+        "ms_mean": 2514,
+        "ms_p50": 2194,
+        "ms_p95": 4881
+      },
+      "real_edacc": {
+        "n": 24,
+        "wer": 0.689,
+        "tag_acc": "11/24",
+        "job_tag_acc": "0/0",
+        "grammar_handled": "0/0",
+        "grammar_ok": "0/0",
+        "ms_mean": 2068,
+        "ms_p50": 2054,
+        "ms_p95": 2343
+      },
+      "synth": {
+        "n": 192,
+        "wer": 1.061,
+        "tag_acc": "23/192",
+        "job_tag_acc": "12/176",
+        "grammar_handled": "26/192",
+        "grammar_ok": "35/192",
+        "ms_mean": 2570,
+        "ms_p50": 2216,
+        "ms_p95": 4917
+      },
+      "commands_clean": {
+        "n": 48,
+        "wer": 1.021,
+        "tag_acc": "6/48",
+        "job_tag_acc": "3/44",
+        "grammar_handled": "12/48",
+        "grammar_ok": "6/48",
+        "ms_mean": 2960,
+        "ms_p50": 2339,
+        "ms_p95": 5109
+      },
+      "commands_all": {
+        "n": 192,
+        "wer": 1.061,
+        "tag_acc": "23/192",
+        "job_tag_acc": "12/176",
+        "grammar_handled": "26/192",
+        "grammar_ok": "35/192",
+        "ms_mean": 2570,
+        "ms_p50": 2216,
+        "ms_p95": 4917
+      },
+      "samples_clean": [
+        {
+          "id": "p01",
+          "said": "D-117 lock installed yes",
+          "hyp": "[POLICE SIRENS]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 2914
+        },
+        {
+          "id": "p02",
+          "said": "Door D one eighteen, power at door is not applicable",
+          "hyp": "[Sounds of the radio]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 2296.3
+        },
+        {
+          "id": "p03",
+          "said": "D-118 no damage yes",
+          "hyp": "D-117 to D-119.",
+          "tag_ok": false,
+          "handled": true,
+          "tool": "add_note",
+          "item": "D-117",
+          "ms": 5023.8
+        },
+        {
+          "id": "p04",
+          "said": "D-117 all yes",
+          "hyp": "[BEEPING]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 2298.2
+        },
+        {
+          "id": "p05",
+          "said": "D-117 note no power at the door",
+          "hyp": "C-154, C-154, C-154,",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 2005.1
+        },
+        {
+          "id": "p06",
+          "said": "mark D-117 Commissioned",
+          "hyp": "[Multiple voices]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 2549.8
+        },
+        {
+          "id": "p07",
+          "said": "D-117",
+          "hyp": "[ELECTRONIC BEEPING]",
+          "tag_ok": false,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 1912.8
+        },
+        {
+          "id": "p08",
+          "said": "undo",
+          "hyp": "[C]",
+          "tag_ok": true,
+          "handled": false,
+          "tool": null,
+          "item": null,
+          "ms": 2252.4
+        },
+        {
+          "id": "p09",
+          "said": "undo that",
+          "hyp": "[CAM-5]",
+          "tag_ok": true,
+          "handled": true,
+          "tool": "show_item",
+          "item": "CAM-5",
+          "ms": 2373.7
+        },
+        {
+          "id": "p10",
+          "said": "take it back",
+          "hyp": "Copy, D-117 to D-119.",
+          "tag_ok": true,
+          "handled": true,
+          "tool": "add_note",
+          "item": "D-117",
+          "ms": 2338.5
+        },
+        {
+          "id": "p11",
+          "said": "D-117 card reader installed no, lock installed yes",
+          "hyp": "D-117 to D-119.",
+          "tag_ok": true,
+          "handled": true,
+          "tool": "add_note",
+          "item": "D-117",
+          "ms": 1980.4
+        },
+        {
+          "id": "p12",
+          "said": "D-117 Installed",
+          "hyp": "D-117 to D-119.",
+          "tag_ok": true,
+          "handled": true,
+          "tool": "add_note",
+          "item": "D-117",
+          "ms": 4182.7
+        }
+      ],
+      "edacc_clean": [
+        {
+          "id": "a01",
+          "said": "And I am participant C thirteen P two",
+          "hyp": "And I am participating C-15P2.",
+          "tag_ok": false,
+          "ms": 2260.1
+        },
+        {
+          "id": "a02",
+          "said": "Hi, I'm participant number F C six seven P two",
+          "hyp": "I am participant #FC67P2.",
+          "tag_ok": true,
+          "ms": 1971.3
+        },
+        {
+          "id": "a03",
+          "said": "Hello, and my number is C three P two",
+          "hyp": "Hello, and my number is SD-3P2.",
+          "tag_ok": false,
+          "ms": 2078
+        },
+        {
+          "id": "a04",
+          "said": "Yeah, my participant number is, um, F C nineteen P two",
+          "hyp": "My participant number is FC-19P2.",
+          "tag_ok": true,
+          "ms": 2343.3
+        },
+        {
+          "id": "a05",
+          "said": "Hey, I'm participant F C five seven P two",
+          "hyp": "Air I'm participating in SP-57P2.",
+          "tag_ok": false,
+          "ms": 1959.1
+        },
+        {
+          "id": "a06",
+          "said": "Hi, my participant number is F C six seven P two",
+          "hyp": "Hi, my Hatishivan number is FC-67B2.",
+          "tag_ok": false,
+          "ms": 2076.5
+        }
+      ]
+    }
+  }
+}

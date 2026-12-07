@@ -1,0 +1,58 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Audit-AI pass 4 — hinted local Whisper + tier spec</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 980px; margin: 24px auto; color: #111; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 18px; margin-top: 28px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+  th { background: #f4f4f4; }
+  .ok { color: #0a5; font-weight: 600; }
+  .bad { color: #b00; font-weight: 600; }
+  code { font-size: 13px; }
+</style>
+<h1>Audit-AI pass 4 (no live key)</h1>
+<p>Local hinted Whisper = whisper.cpp <code>--prompt</code> with the same string the cloud transcribe path sends. Cloud-hinted was <strong>not run</strong> (no key, no spend). Gold + grammar-v2 is that path’s ceiling: <strong>40/48 handled</strong>, job tags <strong>42/44</strong>.</p>
+
+<h2>1. Real speech (24 EdAcc files) — judge this, not formant synth</h2>
+<table>
+  <tr><th>Path</th><th>WER</th><th>Tag hit</th><th>Mean ms</th><th>p50</th></tr>
+  <tr><td>base unhinted</td><td>0.736</td><td>11/24</td><td>628</td><td>608</td></tr>
+  <tr><td>base hinted</td><td>0.753</td><td class="ok">13/24</td><td>715</td><td>707</td></tr>
+  <tr><td>small unhinted</td><td>0.680</td><td>12/24</td><td>1938</td><td>1961</td></tr>
+  <tr><td>small hinted</td><td>0.689</td><td class="bad">11/24</td><td>2068</td><td>2054</td></tr>
+  <tr><td>cloud-hinted ceiling (gold text)</td><td>0</td><td>42/44 job tags</td><td>—</td><td>—</td></tr>
+</table>
+<p>Base hint helped a03: unhinted <code>3p2</code> → hinted <code>C3P2</code> (+2 tags, +87 ms). Small hint hurt a03: unhinted <code>C3P2</code> → hinted <code>SD-3P2</code> (stole <code>SD-3-04</code> from the prompt). Jamaican a05 still misses both ways.</p>
+
+<h2>2. Prompt contamination (same string as cloud)</h2>
+<table>
+  <tr><th>Path</th><th>n</th><th>Emitted “D-11x to D-11x”</th><th>D-117 clip said D-119</th></tr>
+  <tr><td>base unhinted</td><td>216</td><td>0</td><td>0</td></tr>
+  <tr><td>base hinted</td><td>216</td><td class="bad">22</td><td class="bad">14</td></tr>
+  <tr><td>small unhinted</td><td>216</td><td>0</td><td>0</td></tr>
+  <tr><td>small hinted</td><td>216</td><td class="bad">16</td><td class="bad">9</td></tr>
+</table>
+<p>The cloud prompt includes the range <code>D-117 to D-119</code>. whisper.cpp copies it. List each tag; never a range. Names last (Whisper keeps the end).</p>
+
+<h2>3. Grammar-v2 on STT output (48 commands × 4 mixes = 192)</h2>
+<table>
+  <tr><th>Path</th><th>Handled (all mixes)</th><th>Handled (clean)</th><th>Mean ms</th></tr>
+  <tr><td>gold (cloud-hinted ceiling)</td><td>40/48</td><td>40/48</td><td>0</td></tr>
+  <tr><td>base unhinted</td><td>0/192</td><td>0/48</td><td>702</td></tr>
+  <tr><td>base hinted</td><td>34/192</td><td>17/48</td><td>1137</td></tr>
+  <tr><td>small unhinted</td><td>0/192</td><td>0/48</td><td>2054</td></tr>
+  <tr><td>small hinted</td><td>26/192</td><td>12/48</td><td>2514</td></tr>
+</table>
+<p>Formant synth is not speech — those handled counts are leak-from-prompt, not hearing. Real path: hear with hinted <code>base</code> (~0.7 s), parse with grammar-v2. Gold 40/48 is still the write path.</p>
+
+<h2>4. Tier spec (the 48)</h2>
+<table>
+  <tr><th>Tier</th><th>Count</th><th>Ids</th><th>$ / month (20 walks, no live)</th></tr>
+  <tr><td>Rules</td><td>40</td><td>p01–p26, p28–p39, p47, p48</td><td>$0 parse</td></tr>
+  <tr><td>Local</td><td>2</td><td>p27 described item, p40 ask (D-129 not on drawing)</td><td>$0</td></tr>
+  <tr><td>Cloud</td><td>6</td><td>p41–p46 Walkthru-style notes</td><td>Groq leftover ~cents; live $20–30 if used</td></tr>
+</table>
+<p>Fallback: rules → local hinted Whisper + rules again → Groq turn → OpenAI turn. Live is never a fallback. Walkthru: local whisper.cpp → rule Summary → Deepgram → Gemini/OpenAI notes.</p>
+<p>Full spec: <code>audit-notes/ai-tier-spec.md</code>.</p>

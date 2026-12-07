@@ -2,7 +2,7 @@
 // Scratch grammar on top of the real planOfflineTurn. Not product code.
 // See grammar-v2-rules.md.
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { planOfflineTurn } from '../../src/agent/offlineHelper.js';
 import { cleanTranscript, snapItemNames } from '../../src/agent/voiceLoop.js';
@@ -217,64 +217,74 @@ export function runV2(text) {
   return { cleaned, snapped: front, plan: null, handled: false, via: null, steps };
 }
 
-const commands = phrases.filter((p) => p.app === 'survey' || p.app === 'both');
-const rows = commands.map((p) => {
-  const gold = runV2(p.said);
-  const expectTool = p.expect?.tool;
-  const expectAsk = Boolean(p.expect?.ask);
-  const itemOf = (plan) => MARKERS[plan?.calls?.[0]?.input?.item_id]?.name || null;
-  const tool = gold.plan?.calls?.[0]?.name || (gold.plan?.ask ? 'ask' : null);
-  const item = itemOf(gold.plan);
-  const designed = expectAsk || expectTool;
-  const goldOk = expectAsk ? Boolean(gold.plan?.ask)
-    : expectTool ? tool === expectTool && (!p.expect?.item || item === p.expect.item)
-      : !gold.handled;
-  return {
-    id: p.id,
-    said: p.said,
-    expect: expectAsk ? 'ask' : (expectTool || 'model'),
-    designed,
-    gold_handled: gold.handled,
+function isMain() {
+  try {
+    return resolve(process.argv[1] || '') === fileURLToPath(import.meta.url);
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
+  const commands = phrases.filter((p) => p.app === 'survey' || p.app === 'both');
+  const rows = commands.map((p) => {
+    const gold = runV2(p.said);
+    const expectTool = p.expect?.tool;
+    const expectAsk = Boolean(p.expect?.ask);
+    const itemOf = (plan) => MARKERS[plan?.calls?.[0]?.input?.item_id]?.name || null;
+    const tool = gold.plan?.calls?.[0]?.name || (gold.plan?.ask ? 'ask' : null);
+    const item = itemOf(gold.plan);
+    const designed = expectAsk || expectTool;
+    const goldOk = expectAsk ? Boolean(gold.plan?.ask)
+      : expectTool ? tool === expectTool && (!p.expect?.item || item === p.expect.item)
+        : !gold.handled;
+    return {
+      id: p.id,
+      said: p.said,
+      expect: expectAsk ? 'ask' : (expectTool || 'model'),
+      designed,
+      gold_handled: gold.handled,
+      gold_ok: goldOk,
+      gold_tool: tool,
+      gold_item: item,
+      via: gold.via,
+      gold_snap: gold.snapped,
+    };
+  });
+
+  const goldHandled = rows.filter((r) => r.gold_handled).length;
+  const goldOk = rows.filter((r) => r.gold_ok).length;
+  const designed = rows.filter((r) => r.designed);
+  const report = {
+    baseline: '24/48',
+    commands: rows.length,
+    gold_handled: goldHandled,
     gold_ok: goldOk,
-    gold_tool: tool,
-    gold_item: item,
-    via: gold.via,
-    gold_snap: gold.snapped,
+    coverage_of_all_commands: `${goldHandled}/${rows.length}`,
+    coverage_of_expected_no_model: `${designed.filter((r) => r.gold_ok).length}/${designed.length}`,
+    newly_handled: rows.filter((r) => r.gold_handled).map((r) => r.id),
+    still_unhandled: rows.filter((r) => !r.gold_handled).map((r) => ({ id: r.id, said: r.said, expect: r.expect })),
+    rows,
   };
-});
 
-const goldHandled = rows.filter((r) => r.gold_handled).length;
-const goldOk = rows.filter((r) => r.gold_ok).length;
-const designed = rows.filter((r) => r.designed);
-const report = {
-  baseline: '24/48',
-  commands: rows.length,
-  gold_handled: goldHandled,
-  gold_ok: goldOk,
-  coverage_of_all_commands: `${goldHandled}/${rows.length}`,
-  coverage_of_expected_no_model: `${designed.filter((r) => r.gold_ok).length}/${designed.length}`,
-  newly_handled: rows.filter((r) => r.gold_handled).map((r) => r.id),
-  still_unhandled: rows.filter((r) => !r.gold_handled).map((r) => ({ id: r.id, said: r.said, expect: r.expect })),
-  rows,
-};
-
-mkdirSync(join(here, 'results'), { recursive: true });
-writeFileSync(join(here, 'results/grammar-v2.json'), JSON.stringify(report, null, 2));
-const lines = [
-  '# Scratch grammar v2 vs the same 48 commands',
-  '',
-  `Baseline product grammar: **24/48**. This scratch path: **${goldHandled}/${rows.length}**.`,
-  `Matched the original expected tool/ask/leave-for-model: **${goldOk}/${rows.length}**.`,
-  '',
-  '| id | expect | handled | ok | via | tool | item |',
-  '| --- | --- | --- | --- | --- | --- | --- |',
-];
-for (const r of rows) {
-  lines.push(`| ${r.id} | ${r.expect} | ${r.gold_handled} | ${r.gold_ok} | ${r.via || ''} | ${r.gold_tool || ''} | ${r.gold_item || ''} |`);
+  mkdirSync(join(here, 'results'), { recursive: true });
+  writeFileSync(join(here, 'results/grammar-v2.json'), JSON.stringify(report, null, 2));
+  const lines = [
+    '# Scratch grammar v2 vs the same 48 commands',
+    '',
+    `Baseline product grammar: **24/48**. This scratch path: **${goldHandled}/${rows.length}**.`,
+    `Matched the original expected tool/ask/leave-for-model: **${goldOk}/${rows.length}**.`,
+    '',
+    '| id | expect | handled | ok | via | tool | item |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
+  ];
+  for (const r of rows) {
+    lines.push(`| ${r.id} | ${r.expect} | ${r.gold_handled} | ${r.gold_ok} | ${r.via || ''} | ${r.gold_tool || ''} | ${r.gold_item || ''} |`);
+  }
+  if (report.still_unhandled.length) {
+    lines.push('', 'Still unhandled:', '');
+    for (const r of report.still_unhandled) lines.push(`- ${r.id} (${r.expect}): ${r.said}`);
+  }
+  writeFileSync(join(here, 'results/grammar-v2.md'), `${lines.join('\n')}\n`);
+  console.log(lines.join('\n'));
 }
-if (report.still_unhandled.length) {
-  lines.push('', 'Still unhandled:', '');
-  for (const r of report.still_unhandled) lines.push(`- ${r.id} (${r.expect}): ${r.said}`);
-}
-writeFileSync(join(here, 'results/grammar-v2.md'), `${lines.join('\n')}\n`);
-console.log(lines.join('\n'));

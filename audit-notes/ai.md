@@ -152,10 +152,45 @@ Cheap local STT gets about half the IDs, in 0.4–2 s. Not a replacement for hin
 - #1910: blank `turnText` still allows add; live claim check remains #2149.
 - Walkthru #569/#539 Door 4.2 on Audio still one line. Summary `Rev. A` split remains #794.
 
+## Pass 4 (no live key)
+
+Local hinted Whisper: whisper.cpp `--prompt` with the **same** cloud string (`transcriptionHints` → `Construction site survey. Words and item names: …`). Cloud-hinted was not called. Gold + grammar-v2 is that path’s ceiling.
+
+### Tag hit and latency vs cloud-hinted ceiling
+
+Judge the **24 real EdAcc** files. Formant synth is not speech.
+
+| path | real WER | real tags | mean ms | p50 |
+| --- | --- | --- | --- | --- |
+| base unhinted | 0.736 | 11/24 | 628 | 608 |
+| **base hinted** | 0.753 | **13/24** | **715** | 707 |
+| small unhinted | 0.680 | 12/24 | 1938 | 1961 |
+| small hinted | 0.689 | 11/24 | 2068 | 2054 |
+| cloud-hinted ceiling (gold) | 0 | 42/44 job tags; 40/48 grammar | — | — |
+
+Base hint helped a03 (`3p2` → `C3P2`, +2 tags, +87 ms). Small hint **hurt** a03 (`C3P2` → `SD-3P2`, stole `SD-3-04` from the prompt). Grammar-v2 on hinted synth “handled” 17/48 clean base / 12/48 clean small — that is prompt leak, not hearing.
+
+The cloud string includes the range `D-117 to D-119`. Local `--prompt` emitted that range **22× (base)** / **16× (small)** and turned D-117 clips into D-119 **14× / 9×**. Fix: list each tag, never a range.
+
+### Tier spec (attached to #2157)
+
+`audit-notes/ai-tier-spec.md`:
+
+- **Rules 40/48** (p01–p26, p28–p39, p47, p48)
+- **Local 2/48** (p27 described item, p40 ask — D-129 not on the drawing)
+- **Cloud 6/48** (p41–p46 Walkthru notes)
+- Fallback: rules → local hinted Whisper + rules → Groq turn → OpenAI turn. Live is never a fallback.
+- Month, 20 walks, no live: Groq+grammar **~$0.03**; OpenAI leftover **~$0.40–1.30**; live **~$20–30**. Walkthru local STT **$0**; `gpt-transcribe` **~$1.36**.
+
+### Closed issues
+
+No new facts. Main has not touched Talk/STT since pass 3 (Survey `ae1e379ef` transfers; Walkthu `e2712a0f7` phone layout).
+
 ## What is next
 
 - Tester: live hinted Whisper / Groq on the same 24 real clips (`harness.mjs --stt`).
+- Re-hint with **each** tag, no range, and rescore local base.
 - Spanish path (`lang=es`) still not live-tested.
 - Hands-free barge-in vs own-voice loop on a real mic.
 - 4 MB clip cap vs a long held Talk.
-- Local `whisper-large-v3-turbo` or hinted tiny with the job tag list (not in this VM).
+- Watch: recheck AI issues as commits land (3 h).
