@@ -1,0 +1,93 @@
+{
+  "pass5_testPdf": {
+    "timings": [
+      {
+        "name": "guest-home-load",
+        "ms": 873,
+        "error": null
+      },
+      {
+        "name": "pdf-open-testPdf",
+        "ms": 2732,
+        "error": null
+      },
+      {
+        "name": "tool-switch-draw-to-measure",
+        "ms": 570,
+        "error": null
+      },
+      {
+        "name": "mark-commit-pen",
+        "ms": 267,
+        "error": null
+      },
+      {
+        "name": "undo",
+        "ms": 438,
+        "error": null
+      },
+      {
+        "name": "export-pdf-dialog",
+        "ms": 664,
+        "error": null
+      }
+    ],
+    "homeMs": 873,
+    "pdfMs": 2732,
+    "switchMs": 569,
+    "commitMs": 267,
+    "undoMs": 438,
+    "exportMs": 664
+  },
+  "pass5c_hyperlink_pdf_open_ms": 5914,
+  "pass6b": [
+    {
+      "name": "owner-sign-in",
+      "ms": 3289
+    },
+    {
+      "name": "owner-home-list",
+      "ms": 254
+    },
+    {
+      "name": "owner-pdf-open",
+      "ms": 1762
+    },
+    {
+      "name": "share-or-export-open",
+      "ms": 516
+    },
+    {
+      "name": "editor-home-list",
+      "ms": 2699
+    }
+  ],
+  "pass6c": [
+    {
+      "name": "owner-pdf-open",
+      "ms": 1226
+    },
+    {
+      "name": "tool-switch-draw-pen",
+      "ms": 424
+    },
+    {
+      "name": "mark-commit-pen",
+      "ms": 204
+    },
+    {
+      "name": "undo",
+      "ms": 500
+    },
+    {
+      "name": "export-pdf-dialog",
+      "ms": 639
+    }
+  ],
+  "notes": [
+    "Guest first paint is empty/black then fills (see 2139).",
+    "Signed-in owner first paints an empty Documents list, then the files appear (~254ms after sign-in chip).",
+    "No action was slow enough to file on its own except first-paint emptiness. testPdf open was 2.7s then 5.9s; signed-in PDF open 1.2\u20131.8s.",
+    "Live sync banner is from this stack running without realtime; not filed as a product bug."
+  ]
+}
