@@ -1,0 +1,82 @@
+{
+  "startedAt": "2026-12-07T17:04:23.118Z",
+  "steps": [
+    {
+      "step": "projects-before-restore",
+      "at": "2026-12-07T17:04:35.671Z",
+      "hasP12": false,
+      "hasProbe5": true,
+      "hasP20": false,
+      "hasTempFile": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P15-once-292665.pdf O 1 Probe5 Delete Me O 1 E2E Sample Project O 1 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P20-recheck.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "probe5-count",
+      "at": "2026-12-07T17:04:40.591Z",
+      "hits": 2
+    },
+    {
+      "step": "first-probe5",
+      "at": "2026-12-07T17:04:41.440Z",
+      "hasOrig": true,
+      "files": "0",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P15-once-292665.pdf O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "rename-first-probe5-to-p12",
+      "at": "2026-12-07T17:04:47.262Z",
+      "ok": true
+    },
+    {
+      "step": "projects-after-restore",
+      "at": "2026-12-07T17:04:49.290Z",
+      "hasP12": true,
+      "hasProbe5": false,
+      "hasP20": false,
+      "hasOrig": true,
+      "hasTempFile": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P15-once-292665.pdf O 1 P12 Survey 292665 O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "p12-open",
+      "at": "2026-12-07T17:04:50.894Z",
+      "hasOrig": true,
+      "hasTemp": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P15-once-292665.pdf O 1 P12 Survey 292665 O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "2180-before",
+      "at": "2026-12-07T17:04:57.104Z",
+      "cookies": [
+        "kv_sb_auth.0@.kalvoe.com",
+        "kv_sb_auth.1@.kalvoe.com"
+      ],
+      "plotEmail": true,
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 1"
+    },
+    {
+      "step": "2180-live",
+      "at": "2026-12-07T17:05:05.650Z",
+      "ms": 3435,
+      "cookies": [],
+      "surveyWelcome": true,
+      "plotStillEmail": true,
+      "plotSignOut": true,
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 12h ago"
+    },
+    {
+      "step": "2180-plot-reload",
+      "at": "2026-12-07T17:05:12.524Z",
+      "snippet": "Plot Sign in Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 3 documents Dec 7, 2026, 3:01 PM",
+      "signIn": true
+    },
+    {
+      "step": "olive-final",
+      "at": "2026-12-07T17:05:23.080Z",
+      "olive": true,
+      "hasP12": true,
+      "hasProbe5": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P15-once-292665.pdf O 1 P12 Survey 292665 O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P20-recheck.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    }
+  ]
+}
