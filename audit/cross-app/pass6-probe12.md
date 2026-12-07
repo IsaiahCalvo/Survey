@@ -1,0 +1,1 @@
+Pass 6 probe 12 2026-12-07 14:20 UTC. Vera Viewer. Survey Duplicate/Move/Copy still enabled on seed file menu — #2233 unchanged. Plot New Project still #2201; inside view-only. Walkthru tester gate local. Olive restored.

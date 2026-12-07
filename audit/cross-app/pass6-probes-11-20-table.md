@@ -5,7 +5,7 @@ Running HEADs unchanged: Survey `ae1e379ef`, Plot `85c5d4a`, Walkthu `ea1562f`.
 | Probe | Result | Time | Issue |
 | --- | --- | --- | --- |
 | 11 | Survey Delete=archive (Undo, 30-day); forever then others drop on reload. Plot job creates but has no suite Delete. Walkthru create local-fail; seed not deleted. | archive 2028 ms; forever 5477 ms; Plot create 6254 ms; Walk create 4029 ms | [#2222](https://github.com/IsaiahCalvo/Survey/issues/2222) [#2247](https://github.com/IsaiahCalvo/Survey/issues/2247) |
-| 12 | | | |
+| 12 | Viewer Duplicate/Move/Copy still on; Plot New Project; inside view-only; Walkthru tester gate | Vera 3793 ms; Plot home 4309 ms; Walk 5340 ms | [#2233](https://github.com/IsaiahCalvo/Survey/issues/2233) [#2201](https://github.com/IsaiahCalvo/Survey/issues/2201) |
 | 13 | | | |
 | 14 | | | |
 | 15 | | | |
