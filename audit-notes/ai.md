@@ -33,12 +33,17 @@ How a reply is applied: the edge function returns tool calls; `src/agent/surveyA
 
 57 voice/hearing tests passed. Live talk, photos, claims, offline passed. `surveyAgentWaiting.test.mjs` could not load here (`ERR_MODULE_NOT_FOUND` — no `node_modules` in this VM).
 
-## Pass 1 findings (issues)
+## Pass 1 report
 
-1. Desktop hearing treats confidence 0 as “sure”, so Whisper + tag hints are skipped. Safari often reports 0. Tags and part numbers go wrong.
-2. Live talk never checks that the voice only claims what a tool did.
-3. Waiting copy says “Listening back...” while the clip is still being written down.
-4. Chat temperature 0.2 and photo look have no schema, so the same words can mark a different item, and a blurry label can still get a guessed number.
+Covered: every Survey agent cloud call (turn, transcribe, speak, look, live), offline rules, device STT/TTS. No live OpenAI/Groq key.
+
+Issues filed (label `audit`):
+
+- https://github.com/IsaiahCalvo/Survey/issues/2147 — desktop STT skips Whisper (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2149 — live talk has no claim check (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2148 — “Listening back...” copy (low)
+- https://github.com/IsaiahCalvo/Survey/issues/2150 — temperature / no schema (medium)
+- https://github.com/IsaiahCalvo/Survey/issues/2151 — 30s client give-up vs server still billing (medium)
 
 ## Recommendations (move off OpenAI later)
 
@@ -51,11 +56,7 @@ How a reply is applied: the edge function returns tool calls; `src/agent/surveyA
 
 ## What is next
 
-- File the four [Audit-AI] issues with evidence on `qa-evidence`.
-- If a key appears later, run live speech: accents, generator noise, long clips, tags like 310H-R1409, floors, “D one seventeen”.
 - Spanish path (`lang=es`) not live-tested.
-- Edge function fetch has no abort if the client gives up at 30 s (possible double bill on retry). Confirm on a keyed stack before filing.
-
-## Issue links (filled after filing)
-
-- (pending)
+- If a key appears later, run live speech: accents, generator noise, long clips, tags like 310H-R1409, floors, “D one seventeen”.
+- Hands-free barge-in vs own-voice loop on a real mic.
+- 4 MB clip cap vs a long held Talk.
