@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` commit `1c512ea9a` (pass 8 onboard), `a226300f0` (shortcuts), `65774618d` (official-realtime collab), `9caa4d7ee` (pass 7 collab + icons). Earlier leftover/share still on `b1fac65f5`.
+Evidence: `qa-evidence` commit `4f295d47b` (a11y), `1c512ea9a` (pass 8 onboard), `a226300f0` (shortcuts), `65774618d` (official-realtime collab), `9caa4d7ee` (pass 7 collab + icons). Earlier leftover/share still on `b1fac65f5`.
 
 ## Existing GitHub state
 
@@ -16,6 +16,7 @@ Evidence: `qa-evidence` commit `1c512ea9a` (pass 8 onboard), `a226300f0` (shortc
 - This run files `[Audit-UI]`, `[Audit-UX]`, `[Audit-Mobile]`, `[Audit-Compare]`, `[Audit-Feature]` only. Searched before filing; no duplicates.
 - Closed audit issues rechecked 2026-12-07 05:03 UTC: #2145 `[Audit-Arch]` three phone paths (`not_planned`); **#2167 closed `not_planned` as a local-stack artifact** (see pass 8). Nothing to reopen.
 - Watch 2026-12-07 05:30 UTC: still no product commit on `main` since 2026-12-06. #2131–#2166 open. #2167 stayed closed (second auditor 05:09 confirmed live, did not reopen). #2147 / #2157 AI comments only. New #2178 from this watch’s onboarding probe.
+- Watch 2026-12-07 06:00 UTC: newest `main` still `ae1e379ef` (2026-12-06). #2131–#2166 open. #2167 stayed closed. #2147 / #2157 more AI comments, not product fixes. New #2179 from the a11y chip probe.
 
 ## Pass log
 
@@ -60,10 +61,11 @@ Evidence: `qa-evidence` commit `1c512ea9a` (pass 8 onboard), `a226300f0` (shortc
 | [2167](https://github.com/IsaiahCalvo/Survey/issues/2167) | [Audit-Feature] Presence shows other people while Live sync is offline and new strokes never appear | high — **closed `not_planned` pass 8 (local-stack JWT decrypt, not product)** |
 | [2166](https://github.com/IsaiahCalvo/Survey/issues/2166) | [Audit-UI] Desktop toolbars are unlabeled icons a first-time user cannot name | medium |
 | [2178](https://github.com/IsaiahCalvo/Survey/issues/2178) | [Audit-UX] Try a sample drawing asks a guest to sign in | high |
+| [2179](https://github.com/IsaiahCalvo/Survey/issues/2179) | [Audit-UI] Nightly tag is 4.23:1, under WCAG AA | medium |
 
 ## Checked and OK (do not re-file)
 
-- Nightly tag on guest and editor.
+- Nightly tag on guest and editor (presence). Contrast of that tag is #2179.
 - Desktop tooltips use the shared chip (Measure hover at 1440).
 - Draw / Shapes / Text / Measure / Insert groups exist on Nightly desktop.
 - Pen stroke enables Undo. Rectangle draws and shows a selection bar with author chip.
@@ -164,7 +166,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch: #2131–#2166 and #2178 as commits land. Next unused probes: a11y chrome chips, then Pages / page organizer.
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch: #2131–#2166, #2178, #2179 as commits land. Next unused probe: Pages / page organizer.
 
 ## Live sync architecture (pass 8)
 
@@ -193,3 +195,12 @@ Fresh browser, no cookies, Nightly `http://127.0.0.1:5173`.
 - Continue without an account → empty Documents home: “No documents yet”, **Upload PDF**, **Try a sample drawing**. Distinct from #2139 (first-paint empty list).
 - Try a sample drawing → Welcome back again + toast **Please sign in to upload documents.** Product: `useSampleDrawing` → `onDropFiles(..., { sample: true })` → `uploadBrowserPdf` requires `user` unless `deviceFilesOn()`. Filed #2178.
 - Evidence: `qa-evidence` `1c512ea9a` `evidence/audit-onboard/`.
+
+## A11y chrome-chip contrast (watch 06:00 UTC)
+
+Computed WCAG 2.1 contrast on Nightly chrome, `?testPdf=clickable-link-test.pdf`, 1440 and phone 390.
+
+- Tooltip **Nothing to undo**: `--text-2` `#b7bec9` on `--surface-2` `#21252e` = **8.2:1**. Pass. Do not file.
+- Hub labels (Documents, All files, Shared with me, Library, 96%): 6.45–13.02:1. Pass.
+- **NIGHTLY** tag: white on hardcoded `#8b5cf6` = **4.23:1** at 10px/600. AA needs 4.5:1. Same on phone home. Hidden on phone viewer (line only — by design). Filed #2179. Distinct from #2169 cream `/mobile`.
+- Evidence: `qa-evidence` `4f295d47b` `evidence/audit-a11y/`.
