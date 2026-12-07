@@ -1,0 +1,209 @@
+{
+  "startedAt": "2026-12-07T09:10:24.232Z",
+  "pdf": "P18-live-1796634624232.pdf",
+  "net": [
+    {
+      "status": 200,
+      "method": "HEAD",
+      "url": "/rest/v1/documents?select=*&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&archived=eq.false&user_archived_at=is.null&superseded_by=is.null&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&project_id=in.%28366996f8-9cc5-46bf-99e1-bf8bc1703546%2C85346bce-b321-4b60-8546-6835251210b3%2Ce2e00000-0000-4000-8000-000000000001%2Ce9a208d7-646b-4b24-b4e2-9152e096f871%29&user_id=neq.7a846ec4-e0db-45b9-b18f-90"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=id%2Cname%2Csheet_number%2Csheet_revision&archived=eq.false&superseded_by=is.null&sheet_number=not.is.null&limit=2000&project_id=eq.e2e00000-0000-4000-8000-000000000001"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=id%2Cname%2Cfile_path%2Ccontent_sha256%2Carchived%2Cproject_id%2Cuser_id%2Ccreated_at&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&name=eq.P18-live-1796634624232.pdf&archived=eq.false&superseded_by=is.null&limit"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=id%2Cname%2Ccontent_sha256%2Carchived%2Csuperseded_by%2Ccreated_at%2Csheet_number%2Csheet_revision&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&archived=eq.false&superseded_by=is.null&order=created_at.desc&limit"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=id%2Cname%2Ccontent_sha256%2Carchived%2Csuperseded_by%2Ccreated_at%2Csheet_number%2Csheet_revision&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&archived=eq.false&superseded_by=is.null&sheet_number=eq.P18&project"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&content_sha256=eq.6f65eec44272e4aa6e8db3a90651c8522941ffe27b0aece476310c13093c88a9&limit=1&project_id=eq.e2e00000-0000-4000-8000-000000000001"
+    },
+    {
+      "status": 201,
+      "method": "POST",
+      "url": "/rest/v1/documents?select=*"
+    },
+    {
+      "status": 204,
+      "method": "PATCH",
+      "url": "/rest/v1/documents?id=eq.e553a0e1-a675-4a80-b76a-1612338d9174"
+    },
+    {
+      "status": 200,
+      "method": "POST",
+      "url": "/storage/v1/object/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/e553a0e1-a675-4a80-b76a-1612338d9174.pdf"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/storage/v1/object/info/documents/7a846ec4-e0db-45b9-b18f-9013f7af8081/e553a0e1-a675-4a80-b76a-1612338d9174.pdf"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&archived=eq.false&user_archived_at=is.null&superseded_by=is.null&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&project_id=in.%28366996f8-9cc5-46bf-99e1-bf8bc1703546%2C85346bce-b321-4b60-8546-6835251210b3%2Ce2e00000-0000-4000-8000-000000000001%2Ce9a208d7-646b-4b24-b4e2-9152e096f871%29&user_id=neq.7a846ec4-e0db-45b9-b18f-90"
+    },
+    {
+      "status": 200,
+      "method": "PATCH",
+      "url": "/rest/v1/documents?id=eq.e553a0e1-a675-4a80-b76a-1612338d9174&select=*"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&archived=eq.false&user_archived_at=is.null&superseded_by=is.null&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&id=in.%28e2e00000-0000-4000-8000-000000000102%29&archived=eq.false&user_archived_at=is.null&superseded_by=is.null&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&project_id=in.%28366996f8-9cc5-46bf-99e1-bf8bc1703546%2C85346bce-b321-4b60-8546-6835251210b3%2Ce2e00000-0000-4000-8000-000000000001%2Ce9a208d7-646b-4b24-b4e2-9152e096f871%29&user_id=neq.7a846ec4-e0db-45b9-b18f-90"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&archived=eq.false&user_archived_at=is.null&superseded_by=is.null&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&user_id=eq.7a846ec4-e0db-45b9-b18f-9013f7af8081&archived=eq.false&user_archived_at=is.null&superseded_by=is.null&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&id=in.%28e2e00000-0000-4000-8000-000000000102%29&archived=eq.false&user_archived_at=is.null&superseded_by=is.null&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&id=in.%28e2e00000-0000-4000-8000-000000000102%29&archived=eq.false&user_archived_at=is.null&superseded_by=is.null&order=id.asc&limit=500"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&project_id=in.%28366996f8-9cc5-46bf-99e1-bf8bc1703546%2C85346bce-b321-4b60-8546-6835251210b3%2Ce2e00000-0000-4000-8000-000000000001%2Ce9a208d7-646b-4b24-b4e2-9152e096f871%29&user_id=neq.7a846ec4-e0db-45b9-b18f-90"
+    },
+    {
+      "status": 200,
+      "method": "GET",
+      "url": "/rest/v1/documents?select=*&project_id=in.%28366996f8-9cc5-46bf-99e1-bf8bc1703546%2C85346bce-b321-4b60-8546-6835251210b3%2Ce2e00000-0000-4000-8000-000000000001%2Ce9a208d7-646b-4b24-b4e2-9152e096f871%29&user_id=neq.7a846ec4-e0db-45b9-b18f-90"
+    }
+  ],
+  "steps": [
+    {
+      "step": "eddie-survey-before",
+      "at": "2026-12-07T09:10:30.588Z",
+      "files14": true
+    },
+    {
+      "step": "eddie-plot-before",
+      "at": "2026-12-07T09:10:34.380Z",
+      "snippet": "Plot e2e-editor@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects E2E Sample Project No Plot documents in this project yet."
+    },
+    {
+      "step": "olive-walk-before",
+      "at": "2026-12-07T09:10:38.119Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects E2E Sample Project New Walkthrough in Project Walkthroughs None linked yet. Survey documents E2E Sample Drawing.pdf Open in Survey Send from Survey to import E2E Survey Agent Drawing.pdf Open in Survey Send from Survey to import Pass3 kvjob - A01 Cover Page.pdf Open in Survey Send from Survey to import Pass3 kvjob - A02 Legend.pdf Open in Survey Send from Survey to import Pass3 kvjob - A03 Drawing List.pdf Open in Survey Send from Survey to import Pass3 kvjob - B01 First Floor Plan.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - A01 Cover Page.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - A02 Legend.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - A03 Drawing List.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - B01 First Floor Plan.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - B02 First floor.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - C01 Video System Diagram.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - G01 Schedules.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - O01 Camera Details.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "review-ready",
+      "at": "2026-12-07T09:10:39.653Z",
+      "readMs": 901,
+      "snippet": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 0 No discipline 0 Name Sheet number Revision Discipline Plumbing (from number) P18-live-1796634624232.pdf · 2 pages · Read from the file name One document per page (2 pages) Cancel Upload"
+    },
+    {
+      "step": "olive-uploaded",
+      "at": "2026-12-07T09:10:41.424Z",
+      "uploadMs": 1591,
+      "seen": true,
+      "ms": 4,
+      "text": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 15 Name Last edited by Edited P18-live-1796634624232.pdf OO Olive Today E2E Sample Drawing.pdf OO Olive Today Pass3 walk rt3 - O01 Camera Details.pdf OO Olive Today Pass3 walk rt3 - G01 Schedules.pdf OO Olive Today Pass3 walk rt3 - C01 Video System Diagram.pdf OO Olive Today Pass3 walk rt3 - B02 First floor.pdf OO Olive Today Pass3 walk rt3 - B01 First Floor Plan.pdf OO Olive Today Pass3 walk rt3 - A03 Drawing List.pdf OO Olive Today Pass3 walk rt3 - A02 Legend.pdf OO Olive Today Pass3 walk rt3 - A01 Cover Page.pdf OO Olive Today Pass3 kvjob - B01 First Floor Plan.pdf OO Olive Today Pass3 kvjob - A03 Drawing List.pdf OO Olive Today Pass3 kvjob - A02 Legend.pdf OO Olive Today Pass3 kvjob - A01 Cover Page.pdf OO Olive Today E2E Survey Agent Drawing.pdf OO Olive Today Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewer NIGHTLY"
+    },
+    {
+      "step": "eddie-survey-live",
+      "at": "2026-12-07T09:10:57.936Z",
+      "seen": false,
+      "ms": 15139,
+      "text": "Home Survey Nightly Documents Projects Templates Library Archive EE Eddie Editor Synced · Free Projects 1 project Ctrl K New project E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 14 Name Last edited by Edited E2E Sample Drawing.pdf OO Olive Today Pass3 walk rt3 - O01 Camera Details.pdf OO Olive Today Pass3 walk rt3 - G01 Schedules.pdf OO Olive Today Pass3 walk rt3 - C01 Video System Diagram.pdf OO Olive Today Pass3 walk rt3 - B02 First floor.pdf OO Olive Today Pass3 walk rt3 - B01 First Floor Plan.pdf OO Olive Today Pass3 walk rt3 - A03 Drawing List.pdf OO Olive Today Pass3 walk rt3 - A02 Legend.pdf OO Olive Today Pass3 walk rt3 - A01 Cover Page.pdf OO Olive Today Pass3 kvjob - B01 First Floor Plan.pdf OO Olive Today Pass3 kvjob - A03 Drawing List.pdf OO Olive Today Pass3 kvjob - A02 Legend.pdf OO Olive Today Pass3 kvjob - A01 Cover Page.pdf OO Olive Today E2E Survey Agent Drawing.pdf OO Olive Today Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewer NIGHTLY"
+    },
+    {
+      "step": "olive-walk-live",
+      "at": "2026-12-07T09:11:04.240Z",
+      "seen": false,
+      "ms": 6060,
+      "text": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects E2E Sample Project New Walkthrough in Project Walkthroughs None linked yet. Survey documents E2E Sample Drawing.pdf Open in Survey Send from Survey to import E2E Survey Agent Drawing.pdf Open in Survey Send from Survey to import Pass3 kvjob - A01 Cover Page.pdf Open in Survey Send from Survey to import Pass3 kvjob - A02 Legend.pdf Open in Survey Send from Survey to import Pass3 kvjob - A03 Drawing List.pdf Open in Survey Send from Survey to import Pass3 kvjob - B01 First Floor Plan.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - A01 Cover Page.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - A02 Legend.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - A03 Drawing List.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - B01 First Floor Plan.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - B02 First floor.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - C01 Video System Diagram.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - G01 Schedules.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - O01 Camera Details.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "eddie-plot-live",
+      "at": "2026-12-07T09:11:07.450Z",
+      "seen": false,
+      "ms": 3031,
+      "text": "Plot e2e-editor@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects E2E Sample Project No Plot documents in this project yet. Survey documents E2E Sample Drawing.pdf Open in Survey E2E Survey Agent Drawing.pdf Open in Survey Pass3 kvjob - A01 Cover Page.pdf Open in Survey Pass3 kvjob - A02 Legend.pdf Open in Survey Pass3 kvjob - A03 Drawing List.pdf Open in Survey Pass3 kvjob - B01 First Floor Plan.pdf Open in Survey Pass3 walk rt3 - A01 Cover Page.pdf Open in Survey Pass3 walk rt3 - A02 Legend.pdf Open in Survey Pass3 walk rt3 - A03 Drawing List.pdf Open in Survey Pass3 walk rt3 - B01 First Floor Plan.pdf Open in Survey Pass3 walk rt3 - B02 First floor.pdf Open in Survey Pass3 walk rt3 - C01 Video System Diagram.pdf Open in Survey Pass3 walk rt3 - G01 Schedules.pdf Open in Survey Pass3 walk rt3 - O01 Camera Details.pdf Open in Survey"
+    },
+    {
+      "step": "eddie-survey-reload",
+      "at": "2026-12-07T09:11:13.056Z",
+      "reloadMs": 5606,
+      "seen": true,
+      "ms": 7,
+      "text": "Home Survey Nightly Documents Projects Templates Library Archive EE Eddie Editor Synced · Free Projects 1 project Ctrl K New project E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 15 Name Last edited by Edited P18-live-1796634624232.pdf OO Olive Today E2E Sample Drawing.pdf OO Olive Today Pass3 walk rt3 - O01 Camera Details.pdf OO Olive Today Pass3 walk rt3 - G01 Schedules.pdf OO Olive Today Pass3 walk rt3 - C01 Video System Diagram.pdf OO Olive Today Pass3 walk rt3 - B02 First floor.pdf OO Olive Today Pass3 walk rt3 - B01 First Floor Plan.pdf OO Olive Today Pass3 walk rt3 - A03 Drawing List.pdf OO Olive Today Pass3 walk rt3 - A02 Legend.pdf OO Olive Today Pass3 walk rt3 - A01 Cover Page.pdf OO Olive Today Pass3 kvjob - B01 First Floor Plan.pdf OO Olive Today Pass3 kvjob - A03 Drawing List.pdf OO Olive Today Pass3 kvjob - A02 Legend.pdf OO Olive Today Pass3 kvjob - A01 Cover Page.pdf OO Olive Today E2E Survey Agent Drawing.pdf OO Olive Today Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewer NIGHTLY"
+    },
+    {
+      "step": "olive-walk-reload",
+      "at": "2026-12-07T09:11:16.580Z",
+      "reloadMs": 3523,
+      "seen": true,
+      "ms": 4,
+      "text": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects E2E Sample Project New Walkthrough in Project Walkthroughs None linked yet. Survey documents E2E Sample Drawing.pdf Open in Survey Send from Survey to import E2E Survey Agent Drawing.pdf Open in Survey Send from Survey to import P18-live-1796634624232.pdf Open in Survey Send from Survey to import Pass3 kvjob - A01 Cover Page.pdf Open in Survey Send from Survey to import Pass3 kvjob - A02 Legend.pdf Open in Survey Send from Survey to import Pass3 kvjob - A03 Drawing List.pdf Open in Survey Send from Survey to import Pass3 kvjob - B01 First Floor Plan.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - A01 Cover Page.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - A02 Legend.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - A03 Drawing List.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - B01 First Floor Plan.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - B02 First floor.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - C01 Video System Diagram.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - G01 Schedules.pdf Open in Survey Send from Survey to import Pass3 walk rt3 - O01 Camera Details.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "eddie-plot-reload",
+      "at": "2026-12-07T09:11:23.536Z",
+      "reloadMs": 6956,
+      "seen": false,
+      "ms": 3029,
+      "text": "Plot e2e-editor@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects E2E Sample Project No Plot documents in this project yet."
+    },
+    {
+      "step": "olive-delete",
+      "at": "2026-12-07T09:11:31.125Z",
+      "deleted": false,
+      "stillThere": true
+    }
+  ],
+  "finishedAt": "2026-12-07T09:11:31.125Z"
+}
