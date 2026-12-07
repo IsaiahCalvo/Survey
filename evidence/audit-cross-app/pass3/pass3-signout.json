@@ -1,0 +1,117 @@
+{
+  "startedAt": "2026-12-07T06:01:21.474Z",
+  "steps": [
+    {
+      "name": "survey-signin",
+      "ms": 4676,
+      "ok": true,
+      "value": {
+        "kv": [
+          {
+            "name": "kv_sb_auth.0",
+            "domain": ".kalvoe.com",
+            "n": 3000,
+            "expires": 1831183287.233275
+          },
+          {
+            "name": "kv_sb_auth.1",
+            "domain": ".kalvoe.com",
+            "n": 37,
+            "expires": 1831183287.233652
+          }
+        ],
+        "olive": true
+      }
+    },
+    {
+      "name": "plot-before",
+      "ms": 3876,
+      "ok": true,
+      "value": {
+        "olive": true,
+        "email": true,
+        "signOut": true,
+        "signIn": false,
+        "kv": [
+          {
+            "name": "kv_sb_auth.0",
+            "domain": ".kalvoe.com",
+            "n": 3000,
+            "expires": 1831183287.233275
+          },
+          {
+            "name": "kv_sb_auth.1",
+            "domain": ".kalvoe.com",
+            "n": 37,
+            "expires": 1831183287.233652
+          }
+        ],
+        "snippet": "Plot\ne2e-owner@example.com\nSign out\nOpen…\nNew Project\nProjects\nDocuments\nTemplates\nBlocks\nTypicals\nProjects\nLocal drawings\n1 document\nDec 7, 2026, 5:00 AM\nCarryover 05:14:34\n0 documents\nE2E Sample Project\n0 documents"
+      }
+    },
+    {
+      "name": "walk-before",
+      "ms": 1647,
+      "ok": true,
+      "value": {
+        "signInCta": true,
+        "olive": false,
+        "snippet": "Walkthru\nWalk the site with your plans. Every note lands on the right spot.\n\nSet up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back.\n\nSign in\nCreate account\n\nJust need to mark up a PDF? T"
+      }
+    },
+    {
+      "name": "survey-signout-click",
+      "ms": 3157,
+      "ok": true,
+      "value": {
+        "kv": [],
+        "olive": false,
+        "welcome": true,
+        "snippet": "Home\nSurvey Nightly\nDocuments\nAll files\n0\nShared by me\n0\nShared with me\n0\nProjects\nTemplates\nLibrary\nArchive\nSign in\nDocuments\n0 files\nCtrl K\nExport list\nUpload\nFile\nSheet\nStatus\nProject\nLast opened\nCreated\nLast edited ↓\nSize\nNo documents yet\nUpload a PDF, or drag one here, to start marking it up.\nUpload PDF\nTry a sample drawing\nWelcome back\n\nSign in to your Kal Voe account\n\nEmail\nPassword\nForgot "
+      }
+    },
+    {
+      "name": "plot-no-reload",
+      "ms": 19,
+      "ok": true,
+      "value": {
+        "email": true,
+        "signOut": true,
+        "kv": []
+      }
+    },
+    {
+      "name": "plot-reload",
+      "ms": 3066,
+      "ok": true,
+      "value": {
+        "email": false,
+        "olive": false,
+        "signOut": false,
+        "signIn": true,
+        "kv": [],
+        "snippet": "Plot\nSign in\nOpen…\nNew Project\nProjects\nDocuments\nTemplates\nBlocks\nTypicals\nProjects\nLocal drawings\n1 document\nDec 7, 2026, 5:00 AM"
+      }
+    },
+    {
+      "name": "walk-after",
+      "ms": 1161,
+      "ok": true,
+      "value": {
+        "olive": false,
+        "signInCta": true
+      }
+    },
+    {
+      "name": "survey-after-reload",
+      "ms": 2120,
+      "ok": true,
+      "value": {
+        "olive": false,
+        "welcome": true,
+        "kv": []
+      }
+    }
+  ],
+  "finishedAt": "2026-12-07T06:01:49.441Z"
+}

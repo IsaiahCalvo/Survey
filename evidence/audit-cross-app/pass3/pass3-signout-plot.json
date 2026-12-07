@@ -1,0 +1,24 @@
+{
+  "before": {
+    "kv": [
+      "kv_sb_auth.0",
+      "kv_sb_auth.1"
+    ],
+    "plotEmail": true
+  },
+  "plotAfter": {
+    "kv": [],
+    "email": false,
+    "signIn": true,
+    "signOut": false
+  },
+  "surveyNoReload": {
+    "olive": true,
+    "kv": []
+  },
+  "surveyReload": {
+    "olive": false,
+    "welcome": true,
+    "kv": []
+  }
+}
