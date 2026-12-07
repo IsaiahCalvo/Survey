@@ -1,0 +1,393 @@
+{
+  "ran": "2026-12-07T14:02:06.538Z",
+  "spend_usd": 0,
+  "typical": {
+    "survey_talk_turns": 20,
+    "survey_talk_tokens_if_every_byte_billed": 133755,
+    "survey_talk_tokens_if_prefix_cached": 8709,
+    "survey_look_tokens": 4250,
+    "survey_session_tokens_uncached": 138005,
+    "survey_session_usd_openai_uncached": 0.0552,
+    "survey_session_usd_openai_cached": 0.0052,
+    "survey_session_usd_groq": 0,
+    "compact_fires_at_turn": 16,
+    "walkthru_15min_notes_tokens": 3440,
+    "walkthru_15min_hint_tokens": 181,
+    "walkthru_15min_stt_is_audio_not_tokens": true,
+    "walkthru_3h_notes_over_120k": true,
+    "notes_15_over_120k": false
+  },
+  "turnSizes": [
+    {
+      "turn": 1,
+      "history_msgs": 3,
+      "compacted": false,
+      "chars": 23783,
+      "tokens": 5946,
+      "static_share": 0.9283942311735273,
+      "new_vs_prev": 23783,
+      "markup_chars": 35418,
+      "markup_tokens": 8855
+    },
+    {
+      "turn": 2,
+      "history_msgs": 7,
+      "compacted": false,
+      "chars": 24214,
+      "tokens": 6054,
+      "static_share": 0.911869166597836,
+      "new_vs_prev": 431,
+      "markup_chars": 35849,
+      "markup_tokens": 8963
+    },
+    {
+      "turn": 3,
+      "history_msgs": 11,
+      "compacted": false,
+      "chars": 24645,
+      "tokens": 6162,
+      "static_share": 0.8959220937309799,
+      "new_vs_prev": 431,
+      "markup_chars": 36280,
+      "markup_tokens": 9070
+    },
+    {
+      "turn": 4,
+      "history_msgs": 15,
+      "compacted": false,
+      "chars": 25076,
+      "tokens": 6269,
+      "static_share": 0.8805232094432924,
+      "new_vs_prev": 431,
+      "markup_chars": 36711,
+      "markup_tokens": 9178
+    },
+    {
+      "turn": 5,
+      "history_msgs": 19,
+      "compacted": false,
+      "chars": 25507,
+      "tokens": 6377,
+      "static_share": 0.8656447249774571,
+      "new_vs_prev": 431,
+      "markup_chars": 37142,
+      "markup_tokens": 9286
+    },
+    {
+      "turn": 6,
+      "history_msgs": 23,
+      "compacted": false,
+      "chars": 25938,
+      "tokens": 6485,
+      "static_share": 0.8512606985889428,
+      "new_vs_prev": 431,
+      "markup_chars": 37573,
+      "markup_tokens": 9394
+    },
+    {
+      "turn": 7,
+      "history_msgs": 27,
+      "compacted": false,
+      "chars": 26369,
+      "tokens": 6593,
+      "static_share": 0.8373468845993401,
+      "new_vs_prev": 431,
+      "markup_chars": 38004,
+      "markup_tokens": 9501
+    },
+    {
+      "turn": 8,
+      "history_msgs": 31,
+      "compacted": false,
+      "chars": 26800,
+      "tokens": 6700,
+      "static_share": 0.8238805970149253,
+      "new_vs_prev": 431,
+      "markup_chars": 38435,
+      "markup_tokens": 9609
+    },
+    {
+      "turn": 9,
+      "history_msgs": 35,
+      "compacted": false,
+      "chars": 27231,
+      "tokens": 6808,
+      "static_share": 0.810840586096728,
+      "new_vs_prev": 431,
+      "markup_chars": 38866,
+      "markup_tokens": 9717
+    },
+    {
+      "turn": 10,
+      "history_msgs": 39,
+      "compacted": false,
+      "chars": 27662,
+      "tokens": 6916,
+      "static_share": 0.798206926469525,
+      "new_vs_prev": 431,
+      "markup_chars": 39297,
+      "markup_tokens": 9825
+    },
+    {
+      "turn": 11,
+      "history_msgs": 43,
+      "compacted": false,
+      "chars": 28093,
+      "tokens": 7024,
+      "static_share": 0.7859609155305592,
+      "new_vs_prev": 431,
+      "markup_chars": 39728,
+      "markup_tokens": 9932
+    },
+    {
+      "turn": 12,
+      "history_msgs": 47,
+      "compacted": false,
+      "chars": 28528,
+      "tokens": 7132,
+      "static_share": 0.7739764441951766,
+      "new_vs_prev": 435,
+      "markup_chars": 40163,
+      "markup_tokens": 10041
+    },
+    {
+      "turn": 13,
+      "history_msgs": 51,
+      "compacted": false,
+      "chars": 28963,
+      "tokens": 7241,
+      "static_share": 0.7623519663018333,
+      "new_vs_prev": 435,
+      "markup_chars": 40598,
+      "markup_tokens": 10150
+    },
+    {
+      "turn": 14,
+      "history_msgs": 55,
+      "compacted": false,
+      "chars": 29398,
+      "tokens": 7350,
+      "static_share": 0.7510715014626845,
+      "new_vs_prev": 435,
+      "markup_chars": 41033,
+      "markup_tokens": 10259
+    },
+    {
+      "turn": 15,
+      "history_msgs": 59,
+      "compacted": false,
+      "chars": 29833,
+      "tokens": 7459,
+      "static_share": 0.7401200013407971,
+      "new_vs_prev": 435,
+      "markup_chars": 41468,
+      "markup_tokens": 10367
+    },
+    {
+      "turn": 16,
+      "history_msgs": 45,
+      "compacted": true,
+      "chars": 26409,
+      "tokens": 6603,
+      "static_share": 0.8360786095649211,
+      "new_vs_prev": -3424,
+      "markup_chars": 38044,
+      "markup_tokens": 9511
+    },
+    {
+      "turn": 17,
+      "history_msgs": 47,
+      "compacted": true,
+      "chars": 26537,
+      "tokens": 6635,
+      "static_share": 0.8320458228134303,
+      "new_vs_prev": 128,
+      "markup_chars": 38172,
+      "markup_tokens": 9543
+    },
+    {
+      "turn": 18,
+      "history_msgs": 49,
+      "compacted": true,
+      "chars": 26665,
+      "tokens": 6667,
+      "static_share": 0.8280517532345771,
+      "new_vs_prev": 128,
+      "markup_chars": 38300,
+      "markup_tokens": 9575
+    },
+    {
+      "turn": 19,
+      "history_msgs": 49,
+      "compacted": true,
+      "chars": 26665,
+      "tokens": 6667,
+      "static_share": 0.8280517532345771,
+      "new_vs_prev": 0,
+      "markup_chars": 38300,
+      "markup_tokens": 9575
+    },
+    {
+      "turn": 20,
+      "history_msgs": 49,
+      "compacted": true,
+      "chars": 26665,
+      "tokens": 6667,
+      "static_share": 0.8280517532345771,
+      "new_vs_prev": 0,
+      "markup_chars": 38300,
+      "markup_tokens": 9575
+    }
+  ],
+  "parts": [
+    {
+      "id": "talk-system",
+      "site": "Survey Talk system prompt",
+      "chars": 6834,
+      "tokens": 1709,
+      "static": true,
+      "every": "every Talk POST",
+      "trim": "Keep. Short construction rules. Not the spend."
+    },
+    {
+      "id": "talk-tools",
+      "site": "Survey Talk tools JSON (plain)",
+      "chars": 15246,
+      "tokens": 3812,
+      "static": true,
+      "every": "every Talk POST",
+      "trim": "Largest static piece. Could drop unused tools (add_item, walk_summary) per turn. Markup extras more than double it."
+    },
+    {
+      "id": "talk-markup-tools",
+      "site": "Survey Talk tools with markup open",
+      "chars": 26881,
+      "tokens": 6721,
+      "static": true,
+      "every": "every Talk POST once annotations flag is on",
+      "trim": "Bind extras only after open_markup_tools this turn (#2184)."
+    },
+    {
+      "id": "talk-photos-tools",
+      "site": "Survey Talk tools with photos:true",
+      "chars": 16156,
+      "tokens": 4039,
+      "static": true,
+      "every": "when photos flag on",
+      "trim": "Keep the flag stable so prefix cache hits (probe 3)."
+    },
+    {
+      "id": "talk-ctx",
+      "site": "get_survey_context (24 doors + 8 cams + VAV, 8 checklist lines)",
+      "chars": 1029,
+      "tokens": 258,
+      "static": true,
+      "every": "injected once, then kept until compact drops it",
+      "trim": "Already not every item. Checklist of every category rides along (#2216)."
+    },
+    {
+      "id": "talk-turn1",
+      "site": "Talk turn 1 full body",
+      "chars": 23783,
+      "tokens": 5946,
+      "static": false,
+      "every": "first command",
+      "trim": "93% static. Groq prefix-caches this."
+    },
+    {
+      "id": "talk-turn10",
+      "site": "Talk turn 10 full body",
+      "chars": 27662,
+      "tokens": 6916,
+      "static": false,
+      "every": "growing chat",
+      "trim": "Still under compact. New tokens are the last tool trace."
+    },
+    {
+      "id": "talk-turn20",
+      "site": "Talk turn 20 full body",
+      "chars": 26665,
+      "tokens": 6667,
+      "static": false,
+      "every": "end of 20-door floor",
+      "trim": "compactHistory fired at turn 16 (60-message cap). Chat-so-far prefix cache resets."
+    },
+    {
+      "id": "live-instructions",
+      "site": "Live session instructions (system + live note)",
+      "chars": 7286,
+      "tokens": 1822,
+      "static": true,
+      "every": "once per Live session",
+      "trim": "Live note is 452 chars. Rest is the same Talk system prompt."
+    },
+    {
+      "id": "live-session",
+      "site": "Live client_secrets body (instructions + tools)",
+      "chars": 22836,
+      "tokens": 5709,
+      "static": true,
+      "every": "once per Live session",
+      "trim": "Audio in/out dominate Live $; this text is the cached prefix ($0.06/M cached)."
+    },
+    {
+      "id": "look-typical",
+      "site": "Look 1920×1080 photo (vision tiles, not JPEG bytes)",
+      "chars": 400000,
+      "tokens": 2125,
+      "static": false,
+      "every": "each Look",
+      "trim": "Whole JPEG ≤1.5 MB (#2214). OCR first would skip the vision call."
+    },
+    {
+      "id": "walk-hint",
+      "site": "Walkthru STT hintPrompt (24 long door titles)",
+      "chars": 721,
+      "tokens": 181,
+      "static": false,
+      "every": "OpenAI STT only",
+      "trim": "Capped at 700 chars of names (wrapper makes 721 total). 36 hint strings from 33 titles + 3 categories. Deepgram ignores it (#857)."
+    },
+    {
+      "id": "walk-notes-static",
+      "site": "Walkthru notes Zoom prompt (no transcript)",
+      "chars": 1472,
+      "tokens": 368,
+      "static": true,
+      "every": "each Summary",
+      "trim": "Marketing/Budget/Customer headings are waste (#795). Small vs a 15-min transcript."
+    },
+    {
+      "id": "walk-notes-15",
+      "site": "Walkthru notes 15-min walk (150 wpm)",
+      "chars": 13758,
+      "tokens": 3440,
+      "static": false,
+      "every": "one Summary job",
+      "trim": "11% static. Under 120k cap."
+    },
+    {
+      "id": "walk-notes-20",
+      "site": "Walkthru notes 20-min walk",
+      "chars": 17853,
+      "tokens": 4464,
+      "static": false,
+      "every": "busy-user walk",
+      "trim": "Still under 120k."
+    },
+    {
+      "id": "walk-notes-180",
+      "site": "Walkthru notes 3-hour walk",
+      "chars": 148893,
+      "tokens": 37224,
+      "static": false,
+      "every": "long walk",
+      "trim": "OVER 120k cap (148893 chars) — refused, then fallback (#859)."
+    }
+  ],
+  "compactFiredAt": 16,
+  "ctxPreview": "{\"template\":\"Security\",\"answers\":[\"Y\",\"N\",\"N/A\"],\"categories\":[{\"id\":\"cat-door\",\"name\":\"Door\",\"item_count\":24,\"example_item\":\"D-100\",\"checklist\":[{\"id\":\"chk-lock\",\"text\":\"Lock installed\"},{\"id\":\"chk-cables\",\"text\":\"Cables pulled\"},{\"id\":\"chk-reader\",\"text\":\"Reader mounted\"},{\"id\":\"chk-closer\",\"text\":\"Closer installed\"}]},{\"id\":\"cat-cam\",\"name\":\"Camera\",\"item_count\":8,\"example_item\":\"CAM-10\",\"check",
+  "hint": "A site walk. Names that may come up: Door, Camera, VAV, Door D-100 closer and lock hardware, Door D-101 closer and lock hardware, Door D-102 closer and lock hardware, Door D-103 closer and lock hardware, Door D-104 closer and lock hardware, Door D-105 closer and lock hardware, Door D-106 closer and lock hardware, Door D-107 closer and lock hardware, Door D-108 closer and lock hardware, Door D-109 closer and lock hardware, Door D-110 closer and lock hardware, Door D-111 closer and lock hardware, Door D-112 closer and lock hardware, Door D-113 closer and lock hardware, Door D-114 closer and lock hardware, Door D-115 closer and lock hardware, Door D-116 closer and lock hardware, Door D-117 closer and lock hardware.",
+  "hintCount": 36,
+  "titleCount": 33
+}

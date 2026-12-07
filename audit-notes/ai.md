@@ -512,3 +512,14 @@ SHAs unchanged. Spend $0. Local stack down. No Gemini/OpenAI. Drove fallback + r
 - `generateMeetingIntelligence` takes only `{ transcript }`. Node titles never enter the prompt. Filed Walkthu [#867](https://github.com/IsaiahCalvo/Walkthu/issues/867).
 - 3B on the sparse one-door walk added a **Technical Requirements** section (#795). 3B w2: bad JSON.
 - Do not swap Summary to 1–3B. Copied `ai-harness/results/watch3-hallucination.md`.
+
+### Probe 7 — prompt size budget (timer 14:00Z)
+
+SHAs unchanged. Spend $0. Measured real prompt builders; tokens ≈ chars/4 except Look vision tiles.
+
+- Talk turn 1: **5946 tokens**, **93%** system+tools. Markup tools: tools JSON 26881 chars.
+- 20-door floor + 2 Looks: uncached OpenAI ≈ **$0.055**; prefix-cached ≈ **$0.005**; Groq **$0**.
+- `compactHistory` (`maxMessages: 60`) fires at **turn 16**. Filed [#2243](https://github.com/IsaiahCalvo/Survey/issues/2243). Commented on #2216.
+- Walkthru 15 min notes: **3440 tokens** (11% static Zoom wrapper). 3 h: **148893 chars** over 120k (#859). STT is audio minutes, not tokens (#843).
+
+See `ai-harness/results/watch3-prompt-budget.md`.
