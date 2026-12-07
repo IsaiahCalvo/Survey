@@ -49,6 +49,7 @@ test('nav verb strip', () => {
 test('implied yes mounted/aimed/installed; noisy → N', () => {
   assert.equal(rw('CAM-2-14 is mounted'), 'CAM-2-14 mounted yes');
   assert.equal(rw('CAM-2-14 is aimed'), 'CAM-2-14 aimed yes');
+  assert.equal(rw('CAM-2-14 is mounted on the mullion'), 'CAM-2-14 mounted yes');
   assert.equal(rw('VAV-12 on floor 2 is noisy'), 'VAV-12 no unusual noise no');
 });
 

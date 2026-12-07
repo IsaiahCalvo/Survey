@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-07T16:27:51.793Z",
+  "when": "2026-12-07T16:33:25.165Z",
   "spend_usd": 0,
   "n": 100,
   "baseline_handled": 53,
@@ -1111,15 +1111,15 @@
       "bucket": "note",
       "text": "Need to replace the lock at Door 4.2",
       "expect": "leftover",
-      "rewritten": "Door 4.2 note need to replace lock",
+      "rewritten": "Door 4.2 lock installed yes",
       "rules": [
         "name-front",
-        "leftover-note"
+        "implied-yes"
       ],
       "raw": "leftover",
       "after": "grammar",
       "tools": [
-        "add_note"
+        "set_answers"
       ],
       "lifted": true
     },
@@ -1419,16 +1419,16 @@
       "bucket": "stt",
       "text": "CAM-2-14 is mounted on the mulion",
       "expect": "leftover",
-      "rewritten": "CAM-2-14 note mounted mullion",
+      "rewritten": "CAM-2-14 mounted yes",
       "rules": [
         "filler",
         "line-alias",
-        "leftover-note"
+        "implied-yes"
       ],
       "raw": "leftover",
       "after": "grammar",
       "tools": [
-        "add_note"
+        "set_answers"
       ],
       "lifted": true
     },
@@ -1563,16 +1563,16 @@
       "bucket": "extra",
       "text": "Camera CAM-2-14 is mounted on the mullion",
       "expect": "leftover",
-      "rewritten": "CAM-2-14 note mounted mullion",
+      "rewritten": "CAM-2-14 mounted yes",
       "rules": [
         "filler",
         "spoken",
-        "leftover-note"
+        "implied-yes"
       ],
       "raw": "leftover",
       "after": "grammar",
       "tools": [
-        "add_note"
+        "set_answers"
       ],
       "lifted": true
     },
@@ -1600,15 +1600,15 @@
       "bucket": "extra",
       "text": "Need to replace the lock at Door 4.2.",
       "expect": "leftover",
-      "rewritten": "Door 4.2 note need to replace lock",
+      "rewritten": "Door 4.2 lock installed yes",
       "rules": [
         "name-front",
-        "leftover-note"
+        "implied-yes"
       ],
       "raw": "leftover",
       "after": "grammar",
       "tools": [
-        "add_note"
+        "set_answers"
       ],
       "lifted": true
     },
