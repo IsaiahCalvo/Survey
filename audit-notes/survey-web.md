@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `345314cd4` audit-view plus `24d7ffc6f` (search), `b89424c53` (pages), `4f295d47b` (a11y).
+Evidence: `qa-evidence` latest `c3d1c1e0f` audit-snap plus `24d7ffc6f` (search), `b89424c53` (pages), `4f295d47b` (a11y).
 
 ## Existing GitHub state
 
@@ -21,6 +21,7 @@ Evidence: `qa-evidence` latest `345314cd4` audit-view plus `24d7ffc6f` (search),
 - Watch 2026-12-07 07:00 UTC: `main` still `ae1e379ef`. No fix comments on #2131–#2167. #2167 stayed closed. Search text OK; desktop Add bookmark Create disabled without Current page — filed #2188.
 - Watch 2026-12-07 07:30 UTC: `main` still `ae1e379ef`. #2167 got a third-auditor keep-closed (live ~2 ms). Fit page/width/height work. Dark pages is a **rollout** flag (not Nightly-auto); with `survey.flag.dark-pages=1` it inverts and keeps mark colours. No new issue. Do not reopen #1643.
 - Watch 2026-12-07 08:00 UTC: `main` still `ae1e379ef`. No comments claiming a fix on #2131–#2167. #2167 stayed closed. Paper / Thin PDF lines / Page grid / Hide all marks work with rollout flags. No new issue.
+- Watch 08:05 closed. New 3-hour watch `survey-web-audit-watch-2131-2190` until **11:05 UTC**. Recheck #2131–#2190: no fix claims; do not close. `main` still `ae1e379ef`. Snapping probe: desktop Marks/Drawing + 3 px snap work; phone Snap is behind #2133. No new issue.
 
 ## Pass log
 
@@ -171,7 +172,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch: #2131–#2166, #2178, #2179, #2188 as commits land. Next unused: Snapping, or stop at 08:05 UTC.
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch #2131–#2190 until 11:05 UTC. Next unused: feature quality vs Bluebeam / Fieldwire / SafetyCulture (public docs and videos).
 
 ## Live sync architecture (pass 8)
 
@@ -244,3 +245,25 @@ Six-page `?testPdf=e2e/prog-06-mixed-page-sizes.pdf`, 1440 and phone 390.
 - Thin PDF lines: off / Thin / Medium / Thick, Ignore line weight. OK.
 - Hide all marks: rectangle + fixture ink vanish; chip **Marks hidden Show**. OK — do not file.
 - Evidence: `qa-evidence` `evidence/audit-view/` (pass10-paper-menu, pass10-thin-menu, pass10-grid-menu, pass10-before-hide, pass10-marks-hidden).
+
+## Snapping (watch 08:05 UTC, new 3-hour cycle)
+
+`?testPdf=clickable-link-test.pdf`. Flag `snap-content=1` for Marks / Drawing. Vault testers / local Nightly only.
+
+| Action | Time |
+| --- | --- |
+| Open editor (PDF) | 4436–4549 ms — flag for the slowness probe, not Snapping |
+| Open Snapping card | **88 ms** |
+| Draw first line | 994 ms (gesture) |
+| Second line 3 px off | ends coincide (0.000 page units); blue snap ring |
+| Shift+S | toast **Snapping off**; Marks and Drawing both false |
+| Phone View chevron | 539 ms; card shows Grid / Snap |
+
+- Desktop magnet: `aria-label="Snapping"`, no visible word — same class as #2166, not a second ticket.
+- Marks / Drawing both on; hint “Hold Alt to draw without snapping.” Matches Drawboard Snap to annotations / Snap to content.
+- 6+6 px offset (~8.5 screen px) missed the 8 px radius — by design (`DRAW_SNAP_SCREEN_PX`). 3 px x-only snapped. Do not file.
+- Default Nightly (no snap-content flag): magnet is a pressed toggle, no Marks/Drawing card. Rollout flag, like Dark pages. Do not file.
+- Phone: Snap is in the View card behind the **11px** View chevron. Comment on #2133. Owner #1985 put it there. Extra click vs desktop, not a new ticket.
+- No new issue.
+
+Evidence: `qa-evidence` `evidence/audit-snap/`.
