@@ -1,0 +1,121 @@
+{
+  "when": "2026-12-07T04:38:03.077Z",
+  "wav_bytes": 65324,
+  "client_timeouts_ms": {
+    "status": 15000,
+    "turn": 45000,
+    "transcribe": 30000,
+    "speak": 20000,
+    "look": 45000,
+    "feedback": 10000,
+    "live": 20000,
+    "live_end": 15000
+  },
+  "walkthru_timeouts_ms": {
+    "openai_stt": 300000,
+    "deepgram": 120000,
+    "assemblyai": 600000,
+    "whisper_local": 1800000,
+    "notes_cloud": 60000,
+    "notes_ollama": null,
+    "timing_pass": 150000
+  },
+  "stages": {
+    "queue": {
+      "label": "walkthru_queue_insert",
+      "ms": 9.939,
+      "job": {
+        "id": "job-audit",
+        "status": "running",
+        "bytes": 65324
+      }
+    },
+    "upload": {
+      "label": "survey_transcribe_encode_base64",
+      "ms": 0.007,
+      "out": 87100,
+      "bytes": 65324,
+      "b64_chars": 87100
+    },
+    "parse_survey": {
+      "label": "survey_parse_snap_and_plan",
+      "ms": 3.898,
+      "out": {
+        "calls": [
+          {
+            "name": "set_answers",
+            "input": {
+              "item_id": "m117",
+              "answers": [
+                {
+                  "checklist_item_id": "chk-lock",
+                  "value": "Y"
+                }
+              ],
+              "all_lines": null
+            }
+          }
+        ]
+      },
+      "tool": "set_answers"
+    },
+    "parse_walkthru": {
+      "label": "walkthru_parse_filler_regex",
+      "ms": 0.158,
+      "out": "The reader is loose at 310H-R1409"
+    },
+    "survey_transcribe_happy": {
+      "ms": 18,
+      "timed_out": false,
+      "serverDone": true,
+      "serverStarted": true
+    },
+    "survey_turn_happy": {
+      "ms": 22,
+      "timed_out": false,
+      "serverDone": true,
+      "serverStarted": true
+    },
+    "survey_speak_happy": {
+      "ms": 12,
+      "timed_out": false,
+      "serverDone": true,
+      "serverStarted": true
+    },
+    "survey_look_happy": {
+      "ms": 14,
+      "timed_out": false,
+      "serverDone": true,
+      "serverStarted": true
+    },
+    "survey_live_connect_happy": {
+      "ms": 9,
+      "timed_out": false,
+      "serverDone": true,
+      "serverStarted": true
+    },
+    "walkthru_notes_happy": {
+      "ms": 16,
+      "timed_out": false,
+      "serverDone": true,
+      "serverStarted": true
+    },
+    "survey_transcribe_30s_timeout": {
+      "ms": 30021,
+      "timed_out": true,
+      "code": "network",
+      "serverDone": false,
+      "serverStarted": true,
+      "server_still_running": true
+    },
+    "abort_signal_cancels_server_demo_400ms": {
+      "ms": 401,
+      "timed_out": true,
+      "code": "network",
+      "serverDone": false,
+      "serverStarted": true,
+      "server_still_running": true
+    }
+  },
+  "finding": "Client gave up at ~30s; mock server was not aborted (same as survey-agent fetch with no AbortSignal). Hold can still settle. See #2151."
+}

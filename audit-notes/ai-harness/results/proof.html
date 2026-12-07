@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Audit-AI pass 2 — construction phrase harness</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 920px; margin: 24px auto; color: #111; }
+  h1 { font-size: 22px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+  th { background: #f4f4f4; }
+  .ok { color: #0a5; }
+  .bad { color: #c30; }
+  code { font-size: 13px; }
+</style>
+<h1>Audit-AI pass 2 (no live key)</h1>
+<p>Fixed set: <strong>48 construction phrases + 6 EdAcc accent clips</strong>.
+Audio mixed with ffmpeg (generator 10 dB / 5 dB, hammer 10 dB).
+Scorer is offline (word error rate, tag accuracy, Survey grammar, Walkthru filler).</p>
+<table>
+  <tr><th>Check</th><th>Result</th></tr>
+  <tr><td>Gold transcripts (perfect STT)</td><td>mean WER 0</td></tr>
+  <tr><td>Tag accuracy on gold</td><td>42/54 (spoken long tags and accent IDs miss)</td></tr>
+  <tr><td>Survey no-model grammar handled</td><td><strong>24/48</strong> commands</td></tr>
+  <tr><td>Expected no-model lines that actually matched</td><td>24/37</td></tr>
+  <tr><td>Walkthru filler deletes “like” / “kind of”</td><td>p43, p44 — still true (#796)</td></tr>
+  <tr><td>Walkthru Summary split of “Rev. A”</td><td>“Follow up on Rev.” + “A drawings” (#794)</td></tr>
+  <tr><td>Door 4.2 in Audio splitter</td><td>stays one line (#569 stays closed)</td></tr>
+  <tr><td>Survey transcribe client timeout</td><td><strong>30021 ms</strong>, mock server still running (#2151)</td></tr>
+  <tr><td>Queue / upload / parse (mock)</td><td>queue 10 ms, base64 0 ms, grammar parse 4 ms</td></tr>
+  <tr><td>Clips mixed</td><td>54 clean + 162 noisy + 2 noise beds, 16 kHz mono</td></tr>
+</table>
+<h2>Grammar misses (need a model today)</h2>
+<ul>
+  <li>Words before the tag: “Um, D-118…”, “Rev. A, D-117…”</li>
+  <li>Short line names: “lock yes” / “card reader no” / “cables no” (must say the full line)</li>
+  <li>No answer word: “Camera twelve is mounted” (needs “yes”)</li>
+  <li>Spoken 310H-R1409 in seven words; “reader 1409”; “four point two”</li>
+  <li>Spanish: “Puerta D-117, lector sí”</li>
+  <li>“missing” is not N; “complete” is not an entity</li>
+</ul>
+<p>Exact forms still work: “D-117 lock installed yes”, “310H-R1409 cables pulled yes”, “Door 4.2 lock installed yes”, undo, notes, Commissioned.</p>
+<p>Cost (from code, vs ~$150 / $50): Survey live talk is the spender (~$0.10/min hold ceiling, $1.50 per 15-min session). Walkthru cloud STT is $0.0045/min (~$1.36 for 20×15-min walks). Grammar and Groq are cents.</p>

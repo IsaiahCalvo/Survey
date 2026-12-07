@@ -54,9 +54,69 @@ Issues filed (label `audit`):
 - **TTS:** Pocket / device voice is enough. Cloud TTS is polish, not required for determinism.
 - **Summaries:** `walk_summary` is already ordinary code. Keep it that way.
 
+## Pass 2 (no live key)
+
+Tester is covering live AI on Walkthru Nightly. This pass is offline only.
+
+### Phrase set + harness
+
+`audit-notes/ai-harness/`: 48 construction phrases + 6 EdAcc accent clips. Tags (310H-R1409, Door 4.2, D-117, CAM-12, Rev. A), Spanish, typical STT errors. `synth.py` writes stand-in speech (no espeak here) and copies real EdAcc/fixture wavs. `mix-audio.sh` uses ffmpeg for generator 10/5 dB and hammer 10 dB. 54 clean + 162 noisy clips.
+
+`harness.mjs` scores any STT JSONL later (`--stt`). This run scored gold transcripts and `heard` lines:
+
+- mean WER on gold: 0
+- tag accuracy: 42/54 (spoken long tags and EdAcc “C thirteen P two” IDs miss the tag regex until snap)
+- Walkthru filler still deletes “like” / “kind of” (p43, p44) — still #796
+- Walkthru Summary `split(/(?<=[.!?])\s+/)` still breaks “Rev. A” → “Follow up on Rev.” + “A drawings” — still #794
+- Audio cue splitter still keeps “Door 4.2” as one line — #569 stays closed
+
+### Deterministic Survey path (notes only)
+
+Same code the app already has: `cleanTranscript` → `snapItemNames` → `scoreItemName`/`find_items` → `planOfflineTurn` (item + full line + allowed Y/N/N/A, entity, note, undo). `planDescribedTurn` was not called (needs the live toolbox).
+
+Measured on the 48 command lines (perfect transcript):
+
+- **24/48 handled with no model** (tool or ask)
+- **24/37 of the lines that should not need a model actually matched**
+- Written tag **310H-R1409** and **Door 4.2** work. Spoken “three ten H R fourteen oh nine”, “reader 1409”, “four point two”, “Camera twelve is mounted” (no “yes”), “lock yes” (short line), “Um, D-118…”, “Rev. A, D-117…”, and Spanish “lector sí” do not.
+
+New issue: grammar coverage. See `ai-harness/results/prototype.md`.
+
+### Mock timings (end to end)
+
+| Stage | ms |
+| --- | --- |
+| Walkthru queue insert (mock) | 10 |
+| Survey clip → base64 (65 KB wav) | &lt;1 |
+| Survey snap + planOfflineTurn | 4 |
+| Walkthru filler regex | &lt;1 |
+| Happy transcribe / turn / speak / look / live / notes | 9–22 (mocked work) |
+| **Survey transcribe client timeout** | **30021, timed_out, server still running** |
+
+The node process then stayed alive until the 120 s mock server finished, because the client race does not abort the fetch. Same hole as #2151.
+
+### Cost model
+
+See `ai-harness/cost-model.md`. Against ~$150 Survey / $50 Walkthru per month (20 walks):
+
+- Survey Groq + grammar: cents
+- Survey OpenAI STT + leftover turns: ~$1.30
+- Survey **live talk**: ~$20–30 if every walk uses it ($1.50 hold / 15 min)
+- Walkthru `gpt-transcribe` 20 × 15 min: **~$1.36** (~185 h of audio to hit $50)
+- Walkthru notes: cents
+
+Live talk is the only Survey path that can see $150. Cloud STT minutes are the Walkthru spender.
+
+### Closed issues rechecked (not refiled)
+
+- Survey #1923 hang-up: `callNo` still in `liveTalk.js`. Remaining gap is the claim check (#2149).
+- Survey #1910 add-on-mention: `speech_started` still sets turn pending. Remaining gap #2149.
+- Walkthru #569 Door 4.2 on Audio lines: splitter still keeps the number. Summary still splits Rev. A (#794).
+- Walkthru #629 provider body timeout: still in `billable-provider-fetch.ts`. Ollama still has no timeout (#797).
+
 ## What is next
 
-- Spanish path (`lang=es`) not live-tested.
-- If a key appears later, run live speech: accents, generator noise, long clips, tags like 310H-R1409, floors, “D one seventeen”.
+- Tester: live STT on this set (`harness.mjs --stt`).
+- Spanish path (`lang=es`) still not live-tested.
 - Hands-free barge-in vs own-voice loop on a real mic.
 - 4 MB clip cap vs a long held Talk.

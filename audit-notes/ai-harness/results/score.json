@@ -1,0 +1,2744 @@
+{
+  "when": "2026-12-07T04:37:11.684Z",
+  "stt_file": null,
+  "gold": {
+    "label": "gold_said",
+    "summary": {
+      "phrases": 54,
+      "mean_wer": 0,
+      "tag_accuracy": "42/54",
+      "survey_commands": 48,
+      "no_model_ok": 24,
+      "no_model_ok_of_expected": "23/35",
+      "needs_model": 30,
+      "wrong_tool": 0,
+      "filler_eats": 2
+    },
+    "rows": [
+      {
+        "id": "p01",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 lock installed yes",
+        "hyp": "D-117 lock installed yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 lock installed yes",
+        "tool": "set_answers",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117 lock installed yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p02",
+        "app": "survey",
+        "lang": "en",
+        "said": "Door D one eighteen, power at door is not applicable",
+        "hyp": "Door D one eighteen, power at door is not applicable",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Door D-118, power at door is not applicable",
+        "tool": "set_answers",
+        "item": "D-118",
+        "ask": null,
+        "find": "D-118@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Door D one eighteen, power at door is not applicable",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p03",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-118 no damage yes",
+        "hyp": "D-118 no damage yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-118 no damage yes",
+        "tool": "set_answers",
+        "item": "D-118",
+        "ask": null,
+        "find": "D-118@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-118 no damage yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p04",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 all yes",
+        "hyp": "D-117 all yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 all yes",
+        "tool": "set_answers",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117 all yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p05",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 note no power at the door",
+        "hyp": "D-117 note no power at the door",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 note no power at the door",
+        "tool": "add_note",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117 note no power at the door",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p06",
+        "app": "survey",
+        "lang": "en",
+        "said": "mark D-117 Commissioned",
+        "hyp": "mark D-117 Commissioned",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "mark D-117 Commissioned",
+        "tool": "set_entity",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@0.6",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "mark D-117 Commissioned",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p07",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117",
+        "hyp": "D-117",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117",
+        "tool": "show_item",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@1",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p08",
+        "app": "survey",
+        "lang": "en",
+        "said": "undo",
+        "hyp": "undo",
+        "wer": 0,
+        "tags": {
+          "needed": 0,
+          "found": 0,
+          "ok": true
+        },
+        "snapped": "undo",
+        "tool": "undo_last_turn",
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "undo",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p09",
+        "app": "survey",
+        "lang": "en",
+        "said": "undo that",
+        "hyp": "undo that",
+        "wer": 0,
+        "tags": {
+          "needed": 0,
+          "found": 0,
+          "ok": true
+        },
+        "snapped": "undo that",
+        "tool": "undo_last_turn",
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "undo that",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p10",
+        "app": "survey",
+        "lang": "en",
+        "said": "take it back",
+        "hyp": "take it back",
+        "wer": 0,
+        "tags": {
+          "needed": 0,
+          "found": 0,
+          "ok": true
+        },
+        "snapped": "take it back",
+        "tool": "undo_last_turn",
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "take it back",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p11",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 card reader installed no, lock installed yes",
+        "hyp": "D-117 card reader installed no, lock installed yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 card reader installed no, lock installed yes",
+        "tool": "set_answers",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117 card reader installed no, lock installed yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p12",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 Installed",
+        "hyp": "D-117 Installed",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 Installed",
+        "tool": "set_entity",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117 Installed",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p13",
+        "app": "survey",
+        "lang": "en",
+        "said": "set D-118 as Commissioned",
+        "hyp": "set D-118 as Commissioned",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "set D-118 as Commissioned",
+        "tool": "set_entity",
+        "item": "D-118",
+        "ask": null,
+        "find": "D-118@0.6",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "set D-118 as Commissioned",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p14",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 everything N/A",
+        "hyp": "D-117 everything N/A",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 everything N/A",
+        "tool": "set_answers",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117 everything N/A",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p15",
+        "app": "survey",
+        "lang": "en",
+        "said": "CAM-12 mounted yes",
+        "hyp": "CAM-12 mounted yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "CAM-12 mounted yes",
+        "tool": "set_answers",
+        "item": "CAM-12",
+        "ask": null,
+        "find": "CAM-12@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "CAM-12 mounted yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p16",
+        "app": "survey",
+        "lang": "en",
+        "said": "Camera twelve is mounted",
+        "hyp": "Camera twelve is mounted",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "CAM-12 is mounted",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "CAM-12@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "Camera twelve is mounted",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p17",
+        "app": "survey",
+        "lang": "en",
+        "said": "AP-3 cable pulled yes",
+        "hyp": "AP-3 cable pulled yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "AP-3 cable pulled yes",
+        "tool": "set_answers",
+        "item": "AP-3",
+        "ask": null,
+        "find": "AP-3@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "AP-3 cable pulled yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p18",
+        "app": "survey",
+        "lang": "en",
+        "said": "FA-204",
+        "hyp": "FA-204",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "FA-204",
+        "tool": "show_item",
+        "item": "FA-204",
+        "ask": null,
+        "find": "FA-204@1",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "FA-204",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p19",
+        "app": "survey",
+        "lang": "en",
+        "said": "F A two oh four, horn strobe missing",
+        "hyp": "F A two oh four, horn strobe missing",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "FA-204, horn strobe missing",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "FA-204@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "F A two oh four, horn strobe missing",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p20",
+        "app": "survey",
+        "lang": "en",
+        "said": "310H-R1409 cables pulled yes",
+        "hyp": "310H-R1409 cables pulled yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "310H-R1409 cables pulled yes",
+        "tool": "set_answers",
+        "item": "310H-R1409",
+        "ask": null,
+        "find": "310H-R1409@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "310H-R1409 cables pulled yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p21",
+        "app": "survey",
+        "lang": "en",
+        "said": "three ten H R fourteen oh nine lock installed yes",
+        "hyp": "three ten H R fourteen oh nine lock installed yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "three ten H R fourteen oh nine lock installed yes",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "310H-R1409@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "three ten H R fourteen oh nine lock installed yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p22",
+        "app": "survey",
+        "lang": "en",
+        "said": "reader 1409 power at the door yes",
+        "hyp": "reader 1409 power at the door yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "reader 1409 power at the door yes",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "reader 1409 power at the door yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p23",
+        "app": "survey",
+        "lang": "en",
+        "said": "Door 4.2 lock installed yes",
+        "hyp": "Door 4.2 lock installed yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Door 4.2 lock installed yes",
+        "tool": "set_answers",
+        "item": "Door 4.2",
+        "ask": null,
+        "find": "Door 4.2@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Door 4.2 lock installed yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p24",
+        "app": "survey",
+        "lang": "en",
+        "said": "door four point two lock installed yes",
+        "hyp": "door four point two lock installed yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "door four point two lock installed yes",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "Door 4.2@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "door four point two lock installed yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p25",
+        "app": "survey",
+        "lang": "en",
+        "said": "Rev. A, D-117 lock installed yes",
+        "hyp": "Rev. A, D-117 lock installed yes",
+        "wer": 0,
+        "tags": {
+          "needed": 2,
+          "found": 2,
+          "ok": true
+        },
+        "snapped": "Rev. A, D-117 lock installed yes",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.6",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "Rev. A, D-117 lock installed yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p26",
+        "app": "survey",
+        "lang": "en",
+        "said": "SD-3-04",
+        "hyp": "SD-3-04",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "SD-3-04",
+        "tool": "show_item",
+        "item": "SD-3-04",
+        "ask": null,
+        "find": "SD-3-04@1",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "SD-3-04",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p27",
+        "app": "survey",
+        "lang": "en",
+        "said": "smoke detector 4 third floor tested",
+        "hyp": "smoke detector 4 third floor tested",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "smoke detector 4 third floor tested",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "smoke detector 4 third floor tested",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p28",
+        "app": "survey",
+        "lang": "en",
+        "said": "VAV-12",
+        "hyp": "VAV-12",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "VAV-12",
+        "tool": "show_item",
+        "item": "VAV-12",
+        "ask": null,
+        "find": "VAV-12@1",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "VAV-12",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p29",
+        "app": "survey",
+        "lang": "en",
+        "said": "D one seventeen, like the kind of reader, yes",
+        "hyp": "D one seventeen, like the kind of reader, yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117, like the kind of reader, yes",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D one seventeen, the reader, yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p30",
+        "app": "survey",
+        "lang": "es",
+        "said": "Puerta D-117, lector sí",
+        "hyp": "Puerta D-117, lector sí",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Puerta D-117, lector sí",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.6",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Puerta D-117, lector sí",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p31",
+        "app": "survey",
+        "lang": "es",
+        "said": "Cables jalados sí en D-117",
+        "hyp": "Cables jalados sí en D-117",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Cables jalados sí en D-117",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.6",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Cables jalados sí en D-117",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p32",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 cables no",
+        "hyp": "D-117 cables no",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 cables no",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "D-117 cables no",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p33",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 is finished",
+        "hyp": "D-117 is finished",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 is finished",
+        "tool": null,
+        "item": null,
+        "ask": "yes",
+        "find": "D-117@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117 is finished",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p34",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 complete",
+        "hyp": "D-117 complete",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 complete",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "D-117 complete",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p35",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-119 lock installed yes",
+        "hyp": "D-119 lock installed yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-119 lock installed yes",
+        "tool": "set_answers",
+        "item": "D-119",
+        "ask": null,
+        "find": "D-119@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-119 lock installed yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p36",
+        "app": "survey",
+        "lang": "en",
+        "said": "310H-R1409",
+        "hyp": "310H-R1409",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "310H-R1409",
+        "tool": "show_item",
+        "item": "310H-R1409",
+        "ask": null,
+        "find": "310H-R1409@1",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "310H-R1409",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p37",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 lock yes",
+        "hyp": "D-117 lock yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 lock yes",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "D-117 lock yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p38",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 card reader no",
+        "hyp": "D-117 card reader no",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 card reader no",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "D-117 card reader no",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p39",
+        "app": "survey",
+        "lang": "en",
+        "said": "Cam five, no power",
+        "hyp": "Cam five, no power",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "CAM-5, no power",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "CAM-5@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "Cam five, no power",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p40",
+        "app": "survey",
+        "lang": "en",
+        "said": "D one twenty nine, lock yes",
+        "hyp": "D one twenty nine, lock yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "D one twenty nine, lock yes",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "D one twenty nine, lock yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p41",
+        "app": "both",
+        "lang": "en",
+        "said": "Need to replace the lock at Door 4.2",
+        "hyp": "Need to replace the lock at Door 4.2",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Need to replace the lock at Door 4.2",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "Door 4.2@0.6",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Need to replace the lock at Door 4.2",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p42",
+        "app": "both",
+        "lang": "en",
+        "said": "Follow up on Rev. A drawings",
+        "hyp": "Follow up on Rev. A drawings",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Follow up on Rev. A drawings",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Follow up on Rev. A drawings",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p43",
+        "app": "both",
+        "lang": "en",
+        "said": "The reader is kind of loose at 310H-R1409",
+        "hyp": "The reader is kind of loose at 310H-R1409",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "The reader is kind of loose at 310H-R1409",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "310H-R1409@0.6",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "The reader is loose at 310H-R1409",
+          "filler_eats": [
+            "kind of"
+          ],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p44",
+        "app": "both",
+        "lang": "en",
+        "said": "Like we said, Door 4.2 needs a closer",
+        "hyp": "Like we said, Door 4.2 needs a closer",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Like we said, Door 4.2 needs a closer",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "Door 4.2@0.6",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "we said, Door 4.2 needs a closer",
+          "filler_eats": [
+            "like"
+          ],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p45",
+        "app": "both",
+        "lang": "en",
+        "said": "Confirm power at door D-117",
+        "hyp": "Confirm power at door D-117",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Confirm power at door D-117",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.6",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Confirm power at door D-117",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p46",
+        "app": "both",
+        "lang": "en",
+        "said": "We should check CAM-12 tomorrow",
+        "hyp": "We should check CAM-12 tomorrow",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "We should check CAM-12 tomorrow",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "CAM-12@0.6",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "We should check CAM-12 tomorrow",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p47",
+        "app": "both",
+        "lang": "en",
+        "said": "Um, D-118, uh, no damage",
+        "hyp": "Um, D-118, uh, no damage",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Um, D-118, uh, no damage",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-118@0.6",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "D-118, no damage",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p48",
+        "app": "both",
+        "lang": "es",
+        "said": "Revisión A, puerta cuatro punto dos",
+        "hyp": "Revisión A, puerta cuatro punto dos",
+        "wer": 0,
+        "tags": {
+          "needed": 2,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "Revisión A, puerta cuatro punto dos",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Revisión A, puerta cuatro punto dos",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "a01",
+        "app": "stt",
+        "lang": "en",
+        "said": "And I am participant C thirteen P two",
+        "hyp": "And I am participant C thirteen P two",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "And I am participant C thirteen P two",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "And I am participant C thirteen P two",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "a02",
+        "app": "stt",
+        "lang": "en",
+        "said": "Hi, I'm participant number F C six seven P two",
+        "hyp": "Hi, I'm participant number F C six seven P two",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "Hi, I'm participant number F C six seven P two",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Hi, I'm participant number F C six seven P two",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "a03",
+        "app": "stt",
+        "lang": "en",
+        "said": "Hello, and my number is C three P two",
+        "hyp": "Hello, and my number is C three P two",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "Hello, and my number is C three P two",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Hello, and my number is C three P two",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "a04",
+        "app": "stt",
+        "lang": "en",
+        "said": "Yeah, my participant number is, um, F C nineteen P two",
+        "hyp": "Yeah, my participant number is, um, F C nineteen P two",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "Yeah, my participant number is, um, F C nineteen P two",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Yeah, my participant number is, F C nineteen P two",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "a05",
+        "app": "stt",
+        "lang": "en",
+        "said": "Hey, I'm participant F C five seven P two",
+        "hyp": "Hey, I'm participant F C five seven P two",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "Hey, I'm participant F C five seven P two",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Hey, I'm participant F C five seven P two",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "a06",
+        "app": "stt",
+        "lang": "en",
+        "said": "Hi, my participant number is F C six seven P two",
+        "hyp": "Hi, my participant number is F C six seven P two",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "Hi, my participant number is F C six seven P two",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Hi, my participant number is F C six seven P two",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      }
+    ]
+  },
+  "heard": {
+    "label": "heard_or_said",
+    "summary": {
+      "phrases": 54,
+      "mean_wer": 0.016,
+      "tag_accuracy": "42/54",
+      "survey_commands": 48,
+      "no_model_ok": 24,
+      "no_model_ok_of_expected": "23/35",
+      "needs_model": 30,
+      "wrong_tool": 0,
+      "filler_eats": 2
+    },
+    "rows": [
+      {
+        "id": "p01",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 lock installed yes",
+        "hyp": "D-117 lock installed yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 lock installed yes",
+        "tool": "set_answers",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117 lock installed yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p02",
+        "app": "survey",
+        "lang": "en",
+        "said": "Door D one eighteen, power at door is not applicable",
+        "hyp": "Door D one eighteen, power at door is not applicable",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Door D-118, power at door is not applicable",
+        "tool": "set_answers",
+        "item": "D-118",
+        "ask": null,
+        "find": "D-118@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Door D one eighteen, power at door is not applicable",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p03",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-118 no damage yes",
+        "hyp": "D-118 no damage yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-118 no damage yes",
+        "tool": "set_answers",
+        "item": "D-118",
+        "ask": null,
+        "find": "D-118@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-118 no damage yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p04",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 all yes",
+        "hyp": "D-117 all yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 all yes",
+        "tool": "set_answers",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117 all yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p05",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 note no power at the door",
+        "hyp": "D-117 note no power at the door",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 note no power at the door",
+        "tool": "add_note",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117 note no power at the door",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p06",
+        "app": "survey",
+        "lang": "en",
+        "said": "mark D-117 Commissioned",
+        "hyp": "mark D-117 Commissioned",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "mark D-117 Commissioned",
+        "tool": "set_entity",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@0.6",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "mark D-117 Commissioned",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p07",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117",
+        "hyp": "D-117",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117",
+        "tool": "show_item",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@1",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p08",
+        "app": "survey",
+        "lang": "en",
+        "said": "undo",
+        "hyp": "undo",
+        "wer": 0,
+        "tags": {
+          "needed": 0,
+          "found": 0,
+          "ok": true
+        },
+        "snapped": "undo",
+        "tool": "undo_last_turn",
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "undo",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p09",
+        "app": "survey",
+        "lang": "en",
+        "said": "undo that",
+        "hyp": "undo that",
+        "wer": 0,
+        "tags": {
+          "needed": 0,
+          "found": 0,
+          "ok": true
+        },
+        "snapped": "undo that",
+        "tool": "undo_last_turn",
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "undo that",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p10",
+        "app": "survey",
+        "lang": "en",
+        "said": "take it back",
+        "hyp": "take it back",
+        "wer": 0,
+        "tags": {
+          "needed": 0,
+          "found": 0,
+          "ok": true
+        },
+        "snapped": "take it back",
+        "tool": "undo_last_turn",
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "take it back",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p11",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 card reader installed no, lock installed yes",
+        "hyp": "D-117 card reader installed no, lock installed yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 card reader installed no, lock installed yes",
+        "tool": "set_answers",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117 card reader installed no, lock installed yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p12",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 Installed",
+        "hyp": "D-117 Installed",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 Installed",
+        "tool": "set_entity",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117 Installed",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p13",
+        "app": "survey",
+        "lang": "en",
+        "said": "set D-118 as Commissioned",
+        "hyp": "set D-118 as Commissioned",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "set D-118 as Commissioned",
+        "tool": "set_entity",
+        "item": "D-118",
+        "ask": null,
+        "find": "D-118@0.6",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "set D-118 as Commissioned",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p14",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 everything N/A",
+        "hyp": "D-117 everything N/A",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 everything N/A",
+        "tool": "set_answers",
+        "item": "D-117",
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117 everything N/A",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p15",
+        "app": "survey",
+        "lang": "en",
+        "said": "CAM-12 mounted yes",
+        "hyp": "CAM-12 mounted yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "CAM-12 mounted yes",
+        "tool": "set_answers",
+        "item": "CAM-12",
+        "ask": null,
+        "find": "CAM-12@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "CAM-12 mounted yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p16",
+        "app": "survey",
+        "lang": "en",
+        "said": "Camera twelve is mounted",
+        "hyp": "Camera twelve is mounted",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "CAM-12 is mounted",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "CAM-12@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "Camera twelve is mounted",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p17",
+        "app": "survey",
+        "lang": "en",
+        "said": "AP-3 cable pulled yes",
+        "hyp": "AP-3 cable pulled yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "AP-3 cable pulled yes",
+        "tool": "set_answers",
+        "item": "AP-3",
+        "ask": null,
+        "find": "AP-3@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "AP-3 cable pulled yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p18",
+        "app": "survey",
+        "lang": "en",
+        "said": "FA-204",
+        "hyp": "FA-204",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "FA-204",
+        "tool": "show_item",
+        "item": "FA-204",
+        "ask": null,
+        "find": "FA-204@1",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "FA-204",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p19",
+        "app": "survey",
+        "lang": "en",
+        "said": "F A two oh four, horn strobe missing",
+        "hyp": "EFA 204 horn strobe missing",
+        "wer": 0.625,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "FA-204 horn strobe missing",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "FA-204@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "EFA 204 horn strobe missing",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p20",
+        "app": "survey",
+        "lang": "en",
+        "said": "310H-R1409 cables pulled yes",
+        "hyp": "310H-R1409 cables pulled yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "310H-R1409 cables pulled yes",
+        "tool": "set_answers",
+        "item": "310H-R1409",
+        "ask": null,
+        "find": "310H-R1409@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "310H-R1409 cables pulled yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p21",
+        "app": "survey",
+        "lang": "en",
+        "said": "three ten H R fourteen oh nine lock installed yes",
+        "hyp": "three ten H R fourteen oh nine lock installed yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "three ten H R fourteen oh nine lock installed yes",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "310H-R1409@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "three ten H R fourteen oh nine lock installed yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p22",
+        "app": "survey",
+        "lang": "en",
+        "said": "reader 1409 power at the door yes",
+        "hyp": "reader 1409 power at the door yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "reader 1409 power at the door yes",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "reader 1409 power at the door yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p23",
+        "app": "survey",
+        "lang": "en",
+        "said": "Door 4.2 lock installed yes",
+        "hyp": "Door 4.2 lock installed yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Door 4.2 lock installed yes",
+        "tool": "set_answers",
+        "item": "Door 4.2",
+        "ask": null,
+        "find": "Door 4.2@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Door 4.2 lock installed yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p24",
+        "app": "survey",
+        "lang": "en",
+        "said": "door four point two lock installed yes",
+        "hyp": "door four point two lock installed yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "door four point two lock installed yes",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "Door 4.2@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "door four point two lock installed yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p25",
+        "app": "survey",
+        "lang": "en",
+        "said": "Rev. A, D-117 lock installed yes",
+        "hyp": "Rev. A, D-117 lock installed yes",
+        "wer": 0,
+        "tags": {
+          "needed": 2,
+          "found": 2,
+          "ok": true
+        },
+        "snapped": "Rev. A, D-117 lock installed yes",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.6",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "Rev. A, D-117 lock installed yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p26",
+        "app": "survey",
+        "lang": "en",
+        "said": "SD-3-04",
+        "hyp": "SD-3-04",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "SD-3-04",
+        "tool": "show_item",
+        "item": "SD-3-04",
+        "ask": null,
+        "find": "SD-3-04@1",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "SD-3-04",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p27",
+        "app": "survey",
+        "lang": "en",
+        "said": "smoke detector 4 third floor tested",
+        "hyp": "smoke detector 4 third floor tested",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "smoke detector 4 third floor tested",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "smoke detector 4 third floor tested",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p28",
+        "app": "survey",
+        "lang": "en",
+        "said": "VAV-12",
+        "hyp": "VAV-12",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "VAV-12",
+        "tool": "show_item",
+        "item": "VAV-12",
+        "ask": null,
+        "find": "VAV-12@1",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "VAV-12",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p29",
+        "app": "survey",
+        "lang": "en",
+        "said": "D one seventeen, like the kind of reader, yes",
+        "hyp": "D one seventeen, like the kind of reader, yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117, like the kind of reader, yes",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D one seventeen, the reader, yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p30",
+        "app": "survey",
+        "lang": "es",
+        "said": "Puerta D-117, lector sí",
+        "hyp": "Puerta D-117, lector sí",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Puerta D-117, lector sí",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.6",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Puerta D-117, lector sí",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p31",
+        "app": "survey",
+        "lang": "es",
+        "said": "Cables jalados sí en D-117",
+        "hyp": "Cables jalados sí en D-117",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Cables jalados sí en D-117",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.6",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Cables jalados sí en D-117",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p32",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 cables no",
+        "hyp": "D-117 cables no",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 cables no",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "D-117 cables no",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p33",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 is finished",
+        "hyp": "D-117 is finished",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 is finished",
+        "tool": null,
+        "item": null,
+        "ask": "yes",
+        "find": "D-117@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-117 is finished",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p34",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 complete",
+        "hyp": "D-117 complete",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 complete",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "D-117 complete",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p35",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-119 lock installed yes",
+        "hyp": "D-119 lock installed yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-119 lock installed yes",
+        "tool": "set_answers",
+        "item": "D-119",
+        "ask": null,
+        "find": "D-119@0.85",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "D-119 lock installed yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p36",
+        "app": "survey",
+        "lang": "en",
+        "said": "310H-R1409",
+        "hyp": "310H-R1409",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "310H-R1409",
+        "tool": "show_item",
+        "item": "310H-R1409",
+        "ask": null,
+        "find": "310H-R1409@1",
+        "parser": "ok",
+        "no_model": true,
+        "walkthru": {
+          "polished": "310H-R1409",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p37",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 lock yes",
+        "hyp": "D-117 lock yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 lock yes",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "D-117 lock yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p38",
+        "app": "survey",
+        "lang": "en",
+        "said": "D-117 card reader no",
+        "hyp": "D-117 card reader no",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "D-117 card reader no",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "D-117 card reader no",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p39",
+        "app": "survey",
+        "lang": "en",
+        "said": "Cam five, no power",
+        "hyp": "Cam 5 no power",
+        "wer": 0.25,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "CAM-5 no power",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "CAM-5@0.85",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "Cam 5 no power",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p40",
+        "app": "survey",
+        "lang": "en",
+        "said": "D one twenty nine, lock yes",
+        "hyp": "D one twenty nine, lock yes",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "D one twenty nine, lock yes",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "D one twenty nine, lock yes",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p41",
+        "app": "both",
+        "lang": "en",
+        "said": "Need to replace the lock at Door 4.2",
+        "hyp": "Need to replace the lock at Door 4.2",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Need to replace the lock at Door 4.2",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "Door 4.2@0.6",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Need to replace the lock at Door 4.2",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p42",
+        "app": "both",
+        "lang": "en",
+        "said": "Follow up on Rev. A drawings",
+        "hyp": "Follow up on Rev. A drawings",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Follow up on Rev. A drawings",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Follow up on Rev. A drawings",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p43",
+        "app": "both",
+        "lang": "en",
+        "said": "The reader is kind of loose at 310H-R1409",
+        "hyp": "The reader is kind of loose at 310H-R1409",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "The reader is kind of loose at 310H-R1409",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "310H-R1409@0.6",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "The reader is loose at 310H-R1409",
+          "filler_eats": [
+            "kind of"
+          ],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p44",
+        "app": "both",
+        "lang": "en",
+        "said": "Like we said, Door 4.2 needs a closer",
+        "hyp": "Like we said, Door 4.2 needs a closer",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Like we said, Door 4.2 needs a closer",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "Door 4.2@0.6",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "we said, Door 4.2 needs a closer",
+          "filler_eats": [
+            "like"
+          ],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p45",
+        "app": "both",
+        "lang": "en",
+        "said": "Confirm power at door D-117",
+        "hyp": "Confirm power at door D-117",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Confirm power at door D-117",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-117@0.6",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Confirm power at door D-117",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p46",
+        "app": "both",
+        "lang": "en",
+        "said": "We should check CAM-12 tomorrow",
+        "hyp": "We should check CAM-12 tomorrow",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "We should check CAM-12 tomorrow",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "CAM-12@0.6",
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "We should check CAM-12 tomorrow",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p47",
+        "app": "both",
+        "lang": "en",
+        "said": "Um, D-118, uh, no damage",
+        "hyp": "Um, D-118, uh, no damage",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 1,
+          "ok": true
+        },
+        "snapped": "Um, D-118, uh, no damage",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": "D-118@0.6",
+        "parser": "miss",
+        "no_model": false,
+        "walkthru": {
+          "polished": "D-118, no damage",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "p48",
+        "app": "both",
+        "lang": "es",
+        "said": "Revisión A, puerta cuatro punto dos",
+        "hyp": "Revisión A, puerta cuatro punto dos",
+        "wer": 0,
+        "tags": {
+          "needed": 2,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "Revisión A, puerta cuatro punto dos",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Revisión A, puerta cuatro punto dos",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "a01",
+        "app": "stt",
+        "lang": "en",
+        "said": "And I am participant C thirteen P two",
+        "hyp": "And I am participant C thirteen P two",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "And I am participant C thirteen P two",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "And I am participant C thirteen P two",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "a02",
+        "app": "stt",
+        "lang": "en",
+        "said": "Hi, I'm participant number F C six seven P two",
+        "hyp": "Hi, I'm participant number F C six seven P two",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "Hi, I'm participant number F C six seven P two",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Hi, I'm participant number F C six seven P two",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "a03",
+        "app": "stt",
+        "lang": "en",
+        "said": "Hello, and my number is C three P two",
+        "hyp": "Hello, and my number is C three P two",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "Hello, and my number is C three P two",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Hello, and my number is C three P two",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "a04",
+        "app": "stt",
+        "lang": "en",
+        "said": "Yeah, my participant number is, um, F C nineteen P two",
+        "hyp": "Yeah, my participant number is, um, F C nineteen P two",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "Yeah, my participant number is, um, F C nineteen P two",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Yeah, my participant number is, F C nineteen P two",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "a05",
+        "app": "stt",
+        "lang": "en",
+        "said": "Hey, I'm participant F C five seven P two",
+        "hyp": "Hey, I'm participant F C five seven P two",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "Hey, I'm participant F C five seven P two",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Hey, I'm participant F C five seven P two",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      },
+      {
+        "id": "a06",
+        "app": "stt",
+        "lang": "en",
+        "said": "Hi, my participant number is F C six seven P two",
+        "hyp": "Hi, my participant number is F C six seven P two",
+        "wer": 0,
+        "tags": {
+          "needed": 1,
+          "found": 0,
+          "ok": false
+        },
+        "snapped": "Hi, my participant number is F C six seven P two",
+        "tool": null,
+        "item": null,
+        "ask": null,
+        "find": null,
+        "parser": "ok_needs_model",
+        "no_model": true,
+        "walkthru": {
+          "polished": "Hi, my participant number is F C six seven P two",
+          "filler_eats": [],
+          "summary_split": false
+        }
+      }
+    ]
+  }
+}
