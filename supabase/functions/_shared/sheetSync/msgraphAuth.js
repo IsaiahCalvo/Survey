@@ -17,7 +17,7 @@
 const LOGIN = 'https://login.microsoftonline.com';
 const GRAPH = 'https://graph.microsoft.com/v1.0';
 const SURVEY_AZURE_APP = '0da81a9e-2b05-46ee-b826-5efc5114c765';
-// Files the person can open (their own and shared work files); no SharePoint site list.
+// File and workbook actions refresh with these scopes. SharePoint discovery also needs Sites.Read.All.
 const FILE_SCOPES = ['offline_access', 'User.Read', 'Files.ReadWrite.All'];
 export const MSGRAPH_SCOPES = Object.freeze([...FILE_SCOPES, 'Sites.Read.All']);
 

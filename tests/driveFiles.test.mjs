@@ -9,6 +9,8 @@ import { createDriveClient, driveAction, DriveError } from '../supabase/function
 import { handleSheetSync } from '../supabase/functions/_shared/sheetSync/service.js';
 import { placeToken, shareIdOf } from '../supabase/functions/_shared/sheetSync/providers/msgraph.js';
 
+import { encryptToken } from '../supabase/functions/_shared/sheetSync/tokenCrypto.js';
+
 const BASE = 'https://graph.test/v1.0';
 const DRIVE = 'b!drive1';
 
@@ -520,6 +522,64 @@ test('a plan PDF is replaced with kind pdf, only with the eTag the app read', as
 });
 
 const SITE = 'contoso.sharepoint.com,11111111-1111-4111-8111-111111111111,22222222-2222-4222-8222-222222222222';
+
+test('SharePoint discovery refreshes with Sites.Read.All and file browsing keeps its file scopes', async () => {
+  const userId = 'owner-1';
+  const db = fakeDb({ flags: BETA });
+  const env = {
+    SUPABASE_URL: 'https://unit.test',
+    SHEET_SYNC_TOKEN_KEY: 'test-encryption-key',
+    MS_GRAPH_CLIENT_SECRET: 'test-client-secret',
+    MS_GRAPH_TOKEN_URL: 'https://login.test/token',
+    MS_GRAPH_API_BASE: BASE,
+  };
+  db.tables.sheet_sync_connections = new Map([[userId, {
+    user_id: userId,
+    provider: 'msgraph',
+    refresh_token_enc: await encryptToken('refresh-token', env.SHEET_SYNC_TOKEN_KEY),
+  }]]);
+  const fileScopes = ['offline_access', 'User.Read', 'Files.ReadWrite.All'];
+  for (const [action, path, scopes] of [
+    ['driveSites', '/v1.0/sites', [...fileScopes, 'Sites.Read.All']],
+    ['driveSiteLibraries', '/v1.0/sites/' + SITE + '/drives', [...fileScopes, 'Sites.Read.All']],
+    ['driveBrowse', '/v1.0/me/drive/root/children', fileScopes],
+  ]) {
+    const calls = [];
+    await driveAction({
+      user: { id: userId },
+      body: { action, siteId: SITE },
+      service: db.service,
+      userDb: db.userDbFor(userId),
+      env,
+      fetchImpl: async (url, init) => {
+        calls.push(url);
+        if (url === env.MS_GRAPH_TOKEN_URL) {
+          const params = new URLSearchParams(init.body);
+          assert.equal(params.get('grant_type'), 'refresh_token');
+          assert.deepEqual(params.get('scope').split(' '), scopes);
+          return Response.json({ access_token: 'graph-token', scope: scopes.join(' ') });
+        }
+        assert.equal(decodeURIComponent(new URL(url).pathname), path);
+        assert.equal(init.headers.Authorization, 'Bearer graph-token');
+        return Response.json({ value: [] });
+      },
+    });
+    assert.equal(calls.length, 2);
+  }
+});
+
+for (const action of ['driveSites', 'driveSiteLibraries']) {
+  test(action + ' prompts for SharePoint consent when Graph denies access', async () => {
+    const { graph, call } = setup({ flags: BETA });
+    for (const [status, code] of [[403, 'accessDenied'], [400, 'insufficient_scope']]) {
+      graph.fetch = async () => Response.json({ error: { code } }, { status });
+      await assert.rejects(call('owner-1', { action, siteId: SITE }), {
+        code: 'reconnect',
+        message: 'Reconnect Microsoft to grant SharePoint site access.',
+      });
+    }
+  });
+}
 
 test('driveSites uses the caller token and sends one encoded search parameter', async () => {
   const { graph, call } = setup({ flags: BETA });

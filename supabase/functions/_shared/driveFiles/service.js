@@ -399,7 +399,7 @@ async function driveClientFor(ctx, userId, provider = 'msgraph') {
     if (access && access.expiresAt > Date.now() + 60_000) return access.accessToken;
     try {
       access = await refreshMsgraphToken(ms, refreshToken, {
-        fetch: ctx.fetchImpl, siteSearch: ctx.body.action === 'driveSites',
+        fetch: ctx.fetchImpl, siteSearch: ['driveSites', 'driveSiteLibraries'].includes(ctx.body.action),
       });
     } catch (err) {
       if (Number(err?.status) === 400 || Number(err?.status) === 401) throw new DriveError('The Microsoft sign-in has ended. Connect Microsoft again.', 401, 'reconnect');
@@ -492,6 +492,12 @@ async function discoverSites(ctx) {
     if (action === 'driveSites') return { sites: await client.sites(search) };
     return { places: await client.siteLibraries(siteId) };
   } catch (err) {
+    if ([401, 403].includes(Number(err?.status)) || err?.code === 'reconnect'
+      || /insufficient[ _-]?scope|invalid_scope|consent_required|Sites\.Read\.All/i.test(
+        [err?.code, err?.graphCode, err?.message].join(' '),
+      )) {
+      throw new DriveError('Reconnect Microsoft to grant SharePoint site access.', 401, 'reconnect');
+    }
     throw graphProblem(err, { where: 'browse' });
   }
 }
