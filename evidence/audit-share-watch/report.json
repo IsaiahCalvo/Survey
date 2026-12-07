@@ -1,0 +1,54 @@
+{
+  "findings": [],
+  "checked": [
+    "owner sign-in: 2303ms gated=false",
+    "editor sign-in: 3264ms gated=false",
+    "viewer sign-in: 2830ms gated=false",
+    "Viewer banner: view-only copy present",
+    "Viewer data-readonly: true",
+    "Viewer draw: button=true drew=false no Rectangle",
+    "Editor draw: rectangle placed",
+    "Document access people: Home Survey Nightly Documents All files 2 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced \u00b7 Pro Documents 2 files Ctrl K OneDrive Google Drive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 2 Open items No open items File Sheet Status Last opened Last edited \u2193 Labe",
+    "Eddie row: row=member role=editor visible=true",
+    "Vera row: visible=true",
+    "Invite send: invite UI updated",
+    "Eddie menu Make viewer: true",
+    "Eddie menu Remove access: true",
+    "Make viewer: clicked",
+    "Manage team: has Eddie=1",
+    "Remove from team: enabled=false",
+    "Editor after revoke: readonly=null saw=false",
+    "Editor draw after revoke: stroke did not enable Undo",
+    "Revoke-while-open: did not remove, skip"
+  ],
+  "timings": [
+    {
+      "name": "owner-sign-in",
+      "ms": 2303
+    },
+    {
+      "name": "editor-sign-in",
+      "ms": 3264
+    },
+    {
+      "name": "viewer-sign-in",
+      "ms": 2830
+    },
+    {
+      "name": "viewer-open",
+      "ms": 2923
+    },
+    {
+      "name": "editor-open",
+      "ms": 1097
+    },
+    {
+      "name": "owner-share-dialog",
+      "ms": 111
+    },
+    {
+      "name": "invite-send-click",
+      "ms": 47
+    }
+  ]
+}
