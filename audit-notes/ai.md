@@ -384,3 +384,23 @@ Survey: words + clip persist 7 days in IndexedDB unless the job has attached fil
 ### Probe 11 — cost guardrails
 
 Same JWT cannot skip Survey `reserve_survey_agent_request` or Walkthru `assertPaidAiUsageAllowed`. Groq `creditFor` is **null** (no shared hold). No org-wide $ cap in either app. Walkthru daily seconds ignore failed jobs; in-flight reserve is a process `Map`. See `ai-harness/results/watch2-cost-guardrails.md`.
+
+### Probe 12 — competitor AI/voice
+
+Public docs 2026-12-07. We are better at Talk-with-tools on a live survey item. Worse: Fieldwire voice→assigned task, Procore cite/stage, Bluebeam PDF OCR, Mitti photo/voice hazard write-up, OpenSpace 360 pin. File Look-OCR and Talk-stage; comment #755 #845 #754 #794. See `ai-harness/results/watch2-competitors.md`.
+
+### Probe 13 — Walkthru Summary on 3 walks
+
+Product fallback (no model): **IDs 2/9, rooms 0/6, actions 3/7, owners 0/1, dues 0/3**. Rule extractor 100% on the same gold. Maria and tomorrow never become `owner`/`due`. Same as #794/#795 — commented, not refiled. Walkthru `ai-harness/results/watch2-summary-score.md`.
+
+### Probe 14 — Look on 5 fixtures
+
+Vision not called ($0). Tesseract + pdftotext: tag-sheet PDF text 54/54, raster OCR 0/54; door-tags `D- 104` space; Von Duprin plate perfect. Look still uploads the whole JPEG. `tesseract.js` already in the app. See `ai-harness/results/watch2-look-ocr.md`.
+
+### Probe 15 — privacy
+
+Talk/Look/STT go to Groq/OpenAI; Walkthru audio to OpenAI/Deepgram/AssemblyAI; Summary transcript (names) to Gemini/OpenAI. Survey has first-use consent. Walkthru Transcribe does not. OpenAI 30-day abuse store is in suite privacy.html, not Walkthru `/privacy`. See `ai-harness/results/watch2-privacy.md`.
+
+### Probe 16 — re-verify
+
+`origin/main` still `ae1e379ef`, `origin/master` still `e2712a0f`. No AI file moved. Watch-list #2184 #2187 #2195 #836 #837 #839 #843 still open. Live spend **$0.00**. `ai-harness/results/watch2-reverify.md`.

@@ -1,0 +1,113 @@
+{
+  "when": "2026-12-07T09:25:08.025Z",
+  "spend_usd": 0,
+  "vision_called": false,
+  "note": "Look action was not called (no Groq/OpenAI key). Stand-in is Tesseract 5 + pdftotext. Product Look sends the full JPEG as image_url, T=0.1, 200 output tokens. tesseract.js is already in Survey (localOcrProvider, tools/ocr-browser) and Look never uses it.",
+  "product": {
+    "look_file": "supabase/functions/_shared/surveyAgentSpec.js surveyAgentPhotoMessages",
+    "payload": "question ≤500 chars + data URL of the whole photo",
+    "providers": "Groq meta-llama/llama-4-scout-17b-16e-instruct or OpenAI gpt-4.1-mini",
+    "local_ocr": "src/utils/localOcrProvider.js tesseract-js-7-eng-v1 — unused by Look"
+  },
+  "fixtures": [
+    {
+      "id": "f1",
+      "name": "tag-sheet.pdf (vector door tags)",
+      "source": "debug/fixtures/tag-sheet.pdf",
+      "gold": {
+        "kind": "door tags",
+        "ids": [
+          "310H-F03-C06",
+          "310H-F03-C07",
+          "310H-F03-C08",
+          "310H-F03-C09",
+          "310H-F03-C10",
+          "310H-F03-C11",
+          "310H-F03-C12",
+          "310H-F03-C13"
+        ],
+        "count": 54
+      },
+      "pdf_text_ids": 54,
+      "raster_ocr": "(empty)",
+      "raster_ocr_ids": 0,
+      "look_would_need_vision": false,
+      "deterministic": "PDF text layer / pdf.js (Survey already has hasUsableEmbeddedText). Raster OCR fails on thin vector strokes.",
+      "miss": "Raster Tesseract read 0 of 54 tags. Look currently never reads the text layer; it would send a screenshot of this sheet to Groq/OpenAI."
+    },
+    {
+      "id": "f2",
+      "name": "sample-floor-plan.pdf",
+      "source": "src/assets/sample-floor-plan.pdf",
+      "gold": {
+        "rooms": [
+          "BATH",
+          "BEDROOM 1",
+          "KITCHEN",
+          "LIVING",
+          "BEDROOM 2",
+          "ENTRY",
+          "HALL"
+        ]
+      },
+      "raster_ocr": "N\n36'-0\" |\nBATH\n12.0\" x 7-0\n—~\n\\\nBEDROOM 1 \\\n14-0\" x 12-0\" \\\n- ~~ =\n\\ _ Va HALL\n\\ ™~ / 12-0\" x 7-0\ni \\ / 24-0\"\n\\ /\nKITCHEN\n14-0\" x 12'-0\"\nLIVING\n10-0\" x 24-0\" BEDROOM 2\n12'-0\" x 10°-0\"\n—~\n\\\n\\\nENTRY\nSAMPLE FLOOR PLAN\nTry marking it up: count rooms,\ncircle problems, add notes.\nScale: 1/4\" = 1'-0\"\nSheet A-101 - Survey sample",
+      "look_would_need_vision": false,
+      "deterministic": "OCR + room-name dictionary. Dimensions need a feet-inch regex (OCR wrote 10°-0\" and 12.0\").",
+      "miss": "Dimension OCR: 12.0\" vs 12'-0\", 10°-0\" vs 10'-0\". Room names survived."
+    },
+    {
+      "id": "f3",
+      "name": "welcome/sheet.webp (export table)",
+      "source": "public/welcome/sheet.webp",
+      "gold": {
+        "rows": "Outlet 1–8 with Installed / Snag / Missing"
+      },
+      "raster_ocr": "(} Electrical_site_survey_export.xlsx_ - exported from Survey - opens in Excel, Google Sheets, Numbers and LibreOffice\nE2 Y\nB c D EB: F G H 1\n4\nesis evry |e esc |\n2 00 10/22/2026 Outlet 3 Y N N Snag No power at this outlet. Breaker 12 tripped.\n3 00 10/22/2026 Outlet 1 Y Y Y Installed\n4 00 10/22/2026 Outlet 7 Y Y Y Installed\n5 00 10/22/2026 Outlet 2 Y Y N Installed\n6 00 10/22/2026 Outlet 8 Y N Y Snag Loose faceplate, needs a second fixing.\n7 00 10/22/2026 Outlet 6 N NIA N/A Missing Outlet missing",
+      "look_would_need_vision": false,
+      "deterministic": "Table OCR + column headers. Survey already exports this xlsx; Look should not re-read a screenshot of the table.",
+      "miss": "Header row garbled (E2 Y, EB: F). Body still has Outlet N and Snag notes."
+    },
+    {
+      "id": "f4",
+      "name": "hardware nameplate (made-up photo)",
+      "source": "/tmp/look-fixtures/hardware-label.png",
+      "gold": {
+        "text": "VON DUPRIN 99 / EXIT DEVICE / DOOR D-117"
+      },
+      "raster_ocr": "VON DUPRIN 99\nEXIT DEVICE\nDOOR D-117",
+      "look_would_need_vision": false,
+      "deterministic": "High-contrast printed label. Regex for manufacturer + D-\\d+.",
+      "miss": "None on this plate. Look still uploads the whole JPEG (≤1.5 MB) to Groq Llama 4 Scout / OpenAI."
+    },
+    {
+      "id": "f5",
+      "name": "door-tags.pdf (level 1/2 door IDs)",
+      "source": "debug/fixtures/door-tags.pdf",
+      "gold": {
+        "ids": [
+          "D-101",
+          "D-102",
+          "D-103",
+          "D-104",
+          "D-105",
+          "D-106",
+          "SD-110",
+          "D-103",
+          "D-201",
+          "D-202"
+        ]
+      },
+      "pdf_text": "LEVEL 1 PLAN\n\n\n\n\n      D-101    D-102   D-103    D- 104\n\n\n\n\n      D-105    D-106   SD-110   3'-0\" x 7'-0\"\n\n\n\n\n                                                D-103\n\n\n\n\n                                                        A-101\n\fLEVEL 2 PLAN\n\n\n\n\n      D-201    D-202",
+      "raster_ocr": "LEVEL 1 PLAN\nD-101 D-102 D-103 D- 104\nD-105 D-106 SD-110 3-0\" x 7-0\"\nD-103\nA-101",
+      "look_would_need_vision": false,
+      "deterministic": "PDF text first; else OCR + D-\\d+ regex. “D- 104” is a space the regex should squeeze.",
+      "miss": "OCR: D-104 → “D- 104”. Rest of D-101…D-106, SD-110, D-201, D-202 survived."
+    }
+  ],
+  "still_need_vision": [
+    "Is the reader mounted (vs sitting on the slab)",
+    "Cables pulled vs coiled",
+    "Rust, cracked glass, missing closer arm",
+    "Photo of a physical door with no printed tag"
+  ]
+}
