@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Audit-AI watch 5 — determinism (mocked T&gt;0 ×10)</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 980px; margin: 24px auto; color: #111; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 18px; margin-top: 28px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #f4f4f4; }
+  .ok { color: #0a5; font-weight: 600; }
+  .bad { color: #b00; font-weight: 600; }
+  code { font-size: 13px; }
+</style>
+<h1>Watch 5 — same line 10×, mocked model, temperature &gt; 0</h1>
+<p>Product Talk path: <code>tool_choice: auto</code>, <code>temperature: 0.2</code>, tools from <code>buildSurveyAgentTools</code>. No live key. The stand-in model is a softmax over those tool descriptions. First sampled tool is then run through <code>runSurveyAgentTurn</code>.</p>
+
+<h2>First-tool identity</h2>
+<table>
+  <tr><th>Line</th><th>Grammar-v2</th><th>T=0 greedy</th><th>T=0.2 (Talk) differed</th><th>T=1.0 (retry with temperature stripped) differed</th></tr>
+  <tr><td>D-117 lock installed</td><td><code>set_answers</code></td><td><code>set_answers</code></td><td class="ok">0/10 — all <code>set_answers</code>, Lock installed = Y</td><td class="bad">5/10 — also find_items, attach_media, walk_summary, show_item</td></tr>
+  <tr><td>D-117</td><td><code>show_item</code></td><td><code>find_items</code></td><td class="ok">0/10 — all <code>find_items</code>, no write</td><td class="bad">8/10 — including create_item, move_item, tidy_notes, forget</td></tr>
+  <tr><td>it's done</td><td>leave for model</td><td><code>set_entity</code></td><td class="ok">0/10 — all <code>set_entity</code></td><td class="bad">7/10 — including rename_item, add_all_from_plan, set_answers</td></tr>
+</table>
+<p>T=0.2 is peaked when one tool is clearly ahead. The live hole is the <strong>temperature refusal retry</strong>: some hosts only allow the default (1). The server then sends the same turn with no temperature field.</p>
+
+<h2>What would pin it</h2>
+<ul>
+  <li>Run grammar-v2 / <code>planOfflineTurn</code> first (40/48 already). Bare “D-117” is <code>show_item</code>, not a guessy find.</li>
+  <li>When grammar matches, set <code>tool_choice</code> to that function, not <code>auto</code>.</li>
+  <li>Strict <code>set_answers</code>: required <code>item_id</code> + <code>answers</code>, <code>additionalProperties: false</code>. Groq already 400s a bad call; that pins args, not which tool. Helps #2150.</li>
+  <li>On a temperature 400, retry at <code>0</code> if the host allows it — do not fall through to default 1. Or skip the model and use the grammar.</li>
+  <li>Walkthru Summary: OpenAI already has <code>json_schema</code>. Gemini is JSON mime only. Pin wording with the pass-3 rule summary.</li>
+</ul>
