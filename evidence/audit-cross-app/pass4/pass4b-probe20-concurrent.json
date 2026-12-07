@@ -1,0 +1,43 @@
+{
+  "startedAt": "2026-12-07T09:17:41.691Z",
+  "net": [],
+  "steps": [
+    {
+      "step": "walk-before",
+      "at": "2026-12-07T09:17:48.576Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "concurrent-1s",
+      "at": "2026-12-07T09:18:23.233Z",
+      "gapHint": 33948,
+      "renameResult": {
+        "ms": 59,
+        "text": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P20 Conc 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner Rename project Name Cancel Save NIGHTLY"
+      },
+      "sendResult": {
+        "ms": 34007,
+        "text": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+      }
+    },
+    {
+      "step": "survey-reload",
+      "at": "2026-12-07T09:18:27.115Z",
+      "hasNew": true,
+      "hasOld": false,
+      "both": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P20 Conc 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "walk-reload",
+      "at": "2026-12-07T09:18:30.284Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P20 Conc 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "restored",
+      "at": "2026-12-07T09:18:39.714Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    }
+  ],
+  "finishedAt": "2026-12-07T09:18:40.852Z"
+}

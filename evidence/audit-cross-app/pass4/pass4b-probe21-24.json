@@ -1,0 +1,59 @@
+{
+  "startedAt": "2026-12-07T09:19:36.790Z",
+  "steps": [
+    {
+      "step": "p21-survey-list",
+      "at": "2026-12-07T09:19:39.302Z",
+      "ms": 1593,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "p22-survey-probe5",
+      "at": "2026-12-07T09:19:40.263Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "p24-survey-sub",
+      "at": "2026-12-07T09:19:42.536Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner Settings General Annotations Connected services Subscription Company Crash reports Privacy Manage subscription Usage Free $0 /month 1 project 5 documents 100 MB storage Basic annotations PDF viewer Included in your plan Pro $12 /month Unlimited projects Unlimited documents 10 GB storage Survey tools Templates & Spaces Export data Share and edit together live OneDrive integration Current plan Enterprise $20 /user/mo Minimum 3 users Everything in Pro for every user 1 TB storage Priority support Company single sign-on (SSO) Admin console: coming soon Custom integrations Contact sales NIGHTLY"
+    },
+    {
+      "step": "p23-survey-team",
+      "at": "2026-12-07T09:19:45.316Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner Manage team P12 Survey 292665 Invite Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 7, 2026 EV e2e-viewer@example.com expires Dec 14, 2026 Viewer Pending EE e2e-editor@example.com expires Dec 14, 2026 Editor Pending 1 member · 2 pending Done NIGHTLY"
+    },
+    {
+      "step": "p21-plot-list",
+      "at": "2026-12-07T09:19:48.669Z",
+      "ms": 2164,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents P12 Survey 292665 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "p22-plot-empty",
+      "at": "2026-12-07T09:19:49.994Z",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects E2E Sample Project No Plot documents in this project yet."
+    },
+    {
+      "step": "p21-walk-list",
+      "at": "2026-12-07T09:19:52.540Z",
+      "ms": 1502,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects P12 Survey 292665 Probe5 Delete Me E2E Sample Project"
+    },
+    {
+      "step": "p22-walk-empty",
+      "at": "2026-12-07T09:19:53.383Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "p24-walk-sub",
+      "at": "2026-12-07T09:19:55.274Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Settings Subscription General Nodes Capture & Audio Subscription Subscription Manage your plan, transcription access, and billing. Transcription availability and usage limits depend on account configuration. Current plan Stripe manages paid subscriptions. Developer accounts bypass billing for testing. Plan Access Free Cloud transcription availability and usage limits depend on account configuration. Server-local processing is available only when configured. Billing Stripe Tier list A visual breakdown of what each account level unlocks. Free Current $0 - Limits: 2 walks / 1 template - Transcription: Cloud access depends on account; server-local when configured - Storage: 2 GB - Create walkthroughs - Floor plans and images - Default node placement - Photos, video, notes, audio - Basic playback - One template Current Plan Pro Recommended $12-$24.99/month - Limits: Unlimited personal - Transcription: Cloud access depends on account; server-local when configured - Storage: 100 GB - Unlimited walkthroughs - Templates + node styles - Transcription access by account configuration - Transcript + summary - Actions + next steps - Playback + exports Upgrade to Pro Enterprise Minimum 3 users $20/user/month - Limits: Unlimited team - Transcription: Cloud access depends on account; server-local when configured - Stor"
+    },
+    {
+      "step": "p24-plot-settings",
+      "at": "2026-12-07T09:20:06.161Z",
+      "snippet": "A A01 A02 A03 B B01 P12 Plot 292665 No site address yet. Double-click here to type it. No Systems yet. Double-click here to type them. The date and revision print here after you issue the set. Site picture or aerial Double-click to add one. It prints here. 44 Commerce Way Hackensack, NJ 07601 888-902-4091 easterndatacomm.com Systems Description Page in Set 1 of 4 Drawing Number A01 Drawing Size 11x17 Drawing Scale None P12 Plot 292665 Cover Page REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 888-902-4091 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared. P12 Plot 292665 Issue Revision 0 E Next Place the floor plan on B01 A PDF, DXF or picture from the architect. Settings General Drawing Build 85c5d4a Profile E e2e-owner@example.com Signed in with your Survey account Appearance Saved on this computer. Light Dark Match system Account Sign out of Plot Your Project files stay on this computer. Sign out No scale 31%"
+    }
+  ],
+  "finishedAt": "2026-12-07T09:20:06.161Z"
+}

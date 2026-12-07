@@ -1,0 +1,56 @@
+{
+  "startedAt": "2026-12-07T09:19:10.081Z",
+  "steps": [
+    {
+      "step": "clicks",
+      "at": "2026-12-07T09:19:19.904Z",
+      "t0": 1796635157902,
+      "clicks": [
+        {
+          "status": "rejected",
+          "reason": {
+            "log": [
+              "  - waiting for getByRole('dialog').filter({ hasText: /Rename/ }).getByRole('button', { name: 'Save' })",
+              "    - locator resolved to <button type=\"button\" class=\"hub-btn hub-btn--primary dialog-touch-pad\">Save</button>",
+              "  - attempting click action",
+              "    2 × waiting for element to be visible, enabled and stable",
+              "      - element is not stable",
+              "    - retrying click action",
+              "    - waiting 20ms",
+              "    - waiting for element to be visible, enabled and stable",
+              "    - element is not stable",
+              "  - retrying click action",
+              "    - waiting 100ms",
+              "    - waiting for element to be visible, enabled and stable"
+            ],
+            "name": "TimeoutError"
+          }
+        },
+        {
+          "status": "fulfilled",
+          "value": {
+            "app": "walk",
+            "ms": 35
+          }
+        }
+      ],
+      "elapsed": 2002
+    },
+    {
+      "step": "after",
+      "at": "2026-12-07T09:19:24.482Z",
+      "survey": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner Rename project Name Cancel Save NIGHTLY",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Could not save to the project. Try again. Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings None linked yet."
+    },
+    {
+      "step": "reload",
+      "at": "2026-12-07T09:19:29.706Z",
+      "surveyHasNew": false,
+      "surveyHasOld": true,
+      "walkHasNew": false,
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects P12 Survey 292665 Probe5 Delete Me E2E Sample Project",
+      "survey": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    }
+  ],
+  "finishedAt": "2026-12-07T09:19:29.707Z"
+}
