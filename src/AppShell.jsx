@@ -137,6 +137,16 @@ import { composeTextColor, splitTextColor } from './utils/textColorOpacity';
 import { CHROME_GLYPH, FONT_FAMILY, RAIL_CARET, RAIL_CONTROL, RAIL_CONTROL_GLYPH, RAIL_SPLIT_CONTROL_W, REVIEW_TOOL_IDS, ZOOM_MODE_OPTIONS, appDebug, coerceScrollMode, ensureRgbaOpacity, getWindowTrackpadInteractionDebugSavePayload, hexToRgba, writeSaveLogExtraFiles } from './viewerShared';
 // Owner 2026-09-22: undo/redo draw at 14 (the phone's HISTORY_GLYPH) - see MobilePdfViewerChrome.
 const HISTORY_GLYPH = 14;
+// After a tab switch, the Survey mode chip shows or goes with no motion for
+// this long (the new tab's viewer publishes its state a frame or two later).
+const CHIP_TAB_SWITCH_STILL_MS = 400;
+// Marks its element, for its whole life, with whether it came in on a tab
+// switch: then its entry animation is off (styles.css). Kept from mount, so a
+// later render can't flip the animation on and replay it.
+function MountMotionFlag({ className, instant, children }) {
+  const [atMount] = useState(Boolean(instant));
+  return <span className={className} data-motion-instant={atMount ? 'true' : undefined}>{children}</span>;
+}
 import { TooltipChipHost, TooltipContext, TooltipProvider, makeTooltipBinding } from './components/Tooltip';
 import { measureStripRect, useViewerTopOverlayRef, subscribeViewerTopOverlays } from './utils/viewerTopOverlay.js';
 import DismissBarrier from './components/DismissBarrier.jsx';
@@ -2682,6 +2692,13 @@ export default function App({ devPreviewReturnTab = null }) {
   // Nightly 'survey-mode-tools' (owner 2026-11-23): the Survey chip beside
   // Undo / Redo says you are in Survey mode and leaves it.
   const [surveyModeChipEnabled] = useState(() => isFeatureOn('survey-mode-tools'));
+  // When the active tab last changed: the Survey mode chip's coming and going
+  // in the next moment follows the tab, not the person, so it doesn't move.
+  const chipTabSwitchRef = useRef({ tab: activeTabId, at: -Infinity });
+  if (chipTabSwitchRef.current.tab !== activeTabId) {
+    chipTabSwitchRef.current = { tab: activeTabId, at: globalThis.performance?.now?.() ?? Date.now() };
+  }
+  const chipTabJustSwitched = ((globalThis.performance?.now?.() ?? Date.now()) - chipTabSwitchRef.current.at) < CHIP_TAB_SWITCH_STILL_MS;
   // The phone header opens the shared export dialog with an event.
   const [exportPdfDialogOpen, setExportPdfDialogOpen] = useState(false);
   // Share from inside a document (Drawboard PDF Pro trial audit 2026-11-09:
@@ -4525,16 +4542,18 @@ export default function App({ devPreviewReturnTab = null }) {
             {/* It fades and slides in and out (styles.css
                 .survey-mode-chip-motion) instead of popping; MotionPresence
                 keeps it drawn for its exit. */}
-            <MotionPresence open={Boolean(surveyModeChipEnabled && bottomToolbarApi?.showSurveyPanel)} kind="toast">
+            {/* A tab switch swaps the window in one frame: the chip then
+                comes and goes with no motion (tab-switch-smooth.spec). */}
+            <MotionPresence open={Boolean(surveyModeChipEnabled && bottomToolbarApi?.showSurveyPanel)} kind="toast" instant={chipTabJustSwitched}>
               {surveyModeChipEnabled && bottomToolbarApi?.showSurveyPanel ? (
-                <span className="survey-mode-chip-motion">
+                <MountMotionFlag className="survey-mode-chip-motion" instant={chipTabJustSwitched}>
                   <SurveyModeChip
                     toolbar={bottomToolbarApi.surveyToolbar || null}
                     onLeave={bottomToolbarApi.onLeaveSurvey || null}
                     tip={chromeTip}
                     compact={isNarrowShell}
                   />
-                </span>
+                </MountMotionFlag>
               ) : null}
             </MotionPresence>
           </div>

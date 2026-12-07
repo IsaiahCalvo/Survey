@@ -4227,6 +4227,10 @@ html[data-backdrop-blur="off"] *::after {
   .survey-mode-chip-motion[data-motion-state="closing"] {
     animation: survey-mode-chip-out var(--motion-toast-exit, 120ms) var(--ease-in, cubic-bezier(0.32, 0, 0.67, 0)) forwards;
   }
+  /* Came in with a tab switch: the window swaps in one frame. */
+  .survey-mode-chip-motion[data-motion-instant="true"]:not([data-motion-state="closing"]) {
+    animation: none;
+  }
 }
 
 .survey-mode-chip__name {
