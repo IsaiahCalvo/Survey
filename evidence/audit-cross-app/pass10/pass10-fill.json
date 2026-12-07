@@ -1,0 +1,33 @@
+{
+  "startedAt": "2026-12-07T17:47:55.094Z",
+  "steps": [
+    {
+      "step": "issues-tab",
+      "at": "2026-12-07T17:48:05.205Z",
+      "ms": 945,
+      "hasMarker": false,
+      "hasISS": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 Done 0 p8-probe-tag Any assignee ID Summary Status Assignee Links Due ISS-1 P8 tags notes photo p8-probe-tag Draft Unassigned — — NIGHTLY"
+    },
+    {
+      "step": "photos-tab",
+      "at": "2026-12-07T17:48:09.949Z",
+      "ms": 942,
+      "hasMarker": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Day Week Month Filter 1 of 1 Add photo Today 1 NIGHTLY"
+    },
+    {
+      "step": "walk-share",
+      "at": "2026-12-07T17:48:16.276Z",
+      "ms": 649,
+      "snippet": "Home E2E Sample Walk NIGHTLY O E2E Sample Walk Share walkthrough Download node list Save node list to OneDrive Make a live Excel node list Send to Plot Send to Survey Download job file (.kvjob) Start Up to date C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C C 4 260% 1 / 1"
+    },
+    {
+      "step": "plot-share-menu",
+      "at": "2026-12-07T17:48:34.353Z",
+      "ms": 4502,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Plot couldn't reach its online file store. It tries again later. P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+    }
+  ],
+  "endedAt": "2026-12-07T17:48:34.828Z"
+}
