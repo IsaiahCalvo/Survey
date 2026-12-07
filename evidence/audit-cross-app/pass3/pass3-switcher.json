@@ -1,0 +1,141 @@
+{
+  "startedAt": "2026-12-07T07:15:39.893Z",
+  "steps": [
+    {
+      "name": "survey-signin",
+      "ms": 5321,
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "survey-account-menu",
+      "ms": 6403,
+      "ok": true,
+      "value": {
+        "title": "Survey Nightly",
+        "nightlyChip": true,
+        "items": [
+          {
+            "text": "Settings",
+            "href": null,
+            "tag": "BUTTON"
+          },
+          {
+            "text": "Open Walkthru",
+            "href": "https://walkthru-nightly.kalvoe.com",
+            "tag": "A"
+          },
+          {
+            "text": "Keyboard shortcuts",
+            "href": null,
+            "tag": "BUTTON"
+          },
+          {
+            "text": "Sign out",
+            "href": null,
+            "tag": "BUTTON"
+          },
+          {
+            "text": "Projects",
+            "href": null,
+            "tag": "BUTTON"
+          },
+          {
+            "text": "Templates",
+            "href": null,
+            "tag": "BUTTON"
+          },
+          {
+            "text": "Library",
+            "href": null,
+            "tag": "BUTTON"
+          }
+        ]
+      }
+    },
+    {
+      "name": "survey-open-plot",
+      "ms": 8258,
+      "ok": true,
+      "value": {
+        "plotLinks": [],
+        "sendLinks": [
+          {
+            "text": "Send to Plot",
+            "href": null,
+            "tag": "BUTTON"
+          },
+          {
+            "text": "Send to Walkthru",
+            "href": null,
+            "tag": "BUTTON"
+          }
+        ]
+      }
+    },
+    {
+      "name": "walkthru-account-menu",
+      "ms": 3553,
+      "ok": true,
+      "value": {
+        "title": "Walkthru Nightly",
+        "nightlyChip": true,
+        "items": [
+          {
+            "text": "Open Survey Same account as Walkthru",
+            "href": "https://survey-nightly.kalvoe.com/",
+            "tag": "A"
+          }
+        ],
+        "allMenu": [
+          {
+            "text": "Settings",
+            "href": null,
+            "tag": "BUTTON"
+          },
+          {
+            "text": "Open Survey Same account as Walkthru",
+            "href": "https://survey-nightly.kalvoe.com",
+            "tag": "A"
+          },
+          {
+            "text": "Sign out",
+            "href": null,
+            "tag": "BUTTON"
+          }
+        ],
+        "snippet": "Home\nNIGHTLY\nE\n\nWalkthru Nightly\n\nWalkthroughs\n1\nProjects\nTemplates\n0\nSettings\nWalkthroughs\n\n1 walkthrough\n\nSearch walkthroughs\nSelect\nOneDrive\nUpload\nAll\nDraft\nReady\nName\nStatus\nNodes\nPhotos\nAudio\nLast edited\nE2E Sample Walk\n\nPNG · 1 plan\n\nDraft\n1\n1\n—\n2h ago"
+      }
+    },
+    {
+      "name": "plot-chrome",
+      "ms": 3876,
+      "ok": true,
+      "value": {
+        "nightlyChip": false,
+        "snippet": "Plot\ne2e-owner@example.com\nSign out\nOpen…\nNew Project\nProjects\nDocuments\nTemplates\nBlocks\nTypicals\nProjects\nLocal drawings\n1 document\nDec 7, 2026, 5:00 AM\nE2E Sample Project\n0 documents",
+        "links": []
+      }
+    }
+  ],
+  "summary": {
+    "hosts": [
+      "walkthru-nightly.kalvoe.com",
+      "survey-nightly.kalvoe.com"
+    ],
+    "hrefs": [
+      "https://walkthru-nightly.kalvoe.com",
+      "https://survey-nightly.kalvoe.com/"
+    ],
+    "nightlyHosts": [
+      "https://walkthru-nightly.kalvoe.com",
+      "https://survey-nightly.kalvoe.com/"
+    ],
+    "stableHosts": [],
+    "wouldLeaveLocal": [
+      "https://walkthru-nightly.kalvoe.com",
+      "https://survey-nightly.kalvoe.com/"
+    ]
+  },
+  "finishedAt": "2026-12-07T07:16:07.616Z"
+}
