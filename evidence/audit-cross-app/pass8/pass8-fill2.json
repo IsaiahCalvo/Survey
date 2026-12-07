@@ -1,0 +1,44 @@
+{
+  "startedAt": "2026-12-07T17:29:19.666Z",
+  "steps": [
+    {
+      "step": "p3-send-plot-wait",
+      "at": "2026-12-07T17:29:34.396Z",
+      "ms": 12123,
+      "i": 7,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "p3-send-walk-wait",
+      "at": "2026-12-07T17:29:37.412Z",
+      "ms": 1531,
+      "i": 0,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "p4-menu-items",
+      "at": "2026-12-07T17:29:42.081Z",
+      "menuItems": [
+        "Export annotated PDF",
+        "Export annotations (XFDF)",
+        "Export review package (ZIP)",
+        "PDF tools…"
+      ]
+    },
+    {
+      "step": "p4-xfdf-click",
+      "at": "2026-12-07T17:29:54.285Z",
+      "ms": 11206,
+      "file": null,
+      "body": "Home P15-once-292665.pdf OO Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree 96% 1 1 NIGHTLY"
+    },
+    {
+      "step": "p4-zip-click",
+      "at": "2026-12-07T17:30:05.762Z",
+      "ms": 10008,
+      "file": null,
+      "body": "Home P15-once-292665.pdf OO Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box:"
+    }
+  ],
+  "endedAt": "2026-12-07T17:30:06.506Z"
+}

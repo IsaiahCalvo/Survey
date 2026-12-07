@@ -1,0 +1,11 @@
+# Pass 8 probes 1–5 (17:20–17:30 UTC 2026-12-07)
+
+Running HEADs unchanged: Survey `ae1e379ef`, Plot `85c5d4a`, Walkthu `ea1562f`.
+
+| Probe | Result | Time | Issue |
+| --- | --- | --- | --- |
+| 1 One sign-in / sign-out / expiry | Survey sign-in hydrates Plot (email) and Walkthru (Nightly) via `kv_sb_auth` on `.kalvoe.com`. JWT ~3584 s left. Survey confirm Sign out clears cookies in 1999 ms. **Live Plot/Walkthru stay signed in.** Reload Plot 2975 ms → Sign in. Reload Walkthru 1964 ms → Sign in. Re-sign Survey 1451 ms brings both back. | Survey in 3828 ms; Plot 4025 ms; Walk 2496 ms; out 1999 ms; Plot reload 2975 ms; Walk reload 1964 ms; JWT 3584 s | [#2180](https://github.com/IsaiahCalvo/Survey/issues/2180) (Done 16:43, **still true**, no SHA move) |
+| 2 Profile / settings sync | Survey last name → **Olive P8pass / OP** in 2029 ms. Plot reload still email. Walkthru Settings Display name still empty. No Theme or Units in Survey or Walkthru settings (`default-units` off). Names restored to Olive Owner. | save 2029 ms; Plot 3286 ms; Walk 1999 ms | [#2197](https://github.com/IsaiahCalvo/Survey/issues/2197) |
+| 3 Same project, three apps | **Name carries.** Address / sheets / markups / photos / issues / people do not. Plot P12 = `P14LiveWrite` job + “Open in Survey”. Walkthru P12 = name row only. Send to Plot “Preparing…” then silent 12123 ms. Send to Walkthru silent 1531 ms. | Plot P12 2500 ms; Walk projects 1922 ms; send Plot 12123 ms; send Walk 1531 ms | [#2174](https://github.com/IsaiahCalvo/Survey/issues/2174) [#2239](https://github.com/IsaiahCalvo/Survey/issues/2239) [#2111](https://github.com/IsaiahCalvo/Survey/issues/2111) [#2186](https://github.com/IsaiahCalvo/Survey/issues/2186) |
+| 4 CSV/XLSX/PDF/BCF/XFDF | Survey annotated PDF **yes** (17104 bytes). XFDF and ZIP menu items, **no download**. No CSV/XLSX/BCF in the menu. Walkthru upload of that PDF: **Could not prepare this upload**. Plot Open… is local `.plt` jobs only. | PDF 2356 ms; XFDF miss 11206 ms; ZIP miss 10008 ms; Walk upload 2518 ms | [#2143](https://github.com/IsaiahCalvo/Survey/issues/2143) [#2219](https://github.com/IsaiahCalvo/Survey/issues/2219) |
+| 5 Open-list retest | SHA did not move. No close. #2180/#2254 closed 16:43 on this SHA; live-tab stale still reproduces. | SHA check only | skip until SHA moves |

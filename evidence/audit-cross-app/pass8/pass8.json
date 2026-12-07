@@ -1,0 +1,593 @@
+{
+  "first": {
+    "startedAt": "2026-12-07T17:20:23.361Z",
+    "sha": {
+      "survey": "ae1e379ef",
+      "plot": "85c5d4a",
+      "walk": "ea1562f"
+    },
+    "steps": [
+      {
+        "step": "p1-survey-sign",
+        "at": "2026-12-07T17:20:28.930Z",
+        "ms": 3828,
+        "already": false,
+        "who": {
+          "olive": true,
+          "email": false,
+          "welcome": false,
+          "signOut": false,
+          "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Free Documents 0 files Loading documents… NIGHTLY"
+        }
+      },
+      {
+        "step": "p1-cookies-after-survey",
+        "at": "2026-12-07T17:20:31.376Z",
+        "names": [
+          "kv_sb_auth.0@.kalvoe.com",
+          "kv_sb_auth.1@.kalvoe.com"
+        ],
+        "count": 2
+      },
+      {
+        "step": "p1-plot-after-survey",
+        "at": "2026-12-07T17:20:35.401Z",
+        "ms": 4025,
+        "alreadyIn": true,
+        "who": {
+          "olive": false,
+          "email": true,
+          "welcome": false,
+          "signOut": true,
+          "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+        }
+      },
+      {
+        "step": "p1-walk-after-survey",
+        "at": "2026-12-07T17:20:42.128Z",
+        "ms": 2496,
+        "alreadyIn": true,
+        "who": {
+          "olive": false,
+          "email": false,
+          "welcome": false,
+          "signOut": false,
+          "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 12h ago"
+        }
+      },
+      {
+        "step": "p1-jwt",
+        "at": "2026-12-07T17:20:44.117Z",
+        "expiresAt": 1796667628,
+        "secondsLeft": 3584,
+        "keys": [
+          "access_token",
+          "token_type",
+          "expires_in",
+          "expires_at",
+          "refresh_token",
+          "user",
+          "weak_password"
+        ]
+      },
+      {
+        "step": "p1-survey-signout",
+        "at": "2026-12-07T17:20:46.185Z",
+        "ms": 1539,
+        "who": {
+          "olive": true,
+          "email": true,
+          "welcome": false,
+          "signOut": true,
+          "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro OO Olive Owner e2e-owner@example.com Settings Open Walkthru Keyboard shortcuts Sign out of Survey? Cancel Sign out Survey 0.1.48 Build ae1e379ef · 04:59 Documents 15 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No mar"
+        },
+        "cookies": [
+          "kv_sb_auth.0",
+          "kv_sb_auth.1"
+        ]
+      },
+      {
+        "step": "p1-live-after-survey-out",
+        "at": "2026-12-07T17:20:46.598Z",
+        "plot": {
+          "olive": false,
+          "email": true,
+          "welcome": false,
+          "signOut": true,
+          "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Plot couldn't reach its online file store. It tries again later. P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+        },
+        "walk": {
+          "olive": false,
+          "email": false,
+          "welcome": false,
+          "signOut": false,
+          "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 12h ago"
+        }
+      },
+      {
+        "step": "p1-plot-reload-after-out",
+        "at": "2026-12-07T17:20:49.991Z",
+        "ms": 3073,
+        "who": {
+          "olive": false,
+          "email": true,
+          "welcome": false,
+          "signOut": true,
+          "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+        }
+      },
+      {
+        "step": "p1-walk-reload-after-out",
+        "at": "2026-12-07T17:20:52.944Z",
+        "ms": 1981,
+        "who": {
+          "olive": false,
+          "email": false,
+          "welcome": false,
+          "signOut": false,
+          "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 12h ago"
+        }
+      },
+      {
+        "step": "p1-survey-resign",
+        "at": "2026-12-07T17:21:02.892Z",
+        "ms": 0,
+        "already": true,
+        "body": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ct"
+      },
+      {
+        "step": "p1-after-resign",
+        "at": "2026-12-07T17:21:08.411Z",
+        "plot": {
+          "olive": false,
+          "email": true,
+          "welcome": false,
+          "signOut": true,
+          "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+        },
+        "walk": {
+          "olive": false,
+          "email": false,
+          "welcome": false,
+          "signOut": false,
+          "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 12h ago"
+        }
+      },
+      {
+        "step": "p2-settings-open",
+        "at": "2026-12-07T17:21:30.110Z",
+        "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro OO Olive Owner e2e-owner@example.com Settings Open Walkthru Keyboard shortcuts Sign out Survey 0.1.48 Build ae1e379ef · 04:59 Documents 15 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels E"
+      },
+      {
+        "step": "p2-plot-after-name",
+        "at": "2026-12-07T17:21:33.946Z",
+        "ms": 3259,
+        "hasP8pass": false,
+        "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+      },
+      {
+        "step": "p2-walk-after-name",
+        "at": "2026-12-07T17:21:37.118Z",
+        "ms": 2018,
+        "hasP8pass": false,
+        "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 12h ago"
+      },
+      {
+        "step": "p2-units-theme-ui",
+        "at": "2026-12-07T17:21:41.518Z",
+        "unitsVisible": false,
+        "units": false,
+        "theme": false,
+        "imperial": false
+      },
+      {
+        "step": "error",
+        "at": "2026-12-07T17:22:11.533Z",
+        "message": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Dark|Light|System/i }).first()\n    - locator resolved to <div tabindex=\"0\" role=\"button\" draggable=\"true\" data-selected=\"false\" data-keyboard-control=\"\" data-document-id=\"27d99887-0e03-4c85-b5a2-d6faa2132a91\" class=\"documents-ledger-row documents-ledger-grid home-ledger-grid is-density-medium\">…</div>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div aria-hidden=\"true\" class=\"profile-menu-scrim\"></div> from <aside class=\"side\">…</aside> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div aria-hidden=\"true\" class=\"profile-menu-scrim\"></div> from <aside class=\"side\">…</aside> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    56 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div aria-hidden=\"true\" class=\"profile-menu-scrim\"></div> from <aside class=\"side\">…</aside> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n",
+        "stack": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Dark|Light|System/i }).first()\n    - locator resolved to <div tabindex=\"0\" role=\"button\" draggable=\"true\" data-selected=\"false\" data-keyboard-control=\"\" data-document-id=\"27d99887-0e03-4c85-b5a2-d6faa2132a91\" class=\"documents-ledger-row documents-ledger-grid home-ledger-grid is-density-medium\">…</div>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div aria-hidden=\"true\" class=\"profile-menu-scrim\"></div> from <aside class=\"side\">…</aside> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scro"
+      }
+    ],
+    "endedAt": "2026-12-07T17:22:11.534Z"
+  },
+  "retry": {
+    "startedAt": "2026-12-07T17:22:47.697Z",
+    "retry": true,
+    "prevSteps": 16,
+    "steps": [
+      {
+        "step": "retry-sign",
+        "at": "2026-12-07T17:22:53.252Z",
+        "already": false,
+        "ms": 3843
+      },
+      {
+        "step": "retry-in",
+        "at": "2026-12-07T17:22:56.469Z",
+        "cookies": [
+          "kv_sb_auth.0@.kalvoe.com",
+          "kv_sb_auth.1@.kalvoe.com"
+        ],
+        "plot": {
+          "olive": false,
+          "p8pass": false,
+          "email": true,
+          "welcome": false,
+          "signOut": true,
+          "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+        },
+        "walk": {
+          "olive": false,
+          "p8pass": false,
+          "email": false,
+          "welcome": false,
+          "signOut": false,
+          "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 12h ago"
+        },
+        "survey": {
+          "olive": true,
+          "p8pass": false,
+          "email": false,
+          "welcome": false,
+          "signOut": false,
+          "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels E2E Survey Agent Drawing.pd"
+        }
+      },
+      {
+        "step": "p1-survey-confirmed-out",
+        "at": "2026-12-07T17:23:11.436Z",
+        "ms": 1999,
+        "cookies": [],
+        "who": {
+          "olive": false,
+          "p8pass": false,
+          "email": false,
+          "welcome": true,
+          "signOut": false,
+          "snippet": "Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. Upload PDF Try a sample drawing Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service "
+        }
+      },
+      {
+        "step": "p1-live-tabs",
+        "at": "2026-12-07T17:23:11.726Z",
+        "plot": {
+          "olive": false,
+          "p8pass": false,
+          "email": true,
+          "welcome": false,
+          "signOut": true,
+          "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Plot couldn't reach its online file store. It tries again later. P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+        },
+        "walk": {
+          "olive": false,
+          "p8pass": false,
+          "email": false,
+          "welcome": false,
+          "signOut": false,
+          "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 12h ago"
+        }
+      },
+      {
+        "step": "p1-plot-reload-confirmed",
+        "at": "2026-12-07T17:23:17.117Z",
+        "ms": 2975,
+        "who": {
+          "olive": false,
+          "p8pass": false,
+          "email": false,
+          "welcome": false,
+          "signOut": false,
+          "snippet": "Plot Sign in Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 3 documents Dec 7, 2026, 3:01 PM"
+        }
+      },
+      {
+        "step": "p1-walk-reload-confirmed",
+        "at": "2026-12-07T17:23:21.643Z",
+        "ms": 1964,
+        "who": {
+          "olive": false,
+          "p8pass": false,
+          "email": false,
+          "welcome": true,
+          "signOut": false,
+          "snippet": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to mark up a PDF? Try it with no account Sign in to your Kal Voe account with Google, Microsoft or your email. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey,"
+        }
+      },
+      {
+        "step": "p1-resign",
+        "at": "2026-12-07T17:23:24.167Z",
+        "already": false,
+        "ms": 1451
+      },
+      {
+        "step": "p1-after-resign",
+        "at": "2026-12-07T17:23:26.373Z",
+        "cookies": [
+          "kv_sb_auth.0@.kalvoe.com",
+          "kv_sb_auth.1@.kalvoe.com"
+        ],
+        "plot": {
+          "olive": false,
+          "p8pass": false,
+          "email": true,
+          "welcome": false,
+          "signOut": true,
+          "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+        },
+        "walk": {
+          "olive": false,
+          "p8pass": false,
+          "email": false,
+          "welcome": false,
+          "signOut": false,
+          "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 0 Projects Templates 0 Settings Walkthroughs Loading walkthroughs… Loading walkthroughs…"
+        }
+      },
+      {
+        "step": "p2-profile-view",
+        "at": "2026-12-07T17:23:33.956Z",
+        "first": "Olive",
+        "last": "Owner"
+      },
+      {
+        "step": "p2-settings-text",
+        "at": "2026-12-07T17:23:33.959Z",
+        "units": false,
+        "theme": false,
+        "avatar": false,
+        "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels E2E Survey Agent Drawing.pdf 10 marks E2E Sample Project 12 mins ago 5:11 PM Dec 7, 2026 Add label P15-once-292665.pdf P-15 Plumbing 9 marks P12 Survey 292665 7 mins ago 5:05 PM Dec 7, 2026 Add label E2E Sample Drawing.pdf 16 marks E2E Sample Project 8 hours ago 7:21 AM Dec 7, 2026 Add label Pass3 walk rt3 - O01 Camera Detail"
+      },
+      {
+        "step": "p2-settings-tabs",
+        "at": "2026-12-07T17:23:33.976Z",
+        "tabs": [
+          "General",
+          "Annotations",
+          "Connected services",
+          "Subscription",
+          "Company",
+          "Crash reports",
+          "Privacy"
+        ]
+      },
+      {
+        "step": "p2-tab-General",
+        "at": "2026-12-07T17:23:34.414Z",
+        "units": false,
+        "theme": false,
+        "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels E2E Survey Agent Drawing.pd"
+      },
+      {
+        "step": "p2-tab-Company",
+        "at": "2026-12-07T17:23:36.696Z",
+        "units": false,
+        "theme": false,
+        "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels E2E Survey Agent Drawing.pd"
+      },
+      {
+        "step": "p2-name-save",
+        "at": "2026-12-07T17:23:42.804Z",
+        "ms": 2029,
+        "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No discipline 2 Open items "
+      },
+      {
+        "step": "p2-plot-after-name",
+        "at": "2026-12-07T17:23:48.081Z",
+        "ms": 3286,
+        "who": {
+          "olive": false,
+          "p8pass": false,
+          "email": true,
+          "welcome": false,
+          "signOut": true,
+          "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+        }
+      },
+      {
+        "step": "p2-walk-home-after-name",
+        "at": "2026-12-07T17:23:51.327Z",
+        "ms": 1999,
+        "who": {
+          "olive": false,
+          "p8pass": false,
+          "email": false,
+          "welcome": false,
+          "signOut": false,
+          "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 12h ago"
+        }
+      },
+      {
+        "step": "p2-walk-settings-after-survey",
+        "at": "2026-12-07T17:23:52.357Z",
+        "hasP8pass": false,
+        "hasOliveOwner": false,
+        "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Settings General General Nodes Capture & Audio Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you override at send time. Default expiry Per share 24h 3d 7d 30d Never Watermark On shared canvas Show recipient email + walkthrough name Download Recipient permission Off PDF only PDF + images Sessions D"
+      },
+      {
+        "step": "p2-survey-restored",
+        "at": "2026-12-07T17:24:04.722Z",
+        "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks "
+      },
+      {
+        "step": "p2-walk-name-save",
+        "at": "2026-12-07T17:24:05.045Z",
+        "original": "",
+        "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Settings General General Nodes Capture & Audio Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sig"
+      },
+      {
+        "step": "p2-others-after-walk-name",
+        "at": "2026-12-07T17:24:10.504Z",
+        "survey": {
+          "olive": true,
+          "p8pass": false,
+          "email": false,
+          "welcome": false,
+          "signOut": false,
+          "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels E2E Survey Agent Drawing.pd"
+        },
+        "plot": {
+          "olive": false,
+          "p8pass": false,
+          "email": true,
+          "welcome": false,
+          "signOut": true,
+          "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+        }
+      },
+      {
+        "step": "p2-walk-restored",
+        "at": "2026-12-07T17:24:13.141Z",
+        "restoredTo": "Olive Owner"
+      },
+      {
+        "step": "p3-survey-create",
+        "at": "2026-12-07T17:24:20.278Z",
+        "ms": 3579,
+        "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Cancel Save Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner Create project Add PDFs now or start with an empty project. Project name PDF files (optional) Choose PDFs Cancel Create project NIGHTLY"
+      },
+      {
+        "step": "p3-survey-p12",
+        "at": "2026-12-07T17:24:23.958Z",
+        "files": "Files 1",
+        "issues": true,
+        "photos": true,
+        "people": true,
+        "sendPlot": true,
+        "sendWalk": true,
+        "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Cancel Save Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY P12 Survey 292665"
+      },
+      {
+        "step": "p3-plot-home",
+        "at": "2026-12-07T17:24:28.548Z",
+        "hasP12": true,
+        "hasNew": false,
+        "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents"
+      },
+      {
+        "step": "p3-plot-p12",
+        "at": "2026-12-07T17:24:31.721Z",
+        "store": false,
+        "newDocument": true,
+        "invite": false,
+        "pdf": false,
+        "issues": false,
+        "photos": false,
+        "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM"
+      },
+      {
+        "step": "p3-walk-projects",
+        "at": "2026-12-07T17:24:34.550Z",
+        "hasP12": true,
+        "hasNew": false,
+        "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects Probe5 Delete Me P12 Survey 292665 E2E Sample Project"
+      },
+      {
+        "step": "p3-send-plot",
+        "at": "2026-12-07T17:24:39.029Z",
+        "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Cancel Save Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY Preparing the project for Plot…"
+      },
+      {
+        "step": "p3-send-walk",
+        "at": "2026-12-07T17:24:44.976Z",
+        "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Cancel Save Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+      },
+      {
+        "step": "p3-plot-newdoc",
+        "at": "2026-12-07T17:24:47.144Z",
+        "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Plot couldn't reach its online file store. It tries again later. Name Project Saved P14LiveWrite P12 Survey 292665 P12 Survey 292665 3:01 PM Survey documents P15-once-292665.pdf Open in Survey New Document Job folder Project name Blank Job templates Systems Prints in every title block. You can change it later. Job number (optional) Prints only when you type one. Share in Not shared, only on this computer Probe5 Delete Me P12 Survey 292665 E2E Sample Project Everyone in that Survey Project sees this job in their Plot. Ca"
+      },
+      {
+        "step": "p4-export-labels",
+        "at": "2026-12-07T17:24:57.643Z",
+        "exportLabels": [
+          "Close P15-once-292665.pdf",
+          "Share or export",
+          "Share P12 Survey 292665",
+          "Share Probe5 Delete Me",
+          "Share E2E Sample Project",
+          "Share P15-once-292665.pdf",
+          "Delete P15-once-292665.pdf",
+          "Share P12 Survey 292665",
+          "Share Probe5 Delete Me",
+          "Share E2E Sample Project"
+        ]
+      },
+      {
+        "step": "p4-download",
+        "at": "2026-12-07T17:24:59.999Z",
+        "re": "/Export (PDF|annotated PDF)/i",
+        "ms": 2356,
+        "file": "P15-once-292665-annotated.pdf",
+        "bytes": 17104
+      },
+      {
+        "step": "p4-download-fail",
+        "at": "2026-12-07T17:25:20.388Z",
+        "re": "/XFDF/i",
+        "ms": 18351,
+        "message": "page.waitForEvent: Timeout 18000ms exceeded while waiting for event \"download\"\n=========================== logs ===========================\nwaiting for event \"download\"\n============================================================"
+      },
+      {
+        "step": "p4-download-fail",
+        "at": "2026-12-07T17:25:43.427Z",
+        "re": "/review package|ZIP/i",
+        "ms": 18350,
+        "message": "page.waitForEvent: Timeout 18000ms exceeded while waiting for event \"download\"\n=========================== logs ===========================\nwaiting for event \"download\"\n============================================================"
+      },
+      {
+        "step": "p4-export-pdf-dialog",
+        "at": "2026-12-07T17:25:54.126Z",
+        "csv": false,
+        "bcf": false,
+        "xlsx": false,
+        "snippet": "Home P15-once-292665.pdf OO Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree 96% 1 1 NIGHTLY Export annotated PDF Export annotations (XFDF) Export re"
+      },
+      {
+        "step": "p4-project-export-ui",
+        "at": "2026-12-07T17:26:33.034Z",
+        "snippet": "Home P15-once-292665.pdf OO Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree 96% 1 1 NIGHTLY Export annotated PDF Export annotations (XFDF) Export re"
+      },
+      {
+        "step": "p4-project-zip-fail",
+        "at": "2026-12-07T17:27:01.895Z",
+        "ms": 25004
+      },
+      {
+        "step": "p4-walk-home",
+        "at": "2026-12-07T17:27:03.378Z",
+        "upload": true,
+        "onedrive": true,
+        "import": false,
+        "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 12h ago"
+      },
+      {
+        "step": "p4-walk-upload-ui",
+        "at": "2026-12-07T17:27:03.899Z",
+        "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 12h ago"
+      },
+      {
+        "step": "p4-walk-import-pdf",
+        "at": "2026-12-07T17:27:06.906Z",
+        "ms": 2518,
+        "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload Could not prepare this upload. Retry All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 12h ago"
+      },
+      {
+        "step": "p4-plot-open",
+        "at": "2026-12-07T17:27:12.444Z",
+        "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects P12 Survey 292665 1 document Dec 7, 2026, 3:01 PM Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents Probe5 Delete Me 0 documents Open a Project P14LiveWrite P11 Delete Me 3:01 PM P12 Plot 292665 8:48 AM Pass2 Job Pass2 5:00 AM Cancel"
+      },
+      {
+        "step": "p4-files",
+        "at": "2026-12-07T17:27:15.493Z",
+        "dir": [
+          "P15-once-292665-annotated.pdf"
+        ]
+      },
+      {
+        "step": "final-restore-fail",
+        "at": "2026-12-07T17:27:45.607Z",
+        "message": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Open account menu' })\n    - locator resolved to <button type=\"button\" aria-expanded=\"false\" aria-label=\""
+      }
+    ],
+    "endedAt": "2026-12-07T17:27:45.608Z"
+  }
+}

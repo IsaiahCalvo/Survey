@@ -1,0 +1,37 @@
+{
+  "startedAt": "2026-12-07T17:28:06.958Z",
+  "steps": [
+    {
+      "step": "signed",
+      "at": "2026-12-07T17:28:11.493Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Free Documents 0 files Loading documents… NIGHTLY"
+    },
+    {
+      "step": "p2-annotations",
+      "at": "2026-12-07T17:28:23.940Z",
+      "units": false,
+      "theme": false,
+      "dialog": "Settings General Annotations Connected services Subscription Company Crash reports Privacy Drawing Snapping Lines up marks with nearby annotations, pulls line ends onto other ends, and stops turns at right angles. The magnet button beside the page controls, or Shift+S, also turns it on and off. Hold Alt while dragging to skip it once. Shift snap angle Hold Shift to keep lines, polygon sides and turns on these steps. 15° 45° 90° Text boxes Fit text boxes to their text A new box shrinks to fit what you type. Once you resize a box yourself, it keeps your size."
+    },
+    {
+      "step": "p2-walk-look",
+      "at": "2026-12-07T17:28:30.761Z",
+      "theme": false,
+      "units": false,
+      "snippet": "Home NIGHTLY O Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Settings General General Nodes Capture & Audio Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you override at send time. Default expiry Per share 24h 3d 7d 30d Never Watermark On shared canvas Show recipient email + walkthrough name Download Recipient permission Off PDF only PDF + images Sessions Devices currently signed in to this account. This browser e2e-owner@example.com This device Active no"
+    },
+    {
+      "step": "p2-menu-name",
+      "at": "2026-12-07T17:28:32.927Z",
+      "oliveOwner": true,
+      "p8pass": false,
+      "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro OO Olive Owner e2e-owner@example.com Settings Open Walkthru Keyboard shortcuts Sign out Survey 0.1.48 Build ae1e379ef · 04:59 Documents 15 fi"
+    },
+    {
+      "step": "error",
+      "at": "2026-12-07T17:29:06.949Z",
+      "message": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Save changes' })\n    - locator resolved to <button disabled type=\"submit\" class=\"account-btn-primary\">Save changes</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n    - waiting 20ms\n    2 × wait"
+    }
+  ],
+  "endedAt": "2026-12-07T17:29:06.949Z"
+}
