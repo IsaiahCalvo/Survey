@@ -237,7 +237,11 @@ Watch probe 06:20 UTC (no new product commits; stack Kong/auth/survey/plot/walk 
 
 Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/pass3-rn-ui-*.png`, `pass3-del-*.png`, `pass3-rename.json`, `pass3-delete-ui.json`. Filed https://github.com/IsaiahCalvo/Survey/issues/2183. Commented on #2174.
 
-Next unused probes: (3) same user two apps open, edit in one see the other; (4) Walkthru walk sent to Survey keeps pins/media; (5) `.kvjob` Walkthru → Plot → Survey with diffs; (6) switcher nightly vs stable hosts.
+Walkthru TLS (local stack only): Vite restarted with `NODE_EXTRA_CA_CERTS=/tmp/local-certs/rootCA.pem`. Native sign-in works; Home shows E2E Sample Walk. Commented Walkthu #830 (keep closed), #2180, #2183, #2171. Walkthru→Survey/Plot cookies still one-way. First Projects click after native sign-in 401; later load lists Survey projects.
+
+Probe 3 (same user, two apps open, edit in one): Survey documents show in Walkthru project detail (unlike Plot's 0 documents). REST rename of `E2E Sample Drawing.pdf` → Walkthru API is current immediately; the open panel keeps the old name until reload. Filed https://github.com/IsaiahCalvo/Survey/issues/2185. Name restored after the probe.
+
+Next unused probes: (4) Walkthru walk sent to Survey keeps pins/media; (5) `.kvjob` Walkthru → Plot → Survey with diffs; (6) switcher nightly vs stable hosts.
 
 ## Next (uncovered)
 
