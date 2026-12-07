@@ -85,25 +85,33 @@ Local UI: Survey `?testPdf=` editor at 95% zoom, shortcuts sheet (P/H/R). Plot d
 
 No live two-browser collab test (no local auth users). Code-only for this pass.
 
-## Issues planned this pass
+## Issues filed this pass
 
-File one issue per problem. Label `audit`. Prefix `[Audit-CrossApp]`. Evidence URLs from `qa-evidence`. Comment on closed #1596, #1873, Walkthu #585 with new facts only.
+Label `audit`. Evidence on `qa-evidence` `evidence/audit-cross-app/`. Comments on closed Survey #1596, #1873, Walkthu #585 with new facts only.
 
-1. Survey — no Open Plot; Open Walkthru Nightly-only
-2. Survey — job ingest counts media/schedules/riser, does not attach media
-3. Survey — `exportSurveyJob` writes `media: []`
-4. Survey — zoom limits: share one module
-5. Survey — share/invite does not open walks or Plot jobs
-6. Walkthru — no Open Plot; Open Survey Nightly-only
-7. Walkthru — import job drops marks, floors, photos
-8. Walkthru — kvjob omits audio
-9. Walkthru — Pro pen `PRO_FAST` 1.5 vs 3.5
-10. Walkthru — zoom 1400% vs Survey 4000%
-11. Plot — no app switcher
-12. Plot — snap is F3, not Shift+S
-13. Plot — handles 8px vs 5.5px
-14. Plot — pen/highlighter Lucide vs suite glyphs
-15. Plot — zoom 3000% vs Survey 4000%
+Survey:
+
+- https://github.com/IsaiahCalvo/Survey/issues/2107 — no Open Plot; Open Walkthru Nightly-only
+- https://github.com/IsaiahCalvo/Survey/issues/2108 — `exportSurveyJob` writes `media: []`
+- https://github.com/IsaiahCalvo/Survey/issues/2109 — job ingest counts media, does not attach
+- https://github.com/IsaiahCalvo/Survey/issues/2110 — zoom limits: share one module
+- https://github.com/IsaiahCalvo/Survey/issues/2111 — share/invite does not open walks or Plot jobs
+
+Walkthru:
+
+- https://github.com/IsaiahCalvo/Walkthu/issues/741 — no Open Plot; Open Survey Nightly-only
+- https://github.com/IsaiahCalvo/Walkthu/issues/742 — kvjob omits audio
+- https://github.com/IsaiahCalvo/Walkthu/issues/743 — import job drops marks, floors, photos
+- https://github.com/IsaiahCalvo/Walkthu/issues/744 — Pro pen `PRO_FAST` 1.5 vs 3.5
+- https://github.com/IsaiahCalvo/Walkthu/issues/745 — zoom 1400% vs Survey 4000%
+
+Plot:
+
+- https://github.com/IsaiahCalvo/Plot/issues/739 — handles 8px vs 5.5px
+- https://github.com/IsaiahCalvo/Plot/issues/740 — no app switcher
+- https://github.com/IsaiahCalvo/Plot/issues/741 — snap is F3, not Shift+S
+- https://github.com/IsaiahCalvo/Plot/issues/742 — pen/highlighter Lucide vs suite glyphs
+- https://github.com/IsaiahCalvo/Plot/issues/743 — zoom 3000% vs Survey 4000%
 
 ## Next (uncovered)
 
