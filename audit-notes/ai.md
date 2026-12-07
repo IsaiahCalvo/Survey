@@ -80,7 +80,7 @@ Measured on the 48 command lines (perfect transcript):
 - **24/37 of the lines that should not need a model actually matched**
 - Written tag **310H-R1409** and **Door 4.2** work. Spoken “three ten H R fourteen oh nine”, “reader 1409”, “four point two”, “Camera twelve is mounted” (no “yes”), “lock yes” (short line), “Um, D-118…”, “Rev. A, D-117…”, and Spanish “lector sí” do not.
 
-New issue: grammar coverage. See `ai-harness/results/prototype.md`.
+New issue: https://github.com/IsaiahCalvo/Survey/issues/2157 — grammar coverage (medium). See `ai-harness/results/prototype.md`.
 
 ### Mock timings (end to end)
 
