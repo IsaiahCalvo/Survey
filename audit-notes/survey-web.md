@@ -624,3 +624,86 @@ Still true in this watch: **#2166** icons (probe 2), **#2140** punch (probe 3), 
 | 6 220-page PDF | Open 3.4 s; jump 150 1.1 s; search 1 match; markup 271 ms; heap 210 MB | First canvas 3196 ms | comment **#2230** |
 | 7 Empty / error / loading | Loading/error/search/bookmarks helpful. 65 MB invalid PDF saved then parse error | Guest home 1709; Olive huge upload 4059 ms | **#2252**; comments **#2139** |
 | 8 Recheck | No product UI on nightly. #2166 #2140 #2248 #2230 #2139 still open | — | — |
+
+## Watch 17:12 UTC (24/7 continuation)
+
+Started 2026-12-07 17:12 UTC. Timer `survey-web-audit-watch-2012` until **20:12 UTC**. Local Nightly 5173 + e2e 5199. `main` still `ae1e379ef`. Nightly `9fb44305b`. No product code. Walkthru cloned `/tmp/Walkthu` (`master`); Plot `/tmp/Plot` (`claude/gallant-brahmagupta-12ilw6`). Evidence `qa-evidence` `bfe93e594`.
+
+### Probe 1 — pens / handles / zoom vs Walkthru and Plot
+
+Live Nightly `?testPdf=clickable-link-test.pdf`. Open **3614 / 3128 / 3168 ms** (#2230).
+
+| Item | Survey live | Walkthru (code) | Plot (code) | Same? |
+| --- | --- | --- | --- | --- |
+| Pen | Stroke 768 ms; 2 new paths. Basic picker present (`pen-types`) | Same 3 pens (Basic/Pro/Calligraphy) | CAD ink, not those pens | Walkthru same; Plot different by design |
+| Highlighter | 161 ms; translucent/yellow | Ported | n/a | Same vs Walkthru |
+| Shapes / rect | 204–243 ms | Suite handles | `handle-kit.ts` copies Survey | Same |
+| Text | “AUDIT TEXT” on page (type time 1126 ms includes typing) | Ported | Notes box | Same idea |
+| Eraser | 235 ms; paths 148→133 | Ported | n/a | Same vs Walkthru |
+| Handles | Code `HANDLE_RADIUS` 5.5, pads 20/44, rotate 36 px offset. Live: Rectangle Select armed, `selection-quick-bar` present | `selection-handle-look.tsx` 5.5 / 20 / 44 | `KIT.cornerR` 5.5, `padFine` 20, `padCoarse` 44, Visio pin extra | Same sizes; Plot adds pin |
+| Snap | Shift+S 4 ms; Snapping button | `mark-snapping.ts` | CAD osnap (endpoint/mid/center/…) | Survey/Walkthru mark snap; Plot richer |
+| Zoom limits | Code 1%–4000% (phone 800%). Live Ctrl+= to **1320%**, Ctrl+wheel 96→**307%** in 169 ms | 5%–1400% | 4%–3000% (`MIN_ZOOM` 0.04, `MAX_ZOOM` 30) | Split — already **#2110** |
+| Zoom-to-fit | Fit options 156 ms. Fit page 130 ms (590×763). Fit width 214 ms (**1304×1688**, 213%). Fit height 232 ms (590×763). Ctrl+1 / Ctrl+2 match | Fit Page / Width / Height | Fit page / width / height + extents / window / previous / minimap | Fit three same; Plot extra |
+| Ctrl-wheel | Works (96%→307%) | Viewer wheel | Desk zoom | Same |
+
+No new issue. Do not re-file zoom limits (#2110) or unlabeled icons (#2166). Evidence: `evidence/audit-parity-watch/`.
+
+### Probe 2 — Bluebeam Revu + Drawboard PDF (public docs + live)
+
+Public: Bluebeam Markups List (Status Accepted/Rejected, filters, BAX/FDF/CSV, custom columns); Tool Chest with starter sets; Compare Documents + Overlay Pages; Dynamic Stamps; VisualSearch. Drawboard: Markup list (author/date/type/color); Markup Library; Layers (Personal/Public/Focus); calibrated measure; revision compare on Projects.
+
+| Feature | Bluebeam | Drawboard | Survey live | Gap |
+| --- | --- | --- | --- | --- |
+| Markups list | Status, filter, export, custom columns | Author/type/color, jump | Export list + CSV; no Accepted/Rejected | **#2198** |
+| Tool chest / presets | Ships tools | Markup Library | Home Library empty; Stamp presets (DRAFT ISSUE, FOR REVIEW, …) | **#2162** (library); stamps have presets |
+| Measure / calibrate | Viewports, volume/angle | Calibrated length/area | Calibrate + length/area/count exist (prior watch); area 0.04 ft² | **#2249** |
+| Layers | Assign + flatten | Public/Personal/Focus/print | Layers panel: Default layer, PDF fade 100–Off | Weaker than Drawboard personal/focus |
+| Stamps | Dynamic date/user | Stamps | 12 static presets; no date/user | **#2159** |
+| Search | Text + VisualSearch | Search | Search text; 1 match on 220p | No symbol search |
+| Compare documents | Compare + Overlay | Projects compare | None in Share / rails | **#2142** (commented) |
+
+No new issue.
+
+### Probe 3 — keyboard shortcuts
+
+`?` opens sheet in **77 ms**. Left-rail Keyboard shortcuts button present. 91 rows: Tools / View / Search / Edit / Selecting / Drawing / Polygon / Pages / Document / Help. Ctrl+/ opens sheet. Ctrl+F opens in-app Search text (not browser find). Ctrl+S stays on page. Sheet still see-through — **#2246** (commented). No floating “Press ?” pill (by design; overlay comment). Discoverable via rail + `?`.
+
+### Probe 4 — empty / error / loading
+
+| Surface | Copy | Helpful? |
+| --- | --- | --- |
+| Guest `/` first paint | Blank pane | No — **#2139** |
+| After Continue | Dump: No documents yet / Upload a PDF. Screenshot still a heading with an empty pane | Mixed — **#2139** |
+| Bookmarks | No bookmarks yet. Create one to get started. | Yes |
+| Search no match | No matches for “ZZZ-NO-MATCH-AUDIT” | Yes |
+| `.txt` / `.png` | Upload takes a PDF or a photo | Yes |
+| Guest 65 MB | Sign-in wall, no size line | **#2178** |
+| hubPreview empty/loading/error | This run painted NIGHTLY only (flaky vs last watch) | — |
+
+Upload filechooser waits ~5.2 s are not product. Guest home 1161 ms (>1 s).
+
+### Probe 5 — 220-page PDF
+
+Throwaway `_audit-220.pdf`. Heap **224 MB**.
+
+| Check | Time | Note |
+| --- | --- | --- |
+| First canvas / ready | **3125 / 3211 ms** | **#2230** |
+| Jump page 2 | 544 ms | Landed |
+| Jump page 150 | **1245 ms** | Flag >1 s |
+| Thumbnails | 1266 ms (includes 800 ms wait); 11 thumbs | |
+| Search `PAGE 150` | 1770 ms (includes wait); **1 match** | |
+| Markup rect on 150 | **293 ms** | 1 mark |
+| Memory | 224 MB | Fine vs 1,000-mark 3.9 GB |
+
+### Watch 17:12 tables
+
+| Probe | Result | Timing | Issue |
+| --- | --- | --- | --- |
+| 1 Pens/handles/zoom vs Walkthru/Plot | Handles 5.5/20/44 same. Fit page/width/height work. Zoom range still split. Ctrl-wheel 96→307% | Open 3.2–3.6 s; pen 768; HL 161; rect 204; eraser 235; Fit width 214 | comment **#2110** / **#2230** |
+| 2 vs Bluebeam / Drawboard | Layers + stamp presets present. No compare, no markup Status, empty Library | Open 3091 ms | comments **#2142** **#2198** **#2162** **#2159** |
+| 3 Keyboard | 91-row sheet; `?` 77 ms; Ctrl+F in-app. Sheet see-through | 77 ms | comment **#2246** |
+| 4 Empty/error/loading | Bookmarks/search/type toasts helpful. First paint blank | Guest 1161 ms | comment **#2139** |
+| 5 220-page PDF | Open 3.1 s; jump 150 1.2 s; markup 293 ms; 224 MB | First canvas 3125 ms | comment **#2230** |
+
+No new GitHub issue this watch. Comments on **#2246** **#2230** **#2139** **#2142**.
