@@ -7,14 +7,14 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` commit `b1fac65f5` under `evidence/audit-*`
+Evidence: `qa-evidence` commit `9caa4d7ee` under `evidence/audit-*` (collab + icons this pass; earlier leftover/share still on `b1fac65f5`)
 
 ## Existing GitHub state
 
 - `audit` label exists (purple).
 - Parallel auditors already filed `[Audit-Arch]`, `[Audit-Agent]`, `[Audit-CrossApp]` (about #2107–#2130).
 - This run files `[Audit-UI]`, `[Audit-UX]`, `[Audit-Mobile]`, `[Audit-Compare]`, `[Audit-Feature]` only. Searched before filing; no duplicates.
-- Closed audit issues rechecked: only #2145 `[Audit-Arch]` three phone paths (not this run, closed `not_planned`). None of #2131–2144 / #2158–2162 are closed, so nothing to reopen.
+- Closed audit issues rechecked again 2026-12-07: still only #2145 `[Audit-Arch]` three phone paths (`not_planned`). Nothing to reopen.
 
 ## Pass log
 
@@ -27,6 +27,7 @@ Evidence: `qa-evidence` commit `b1fac65f5` under `evidence/audit-*`
 | 4 | Export dialog, text highlight, pages, PDF tools | done | XFDF empty toast |
 | 5 / 5b / 5c | Stamp, calibrate, arrange/align/group, snapshot, signature, hyperlink, audio, Library, guest Upload PDF, timings | done | leftover Stamp panel, Library, Welcome back, 2 people, stamps vs Dynamic |
 | 6 / 6b / 6c | Local signed-in share, guest links, collab, timings | done | Nightly tester gate, guest-join overlap; Share… works with `viewer-share` |
+| 7 | Realtime collab (3 users), icon sweep, Walkthru/Plot pen-handle-zoom, closed-issue recheck | done | #2167 live presence vs offline; #2166 unlabeled desktop icons; #2110 comment |
 
 ## Issues filed this run
 
@@ -54,6 +55,8 @@ Evidence: `qa-evidence` commit `b1fac65f5` under `evidence/audit-*`
 
 | [2164](https://github.com/IsaiahCalvo/Survey/issues/2164) | [Audit-UX] Nightly blocks an invited editor who is not on the tester list | high |
 | [2163](https://github.com/IsaiahCalvo/Survey/issues/2163) | [Audit-UI] Guest join card sits under Upload PDF on an empty Documents home | medium |
+| [2167](https://github.com/IsaiahCalvo/Survey/issues/2167) | [Audit-Feature] Presence shows other people while Live sync is offline and new strokes never appear | high |
+| [2166](https://github.com/IsaiahCalvo/Survey/issues/2166) | [Audit-UI] Desktop toolbars are unlabeled icons a first-time user cannot name | medium |
 
 ## Checked and OK (do not re-file)
 
@@ -86,7 +89,8 @@ Evidence: `qa-evidence` commit `b1fac65f5` under `evidence/audit-*`
 - Share or export with `viewer-share` on lists **Share…** first, then exports. **#2137 still applies when that rollout flag is off** (Nightly local default).
 - Guest links: Make link copies a one-time URL; a signed-out guest sees “You're invited as a guest”, types a name, agrees, joins as `Guest: Gus Guest` (view-only by default).
 - Invite sheet: Copy link, Invite by email, optional message, Send viewer invite. Drawboard-like. Bluebeam Studio still wins on live session presence.
-- Seeded editor (once on the tester list) sees the shared drawings under All files / Shared with me and can mark. Owner does not see that stroke while Live sync is offline (realtime was off in this local stack — not filed).
+- Seeded editor (once on the tester list) sees the shared drawings under All files / Shared with me and can mark.
+- **Realtime on (pass 7):** local realtime container up; three Playwright contexts (owner / editor / viewer). Presence faces show OO+EE / +2. Viewer has no Draw (OK). Owner pen commits in 810–838ms. **Stroke never appeared for editor/viewer in 12s** (`stroke-appear-editor` null). Editor banner: Live sync is offline. Owner comment posted locally; editor did not see it. Lock menuitem not reached (right-click hit the page menu). Same-mark live conflict not timed because the stroke never arrived. Filed #2167. Side-by-side: `evidence/audit-collab/side-by-side.webm`.
 
 ## Timings (local Nightly / local e2e)
 
@@ -100,8 +104,12 @@ Evidence: `qa-evidence` commit `b1fac65f5` under `evidence/audit-*`
 | Export PDF dialog | 664 / 639 | Fine |
 | Owner sign-in | 1907–3289 | Includes Welcome back |
 | Owner home list after chip | 254 | First screenshot still empty |
-| Owner PDF open (cloud) | 1226–1762 | Fine |
+| Owner PDF open (cloud) | 1226–1762 / 2098–2496 | Fine |
 | Share or export menu | 516 | Fine |
+| Pass 7 owner/editor/viewer sign-in | 1733 / 2825 / 2857 | Fine |
+| Pass 7 pen commit | 810–838 | Fine |
+| Pass 7 stroke appear (other user) | null (>12s) | Filed #2167 |
+| Icon sweep testPdf open | 2019 | Fine |
 
 Videos: `evidence/audit-perf/pass5-full.webm`, `pass5b-leftover.webm`, `pass6b-*.webm`, `evidence/audit-share/pass6c-*.webm`.
 
@@ -116,21 +124,31 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 - Guest Upload needs Continue without an account first vs Drawboard open-file-first (#2160).
 - Share: Drawboard-like invite + guest link once `viewer-share` / Home Share is used. Bluebeam Studio / PlanGrid / Fieldwire still win on *anyone invited can join live* — Nightly’s tester gate blocks a seeded editor until their email is on `feature_flags.tester_emails`.
 - Align/arrange/group ≈ Drawboard / Bluebeam.
+- Live collab: Bluebeam Studio / Fieldwire either stay live or they do not show the other person as here. Survey shows faces while Live sync is offline (#2167).
+- Desktop icons: Bluebeam Tool Chest is named; Drawboard labels Snap / Insert. Survey desktop is icon-only until hover (#2166). Phone Measure unlabeled remains #2134.
 
 ## False positives from this pass (do not file)
 
 - Make link “no URL”: the URL was written, then the auditor redacted it before reading.
 - Guest join “failed”: join worked; Playwright hit two Close buttons while the PDF was still opening.
 - Owner “Share flow failed”: six Draw buttons (strict mode). Product Share… was already open.
-- Live sync is offline: this stack started with `E2E_REALTIME=off`. Banner is honest. Not a product bug of the Nightly build.
+- Live sync is offline with `E2E_REALTIME=off` (pass 6): banner was honest then. **Pass 7 turned realtime on; banner + missing strokes remain — filed #2167.**
+- Pass 7 “Comment missing on selection bar”: first run had Comment and posted; retry missed the mark. Do not file.
+- Pass 7 “no Lock menuitem”: right-click landed on the page menu (Paste in place / Select all on page), not a mark. Lock exists on the object menu in code. Do not file.
 - Owner chip Free: only on the first paint; settled chip is Synced · Pro.
 
 ## Limits
 
 - Do not sign in to surveytool.app or surveytool-nightly.vercel.app.
 - `computerUseV2` blocked by Claude usage; Playwright + Chrome used instead. Did not enable paid usage.
-- Live mark-to-mark presence was not verified (no realtime container).
+- Walkthru GitHub repo is `IsaiahCalvo/Walkthu` (one h). Plot live branch `claude/gallant-brahmagupta-12ilw6`.
+
+## Pen / handles / zoom vs Walkthru and Plot
+
+- **Handles:** Survey `HANDLE_RADIUS` 5.5, white fill, `#4a90e2` ring, 20/44 pads, constant on-screen size (Drawboard audit). Walkthru copies that 1:1 (`selection-handle-look.tsx`). Plot `handle-kit.ts` copies the same sizes and zoom rule; adds a Visio pin. No new handle issue. Seen live on the owner rectangle (corner dots, edge pills, rotate).
+- **Pen:** Survey Basic / Pro / Calligraphy (Drawboard curves, `pen-types` flag). Walkthru picker is ported 1:1. Plot Pen/Freehand is CAD ink, not those three pens.
+- **Zoom:** still split — comment on existing #2110. Survey 1%–4000% (phone 800%), step 1.2. Walkthru 5%–1400%, step 1.2. Plot 4%–3000%, step 1.25, plus extents / window / previous / minimap. Do not file a second zoom-limits ticket.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags.
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. Recheck #2167 once hosted or local realtime actually accepts the session JWT.
