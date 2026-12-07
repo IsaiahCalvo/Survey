@@ -1,0 +1,125 @@
+{
+  "startedAt": "2026-12-07T08:48:12.665Z",
+  "names": {
+    "survey": "P12 Survey 292665",
+    "plot": "P12 Plot 292665",
+    "walk": "P12 Walk 292665"
+  },
+  "steps": [
+    {
+      "step": "survey-created",
+      "at": "2026-12-07T08:48:21.614Z",
+      "ms": 586,
+      "visible": true
+    },
+    {
+      "step": "survey-detail",
+      "at": "2026-12-07T08:48:22.686Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "p12b-plot-after-survey",
+      "at": "2026-12-07T08:48:28.625Z",
+      "hit": {
+        "survey": true,
+        "plot": false,
+        "walk": false
+      },
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 1 document Dec 7, 2026, 5:00 AM E2E Sample Project 0 documents P12 Survey 292665 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "p12b-walk-after-survey",
+      "at": "2026-12-07T08:48:30.479Z",
+      "hit": {
+        "survey": true,
+        "plot": false,
+        "walk": false
+      },
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects P12 Survey 292665 Probe5 Delete Me E2E Sample Project"
+    },
+    {
+      "step": "p12b-walk-survey-open",
+      "at": "2026-12-07T08:48:32.350Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents None linked yet. Plot drawings None linked yet."
+    },
+    {
+      "step": "plot-created",
+      "at": "2026-12-07T08:48:36.025Z",
+      "ms": 2761,
+      "body": "Template Blocks Libraries Search Blocks Import Stencil / CAD Blocks Upload Image as Custom Block Cameras IP 58 Verkada CD43 C Verkada CD53 C Verkada CD63 C Verkada CD43-E C Verkada CD52-E C Verkada CD53-E C More cameras (52) Doors 4 Card reader CR Wireless lock gateway GW Door D Door contact DC Motions Motion MD Buttons Push button PB ACP IP Access panel ACP Intercoms IP Intercom IC Switches IP Switch SW WAPs IP Wireless AP WAP Data outlets Data outlet DO Furniture 3 Chair FN Table FN Sofa FN Paging 6 Speaker SPK Horn HRN IP speaker IPS Amplifier AMP Paging adapter PA Paging microphone PH LENS IP IP 2 LENS IP LENS Lockdown button LDB LENS 14 LENS-2 LENS LENS-3 LENS LENS-3 RF receiver WR LENS-3 wireless horn WHN LENS-3 solar panel charger SPC LENS-3 antenna ANT More lens (8) Clocks 7 Wireless clock CW Gym clock (guard) CWG Two-sided clock CWD Digital clock DW Wired clock CL Clock repeater RPT Clock converter box CB Clocks IP IP 3 IP clock CP Two-sided IP clock CPD Master clock MC Intrus"
+    },
+    {
+      "step": "p12b-plot-home-after-create",
+      "at": "2026-12-07T08:48:38.564Z",
+      "hit": {
+        "survey": false,
+        "plot": false,
+        "walk": false
+      },
+      "snippet": "Template Blocks Libraries Search Blocks Import Stencil / CAD Blocks Upload Image as Custom Block Cameras IP 58 Verkada CD43 C Verkada CD53 C Verkada CD63 C Verkada CD43-E C Verkada CD52-E C Verkada CD53-E C More cameras (52) Doors 4 Card reader CR Wireless lock gateway GW Door D Door contact DC Motions Motion MD Buttons Push button PB ACP IP Access panel ACP Intercoms IP Intercom IC Switches IP Switch SW WAPs IP Wireless AP WAP Data outlets Data outlet DO Furniture 3 Chair FN Table FN Sofa FN Paging 6 Speaker SPK Horn HRN IP speaker IPS Amplifier AMP Paging adapter PA Paging microphone PH LENS IP IP 2 LENS IP LENS Lockdown button LDB LENS 14 LENS-2 LENS LENS-3 LENS LENS-3 RF receiver WR LENS-3 wireless horn WHN LENS-3 solar panel charger SPC LENS-3 antenna ANT More lens (8) Clocks 7 Wireless clock CW Gym clock (guard) CWG Two-sided clock CWD Digital clock DW Wired clock CL Clock repeater RPT Clock converter box CB Clocks IP IP 3 IP clock CP Two-sided IP clock CPD Master clock MC Intrus"
+    },
+    {
+      "step": "p12b-survey-after-plot",
+      "at": "2026-12-07T08:48:41.712Z",
+      "hit": {
+        "survey": true,
+        "plot": false,
+        "walk": false
+      },
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "p12b-walk-after-plot",
+      "at": "2026-12-07T08:48:46.867Z",
+      "hit": {
+        "survey": true,
+        "plot": false,
+        "walk": false
+      },
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Projects P12 Survey 292665 Probe5 Delete Me E2E Sample Project"
+    },
+    {
+      "step": "walk-upload",
+      "at": "2026-12-07T08:48:57.080Z",
+      "ms": 8017,
+      "body": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload Could not prepare this upload. Retry All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 4h ago"
+    },
+    {
+      "step": "walk-create-attempt",
+      "at": "2026-12-07T08:48:57.313Z",
+      "walkCreated": true,
+      "uploadVisible": true
+    },
+    {
+      "step": "p12b-survey-after-walk",
+      "at": "2026-12-07T08:49:00.302Z",
+      "hit": {
+        "survey": true,
+        "plot": false,
+        "walk": false
+      },
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "p12b-plot-after-walk",
+      "at": "2026-12-07T08:49:03.363Z",
+      "hit": {
+        "survey": false,
+        "plot": false,
+        "walk": false
+      },
+      "snippet": "Template Blocks Libraries Search Blocks Import Stencil / CAD Blocks Upload Image as Custom Block Cameras IP 58 Verkada CD43 C Verkada CD53 C Verkada CD63 C Verkada CD43-E C Verkada CD52-E C Verkada CD53-E C More cameras (52) Doors 4 Card reader CR Wireless lock gateway GW Door D Door contact DC Motions Motion MD Buttons Push button PB ACP IP Access panel ACP Intercoms IP Intercom IC Switches IP Switch SW WAPs IP Wireless AP WAP Data outlets Data outlet DO Furniture 3 Chair FN Table FN Sofa FN Paging 6 Speaker SPK Horn HRN IP speaker IPS Amplifier AMP Paging adapter PA Paging microphone PH LENS IP IP 2 LENS IP LENS Lockdown button LDB LENS 14 LENS-2 LENS LENS-3 LENS LENS-3 RF receiver WR LENS-3 wireless horn WHN LENS-3 solar panel charger SPC LENS-3 antenna ANT More lens (8) Clocks 7 Wireless clock CW Gym clock (guard) CWG Two-sided clock CWD Digital clock DW Wired clock CL Clock repeater RPT Clock converter box CB Clocks IP IP 3 IP clock CP Two-sided IP clock CPD Master clock MC Intrus"
+    },
+    {
+      "step": "p12b-walk-final",
+      "at": "2026-12-07T08:49:07.438Z",
+      "hit": {
+        "survey": false,
+        "plot": false,
+        "walk": false
+      },
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 4h ago"
+    }
+  ],
+  "finishedAt": "2026-12-07T08:49:07.649Z"
+}
