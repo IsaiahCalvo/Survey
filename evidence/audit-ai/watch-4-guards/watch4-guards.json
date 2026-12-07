@@ -1,0 +1,230 @@
+{
+  "when": "2026-12-07T17:25:02.505Z",
+  "spend_usd": 0,
+  "checks": {
+    "burstHas20": true,
+    "clientRetry": true,
+    "clientTimeouts": {
+      "turn": true,
+      "transcribe": true,
+      "speak": true,
+      "look": true,
+      "live": true
+    },
+    "billableHasDeadline": true
+  },
+  "sites": [
+    {
+      "app": "Survey",
+      "site": "turn",
+      "file": "supabase/functions/survey-agent/index.ts:679",
+      "fetch": {
+        "found": true,
+        "abort": false
+      },
+      "client_timeout_ms": 45000,
+      "server_fetch_timeout": false,
+      "retry_cap": "client withRetries delays [1000,3000] → 3 attempts; edge model chain + one 429 wait",
+      "per_user_rate": "reserve_survey_agent_request: 3000/mo, $ cap, 20/min",
+      "missing": [
+        "server AbortSignal on OpenAI fetch"
+      ],
+      "already": [
+        "#2151 (filed on transcribe; same hole)",
+        "#2231 retries"
+      ]
+    },
+    {
+      "app": "Survey",
+      "site": "transcribe",
+      "file": "supabase/functions/survey-agent/index.ts:548",
+      "fetch": {
+        "found": true,
+        "abort": false
+      },
+      "client_timeout_ms": 30000,
+      "server_fetch_timeout": false,
+      "retry_cap": "client 3 attempts",
+      "per_user_rate": "same reserve 20/min + monthly",
+      "missing": [
+        "server AbortSignal"
+      ],
+      "already": [
+        "#2151"
+      ]
+    },
+    {
+      "app": "Survey",
+      "site": "look",
+      "file": "supabase/functions/survey-agent/index.ts:804",
+      "fetch": {
+        "found": true,
+        "abort": false
+      },
+      "client_timeout_ms": 45000,
+      "server_fetch_timeout": false,
+      "retry_cap": "client 3 attempts",
+      "per_user_rate": "same reserve",
+      "missing": [
+        "server AbortSignal"
+      ],
+      "already": [
+        "#2151 same hole",
+        "#2231"
+      ]
+    },
+    {
+      "app": "Survey",
+      "site": "speak",
+      "file": "supabase/functions/survey-agent/index.ts:491",
+      "fetch": {
+        "found": true,
+        "abort": false
+      },
+      "client_timeout_ms": 20000,
+      "server_fetch_timeout": false,
+      "retry_cap": "client 3 attempts",
+      "per_user_rate": "same reserve",
+      "missing": [
+        "server AbortSignal"
+      ],
+      "already": [
+        "#2151 same hole",
+        "#2231"
+      ]
+    },
+    {
+      "app": "Survey",
+      "site": "live client_secrets",
+      "file": "supabase/functions/survey-agent/index.ts:602",
+      "fetch": {
+        "found": true,
+        "abort": false
+      },
+      "client_timeout_ms": 20000,
+      "server_fetch_timeout": false,
+      "retry_cap": "client live not in TRANSIENT retry set for mint? withRetries wraps all panel calls",
+      "per_user_rate": "same reserve + $1.50 hold",
+      "missing": [
+        "server AbortSignal"
+      ],
+      "already": [
+        "#2151 same hole",
+        "#2195 hold"
+      ]
+    },
+    {
+      "app": "Survey",
+      "site": "live nested transcribe",
+      "file": "supabase/functions/_shared/surveyAgentLive.js:86",
+      "fetch": {
+        "found": true,
+        "abort": false
+      },
+      "client_timeout_ms": null,
+      "server_fetch_timeout": false,
+      "retry_cap": "session maxSeconds; no separate retry",
+      "per_user_rate": "tied to Live hold",
+      "missing": [
+        "independent abort; drops with Live"
+      ],
+      "already": [
+        "#2122 dual bill",
+        "#2195"
+      ]
+    },
+    {
+      "app": "Walkthru",
+      "site": "STT gpt-transcribe",
+      "file": "apps/web/src/lib/openai-transcription-provider.ts:113",
+      "fetch": {
+        "found": true,
+        "abort": true
+      },
+      "client_timeout_ms": 300000,
+      "server_fetch_timeout": true,
+      "retry_cap": "ai_jobs max_attempts 3",
+      "per_user_rate": "2 active, 8 jobs/hour, 3 h/day successful seconds",
+      "missing": [
+        "3 h/day counts successes only"
+      ],
+      "already": [
+        "#839",
+        "#843"
+      ]
+    },
+    {
+      "app": "Walkthru",
+      "site": "STT diarize (off)",
+      "file": "apps/web/src/lib/openai-transcription-provider.ts:131",
+      "fetch": {
+        "found": true,
+        "abort": true
+      },
+      "client_timeout_ms": 150000,
+      "server_fetch_timeout": true,
+      "retry_cap": "same job 3",
+      "per_user_rate": "same",
+      "missing": [],
+      "already": [
+        "#766 dual-pass cost"
+      ]
+    },
+    {
+      "app": "Walkthru",
+      "site": "Summary OpenAI",
+      "file": "apps/web/src/lib/meeting-intelligence-server.ts:233",
+      "fetch": {
+        "found": true,
+        "abort": true
+      },
+      "client_timeout_ms": 60000,
+      "server_fetch_timeout": true,
+      "retry_cap": "notes job max_attempts 3",
+      "per_user_rate": "120k chars/request, 300k/day",
+      "missing": [],
+      "already": []
+    },
+    {
+      "app": "Walkthru",
+      "site": "Summary Ollama (not OpenAI)",
+      "file": "apps/web/src/lib/meeting-intelligence-server.ts tryLocalOllama",
+      "fetch": {
+        "found": true,
+        "abort": false
+      },
+      "client_timeout_ms": null,
+      "server_fetch_timeout": false,
+      "retry_cap": "job 3",
+      "per_user_rate": "n/a (local)",
+      "missing": [
+        "AbortSignal on Ollama fetch"
+      ],
+      "already": [
+        "#797"
+      ]
+    },
+    {
+      "app": "Walkthru",
+      "site": "TTS enqueue",
+      "file": "apps/web/src/app/actions/tts-actions.ts:80",
+      "fetch": {
+        "found": false,
+        "abort": true
+      },
+      "client_timeout_ms": null,
+      "server_fetch_timeout": null,
+      "retry_cap": "job status retrying; no product POST to api.openai.com",
+      "per_user_rate": "5k chars/request, 50k/day (if a worker existed)",
+      "missing": [],
+      "already": []
+    }
+  ],
+  "new_issues": [],
+  "comments": [
+    "Survey #2151 — same missing AbortSignal on turn/look/speak/live fetch, not only transcribe",
+    "Survey #2231 — retry cap exists (3) but no SHA; hung fetch + retry still double-bills",
+    "Walkthu #797 — Ollama still has no timeout (not OpenAI)",
+    "Walkthu #839 — 3 h/day still successes only"
+  ]
+}
