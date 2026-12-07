@@ -27,13 +27,15 @@ test.beforeEach(async () => {
   const { data, error } = await adminClient().from('templates').select('config').eq('id', E2E_SURVEY.templateId).single();
   if (error) throw error;
   savedConfig = data.config;
-  // The Door Category linked to the library, as Home's library pass saves it.
+});
+// The Door Category linked to the library, as Home's library pass saves it.
+async function linkDoorCategory() {
   const config = JSON.parse(JSON.stringify(savedConfig));
   for (const m of config.modules || []) for (const c of m.categories || []) if (c.id === E2E_SURVEY.categoryId) c.libraryEntryId = LINK;
   if (config.spaces) config.spaces = config.modules;
   const up = await adminClient().from('templates').update({ config }).eq('id', E2E_SURVEY.templateId);
   if (up.error) throw up.error;
-});
+}
 // The seed's template, as it was: other specs count its lines.
 test.afterEach(async () => {
   if (savedConfig) await adminClient().from('templates').update({ config: savedConfig }).eq('id', E2E_SURVEY.templateId);
@@ -62,20 +64,7 @@ async function scriptModel(page, seen) {
   });
 }
 
-const lastItem = (seen) => {
-  const results = seen.flatMap((b) => b.messages || []).filter((m) => m.role === 'tool' && String(m.content).includes('"checklist"') && !String(m.tool_call_id).startsWith('ctx-'));
-  return JSON.parse(results.at(-1).content);
-};
-
-test('a Category linked to the library: Yes adds the line, and the link stays', async ({ page }) => {
-  const seen = [];
-  await page.addInitScript(() => {
-    localStorage.setItem('survey.flag.survey-agent', '1');
-    localStorage.setItem('survey.flag.agent-template-offers', '1');
-    localStorage.setItem('survey.agent.speak', '0');
-  });
-  await scriptModel(page, seen);
-  await signIn(page, E2E_ACCOUNTS.owner);
+async function openSurvey(page) {
   await page.getByText(E2E_SURVEY.documentName, { exact: true }).first().click();
   await page.getByRole('button', { name: 'Open file' }).click();
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]:visible').first().waitFor({ timeout: 60_000 });
@@ -90,6 +79,31 @@ test('a Category linked to the library: Yes adds the line, and the link stays', 
       const latest = page.getByRole('button', { name: 'Use latest version' });
       if (await latest.waitFor({ timeout: 3_000 }).then(() => true, () => false)) await latest.click();
     }
+  }
+  await expect(category).toBeVisible({ timeout: 30_000 });
+}
+
+test('a Category linked to the library after the drawing used the template: Yes adds the line, and the link stays', async ({ page }) => {
+  const seen = [];
+  await page.addInitScript(() => {
+    localStorage.setItem('survey.flag.survey-agent', '1');
+    localStorage.setItem('survey.flag.agent-template-offers', '1');
+    localStorage.setItem('survey.agent.speak', '0');
+  });
+  await scriptModel(page, seen);
+  await signIn(page, E2E_ACCOUNTS.owner);
+  // The drawing used the template before the link: it keeps that version.
+  await openSurvey(page);
+  await linkDoorCategory();
+  await page.reload();
+  await page.locator('.survey-pdfjs-page-div[data-page-number="1"]:visible').first().waitFor({ timeout: 60_000 }).catch(() => {});
+  if (!(await page.locator('.survey-pdfjs-page-div[data-page-number="1"]:visible').first().isVisible().catch(() => false))) {
+    await openSurvey(page);
+  } else {
+    const category = page.getByRole('button', { name: `Show Survey Markers in ${E2E_SURVEY.categoryName}` });
+    if (!(await category.isVisible().catch(() => false))) await page.getByRole('button', { name: 'Survey', exact: true }).click();
+    await page.getByRole('button', { name: 'Use latest version' }).click({ timeout: 5_000 }).catch(() => {});
+    await expect(category).toBeVisible({ timeout: 30_000 });
   }
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
