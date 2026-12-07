@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `c3d1c1e0f` audit-snap plus `24d7ffc6f` (search), `b89424c53` (pages), `4f295d47b` (a11y).
+Evidence: `qa-evidence` latest `e1f5f9afd` audit-compare plus snap `c3d1c1e0f`.
 
 ## Existing GitHub state
 
@@ -22,6 +22,7 @@ Evidence: `qa-evidence` latest `c3d1c1e0f` audit-snap plus `24d7ffc6f` (search),
 - Watch 2026-12-07 07:30 UTC: `main` still `ae1e379ef`. #2167 got a third-auditor keep-closed (live ~2 ms). Fit page/width/height work. Dark pages is a **rollout** flag (not Nightly-auto); with `survey.flag.dark-pages=1` it inverts and keeps mark colours. No new issue. Do not reopen #1643.
 - Watch 2026-12-07 08:00 UTC: `main` still `ae1e379ef`. No comments claiming a fix on #2131–#2167. #2167 stayed closed. Paper / Thin PDF lines / Page grid / Hide all marks work with rollout flags. No new issue.
 - Watch 08:05 closed. New 3-hour watch `survey-web-audit-watch-2131-2190` until **11:05 UTC**. Recheck #2131–#2190: no fix claims; do not close. `main` still `ae1e379ef`. Snapping probe: desktop Marks/Drawing + 3 px snap work; phone Snap is behind #2133. No new issue.
+- Watch 2026-12-07 08:30 UTC: `main` still `ae1e379ef`. Comments on 2133/2168/2170/2171/2180/2183/2157 are other auditors, not product fixes. Filed #2198 (no markup Status vs Bluebeam). Overlay still #2142.
 
 ## Pass log
 
@@ -68,6 +69,7 @@ Evidence: `qa-evidence` latest `c3d1c1e0f` audit-snap plus `24d7ffc6f` (search),
 | [2178](https://github.com/IsaiahCalvo/Survey/issues/2178) | [Audit-UX] Try a sample drawing asks a guest to sign in | high |
 | [2179](https://github.com/IsaiahCalvo/Survey/issues/2179) | [Audit-UI] Nightly tag is 4.23:1, under WCAG AA | medium |
 | [2188](https://github.com/IsaiahCalvo/Survey/issues/2188) | [Audit-UX] Add bookmark leaves Create off until you press Current page | medium |
+| [2198](https://github.com/IsaiahCalvo/Survey/issues/2198) | [Audit-Compare] Marks have no Accepted or Rejected status like Bluebeam’s Markups List | medium |
 
 ## Checked and OK (do not re-file)
 
@@ -78,7 +80,7 @@ Evidence: `qa-evidence` latest `c3d1c1e0f` audit-snap plus `24d7ffc6f` (search),
 - Hub Documents, Projects, Templates, Archive switch.
 - View card: Fit, Pages, Paper, Lines, Grid, Dark, Hide. **Fit page / width / height work.** Dark pages works when rollout flag is on (invert, marks keep colour). **Paper** picker (Blank, notebook, Gregg, Pitman, Cornell, engineering/graph papers). **Thin PDF lines** (off / Thin / Medium / Thick + Ignore line weight). **Page grid** Fine/Normal/Wide + spacing. **Hide all marks** clears ink and shows Marks hidden / Show. All OK.
 - Layers panel: PDF opacity, Default layer, Focus on selected layer.
-- Annotations list groups by kind with authors.
+- Annotations list groups by kind with authors. Search + CSV work (546 / 350 ms). **No Status** — #2198. Survey Markers skipped (`SKIP_KINDS`).
 - Survey opens a template picker (Walk Template).
 - Measure Length, Polylength, Perimeter, Area, Wall area, Volume, Angle, Counter, Ruler, Page scale are present on desktop.
 - Insert Note, Camera, Image, Hyperlink, Audio note, Equation, Snapshot, Signature, Stamp are present on desktop.
@@ -172,7 +174,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch #2131–#2190 until 11:05 UTC. Next unused: feature quality vs Bluebeam / Fieldwire / SafetyCulture (public docs and videos).
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch #2131–#2190 until 11:05 UTC. Next unused: icon clarity (every icon-only button, first-time name, suggested label).
 
 ## Live sync architecture (pass 8)
 
@@ -267,3 +269,20 @@ Six-page `?testPdf=e2e/prog-06-mixed-page-sizes.pdf`, 1440 and phone 390.
 - No new issue.
 
 Evidence: `qa-evidence` `evidence/audit-snap/`.
+
+## Competitor markup flow (watch 08:30 UTC)
+
+Public docs: [Bluebeam Markups List](https://support.bluebeam.com/user-manual/menus/window/markups-list.html), [Compare vs Overlay](https://support.bluebeam.com/revu/features/compare-documents-vs-overlay-pages.html), [Fieldwire punch list](https://www.fieldwire.com/punch-list-app/), [Fieldwire compare plans](https://help.fieldwire.com/hc/en-us/articles/115000652623-How-to-Compare-Plans), [SafetyCulture/Mitti inspections](https://safetyculture.com/inspections-and-reports). Local Nightly `?testPdf=clickable-link-test.pdf`, flags `markup-list` / `markup-group-by` / `survey-report`.
+
+| Job | Competitor | Survey | Extra clicks / gap |
+| --- | --- | --- | --- |
+| Open mark list | Bluebeam Alt+L | Annotations 1 click, **546 ms** | Fine |
+| CSV of marks | Bluebeam Summary CSV/XML | CSV icon **350 ms** | Fine (CSV only, no XML/summary PDF) |
+| Status Accepted/Rejected | Bluebeam 1 click in Status cell | **None** on list or Properties | Filed #2198 |
+| Overlay / compare sheets | Bluebeam Overlay Pages; Fieldwire Compare | Not in Share / PDF tools / View | Already #2142 (commented) |
+| Punch + photo + due on pin | Fieldwire tap-on-plan | Project Issues list | Already #2140 |
+| Dynamic stamp name/date | Bluebeam Dynamic Stamps | Static presets | Already #2159 |
+| Starter tools | Bluebeam Tool Chest | Empty Library | Already #2162 |
+| Inspection score / scheduled check / action from a fail | SafetyCulture 9K templates, every answer can start an action | Walk templates on markers; no score, no schedule on this drawing | Noted, not a second ticket |
+
+Evidence: `qa-evidence` `e1f5f9afd` `evidence/audit-compare/`.
