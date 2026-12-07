@@ -127,6 +127,8 @@ Dense real pen (trusted mouse):
 
 Flatten worker (#2154): Node load 569 ms + save 525 ms; flatten with 0 Survey marks 847 ms. Browser Flattened still **9063 ms**. Worker saves **~9 s of main-thread jank**; wall clock stays ~9 s. This job has 0 Survey marks and 3055 native annotations — skip-Survey-bake does not hit it.
 
+New issue: https://github.com/IsaiahCalvo/Survey/issues/2165 leftover `hubControls.js` + `hooks.js` (low)
+
 Closed: #2145 and #1685 only. Do not reopen.
 
 ## Prioritized savings list
