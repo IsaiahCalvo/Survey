@@ -22,6 +22,8 @@ test('chat controls change state over --motion-state, never transition: all', ()
 
 test('a press is at once and paints the pressed fill, out-ranking the glyph rule', () => {
   const press = rules.filter((r) => /:active/.test(r.sel) && r.sel.startsWith('.survey-agent.survey-agent.survey-agent.survey-agent '));
+  // A finger press (data-press, set by glyphOnlyButtons.js) shows the same.
+  for (const r of press) assert.match(r.sel, /:is\(:active, \[data-press\]\)/, `${r.sel} also takes a finger press`);
   const grey = press.find((r) => r.sel.includes('.survey-agent__icon') && /var\(--pressed\)\s*!important/.test(r.body));
   assert.ok(grey, 'grey chat controls press to --pressed');
   const gold = press.find((r) => r.sel.includes('.survey-agent__send:not(.is-on)') && /var\(--accent-press\)\s*!important/.test(r.body));
