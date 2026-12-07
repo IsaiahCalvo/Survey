@@ -61,7 +61,7 @@ test('offline, an answer the rules can read is applied in a few seconds', async 
   await scriptModel(page, seen);
   const { panel, input } = await openChat(page);
   await context.setOffline(true);
-  await input.fill(`${E2E_SURVEY.itemName} yes`);
+  await input.fill(`${E2E_SURVEY.itemName} cables pulled yes`);
   const sentAt = Date.now();
   await input.press('Enter');
   await expect(panel.getByTestId('survey-agent-offline-done').last()).toBeVisible({ timeout: 30_000 });
