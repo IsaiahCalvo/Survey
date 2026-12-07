@@ -1,0 +1,29 @@
+{
+  "probe": 5,
+  "at": "2026-12-07T08:07:10.067Z",
+  "stack": "official local e2e",
+  "who": "Olive Owner",
+  "throwaway": {
+    "name": "Probe5 Delete Me",
+    "projectId": "85346bce-b321-4b60-8546-6835251210b3"
+  },
+  "localNotProduct": [
+    "walk insert 23502 NOT NULL",
+    "project_walkthroughs PGRST205 missing from public schema cache"
+  ],
+  "before": { "survey": true, "plot": true, "walk": true },
+  "afterArchive": {
+    "surveyListed": false,
+    "toast": "Project moved to Archive",
+    "rpcHas": false,
+    "plotNoReload": true,
+    "walkNoReload": true,
+    "plotReload": false,
+    "walkReload": false
+  },
+  "deepAfterArchive": {
+    "survey": "opens E2E Sample Project, no error",
+    "plot": "This account doesn't have access to this shared project.",
+    "walkApi": { "http": 200, "body": "{\"walks\":[],\"documents\":[],\"drawings\":[]}" }
+  }
+}
