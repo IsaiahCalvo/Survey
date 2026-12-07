@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `5772d1057` audit-export.
+Evidence: `qa-evidence` latest `b66b81545` audit-a11y-watch.
 
 ## Existing GitHub state
 
@@ -27,6 +27,8 @@ Evidence: `qa-evidence` latest `5772d1057` audit-export.
 - Watch 2026-12-07 09:30 UTC: `main` still `ae1e379ef`. No fix comments. Pens + handles OK vs Walkthru/Plot copy; no new issue.
 - Watch 2026-12-07 10:00 UTC: `main` still `ae1e379ef`. Undo/redo works for Pen/Rectangle/Ellipse/Arrow (~400 ms). After reload marks stay, Undo/Redo disabled — **by design** (`YDocProvider`: history fresh per Y.Doc mount, Figma-like). No new issue. Across devices not re-filed (per-user Y.UndoManager).
 - Watch 2026-12-07 10:30 UTC: `main` still `ae1e379ef`. Share menu still #2137. Annotated PDF export 16915 B, **0 `/Annot`** vs fixture 16 — filed #2219. CSV OK 659 B. No xlsx. Print is Cmd+P, not Share.
+- Watch 2026-12-07 11:00 UTC: `main` still `ae1e379ef`. Keyboard Tab on chrome has names + 2 px rings. PDF name field has no aria-label and no outline — filed #2221. Do not re-file #2179 / #2166.
+- Watch **11:05 UTC closed**. `main` still `ae1e379ef`. No fix claims on #2131–#2190. Did not start another watch. Slowness: editor open consistently **3.5–4.5 s** (flag). Undo ~400 ms. Export PDF dialog 224 ms. Dedicated slowness probe not reached.
 
 ## Pass log
 
@@ -76,6 +78,7 @@ Evidence: `qa-evidence` latest `5772d1057` audit-export.
 | [2198](https://github.com/IsaiahCalvo/Survey/issues/2198) | [Audit-Compare] Marks have no Accepted or Rejected status like Bluebeam’s Markups List | medium |
 | [2203](https://github.com/IsaiahCalvo/Survey/issues/2203) | [Audit-Mobile] Phone bottom Survey is a globe and Spaces has no word | medium |
 | [2219](https://github.com/IsaiahCalvo/Survey/issues/2219) | [Audit-Feature] Annotated PDF export drops original links and has no mark dictionaries | high |
+| [2221](https://github.com/IsaiahCalvo/Survey/issues/2221) | [Audit-A11y] PDF name field has no accessible name and no focus ring | medium |
 
 ## Checked and OK (do not re-file)
 
@@ -180,7 +183,7 @@ Nothing in the timed set was slow enough to file except the empty first paint.
 
 ## Next
 
-Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch #2131–#2190 until 11:05 UTC. Next unused: accessibility (keyboard-only, focus, contrast, screen-reader names). Then stop; do not start another watch.
+Phone 430 is the same chrome as 390 — do not re-file. Do not re-file Export PDF (that dialog is fine). Do not re-file Stamp presets or placement. Do not re-file calibrate, arrange, snapshot, signature, hyperlink, audio once they work. Recheck #2137 after `viewer-share` is defaultOn or on in /flags. #2167 is closed. Watch 08:05–11:05 UTC **closed**. Do not start another 3-hour watch unless asked. `main` still `ae1e379ef`. #2167 stays closed.
 
 ## Live sync architecture (pass 8)
 
@@ -354,3 +357,33 @@ Export PDF dialog **224 ms**: Annotated / Flattened / Plain, page picks, Restric
 CSV from Annotations: `clickable-link-test_markups.csv` **659 B** (Page, Kind, Text, Colour, Author…).
 
 Evidence: `qa-evidence` `5772d1057` `evidence/audit-export/`.
+
+## Accessibility (watch 11:00 UTC)
+
+Tab from Pan: Rectangle Select → Draw → … → Pages → Search → link “Open link https://claude.com/” (good) → **name field**.
+
+| Surface | Result |
+| --- | --- |
+| Tool buttons | aria-label + 2 px `rgb(183,190,201)` ring |
+| Zoom in/out | named, ring, tooltip chip |
+| Keyboard shortcuts overlay | Shift+? opens named list |
+| PDF name field | `pdfjs_internal_id_10R`, `name="name"`, **no aria-label**, outline none — #2221 |
+| Nightly tag contrast | already #2179 |
+| Unlabeled glyphs | already #2166 |
+
+Evidence: `qa-evidence` `b66b81545` `evidence/audit-a11y-watch/`.
+
+## Slowness log (this watch, flag > 1 s)
+
+| Action | ms | Note |
+| --- | --- | --- |
+| Open editor (`?testPdf=`) | **3509–4549** | Every tick. Flag. |
+| Arm Pen / Draw group | 637 | OK |
+| Sine stroke 48 pts | 891 | OK |
+| Undo / Redo click | 378–529 | OK |
+| Annotations panel | 494 | OK |
+| Share menu | 453 | OK |
+| Export PDF dialog | **224** | OK once the menu item is hit |
+| Reload | **3413** | Flag (same class as open) |
+
+No dedicated slowness probe this window. Do not file a second “open is slow” ticket without a profile; log only.
