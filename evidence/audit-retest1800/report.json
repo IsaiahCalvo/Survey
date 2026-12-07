@@ -1,0 +1,103 @@
+{
+  "utc": "2026-12-07T18:01:09.409Z",
+  "checked": [
+    "#2139 first paint text: (blank)",
+    "#2139 continue visible: true",
+    "time guest home: 2318ms",
+    "SLOW guest home: 2318ms > 1s",
+    "#2139 after continue: Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents y",
+    "time #2230 first canvas: 2716ms",
+    "SLOW #2230 first canvas: 2716ms > 1s",
+    "time #2230 ready: 2871ms",
+    "SLOW #2230 ready: 2871ms > 1s",
+    "mem open: {\"usedMB\":147,\"totalMB\":176}",
+    "jump 150 landed: {\"text\":true,\"cur\":\"148\"}",
+    "time jump page 150: 1373ms",
+    "SLOW jump page 150: 1373ms > 1s",
+    "time markup page 150: 267ms",
+    "mem after markup: {\"usedMB\":151,\"totalMB\":197}",
+    "#2142 compare aria: false",
+    "#2142 share has compare: false",
+    "#2198 annotations copy: Home _audit-220.pdf Bookmarks No bookmarks yet. Create one to get started. DU Syncing... 2 pt 100% Solid Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test",
+    "#2162 library copy: Home _audit-220.pdf Survey Nightly Documents Projects Templates Library Archive DU Dev Test User Synced · Developer My library Synced Categories 0 Add NIGHTLY",
+    "time #2246 ? opens sheet: 36ms",
+    "#2246 opened: true",
+    "#2246 sheet style: {\"bg\":\"rgb(33, 37, 46)\",\"opacity\":\"1\"}"
+  ],
+  "timings": [
+    {
+      "name": "guest home",
+      "ms": 2318
+    },
+    {
+      "name": "#2230 first canvas",
+      "ms": 2716
+    },
+    {
+      "name": "#2230 ready",
+      "ms": 2871
+    },
+    {
+      "name": "jump page 150",
+      "ms": 1373
+    },
+    {
+      "name": "markup page 150",
+      "ms": 267
+    },
+    {
+      "name": "#2246 ? opens sheet",
+      "ms": 36
+    }
+  ],
+  "findings": [
+    {
+      "issue": 2139,
+      "still": true,
+      "firstLen": 0
+    },
+    {
+      "issue": 2230,
+      "still": true,
+      "openMs": [
+        {
+          "name": "#2230 first canvas",
+          "ms": 2716
+        },
+        {
+          "name": "#2230 ready",
+          "ms": 2871
+        },
+        {
+          "name": "jump page 150",
+          "ms": 1373
+        },
+        {
+          "name": "markup page 150",
+          "ms": 267
+        }
+      ]
+    },
+    {
+      "issue": 2142,
+      "still": true
+    },
+    {
+      "issue": 2198,
+      "still": false
+    },
+    {
+      "issue": 2162,
+      "still": true,
+      "slice": "Home _audit-220.pdf Survey Nightly Documents Projects Templates Library Archive DU Dev Test User Synced · Developer My library Synced Categories 0 Add NIGHTLY"
+    },
+    {
+      "issue": 2246,
+      "still": true,
+      "style": {
+        "bg": "rgb(33, 37, 46)",
+        "opacity": "1"
+      }
+    }
+  ]
+}
