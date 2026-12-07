@@ -1,0 +1,40 @@
+{
+  "timings": [
+    {
+      "name": "guest-home-load",
+      "ms": 873,
+      "error": null
+    },
+    {
+      "name": "pdf-open-testPdf",
+      "ms": 2732,
+      "error": null
+    },
+    {
+      "name": "tool-switch-draw-to-measure",
+      "ms": 570,
+      "error": null
+    },
+    {
+      "name": "mark-commit-pen",
+      "ms": 267,
+      "error": null
+    },
+    {
+      "name": "undo",
+      "ms": 438,
+      "error": null
+    },
+    {
+      "name": "export-pdf-dialog",
+      "ms": 664,
+      "error": null
+    }
+  ],
+  "homeMs": 873,
+  "pdfMs": 2732,
+  "switchMs": 569,
+  "commitMs": 267,
+  "undoMs": 438,
+  "exportMs": 664
+}
