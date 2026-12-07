@@ -1,0 +1,114 @@
+{
+  "startedAt": "2026-12-07T14:42:16.023Z",
+  "steps": [
+    {
+      "step": "before",
+      "at": "2026-12-07T14:42:40.133Z",
+      "survey": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-29266",
+      "plot": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Name Project Saved P11 Delete Me P12 Survey 292665 P12 Survey 292665 2:07 PM",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P11 Delete Me Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "plot-project-rightclick",
+      "at": "2026-12-07T14:42:46.298Z",
+      "chrome": [],
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 1 Document Search Documents Last saved Name Plot couldn't reach its online file store. It tries again later. Name Proje"
+    },
+    {
+      "step": "walk-project-rightclick",
+      "at": "2026-12-07T14:42:46.522Z",
+      "chrome": [],
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot d"
+    },
+    {
+      "step": "plot-job-visible",
+      "at": "2026-12-07T14:42:46.526Z",
+      "visible": true
+    },
+    {
+      "step": "plot-job-open",
+      "at": "2026-12-07T14:42:49.053Z",
+      "chrome": [
+        {
+          "text": "Rename",
+          "attr": null
+        },
+        {
+          "text": "Rename",
+          "attr": null
+        },
+        {
+          "text": "Rename this set",
+          "attr": null
+        },
+        {
+          "text": "Project name",
+          "attr": "project-name"
+        }
+      ],
+      "snippet": "A A01 A02 A03 B B01 P11 Delete Me No site address yet. Double-click here to type it. No Systems yet. Double-click here to type them. The date and revision print here after you issue the set. Site picture or aerial Double-click to add one. It prints here. 44 Commerce Way Hackensack, NJ 07601 888-902-4091 easterndatacomm.com Systems Description Page in Set 1 of 4 Drawing Number A01 Drawing Size 11x17 Drawing Scale None P11 Delete Me Cover Page REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 4"
+    },
+    {
+      "step": "plot-project-name-edit",
+      "at": "2026-12-07T14:42:51.432Z",
+      "count": 1,
+      "nameVisible": true,
+      "storeToast": false
+    },
+    {
+      "step": "conflict-5s",
+      "at": "2026-12-07T14:42:59.186Z",
+      "surveyMs": 3774,
+      "plotRenameMs": 856,
+      "plotRenameHow": "visible-fill",
+      "gapMs": 2918,
+      "surveyHasNew": true,
+      "surveyHasOld": false,
+      "plotHasJobNew": true,
+      "plotHasJobOld": false,
+      "plotSnippet": "A A01 A02 A03 B B01 P13Plot No site address yet. Double-click here to type it. No Systems yet. Double-click here to type them. The date and revision print here after you issue the set. Site picture or aerial Double-click to add one. It prints here. 44 Commerce Way Hackensack, NJ 07601 888-902-4091 easterndatacomm.com Systems Description Page in Set 1 of 4 Drawing Number A01 Drawing Size 11x17 Draw"
+    },
+    {
+      "step": "live-after-both",
+      "at": "2026-12-07T14:43:01.014Z",
+      "plotHasFileNew": false,
+      "plotHasFileOld": false,
+      "plotHasJobNew": true,
+      "plotHasJobOld": false,
+      "walkHasFileNew": false,
+      "walkHasFileOld": true,
+      "walkHasJobNew": false,
+      "walkHasJobOld": true,
+      "plot": "A A01 A02 A03 B B01 P13Plot No site address yet. Double-click here to type it. No Systems yet. Double-click here to type them. The date and revision print here after you issue the set. Site picture or aerial Double-click to add one. It prints here. 44 Commerce Way Hackensack, NJ 07601 888-902-4091 easterndatacomm.com Systems Description Page in Set 1 of 4 Drawing Number A01 Drawing Size 11x17 Drawing Scale None P13Plot Cover Page REVISION # DATE ",
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P15-once-292665.pdf Open in Survey Send from Survey to import Plot drawings P11 Delete Me Open in Plot Send from Plot to import"
+    },
+    {
+      "step": "plot-reload",
+      "at": "2026-12-07T14:43:08.500Z",
+      "snippet": "A A01 A02 A03 B B01 P13Plot No site address yet. Double-click here to type it. No Systems yet. Double-click here to type them. The date and revision print here after you issue the set. Site picture or aerial Double-click to add one. It prints here. 44 Commerce Way Hackensack, NJ 07601 888-902-4091 easterndatacomm.com Systems Description Page in Set 1 of 4 Drawing Number A01 Drawing Size 11x17 Drawing Scale None P13Plot Cover Page REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce W",
+      "hasFileNew": false,
+      "hasJobNew": true
+    },
+    {
+      "step": "walk-reload",
+      "at": "2026-12-07T14:43:14.007Z",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings All projects P12 Survey 292665 New Walkthrough in Project Walkthroughs None linked yet. Survey documents P13Survey.pdf Open in Survey Send from Survey to import Plot drawings P13Plot Open in Plot Send from Plot to import",
+      "hasFileNew": true,
+      "hasJobNew": true
+    },
+    {
+      "step": "survey-reload",
+      "at": "2026-12-07T14:43:20.715Z",
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Plot drawings (1) P13Plot Open Plot Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P13Survey.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY",
+      "hasFileNew": true,
+      "hasJobNew": true,
+      "hasJobOld": false
+    },
+    {
+      "step": "restore-file",
+      "at": "2026-12-07T14:43:28.981Z",
+      "ms": 5296,
+      "hasOrig": true
+    }
+  ]
+}
