@@ -1,0 +1,1 @@
+Pass 5 probe 7 2026-12-07 13:01 UTC. File Open in Survey works (Walk 6524 ms, Plot 9949 ms after 16 s). Account switchers still Nightly/Vercel (#2202). Back from Walkthru Open in Survey drops the project — #2236.
