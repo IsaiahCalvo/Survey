@@ -823,4 +823,19 @@ Spend **$0**. Tester billed ~$0.05. Survey Stable still has no Talk/Live (`beta`
 
 `normalizeSpokenIds` on Tester’s 10 hyps: **0.754 / 7/16 → 0.230 / 15/16**. Tests 11/11. CDM-2-40 refused. Local medium on the same 55 s concat does **not** spell “two dash fourteen”. Comment on [#889](https://github.com/IsaiahCalvo/Walkthu/issues/889). `live-ui-tester/local-vs-cloud.md`.
 
+## Watch 4 tick 17:45Z — #2238 still true after #2184
+
+Spend **$0**. SHAs unchanged (`be7adb611` / `51516af5`). Still `/welcome` (Turnstile in CSP). Did not retry login. live-ui-tester unchanged. Paid UI parked.
+
+Drove `createSurveyAgentToolbox` on a fake drawing:
+
+| Tool | Wrote | Confirm | Undo `change` |
+| --- | --- | --- | --- |
+| `rename_item` | D-117-RENAMED | none | false |
+| `move_item` | page 1 | none | false |
+| `delete_annotation` no confirm | note still there | required | false |
+| `delete_annotation` confirm:true | deleted | yes | false |
+
+Comment on [#2238](https://github.com/IsaiahCalvo/Survey/issues/2238#issuecomment-7490882829). No new issue. `watch4-2238.md`.
+
 

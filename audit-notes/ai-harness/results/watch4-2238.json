@@ -1,0 +1,42 @@
+{
+  "when": "2026-12-07T17:46:00.444Z",
+  "spend_usd": 0,
+  "issue": 2238,
+  "after_2184": true,
+  "rename": {
+    "tool": "rename_item",
+    "isError": false,
+    "content": "Updated D-117-RENAMED.",
+    "hasChange": false,
+    "nameNow": "D-117-RENAMED",
+    "patches": [
+      {
+        "id": "m117",
+        "patch": {
+          "name": "D-117-RENAMED"
+        }
+      }
+    ]
+  },
+  "move": {
+    "tool": "move_item",
+    "isError": false,
+    "content": "Moved D-117-RENAMED to page 1.",
+    "hasChange": false,
+    "pageNow": 1
+  },
+  "delete_without_confirm": {
+    "tool": "delete_annotation",
+    "isError": false,
+    "content": "Not deleted. Ask the person to confirm, then call again with confirm: true to remove annotation note-1.",
+    "hasChange": false,
+    "stillThere": true
+  },
+  "delete_with_confirm": {
+    "tool": "delete_annotation",
+    "isError": false,
+    "content": "Deleted annotation note-1. One Undo restores it.",
+    "hasChange": false
+  },
+  "still_open": true
+}

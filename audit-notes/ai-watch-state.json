@@ -2,7 +2,7 @@
   "watch": 4,
   "started_at": "2026-12-07T14:29:00Z",
   "stop_at": "2026-12-07T20:29:00Z",
-  "last_check": "2026-12-07T17:35:00Z",
+  "last_check": "2026-12-07T17:45:00Z",
   "survey_main": "be7adb6119e55be26a62ae10f406b9a45e9ba1a2",
   "walkthu_master": "51516af5c70443381867df4cdd8d51a665ce3e6a",
   "watch_issues": {
@@ -13,7 +13,7 @@
     "survey": [2184],
     "walkthu": [867, 869]
   },
-  "last_probe": "Tester STT 0.754/7/16 vs local 0.135/12/16; normalizeSpokenIds 0.230/15/16; #889 gpt-transcribe decoder not chunking",
+  "last_probe": "#2238 rename/move still write with no confirm and no Undo change after #2184 delete confirm",
   "next_probes": ["talk-session-e2e", "live-realtime-timed", "cloud-stt-10-clips", "walkthru-summary-real-stt"],
   "spend_usd": 0,
   "spend_jobs": [],

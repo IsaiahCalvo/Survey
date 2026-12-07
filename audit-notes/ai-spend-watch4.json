@@ -201,6 +201,14 @@
       "engine": "score-stt on Tester hyps + whisper.cpp medium concat + normalizeSpokenIds",
       "openai_usd": 0,
       "note": "cloud 0.754/7/16 → normalizer 0.230/15/16; local concat keeps ID orthography"
+    },
+    {
+      "probe": "2238",
+      "name": "rename-move-no-undo-after-2184",
+      "when": "2026-12-07T17:45:00Z",
+      "engine": "createSurveyAgentToolbox fake drawing",
+      "openai_usd": 0,
+      "note": "rename D-117-RENAMED, move page 1, no change; delete still needs confirm"
     }
   ]
 }
