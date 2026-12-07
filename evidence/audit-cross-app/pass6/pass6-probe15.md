@@ -24,7 +24,7 @@ Reload Plot **~8.7 s**: **e2e-viewer@example.com**, no P12, **E2E Sample Project
 
 Reload Walkthru: **Walkthru Nightly is for testers** / account not on the tester list.
 
-Sign-out live-tab gap is [#2180](https://github.com/IsaiahCalvo/Survey/issues/2180). This probe is the stronger case: after a **different user** signs in, open tabs still show the previous user’s email and projects.
+Sign-out live-tab gap is [#2180](https://github.com/IsaiahCalvo/Survey/issues/2180). Mixed-account leak: [#2254](https://github.com/IsaiahCalvo/Survey/issues/2254).
 
 ## Restore
 
