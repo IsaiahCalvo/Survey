@@ -1,0 +1,12 @@
+{
+  "contrast": {
+    "bg": "rgb(33, 37, 46)",
+    "color": "rgb(255, 255, 255)",
+    "sampleColor": "rgb(218, 223, 232)",
+    "sampleBg": "rgba(0, 0, 0, 0)",
+    "fontSize": "18px",
+    "width": 620,
+    "height": 720
+  },
+  "preview": "Keyboard shortcuts\n\nTo change a shortcut, click it, then press the new keys.\n\nTools\nPan\nRectangle Select\nLasso Select\nText Select\nPen\nHighlighter\nEraser\nPartial erase\nRectangle\nEllipse\nPolygon\nPolyline\nLine\nArrow\nCounter\nText\nCallout\nView\nZoom in\nZoom out\nFit page\nFit width\nFit height\nKeep this zoom (stop fitting)\nHold to pan\nSpace\nScroll up one screen\nPage Up\nScroll down one screen\nPage Down\nFirst page\nLast page\nTurn snapping on or off\nSearch\nSearch text\nNext match\nEnter\nPrevious match\nShift + Enter\nEdit\nUndo\nRedo\nCopy\nCut\nPaste at the pointer\nDuplicate\nDrag a copy\nDelete\nDelete\nBackspace\nNudge\nArrow keys\nNudge 10×\nShift + Arrow keys\nBring forward\nBring to front\nSend backward\nSend to back\nDeselect, or put the tool down\nEsc\nSelecting\nAdd to the selection\nShift + Click\nRemove from the selec"
+}

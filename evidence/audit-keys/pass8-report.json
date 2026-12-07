@@ -1,0 +1,22 @@
+{
+  "findings": [],
+  "checked": [
+    "Rail shortcuts button: present",
+    "? opens overlay: yes",
+    "Overlay contents: undo=true copy=true zoom=true pen=true chars=1227",
+    "Overlay chrome: {\"bg\":\"rgb(33, 37, 46)\",\"color\":\"rgb(255, 255, 255)\",\"sampleColor\":\"rgb(218, 223, 232)\",\"sampleBg\":\"rgba(0, 0, 0, 0)\",\"fontSize\":\"18px\",\"width\":620,\"height\":720}",
+    "Esc closes overlay: yes",
+    "Rail button opens overlay: yes",
+    "On-screen shortcuts hint: copy visible without opening the sheet"
+  ],
+  "timings": [
+    {
+      "name": "testPdf-open",
+      "ms": 3236
+    },
+    {
+      "name": "question-mark-open",
+      "ms": 39
+    }
+  ]
+}
