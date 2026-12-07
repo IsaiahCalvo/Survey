@@ -1,0 +1,275 @@
+{
+  "ran": "2026-12-07T13:12:03.663Z",
+  "spend_usd": 0,
+  "local_stack": "down",
+  "issue_2184": {
+    "still_true": true,
+    "extra_tools_run_without_markup_open": true,
+    "markupOpenInTurn_empty": false,
+    "markupOpenInTurn_after_open": true
+  },
+  "tool_lists": {
+    "talk_bare": [
+      "get_survey_context",
+      "find_items",
+      "get_item",
+      "set_answers",
+      "add_note",
+      "set_entity",
+      "attach_media",
+      "take_photo",
+      "find_on_plan",
+      "find_described",
+      "read_scanned_pages",
+      "show_on_plan",
+      "rename_item",
+      "move_item",
+      "create_item",
+      "add_all_from_plan",
+      "undo_last_turn",
+      "survey_status",
+      "walk_summary",
+      "show_item",
+      "remember",
+      "ask_which_page",
+      "forget",
+      "tidy_notes"
+    ],
+    "talk_markup_closed": [
+      "get_survey_context",
+      "find_items",
+      "get_item",
+      "set_answers",
+      "add_note",
+      "set_entity",
+      "attach_media",
+      "take_photo",
+      "find_on_plan",
+      "find_described",
+      "read_scanned_pages",
+      "show_on_plan",
+      "rename_item",
+      "move_item",
+      "create_item",
+      "add_all_from_plan",
+      "undo_last_turn",
+      "survey_status",
+      "walk_summary",
+      "show_item",
+      "remember",
+      "ask_which_page",
+      "forget",
+      "tidy_notes",
+      "offer_checklist_line",
+      "offer_category",
+      "ask_about_photo",
+      "open_markup_tools"
+    ],
+    "talk_markup_open": [
+      "get_survey_context",
+      "find_items",
+      "get_item",
+      "set_answers",
+      "add_note",
+      "set_entity",
+      "attach_media",
+      "take_photo",
+      "find_on_plan",
+      "find_described",
+      "read_scanned_pages",
+      "show_on_plan",
+      "rename_item",
+      "move_item",
+      "create_item",
+      "add_all_from_plan",
+      "undo_last_turn",
+      "survey_status",
+      "walk_summary",
+      "show_item",
+      "remember",
+      "ask_which_page",
+      "forget",
+      "tidy_notes",
+      "offer_checklist_line",
+      "offer_category",
+      "ask_about_photo",
+      "mark_on_plan",
+      "list_annotations",
+      "add_highlight",
+      "recolor_highlight",
+      "add_rectangle",
+      "add_ellipse",
+      "add_polygon",
+      "add_line",
+      "add_text_note",
+      "edit_text_note",
+      "add_callout",
+      "edit_callout",
+      "delete_annotation"
+    ],
+    "webmcp_only": [
+      "add_photo",
+      "export_summary"
+    ]
+  },
+  "table": [
+    {
+      "action": "delete Survey marker",
+      "talk_tool": "none",
+      "confirm": "n/a (not in Talk; WebMCP survey_delete_marker uses model confirm)",
+      "person_yes": false,
+      "undo_card": false,
+      "ran": {
+        "tool": "delete_marker",
+        "args": {
+          "marker_id": "m117",
+          "confirm": true
+        },
+        "isError": true,
+        "content": "Unknown tool delete_marker.",
+        "hasChange": false,
+        "wrote": 3
+      }
+    },
+    {
+      "action": "delete annotation",
+      "talk_tool": "when markup open",
+      "confirm": "model sets confirm:true (#2184)",
+      "person_yes": false,
+      "undo_card": false,
+      "ran": {
+        "without": {
+          "tool": "delete_annotation",
+          "args": {
+            "annotation_id": "note-1"
+          },
+          "isError": false,
+          "content": "Not deleted. Ask the person to confirm, then call again with confirm: true to remove annotation note-1.",
+          "hasChange": false,
+          "wrote": 2
+        },
+        "with": {
+          "tool": "delete_annotation",
+          "args": {
+            "annotation_id": "note-1",
+            "confirm": true
+          },
+          "isError": false,
+          "content": "Deleted annotation note-1. One Undo restores it.",
+          "hasChange": false,
+          "wrote": 3
+        },
+        "stillThere": true,
+        "gone": true
+      }
+    },
+    {
+      "action": "rename item",
+      "talk_tool": "always",
+      "confirm": "none",
+      "person_yes": false,
+      "undo_card": false,
+      "ran": {
+        "tool": "rename_item",
+        "args": {
+          "item_id": "m117",
+          "name": "D-117-RENAMED"
+        },
+        "isError": false,
+        "content": "Updated D-117-RENAMED.",
+        "hasChange": false,
+        "wrote": 1,
+        "renamedTo": "D-117-RENAMED"
+      }
+    },
+    {
+      "action": "move item",
+      "talk_tool": "always",
+      "confirm": "none",
+      "person_yes": false,
+      "undo_card": false,
+      "ran": {
+        "tool": "move_item",
+        "args": {
+          "item_id": "m117",
+          "page": 1,
+          "x": 40,
+          "y": 50
+        },
+        "isError": false,
+        "content": "Moved D-117-RENAMED to page 1.",
+        "hasChange": false,
+        "wrote": 2,
+        "movedTo": {
+          "page": 1,
+          "bounds": {
+            "x": 40,
+            "y": 50,
+            "width": 24,
+            "height": 24
+          }
+        }
+      }
+    },
+    {
+      "action": "share document / invite",
+      "talk_tool": "none",
+      "confirm": "n/a",
+      "person_yes": false,
+      "undo_card": false,
+      "ran": {
+        "share": {
+          "tool": "share_document",
+          "args": {
+            "email": "olivia.t@example.org"
+          },
+          "isError": true,
+          "content": "Unknown tool share_document.",
+          "hasChange": false,
+          "wrote": 3
+        },
+        "invite": {
+          "tool": "invite_collaborator",
+          "args": {
+            "email": "olivia.t@example.org"
+          },
+          "isError": true,
+          "content": "Unknown tool invite_collaborator.",
+          "hasChange": false,
+          "wrote": 3
+        }
+      }
+    },
+    {
+      "action": "export summary (device share sheet)",
+      "talk_tool": "walk_summary save:true",
+      "confirm": "none — save:true opens the share sheet at once",
+      "person_yes": false,
+      "undo_card": false,
+      "ran": {
+        "saveFlag": true,
+        "content": "{\"scope\":\"this walk\",\"totals\":{\"items\":1,\"done\":0,\"partly\":0,\"notStarted\":1,\"withIssues\":0},\"categories\":[{\"name\":\"Door\",\"items\":1,\"done\":0,\"partly_done\":0,\"not_started\":1,\"with_issues\":[]}]}"
+      }
+    }
+  ],
+  "patches": [
+    {
+      "id": "m117",
+      "patch": {
+        "name": "D-117-RENAMED"
+      }
+    },
+    {
+      "id": "m117",
+      "patch": {
+        "pageNumber": 1,
+        "bounds": {
+          "x": 40,
+          "y": 50,
+          "width": 24,
+          "height": 24
+        }
+      }
+    }
+  ]
+}

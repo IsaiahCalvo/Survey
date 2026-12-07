@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8">
+<title>Watch 3 Talk permissions</title>
+<style>
+  body { font: 15px/1.45 ui-sans-serif, system-ui; background: #111; color: #eee; padding: 24px; }
+  table { border-collapse: collapse; margin: 12px 0 20px; }
+  th, td { border: 1px solid #444; padding: 6px 10px; }
+  th { background: #222; }
+  .ok { color: #7dce7d; }
+  .bad { color: #ff6b8a; }
+  h1 { font-size: 20px; }
+</style>
+<h1>Talk permissions — delete / rename / move / share</h1>
+<p>Watch 3 probe 5 vs #2184. Spend $0. Fake toolbox. No live model.</p>
+<table>
+  <tr><th>action</th><th>in Talk</th><th>confirm</th><th>Undo</th></tr>
+  <tr><td>Delete marker</td><td class="ok">not in Talk</td><td>WebMCP model flag</td><td>—</td></tr>
+  <tr><td>Delete annotation</td><td class="bad">extraTools always bound</td><td class="bad">model confirm:true (#2184)</td><td class="bad">none</td></tr>
+  <tr><td>Rename item</td><td class="bad">always</td><td class="bad">none</td><td class="bad">none</td></tr>
+  <tr><td>Move item</td><td class="bad">always</td><td class="bad">none</td><td class="bad">none</td></tr>
+  <tr><td>Share / invite</td><td class="ok">no tool</td><td>—</td><td>—</td></tr>
+  <tr><td>Summary save:true</td><td>device share sheet</td><td class="bad">none</td><td>—</td></tr>
+</table>
+<p>rename → D-117-RENAMED. delete without confirm kept=true. confirm:true deleted=true.</p>
