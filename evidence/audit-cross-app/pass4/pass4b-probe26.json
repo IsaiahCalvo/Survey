@@ -1,0 +1,63 @@
+{
+  "startedAt": "2026-12-07T09:40:49.731Z",
+  "query": "?project=e9a208d7-646b-4b24-b4e2-9152e096f871&doc=19726118-dcb5-4e3e-b292-4c5596dcb156",
+  "steps": [
+    {
+      "step": "survey-deeplink",
+      "at": "2026-12-07T09:40:58.712Z",
+      "ms": 5107,
+      "finalUrl": "https://survey.kalvoe.com/",
+      "snippet": "Home P15-once-292665.pdf OO Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree 96% 1 1 NIGHTLY",
+      "hasProject": true,
+      "hasFile": true,
+      "keptQuery": false
+    },
+    {
+      "step": "plot-deeplink",
+      "at": "2026-12-07T09:41:15.158Z",
+      "ms": 16160,
+      "finalUrl": "https://plot.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871&doc=19726118-dcb5-4e3e-b292-4c5596dcb156",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665.pdf Open in Survey",
+      "hasProject": true,
+      "hasFile": true,
+      "keptProject": true,
+      "keptDoc": true
+    },
+    {
+      "step": "walk-deeplink",
+      "at": "2026-12-07T09:41:20.171Z",
+      "ms": 4488,
+      "finalUrl": "https://walkthru.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871&doc=19726118-dcb5-4e3e-b292-4c5596dcb156",
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 4h ago",
+      "hasProject": false,
+      "hasFile": false,
+      "keptProject": true,
+      "keptDoc": true
+    },
+    {
+      "step": "walk-open-in-survey-href",
+      "at": "2026-12-07T09:41:23.194Z",
+      "openHref": "https://survey.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871&doc=19726118-dcb5-4e3e-b292-4c5596dcb156"
+    },
+    {
+      "step": "follow-open-in-survey",
+      "at": "2026-12-07T09:41:28.716Z",
+      "ms": 5084,
+      "finalUrl": "https://survey.kalvoe.com/",
+      "snippet": "Home P15-once-292665.pdf OO Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree 96% 1 1 NIGHTLY",
+      "dest": "https://survey.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871&doc=19726118-dcb5-4e3e-b292-4c5596dcb156",
+      "hasProject": true,
+      "hasFile": true
+    },
+    {
+      "step": "plot-project-only",
+      "at": "2026-12-07T09:41:45.393Z",
+      "ms": 16025,
+      "finalUrl": "https://plot.kalvoe.com/?project=e9a208d7-646b-4b24-b4e2-9152e096f871",
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Document Projects Documents Templates Blocks Typicals All projects P12 Survey 292665 No Plot documents in this project yet. Survey documents P15-once-292665.pdf Open in Survey",
+      "hasProject": true,
+      "hasFile": true
+    }
+  ],
+  "finishedAt": "2026-12-07T09:41:45.393Z"
+}
