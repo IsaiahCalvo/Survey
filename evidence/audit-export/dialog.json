@@ -1,0 +1,19 @@
+{
+  "openMs": 4194,
+  "dialogMs": 224,
+  "modes": {
+    "annotated": true,
+    "flattened": true,
+    "plain": true,
+    "print": false,
+    "pages": true
+  },
+  "dialogText": "Export PDF\nclickable-link-test.pdf\nMarks\nAnnotated\nFlattened\nPlain\n\nMarks stay editable in Acrobat, Bluebeam and Survey.\n\nPages\nAll pages\n1\nThis page\nPage 1\n1\nPages with marks\n1\nChoose pages\nRestrict editing\n1 page · editable marks\nCancel\nExport",
+  "download": {
+    "name": "clickable-link-test-annotated.pdf",
+    "bytes": 16915,
+    "magic": "%PDF-",
+    "hasAnnot": false,
+    "hasLink": false
+  }
+}
