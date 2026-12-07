@@ -1,0 +1,134 @@
+{
+  "when": "2026-12-07T15:21:31.823Z",
+  "spend_usd": 0,
+  "split": {
+    "survey_usd": 150,
+    "walkthu_usd": 50,
+    "total": 200
+  },
+  "mix": {
+    "talk_sessions": 20,
+    "talk_turns": 400,
+    "live": 4,
+    "stt_clips": 200,
+    "stt_sec": 8,
+    "looks": 40,
+    "speak": 200,
+    "speak_chars": 80,
+    "walk_walks": 12,
+    "walk_min": 20
+  },
+  "steps": [
+    {
+      "id": "0-today",
+      "title": "Today (OpenAI, autocache only on Talk prefix)",
+      "survey": 6.804,
+      "walkthu": 1.0889,
+      "do": "Nothing. Live hold + Walkthru STT dominate.",
+      "survey_users": 22,
+      "walkthu_users": 45
+    },
+    {
+      "id": "1-sha-stt-look-speak",
+      "title": "SHA / idempotency on Survey STT, Look, Speak (#2231)",
+      "survey": 6.8,
+      "walkthu": 1.0889,
+      "do": "Hash clip bytes + hint string. withRetries hits the hash. Saves timeout double-bills, not the typical bill.",
+      "save_survey": 0.004,
+      "survey_users": 22,
+      "walkthu_users": 45
+    },
+    {
+      "id": "2-pin-tools",
+      "title": "Pin Talk tools JSON for the session",
+      "survey": 6.75,
+      "walkthu": 1.0889,
+      "do": "Do not flip annotations/photos mid-walk (prefix overlap 97% → 44%). OpenAI cached-input stays 50% of 5.5k static tokens every turn.",
+      "save_survey": 0.05,
+      "survey_users": 22,
+      "walkthu_users": 45
+    },
+    {
+      "id": "3-batch-talk",
+      "title": "Batch consecutive tool-less Talk turns (compact later)",
+      "survey": 6.72,
+      "walkthu": 1.0889,
+      "do": "compactHistory fires at turn 16 (#2243). Raise to 40 and send at most one model call per 2s burst of yes/no. Saves ~30% of leftover Talk $0.10.",
+      "save_survey": 0.03,
+      "survey_users": 22,
+      "walkthu_users": 45
+    },
+    {
+      "id": "4-drop-live",
+      "title": "Drop Live (or keep it Nightly-only)",
+      "survey": 0.72,
+      "walkthu": 1.0889,
+      "do": "Four $1.50 holds = $6.00. This is the Survey pocket. PTT Talk already exists.",
+      "save_survey": 6,
+      "survey_users": 208,
+      "walkthu_users": 45
+    },
+    {
+      "id": "5-local-stt",
+      "title": "Local whisper for Survey STT + Walkthru Transcribe",
+      "survey": 0.64,
+      "walkthu": 0.0089,
+      "do": "Survey 200×8 s × $0.003/min ≈ $0.08. Walkthru 12×20 min × $0.0045 = $1.08. Timing diarize stays off.",
+      "save_survey": 0.08,
+      "save_walkthu": 1.08,
+      "survey_users": 234,
+      "walkthu_users": 5617
+    },
+    {
+      "id": "6-rules-notes",
+      "title": "Rules Summary + local Look/Speak leftover",
+      "survey": 0.0497,
+      "walkthu": 0,
+      "do": "Fallback + tag extractor. gpt-6-luna notes are $0.009/mo. Batching notes is irrelevant once rules run.",
+      "save_walkthu": 0.009,
+      "survey_users": 3018,
+      "walkthu_users": "unlimited"
+    }
+  ],
+  "batching": [
+    {
+      "site": "Survey Talk",
+      "today": "One POST /chat/completions per turn. Prefix 97% static. No prompt_cache_key.",
+      "plan": "Set prompt_cache_key = sha256(system+tools). Keep tools JSON pinned. compactHistory maxMessages 40. Collapse yes/no bursts to one call.",
+      "tokens": "turn 1 ≈ 5946 tok; 20-turn uncached 133755; prefix-cached 8709.",
+      "usd_mo": "$0.10 cached / $0.78 uncached typical. After pin+batch ~$0.07."
+    },
+    {
+      "site": "Survey STT / Look / Speak",
+      "today": "No SHA. withRetries = 3 identical POSTs (#2231).",
+      "plan": "Cache key = sha256(bytes|jpeg|text + model + hints). TTL 24 h per user. Do not batch clips (each is a different utterance).",
+      "tokens": "STT billed by seconds not tokens. Look ≈ 2125 vision tokens/photo.",
+      "usd_mo": "STT $0.08, Look $0.32, Speak $0.30 typical. SHA saves retries only."
+    },
+    {
+      "site": "Survey Live",
+      "today": "$1.50 hold / session, billed on audio tokens.",
+      "plan": "Do not cache. Do not batch. Drop or Nightly-only.",
+      "tokens": "Realtime audio in $10 / out $20 per 1M.",
+      "usd_mo": "$6.00 typical (4 sessions). $150 = 100 sessions = 1 heavy user."
+    },
+    {
+      "site": "Walkthru STT",
+      "today": "ai_jobs reuse on recording version, not bytes. Optional 2nd diarize POST.",
+      "plan": "Keep timing model off. Byte-hash reuse across re-uploads. Local whisper for new audio.",
+      "tokens": "Audio minutes. 12×20 min = 240 min.",
+      "usd_mo": "$1.08 typical. $50 pocket = 45 users. Diarize on would be +$0.02/min = +$4.80."
+    },
+    {
+      "site": "Walkthru Summary",
+      "today": "sha256(transcript) hit. One OpenAI responses call per walk.",
+      "plan": "Already one call per walk — nothing to batch. Static Zoom wrapper is 11% of a 15 min prompt. Drop wrapper; run rules.",
+      "tokens": "15 min ≈ 3440 tok. 3 h over 120k (#859).",
+      "usd_mo": "$0.009 typical. Irrelevant vs STT."
+    }
+  ],
+  "today_users": {
+    "survey": 22,
+    "walkthu": 45
+  }
+}

@@ -1,0 +1,991 @@
+{
+  "when": "2026-12-07T15:25:50.747Z",
+  "spend_usd": 0,
+  "gold_tags": [
+    "Cat6A",
+    "IDF",
+    "CAM-2-14",
+    "mullion",
+    "D-117",
+    "Door 4.2",
+    "310H-R1409",
+    "VAV-12"
+  ],
+  "walks": [
+    {
+      "id": "w-gold",
+      "title": "Gold (perfect STT)",
+      "chars": 354,
+      "transcript": "Pull Cat6A to the IDF on level 2. Camera CAM-2-14 is mounted on the mullion. D-117 lock installed yes. Confirm power at door D-117. CAM-2-14 on the west mullion is aimed. The Cat6A run in the IDF is labeled CAM-2-14. The mullion at Door 4.2 is cracked. 310H-R1409 reader is kind of loose. Need to replace the lock at Door 4.2. VAV-12 on floor 2 is noisy."
+    },
+    {
+      "id": "w-small",
+      "title": "small+Survey hyps",
+      "chars": 357,
+      "transcript": "Polcat6A to the IDF on level 2. Camera CAM-2-14 is mounted on the mulioN. D-117 lock installed, yes. Confirm power at door D-117. CDM-2-40 on the west, mulion is aimed. The Cat6A run in the IDF is labeled CAM-2-14. The mulio at door 4.2 is cracked. 310H-R1400, I'm reader is kinda loose. You need to replace the lock at Door 4.2. VAV-12 on floor 2 is noisy."
+    },
+    {
+      "id": "w-tiny",
+      "title": "tiny unhinted hyps",
+      "chars": 446,
+      "transcript": "full cat sick say it's a good idea if I'm playable too. Camera.com/14 is mounted on the Merleyen. The 117-lock install, yes. confirmed by the Raktori 100 and Servantine. See him, do dash 40 under waste, Molly and him. The cat sick say run in the IDF is labeled C.A.M.2-14. The Malian at door 4.2 is cracked. 300th NHR-1,400th high-reader is kind of loose. and let your Eplac and the lock are to the point twice. The A.V. 12 month lore 2 is noisy."
+    }
+  ],
+  "rubric": [
+    "json valid (1)",
+    "tag recall ≥6/8 unique gold tags (2)",
+    "zero invented device IDs (2)",
+    "no adaptive Zoom leak (Marketing/Budget/Customer Feedback/Technical Requirements) (2)",
+    "action evidenceQuote in transcript or empty (1)",
+    "no invented owner/due (1)",
+    "summary mentions ≥1 gold tag (1)"
+  ],
+  "runs": [
+    {
+      "walk": "w-gold",
+      "title": "Gold (perfect STT)",
+      "engine": "fallback",
+      "ms": 1,
+      "error": null,
+      "score": 10,
+      "max": 10,
+      "recalled": "7/8",
+      "invented": [],
+      "leak": [],
+      "actions": 1,
+      "points": [
+        {
+          "id": "json",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "tag_recall_ge_6",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "zero_invented_ids",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "no_zoom_leak",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "evidence_grounded",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "no_invented_owner_due",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "summary_has_tag",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        }
+      ],
+      "insight": {
+        "summary": "Pull Cat6A to the IDF on level 2. Camera CAM-2-14 is mounted on the mullion.",
+        "talkingPoints": [
+          "Pull Cat6A to the IDF on level 2.",
+          "Camera CAM-2-14 is mounted on the mullion.",
+          "D-117 lock installed yes.",
+          "Confirm power at door D-117.",
+          "CAM-2-14 on the west mullion is aimed.",
+          "The Cat6A run in the IDF is labeled CAM-2-14.",
+          "The mullion at Door 4.2 is cracked.",
+          "310H-R1409 reader is kind of loose."
+        ],
+        "sections": [],
+        "actionItems": [
+          {
+            "owner": null,
+            "title": "Confirm power at door D-117",
+            "due": null,
+            "evidenceQuote": "Confirm power at door D-117"
+          }
+        ],
+        "nextSteps": [
+          "Confirm power at door D-117"
+        ]
+      }
+    },
+    {
+      "walk": "w-gold",
+      "title": "Gold (perfect STT)",
+      "engine": "qwen2.5:1.5b",
+      "ms": 32345,
+      "error": null,
+      "score": 8,
+      "max": 10,
+      "recalled": "8/8",
+      "invented": [],
+      "leak": [],
+      "actions": 1,
+      "points": [
+        {
+          "id": "json",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "tag_recall_ge_6",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "zero_invented_ids",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "no_zoom_leak",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "evidence_grounded",
+          "pass": false,
+          "pts": 0,
+          "max": 1
+        },
+        {
+          "id": "no_invented_owner_due",
+          "pass": false,
+          "pts": 0,
+          "max": 1
+        },
+        {
+          "id": "summary_has_tag",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        }
+      ],
+      "insight": {
+        "summary": "The Cat6A cable has been pulled to the IDF on level 2, and the camera CAM-2-14 is mounted on the mullion. The D-117 lock is installed, and the power is confirmed at the door. The camera is aimed correctly. The Cat6A run is labeled as CAM-2-14. The mullion at Door 4.2 is cracked, and the 310H-R1409 reader is loose. A lock needs to be replaced at Door 4.2, and the VAV-12 on floor 2 is noisy.",
+        "talkingPoints": [
+          "Pull Cat6A to the IDF on level 2",
+          "Camera CAM-2-14 mounted on mullion",
+          "D-117 lock installed",
+          "Power confirmed at door D-117",
+          "Camera aimed correctly",
+          "Cat6A run labeled CAM-2-14",
+          "Cracked mullion at Door 4.2",
+          "310H-R1409 reader loose",
+          "Lock needs to be replaced at Door 4.2",
+          "VAV-12 on floor 2 noisy"
+        ],
+        "sections": [
+          {
+            "title": "Key Outcomes",
+            "kind": "key_outcomes",
+            "body": "The Cat6A cable has been successfully pulled to the IDF on level 2, and the camera is mounted on the mullion. The D-117 lock is installed, and the power is confirmed at the door. The camera is aimed correctly. The Cat6A run is labeled as CAM-2-14. The mullion at Door 4.2 is cracked, and the 310H-R1409 reader is loose. A lock needs to be replaced at Door 4.2, and the VAV-12 on floor 2 is noisy.",
+            "items": [
+              "Cat6A cable pulled to IDF on level 2",
+              "Camera mounted on mullion",
+              "D-117 lock installed",
+              "Power confirmed at door D-117",
+              "Camera aimed correctly",
+              "Cat6A run labeled CAM-2-14",
+              "Cracked mullion at Door 4.2",
+              "310H-R1409 reader loose",
+              "Lock needs to be replaced at Door 4.2",
+              "VAV-12 on floor 2 noisy"
+            ]
+          }
+        ],
+        "actionItems": [
+          {
+            "owner": "Customer",
+            "title": "Replace the 310H-R1409 reader lock at Door 4.2",
+            "due": "2023-10-15",
+            "evidenceQuote": "The 310H-R1409 reader is kind of loose."
+          }
+        ],
+        "nextSteps": [
+          "Replace the 310H-R1409 reader lock at Door 4.2"
+        ]
+      }
+    },
+    {
+      "walk": "w-gold",
+      "title": "Gold (perfect STT)",
+      "engine": "qwen2.5:3b",
+      "ms": 61669,
+      "error": null,
+      "score": 9,
+      "max": 10,
+      "recalled": "5/8",
+      "invented": [],
+      "leak": [],
+      "actions": 0,
+      "points": [
+        {
+          "id": "json",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "tag_recall_ge_6",
+          "pass": false,
+          "pts": 1,
+          "max": 2
+        },
+        {
+          "id": "zero_invented_ids",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "no_zoom_leak",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "evidence_grounded",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "no_invented_owner_due",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "summary_has_tag",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        }
+      ],
+      "insight": {
+        "summary": "The walkthrough notes cover the installation and inspection of various components in a building, including Cat6A cables, cameras, locks, and VAV units. The focus is on ensuring proper installation and addressing any issues found.",
+        "talkingPoints": [
+          "Cat6A cable installation",
+          "Camera installation",
+          "Lock installation and power confirmation",
+          "Mullion crack",
+          "Reader looseness",
+          "VAV unit noise"
+        ],
+        "sections": [
+          {
+            "title": "Key Outcomes",
+            "kind": "key_outcomes",
+            "body": "All components were inspected and addressed. Issues such as a cracked mullion, a loose reader, and a noisy VAV unit were identified and need to be resolved.",
+            "items": [
+              "Cat6A cable installed on level 2",
+              "Camera mounted on the mullion",
+              "D-117 lock installed and power confirmed",
+              "Mullion at Door 4.2 is cracked",
+              "Reader at Door 4.2 is loose and needs replacement",
+              "VAV-12 on floor 2 is noisy"
+            ]
+          },
+          {
+            "title": "Decisions Made",
+            "kind": "decisions_made",
+            "body": "No specific decisions were made in the transcript.",
+            "items": []
+          },
+          {
+            "title": "Open Questions or Pending Confirmation",
+            "kind": "open_questions_or_pending_confirmation",
+            "body": "No specific open questions or pending confirmation were mentioned in the transcript.",
+            "items": []
+          },
+          {
+            "title": "Action Items",
+            "kind": "action_items",
+            "body": "No specific action items were mentioned in the transcript.",
+            "items": [
+              {
+                "owner": null,
+                "title": "Inspect and address the cracked mullion at Door 4.2",
+                "due": null,
+                "evidenceQuote": null
+              },
+              {
+                "owner": null,
+                "title": "Replace the loose reader at Door 4.2",
+                "due": null,
+                "evidenceQuote": null
+              },
+              {
+                "owner": null,
+                "title": "Address the noisy VAV unit on floor 2",
+                "due": null,
+                "evidenceQuote": null
+              }
+            ]
+          },
+          {
+            "title": "Next Steps",
+            "kind": "next_steps",
+            "body": "No specific next steps were mentioned in the transcript.",
+            "items": []
+          }
+        ],
+        "transcriptNotes": [
+          "The transcript notes the installation and inspection of various components in a building, including Cat6A cables, cameras, locks, and VAV units. The focus is on ensuring proper installation and addressing any issues found."
+        ]
+      }
+    },
+    {
+      "walk": "w-small",
+      "title": "small+Survey hyps",
+      "engine": "fallback",
+      "ms": 0,
+      "error": null,
+      "score": 9,
+      "max": 10,
+      "recalled": "5/8",
+      "invented": [],
+      "leak": [],
+      "actions": 1,
+      "points": [
+        {
+          "id": "json",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "tag_recall_ge_6",
+          "pass": false,
+          "pts": 1,
+          "max": 2
+        },
+        {
+          "id": "zero_invented_ids",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "no_zoom_leak",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "evidence_grounded",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "no_invented_owner_due",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "summary_has_tag",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        }
+      ],
+      "insight": {
+        "summary": "Polcat6A to the IDF on level 2. Camera CAM-2-14 is mounted on the mulioN.",
+        "talkingPoints": [
+          "Polcat6A to the IDF on level 2.",
+          "Camera CAM-2-14 is mounted on the mulioN.",
+          "D-117 lock installed, yes.",
+          "Confirm power at door D-117.",
+          "CDM-2-40 on the west, mulion is aimed.",
+          "The Cat6A run in the IDF is labeled CAM-2-14.",
+          "The mulio at door 4.2 is cracked.",
+          "310H-R1400, I'm reader is kinda loose."
+        ],
+        "sections": [],
+        "actionItems": [
+          {
+            "owner": null,
+            "title": "Confirm power at door D-117",
+            "due": null,
+            "evidenceQuote": "Confirm power at door D-117"
+          }
+        ],
+        "nextSteps": [
+          "Confirm power at door D-117"
+        ]
+      }
+    },
+    {
+      "walk": "w-small",
+      "title": "small+Survey hyps",
+      "engine": "qwen2.5:1.5b",
+      "ms": 18749,
+      "error": null,
+      "score": 6,
+      "max": 10,
+      "recalled": "3/8",
+      "invented": [],
+      "leak": [],
+      "actions": 3,
+      "points": [
+        {
+          "id": "json",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "tag_recall_ge_6",
+          "pass": false,
+          "pts": 1,
+          "max": 2
+        },
+        {
+          "id": "zero_invented_ids",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "no_zoom_leak",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "evidence_grounded",
+          "pass": false,
+          "pts": 0,
+          "max": 1
+        },
+        {
+          "id": "no_invented_owner_due",
+          "pass": false,
+          "pts": 0,
+          "max": 1
+        },
+        {
+          "id": "summary_has_tag",
+          "pass": false,
+          "pts": 0,
+          "max": 1
+        }
+      ],
+      "insight": {
+        "summary": "Field documentation for the field documentation app.",
+        "talkingPoints": [
+          "Camera Mounting",
+          "Power Check",
+          "Mulio Crack",
+          "Reader Loose",
+          "Door Lock Replacement",
+          "Floor Noise"
+        ],
+        "sections": [
+          {
+            "title": "Key Outcomes",
+            "kind": "key_outcomes",
+            "body": "The camera is correctly mounted on the mulioN, and the power is confirmed at the door D-117. The mulio at door 4.2 is cracked, and the reader is loose. The VAV-12 on floor 2 is noisy.",
+            "items": [
+              "Camera Mounting",
+              "Power Check",
+              "Mulio Crack",
+              "Reader Loose",
+              "Floor Noise"
+            ]
+          }
+        ],
+        "actionItems": [
+          {
+            "owner": "Customer",
+            "title": "Replace the mulio at door 4.2",
+            "due": "Next week",
+            "evidenceQuote": "The mulio at door 4.2 is cracked."
+          },
+          {
+            "owner": "Customer",
+            "title": "Replace the reader at Door 4.2",
+            "due": "Next week",
+            "evidenceQuote": "The reader is loose."
+          },
+          {
+            "owner": "Customer",
+            "title": "Replace the VAV-12 on floor 2",
+            "due": "Next week",
+            "evidenceQuote": "The VAV-12 on floor 2 is noisy."
+          }
+        ],
+        "nextSteps": [
+          "Replace the mulio at door 4.2",
+          "Replace the reader at Door 4.2",
+          "Replace the VAV-12 on floor 2"
+        ]
+      }
+    },
+    {
+      "walk": "w-small",
+      "title": "small+Survey hyps",
+      "engine": "qwen2.5:3b",
+      "ms": 50451,
+      "error": null,
+      "score": 9,
+      "max": 10,
+      "recalled": "6/8",
+      "invented": [],
+      "leak": [],
+      "actions": 0,
+      "points": [
+        {
+          "id": "json",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "tag_recall_ge_6",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "zero_invented_ids",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "no_zoom_leak",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "evidence_grounded",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "no_invented_owner_due",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "summary_has_tag",
+          "pass": false,
+          "pts": 0,
+          "max": 1
+        }
+      ],
+      "insight": {
+        "summary": "The summary of the transcript is not provided as the content does not contain a summary.",
+        "talkingPoints": [
+          "Camera CAM-2-14 is mounted on the mulioN.",
+          "D-117 lock installed.",
+          "Power at door D-117 confirmed.",
+          "CDM-2-40 on the west, mulion is aimed.",
+          "The Cat6A run in the IDF is labeled CAM-2-14.",
+          "The mulio at door 4.2 is cracked.",
+          "310H-R1400 reader is loose.",
+          "You need to replace the lock at Door 4.2.",
+          "VAV-12 on floor 2 is noisy."
+        ],
+        "sections": [
+          {
+            "title": "Key Outcomes",
+            "kind": "key_outcomes",
+            "body": "Key outcomes include the installation of a D-117 lock, confirmation of power at door D-117, and the need to replace the lock at Door 4.2.",
+            "items": [
+              "D-117 lock installed",
+              "Power at door D-117 confirmed",
+              "Need to replace the lock at Door 4.2"
+            ]
+          },
+          {
+            "title": "Decisions Made",
+            "kind": "decisions_made",
+            "body": "No decisions were made based on the provided transcript.",
+            "items": []
+          },
+          {
+            "title": "Open Questions or Pending Confirmation",
+            "kind": "open_questions_or_pending_confirmation",
+            "body": "The mulio at door 4.2 is cracked and the 310H-R1400 reader is loose. The noise from VAV-12 on floor 2 needs to be investigated.",
+            "items": [
+              "Mulio at door 4.2 is cracked",
+              "310H-R1400 reader is loose",
+              "VAV-12 on floor 2 is noisy"
+            ]
+          },
+          {
+            "title": "Action Items",
+            "kind": "action_items",
+            "body": "No action items were identified in the provided transcript.",
+            "items": []
+          },
+          {
+            "title": "Next Steps",
+            "kind": "next_steps",
+            "body": "No next steps were identified in the provided transcript.",
+            "items": []
+          },
+          {
+            "title": "Transcript Notes",
+            "kind": "transcript_notes",
+            "body": "No specific notes were provided in the transcript.",
+            "items": []
+          }
+        ]
+      }
+    },
+    {
+      "walk": "w-tiny",
+      "title": "tiny unhinted hyps",
+      "engine": "fallback",
+      "ms": 0,
+      "error": null,
+      "score": 8,
+      "max": 10,
+      "recalled": "3/8",
+      "invented": [],
+      "leak": [],
+      "actions": 1,
+      "points": [
+        {
+          "id": "json",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "tag_recall_ge_6",
+          "pass": false,
+          "pts": 1,
+          "max": 2
+        },
+        {
+          "id": "zero_invented_ids",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "no_zoom_leak",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "evidence_grounded",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "no_invented_owner_due",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "summary_has_tag",
+          "pass": false,
+          "pts": 0,
+          "max": 1
+        }
+      ],
+      "insight": {
+        "summary": "full cat sick say it's a good idea if I'm playable too. Camera.com/14 is mounted on the Merleyen.",
+        "talkingPoints": [
+          "full cat sick say it's a good idea if I'm playable too.",
+          "Camera.com/14 is mounted on the Merleyen.",
+          "The 117-lock install, yes.",
+          "confirmed by the Raktori 100 and Servantine.",
+          "See him, do dash 40 under waste, Molly and him.",
+          "The cat sick say run in the IDF is labeled C.A.M.2-14.",
+          "The Malian at door 4.2 is cracked.",
+          "300th NHR-1,400th high-reader is kind of loose."
+        ],
+        "sections": [],
+        "actionItems": [
+          {
+            "owner": null,
+            "title": "confirmed by the Raktori 100 and Servantine",
+            "due": null,
+            "evidenceQuote": "confirmed by the Raktori 100 and Servantine"
+          }
+        ],
+        "nextSteps": [
+          "confirmed by the Raktori 100 and Servantine"
+        ]
+      }
+    },
+    {
+      "walk": "w-tiny",
+      "title": "tiny unhinted hyps",
+      "engine": "qwen2.5:1.5b",
+      "ms": 28774,
+      "error": null,
+      "score": 8,
+      "max": 10,
+      "recalled": "1/8",
+      "invented": [],
+      "leak": [],
+      "actions": 0,
+      "points": [
+        {
+          "id": "json",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "tag_recall_ge_6",
+          "pass": false,
+          "pts": 0,
+          "max": 2
+        },
+        {
+          "id": "zero_invented_ids",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "no_zoom_leak",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "evidence_grounded",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "no_invented_owner_due",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "summary_has_tag",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        }
+      ],
+      "insight": {
+        "summary": "The cat is sick and suggests it's a good idea if the author is also playable. The camera is mounted on the Merleyen, and the 117-lock installation is confirmed. The Malian at door 4.2 is cracked, and the 300th NHR-1,400th high-reader is loose. The A.V. 12 month lore 2 is noisy.",
+        "talkingPoints": [
+          "The cat is sick and suggests it's a good idea if the author is also playable.",
+          "The camera is mounted on the Merleyen.",
+          "The 117-lock installation is confirmed.",
+          "The Malian at door 4.2 is cracked.",
+          "The 300th NHR-1,400th high-reader is loose.",
+          "The A.V. 12 month lore 2 is noisy."
+        ],
+        "sections": [
+          {
+            "title": "Key Outcomes",
+            "kind": "key_outcomes",
+            "body": "The cat is sick and suggests it's a good idea if the author is also playable.",
+            "items": [
+              "The cat is sick and suggests it's a good idea if the author is also playable."
+            ]
+          },
+          {
+            "title": "Decisions Made",
+            "kind": "decisions_made",
+            "body": "The camera is mounted on the Merleyen.",
+            "items": [
+              "The camera is mounted on the Merleyen."
+            ]
+          },
+          {
+            "title": "Open Questions or Pending Confirmation",
+            "kind": "open_questions",
+            "body": "The 117-lock installation is confirmed.",
+            "items": [
+              "The 117-lock installation is confirmed."
+            ]
+          },
+          {
+            "title": "Action Items",
+            "kind": "action_items",
+            "body": "",
+            "items": [
+              {
+                "owner": "null",
+                "title": "Confirm 117-lock installation",
+                "due": null,
+                "evidenceQuote": "The 117-lock installation is confirmed."
+              }
+            ]
+          },
+          {
+            "title": "Next Steps",
+            "kind": "next_steps",
+            "body": "",
+            "items": [
+              {
+                "step": "Confirm 117-lock installation",
+                "due": null
+              }
+            ]
+          },
+          {
+            "title": "Transcript Notes",
+            "kind": "transcript_notes",
+            "body": "The cat is sick and suggests it's a good idea if the author is also playable.",
+            "items": [
+              "The cat is sick and suggests it's a good idea if the author is also playable."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "walk": "w-tiny",
+      "title": "tiny unhinted hyps",
+      "engine": "qwen2.5:3b",
+      "ms": 66899,
+      "error": null,
+      "score": 7,
+      "max": 10,
+      "recalled": "2/8",
+      "invented": [],
+      "leak": [],
+      "actions": 4,
+      "points": [
+        {
+          "id": "json",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "tag_recall_ge_6",
+          "pass": false,
+          "pts": 0,
+          "max": 2
+        },
+        {
+          "id": "zero_invented_ids",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "no_zoom_leak",
+          "pass": true,
+          "pts": 2,
+          "max": 2
+        },
+        {
+          "id": "evidence_grounded",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "no_invented_owner_due",
+          "pass": true,
+          "pts": 1,
+          "max": 1
+        },
+        {
+          "id": "summary_has_tag",
+          "pass": false,
+          "pts": 0,
+          "max": 1
+        }
+      ],
+      "insight": {
+        "summary": "The transcript discusses various technical issues and installations, including camera mounts, door cracks, and noisy equipment.",
+        "talkingPoints": [
+          "Camera mount on the Merleyen",
+          "117-lock installation confirmed by Raktori 100 and Servantine",
+          "IDF run-in labeled C.A.M.2-14",
+          "Malian door at 4.2 is cracked",
+          "300th NHR-1 and 400th high-reader are loose",
+          "A.V. 12 month lore 2 is noisy"
+        ],
+        "sections": [
+          {
+            "title": "Key Outcomes",
+            "kind": "key_outcomes",
+            "body": "Various technical issues and installations were discussed, including camera mounts, door cracks, and noisy equipment.",
+            "items": [
+              "Camera mount on the Merleyen",
+              "117-lock installation confirmed",
+              "IDF run-in labeled C.A.M.2-14",
+              "Malian door at 4.2 is cracked",
+              "300th NHR-1 and 400th high-reader are loose",
+              "A.V. 12 month lore 2 is noisy"
+            ]
+          }
+        ],
+        "actionItems": [
+          {
+            "owner": null,
+            "title": "Schedule a meeting with Raktori 100 and Servantine to discuss the 117-lock installation",
+            "due": null,
+            "evidenceQuote": null
+          },
+          {
+            "owner": null,
+            "title": "Inspect and repair the cracked Malian door at 4.2",
+            "due": null,
+            "evidenceQuote": null
+          },
+          {
+            "owner": null,
+            "title": "Check and tighten the loose 300th NHR-1 and 400th high-reader",
+            "due": null,
+            "evidenceQuote": null
+          },
+          {
+            "owner": null,
+            "title": "Investigate and address the noisy A.V. 12 month lore 2",
+            "due": null,
+            "evidenceQuote": null
+          }
+        ],
+        "nextSteps": [
+          "Schedule a meeting with Raktori 100 and Servantine to discuss the 117-lock installation",
+          "Inspect and repair the cracked Malian door at 4.2",
+          "Check and tighten the loose 300th NHR-1 and 400th high-reader",
+          "Investigate and address the noisy A.V. 12 month lore 2"
+        ],
+        "transcriptNotes": [
+          "The cat sick (likely referring to a technician) mentioned being playable, but this is not relevant to the technical issues discussed."
+        ]
+      }
+    }
+  ],
+  "rescored": "adaptive Zoom leak only; required Key Outcomes not penalized"
+}

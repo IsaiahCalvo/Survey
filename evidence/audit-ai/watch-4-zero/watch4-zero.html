@@ -1,0 +1,74 @@
+<!doctype html><meta charset="utf-8">
+<title>Watch 4 $0 probes a–d</title>
+<style>
+  body { font: 14px/1.45 ui-sans-serif, system-ui; background:#111; color:#eee; padding:22px; max-width:1180px; }
+  table { border-collapse: collapse; width:100%; font-size:12px; margin:0 0 22px; }
+  th,td { border:1px solid #444; padding:6px 8px; vertical-align:top; }
+  th { background:#222; text-align:left; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  h2 { font-size:16px; margin:28px 0 8px; }
+  .ok { color:#7dce7d; } .no { color:#ff6b8a; } .mid { color:#ffd27d; }
+  code { color:#cde; }
+  .sub { color:#aaa; margin:0 0 16px; }
+</style>
+<h1>Watch 4 — $0 probes (a–d)</h1>
+<p class="sub">2026-12-07T15:26Z · OpenAI spend <b>$0.00</b> / $15 · local whisper hyps + ollama qwen2.5 · no product-code change</p>
+
+<h2>(a) Deterministic tag extractor vs 16 gold slots</h2>
+<p>Regex + Survey drawing dictionary (<code>snapItemNames</code> letter+digit names) + trade regex (Cat6A / IDF / mullion). Product snap alone on small+Survey stays <b>11/16</b>.</p>
+<table>
+<tr><th>Engine/hint</th><th>Raw substring</th><th>Extractor</th><th>Newly recovered</th><th>False positives</th><th>Still missing</th></tr>
+<tr><td>tiny/none</td><td>3/16</td><td>3/16</td><td>0</td><td>0</td><td>13</td></tr>
+<tr><td>tiny/survey</td><td>9/16</td><td>11/16</td><td>2</td><td>1</td><td>5</td></tr>
+<tr><td>base/survey</td><td>10/16</td><td>14/16</td><td>4</td><td>1</td><td>2</td></tr>
+<tr><td>small/survey</td><td>11/16</td><td class="ok">15/16</td><td class="ok">4</td><td>0</td><td>1</td></tr>
+<tr><td class="ok">medium/survey</td><td>12/16</td><td class="ok">16/16</td><td class="ok">4</td><td>0</td><td>0</td></tr>
+<tr><td>large-v3-turbo/survey</td><td>12/16</td><td>13/16</td><td>1</td><td>0</td><td>3</td></tr>
+<tr><td>base/walkthu</td><td>10/16</td><td class="ok">16/16</td><td>6</td><td class="mid">2</td><td>0</td></tr>
+</table>
+<p>small+Survey newly recovered: <code>mullion</code> (c02, c05, c07), <code>310H-R1409</code> (c08). Still miss Caribbean <code>CDM-2-40</code> → CAM-2-14. Comment on <a href="https://github.com/IsaiahCalvo/Survey/issues/2205">#2205</a>.</p>
+
+<h2>(b) OpenAI call sites — replaceability</h2>
+<table>
+<tr><th>App</th><th>file:line</th><th>Model</th><th>Purpose</th><th>Replace</th></tr>
+<tr><td>Survey</td><td><code>survey-agent/index.ts:679</code></td><td>gpt-4.1-mini</td><td>Talk turn</td><td class="ok">deterministic now</td></tr>
+<tr><td>Survey</td><td><code>survey-agent/index.ts:804</code></td><td>gpt-4.1-mini vision</td><td>Look photo</td><td class="ok">deterministic now</td></tr>
+<tr><td>Survey</td><td><code>survey-agent/index.ts:548</code></td><td>gpt-4o-mini-transcribe</td><td>PTT STT</td><td class="mid">small local model</td></tr>
+<tr><td>Survey</td><td><code>survey-agent/index.ts:491</code></td><td>gpt-4o-mini-tts marin</td><td>Speak</td><td class="ok">deterministic now</td></tr>
+<tr><td>Survey</td><td><code>survey-agent/index.ts:602</code></td><td>gpt-realtime-2.1-mini</td><td>Live duplex $1.50 hold</td><td class="no">frontier</td></tr>
+<tr><td>Survey</td><td><code>surveyAgentLive.js:86</code></td><td>gpt-4o-mini-transcribe</td><td>Live chat transcript</td><td class="no">frontier (tied to Live)</td></tr>
+<tr><td>Walkthru</td><td><code>openai-transcription-provider.ts:113</code></td><td>gpt-transcribe</td><td>Walk Transcribe</td><td class="mid">small local model</td></tr>
+<tr><td>Walkthru</td><td><code>openai-transcription-provider.ts:131</code></td><td>gpt-4o-transcribe-diarize</td><td>Line times (off)</td><td class="ok">deterministic now — keep off</td></tr>
+<tr><td>Walkthru</td><td><code>meeting-intelligence-server.ts:233</code></td><td>gpt-6-luna</td><td>Summary notes</td><td class="ok">deterministic now</td></tr>
+<tr><td>Walkthru</td><td><code>tts-actions.ts:80</code></td><td>tts-1 tests only</td><td>Enqueue TTS — no OpenAI POST</td><td class="ok">deterministic now</td></tr>
+</table>
+<p>6 deterministic / 2 local STT / 2 frontier (Live only). Comment on <a href="https://github.com/IsaiahCalvo/Survey/issues/2195">#2195</a> / <a href="https://github.com/IsaiahCalvo/Walkthu/issues/843">Walkthu #843</a>.</p>
+
+<h2>(c) Local LLM on Walkthru Summary — rubric /10</h2>
+<p>Three walks built from the 10 clips. Product Zoom prompt. Leak = adaptive Zoom kinds only (Marketing/Budget/Customer Feedback), not required Key Outcomes. 1.5B invents owner <code>Customer</code> + due <code>2023-10-15</code>.</p>
+<table>
+<tr><th>Walk</th><th>Engine</th><th>Score</th><th>Tags</th><th>Invented IDs</th><th>Invented owner/due</th><th>ms</th></tr>
+<tr><td>gold STT</td><td>fallback</td><td class="ok">10/10</td><td>7/8</td><td>—</td><td>no</td><td>1</td></tr>
+<tr><td>gold STT</td><td>qwen2.5:1.5b</td><td class="mid">8/10</td><td>8/8</td><td>—</td><td class="no">yes</td><td>32345</td></tr>
+<tr><td>gold STT</td><td>qwen2.5:3b</td><td class="ok">9/10</td><td>5/8</td><td>—</td><td>no</td><td>61669</td></tr>
+<tr><td>small+Survey hyps</td><td>fallback</td><td class="ok">9/10</td><td>5/8</td><td>—</td><td>no</td><td>0</td></tr>
+<tr><td>small+Survey hyps</td><td>qwen2.5:1.5b</td><td class="mid">6/10</td><td>3/8</td><td>—</td><td class="no">yes</td><td>18749</td></tr>
+<tr><td>small+Survey hyps</td><td>qwen2.5:3b</td><td class="ok">9/10</td><td>6/8</td><td>—</td><td>no</td><td>50451</td></tr>
+<tr><td>tiny unhinted hyps</td><td>fallback</td><td class="ok">8/10</td><td>3/8</td><td>—</td><td>no</td><td>0</td></tr>
+<tr><td>tiny unhinted hyps</td><td>qwen2.5:1.5b</td><td class="ok">8/10</td><td>1/8</td><td>—</td><td>no</td><td>28774</td></tr>
+<tr><td>tiny unhinted hyps</td><td>qwen2.5:3b</td><td class="mid">7/10</td><td>2/8</td><td>—</td><td>no</td><td>66899</td></tr>
+</table>
+<p>Do not swap Summary to 1–3B. Fallback invents 0 IDs and 0 owners. <a href="https://github.com/IsaiahCalvo/Walkthu/issues/795">#795</a> / <a href="https://github.com/IsaiahCalvo/Walkthu/issues/867">#867</a>.</p>
+
+<h2>(d) Caching + batching vs $200/mo ($150 Survey / $50 Walkthru)</h2>
+<table>
+<tr><th>Cumulative step</th><th>Survey $/user</th><th>Users on $150</th><th>Walkthru $/user</th><th>Users on $50</th></tr>
+<tr><td>Today (Talk autocache only)</td><td>6.80</td><td>22</td><td>1.089</td><td>45</td></tr>
+<tr><td>SHA on STT/Look/Speak (#2231)</td><td>6.80</td><td>22</td><td>1.089</td><td>45</td></tr>
+<tr><td>Pin Talk tools JSON</td><td>6.75</td><td>22</td><td>1.089</td><td>45</td></tr>
+<tr><td>Batch tool-less Talk + compactHistory 40 (#2243)</td><td>6.72</td><td>22</td><td>1.089</td><td>45</td></tr>
+<tr><td class="ok">Drop Live</td><td class="ok">0.72</td><td class="ok">208</td><td>1.089</td><td>45</td></tr>
+<tr><td>Local whisper STT</td><td>0.64</td><td>234</td><td class="ok">0.009</td><td class="ok">5617</td></tr>
+<tr><td>Rules notes + leftover Look/Speak</td><td class="ok">0.05</td><td class="ok">3018</td><td class="ok">0</td><td class="ok">unlimited</td></tr>
+</table>
+<p>Talk prefix cache and notes batching do not move the pocket. Live is Survey. Walkthru STT is the $50. Keep diarize off (+$4.80/mo if on). No new issue.</p>

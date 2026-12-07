@@ -1,0 +1,376 @@
+{
+  "when": "2026-12-07T15:21:13.928Z",
+  "spend_usd": 0,
+  "gold_slots": 16,
+  "dictionary_survey": [
+    "CAM-2-14",
+    "D-117",
+    "Door 4.2",
+    "310H-R1409",
+    "VAV-12"
+  ],
+  "dictionary_trade": [
+    "Cat6A",
+    "IDF",
+    "mullion"
+  ],
+  "note": "Extractor is audit-only. Product snapItemNames only rewrites letter+digit drawing names; it does not return a tag set. Trade words (mullion, IDF) never snap.",
+  "product_snap_small_survey": "11/16",
+  "summaries": [
+    {
+      "label": "base/none",
+      "n": 10,
+      "raw": "4/16",
+      "extracted": "6/16",
+      "newly_recovered": 2,
+      "extra_fp": 0,
+      "still_missing": 10
+    },
+    {
+      "label": "base/survey",
+      "n": 10,
+      "raw": "10/16",
+      "extracted": "14/16",
+      "newly_recovered": 4,
+      "extra_fp": 1,
+      "still_missing": 2
+    },
+    {
+      "label": "base/walkthu",
+      "n": 10,
+      "raw": "10/16",
+      "extracted": "16/16",
+      "newly_recovered": 6,
+      "extra_fp": 2,
+      "still_missing": 0
+    },
+    {
+      "label": "large-v3-turbo/none",
+      "n": 10,
+      "raw": "11/16",
+      "extracted": "13/16",
+      "newly_recovered": 2,
+      "extra_fp": 0,
+      "still_missing": 3
+    },
+    {
+      "label": "large-v3-turbo/survey",
+      "n": 10,
+      "raw": "12/16",
+      "extracted": "13/16",
+      "newly_recovered": 1,
+      "extra_fp": 0,
+      "still_missing": 3
+    },
+    {
+      "label": "medium/none",
+      "n": 10,
+      "raw": "8/16",
+      "extracted": "10/16",
+      "newly_recovered": 2,
+      "extra_fp": 0,
+      "still_missing": 6
+    },
+    {
+      "label": "medium/survey",
+      "n": 10,
+      "raw": "12/16",
+      "extracted": "16/16",
+      "newly_recovered": 4,
+      "extra_fp": 0,
+      "still_missing": 0
+    },
+    {
+      "label": "small/none",
+      "n": 10,
+      "raw": "8/16",
+      "extracted": "8/16",
+      "newly_recovered": 0,
+      "extra_fp": 0,
+      "still_missing": 8
+    },
+    {
+      "label": "small/survey",
+      "n": 10,
+      "raw": "11/16",
+      "extracted": "15/16",
+      "newly_recovered": 4,
+      "extra_fp": 0,
+      "still_missing": 1
+    },
+    {
+      "label": "small/walkthu",
+      "n": 10,
+      "raw": "11/16",
+      "extracted": "15/16",
+      "newly_recovered": 4,
+      "extra_fp": 1,
+      "still_missing": 1
+    },
+    {
+      "label": "tiny/none",
+      "n": 10,
+      "raw": "3/16",
+      "extracted": "3/16",
+      "newly_recovered": 0,
+      "extra_fp": 0,
+      "still_missing": 13
+    },
+    {
+      "label": "tiny/survey",
+      "n": 10,
+      "raw": "9/16",
+      "extracted": "11/16",
+      "newly_recovered": 2,
+      "extra_fp": 1,
+      "still_missing": 5
+    },
+    {
+      "label": "tiny/walkthu",
+      "n": 10,
+      "raw": "10/16",
+      "extracted": "12/16",
+      "newly_recovered": 2,
+      "extra_fp": 1,
+      "still_missing": 4
+    }
+  ],
+  "small_survey": {
+    "label": "small/survey",
+    "n": 10,
+    "raw": "11/16",
+    "extracted": "15/16",
+    "newly_recovered": 4,
+    "extra_fp": 0,
+    "still_missing": 1,
+    "clips": [
+      {
+        "id": "c01",
+        "hyp": "Polcat6A to the IDF on level 2.",
+        "gold": [
+          "Cat6A",
+          "IDF"
+        ],
+        "raw_found": [
+          "Cat6A",
+          "IDF"
+        ],
+        "extracted": [
+          "IDF",
+          "Cat6A"
+        ],
+        "recovered": [
+          "Cat6A",
+          "IDF"
+        ],
+        "extra": [],
+        "missing": [],
+        "raw_n": 2,
+        "ext_n": 2,
+        "needed": 2
+      },
+      {
+        "id": "c02",
+        "hyp": "Camera CAM-2-14 is mounted on the mulioN.",
+        "gold": [
+          "CAM-2-14",
+          "mullion"
+        ],
+        "raw_found": [
+          "CAM-2-14"
+        ],
+        "extracted": [
+          "CAM-2-14",
+          "mullion"
+        ],
+        "recovered": [
+          "CAM-2-14",
+          "mullion"
+        ],
+        "extra": [],
+        "missing": [],
+        "raw_n": 1,
+        "ext_n": 2,
+        "needed": 2
+      },
+      {
+        "id": "c03",
+        "hyp": "D-117 lock installed, yes.",
+        "gold": [
+          "D-117"
+        ],
+        "raw_found": [
+          "D-117"
+        ],
+        "extracted": [
+          "D-117"
+        ],
+        "recovered": [
+          "D-117"
+        ],
+        "extra": [],
+        "missing": [],
+        "raw_n": 1,
+        "ext_n": 1,
+        "needed": 1
+      },
+      {
+        "id": "c04",
+        "hyp": "Confirm power at door D-117.",
+        "gold": [
+          "D-117"
+        ],
+        "raw_found": [
+          "D-117"
+        ],
+        "extracted": [
+          "D-117"
+        ],
+        "recovered": [
+          "D-117"
+        ],
+        "extra": [],
+        "missing": [],
+        "raw_n": 1,
+        "ext_n": 1,
+        "needed": 1
+      },
+      {
+        "id": "c05",
+        "hyp": "CDM-2-40 on the west, mulion is aimed.",
+        "gold": [
+          "CAM-2-14",
+          "mullion"
+        ],
+        "raw_found": [],
+        "extracted": [
+          "mullion"
+        ],
+        "recovered": [
+          "mullion"
+        ],
+        "extra": [],
+        "missing": [
+          "CAM-2-14"
+        ],
+        "raw_n": 0,
+        "ext_n": 1,
+        "needed": 2
+      },
+      {
+        "id": "c06",
+        "hyp": "The Cat6A run in the IDF is labeled CAM-2-14.",
+        "gold": [
+          "Cat6A",
+          "IDF",
+          "CAM-2-14"
+        ],
+        "raw_found": [
+          "Cat6A",
+          "IDF",
+          "CAM-2-14"
+        ],
+        "extracted": [
+          "CAM-2-14",
+          "Cat6A",
+          "IDF"
+        ],
+        "recovered": [
+          "Cat6A",
+          "IDF",
+          "CAM-2-14"
+        ],
+        "extra": [],
+        "missing": [],
+        "raw_n": 3,
+        "ext_n": 3,
+        "needed": 3
+      },
+      {
+        "id": "c07",
+        "hyp": "The mulio at door 4.2 is cracked.",
+        "gold": [
+          "mullion",
+          "Door 4.2"
+        ],
+        "raw_found": [
+          "Door 4.2"
+        ],
+        "extracted": [
+          "Door 4.2",
+          "mullion"
+        ],
+        "recovered": [
+          "mullion",
+          "Door 4.2"
+        ],
+        "extra": [],
+        "missing": [],
+        "raw_n": 1,
+        "ext_n": 2,
+        "needed": 2
+      },
+      {
+        "id": "c08",
+        "hyp": "310H-R1400, I'm reader is kinda loose.",
+        "gold": [
+          "310H-R1409"
+        ],
+        "raw_found": [],
+        "extracted": [
+          "310H-R1409"
+        ],
+        "recovered": [
+          "310H-R1409"
+        ],
+        "extra": [],
+        "missing": [],
+        "raw_n": 0,
+        "ext_n": 1,
+        "needed": 1
+      },
+      {
+        "id": "c09",
+        "hyp": "You need to replace the lock at Door 4.2.",
+        "gold": [
+          "Door 4.2"
+        ],
+        "raw_found": [
+          "Door 4.2"
+        ],
+        "extracted": [
+          "Door 4.2"
+        ],
+        "recovered": [
+          "Door 4.2"
+        ],
+        "extra": [],
+        "missing": [],
+        "raw_n": 1,
+        "ext_n": 1,
+        "needed": 1
+      },
+      {
+        "id": "c10",
+        "hyp": "VAV-12 on floor 2 is noisy.",
+        "gold": [
+          "VAV-12"
+        ],
+        "raw_found": [
+          "VAV-12"
+        ],
+        "extracted": [
+          "VAV-12"
+        ],
+        "recovered": [
+          "VAV-12"
+        ],
+        "extra": [],
+        "missing": [],
+        "raw_n": 1,
+        "ext_n": 1,
+        "needed": 1
+      }
+    ]
+  }
+}
