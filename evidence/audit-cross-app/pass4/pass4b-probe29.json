@@ -1,0 +1,83 @@
+{
+  "startedAt": "2026-12-07T10:40:27.628Z",
+  "steps": [
+    {
+      "step": "survey-garbage",
+      "at": "2026-12-07T10:40:35.620Z",
+      "ms": 3180,
+      "finalUrl": "https://survey.kalvoe.com/?project=not-a-uuid",
+      "navFail": null,
+      "errors": [],
+      "hasP12": true,
+      "hasProbe5": false,
+      "hasE2E": true,
+      "snippet": "Home Survey Nightly Documents All files 15 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive OO Olive Owner Synced · Pro Documents 15 files Ctrl K OneDrive Export list Upload Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks Architectural 6 Geotechnical 3 Civil 1 General 1 Operations 1 Plumbing 1 No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P15-once-292665.pdf P-15 Plumbing 9 marks P12 Survey 292665 59 mins ago 9:41 AM Dec 7, 2026 Add label E2E Survey Agent Drawing.pdf E2E Sample Project — 9:13 AM Dec 7, 2026 Add label E2E Sample Drawing.pdf 16 marks E2E Sample Project 2 hours ago 7:21 AM Dec 7, 2026 Add label Pass3 walk rt3 - O01 Camera Details.pdf O-01 Operations E2E Sample Project — 7:13 AM Dec 7, 2026 Add label Pass3 walk rt3 - G01 Schedules.pdf G-01 General E2E Sample Project — 7:13 AM Dec 7, 2026 Add label Pass3 walk rt3 - C01 Video System Diagram.pdf "
+    },
+    {
+      "step": "survey-missing",
+      "at": "2026-12-07T10:40:38.840Z",
+      "ms": 3075,
+      "finalUrl": "https://survey.kalvoe.com/",
+      "navFail": null,
+      "errors": [],
+      "hasP12": true,
+      "hasProbe5": true,
+      "hasE2E": true,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P12 Survey 292665 O 1 Probe5 Delete Me O 1 E2E Sample Project O E V 3 Add files From OneDrive From Walkthru From a job file Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P15-once-292665.pdf OO Olive Today Team OO Olive Owner Owner NIGHTLY"
+    },
+    {
+      "step": "plot-garbage",
+      "at": "2026-12-07T10:40:46.869Z",
+      "ms": 7275,
+      "finalUrl": "https://plot.kalvoe.com/?project=not-a-uuid",
+      "navFail": null,
+      "errors": [],
+      "hasP12": true,
+      "hasProbe5": true,
+      "hasE2E": true,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents P12 Survey 292665 0 documents Probe5 Delete Me 0 documents"
+    },
+    {
+      "step": "plot-missing",
+      "at": "2026-12-07T10:40:54.108Z",
+      "ms": 6978,
+      "finalUrl": "https://plot.kalvoe.com/?project=11111111-1111-4111-8111-111111111111",
+      "navFail": null,
+      "errors": [],
+      "hasP12": false,
+      "hasProbe5": false,
+      "hasE2E": false,
+      "snippet": "Plot e2e-owner@example.com Sign out Open… Projects Documents Templates Blocks Typicals All projects Projects This account doesn't have access to this shared project."
+    },
+    {
+      "step": "walk-garbage",
+      "at": "2026-12-07T10:40:57.810Z",
+      "ms": 3524,
+      "finalUrl": "https://walkthru.kalvoe.com/?project=not-a-uuid",
+      "navFail": null,
+      "errors": [],
+      "hasP12": false,
+      "hasProbe5": false,
+      "hasE2E": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 5h ago"
+    },
+    {
+      "step": "walk-missing",
+      "at": "2026-12-07T10:41:01.285Z",
+      "ms": 3240,
+      "finalUrl": "https://walkthru.kalvoe.com/?project=11111111-1111-4111-8111-111111111111",
+      "navFail": null,
+      "errors": [],
+      "hasP12": false,
+      "hasProbe5": false,
+      "hasE2E": true,
+      "snippet": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last edited E2E Sample Walk PNG · 1 plan Draft 57 55 — 5h ago"
+    },
+    {
+      "step": "pageerrors",
+      "at": "2026-12-07T10:41:01.286Z",
+      "pageErrors": []
+    }
+  ],
+  "finishedAt": "2026-12-07T10:41:01.286Z"
+}
