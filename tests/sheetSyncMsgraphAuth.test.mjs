@@ -32,10 +32,10 @@ test('stays off until the secret and a https callback are set', () => {
   assert.equal(msgraphAuthConfigFromEnv(env({ MS_GRAPH_CLIENT_SECRET: 'shh' }), { redirectUri: 'https://x/cb' }).redirectUri, 'https://x/cb');
 });
 
-test('the sign-in link asks to stay signed in, for files only', () => {
+test('the sign-in link asks to stay signed in and to read SharePoint sites', () => {
   const url = new URL(buildMsgraphAuthorizeUrl(CONFIG, 'st', { loginHint: 'pm@contoso.com' }));
   assert.equal(url.origin + url.pathname, 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize');
-  assert.equal(url.searchParams.get('scope'), 'offline_access User.Read Files.ReadWrite.All');
+  assert.equal(url.searchParams.get('scope'), 'offline_access User.Read Files.ReadWrite.All Sites.Read.All');
   assert.equal(url.searchParams.get('redirect_uri'), CONFIG.redirectUri);
   assert.equal(url.searchParams.get('state'), 'st');
   assert.equal(url.searchParams.get('login_hint'), 'pm@contoso.com');
@@ -57,6 +57,9 @@ test('code exchange needs a refresh token; refresh keeps the old one if none com
   const next = await refreshMsgraphToken(CONFIG, 'r1', { fetch: refresh.fetch, now });
   assert.equal(next.refreshToken, 'r1');
   assert.equal(refresh.seen[0].form.refresh_token, 'r1');
+  assert.equal(refresh.seen[0].form.scope, 'offline_access User.Read Files.ReadWrite.All');
+  await refreshMsgraphToken(CONFIG, 'r1', { fetch: refresh.fetch, siteSearch: true });
+  assert.equal(refresh.seen[1].form.scope, 'offline_access User.Read Files.ReadWrite.All Sites.Read.All');
 });
 
 test('an ended sign-in says to reconnect (401) so the runner marks the link', async () => {
