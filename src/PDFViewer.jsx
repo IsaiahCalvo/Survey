@@ -151,7 +151,7 @@ import OcrTextLayer from './components/OcrTextLayer';
 import SpaceRegionOverlay from './SpaceRegionOverlay';
 import PdfjsViewerContainer from './components/PdfjsViewerContainer';
 import SurveyTemplateVersionDialog from './components/SurveyTemplateVersionDialog';
-import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, writeTemplateBinding } from './utils/surveyTemplateBinding';
+import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, withLibraryLinksFrom, writeTemplateBinding } from './utils/surveyTemplateBinding';
 import { planSurveyCategoryTransferRestore, surveyCategoryTransferCheckpoint, surveyCategoryTransferStepId } from './utils/surveyCategoryTransferHistory';
 import { planSurveyMarkerTransfer } from './utils/surveyMarkerTransfer.js';
 import { notifyTemplatesChanged } from './hooks/libraryChangeBus.js';
@@ -6703,6 +6703,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
     enterSurveyTemplateVersion(binding?.used ? binding.snapshot : template);
   }, [readSurveyTemplateBinding, storeSurveyTemplateBinding, enterSurveyTemplateVersion]);
+
+  // A library link added to the template since this drawing took its
+  // version is taken as it is, so the version stays current and a save keeps
+  // the link (#2301).
+  useEffect(() => {
+    if (!selectedTemplate) return;
+    const linked = withLibraryLinksFrom(selectedTemplate, appTemplates.find((template) => template.id === selectedTemplate.id));
+    if (linked !== selectedTemplate) setSelectedTemplate(linked);
+  }, [appTemplates, selectedTemplate]);
 
   const requireCurrentSurveyTemplate = useCallback(() => {
     const latest = appTemplates.find((template) => template.id === selectedTemplate?.id);
