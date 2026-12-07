@@ -3,6 +3,7 @@
 // answers it through the Survey panel's own writes (the "bridge" the panel
 // publishes), so sync, Excel rows, auto-entity and role checks behave exactly
 // as if the person had tapped. Every write returns a change with an undo.
+import { allLinesSaid, lineWasSaid } from './saidLines.js';
 import { APP_ONLY_KINDS, answerSetFor, itemAnswerHint, itemAnswerSpec, itemKind, typedAnswer } from '../services/answerSets.js';
 import { categoriesOf, checklistOf, entitiesOf, itemText, modulesOf } from '../services/templateConfigShape.js';
 import { MARK_COLOR_HEX, normalizeItemName, scoreItemName } from '../../supabase/functions/_shared/surveyAgentSpec.js';
@@ -292,6 +293,10 @@ export function createSurveyAgentToolbox({
   // KAL-532: askPhoto({ blob, question }) -> the answer text, from a model
   // that can see. null: no photo questions here.
   askPhoto = null,
+  // The person's words this turn (and the question they answer), or null
+  // where there are none (taps, WebMCP, offline rules, live talk): with
+  // them, set_answers writes only lines they spoke about (#2302).
+  heard = null,
 } = {}) {
   const bridge = () => {
     const b = getBridge();
@@ -908,7 +913,34 @@ export function createSurveyAgentToolbox({
       const marker = markerOf(b, itemId);
       const entry = categoryIndex(b.template).find(marker.moduleId, marker.categoryId);
       const addition = String(note || '').trim();
-      const named = (Array.isArray(answers) ? answers : []).map((a) => ({ ...a }));
+      let named = (Array.isArray(answers) ? answers : []).map((a) => ({ ...a }));
+      // Only lines the person spoke about (#2302): the rest is left as it
+      // was, and said back so the model can ask or keep it in the note.
+      const heardNow = typeof heard === 'function' ? heard() : heard;
+      const notSaid = [];
+      // Words that cover every line ("all done"; "installed" in an
+      // installation module) hold nothing back.
+      if (heardNow != null && (named.length || allLines) && !allLinesSaid(heardNow, entry?.module?.name)) {
+        const own = entry ? activeChecklist(entry.category) : [];
+        const everyLine = own.length > 1
+          ? itemText(own[0]).split(/[^A-Za-z0-9]+/).filter((w) => w && own.every((l) => lineWasSaid(itemText(l), w)))
+          : [];
+        const shared = [nameOf(marker), entry?.category?.name, entry?.module?.name, ...answerSetFor(b.template).map((a) => a.value), ...everyLine].filter(Boolean);
+        const anyLine = new Map(categoryIndex(b.template).list.flatMap(({ category }) => activeChecklist(category)).map((l) => [l.id, l]));
+        named = named.filter((a) => {
+          const line = anyLine.get(a?.checklist_item_id);
+          if (!line || lineWasSaid(itemText(line), heardNow, { shared })) return true;
+          notSaid.push(itemText(line));
+          return false;
+        });
+        if (allLines) {
+          notSaid.push('every line');
+          allLines = null;
+        }
+        if (notSaid.length && !named.length && !allLines && !addition && !entitySaid) {
+          throw new ToolError(`Nothing set: the person did not speak about ${notSaid.map((t) => `"${t}"`).join(', ')}. Answer only the lines they named; put a finding with no line of its own in the note.`);
+        }
+      }
       const entity = entityFor(b, entitySaid);
       if (!named.length && !allLines && !addition && !entity) throw new ToolError('No answers given (and no note or entity).');
       if ((named.length || allLines) && !entry) throw new ToolError('This item has no category in the template, so it has no checklist.');
@@ -998,6 +1030,7 @@ export function createSurveyAgentToolbox({
       return {
         content: [
           what ? `Set ${what} on ${nameOf(marker)}${idNote}.` : '',
+          notSaid.length ? `Not set, since the person did not speak about it: ${notSaid.map((t) => `"${t}"`).join(', ')}.` : '',
           elsewhereText,
           entitySet ? (what ? entitySet.content : entitySet.content.replace(/\.$/, `${idNote}.`)) : '',
         ].filter(Boolean).join(' '),

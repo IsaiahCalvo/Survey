@@ -37,6 +37,7 @@ import { startNativeHandsFree } from '../agent/nativeHandsFree.js';
 import { loadNativeSpeech } from '../agent/nativeSpeechLoader.js';
 import { hearLocally, isSureHearing, prepareLocalHearing, sharesMicSafely, startDeviceHearing } from '../agent/deviceHearing.js';
 import { runOfflineTurn } from '../agent/offlineHelper.js';
+import { heardForLines } from '../agent/saidLines.js';
 import { deviceModelInfo, downloadDeviceModel, readyDeviceModel } from '../agent/deviceModel.js';
 import { keepScreenAwake } from '../agent/keepAwake.js';
 import { getMicLevel, levelFromRms, setMicLevel, startStreamMeter, subscribeMicLevel } from '../agent/micLevel.js';
@@ -653,7 +654,7 @@ export default function SurveyAgentPanel({
   // if the person opens another one mid-turn, the remaining tools refuse
   // instead of writing there.
   const turnToolboxRef = useRef(null);
-  turnToolboxRef.current = (bridge, { annotations, offersOn, photosOn }) => createSurveyAgentToolbox({
+  turnToolboxRef.current = (bridge, { annotations, offersOn, photosOn, heard = null }) => createSurveyAgentToolbox({
     attachments: attachmentsRef.current,
     documentId: bridge.documentId || null,
     undoLastTurn: () => undoLastRef.current(),
@@ -663,6 +664,7 @@ export default function SurveyAgentPanel({
     walkItems: () => [...walkItemsRef.current],
     memory: agentMemory,
     offered: offersOn ? offeredRef.current : null,
+    heard,
     askPhoto: photosOn ? async ({ blob, question }) => {
       const jpeg = await shrinkPhoto(blob);
       const res = await call({ action: 'look', image: await blobToBase64(jpeg), mime: 'image/jpeg', question, ...(AGENT_LANG !== 'en' ? { lang: AGENT_LANG } : {}) });
@@ -697,7 +699,9 @@ export default function SurveyAgentPanel({
     const photosOn = isFeatureOn(PHOTO_QUESTIONS_FLAG) && statusRef.current?.photos === true;
     const offerNote = offerNotesRef.current.length ? `\n[${offerNotesRef.current.join(' ')}]` : '';
     offerNotesRef.current = [];
-    const turnToolbox = turnToolboxRef.current(bridge, { annotations, offersOn, photosOn });
+    // set_answers writes only lines these words speak about (#2302): the
+    // message, and the agent's last question when this answers it.
+    const turnToolbox = turnToolboxRef.current(bridge, { annotations, offersOn, photosOn, heard: heardForLines(job.said, historyRef.current) });
     try {
       const result = await runSurveyAgentTurn({
         history: historyRef.current,
