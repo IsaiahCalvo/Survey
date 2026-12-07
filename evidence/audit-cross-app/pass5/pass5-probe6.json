@@ -1,0 +1,60 @@
+{
+  "startedAt": "2026-12-07T12:40:51.014Z",
+  "steps": [
+    {
+      "step": "vera-sign",
+      "at": "2026-12-07T12:40:57.218Z",
+      "ms": 4199,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive VV Vera Viewer Synced · Free Documents 0 files Loading documents… NIGHTLY"
+    },
+    {
+      "step": "survey-seed",
+      "at": "2026-12-07T12:41:02.719Z",
+      "addFiles": false,
+      "sendPlot": false,
+      "sendWalk": false,
+      "manageTeam": true,
+      "upload": false,
+      "snippet": "Home Survey Nightly Documents Projects Templates Library Archive VV Vera Viewer Synced · Free Projects 1 project Ctrl K New project E2E Sample Project O E V 3 Seeded by scripts/e2e-local-supabase.mjs Manage team Open all Files Issues Tasks Activity Photos Files 14 Name Last edited by Edited E2E Survey Agent Drawing.pdf OO Olive Today E2E Sample Drawing.pdf OO Olive Today Pass3 walk rt3 - O01 Camera Details.pdf OO Olive Today Pass3 walk rt3 - G01 Schedules.pdf OO Olive Today Pass3 walk rt3 - C01 Video System Diagram.pdf OO Olive Today Pass3 walk rt3 - B02 First floor.pdf OO Olive Today Pass3 walk rt3 - B01 First Floor Plan.pdf OO Olive Today Pass3 walk rt3 - A03 Drawing List.pdf OO Olive Today Pass3 walk rt3 - A02 Legend.pdf OO Olive Today Pass3 walk rt3 - A01 Cover Page.pdf OO Olive Today Pass3 kvjob - B01 First Floor Plan.pdf OO Olive Today Pass3 kvjob - A03 Drawing List.pdf OO Olive Today Pass3 kvjob - A02 Legend.pdf OO Olive Today Pass3 kvjob - A01 Cover Page.pdf OO Olive Today Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewer NIGHTLY"
+    },
+    {
+      "step": "survey-file-menu",
+      "at": "2026-12-07T12:41:05.921Z",
+      "hasDelete": true,
+      "hasRename": true,
+      "snippet": "y Pass3 walk rt3 - A02 Legend.pdf OO Olive Today Pass3 walk rt3 - A01 Cover Page.pdf OO Olive Today Pass3 kvjob - B01 First Floor Plan.pdf OO Olive Today Pass3 kvjob - A03 Drawing List.pdf OO Olive Today Pass3 kvjob - A02 Legend.pdf OO Olive Today Pass3 kvjob - A01 Cover Page.pdf OO Olive Today Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewer NIGHTLY Rename Duplicate Move to "
+    },
+    {
+      "step": "plot-home",
+      "at": "2026-12-07T12:41:12.589Z",
+      "ms": 4823,
+      "newProject": true,
+      "hasSeed": true,
+      "hasP12": false,
+      "snippet": "Plot e2e-viewer@example.com Sign out Open… New Project Projects Documents Templates Blocks Typicals Projects Local drawings 2 documents Dec 7, 2026, 8:48 AM E2E Sample Project 0 documents"
+    },
+    {
+      "step": "plot-seed",
+      "at": "2026-12-07T12:41:19.113Z",
+      "newDocument": false,
+      "viewNote": true,
+      "openInSurvey": false,
+      "snippet": "Plot e2e-viewer@example.com Sign out Open… Projects Documents Templates Blocks Typicals All projects E2E Sample Project You can view this project. Ask an editor to add documents. No Plot documents in this project yet."
+    },
+    {
+      "step": "walk",
+      "at": "2026-12-07T12:41:23.809Z",
+      "ms": 4527,
+      "testerGate": true,
+      "walkthroughs": false,
+      "snippet": "Walkthru Nightly is for testers This test copy has features that are not finished. Your account is not on the tester list, so use the normal app instead. Sign out NIGHTLY"
+    },
+    {
+      "step": "olive-restored",
+      "at": "2026-12-07T12:41:31.363Z",
+      "survey": true,
+      "plot": true,
+      "walk": "Home NIGHTLY E Walkthru Nightly Walkthroughs 1 Projects Templates 0 Settings Walkthroughs 1 walkthrough Search walkthroughs Select OneDrive Upload All Draft Ready Name Status Nodes Photos Audio Last e"
+    }
+  ]
+}
