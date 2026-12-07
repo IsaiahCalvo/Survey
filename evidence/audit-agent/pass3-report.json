@@ -1,0 +1,98 @@
+{
+  "pass": 6,
+  "date": "2026-12-07",
+  "closedRecheck": {
+    "walkthuAuditAgentClosed": 0,
+    "plotAuditAgentClosed": 0,
+    "surveyAuditAgentClosed": 0,
+    "unrelatedClosedHits": ["Plot#32 stale branches", "Survey Tester issues"]
+  },
+  "plotCliProfile": {
+    "node": "v22.23.5",
+    "bundleBytes": 24625419,
+    "manifestFiles": 1372,
+    "hashOfMs": [33, 25],
+    "emptyNodeMs": 27,
+    "nodeCheckBundleMs": 403,
+    "helpWarmMs": [1031, 979, 813],
+    "enableCompileCache": "status 3 Disabled by NODE_DISABLE_COMPILE_CACHE",
+    "v8CacheDirCreated": false,
+    "localApiJobsMs": 9,
+    "suggestedFix": [
+      "Keep a long-lived plot mcp / POST /api/agent/run process so spawn tax is once (9 ms vs ~900 ms).",
+      "Split the 24.6 MB one-file bundle: help and job new should not load typical-gen, fonts, and print.",
+      "Call enableCompileCache only when NODE_DISABLE_COMPILE_CACHE is unset; do not claim 0.6 s when the cache is off.",
+      "PLOT_BUNDLE=0 still crashes on dxf-tags.ts constructor parameter properties — not a usable fallback."
+    ]
+  },
+  "scriptedSessions": {
+    "walkthru": {
+      "surface": "HTTP MCP + REST on local Vite (no CLI, no live sign-in)",
+      "create": { "ms": 12, "status": 401, "body": "A valid Walkthru or Kal Voe bearer token is required." },
+      "mcpTests": { "tests": 53, "durationS": 3.0, "testsMs": 539 }
+    },
+    "plot": {
+      "jobNewMs": 1075,
+      "deviceAddWrongBlockMs": 901,
+      "deviceAddWrongBlock": "Plot has no Block \"Camera\". This job has: Verkada CD43, ...",
+      "deviceAddOkMs": 1103,
+      "device": "C-1-01 Verkada CD43 at 12,8 location Main lobby",
+      "deviceListMs": 1316,
+      "exportMs": 1538,
+      "kvjobBytes": 248648,
+      "pages": 7,
+      "items": 1,
+      "shareInviteMs": 848,
+      "shareInvite": "Plot has no command \"share invite\". Run plot help."
+    },
+    "survey": {
+      "localMcpPost": { "ms": 8, "status": 404 },
+      "localMcpGet": { "ms": 16, "status": 200, "body": "Vite SPA HTML" },
+      "jobToWalkMs": 38,
+      "sourceApp": "plot",
+      "floors": 7,
+      "items": 1,
+      "tag": "C-1-01"
+    }
+  },
+  "auth": {
+    "walkthruMcp401": {
+      "status": 401,
+      "envelope": "jsonrpc error code -32000",
+      "message": "A valid Walkthru or Kal Voe bearer token is required.",
+      "www": "Bearer resource_metadata=.../oauth-protected-resource/api/mcp",
+      "ms": 12
+    },
+    "walkthruRest401": {
+      "status": 401,
+      "envelope": "{error}",
+      "message": "A valid Walkthru or Kal Voe bearer token is required.",
+      "www": "Bearer realm=\"Walkthru\"",
+      "ms": 9
+    },
+    "walkthruBadJwt": {
+      "status": 500,
+      "envelope": "{error}",
+      "message": "Walkthru could not complete the request.",
+      "ms": 7
+    },
+    "walkthruMcpWrongContentTypeWithJwt": {
+      "status": 500,
+      "message": "Internal error.",
+      "expected": 415
+    },
+    "walkthruWhoami": { "status": 404, "message": "Not found." },
+    "walkthruInvalidAudience": {
+      "code": "invalid_audience",
+      "source": "apps/web/src/lib/agent/auth.ts"
+    },
+    "plotUnknown": {
+      "cli": { "ok": false, "error": "Plot has no command \"notacommand\". Run plot help." },
+      "api": { "status": 422, "sameMessage": true, "ms": 9 }
+    },
+    "plotMissingBody": { "status": 400, "error": "Send the command's words as argv, a list of strings", "ms": 6 },
+    "surveyHttp401": { "code": "sign_in_required", "source": "supabase/functions/survey-mcp/index.ts unauthorized()" },
+    "surveyWebMcpUnsigned": "Sign in to Survey first. Agents act as the signed-in user.",
+    "surveyWebMcpSwallow": "Could not reach the Survey tool. Try again."
+  }
+}
