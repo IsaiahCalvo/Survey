@@ -115,14 +115,9 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
 
   // 4. Export the marked-up PDF.
   await page.getByRole('button', { name: 'Share or export', exact: true }).click();
-  // Export PDF… opens the export dialog (stable since #2267); Annotated is
-  // its default.
-  await page.getByRole('menuitem', { name: 'Export PDF…', exact: true }).click();
-  const exportDialog = page.getByRole('dialog', { name: 'Export PDF' });
-  await expect(exportDialog).toBeVisible();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    exportDialog.locator('.xpdf-go').click(),
+    page.getByRole('menuitem', { name: 'Export annotated PDF', exact: true }).click(),
   ]);
   const exported = readFileSync(await download.path());
   expect(download.suggestedFilename()).toBe('clickable-link-test-annotated.pdf');
