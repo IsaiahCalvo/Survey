@@ -1,0 +1,203 @@
+{
+  "startedAt": "2026-12-07T07:21:55.736Z",
+  "steps": [
+    {
+      "name": "yjs-rows",
+      "ms": 50,
+      "ok": true,
+      "value": {
+        "updatesHttp": 200,
+        "doc": {
+          "id": "e2e00000-0000-4000-8000-000000000101",
+          "name": "E2E Sample Drawing.pdf",
+          "updated_at": "2026-12-07T07:21:16.974908+00:00"
+        }
+      }
+    },
+    {
+      "name": "sign-in-a",
+      "ms": 1327,
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "open-a",
+      "ms": 4451,
+      "ok": true,
+      "value": {
+        "how": "opened",
+        "count": 15,
+        "ids": [
+          "4c697db2-2d5b-43a6-8af3-2d7afb6f3b40",
+          "72505de0-b6a4-455f-b31c-4fa9812117f8",
+          "669f143e-483a-4f2f-8264-160c554bb69e",
+          "e336fa3e-6da0-4d57-9fd6-2437d453a02f",
+          "53d2edea-2b7d-47cf-bd8c-7da7c40c04b0"
+        ],
+        "banner": {
+          "offline": false,
+          "snippet": ""
+        }
+      }
+    },
+    {
+      "name": "open-device-c",
+      "ms": 1701,
+      "ok": true,
+      "value": {
+        "how": "already-open",
+        "count": 0,
+        "banner": {
+          "offline": false,
+          "snippet": ""
+        }
+      }
+    },
+    {
+      "name": "device-c-draws",
+      "ms": 2646,
+      "ok": true,
+      "value": {
+        "added": [
+          "10R",
+          "14R",
+          "39R",
+          "43R",
+          "47R",
+          "51R",
+          "55R",
+          "59R",
+          "63R",
+          "67R",
+          "4c697db2-2d5b-43a6-8af3-2d7afb6f3b40",
+          "72505de0-b6a4-455f-b31c-4fa9812117f8",
+          "669f143e-483a-4f2f-8264-160c554bb69e",
+          "e336fa3e-6da0-4d57-9fd6-2437d453a02f",
+          "53d2edea-2b7d-47cf-bd8c-7da7c40c04b0",
+          "2174a131-425f-46d2-b027-baacf2895d9a"
+        ],
+        "count": 16,
+        "banner": {
+          "offline": false,
+          "snippet": ""
+        }
+      }
+    },
+    {
+      "name": "a-sees-c-live",
+      "ms": 186,
+      "ok": true,
+      "value": {
+        "id": "10R",
+        "ms": 1,
+        "has": true,
+        "count": 16,
+        "banner": {
+          "offline": false,
+          "snippet": ""
+        },
+        "aIds": [
+          "4c697db2-2d5b-43a6-8af3-2d7afb6f3b40",
+          "72505de0-b6a4-455f-b31c-4fa9812117f8",
+          "669f143e-483a-4f2f-8264-160c554bb69e",
+          "e336fa3e-6da0-4d57-9fd6-2437d453a02f",
+          "53d2edea-2b7d-47cf-bd8c-7da7c40c04b0",
+          "2174a131-425f-46d2-b027-baacf2895d9a"
+        ]
+      }
+    },
+    {
+      "name": "a-reload-persist",
+      "ms": 5031,
+      "ok": true,
+      "value": {
+        "has": true,
+        "count": 16,
+        "uuidMarks": [
+          "4c697db2-2d5b-43a6-8af3-2d7afb6f3b40",
+          "72505de0-b6a4-455f-b31c-4fa9812117f8",
+          "669f143e-483a-4f2f-8264-160c554bb69e",
+          "e336fa3e-6da0-4d57-9fd6-2437d453a02f",
+          "53d2edea-2b7d-47cf-bd8c-7da7c40c04b0",
+          "2174a131-425f-46d2-b027-baacf2895d9a"
+        ]
+      }
+    },
+    {
+      "name": "same-mark-drag-conflict",
+      "ms": 6794,
+      "ok": true,
+      "value": {
+        "uuid": "4c697db2-2d5b-43a6-8af3-2d7afb6f3b40",
+        "startA": {
+          "x": 515,
+          "y": 542
+        },
+        "endA": {
+          "x": 515,
+          "y": 542
+        },
+        "endC": {
+          "x": 515,
+          "y": 542
+        },
+        "yDelta": 0
+      }
+    },
+    {
+      "name": "project-two-tabs",
+      "ms": 36678,
+      "ok": false,
+      "error": "locator.press: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('textbox').filter({ hasText: 'E2E Sample Project' }).or(locator('input[value=\"E2E Sample Project\"]')).first()\n\n    at /tmp/pass3-twotab2.mjs:270:21\n    at async step (/tmp/pass3-twotab2.mjs:16:19)\n    at async file:///tmp/pass3-twotab2.mjs:249:3"
+    }
+  ],
+  "verdict": {
+    "liveA": {
+      "id": "10R",
+      "ms": 1,
+      "has": true,
+      "count": 16,
+      "banner": {
+        "offline": false,
+        "snippet": ""
+      },
+      "aIds": [
+        "4c697db2-2d5b-43a6-8af3-2d7afb6f3b40",
+        "72505de0-b6a4-455f-b31c-4fa9812117f8",
+        "669f143e-483a-4f2f-8264-160c554bb69e",
+        "e336fa3e-6da0-4d57-9fd6-2437d453a02f",
+        "53d2edea-2b7d-47cf-bd8c-7da7c40c04b0",
+        "2174a131-425f-46d2-b027-baacf2895d9a"
+      ]
+    },
+    "persistA": {
+      "has": true,
+      "count": 16,
+      "uuidMarks": [
+        "4c697db2-2d5b-43a6-8af3-2d7afb6f3b40",
+        "72505de0-b6a4-455f-b31c-4fa9812117f8",
+        "669f143e-483a-4f2f-8264-160c554bb69e",
+        "e336fa3e-6da0-4d57-9fd6-2437d453a02f",
+        "53d2edea-2b7d-47cf-bd8c-7da7c40c04b0",
+        "2174a131-425f-46d2-b027-baacf2895d9a"
+      ]
+    },
+    "conflict": {
+      "uuid": "4c697db2-2d5b-43a6-8af3-2d7afb6f3b40",
+      "startA": {
+        "x": 515,
+        "y": 542
+      },
+      "endA": {
+        "x": 515,
+        "y": 542
+      },
+      "endC": {
+        "x": 515,
+        "y": 542
+      },
+      "yDelta": 0
+    }
+  },
+  "finishedAt": "2026-12-07T07:22:55.127Z"
+}

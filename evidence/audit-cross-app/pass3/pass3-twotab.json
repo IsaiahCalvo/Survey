@@ -1,0 +1,292 @@
+{
+  "startedAt": "2026-12-07T07:18:59.433Z",
+  "steps": [
+    {
+      "name": "local-stack",
+      "ms": 50,
+      "ok": true,
+      "value": {
+        "survey": 200,
+        "plot": 200,
+        "walk": 200,
+        "kong": 200
+      }
+    },
+    {
+      "name": "sign-in-tab-a",
+      "ms": 5277,
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "open-doc-tab-a",
+      "ms": 8030,
+      "ok": true,
+      "value": {
+        "banner": {
+          "offline": false,
+          "snippet": "",
+          "presence": null
+        },
+        "marks": 10
+      }
+    },
+    {
+      "name": "open-doc-tab-b",
+      "ms": 32964,
+      "ok": false,
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Open file' })\n    - locator resolved to <button class=\"btn primary\">Open file</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-7d7c06d9-4970-40bb-8425-f18c397959de\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-7d7c06d9-4970-40bb-8425-f18c397959de\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    58 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div data-pdfjs-content=\"true\" data-pdfjs-live-zoom=\"false\">…</div> from <div data-viewer-tab=\"tab-7d7c06d9-4970-40bb-8425-f18c397959de\">…</div> subtree intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n\n    at openDoc (/tmp/pass3-twotab.mjs:59:38)\n    at async file:"
+    },
+    {
+      "name": "tab-a-draws",
+      "ms": 8900,
+      "ok": true,
+      "value": {
+        "local": {
+          "ms": 3,
+          "added": [
+            "4c697db2-2d5b-43a6-8af3-2d7afb6f3b40"
+          ],
+          "all": [
+            "10R",
+            "14R",
+            "39R",
+            "43R",
+            "47R",
+            "51R",
+            "55R",
+            "59R",
+            "63R",
+            "67R",
+            "4c697db2-2d5b-43a6-8af3-2d7afb6f3b40"
+          ]
+        },
+        "banner": {
+          "offline": false,
+          "snippet": "",
+          "presence": null
+        }
+      }
+    },
+    {
+      "name": "tab-b-sees-a",
+      "ms": 141,
+      "ok": true,
+      "value": {
+        "seen": {
+          "ms": 2,
+          "added": [
+            "4c697db2-2d5b-43a6-8af3-2d7afb6f3b40"
+          ],
+          "all": [
+            "10R",
+            "14R",
+            "39R",
+            "43R",
+            "47R",
+            "51R",
+            "55R",
+            "59R",
+            "63R",
+            "67R",
+            "4c697db2-2d5b-43a6-8af3-2d7afb6f3b40"
+          ]
+        },
+        "banner": {
+          "offline": false,
+          "snippet": "",
+          "presence": null
+        }
+      }
+    },
+    {
+      "name": "tab-b-draws",
+      "ms": 1538,
+      "ok": true,
+      "value": {
+        "local": {
+          "ms": 1,
+          "added": [
+            "72505de0-b6a4-455f-b31c-4fa9812117f8"
+          ],
+          "all": [
+            "10R",
+            "14R",
+            "39R",
+            "43R",
+            "47R",
+            "51R",
+            "55R",
+            "59R",
+            "63R",
+            "67R",
+            "4c697db2-2d5b-43a6-8af3-2d7afb6f3b40",
+            "72505de0-b6a4-455f-b31c-4fa9812117f8"
+          ]
+        },
+        "banner": {
+          "offline": false,
+          "snippet": "",
+          "presence": null
+        }
+      }
+    },
+    {
+      "name": "tab-a-sees-b",
+      "ms": 1122,
+      "ok": true,
+      "value": {
+        "seen": {
+          "ms": 2,
+          "added": [
+            "72505de0-b6a4-455f-b31c-4fa9812117f8"
+          ],
+          "all": [
+            "10R",
+            "14R",
+            "39R",
+            "43R",
+            "47R",
+            "51R",
+            "55R",
+            "59R",
+            "63R",
+            "67R",
+            "4c697db2-2d5b-43a6-8af3-2d7afb6f3b40",
+            "72505de0-b6a4-455f-b31c-4fa9812117f8"
+          ]
+        },
+        "banner": {
+          "offline": false,
+          "snippet": "",
+          "presence": null
+        }
+      }
+    },
+    {
+      "name": "simultaneous-draw",
+      "ms": 22893,
+      "ok": true,
+      "value": {
+        "aLocal": [
+          "669f143e-483a-4f2f-8264-160c554bb69e",
+          "e336fa3e-6da0-4d57-9fd6-2437d453a02f"
+        ],
+        "bLocal": [
+          "669f143e-483a-4f2f-8264-160c554bb69e",
+          "e336fa3e-6da0-4d57-9fd6-2437d453a02f"
+        ],
+        "aSeesOther": [],
+        "bSeesOther": [],
+        "aCount": 14,
+        "bCount": 14
+      }
+    },
+    {
+      "name": "tab-a-renames-doc",
+      "ms": 5796,
+      "ok": true,
+      "value": {
+        "renamed": true,
+        "aHasNew": false,
+        "aHasOld": true,
+        "bHasNew": false,
+        "bHasOld": true,
+        "bCloseLabel": ""
+      }
+    },
+    {
+      "name": "reload-both",
+      "ms": 7298,
+      "ok": true,
+      "value": {
+        "aText": "Home\nE2E Sample Drawing.pdf\nOO\nSurvey Nightly\nDocuments\nAll files\n14\nShared by me\n1\nShared with me\n0\nLabels\nNo labels yet\nProjects\nTemplates\nLibrary\nArchive\nOO\nOlive Owner\nSynced · Pro\nDocuments\n14 files\nCtrl K\nOneDrive\nExport list\nUpload\nNeeds review\nIn progress\nReviewed\nRevise and resubmit\nApproved\nMine\nHas marks\nNo marks\nArchitectural\n6\nGeotechnical\n3\nCivil\n1\nGeneral\n1\nOperations\n1\nNo disciplin",
+        "bClose": "",
+        "aMarks": 14,
+        "bMarks": 14,
+        "aHasNew": false,
+        "aHasOld": true
+      }
+    },
+    {
+      "name": "second-context-device",
+      "ms": 43153,
+      "ok": true,
+      "value": {
+        "banner": {
+          "offline": false,
+          "snippet": "",
+          "presence": null
+        },
+        "localAdded": [
+          "53d2edea-2b7d-47cf-bd8c-7da7c40c04b0"
+        ],
+        "aSeesDevice": [],
+        "cMarks": 15
+      }
+    },
+    {
+      "name": "restore-doc-name",
+      "ms": 134,
+      "ok": true,
+      "value": {
+        "http": 200,
+        "name": "E2E Sample Drawing.pdf"
+      }
+    }
+  ],
+  "localStack": {
+    "survey": 200,
+    "plot": 200,
+    "walk": 200,
+    "kong": 200
+  },
+  "verdict": {
+    "sameTabBroadcast": {
+      "bSawA": true,
+      "aSawB": true,
+      "bMs": 2,
+      "aMs": 2
+    },
+    "simultaneous": {
+      "aLocal": [
+        "669f143e-483a-4f2f-8264-160c554bb69e",
+        "e336fa3e-6da0-4d57-9fd6-2437d453a02f"
+      ],
+      "bLocal": [
+        "669f143e-483a-4f2f-8264-160c554bb69e",
+        "e336fa3e-6da0-4d57-9fd6-2437d453a02f"
+      ],
+      "aSeesOther": [],
+      "bSeesOther": [],
+      "aCount": 14,
+      "bCount": 14
+    },
+    "rename": {
+      "renamed": true,
+      "aHasNew": false,
+      "aHasOld": true,
+      "bHasNew": false,
+      "bHasOld": true,
+      "bCloseLabel": ""
+    },
+    "liveA": {
+      "offline": false,
+      "snippet": "",
+      "presence": null
+    },
+    "secondDevice": {
+      "banner": {
+        "offline": false,
+        "snippet": "",
+        "presence": null
+      },
+      "localAdded": [
+        "53d2edea-2b7d-47cf-bd8c-7da7c40c04b0"
+      ],
+      "aSeesDevice": [],
+      "cMarks": 15
+    }
+  },
+  "finishedAt": "2026-12-07T07:21:16.983Z"
+}

@@ -1,0 +1,74 @@
+{
+  "buttons": [
+    {
+      "label": "Open account menu",
+      "cls": ""
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    },
+    {
+      "label": "More",
+      "cls": "hub-icon-btn"
+    }
+  ],
+  "via": "context-menu",
+  "aNew": true,
+  "bLiveNew": true,
+  "bReloadNew": true,
+  "aOld": false,
+  "bLiveOld": false
+}
