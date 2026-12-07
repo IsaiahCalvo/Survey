@@ -16,6 +16,7 @@ test('filler hedges maybe / I think / confirm', () => {
 test('spoken expansions', () => {
   assert.equal(rw('door four point two lock installed yes'), 'Door 4.2 lock installed yes');
   assert.equal(rw('CAM two fourteen mounted yes'), 'CAM-2-14 mounted yes');
+  assert.match(rewriteTalkTurn('Camera twelve is mounted', { dict: ['CAM-12'] }).text, /CAM-12 mounted yes/);
   assert.match(rw('three ten H R fourteen oh nine reader yes'), /310H-R1409/);
   assert.equal(rw('Dee one seventeen lock installed yes'), 'D-117 lock installed yes');
 });

@@ -137,6 +137,22 @@
       "openai_usd": 0,
       "would_have_usd": 1.53,
       "note": "Turnstile Verifying; no password typed; Google/Microsoft/SSO not clicked; 1Password disconnected"
+    },
+    {
+      "probe": "e-rescore",
+      "name": "talk-grammar-sketch-100",
+      "when": "2026-12-07T16:28:00Z",
+      "engine": "rewriteTalkTurn + planOfflineTurn",
+      "openai_usd": 0,
+      "note": "53/100 → 97/100; leftover Cat6A + CDM-2-40"
+    },
+    {
+      "probe": "e-phrases48",
+      "name": "talk-grammar-sketch-48",
+      "when": "2026-12-07T16:37:00Z",
+      "engine": "rewriteTalkTurn + planOfflineTurn on pass-2 48 phrases",
+      "openai_usd": 0,
+      "note": "24/48 → 42/48; grammar-v2 was 40/48"
     }
   ]
 }

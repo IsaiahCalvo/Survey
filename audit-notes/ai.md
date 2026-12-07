@@ -704,6 +704,17 @@ Leftover is the right 3: Cat6A with no drawing item (64, 86) and CDM-2-40 refuse
 
 Olive owns paid UI. Live-kit for that run: `qa-evidence` [`evidence/audit-ai/live-kit/`](https://github.com/IsaiahCalvo/Survey/tree/qa-evidence/evidence/audit-ai/live-kit).
 
+## Watch 4 tick 16:34Z — SHA move + 48-phrase rescore
+
+Spend **$0**. Still signed out (Survey `/welcome`, Walkthru Nightly Sign in). Did not retry Turnstile. Paid probes parked. Olive owns the signed-in session.
+
+| Repo | Was | Now |
+| --- | --- | --- |
+| Survey `main` | `ae1e379ef` | **`b50af6d677`** (#2258 M365, #2257 marketing). PDFViewer hunks are Excel live-sync, not Talk. Open AI issues **unchanged**. |
+| Walkthu `master` | `e2712a0f` | **`01bd22ac`**. Summary now injects walk node labels. **#867 and #869 closed.** #795 / #857 still open (comments posted). |
+
+`$0` probe this tick: `rewriteTalkTurn` on the original 48-phrase set (`job.mjs`). Product **24/48** → sketch **42/48** (grammar-v2 was 40/48). 100-utterance lock still **97/100**. `watch4-e-phrases48.md`.
+
 ### (f) Live → local VAD + whisper + grammar + TTS
 
 Energy VAD 400 ms hangover → whisper.cpp → `runOfflineTurn` → espeak-ng. This VM:
