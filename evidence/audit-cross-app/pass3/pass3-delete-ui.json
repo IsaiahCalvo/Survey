@@ -1,0 +1,14 @@
+{
+  "plotBefore": true,
+  "surveyAfter": false,
+  "plotNoReload": true,
+  "plotReload": false,
+  "rest": [
+    {
+      "project_id": "e2e00000-0000-4000-8000-000000000001",
+      "name": "E2E Sample Project",
+      "role": "owner",
+      "updated_at": "2026-12-07T04:45:28.584269+00:00"
+    }
+  ]
+}

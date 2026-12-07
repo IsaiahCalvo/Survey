@@ -1,0 +1,194 @@
+{
+  "startedAt": "2026-12-07T06:22:06.712Z",
+  "steps": [
+    {
+      "name": "survey-signin",
+      "ms": 3746,
+      "ok": true,
+      "value": true
+    },
+    {
+      "name": "plot-open",
+      "ms": 3768,
+      "ok": true,
+      "value": {
+        "hasOld": true,
+        "hasNew": false,
+        "email": true
+      }
+    },
+    {
+      "name": "survey-rename",
+      "ms": 8023,
+      "ok": false,
+      "error": "locator.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('[data-project-id=\"9a79aa37-85b6-4966-9144-e7926df7b2e1\"]')\n"
+    },
+    {
+      "name": "rest-rename-fallback",
+      "ms": 22,
+      "ok": true,
+      "value": {
+        "http": 200,
+        "body": [
+          {
+            "id": "9a79aa37-85b6-4966-9144-e7926df7b2e1",
+            "user_id": "7a846ec4-e0db-45b9-b18f-9013f7af8081",
+            "name": "Renamed 06:20",
+            "description": null,
+            "color": null,
+            "created_at": "2026-12-07T05:14:34.090255+00:00",
+            "updated_at": "2026-12-07T06:22:25.037435+00:00",
+            "archived": false,
+            "user_archived_at": null,
+            "user_archive_expires_at": null,
+            "user_archived_by": null,
+            "archive_group_id": null,
+            "archived_by_downgrade": false,
+            "cover_path": null,
+            "company_access": null,
+            "company_id": null,
+            "closed_at": null,
+            "closed_by": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "plot-no-reload",
+      "ms": 3013,
+      "ok": true,
+      "value": {
+        "hasOld": true,
+        "hasNew": false
+      }
+    },
+    {
+      "name": "plot-reload",
+      "ms": 2683,
+      "ok": true,
+      "value": {
+        "hasOld": false,
+        "hasNew": true,
+        "snippet": "Plot\ne2e-owner@example.com\nSign out\nOpen…\nNew Project\nProjects\nDocuments\nTemplates\nBlocks\nTypicals\nProjects\nLocal drawings\n1 document\nDec 7, 2026, 5:00 AM\nE2E Sample Project\n0 documents\nRenamed 06:20\n0 documents"
+      }
+    },
+    {
+      "name": "survey-delete",
+      "ms": 8011,
+      "ok": false,
+      "error": "locator.click: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('[data-project-id=\"9a79aa37-85b6-4966-9144-e7926df7b2e1\"]')\n"
+    },
+    {
+      "name": "rest-delete-fallback",
+      "ms": 26,
+      "ok": true,
+      "value": {
+        "http": 200,
+        "body": [
+          {
+            "id": "9a79aa37-85b6-4966-9144-e7926df7b2e1",
+            "user_id": "7a846ec4-e0db-45b9-b18f-9013f7af8081",
+            "name": "Renamed 06:20",
+            "description": null,
+            "color": null,
+            "created_at": "2026-12-07T05:14:34.090255+00:00",
+            "updated_at": "2026-12-07T06:22:25.037435+00:00",
+            "archived": false,
+            "user_archived_at": null,
+            "user_archive_expires_at": null,
+            "user_archived_by": null,
+            "archive_group_id": null,
+            "archived_by_downgrade": false,
+            "cover_path": null,
+            "company_access": null,
+            "company_id": null,
+            "closed_at": null,
+            "closed_by": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "plot-after-delete-noreload",
+      "ms": 2511,
+      "ok": true,
+      "value": {
+        "hasNew": true,
+        "hasOld": false,
+        "hasCarryoverId": false
+      }
+    },
+    {
+      "name": "plot-after-delete-reload",
+      "ms": 2854,
+      "ok": true,
+      "value": {
+        "hasNew": false,
+        "hasOld": false,
+        "snippet": "Plot\ne2e-owner@example.com\nSign out\nOpen…\nNew Project\nProjects\nDocuments\nTemplates\nBlocks\nTypicals\nProjects\nLocal drawings\n1 document\nDec 7, 2026, 5:00 AM\nE2E Sample Project\n0 documents"
+      }
+    }
+  ],
+  "restBefore": {
+    "http": 200,
+    "names": [
+      {
+        "id": "9a79aa37-85b6-4966-9144-e7926df7b2e1",
+        "name": "Carryover 05:14:34"
+      },
+      {
+        "id": "e2e00000-0000-4000-8000-000000000001",
+        "name": "E2E Sample Project"
+      }
+    ]
+  },
+  "restAfterRename": {
+    "http": 200,
+    "names": [
+      {
+        "id": "9a79aa37-85b6-4966-9144-e7926df7b2e1",
+        "name": "Carryover 05:14:34"
+      },
+      {
+        "id": "e2e00000-0000-4000-8000-000000000001",
+        "name": "E2E Sample Project"
+      }
+    ]
+  },
+  "restAfterRenamePatch": {
+    "http": 200,
+    "names": [
+      {
+        "id": "9a79aa37-85b6-4966-9144-e7926df7b2e1",
+        "name": "Renamed 06:20"
+      },
+      {
+        "id": "e2e00000-0000-4000-8000-000000000001",
+        "name": "E2E Sample Project"
+      }
+    ]
+  },
+  "restAfterDeleteUi": {
+    "http": 200,
+    "names": [
+      {
+        "id": "9a79aa37-85b6-4966-9144-e7926df7b2e1",
+        "name": "Renamed 06:20"
+      },
+      {
+        "id": "e2e00000-0000-4000-8000-000000000001",
+        "name": "E2E Sample Project"
+      }
+    ]
+  },
+  "restAfterDelete": {
+    "http": 200,
+    "names": [
+      {
+        "id": "e2e00000-0000-4000-8000-000000000001",
+        "name": "E2E Sample Project"
+      }
+    ]
+  },
+  "finishedAt": "2026-12-07T06:22:47.129Z"
+}
