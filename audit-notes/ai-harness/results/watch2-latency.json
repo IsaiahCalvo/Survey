@@ -1,0 +1,155 @@
+{
+  "spend_usd": 0,
+  "flag_ms": 3000,
+  "whisper_small": {
+    "all": {
+      "n": 216,
+      "mean": 2054,
+      "p50": 1874,
+      "p95": 4261,
+      "max": 5342,
+      "over_3s": 14
+    },
+    "real_edacc": {
+      "n": 24,
+      "mean": 1938,
+      "p50": 1961,
+      "p95": 2088,
+      "max": 2163,
+      "over_3s": 0
+    },
+    "synth": {
+      "n": 192,
+      "mean": 2069,
+      "p50": 1860,
+      "p95": 4267,
+      "max": 5342,
+      "over_3s": 14
+    }
+  },
+  "grammar_v2_48_total_ms": 24.4,
+  "grammar_v2_per_line": {
+    "n": 48,
+    "mean": 0,
+    "p50": 0,
+    "p95": 1,
+    "max": 1,
+    "over_3s": 0
+  },
+  "live_whisper_one_clip_ms": null,
+  "live_whisper_stderr_tail": "read_audio_data: reading audio data from '/agent/repos/survey/audit-notes/ai-harness/results/stt-robust/b07_clean.wav' ...\nread_audio_data: trying to decode with miniaudio\n",
+  "features": [
+    {
+      "app": "Survey",
+      "feature": "transcribe",
+      "model": "Groq whisper-large-v3-turbo (default) / OpenAI gpt-4o-mini-transcribe",
+      "streams": false,
+      "ttft": "equals total (JSON body)",
+      "client_timeout_ms": 30000,
+      "measured": "local whisper.cpp small p50 1874 ms, p95 4261 ms, 14/216 >3s",
+      "over_3s": true
+    },
+    {
+      "app": "Survey",
+      "feature": "turn (Talk chat)",
+      "model": "Groq gpt-oss-120b / OpenAI gpt-4.1-mini",
+      "streams": false,
+      "ttft": "equals total (invoke JSON, no SSE)",
+      "client_timeout_ms": 45000,
+      "measured": "cloud not called. grammar-v2 local 48 lines in 24.4 ms",
+      "over_3s": true,
+      "note": "Timeout 45 s with no first token. Flag: user can sit >3 s on a blank bubble. Offline grammar is <10 ms/line."
+    },
+    {
+      "app": "Survey",
+      "feature": "look",
+      "model": "Groq llama-4-scout vision",
+      "streams": false,
+      "ttft": "equals total",
+      "client_timeout_ms": 45000,
+      "measured": "cloud not called",
+      "over_3s": true
+    },
+    {
+      "app": "Survey",
+      "feature": "speak",
+      "model": "gpt-4o-mini-tts / Groq Orpheus",
+      "streams": false,
+      "ttft": "equals total (full audio)",
+      "client_timeout_ms": 20000,
+      "measured": "cloud not called",
+      "over_3s": true
+    },
+    {
+      "app": "Survey",
+      "feature": "live Talk",
+      "model": "gpt-realtime-2.1-mini",
+      "streams": true,
+      "ttft": "first audio frame (WebRTC). Not measured.",
+      "client_timeout_ms": 20000,
+      "measured": "cloud not called. connect timeout 20 s already >3 s",
+      "over_3s": true
+    },
+    {
+      "app": "Survey",
+      "feature": "offline grammar (device / v2 scratch)",
+      "model": "rules",
+      "streams": false,
+      "ttft": "equals total",
+      "client_timeout_ms": 20000,
+      "measured": "48 lines 24.4 ms total, per-line p95 1 ms",
+      "over_3s": false
+    },
+    {
+      "app": "Walkthru",
+      "feature": "cloud STT",
+      "model": "gpt-transcribe → Deepgram → AssemblyAI",
+      "streams": false,
+      "ttft": "job row; UI polls. No tokens.",
+      "client_timeout_ms": 300000,
+      "measured": "cloud not called. 5 min OpenAI / 2 min Deepgram / 10 min AssemblyAI",
+      "over_3s": true
+    },
+    {
+      "app": "Walkthru",
+      "feature": "local whisper.cpp",
+      "model": "whisper.cpp CLI",
+      "streams": false,
+      "ttft": "equals total",
+      "client_timeout_ms": 1800000,
+      "measured": "same small model: p95 4261 ms, 14/216 clips >3 s",
+      "over_3s": true
+    },
+    {
+      "app": "Walkthru",
+      "feature": "Summary / notes",
+      "model": "Gemini flash / gpt-6-luna / Ollama / rules",
+      "streams": false,
+      "ttft": "equals total (JSON schema). Ollama: no timeout (#797)",
+      "client_timeout_ms": 60000,
+      "measured": "rule summary module 5.9 ms",
+      "over_3s": true,
+      "note": "Cloud 60 s cap. Rule path is local milliseconds."
+    },
+    {
+      "app": "Walkthru",
+      "feature": "polish",
+      "model": "regex",
+      "streams": false,
+      "ttft": "equals total",
+      "client_timeout_ms": 0,
+      "measured": "sync, <1 ms (prior 0.158 ms)",
+      "over_3s": false
+    }
+  ],
+  "flagged": [
+    "Survey transcribe",
+    "Survey turn (Talk chat)",
+    "Survey look",
+    "Survey speak",
+    "Survey live Talk",
+    "Walkthru cloud STT",
+    "Walkthru local whisper.cpp",
+    "Walkthru Summary / notes"
+  ]
+}

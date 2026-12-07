@@ -340,3 +340,13 @@ SHAs unchanged (`ae1e379ef` / `e2712a0f`). Spend $0. No Groq/OpenAI key. Engine:
 - Long pause: two_turns still 2 clips (gate 1.1 s). Groq vs OpenAI quality **not measured**; OpenAI is 4.17× Groq per second.
 
 Filed [#2205](https://github.com/IsaiahCalvo/Survey/issues/2205). Commented on #2147. Evidence `watch-2c/stt.md`.
+
+### Probe 4 — latency TTFT / total, flag >3 s (2026-12-07T09:13Z)
+
+SHAs unchanged. Spend $0.
+
+- Real EdAcc whisper.cpp small: **0/24 over 3 s** (p95 2088 ms).
+- Grammar-v2 48 lines **24 ms**. Walkthru rule summary **6 ms**.
+- Cloud Talk/Look/transcribe/notes: **no SSE**. Timeouts 20–45 s (Walkthru STT 5 min). TTFT = total. Cloud TTFT not measured.
+
+Filed [#2206](https://github.com/IsaiahCalvo/Survey/issues/2206). Commented on #2148 #2151.
