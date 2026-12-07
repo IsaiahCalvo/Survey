@@ -1,0 +1,72 @@
+{
+  "$comment": "Watch 3 probe 1. Notes only. Busy-user month: 16 site days, 400 Talk turns, 4 Live, 200 STT clips, 40 Look, 200 Speak, 12 Walkthru walks × 20 min.",
+  "when": "2026-12-07T11:40:00Z",
+  "spend_usd": 0,
+  "local_stack": "127.0.0.1:54321 down",
+  "keys_in_vm": false,
+  "classes": ["rules_regex_templates", "small_local_model", "frontier"],
+  "sites": [
+    {
+      "id": "survey-turn",
+      "class": "rules_regex_templates",
+      "leftover": "small_local_model",
+      "coverage": "40/48 grammar-v2",
+      "openai_usd_month": 1.24,
+      "saved_usd_month": 1.03,
+      "groq_saved_usd_month": 0
+    },
+    {
+      "id": "survey-transcribe",
+      "class": "small_local_model",
+      "openai_usd_month": 0.08,
+      "saved_usd_month": 0.08
+    },
+    {
+      "id": "survey-speak",
+      "class": "rules_regex_templates",
+      "openai_usd_month": 0.15,
+      "saved_usd_month": 0.15
+    },
+    {
+      "id": "survey-look",
+      "class": "rules_regex_templates",
+      "leftover": "small_local_model",
+      "openai_usd_month": 0.32,
+      "saved_usd_month": 0.22
+    },
+    {
+      "id": "survey-live",
+      "class": "frontier",
+      "note": "only if duplex is required; else drop",
+      "openai_usd_month": 6.0,
+      "saved_usd_month": 6.0,
+      "heavy_usd": 150
+    },
+    {
+      "id": "survey-offline",
+      "class": "rules_regex_templates",
+      "openai_usd_month": 0,
+      "saved_usd_month": 0
+    },
+    {
+      "id": "walkthru-stt",
+      "class": "small_local_model",
+      "openai_usd_month": 1.08,
+      "saved_usd_month": 1.08,
+      "heavy_usd": 68
+    },
+    {
+      "id": "walkthru-notes",
+      "class": "rules_regex_templates",
+      "openai_usd_month": 0.01,
+      "saved_usd_month": 0.01
+    }
+  ],
+  "totals": {
+    "busy_openai_now": 7.88,
+    "busy_openai_after": 0.4,
+    "busy_openai_saved": 7.48,
+    "busy_groq_saved": 6.0,
+    "heavy_live_plus_stt": 218
+  }
+}

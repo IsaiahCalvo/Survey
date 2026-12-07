@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Watch 3 probe 1 — replacement map</title>
+<style>
+body{font:15px/1.4 -apple-system,Segoe UI,sans-serif;background:#131315;color:#e8e7e2;margin:0;padding:28px}
+h1{color:#fff;font-size:22px} table{border-collapse:collapse;max-width:1200px} td,th{border:1px solid #333;padding:7px 9px;text-align:left}
+th{background:#1e1e22} .ok{color:#9fdfb0} .warn{color:#e6c07b} .bad{color:#f0a0a0} .muted{color:#9a9a97}
+</style></head><body>
+<h1>Which AI calls still need a frontier model?</h1>
+<p class="muted">Watch 3 probe 1. Spend $0. Busy user / month: 400 Talk, 4 Live, 200 STT clips, 40 Look, 12 Walkthru walks. Groq Talk/Look/STT already $0 (#2210).</p>
+<table>
+<tr><th>Call</th><th>Class</th><th>OpenAI $/mo</th><th>$ saved</th></tr>
+<tr><td>Talk <code>turn</code></td><td class="ok">rules 40/48; 1–3B notes</td><td>1.24</td><td>1.03</td></tr>
+<tr><td>Talk STT</td><td class="ok">local Whisper</td><td>0.08</td><td>0.08</td></tr>
+<tr><td>Speak</td><td class="ok">Pocket TTS (already)</td><td>0.15</td><td>0.15</td></tr>
+<tr><td>Look</td><td class="ok">OCR/PDF text; 2B if empty</td><td>0.32</td><td>0.22</td></tr>
+<tr><td>Live</td><td class="bad">frontier only if duplex</td><td>6.00</td><td>6.00 (drop) / 150 heavy</td></tr>
+<tr><td>Walkthru STT</td><td class="ok">whisper.cpp already wired</td><td>1.08</td><td>1.08 / 68 heavy</td></tr>
+<tr><td>Walkthru Summary</td><td class="ok">rules (probe 13 100%)</td><td>0.01</td><td>0.01</td></tr>
+</table>
+<p><strong class="ok">Typical OpenAI user: ~$7.90 → ~$0.40 leftover notes. Save ~$7.50.</strong> Heavy bill is Live ($150) + Walkthru STT ($68), not Talk chat.</p>
+</body></html>
