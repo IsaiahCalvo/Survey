@@ -120,4 +120,12 @@ Audio note Record works (bar **Recording 0:01**). Mic deny toasts **Microphone a
 
 New: [#2259](https://github.com/IsaiahCalvo/Survey/issues/2259) Audio note has no stop-and-keep.
 
-Next: W2 probe 7 Android back / iOS swipe-back.
+### W2 probe 7 DONE (~16:32 UTC)
+
+Android back / iOS swipe-back. **57083 ms**. Evidence `qa-evidence` `a0faa0ca` / `79a3078b` `evidence/audit-mobile/w2/back/`. Walkthru `fb8ff482`.
+
+Nightly `back-button=1`: zoom closes **8 ms** (plan stays), History **4 ms** (plan stays), next Back → Documents **5 ms**. Shipping (flag off): zoom open → **about:blank**. Avatar account menu with the flag on still leaves Survey (`HubShell.jsx` has no `useBackLayer`). iOS swipe: Chromium drag from x=4 closed zoom as tap-outside, not a stack pop.
+
+New: [#2261](https://github.com/IsaiahCalvo/Survey/issues/2261) flag off + account menu. Walkthru [#882](https://github.com/IsaiahCalvo/Walkthu/issues/882). Not `#2236`.
+
+Next: W2 probe 8 deep links.
