@@ -195,12 +195,40 @@ Label `audit`. Evidence: `qa-evidence` `evidence/audit-cross-app/pass2/`.
 - https://github.com/IsaiahCalvo/Walkthu/issues/830 — Survey cookies do not sign Walkthru; kvjob 401 in 60 ms
 - https://github.com/IsaiahCalvo/Plot/issues/787 — Plot `export-kvjob` cannot be imported (`comes from Plot, not Walkthru`)
 
+## Pass 3 — Rule out the local stack (before Claude acts)
+
+Date: 2026-12-07. Same local e2e stack. No production. No product PRs. Template: Survey #2167 (hand-started Realtime, plaintext JWT secret).
+
+### #2172 suite-transfer — local artifact, closed
+
+Function **is** listed and served. Env present. MinIO bucket `survey-e2e-pdfs` exists. OPTIONS still returns 0 bytes. Edge logs `InvalidWorkerCreation: worker did not respond in time`. Worker isolate never boots (`npm:@supabase/supabase-js` cold import, SYN_SENT to Cloudflare :443). Handler OPTIONS 204 never runs. Code has unbounded `getUser` / `putBucketCors` / `r2Request` fetch, but that path did not execute. Closed as local artifact.
+
+### Walkthru unavailable / #830 — local Node TLS, closed
+
+`SIGN_IN_UNAVAILABLE_MESSAGE` from `signInErrorMessage` when `TypeError` (Node `UNABLE_TO_VERIFY_LEAF_SIGNATURE` to mapped issuer). kvjob 401 and landing `user: null` are `getClaims()` on the same Node path (`/api/_page-data/bootstrap`). Cookies `kv_sb_auth.0/.1` Domain=`.kalvoe.com` were present; Plot consumed them. Cookie decoder (`readSharedAuth` join-then-decode) was not the live fault. Remaining product is #2171. Closed #830 as local artifact.
+
+### #787 Plot-origin reject — product, still open
+
+`src/document/walk-import.ts` lines 90–92. CLI `job import-kvjob` calls `readWalkFile(bytes)` default `sourceApp "walkthru"` (`commands-job.ts` 265). Export writes `sourceApp: "plot"` (`kvjob.ts` 162).
+
+### Data carryover (same local user `7a846ec4-e0db-45b9-b18f-9013f7af8081`)
+
+| Surface | Ids | Names | Files |
+| --- | --- | --- | --- |
+| Survey `public.projects` | `e2e00000-…0001` E2E Sample Project; `9a79aa37-…` Carryover 05:14:34 | yes | 2 PDFs on the seed project; new project empty |
+| Plot `plot_my_projects` | **same two ids** | **same names** | Plot home shows **0 documents** for both Survey projects (counts Plot jobs / local drawings, not Survey PDFs) |
+| Walkthru | REST `plot_my_projects` would list them | — | Walk `e2e00000-…0201` E2E Sample Walk is owner-scoped, **not** in `suite_list_project_assets` (no `project_walkthroughs` row). UI unsigned (local TLS) |
+
+Account menu still inconsistent: Survey Nightly shows Open Walkthru, no Open Plot. Plot signed-in chrome is email + Sign out, no Open Survey/Walkthru. Walkthru unsigned so no avatar menu; Open Survey is still `suite` flag / Nightly.
+
+Evidence: `qa-evidence` `evidence/audit-cross-app/pass3/`.
+
 ## Next (uncovered)
 
-- Walkthru signed-in canvas (pen / measure / wheel) once Walkthru accepts the shared cookie or a local password without Turnstile.
+- Walkthru signed-in canvas once Node trusts the local issuer (or a real HTTPS cert).
 - Plot sheet canvas after Open a Project actually loads Pass2 Job.
 - Hardware pinch / trackpad.
-- `suite-transfer` once MinIO is reachable from the edge container (R2_ENDPOINT).
+- `suite-transfer` on an edge runtime that can create the worker isolate.
 
 ## Access notes
 
