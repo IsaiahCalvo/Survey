@@ -2,7 +2,7 @@ name: Deploy nightly
 
 # Nightly is a second copy of the web app with every feature flag turned on
 # (VITE_RELEASE_CHANNEL=nightly, see src/featureFlags.js). It is built from the
-# same main commit surveytool.app is serving, right after each production
+# same main commit survey.kalvoe.com is serving, right after each production
 # deploy, so nightly is always stable plus the beta features (Isaiah,
 # 2026-10-22: nightly was a day behind stable). It shares the one production
 # database whose migrations that deploy already applied.
@@ -56,9 +56,9 @@ jobs:
         id: live
         shell: bash
         run: |
-          sha="$(curl --fail --silent --show-error https://surveytool.app/release.json | jq -r '.commit // empty')"
+          sha="$(curl --max-time 20 --fail --silent --show-error https://survey.kalvoe.com/release.json | jq -r '.commit // empty')"
           if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "surveytool.app/release.json gave no commit" >&2
+            echo "survey.kalvoe.com/release.json gave no commit" >&2
             exit 1
           fi
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
@@ -107,7 +107,7 @@ jobs:
           SUPABASE_PROJECT_ID: ${{ vars.SUPABASE_PROJECT_ID }}
         run: |
           api="https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/config/auth"
-          current="$(curl --fail --silent --show-error -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$api" | jq -r '.uri_allow_list // ""')"
+          current="$(curl --max-time 20 --fail --silent --show-error -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$api" | jq -r '.uri_allow_list // ""')"
           next="$(printf '%s' "$current" | sed 's/,*$//')"
           for host in "$NIGHTLY_HOST" "$LEGACY_NIGHTLY_HOST"; do
             entry="https://$host/**"
@@ -118,7 +118,7 @@ jobs:
           done
           [ "$next" != "$current" ] || exit 0
           jq -n --arg list "$next" '{uri_allow_list: $list}' \
-            | curl --fail --silent --show-error -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            | curl --max-time 20 --fail --silent --show-error -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
                 -H 'Content-Type: application/json' --data @- "$api" > /dev/null
           echo "Both Nightly sign-in addresses are allowed."
 
@@ -132,7 +132,7 @@ jobs:
           SHA: ${{ steps.live.outputs.sha }}
         run: |
           for attempt in $(seq 1 90); do
-            live_sha="$(curl --fail --silent "https://$NIGHTLY_HOST/release.json?attempt=$attempt" | jq -r '.commit // empty' 2>/dev/null || true)"
+            live_sha="$(curl --max-time 20 --fail --silent "https://$NIGHTLY_HOST/release.json?attempt=$attempt" | jq -r '.commit // empty' 2>/dev/null || true)"
             if [ "$live_sha" = "$SHA" ]; then
               echo "### Nightly is live at https://$NIGHTLY_HOST (\`$SHA\`)" >> "$GITHUB_STEP_SUMMARY"
               exit 0
