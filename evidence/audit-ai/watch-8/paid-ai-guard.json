@@ -1,0 +1,71 @@
+{
+  "ran": "2026-12-07T07:46:36.644Z",
+  "live_key": false,
+  "limits": {
+    "max_active": 2,
+    "max_jobs_per_hour": 8,
+    "daily_transcription_seconds": 10800
+  },
+  "rows": [
+    {
+      "id": "fail-retry-same-recording",
+      "title": "Loop Transcribe on one recording; OpenAI returns empty JSON each time",
+      "jobs": 8,
+      "succeeded": 0,
+      "failed": 8,
+      "usageSeconds": 0,
+      "openaiMicros": 36000,
+      "blockedAt": 9,
+      "dailyCapTripped": false,
+      "note": "Failed jobs are not reusable and not in the unique index. A new job is inserted each click until the 8/hour cap. Daily seconds stay 0."
+    },
+    {
+      "id": "fail-retry-many-recordings",
+      "title": "Loop Transcribe on 10 different recordings; all empty JSON",
+      "jobs": 8,
+      "succeeded": 0,
+      "failed": 8,
+      "usageSeconds": 0,
+      "openaiMicros": 36000,
+      "blockedAt": 9,
+      "dailyCapTripped": false,
+      "note": "Same 8/hour brake. Daily 3-hour cap never sees the spend because only successful jobs write billing_usage_events."
+    },
+    {
+      "id": "concurrent-active",
+      "title": "Three Transcribe clicks at once on three recordings (serialized guard)",
+      "jobs": 2,
+      "succeeded": 0,
+      "failed": 0,
+      "usageSeconds": 0,
+      "openaiMicros": 0,
+      "blockedAt": 3,
+      "dailyCapTripped": false,
+      "note": "Serialized: 3rd is blocked at 2 active. Product check is read-then-insert (not one SQL), so two workers can both see 1 and insert 2 more."
+    },
+    {
+      "id": "daily-cap-on-success",
+      "title": "One successful 3-hour job, then another minute",
+      "jobs": 1,
+      "succeeded": 1,
+      "failed": 0,
+      "usageSeconds": 10800,
+      "openaiMicros": 0,
+      "blockedAt": 2,
+      "dailyCapTripped": true,
+      "note": "The daily cap works when jobs succeed. Failures never increment it."
+    },
+    {
+      "id": "survey-talk-retries",
+      "title": "Survey Talk client retries",
+      "jobs": 0,
+      "succeeded": 0,
+      "failed": 0,
+      "usageSeconds": 0,
+      "openaiMicros": 0,
+      "blockedAt": null,
+      "dailyCapTripped": false,
+      "note": "withRetries retries network / busy_try_again / model_unavailable (2 extra). monthly_cap_reached is not retried. Server reserve_survey_agent_request is atomic per request. Cost cap can still overshoot by in-flight turns (comment in survey-agent/index.ts)."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Audit-AI watch 8 — paid-ai-guard retry storm</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 1100px; margin: 24px auto; color: #111; }
+  h1 { font-size: 22px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; vertical-align: top; font-size: 14px; }
+  th { background: #f4f4f4; }
+  .ok { color: #0a5; font-weight: 600; }
+  .bad { color: #b00; font-weight: 600; }
+</style>
+<h1>Watch 8 — looping Transcribe vs spend caps</h1>
+<p>Mocked product limits. No live key. Caps: 2 active jobs, 8 jobs/hour, 3 hours/day of <em>successful</em> cloud transcription.</p>
+<table>
+  <tr><th>Case</th><th>Jobs</th><th>Daily seconds counted</th><th>OpenAI hold settled</th><th>Daily cap?</th><th>What stopped it</th></tr>
+  <tr><td>Same recording, empty JSON, click 10×</td><td>8</td><td class="bad">0</td><td class="bad">36 000 µ$ ($0.036)</td><td class="bad">no</td><td>8/hour at click 9</td></tr>
+  <tr><td>10 different recordings, all fail</td><td>8</td><td class="bad">0</td><td class="bad">36 000 µ$</td><td class="bad">no</td><td>8/hour at click 9</td></tr>
+  <tr><td>3 clicks at once (serialized)</td><td>2</td><td>0</td><td>0</td><td>—</td><td class="ok">2 active</td></tr>
+  <tr><td>One successful 3-hour job, then one more minute</td><td>1</td><td class="ok">10 800</td><td>0</td><td class="ok">yes</td><td>daily cap</td></tr>
+</table>
+<p>Failed is not reusable and not in the unique index. A new job is inserted after each fail. Daily seconds stay 0, so the 3-hour safety cap never sees the OpenAI/Deepgram spend. Survey Talk does not retry <code>monthly_cap_reached</code>.</p>
