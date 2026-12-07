@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Audit-AI watch 2 — latency</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 1200px; margin: 24px auto; color: #111; }
+  h1 { font-size: 22px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: 13px; vertical-align: top; }
+  th { background: #f4f4f4; }
+  .bad { color: #b00; font-weight: 600; }
+  .ok { color: #0a5; font-weight: 600; }
+</style>
+<h1>Watch 2 — latency (flag &gt;3 s)</h1>
+<p>Spend $0. Cloud not called. Real EdAcc whisper.cpp small: 0/24 over 3 s (p95 2088 ms). Grammar-v2 48 lines in 24.4 ms. Cloud Talk/Look/transcribe/notes do not stream — TTFT equals total, timeouts 20–45 s.</p>
+<table>
+  <tr><th>App</th><th>Feature</th><th>Streams</th><th>Timeout</th><th>&gt;3 s</th></tr>
+  <tr><td>Survey</td><td>transcribe</td><td>no</td><td>30s</td><td class="bad">yes</td></tr>
+  <tr><td>Survey</td><td>turn (Talk chat)</td><td>no</td><td>45s</td><td class="bad">yes</td></tr>
+  <tr><td>Survey</td><td>look</td><td>no</td><td>45s</td><td class="bad">yes</td></tr>
+  <tr><td>Survey</td><td>speak</td><td>no</td><td>20s</td><td class="bad">yes</td></tr>
+  <tr><td>Survey</td><td>live Talk</td><td>yes</td><td>20s</td><td class="bad">yes</td></tr>
+  <tr><td>Survey</td><td>offline grammar (device / v2 scratch)</td><td>no</td><td>20s</td><td class="ok">no</td></tr>
+  <tr><td>Walkthru</td><td>cloud STT</td><td>no</td><td>300s</td><td class="bad">yes</td></tr>
+  <tr><td>Walkthru</td><td>local whisper.cpp</td><td>no</td><td>1800s</td><td class="bad">yes</td></tr>
+  <tr><td>Walkthru</td><td>Summary / notes</td><td>no</td><td>60s</td><td class="bad">yes</td></tr>
+  <tr><td>Walkthru</td><td>polish</td><td>no</td><td>sync</td><td class="ok">no</td></tr>
+</table>
+<p>Talk/Look/transcribe/notes wait for the whole JSON. Live Talk is the only streaming path.</p>
