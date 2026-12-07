@@ -113,13 +113,89 @@ Plot:
 - https://github.com/IsaiahCalvo/Plot/issues/742 — pen/highlighter Lucide vs suite glyphs
 - https://github.com/IsaiahCalvo/Plot/issues/743 — zoom 3000% vs Survey 4000%
 
+## Pass 2 — Local Supabase, shared cookies, live sends, timings
+
+Date: 2026-12-07. Local only. No production sign-in. No product code. No PRs.
+
+Stack (VM, not production):
+
+- Survey e2e Docker: Kong `127.0.0.1:54421`, Postgres `54422`, Auth, Realtime, Storage, MinIO `54480`, Edge runtime.
+- HTTPS Caddy on `443` for `survey.kalvoe.com`, `plot.kalvoe.com`, `walkthru.kalvoe.com`, and `cvamwtpsuvxvjdnotbeg.supabase.co` → local Kong. `/etc/hosts` also has `*.local`.
+- Local e2e users (password `E2e-local-only-123!`, never production): `e2e-owner@example.com` (Olive Owner), `e2e-editor@example.com`.
+- Nightly gate seeded so those users can open Survey Nightly locally.
+- Apps: Survey `127.0.0.1:5173`, Plot `127.0.0.1:5174`, Walkthru `127.0.0.1:3000`.
+
+### Sign in once and move across apps
+
+Survey password dialog signed in in **1917 ms**. Wrote `kv_sb_auth.0` + `kv_sb_auth.1` with `Domain=.kalvoe.com`.
+
+| Hop | Load | Session |
+| --- | --- | --- |
+| Survey after sign-in | — | Olive Owner, Synced, Free. Nightly chip. |
+| Plot `plot.kalvoe.com` | **2130 ms** | Same cookie. Signed in as `e2e-owner@example.com`. No display name “Olive Owner”. No Open Survey / Open Walkthru. |
+| Walkthru `walkthru.kalvoe.com` | **400 ms** page | Same cookie on the host. Landing still **Sign in**. |
+| Back to Survey | **44 ms** | Session still there. |
+
+Whole sign-in-and-switch loop: **6420 ms**.
+
+`*.local` cannot share: cookie Domain is hardcoded `.kalvoe.com`. Survey `sharedAuthStorage` also requires the Supabase URL hostname first label to be `cvamwtpsuvxvjdnotbeg`. Walkthru `usesSharedAuth` requires that exact issuer host **and** a kalvoe host.
+
+Walkthru own password sign-in on `/auth`: **“Sign-in is temporarily unavailable. Please try again in a moment.”** (11182 ms to that error). Turnstile widget is on the form. kvjob with the Survey cookies: **60 ms, HTTP 401**, body `Sign in to send this walk to Plot.`
+
+### Two-browser multi-user
+
+Owner + editor both opened `E2E Sample Drawing.pdf` on the local stack. Editor then showed an **Olive** presence chip. Footer showed two people. No “Live sync is offline” banner in these screenshots. A mouse drag without first pressing Pen did not add a distinct new stroke (fixture already has red cloud / arrow / purple squiggle). Collab open loop **13750 ms**.
+
+Closed Survey #2167 (presence while live sync offline) is **not reopened**: this local Realtime container was healthy and the offline banner did not show. New stroke sync still unproven if Pen is not armed.
+
+### Wheel / pinch / undo / measure / pens / handles
+
+Survey `?testPdf=clickable-link-test.pdf`: wheel from **96% to 115%**. Measure button present. Pen / highlighter are icon-only (no `Pen` accessible name). Undo control present. Ctrl+Z sent. Max zoom still advertised as 4000% in the dump. Tools loop **12348 ms** then **75577 ms** for the later side-by-side.
+
+Walkthru guest “Try it with no account” did not leave the marketing landing on `walkthru.kalvoe.com` (Host rewrite + unsigned). No canvas, no Pen, no Measure.
+
+Plot signed-in desk showed **Pass2 Job** in Open a Project after copying the CLI job into `PLOT_JOBS_ROOT`. Click did not open the sheet in the timed run (dialog stayed). Pen-named button true from landing chrome, Measure false, no canvas. Snap is still F3. No suite switcher.
+
+Pinch/trackpad: Playwright wheel is the closest we have in this VM (no hardware trackpad). Survey wheel changed zoom. Plot/Walkthru had no sheet canvas in this pass.
+
+### Job-file sends on the local backend (timed)
+
+| Send | How | Time | Result |
+| --- | --- | --- | --- |
+| Auth password grant | Kong | **105–115 ms** | 200 |
+| REST documents | Kong | **37 ms** | 200, 2 docs |
+| `suite-transfer` upload | Edge function | **150006 ms** then 504; retry **25011 ms** curl cap | Never returns a transfer id. Hangs. |
+| Walkthru GET `.../kvjob` | HTTPS app | **60 ms** | 401, not a zip |
+| Plot `job new` | CLI | **2310 ms** | ok |
+| Plot `device add` | CLI | **989 ms** | ok |
+| Plot `export-kvjob` | CLI | **1045 ms** | 6 pages, 1 item, 0 annotations, `sourceApp: plot`, `media: 0` |
+| Plot `import-kvjob` of that Plot zip | CLI | **743 ms** | **FAIL** `This job file comes from Plot, not Walkthru.` |
+| Plot `import-kvjob` walk-baseline fixture | CLI | **1289 ms** | ok |
+| Plot `field-changes` field-match-only fixture | CLI | **741 ms** | ok, but all 3 items left out (wrong pages; cloud “can't be drawn in Plot”) |
+
+Survey `exportSurveyJob` still writes `media: []` (live code, same as #2108).
+
+Slow enough to file: **suite-transfer 150 s**. App switch Plot 2130 ms is a full Vite load, not a hang. Walkthru kvjob 60 ms is fast and wrong (401).
+
+### Recheck of closed issues
+
+- Survey #1596 (documented transfer limits): still true. Live Plot `field-changes` still drops a Survey cloud and items on pages the job does not have. Comment only. Do not reopen a closed inventory ticket.
+- Survey #1873 (Walkthru audio into Survey): kvjob path still omits audio (#742). DB path was the close reason. Comment only.
+- Walkthu #585 (Send to Plot left photos/videos out): photos/video are in the package now; audio still omitted. Comment only.
+- Survey #2167 (presence vs live sync): not reopened; see above.
+
+Pass 1 open issues 2107–2111, 741–745, 739–743 still open and still true on this live pass.
+
+### Issues filed this pass (pass 2)
+
+See GitHub. Evidence: `qa-evidence` `evidence/audit-cross-app/pass2/`.
+
 ## Next (uncovered)
 
-- Wheel / pinch / trackpad zoom and pan side-by-side with a real signed-in job (needs local test users, not production).
-- Undo/redo and text-box feel with the same PDF in all three.
-- Measure tool icons and colors vs SUITE-RULES colour set.
-- Two local users on one Survey project (Yjs) vs Walkthru 409 vs Plot single editor, with made-up data on a local stack.
-- Walkthru phone Share menu overflow (existing tester issues #729/#730) only if still broken on current master — already filed.
+- Walkthru signed-in canvas (pen / measure / wheel) once Walkthru accepts the shared cookie or a local password without Turnstile.
+- Plot sheet canvas after Open a Project actually loads Pass2 Job.
+- Hardware pinch / trackpad.
+- `suite-transfer` once MinIO is reachable from the edge container (R2_ENDPOINT).
 
 ## Access notes
 
