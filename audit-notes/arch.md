@@ -3,7 +3,7 @@
 Auditor pass. Notes only. No product code. No PR.
 
 Branch: `audit/arch`
-Evidence: `qa-evidence` → [pass 1](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/MEASUREMENTS.md), [pass 2](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/pass2/MEASUREMENTS.md)
+Evidence: `qa-evidence` → [pass 1](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/MEASUREMENTS.md), [pass 2](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/pass2/MEASUREMENTS.md), [pass 3](https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/pass3/MEASUREMENTS.md)
 Date: 2026-12-07
 
 ## Coverage (this pass)
@@ -101,7 +101,33 @@ Closed issues rechecked:
 
 Plot beyond `.kvjob`: `src/suite/kalvoe-shared-auth-storage.ts` (Walkthru has a copy; Survey uses `KALVOE_AUTH_KEY` in `src/supabaseClient.js`). Not a second packer. Other Plot `[Audit-Arch]` tickets (#764–#774) already cover bundle/CDN/giant files.
 
-Fallow `npm run audit:dead` not run this pass (next if runtime remains).
+Fallow `npm run audit:dead` not run this pass (done in pass 3).
+
+## Pass 3 report (2026-12-07)
+
+Evidence: https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/pass3/MEASUREMENTS.md
+
+Docker still not installed. No live sign-in. Production preview has no `?testPdf=`.
+
+Fallow 3.54.0: **1253** findings, 42 unused files. Real leftover product files: `src/home/hubControls.js`, `src/utils/hooks.js`. `src/tools/*` are free-tool MPA entries (false unused). `react-scan` is DEV-only; not in `dist/`. Circular: `DialogCard` ↔ `HubShell` ↔ `HelpSupportDialog`.
+
+Hashed `vite build` + `vite preview` vs Vite DEV home:
+
+- DEV `/`: DCL 53 ms, **13.1 MB** unminified JS, heap 61 MB
+- Preview `/`: DCL 42 ms / load 113 ms, **1.12 MB** encoded / 3.40 MB decoded, heap 10 MB
+- `PDFViewer-CFRP7PSF.js` 2.15 MB (gzip 651 kB); dynamic `import` parse **145–161 ms**
+- DEV first PDF open 2.5–4.3 s is compile + first page, not the hashed parse. Preview cannot open a PDF without a signed-in document.
+
+Dense real pen (trusted mouse):
+
+- 500 strokes: 133–154 s. Pan **52 fps / 150 ms hitch** once, then **61 fps** on a video rerun. Eraser arm 426–471 ms. Overlay paint-on stays **CSS hidden** (`visible={suspendFullSvgForProxy}` only for the zoom proxy).
+- 2000 strokes: Chromium **Target crashed** (~4:40). Second try finished the loop then crashed in `page.evaluate`. No pan FPS at 2000.
+
+30 s collaborator poll vs realtime-only (code, not sockets): already has `postgres_changes`. Steady-state **1 SELECT / 30 s** = 120/hour/open doc (comment still says 240). **10 users → 192k reads/month; 50 → 960k.** Dropping the interval → ~8k / 40k. **$0** either way on Pro (poll is not Realtime messages; peak connections unchanged).
+
+Flatten worker (#2154): Node load 569 ms + save 525 ms; flatten with 0 Survey marks 847 ms. Browser Flattened still **9063 ms**. Worker saves **~9 s of main-thread jank**; wall clock stays ~9 s. This job has 0 Survey marks and 3055 native annotations — skip-Survey-bake does not hit it.
+
+Closed: #2145 and #1685 only. Do not reopen.
 
 ## Prioritized savings list
 
@@ -114,13 +140,13 @@ Effort: low = hours in one file; medium = a few files + a test; high = split a g
 | 3 | Cut home JS (diagnostics, unused loggers, pdf-lib duplicate) | ~3 MB first visit → closer to 1 MB; fewer TTI ms | medium | #2117 #2128 #2130 |
 | 4 | Default Groq STT; do not run a second transcribe on live talk | STT 50 → 12 µ$/s (~76% of clip $); live talk drops the extra transcribe (~$1.50 / 15 min hold is the realtime model) | low | #2122 |
 | 5 | Send STT audio as binary; one retry; timeout ~8 s | Worst wait 94 s → one hang ~8 s; ~33% less JSON; fewer 413s on 4 MB clips | low | #2153 |
-| 6 | Flattened export off the main thread; skip bake when there are no Survey marks | Package 2 flattened **9.1 s → ~2 s** (plain is already 1.5 s) | medium | #2154 |
+| 6 | Flattened export off the main thread (`pdfPageMutationWorker` already exists for page ops). Skip **native** bake, not only Survey marks | **~9 s UI jank gone**; wall clock still ~9 s on Package 2 until native bake is skipped/sped (0 Survey marks, 3055 native, file +1.2 MB) | medium | #2154 |
 | 7 | Mount `LightweightAnnotationOverlay` only for eraser / zoom proxy | 2 canvases + 2009-object React work per mounted page while paint is off | low | #2121 |
-| 8 | Stop leftover YDocProvider transport + 30 s collaborator poll + dead channels | Up to **240 Postgres reads / hour / open doc**; 4–6 extra Realtime channels | medium | #2123 |
+| 8 | Stop leftover YDocProvider transport + 30 s collaborator poll + dead channels | **120 PostgREST SELECTs / hour / open doc** (192k/mo at 10 users, 960k at 50). Realtime-only ~96% fewer SELECTs. **$0** on Pro either way | medium | #2123 |
 | 9 | Stop dual-write; drop leftover `document_annotations` after a snapshot | ~193 MB table + write amplification | medium | #2124 |
 | 10 | One phone shell; Capacitor **or** Expo, not both; archive `mobile-expo-go` | One Android CI lane (20 “Mobile app builds” in 35 min on pass 1, mostly skips) | medium | #2125 #2126 |
 | 11 | Break the Actions `workflow_run` cascade | GitHub Free minutes (pass 1: 100 runs / 35 min, 81 `workflow_run`) | low | #2126 |
-| 12 | In-page SVG cull for dense paper ink | Unknown ms on a 7.2 MB field job; 2000 simple nodes were 60 fps here | medium | #2121 |
+| 12 | In-page SVG cull for dense paper ink | 500 real strokes: 52–61 fps (one 150 ms hitch). **2000 real strokes crash the Chromium tab** | medium | #2121 |
 | 13 | Make speed tests fail a merge | Stops silent regressions (no byte/$ saving until a regression lands) | low | #2127 |
 | 14 | One `.kvjob` packer for Survey / Walkthru / Plot | Three copies (646 / 121 / 262 lines) to keep in step | medium | #2129 Plot #748 Walkthru #778 |
 | 15 | One pdf-lib package | Duplicate install in the viewer graph | low | #2130 |
