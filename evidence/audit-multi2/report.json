@@ -1,0 +1,65 @@
+{
+  "findings": [
+    {
+      "title": "Selected mark has no Comment control for an @mention",
+      "kind": "UX",
+      "severity": "medium",
+      "steps": [
+        "Two testers on E2E Sample Drawing.pdf",
+        "Owner draws a rectangle and selects it"
+      ],
+      "wrong": "No Comment on the selection bar (data-selection-quick-comment missing).",
+      "expected": "Nightly mark-comments: Comment on the bar, @mention Eddie, editor sees the thread."
+    }
+  ],
+  "checked": [
+    "time owner sign-in: 1916ms",
+    "time editor sign-in: 3340ms",
+    "time owner open: 1951ms",
+    "time editor open: 1619ms",
+    "presence owner: {\"hasGroup\":true,\"text\":\"OO EE\",\"faces\":2,\"liveOffline\":false,\"cursors\":0,\"cursorNames\":[]}",
+    "presence editor: {\"hasGroup\":true,\"text\":\"EE OO\",\"faces\":2,\"liveOffline\":false,\"cursors\":0,\"cursorNames\":[]}",
+    "time cursor wiggle: 1609ms",
+    "remote cursors on editor: 1 names=[\"1bc959ab-9b9c-4a2b-8937-ec58cae95358\"]",
+    "time owner draw rect: 1070ms",
+    "time rect appear editor: 20ms",
+    "rect to editor: 20ms",
+    "time dual-drag: 349ms",
+    "dual-drag: geoms match copy=false",
+    "comment button: 0"
+  ],
+  "timings": [
+    {
+      "name": "owner sign-in",
+      "ms": 1916
+    },
+    {
+      "name": "editor sign-in",
+      "ms": 3340
+    },
+    {
+      "name": "owner open",
+      "ms": 1951
+    },
+    {
+      "name": "editor open",
+      "ms": 1619
+    },
+    {
+      "name": "cursor wiggle",
+      "ms": 1609
+    },
+    {
+      "name": "owner draw rect",
+      "ms": 1070
+    },
+    {
+      "name": "rect appear editor",
+      "ms": 20
+    },
+    {
+      "name": "dual-drag",
+      "ms": 349
+    }
+  ]
+}
