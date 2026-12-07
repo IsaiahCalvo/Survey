@@ -230,6 +230,7 @@ export default function ProjectsFolderTree({
   onOpenDocument,
   onCreateProject,
   onSuiteImport,
+  onImportPlot,
   createdProjectId,
   onCreatedProjectOpened,
   onRenameProject,
@@ -751,9 +752,7 @@ export default function ProjectsFolderTree({
     // Defer to the host flow if provided, otherwise create a local project so
     // the button is never a dead no-op.
     if (onCreateProject) {
-      if (onSuiteImport) {
-        onSuiteImport({ actions: [{ key: 'project', label: 'Create project', run: onCreateProject }] });
-      } else onCreateProject();
+      onCreateProject();
       return;
     }
     const id = nextLocalId();
@@ -765,7 +764,7 @@ export default function ProjectsFolderTree({
     };
     setLocalProjects((prev) => [proj, ...prev]);
     setOpenId(id);
-  }, [onCreateProject, onSuiteImport, localProjects, user]);
+  }, [onCreateProject, localProjects, user]);
 
   const duplicateProjects = useCallback(async (ids) => {
     const targets = pickByIds(localProjects, ids);
@@ -1124,7 +1123,7 @@ export default function ProjectsFolderTree({
   ) : null;
   const mobileFileActions = open ? (
     <div className="projects-mobile-action-row two">
-      {projectRoleFor(open) !== 'viewer' ? <button className="btn" onClick={() => addFiles(open)}><Icon name="upload" size={12} />Add files</button> : null}
+      {projectRoleFor(open) !== 'viewer' ? <button className="btn" onClick={() => addFiles(open)}><Icon name={onSuiteImport ? 'plus' : 'upload'} size={12} />{onSuiteImport ? 'New or import' : 'Add files'}</button> : null}
       <button className="btn" onClick={() => setTeamModalProject(open)}><Icon name="users" size={12} />Team</button>
     </div>
   ) : null;
@@ -1488,7 +1487,7 @@ export default function ProjectsFolderTree({
                   {/* Add files — opens the OS file picker; picked PDFs are
                       added to this project's document list. */}
                   {projectRoleFor(open) !== 'viewer' ? (
-                    <button className="btn" onClick={() => addFiles(open)}><Icon name="upload" size={12} />Add files</button>
+                    <button className="btn" onClick={() => addFiles(open)}><Icon name={onSuiteImport ? 'plus' : 'upload'} size={12} />{onSuiteImport ? 'New or import' : 'Add files'}</button>
                   ) : null}
                   {!onSuiteImport && onAddFromDrive && projectRoleFor(open) !== 'viewer' ? (
                     <button className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(open)}><Icon name="oneDrive" size={12} />Link PDF from OneDrive</button>
@@ -1543,7 +1542,7 @@ export default function ProjectsFolderTree({
                 </div>
               </div>
 
-              {walkthruTabOn && !isPhoneLayout() && <ProjectPlotDrawings projectId={open.id} />}
+              {walkthruTabOn && !isPhoneLayout() && <ProjectPlotDrawings project={open} onImport={projectRoleFor(open) !== 'viewer' ? onImportPlot : null} />}
               {(tabsOn || deskWalksOn) && <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} walkthru={deskWalksOn} />}
               {deskWalksOn && listTab === 'walkthru' ? (isPhoneLayout() ? <div style={{ flex: 1 }} /> : (
                 <ProjectWalkthruPanel project={open} walks={deskWalks.walks} documents={openFiles} loading={deskWalks.loading} />
@@ -1815,7 +1814,7 @@ export default function ProjectsFolderTree({
                     <span>{mobileDrillAllFiles.length} {mobileDrillAllFiles.length === 1 ? 'file' : 'files'} · {projectLastEditedLabel(mobileDrillProject.id)}{accessOn && mobileDrillProject.closed_at ? <span className="project-closed-chip" data-project-closed>Closed</span> : null}</span>
                     {accessOn && mobileDrillProject.description ? <div className="project-description-line" data-project-description>{mobileDrillProject.description}</div> : null}
                   </div>
-                  {walkthruTabOn && <ProjectPlotDrawings projectId={mobileDrillProject.id} />}
+                  {walkthruTabOn && <ProjectPlotDrawings project={mobileDrillProject} onImport={projectRoleFor(mobileDrillProject) !== 'viewer' ? onImportPlot : null} />}
                   {(tabsOn || phoneWalksOn) && <ProjectItemsTabs value={listTab} onChange={(t) => { setOpenItemId(null); setListTab(t); }} issues={issuesOn} activity={activityOn} photos={photosOn} walkthru={phoneWalksOn} />}
                   {phoneWalksOn && listTab === 'walkthru' ? (
                     <ProjectWalkthruPanel project={mobileDrillProject} walks={phoneWalks.walks} documents={mobileDrillAllFiles} loading={phoneWalks.loading} phone />
@@ -1859,7 +1858,7 @@ export default function ProjectsFolderTree({
                     <div className="projects-mobile-handoff-actions" data-mobile-project-handoff="">
                       {onSuiteImport && (
                         <button type="button" className="btn" onClick={() => addFiles(mobileDrillProject)}>
-                          <Icon name="upload" size={12} />Import files
+                          <Icon name="plus" size={12} />New or import
                         </button>
                       )}
                       {!onSuiteImport && projectRoleFor(mobileDrillProject) !== 'viewer' && onAddFromWalkthru ? (
@@ -2384,7 +2383,7 @@ export default function ProjectsFolderTree({
               />
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 14 }}>
-              {projectRoleFor(open) !== 'viewer' ? <button className="btn" style={{ justifyContent: 'center' }} onClick={() => addFiles(open)}><Icon name="upload" size={12} />Add files</button> : null}
+              {projectRoleFor(open) !== 'viewer' ? <button className="btn" style={{ justifyContent: 'center' }} onClick={() => addFiles(open)}><Icon name={onSuiteImport ? 'plus' : 'upload'} size={12} />{onSuiteImport ? 'New or import' : 'Add files'}</button> : null}
               <button className="btn" style={{ justifyContent: 'center' }} onClick={() => setTeamModalProject(open)}><Icon name="users" size={12} />Team</button>
             </div>
 

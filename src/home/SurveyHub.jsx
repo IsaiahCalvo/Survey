@@ -69,6 +69,7 @@ export default function SurveyHub({
   onOpenDocument,
   onUpload,
   onSuiteImport,
+  onImportPlot,
   onSendDocument,
   onAddFromDrive = null,
   onImportOffice = null,
@@ -115,6 +116,7 @@ export default function SurveyHub({
   if (guest) {
     onUpload = null;
     onSuiteImport = null;
+    onImportPlot = null;
     onSendDocument = null;
     onDropFiles = null;
     onAddFromDrive = null;
@@ -348,6 +350,7 @@ export default function SurveyHub({
             onOpenDocument={(document) => onOpenDocument?.(document, 'projects')}
             onCreateProject={onCreateProject}
             onSuiteImport={onSuiteImport}
+            onImportPlot={onImportPlot}
             createdProjectId={createdProjectId}
             onCreatedProjectOpened={onCreatedProjectOpened}
             onRenameProject={onRenameProject}

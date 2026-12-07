@@ -1016,18 +1016,15 @@ export default function DocumentsLedger({
       <div className="documents-desktop-search">
         <Search placeholder={tagsReady ? 'Search documents and labels...' : 'Search documents...'} value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" />
       </div>
-      {onSuiteImport && (
-        <button className="btn documents-desktop-new" data-home-new="desktop" disabled={uploadBusy} aria-haspopup="dialog" onClick={() => onSuiteImport({ actions: createItems })}>
-          <Icon name="plus" size={12} />New
-        </button>
-      )}
       {registerOn && !sharedViewEmpty && (
         <button className="btn documents-desktop-new" data-sheet-register-export="desktop" disabled={docs.length === 0} aria-label="Export list" onClick={() => exportRegisterCsv(docs)} {...tip('Export the drawing list as a CSV')}>
           <Icon name="download" size={12} /><span className="documents-desktop-label">Export list</span>
         </button>
       )}
       {(onSuiteImport || onUpload) && (
-        <button className="btn primary documents-desktop-upload" disabled={uploadBusy} onClick={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload()}>{uploadButtonBody}</button>
+        <button className="btn primary documents-desktop-upload" data-home-new={onSuiteImport ? 'desktop' : undefined} disabled={uploadBusy} aria-haspopup={onSuiteImport ? 'dialog' : undefined} onClick={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload()}>
+          {onSuiteImport && !uploadBusy ? <><Icon name="plus" size={12} />New</> : uploadButtonBody}
+        </button>
       )}
       {newDocOpen && (
         <NewDocumentDialog
@@ -1405,8 +1402,8 @@ export default function DocumentsLedger({
                       icon="doc"
                       line="No documents yet"
                       description={onUpload ? "Upload a PDF, or drag one here, to start marking it up." : "Nothing has been shared with you yet."}
-                      actionIcon="upload"
-                      actionLabel={onUpload ? "Upload PDF" : undefined}
+                      actionIcon={onSuiteImport ? 'plus' : 'upload'}
+                      actionLabel={onSuiteImport ? 'New or import' : onUpload ? 'Upload PDF' : undefined}
                       onAction={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload?.()}
                       {...sampleAction}
                     />
@@ -1752,8 +1749,8 @@ export default function DocumentsLedger({
                 icon="doc"
                 line="No documents yet"
                 description={onUpload ? "Upload a PDF to start marking it up." : "Nothing has been shared with you yet."}
-                actionIcon="upload"
-                actionLabel={onUpload ? "Upload PDF" : undefined}
+                actionIcon={onSuiteImport ? 'plus' : 'upload'}
+                actionLabel={onSuiteImport ? 'New or import' : onUpload ? 'Upload PDF' : undefined}
                 onAction={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload?.()}
                 {...sampleAction}
               />

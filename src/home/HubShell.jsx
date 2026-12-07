@@ -15,7 +15,7 @@ import useBrowserOnline from '../hooks/useBrowserOnline.js';
 import { isDocumentDrag, readDocumentDragIds } from './documentSelection.js';
 import { isFeatureOn, releaseChannel } from '../featureFlags.js';
 import { NIGHTLY_COLOR } from '../nightlyBrand.js';
-import { walkthruAppUrl } from '../suite/suiteApps.js';
+import { suiteAppLinks } from '../suite/suiteApps.js';
 import './suiteImport.css';
 
 const IS_MAC = typeof navigator !== 'undefined'
@@ -362,8 +362,8 @@ const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = 
             </div>
             <div style={{ height: 1, background: 'var(--ink-500)' }} />
             <div className="suite-app-switcher" role="group" aria-label="Kal Voe apps">
-              {['Survey', 'Walkthru', 'Plot'].map((app) => (
-                <a key={app} role="menuitem" className="hub-menu__item" href={`https://${app.toLowerCase()}.kalvoe.com`} aria-current={app === 'Survey' ? 'page' : undefined}>{app}</a>
+              {suiteAppLinks(releaseChannel()).map(({ name, href }) => (
+                <a key={name} role="menuitem" className="hub-menu__item" href={href} aria-current={name === 'Survey' ? 'page' : undefined}>{name}</a>
               ))}
             </div>
             <div className="profile-menu-actions" style={{ padding: 4 }}>
@@ -381,21 +381,6 @@ const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = 
               <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); onSettings && onSettings(); }}>
                 <Icon name="settings" size={15} color="var(--ink-200)" />Settings
               </button>
-              {/* Kal Voe suite (KAL-648, Nightly flag 'suite'): Walkthru signs in
-                  with this same account, so it is one tap away. */}
-              {SUITE_LIBRARY_ON && (
-                <a
-                  role="menuitem"
-                  className="hub-menu__item"
-                  href={walkthruAppUrl(releaseChannel())}
-                  style={{ textDecoration: 'none' }}
-                  target="_blank"
-                  rel="noopener"
-                  onClick={() => { setOpen(false); setConfirmSignOut(false); }}
-                >
-                  <Icon name="pagePin" size={15} color="var(--ink-200)" />Open Walkthru
-                </a>
-              )}
               {/* KAL-444: Home's visible way into the shortcuts sheet (the
                   viewer's is the keyboard button on its left rail). Desktop
                   only — the phone instance has no keyboard to describe. */}
