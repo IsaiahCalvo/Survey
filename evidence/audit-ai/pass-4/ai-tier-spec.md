@@ -110,4 +110,4 @@ Local pass 4 (same string, whisper.cpp, 24 real EdAcc files):
 | small hinted | 11/24 | 2068 | −1 tag (a03 became `SD-3P2`), +130 ms |
 | gold / cloud-hinted ceiling | 42/44 job tags, 40/48 grammar | — | not run (no key) |
 
-Do not pass a range. Base hinted `D-117 to D-119` leaked **22** times. Numbers: `ai-harness/results/hinted-score.md`.
+Do not pass a range. Base hinted `D-117 to D-119` leaked **22** times. Watch 1 (12 clips, each tag listed, names last): real EdAcc tags stayed **4/6**; synth leak became `D-118, D-118` and dropped two accidental job-tag hits. Listing each tag stops the range copy; it does not stop nearby-tag hallucination on formant clips. Numbers: `ai-harness/results/hinted-score.md`, `watch-1-norange.md`.
