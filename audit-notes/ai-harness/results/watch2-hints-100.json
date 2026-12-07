@@ -1,0 +1,117 @@
+{
+  "when": "2026-12-07T10:40:58.094Z",
+  "spend_usd": 0,
+  "client_caps": {
+    "maxNames": 12,
+    "maxWords": 16,
+    "maxLikely": 4
+  },
+  "server_caps": {
+    "maxHints": 60,
+    "maxChars": 40
+  },
+  "rows": [
+    {
+      "id": "sequential_100",
+      "item_count": 100,
+      "client_hint_count": 14,
+      "server_hint_count": 14,
+      "range_hints": [
+        "D-101 to D-200"
+      ],
+      "longest_range_chars": 14,
+      "server_slices_range": false,
+      "sliced_range_example": null,
+      "sliced_to": null,
+      "client_names_covered": "100/100",
+      "server_names_covered": "100/100",
+      "client_miss_sample": [],
+      "server_miss_sample": [],
+      "last_hints": [
+        "Commissioned",
+        "D-101 to D-200",
+        "D-191",
+        "D-192",
+        "D-193",
+        "D-200"
+      ],
+      "selected_in_client": true,
+      "selected_in_server": true
+    },
+    {
+      "id": "mixed_100",
+      "item_count": 100,
+      "client_hint_count": 17,
+      "server_hint_count": 17,
+      "range_hints": [
+        "D-101 to D-140",
+        "CAM-1 to CAM-20",
+        "Room 1 to Room 20",
+        "Level 2 North Wing Door 200 to Level 2 North Wing Door 219"
+      ],
+      "longest_range_chars": 58,
+      "server_slices_range": true,
+      "sliced_range_example": "Level 2 North Wing Door 200 to Level 2 North Wing Door 219",
+      "sliced_to": "Level 2 North Wing Door 200 to Level 2 N",
+      "client_names_covered": "100/100",
+      "server_names_covered": "84/100",
+      "client_miss_sample": [],
+      "server_miss_sample": [
+        "Level 2 North Wing Door 200",
+        "Level 2 North Wing Door 201",
+        "Level 2 North Wing Door 202",
+        "Level 2 North Wing Door 203",
+        "Level 2 North Wing Door 204",
+        "Level 2 North Wing Door 205",
+        "Level 2 North Wing Door 206",
+        "Level 2 North Wing Door 207"
+      ],
+      "last_hints": [
+        "Room 1 to Room 20",
+        "Level 2 North Wing Door 200 to Level 2 North Wing Door 219",
+        "Level 2 North Wing Door 210",
+        "Level 2 North Wing Door 211",
+        "Level 2 North Wing Door 212",
+        "Level 2 North Wing Door 219"
+      ],
+      "selected_in_client": true,
+      "selected_in_server": true
+    },
+    {
+      "id": "long_prefix_100",
+      "item_count": 100,
+      "client_hint_count": 14,
+      "server_hint_count": 14,
+      "range_hints": [
+        "Level 2 - North Wing - Door 101 to Level 2 - North Wing - Door 200"
+      ],
+      "longest_range_chars": 66,
+      "server_slices_range": true,
+      "sliced_range_example": "Level 2 - North Wing - Door 101 to Level 2 - North Wing - Door 200",
+      "sliced_to": "Level 2 - North Wing - Door 101 to Level",
+      "client_names_covered": "100/100",
+      "server_names_covered": "4/100",
+      "client_miss_sample": [],
+      "server_miss_sample": [
+        "Level 2 - North Wing - Door 101",
+        "Level 2 - North Wing - Door 102",
+        "Level 2 - North Wing - Door 103",
+        "Level 2 - North Wing - Door 104",
+        "Level 2 - North Wing - Door 105",
+        "Level 2 - North Wing - Door 106",
+        "Level 2 - North Wing - Door 107",
+        "Level 2 - North Wing - Door 108"
+      ],
+      "last_hints": [
+        "Commissioned",
+        "Level 2 - North Wing - Door 101 to Level 2 - North Wing - Door 200",
+        "Level 2 - North Wing - Door 191",
+        "Level 2 - North Wing - Door 192",
+        "Level 2 - North Wing - Door 193",
+        "Level 2 - North Wing - Door 200"
+      ],
+      "selected_in_client": true,
+      "selected_in_server": true
+    }
+  ]
+}

@@ -418,3 +418,7 @@ SHAs unchanged. Spend $0. OpenAI STT prompt keeps 31/55 realistic node titles (2
 `origin/main` still `ae1e379ef`. Spend $0. Owner 2026-10-26 locked replies to English (`AGENT_LANG = 'en'`). That still holds: es-MX device locale → `en-US`. Product `planOfflineTurn` **leaves all six Spanish lines** (fail-safe; does not write N). Scratch grammar-v2 maps `cables jalados sí` and `lector sí` to answers, and would set **all N** on “D-117 no”.
 
 The hole is STT, not replies: every `transcribe` POST sends `lang: en`, so Whisper is pinned to English. The edge function still accepts `es` (`SURVEY_AGENT_LANGUAGES`, Spanish hint prompt, Look “Reply in Spanish”) but the app never sends it. Mixed-crew Spanish (Walkthru w3 style) is heard as English. Filed [#2218](https://github.com/IsaiahCalvo/Survey/issues/2218). See `ai-harness/results/watch2-spanish.md`.
+
+### Probe 20 — Talk hints on a 100-item sheet (timer 10:40Z)
+
+`origin/main` still `ae1e379ef`. Spend $0. Client `nameRanges` covers 100/100 sequential `D-101 to D-200` (14 chars). The same 100 long names (`Level 2 - North Wing - Door n`) build a 66-char range; the edge function `slice(0, 40)` leaves **4/100** (recent/selected only). Mixed sheet: 84/100 after the cut. Filed [#2220](https://github.com/IsaiahCalvo/Survey/issues/2220). See `ai-harness/results/watch2-hints-100.md`.

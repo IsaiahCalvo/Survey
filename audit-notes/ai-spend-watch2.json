@@ -5,5 +5,5 @@
   "jobs": [],
   "total_usd": 0,
   "firecrawl_credits_this_slice": 10,
-  "note": "No live OpenAI/Groq/Gemini/Deepgram/AssemblyAI keys. Probes 12–19 used Tesseract, pdftotext, public Firecrawl search, and local grammar only. Pockets unused."
+  "note": "No live OpenAI/Groq/Gemini/Deepgram/AssemblyAI keys. Probes 12–20 used Tesseract, pdftotext, public Firecrawl search, and local grammar/hints only. Pockets unused."
 }
