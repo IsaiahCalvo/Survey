@@ -52,3 +52,11 @@ Evidence on Walkthru `qa-evidence` `evidence/audit-mobile/pass3/` and pass-2 `vi
 - Background freeze→active: 4 canvases still there.
 
 `#2145` stays closed. `#2146` polygon touch-finish unchanged.
+
+## Pass 4 (7 Dec 2026)
+
+Phone 390×844 + tablet 820×1180. Evidence on Walkthru `qa-evidence` `1e6bfde3` `evidence/audit-mobile/pass4/`.
+
+Filed here: [#2191](https://github.com/IsaiahCalvo/Survey/issues/2191) iPad `/mobile` is desktop; [#2192](https://github.com/IsaiahCalvo/Survey/issues/2192) PWA not linked. Comments on [#2170](https://github.com/IsaiahCalvo/Survey/issues/2170) (6× pinch 9.6 FPS) and [#2168](https://github.com/IsaiahCalvo/Survey/issues/2168) (19/29 viewer hits under 44).
+
+`/mobile` at 820×1180: `phoneMedia: false`, sidebar true, no tabs. Spec still wants the phone product on that glass.
