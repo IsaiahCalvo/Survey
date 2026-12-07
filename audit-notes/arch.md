@@ -25,9 +25,33 @@ Date: 2026-12-07
 - Closed #1685 (Hobby commercial-use → CF Pages): still relevant as **new facts** (surveytool.app still on Vercel; HTML uncached; dual-origin drift). Comment, do not reopen as commercial-use.
 - Closed #1917 is a connector **bug**, not the leftover dual-sync architecture.
 
-## Pass 1 report
+## Pass 1 report (2026-12-07)
 
-Issues filed (links added as they land): see GitHub search `repo:IsaiahCalvo/Survey [Audit-Arch]`.
+Evidence: https://github.com/IsaiahCalvo/Survey/blob/qa-evidence/evidence/audit-arch/MEASUREMENTS.md
+
+Survey issues:
+
+- https://github.com/IsaiahCalvo/Survey/issues/2116 dual hosts (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2117 home 3 MB JS (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2118 uncached HTML / Vercel CDN (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2119 PDFViewer 46,011 lines (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2120 viewer 2.8 MB + Fabric (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2121 no in-page SVG culling (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2122 OpenAI live talk / STT (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2123 two sync systems (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2124 193 MB leftover rows (medium)
+- https://github.com/IsaiahCalvo/Survey/issues/2125 three phone shells (medium)
+- https://github.com/IsaiahCalvo/Survey/issues/2126 Actions cascade (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2127 speed tests never fail (medium)
+- https://github.com/IsaiahCalvo/Survey/issues/2128 debug loggers in prod (medium)
+- https://github.com/IsaiahCalvo/Survey/issues/2129 triple .kvjob packer (high)
+- https://github.com/IsaiahCalvo/Survey/issues/2130 two pdf-lib packages (low)
+
+Walkthru:
+
+- https://github.com/IsaiahCalvo/Walkthu/issues/777 vendor copy of Survey (high)
+
+Comment (new facts only) on closed https://github.com/IsaiahCalvo/Survey/issues/1685
 
 What's next if runtime remains:
 
