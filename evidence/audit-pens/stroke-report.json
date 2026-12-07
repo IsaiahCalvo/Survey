@@ -1,0 +1,91 @@
+{
+  "findings": [],
+  "checked": [
+    "time desk open: 3509.5ms",
+    "time desk arm Pen: 636.8ms",
+    "desk pen types: []",
+    "time desk sine stroke 48 pts: 890.6ms",
+    "desk path: {\"cmds\":180,\"nums\":358,\"len\":6995,\"w\":283,\"h\":79}",
+    "desk path count: 152 -> 154",
+    "desk ms/sample: 18.554166666666667",
+    "time desk draw rect: 1023.3ms",
+    "desk handle count: 0",
+    "desk handle sizes: []",
+    "desk hit offsets: {\"offsets\":[]}",
+    "time phone open: 3488.6ms",
+    "time phone arm Pen: 629.7ms",
+    "phone pen types: []",
+    "time phone sine stroke 48 pts: 867.5ms",
+    "phone path: {\"cmds\":205,\"nums\":408,\"len\":7392,\"w\":208,\"h\":78}",
+    "phone path count: 133 -> 135",
+    "phone ms/sample: 18.072916666666668",
+    "time phone draw rect: 805.7ms",
+    "phone handle count: 0",
+    "phone handle sizes: []",
+    "phone hit offsets: {\"offsets\":[]}"
+  ],
+  "timings": [
+    {
+      "name": "desk open",
+      "ms": 3509.5
+    },
+    {
+      "name": "desk arm Pen",
+      "ms": 636.8
+    },
+    {
+      "name": "desk sine stroke 48 pts",
+      "ms": 890.6
+    },
+    {
+      "name": "desk draw rect",
+      "ms": 1023.3
+    },
+    {
+      "name": "phone open",
+      "ms": 3488.6
+    },
+    {
+      "name": "phone arm Pen",
+      "ms": 629.7
+    },
+    {
+      "name": "phone sine stroke 48 pts",
+      "ms": 867.5
+    },
+    {
+      "name": "phone draw rect",
+      "ms": 805.7
+    }
+  ],
+  "desk": {
+    "types": [],
+    "path": {
+      "cmds": 180,
+      "nums": 358,
+      "len": 6995,
+      "w": 283,
+      "h": 79
+    },
+    "handles": [],
+    "hit": {
+      "offsets": []
+    },
+    "msPerSample": 18.554166666666667
+  },
+  "phone": {
+    "types": [],
+    "path": {
+      "cmds": 205,
+      "nums": 408,
+      "len": 7392,
+      "w": 208,
+      "h": 78
+    },
+    "handles": [],
+    "hit": {
+      "offsets": []
+    },
+    "msPerSample": 18.072916666666668
+  }
+}
