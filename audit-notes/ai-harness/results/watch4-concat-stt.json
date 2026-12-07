@@ -1,0 +1,17 @@
+{
+  "when": "2026-12-07T17:33:38.004Z",
+  "spend_usd": 0,
+  "wav": "/agent/repos/survey/audit-notes/ai-harness/results/watch4-concat-stt/all10-gapped.wav",
+  "none": {
+    "tag": "none",
+    "hyp": "Pull cat 6a to the IDF on level 2. Camera CAM 2-14 is mounted on the mullion. D117 lock installed, yes. Confirm power at door D117. CAM 2-14 on the waste mullion is aimed. The cat 6a run in the IDF. The IDF is labeled CAM 2-14. The mullion at door 4.2 is cracked. 310 HR-1400, I'm reader is kind of loose. Need to replica the lock at door 3.2. The AV-12 on floor 2 is noisy.",
+    "ms": 19007,
+    "status": 0
+  },
+  "hinted": {
+    "tag": "walkthru_hint",
+    "hyp": "Pull Cat6A to the IDF on level 2. Camera CAM-2-14 is mounted on the mulioen. D-117 lock installed, yes. Confirm power at door D-117. CAM-2-14 on the west, mulioen is aimed. IDF is labeled CAM-2-14. The mulioen at door 4.2 is cracked. 310H-R1409 reader is kind of loose. Need to replicate the lock at door 3.2. VAV-12 on floor 2 is noisy.",
+    "ms": 17861,
+    "status": 0
+  }
+}

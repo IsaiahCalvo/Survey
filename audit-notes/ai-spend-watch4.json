@@ -193,6 +193,14 @@
       "engine": "static read of fetch/withRetries/reserve",
       "openai_usd": 0,
       "note": "no new issue; comments on Survey #2151 and Walkthu #797"
+    },
+    {
+      "probe": "local-vs-cloud",
+      "name": "tester-live-ui-vs-local",
+      "when": "2026-12-07T17:35:00Z",
+      "engine": "score-stt on Tester hyps + whisper.cpp medium concat + normalizeSpokenIds",
+      "openai_usd": 0,
+      "note": "cloud 0.754/7/16 → normalizer 0.230/15/16; local concat keeps ID orthography"
     }
   ]
 }

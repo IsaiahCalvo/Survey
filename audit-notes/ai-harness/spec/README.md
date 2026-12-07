@@ -12,6 +12,7 @@ Audit-only. Not a product PR. Claude can lift these into Survey `src/agent/` or 
 | `evenCues.mjs` | `evenCues` | Walkthru line times without diarize. |
 | `deviceTts.mjs` | `ttsWorkerPlan` | Walkthru TTS never POSTs OpenAI. |
 | `replacements.md` | proposal for the 6 rule-able sites | Tests in `replacements.test.mjs`. |
+| `normalizeSpokenIds.mjs` | `normalizeSpokenIds(hyp, dict)` | Walkthru STT post-pass for #889 (`CAM two dash fourteen` → `CAM-2-14`). |
 
 Run:
 

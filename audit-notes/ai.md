@@ -809,4 +809,18 @@ $150 covers **22** Survey users; $50 covers **45** Walkthru users. After replace
 
 Every OpenAI hole already has a ticket. **No new issue.** Comments on [#2151](https://github.com/IsaiahCalvo/Survey/issues/2151) (turn/look/speak/live same missing `AbortSignal`) and Walkthu [#797](https://github.com/IsaiahCalvo/Walkthu/issues/797). Survey client timeouts exist; five server `fetch()` calls do not abort. Walkthru OpenAI STT/notes abort. Ollama notes still hang. `watch4-guards.md`.
 
+## Watch 4 tick 17:34Z — Tester live-ui-tester vs local + #889
+
+Spend **$0**. Tester billed ~$0.05. Survey Stable still has no Talk/Live (`beta` off off-Nightly). Survey `main` → **`be7adb611`** (M365/Office, AI empty). Walkthu `master` → **`51516af5`** (Office/Teams, AI empty).
+
+| Probe | Local | Cloud |
+| --- | --- | --- |
+| STT 10 / 55 s | WER **0.135 / 12/16** | **0.754 / 7/16** (#889 word-IDs) |
+| STT 3 / 18 s | IDs as IDs | **0.111 / 5/5** |
+| Summary 10 | fallback 10/10 | **7/10** (#795 Zoom heading) |
+| Summary 18 s | — | **9/10** |
+| Talk / Live | 12/20 grammar; tiny 820 ms | **not on Stable** |
+
+`normalizeSpokenIds` on Tester’s 10 hyps: **0.754 / 7/16 → 0.230 / 15/16**. Tests 11/11. CDM-2-40 refused. Local medium on the same 55 s concat does **not** spell “two dash fourteen”. Comment on [#889](https://github.com/IsaiahCalvo/Walkthu/issues/889). `live-ui-tester/local-vs-cloud.md`.
+
 
