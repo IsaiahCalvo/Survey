@@ -1,13 +1,13 @@
 {
   "started_at": "2026-12-07T05:25:00Z",
   "stop_at": "2026-12-07T08:35:00Z",
-  "last_check": "2026-12-07T07:24:00Z",
+  "last_check": "2026-12-07T07:45:00Z",
   "survey_main": "ae1e379ef76f5acfb8cf746ef52c351c3ab67024",
   "walkthu_master": "e2712a0f736bc6ff2bd3678ecaf1e6fb377c7857",
   "open_survey": [2147, 2148, 2149, 2150, 2151, 2157, 2182, 2184, 2187],
   "open_walkthu": [793, 794, 795, 796, 797, 836, 837],
   "closed_survey": [1923, 1910],
   "closed_walkthu": [569, 629, 539, 538, 631],
-  "last_probe": "watch-7 fallback-chain (timeout/429/500/bad JSON per provider)",
-  "next_probes": ["paid-ai-guard", "cost-model", "latency", "local-model-swap", "survey-stt-robustness"]
+  "last_probe": "watch-8 paid-ai-guard (retry storm vs daily/hourly cap)",
+  "next_probes": ["cost-model", "latency", "local-model-swap", "survey-stt-robustness"]
 }

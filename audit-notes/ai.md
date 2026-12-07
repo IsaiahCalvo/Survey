@@ -265,9 +265,13 @@ See Walkthru `audit-notes/ai-harness/results/surfaces.md`.
 
 Still no Talk/STT commit. Walkthru fallback-chain probe (mocked): OpenAI empty JSON bills the hold then Deepgram still runs; all-fail jobs are tagged `unknown` so timeout/429 copy is the generic job line. Walkthru notes: `ai-harness/results/fallback-chain.md`. Issues: Walkthru [#837](https://github.com/IsaiahCalvo/Walkthu/issues/837), [#836](https://github.com/IsaiahCalvo/Walkthu/issues/836).
 
+## Watch 8 (2026-12-07T07:45Z)
+
+Still no Talk/STT commit. Walkthru paid-ai-guard: looping Transcribe after fail creates a new job (failed not unique); daily 3-hour cap counts only successes. 8/hour is the brake. Survey Talk does not retry `monthly_cap_reached`.
+
 ## What is next
 
-- Idle ticks: paid-ai-guard, cost model, latency, local-model swap, Survey STT robustness.
+- Idle ticks: cost model, latency, local-model swap, Survey STT robustness.
 - Tester: live hinted Whisper / Groq on the same 24 real clips (`harness.mjs --stt`).
 - Spanish path (`lang=es`) still not live-tested.
 - Watch until 08:35 UTC.
