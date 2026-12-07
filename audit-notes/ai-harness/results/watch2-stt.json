@@ -1,0 +1,3186 @@
+{
+  "spend_usd": 0,
+  "engine": "whisper.cpp small (Groq-family stand-in). Groq and OpenAI not called.",
+  "slices": {
+    "brand_clean_none": {
+      "n": 8,
+      "wer": 0.79,
+      "brand_acc": "2/8",
+      "unit_acc": "n/a",
+      "tag_acc": "5/5",
+      "ms_mean": 2079
+    },
+    "brand_clean_product": {
+      "n": 8,
+      "wer": 0.776,
+      "brand_acc": "3/8",
+      "unit_acc": "n/a",
+      "tag_acc": "5/5",
+      "ms_mean": 2037
+    },
+    "brand_clean_brands": {
+      "n": 8,
+      "wer": 0.697,
+      "brand_acc": "7/8",
+      "unit_acc": "n/a",
+      "tag_acc": "5/5",
+      "ms_mean": 2029
+    },
+    "brand_noisy_product": {
+      "n": 16,
+      "wer": 0.842,
+      "brand_acc": "4/16",
+      "unit_acc": "n/a",
+      "tag_acc": "10/10",
+      "ms_mean": 2054
+    },
+    "brand_noisy_brands": {
+      "n": 16,
+      "wer": 0.714,
+      "brand_acc": "15/16",
+      "unit_acc": "n/a",
+      "tag_acc": "10/10",
+      "ms_mean": 2076
+    },
+    "unit_clean_product": {
+      "n": 5,
+      "wer": 0.715,
+      "brand_acc": "n/a",
+      "unit_acc": "1/5",
+      "tag_acc": "3/3",
+      "ms_mean": 1917
+    },
+    "unit_noisy_product": {
+      "n": 10,
+      "wer": 0.764,
+      "brand_acc": "n/a",
+      "unit_acc": "1/10",
+      "tag_acc": "6/6",
+      "ms_mean": 1918
+    },
+    "edacc_small_none": {
+      "n": 24,
+      "wer": 0.674,
+      "brand_acc": "n/a",
+      "unit_acc": "n/a",
+      "tag_acc": "12/24",
+      "ms_mean": 1938
+    },
+    "edacc_small_product": {
+      "n": 24,
+      "wer": 0.675,
+      "brand_acc": "n/a",
+      "unit_acc": "n/a",
+      "tag_acc": "11/24",
+      "ms_mean": 2068
+    }
+  },
+  "by_brand": {
+    "Von Duprin": {
+      "n": 9,
+      "hit": 3,
+      "by_hint": {
+        "none": {
+          "n": 3,
+          "hit": 0
+        },
+        "product": {
+          "n": 3,
+          "hit": 0
+        },
+        "brands": {
+          "n": 3,
+          "hit": 3
+        }
+      }
+    },
+    "Schlage": {
+      "n": 9,
+      "hit": 3,
+      "by_hint": {
+        "none": {
+          "n": 3,
+          "hit": 0
+        },
+        "product": {
+          "n": 3,
+          "hit": 0
+        },
+        "brands": {
+          "n": 3,
+          "hit": 3
+        }
+      }
+    },
+    "HID": {
+      "n": 9,
+      "hit": 9,
+      "by_hint": {
+        "none": {
+          "n": 3,
+          "hit": 3
+        },
+        "product": {
+          "n": 3,
+          "hit": 3
+        },
+        "brands": {
+          "n": 3,
+          "hit": 3
+        }
+      }
+    },
+    "Axis": {
+      "n": 9,
+      "hit": 5,
+      "by_hint": {
+        "none": {
+          "n": 3,
+          "hit": 2
+        },
+        "product": {
+          "n": 3,
+          "hit": 0
+        },
+        "brands": {
+          "n": 3,
+          "hit": 3
+        }
+      }
+    },
+    "Notifier": {
+      "n": 9,
+      "hit": 2,
+      "by_hint": {
+        "none": {
+          "n": 3,
+          "hit": 0
+        },
+        "product": {
+          "n": 3,
+          "hit": 0
+        },
+        "brands": {
+          "n": 3,
+          "hit": 2
+        }
+      }
+    },
+    "LCN": {
+      "n": 9,
+      "hit": 3,
+      "by_hint": {
+        "none": {
+          "n": 3,
+          "hit": 0
+        },
+        "product": {
+          "n": 3,
+          "hit": 0
+        },
+        "brands": {
+          "n": 3,
+          "hit": 3
+        }
+      }
+    },
+    "Bosch": {
+      "n": 9,
+      "hit": 9,
+      "by_hint": {
+        "none": {
+          "n": 3,
+          "hit": 3
+        },
+        "product": {
+          "n": 3,
+          "hit": 3
+        },
+        "brands": {
+          "n": 3,
+          "hit": 3
+        }
+      }
+    },
+    "Assa Abloy": {
+      "n": 9,
+      "hit": 3,
+      "by_hint": {
+        "none": {
+          "n": 3,
+          "hit": 0
+        },
+        "product": {
+          "n": 3,
+          "hit": 1
+        },
+        "brands": {
+          "n": 3,
+          "hit": 2
+        }
+      }
+    },
+    "Sargent": {
+      "n": 9,
+      "hit": 3,
+      "by_hint": {
+        "none": {
+          "n": 3,
+          "hit": 0
+        },
+        "product": {
+          "n": 3,
+          "hit": 1
+        },
+        "brands": {
+          "n": 3,
+          "hit": 2
+        }
+      }
+    }
+  },
+  "pause": [
+    {
+      "file": "z01_pause2s.wav",
+      "label": "d117+2s-mid-silence",
+      "said": "D-117 (pause 2s mid-clip)",
+      "hyp": "D-117. Cables are pulled, but the card reader is missing. No power.",
+      "ms": 2176.2,
+      "gate_events": [
+        "start",
+        "end",
+        "start"
+      ],
+      "gate_clips": 1
+    },
+    {
+      "file": "z02_pause3s.wav",
+      "label": "d117+3s-mid-silence",
+      "said": "D-117 (pause 3s mid-clip)",
+      "hyp": "D-117. Cables are pulled, but the card reader is missing. No power.",
+      "ms": 2120.6,
+      "gate_events": [
+        "start",
+        "end",
+        "start"
+      ],
+      "gate_clips": 1
+    },
+    {
+      "file": "two_turns.wav",
+      "label": "two_turns 2s between utterances",
+      "said": "two utterances, 2 s pause",
+      "hyp": "D-117, Card reader installed. No, D-118.",
+      "ms": 2057.8,
+      "gate_events": [
+        "start",
+        "end",
+        "start",
+        "end"
+      ],
+      "gate_clips": 2
+    },
+    {
+      "file": "two_turns_wait.wav",
+      "label": "two_turns_wait",
+      "said": "two utterances with wait",
+      "hyp": "D-117, Card reader installed. No, D-118.",
+      "ms": 1974.4,
+      "gate_events": [
+        "start",
+        "end",
+        "start",
+        "end"
+      ],
+      "gate_clips": 2
+    }
+  ],
+  "groq_vs_openai": {
+    "live_called": false,
+    "reason": "No GROQ_API_KEY or OPENAI_API_KEY in this VM. Local supabase is down. Vault testers were not used. Spend $0.",
+    "product_contract": {
+      "inputs": "base64 audio, mime, duration_ms, hints[<=60][<=40 chars], optional lang",
+      "outputs": "{ text }",
+      "form": "file, model, response_format=json, temperature=0, language?, prompt=Construction site survey. Words and item names: \u2026",
+      "groq": "whisper-large-v3-turbo, 12 micros/s (~$0.00072/min)",
+      "openai": "gpt-4o-mini-transcribe, 50 micros/s (~$0.003/min)",
+      "routing": "SURVEY_AGENT_STT=openai \u2192 OpenAI; else Groq if key; else OpenAI",
+      "stand_in": "whisper.cpp small, English, T=0 via -nt, same prompt string"
+    },
+    "price_ratio_openai_over_groq": 4.17
+  },
+  "samples": [
+    {
+      "id": "b01",
+      "cond": "clean",
+      "hint": "none",
+      "said": "Von Duprin ninety nine at D one seventeen",
+      "hyp": "Von Dupre 99 at D1-17",
+      "wer": 0.75,
+      "brand_ok": false,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 2812.0
+    },
+    {
+      "id": "b02",
+      "cond": "clean",
+      "hint": "none",
+      "said": "Schlage A D four hundred lock installed yes",
+      "hyp": "Shade a D400 lock installed, yes.",
+      "wer": 0.625,
+      "brand_ok": false,
+      "unit_ok": null,
+      "tag_ok": null,
+      "ms": 2248.8
+    },
+    {
+      "id": "b03",
+      "cond": "clean",
+      "hint": "none",
+      "said": "H I D i class reader at three ten H R fourteen oh nine",
+      "hyp": "HIDI class reader at 310HR1409",
+      "wer": 0.786,
+      "brand_ok": true,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 2174.6
+    },
+    {
+      "id": "b04",
+      "cond": "clean",
+      "hint": "none",
+      "said": "Axis P thirty two forty five at cam twelve",
+      "hyp": "Access P3245 at CAM12.",
+      "wer": 0.889,
+      "brand_ok": false,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 1854.7
+    },
+    {
+      "id": "b05",
+      "cond": "clean",
+      "hint": "none",
+      "said": "Notifier N F S two thirty thirty panel",
+      "hyp": "notify rnfs to 3030 panel",
+      "wer": 0.875,
+      "brand_ok": false,
+      "unit_ok": null,
+      "tag_ok": null,
+      "ms": 1755.6
+    },
+    {
+      "id": "b06",
+      "cond": "clean",
+      "hint": "none",
+      "said": "L C N forty forty X P closer on door four point two",
+      "hyp": "LCM 40 for the XP closer on door 4.2",
+      "wer": 0.769,
+      "brand_ok": false,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 2052.2
+    },
+    {
+      "id": "b07",
+      "cond": "clean",
+      "hint": "none",
+      "said": "Bosch D S nine three six detector",
+      "hyp": "Bosh DSI-N36 detector.",
+      "wer": 1.0,
+      "brand_ok": true,
+      "unit_ok": null,
+      "tag_ok": null,
+      "ms": 1863.2
+    },
+    {
+      "id": "b08",
+      "cond": "clean",
+      "hint": "none",
+      "said": "Assa Abloy Sargent lock at D one eighteen",
+      "hyp": "Assobloy Sergeant Lock at D-118.",
+      "wer": 0.625,
+      "brand_ok": false,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 1871.4
+    },
+    {
+      "id": "u01",
+      "cond": "clean",
+      "hint": "none",
+      "said": "twenty four volt D C at D one seventeen",
+      "hyp": "24 volt DC at D117.",
+      "wer": 0.778,
+      "brand_ok": null,
+      "unit_ok": true,
+      "tag_ok": true,
+      "ms": 1809.3
+    },
+    {
+      "id": "u02",
+      "cond": "clean",
+      "hint": "none",
+      "said": "three quarter inch E M T forty feet",
+      "hyp": "3/4 in GMT for Defeat",
+      "wer": 1.0,
+      "brand_ok": null,
+      "unit_ok": false,
+      "tag_ok": null,
+      "ms": 1717.1
+    },
+    {
+      "id": "u03",
+      "cond": "clean",
+      "hint": "none",
+      "said": "one hundred twenty volt lock at door four point two",
+      "hyp": "120 volt lock at door 4.2",
+      "wer": 0.6,
+      "brand_ok": null,
+      "unit_ok": true,
+      "tag_ok": true,
+      "ms": 1709.8
+    },
+    {
+      "id": "u04",
+      "cond": "clean",
+      "hint": "none",
+      "said": "twelve point five meters of conduit",
+      "hyp": "12.5 meters of conduit.",
+      "wer": 0.667,
+      "brand_ok": null,
+      "unit_ok": true,
+      "tag_ok": null,
+      "ms": 1744.3
+    },
+    {
+      "id": "u05",
+      "cond": "clean",
+      "hint": "none",
+      "said": "two inch by four at cam twelve",
+      "hyp": "2 inch by 4 at cam 12.",
+      "wer": 0.429,
+      "brand_ok": null,
+      "unit_ok": false,
+      "tag_ok": true,
+      "ms": 1810.9
+    },
+    {
+      "id": "b01",
+      "cond": "clean",
+      "hint": "product",
+      "said": "Von Duprin ninety nine at D one seventeen",
+      "hyp": "VON DOOP RIN-99 at D-117.",
+      "wer": 0.625,
+      "brand_ok": false,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 2042.6
+    },
+    {
+      "id": "b02",
+      "cond": "clean",
+      "hint": "product",
+      "said": "Schlage A D four hundred lock installed yes",
+      "hyp": "Shader D-400 lock installed, yes.",
+      "wer": 0.625,
+      "brand_ok": false,
+      "unit_ok": null,
+      "tag_ok": null,
+      "ms": 2306.7
+    },
+    {
+      "id": "b03",
+      "cond": "clean",
+      "hint": "product",
+      "said": "H I D i class reader at three ten H R fourteen oh nine",
+      "hyp": "HIDI Class reader at 310H-R1409.",
+      "wer": 0.786,
+      "brand_ok": true,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 2004.4
+    },
+    {
+      "id": "b04",
+      "cond": "clean",
+      "hint": "product",
+      "said": "Axis P thirty two forty five at cam twelve",
+      "hyp": "Access D-3245 at CAM-12.",
+      "wer": 0.778,
+      "brand_ok": false,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 2024.1
+    },
+    {
+      "id": "b05",
+      "cond": "clean",
+      "hint": "product",
+      "said": "Notifier N F S two thirty thirty panel",
+      "hyp": "Note the Fire NFS-23030 panel.",
+      "wer": 1.0,
+      "brand_ok": false,
+      "unit_ok": null,
+      "tag_ok": null,
+      "ms": 1891.6
+    },
+    {
+      "id": "b06",
+      "cond": "clean",
+      "hint": "product",
+      "said": "L C N forty forty X P closer on door four point two",
+      "hyp": "LCM-44DX, be closer on Door 4.2.",
+      "wer": 0.769,
+      "brand_ok": false,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 1987.4
+    },
+    {
+      "id": "b07",
+      "cond": "clean",
+      "hint": "product",
+      "said": "Bosch D S nine three six detector",
+      "hyp": "Bosh DSi-N36 detector.",
+      "wer": 1.0,
+      "brand_ok": true,
+      "unit_ok": null,
+      "tag_ok": null,
+      "ms": 2030.2
+    },
+    {
+      "id": "b08",
+      "cond": "clean",
+      "hint": "product",
+      "said": "Assa Abloy Sargent lock at D one eighteen",
+      "hyp": "AssaBloy Sergeant Lock at D-118.",
+      "wer": 0.625,
+      "brand_ok": true,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 2009.6
+    },
+    {
+      "id": "u01",
+      "cond": "clean",
+      "hint": "product",
+      "said": "twenty four volt D C at D one seventeen",
+      "hyp": "24V DC at D-117.",
+      "wer": 0.778,
+      "brand_ok": null,
+      "unit_ok": false,
+      "tag_ok": true,
+      "ms": 1901.5
+    },
+    {
+      "id": "u02",
+      "cond": "clean",
+      "hint": "product",
+      "said": "three quarter inch E M T forty feet",
+      "hyp": "3/4 in GMT for Defeat.",
+      "wer": 1.0,
+      "brand_ok": null,
+      "unit_ok": false,
+      "tag_ok": null,
+      "ms": 1942.3
+    },
+    {
+      "id": "u03",
+      "cond": "clean",
+      "hint": "product",
+      "said": "one hundred twenty volt lock at door four point two",
+      "hyp": "120V lock at door 4.2.",
+      "wer": 0.7,
+      "brand_ok": null,
+      "unit_ok": false,
+      "tag_ok": true,
+      "ms": 1915.8
+    },
+    {
+      "id": "u04",
+      "cond": "clean",
+      "hint": "product",
+      "said": "twelve point five meters of conduit",
+      "hyp": "12.5 meters of conduit.",
+      "wer": 0.667,
+      "brand_ok": null,
+      "unit_ok": true,
+      "tag_ok": null,
+      "ms": 1927.5
+    },
+    {
+      "id": "u05",
+      "cond": "clean",
+      "hint": "product",
+      "said": "two inch by four at cam twelve",
+      "hyp": "2 inch by 4 at CAM-12.",
+      "wer": 0.429,
+      "brand_ok": null,
+      "unit_ok": false,
+      "tag_ok": true,
+      "ms": 1899.5
+    },
+    {
+      "id": "b01",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "Von Duprin ninety nine at D one seventeen",
+      "hyp": "Von DuPriN 99 at D-117.",
+      "wer": 0.5,
+      "brand_ok": true,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 2010.5
+    },
+    {
+      "id": "b02",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "Schlage A D four hundred lock installed yes",
+      "hyp": "Schlage, D-400, Lock installed, yes.",
+      "wer": 0.5,
+      "brand_ok": true,
+      "unit_ok": null,
+      "tag_ok": null,
+      "ms": 2031.4
+    },
+    {
+      "id": "b03",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "H I D i class reader at three ten H R fourteen oh nine",
+      "hyp": "HIDI class reader at 310H-R1409.",
+      "wer": 0.786,
+      "brand_ok": true,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 2050.1
+    },
+    {
+      "id": "b04",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "Axis P thirty two forty five at cam twelve",
+      "hyp": "Axis P32-45 at CAM-12.",
+      "wer": 0.667,
+      "brand_ok": true,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 2070.4
+    },
+    {
+      "id": "b05",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "Notifier N F S two thirty thirty panel",
+      "hyp": "Notifier NFS 23030 panel.",
+      "wer": 0.875,
+      "brand_ok": true,
+      "unit_ok": null,
+      "tag_ok": null,
+      "ms": 2134.4
+    },
+    {
+      "id": "b06",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "L C N forty forty X P closer on door four point two",
+      "hyp": "LCN 4040X, be closer on Door 4.2.",
+      "wer": 0.769,
+      "brand_ok": true,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 2053.5
+    },
+    {
+      "id": "b07",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "Bosch D S nine three six detector",
+      "hyp": "Bosch DSI-N36 detector.",
+      "wer": 0.857,
+      "brand_ok": true,
+      "unit_ok": null,
+      "tag_ok": null,
+      "ms": 1960.7
+    },
+    {
+      "id": "b08",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "Assa Abloy Sargent lock at D one eighteen",
+      "hyp": "Lock at D-118.",
+      "wer": 0.625,
+      "brand_ok": false,
+      "unit_ok": null,
+      "tag_ok": true,
+      "ms": 1922.8
+    },
+    {
+      "id": "u01",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "twenty four volt D C at D one seventeen",
+      "hyp": "24V DC at D-117.",
+      "wer": 0.778,
+      "brand_ok": null,
+      "unit_ok": false,
+      "tag_ok": true,
+      "ms": 1931.4
+    },
+    {
+      "id": "u02",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "three quarter inch E M T forty feet",
+      "hyp": "3/4-NGMT for Defeat.",
+      "wer": 1.0,
+      "brand_ok": null,
+      "unit_ok": false,
+      "tag_ok": null,
+      "ms": 1994.1
+    },
+    {
+      "id": "u03",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "one hundred twenty volt lock at door four point two",
+      "hyp": "120V lock at door 4.2.",
+      "wer": 0.7,
+      "brand_ok": null,
+      "unit_ok": false,
+      "tag_ok": true,
+      "ms": 1914.2
+    },
+    {
+      "id": "u04",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "twelve point five meters of conduit",
+      "hyp": "12.5 meters of conduit.",
+      "wer": 0.667,
+      "brand_ok": null,
+      "unit_ok": true,
+      "tag_ok": null,
+      "ms": 2006.8
+    },
+    {
+      "id": "u05",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "two inch by four at cam twelve",
+      "hyp": "2 inch by 4 at CAM-12.",
+      "wer": 0.429,
+      "brand_ok": null,
+      "unit_ok": false,
+      "tag_ok": true,
+      "ms": 2247.2
+    }
+  ],
+  "edacc_clean": [
+    {
+      "id": "a01",
+      "accent": "European",
+      "hint": "none",
+      "said": "And I am participant C thirteen P two",
+      "hyp": "and I am participating C-15P2",
+      "wer": 0.5,
+      "tag_ok": false,
+      "ms": 2039.6
+    },
+    {
+      "id": "a02",
+      "accent": "Irish English",
+      "hint": "none",
+      "said": "Hi, I'm participant number F C six seven P two",
+      "hyp": "I am participant number FC67P2.",
+      "wer": 0.8,
+      "tag_ok": true,
+      "ms": 1909.1
+    },
+    {
+      "id": "a03",
+      "accent": "Mainstream US English",
+      "hint": "none",
+      "said": "Hello, and my number is C three P two",
+      "hyp": "Hello and my number is C3P2.",
+      "wer": 0.444,
+      "tag_ok": true,
+      "ms": 2018.3
+    },
+    {
+      "id": "a04",
+      "accent": "Nigerian English",
+      "hint": "none",
+      "said": "Yeah, my participant number is, um, F C nineteen P two",
+      "hyp": "Yeah, my participant number is FC19P2.",
+      "wer": 0.545,
+      "tag_ok": true,
+      "ms": 1960.6
+    },
+    {
+      "id": "a05",
+      "accent": "Jamaican English",
+      "hint": "none",
+      "said": "Hey, I'm participant F C five seven P two",
+      "hyp": "I am participating in SP5702.",
+      "wer": 1.0,
+      "tag_ok": false,
+      "ms": 1844.6
+    },
+    {
+      "id": "a06",
+      "accent": "Vietnamese",
+      "hint": "none",
+      "said": "Hi, my participant number is F C six seven P two",
+      "hyp": "Hi, my Hatishivan number is FC67B2.",
+      "wer": 0.636,
+      "tag_ok": false,
+      "ms": 2024.5
+    },
+    {
+      "id": "a01",
+      "accent": "European",
+      "hint": "product",
+      "said": "And I am participant C thirteen P two",
+      "hyp": "And I am participating C-15P2.",
+      "wer": 0.5,
+      "tag_ok": false,
+      "ms": 2260.1
+    },
+    {
+      "id": "a02",
+      "accent": "Irish English",
+      "hint": "product",
+      "said": "Hi, I'm participant number F C six seven P two",
+      "hyp": "I am participant #FC67P2.",
+      "wer": 0.9,
+      "tag_ok": true,
+      "ms": 1971.3
+    },
+    {
+      "id": "a03",
+      "accent": "Mainstream US English",
+      "hint": "product",
+      "said": "Hello, and my number is C three P two",
+      "hyp": "Hello, and my number is SD-3P2.",
+      "wer": 0.444,
+      "tag_ok": false,
+      "ms": 2078.0
+    },
+    {
+      "id": "a04",
+      "accent": "Nigerian English",
+      "hint": "product",
+      "said": "Yeah, my participant number is, um, F C nineteen P two",
+      "hyp": "My participant number is FC-19P2.",
+      "wer": 0.636,
+      "tag_ok": true,
+      "ms": 2343.3
+    },
+    {
+      "id": "a05",
+      "accent": "Jamaican English",
+      "hint": "product",
+      "said": "Hey, I'm participant F C five seven P two",
+      "hyp": "Air I'm participating in SP-57P2.",
+      "wer": 0.889,
+      "tag_ok": false,
+      "ms": 1959.1
+    },
+    {
+      "id": "a06",
+      "accent": "Vietnamese",
+      "hint": "product",
+      "said": "Hi, my participant number is F C six seven P two",
+      "hyp": "Hi, my Hatishivan number is FC-67B2.",
+      "wer": 0.636,
+      "tag_ok": false,
+      "ms": 2076.5
+    }
+  ],
+  "finding": {
+    "product_hints_omit_brands": true,
+    "clean_brand_acc_none": "2/8",
+    "clean_brand_acc_product_hint": "3/8",
+    "clean_brand_acc_brand_hint": "7/8",
+    "noisy_brand_acc_product_hint": "4/16",
+    "noisy_brand_acc_brand_hint": "15/16",
+    "note": "transcriptionHints() takes checklist + item names only. Manufacturer names are never in the Whisper prompt unless they are the marker name."
+  },
+  "rows": [
+    {
+      "id": "b01",
+      "file": "b01_clean.wav",
+      "cond": "clean",
+      "hint": "none",
+      "said": "Von Duprin ninety nine at D one seventeen",
+      "hyp": "Von Dupre 99 at D1-17",
+      "ms": 2812.0,
+      "kind": "brand",
+      "brands": [
+        "Von Duprin"
+      ],
+      "wer": 0.75,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b01",
+      "file": "b01_generator10.wav",
+      "cond": "generator10",
+      "hint": "none",
+      "said": "Von Duprin ninety nine at D one seventeen",
+      "hyp": "1, 2, 3, 9, 10, 11, 17",
+      "ms": 3499.2,
+      "kind": "brand",
+      "brands": [
+        "Von Duprin"
+      ],
+      "wer": 1.0,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": false
+    },
+    {
+      "id": "b01",
+      "file": "b01_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "none",
+      "said": "Von Duprin ninety nine at D one seventeen",
+      "hyp": "1, 2, 3, 9, 10, 11, 17",
+      "ms": 3267.6,
+      "kind": "brand",
+      "brands": [
+        "Von Duprin"
+      ],
+      "wer": 1.0,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": false
+    },
+    {
+      "id": "b02",
+      "file": "b02_clean.wav",
+      "cond": "clean",
+      "hint": "none",
+      "said": "Schlage A D four hundred lock installed yes",
+      "hyp": "Shade a D400 lock installed, yes.",
+      "ms": 2248.8,
+      "kind": "brand",
+      "brands": [
+        "Schlage"
+      ],
+      "wer": 0.625,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b02",
+      "file": "b02_generator10.wav",
+      "cond": "generator10",
+      "hint": "none",
+      "said": "Schlage A D four hundred lock installed yes",
+      "hyp": "LHD400 lock installed, yes.",
+      "ms": 2182.7,
+      "kind": "brand",
+      "brands": [
+        "Schlage"
+      ],
+      "wer": 0.75,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b02",
+      "file": "b02_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "none",
+      "said": "Schlage A D four hundred lock installed yes",
+      "hyp": "Shlaja B400 lock installed, yes.",
+      "ms": 2132.6,
+      "kind": "brand",
+      "brands": [
+        "Schlage"
+      ],
+      "wer": 0.75,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b03",
+      "file": "b03_clean.wav",
+      "cond": "clean",
+      "hint": "none",
+      "said": "H I D i class reader at three ten H R fourteen oh nine",
+      "hyp": "HIDI class reader at 310HR1409",
+      "ms": 2174.6,
+      "kind": "brand",
+      "brands": [
+        "HID"
+      ],
+      "wer": 0.786,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b03",
+      "file": "b03_generator10.wav",
+      "cond": "generator10",
+      "hint": "none",
+      "said": "H I D i class reader at three ten H R fourteen oh nine",
+      "hyp": "HIDI class reader at 310HR1409",
+      "ms": 2368.8,
+      "kind": "brand",
+      "brands": [
+        "HID"
+      ],
+      "wer": 0.786,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b03",
+      "file": "b03_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "none",
+      "said": "H I D i class reader at three ten H R fourteen oh nine",
+      "hyp": "HIDI class reader at 310HR1409",
+      "ms": 1983.2,
+      "kind": "brand",
+      "brands": [
+        "HID"
+      ],
+      "wer": 0.786,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b04",
+      "file": "b04_clean.wav",
+      "cond": "clean",
+      "hint": "none",
+      "said": "Axis P thirty two forty five at cam twelve",
+      "hyp": "Access P3245 at CAM12.",
+      "ms": 1854.7,
+      "kind": "brand",
+      "brands": [
+        "Axis"
+      ],
+      "wer": 0.889,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b04",
+      "file": "b04_generator10.wav",
+      "cond": "generator10",
+      "hint": "none",
+      "said": "Axis P thirty two forty five at cam twelve",
+      "hyp": "Axis D3245 at Camp 12.",
+      "ms": 1804.4,
+      "kind": "brand",
+      "brands": [
+        "Axis"
+      ],
+      "wer": 0.778,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": false
+    },
+    {
+      "id": "b04",
+      "file": "b04_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "none",
+      "said": "Axis P thirty two forty five at cam twelve",
+      "hyp": "Axis D32 for the IMAT-CAM 12",
+      "ms": 1919.7,
+      "kind": "brand",
+      "brands": [
+        "Axis"
+      ],
+      "wer": 0.778,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b05",
+      "file": "b05_clean.wav",
+      "cond": "clean",
+      "hint": "none",
+      "said": "Notifier N F S two thirty thirty panel",
+      "hyp": "notify rnfs to 3030 panel",
+      "ms": 1755.6,
+      "kind": "brand",
+      "brands": [
+        "Notifier"
+      ],
+      "wer": 0.875,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b05",
+      "file": "b05_generator10.wav",
+      "cond": "generator10",
+      "hint": "none",
+      "said": "Notifier N F S two thirty thirty panel",
+      "hyp": "notify rnfs to 3030 panel",
+      "ms": 1739.5,
+      "kind": "brand",
+      "brands": [
+        "Notifier"
+      ],
+      "wer": 0.875,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b05",
+      "file": "b05_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "none",
+      "said": "Notifier N F S two thirty thirty panel",
+      "hyp": "Note the Fire NFS 230/30 panel.",
+      "ms": 1990.1,
+      "kind": "brand",
+      "brands": [
+        "Notifier"
+      ],
+      "wer": 1.0,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b06",
+      "file": "b06_clean.wav",
+      "cond": "clean",
+      "hint": "none",
+      "said": "L C N forty forty X P closer on door four point two",
+      "hyp": "LCM 40 for the XP closer on door 4.2",
+      "ms": 2052.2,
+      "kind": "brand",
+      "brands": [
+        "LCN"
+      ],
+      "wer": 0.769,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b06",
+      "file": "b06_generator10.wav",
+      "cond": "generator10",
+      "hint": "none",
+      "said": "L C N forty forty X P closer on door four point two",
+      "hyp": "LCM 4040x be closer on door 4.2",
+      "ms": 1861.7,
+      "kind": "brand",
+      "brands": [
+        "LCN"
+      ],
+      "wer": 0.769,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b06",
+      "file": "b06_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "none",
+      "said": "L C N forty forty X P closer on door four point two",
+      "hyp": "LCM 40 for the XD closer on door 4.2",
+      "ms": 2064.2,
+      "kind": "brand",
+      "brands": [
+        "LCN"
+      ],
+      "wer": 0.769,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b07",
+      "file": "b07_clean.wav",
+      "cond": "clean",
+      "hint": "none",
+      "said": "Bosch D S nine three six detector",
+      "hyp": "Bosh DSI-N36 detector.",
+      "ms": 1863.2,
+      "kind": "brand",
+      "brands": [
+        "Bosch"
+      ],
+      "wer": 1.0,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b07",
+      "file": "b07_generator10.wav",
+      "cond": "generator10",
+      "hint": "none",
+      "said": "Bosch D S nine three six detector",
+      "hyp": "Bosh DSI-3-6 detector.",
+      "ms": 2038.8,
+      "kind": "brand",
+      "brands": [
+        "Bosch"
+      ],
+      "wer": 1.0,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b07",
+      "file": "b07_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "none",
+      "said": "Bosch D S nine three six detector",
+      "hyp": "Bosh DSi 3.6 detector.",
+      "ms": 1834.8,
+      "kind": "brand",
+      "brands": [
+        "Bosch"
+      ],
+      "wer": 1.0,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b08",
+      "file": "b08_clean.wav",
+      "cond": "clean",
+      "hint": "none",
+      "said": "Assa Abloy Sargent lock at D one eighteen",
+      "hyp": "Assobloy Sergeant Lock at D-118.",
+      "ms": 1871.4,
+      "kind": "brand",
+      "brands": [
+        "Assa Abloy",
+        "Sargent"
+      ],
+      "wer": 0.625,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b08",
+      "file": "b08_generator10.wav",
+      "cond": "generator10",
+      "hint": "none",
+      "said": "Assa Abloy Sargent lock at D one eighteen",
+      "hyp": "Assubloy Sergeant Locket D-118.",
+      "ms": 1871.2,
+      "kind": "brand",
+      "brands": [
+        "Assa Abloy",
+        "Sargent"
+      ],
+      "wer": 0.875,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b08",
+      "file": "b08_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "none",
+      "said": "Assa Abloy Sargent lock at D one eighteen",
+      "hyp": "As a Lois Argent lock at D-118.",
+      "ms": 1912.7,
+      "kind": "brand",
+      "brands": [
+        "Assa Abloy",
+        "Sargent"
+      ],
+      "wer": 0.75,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "u01",
+      "file": "u01_clean.wav",
+      "cond": "clean",
+      "hint": "none",
+      "said": "twenty four volt D C at D one seventeen",
+      "hyp": "24 volt DC at D117.",
+      "ms": 1809.3,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.778,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "24"
+      ],
+      "unit_missed": [],
+      "tag_ok": true
+    },
+    {
+      "id": "u01",
+      "file": "u01_generator10.wav",
+      "cond": "generator10",
+      "hint": "none",
+      "said": "twenty four volt D C at D one seventeen",
+      "hyp": "24 volt DC at D117.",
+      "ms": 2039.7,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.778,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "24"
+      ],
+      "unit_missed": [],
+      "tag_ok": true
+    },
+    {
+      "id": "u01",
+      "file": "u01_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "none",
+      "said": "twenty four volt D C at D one seventeen",
+      "hyp": "24 volt DC at D117",
+      "ms": 2019.0,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.778,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "24"
+      ],
+      "unit_missed": [],
+      "tag_ok": true
+    },
+    {
+      "id": "u02",
+      "file": "u02_clean.wav",
+      "cond": "clean",
+      "hint": "none",
+      "said": "three quarter inch E M T forty feet",
+      "hyp": "3/4 in GMT for Defeat",
+      "ms": 1717.1,
+      "kind": "unit",
+      "brands": [],
+      "wer": 1.0,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [
+        "3/4"
+      ],
+      "unit_missed": [
+        "40 ft",
+        "feet"
+      ],
+      "tag_ok": null
+    },
+    {
+      "id": "u02",
+      "file": "u02_generator10.wav",
+      "cond": "generator10",
+      "hint": "none",
+      "said": "three quarter inch E M T forty feet",
+      "hyp": "3/4 in GMT-40 feet.",
+      "ms": 2014.2,
+      "kind": "unit",
+      "brands": [],
+      "wer": 1.0,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "3/4",
+        "40 ft",
+        "feet"
+      ],
+      "unit_missed": [],
+      "tag_ok": null
+    },
+    {
+      "id": "u02",
+      "file": "u02_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "none",
+      "said": "three quarter inch E M T forty feet",
+      "hyp": "Freak Warger in GMT-40 feet.",
+      "ms": 1909.6,
+      "kind": "unit",
+      "brands": [],
+      "wer": 1.0,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [
+        "40 ft",
+        "feet"
+      ],
+      "unit_missed": [
+        "3/4"
+      ],
+      "tag_ok": null
+    },
+    {
+      "id": "u03",
+      "file": "u03_clean.wav",
+      "cond": "clean",
+      "hint": "none",
+      "said": "one hundred twenty volt lock at door four point two",
+      "hyp": "120 volt lock at door 4.2",
+      "ms": 1709.8,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.6,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "120 V",
+        "4.2"
+      ],
+      "unit_missed": [],
+      "tag_ok": true
+    },
+    {
+      "id": "u03",
+      "file": "u03_generator10.wav",
+      "cond": "generator10",
+      "hint": "none",
+      "said": "one hundred twenty volt lock at door four point two",
+      "hyp": "120 volt lock at door 4.2",
+      "ms": 2010.6,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.6,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "120 V",
+        "4.2"
+      ],
+      "unit_missed": [],
+      "tag_ok": true
+    },
+    {
+      "id": "u03",
+      "file": "u03_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "none",
+      "said": "one hundred twenty volt lock at door four point two",
+      "hyp": "120 volt lock at door 4.2",
+      "ms": 1992.5,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.6,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "120 V",
+        "4.2"
+      ],
+      "unit_missed": [],
+      "tag_ok": true
+    },
+    {
+      "id": "u04",
+      "file": "u04_clean.wav",
+      "cond": "clean",
+      "hint": "none",
+      "said": "twelve point five meters of conduit",
+      "hyp": "12.5 meters of conduit.",
+      "ms": 1744.3,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.667,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "12.5 m"
+      ],
+      "unit_missed": [],
+      "tag_ok": null
+    },
+    {
+      "id": "u04",
+      "file": "u04_generator10.wav",
+      "cond": "generator10",
+      "hint": "none",
+      "said": "twelve point five meters of conduit",
+      "hyp": "12.5 meters of conduit.",
+      "ms": 1731.0,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.667,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "12.5 m"
+      ],
+      "unit_missed": [],
+      "tag_ok": null
+    },
+    {
+      "id": "u04",
+      "file": "u04_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "none",
+      "said": "twelve point five meters of conduit",
+      "hyp": "12.5 meters I can do it.",
+      "ms": 1789.5,
+      "kind": "unit",
+      "brands": [],
+      "wer": 1.0,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "12.5 m"
+      ],
+      "unit_missed": [],
+      "tag_ok": null
+    },
+    {
+      "id": "u05",
+      "file": "u05_clean.wav",
+      "cond": "clean",
+      "hint": "none",
+      "said": "two inch by four at cam twelve",
+      "hyp": "2 inch by 4 at cam 12.",
+      "ms": 1810.9,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.429,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "2x4"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u05",
+      "file": "u05_generator10.wav",
+      "cond": "generator10",
+      "hint": "none",
+      "said": "two inch by four at cam twelve",
+      "hyp": "2 inch by 4 at cam 12",
+      "ms": 1785.1,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.429,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "2x4"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u05",
+      "file": "u05_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "none",
+      "said": "two inch by four at cam twelve",
+      "hyp": "2 inch by 4 at cam 12",
+      "ms": 1657.4,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.429,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "2x4"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "b01",
+      "file": "b01_clean.wav",
+      "cond": "clean",
+      "hint": "product",
+      "said": "Von Duprin ninety nine at D one seventeen",
+      "hyp": "VON DOOP RIN-99 at D-117.",
+      "ms": 2042.6,
+      "kind": "brand",
+      "brands": [
+        "Von Duprin"
+      ],
+      "wer": 0.625,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b01",
+      "file": "b01_generator10.wav",
+      "cond": "generator10",
+      "hint": "product",
+      "said": "Von Duprin ninety nine at D one seventeen",
+      "hyp": "1, 2, 3, 9, 10, I have D-117.",
+      "ms": 2193.0,
+      "kind": "brand",
+      "brands": [
+        "Von Duprin"
+      ],
+      "wer": 1.125,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b01",
+      "file": "b01_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "product",
+      "said": "Von Duprin ninety nine at D one seventeen",
+      "hyp": "1, 2, 3, 9, 10, I have D-117.",
+      "ms": 2344.3,
+      "kind": "brand",
+      "brands": [
+        "Von Duprin"
+      ],
+      "wer": 1.125,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b02",
+      "file": "b02_clean.wav",
+      "cond": "clean",
+      "hint": "product",
+      "said": "Schlage A D four hundred lock installed yes",
+      "hyp": "Shader D-400 lock installed, yes.",
+      "ms": 2306.7,
+      "kind": "brand",
+      "brands": [
+        "Schlage"
+      ],
+      "wer": 0.625,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b02",
+      "file": "b02_generator10.wav",
+      "cond": "generator10",
+      "hint": "product",
+      "said": "Schlage A D four hundred lock installed yes",
+      "hyp": "H-L-A-J-D-400 lock installed, yes.",
+      "ms": 1973.0,
+      "kind": "brand",
+      "brands": [
+        "Schlage"
+      ],
+      "wer": 0.75,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b02",
+      "file": "b02_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "product",
+      "said": "Schlage A D four hundred lock installed yes",
+      "hyp": "Sledge of D-400 lock installed, yes.",
+      "ms": 1941.6,
+      "kind": "brand",
+      "brands": [
+        "Schlage"
+      ],
+      "wer": 0.625,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b03",
+      "file": "b03_clean.wav",
+      "cond": "clean",
+      "hint": "product",
+      "said": "H I D i class reader at three ten H R fourteen oh nine",
+      "hyp": "HIDI Class reader at 310H-R1409.",
+      "ms": 2004.4,
+      "kind": "brand",
+      "brands": [
+        "HID"
+      ],
+      "wer": 0.786,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b03",
+      "file": "b03_generator10.wav",
+      "cond": "generator10",
+      "hint": "product",
+      "said": "H I D i class reader at three ten H R fourteen oh nine",
+      "hyp": "HIDI class reader at 310H-R1409.",
+      "ms": 2001.1,
+      "kind": "brand",
+      "brands": [
+        "HID"
+      ],
+      "wer": 0.786,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b03",
+      "file": "b03_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "product",
+      "said": "H I D i class reader at three ten H R fourteen oh nine",
+      "hyp": "HIDI class reader at 310H-R1409.",
+      "ms": 2166.8,
+      "kind": "brand",
+      "brands": [
+        "HID"
+      ],
+      "wer": 0.786,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b04",
+      "file": "b04_clean.wav",
+      "cond": "clean",
+      "hint": "product",
+      "said": "Axis P thirty two forty five at cam twelve",
+      "hyp": "Access D-3245 at CAM-12.",
+      "ms": 2024.1,
+      "kind": "brand",
+      "brands": [
+        "Axis"
+      ],
+      "wer": 0.778,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b04",
+      "file": "b04_generator10.wav",
+      "cond": "generator10",
+      "hint": "product",
+      "said": "Axis P thirty two forty five at cam twelve",
+      "hyp": "Access D-3245 at CAM-12.",
+      "ms": 1915.2,
+      "kind": "brand",
+      "brands": [
+        "Axis"
+      ],
+      "wer": 0.778,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b04",
+      "file": "b04_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "product",
+      "said": "Axis P thirty two forty five at cam twelve",
+      "hyp": "Access D-3245 at CAM-12.",
+      "ms": 1937.4,
+      "kind": "brand",
+      "brands": [
+        "Axis"
+      ],
+      "wer": 0.778,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b05",
+      "file": "b05_clean.wav",
+      "cond": "clean",
+      "hint": "product",
+      "said": "Notifier N F S two thirty thirty panel",
+      "hyp": "Note the Fire NFS-23030 panel.",
+      "ms": 1891.6,
+      "kind": "brand",
+      "brands": [
+        "Notifier"
+      ],
+      "wer": 1.0,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b05",
+      "file": "b05_generator10.wav",
+      "cond": "generator10",
+      "hint": "product",
+      "said": "Notifier N F S two thirty thirty panel",
+      "hyp": "Note the Fire NFS-23030 panel.",
+      "ms": 1924.8,
+      "kind": "brand",
+      "brands": [
+        "Notifier"
+      ],
+      "wer": 1.0,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b05",
+      "file": "b05_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "product",
+      "said": "Notifier N F S two thirty thirty panel",
+      "hyp": "Note the Fire NFS-23030 panel.",
+      "ms": 1881.6,
+      "kind": "brand",
+      "brands": [
+        "Notifier"
+      ],
+      "wer": 1.0,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b06",
+      "file": "b06_clean.wav",
+      "cond": "clean",
+      "hint": "product",
+      "said": "L C N forty forty X P closer on door four point two",
+      "hyp": "LCM-44DX, be closer on Door 4.2.",
+      "ms": 1987.4,
+      "kind": "brand",
+      "brands": [
+        "LCN"
+      ],
+      "wer": 0.769,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b06",
+      "file": "b06_generator10.wav",
+      "cond": "generator10",
+      "hint": "product",
+      "said": "L C N forty forty X P closer on door four point two",
+      "hyp": "LC-M-40-40-XD closer on Door 4.2.",
+      "ms": 1997.4,
+      "kind": "brand",
+      "brands": [
+        "LCN"
+      ],
+      "wer": 0.769,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b06",
+      "file": "b06_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "product",
+      "said": "L C N forty forty X P closer on door four point two",
+      "hyp": "LC-M-40-40-X-D, Closer on Door 4.2.",
+      "ms": 2162.5,
+      "kind": "brand",
+      "brands": [
+        "LCN"
+      ],
+      "wer": 0.692,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b07",
+      "file": "b07_clean.wav",
+      "cond": "clean",
+      "hint": "product",
+      "said": "Bosch D S nine three six detector",
+      "hyp": "Bosh DSi-N36 detector.",
+      "ms": 2030.2,
+      "kind": "brand",
+      "brands": [
+        "Bosch"
+      ],
+      "wer": 1.0,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b07",
+      "file": "b07_generator10.wav",
+      "cond": "generator10",
+      "hint": "product",
+      "said": "Bosch D S nine three six detector",
+      "hyp": "Bosh DSI-36 detector.",
+      "ms": 2139.1,
+      "kind": "brand",
+      "brands": [
+        "Bosch"
+      ],
+      "wer": 1.0,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b07",
+      "file": "b07_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "product",
+      "said": "Bosch D S nine three six detector",
+      "hyp": "Bosh DSi-3-6 detector.",
+      "ms": 2300.6,
+      "kind": "brand",
+      "brands": [
+        "Bosch"
+      ],
+      "wer": 1.0,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b08",
+      "file": "b08_clean.wav",
+      "cond": "clean",
+      "hint": "product",
+      "said": "Assa Abloy Sargent lock at D one eighteen",
+      "hyp": "AssaBloy Sergeant Lock at D-118.",
+      "ms": 2009.6,
+      "kind": "brand",
+      "brands": [
+        "Assa Abloy",
+        "Sargent"
+      ],
+      "wer": 0.625,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b08",
+      "file": "b08_generator10.wav",
+      "cond": "generator10",
+      "hint": "product",
+      "said": "Assa Abloy Sargent lock at D one eighteen",
+      "hyp": "Assubloy Sergeant Lock at D-118.",
+      "ms": 1981.8,
+      "kind": "brand",
+      "brands": [
+        "Assa Abloy",
+        "Sargent"
+      ],
+      "wer": 0.625,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b08",
+      "file": "b08_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "product",
+      "said": "Assa Abloy Sargent lock at D one eighteen",
+      "hyp": "Assurbloy Sergeant Lock at D-118.",
+      "ms": 2011.3,
+      "kind": "brand",
+      "brands": [
+        "Assa Abloy",
+        "Sargent"
+      ],
+      "wer": 0.625,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "u01",
+      "file": "u01_clean.wav",
+      "cond": "clean",
+      "hint": "product",
+      "said": "twenty four volt D C at D one seventeen",
+      "hyp": "24V DC at D-117.",
+      "ms": 1901.5,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.778,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "24"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u01",
+      "file": "u01_generator10.wav",
+      "cond": "generator10",
+      "hint": "product",
+      "said": "twenty four volt D C at D one seventeen",
+      "hyp": "24V DC at D-117.",
+      "ms": 1873.2,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.778,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "24"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u01",
+      "file": "u01_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "product",
+      "said": "twenty four volt D C at D one seventeen",
+      "hyp": "Rolled DC at D-117.",
+      "ms": 1879.4,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.778,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "24"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u02",
+      "file": "u02_clean.wav",
+      "cond": "clean",
+      "hint": "product",
+      "said": "three quarter inch E M T forty feet",
+      "hyp": "3/4 in GMT for Defeat.",
+      "ms": 1942.3,
+      "kind": "unit",
+      "brands": [],
+      "wer": 1.0,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [
+        "3/4"
+      ],
+      "unit_missed": [
+        "40 ft",
+        "feet"
+      ],
+      "tag_ok": null
+    },
+    {
+      "id": "u02",
+      "file": "u02_generator10.wav",
+      "cond": "generator10",
+      "hint": "product",
+      "said": "three quarter inch E M T forty feet",
+      "hyp": "3/4 inch EMT for defeat.",
+      "ms": 1923.4,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.875,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [
+        "3/4"
+      ],
+      "unit_missed": [
+        "40 ft",
+        "feet"
+      ],
+      "tag_ok": null
+    },
+    {
+      "id": "u02",
+      "file": "u02_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "product",
+      "said": "three quarter inch E M T forty feet",
+      "hyp": "Freak Warger in GMT-4 Defeat.",
+      "ms": 1966.7,
+      "kind": "unit",
+      "brands": [],
+      "wer": 1.0,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "3/4",
+        "40 ft",
+        "feet"
+      ],
+      "tag_ok": null
+    },
+    {
+      "id": "u03",
+      "file": "u03_clean.wav",
+      "cond": "clean",
+      "hint": "product",
+      "said": "one hundred twenty volt lock at door four point two",
+      "hyp": "120V lock at door 4.2.",
+      "ms": 1915.8,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.7,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [
+        "4.2"
+      ],
+      "unit_missed": [
+        "120 V"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u03",
+      "file": "u03_generator10.wav",
+      "cond": "generator10",
+      "hint": "product",
+      "said": "one hundred twenty volt lock at door four point two",
+      "hyp": "120V lock at door 4.2.",
+      "ms": 1939.0,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.7,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [
+        "4.2"
+      ],
+      "unit_missed": [
+        "120 V"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u03",
+      "file": "u03_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "product",
+      "said": "one hundred twenty volt lock at door four point two",
+      "hyp": "120M lock at door 4.2.",
+      "ms": 2073.3,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.7,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [
+        "4.2"
+      ],
+      "unit_missed": [
+        "120 V"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u04",
+      "file": "u04_clean.wav",
+      "cond": "clean",
+      "hint": "product",
+      "said": "twelve point five meters of conduit",
+      "hyp": "12.5 meters of conduit.",
+      "ms": 1927.5,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.667,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "12.5 m"
+      ],
+      "unit_missed": [],
+      "tag_ok": null
+    },
+    {
+      "id": "u04",
+      "file": "u04_generator10.wav",
+      "cond": "generator10",
+      "hint": "product",
+      "said": "twelve point five meters of conduit",
+      "hyp": "12.5 meters of conduit.",
+      "ms": 1850.1,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.667,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "12.5 m"
+      ],
+      "unit_missed": [],
+      "tag_ok": null
+    },
+    {
+      "id": "u04",
+      "file": "u04_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "product",
+      "said": "twelve point five meters of conduit",
+      "hyp": "I meters I can do it.",
+      "ms": 1828.1,
+      "kind": "unit",
+      "brands": [],
+      "wer": 1.0,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "12.5 m"
+      ],
+      "tag_ok": null
+    },
+    {
+      "id": "u05",
+      "file": "u05_clean.wav",
+      "cond": "clean",
+      "hint": "product",
+      "said": "two inch by four at cam twelve",
+      "hyp": "2 inch by 4 at CAM-12.",
+      "ms": 1899.5,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.429,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "2x4"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u05",
+      "file": "u05_generator10.wav",
+      "cond": "generator10",
+      "hint": "product",
+      "said": "two inch by four at cam twelve",
+      "hyp": "2-inch I-4 at CAM-12.",
+      "ms": 1867.1,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.571,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "2x4"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u05",
+      "file": "u05_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "product",
+      "said": "two inch by four at cam twelve",
+      "hyp": "2-inch I-4 at CAM-12.",
+      "ms": 1977.9,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.571,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "2x4"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "b01",
+      "file": "b01_clean.wav",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "Von Duprin ninety nine at D one seventeen",
+      "hyp": "Von DuPriN 99 at D-117.",
+      "ms": 2010.5,
+      "kind": "brand",
+      "brands": [
+        "Von Duprin"
+      ],
+      "wer": 0.5,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b01",
+      "file": "b01_generator10.wav",
+      "cond": "generator10",
+      "hint": "brands",
+      "said": "Von Duprin ninety nine at D one seventeen",
+      "hyp": "Von Duprin, ILF-D117.",
+      "ms": 2051.9,
+      "kind": "brand",
+      "brands": [
+        "Von Duprin"
+      ],
+      "wer": 0.75,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b01",
+      "file": "b01_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "brands",
+      "said": "Von Duprin ninety nine at D one seventeen",
+      "hyp": "Von Duprin, ILF-D117.",
+      "ms": 2013.3,
+      "kind": "brand",
+      "brands": [
+        "Von Duprin"
+      ],
+      "wer": 0.75,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b02",
+      "file": "b02_clean.wav",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "Schlage A D four hundred lock installed yes",
+      "hyp": "Schlage, D-400, Lock installed, yes.",
+      "ms": 2031.4,
+      "kind": "brand",
+      "brands": [
+        "Schlage"
+      ],
+      "wer": 0.5,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b02",
+      "file": "b02_generator10.wav",
+      "cond": "generator10",
+      "hint": "brands",
+      "said": "Schlage A D four hundred lock installed yes",
+      "hyp": "Schlage ID 400 lock installed, yes.",
+      "ms": 1990.9,
+      "kind": "brand",
+      "brands": [
+        "Schlage"
+      ],
+      "wer": 0.625,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b02",
+      "file": "b02_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "brands",
+      "said": "Schlage A D four hundred lock installed yes",
+      "hyp": "Schlage-D-400 lock installed, yes.",
+      "ms": 2018.2,
+      "kind": "brand",
+      "brands": [
+        "Schlage"
+      ],
+      "wer": 0.5,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b03",
+      "file": "b03_clean.wav",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "H I D i class reader at three ten H R fourteen oh nine",
+      "hyp": "HIDI class reader at 310H-R1409.",
+      "ms": 2050.1,
+      "kind": "brand",
+      "brands": [
+        "HID"
+      ],
+      "wer": 0.786,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b03",
+      "file": "b03_generator10.wav",
+      "cond": "generator10",
+      "hint": "brands",
+      "said": "H I D i class reader at three ten H R fourteen oh nine",
+      "hyp": "HIDI class reader at 310H-R1409.",
+      "ms": 2048.5,
+      "kind": "brand",
+      "brands": [
+        "HID"
+      ],
+      "wer": 0.786,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b03",
+      "file": "b03_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "brands",
+      "said": "H I D i class reader at three ten H R fourteen oh nine",
+      "hyp": "HIDI class reader at 310H-R1409.",
+      "ms": 2065.7,
+      "kind": "brand",
+      "brands": [
+        "HID"
+      ],
+      "wer": 0.786,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b04",
+      "file": "b04_clean.wav",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "Axis P thirty two forty five at cam twelve",
+      "hyp": "Axis P32-45 at CAM-12.",
+      "ms": 2070.4,
+      "kind": "brand",
+      "brands": [
+        "Axis"
+      ],
+      "wer": 0.667,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b04",
+      "file": "b04_generator10.wav",
+      "cond": "generator10",
+      "hint": "brands",
+      "said": "Axis P thirty two forty five at cam twelve",
+      "hyp": "Axis D-32-45 at CAM-12.",
+      "ms": 2325.2,
+      "kind": "brand",
+      "brands": [
+        "Axis"
+      ],
+      "wer": 0.667,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b04",
+      "file": "b04_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "brands",
+      "said": "Axis P thirty two forty five at cam twelve",
+      "hyp": "Axis D32-45, CAM-12.",
+      "ms": 2205.6,
+      "kind": "brand",
+      "brands": [
+        "Axis"
+      ],
+      "wer": 0.778,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b05",
+      "file": "b05_clean.wav",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "Notifier N F S two thirty thirty panel",
+      "hyp": "Notifier NFS 23030 panel.",
+      "ms": 2134.4,
+      "kind": "brand",
+      "brands": [
+        "Notifier"
+      ],
+      "wer": 0.875,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b05",
+      "file": "b05_generator10.wav",
+      "cond": "generator10",
+      "hint": "brands",
+      "said": "Notifier N F S two thirty thirty panel",
+      "hyp": "Notifier NFS-23030 panel.",
+      "ms": 1955.8,
+      "kind": "brand",
+      "brands": [
+        "Notifier"
+      ],
+      "wer": 0.875,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b05",
+      "file": "b05_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "brands",
+      "said": "Notifier N F S two thirty thirty panel",
+      "hyp": "Note the Fire NFS-23030 panel.",
+      "ms": 2133.9,
+      "kind": "brand",
+      "brands": [
+        "Notifier"
+      ],
+      "wer": 1.0,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b06",
+      "file": "b06_clean.wav",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "L C N forty forty X P closer on door four point two",
+      "hyp": "LCN 4040X, be closer on Door 4.2.",
+      "ms": 2053.5,
+      "kind": "brand",
+      "brands": [
+        "LCN"
+      ],
+      "wer": 0.769,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b06",
+      "file": "b06_generator10.wav",
+      "cond": "generator10",
+      "hint": "brands",
+      "said": "L C N forty forty X P closer on door four point two",
+      "hyp": "LCN-40-40-X, be closer, Under 4.2.",
+      "ms": 2152.3,
+      "kind": "brand",
+      "brands": [
+        "LCN"
+      ],
+      "wer": 0.846,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b06",
+      "file": "b06_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "brands",
+      "said": "L C N forty forty X P closer on door four point two",
+      "hyp": "LCN-40-40-XD, Closer, Door 4.2.",
+      "ms": 2157.9,
+      "kind": "brand",
+      "brands": [
+        "LCN"
+      ],
+      "wer": 0.846,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b07",
+      "file": "b07_clean.wav",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "Bosch D S nine three six detector",
+      "hyp": "Bosch DSI-N36 detector.",
+      "ms": 1960.7,
+      "kind": "brand",
+      "brands": [
+        "Bosch"
+      ],
+      "wer": 0.857,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b07",
+      "file": "b07_generator10.wav",
+      "cond": "generator10",
+      "hint": "brands",
+      "said": "Bosch D S nine three six detector",
+      "hyp": "Bosch DSI-36 detector.",
+      "ms": 1983.7,
+      "kind": "brand",
+      "brands": [
+        "Bosch"
+      ],
+      "wer": 0.857,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b07",
+      "file": "b07_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "brands",
+      "said": "Bosch D S nine three six detector",
+      "hyp": "Bosch DSi-3-6 detector.",
+      "ms": 1931.7,
+      "kind": "brand",
+      "brands": [
+        "Bosch"
+      ],
+      "wer": 0.857,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": null
+    },
+    {
+      "id": "b08",
+      "file": "b08_clean.wav",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "Assa Abloy Sargent lock at D one eighteen",
+      "hyp": "Lock at D-118.",
+      "ms": 1922.8,
+      "kind": "brand",
+      "brands": [
+        "Assa Abloy",
+        "Sargent"
+      ],
+      "wer": 0.625,
+      "brand_ok": false,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b08",
+      "file": "b08_generator10.wav",
+      "cond": "generator10",
+      "hint": "brands",
+      "said": "Assa Abloy Sargent lock at D one eighteen",
+      "hyp": "Assa Abloy, Sargent Lock at D-118.",
+      "ms": 2089.6,
+      "kind": "brand",
+      "brands": [
+        "Assa Abloy",
+        "Sargent"
+      ],
+      "wer": 0.25,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "b08",
+      "file": "b08_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "brands",
+      "said": "Assa Abloy Sargent lock at D one eighteen",
+      "hyp": "Assa Abloy, Sargent Lock at D-118.",
+      "ms": 2088.0,
+      "kind": "brand",
+      "brands": [
+        "Assa Abloy",
+        "Sargent"
+      ],
+      "wer": 0.25,
+      "brand_ok": true,
+      "unit_ok": null,
+      "unit_found": null,
+      "unit_missed": null,
+      "tag_ok": true
+    },
+    {
+      "id": "u01",
+      "file": "u01_clean.wav",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "twenty four volt D C at D one seventeen",
+      "hyp": "24V DC at D-117.",
+      "ms": 1931.4,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.778,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "24"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u01",
+      "file": "u01_generator10.wav",
+      "cond": "generator10",
+      "hint": "brands",
+      "said": "twenty four volt D C at D one seventeen",
+      "hyp": "24V DC at D-117.",
+      "ms": 2009.7,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.778,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "24"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u01",
+      "file": "u01_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "brands",
+      "said": "twenty four volt D C at D one seventeen",
+      "hyp": "24 volt DC at D-117.",
+      "ms": 1942.2,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.667,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "24"
+      ],
+      "unit_missed": [],
+      "tag_ok": true
+    },
+    {
+      "id": "u02",
+      "file": "u02_clean.wav",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "three quarter inch E M T forty feet",
+      "hyp": "3/4-NGMT for Defeat.",
+      "ms": 1994.1,
+      "kind": "unit",
+      "brands": [],
+      "wer": 1.0,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [
+        "3/4"
+      ],
+      "unit_missed": [
+        "40 ft",
+        "feet"
+      ],
+      "tag_ok": null
+    },
+    {
+      "id": "u02",
+      "file": "u02_generator10.wav",
+      "cond": "generator10",
+      "hint": "brands",
+      "said": "three quarter inch E M T forty feet",
+      "hyp": "3/4 in GMT-40 feet.",
+      "ms": 2022.7,
+      "kind": "unit",
+      "brands": [],
+      "wer": 1.0,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "3/4",
+        "40 ft",
+        "feet"
+      ],
+      "unit_missed": [],
+      "tag_ok": null
+    },
+    {
+      "id": "u02",
+      "file": "u02_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "brands",
+      "said": "three quarter inch E M T forty feet",
+      "hyp": "Freakwarger in GMT-40 feet.",
+      "ms": 2007.8,
+      "kind": "unit",
+      "brands": [],
+      "wer": 1.0,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [
+        "40 ft",
+        "feet"
+      ],
+      "unit_missed": [
+        "3/4"
+      ],
+      "tag_ok": null
+    },
+    {
+      "id": "u03",
+      "file": "u03_clean.wav",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "one hundred twenty volt lock at door four point two",
+      "hyp": "120V lock at door 4.2.",
+      "ms": 1914.2,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.7,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [
+        "4.2"
+      ],
+      "unit_missed": [
+        "120 V"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u03",
+      "file": "u03_generator10.wav",
+      "cond": "generator10",
+      "hint": "brands",
+      "said": "one hundred twenty volt lock at door four point two",
+      "hyp": "120V lock at door 4.2.",
+      "ms": 2002.9,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.7,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [
+        "4.2"
+      ],
+      "unit_missed": [
+        "120 V"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u03",
+      "file": "u03_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "brands",
+      "said": "one hundred twenty volt lock at door four point two",
+      "hyp": "120V lock at door 4.2.",
+      "ms": 2307.5,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.7,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [
+        "4.2"
+      ],
+      "unit_missed": [
+        "120 V"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u04",
+      "file": "u04_clean.wav",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "twelve point five meters of conduit",
+      "hyp": "12.5 meters of conduit.",
+      "ms": 2006.8,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.667,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "12.5 m"
+      ],
+      "unit_missed": [],
+      "tag_ok": null
+    },
+    {
+      "id": "u04",
+      "file": "u04_generator10.wav",
+      "cond": "generator10",
+      "hint": "brands",
+      "said": "twelve point five meters of conduit",
+      "hyp": "12.5 meters of conduit.",
+      "ms": 1981.6,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.667,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "12.5 m"
+      ],
+      "unit_missed": [],
+      "tag_ok": null
+    },
+    {
+      "id": "u04",
+      "file": "u04_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "brands",
+      "said": "twelve point five meters of conduit",
+      "hyp": "12.5 meters of conduit.",
+      "ms": 2096.2,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.667,
+      "brand_ok": null,
+      "unit_ok": true,
+      "unit_found": [
+        "12.5 m"
+      ],
+      "unit_missed": [],
+      "tag_ok": null
+    },
+    {
+      "id": "u05",
+      "file": "u05_clean.wav",
+      "cond": "clean",
+      "hint": "brands",
+      "said": "two inch by four at cam twelve",
+      "hyp": "2 inch by 4 at CAM-12.",
+      "ms": 2247.2,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.429,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "2x4"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u05",
+      "file": "u05_generator10.wav",
+      "cond": "generator10",
+      "hint": "brands",
+      "said": "two inch by four at cam twelve",
+      "hyp": "2 inch by 4 at CAM-12.",
+      "ms": 2033.8,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.429,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "2x4"
+      ],
+      "tag_ok": true
+    },
+    {
+      "id": "u05",
+      "file": "u05_hammer10.wav",
+      "cond": "hammer10",
+      "hint": "brands",
+      "said": "two inch by four at cam twelve",
+      "hyp": "2-inch I4 at CAM-12.",
+      "ms": 1930.4,
+      "kind": "unit",
+      "brands": [],
+      "wer": 0.571,
+      "brand_ok": null,
+      "unit_ok": false,
+      "unit_found": [],
+      "unit_missed": [
+        "2x4"
+      ],
+      "tag_ok": true
+    }
+  ]
+}

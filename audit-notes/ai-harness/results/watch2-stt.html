@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Audit-AI watch 2 — Survey STT robustness</title>
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; max-width: 1200px; margin: 24px auto; color: #111; }
+  h1 { font-size: 22px; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: 13px; vertical-align: top; }
+  th { background: #f4f4f4; }
+  .bad { color: #b00; font-weight: 600; }
+  .ok { color: #0a5; font-weight: 600; }
+</style>
+<h1>Watch 2 — Survey STT robustness (spend $0)</h1>
+<p>whisper.cpp small stand-in. Groq and OpenAI not called. Brand speech is espeak-ng. Accents are real EdAcc.</p>
+<table>
+  <tr><th>Slice</th><th>n</th><th>WER</th><th>brand acc</th><th>tag/unit</th></tr>
+  <tr><td>Brands clean, no hint</td><td>8</td><td>0.79</td><td>2/8</td><td>5/5</td></tr>
+  <tr><td>Brands clean, product hint (no manufacturers)</td><td>8</td><td>0.776</td><td class="bad">3/8</td><td>5/5</td></tr>
+  <tr><td>Brands clean, + manufacturer hint</td><td>8</td><td>0.697</td><td>7/8</td><td>5/5</td></tr>
+  <tr><td>Units clean, product hint (fair matcher)</td><td>5</td><td>0.715</td><td>—</td><td>4/5 (EMT/forty miss)</td></tr>
+  <tr><td>Units noisy, product hint (fair matcher)</td><td>10</td><td>0.764</td><td>—</td><td class="bad">4/10 (hint leak)</td></tr>
+  <tr><td>EdAcc small, product hint</td><td>24</td><td>0.675</td><td>—</td><td>11/24</td></tr>
+</table>
+<p>OpenAI STT is 4.17× Groq per second on the product price table. Live A/B blocked.</p>

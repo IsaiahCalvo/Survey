@@ -327,3 +327,16 @@ SHAs unchanged. Spend $0. No Ollama. Prototype: grammar-v2 on gold vs typical-he
 - Walkthru notes: rule JSON already matches the schema keys ($0 vs $0.0007).
 
 See `ai-harness/results/watch2-swap.md`.
+
+### Probe 3 — Survey STT robustness (2026-12-07T09:10Z)
+
+SHAs unchanged (`ae1e379ef` / `e2712a0f`). Spend $0. No Groq/OpenAI key. Engine: whisper.cpp small (Groq-family stand-in). Brand clips: espeak-ng. Accents: real EdAcc.
+
+- Product hint (item names, no manufacturers): brand acc **3/8** clean, **4/16** noisy.
+- Same clips + manufacturer names on the prompt: **7/8** / **15/16**. Von Duprin / Schlage / LCN 0/3 → 3/3.
+- Axis → Access because checklist “Access points” is in the hint.
+- Units (fair matcher): clean **4/5**; noisy product hint **4/10** vs no hint **9/10** (hint leak).
+- EdAcc: tag acc **11/24** with product hint (12/24 none).
+- Long pause: two_turns still 2 clips (gate 1.1 s). Groq vs OpenAI quality **not measured**; OpenAI is 4.17× Groq per second.
+
+Filed [#2205](https://github.com/IsaiahCalvo/Survey/issues/2205). Commented on #2147. Evidence `watch-2c/stt.md`.
