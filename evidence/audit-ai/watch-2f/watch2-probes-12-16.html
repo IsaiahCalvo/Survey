@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Watch 2 probes 12–16</title>
+<style>
+body{font:16px/1.45 -apple-system,Segoe UI,sans-serif;background:#131315;color:#e8e7e2;margin:0;padding:32px}
+h1{color:#fff;font-size:22px} h2{color:#fff;font-size:18px;margin-top:28px}
+table{border-collapse:collapse;width:100%;max-width:960px} td,th{border:1px solid #333;padding:8px 10px;text-align:left}
+th{background:#1e1e22;color:#fff} .bad{color:#f0a0a0} .ok{color:#9fdfb0} .muted{color:#9a9a97}
+a{color:#d8a84e}
+</style></head><body>
+<h1>Audit-AI watch 2 — probes 12–16</h1>
+<p class="muted">2026-12-07. Live OpenAI/Groq spend <b>$0.00</b>. Survey main <code>ae1e379ef</code>. Walkthru master <code>e2712a0f</code>.</p>
+<h2>12 — vs competitor AI/voice</h2>
+<table>
+<tr><th>Vendor</th><th>They ship</th><th>Ours</th></tr>
+<tr><td>Bluebeam Max</td><td>Claude via MCP; PDF OCR</td><td>Talk writes tools; Look skips OCR</td></tr>
+<tr><td>Fieldwire</td><td>Voice-driven task create/assign</td><td>Summary notes only (#755)</td></tr>
+<tr><td>Mitti / SafetyCulture</td><td>Hazard from photo or voice note</td><td>Look is one caption (#845)</td></tr>
+<tr><td>OpenSpace</td><td>AI Autolocation of 360 pins</td><td>2D PDF + manual Nodes (#754)</td></tr>
+<tr><td>Procore AI</td><td>Cite sources; stage every write</td><td>Talk applies tools immediately</td></tr>
+</table>
+<h2>13 — Walkthru Summary, 3 made-up walks</h2>
+<table>
+<tr><th>Field</th><th>Product fallback</th><th>Rule extractor</th></tr>
+<tr><td>Door/room IDs</td><td class="bad">2/9 (22%)</td><td class="ok">9/9</td></tr>
+<tr><td>Rooms</td><td class="bad">0/6</td><td class="ok">6/6</td></tr>
+<tr><td>Action items</td><td class="bad">3/7 (43%)</td><td class="ok">7/7</td></tr>
+<tr><td>Owners (Maria)</td><td class="bad">0/1</td><td class="ok">1/1</td></tr>
+<tr><td>Dues (tomorrow / before turnover)</td><td class="bad">0/3</td><td class="ok">3/3</td></tr>
+</table>
+<p>Fallback never sets owner or due. Same holes as Walkthru #794 / #795.</p>
+<h2>14 — Look, 5 fixtures (Tesseract + PDF text, no vision)</h2>
+<table>
+<tr><th>Fixture</th><th>Gold</th><th>OCR / text</th><th>Need a vision model?</th></tr>
+<tr><td>tag-sheet.pdf</td><td>54 tags</td><td>PDF 54/54; raster 0/54</td><td>No — pdf.js</td></tr>
+<tr><td>sample-floor-plan.pdf</td><td>7 rooms</td><td>rooms OK; dims 10°-0"</td><td>No — OCR + names</td></tr>
+<tr><td>welcome sheet.webp</td><td>Outlet 1–8</td><td>body OK; headers garbled</td><td>No — table / xlsx</td></tr>
+<tr><td>Von Duprin plate</td><td>99 / D-117</td><td>perfect</td><td>No — regex</td></tr>
+<tr><td>door-tags.pdf</td><td>D-101…D-202</td><td>D- 104 space</td><td>No — squeeze</td></tr>
+</table>
+<p>Vision still for mounted / pulled / damaged. Look today uploads the whole JPEG.</p>
+<h2>15 — privacy</h2>
+<p>Survey Talk/Look/STT → Groq or OpenAI. Walkthru audio → OpenAI then Deepgram then AssemblyAI. Summary transcript (names) → Gemini or OpenAI. Survey has first-use consent. Walkthru Transcribe does not. OpenAI may keep 30 days (suite privacy.html).</p>
+<h2>16 — re-verify</h2>
+<p>No AI files moved on main/master. Watch-list issues still open. Live spend $0.</p>
+</body></html>
