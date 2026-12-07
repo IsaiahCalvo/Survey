@@ -1,0 +1,114 @@
+{
+  "startedAt": "2026-12-07T05:14:33.938Z",
+  "finishedAt": "2026-12-07T05:14:44.476Z",
+  "tls": {
+    "nodeDefault": {
+      "ok": false,
+      "status": 0,
+      "code": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+      "message": "unable to verify the first certificate"
+    },
+    "nodeInsecure": {
+      "ok": true,
+      "status": 200,
+      "code": null
+    },
+    "getUserMappedHost": {
+      "http": 0,
+      "err": "fetch failed"
+    }
+  },
+  "summary": {
+    "tlsDefaultCode": "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+    "tlsInsecureOk": true,
+    "projects": [
+      {
+        "id": "e2e00000-0000-4000-8000-000000000001",
+        "name": "E2E Sample Project"
+      },
+      {
+        "id": "9a79aa37-85b6-4966-9144-e7926df7b2e1",
+        "name": "Carryover 05:14:34"
+      }
+    ],
+    "plotMyProjects": [
+      {
+        "id": "9a79aa37-85b6-4966-9144-e7926df7b2e1",
+        "name": "Carryover 05:14:34"
+      },
+      {
+        "id": "e2e00000-0000-4000-8000-000000000001",
+        "name": "E2E Sample Project"
+      }
+    ],
+    "created": {
+      "id": "9a79aa37-85b6-4966-9144-e7926df7b2e1",
+      "name": "Carryover 05:14:34"
+    },
+    "seedAssets": {
+      "documents": [
+        {
+          "id": "e2e00000-0000-4000-8000-000000000101",
+          "name": "E2E Sample Drawing.pdf",
+          "project_item_ids": []
+        },
+        {
+          "id": "e2e00000-0000-4000-8000-000000000102",
+          "name": "E2E Survey Agent Drawing.pdf",
+          "project_item_ids": []
+        }
+      ],
+      "plot_jobs": [],
+      "project_id": "e2e00000-0000-4000-8000-000000000001",
+      "walkthroughs": []
+    },
+    "newAssets": {
+      "documents": [],
+      "plot_jobs": [],
+      "project_id": "9a79aa37-85b6-4966-9144-e7926df7b2e1",
+      "walkthroughs": []
+    },
+    "walks": [
+      {
+        "id": "e2e00000-0000-4000-8000-000000000201",
+        "name": "E2E Sample Walk"
+      }
+    ],
+    "plotJobs": [],
+    "documents": [
+      {
+        "id": "e2e00000-0000-4000-8000-000000000102",
+        "name": "E2E Survey Agent Drawing.pdf"
+      },
+      {
+        "id": "e2e00000-0000-4000-8000-000000000101",
+        "name": "E2E Sample Drawing.pdf"
+      }
+    ]
+  },
+  "ui": {
+    "surveyHome": "/opt/cursor/artifacts/pass3-survey-home.png",
+    "surveyMenu": "/opt/cursor/artifacts/pass3-survey-menu.png",
+    "plotHome": "/opt/cursor/artifacts/pass3-plot-home.png",
+    "plotMenu": "/opt/cursor/artifacts/pass3-plot-menu.png",
+    "walkHome": "/opt/cursor/artifacts/pass3-walk-home.png",
+    "kvCookies": [
+      {
+        "name": "kv_sb_auth.0",
+        "domain": ".kalvoe.com",
+        "n": 3000
+      },
+      {
+        "name": "kv_sb_auth.1",
+        "domain": ".kalvoe.com",
+        "n": 38
+      }
+    ],
+    "walkBootstrap": {
+      "http": 200,
+      "user": null,
+      "isNightly": true
+    },
+    "walkAuth": "/opt/cursor/artifacts/pass3-walk-auth.png"
+  }
+}
