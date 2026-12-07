@@ -49,8 +49,14 @@ name: android-signed-in
     timeout: 60000
 - tapOn: "Share or export"
 - takeScreenshot: 04-share-menu
+# Export PDF… opens the Export PDF dialog (stable since #2267); Annotated is
+# its default, and its Export button sends the file to the share sheet.
+- tapOn: "Export PDF…"
+- extendedWaitUntil:
+    visible: "Export PDF"
+    timeout: 30000
 - tapOn:
-    text: "Export annotated PDF"
+    text: "^Export$"
     retryTapIfNoChange: false
 # Match the chooser's labels without matching the app's Share or export button.
 - extendedWaitUntil:
