@@ -1,0 +1,1 @@
+Pass 6 probe 11 2026-12-07 14:06–14:11 UTC. Survey Delete = Archive + Undo, 30-day trash; live Plot/Walk still list until Delete forever then reload (#2222). Plot New Document creates **P11 Delete Me**; no suite Delete in Plot/Survey/Walkthru chrome. Walkthru New Walkthrough in Project local 502, seed untouched. New issue: Plot shared job has no delete.
