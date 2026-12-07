@@ -7,7 +7,7 @@ App: local Vite `VITE_RELEASE_CHANNEL=nightly` at `http://127.0.0.1:5173`
 Signed-in: local Supabase at `127.0.0.1:54421` + Vite `--mode e2e` at `http://127.0.0.1:5199` (seeded accounts only; no live sign-in)  
 Routes: guest home `/`, `?hubPreview=1`, `?testPdf=clickable-link-test.pdf`  
 Viewports: desktop 1440 and 1280; phone 390, 430; 844 landscape  
-Evidence: `qa-evidence` latest `0638684ba` audit-multi.
+Evidence: `qa-evidence` latest `92bb99365` audit-share-watch.
 
 ## Existing GitHub state
 
@@ -81,6 +81,7 @@ Evidence: `qa-evidence` latest `0638684ba` audit-multi.
 | [2219](https://github.com/IsaiahCalvo/Survey/issues/2219) | [Audit-Feature] Annotated PDF export drops original links and has no mark dictionaries | high |
 | [2221](https://github.com/IsaiahCalvo/Survey/issues/2221) | [Audit-A11y] PDF name field has no accessible name and no focus ring | medium |
 | [2226](https://github.com/IsaiahCalvo/Survey/issues/2226) | [Audit-UX] Invited Free editor is told Survey is Pro while they can still walk the sheet | medium |
+| [2229](https://github.com/IsaiahCalvo/Survey/issues/2229) | [Audit-UX] Making an open editor a Viewer leaves Draw tools on that tab | high |
 
 ## Checked and OK (do not re-file)
 
@@ -407,3 +408,16 @@ Two Vault testers on **E2E Survey Agent Drawing.pdf** (local e2e 5199 + CLI Real
 | Free editor taps Survey | Pro upgrade toast — **#2226**. Y/N still work |
 
 Evidence: `qa-evidence` `0638684ba` `evidence/audit-multi/`.
+
+## Sharing and roles (watch 11:35 UTC, probe 2)
+
+| Check | Result |
+| --- | --- |
+| Vera Viewer open | **View-only access** banner, `data-readonly=true`, no Rectangle. OK |
+| Eddie Editor open | Rectangle placed. OK |
+| Document access | People list, Make viewer / Remove access, Guest links. 111–129 ms |
+| Invite seeded Pro as Viewer | Access granted; local email “couldn’t confirm” (expected). Copy link offered |
+| Make viewer while Eddie is in the drawing | Row becomes Viewer. Eddie’s tab: **no banner**, Draw stays, **new rect lands** — **#2229** |
+| Manage team Remove | Select path did not enable Remove (Eddie still on project). Skip |
+
+Evidence: `qa-evidence` `92bb99365` `evidence/audit-share-watch/`. Seed restored editor role after the probe.
