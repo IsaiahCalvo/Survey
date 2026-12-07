@@ -523,3 +523,12 @@ SHAs unchanged. Spend $0. Measured real prompt builders; tokens ≈ chars/4 exce
 - Walkthru 15 min notes: **3440 tokens** (11% static Zoom wrapper). 3 h: **148893 chars** over 120k (#859). STT is audio minutes, not tokens (#843).
 
 See `ai-harness/results/watch3-prompt-budget.md`.
+
+### Probe 8 — usage metering UI (timer 14:25Z)
+
+SHAs unchanged. Spend $0. Drove `usageWarning` + settings copy.
+
+- Subscription → Usage is **projects/docs/storage**, not Talk dollars. Filed [#2250](https://github.com/IsaiahCalvo/Survey/issues/2250).
+- Privacy shows remaining **requests / %**. Chat silent until ≤100 requests or ≤10%. App **does** stop (`monthly_cap_reached` / `credit_used_up`).
+- Walkthru settings never show remaining STT hours. Filed [Walkthu #869](https://github.com/IsaiahCalvo/Walkthu/issues/869). Server still stops on 2/8/3h (#843 has no $ cap).
+- See `ai-harness/results/watch3-metering.md`. Commented on #2195 and Walkthu #843.

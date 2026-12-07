@@ -4,5 +4,5 @@
   "budget_usd": { "survey": 150, "walkthru": 50 },
   "jobs": [],
   "total_usd": 0,
-  "note": "No live OpenAI/Groq/Gemini/Deepgram/AssemblyAI keys. Probe 7 counted prompt sizes with no model call. Local stack down. Pockets unused."
+  "note": "No live OpenAI/Groq/Gemini/Deepgram/AssemblyAI keys. Probe 8 read settings/chat copy and drove usageWarning. Local stack down. Pockets unused."
 }

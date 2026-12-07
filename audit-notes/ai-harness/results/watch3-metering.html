@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8">
+<title>Watch 3 usage metering UI</title>
+<style>
+  body { font: 14px/1.4 ui-sans-serif, system-ui; background:#111; color:#eee; padding:22px; max-width:1100px; }
+  table { border-collapse: collapse; width:100%; font-size:12px; }
+  th,td { border:1px solid #444; padding:6px 8px; vertical-align:top; }
+  th { background:#222; text-align:left; }
+  .no { color:#ff6b8a; } .ok { color:#7dce7d; }
+  h1 { font-size:20px; margin:0 0 8px; }
+</style>
+<h1>AI spend visibility and caps</h1>
+<p>Watch 3 probe 8 · spend <b>$0</b> · local stack down</p>
+<p>Survey stops Talk at a monthly cap but never shows <b>dollars</b>. Walkthru stops Transcribe on job/hour/day guards; settings never show remaining hours. Neither $150 / $50 pocket is an in-app meter.</p>
+<table>
+<tr><th>who</th><th>sees</th><th>$</th><th>stops?</th></tr>
+<tr><td>Survey user — Subscription → Usage</td><td>Projects / documents / storage bars only</td><td class="no">no</td><td>n/a (not AI)</td></tr>
+<tr><td>Survey user — Account → Privacy → Survey agent</td><td>Remaining requests + % of monthly allowance</td><td class="no">no</td><td>yes, at 0 requests or 0% (status over_cap)</td></tr>
+<tr><td>Survey user — Talk chat</td><td>nothing until ≤100 requests or ≤10% left</td><td class="no">no</td><td>yes: "You reached this month's Survey agent limit." / "The Survey agent used up this month's AI allowance. It starts again next month."</td></tr>
+<tr><td>Survey admin / org</td><td>no in-app AI spend board</td><td class="no">no</td><td>per-user caps only</td></tr>
+<tr><td>Walkthru user — Settings / plan picker</td><td>“usage limits depend on account configuration”</td><td class="no">no</td><td>not shown in advance</td></tr>
+<tr><td>Walkthru user — after Transcribe fails</td><td>“Your quota has been reached.” / “This month's AI allowance is used up.”</td><td class="no">no</td><td>yes: paid-ai-guard 2 active / 8 per hour / 3 h STT per day; notes 120k / 300k day; monthly credit hold</td></tr>
+<tr><td>Walkthru admin / Enterprise</td><td>plan copy: “dynamic AI usage metered separately”</td><td class="">Stripe usage events, not an in-app $ meter</td><td>contract, not the $50 pocket</td></tr>
+</table>
