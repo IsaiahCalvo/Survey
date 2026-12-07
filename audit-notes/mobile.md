@@ -177,4 +177,21 @@ Icons with no accessible name (visible chrome): **none**. Select still looks lik
 
 Comments `#2251` `#2168` `#2245`. No new issue.
 
-Next: **W3 probe 4** stylus / pen parity.
+### W3 probe 4 DONE (~18:10 UTC)
+
+Stylus / pen parity. **268681 ms**. Evidence Walkthru `qa-evidence` `1fe4c221` `evidence/audit-mobile/w3/pen/`. Guest path, no password.
+
+| | `/mobile` 390 | desk 1440 | Walkthru Expo 390 |
+| --- | --- | --- | --- |
+| Tools | Pen, Highlighter 20 pt, Eraser | same | Pen/Line/Arrow/Callout/Eraser; **no Highlighter** ([Walkthru #786](https://github.com/IsaiahCalvo/Walkthu/issues/786)) |
+| Pen `pointerType:pen` | longPaths 69→70; **Touch drawing: Pencil only** | visible red 3 pt zigzag | longPaths stayed 22 |
+| Highlighter | 20 pt settings | visible yellow 20 pt | missing |
+| Eraser | 70→69 | 89→88 | no ink |
+| Handles | no new rect (margin) | sample ~10.5–12 px (`HANDLE_RADIUS` 5.5) | none |
+| Hit pad | touch 44 / pen 32 / mouse 20 | same | n/a |
+| Zoom | zoomText null (menu closed) | 96% → 545% → 51% → 263% | no %; clamp 1–5 vs desk 14 vs **4000%** (`#2110`) |
+| Time | 250350 ms | 12743 ms | 4910 ms |
+
+Comments `#2110`. Walkthru `#786` `#841` `#802`. No new issue. `#2232` stays closed.
+
+Next: **W3 probe 5** big 50+ page / 100 MB-class PDF.
