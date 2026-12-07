@@ -2,39 +2,29 @@
 
 Branch: `audit/mobile`. Notes only. No product code. No PR.
 
-Pass date: 7 Dec 2026. Auditor. Walkthru `master` `ea1562ff`. Survey cloned at `main` `ae1e379`.
+Pass 1: 7 Dec 2026. Walkthru `master` `ea1562ff`. Survey `main` `ae1e379`.
+Pass 2: 7 Dec 2026. Real screens of `/mobile` on **local** Supabase. KAL-906 still not merged.
 
-## What ran
+## What ran (pass 2)
 
-- Walkthru `npm run test:mobile`: 52 files, 330 passed.
-- Walkthru `npx expo start --web`: blocked — no `react-native-web` in the app. Not added.
-- No Android emulator (`ANDROID_HOME` empty). No iOS simulator on Linux.
-- Survey Expo shell was not pointed at production. Live/Nightly sign-in is forbidden.
-- Survey local Vite was not started: `scripts/bootstrap-dev-env.mjs` writes the live Supabase URL into `.env`. Would have talked to production without a local/mock backend.
-- `npm install --ignore-scripts` (skipped live `.env` write). 47 phone chrome/rail/five-group tests passed.
-- Evidence: reconstructions from source, on `qa-evidence` under `evidence/audit-mobile/`.
+- Local stack: `scripts/e2e-local-supabase.mjs`, Vite `127.0.0.1:5199` `--mode e2e`. `.env.e2e` uses `VITE_SUPABASE_URL=http://127.0.0.1:54421`. Playwright aborted every non-local host. Live Survey was not opened.
+- Captures at 390×844, 430×932, 844×390 with touch, pinch, pen, rectangle handles. Gesture video saved.
+- Walkthru: Expo web throwaway branch (never pushed) + loopback mock. Same sizes. No Android SDK.
+- Closed audit issues rechecked: #2145 stays closed (dup of #2125). No `[Audit-Mobile]` closed item to reopen.
+- Polygon touch finish remains #2146. Landscape chrome remains #2131–#2134.
 
-## Already owned (do not re-file)
+## Timings (this VM, Chromium)
 
-| Item | Where |
-| --- | --- |
-| Three phone shells (Capacitor, Expo WebView, Expo Go prototype) | Survey #2125 (this pass closed duplicate #2145) |
-| Polygon/polyline not tuned for touch | Survey #2146 |
-| Landscape Draw tools / page jumper / plus buttons / Measure icons | Survey #2131, #2133, #2132, #2134 |
-| Phone layout should follow Survey | Linear KAL-906, Walkthru PR 732 |
-| Walkthru native rewrite vs Survey WebView | Walkthru #788 |
+| Size | Cold start | Plan open | Pinch FPS |
+| --- | --- | --- | --- |
+| 390×844 | 3631 ms | 2472 ms | 22.4 |
+| 430×932 | 2648 ms | 2364 ms | 32.9 |
+| 844×390 | 2104 ms | 2438 ms | 28.8 |
 
-## Architecture
+After pinch, zoom menu showed **159%** with plus/minus and Fit page/width/height.
 
-Survey’s shipping phone app is the web app at `/mobile` inside a WebView (`mobile-expo/App.tsx`). Capacitor wraps the same bundle. `mobile-expo-go` is an unwired native prototype.
+## Table
 
-Walkthru reinvented a fourth path (native Expo screens). That is why the phones drift. Recommendation stays: one shared `/mobile` viewer in a thin native shell. Do not grow `mobile-expo-go`.
+Walkthru vs Survey pictures: Walkthru `qa-evidence` `evidence/audit-mobile/pass2/comparison.md` (`75961e30`). Survey copy of the table: `qa-evidence` `742544e7`.
 
-## Issues filed this pass
-
-- https://github.com/IsaiahCalvo/Survey/issues/2146 — polygon/polyline touch finish (medium)
-- https://github.com/IsaiahCalvo/Survey/issues/2145 — closed as duplicate of #2125; new facts commented on #2125
-
-Walkthru counterparts: #784–#791, #788, #802 (no zoom percent on the native plan).
-
-Evidence: Survey `qa-evidence` `ebad4f45` / `a90cf377`.
+Do not re-file KAL-906 layout. Do not grow `mobile-expo-go`.
