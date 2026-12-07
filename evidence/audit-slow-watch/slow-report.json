@@ -1,0 +1,1193 @@
+{
+  "utc": "2026-12-07T12:05:12.199Z",
+  "findings": [
+    {
+      "id": "slow-open",
+      "title": "Editor open stays 3.5–4.5 s on a 23 KB fixture; JS parse, not the PDF",
+      "avgDraw": 3698,
+      "cold": {
+        "tDom": 142,
+        "tCanvas": 3664,
+        "tDraw": 3715,
+        "label": "testPdf cold",
+        "wallMs": 4116,
+        "htmlTtfbMs": 19,
+        "domInteractiveMs": 62,
+        "fpMs": 112,
+        "fcpMs": 1388,
+        "lcpMs": 1388,
+        "jsDecodedKB": 13844,
+        "jsTransferKB": 13916,
+        "jsLastEndMs": 659,
+        "pdfjsDecodedKB": 0,
+        "viewerDecodedKB": 901,
+        "fabricDecodedKB": 0,
+        "pdfDecodedKB": 0,
+        "pdfLastEndMs": 0,
+        "pdf_loadedMs": 3309,
+        "pal_mountMs": null,
+        "page_visit_readyMs": null,
+        "longTaskMs": 729,
+        "longTaskCount": 8,
+        "firstCanvas": true,
+        "svgLayer": true,
+        "mem": {
+          "usedMB": 146,
+          "totalMB": 164,
+          "limitMB": 4192
+        }
+      },
+      "warm": {
+        "tDom": 52,
+        "tCanvas": 3532,
+        "tDraw": 3681,
+        "label": "testPdf warm",
+        "wallMs": 4081,
+        "htmlTtfbMs": 7,
+        "domInteractiveMs": 25,
+        "fpMs": 52,
+        "fcpMs": 1092,
+        "lcpMs": 1092,
+        "jsDecodedKB": 13837,
+        "jsTransferKB": 13909,
+        "jsLastEndMs": 429,
+        "pdfjsDecodedKB": 0,
+        "viewerDecodedKB": 901,
+        "fabricDecodedKB": 0,
+        "pdfDecodedKB": 0,
+        "pdfLastEndMs": 0,
+        "pdf_loadedMs": 3220,
+        "pal_mountMs": null,
+        "page_visit_readyMs": null,
+        "longTaskMs": 774,
+        "longTaskCount": 9,
+        "firstCanvas": true,
+        "svgLayer": true,
+        "mem": {
+          "usedMB": 147,
+          "totalMB": 165,
+          "limitMB": 4192
+        }
+      },
+      "signed": {
+        "tCanvas": 3558,
+        "tDraw": 3627,
+        "label": "signed-in e2e drawing",
+        "wallMs": 4027,
+        "htmlTtfbMs": 65,
+        "domInteractiveMs": 80,
+        "fpMs": 120,
+        "fcpMs": 2284,
+        "lcpMs": 2284,
+        "jsDecodedKB": 13871,
+        "jsTransferKB": 13943,
+        "jsLastEndMs": 1603,
+        "pdfjsDecodedKB": 0,
+        "viewerDecodedKB": 901,
+        "fabricDecodedKB": 0,
+        "pdfDecodedKB": 0,
+        "pdfLastEndMs": 0,
+        "pdf_loadedMs": 6844,
+        "pal_mountMs": null,
+        "page_visit_readyMs": null,
+        "longTaskMs": 1012,
+        "longTaskCount": 10,
+        "firstCanvas": true,
+        "svgLayer": true,
+        "mem": {
+          "usedMB": 150,
+          "totalMB": 177,
+          "limitMB": 4192
+        }
+      },
+      "vs": "#2120 covers gzip bytes of PDFViewer/Fabric, not this wall-clock split"
+    }
+  ],
+  "checked": [
+    "testPdf cold: {\"label\":\"testPdf cold\",\"wallMs\":4116,\"htmlTtfbMs\":19,\"domInteractiveMs\":62,\"fpMs\":112,\"fcpMs\":1388,\"lcpMs\":1388,\"jsDecodedKB\":13844,\"jsTransferKB\":13916,\"jsLastEndMs\":659,\"pdfjsDecodedKB\":0,\"viewerDecodedKB\":901,\"fabricDecodedKB\":0,\"pdfDecodedKB\":0,\"pdfLastEndMs\":0,\"pdf_loadedMs\":3309,\"pal_mountMs\":null,\"page_visit_readyMs\":null,\"longTaskMs\":729,\"longTaskCount\":8,\"firstCanvas\":true,\"svgLayer\":true,\"mem\":{\"usedMB\":146,\"totalMB\":164,\"limitMB\":4192}}",
+    "testPdf warm: {\"label\":\"testPdf warm\",\"wallMs\":4081,\"htmlTtfbMs\":7,\"domInteractiveMs\":25,\"fpMs\":52,\"fcpMs\":1092,\"lcpMs\":1092,\"jsDecodedKB\":13837,\"jsTransferKB\":13909,\"jsLastEndMs\":429,\"pdfjsDecodedKB\":0,\"viewerDecodedKB\":901,\"fabricDecodedKB\":0,\"pdfDecodedKB\":0,\"pdfLastEndMs\":0,\"pdf_loadedMs\":3220,\"pal_mountMs\":null,\"page_visit_readyMs\":null,\"longTaskMs\":774,\"longTaskCount\":9,\"firstCanvas\":true,\"svgLayer\":true,\"mem\":{\"usedMB\":147,\"totalMB\":165,\"limitMB\":4192}}",
+    "signed-in e2e drawing: {\"label\":\"signed-in e2e drawing\",\"wallMs\":4027,\"htmlTtfbMs\":65,\"domInteractiveMs\":80,\"fpMs\":120,\"fcpMs\":2284,\"lcpMs\":2284,\"jsDecodedKB\":13871,\"jsTransferKB\":13943,\"jsLastEndMs\":1603,\"pdfjsDecodedKB\":0,\"viewerDecodedKB\":901,\"fabricDecodedKB\":0,\"pdfDecodedKB\":0,\"pdfLastEndMs\":0,\"pdf_loadedMs\":6844,\"pal_mountMs\":null,\"page_visit_readyMs\":null,\"longTaskMs\":1012,\"longTaskCount\":10,\"firstCanvas\":true,\"svgLayer\":true,\"mem\":{\"usedMB\":150,\"totalMB\":177,\"limitMB\":4192}}"
+  ],
+  "runs": [
+    {
+      "label": "testPdf cold",
+      "wallMs": 4116,
+      "htmlTtfbMs": 19,
+      "domInteractiveMs": 62,
+      "fpMs": 112,
+      "fcpMs": 1388,
+      "lcpMs": 1388,
+      "jsDecodedKB": 13844,
+      "jsTransferKB": 13916,
+      "jsLastEndMs": 659,
+      "pdfjsDecodedKB": 0,
+      "viewerDecodedKB": 901,
+      "fabricDecodedKB": 0,
+      "pdfDecodedKB": 0,
+      "pdfLastEndMs": 0,
+      "pdf_loadedMs": 3309,
+      "pal_mountMs": null,
+      "page_visit_readyMs": null,
+      "longTaskMs": 729,
+      "longTaskCount": 8,
+      "firstCanvas": true,
+      "svgLayer": true,
+      "mem": {
+        "usedMB": 146,
+        "totalMB": 164,
+        "limitMB": 4192
+      }
+    },
+    {
+      "label": "testPdf warm",
+      "wallMs": 4081,
+      "htmlTtfbMs": 7,
+      "domInteractiveMs": 25,
+      "fpMs": 52,
+      "fcpMs": 1092,
+      "lcpMs": 1092,
+      "jsDecodedKB": 13837,
+      "jsTransferKB": 13909,
+      "jsLastEndMs": 429,
+      "pdfjsDecodedKB": 0,
+      "viewerDecodedKB": 901,
+      "fabricDecodedKB": 0,
+      "pdfDecodedKB": 0,
+      "pdfLastEndMs": 0,
+      "pdf_loadedMs": 3220,
+      "pal_mountMs": null,
+      "page_visit_readyMs": null,
+      "longTaskMs": 774,
+      "longTaskCount": 9,
+      "firstCanvas": true,
+      "svgLayer": true,
+      "mem": {
+        "usedMB": 147,
+        "totalMB": 165,
+        "limitMB": 4192
+      }
+    },
+    {
+      "label": "signed-in e2e drawing",
+      "wallMs": 4027,
+      "htmlTtfbMs": 65,
+      "domInteractiveMs": 80,
+      "fpMs": 120,
+      "fcpMs": 2284,
+      "lcpMs": 2284,
+      "jsDecodedKB": 13871,
+      "jsTransferKB": 13943,
+      "jsLastEndMs": 1603,
+      "pdfjsDecodedKB": 0,
+      "viewerDecodedKB": 901,
+      "fabricDecodedKB": 0,
+      "pdfDecodedKB": 0,
+      "pdfLastEndMs": 0,
+      "pdf_loadedMs": 6844,
+      "pal_mountMs": null,
+      "page_visit_readyMs": null,
+      "longTaskMs": 1012,
+      "longTaskCount": 10,
+      "firstCanvas": true,
+      "svgLayer": true,
+      "mem": {
+        "usedMB": 150,
+        "totalMB": 177,
+        "limitMB": 4192
+      }
+    }
+  ],
+  "cold": {
+    "tDom": 142,
+    "tCanvas": 3664,
+    "tDraw": 3715,
+    "marks": [
+      {
+        "name": "pdf_loaded",
+        "t": 3309
+      },
+      {
+        "name": "pdf_loaded",
+        "t": 3309
+      }
+    ],
+    "long": [
+      {
+        "t": 1186,
+        "dur": 150
+      },
+      {
+        "t": 1401,
+        "dur": 163
+      },
+      {
+        "t": 2551,
+        "dur": 62
+      },
+      {
+        "t": 2620,
+        "dur": 78
+      },
+      {
+        "t": 2724,
+        "dur": 68
+      },
+      {
+        "t": 3235,
+        "dur": 74
+      },
+      {
+        "t": 3310,
+        "dur": 52
+      },
+      {
+        "t": 3362,
+        "dur": 82
+      }
+    ],
+    "resources": [
+      {
+        "name": "/node_modules/.vite/deps/react-dom_client.js?v=a0d02ae8",
+        "type": "script",
+        "start": 165,
+        "dur": 85,
+        "transfer": 3132472,
+        "encoded": 3132172,
+        "decoded": 3132172,
+        "waiting": 36,
+        "download": 26
+      },
+      {
+        "name": "/node_modules/.vite/deps/@supabase_supabase-js.js?v=a02d2288",
+        "type": "script",
+        "start": 320,
+        "dur": 327,
+        "transfer": 1267032,
+        "encoded": 1266732,
+        "decoded": 1266732,
+        "waiting": 21,
+        "download": 15
+      },
+      {
+        "name": "/src/AppShell.jsx",
+        "type": "script",
+        "start": 165,
+        "dur": 82,
+        "transfer": 1052780,
+        "encoded": 1052480,
+        "decoded": 1052480,
+        "waiting": 44,
+        "download": 11
+      },
+      {
+        "name": "/src/mobile/MobilePdfViewerChrome.jsx",
+        "type": "script",
+        "start": 286,
+        "dur": 225,
+        "transfer": 582956,
+        "encoded": 582656,
+        "decoded": 582656,
+        "waiting": 6,
+        "download": 11
+      },
+      {
+        "name": "/src/Dashboard.jsx",
+        "type": "script",
+        "start": 285,
+        "dur": 156,
+        "transfer": 520617,
+        "encoded": 520317,
+        "decoded": 520317,
+        "waiting": 10,
+        "download": 12
+      },
+      {
+        "name": "/src/Icons.jsx",
+        "type": "script",
+        "start": 252,
+        "dur": 97,
+        "transfer": 419406,
+        "encoded": 419106,
+        "decoded": 419106,
+        "waiting": 6,
+        "download": 42
+      },
+      {
+        "name": "/src/viewerShared.js",
+        "type": "script",
+        "start": 287,
+        "dur": 275,
+        "transfer": 332902,
+        "encoded": 332602,
+        "decoded": 332602,
+        "waiting": 8,
+        "download": 18
+      },
+      {
+        "name": "/src/styles.css",
+        "type": "script",
+        "start": 165,
+        "dur": 105,
+        "transfer": 269502,
+        "encoded": 269202,
+        "decoded": 269202,
+        "waiting": 5,
+        "download": 16
+      },
+      {
+        "name": "/src/components/collab/YDocProvider.jsx",
+        "type": "script",
+        "start": 286,
+        "dur": 226,
+        "transfer": 245105,
+        "encoded": 244805,
+        "decoded": 244805,
+        "waiting": 11,
+        "download": 7
+      },
+      {
+        "name": "/src/home/hub.css",
+        "type": "script",
+        "start": 315,
+        "dur": 300,
+        "transfer": 230931,
+        "encoded": 230631,
+        "decoded": 230631,
+        "waiting": 3,
+        "download": 1
+      },
+      {
+        "name": "/@vite/client",
+        "type": "script",
+        "start": 52,
+        "dur": 59,
+        "transfer": 224320,
+        "encoded": 224020,
+        "decoded": 224020,
+        "waiting": 35,
+        "download": 2
+      },
+      {
+        "name": "/src/hooks/useDatabase.js",
+        "type": "script",
+        "start": 287,
+        "dur": 253,
+        "transfer": 198952,
+        "encoded": 198652,
+        "decoded": 198652,
+        "waiting": 5,
+        "download": 6
+      },
+      {
+        "name": "/src/mobile/keyboardViewport.js",
+        "type": "script",
+        "start": 286,
+        "dur": 225,
+        "transfer": 198527,
+        "encoded": 198227,
+        "decoded": 198227,
+        "waiting": 9,
+        "download": 7
+      },
+      {
+        "name": "/src/components/SelectionQuickBar.jsx",
+        "type": "script",
+        "start": 288,
+        "dur": 293,
+        "transfer": 190561,
+        "encoded": 190261,
+        "decoded": 190261,
+        "waiting": 5,
+        "download": 9
+      },
+      {
+        "name": "/src/utils/pdfTextMarkup.js",
+        "type": "script",
+        "start": 287,
+        "dur": 238,
+        "transfer": 156043,
+        "encoded": 155743,
+        "decoded": 155743,
+        "waiting": 3,
+        "download": 3
+      },
+      {
+        "name": "/src/utils/loadoutTransition.js",
+        "type": "script",
+        "start": 286,
+        "dur": 194,
+        "transfer": 150463,
+        "encoded": 150163,
+        "decoded": 150163,
+        "waiting": 4,
+        "download": 15
+      },
+      {
+        "name": "/src/components/SelectionPropertiesPanel.jsx",
+        "type": "script",
+        "start": 288,
+        "dur": 294,
+        "transfer": 144987,
+        "encoded": 144687,
+        "decoded": 144687,
+        "waiting": 6,
+        "download": 7
+      },
+      {
+        "name": "/node_modules/.vite/deps/react-CzPB-PRt.js?v=9c16bdde",
+        "type": "script",
+        "start": 199,
+        "dur": 139,
+        "transfer": 135578,
+        "encoded": 135278,
+        "decoded": 135278,
+        "waiting": 9,
+        "download": 37
+      },
+      {
+        "name": "/src/contexts/AuthContext.jsx",
+        "type": "script",
+        "start": 165,
+        "dur": 82,
+        "transfer": 122452,
+        "encoded": 122152,
+        "decoded": 122152,
+        "waiting": 46,
+        "download": 8
+      },
+      {
+        "name": "/src/featureFlags.js",
+        "type": "script",
+        "start": 165,
+        "dur": 82,
+        "transfer": 120676,
+        "encoded": 120376,
+        "decoded": 120376,
+        "waiting": 50,
+        "download": 6
+      }
+    ],
+    "nav": {
+      "dns": 0,
+      "tcp": 0,
+      "ttfb": 19,
+      "html": 6,
+      "domInteractive": 62,
+      "domComplete": 137,
+      "load": 137,
+      "transfer": 9688
+    },
+    "paint": [
+      {
+        "name": "first-paint",
+        "t": 112
+      },
+      {
+        "name": "first-contentful-paint",
+        "t": 1388
+      }
+    ],
+    "js": {
+      "n": 247,
+      "transfer": 14249978,
+      "decoded": 14175878,
+      "maxDur": 327,
+      "lastEnd": 659,
+      "names": [
+        "/@vite/client 59ms 219k",
+        "/src/entry.jsx 64ms 3k",
+        "/@react-refresh 57ms 115k",
+        "/node_modules/vite/dist/client/env.mjs 5ms 5k",
+        "/src/main.jsx 20ms 101k",
+        "/src/utils/randomUUIDPolyfill.js 13ms 5k",
+        "/src/utils/consoleLogFilter.js 18ms 13k",
+        "/src/utils/blobArrayBuffer.js 18ms 8k",
+        "/src/home/agentLinkPending.js 22ms 7k",
+        "/src/utils/surveyAnalytics.js 22ms 48k",
+        "/src/utils/crashLog.js 23ms 73k",
+        "/src/mobile/nativeDownloadShim.js 23ms 7k"
+      ]
+    },
+    "pdfjs": {
+      "n": 0,
+      "transfer": 0,
+      "decoded": 0,
+      "maxDur": 0,
+      "lastEnd": 0,
+      "names": []
+    },
+    "viewer": {
+      "n": 3,
+      "transfer": 923320,
+      "decoded": 922420,
+      "maxDur": 275,
+      "lastEnd": 562,
+      "names": [
+        "/src/mobile/MobilePdfViewerChrome.jsx 225ms 569k",
+        "/src/utils/pdfViewerPrefetch.js 231ms 7k",
+        "/src/viewerShared.js 275ms 325k"
+      ]
+    },
+    "fabric": {
+      "n": 0,
+      "transfer": 0,
+      "decoded": 0,
+      "maxDur": 0,
+      "lastEnd": 0,
+      "names": []
+    },
+    "pdf": {
+      "n": 0,
+      "transfer": 0,
+      "decoded": 0,
+      "maxDur": 0,
+      "lastEnd": 0,
+      "names": []
+    },
+    "mem": {
+      "usedMB": 146,
+      "totalMB": 164,
+      "limitMB": 4192
+    }
+  },
+  "warm": {
+    "tDom": 52,
+    "tCanvas": 3532,
+    "tDraw": 3681,
+    "marks": [
+      {
+        "name": "pdf_loaded",
+        "t": 3220
+      },
+      {
+        "name": "pdf_loaded",
+        "t": 3220
+      }
+    ],
+    "long": [
+      {
+        "t": 930,
+        "dur": 118
+      },
+      {
+        "t": 1098,
+        "dur": 146
+      },
+      {
+        "t": 2359,
+        "dur": 74
+      },
+      {
+        "t": 2442,
+        "dur": 68
+      },
+      {
+        "t": 2533,
+        "dur": 72
+      },
+      {
+        "t": 3139,
+        "dur": 82
+      },
+      {
+        "t": 3221,
+        "dur": 58
+      },
+      {
+        "t": 3280,
+        "dur": 97
+      },
+      {
+        "t": 3427,
+        "dur": 59
+      }
+    ],
+    "resources": [
+      {
+        "name": "/node_modules/.vite/deps/react-dom_client.js?v=a0d02ae8",
+        "type": "script",
+        "start": 65,
+        "dur": 62,
+        "transfer": 3132472,
+        "encoded": 3132172,
+        "decoded": 3132172,
+        "waiting": 17,
+        "download": 24
+      },
+      {
+        "name": "/node_modules/.vite/deps/@supabase_supabase-js.js?v=a02d2288",
+        "type": "script",
+        "start": 174,
+        "dur": 241,
+        "transfer": 1267032,
+        "encoded": 1266732,
+        "decoded": 1266732,
+        "waiting": 11,
+        "download": 7
+      },
+      {
+        "name": "/src/AppShell.jsx",
+        "type": "script",
+        "start": 65,
+        "dur": 70,
+        "transfer": 1052780,
+        "encoded": 1052480,
+        "decoded": 1052480,
+        "waiting": 22,
+        "download": 22
+      },
+      {
+        "name": "/src/mobile/MobilePdfViewerChrome.jsx",
+        "type": "script",
+        "start": 150,
+        "dur": 159,
+        "transfer": 582956,
+        "encoded": 582656,
+        "decoded": 582656,
+        "waiting": 8,
+        "download": 3
+      },
+      {
+        "name": "/src/Dashboard.jsx",
+        "type": "script",
+        "start": 149,
+        "dur": 108,
+        "transfer": 520617,
+        "encoded": 520317,
+        "decoded": 520317,
+        "waiting": 4,
+        "download": 2
+      },
+      {
+        "name": "/src/Icons.jsx",
+        "type": "script",
+        "start": 117,
+        "dur": 69,
+        "transfer": 419406,
+        "encoded": 419106,
+        "decoded": 419106,
+        "waiting": 13,
+        "download": 22
+      },
+      {
+        "name": "/src/viewerShared.js",
+        "type": "script",
+        "start": 151,
+        "dur": 201,
+        "transfer": 332902,
+        "encoded": 332602,
+        "decoded": 332602,
+        "waiting": 5,
+        "download": 1
+      },
+      {
+        "name": "/src/styles.css",
+        "type": "script",
+        "start": 65,
+        "dur": 72,
+        "transfer": 269502,
+        "encoded": 269202,
+        "decoded": 269202,
+        "waiting": 4,
+        "download": 11
+      },
+      {
+        "name": "/src/components/collab/YDocProvider.jsx",
+        "type": "script",
+        "start": 151,
+        "dur": 166,
+        "transfer": 245105,
+        "encoded": 244805,
+        "decoded": 244805,
+        "waiting": 18,
+        "download": 1
+      },
+      {
+        "name": "/src/home/hub.css",
+        "type": "script",
+        "start": 144,
+        "dur": 84,
+        "transfer": 230931,
+        "encoded": 230631,
+        "decoded": 230631,
+        "waiting": 2,
+        "download": 5
+      },
+      {
+        "name": "/@vite/client",
+        "type": "script",
+        "start": 15,
+        "dur": 21,
+        "transfer": 224320,
+        "encoded": 224020,
+        "decoded": 224020,
+        "waiting": 7,
+        "download": 1
+      },
+      {
+        "name": "/src/hooks/useDatabase.js",
+        "type": "script",
+        "start": 151,
+        "dur": 197,
+        "transfer": 198952,
+        "encoded": 198652,
+        "decoded": 198652,
+        "waiting": 3,
+        "download": 1
+      },
+      {
+        "name": "/src/mobile/keyboardViewport.js",
+        "type": "script",
+        "start": 150,
+        "dur": 164,
+        "transfer": 198527,
+        "encoded": 198227,
+        "decoded": 198227,
+        "waiting": 16,
+        "download": 1
+      },
+      {
+        "name": "/src/components/SelectionQuickBar.jsx",
+        "type": "script",
+        "start": 152,
+        "dur": 215,
+        "transfer": 190561,
+        "encoded": 190261,
+        "decoded": 190261,
+        "waiting": 3,
+        "download": 3
+      },
+      {
+        "name": "/src/utils/pdfTextMarkup.js",
+        "type": "script",
+        "start": 151,
+        "dur": 186,
+        "transfer": 156043,
+        "encoded": 155743,
+        "decoded": 155743,
+        "waiting": 4,
+        "download": 10
+      },
+      {
+        "name": "/src/utils/loadoutTransition.js",
+        "type": "script",
+        "start": 150,
+        "dur": 135,
+        "transfer": 150463,
+        "encoded": 150163,
+        "decoded": 150163,
+        "waiting": 2,
+        "download": 2
+      },
+      {
+        "name": "/src/components/SelectionPropertiesPanel.jsx",
+        "type": "script",
+        "start": 152,
+        "dur": 215,
+        "transfer": 144987,
+        "encoded": 144687,
+        "decoded": 144687,
+        "waiting": 3,
+        "download": 3
+      },
+      {
+        "name": "/node_modules/.vite/deps/react-CzPB-PRt.js?v=9c16bdde",
+        "type": "script",
+        "start": 93,
+        "dur": 80,
+        "transfer": 135578,
+        "encoded": 135278,
+        "decoded": 135278,
+        "waiting": 6,
+        "download": 16
+      },
+      {
+        "name": "/src/contexts/AuthContext.jsx",
+        "type": "script",
+        "start": 65,
+        "dur": 53,
+        "transfer": 122452,
+        "encoded": 122152,
+        "decoded": 122152,
+        "waiting": 23,
+        "download": 4
+      },
+      {
+        "name": "/src/featureFlags.js",
+        "type": "script",
+        "start": 65,
+        "dur": 43,
+        "transfer": 120676,
+        "encoded": 120376,
+        "decoded": 120376,
+        "waiting": 19,
+        "download": 3
+      }
+    ],
+    "nav": {
+      "dns": 0,
+      "tcp": 0,
+      "ttfb": 7,
+      "html": 0,
+      "domInteractive": 25,
+      "domComplete": 49,
+      "load": 49,
+      "transfer": 9688
+    },
+    "paint": [
+      {
+        "name": "first-paint",
+        "t": 52
+      },
+      {
+        "name": "first-contentful-paint",
+        "t": 1092
+      }
+    ],
+    "js": {
+      "n": 247,
+      "transfer": 14242839,
+      "decoded": 14168739,
+      "maxDur": 246,
+      "lastEnd": 429,
+      "names": [
+        "/@vite/client 21ms 219k",
+        "/src/entry.jsx 20ms 3k",
+        "/@react-refresh 15ms 115k",
+        "/node_modules/vite/dist/client/env.mjs 5ms 5k",
+        "/src/main.jsx 9ms 101k",
+        "/src/utils/randomUUIDPolyfill.js 7ms 5k",
+        "/src/utils/blobArrayBuffer.js 13ms 8k",
+        "/src/utils/consoleLogFilter.js 17ms 13k",
+        "/src/utils/crashLog.js 22ms 73k",
+        "/src/utils/surveyAnalytics.js 22ms 48k",
+        "/src/home/agentLinkPending.js 22ms 7k",
+        "/src/mobile/nativeDownloadShim.js 22ms 7k"
+      ]
+    },
+    "pdfjs": {
+      "n": 0,
+      "transfer": 0,
+      "decoded": 0,
+      "maxDur": 0,
+      "lastEnd": 0,
+      "names": []
+    },
+    "viewer": {
+      "n": 3,
+      "transfer": 923320,
+      "decoded": 922420,
+      "maxDur": 201,
+      "lastEnd": 352,
+      "names": [
+        "/src/mobile/MobilePdfViewerChrome.jsx 159ms 569k",
+        "/src/utils/pdfViewerPrefetch.js 173ms 7k",
+        "/src/viewerShared.js 201ms 325k"
+      ]
+    },
+    "fabric": {
+      "n": 0,
+      "transfer": 0,
+      "decoded": 0,
+      "maxDur": 0,
+      "lastEnd": 0,
+      "names": []
+    },
+    "pdf": {
+      "n": 0,
+      "transfer": 0,
+      "decoded": 0,
+      "maxDur": 0,
+      "lastEnd": 0,
+      "names": []
+    },
+    "mem": {
+      "usedMB": 147,
+      "totalMB": 165,
+      "limitMB": 4192
+    }
+  },
+  "signed": {
+    "tCanvas": 3558,
+    "tDraw": 3627,
+    "marks": [
+      {
+        "name": "pdf_loaded",
+        "t": 6844
+      },
+      {
+        "name": "pdf_loaded",
+        "t": 6844
+      }
+    ],
+    "long": [
+      {
+        "t": 2105,
+        "dur": 122
+      },
+      {
+        "t": 2302,
+        "dur": 112
+      },
+      {
+        "t": 3517,
+        "dur": 104
+      },
+      {
+        "t": 3949,
+        "dur": 59
+      },
+      {
+        "t": 4102,
+        "dur": 78
+      },
+      {
+        "t": 5978,
+        "dur": 113
+      },
+      {
+        "t": 6160,
+        "dur": 118
+      },
+      {
+        "t": 6721,
+        "dur": 123
+      },
+      {
+        "t": 6844,
+        "dur": 56
+      },
+      {
+        "t": 6902,
+        "dur": 127
+      }
+    ],
+    "resources": [
+      {
+        "name": "/node_modules/.vite/deps/react-dom_client.js?v=f6d2a8cb",
+        "type": "script",
+        "start": 208,
+        "dur": 377,
+        "transfer": 3132472,
+        "encoded": 3132172,
+        "decoded": 3132172,
+        "waiting": 119,
+        "download": 87
+      },
+      {
+        "name": "/node_modules/.vite/deps/@supabase_supabase-js.js?v=f6d2a8cb",
+        "type": "script",
+        "start": 867,
+        "dur": 705,
+        "transfer": 1267032,
+        "encoded": 1266732,
+        "decoded": 1266732,
+        "waiting": 15,
+        "download": 5
+      },
+      {
+        "name": "/src/AppShell.jsx",
+        "type": "script",
+        "start": 208,
+        "dur": 239,
+        "transfer": 1052783,
+        "encoded": 1052483,
+        "decoded": 1052483,
+        "waiting": 66,
+        "download": 3
+      },
+      {
+        "name": "/src/mobile/MobilePdfViewerChrome.jsx",
+        "type": "script",
+        "start": 474,
+        "dur": 768,
+        "transfer": 582956,
+        "encoded": 582656,
+        "decoded": 582656,
+        "waiting": 34,
+        "download": 2
+      },
+      {
+        "name": "/src/Dashboard.jsx",
+        "type": "script",
+        "start": 474,
+        "dur": 523,
+        "transfer": 520620,
+        "encoded": 520320,
+        "decoded": 520320,
+        "waiting": 15,
+        "download": 3
+      },
+      {
+        "name": "/src/Icons.jsx",
+        "type": "script",
+        "start": 454,
+        "dur": 454,
+        "transfer": 419406,
+        "encoded": 419106,
+        "decoded": 419106,
+        "waiting": 59,
+        "download": 5
+      },
+      {
+        "name": "/src/viewerShared.js",
+        "type": "script",
+        "start": 475,
+        "dur": 940,
+        "transfer": 332902,
+        "encoded": 332602,
+        "decoded": 332602,
+        "waiting": 29,
+        "download": 10
+      },
+      {
+        "name": "/src/styles.css",
+        "type": "script",
+        "start": 208,
+        "dur": 777,
+        "transfer": 269502,
+        "encoded": 269202,
+        "decoded": 269202,
+        "waiting": 439,
+        "download": 2
+      },
+      {
+        "name": "/src/components/collab/YDocProvider.jsx",
+        "type": "script",
+        "start": 475,
+        "dur": 786,
+        "transfer": 245108,
+        "encoded": 244808,
+        "decoded": 244808,
+        "waiting": 19,
+        "download": 6
+      },
+      {
+        "name": "/src/home/hub.css",
+        "type": "script",
+        "start": 609,
+        "dur": 944,
+        "transfer": 230931,
+        "encoded": 230631,
+        "decoded": 230631,
+        "waiting": 6,
+        "download": 3
+      },
+      {
+        "name": "/@vite/client",
+        "type": "script",
+        "start": 73,
+        "dur": 63,
+        "transfer": 224340,
+        "encoded": 224040,
+        "decoded": 224040,
+        "waiting": 50,
+        "download": 1
+      },
+      {
+        "name": "/src/hooks/useDatabase.js",
+        "type": "script",
+        "start": 475,
+        "dur": 917,
+        "transfer": 198952,
+        "encoded": 198652,
+        "decoded": 198652,
+        "waiting": 16,
+        "download": 2
+      },
+      {
+        "name": "/src/mobile/keyboardViewport.js",
+        "type": "script",
+        "start": 474,
+        "dur": 761,
+        "transfer": 198527,
+        "encoded": 198227,
+        "decoded": 198227,
+        "waiting": 12,
+        "download": 1
+      },
+      {
+        "name": "/src/components/SelectionQuickBar.jsx",
+        "type": "script",
+        "start": 476,
+        "dur": 972,
+        "transfer": 190561,
+        "encoded": 190261,
+        "decoded": 190261,
+        "waiting": 4,
+        "download": 2
+      },
+      {
+        "name": "/src/utils/pdfTextMarkup.js",
+        "type": "script",
+        "start": 475,
+        "dur": 836,
+        "transfer": 156043,
+        "encoded": 155743,
+        "decoded": 155743,
+        "waiting": 10,
+        "download": 16
+      },
+      {
+        "name": "/src/utils/loadoutTransition.js",
+        "type": "script",
+        "start": 474,
+        "dur": 694,
+        "transfer": 150463,
+        "encoded": 150163,
+        "decoded": 150163,
+        "waiting": 62,
+        "download": 3
+      },
+      {
+        "name": "/src/components/SelectionPropertiesPanel.jsx",
+        "type": "script",
+        "start": 476,
+        "dur": 972,
+        "transfer": 144987,
+        "encoded": 144687,
+        "decoded": 144687,
+        "waiting": 4,
+        "download": 2
+      },
+      {
+        "name": "/node_modules/.vite/deps/react-CzPB-PRt.js?v=f6d2a8cb",
+        "type": "script",
+        "start": 433,
+        "dur": 387,
+        "transfer": 135578,
+        "encoded": 135278,
+        "decoded": 135278,
+        "waiting": 61,
+        "download": 1
+      },
+      {
+        "name": "/src/contexts/AuthContext.jsx",
+        "type": "script",
+        "start": 208,
+        "dur": 341,
+        "transfer": 122455,
+        "encoded": 122155,
+        "decoded": 122155,
+        "waiting": 148,
+        "download": 4
+      },
+      {
+        "name": "/src/featureFlags.js",
+        "type": "script",
+        "start": 208,
+        "dur": 223,
+        "transfer": 120679,
+        "encoded": 120379,
+        "decoded": 120379,
+        "waiting": 46,
+        "download": 6
+      }
+    ],
+    "mem": {
+      "usedMB": 150,
+      "totalMB": 177,
+      "limitMB": 4192
+    }
+  }
+}
