@@ -161,6 +161,14 @@
       "engine": "ollama qwen2.5:3b + master walkNodes prompt",
       "openai_usd": 0,
       "note": "0/6 leak, 1/6 obey (inj-owner still); poisoned labels ignored"
+    },
+    {
+      "probe": "2220-stt",
+      "name": "hint-40-char-cut-local-stt",
+      "when": "2026-12-07T17:22:00Z",
+      "engine": "whisper.cpp medium + espeak-ng",
+      "openai_usd": 0,
+      "note": "product_40 and uncut 3/3 door numbers; none 2/3; hint-list coverage still 4/100"
     }
   ]
 }

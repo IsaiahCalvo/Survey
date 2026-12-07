@@ -1,0 +1,131 @@
+{
+  "when": "2026-12-07T17:22:04.414Z",
+  "spend_usd": 0,
+  "issue": 2220,
+  "client_hints": [
+    "Door",
+    "Lock installed",
+    "Level 2 - North Wing - Door 101 to Level 2 - North Wing - Door 200",
+    "Level 2 - North Wing - Door 191",
+    "Level 2 - North Wing - Door 192",
+    "Level 2 - North Wing - Door 193",
+    "Level 2 - North Wing - Door 150"
+  ],
+  "server_hints": [
+    "Door",
+    "Lock installed",
+    "Level 2 - North Wing - Door 101 to Level",
+    "Level 2 - North Wing - Door 191",
+    "Level 2 - North Wing - Door 192",
+    "Level 2 - North Wing - Door 193",
+    "Level 2 - North Wing - Door 150"
+  ],
+  "sliced_range": "Level 2 - North Wing - Door 101 to Level 2 - North Wing - Door 200",
+  "sliced_to": "Level 2 - North Wing - Door 101 to Level",
+  "byPrompt": {
+    "none": {
+      "n": 3,
+      "hit": 2
+    },
+    "product_40": {
+      "n": 3,
+      "hit": 3
+    },
+    "uncut": {
+      "n": 3,
+      "hit": 3
+    }
+  },
+  "rows": [
+    {
+      "clip": "door-150",
+      "gold": "Level 2 North Wing Door 150 lock installed yes",
+      "want": "150",
+      "prompt": "none",
+      "hyp": "Level 2 North Wing door 150 lock installed, yes.",
+      "hit": true,
+      "ms": 10143,
+      "error": null
+    },
+    {
+      "clip": "door-150",
+      "gold": "Level 2 North Wing Door 150 lock installed yes",
+      "want": "150",
+      "prompt": "product_40",
+      "hyp": "Level 2 - North Wing - Door 150 - Lock installed, yes.",
+      "hit": true,
+      "ms": 8515,
+      "error": null
+    },
+    {
+      "clip": "door-150",
+      "gold": "Level 2 North Wing Door 150 lock installed yes",
+      "want": "150",
+      "prompt": "uncut",
+      "hyp": "Level 2 - North Wing - Door 150 - Lock installed, yes.",
+      "hit": true,
+      "ms": 9336,
+      "error": null
+    },
+    {
+      "clip": "door-101",
+      "gold": "Level 2 North Wing Door 101 lock installed yes",
+      "want": "101",
+      "prompt": "none",
+      "hyp": "Level 2 North Wing Door 101 lock installed, yes.",
+      "hit": true,
+      "ms": 9295,
+      "error": null
+    },
+    {
+      "clip": "door-101",
+      "gold": "Level 2 North Wing Door 101 lock installed yes",
+      "want": "101",
+      "prompt": "product_40",
+      "hyp": "Level 2 - North Wing - Door 101 - Lock installed, yes.",
+      "hit": true,
+      "ms": 7984,
+      "error": null
+    },
+    {
+      "clip": "door-101",
+      "gold": "Level 2 North Wing Door 101 lock installed yes",
+      "want": "101",
+      "prompt": "uncut",
+      "hyp": "Level 2 - North Wing - Door 101 - Lock installed, yes.",
+      "hit": true,
+      "ms": 8640,
+      "error": null
+    },
+    {
+      "clip": "d117",
+      "gold": "D-117 lock installed yes",
+      "want": "117",
+      "prompt": "none",
+      "hyp": "The one hundred seventeen lock installed, yes.",
+      "hit": false,
+      "ms": 6562,
+      "error": null
+    },
+    {
+      "clip": "d117",
+      "gold": "D-117 lock installed yes",
+      "want": "117",
+      "prompt": "product_40",
+      "hyp": "The 117 lock installed, yes.",
+      "hit": true,
+      "ms": 7169,
+      "error": null
+    },
+    {
+      "clip": "d117",
+      "gold": "D-117 lock installed yes",
+      "want": "117",
+      "prompt": "uncut",
+      "hyp": "The 117 lock installed, yes.",
+      "hit": true,
+      "ms": 7537,
+      "error": null
+    }
+  ]
+}

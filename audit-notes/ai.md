@@ -764,4 +764,23 @@ Opened Survey Stable `https://survey.kalvoe.com/` and Walkthru Nightly `https://
 
 Paid probes (Talk 20-turn, timed Live, cloud STT 10 clips, Walkthru Summary) **not run**. Would have billed ~$1.53 if Live's $1.50 hold fired; leftover Talk ~$0.02–$0.06; 39 s STT ~$0.003. No new issue. Evidence: `qa-evidence/evidence/audit-ai/watch-4-live-ui/`.
 
+## Watch 4 tick 17:20Z — marketing SHA + #2220 local STT
+
+Spend **$0**. Still signed out (`/welcome`). Did not retry Turnstile. Paid probes parked. Olive owns the signed-in session.
+
+| Repo | Was | Now |
+| --- | --- | --- |
+| Survey `main` | `c19ec3e2c` | **`eb960dc4d`** ([#2263](https://github.com/IsaiahCalvo/Survey/pull/2263) header/footer/theme). AI path diff empty. Open AI issues not re-commented. |
+| Walkthu `master` | `01bd22ac` | unchanged |
+
+`$0` probe: whisper.cpp medium on three spoken lines, 100-item `Level 2 - North Wing - Door 101…200` sheet. Client range is 66 chars; server `slice(0, 40)` → `Level 2 - North Wing - Door 101 to Level`. Hint-list coverage stays **4/100** (watch 2). STT door-number hits:
+
+| Prompt | Hits |
+| --- | ---: |
+| none | **2/3** (D-117 → “The one hundred seventeen”) |
+| product 40-char cut | **3/3** |
+| uncut client hints | **3/3** |
+
+The 40-char cut still leaves the prefix and Door 101, so these three clips do not lose the number. [#2220](https://github.com/IsaiahCalvo/Survey/issues/2220) stays open for the **4/100 names in the prompt**, not for these STT misses. No new issue. `watch4-hints-stt.md`.
+
 
