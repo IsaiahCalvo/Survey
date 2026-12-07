@@ -119,10 +119,10 @@ test('Microsoft callback routing preserves mobile/native flags and strips only O
   );
   assert.throws(() => cleanMicrosoftReturnUrl('https://evil.example/', location.origin), /cross-origin/);
 
-  assert.equal(microsoftRedirectUriFor({ origin: 'null', protocol: 'file:', pathname: '/index.html' }), 'https://surveytool.app/');
-  assert.equal(microsoftRedirectUriFor({ origin: 'capacitor://localhost', protocol: 'capacitor:', pathname: '/mobile' }), 'https://surveytool.app/mobile');
-  assert.equal(microsoftRedirectUriFor({ origin: 'http://localhost:5174', protocol: 'http:', pathname: '/' }), 'https://surveytool.app/');
-  assert.equal(microsoftRedirectUriFor({ origin: 'http://127.0.0.1:5173', protocol: 'http:', pathname: '/' }), 'https://surveytool.app/');
+  assert.equal(microsoftRedirectUriFor({ origin: 'null', protocol: 'file:', pathname: '/index.html' }), 'https://survey.kalvoe.com/');
+  assert.equal(microsoftRedirectUriFor({ origin: 'capacitor://localhost', protocol: 'capacitor:', pathname: '/mobile' }), 'https://survey.kalvoe.com/mobile');
+  assert.equal(microsoftRedirectUriFor({ origin: 'http://localhost:5174', protocol: 'http:', pathname: '/' }), 'https://survey.kalvoe.com/');
+  assert.equal(microsoftRedirectUriFor({ origin: 'http://127.0.0.1:5173', protocol: 'http:', pathname: '/' }), 'https://survey.kalvoe.com/');
   assert.equal(microsoftRedirectUriFor({ origin: 'https://www.surveytool.app', protocol: 'https:', pathname: '/' }), 'https://surveytool.app/');
   assert.equal(microsoftRedirectUriFor({ origin: 'http://localhost:5173', protocol: 'http:', pathname: '/' }), 'http://localhost:5173/');
   assert.equal(microsoftRedirectUriFor({ origin: 'https://survey.kalvoe.com', protocol: 'https:', pathname: '/projects' }), 'https://survey.kalvoe.com/');

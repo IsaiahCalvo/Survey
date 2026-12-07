@@ -128,6 +128,15 @@ export function capabilityTierForDriveType(driveType) {
   return null;
 }
 
+export function workbookLinkDriveFields(folder, savedLocation) {
+  return {
+    isSharePoint: folder?.type === 'sharepoint' || folder?.graphDriveType === 'documentLibrary',
+    sharePointDriveId: folder?.driveId || null,
+    graphDriveId: savedLocation?.driveId || folder?.driveId || null,
+    graphDriveType: savedLocation?.driveType || folder?.graphDriveType || null,
+  };
+}
+
 /**
  * Where a Graph driveItem (an upload's response, or GET /items/{id}) lives:
  * { driveId, itemId, driveType, capabilityTier }, or null without ids.

@@ -65,7 +65,7 @@ test('only /teams may be framed, and only by Microsoft hosts', () => {
     const csp = header(rules, 'Content-Security-Policy');
     assert.equal(csp.length, 1, `${url}: one policy`);
     const fa = csp[0].split(';').map((d) => d.trim()).find((d) => d.startsWith('frame-ancestors '));
-    assert.equal(fa, 'frame-ancestors https://teams.microsoft.com https://*.teams.microsoft.com https://*.cloud.microsoft https://*.microsoft365.com https://*.office.com https://outlook.office.com https://outlook.office365.com');
+    assert.equal(fa, 'frame-ancestors https://teams.microsoft.com https://*.teams.microsoft.com https://*.skype.com https://*.cloud.microsoft https://*.microsoft365.com https://*.office.com https://outlook.office.com https://outlook.office365.com');
   }
   for (const url of ['/', '/teamsx', '/flags', '/team', '/x/teams']) {
     const rules = matching(url);
@@ -93,7 +93,7 @@ test('the app package points at the right site and carries both icons', async ()
   assert.deepEqual(nightly.configurableTabs[0].scopes, ['team', 'groupChat']);
   assert.equal(nightly.configurableTabs[0].canUpdateConfiguration, true);
   const stable = teamsManifest('stable');
-  assert.equal(stable.staticTabs[0].contentUrl, 'https://surveytool.app/teams');
+  assert.equal(stable.staticTabs[0].contentUrl, 'https://survey.kalvoe.com/teams');
   for (const m of [nightly, stable]) {
     const host = new URL(m.staticTabs[0].contentUrl).hostname;
     assert.ok(m.validDomains.includes(host));
@@ -154,4 +154,55 @@ test('the app reads a pinned tab address back', async () => {
   assert.equal(readItemLink(`https://surveytool.app/teams?project=${P}&list=nope`).list, 'files');
   assert.equal(readItemLink(`https://surveytool.app/teams?project=${P}&doc=bad`), null);
   assert.equal(withoutItemLink(`https://surveytool.app/teams?project=${P}&doc=${D}&x=1`), '/teams?x=1');
+});
+
+test('Teams Graph consent returns only a matching PKCE code to the tab', async () => {
+  const { readTeamsMicrosoftPopup, runTeamsMicrosoftPopup, teamsMicrosoftPopupUrl } =
+    await import('../src/teams/teamsMicrosoftAuth.js');
+  const tab = new URL('https://survey.kalvoe.com/teams');
+  const authorize = new URL('https://login.microsoftonline.com/common/oauth2/v2.0/authorize');
+  authorize.search = new URLSearchParams({
+    redirect_uri: 'https://survey.kalvoe.com/',
+    response_type: 'code',
+    code_challenge_method: 'S256',
+    code_challenge: 'challenge',
+    state: 'expected',
+  }).toString();
+  const data = new Map();
+  const popup = frameWin('/teams', false);
+  popup.location = new URL(teamsMicrosoftPopupUrl(tab, authorize.toString()));
+  popup.sessionStorage = {
+    getItem: (key) => data.get(key),
+    setItem: (key, value) => data.set(key, value),
+    removeItem: (key) => data.delete(key),
+  };
+  const calls = [];
+  popup.location.replace = (url) => calls.push(['navigate', url]);
+  popup.history = { replaceState: (_state, _title, path) => calls.push(['clean', path]) };
+  await runTeamsMicrosoftPopup(popup, readTeamsMicrosoftPopup(popup));
+  assert.deepEqual(calls.pop(), ['navigate', authorize.toString()]);
+
+  const sdk = async () => ({
+    app: { initialize: async () => {} },
+    authentication: {
+      notifySuccess: (value) => calls.push(['success', JSON.parse(value)]),
+      notifyFailure: (value) => calls.push(['failure', value]),
+    },
+  });
+  const stateRecord = [...data];
+  popup.location = new URL('/?code=returned-code&state=wrong', tab);
+  await runTeamsMicrosoftPopup(popup, readTeamsMicrosoftPopup(popup), sdk);
+  assert.deepEqual(calls.splice(0), [['clean', '/'], ['failure', 'Microsoft sign-in expired. Try connecting again.']]);
+
+  stateRecord.forEach(([key, value]) => data.set(key, value));
+  popup.location = new URL('/?code=returned-code&state=expected', tab);
+  await runTeamsMicrosoftPopup(popup, readTeamsMicrosoftPopup(popup), sdk);
+  assert.deepEqual(calls, [['clean', '/'], ['success', { code: 'returned-code', state: 'expected' }]]);
+  assert.equal(readTeamsMicrosoftPopup(popup), null);
+
+  await assert.rejects(
+    runTeamsMicrosoftPopup(popup, { start: 'https://example.org/?state=expected' }),
+    /invalid/,
+  );
+  assert.throws(() => teamsMicrosoftPopupUrl(new URL('https://preview.example/teams'), authorize.toString()), /survey.kalvoe.com/);
 });

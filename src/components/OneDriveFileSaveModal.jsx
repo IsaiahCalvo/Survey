@@ -56,7 +56,7 @@ const OneDriveFileSaveModal = ({
   const handleFileNameChange = (e) => {
     const value = e.target.value;
     setFileName(value);
-    setFileNameError(validateFileName(value));
+    setFileNameError(validateFileName(value.trim()));
   };
 
   const handleFolderSelect = (folder) => {
@@ -65,7 +65,7 @@ const OneDriveFileSaveModal = ({
 
   const handleSave = () => {
     // Validate filename
-    const error = validateFileName(fileName);
+    const error = validateFileName(fileName.trim());
     if (error) {
       setFileNameError(error);
       return;
@@ -77,14 +77,8 @@ const OneDriveFileSaveModal = ({
       return;
     }
 
-    // Ensure filename has .xlsx extension
-    let finalFileName = fileName.trim();
-    if (!finalFileName.toLowerCase().endsWith('.xlsx')) {
-      finalFileName += '.xlsx';
-    }
-
     onSave({
-      fileName: finalFileName,
+      fileName: fileName.trim(),
       folder: selectedFolder
     });
   };
@@ -101,7 +95,7 @@ const OneDriveFileSaveModal = ({
       return `SharePoint: ${selectedFolder.siteName} > ${selectedFolder.driveName}${selectedFolder.folderPath ? ' > ' + selectedFolder.folderPath : ''}`;
     }
 
-    return selectedFolder.folderName || 'Selected folder';
+    return selectedFolder.folderPath || selectedFolder.folderName || 'Selected folder';
   };
 
   // The app's one dialog shell (src/components/DialogCard.jsx, owner
@@ -132,6 +126,14 @@ const OneDriveFileSaveModal = ({
           </div>
           <input
             type="text"
+            aria-label="File name"
+            aria-invalid={Boolean(fileNameError)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                handleSave();
+              }
+            }}
             value={fileName}
             onChange={handleFileNameChange}
             placeholder="Enter file name..."

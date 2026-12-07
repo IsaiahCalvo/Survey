@@ -22,3 +22,11 @@ test('isFileLocked detects lock-shaped errors', () => {
   assert.equal(isFileLocked({ message: 'in use' }), true);
   assert.equal(isFileLocked({ message: 'not found' }), false);
 });
+
+test('Graph status fields work without exposing Microsoft error bodies', () => {
+  assert.match(getExportErrorMessage({ statusCode: 401 }), /reconnect/);
+  assert.match(getExportErrorMessage({ statusCode: 403 }), /permission/);
+  assert.match(getExportErrorMessage({ statusCode: 404 }), /folder/);
+  assert.match(getExportErrorMessage({ statusCode: 507 }), /storage/);
+  assert.equal(isFileLocked({ statusCode: 423 }), true);
+});
