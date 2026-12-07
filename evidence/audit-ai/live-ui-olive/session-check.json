@@ -1,0 +1,36 @@
+{
+  "when": "2026-12-07T16:38:50Z",
+  "spend_usd": 0,
+  "cap_usd": 15,
+  "signedOut": true,
+  "olive": false,
+  "passwordTyped": false,
+  "survey": {
+    "url": "https://survey.kalvoe.com/",
+    "welcome": true,
+    "cookies": [],
+    "ms": 5654,
+    "screenshot": "session-check-welcome-back.png",
+    "snippet": "Home Survey Nightly Documents All files 0 ... Welcome back Sign in to your Kal Voe account"
+  },
+  "walkthru": {
+    "url": "https://walkthru.kalvoe.com/",
+    "welcome": true,
+    "cookies": [],
+    "ms": 3185,
+    "screenshot": "walkthru-nightly-signed-out.png",
+    "didNotClickSignIn": true
+  },
+  "probes": {
+    "talk20": "not_run",
+    "live": "not_run",
+    "stt10": "not_run",
+    "summary": "not_run"
+  },
+  "local_baseline": {
+    "talk": "12 grammar / 2 ask / 8 leftover, leftover $0.022",
+    "live": "tiny 820 ms leftover; medium 6798 ms",
+    "stt": "WER 0.135 / tags 12/16",
+    "summary": "fallback 10/10 gold, 9/10 small+Survey"
+  }
+}
