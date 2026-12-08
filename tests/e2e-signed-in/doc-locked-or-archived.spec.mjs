@@ -176,41 +176,49 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
   test.setTimeout(180_000);
   const doc = await seedDocument('made viewer');
   const admin = adminClient();
+  const roleCheck = '**/rest/v1/rpc/get_my_document_role*';
   try {
     await openAsEditor(page, doc.name);
     const before = await updateCount(doc.id);
     // Hold the role check at Editor, so this client writes as an Editor and
     // the server is the one to refuse it.
-    const roleCheck = '**/rest/v1/rpc/get_my_document_role*';
     await page.route(roleCheck, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '"editor"' }));
-    // The client's role check for this document that the focus event below
-    // starts, answered Editor: a reply the client gets while the server
-    // already has it as a Viewer. In one step the page's fetch starts marking
-    // role checks and the focus event asks for one, so a check already in
-    // flight (sent before the demotion) carries no mark and never counts.
-    // Armed before the demotion so no reply is missed.
-    const MARK = 'x-e2e-role-check';
-    const editorReply = page.waitForResponse((res) => {
-      if (new URL(res.url()).pathname !== '/rest/v1/rpc/get_my_document_role') return false;
-      if (res.request().headers()[MARK] !== 'after-demotion') return false;
-      try { return JSON.parse(res.request().postData() || '{}').doc_id === doc.id; } catch { return false; }
-    }, { timeout: 15_000 });
     const demote = await admin.from('document_collaborators').update({ role: 'viewer' }).eq('document_id', doc.id).eq('role', 'editor').select('id');
     if (demote.error) throw demote.error;
-    // Ask for that role check now (the client re-checks on window focus)
-    // rather than waiting on its 5 s timer.
-    await page.evaluate((mark) => {
+    // Ask for a role check now (the client re-checks on window focus) rather
+    // than waiting on its 5 s timer. In the same step the page's fetch starts
+    // counting role checks: one held at the sign-in step can reach fetch after
+    // this point too, so the wait is for every counted check to have replied
+    // (at least one, none in flight). It draws at once after that: a later
+    // metadata write would be refused first and stop the sync. The client keeps
+    // only its newest check (documentRole.js), so once all have replied
+    // Editor, Editor is the role it draws with. Only this document is open, so
+    // every role check here is for it.
+    await page.evaluate(() => {
       const plain = window.fetch;
-      window.__e2ePlainFetch = plain;
-      window.fetch = (input, init = {}) => {
+      const reads = { started: 0, finished: 0, bodies: [], plain };
+      window.__e2eRoleReads = reads;
+      window.fetch = (input, init) => {
         const url = typeof input === 'string' ? input : (input?.url || String(input));
         if (!url.includes('/rest/v1/rpc/get_my_document_role')) return plain(input, init);
-        const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
-        headers.set(mark, 'after-demotion');
-        return plain(input, { ...init, headers });
+        reads.started += 1;
+        return plain(input, init)
+          .then(async (res) => { try { reads.bodies.push(await res.clone().text()); } catch { reads.bodies.push(null); } return res; })
+          .finally(() => { reads.finished += 1; });
       };
       window.dispatchEvent(new Event('focus'));
-    }, MARK);
+    });
+    try {
+      await page.waitForFunction(() => {
+        const r = window.__e2eRoleReads;
+        return r.started > 0 && r.finished === r.started;
+      }, null, { timeout: 15_000, polling: 50 });
+      expect(await page.evaluate(() => window.__e2eRoleReads.bodies)).toEqual(expect.arrayContaining(['"editor"']));
+      expect(await page.evaluate(() => window.__e2eRoleReads.bodies.every((body) => body === '"editor"'))).toBe(true);
+    } finally {
+      // Later role checks go out plain again, even if the wait failed.
+      await page.evaluate(() => { const r = window.__e2eRoleReads; if (r?.plain) window.fetch = r.plain; }).catch(() => {});
+    }
     // The proof the server refused the mark: a 403 on the mark's own write
     // (its annotation update or the snapshot that carries it) for this
     // document. The mark count RPC writes list metadata on its own timer, so
@@ -221,13 +229,8 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
       if (path !== '/rest/v1/rpc/append_annotation_update' && path !== '/rest/v1/rpc/store_annotation_snapshot') return false;
       try { return JSON.parse(res.request().postData() || '{}').p_document_id === doc.id; } catch { return false; }
     }, { timeout: 30_000 });
-    // Draw only once that Editor reply has fully arrived, so the client draws,
-    // and says the refusal, as an Editor.
-    const reply = await editorReply;
-    // Later role checks go out plain again.
-    await page.evaluate(() => { if (window.__e2ePlainFetch) window.fetch = window.__e2ePlainFetch; });
-    await reply.finished();
-    expect(await reply.json()).toBe('editor');
+    // Draw only now that every role check has replied Editor, so the client
+    // draws, and says the refusal, as an Editor.
     await drawRect(page, 0.5, 0.6);
     await refused;
     // Still Editor on this client (no View-only), and the refusal is said.
@@ -252,6 +255,7 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     await expect.poll(() => page.evaluate(() => document.body.getAttribute('data-readonly'))).toBe('true');
     expect(await updateCount(doc.id)).toBe(before);
   } finally {
+    await page.unroute(roleCheck).catch(() => {});
     await doc.remove();
   }
 });
