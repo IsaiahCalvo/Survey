@@ -660,12 +660,23 @@ export function useMobileSheetMotion(onClose, options = {}) {
     // in one frame. The slide is written onto the sheet in the same frame
     // callback, so it starts on the next paint whatever React is doing; the
     // 'settling' render sets the same values and changes nothing.
+    //
+    // iOS check (PR 2441): the sheet still showed most of the way up on its
+    // first frame. A transition's clock starts when its style is set, and the
+    // first frame that lays out the sheet's content can take 100ms+ on a
+    // phone, so a slide set before that frame was painted had mostly run by
+    // the time anything showed. The slide now starts one frame AFTER the
+    // parked frame is on screen (two frame callbacks), from a style that was
+    // read first, so all of it is seen.
     const settle = () => {
       const sheet = sheetElRef.current;
       // Still parked (offscreen, no transition): a swap or a close that took
       // over in the meantime has written its own style, which stays.
       const parked = sheet?.style.transform === 'translateY(100%)' && sheet.style.transition === 'none';
       if (parked && !prefersReducedMotion()) {
+        // The parked value must be the computed start, or WebKit has no
+        // "from" and jumps to the end.
+        void sheet.getBoundingClientRect();
         sheet.style.transition = `transform ${SHEET_OPEN_MS}ms ${SHEET_OPEN_EASING}`;
         sheet.style.transform = 'translateY(0)';
       }
@@ -680,7 +691,11 @@ export function useMobileSheetMotion(onClose, options = {}) {
       }, SHEET_HANDOVER_OPEN_WAIT_MS);
       return () => window.clearTimeout(timer);
     }
-    const raf = window.requestAnimationFrame(settle);
+    // The first callback runs before the parked frame paints; the second
+    // runs once it has.
+    let raf = window.requestAnimationFrame(() => {
+      raf = window.requestAnimationFrame(settle);
+    });
     return () => window.cancelAnimationFrame(raf);
   }, [enterPhase, registry]);
 

@@ -62,3 +62,11 @@ for (const [name, css, target] of [
     assert.ok(blocks.some((b) => b.includes(target) && /translate:\s*none;\s*transition:\s*none/.test(b)), `${name}: reduced motion rule`);
   });
 }
+
+// iOS check on PR 2441: the sheet was mostly up on its first frame. The slide
+// starts one frame after the parked frame paints, from a read start value.
+test('the sheet slide starts after the parked frame is on screen', () => {
+  const hook = readFileSync(new URL('../src/mobile/useMobileSheetMotion.js', import.meta.url), 'utf8');
+  assert.match(hook, /let raf = window\.requestAnimationFrame\(\(\) => \{\s*raf = window\.requestAnimationFrame\(settle\);\s*\}\);/);
+  assert.match(hook, /void sheet\.getBoundingClientRect\(\);\s*sheet\.style\.transition = `transform \$\{SHEET_OPEN_MS\}ms/);
+});

@@ -1488,6 +1488,14 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   flex: none;
   border-radius: 50%;
 }
+/* iOS check (PR 2441): the sentence ran off the menu's right edge. As a flex
+   item it would not shrink below its text; it wraps inside the menu now. */
+.mobile-pdf-tools__popover-status > span:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
 .mobile-pdf-tools__popover-status strong {
   display: block;
   padding: 0;
