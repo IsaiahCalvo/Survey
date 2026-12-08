@@ -66,7 +66,10 @@ const TILE = EMAIL_TILE;
 const BORDER = EMAIL_FRAME;
 const LINE = EMAIL_LINE;
 
-export const EMAIL_LOGO_URL = 'https://survey.kalvoe.com/logo192.png';
+// The suite icon set's hosted copy (brand/icons): change the icon there and
+// every email shows the new one, with no template change.
+export const EMAIL_ICON_BASE = 'https://kalvoe.com/kal-voe/brand/icons';
+export const EMAIL_LOGO_URL = `${EMAIL_ICON_BASE}/survey/icon-192.png`;
 
 // System font stack (email-safe).
 export const EMAIL_FONT =

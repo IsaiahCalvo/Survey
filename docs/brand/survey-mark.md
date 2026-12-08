@@ -1,5 +1,9 @@
 # Survey mark
 
+> **2026-12-07 (KAL-915):** the app icon now comes from `brand/icons/icons.mjs`,
+> which writes every icon copy. On a light tile the owner chose a brighter gold,
+> `#c99a00`, in place of the brass below. The rules below still hold for the bare mark.
+
 Chosen 2026-08-30 after a ten-judge review of four candidates.
 
 ## The files
