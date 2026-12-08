@@ -35,7 +35,13 @@ for (const size of [{ name: 'desktop', width: 1400, height: 900 }, { name: 'phon
   test(`photo upload (${size.name}): a photo turns into an upright one-page PDF and opens`, async ({ page }) => {
     test.setTimeout(180_000);
     await page.setViewportSize({ width: size.width, height: size.height });
-    await page.addInitScript(() => localStorage.setItem('survey.flag.photo-upload', '1'));
+    await page.addInitScript(() => {
+      localStorage.setItem('survey.flag.photo-upload', '1');
+      // upload-check and upload-review (stable) would stop to ask about the
+      // sheet; this spec checks the photo turning into a PDF.
+      localStorage.setItem('survey.flag.upload-check', '0');
+      localStorage.setItem('survey.flag.upload-review', '0');
+    });
     const admin = adminClient();
     const api = await apiClientFor(E2E_ACCOUNTS.owner);
     const { data: { user } } = await api.auth.getUser();
