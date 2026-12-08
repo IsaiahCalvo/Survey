@@ -86,7 +86,7 @@
 .survey-hub .home-filter-chip__count { font-size: 11px; opacity: .75; font-variant-numeric: tabular-nums; }
 /* #2399: a count still loading is a grey bar of a digit's size, not a 0.
    currentColor at low strength reads on any fill, picked or not. */
-.survey-hub [data-count-pending] { display: inline-block; width: 1ch; height: .75em; border-radius: 3px; background: currentColor; opacity: .25; vertical-align: -0.05em; }
+.survey-hub [data-count-pending] { display: inline-block; width: 1ch; height: .75em; border-radius: var(--radius-xs); background: currentColor; opacity: .25; vertical-align: -0.05em; }
 
 /* Desktop: the list's own view bar above the rows (view label + count,
    list size button). */
