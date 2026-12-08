@@ -2179,15 +2179,17 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         const { saveCategoryLinks } = await import('./suite/categoryLinks.js');
         const store = suiteLibraryStore(user.id);
         if (store) {
+          const libraryReady = () => Promise.race([store.ready(), new Promise((resolve) => { setTimeout(resolve, 3000); })]);
           linkOutcome = await saveCategoryLinks({
             links,
             templates,
             templateId: template?.id,
             moduleId,
             linkTemplates: async (list) => {
-              await Promise.race([store.ready(), new Promise((resolve) => { setTimeout(resolve, 3000); })]);
+              await libraryReady();
               return store.linkTemplates(list).templates;
             },
+            libraryReady,
             saveTemplates: hubSaveTemplates,
             flushLibrary: () => store.flush(),
             entryOnServer: (id) => store.getState().serverRows.some((row) => row.id === id),

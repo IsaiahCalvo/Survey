@@ -75,3 +75,34 @@ test('wiring: the walk hand-off passes the plan to the save and to the dialog', 
   assert.match(dialog, /This plan uses the links you keep for this walk only\. Saving them for the next walk needs the Pro plan\./);
   assert.match(dialog, /onAddCategory && canSaveTemplates && picks\[row\.nodeTypeId\] == null/);
 });
+
+// Tester round 1 on PR 2310: entryOnServer reads the library's server rows,
+// which load only once the library is ready, and the only wait was inside
+// linkTemplates, which Free skips. So Camera, already in the library, read
+// "offline" on Free. Every path now waits for libraryReady first.
+test('Free: the save waits for the library before it checks a link is on the server', async () => {
+  let ready = false;
+  const calls = [];
+  const out = await saveCategoryLinks({
+    links: [camLink],
+    templates: [template],
+    templateId: 't1',
+    moduleId: 'm1',
+    linkTemplates: async () => { calls.push('link'); return [template]; },
+    saveTemplates: async () => { calls.push('save'); },
+    flushLibrary: async () => {},
+    libraryReady: async () => { await new Promise((r) => setTimeout(r, 5)); ready = true; },
+    entryOnServer: () => ready,
+    setNodeTypeEntry: async (id) => { calls.push(`set ${id}`); return { data: [{ id }], error: null }; },
+    canSaveTemplates: false,
+  });
+  assert.deepEqual(out.saved.map((l) => l.libraryEntryId), ['e-cam']);
+  assert.deepEqual(out.notSaved, []);
+  assert.deepEqual(calls, ['set nt-cam']);
+});
+
+test('wiring: the walk hand-off passes the 3 s capped library wait to the save', () => {
+  const dash = read('src/Dashboard.jsx');
+  assert.match(dash, /const libraryReady = \(\) => Promise\.race\(\[store\.ready\(\), new Promise\(\(resolve\) => \{ setTimeout\(resolve, 3000\); \}\)\]\);/);
+  assert.match(dash, /\n\s+libraryReady,\n/);
+});
