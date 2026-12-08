@@ -244,7 +244,7 @@ import { buildAnnotationSelectionContextKey, didAnnotationSelectionContextChange
 import { buildBulkDeletePlan } from './lib/collab/bulkDeletePlan.js';
 import { guardLockedMarksOnSave, lockedMarksOnPage, withCalloutLock, withMarkLock, withSurveyMarkerLock } from './utils/markLock.js';
 import { calloutToAnnotationObject, projectCalloutsIntoByPage, deriveCalloutsFromByPage, applyCalloutListToByPage } from './utils/calloutAnnotationBridge';
-import { DISCARD_LOCAL_DRAFT_EVENT, SAVE_LOCAL_BEFORE_QUIT_EVENT } from './tabs/tabStrip.js';
+import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, SAVE_LOCAL_FILES_EVENT } from './tabs/tabStrip.js';
 import { buildHistoryEventRowFromDebugEvent, recordDocumentHistoryEvent, recordAndNotifyDocumentHistoryEvent, buildPartialEraseHistoryRow } from './services/documentHistoryService.js';
 import { buildTextSearchDiagLogSection, emitTextSearchDiag } from './utils/textSearchDiag';
 import {
@@ -26072,6 +26072,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // the file is still the one Survey last read or wrote, and a change made in
   // another app is said at once, with a way to open the changed file.
   const localFileLinkRef = useRef(null);
+  const [localFileLinked, setLocalFileLinked] = useState(false);
   useEffect(() => {
     const api = typeof window !== 'undefined' ? window.electronAPI : null;
     if (!isFeatureOn('outside-edits') || !canLinkLocalFile(api, pdfFilePath)) return undefined;
@@ -26102,11 +26103,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
     let live = true;
     link.start()
-      .then(() => { if (live) localFileLinkRef.current = link; })
+      .then(() => { if (live) { localFileLinkRef.current = link; setLocalFileLinked(true); } })
       .catch((error) => console.warn('[LocalFileLink] could not watch the file:', error?.message || error));
     return () => {
       live = false;
-      if (localFileLinkRef.current === link) localFileLinkRef.current = null;
+      if (localFileLinkRef.current === link) { localFileLinkRef.current = null; setLocalFileLinked(false); }
       link.stop();
       dismissToast(toastId);
     };
@@ -26124,6 +26125,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       deliver: async (buffer) => {
         const out = await link.save(buffer);
         written = out.ok === true;
+        if (written) markLocalFileWrittenRef.current?.();
         if (out.ok) showToast(`Saved to ${name}`, 'success', { id });
         else if (out.reason === 'gone') showToast(`${name} was moved or deleted, so nothing was written. Use Export annotated PDF to save a copy.`, 'warn', { id });
         else {
@@ -26136,6 +26138,46 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
     return written;
   };
+
+  // #2351: a document with an id that is linked to its PDF on this computer
+  // (a Ctrl+O file) keeps its marks in Survey's own copy as they are made, so
+  // closing it loses nothing in Survey; what is left is the PDF on disk. Any
+  // undo or redo step taken here since the file was opened or last written
+  // means the disk copy is behind. The tops of the history stacks change on
+  // every step (a capped stack keeps its length), and both empty is a reset
+  // (a document switch), not an edit. AppShell keeps the answer on the tab.
+  const editedSinceDiskWriteRef = useRef(false);
+  const historyTopsRef = useRef(null);
+  const [localFileBehind, setLocalFileBehind] = useState(false);
+  const markLocalFileWrittenRef = useRef(null);
+  markLocalFileWrittenRef.current = () => {
+    editedSinceDiskWriteRef.current = false;
+    setLocalFileBehind(false);
+  };
+  useEffect(() => {
+    const tops = [
+      localAnnotationUndoRef.current[localAnnotationUndoRef.current.length - 1],
+      localAnnotationRedoRef.current[localAnnotationRedoRef.current.length - 1],
+      undoHistory[undoHistory.length - 1],
+      redoHistory[redoHistory.length - 1],
+      yjsUndoManager?.undoStack?.[yjsUndoManager.undoStack.length - 1],
+      yjsUndoManager?.redoStack?.[yjsUndoManager.redoStack.length - 1],
+    ];
+    const before = historyTopsRef.current;
+    historyTopsRef.current = tops;
+    const stepped = before !== null && tops.some((top, i) => top !== before[i]) && tops.some((top) => top !== undefined);
+    if (stepped) editedSinceDiskWriteRef.current = true;
+    const behind = localFileLinked && editedSinceDiskWriteRef.current;
+    if (behind !== localFileBehind) setLocalFileBehind(behind);
+  });
+  useEffect(() => {
+    if (!tabId) return undefined;
+    window.dispatchEvent(new CustomEvent(LOCAL_FILE_BEHIND_EVENT, { detail: { tabId, behind: localFileBehind } }));
+    return undefined;
+  }, [tabId, localFileBehind]);
+  useEffect(() => {
+    editedSinceDiskWriteRef.current = false;
+  }, [pdfFilePath]);
 
   // KAL-393: File menu → Export markup (XFDF).
   useEffect(() => {
@@ -26337,11 +26379,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     return removeListener;
   }, [hasUnsavedAnnotations, handleSaveDocument]);
 
-  // #2351: quitting the desktop app, the person chose Save for this file:
-  // write it as Ctrl+S does, and tell the quit whether that worked.
+  // #2351: closing this tab or quitting the desktop app, the person chose
+  // Save for this file: write it as Ctrl+S does, and say whether that worked.
   useEffect(() => {
     if (!tabId) return undefined;
-    const onSaveBeforeQuit = (event) => {
+    const onSaveLocalFiles = (event) => {
       const detail = event?.detail;
       if (!detail || !Array.isArray(detail.tabIds) || !detail.tabIds.includes(tabId) || !Array.isArray(detail.waits)) return;
       detail.waits.push((async () => {
@@ -26349,8 +26391,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         return (await saveToLinkedFileRef.current?.()) === true;
       })());
     };
-    window.addEventListener(SAVE_LOCAL_BEFORE_QUIT_EVENT, onSaveBeforeQuit);
-    return () => window.removeEventListener(SAVE_LOCAL_BEFORE_QUIT_EVENT, onSaveBeforeQuit);
+    window.addEventListener(SAVE_LOCAL_FILES_EVENT, onSaveLocalFiles);
+    return () => window.removeEventListener(SAVE_LOCAL_FILES_EVENT, onSaveLocalFiles);
   }, [tabId, handleSaveDocument]);
 
   // Migrate legacy surveyMarkers to new system (one-time, when template is selected)

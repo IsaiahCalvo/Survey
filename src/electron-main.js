@@ -1920,8 +1920,9 @@ async function runQuitCheck(win) {
     ? listed.names.filter((name) => typeof name === 'string' && name).slice(0, 20)
     : [];
   if (names.length === 0) return true;
+  const kept = new Set(Array.isArray(listed?.keptInSurvey) ? listed.keptInSurvey : []);
   if (!win.isVisible()) win.show();
-  const { response } = await dialog.showMessageBox(win, quitPromptFor(names));
+  const { response } = await dialog.showMessageBox(win, quitPromptFor(names, kept));
   if (response === 2) return false;
   // Save writes each file (the same as Ctrl+S); Don't Save drops the marks.
   // No answer from the page, or a failed save, keeps the app open.
@@ -1929,7 +1930,20 @@ async function runQuitCheck(win) {
   return done?.ok === true;
 }
 
-function quitPromptFor(names) {
+// A file whose marks Survey keeps either way (a Ctrl+O file: only its PDF on
+// this computer is behind) is never said to lose its changes.
+function quitDontSaveWords(names, kept) {
+  const lost = names.filter((name) => !kept.has(name));
+  if (lost.length === names.length) return "If you don't save, your changes are lost.";
+  if (lost.length === 0) {
+    return names.length === 1
+      ? "If you don't save, the PDF on this computer stays as it was. Your marks stay in Survey."
+      : "If you don't save, the PDFs on this computer stay as they were. Your marks stay in Survey.";
+  }
+  return `If you don't save, changes to ${lost.map((name) => `"${name}"`).join(', ')} are lost. The others keep their marks in Survey.`;
+}
+
+function quitPromptFor(names, kept = new Set()) {
   const one = names.length === 1;
   return {
     type: 'warning',
@@ -1940,7 +1954,7 @@ function quitPromptFor(names) {
     message: one
       ? `Save changes to "${names[0]}" before quitting?`
       : `Save changes to ${names.length} documents before quitting?`,
-    detail: `${one ? '' : `${names.join('\n')}\n\n`}If you don't save, your changes are lost.`,
+    detail: `${one ? '' : `${names.join('\n')}\n\n`}${quitDontSaveWords(names, kept)}`,
   };
 }
 

@@ -10,7 +10,8 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { unsavedLocalTabs } from '../src/tabs/tabStrip.js';
+import { closeConfirmFor, unsavedLocalTabs } from '../src/tabs/tabStrip.js';
+import { shouldWarnBeforeUnloadForTab } from '../src/utils/beforeUnloadGuard.js';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const base = mkdtempSync(path.join(tmpdir(), 'desk-menu-'));
@@ -101,10 +102,59 @@ test('#2351 the page answers the quit check and saves or drops each file (source
   const shell = readFileSync(path.join(repo, 'src', 'AppShell.jsx'), 'utf8');
   assert.match(shell, /api\.onQuitListUnsaved\(/);
   assert.match(shell, /new CustomEvent\(DISCARD_LOCAL_DRAFT_EVENT, \{ detail: \{ tabId \} \}\)/);
-  assert.match(shell, /new CustomEvent\(SAVE_LOCAL_BEFORE_QUIT_EVENT, \{ detail \}\)/);
-  assert.match(shell, /results\.length === tabIds\.length && results\.every\(\(saved\) => saved === true\)/);
+  assert.match(shell, /new CustomEvent\(SAVE_LOCAL_FILES_EVENT, \{ detail \}\)/);
   const viewer = readFileSync(path.join(repo, 'src', 'PDFViewer.jsx'), 'utf8');
-  assert.match(viewer, /window\.addEventListener\(SAVE_LOCAL_BEFORE_QUIT_EVENT, onSaveBeforeQuit\)/);
+  assert.match(viewer, /window\.addEventListener\(SAVE_LOCAL_FILES_EVENT, onSaveLocalFiles\)/);
   assert.match(viewer, /onBeforeQuit\(\(payload\) => \{[\s\S]{0,200}?if \(localDraftDiscardedRef\.current\) \{\s*window\.electronAPI\?\.notifySaveComplete\?\.\(\{ saved: true, quitAttemptId: payload\?\.quitAttemptId \}\);[\s\S]{0,80}?return handleBeforeQuit\(payload\);/);
   assert.match(viewer, /await handleSaveDocument\(true\);\s*return \(await saveToLinkedFileRef\.current\?\.\(\)\) === true;/);
+});
+
+test('#2351 a Ctrl+O file on the quit prompt is never said to lose its changes', () => {
+  assert.equal(r['quit:kept:detail'], "If you don't save, the PDF on this computer stays as it was. Your marks stay in Survey.");
+  assert.equal(r['quit:mixed:detail'], 'plan.pdf\nsite.pdf\n\nIf you don\'t save, changes to "plan.pdf" are lost. The others keep their marks in Survey.');
+});
+
+const device = (n, extra = {}) => ({ id: `d${n}`, name: `Device ${n}.pdf`, file: { id: `device-${n}`, name: `Device ${n}.pdf` }, ...extra });
+const local = (n, extra = {}) => ({ id: `l${n}`, name: `Local ${n}.pdf`, file: { name: `Local ${n}.pdf` }, ...extra });
+
+test('#2351 a document with an id asks only while its PDF on this computer is behind', () => {
+  assert.equal(shouldWarnBeforeUnloadForTab(device(1, { localFileBehind: true })), true);
+  assert.equal(shouldWarnBeforeUnloadForTab(device(1, { hasUnsavedAnnotations: true })), false, 'marks safe in Survey, no disk link behind');
+  assert.equal(shouldWarnBeforeUnloadForTab(device(1)), false);
+  assert.equal(shouldWarnBeforeUnloadForTab(local(1, { localFileBehind: true })), false, 'a plain local file still goes by its unsaved marks');
+});
+
+test('#2351 the tab close confirm offers Save, and never says a Ctrl+O file loses its marks', () => {
+  const kept = closeConfirmFor({ tabs: [device(1, { localFileBehind: true })], closingIds: ['d1'], action: 'close' });
+  assert.equal(kept.title, 'Close without saving?');
+  assert.equal(kept.message, '"Device 1.pdf" has marks that are not written to its PDF on this computer. They stay in Survey.');
+  assert.equal(kept.danger, false);
+  assert.equal(kept.saveLabel, 'Save');
+  assert.deepEqual(kept.unsavedIds, ['d1']);
+  assert.doesNotMatch(kept.message, /lose/);
+
+  const mixed = closeConfirmFor({ tabs: [local(1, { hasUnsavedAnnotations: true }), device(2, { localFileBehind: true })], closingIds: ['l1', 'd2'], action: 'closeAll' });
+  assert.equal(mixed.message, '"Local 1.pdf" has changes that are not saved. Closing loses them. "Device 2.pdf" has marks that are not written to its PDF on this computer. They stay in Survey.');
+  assert.equal(mixed.danger, true);
+
+  const plain = closeConfirmFor({ tabs: [local(1, { hasUnsavedAnnotations: true })], closingIds: ['l1'], action: 'close' });
+  assert.equal(plain.saveLabel, 'Save');
+  const clean = closeConfirmFor({ tabs: [device(1), device(2)], closingIds: ['d1', 'd2'], action: 'closeAll' });
+  assert.equal(clean.saveLabel, null);
+});
+
+test('#2351 Save on a close writes first and closes only if every file was written (source pins)', () => {
+  const shell = readFileSync(path.join(repo, 'src', 'AppShell.jsx'), 'utf8');
+  assert.match(shell, /const answer = await askTabConfirmDialog\(confirm\);\s*if \(answer === 'save'\) return saveLocalTabsRef\.current\(confirm\.unsavedIds \|\| \[\]\);\s*return answer === true;/);
+  assert.match(shell, /return results\.length === tabIds\.length && results\.every\(\(saved\) => saved === true\);/);
+  assert.match(shell, /window\.addEventListener\(LOCAL_FILE_BEHIND_EVENT, onBehind\)/);
+  const prompts = readFileSync(path.join(repo, 'src', 'components', 'dialogPrompts.jsx'), 'utf8');
+  assert.match(prompts, /onSave=\{state\?\.saveLabel \? \(\) => settle\('save'\) : null\}/);
+  const modal = readFileSync(path.join(repo, 'src', 'home', 'BulkModals.jsx'), 'utf8');
+  assert.match(modal, /onClick=\{\(\) => \{ onSave\(\); onClose\(\); \}\} className="hub-btn hub-btn--primary dialog-touch-pad">\{saveLabel\}/);
+  const viewer = readFileSync(path.join(repo, 'src', 'PDFViewer.jsx'), 'utf8');
+  // Behind = linked to its disk file and a history step since open or the last write.
+  assert.match(viewer, /const behind = localFileLinked && editedSinceDiskWriteRef\.current;/);
+  assert.match(viewer, /if \(written\) markLocalFileWrittenRef\.current\?\.\(\);/);
+  assert.match(viewer, /new CustomEvent\(LOCAL_FILE_BEHIND_EVENT, \{ detail: \{ tabId, behind: localFileBehind \} \}\)/);
 });

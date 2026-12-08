@@ -125,13 +125,24 @@ const report = (name, value) => process.stdout.write(`${JSON.stringify({ name, v
   report('quit:cancel:prompt', log.prompts[0]);
   report('quit:cancel', { ...counts(), decisions: log.sent.filter((c) => c === 'app:quitDecision').length });
 
+  // A Ctrl+O file (marks kept in Survey) beside a plain local file: the
+  // words never say the kept one loses anything. Cancel again.
+  beforeQuit();
+  reply({ requestId: lastAsk('app:quitListUnsaved').requestId, names: ['site.pdf'], keptInSurvey: ['site.pdf'] });
+  await tick();
+  report('quit:kept:detail', log.prompts[log.prompts.length - 1].detail);
+  beforeQuit();
+  reply({ requestId: lastAsk('app:quitListUnsaved').requestId, names: ['plan.pdf', 'site.pdf'], keptInSurvey: ['site.pdf'] });
+  await tick();
+  report('quit:mixed:detail', log.prompts[log.prompts.length - 1].detail);
+
   // Save, and the page writes the files.
   promptResponse = 0;
   beforeQuit();
   reply({ requestId: lastAsk('app:quitListUnsaved').requestId, names: ['plan.pdf', 'site.pdf'] });
   await tick();
   report('quit:save:decision', lastAsk('app:quitDecision').decision);
-  report('quit:save:promptMessage', log.prompts[1].message);
+  report('quit:save:promptMessage', log.prompts[log.prompts.length - 1].message);
   reply({ requestId: lastAsk('app:quitDecision').requestId, ok: true });
   await tick();
   report('quit:save', counts());
