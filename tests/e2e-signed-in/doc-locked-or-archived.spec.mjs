@@ -170,16 +170,21 @@ const savedDocState = async (documentId) => {
     // Paged by seq (seq > the last one read), not by offset, so a pruned
     // prefix can't shift a row out of the window.
     const rows = [];
-    for (let last = -1; ;) {
+    let last = -1;
+    for (;;) {
       const page = await admin.from('annotation_updates').select('seq, data').eq('document_id', documentId)
         .gt('seq', last).order('seq', { ascending: true }).limit(1000);
       if (page.error) throw page.error;
       rows.push(...(page.data || []));
+      if (page.data?.length) last = page.data[page.data.length - 1].seq;
       if (!page.data || page.data.length < 1000) break;
-      last = page.data[page.data.length - 1].seq;
     }
     const again = await readSnapshot();
     if ((snapshot?.at_seq ?? null) !== (again?.at_seq ?? null) || (snapshot?.updated_at ?? null) !== (again?.updated_at ?? null)) continue;
+    // A row that landed after the short final page: read again.
+    const tail = await admin.from('annotation_updates').select('seq').eq('document_id', documentId).gt('seq', last).limit(1);
+    if (tail.error) throw tail.error;
+    if (tail.data?.length) continue;
     const doc = new Y.Doc();
     if (snapshot) {
       const raw = bytesOf(snapshot.snapshot);
@@ -267,35 +272,65 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
 
     // Draw at once (the list metadata write on its own timer is refused too
     // once the server has the Viewer, and that stops the sync). The proof the
-    // server refused the MARK: a 403 on this page's own WAL append for this
-    // document (its p_client_id is this browser's annoClientId, alone or with
-    // the writer after a colon), sent after
-    // the pointer went down, whose Yjs update adds a new entry to the marks map
-    // (MARKS_MAP in annotationMarkStore.js) when applied to a scratch Y.Doc
-    // holding the server's saved snapshot and WAL. A WAL append carries only
-    // this page's own local changes (annotationDocSync.js leaves remote,
-    // hydrate and rollback updates out), and every item in it must come from
-    // one Yjs client, so the mark is this page's draw: a snapshot, which can
-    // hold other people's marks, is not used. Each refused append is judged on
-    // its own; one that needs state the scratch doc lacks is set aside and
-    // named if nothing else proves the refusal.
+    // server refused THIS rectangle: a 403 on a WAL append for this document,
+    // sent by this page after the pointer went down, whose Yjs update (one
+    // Yjs client only), applied to a scratch Y.Doc holding the server's saved
+    // snapshot and WAL, adds a marks entry (MARKS_MAP in
+    // annotationMarkStore.js) that is the rectangle drawn here: a drawn Rect
+    // (not one read from the PDF) on page 1, at the spot and size of the drag
+    // (to 5 PDF points), created after the pointer went down. A queued or
+    // recovered write of any other mark fails that, wherever it comes from.
+    // Writer: the page listener sees this page's requests only, and the
+    // browser context holds this one page for the whole draw (checked), so no
+    // other tab sharing annoClientId can send one; the app does not expose
+    // the full writer id (annoClientId plus a per-handle part), so p_client_id
+    // must be this annoClientId or annoClientId plus exactly one ':part'.
+    // Out of scope here: an append lost in transit whose repair snapshot is
+    // the refused write. This case pins the refused WAL append (#1704).
+    // Every refused append is judged on its own, and every one that does not
+    // prove it is named with its reason if nothing does.
     const serverState = await savedDocState(doc.id);
     const pageClientId = await page.evaluate(() => localStorage.getItem('annoClientId'));
     expect(pageClientId).toBeTruthy();
     const sentAfterPointerDown = new Set();
     const refusedAppends = [];
+    const writerOk = (writer) => writer === pageClientId
+      || (writer.startsWith(`${pageClientId}:`) && !writer.slice(pageClientId.length + 1).includes(':') && writer.length > pageClientId.length + 1);
     const onRequest = (req) => sentAfterPointerDown.add(req);
     const onResponse = (res) => {
       if (res.status() !== 403 || !sentAfterPointerDown.has(res.request())) return;
       if (new URL(res.url()).pathname !== '/rest/v1/rpc/append_annotation_update') return;
+      let body;
       try {
-        const body = JSON.parse(res.request().postData() || '{}');
-        const writer = String(body.p_client_id || '');
-        if (body.p_document_id !== doc.id || (writer !== pageClientId && !writer.startsWith(`${pageClientId}:`))) return;
-        refusedAppends.push(new Uint8Array(Buffer.from(String(body.p_data || '').replace(/^\\x/, ''), 'hex')));
-      } catch { /* not an annotation write body */ }
+        body = JSON.parse(res.request().postData() || '');
+      } catch (error) {
+        refusedAppends.push({ why: `request body is not JSON (${error.message})` });
+        return;
+      }
+      const writer = String(body?.p_client_id || '');
+      if (body?.p_document_id !== doc.id) return;
+      if (!writerOk(writer)) {
+        refusedAppends.push({ why: `writer ${writer || '(none)'} is not this page` });
+        return;
+      }
+      refusedAppends.push({ update: new Uint8Array(Buffer.from(String(body.p_data || '').replace(/^\\x/, ''), 'hex')) });
     };
-    const judge = (update) => {
+    // The drag below, in PDF points. The fixture's page is 612 x 792.
+    const PAGE_PT = { width: 612, height: 792 };
+    let drawn = null;
+    const isDrawnRect = (entry) => {
+      const o = entry?.o || {};
+      if (entry?.p !== 1 || String(o.type || '').toLowerCase() !== 'rect' || o.isPdfImported) return 'not a drawn Rect on page 1';
+      const near = (a, b) => Number.isFinite(a) && Math.abs(a - b) <= 5;
+      if (!near(o.left, drawn.left) || !near(o.top, drawn.top) || !near(o.width, drawn.width) || !near(o.height, drawn.height)) {
+        return `a Rect at ${[o.left, o.top, o.width, o.height].map(Number).map((n) => n.toFixed(1)).join(', ')}, not the drag`;
+      }
+      const created = Date.parse(o.meta?.createdAt || '');
+      if (!(created >= drawn.at - 1_000)) return `a Rect created before the pointer went down (${o.meta?.createdAt || 'no time'})`;
+      return null;
+    };
+    const judge = ({ update, why }) => {
+      if (!update) return { addsMark: false, why };
       try {
         const structs = Y.decodeUpdate(update).structs.filter((struct) => struct.constructor?.name !== 'Skip');
         const clients = new Set(structs.map((struct) => struct.id.client));
@@ -307,18 +342,32 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
         Y.applyUpdate(scratch, update);
         if (scratch.store.pendingStructs || scratch.store.pendingDs) return { addsMark: false, why: 'needs Yjs state the saved snapshot and WAL do not have' };
         const added = [...marks.keys()].filter((key) => !before.has(key));
-        return { addsMark: added.length > 0, why: added.length ? null : 'adds no mark' };
+        if (!added.length) return { addsMark: false, why: 'adds no mark' };
+        const misses = [];
+        for (const key of added) {
+          const miss = isDrawnRect(marks.get(key)?.toJSON?.());
+          if (!miss) return { addsMark: true, why: null };
+          misses.push(`${key}: ${miss}`);
+        }
+        return { addsMark: false, why: `adds ${misses.join(', ')}` };
       } catch (error) {
         return { addsMark: false, why: `does not decode (${error.message})` };
       }
     };
+    const extraPages = [];
+    const onPage = (other) => extraPages.push(other);
+    page.context().on('page', onPage);
     page.on('response', onResponse);
     try {
+      expect(page.context().pages()).toEqual([page]);
       const box = await page.locator(PAGE).boundingBox();
+      expect(Math.abs(box.width / box.height - PAGE_PT.width / PAGE_PT.height)).toBeLessThan(0.01);
+      const ptPerPx = PAGE_PT.width / box.width;
       await page.keyboard.press('r');
       const x = box.x + box.width * 0.5;
       const y = box.y + box.height * 0.6;
       await page.mouse.move(x, y);
+      drawn = { left: PAGE_PT.width * 0.5, top: PAGE_PT.height * 0.6, width: 60 * ptPerPx, height: 40 * ptPerPx, at: await page.evaluate(() => Date.now()) };
       page.on('request', onRequest);
       await page.mouse.down();
       await page.mouse.move(x + 60, y + 40, { steps: 6 });
@@ -330,11 +379,13 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
         return verdicts.some((verdict) => verdict.addsMark);
       }, { timeout: 30_000 }).toBe(true).catch((error) => {
         const reasons = verdicts.map((verdict) => verdict.why).join('; ') || 'none sent';
-        throw new Error(`no refused append from this page adds the drawn mark (${refusedAppends.length} refused: ${reasons})`, { cause: error });
+        throw new Error(`no refused append from this page adds the drawn rectangle (${refusedAppends.length} refused: ${reasons})`, { cause: error });
       });
+      expect(extraPages, 'no other tab opened while the rectangle was drawn').toEqual([]);
     } finally {
       page.off('request', onRequest);
       page.off('response', onResponse);
+      page.context().off('page', onPage);
     }
     // Still Editor on this client (no View-only), and the refusal is said.
     await expect(page.getByText('View-only access').filter({ visible: true })).toHaveCount(0);
