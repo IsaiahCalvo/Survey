@@ -372,7 +372,7 @@ first, in all three repos.
 | Pin the tool in use | A + at the end of the pinned bar | Built | Built | No pinned tools |
 | Your picture and account menu | The top bar, right end | Built | Built (tab strip) | Built. Right end of the tab strip across the top, after Issue (KAL-908). |
 | Properties panel: opens on a pick, Collapse menu, Pin to side panel | Floats on the right of the viewer; a pick opens it, Collapse menu shuts it until Expand menu, the pin docks it | Nightly flag `properties-panel` | Node side panel | Docked beside a strip of icons at the right edge, as Survey's and Walkthru's right rails (KAL-908, `src/shell/props-fold.ts`). The strip's Properties button, the panel's Collapse and the selection bar's Expand menu open and shut it; a pick never does. Shut, only the strip shows and the plan takes the room. |
-| Sync status, History | Left rail, at the foot | Built | Sync status: Nightly flag `sync-status`. No History yet: the `drawing_history_events` table has no writer. | History is a left rail panel; Saved shows at the right end of the tab strip |
+| Sync status, History | Left rail, at the foot | Built | Sync status: Built. No History yet: the `drawing_history_events` table has no writer. | History is a left rail panel; Saved shows at the right end of the tab strip |
 | View tools (Page fit, Paper, Grid, Dark pages, Full screen) | The Page fit button on the right rail opens one View card: fit, page layout, then the view buttons | Built: Page fit opens the View card (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Snapping, Dark pages, Hide marks). Full screen stays on the rail. | Built: Page fit opens the View card (Fit, Pages, Page grid, Dark pages). No Full screen. | No view tools |
 
 ### Settings
