@@ -278,13 +278,15 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     // snapshot and WAL, adds a marks entry (MARKS_MAP in
     // annotationMarkStore.js) that is the rectangle drawn here: a drawn Rect
     // (not one read from the PDF) on page 1, at the spot and size of the drag
-    // (to 5 PDF points), created after the pointer went down. A queued or
-    // recovered write of any other mark fails that, wherever it comes from.
+    // (to 5 PDF points plus half its stroke), created strictly after the
+    // page's own pointerdown. A queued or recovered write of any other mark
+    // fails that, wherever it comes from.
     // Writer: the page listener sees this page's requests only, and the
     // browser context holds this one page for the whole draw (checked), so no
-    // other tab sharing annoClientId can send one; the app does not expose
-    // the full writer id (annoClientId plus a per-handle part), so p_client_id
-    // must be this annoClientId or annoClientId plus exactly one ':part'.
+    // other tab sharing annoClientId can send one. The handle's own part of
+    // the writer id (annotationDocSync.js activeWriterId: annoClientId plus a
+    // random part) lives only in memory and the page can't read it, so
+    // p_client_id must be this annoClientId or it plus exactly one ':part'.
     // Out of scope here: an append lost in transit whose repair snapshot is
     // the refused write. This case pins the refused WAL append (#1704).
     // Every refused append is judged on its own, and every one that does not
@@ -321,12 +323,14 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     const isDrawnRect = (entry) => {
       const o = entry?.o || {};
       if (entry?.p !== 1 || String(o.type || '').toLowerCase() !== 'rect' || o.isPdfImported) return 'not a drawn Rect on page 1';
-      const near = (a, b) => Number.isFinite(a) && Math.abs(a - b) <= 5;
+      // 5 pt, plus half the stroke (a stroke widens the box it saves).
+      const slack = 5 + (Number(o.strokeWidth) || 0) / 2;
+      const near = (a, b) => Number.isFinite(a) && Math.abs(a - b) <= slack;
       if (!near(o.left, drawn.left) || !near(o.top, drawn.top) || !near(o.width, drawn.width) || !near(o.height, drawn.height)) {
         return `a Rect at ${[o.left, o.top, o.width, o.height].map(Number).map((n) => n.toFixed(1)).join(', ')}, not the drag`;
       }
       const created = Date.parse(o.meta?.createdAt || '');
-      if (!(created >= drawn.at - 1_000)) return `a Rect created before the pointer went down (${o.meta?.createdAt || 'no time'})`;
+      if (!(created > drawn.at)) return `a Rect created before the pointer went down (${o.meta?.createdAt || 'no time'})`;
       return null;
     };
     const judge = ({ update, why }) => {
@@ -367,9 +371,22 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
       const x = box.x + box.width * 0.5;
       const y = box.y + box.height * 0.6;
       await page.mouse.move(x, y);
-      drawn = { left: PAGE_PT.width * 0.5, top: PAGE_PT.height * 0.6, width: 60 * ptPerPx, height: 40 * ptPerPx, at: await page.evaluate(() => Date.now()) };
+      // The page notes the time in its own pointerdown, before the app's
+      // handlers run (capture on window), and lets the clock tick past it,
+      // so anything the app makes for this draw is stamped strictly later.
+      await page.evaluate(() => {
+        window.__e2ePointerDownAt = null;
+        window.addEventListener('pointerdown', () => {
+          const at = Date.now();
+          while (Date.now() <= at) { /* let the millisecond pass */ }
+          window.__e2ePointerDownAt = at;
+        }, { capture: true, once: true });
+      });
       page.on('request', onRequest);
       await page.mouse.down();
+      const downAt = await page.evaluate(() => window.__e2ePointerDownAt);
+      expect(downAt, 'the page saw the pointer go down').toEqual(expect.any(Number));
+      drawn = { left: PAGE_PT.width * 0.5, top: PAGE_PT.height * 0.6, width: 60 * ptPerPx, height: 40 * ptPerPx, at: downAt };
       await page.mouse.move(x + 60, y + 40, { steps: 6 });
       await page.mouse.up();
       await page.keyboard.press('Escape');
