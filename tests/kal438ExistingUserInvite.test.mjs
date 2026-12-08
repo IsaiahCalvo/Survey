@@ -111,10 +111,12 @@ const inviteEmailFailureMessage = (result, { completedAction, retryInstruction }
 async function loadShareEmailService(invoke) {
   const supabaseKey = `__kal438_share_supabase_${Date.now()}_${Math.random()}`;
   globalThis[supabaseKey] = { functions: { invoke } };
-  const source = read('src/services/shareEmailService.js').replace(
-    "import { supabase } from '../supabaseClient';",
-    `const supabase = globalThis[${JSON.stringify(supabaseKey)}];`,
-  );
+  const source = read('src/services/shareEmailService.js')
+    .replace(
+      "import { supabase } from '../supabaseClient';",
+      `const supabase = globalThis[${JSON.stringify(supabaseKey)}];`,
+    )
+    .replace("'../utils/accountPlatform.js'", JSON.stringify(new URL('../src/utils/accountPlatform.js', import.meta.url).href));
   try {
     return await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
   } finally {
