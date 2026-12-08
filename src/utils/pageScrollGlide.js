@@ -170,6 +170,29 @@ export function startPageGlide({
     listeners.forEach(([type, handler, options]) => el.removeEventListener(type, handler, options));
     listeners.length = 0;
   };
+  // A wheel mid-ride (Codex recheck3 on #2007: a -1 px wheel 100 ms into the
+  // Pages close snapped the page 36 px). A wheel along the other axis does
+  // not touch this move at all, and the shift keeps riding the panel. One
+  // along it puts the shift into the scroll position only where the scroll
+  // can take all of it; at an end of the scroll range it keeps riding.
+  const onWheel = (event) => {
+    if (!running) return;
+    const dx = Math.abs(finite(event?.deltaX));
+    const dy = Math.abs(finite(event?.deltaY));
+    const sideways = event?.shiftKey ? dy > 0 || dx > 0 : dx > dy;
+    if (across ? !sideways : sideways) return;
+    const left = readShift(shiftNode, across);
+    if (Math.abs(left) > 0.01) {
+      const before = finite(el[pos]);
+      el[pos] = before - left;
+      if (Math.abs((before - finite(el[pos])) - left) > 0.5) {
+        el[pos] = before;
+        return;
+      }
+      el[pos] = before;
+    }
+    stop('wheel');
+  };
   function stop(reason) {
     if (!running) return;
     running = false;
@@ -365,6 +388,29 @@ function startPairedShift({
     try { shift.cancel(); } catch { /* already gone */ }
     return el[pos];
   };
+  // A wheel mid-ride (Codex recheck3 on #2007: a -1 px wheel 100 ms into the
+  // Pages close snapped the page 36 px). A wheel along the other axis does
+  // not touch this move at all, and the shift keeps riding the panel. One
+  // along it puts the shift into the scroll position only where the scroll
+  // can take all of it; at an end of the scroll range it keeps riding.
+  const onWheel = (event) => {
+    if (!running) return;
+    const dx = Math.abs(finite(event?.deltaX));
+    const dy = Math.abs(finite(event?.deltaY));
+    const sideways = event?.shiftKey ? dy > 0 || dx > 0 : dx > dy;
+    if (across ? !sideways : sideways) return;
+    const left = readShift(shiftNode, across);
+    if (Math.abs(left) > 0.01) {
+      const before = finite(el[pos]);
+      el[pos] = before - left;
+      if (Math.abs((before - finite(el[pos])) - left) > 0.5) {
+        el[pos] = before;
+        return;
+      }
+      el[pos] = before;
+    }
+    stop('wheel');
+  };
   function stop(reason) {
     if (!running) return;
     running = false;
@@ -387,7 +433,11 @@ function startPairedShift({
     if (shouldStop?.()) { stop('zoom'); return; }
     frame = raf(tick);
   };
-  listen('wheel', 'wheel', { capture: true, passive: true });
+  if (typeof el.addEventListener === 'function') {
+    const wheelOptions = { capture: true, passive: true };
+    el.addEventListener('wheel', onWheel, wheelOptions);
+    listeners.push([el, 'wheel', onWheel, wheelOptions]);
+  }
   listen('pointerdown', 'pointer', { capture: true, passive: true });
   listen('touchstart', 'touch', { capture: true, passive: true });
   // While it rides, the scroll position already reads the target. A press or

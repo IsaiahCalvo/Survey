@@ -13,5 +13,8 @@ test('the closing Survey panel stays drawn for its whole slide, counted from the
   assert.match(rail, /const RAIL_PANEL_SLIDE_MS = 200;/);
   assert.match(rail, /const frame = window\.requestAnimationFrame\(\(\) => \{\s*timer = window\.setTimeout\(\(\) => setRailPanelLeaving\(false\), RAIL_PANEL_SLIDE_MS \+ 2 \* \(1000 \/ 60\)\);\s*\}\);/);
   assert.match(rail, /return \(\) => \{ window\.cancelAnimationFrame\(frame\); window\.clearTimeout\(timer\); \};/);
-  assert.match(rail, /railPanelLeaving \? 'surveyRailCollapse 0\.2s ease forwards'/);
+  assert.match(rail, /railPanelLeaving \? `surveyRailCollapse 0\.2s \$\{PANEL_EASE\} forwards`/);
+  assert.match(rail, /const PANEL_EASE = 'cubic-bezier\(0\.33, 1, 0\.68, 1\)';/);
+  // Reduce motion: no slide, so the panel goes at once instead of after the timer.
+  assert.match(rail, /if \(prefersReducedMotion\(\)\) \{\s*setRailPanelLeaving\(false\);\s*return undefined;\s*\}\s*setRailPanelLeaving\(true\);/);
 });

@@ -95,6 +95,7 @@ import { LIVE_ZOOM_EVENT } from '../utils/liveZoomEvents.js';
 import { createZoomGlide, retargetZoomGlide, stepZoomGlide } from '../utils/zoomGlide.js';
 import { PAGE_GLIDE_MS, startPageGlide } from '../utils/pageScrollGlide.js';
 import { pairedLeft } from '../utils/pageScrollGlide.js';
+import { pairedTiming } from '../utils/pageScrollGlide.js';
 import { FLY_SCROLL_MS, flyDurationMs, flyPanAt, isPointInBand } from '../utils/viewerFlyTo.js';
 import { isLiveFormWidgetTarget } from '../utils/formWidgetPointerTargets.js';
 import { isSelectionGrabPress } from '../hooks/useSelectionGrabHandoff.js';
@@ -1926,6 +1927,12 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     bandCentreGlideRef.current || elasticRef.current?.stallSafe,
   ), []);
   const elasticRafRef = useRef(0);
+  // A band re-fit riding a panel's slide is drawn by a Web Animation on the
+  // content node (scale and translate, on the slide's clock and curve), so
+  // the page and the panel change on the same frame whatever reads them
+  // first, and a busy main thread never holds the page back (Codex recheck3
+  // on #2007). { anim, owner: the elastic state, a: its ease }.
+  const refitAnimRef = useRef(null);
   // Desktop wheel/trackpad edge overscroll (screen px), owned by the wheel
   // controller alone and drawn on top of any other live transform.
   const wheelShiftRef = useRef({ x: 0, y: 0 });
@@ -3603,9 +3610,57 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     }));
   }, [viewerId]);
 
+  const dropRefitAnim = useCallback(() => {
+    const held = refitAnimRef.current;
+    refitAnimRef.current = null;
+    if (!held) return;
+    if (held.owner) held.owner.waapi = null;
+    try { held.anim.cancel(); } catch { /* already gone */ }
+  }, []);
+
+  const startRefitAnim = useCallback((e, a) => {
+    const node = contentRef.current;
+    if (typeof node?.animate !== 'function') return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const { duration, delay, keyEasing, easing } = pairedTiming(a.slide);
+    const z0 = Math.max(1e-4, a.z0 || 1);
+    let anim;
+    try {
+      anim = node.animate(
+        [
+          { scale: `${z0}`, translate: `${a.tx0 || 0}px ${a.ty0 || 0}px`, easing: keyEasing },
+          { scale: '1', translate: '0px 0px' },
+        ],
+        { duration, delay, easing, fill: 'backwards' },
+      );
+    } catch {
+      return;
+    }
+    e.waapi = anim;
+    refitAnimRef.current = { anim, owner: e, a };
+    if (Number.isFinite(a.t0)) {
+      // Started from a frame: the slide's own start, or one frame in when the
+      // first frame came late (the stall rule in stepElastic).
+      anim.startTime = a.t0;
+    } else {
+      // Started with the slide, in the task that changed the layout. It holds
+      // its first frame (paused at 0) until the slide's clock starts, then
+      // takes the slide's start time, so it never moves a frame early. The
+      // content node still shows the committed flip transform, which this
+      // animation now draws.
+      node.style.transform = 'none';
+      if (a.slide?.startTime != null) anim.startTime = a.slide.startTime;
+      else anim.pause();
+      a.slide?.ready?.then?.(() => {
+        if (e.waapi === anim && a.slide?.startTime != null) anim.startTime = a.slide.startTime;
+      }, () => {});
+    }
+  }, []);
+
   const stopElastic = useCallback((render = true) => {
     if (elasticRafRef.current) cancelAnimationFrame(elasticRafRef.current);
     elasticRafRef.current = 0;
+    dropRefitAnim();
     const had = Boolean(elasticRef.current);
     const zoomed = had && Math.abs((elasticRef.current.z || 1) - 1) > 1e-4;
     elasticRef.current = null;
@@ -3615,7 +3670,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // Once that frame has dropped the leftover transform.
       requestAnimationFrame(() => window.dispatchEvent(new Event(ELASTIC_SETTLED_EVENT)));
     }
-  }, [publishElasticZoom]);
+  }, [publishElasticZoom, dropRefitAnim]);
 
   const stepElastic = useCallback((now) => {
     elasticRafRef.current = 0;
@@ -3655,8 +3710,19 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       a.pairStarted = true;
       if (now - a.t0 > 2 * FRAME_MS) a.t0 = now - FRAME_MS;
     }
-    const paired = a.kind === 'ease' && a.slide ? pairedLeft(a.slide, now, a.pairStarted ? a.t0 : undefined) : null;
+    // The re-fit belongs to this ease only: a new release or a new elastic
+    // state drops the old animation.
+    const held = refitAnimRef.current;
+    if (held && (held.owner !== e || held.a !== a)) dropRefitAnim();
+    if (a.kind === 'ease' && a.slide && a.pairStarted && !e.waapi) startRefitAnim(e, a);
+    const waapiStart = e.waapi ? e.waapi.startTime : null;
+    const paired = a.kind === 'ease' && a.slide
+      ? pairedLeft(a.slide, now, waapiStart ?? (a.pairStarted ? a.t0 : undefined))
+      : null;
     if (a.kind === 'ease' && a.slide && !paired) {
+      // The slide is gone (the panel turned back): the spring takes over
+      // from where the page is drawn now.
+      dropRefitAnim();
       a.slide = null;
       a.z0 = e.z;
       a.tx0 = e.tx;
@@ -3664,8 +3730,10 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       a.t0 = now - FRAME_MS;
     }
     if (paired) {
+      // Linear in scale, as the animation interpolates it: the page's edges
+      // then move in step with the panel's.
       const z0 = Math.max(1e-4, a.z0 || 1);
-      e.z = paired.done ? 1 : Math.exp(Math.log(z0) * paired.left);
+      e.z = paired.done ? 1 : 1 + (z0 - 1) * paired.left;
       e.tx = paired.done ? 0 : a.tx0 * paired.left;
       e.ty = paired.done ? 0 : a.ty0 * paired.left;
       done = paired.done;
@@ -3690,11 +3758,25 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       done = Math.abs(sx.x) < 0.2 && Math.abs(sy.x) < 0.2 && Math.abs(sx.v) < 6 && Math.abs(sy.v) < 6;
     }
     if (a.kind === 'ease') publishElasticZoom(done ? 1 : e.z);
-    if (done) elasticRef.current = null;
-    else elasticRafRef.current = requestAnimationFrame(stepElastic);
-    paintLiveFrame();
+    const drawnByAnim = Boolean(e.waapi) && !done;
+    if (done) {
+      dropRefitAnim();
+      elasticRef.current = null;
+    } else elasticRafRef.current = requestAnimationFrame(stepElastic);
+    // The animation draws the page while it plays; React only draws a frame
+    // when the state changes hands.
+    if (!drawnByAnim || !a.drawnOnce) paintLiveFrame();
+    if (drawnByAnim) a.drawnOnce = true;
     if (done) window.dispatchEvent(new Event(ELASTIC_SETTLED_EVENT));
-  }, [paintLiveFrame, publishElasticZoom]);
+  }, [paintLiveFrame, publishElasticZoom, dropRefitAnim, startRefitAnim]);
+
+  // A pinch or wheel zoom that starts over a riding re-fit, or a new elastic
+  // state, takes the drawing back: this render already drew the elastic
+  // state itself, so drop the animation before the frame paints.
+  useLayoutEffect(() => {
+    const held = refitAnimRef.current;
+    if (held && (gestureRef.current || elasticRef.current !== held.owner || held.owner.anim !== held.a)) dropRefitAnim();
+  });
 
   const stopZoomNotchBounce = useCallback((render = false) => {
     if (zoomNotchRafRef.current) cancelAnimationFrame(zoomNotchRafRef.current);
@@ -3770,6 +3852,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       stallSafe: Boolean(e.stallSafe),
       slide: e.slide,
     };
+    // Beside a panel's slide the re-fit starts now, with the slide, so no
+    // frame (and no reader early in a frame) sees one move without the other.
+    if (zoomed && e.slide) startRefitAnim(e, e.anim);
     if (!zoomed && Number.isFinite(now)) {
       if (elasticRafRef.current) cancelAnimationFrame(elasticRafRef.current);
       elasticRafRef.current = 0;
@@ -3777,7 +3862,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       return;
     }
     if (!elasticRafRef.current) elasticRafRef.current = requestAnimationFrame(stepElastic);
-  }, [stepElastic, stopElastic]);
+  }, [stepElastic, stopElastic, startRefitAnim]);
 
   // The edge spring's speed right now (px/s), so a new kick on one axis keeps
   // the other axis moving exactly as it was.
@@ -7270,9 +7355,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // home over the committed layout (pivot in the content node's own box).
     const elastic = elasticRef.current;
     liveTransformOrigin = `${elastic.ax}px ${elastic.ay - layout.padTop}px`;
-    renderedLiveZoom = elastic.z;
-    liveTranslateX = elastic.tx;
-    liveTranslateY = elastic.ty;
+    // A re-fit riding a panel's slide: its animation draws the scale and
+    // translate about this same origin, so the inline transform stays still.
+    if (!elastic.waapi) {
+      renderedLiveZoom = elastic.z;
+      liveTranslateX = elastic.tx;
+      liveTranslateY = elastic.ty;
+    }
   }
   // A zoom-limit ease still running when a new pinch / ctrl+wheel starts keeps
   // easing ON TOP of the new gesture (owner 2026-10-04: it used to be cut off,

@@ -132,6 +132,9 @@ const preserveElementViewportY = (element, mutateLayout) => {
 // backwards. 280ms; nothing under prefers-reduced-motion.
 // The desktop panel's slide (surveyRailExpand / surveyRailCollapse, 0.2s).
 const RAIL_PANEL_SLIDE_MS = 200;
+// The suite's panel curve (SUITE-RULES Motion: --motion-panel, ease out), the
+// same as the left panel's and the page's re-fit beside it.
+const PANEL_EASE = 'cubic-bezier(0.33, 1, 0.68, 1)';
 const CATEGORY_PRESS_MS = 280;
 const CATEGORY_PRESS_EASE = 'cubic-bezier(0.33, 1, 0.68, 1)';
 function playCategoryArmPress(root, categoryId, direction = 'normal') {
@@ -723,6 +726,12 @@ const SurveySpacesRail = ({
     }
     if (!railPanelWasOpenRef.current) return undefined;
     railPanelWasOpenRef.current = false;
+    // Reduce motion: no slide plays, so the panel goes at once (Codex
+    // recheck3 on #2007: it stayed on screen ~210 ms after the click).
+    if (prefersReducedMotion()) {
+      setRailPanelLeaving(false);
+      return undefined;
+    }
     setRailPanelLeaving(true);
     // The slide starts on the next frame, so the 200 ms are counted from
     // there, plus two frames: a timer started now took the panel away while
@@ -2652,14 +2661,14 @@ const SurveySpacesRail = ({
                 // smooth"; 2026-10-07 Drawboard rail): the panel is laid out
                 // ONCE at its 320px and slides out from under the Survey rail
                 // (surveyRailExpand), and back under it on close
-                // (surveyRailCollapse) - transforms only, 0.2s ease, so no row
+                // (surveyRailCollapse) - transforms only, 0.2s on the suite panel curve, so no row
                 // re-wraps mid-motion. Both end in an animationend the viewer's
                 // side-room measure listens for; off under prefers-reduced-motion
                 // (styles.css). On the phone the sheet rises from the bottom
                 // (useMobileSheetMotion), so no keyframe here.
                 animation: mobileMode
                   ? 'none'
-                  : (railPanelLeaving ? 'surveyRailCollapse 0.2s ease forwards' : 'surveyRailExpand 0.2s ease'),
+                  : (railPanelLeaving ? `surveyRailCollapse 0.2s ${PANEL_EASE} forwards` : `surveyRailExpand 0.2s ${PANEL_EASE}`),
                 // Phone: the sheet hook's resize glide owns every height
                 // change (2026-10-01), so no CSS height leg to fight it.
                 transition: mobileMode ? 'none' : 'right 0.2s ease, top 0.2s ease, height 0.2s ease',

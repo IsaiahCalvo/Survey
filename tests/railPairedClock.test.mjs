@@ -20,7 +20,7 @@ function scroller(left = 300) {
       const i = listeners.findIndex(([t, f]) => t === type && f === fn);
       if (i >= 0) listeners.splice(i, 1);
     },
-    fire: (type) => listeners.filter(([t]) => t === type).forEach(([, fn]) => fn()),
+    fire: (type, event) => listeners.filter(([t]) => t === type).forEach(([, fn]) => fn(event)),
     listeners,
   };
 }
@@ -136,7 +136,7 @@ test('a wheel, a press, a zoom or another scroll writer stops it the same way', 
   for (const [act, reason] of [['wheel', 'wheel'], ['pointerdown', 'pointer'], ['touchstart', 'touch']]) {
     const { el, node, ends } = ride();
     node.shown = 30;
-    withShown(node, () => el.fire(act));
+    withShown(node, () => el.fire(act, act === 'wheel' ? { deltaX: -40, deltaY: 0 } : undefined));
     assert.equal(el.scrollLeft, 390);
     assert.deepEqual(ends, [reason]);
     assert.equal(el.listeners.length, 0, 'listeners removed');
@@ -229,12 +229,65 @@ test('a re-fit riding a slide is at the slide\'s progress on every frame and end
 
 test('the band re-fit ease rides the slide, and the Survey panel\'s slide is found as well as the Pages panel\'s', () => {
   const src = read('../src/components/PdfjsViewerContainer.jsx');
-  assert.match(src, /const paired = a\.kind === 'ease' && a\.slide \? pairedLeft\(a\.slide, now, a\.pairStarted \? a\.t0 : undefined\) : null;/);
+  // On the animation's own start once it plays, else the slide's (or one frame in after a stall).
+  assert.match(src, /pairedLeft\(a\.slide, now, waapiStart \?\? \(a\.pairStarted \? a\.t0 : undefined\)\)/);
   // A late first paired frame starts one frame in, not caught up in one jump.
   assert.match(src, /if \(now - a\.t0 > 2 \* FRAME_MS\) a\.t0 = now - FRAME_MS;/);
-  assert.match(src, /e\.z = paired\.done \? 1 : Math\.exp\(Math\.log\(z0\) \* paired\.left\);/);
+  // Linear in scale, as the Web Animation interpolates it.
+  assert.match(src, /e\.z = paired\.done \? 1 : 1 \+ \(z0 - 1\) \* paired\.left;/);
   assert.match(src, /const RIGHT_PANEL_SLIDES = new Set\(\['surveyRailExpand', 'surveyRailCollapse'\]\);/);
   assert.match(src, /: \(next\.right !== prev\.right \? rightPanelSlide\(registered\) : undefined\);/);
   // The Survey panel's slide is the one those names point at.
-  assert.match(read('../src/SurveySpacesRail.jsx'), /railPanelLeaving \? 'surveyRailCollapse 0\.2s ease forwards' : 'surveyRailExpand 0\.2s ease'/);
+  assert.match(read('../src/SurveySpacesRail.jsx'), /railPanelLeaving \? `surveyRailCollapse 0\.2s \$\{PANEL_EASE\} forwards` : `surveyRailExpand 0\.2s \$\{PANEL_EASE\}`/);
+});
+
+// Codex recheck3 on #2007: a -1 px wheel 100 ms into the Pages close snapped
+// the page 36 px (the shift went into a scroll position that could not take it).
+test('a wheel along the other axis leaves the ride alone, and one at the end of the scroll range never snaps', () => {
+  const up = ride();
+  up.node.shown = 36;
+  withShown(up.node, () => up.el.fire('wheel', { deltaX: 0, deltaY: -1 }));
+  assert.equal(up.el.scrollLeft, 420, 'the scroll position is untouched');
+  assert.equal(up.node.calls[0].cancelled, false, 'the shift keeps riding the panel');
+  assert.deepEqual(up.ends, []);
+
+  // A scroller already at its right end: it cannot take the shift's 36 px.
+  const el = scroller();
+  let left = 300;
+  Object.defineProperty(el, 'scrollLeft', { get: () => left, set: (v) => { left = Math.max(0, Math.min(420, v)); } });
+  const end = ride({ el });
+  end.node.shown = -36;
+  withShown(end.node, () => end.el.fire('wheel', { deltaX: 40, deltaY: 0 }));
+  assert.equal(end.el.scrollLeft, 420);
+  assert.equal(end.node.calls[0].cancelled, false, 'it keeps riding rather than snapping 36 px');
+  assert.deepEqual(end.ends, []);
+
+  // Shift + wheel scrolls across, so it counts as along the move.
+  const shifted = ride();
+  shifted.node.shown = 30;
+  withShown(shifted.node, () => shifted.el.fire('wheel', { deltaX: 0, deltaY: 40, shiftKey: true }));
+  assert.equal(shifted.el.scrollLeft, 390);
+  assert.deepEqual(shifted.ends, ['wheel']);
+});
+
+// Codex recheck3 on #2007: the re-fit was drawn from a rAF callback, so a
+// reader earlier in the frame saw the panel move without the page. It is now
+// a Web Animation started with the slide, on the slide's clock and curve.
+test('the band re-fit beside a slide is a Web Animation started with the slide, on its clock', () => {
+  const src = read('../src/components/PdfjsViewerContainer.jsx');
+  const start = src.slice(src.indexOf('const startRefitAnim = useCallback'), src.indexOf('const stopElastic = useCallback'));
+  assert.match(start, /const \{ duration, delay, keyEasing, easing \} = pairedTiming\(a\.slide\);/);
+  assert.match(start, /\{ scale: `\$\{z0\}`, translate: `\$\{a\.tx0 \|\| 0\}px \$\{a\.ty0 \|\| 0\}px`, easing: keyEasing \},\s*\{ scale: '1', translate: '0px 0px' \},/);
+  assert.match(start, /\{ duration, delay, easing, fill: 'backwards' \}/);
+  // Held on its first frame until the slide's clock starts, then the same start time.
+  assert.match(start, /if \(a\.slide\?\.startTime != null\) anim\.startTime = a\.slide\.startTime;\s*else anim\.pause\(\);/);
+  assert.match(start, /if \(e\.waapi === anim && a\.slide\?\.startTime != null\) anim\.startTime = a\.slide\.startTime;/);
+  assert.match(start, /prefers-reduced-motion: reduce/);
+  // Started in releaseElastic, the task that changed the layout.
+  assert.match(src, /if \(zoomed && e\.slide\) startRefitAnim\(e, e\.anim\);/);
+  // While it plays the inline transform stays still (same origin).
+  assert.match(src, /if \(!elastic\.waapi\) \{\s*renderedLiveZoom = elastic\.z;/);
+  // A gesture, a new elastic state or the end drops it.
+  assert.match(src, /if \(held && \(gestureRef\.current \|\| elasticRef\.current !== held\.owner \|\| held\.owner\.anim !== held\.a\)\) dropRefitAnim\(\);/);
+  assert.match(src, /const stopElastic = useCallback\(\(render = true\) => \{\s*if \(elasticRafRef\.current\) cancelAnimationFrame\(elasticRafRef\.current\);\s*elasticRafRef\.current = 0;\s*dropRefitAnim\(\);/);
 });
