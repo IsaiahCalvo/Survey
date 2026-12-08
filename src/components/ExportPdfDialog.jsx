@@ -18,6 +18,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../home/HubShell';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { useDialogExit } from '../hooks/useMenuExit.js';
 import Spinner from './Spinner';
 import MotionPresence from './MotionPresence.jsx';
 import { C } from '../uiPalette';
@@ -98,6 +99,9 @@ function MarkModePreview({ mode }) {
 
 export default function ExportPdfDialog({ open, api, fileName = '', onClose, onSend, graphClient, ensureFreshToken, connectMicrosoft }) {
   const cardRef = useRef(null);
+  // #2407: AppShell unmounts this dialog on close, so its scrim plays the exit here.
+  const overlayRef = useRef(null);
+  useDialogExit(overlayRef, open);
   const [mode, setMode] = useState('annotated');
   const [pages, setPages] = useState('all');
   const [custom, setCustom] = useState('');
@@ -288,7 +292,7 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
 
   return (
     <MotionPresence open>
-      <div className="pdft-overlay" style={{ background: C.scrim }} onClick={busy ? undefined : onClose}>
+      <div ref={overlayRef} className="pdft-overlay" style={{ background: C.scrim }} onClick={busy ? undefined : onClose}>
         <div ref={cardRef} role="dialog" aria-modal="true" aria-label="Export PDF" className="pdft-card" data-export-pdf-dialog="true" onClick={(e) => e.stopPropagation()}>
           <div className="pdft-head">
             <span className="xpdf-head-icon" aria-hidden="true"><Icon name="document" size={16} /></span>

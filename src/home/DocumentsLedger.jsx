@@ -70,6 +70,7 @@ import {
   EMPTY_REGISTER_FILTER, REGISTER_SORTS, disciplineCounts, matchesRegisterSearch, passesRegisterFilter,
   registerCsv, registerCsvName, registerFilterIsEmpty, sheetInfo, sortRegisterRows,
 } from '../sheets/sheetRegister.js';
+import useMenuExit from '../hooks/useMenuExit.js';
 
 const ledgerHeader = {
   background: 'var(--ink-700)',
@@ -105,6 +106,8 @@ const isPhoneWidth = () => isPhoneLayout();
    what opened it. */
 function DocumentActionMenu({ anchorRect, point = null, items, onClose, returnFocusTo = null, focusFirst = false, minWidth = 168 }) {
   const ref = useRef(null);
+  // #2365: fades out on the menu exit time instead of vanishing.
+  useMenuExit(ref);
   const tip = useTooltip();
 
   useEffect(() => {

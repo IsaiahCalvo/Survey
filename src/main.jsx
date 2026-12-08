@@ -486,9 +486,12 @@ import { installBackdropBlurTier } from './utils/backdropBlur.js';
 // (launch polish 2026-11-02; styles.css).
 if (typeof window !== 'undefined') installBackdropBlurTier(window);
 import { installKeepOnScreen } from './utils/keepOnScreen.js';
+import { installMenuExit } from './utils/menuExitWatcher.js';
 // Every floating menu and list stays inside the window, capped and scrolling
 // when the window is too small for it (KAL-793; see the module's note).
 if (typeof document !== 'undefined' && document.body) installKeepOnScreen();
+// #2365: every floating menu fades out on the menu exit time.
+if (typeof document !== 'undefined' && document.body) installMenuExit();
 
 // Suppress PDF.js "TT: undefined function" warnings
 // Suppress PDF.js "TT: undefined function" warnings
