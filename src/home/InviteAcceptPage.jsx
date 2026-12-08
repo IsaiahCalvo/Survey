@@ -81,7 +81,8 @@ async function acceptAnyInvite(token) {
 
 export default function InviteAcceptPage() {
   const auth = useContext(AuthContext) || {};
-  const user = auth?.user || null;
+  const user = auth.user?.is_anonymous ? null : auth.user;
+  const authPending = auth.loading || auth.restoringStoredSession;
   const [token] = useState(getTokenFromPath);
   const [fromPlot] = useState(() => inviteFromPlot(token));
   const [phase, setPhase] = useState('loading'); // loading | needs-auth | result
@@ -106,7 +107,11 @@ export default function InviteAcceptPage() {
         setResult({ status: 'invalid' });
         return;
       }
+      // A cached user may appear before Supabase can use that session.
+      // Wait for auth to settle before showing sign-in or calling an RPC.
+      if (authPending) return;
       if (!user) {
+        setResult(null);
         setPhase('needs-auth');
         return;
       }
@@ -129,7 +134,7 @@ export default function InviteAcceptPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [token, user?.id]); // re-run when user signs in
+  }, [token, authPending, user?.id]);
 
   const heading = (() => {
     if (phase === 'loading') return 'Checking invite…';
@@ -188,21 +193,18 @@ export default function InviteAcceptPage() {
     return C.gold;
   })();
 
-  const openTarget = async () => {
-    // Documents deep-open via ?docId=. Projects and templates land on the
-    // hub root — the shared item is now visible there (simplest correct
-    // behavior; no per-project/template deep link exists yet).
+  const openTarget = () => {
     if (kindNoun === 'document' && result?.documentId) {
-      if (typeof window !== 'undefined') {
-        // App.jsx reads ?docId= for direct-open. Fall back to home.
-        window.location.assign(buildAppDestination({ params: { docId: result.documentId } }));
-      }
-      return;
+      window.location.assign(buildAppDestination({ params: { docId: result.documentId } }));
+    } else if (!fromPlot && kindNoun === 'project' && result?.projectId) {
+      window.location.assign(buildAppDestination({ params: { project: result.projectId } }));
+    } else {
+      goHome();
     }
-    goHome();
   };
 
-  const openLabel = kindNoun === 'document' ? 'Open document' : 'Go to Survey';
+  const openLabel = kindNoun === 'document' ? 'Open document'
+    : kindNoun === 'project' ? 'Open project' : 'Go to Survey';
 
   const switchAccount = async () => {
     try { await supabase.auth.signOut(); } catch (_e) { /* ignore */ }

@@ -20,17 +20,18 @@ import {
   EMAIL_P_STYLE as P,
   EMAIL_MUTED_STYLE as MUTED,
   EMAIL_FINE_STYLE as FINE,
+  EMAIL_ICON_BASE,
 } from '../_shared/emailLayout.ts';
 
 export const WALKTHRU_BRAND = {
   name: 'Walkthru',
-  logoUrl: null,
+  logoUrl: `${EMAIL_ICON_BASE}/walkthru/icon-192.png`,
   link: { href: 'https://walkthru.kalvoe.com', label: 'walkthru.kalvoe.com' },
 };
 
 export const PLOT_BRAND = {
   name: 'Plot',
-  logoUrl: null,
+  logoUrl: `${EMAIL_ICON_BASE}/plot/icon-192.png`,
   link: { href: 'https://plot.kalvoe.com', label: 'plot.kalvoe.com' },
 };
 

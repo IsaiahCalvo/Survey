@@ -94,6 +94,7 @@ import { computeDetailTileBox, resolveDetailTileStyle } from '../utils/pdfDetail
 import { LIVE_ZOOM_EVENT } from '../utils/liveZoomEvents.js';
 import { createZoomGlide, retargetZoomGlide, stepZoomGlide } from '../utils/zoomGlide.js';
 import { PAGE_GLIDE_MS, startPageGlide } from '../utils/pageScrollGlide.js';
+import { pairedLeft } from '../utils/pageScrollGlide.js';
 import { FLY_SCROLL_MS, flyDurationMs, flyPanAt, isPointInBand } from '../utils/viewerFlyTo.js';
 import { isLiveFormWidgetTarget } from '../utils/formWidgetPointerTargets.js';
 import { isSelectionGrabPress } from '../hooks/useSelectionGrabHandoff.js';
@@ -1150,6 +1151,22 @@ function occluderRestingRect(node) {
 // A frame later than this counts as a stall for a stallSafe elastic glide.
 const ELASTIC_STALL_MS = 50;
 const FRAME_MS = 1000 / 60;
+
+// The Survey panel's own slide on the right (SurveySpacesRail: surveyRailExpand
+// / surveyRailCollapse, set inline on #survey-rail-panel). A band re-fit and
+// the centring glide ride it the way they ride the Pages panel's slide (the
+// stable polish pass, Dec 8: the page re-fit trailed the Survey panel by
+// about 380 ms).
+const RIGHT_PANEL_SLIDES = new Set(['surveyRailExpand', 'surveyRailCollapse']);
+function rightPanelSlide(nodes) {
+  for (const node of nodes) {
+    const slide = node?.getAnimations?.().find(
+      (animation) => RIGHT_PANEL_SLIDES.has(animation.animationName) && animation.playState !== 'finished',
+    );
+    if (slide) return slide;
+  }
+  return undefined;
+}
 const VIEWPORT_SCROLLBAR_SIZE = 12;
 const VIEWPORT_SCROLLBAR_FADE_MS = 200;
 const VIEWPORT_SCROLLBAR_HOLD_MS = 700;
@@ -1833,6 +1850,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // The sideways glide that centres a fitting page between the panels, and
   // the side-panel measurer's handles for a tab coming back to the front.
   const bandCentreGlideRef = useRef(null);
+  const sideScrollExactRef = useRef(null);
   const sideMeasureRef = useRef(null);
   // The zoom-out floor (a quarter of fit width) is measured against the band
   // between open side panels, not the full viewer: otherwise a fit to that
@@ -2951,7 +2969,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
             ? leftRail.querySelector('.left-rail__panel')?.getAnimations?.().find(
               (animation) => animation.animationName === 'leftRailPanelIn' || animation.animationName === 'leftRailPanelOut',
             )
-            : undefined;
+            : (next.right !== prev.right ? rightPanelSlide(registered) : undefined);
           holdViewersForLayoutMotion();
           flushSync(() => syncSideRoom());
           refitForBand({ leftRailChanged, slide });
@@ -3009,6 +3027,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         if (centreTries++ < 60) centreRaf = requestAnimationFrame(() => centreInBand());
         return;
       }
+      // The unrounded scroll the side room commit asked for, this task only.
+      const exactSideScroll = slide ? sideScrollExactRef.current?.exact ?? null : null;
+      sideScrollExactRef.current = null;
       const target = bandCentreTarget();
       if (target == null || Math.abs(target - el.scrollLeft) < 0.5) return;
       cancelCentreGlide();
@@ -3023,6 +3044,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         axis: 'left',
         fromFirstFrame: true,
         pairedAnimation: slide,
+        // Beside a panel's slide the page rides that slide's own clock and
+        // curve (a translate on the pages, see startPairedShift), starting
+        // from where the side room commit really left it.
+        shiftNode: slide ? contentRef.current : null,
+        fromExact: slide ? exactSideScroll : null,
         shouldStop: () => Boolean(gestureRef.current || pendingAnchorRef.current || zoomGlideRef.current),
         onEnd: () => {
           if (glide && bandCentreGlideRef.current !== glide) return;
@@ -3148,6 +3174,16 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       liveScrollTop: el.scrollLeft,
       maxScrollTop: el.scrollWidth - el.clientWidth,
       snapshotScrollTop: snapshot,
+    });
+    // The browser keeps whole pixels, so the page can show up to a pixel off
+    // after this write. A centring glide that starts in this same task starts
+    // from the exact value instead, so the page does not step before the
+    // panel moves (Codex on #2007, Dec 8: the same-zoom close moved the PDF
+    // 1 px a frame before the panel's slide began).
+    const exactNote = { exact: compensateScrollLeftForSideRoom(base, previous.left, sideRoom.left) };
+    sideScrollExactRef.current = exactNote;
+    queueMicrotask(() => {
+      if (sideScrollExactRef.current === exactNote) sideScrollExactRef.current = null;
     });
     el.scrollLeft = compensateScrollLeftForSideRoom(base, previous.left, sideRoom.left);
     // A band re-fit's ease still running pivots on a point in the content's
@@ -3605,7 +3641,25 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     }
     a.lastNow = now;
     let done;
-    if (a.kind === 'ease') {
+    // A band re-fit beside a panel's slide rides that slide: its clock and
+    // its curve, so the page and the panel are at the same progress on every
+    // frame and end together (Codex on #2007, Dec 8). A slide that is gone
+    // (the panel turned back) hands over to the spring from where it is.
+    const paired = a.kind === 'ease' && a.slide ? pairedLeft(a.slide, now) : null;
+    if (a.kind === 'ease' && a.slide && !paired) {
+      a.slide = null;
+      a.z0 = e.z;
+      a.tx0 = e.tx;
+      a.ty0 = e.ty;
+      a.t0 = now - FRAME_MS;
+    }
+    if (paired) {
+      const z0 = Math.max(1e-4, a.z0 || 1);
+      e.z = paired.done ? 1 : Math.exp(Math.log(z0) * paired.left);
+      e.tx = paired.done ? 0 : a.tx0 * paired.left;
+      e.ty = paired.done ? 0 : a.ty0 * paired.left;
+      done = paired.done;
+    } else if (a.kind === 'ease') {
       // Zoom limit: immediate Apple/Drawboard rubber-band spring return (starts
       // moving at full speed on release with zero ease-in pause, settles cleanly
       // in ~350 ms pivoting on the fingers'/cursor's anchor point).

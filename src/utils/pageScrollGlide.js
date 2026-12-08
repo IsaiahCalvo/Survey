@@ -28,6 +28,7 @@
  */
 
 import { easeOutCubic } from './zoomGlide.js';
+import { cubicBezier } from './iconMorph.js';
 
 export const PAGE_GLIDE_MS = 250;
 // A target further than this many screens away is reached by a jump to one
@@ -98,13 +99,18 @@ export function stepPageGlide(glide, now) {
  *   el            the scroller
  *   fromFirstFrame  use the frame clock, starting at the first frame
  *   pairedAnimation  CSS animation whose start time drives the glide's start
+ *   shiftNode     with pairedAnimation: the node that holds the pages. The
+ *                 glide then rides the paired animation instead (see below)
+ *   fromExact     where the page really shows now, when a scroll write just
+ *                 rounded it (a side room change): the glide starts there
  *   to            target scrollTop (scrollLeft with axis 'left')
  *   screen        view height (defaults to el.clientHeight; width across)
  *   axis          'top' (default) or 'left': which scroll position it moves
  *   reducedMotion force the instant path (defaults to the system setting)
  *   shouldStop()  checked every frame: true stops the glide (a zoom started)
  *   onEnd(reason) 'done' | 'instant' | 'wheel' | 'pointer' | 'touch' |
- *                 'external' | 'zoom' | 'cancel' | 'retarget-instant'
+ *                 'external' | 'zoom' | 'cancel' | 'retarget-instant' |
+ *                 'key' (riding a panel only)
  *   raf / caf / now  injectable clock (tests)
  */
 export function startPageGlide({
@@ -121,6 +127,8 @@ export function startPageGlide({
   now = () => performance.now(),
   fromFirstFrame = false,
   pairedAnimation = null,
+  shiftNode = null,
+  fromExact = null,
 } = {}) {
   if (!el) return null;
   const across = axis === 'left';
@@ -135,6 +143,15 @@ export function startPageGlide({
     el[pos] = target;
     onEnd?.('instant');
     return null;
+  }
+  if (!plan.jumped && pairedAnimation && typeof shiftNode?.animate === 'function') {
+    return startPairedShift({
+      el, pos, across, target, fromExact, pairedAnimation, shiftNode,
+      shouldStop, onEnd, raf, caf,
+      restart: (start, next) => startPageGlide({
+        el, to: next, screen, axis, reducedMotion: reduce, shouldStop, onEnd, durationMs, raf, caf, now,
+      }),
+    });
   }
   if (plan.jumped) el[pos] = clampTop(plan.start);
   let glide = createPageGlide({ start: el[pos], to: target, now: now(), durationMs });
@@ -203,6 +220,198 @@ export function startPageGlide({
       if (next.jumped) el[pos] = clampTop(next.start);
       lastWritten = el[pos];
       glide = createPageGlide({ start: el[pos], to: nextTarget, now: now(), durationMs });
+      return true;
+    },
+  };
+}
+
+/**
+ * The paired animation's own timing: duration, delay and the keyframe curve.
+ * A CSS animation keeps its timing function on its keyframes, not on the
+ * effect (whose easing reads 'linear'), so the keyframes are read first.
+ */
+export function pairedTiming(animation) {
+  const effect = animation?.effect;
+  let timing = {};
+  try { timing = effect?.getTiming?.() || {}; } catch { timing = {}; }
+  let frames = [];
+  try { frames = effect?.getKeyframes?.() || []; } catch { frames = []; }
+  const keyed = frames.find((frame) => frame?.easing && frame.easing !== 'linear')?.easing;
+  const own = timing.easing && timing.easing !== 'linear' ? timing.easing : null;
+  const duration = Number(timing.duration);
+  return {
+    duration: Number.isFinite(duration) && duration > 0 ? duration : PAGE_GLIDE_MS,
+    delay: finite(timing.delay),
+    keyEasing: keyed || 'linear',
+    easing: own || 'linear',
+  };
+}
+
+const NAMED_EASINGS = {
+  linear: [0, 0, 1, 1],
+  ease: [0.25, 0.1, 0.25, 1],
+  'ease-in': [0.42, 0, 1, 1],
+  'ease-out': [0, 0, 0.58, 1],
+  'ease-in-out': [0.42, 0, 0.58, 1],
+};
+
+/** A CSS easing (a keyword or cubic-bezier()) as a function of 0..1. */
+export function cssEasing(text) {
+  const value = String(text || 'linear').trim();
+  const named = NAMED_EASINGS[value];
+  const m = value.match(/^cubic-bezier\(\s*([-\d.e]+)\s*,\s*([-\d.e]+)\s*,\s*([-\d.e]+)\s*,\s*([-\d.e]+)\s*\)$/);
+  const points = named || (m ? m.slice(1, 5).map(Number) : null);
+  if (!points || points.some((n) => !Number.isFinite(n)) || value === 'linear') return (x) => Math.min(1, Math.max(0, x));
+  return cubicBezier(...points);
+}
+
+/**
+ * How much of a move is still to go at frame time `now` when it rides a
+ * panel's slide: 1 before the slide's clock starts, 0 at its end, on the
+ * slide's own curve. null when the slide is gone (cancelled, replaced).
+ */
+export function pairedLeft(animation, now) {
+  if (!animation) return null;
+  if (animation.startTime == null) {
+    return animation.pending ? { left: 1, done: false } : null;
+  }
+  if (animation.playState === 'idle') return null;
+  const { duration, delay, keyEasing, easing } = pairedTiming(animation);
+  const p = Math.min(1, Math.max(0, (finite(now) - finite(animation.startTime) - delay) / duration));
+  if (p >= 1) return { left: 0, done: true };
+  const curve = keyEasing !== 'linear' ? keyEasing : easing;
+  return { left: 1 - cssEasing(curve)(p), done: false };
+}
+
+/** The node's current `translate` along one axis, in px (0 when none). */
+export function readShift(node, across) {
+  let value = '';
+  try { value = String(getComputedStyle(node).translate || ''); } catch { value = ''; }
+  if (!value || value === 'none') return 0;
+  const parts = value.trim().split(/\s+/);
+  const n = parseFloat(across ? parts[0] : (parts[1] ?? '0'));
+  return Number.isFinite(n) ? n : 0;
+}
+
+/*
+ * A glide that rides a side panel's slide (Codex on #2007, Dec 8: the page
+ * moved 1 px on the panel's first moving frame and only crossed the next
+ * frame; every page x was a whole pixel while the panel's was fractional).
+ * A scroll position written from requestAnimationFrame rounds to a whole
+ * pixel and is painted by the main thread, while the panel's CSS slide runs on
+ * the compositor with its own start time and curve, so the two could not stay
+ * in step. Here the scroll position lands on the target at once, and the
+ * pages are drawn back where they were with a `translate` on `shiftNode`
+ * that a Web Animation returns to 0 with the panel's own duration, curve and
+ * start time. Both animations then start in the same frame and are at the
+ * same progress on every frame, with no rounding. `translate` stacks with the
+ * node's own `transform` (the live zoom), so neither overwrites the other.
+ *
+ * Stopping keeps the page where it is shown: the leftover shift goes back
+ * into the scroll position in the same task, then the animation is dropped.
+ */
+function startPairedShift({
+  el, pos, across, target, fromExact, pairedAnimation, shiftNode,
+  shouldStop, onEnd, raf, caf, restart,
+}) {
+  const live = finite(el[pos]);
+  const shown = Number.isFinite(Number(fromExact)) && Math.abs(Number(fromExact) - live) <= EXTERNAL_SCROLL_EPSILON_PX
+    ? Number(fromExact)
+    : live;
+  el[pos] = target;
+  const landed = finite(el[pos]);
+  const offset = landed - shown;
+  if (Math.abs(offset) < 0.01) {
+    onEnd?.('instant');
+    return null;
+  }
+  const { duration, delay, keyEasing, easing } = pairedTiming(pairedAnimation);
+  const at = (px) => (across ? `${px}px 0px` : `0px ${px}px`);
+  const shift = shiftNode.animate(
+    [{ translate: at(offset), easing: keyEasing }, { translate: at(0) }],
+    { duration, delay, easing, fill: 'backwards' },
+  );
+  const sameStart = () => {
+    const start = pairedAnimation?.startTime;
+    if (running && start != null && shift.startTime !== start) shift.startTime = start;
+  };
+  let running = true;
+  let frame = 0;
+  let resting = landed;
+  // The panel already running: take its start time now. Pending: both start
+  // in the same frame; the ready promise re-checks it (a cancelled slide
+  // rejects it, and the page then finishes on its own clock).
+  sameStart();
+  pairedAnimation?.ready?.then?.(sameStart, () => {});
+
+  const listeners = [];
+  const listen = (type, reason, options, target = el) => {
+    if (typeof target?.addEventListener !== 'function') return;
+    const handler = () => stop(reason);
+    target.addEventListener(type, handler, options);
+    listeners.push([target, type, handler, options]);
+  };
+  const detach = () => {
+    listeners.forEach(([target, type, handler, options]) => target.removeEventListener(type, handler, options));
+    listeners.length = 0;
+  };
+  // Put the shift still shown into the scroll position, then drop it.
+  const settle = () => {
+    const left = readShift(shiftNode, across);
+    if (Math.abs(left) > 0.01) el[pos] = finite(el[pos]) - left;
+    shift.onfinish = null;
+    try { shift.cancel(); } catch { /* already gone */ }
+    return el[pos];
+  };
+  function stop(reason) {
+    if (!running) return;
+    running = false;
+    if (frame) caf(frame);
+    frame = 0;
+    detach();
+    if (reason === 'done') {
+      shift.onfinish = null;
+      try { shift.cancel(); } catch { /* already gone */ }
+    } else {
+      settle();
+    }
+    onEnd?.(reason);
+  }
+  shift.onfinish = () => stop('done');
+  const tick = () => {
+    frame = 0;
+    if (!running) return;
+    if (Math.abs(finite(el[pos]) - resting) > EXTERNAL_SCROLL_EPSILON_PX) { stop('external'); return; }
+    if (shouldStop?.()) { stop('zoom'); return; }
+    frame = raf(tick);
+  };
+  listen('wheel', 'wheel', { capture: true, passive: true });
+  listen('pointerdown', 'pointer', { capture: true, passive: true });
+  listen('touchstart', 'touch', { capture: true, passive: true });
+  // While it rides, the scroll position already reads the target. A press or
+  // a key anywhere (a zoom button, Ctrl +) settles it first, so whatever it
+  // starts reads the page where it is shown.
+  listen('pointerdown', 'pointer', true, el.ownerDocument);
+  listen('keydown', 'key', true, el.ownerDocument);
+  frame = raf(tick);
+
+  let handoff = null;
+  return {
+    get target() { return handoff ? handoff.target : target; },
+    isRunning: () => (handoff ? handoff.isRunning() : running),
+    cancel: (reason = 'cancel') => (handoff ? handoff.cancel(reason) : stop(reason)),
+    // A new target while riding the panel: carry on from where the page is
+    // shown, as an ordinary glide.
+    retarget: (nextTo) => {
+      if (handoff) return handoff.retarget(nextTo);
+      if (!running) return false;
+      running = false;
+      if (frame) caf(frame);
+      frame = 0;
+      detach();
+      const from = settle();
+      resting = from;
+      handoff = restart(from, nextTo);
       return true;
     },
   };

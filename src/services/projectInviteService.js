@@ -15,6 +15,7 @@
  *   - Invites expire after 7 days; resend refreshes the window.
  */
 import { supabase } from '../supabaseClient';
+import { withTimeout } from '../utils/accountPlatform.js';
 import { buildInviteUrl } from './documentInviteService';
 import {
   inviteEmailFailureMessage,
@@ -74,15 +75,22 @@ export async function createProjectInvite({ projectId, role, email = null, curre
     expires_at: expiresAt,
   };
 
-  const { data, error } = await supabase
-    .from('project_invites')
-    .insert(row)
-    .select()
-    .single();
-
-  if (error) {
-    console.error('[KAL-31] createProjectInvite failed:', error);
-    return { success: false, error: error.message };
+  const controller = new AbortController();
+  let data;
+  try {
+    const result = await withTimeout(
+      supabase.from('project_invites').insert(row).select().abortSignal(controller.signal).single(),
+      10_000,
+      "Survey couldn't confirm that the project invite was created. Check Manage Team before trying again.",
+    );
+    if (result.error) {
+      console.error('[KAL-31] createProjectInvite failed:', result.error);
+      return { success: false, error: result.error.message };
+    }
+    data = result.data;
+  } catch (err) {
+    controller.abort();
+    return { success: false, error: err.message };
   }
 
   // GOAL-1: one server-side call — recipient/role/URL derived from the row.
