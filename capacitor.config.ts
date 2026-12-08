@@ -38,8 +38,11 @@ const config: CapacitorConfig = {
     // cannot read a CSS variable. It is what `npx cap sync` copies into
     // ios/App/App/capacitor.config.json, so changing it here is the only
     // place the native background is decided. Keep it in step with the token.
+    // #2410: the suite look (on by default) makes that #131315, the same
+    // ground index.html's body and the launch screen paint, so a cold start
+    // shows one colour from the launch screen to the first page frame.
     contentInset: 'never',
-    backgroundColor: '#171a21'
+    backgroundColor: '#131315'
   },
   plugins: {
     // UX 2026-09-22 (owner bug: "the keyboard pushes the WHOLE app shell up").
@@ -63,7 +66,7 @@ const config: CapacitorConfig = {
       scroll: false
     }
   },
-  backgroundColor: '#171a21'
+  backgroundColor: '#131315'
 };
 
 export default config;

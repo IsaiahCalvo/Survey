@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="17132" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
-    <device id="retina4_7" orientation="portrait" appearance="dark"/>
+    <device id="retina4_7" orientation="portrait" appearance="light"/>
     <dependencies>
         <deployment identifier="iOS"/>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="17105"/>
@@ -11,26 +11,11 @@
         <scene sceneID="EHf-IW-A2E">
             <objects>
                 <viewController id="01J-lp-oVM" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="Lch-Vw-001">
+                    <imageView key="view" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="Splash" id="snD-IY-ifK">
                         <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <subviews>
-                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="1" verticalHuggingPriority="1" horizontalCompressionResistancePriority="1" verticalCompressionResistancePriority="1" image="SplashMark" translatesAutoresizingMaskIntoConstraints="NO" id="Lch-Mk-002">
-                                <rect key="frame" x="87.5" y="233.5" width="200" height="200"/>
-                                <constraints>
-                                    <constraint firstAttribute="width" secondItem="Lch-Mk-002" secondAttribute="height" multiplier="1" id="Lch-Ct-003"/>
-                                    <constraint firstAttribute="width" priority="250" id="Lch-Ct-004"/>
-                                </constraints>
-                            </imageView>
-                        </subviews>
+                        <autoresizingMask key="autoresizingMask"/>
                         <color key="backgroundColor" red="0.074509803921568626" green="0.074509803921568626" blue="0.082352941176470587" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                        <constraints>
-                            <constraint firstItem="Lch-Mk-002" firstAttribute="centerX" secondItem="Lch-Vw-001" secondAttribute="centerX" id="Lch-Ct-005"/>
-                            <constraint firstItem="Lch-Mk-002" firstAttribute="centerY" secondItem="Lch-Vw-001" secondAttribute="centerY" id="Lch-Ct-006"/>
-                            <constraint firstItem="Lch-Mk-002" firstAttribute="width" relation="greaterThanOrEqual" secondItem="Lch-Vw-001" secondAttribute="width" multiplier="0.2994" id="Lch-Ct-007"/>
-                            <constraint firstItem="Lch-Mk-002" firstAttribute="width" relation="greaterThanOrEqual" secondItem="Lch-Vw-001" secondAttribute="height" multiplier="0.2994" id="Lch-Ct-008"/>
-                        </constraints>
-                    </view>
+                    </imageView>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
             </objects>
@@ -38,6 +23,6 @@
         </scene>
     </scenes>
     <resources>
-        <image name="SplashMark" width="272.66665649414062" height="272.66665649414062"/>
+        <image name="Splash" width="1366" height="1366"/>
     </resources>
 </document>
