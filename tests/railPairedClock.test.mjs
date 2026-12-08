@@ -291,3 +291,12 @@ test('the band re-fit beside a slide is a Web Animation started with the slide, 
   assert.match(src, /if \(held && \(gestureRef\.current \|\| elasticRef\.current !== held\.owner \|\| held\.owner\.anim !== held\.a\)\) dropRefitAnim\(\);/);
   assert.match(src, /const stopElastic = useCallback\(\(render = true\) => \{\s*if \(elasticRafRef\.current\) cancelAnimationFrame\(elasticRafRef\.current\);\s*elasticRafRef\.current = 0;\s*dropRefitAnim\(\);/);
 });
+
+// Codex recheck4 on #2007: a +1 px sideways wheel ~117 ms into the Pages close
+// settled the centring glide's room, then the wheel's own scroll event gave
+// the rest back against a scrollLeft the pending commit had not moved yet:
+// a 12 to 22 px snap. The room is judged against the scroll it will leave.
+test('side room: a room change waiting for its commit is judged against the scroll it will leave', () => {
+  const viewer = readFileSync(new URL('../src/components/PdfjsViewerContainer.jsx', import.meta.url), 'utf8');
+  assert.match(viewer, /const applied = appliedSideRoomRef\.current;\s*const next = resolveSideRoom\(\{\s*room,\s*inset: sideInsetRef\.current,\s*scrollLeft: compensateScrollLeftForSideRoom\(el\.scrollLeft, applied\.left, room\.left\),/);
+});

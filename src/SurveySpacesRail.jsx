@@ -132,6 +132,9 @@ const preserveElementViewportY = (element, mutateLayout) => {
 // backwards. 280ms; nothing under prefers-reduced-motion.
 // The desktop panel's slide (surveyRailExpand / surveyRailCollapse, 0.2s).
 const RAIL_PANEL_SLIDE_MS = 200;
+// Past its 200 ms, how long a closing slide may run late before the panel
+// goes anyway (long frames on a busy page).
+const RAIL_PANEL_SLIDE_BACKSTOP_MS = 300;
 // The suite's panel curve (SUITE-RULES Motion: --motion-panel, ease out), the
 // same as the left panel's and the page's re-fit beside it.
 const PANEL_EASE = 'cubic-bezier(0.33, 1, 0.68, 1)';
@@ -712,11 +715,12 @@ const SurveySpacesRail = ({
   // Desktop panel motion (owner 2026-09-30 "the expand animation isn't
   // smooth"; 2026-10-07 Drawboard rail): the open panel slides out from under
   // the Survey rail (surveyRailExpand) and, once closed, stays drawn for the
-  // 0.2s it takes to slide back under it (surveyRailCollapse). A timer, not
-  // animationend, ends that, so reduced motion (no animation) cannot strand
-  // it on screen.
+  // 0.2s it takes to slide back under it (surveyRailCollapse). The slide's
+  // own finish ends that, with a timer as a backstop, so a slide that never
+  // runs cannot strand it on screen.
   const [railPanelLeaving, setRailPanelLeaving] = useState(false);
   const railPanelWasOpenRef = useRef(false);
+  const railPanelElRef = useRef(null);
   useLayoutEffect(() => {
     if (mobileMode) return undefined;
     if (!isSurveyPanelCollapsed) {
@@ -733,16 +737,22 @@ const SurveySpacesRail = ({
       return undefined;
     }
     setRailPanelLeaving(true);
-    // The slide starts on the next frame, so the 200 ms are counted from
-    // there, plus two frames: a timer started now took the panel away while
-    // ~13 px of it still showed, and the page's re-fit riding the slide lost
-    // its clock at 75% and settled the rest on its own (Dec 8 tester note).
-    // The end state is under the rail, so the spare frames never show.
+    // The panel goes when its own slide finishes. A timer, even one counted
+    // from the slide's first frame, took it away early whenever frames ran
+    // long: the page's re-fit riding the slide then lost its clock (Dec 8
+    // tester note: cut at 75%; Codex recheck4 at 390 wide: cancelled at
+    // 183 ms of 200). The timer stays only as a backstop, for a slide that
+    // never started or never ends.
     let timer = 0;
+    let live = true;
+    const end = () => { if (live) setRailPanelLeaving(false); };
     const frame = window.requestAnimationFrame(() => {
-      timer = window.setTimeout(() => setRailPanelLeaving(false), RAIL_PANEL_SLIDE_MS + 2 * (1000 / 60));
+      const slide = railPanelElRef.current?.getAnimations?.()
+        .find((animation) => animation.animationName === 'surveyRailCollapse');
+      slide?.finished?.then(end, () => {});
+      timer = window.setTimeout(end, RAIL_PANEL_SLIDE_MS + (slide ? RAIL_PANEL_SLIDE_BACKSTOP_MS : 2 * (1000 / 60)));
     });
-    return () => { window.cancelAnimationFrame(frame); window.clearTimeout(timer); };
+    return () => { live = false; window.cancelAnimationFrame(frame); window.clearTimeout(timer); };
   }, [isSurveyPanelCollapsed, mobileMode]);
   const desktopSurveyPanelShown = !isSurveyPanelCollapsed || railPanelLeaving;
   // Round 5 #15: an answer on the open Survey Marker changed on another
@@ -1776,6 +1786,7 @@ const SurveySpacesRail = ({
   // The panel's element, so the chat can be drawn inside it.
   const surveyRailRef = useCallback((el) => {
     (mobileMode ? surveySheetFocusRef : sideOccluderRef)(el);
+    railPanelElRef.current = el;
     setSurveyRailEl(el);
   }, [mobileMode, surveySheetFocusRef, sideOccluderRef]);
   const surveyAgentCategoryOf = (marker) => {

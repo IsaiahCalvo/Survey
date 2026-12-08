@@ -11,8 +11,15 @@ const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 test('the closing Survey panel stays drawn for its whole slide, counted from the frame it starts', () => {
   const rail = read('../src/SurveySpacesRail.jsx');
   assert.match(rail, /const RAIL_PANEL_SLIDE_MS = 200;/);
-  assert.match(rail, /const frame = window\.requestAnimationFrame\(\(\) => \{\s*timer = window\.setTimeout\(\(\) => setRailPanelLeaving\(false\), RAIL_PANEL_SLIDE_MS \+ 2 \* \(1000 \/ 60\)\);\s*\}\);/);
-  assert.match(rail, /return \(\) => \{ window\.cancelAnimationFrame\(frame\); window\.clearTimeout\(timer\); \};/);
+  // Codex recheck4 (390 wide): a timer alone cut the slide at 183 ms of 200.
+  // The panel goes when its own slide finishes; the timer is a backstop.
+  assert.match(rail, /const RAIL_PANEL_SLIDE_BACKSTOP_MS = 300;/);
+  assert.match(rail, /const slide = railPanelElRef\.current\?\.getAnimations\?\.\(\)\s*\.find\(\(animation\) => animation\.animationName === 'surveyRailCollapse'\);/);
+  assert.match(rail, /slide\?\.finished\?\.then\(end, \(\) => \{\}\);/);
+  assert.match(rail, /timer = window\.setTimeout\(end, RAIL_PANEL_SLIDE_MS \+ \(slide \? RAIL_PANEL_SLIDE_BACKSTOP_MS : 2 \* \(1000 \/ 60\)\)\);/);
+  assert.match(rail, /const end = \(\) => \{ if \(live\) setRailPanelLeaving\(false\); \};/);
+  assert.match(rail, /return \(\) => \{ live = false; window\.cancelAnimationFrame\(frame\); window\.clearTimeout\(timer\); \};/);
+  assert.match(rail, /railPanelElRef\.current = el;/);
   assert.match(rail, /railPanelLeaving \? `surveyRailCollapse 0\.2s \$\{PANEL_EASE\} forwards`/);
   assert.match(rail, /const PANEL_EASE = 'cubic-bezier\(0\.33, 1, 0\.68, 1\)';/);
   // Reduce motion: no slide, so the panel goes at once instead of after the timer.

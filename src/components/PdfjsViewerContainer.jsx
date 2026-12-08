@@ -2921,10 +2921,15 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const el = scrollerRef.current;
     if (!el || gestureRef.current) return;
     const room = sideRoomRef.current;
+    // A room change still waiting for its commit has not moved scrollLeft
+    // yet; judge the scroll it will leave (Codex recheck4 on #2007: a wheel
+    // mid Pages close settled the glide's room, then the wheel's own scroll
+    // event gave the rest back against the old scrollLeft, a 12 to 22 px snap).
+    const applied = appliedSideRoomRef.current;
     const next = resolveSideRoom({
       room,
       inset: sideInsetRef.current,
-      scrollLeft: el.scrollLeft,
+      scrollLeft: compensateScrollLeftForSideRoom(el.scrollLeft, applied.left, room.left),
       pageScrollMax: Math.max(0, getHorizontalScrollMax(scaleRef.current) - room.right),
     });
     if (next.left !== room.left || next.right !== room.right) {
