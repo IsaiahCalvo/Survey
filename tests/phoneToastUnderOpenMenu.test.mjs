@@ -9,7 +9,10 @@ const css = readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
 const phoneBlock = css.slice(css.indexOf('/* PHONE TOASTS'), css.indexOf('/* PHONE: the "Document locked" banner'));
 
 test('an open viewer control drops the phone toast stack under the chrome', () => {
-  const rule = phoneBlock.match(/html\.survey-viewer-open:has\(\[aria-expanded="true"\]\) \.app-toast-host \{\s*z-index: (\d+) !important;/);
+  const rule = phoneBlock.match(/html\.survey-viewer-open:has\(\.mobile-pdf-header \[aria-haspopup\]\[aria-expanded="true"\]\) \.app-toast-host \{\s*z-index: (\d+) !important;/);
+  // Only a top bar menu: a sheet's toggle (Pages) also says aria-expanded,
+  // and its dimmed backdrop would cover the notice's Sign in.
+  assert.doesNotMatch(phoneBlock, /:has\(\[aria-expanded="true"\]\) \.app-toast-host/);
   assert.ok(rule, 'the rule sits in the phone toast block');
   const z = Number(rule[1]);
   // Under the rails' hosts (5600), the header (5900) and the View card (6100).
@@ -24,4 +27,12 @@ test('the zoom menu and the View card say they are open', () => {
   const chrome = readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
   assert.match(chrome, /aria-label="Zoom and fit options"[\s\S]{0,80}aria-expanded=\{zoomOpen\}/);
   assert.match(chrome, /aria-label="View"[\s\S]{0,80}aria-expanded=\{open\}/);
+});
+
+test('the Pages sheet toggle is not a top bar menu, so the notice stays over its backdrop', () => {
+  const chrome = readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
+  const hub = chrome.match(/<button[^>]*?aria-label="Open pages, search, and bookmarks"[\s\S]*?>/);
+  assert.ok(hub, 'the Pages toggle is there');
+  assert.doesNotMatch(hub[0], /aria-haspopup/);
+  assert.doesNotMatch(hub[0], /mobile-pdf-header/);
 });

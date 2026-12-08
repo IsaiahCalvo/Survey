@@ -31,6 +31,24 @@ test('tab order: positive tabindex first, then page order; a radio group is one 
   assert.deepEqual(tabbableOrder(all).map((el) => el.id), ['b3', 'b2', 'name', 'b1', 'r2']);
 });
 
+test('a roving group (tabindex -1 on all but the chosen) is one stop', () => {
+  // Export PDF's "Export as" (ButtonGroup): only the chosen choice is 0.
+  setupDom(`<div id="box">
+    <div role="radiogroup">
+      <button id="annotated" role="radio" aria-checked="true" tabindex="0">Annotated</button>
+      <button id="flattened" role="radio" aria-checked="false" tabindex="-1">Flattened</button>
+      <button id="plain" role="radio" aria-checked="false" tabindex="-1">Plain</button>
+    </div>
+    <button id="cancel">Cancel</button>
+  </div>`);
+  const box = document.getElementById('box');
+  const order = tabbableOrder([...box.querySelectorAll('button')]);
+  assert.deepEqual(order.map((el) => el.id), ['annotated', 'cancel']);
+  // Arrow keys moved focus onto a -1 choice: Tab goes on to the next stop.
+  assert.equal(nextTabStop(order, document.getElementById('flattened'), false, box)?.id, 'cancel');
+  assert.equal(nextTabStop(order, document.getElementById('flattened'), true, box)?.id, 'annotated');
+});
+
 test('next stop wraps at both ends, and focus outside comes back in', () => {
   setupDom('<div id="box"><input id="a"><button id="b">B</button><button id="c">C</button></div>');
   const box = document.getElementById('box');

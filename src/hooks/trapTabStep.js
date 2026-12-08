@@ -6,9 +6,13 @@
 // step is the same in every browser. Plot fixed the same thing in #853.
 
 // Tab order: positive tabindex first (lowest first, DOM order on a tie), then
-// everything else in DOM order. A native radio group is one stop, on its
-// checked radio (or its first, when none is checked), as the browser does it.
-export function tabbableOrder(focusable) {
+// everything else in DOM order. tabindex -1 is never a stop: a roving group
+// (ButtonGroup's "Export as", size and grid pickers) keeps only its chosen
+// button at 0, so the group is one stop, as the browser does it (2408 tester
+// pass). A native radio group is one stop, on its checked radio (or its
+// first, when none is checked), as the browser does it.
+export function tabbableOrder(elements) {
+  const focusable = elements.filter((el) => !(el.tabIndex < 0));
   const radioStop = new Map();
   for (const el of focusable) {
     if (el.tagName !== 'INPUT' || el.type !== 'radio' || !el.name) continue;

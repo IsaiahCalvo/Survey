@@ -4013,12 +4013,15 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
   }
   /* #2403 (Safari pass, 2026-12-08): the guest try-out notice sat over the
      top bar's zoom menu for its 12 s, so Fit page and Fit width could not be
-     tapped. While a viewer control is open (its trigger says aria-expanded),
-     the stack drops under the chrome's layers (the header is 5900, the rails'
+     tapped. While a top bar menu is open (its trigger in the header says
+     aria-haspopup and aria-expanded: the zoom menu, the View card), the
+     stack drops under the chrome's layers (the header is 5900, the rails'
      hosts 5600): a menu the person just opened draws over the notice, as
      Material puts menus above snackbars. Nothing moves; the notice is back
-     on top the moment the menu shuts. */
-  html.survey-viewer-open:has([aria-expanded="true"]) .app-toast-host {
+     on top the moment the menu shuts. Sheets with a dimmed backdrop (Pages)
+     keep the notice on top, so its Sign in stays tappable (2408 tester
+     pass). */
+  html.survey-viewer-open:has(.mobile-pdf-header [aria-haspopup][aria-expanded="true"]) .app-toast-host {
     z-index: 5500 !important;
   }
 }
