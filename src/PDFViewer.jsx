@@ -8987,9 +8987,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
     return result;
   }, [printableSurveyMarkers, surveyMarkers, showSurveyPanel, selectedModuleId]);
+  // #2313: outside Survey mode, marks drawn in Survey mode export too, so '*'
+  // also when there are such marks but no Survey Markers.
+  const hasSurveyDrawnMarks = useMemo(() => (
+    Object.values(annotationsByPage || {}).some((pageData) => (pageData?.objects || []).some((obj) => (obj?.moduleId ?? obj?.spaceId ?? null) != null))
+    || (callouts || []).some((callout) => (callout?.moduleId ?? callout?.spaceId ?? null) != null)
+  ), [annotationsByPage, callouts]);
   const exportActiveModuleId = isSurveyVisibilityContext({ showSurveyPanel, selectedModuleId })
     ? selectedModuleId
-    : (Object.keys(exportableSurveyMarkers).length > 0 ? '*' : null);
+    : ((Object.keys(exportableSurveyMarkers).length > 0 || hasSurveyDrawnMarks) ? '*' : null);
   // Same rule for page objects: the screen decides per object with
   // isAnnotationVisibleInSurveyMode (regular markup hidden inside a template,
   // other modules' markers hidden, region-scoped marks untouched). Print gets
