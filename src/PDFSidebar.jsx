@@ -831,7 +831,7 @@ const PDFSidebar = React.forwardRef(({
       ...(mobileMode ? sheetMotionStyle : null)
     }}>
       {!mobileMode && (
-        <RailFootFlip watch={isCollapsed} enabled={tabActive !== false} rootRef={railRootRef} railWidth={LEFT_RAIL_W} />
+        <RailFootFlip watch={isCollapsed} also={showPinnedToolsInRail} enabled={tabActive !== false} rootRef={railRootRef} railWidth={LEFT_RAIL_W} />
       )}
       {/* Phone: the sheet's grab handle - a swipe down anywhere closes it, as
           does a tap outside or its dock button again. Owner 2026-10-07: the
@@ -1358,6 +1358,8 @@ const PDFSidebar = React.forwardRef(({
                   annotationsByPage={annotationsByPage}
                   surveyMarkerCount={surveyMarkerCount}
                   layerState={layersEnabled ? layerState : null}
+                  showSurveyPanel={showSurveyPanel}
+                  selectedModuleId={selectedModuleId}
                   viewerId={currentUserId || user?.id || null}
                   documentId={documentId}
                   documentName={pdfDisplayName}

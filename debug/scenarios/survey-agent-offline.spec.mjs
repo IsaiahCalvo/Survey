@@ -5,6 +5,7 @@
 // Needs VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY set to any value (a fake
 // one is fine) so the app has a functions client.
 import { test, expect } from '@playwright/test';
+import { useDoorAgentTemplate } from './surveyAgentTemplate.mjs';
 import { stat } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
@@ -87,7 +88,7 @@ test('with no signal, the agent answers on the device and a free sentence waits'
   await page.goto(`/?testPdf=${encodeURIComponent(PDF_FILE)}&surveyTemplateWorkflowE2E=1`);
   await page.locator('.survey-pdfjs-page-div[data-page-number="1"]').waitFor({ state: 'visible', timeout: 60_000 });
   await page.getByRole('button', { name: 'Survey', exact: true }).click();
-  await page.getByRole('button', { name: /Door Agent Template/ }).click();
+  await useDoorAgentTemplate(page);
   await page.getByRole('button', { name: 'Open Survey agent chat' }).click();
   const panel = page.getByRole('region', { name: 'Survey agent' });
   const input = panel.getByRole('textbox', { name: 'Message the Survey agent' });

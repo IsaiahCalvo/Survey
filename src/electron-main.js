@@ -296,6 +296,24 @@ ipcMain.handle('developer-mode:set', async (_event, enabled) => {
   return { ok: true, developerMode };
 });
 
+const MIN_WINDOW_WIDTH = 800;
+const MIN_WINDOW_HEIGHT = 700;
+
+// #2352: View > Zoom In / Zoom Out / Fit Page and their keys both zoom the
+// PDF. Ctrl/Cmd+0 is Fit page in the viewer (KAL-444), so the menu says so.
+const PDF_ZOOM_MENU_ITEMS = Object.freeze([
+  { label: 'Fit Page', accelerator: 'CmdOrCtrl+0', direction: 'reset' },
+  { label: 'Zoom In', accelerator: 'CmdOrCtrl+Plus', direction: 'in' },
+  { label: 'Zoom Out', accelerator: 'CmdOrCtrl+-', direction: 'out' },
+]);
+
+function sendPdfZoom(win, direction) {
+  if (!win || win.isDestroyed() || !['in', 'out', 'reset'].includes(direction)) return;
+  win.webContents.executeJavaScript(
+    `window.dispatchEvent(new CustomEvent('pdf-zoom', { detail: { direction: '${direction}' } }))`
+  ).catch(() => {});
+}
+
 function createWindow() {
   // Set icon path based on platform and environment
   // Use app.getAppPath() to get the actual app directory, which works in both dev and production
@@ -335,6 +353,12 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1200,
     height: 800,
+    // #2354: the layout fits down to 800 x 700 (Home's columns and Preview,
+    // and the viewer's left rail down to History and the account button).
+    // Below that things overlapped, so the window stops there, as Acrobat and
+    // Bluebeam do.
+    minWidth: MIN_WINDOW_WIDTH,
+    minHeight: MIN_WINDOW_HEIGHT,
     icon: iconPath,
     webPreferences: {
       nodeIntegration: false,
@@ -349,6 +373,25 @@ function createWindow() {
     },
   });
   surveyMainWindow = win;
+
+  // #2351: on Windows and Linux, closing the window quits the app. Go through
+  // app.quit() first, so the quit asks about unsaved local files and then has
+  // the page save, while the window still exists (the same path as File >
+  // Quit). Without this the window was gone before before-quit ran.
+  win.on('close', (event) => {
+    if (process.platform === 'darwin') return;
+    if (isQuitting && !quitCheckRunning) return;
+    event.preventDefault();
+    if (!quitCheckRunning) app.quit();
+  });
+  // Once the person has answered the quit prompt (Save, or Don't Save), the
+  // page's leave-page guard must not stop the close: Don't Save left the
+  // tab's unsaved state set, beforeunload cancelled the close, and Survey kept
+  // running with its window hidden (tester recheck of #2351). In Electron,
+  // preventDefault here means "unload anyway".
+  win.webContents.on('will-prevent-unload', (event) => {
+    if (quitCheckPassed) event.preventDefault();
+  });
 
   // Spelling fixes on right-click in a text box. Survey draws its own menu
   // (the browser's never shows, owner 2026-11-12), but only Chromium knows
@@ -392,9 +435,7 @@ function createWindow() {
       event.preventDefault();
       // Forward zoom intent to renderer via custom DOM event
       const direction = (input.key === '+' || input.key === '=') ? 'in' : (input.key === '-' ? 'out' : 'reset');
-      win.webContents.executeJavaScript(
-        `window.dispatchEvent(new CustomEvent('pdf-zoom', { detail: { direction: '${direction}' } }))`
-      ).catch(() => {});
+      sendPdfZoom(win, direction);
     }
     // 2026-04-26 — Block developer keyboard shortcuts unless developer
     // mode is on. Cmd/Ctrl+R reloads the app, Cmd/Ctrl+Shift+R force
@@ -718,7 +759,21 @@ function createAppMenu() {
           }
         },
         { type: 'separator' },
-        { role: isMac ? 'close' : 'quit' }
+        {
+          // #2351: Ctrl/Cmd+W closes the open document, as in Acrobat, Revu
+          // and browsers. It used to be Window > Close, which closed the
+          // whole app. The page closes the tab through the same path as the
+          // tab's own x (it asks first when there are unsaved changes).
+          label: 'Close Document',
+          accelerator: 'CmdOrCtrl+W',
+          click: () => {
+            const win = getTargetWindow();
+            if (win && !win.isDestroyed()) {
+              win.webContents.send('menu:close-document');
+            }
+          }
+        },
+        ...(isMac ? [] : [{ role: 'quit' }])
       ]
     },
     {
@@ -748,9 +803,17 @@ function createAppMenu() {
             { type: 'separator' }
           ]
           : []),
-        { role: 'resetZoom' },
-        { role: 'zoomIn' },
-        { role: 'zoomOut' },
+        // #2352: the zoom items zoom the drawing, the same as the keys
+        // printed beside them (before-input-event above sends those keys to
+        // the PDF). Electron's zoom roles scaled the whole interface instead.
+        // registerAccelerator: false leaves the keys to before-input-event,
+        // so one key press zooms once.
+        ...PDF_ZOOM_MENU_ITEMS.map(({ label, accelerator, direction }) => ({
+          label,
+          accelerator,
+          registerAccelerator: false,
+          click: () => sendPdfZoom(getTargetWindow(), direction),
+        })),
         { type: 'separator' },
         { role: 'togglefullscreen' }
       ]
@@ -765,7 +828,8 @@ function createAppMenu() {
             { type: 'separator' },
             { role: 'front' }
           ]
-          : [{ role: 'close' }])
+          // #2351: no Ctrl+W here any more; it closes the document (File).
+          : [{ label: 'Close Window', click: () => getTargetWindow()?.close() }])
       ]
     },
     {
@@ -1825,6 +1889,106 @@ ipcMain.handle('oauth:openWindow', async (event, { authUrl, redirectUri }) => {
   });
 });
 
+// #2351: quitting (File > Quit, Cmd+Q, the window's close button) with
+// unsaved marks on local files asks first, in one prompt listing them:
+// Save / Don't Save / Cancel, as Drawboard and desktop editors do. Survey
+// never writes a local PDF on quit without that answer. This listener is
+// registered before the save-before-quit one below and runs first; while it
+// waits it holds isQuitting so that one stands by, then quits again.
+let quitCheckPassed = false;
+let quitCheckRunning = false;
+let quitReplySeq = 0;
+const quitReplyWaiters = new Map();
+
+ipcMain.on('app:quitReply', (_event, reply) => {
+  const waiter = quitReplyWaiters.get(reply?.requestId);
+  if (!waiter) return;
+  quitReplyWaiters.delete(reply.requestId);
+  waiter(reply);
+});
+// A failed save cancels the quit (below); the next quit asks again.
+ipcMain.on('app:saveComplete', (_event, result) => {
+  if (result?.saved === false) quitCheckPassed = false;
+});
+
+function askPageForQuit(win, channel, timeoutMs, payload = {}) {
+  return new Promise((resolve) => {
+    const requestId = ++quitReplySeq;
+    const timer = setTimeout(() => { quitReplyWaiters.delete(requestId); resolve(null); }, timeoutMs);
+    quitReplyWaiters.set(requestId, (reply) => { clearTimeout(timer); resolve(reply); });
+    try { win.webContents.send(channel, { ...payload, requestId }); }
+    catch (_) { clearTimeout(timer); quitReplyWaiters.delete(requestId); resolve(null); }
+  });
+}
+
+async function runQuitCheck(win) {
+  // An older page that doesn't answer: nothing to ask about, quit as before.
+  const listed = await askPageForQuit(win, 'app:quitListUnsaved', 1500);
+  const names = Array.isArray(listed?.names)
+    ? listed.names.filter((name) => typeof name === 'string' && name).slice(0, 20)
+    : [];
+  if (names.length === 0) return true;
+  const kept = new Set(Array.isArray(listed?.keptInSurvey) ? listed.keptInSurvey : []);
+  if (!win.isVisible()) win.show();
+  const { response } = await dialog.showMessageBox(win, quitPromptFor(names, kept));
+  if (response === 2) return false;
+  // Save writes each file (the same as Ctrl+S); Don't Save drops the marks.
+  // No answer from the page, or a failed save, keeps the app open.
+  const done = await askPageForQuit(win, 'app:quitDecision', 60000, { decision: response === 0 ? 'save' : 'discard' });
+  return done?.ok === true;
+}
+
+// A file whose marks Survey keeps either way (a Ctrl+O file: only its PDF on
+// this computer is behind) is never said to lose its changes.
+function quitDontSaveWords(names, kept) {
+  const lost = names.filter((name) => !kept.has(name));
+  if (lost.length === names.length) return "If you don't save, your changes are lost.";
+  if (lost.length === 0) {
+    return names.length === 1
+      ? "If you don't save, the PDF on this computer stays as it was. Your marks stay in Survey."
+      : "If you don't save, the PDFs on this computer stay as they were. Your marks stay in Survey.";
+  }
+  return `If you don't save, changes to ${lost.map((name) => `"${name}"`).join(', ')} are lost. The others keep their marks in Survey.`;
+}
+
+function quitPromptFor(names, kept = new Set()) {
+  const one = names.length === 1;
+  return {
+    type: 'warning',
+    buttons: ['Save', "Don't Save", 'Cancel'],
+    defaultId: 0,
+    cancelId: 2,
+    noLink: true,
+    message: one
+      ? `Save changes to "${names[0]}" before quitting?`
+      : `Save changes to ${names.length} documents before quitting?`,
+    detail: `${one ? '' : `${names.join('\n')}\n\n`}${quitDontSaveWords(names, kept)}`,
+  };
+}
+
+app.on('before-quit', (event) => {
+  if (quitCheckPassed) return;
+  if (isQuitting && !quitCheckRunning) return;
+  const win = surveyMainWindow;
+  if (!win || win.isDestroyed()) return;
+  event.preventDefault();
+  if (quitCheckRunning) return;
+  quitCheckRunning = true;
+  isQuitting = true;
+  runQuitCheck(win).catch(() => false).then((go) => {
+    quitCheckRunning = false;
+    isQuitting = false;
+    if (!go) {
+      if (!win.isDestroyed() && !win.isVisible()) win.show();
+      return;
+    }
+    quitCheckPassed = true;
+    // The save-before-quit step can take up to 5 s; the window goes now.
+    if (process.platform !== 'darwin' && !win.isDestroyed()) win.hide();
+    app.quit();
+  });
+});
+
 // Track if we're in the process of quitting
 let isQuitting = false;
 let quitAttempt = 0;
@@ -1891,6 +2055,11 @@ ipcMain.on('app:saveComplete', (event, result) => {
     isQuitting = false;
     quitAttempt++;
     console.warn('Quit canceled: local document changes could not be saved.');
+    // #2351: a window hidden by its close button comes back, so the person
+    // sees the document that could not be saved.
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (!win.isDestroyed() && typeof win.isVisible === 'function' && !win.isVisible()) win.show();
+    }
   }
   // Successful saves retain the existing timeout-based quit behavior.
 });

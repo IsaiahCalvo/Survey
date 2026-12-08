@@ -80,8 +80,8 @@ test('migration: activity only for members, never guests; flag row off', () => {
   assert.match(sql, /\('share-extras', 'off'/);
 });
 
-test('flag is a Nightly beta', () => {
-  assert.equal(FEATURE_FLAGS['share-extras']?.stage, 'beta');
+test('flag is stable (rollout)', () => {
+  assert.equal(FEATURE_FLAGS['share-extras']?.stage, 'rollout');
 });
 
 test('retrying an unsent invite keeps the note (document, project, template)', () => {

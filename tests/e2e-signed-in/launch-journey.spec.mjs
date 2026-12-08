@@ -6,6 +6,7 @@ import { PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import { dragPage, tool } from '../../debug/scenarios/test-plan/tp-actions.mjs';
 import { DESKTOP, PHONE } from '../../debug/scenarios/test-plan/tp-local-doc.mjs';
 import { adminClient, clientFromPageSession, expect, profileChip, test } from './helpers.mjs';
+import { chooseFileFromHome, homeNewButton } from './homeNewImport.mjs';
 
 const FIXTURE = 'debug/fixtures/clickable-link-test.pdf';
 const FILE_NAME = 'clickable-link-test.pdf';
@@ -86,6 +87,9 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
   const owner = { email: `e2e-journey-owner-${stamp}@example.com`, firstName: 'Jo', lastName: 'Journey', label: 'Jo Journey' };
   const invitee = { email: `e2e-journey-invitee-${stamp}@example.com`, firstName: 'Sam', lastName: 'Shared', label: 'Sam Shared' };
 
+  // upload-check and upload-review (stable) ask before the upload; their own
+  // specs walk them, so this journey keeps them off (flag state only).
+  await page.addInitScript(() => { localStorage.setItem('survey.flag.upload-check', '0'); localStorage.setItem('survey.flag.upload-review', '0'); });
   // 1. Sign up.
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await signUp(page, owner);
@@ -94,11 +98,7 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
   expect(ownerId).toBeTruthy();
 
   // 2. Upload a PDF; it opens.
-  const [chooser] = await Promise.all([
-    page.waitForEvent('filechooser'),
-    page.getByRole('button', { name: 'Upload', exact: true }).click(),
-  ]);
-  await chooser.setFiles(FIXTURE);
+  await chooseFileFromHome(page, FIXTURE);
   await expectPageDrawn(page);
   const { data: docs } = await admin.from('documents').select('id').eq('user_id', ownerId);
   expect(docs).toHaveLength(1);
@@ -115,9 +115,14 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
 
   // 4. Export the marked-up PDF.
   await page.getByRole('button', { name: 'Share or export', exact: true }).click();
+  // Export PDF… opens the export dialog (stable since #2267); Annotated is
+  // its default.
+  await page.getByRole('menuitem', { name: 'Export PDF…', exact: true }).click();
+  const exportDialog = page.getByRole('dialog', { name: 'Export PDF' });
+  await expect(exportDialog).toBeVisible();
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('menuitem', { name: 'Export annotated PDF', exact: true }).click(),
+    exportDialog.locator('.xpdf-go').click(),
   ]);
   const exported = readFileSync(await download.path());
   expect(download.suggestedFilename()).toBe('clickable-link-test-annotated.pdf');
@@ -132,9 +137,11 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
   await page.reload();
   // Desktop reopens the document tab after a reload; a phone lands on Documents.
   const back = page.getByRole('button', { name: phone ? 'Back to documents' : `Close ${FILE_NAME}` });
-  const upload = page.getByRole('button', { name: 'Upload', exact: true });
+  const upload = homeNewButton(page);
   await expect(back.or(upload).first()).toBeVisible({ timeout: 60_000 });
   if (await back.isVisible()) await back.click();
+  // Home is active again: one enabled New / Import trigger.
+  await expect(upload).toHaveCount(1);
   if (phone) {
     await page.getByRole('button', { name: 'More', exact: true }).first().click();
     await page.getByRole('menuitem', { name: 'Share', exact: true }).click();

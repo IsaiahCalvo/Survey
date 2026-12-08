@@ -804,7 +804,15 @@ export function buildPdfExportAnnotationPlan({
       return;
     }
 
-    if (item.scope !== ANNOTATION_VISIBILITY_SCOPE.CANVAS && !isActiveModuleSurveyMarker) {
+    // #2313: a mark or callout drawn in Survey mode (scope survey, no region)
+    // goes out with its module's Survey Markers, as the contract below says.
+    const isActiveModuleDrawnMark = (
+      item.source !== 'survey-marker'
+      && item.scope === ANNOTATION_VISIBILITY_SCOPE.SURVEY
+      && activeModuleId != null
+      && (activeModuleId === '*' || (item.moduleId ?? null) === activeModuleId)
+    );
+    if (item.scope !== ANNOTATION_VISIBILITY_SCOPE.CANVAS && !isActiveModuleSurveyMarker && !isActiveModuleDrawnMark) {
       recordSkip(diagnostics, item, 'scoped-annotation-export-excluded');
       return;
     }

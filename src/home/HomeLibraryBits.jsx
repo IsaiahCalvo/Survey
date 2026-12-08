@@ -11,6 +11,7 @@ import { useTooltip } from '../components/Tooltip';
 import PdfPageThumb from './PdfPageThumb';
 import { PdfThumb } from './HubShell';
 import { LIST_DENSITIES, allTags, hasTag, parseTagInput } from './homeLibrary.js';
+import { useEdgeFade } from '../hooks/useEdgeFade.js';
 import './homeLibrary.css';
 
 const VIEW_LABEL = { all: 'All files', 'shared-by-me': 'Shared by me', 'shared-with-me': 'Shared with me' };
@@ -226,8 +227,10 @@ function ViewCount({ className, value }) {
    All, Shared by me, Shared with me with counts, then a chip per tag. They
    scroll sideways. */
 export function HomeFilterChips({ views, view, counts, tags, tag, onView, onTag }) {
+  const rowRef = useRef(null);
+  useEdgeFade(rowRef);
   return (
-    <div className="home-filter-chips" role="toolbar" aria-label="Filter documents" data-home-chips="">
+    <div ref={rowRef} data-edge-fade="" className="home-filter-chips" role="toolbar" aria-label="Filter documents" data-home-chips="">
       {views.map((key) => {
         const on = view === key && !tag;
         return (

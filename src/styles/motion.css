@@ -93,7 +93,7 @@
   :where(
     [role="menu"].opens-up,
     [role="menu"][data-side="top"],
-    .profile-menu-popup,
+    .profile-menu-popup:not([data-side="bottom"]),
     .mobile-styled-select__menu[style*=" bottom:"],
     .mobile-pdf-tools__popover.is-more,
     .mobile-pdf-lasso-controls

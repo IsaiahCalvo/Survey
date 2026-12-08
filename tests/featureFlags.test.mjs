@@ -33,9 +33,19 @@ test('flags: nightly turns every beta flag on (but a hidden one), and a browser 
   for (const key of Object.keys(FEATURE_FLAGS).filter(isBetaFlag)) {
     // A beta flag kept hidden (nightlyOn: false) waits for /flags or an override.
     const hidden = FEATURE_FLAGS[key].nightlyOn === false;
-    assert.equal(isFeatureOn(key, { storage: memoryStorage(), env }), !hidden, key);
+    // A flag marked hidden (owner 2026-12-08: Tape, Laser pointer) stays off
+    // whatever /flags says; only a browser override turns it on.
+    const gone = FEATURE_FLAGS[key].hidden === true;
+    assert.equal(isFeatureOn(key, { storage: memoryStorage(), env }), !hidden && !gone, key);
     if (hidden) assert.equal(isFeatureOn(key, { storage: memoryStorage({ [FLAG_CACHE_KEY]: JSON.stringify({ [key]: true }) }), env }), true, key);
+    if (gone) {
+      assert.equal(isFeatureOn(key, { storage: memoryStorage({ [FLAG_CACHE_KEY]: JSON.stringify({ [key]: true }) }), env }), false, key);
+      assert.equal(isFeatureOn(key, { storage: memoryStorage({ [`survey.flag.${key}`]: '1' }), env }), true, key);
+      // Stable never shows it, even with the override.
+      assert.equal(isFeatureOn(key, { storage: memoryStorage({ [`survey.flag.${key}`]: '1' }), env: { MODE: 'production' } }), false, key);
+    }
   }
+  assert.deepEqual(Object.keys(FEATURE_FLAGS).filter((key) => FEATURE_FLAGS[key].hidden === true), ['tape-tool', 'laser-pointer']);
   assert.deepEqual(Object.keys(FEATURE_FLAGS).filter((key) => FEATURE_FLAGS[key].nightlyOn === false), ['conditional-lines']);
   assert.equal(isFeatureOn('smart-fill', { storage: memoryStorage({ 'survey.flag.smart-fill': '0' }), env }), false);
 });
@@ -68,7 +78,7 @@ test('flags: older smart fill key and build env var still work on a dev server',
 
 test('flags: stable never shows a beta feature, even to testers or with an override', () => {
   const beta = Object.keys(FEATURE_FLAGS).filter((key) => FEATURE_FLAGS[key].stage === 'beta');
-  assert.ok(beta.includes('survey-agent') && beta.includes('company-admin'));
+  assert.ok(beta.includes('survey-agent') && beta.includes('suite')); // company-admin went stable Dec 8
   const everything = Object.fromEntries(Object.keys(FEATURE_FLAGS).map((key) => [key, true]));
   for (const key of beta) {
     const def = FEATURE_FLAGS[key];

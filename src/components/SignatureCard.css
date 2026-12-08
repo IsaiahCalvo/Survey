@@ -131,3 +131,27 @@
 .phone-sign-page p { margin: 0; color: var(--text-2); font-size: 14px; }
 .phone-sign-page__actions { display: flex; gap: 8px; justify-content: flex-end; }
 .phone-sign-page__actions .hub-btn { min-height: 44px; min-width: 88px; }
+/* #2381: the bad-link card, laid out as the invite page's card. */
+.phone-sign-page--card { align-items: center; padding: 24px; background: var(--surface-1, #111); }
+.phone-sign-card {
+  width: 460px;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--shadow-dialog);
+  overflow: hidden;
+}
+.phone-sign-card__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 22px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.phone-sign-card__bar { width: 4px; height: 32px; border-radius: 2px; flex: none; background: var(--danger); }
+.phone-sign-card__eyebrow { font-size: 11px; font-weight: 600; color: var(--text-3); }
+.phone-sign-card h1 { margin-top: 4px; font-size: 18px; font-weight: 700; letter-spacing: -0.015em; }
+.phone-sign-card__body { display: flex; flex-direction: column; gap: 14px; padding: 18px 22px 22px; }
+.phone-sign-card__body p { font-size: 13px; line-height: 1.5; }

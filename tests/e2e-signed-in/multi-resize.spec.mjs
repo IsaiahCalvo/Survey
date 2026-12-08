@@ -410,7 +410,8 @@ test('Survey Markers in the selection resize with it; one Undo puts them back', 
     // Two freehand Survey Markers side by side.
     await page.getByRole('button', { name: 'Survey', exact: true }).click();
     await page.getByRole('button', { name: new RegExp(seeded.templateName) }).click();
-    await page.getByRole('button', { name: 'Freehand marker' }).click();
+    // exact: the pinned bar (on by default since #2265) has "Pinned Freehand marker".
+    await page.getByRole('button', { name: 'Freehand marker', exact: true }).click();
     for (const fx of [0.2, 0.5]) {
       const start = at(fx, 0.66);
       await page.mouse.move(start.x, start.y);

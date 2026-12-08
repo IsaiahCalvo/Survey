@@ -76,8 +76,8 @@ test('server calls go through the checked functions', async () => {
   assert.deepEqual(calls[1], ['set_document_review', { p_document_id: 'd1', p_status: 'approved', p_owner_id: 'u1' }]);
 });
 
-test('document-review is a Nightly beta flag; the table is written only through functions', () => {
-  assert.equal(FEATURE_FLAGS['document-review'].stage, 'beta');
+test('document-review is a stable (rollout) flag; the table is written only through functions', () => {
+  assert.equal(FEATURE_FLAGS['document-review'].stage, 'rollout');
   const sql = readFileSync(new URL('../supabase/migrations/20261110133000_document_review.sql', import.meta.url), 'utf8');
   assert.match(sql, /'document-review'/);
   assert.match(sql, /REVOKE INSERT, UPDATE, DELETE ON public\.document_reviews FROM authenticated/);
