@@ -195,6 +195,25 @@
   <body>
     <div id="root"><div class="boot-frame" aria-hidden="true"></div></div>
     <div class="boot-mark" aria-hidden="true"><svg viewBox="957 957 818 818"><g fill="none" stroke="#d8a84e" stroke-width="73" stroke-linecap="round"><circle cx="1366" cy="1366" r="372.5"/><line x1="1366" y1="993.5" x2="1366" y2="1096.5"/><line x1="1366" y1="1738.5" x2="1366" y2="1635.5"/><line x1="993.5" y1="1366" x2="1096.5" y2="1366"/><line x1="1738.5" y1="1366" x2="1635.5" y2="1366"/><line x1="1263.5" y1="1276.5" x2="1469.5" y2="1276.5"/><line x1="1263.5" y1="1456.5" x2="1387.5" y2="1456.5"/></g></svg></div>
+    <script>
+      // #2377: in the phone apps the native launch screen stays up (the
+      // SplashScreen plugin, capacitor.config.ts) until this page has painted
+      // its own copy of the mark above. Two animation frames means the page's
+      // first frame is on screen, so the swap shows no blank frame between.
+      (function () {
+        var cap = window.Capacitor;
+        if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return;
+        if (typeof cap.nativePromise !== 'function') return;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            try {
+              var done = cap.nativePromise('SplashScreen', 'hide', { fadeOutDuration: 0 });
+              if (done && typeof done.catch === 'function') done.catch(function () {});
+            } catch (e) {}
+          });
+        });
+      })();
+    </script>
     <script type="module" src="/src/entry.jsx"></script>
   </body>
 </html>

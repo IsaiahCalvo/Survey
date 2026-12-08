@@ -23,3 +23,31 @@ test('it matches the native launch image: same gold, same share of the screen', 
   const ios = readFileSync(resolve('ios/App/App/Base.lproj/LaunchScreen.storyboard'), 'utf8');
   assert.match(ios, /contentMode="scaleAspectFill"/);
 });
+
+// #2377 recheck (iOS sim): the native launch screen still dropped ~0.7 s
+// before the web view painted. The splash plugin now holds it until the
+// page's first painted frame, and index.html hides it then.
+test('the phone apps hold the native launch screen until the page paints', () => {
+  const pkg = JSON.parse(readFileSync(resolve('package.json'), 'utf8'));
+  assert.ok(pkg.dependencies['@capacitor/splash-screen'], 'splash plugin is a dependency');
+  const config = readFileSync(resolve('capacitor.config.ts'), 'utf8');
+  assert.match(config, /SplashScreen: \{[\s\S]{0,200}launchShowDuration: 4000,[\s\S]{0,80}launchFadeOutDuration: 0,/);
+  const swift = readFileSync(resolve('ios/App/CapApp-SPM/Package.swift'), 'utf8');
+  assert.match(swift, /\.product\(name: "CapacitorSplashScreen", package: "CapacitorSplashScreen"\)/);
+  const gradle = readFileSync(resolve('android/app/capacitor.build.gradle'), 'utf8');
+  assert.match(gradle, /implementation project\(':capacitor-splash-screen'\)/);
+});
+
+test('index.html hides the native launch screen after two frames, on native only', () => {
+  const at = html.indexOf("nativePromise('SplashScreen', 'hide'");
+  assert.ok(at > 0, 'inline hide script exists');
+  const start = html.lastIndexOf('<script>', at);
+  const end = html.indexOf('</script>', at);
+  const hide = [html.slice(start, end)];
+  const body = hide[0];
+  assert.match(body, /isNativePlatform\(\)\) return;/);
+  assert.match(body, /requestAnimationFrame\(function \(\) \{\s*requestAnimationFrame/);
+  // It runs after the mark is in the page, before the app bundle.
+  assert.ok(html.indexOf('class="boot-mark"') < html.indexOf(hide[0]));
+  assert.ok(html.indexOf(hide[0]) < html.indexOf('src="/src/entry.jsx"'));
+});
