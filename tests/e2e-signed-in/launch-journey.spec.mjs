@@ -156,7 +156,9 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
   if (await invite.isVisible()) await invite.click();
   await share.getByRole('button', { name: 'Copy link' }).click();
   const link = new URL((await share.getByText(/\/invite\//).textContent()).trim());
-  expect(link.origin).toBe('https://surveytool.app');
+  // Survey's address is survey.kalvoe.com (KAL-899); invite links and invite
+  // emails moved there in #2106, and tests/inviteLinkOrigin.test.mjs ties the two.
+  expect(link.origin).toBe('https://survey.kalvoe.com');
   expect(link.pathname).toMatch(/^\/invite\/[A-Za-z0-9_-]+$/);
 
   // 6. The invitee opens the link signed out, signs up, and lands back on the
