@@ -481,3 +481,11 @@ verify_jwt = false
 # QA callers authenticate with the function's dedicated bearer secret.
 [functions.qa-session-link]
 verify_jwt = false
+
+# send-email checks its own caller: the service-role key (stripe-webhook) or a
+# real signed-in user (auth.getUser on the Bearer JWT; the anon key and guests
+# are refused), and answers the CORS preflight itself. Live has run with the
+# gateway check off since 2026-12-07; this keeps the code in step so the
+# production health check stops failing on drift.
+[functions.send-email]
+verify_jwt = false
