@@ -95,6 +95,8 @@ const DOCK_RESIZE_MS = 200;
 const DOCK_HIDE_MS = 150;
 // The phone dock's pin set swap fades in on the dialog time (--motion-dialog).
 const PIN_SET_FADE_MS = 150;
+// Frames a phone swap waits to see whether a sheet is taking the row away.
+const PIN_SET_LOOK_FRAMES = 6;
 const PIN_GAP_PX = 2; // .pinned-dock__pins gap
 const PIN_SIZE_PX = 32; // .pinned-dock__pin
 const PHONE_PIN_SIZE_PX = 38;
@@ -161,8 +163,12 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
   // show only there, and only where the flag is on.
   const [surveyToolsOn] = useState(() => isFeatureOn('survey-mode-tools'));
   const [insertImageOn] = useState(() => isFeatureOn('insert-image'));
-  const surveyPinsShown = surveyToolsOn && state.pinSet === 'survey';
-  const pins = state.pins.filter((pin) => {
+  // Phone: while a pin set swap waits for a sheet to take the row away, the
+  // row keeps showing the set it had (see the swap effect below).
+  const [heldSet, setHeldSet] = useState(null);
+  const shownSet = heldSet || state;
+  const surveyPinsShown = surveyToolsOn && shownSet.pinSet === 'survey';
+  const pins = shownSet.pins.filter((pin) => {
     if (!surveyPinsShown && isSurveyPinKind(pin.kind)) return false;
     if (!insertImageOn && pinKind(pin.kind)?.action === 'insert-image') return false;
     return true;
@@ -421,20 +427,38 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
   }, [leaving]);
 
   // KAL-863: on the phone the dock swaps its pin set (Survey's / the markup
-  // one) as Survey starts or ends, often right as a sheet slides away and the
-  // dock fades back in. The new set fades in over the dialog time instead of
-  // replacing the old one in a single frame. Reduced motion: at once.
-  const shownPinSetRef = useRef(state.pinSet);
+  // one) as Survey starts or ends, often right as a sheet slides in or away.
+  // PR 2441 iPhone check: a swap at once blinked the row out on the frame
+  // Survey's sheet began to rise. Now the row keeps its old set while it
+  // looks: hidden (a sheet is up, or it waits to come back), the new set goes
+  // in unseen; fading out under a rising sheet, it waits for the fade to end;
+  // still fully shown a few frames on (no sheet, e.g. Done on the survey
+  // bar), the new set fades in over the dialog time. Reduced motion: at once.
+  const shownPinSetRef = useRef({ pinSet: state.pinSet, pins: state.pins });
   useLayoutEffect(() => {
-    if (shownPinSetRef.current === state.pinSet) return;
-    shownPinSetRef.current = state.pinSet;
+    const before = shownPinSetRef.current;
+    shownPinSetRef.current = { pinSet: state.pinSet, pins: state.pins };
+    if (before.pinSet === state.pinSet) return undefined;
     const dock = dockRef.current;
-    if (!phone || !dock || leaving || prefersReducedMotion() || typeof dock.animate !== 'function') return;
-    // Hidden or still fading back in under a sheet: the row's own return
-    // fade shows the new set; a second fade inside it would blink it out.
-    const shell = shellRef.current;
-    if (shell && Number(window.getComputedStyle(shell).opacity) < 0.99) return;
-    dock.animate([{ opacity: 0 }, { opacity: 1 }], { duration: PIN_SET_FADE_MS, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' });
+    if (!phone || !dock || leaving || prefersReducedMotion() || typeof dock.animate !== 'function') return undefined;
+    setHeldSet(before);
+    let frames = 0;
+    let raf = 0;
+    const look = () => {
+      frames += 1;
+      const shell = shellRef.current;
+      const shown = shell ? Number(window.getComputedStyle(shell).opacity) : 1;
+      if (shown <= 0.01) { setHeldSet(null); return; }
+      if (shown >= 0.99 && frames >= PIN_SET_LOOK_FRAMES) {
+        setHeldSet(null);
+        dockRef.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: PIN_SET_FADE_MS, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' });
+        return;
+      }
+      if (frames >= 60) { setHeldSet(null); return; }
+      raf = window.requestAnimationFrame(look);
+    };
+    raf = window.requestAnimationFrame(look);
+    return () => { window.cancelAnimationFrame(raf); setHeldSet(null); };
   }, [state.pinSet, phone, leaving]);
 
   // The dock pops in when it is shown again (walkthu: 190 ms, slight overshoot).

@@ -85,5 +85,5 @@ test('the phone row waits longer to return while it wears Survey\'s pins', () =>
   assert.ok(wait >= close + 60, `waits ${wait}ms, past the ${close}ms close and the exit`);
   const dock = read('src/components/PinnedToolsDock.jsx');
   assert.match(dock, /phone && state\.pinSet === 'survey' \? ' is-survey-set' : ''/);
-  assert.match(dock, /if \(shell && Number\(window\.getComputedStyle\(shell\)\.opacity\) < 0\.99\) return;\s*dock\.animate\(/);
+  assert.match(dock, /if \(shown <= 0\.01\) \{ setHeldSet\(null\); return; \}/);
 });
