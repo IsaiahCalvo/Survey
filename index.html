@@ -114,16 +114,35 @@
         }
       }
       /* KAL-819: until the app's code has run (about half a second on a
-         reload), the suite look draws the one line every desktop screen
-         starts with, under the 32px tab bar, so the window is not an empty
-         field that the app then pops into. React replaces #root's children
-         on its first render, so this goes away on its own. */
+         reload), the window draws Home's frame, so it is not an empty field
+         that the app then pops into. React replaces #root's children on its
+         first render, so this goes away on its own.
+         #2353 (suite rule "Show the frame at once"): the frame is the 32px
+         tab bar with its line AND Home's 168px left rail, in the suite
+         ground the first paint already wears, on a first start too (no saved
+         look yet), not only the one line under the bar. Desktop sizes only.
+         The rail is Home's alone, so it is drawn only when Home is the
+         screen coming (html[data-boot-rail], set by the script below): the
+         site root with no ?docId= and no saved document tab to reopen. A
+         public card page (/sign/, /invite/, /reset-password, ...) or a
+         restored document gets the bar alone, as before. */
       .boot-frame { display: none; }
       @media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+        .boot-frame,
         html[data-look="suite"] .boot-frame {
           display: block;
           height: 32px;
           border-bottom: 1px solid #2c2c2f;
+        }
+        html[data-boot-rail] .boot-frame::after {
+          content: '';
+          position: fixed;
+          top: 33px;
+          bottom: 0;
+          left: 0;
+          width: 168px;
+          box-sizing: border-box;
+          border-right: 1px solid #2c2c2f;
         }
       }
       /* #2377: on a phone the native launch screen (the gold mark on the
@@ -182,6 +201,32 @@
             }
           }
         } catch (e) { /* never block boot on URL parsing */ }
+      })();
+    </script>
+    <script>
+      /* #2353: draw Home's rail in the boot frame only when Home is what
+         loads. Any other path is a page of its own; ?docId= opens a
+         document; a saved tab session (src/tabs/tabStrip.js,
+         survey.openTabs.v1:<user>) with an active document reopens that
+         document. Unsure means no rail: the bar alone never shows a wrong
+         screen. */
+      (function () {
+        try {
+          var loc = window.location;
+          // The desktop app loads file://.../index.html: that is Home too.
+          var home = loc.pathname === '/' || loc.pathname === '/index.html'
+            || (loc.protocol === 'file:' && /\/index\.html$/.test(loc.pathname));
+          if (!home) return;
+          if (new URLSearchParams(loc.search).get('docId')) return;
+          var store = window.localStorage;
+          for (var i = 0; i < store.length; i += 1) {
+            var key = store.key(i);
+            if (!key || key.indexOf('survey.openTabs.v1:') !== 0) continue;
+            var saved = JSON.parse(store.getItem(key) || 'null');
+            if (saved && saved.active) return;
+          }
+          document.documentElement.setAttribute('data-boot-rail', '');
+        } catch (e) { /* no rail when unsure */ }
       })();
     </script>
     <!-- UX 2026-05-15: JetBrains Mono powers the monospace text in the home
