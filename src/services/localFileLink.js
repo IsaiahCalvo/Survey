@@ -156,9 +156,8 @@ export function createLocalFileLink({ api, filePath, onOutsideChange = () => {},
 // it was linked to and the fingerprint Survey last read or wrote there.
 
 export const LOCAL_FILE_LINK_REMEMBERED_EVENT = 'survey:local-file-link-remembered';
-// Kept per account (`survey.localFileLinks.v1:<user id>`) and cleared on sign
-// out, so the next person on this computer never sees which files the last
-// one linked. No account, nothing kept.
+// Kept per account (`survey.localFileLinks.v1:<user id>`); another account
+// signing in clears them (bindLocalFileLinksToAuth). No account, nothing kept.
 export const LOCAL_FILE_LINKS_PREFIX = 'survey.localFileLinks.v1';
 const linksKey = (userId) => `${LOCAL_FILE_LINKS_PREFIX}:${userId}`;
 const MAX_LINKS = 200;
@@ -243,15 +242,18 @@ export function clearLocalFileLinks({ keepUserId = null, storage = defaultStorag
   } catch { /* storage off */ }
 }
 
-/** Sign out forgets the links; a different account starts with none. */
-export function bindLocalFileLinksToAuth(client, { storage = defaultStorage(), readStoredUser = () => null } = {}) {
+/**
+ * The links belong to one account: when a different account signs in on
+ * this computer, every other account's links are forgotten, so the next
+ * person never sees which files the last one linked. Signing out and back in
+ * as the same person keeps them, with the fingerprints Survey last wrote, so
+ * Save goes on writing to the same file instead of warning about a change
+ * that never happened.
+ */
+export function bindLocalFileLinksToAuth(client, { storage = defaultStorage() } = {}) {
   if (!client?.auth?.onAuthStateChange) return;
   client.auth.onAuthStateChange((event, session) => {
     const actor = session?.user?.id ?? null;
-    if (event === 'SIGNED_OUT' || (event === 'INITIAL_SESSION' && !actor && !readStoredUser())) {
-      clearLocalFileLinks({ storage });
-      return;
-    }
     if (actor) clearLocalFileLinks({ keepUserId: actor, storage });
   });
 }

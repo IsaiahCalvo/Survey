@@ -1,7 +1,8 @@
-// PR 2323 review: desktop file links are kept per account and forgotten on
-// sign out, and a path is one file however its letter case is written on
-// Windows and macOS (whose disks ignore case), so two tabs never watch one
-// file and Save is never refused for it.
+// PR 2323 review: desktop file links are kept per account and forgotten when
+// another account signs in (kept for the same person across a sign out), and
+// a path is one file however its letter case is written on Windows and macOS
+// (whose disks ignore case), so two tabs never watch one file and Save is
+// never refused for it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -48,30 +49,29 @@ test('with no account nothing is kept or recalled', () => {
   assert.equal(recallLocalFileLink('doc-1', { storage }), null);
 });
 
-test('sign out forgets the links; another account signing in drops the last one\'s', () => {
+test('another account signing in drops the last one\'s links; the same person keeps theirs', () => {
   const storage = memoryStorage();
   const { client, emit } = fakeAuth();
   storage.setItem('survey.localFileLinks.v1', JSON.stringify({ old: { filePath: PATH } })); // before #2323 review
   rememberLocalFileLink('doc-1', { filePath: PATH, sha: 'a' }, { userId: 'alice', storage });
   rememberLocalFileLink('doc-9', { filePath: '/x.pdf', sha: 'b' }, { userId: 'bob', storage });
   storage.setItem('unrelated', 'kept');
-  bindLocalFileLinksToAuth(client, { storage, readStoredUser: () => ({ id: 'alice' }) });
+  bindLocalFileLinksToAuth(client, { storage });
 
   emit('INITIAL_SESSION', 'alice');
   assert.deepEqual([...storage.map.keys()].sort(), ['survey.localFileLinks.v1:alice', 'unrelated']);
 
+  // Sign out and back in as the same person: the link and its fingerprint stay,
+  // so Save keeps writing to the file and Open existing doesn't warn.
   emit('SIGNED_OUT', null);
+  emit('INITIAL_SESSION', null);
+  emit('SIGNED_IN', 'alice');
+  assert.deepEqual(recallLocalFileLink('doc-1', { userId: 'alice', storage }), { filePath: PATH, sha: 'a' });
+
+  emit('SIGNED_OUT', null);
+  emit('SIGNED_IN', 'carol');
   assert.equal(recallLocalFileLink('doc-1', { userId: 'alice', storage }), null);
   assert.deepEqual([...storage.map.keys()], ['unrelated']);
-});
-
-test('a start with no session and no saved sign-in clears the links too', () => {
-  const storage = memoryStorage();
-  const { client, emit } = fakeAuth();
-  rememberLocalFileLink('doc-1', { filePath: PATH, sha: 'a' }, { userId: 'alice', storage });
-  bindLocalFileLinksToAuth(client, { storage, readStoredUser: () => null });
-  emit('INITIAL_SESSION', null);
-  assert.equal(storage.map.size, 0);
 });
 
 test('Windows paths are one file whatever their case or slashes', () => {
@@ -122,9 +122,17 @@ test('clearLocalFileLinks keeps only the named account', () => {
 
 test('the app binds the links to sign-in and passes the account at every call (source pins)', () => {
   const db = readFileSync(new URL('../src/hooks/useDatabase.js', import.meta.url), 'utf8');
-  assert.match(db, /bindLocalFileLinksToAuth\(supabase, \{ readStoredUser: \(\) => readStoredAuthUser\(supabase\.auth\?\.storageKey, globalThis\.localStorage\) \}\)/);
+  assert.match(db, /if \(supabase\) bindLocalFileLinksToAuth\(supabase\);/);
   const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
   assert.match(viewer, /const linkUserId = user\?\.id \|\| null;/);
   assert.match(viewer, /rememberLocalFileLink\(linkDocumentId, \{ filePath: linkPath, sha \}, \{ userId: linkUserId \}\)/);
   assert.match(viewer, /\[pdfFilePath, tabId, linkDocumentId, linkUserId, localFileLinkRecall\]/);
+});
+
+test('when another account takes over an open tab, Save says the link is gone instead of nothing (source pins)', () => {
+  const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
+  assert.match(viewer, /const localFileLinkHadRef = useRef\(null\);/);
+  assert.match(viewer, /localFileLinkHadRef\.current = \{ documentId: linkDocumentId, filePath: linkPath \};/);
+  const noLink = viewer.slice(viewer.indexOf('if (!canLinkLocalFile(api, linkPath)) {'), viewer.indexOf('const name = fileNameOf(linkPath);'));
+  assert.match(noLink, /else if \(had && had\.documentId === linkDocumentId\) localFileLinkLostRef\.current = \{ filePath: had\.filePath \};/);
 });

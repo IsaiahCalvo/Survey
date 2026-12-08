@@ -26076,6 +26076,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // cloud path, not the file's. The link this device remembers for the
   // document is used then; one that can't be restored is said on Save.
   const localFileLinkLostRef = useRef(null);
+  // The file this open tab last held a link to. When another account signs in
+  // the device forgets the link, but Save in this tab still says so.
+  const localFileLinkHadRef = useRef(null);
   const linkDocumentId = pdfFile?.id != null ? String(pdfFile.id) : null;
   const linkUserId = user?.id || null;
   const [localFileLinkRecall, setLocalFileLinkRecall] = useState(0);
@@ -26094,7 +26097,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const remembered = isDiskPath(pdfFilePath) ? null : recallLocalFileLink(linkDocumentId, { userId: linkUserId });
     const linkPath = remembered ? remembered.filePath : (isDiskPath(pdfFilePath) ? pdfFilePath : null);
     if (!canLinkLocalFile(api, linkPath)) {
+      const had = localFileLinkHadRef.current;
       if (remembered) localFileLinkLostRef.current = { filePath: linkPath };
+      else if (had && had.documentId === linkDocumentId) localFileLinkLostRef.current = { filePath: had.filePath };
       return undefined;
     }
     const name = fileNameOf(linkPath);
@@ -26137,6 +26142,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       .then((sha) => {
         if (!live) return;
         localFileLinkRef.current = link;
+        localFileLinkHadRef.current = { documentId: linkDocumentId, filePath: linkPath };
         rememberLocalFileLink(linkDocumentId, { filePath: linkPath, sha }, { userId: linkUserId });
         announceLocalFileClaim({ filePath: linkPath, documentId: linkDocumentId, tabId });
       })
