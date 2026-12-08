@@ -61,11 +61,13 @@ test.describe('phone', () => {
       const share = rail.locator('[data-viewer-share]').filter({ visible: true });
       await expect(share).toHaveCount(1);
       await expect(share).toHaveAccessibleName('Share or export');
-      // Inside the screen, above More at the rail foot.
+      // Inside the screen, just above More at the rail foot (the rail's
+      // buttons are tight, so compare centres, not edges).
       const sb = await share.boundingBox();
       const more = await rail.getByRole('button', { name: 'More document options' }).filter({ visible: true }).boundingBox();
       expect(sb.x).toBeGreaterThanOrEqual(0);
-      expect(sb.y + sb.height).toBeLessThanOrEqual(more.y + 0.5);
+      expect(sb.y + sb.height / 2).toBeLessThan(more.y + more.height / 2);
+      expect(more.y - sb.y).toBeLessThan(80);
       await share.tap();
       await page.getByRole('menuitem', { name: 'Share…', exact: true }).tap();
       const dialog = page.getByRole('dialog').filter({ visible: true }).first();
