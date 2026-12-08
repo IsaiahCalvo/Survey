@@ -53,6 +53,11 @@ export async function connectLive({ key, callsUrl, mic }) {
   };
 }
 
+// How long the voice link may take to open before live talk gives up (#2288).
+export const CONNECT_WAIT_MS = 15000;
+export const LIVE_NO_CONNECT_MESSAGE = 'Live talk could not connect. Try again, or type your question.';
+export const LIVE_DROPPED_MESSAGE = 'Live talk lost its connection. Start it again, or type your question.';
+
 // How long a tool call waits for the person's words to be written down.
 const WORDS_WAIT_MS = 3000;
 // Tries at settling a session's hold when it ends, and the wait between.
@@ -83,6 +88,9 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
   let pending = { changes: [], summary: null, offers: [], choice: null };
   let said = '';
   let timer = null;
+  let connectTimer = null;
+  // Fails the wait for the link to open (a drop, a closed channel, a hang-up).
+  let failConnect = null;
   let ending = null;
   // Bumped on every hang-up. A tool call that was still waiting for the
   // person's words when the call ended must not edit anything (#1923).
@@ -198,6 +206,15 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
     async start(options = {}) {
       if (state !== 'off') return;
       setState('connecting');
+      // The connect wait runs from the tap, over the mic, the session and
+      // the link, and says so at once when it runs out (#2288 recheck: it
+      // started after the link and waited on live_end, so ~19 s).
+      connectTimer = setTimer(() => {
+        connectTimer = null;
+        if (state !== 'connecting') return;
+        api.stop();
+        onEvent({ type: 'error', code: 'live_unavailable', message: LIVE_NO_CONNECT_MESSAGE });
+      }, CONNECT_WAIT_MS);
       usage = emptyLiveUsage();
       pending = { changes: [], summary: null, offers: [], choice: null };
       said = '';
@@ -220,22 +237,39 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
           try { event = JSON.parse(e.data); } catch { return; }
           handle(event).catch((err) => onEvent({ type: 'error', code: 'live_error', message: err?.message || String(err) }));
         };
-        link.onDrop?.(() => { api.stop(); });
+        // A link that fails while still connecting (no UDP, a firewall) used
+        // to hang up with no word (#2288): fail the wait instead, so the catch
+        // below says why. A drop once live says so too.
+        link.onDrop?.(() => {
+          if (failConnect) { failConnect(); return; }
+          if (state !== 'on') return;
+          api.stop();
+          onEvent({ type: 'error', code: 'live_dropped', message: LIVE_DROPPED_MESSAGE });
+        });
         await new Promise((resolve, reject) => {
           if (link.channel.readyState === 'open') { resolve(); return; }
-          link.channel.onopen = () => resolve();
-          link.channel.onerror = () => reject(Object.assign(new Error('Live talk could not connect. Try again in a moment.'), { code: 'live_unavailable' }));
+          const done = (fn) => { failConnect = null; fn(); };
+          failConnect = () => done(() => reject(Object.assign(new Error(LIVE_NO_CONNECT_MESSAGE), { code: 'live_unavailable' })));
+          link.channel.onopen = () => done(resolve);
+          link.channel.onerror = () => failConnect?.();
+          link.channel.onclose = () => failConnect?.();
         });
         // What is on the plan, up front, as a typed turn sends it.
         const ctx = await toolbox.run('get_survey_context', {});
         if (!ctx.isError) {
           send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: `Survey context (from get_survey_context):\n${ctx.content}` }] } });
         }
+        if (connectTimer) clearTimer(connectTimer);
+        connectTimer = null;
         timer = setTimer(() => { api.stop(); }, Math.max(60, Number(session.max_seconds) || 900) * 1000);
         setState('on');
       } catch (err) {
-        await api.stop();
-        onEvent({ type: 'error', code: err?.code || 'live_unavailable', message: err?.message || 'The live voice could not start.' });
+        // Hung up by the person while connecting: no error to show.
+        // The message shows at once; the session settles after (live_end).
+        const hungUpHere = state !== 'connecting';
+        const stopping = api.stop();
+        if (!hungUpHere) onEvent({ type: 'error', code: err?.code || 'live_unavailable', message: err?.message || 'The live voice could not start.' });
+        await stopping;
       }
     },
     /** Hangs up and settles the session on the server. Safe to call again. */
@@ -246,8 +280,11 @@ export function createLiveTalk({ call, makeToolbox, onEvent = () => {}, open = o
       ending = (async () => {
         if (timer) clearTimer(timer);
         timer = null;
+        if (connectTimer) clearTimer(connectTimer);
+        connectTimer = null;
         link?.close();
         link = null;
+        failConnect?.();
         for (const track of mic?.getTracks?.() || []) track.stop();
         mic = null;
         const id = liveId;

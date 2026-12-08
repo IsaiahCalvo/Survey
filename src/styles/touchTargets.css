@@ -67,7 +67,7 @@
   }
 
   /* The text bar's B / I / U / S and alignment toggles, and the survey bar's
-     Leave Survey: the bar's height, half a 6px gutter each side. */
+     Exit Survey mode: the bar's height, half a 6px gutter each side. */
   :is(#chrome-top-host, #chrome-sub-toolbar-host, #chrome-survey-row-slot) :is(.chrome-text-toggle, .survey-subrow__done) {
     position: relative;
   }

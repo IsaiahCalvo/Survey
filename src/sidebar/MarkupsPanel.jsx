@@ -45,6 +45,9 @@ export default function MarkupsPanel({
   // Placed Survey Markers: not Annotations, so not in this list.
   surveyMarkerCount: placedSurveyMarkers = 0,
   layerState = null,
+  // Survey mode and its module: the list shows what the page draws (#2313).
+  showSurveyPanel = false,
+  selectedModuleId = null,
   viewerId = null,
   documentId = null,
   documentName = '',
@@ -97,7 +100,10 @@ export default function MarkupsPanel({
   const peopleById = useMemo(() => new Map(people.map((p) => [String(p.id), p])), [people]);
   const labelFor = useMemo(() => (id) => authorLabel(id, { viewerId, peopleById }), [viewerId, peopleById]);
   // Only build while the panel is in view: a big set has thousands of marks.
-  const rows = useMemo(() => (isActive ? buildMarkupRows(annotationsByPage, { layerState }) : []), [isActive, annotationsByPage, layerState]);
+  const rows = useMemo(
+    () => (isActive ? buildMarkupRows(annotationsByPage, { layerState, surveyView: { showSurveyPanel, selectedModuleId } }) : []),
+    [isActive, annotationsByPage, layerState, showSurveyPanel, selectedModuleId],
+  );
   const surveyMarkerCount = useMemo(
     () => (isActive ? Math.max(Number(placedSurveyMarkers) || 0, countSurveyMarkers(annotationsByPage)) : 0),
     [isActive, annotationsByPage, placedSurveyMarkers],

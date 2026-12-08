@@ -25,7 +25,9 @@
 import { cloneElement, isValidElement, useEffect, useRef, useState } from 'react';
 import { exitMs } from '../utils/motion.js';
 
-export default function MotionPresence({ open, kind = 'dialog', closingProps = null, children }) {
+// `instant`: the close is not the person's own act (a tab switch swaps the
+// whole window in one frame), so it goes at once with no exit.
+export default function MotionPresence({ open, kind = 'dialog', closingProps = null, instant = false, children }) {
   const lastRef = useRef(null);
   const [phase, setPhase] = useState(open ? 'open' : 'closed');
   if (open && children) lastRef.current = children;
@@ -34,7 +36,7 @@ export default function MotionPresence({ open, kind = 'dialog', closingProps = n
   // the exit has not started).
   if (open && phase !== 'open') setPhase('open');
   else if (!open && phase === 'open') {
-    setPhase(lastRef.current && exitMs(kind) > 0 ? 'closing' : 'closed');
+    setPhase(lastRef.current && !instant && exitMs(kind) > 0 ? 'closing' : 'closed');
   }
 
   useEffect(() => {

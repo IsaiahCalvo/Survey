@@ -81,9 +81,16 @@ name: ios-signed-in
     optional: true
 - tapOn: "Share or export"
 - takeScreenshot: 05-share-menu
-- tapOn: "Export annotated PDF"
-# The iOS share sheet shows a Copy / Save to Files row.
+# Export PDF… opens the Export PDF dialog (stable since #2267); Annotated is
+# its default.
+- tapOn: "^Export PDF…$"
 - extendedWaitUntil:
-    visible: ".*(Copy|Save to Files|AirDrop|Options).*"
+    visible: "Export PDF"
+    timeout: 30000
+- tapOn: "^Export$"
+# The iOS share sheet shows a Copy / Save to Files row. Whole labels only:
+# a looser pattern also matched the app's "More document options" button.
+- extendedWaitUntil:
+    visible: "^(Copy|Save to Files|AirDrop|Options)$"
     timeout: 30000
 - takeScreenshot: 06-share-sheet

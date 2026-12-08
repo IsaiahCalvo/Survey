@@ -53,6 +53,28 @@
 }
 
 .survey-hub, .survey-hub * { box-sizing: border-box; }
+/* #2346: an open document's top bar ends with the account menu. It reuses
+   Home's ProfileMenu, so it wears .survey-hub for the menu's colours and rows,
+   and takes only the size of its button. */
+.survey-hub.doc-account-menu {
+  width: auto;
+  height: auto;
+  overflow: visible;
+  background: transparent;
+  display: flex;
+  align-items: center;
+}
+/* The open menu's layer on <body>: above the viewer (z-index 5000 in
+   AppShell), so the menu and its tap-to-close scrim cover the document. */
+.survey-hub.doc-account-menu--layer {
+  position: relative;
+  z-index: 6000;
+}
+.survey-hub.doc-account-menu .who {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
 .survey-hub {
   width: 100%;
   height: 100%;
@@ -234,6 +256,10 @@
 .survey-hub .btn:not(:disabled):hover { background: var(--hover); transform: none; box-shadow: none; }
 .hub-btn:not(:disabled):active,
 .survey-hub .btn:not(:disabled):active { background: var(--pressed); transform: none; box-shadow: none; }
+/* #2393: a press shows at once (suite rules, Timing); release eases back to
+   hover over the state time. Covers every variant's :active fill below. */
+.hub-btn:not(:disabled):active,
+.survey-hub .btn:not(:disabled):active { transition-duration: 0s; }
 
 /* Polish round 2 (2026-10-04): the New project dialog's file picker drew the
    browser's own light-grey "Choose Files" button, the one bright native
@@ -360,14 +386,30 @@
 /* Owner 2026-09-23: no visible box on a lone-icon button, ever. Hover
    brightens and grows the glyph; the button itself stays clear. */
 .hub-icon-btn:not(:disabled):hover { background: transparent; }
-.hub-icon-btn:not(:disabled):hover:not(:active) > svg { transform: scale(1.12); }
+/* Mouse only (suite rule: no hover on touch). On a phone a tap left the
+   glyph sitting at 1.12 after the finger lifted (2318 recheck). */
+@media (hover: hover) and (pointer: fine) {
+  .hub-icon-btn:not(:disabled):hover:not(:active):not([data-press]) > svg { transform: scale(1.12); }
+}
 /* A destructive glyph already rests at --danger, so only a NEUTRAL icon button
    brightens its glyph on hover — otherwise the red × would turn grey under the
    pointer, and a hover rule that repaints a colour with itself is dead CSS. */
 .hub-icon-btn:not(.is-danger):not(:disabled):hover { color: var(--text-1); }
 .hub-icon-btn:not(:disabled):active { background: transparent; }
-.hub-icon-btn:not(:disabled):active > svg { transform: scale(0.88); }
+/* A finger press shows at once too: browsers set :active on a touch late or
+   never, so glyphOnlyButtons.js marks the pressed control with data-press
+   (2318 recheck: the phone row's More showed no press). */
+.hub-icon-btn:not(:disabled):is(:active, [data-press]) > svg { transform: scale(0.88); }
 .hub-icon-btn > svg { transition: transform 100ms var(--ease-out); }
+/* Reduce motion stops every hub glyph's grow and shrink motion. !important
+   because later, narrower rules set their own: the phone More glyph
+   (button[aria-label="More"] > svg, below) and states.css's glyph-only
+   grow (.survey-hub [data-glyph-only] > *, 120ms). */
+@media (prefers-reduced-motion: reduce) {
+  .hub-icon-btn > svg,
+  button[aria-label="More"] > svg,
+  .survey-hub [data-glyph-only] > * { transition: none !important; }
+}
 /* Polish round 5 (2026-10-04): a dialog's × — Share, Rename, Move / Copy, New
    project, Manage access, the phone Document details — keeps its 24px look
    but is 44px to a finger on a touch screen (it measured 24). */
@@ -702,6 +744,17 @@ html[data-look="suite"] .hub-menu__item {
   transition: var(--state-all);
 }
 html[data-look="suite"] .hub-menu__item:active {
+  transition-duration: 0s;
+}
+
+/* #2355: the left rail's rows (Documents, Projects, Templates, Archive) and
+   the account button at its foot snapped to their hover grey, while Upload and
+   New beside them faded. Same rule as the menu rows: hover in and out over the
+   suite state time, a press at once. */
+html[data-look="suite"] .survey-hub :is(.nav button, .who > button) {
+  transition: var(--state-all);
+}
+html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   transition-duration: 0s;
 }
 
@@ -6289,3 +6342,51 @@ html[data-look='suite'] .survey-hub .templates-mobile-back-button { background: 
   }
 }
 
+
+/* #2275: phone Home and Projects lists.
+   - A chip row wider than the screen (Home's filter chips and review chips)
+     scrolls sideways. Its edges FADE only while there is more to scroll that
+     way; useEdgeFade (src/hooks/useEdgeFade.js) marks them on scroll, resize
+     and content change, so a row that fits never keeps a fade.
+   - A finger press on a list row, or on its row menu, shows at once: the
+     [data-press] mark (glyphOnlyButtons.js installFingerPress) repeats each
+     :active press rule, since a phone sets :active late or not at all.
+     The press shows with no transition (suite rule: pressed, at once); the
+     rest rule below eases the release back over --motion-state. (The row menu's 44px press zone was already here, above.) */
+.survey-hub [data-edge-fade][data-fade-start][data-fade-end] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
+}
+.survey-hub [data-edge-fade][data-fade-start]:not([data-fade-end]) {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36px);
+  mask-image: linear-gradient(to right, transparent 0, #000 36px);
+}
+.survey-hub [data-edge-fade][data-fade-end]:not([data-fade-start]) {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
+}
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .survey-hub .mobile-doc-card,
+  .survey-hub .mobile-project-card {
+    transition: background-color var(--motion-state) var(--ease-out);
+  }
+  .survey-hub .mobile-doc-card[data-press],
+  .survey-hub .mobile-project-card[data-press] {
+    background: var(--pressed);
+    transition: none;
+  }
+  .survey-hub :is(.mobile-doc-card, .mobile-project-card, .projects-mobile-folder-row, .projects-mobile-file-row) [data-glyph-only]:not(:disabled)[data-press] > * {
+    transform: scale(0.88);
+  }
+}
+@media (max-width: 860px), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .survey-hub .projects-mobile-folder-row.drill,
+  .survey-hub .projects-mobile-file-row {
+    transition: background-color var(--motion-state) var(--ease-out);
+  }
+  .survey-hub .projects-mobile-folder-row.drill[data-press],
+  .survey-hub .projects-mobile-file-row[data-press] {
+    background: var(--pressed);
+    transition: none;
+  }
+}

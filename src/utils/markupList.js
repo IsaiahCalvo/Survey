@@ -9,6 +9,7 @@
 import { historyTypeKey } from './historyFeed.js';
 import { getAnnotationAuthorId } from '../lib/collab/permissionScope.js';
 import { normalizeLayerState, resolveLayerId } from './layers.js';
+import { isAnnotationVisibleInSurveyMode } from './annotationVisibilityRules.js';
 import {
   MEASURE_UNITS,
   buildMeasureLabel,
@@ -192,7 +193,12 @@ function idOf(obj, pageNumber, index) {
  * Pages in order, marks in stacking order. `byPage` = { [page]: { objects } };
  * `layerState` (Layers beta) names each mark's layer.
  */
-export function buildMarkupRows(byPage, { layerState = null } = {}) {
+// surveyView ({ showSurveyPanel, selectedModuleId }): list only the marks the
+// page draws in this mode, by the page's own rule. A mark drawn in Survey
+// mode belongs to its module and is not drawn outside it, so it is not
+// listed there either (#2313: the list showed a Cloud the page didn't draw).
+// Left out, every mark is listed.
+export function buildMarkupRows(byPage, { layerState = null, surveyView = null } = {}) {
   const layers = normalizeLayerState(layerState);
   const layerNames = new Map(layers.layers.map((layer) => [layer.id, layer.name]));
   const rows = [];
@@ -206,6 +212,13 @@ export function buildMarkupRows(byPage, { layerState = null } = {}) {
     const pageScale = pageScaleFromObjects(objects);
     objects.forEach((obj, index) => {
       if (!obj || obj.visible === false || obj?.data?.helper) return;
+      if (surveyView && !isAnnotationVisibleInSurveyMode({
+        moduleId: obj.moduleId,
+        regionId: obj.regionId,
+        showSurveyPanel: Boolean(surveyView.showSurveyPanel),
+        selectedModuleId: surveyView.selectedModuleId ?? null,
+        annotation: obj,
+      })) return;
       // Imported navigation links use text-markup geometry, but have no visible mark.
       const pdfSubtype = obj.pdfAnnotationType || obj.data?.pdfAnnotationType;
       if (pdfSubtype === 'Link' || (obj.isPdfImported && obj.data?.markupType === 'link')) return;

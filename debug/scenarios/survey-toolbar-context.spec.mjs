@@ -155,7 +155,7 @@ for (const width of [1400, 900]) {
     await page.screenshot({ path: testInfo.outputPath('annotation-controls.png') });
     await surveyButton.click();
     await startMotionCapture(page);
-    await surveyRow.getByRole('button', { name: 'Leave Survey', exact: true }).click();
+    await surveyRow.getByRole('button', { name: 'Exit Survey mode', exact: true }).click();
     await expect(surveyButton).toHaveCount(0);
     await expect(surveyRow).toBeHidden();
     await checkMotion(page, 'out');

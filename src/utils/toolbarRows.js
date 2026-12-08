@@ -96,10 +96,16 @@ export const FIVE_GROUP_TEXT_IDS = Object.freeze([
   'text', 'callout', 'text-highlight', 'text-underline', 'text-squiggly', 'text-strikeout',
   'text-remove', 'text-redact', 'area-redact',
 ]);
-/** The Insert row's tools, in row order (Drawboard's Insert strip order). */
+/** The Insert row's tools, in row order (Drawboard's Insert strip order).
+ * Camera is not one of them: it is Take photo on Image's menu (owner
+ * 2026-12-08, components/ImageInsertMenu.jsx). */
 export const FIVE_GROUP_INSERT_IDS = Object.freeze([
-  'sticky-note', 'pin', 'camera', 'image', 'hyperlink', 'audio-note', 'equation', 'snapshot', 'signature', 'stamp',
+  'sticky-note', 'pin', 'image', 'hyperlink', 'audio-note', 'snapshot', 'signature', 'stamp',
 ]);
+/** Tools whose button no row shows any more, though their marks stay (owner
+ * 2026-12-08 tools audit: Equation, typed math, has no place on a site
+ * survey). A picked equation still opens again from its bar. */
+export const FIVE_GROUP_HIDDEN_IDS = Object.freeze(['equation']);
 /** Insert tools that stay armed (the rest open a card or a picker once). */
 export const FIVE_GROUP_INSERT_ARMED_TOOLS = Object.freeze(['sticky-note', 'pin', 'hyperlink', 'snapshot']);
 /** The Measure row's tools besides the measure kinds: Counter counts. */

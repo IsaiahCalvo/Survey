@@ -18,7 +18,7 @@ for (const on of [true, false]) {
       await page.getByRole('button', { name: 'Share or export', exact: true }).click();
       const share = page.getByRole('menuitem', { name: 'Share…', exact: true });
       if (!on) {
-        await expect(page.getByRole('menuitem', { name: 'Export annotated PDF', exact: true })).toBeVisible();
+        await expect(page.getByRole('menuitem', { name: 'Export PDF…', exact: true })).toBeVisible();
         await expect(share).toHaveCount(0);
         return;
       }

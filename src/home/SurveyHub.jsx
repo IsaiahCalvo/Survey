@@ -11,8 +11,6 @@
      isPro      — legacy prop; templates now stay visible in the hub
      onOpenDocument(doc)   — open a document in the PDF viewer
      onUpload()            — start the upload flow
-     onOpenFromDrive()     — open a PDF from OneDrive (null hides it)
-     onOpenFromGoogleDrive() — open a PDF from Google Drive (null hides it)
      onCreateProject()     — start the new-project flow
      onCreateTemplate()    — start the new-template flow
 */
@@ -70,7 +68,9 @@ export default function SurveyHub({
   initialMobileDetailOpen = false,
   onOpenDocument,
   onUpload,
-  onOpenFromDrive = null,
+  onSuiteImport,
+  onImportPlot,
+  onSendDocument,
   onAddFromDrive = null,
   onImportOffice = null,
   onAddFromWalkthru = null,
@@ -78,7 +78,6 @@ export default function SurveyHub({
   onSendBackToPlot = null,
   onSendProjectTransfer = null,
   walkthruTabOn = false,
-  onOpenFromGoogleDrive = null,
   /* PDFs dragged in from the computer: (files, { projectId, projectName }).
      Without it the home screen takes no drops (the dev preview). */
   onDropFiles,
@@ -116,11 +115,12 @@ export default function SurveyHub({
 }) {
   if (guest) {
     onUpload = null;
+    onSuiteImport = null;
+    onImportPlot = null;
+    onSendDocument = null;
     onDropFiles = null;
-    onOpenFromDrive = null;
     onAddFromDrive = null;
     onImportOffice = null;
-    onOpenFromGoogleDrive = null;
     onCreateProject = null;
   }
   const tip = useTooltip();
@@ -133,6 +133,10 @@ export default function SurveyHub({
       return saved === 'library' && !isFeatureOn('suite') ? 'documents' : saved;
     } catch { return 'documents'; }
   });
+  useEffect(() => {
+    if (createdProjectId && !guest) startTransition(() => setTab('projects'));
+  }, [createdProjectId, guest]);
+
   const [share, setShare] = useState(null); // null | { kind, name, item, manage }
   // A share made in either dialog changes "Shared by me" and the Preview's
   // Team list, which are read elsewhere; ask them to read again on close.
@@ -263,6 +267,8 @@ export default function SurveyHub({
     if (onSettings) onSettings();
   };
 
+  const openConnectedStorage = onSuiteImport ? () => onSuiteImport({ storageOnly: true }) : null;
+
   const HubGuestNotice = ({ tabName }) => (
     <HubShell
       {...common}
@@ -305,7 +311,7 @@ export default function SurveyHub({
   );
 
   return (
-    <HubChromeContext.Provider value={{ user, onSettings: openSettings, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu }}>
+    <HubChromeContext.Provider value={{ user, onSettings: openSettings, onConnectedStorage: openConnectedStorage, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu }}>
       {tab === 'documents' && (
         documentsInitialLoading ? (
           <HubLoading {...common} tab="documents" />
@@ -318,9 +324,9 @@ export default function SurveyHub({
           projects={projects}
           onOpenDocument={(document) => onOpenDocument?.(document, 'documents')}
           onUpload={onUpload}
-          onOpenFromDrive={onOpenFromDrive}
-          onImportOffice={onImportOffice}
-          onOpenFromGoogleDrive={onOpenFromGoogleDrive}
+          onCreateProject={onCreateProject}
+          onSuiteImport={onSuiteImport}
+          onSendDocument={onSendDocument}
           onDropFiles={onDropFiles}
           uploadBusy={uploadBusy}
           onShare={shareDocuments}
@@ -350,6 +356,8 @@ export default function SurveyHub({
             initialMobileOpen={initialMobileDetailOpen}
             onOpenDocument={(document) => onOpenDocument?.(document, 'projects')}
             onCreateProject={onCreateProject}
+            onSuiteImport={onSuiteImport}
+            onImportPlot={onImportPlot}
             createdProjectId={createdProjectId}
             onCreatedProjectOpened={onCreatedProjectOpened}
             onRenameProject={onRenameProject}
@@ -399,20 +407,25 @@ export default function SurveyHub({
         )
       )}
 
-      {tab === 'library' && (
-        <Suspense fallback={<HubLoading {...common} tab="templates" />}>
+      {/* One boundary, always mounted, round both code-split tabs: a tab
+          change (navigateToTab, a transition) that waits for Library's or
+          Archive's code keeps the current tab on screen until it is ready.
+          With a boundary of their own, mounted by the change itself, the
+          first visit flashed another tab's loading frame ("Loading
+          templates..." for Library) for ~300 ms (KAL-863). The fallback only
+          shows when the tab is opened outright, not by a transition. */}
+      <Suspense fallback={<HubLoading {...common} tab={tab === 'library' ? 'templates' : 'documents'} />}>
+        {tab === 'library' && (
           <LibraryScreen {...common} templates={templates} onSaveTemplates={onSaveTemplates} />
-        </Suspense>
-      )}
+        )}
 
-      {/* KAL-280 — Archive owns its own data: it reads the archived slice
-          directly rather than filtering the hub's live lists, because those
-          lists deliberately exclude archived rows. */}
-      {tab === 'archive' && (
-        <Suspense fallback={<HubLoading {...common} tab="documents" />}>
+        {/* KAL-280 — Archive owns its own data: it reads the archived slice
+            directly rather than filtering the hub's live lists, because those
+            lists deliberately exclude archived rows. */}
+        {tab === 'archive' && (
           <ArchiveScreenContainer {...common} />
-        </Suspense>
-      )}
+        )}
+      </Suspense>
 
       <ShareModal
         open={!!share && !share.manage}

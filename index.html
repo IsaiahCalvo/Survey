@@ -114,16 +114,58 @@
         }
       }
       /* KAL-819: until the app's code has run (about half a second on a
-         reload), the suite look draws the one line every desktop screen
-         starts with, under the 32px tab bar, so the window is not an empty
-         field that the app then pops into. React replaces #root's children
-         on its first render, so this goes away on its own. */
+         reload), the window draws Home's frame, so it is not an empty field
+         that the app then pops into. React replaces #root's children on its
+         first render, so this goes away on its own.
+         #2353 (suite rule "Show the frame at once"): the frame is the 32px
+         tab bar with its line AND Home's 168px left rail, in the suite
+         ground the first paint already wears, on a first start too (no saved
+         look yet), not only the one line under the bar. Desktop sizes only.
+         The rail is Home's alone, so it is drawn only when Home is the
+         screen coming (html[data-boot-rail], set by the script below): the
+         site root with no ?docId= and no saved document tab to reopen. A
+         public card page (/sign/, /invite/, /reset-password, ...) or a
+         restored document gets the bar alone, as before. */
       .boot-frame { display: none; }
       @media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+        .boot-frame,
         html[data-look="suite"] .boot-frame {
           display: block;
           height: 32px;
           border-bottom: 1px solid #2c2c2f;
+        }
+        html[data-boot-rail] .boot-frame::after {
+          content: '';
+          position: fixed;
+          top: 33px;
+          bottom: 0;
+          left: 0;
+          width: 168px;
+          box-sizing: border-box;
+          border-right: 1px solid #2c2c2f;
+        }
+      }
+      /* #2377: on a phone the native launch screen (the gold mark on the
+         ground colour, ios/App/App/Assets.xcassets/Splash.imageset) gave way
+         to about 2 s of blank screen while the app's code loaded. The same
+         mark, at the same size and place, shows until React's first render
+         takes the boot frame out of #root, so launch hands straight to the
+         app. The launch image fills the screen (aspect fill), so its mark is
+         818/2732 (0.2994) of the screen's longer side. The SVG is drawn in
+         that image's own pixels, framed to the mark. */
+      .boot-mark { display: none; }
+      @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+        body:has(#root > .boot-frame:only-child) .boot-mark {
+          display: flex;
+          position: fixed;
+          inset: 0;
+          align-items: center;
+          justify-content: center;
+          pointer-events: none;
+        }
+        .boot-mark svg {
+          width: calc(max(100vw, 100vh) * 0.2994);
+          height: calc(max(100vw, 100vh) * 0.2994);
         }
       }
     </style>
@@ -161,6 +203,32 @@
         } catch (e) { /* never block boot on URL parsing */ }
       })();
     </script>
+    <script>
+      /* #2353: draw Home's rail in the boot frame only when Home is what
+         loads. Any other path is a page of its own; ?docId= opens a
+         document; a saved tab session (src/tabs/tabStrip.js,
+         survey.openTabs.v1:<user>) with an active document reopens that
+         document. Unsure means no rail: the bar alone never shows a wrong
+         screen. */
+      (function () {
+        try {
+          var loc = window.location;
+          // The desktop app loads file://.../index.html: that is Home too.
+          var home = loc.pathname === '/' || loc.pathname === '/index.html'
+            || (loc.protocol === 'file:' && /\/index\.html$/.test(loc.pathname));
+          if (!home) return;
+          if (new URLSearchParams(loc.search).get('docId')) return;
+          var store = window.localStorage;
+          for (var i = 0; i < store.length; i += 1) {
+            var key = store.key(i);
+            if (!key || key.indexOf('survey.openTabs.v1:') !== 0) continue;
+            var saved = JSON.parse(store.getItem(key) || 'null');
+            if (saved && saved.active) return;
+          }
+          document.documentElement.setAttribute('data-boot-rail', '');
+        } catch (e) { /* no rail when unsure */ }
+      })();
+    </script>
     <!-- UX 2026-05-15: JetBrains Mono powers the monospace text in the home
          redesign (timestamps, sizes, codes); without it those fall back to a
          generic monospace that doesn't match the design. -->
@@ -171,6 +239,26 @@
   </head>
   <body>
     <div id="root"><div class="boot-frame" aria-hidden="true"></div></div>
+    <div class="boot-mark" aria-hidden="true"><svg viewBox="957 957 818 818"><g fill="none" stroke="#d8a84e" stroke-width="73" stroke-linecap="round"><circle cx="1366" cy="1366" r="372.5"/><line x1="1366" y1="993.5" x2="1366" y2="1096.5"/><line x1="1366" y1="1738.5" x2="1366" y2="1635.5"/><line x1="993.5" y1="1366" x2="1096.5" y2="1366"/><line x1="1738.5" y1="1366" x2="1635.5" y2="1366"/><line x1="1263.5" y1="1276.5" x2="1469.5" y2="1276.5"/><line x1="1263.5" y1="1456.5" x2="1387.5" y2="1456.5"/></g></svg></div>
+    <script>
+      // #2377: in the phone apps the native launch screen stays up (the
+      // SplashScreen plugin, capacitor.config.ts) until this page has painted
+      // its own copy of the mark above. Two animation frames means the page's
+      // first frame is on screen, so the swap shows no blank frame between.
+      (function () {
+        var cap = window.Capacitor;
+        if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return;
+        if (typeof cap.nativePromise !== 'function') return;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            try {
+              var done = cap.nativePromise('SplashScreen', 'hide', { fadeOutDuration: 0 });
+              if (done && typeof done.catch === 'function') done.catch(function () {});
+            } catch (e) {}
+          });
+        });
+      })();
+    </script>
     <script type="module" src="/src/entry.jsx"></script>
   </body>
 </html>

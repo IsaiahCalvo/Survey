@@ -1,0 +1,58 @@
+// #2351 Ctrl/Cmd+W closes the document, not the app, and the window's close
+// button saves through the quit path. #2352 View's zoom items zoom the PDF,
+// like the keys beside them. #2354 the window has a minimum size.
+// Drives the real src/electron-main.js with a stub electron (Linux rules).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const base = mkdtempSync(path.join(tmpdir(), 'desk-menu-'));
+test.after(() => rmSync(base, { recursive: true, force: true }));
+const env = { ...process.env };
+delete env.NODE_ENV;
+const run = spawnSync(process.execPath, [path.join(repo, 'tests', 'helpers', 'electronMenuWindowHarness.cjs'), repo, base], { encoding: 'utf8', env, timeout: 60_000 });
+const r = Object.fromEntries(run.stdout.split('\n').filter((l) => l.startsWith('{')).map((l) => { const { name, value } = JSON.parse(l); return [name, value]; }));
+
+test('the harness loaded electron-main', () => {
+  assert.equal(run.status, 0, run.stderr);
+});
+
+test('#2354 the window stops at 800 x 700', () => {
+  assert.deepEqual(r.minSize, [800, 700]);
+});
+
+test('#2351 Ctrl+W is File > Close Document and asks the page to close the tab', () => {
+  assert.deepEqual(r.file, [
+    { label: 'Close Document', accelerator: 'CmdOrCtrl+W' },
+    { role: 'quit' },
+  ]);
+  assert.ok(!r.window.some((i) => i.role === 'close' || i.accelerator === 'CmdOrCtrl+W'), 'Window menu no longer owns Ctrl+W');
+  assert.deepEqual(r['closeDocument:sent'], ['menu:close-document']);
+});
+
+test('#2351 the window close button goes through app.quit so open documents save first', () => {
+  assert.deepEqual(r['close:first'], { prevented: true, hidden: 0, quits: 1 });
+});
+
+test('#2352 View zoom items zoom the PDF and leave the keys to the PDF handler', () => {
+  assert.deepEqual(r.view, [
+    { label: 'Fit Page', accelerator: 'CmdOrCtrl+0', registerAccelerator: false },
+    { label: 'Zoom In', accelerator: 'CmdOrCtrl+Plus', registerAccelerator: false },
+    { label: 'Zoom Out', accelerator: 'CmdOrCtrl+-', registerAccelerator: false },
+    { role: 'togglefullscreen' },
+  ]);
+  assert.deepEqual(r['zoom:js'].map((js) => js.match(/direction: '(\w+)'/)?.[1]), ['in', 'out', 'reset']);
+  assert.ok(r['zoom:js'].every((js) => js.includes("new CustomEvent('pdf-zoom'")));
+});
+
+test('#2351 the page closes the front document tab on Close Document (source pins)', () => {
+  const preload = readFileSync(path.join(repo, 'src', 'preload.js'), 'utf8');
+  assert.match(preload, /onCloseDocumentMenu: \(callback\) => \{[\s\S]*?ipcRenderer\.on\('menu:close-document', subscription\)/);
+  const shell = readFileSync(path.join(repo, 'src', 'AppShell.jsx'), 'utf8');
+  assert.match(shell, /window\.electronAPI\.onCloseDocumentMenu\(\(\) => \{\s*const tabId = activeTabIdRef\.current;\s*if \(tabId && tabId !== HOME_TAB_ID\) requestCloseTabsRef\.current\(\[tabId\], 'close'\);/);
+});

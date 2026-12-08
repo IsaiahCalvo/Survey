@@ -10,7 +10,8 @@
 //   0. a beta flag in a stable production build: always off
 //   1. localStorage 'survey.flag.<key>' = '1' / '0' (or the flag's older key)
 //   2. the nightly build (VITE_RELEASE_CHANNEL=nightly) turns every BETA flag
-//      on, except one marked nightlyOn: false (kept hidden). Rollout flags
+//      on, except one marked nightlyOn: false (kept hidden). A flag marked
+//      hidden: true stops here, off (owner 2026-12-08). Rollout flags
 //      go on to steps 3-5 there as on stable, so Survey Nightly is the live
 //      app plus the beta features and nothing else
 //      (owner 2026-10-27: nightly turned 'pro-lock' on, so Survey tools
@@ -53,7 +54,21 @@ export const FEATURE_FLAGS = Object.freeze({
   // one-look (gold look), view-strip, page-comments-one and marker-tap-card
   // moved to rollout; their /flags rows were turned on.
   // 2026-12-03: Wave 2 and 2b move to rollout with their /flags rows on.
-  // suite-match follows once its phone fixes land.
+  // 2026-12-07: recheck batch 1 (home-tags, home-shared-views, home-columns,
+  // share-extras, version-delete, tracking-filters, spotlight, area-redact,
+  // commenter-role, phone-sign)
+  // passed on main and moves to rollout with its /flags rows on.
+  // 2026-12-08: recheck batch 2 (company-admin, sheet-revisions,
+  // project-export, restrict-editing, upload-check, upload-review,
+  // document-review, photo-upload) passed on main and moves to rollout with
+  // its /flags rows on.
+  // 2026-12-07: recheck batch 3 (project-issues, sheet-set-view,
+  // sheet-register, project-activity, project-photos, project-access,
+  // item-assign-email, offline-docs, page-op-sync, page-records) passed on
+  // main and moves to rollout with its /flags rows on.
+  // 2026-12-08: recheck batch 4 (survey-report, own-excel-layouts,
+  // drive-sync-back, sheet-team-sync, survey-connector-writes, suite-match)
+  // and team-plus passed on main and move to rollout with their /flags rows on.
   // On surveytool.app since 2026-11-09 (owner: "let's deploy it", with a
   // "Beta" tag under its tool icon).
   'smart-fill': Object.freeze({
@@ -110,7 +125,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // connectors write only for people this flag is on for at /flags.
   'survey-connector-writes': Object.freeze({
     label: 'Outside connector survey writes',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'pro-lock': Object.freeze({
     label: 'Lock Pro features for Free plan',
@@ -144,7 +160,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // Owner 2026-11-12: back to Nightly only.
   'survey-report': Object.freeze({
     label: 'Survey report as a PowerPoint deck (cover, progress chart, issues)',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   layers: Object.freeze({
     label: 'Layers panel (annotation layers + PDF content opacity)',
@@ -161,7 +178,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'company-admin': Object.freeze({
     label: 'Company workspace: people, roles, seats, shared storage and activity log (Enterprise)',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'microsoft-sign-in': Object.freeze({
     label: 'Sign in with Microsoft (work, school or personal account)',
@@ -185,7 +203,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // app offers a custom layout built by our team instead.
   'own-excel-layouts': Object.freeze({
     label: 'Your own Excel layout: upload your sheet and match its columns',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Owner 2026-10-27: wire it in but keep it hidden, so Nightly does not turn
   // it on by itself; /flags or 'survey.flag.conditional-lines' = '1' does.
@@ -200,7 +219,7 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   // Drawboard Projects parity DL-28 / RV-22 (2026-11-12): delete one version
   // from the Versions list (Undo toast); the one before becomes current.
-  'version-delete': Object.freeze({ label: 'Delete one version: take a single version out of the Versions list, with Undo', stage: 'beta' }),
+  'version-delete': Object.freeze({ label: 'Delete one version: take a single version out of the Versions list, with Undo', stage: 'rollout', defaultOn: true }),
   'mark-library': Object.freeze({
     label: 'Mark library: save marks to a personal or project library and drop them on any page',
     stage: 'rollout',
@@ -217,7 +236,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // over the Survey list stay on Nightly until they look right.
   'tracking-filters': Object.freeze({
     label: 'Survey list chips: Assigned to me, Due soon, Late, Hide done',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'guest-links': Object.freeze({
     label: 'Guest links: open one document without an account, as viewer or editor, until a set time',
@@ -227,12 +247,14 @@ export const FEATURE_FLAGS = Object.freeze({
   // sheet-sync function also lets flag admins and Nightly testers link.
   'sheet-team-sync': Object.freeze({
     label: 'Live team sync with Google Sheets: phones, web and desktop write to the sheet',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard Projects trial audit (2026-11-09): more measure tools.
   'sheet-revisions': Object.freeze({
     label: 'Sheet revisions: read the sheet number from the title block on upload and offer it as a new version',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'layer-focus': Object.freeze({ label: 'Layers: Focus on selected layer fades the marks on other layers (10-80%), this sitting only', stage: 'rollout' }),
   'thin-lines': Object.freeze({ label: 'Viewer: Thin PDF lines button (rail): Thin / Medium / Thick makes faint drawing lines easier to see on screen', stage: 'rollout' }),
@@ -277,26 +299,29 @@ export const FEATURE_FLAGS = Object.freeze({
   // Drawboard Projects round 2 (2026-11-10): its "Review & Publish" step.
   'upload-check': Object.freeze({
     label: 'Upload check: fix each file\'s name, sheet number and revision before it uploads',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard Projects parity EX-10/12/17 (2026-11-12): Export project, one
   // zip of every file (with marks, every revision if asked), comments and
   // the Issues and Tasks registers, built on the device.
-  'project-export': Object.freeze({ label: 'Export project: one zip of every file with marks or originals, all revisions, comments and issues CSVs', stage: 'beta' }),
+  'project-export': Object.freeze({ label: 'Export project: one zip of every file with marks or originals, all revisions, comments and issues CSVs', stage: 'rollout', defaultOn: true }),
   // Drawboard Projects parity EX-09 (2026-11-12): "Restrict editing" on
   // export. The PDF opens without a password, but changes and new marks need
   // the password shown after the export (AES-256).
-  'restrict-editing': Object.freeze({ label: 'Restrict editing: export a PDF that opens freely but needs a password to change or mark up', stage: 'beta' }),
+  'restrict-editing': Object.freeze({ label: 'Restrict editing: export a PDF that opens freely but needs a password to change or mark up', stage: 'rollout', defaultOn: true }),
   // Drawboard Projects parity UP-10..23 (2026-11-12): the upload check as a
   // review grid. On its own or with 'upload-check' (it replaces that step).
   'upload-review': Object.freeze({
     label: 'Upload review: title-block pictures, discipline, bulk revision and discipline, Remove, Show problems, one document per page',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard Projects round 2 (2026-11-10): review status per drawing.
   'document-review': Object.freeze({
     label: 'Document review: status, owner and annotation count on each document, with filter chips',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard phone apps (2026-11-10): PDFs opened from Files, Mail or Teams.
   'open-in-survey': Object.freeze({
@@ -306,7 +331,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // Drawboard phone apps (2026-11-10): a photo or camera shot becomes a PDF.
   'photo-upload': Object.freeze({
     label: 'Photo or camera: Upload takes photos too and turns each into a one-page PDF',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard phone apps (2026-11-10): night / glare reading.
   'dark-pages': Object.freeze({
@@ -430,24 +456,29 @@ export const FEATURE_FLAGS = Object.freeze({
   // Drawboard Home parity (2026-11-10), one flag each so Isaiah can pick.
   'home-tags': Object.freeze({
     label: 'Home: your own labels on documents (row chips, Labels list, search by label)',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'home-shared-views': Object.freeze({
     label: 'Home: Shared by me and Shared with me filters',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'home-columns': Object.freeze({
     label: 'Home: Last opened and Created columns, more sorts, list sizes',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard Projects parity (2026-11-10).
   'project-issues': Object.freeze({
     label: 'Projects: Issues and Tasks lists with IDs, statuses, filters, archive, CSV and activity',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'share-extras': Object.freeze({
     label: 'Share dialog: owner row with (you), sort by Role / Name / Activity, personal message on email invites',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'home-templates': Object.freeze({
     label: 'Home New menu: Notebook paper in one tap and Other templates (ruled, Cornell, grids, graph, isometric, hex, music)',
@@ -455,7 +486,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'sheet-set-view': Object.freeze({
     label: 'Project sheets as a set: previous / next sheet, sheet picker, Shift+Left / Right, List and Grid views, Open all',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'drawboard-keys': Object.freeze({
     label: 'Drawboard keys: Shift+Up / Down previous / next page; Alt+O / Alt+U next / previous version (with Versions on)',
@@ -463,35 +495,43 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'sheet-register': Object.freeze({
     label: 'Sheet register: sheet number, revision and discipline on Home, discipline and open-items filters, sheet number sort, bulk status and discipline, Edit details, list CSV',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'project-activity': Object.freeze({
     label: 'Projects: an Activity tab with what happened to the project (files, revisions, issues, people) in 15-minute groups',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'project-photos': Object.freeze({
     label: 'Projects: a Photos tab (add, group by day/week/month, filter, mark up with pen/text/arrow) and photos on issues and tasks',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'project-access': Object.freeze({
     label: 'Projects: project settings (cover picture, description, company-wide access), close and reopen a project, leave a project, role guide',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'team-plus': Object.freeze({
     label: 'Team page: a note in the invite email, invite many people from a CSV file (Email, Role), download the team list as a CSV',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'item-assign-email': Object.freeze({
     label: 'Issues and tasks: email the person an item is assigned to, with a link that opens the item in its project',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   spotlight: Object.freeze({
-    label: 'Spotlight: share your view from the people list; others follow your document, page and zoom (green frame, N following)',
-    stage: 'beta',
+    label: 'Spotlight: share your view from the people list; others follow your document, page and zoom (accent frame, N following)',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'page-op-sync': Object.freeze({
     label: 'Page changes in one window reload the PDF in the other windows that have it open',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard PDF Pro trial (2026-11-10): "Snap to content" beside "Snap to annotations".
   'snap-content': Object.freeze({
@@ -506,7 +546,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // document on this device so it opens with no signal; marks sync later.
   'offline-docs': Object.freeze({
     label: 'Available offline: keep a document on this device so it opens with no signal',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Open a PDF with no account; it stays on this device until saved to an
   // account (Drawboard's "Temporary" files, without their two-tab data loss).
@@ -542,7 +583,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'commenter-role': Object.freeze({
     label: 'Commenter role: share a document or project so people can read, comment and reply, but not draw or answer',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'marker-tap-card': Object.freeze({
     label: 'Marker tap card: a tapped Survey Marker shows its Category, Tag and checklist items; Expand opens the Survey panel on it',
@@ -573,9 +615,14 @@ export const FEATURE_FLAGS = Object.freeze({
     label: 'Image: put a picture from a file or the clipboard on the page as a mark you can move, resize and rotate',
     stage: 'rollout',
   }),
+  // Owner 2026-12-08 ("I want to hide the tape tool and the laser tool"):
+  // Tape and Laser pointer are off everywhere, Nightly too. Tape marks already
+  // on a page still draw, export and pick as before; only the buttons go.
+  // A test build can still turn them on with localStorage.
   'tape-tool': Object.freeze({
     label: 'Tape: an opaque band that covers part of the page; tap it under Pan to see what is under it',
-    stage: 'rollout',
+    stage: 'beta',
+    hidden: true,
   }),
   'turn-scale-keys': Object.freeze({
     label: 'Keys: Ctrl / Cmd + Left / Right turn the picked mark 1° (5° with Shift), Ctrl / Cmd + Up / Down scale it',
@@ -635,9 +682,11 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   // Owner 2026-11-13 ("nothing can be missing" vs Drawboard PDF Pro): the
   // Review group's other text tools, each a drag over words.
+  // Hidden with Tape (owner 2026-12-08), Nightly too.
   'laser-pointer': Object.freeze({
     label: 'Laser pointer: a glowing line that follows the pen or mouse and fades away; never saved',
-    stage: 'rollout',
+    stage: 'beta',
+    hidden: true,
   }),
   'measure-angle': Object.freeze({
     label: 'Angle measure (Drawboard protractor): click three points, the corner in the middle, to read the angle in degrees',
@@ -662,7 +711,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'area-redact': Object.freeze({
     label: 'Redact area: drag a box over any part of a page and it is blacked out (Apply redactions makes the redacted copy)',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'hatch-fill': Object.freeze({
     label: 'Hatch fill: rectangles, ellipses, polygons and clouds can be filled with diagonal, cross, horizontal, vertical or grid lines',
@@ -694,7 +744,7 @@ export const FEATURE_FLAGS = Object.freeze({
     stage: 'rollout',
     defaultOn: true,
   }),
-  'phone-sign': Object.freeze({ label: 'Add signature: Phone tab (scan a QR code, sign on the phone, it lands on the Draw pad)', stage: 'beta' }),
+  'phone-sign': Object.freeze({ label: 'Add signature: Phone tab (scan a QR code, sign on the phone, it lands on the Draw pad)', stage: 'rollout', defaultOn: true }),
   // Drawboard's More menu (KAL-718): one mark's look put on other marks.
   'copy-format': Object.freeze({
     label: 'Copy format / Paste format in the mark menu: give marks the line, fill, width, style and arrow heads of another',
@@ -736,13 +786,15 @@ export const FEATURE_FLAGS = Object.freeze({
   // saved as a page list with the marks; the PDF is built only on the way out.
   'page-records': Object.freeze({
     label: 'Page changes never rewrite the PDF: other windows follow at once and it works offline',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard file model (2026-11-10, drive-sync-back-plan.md): open a PDF
   // from OneDrive or SharePoint and save the marked-up PDF back to it.
   'drive-sync-back': Object.freeze({
     label: 'Open PDFs from OneDrive and save the marked-up PDF back to OneDrive',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Adobe round trip (2026-11-14, pdfOutsideEdits.js): an exported PDF
   // changed in Acrobat and uploaded as a new version brings those changes.
@@ -784,7 +836,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // Ruler under Measure (Walkthru carries the same flag).
   'suite-match': Object.freeze({
     label: 'Match Walkthru: smaller pen menu with whole words, opacity menus for pen, highlighter and shapes, calmer View card, draw tools in order, Ruler under Measure',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
 });
 
@@ -854,6 +907,10 @@ export function isFeatureOn(key, { storage = safeStorage(), env = readEnv() } = 
   if (own !== '1' && own !== '0' && def.legacyKey) own = read(storage, def.legacyKey);
   if (own === '1') return true;
   if (own === '0') return false;
+  // A hidden flag (owner 2026-12-08: Tape, Laser pointer) is off in every
+  // build, whatever /flags says; only a localStorage override turns it on, in
+  // Nightly or a test build (stable has already returned above).
+  if (def.hidden) return false;
   if (def.stage === 'beta' && def.nightlyOn !== false && releaseChannel(env) === 'nightly') return true;
   if (def.env && env?.[def.env] === '1') return true;
   const cached = readCache(storage);

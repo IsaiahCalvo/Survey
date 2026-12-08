@@ -13,8 +13,8 @@ import { FEATURE_FLAGS } from '../src/featureFlags.js';
 const sql = readFileSync(new URL('../supabase/migrations/20261112130000_upload_review_flag.sql', import.meta.url), 'utf8');
 const files = [{ name: 'A-101 Plan.pdf' }, { name: 'Set.pdf' }];
 
-test('the flag is a Nightly beta flag with its row', () => {
-  assert.equal(FEATURE_FLAGS['upload-review']?.stage, 'beta');
+test('the flag is a stable (rollout) flag with its row', () => {
+  assert.equal(FEATURE_FLAGS['upload-review']?.stage, 'rollout');
   assert.match(sql, /'upload-review', 'off'/);
 });
 

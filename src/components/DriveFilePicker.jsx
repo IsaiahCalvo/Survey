@@ -33,7 +33,7 @@ const COMPANY = { google: 'Google', msgraph: 'Microsoft' };
  * it, and takes the code from a sign-in finished in another browser or on
  * another device. onDone({ ok }) once Google is connected; onClose on cancel.
  */
-export function DriveConnectDialog({ provider = 'google', onDone, onClose, call = driveCall, connect = connectForDrive }) {
+export function DriveConnectDialog({ provider = 'google', purpose = 'open', onDone, onClose, call = driveCall, connect = connectForDrive }) {
   const who = COMPANY[provider] || 'Google';
   const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState('');
@@ -55,7 +55,7 @@ export function DriveConnectDialog({ provider = 'google', onDone, onClose, call 
   return (
     <DialogCard
       title={`Connect ${who}`}
-      message={`Connect your ${who} account to open PDFs from ${provider === 'google' ? 'Google Drive' : 'OneDrive'}.`}
+      message={`Connect your ${who} account to ${purpose === 'save' ? 'save files to' : 'open PDFs from'} ${provider === 'google' ? 'Google Drive' : 'OneDrive'}.`}
       onClose={onClose}
       width={420}
       atRoot

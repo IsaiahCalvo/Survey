@@ -157,7 +157,7 @@ test('wiring: the rail slides its panel by transform and changes width once per 
   assert.match(sidebar, /if \(prefersReducedMotion\(\)\) \{\s*setPanelLeaving\(false\);/);
   assert.match(sidebar, /className: `left-rail__panel\$\{isCollapsed \? ' is-leaving' : ''\}`/);
   assert.match(css, /@keyframes leftRailPanelIn \{\s*from \{ transform: translateX\(-100%\); \}/);
-  assert.match(css, /\.left-rail__panel\.is-leaving \{\s*animation: leftRailPanelOut 200ms cubic-bezier\(0\.4, 0, 0\.2, 1\) forwards;/);
+  assert.match(css, /\.left-rail__panel\.is-leaving \{\s*animation: leftRailPanelOut 200ms cubic-bezier\(0\.33, 1, 0\.68, 1\) forwards;/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{\s*\.left-rail__panel,\s*\.left-rail__panel\.is-leaving \{\s*animation: none;/);
   // The viewer hears the layout state plus the open panel's width.
   assert.match(sidebar, /onToggleCollapseRef\.current\(layoutCollapsed, panelWidth\);/);

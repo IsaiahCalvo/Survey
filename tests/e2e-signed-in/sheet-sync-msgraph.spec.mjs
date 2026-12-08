@@ -85,7 +85,7 @@ async function userId(account) {
 async function connectMicrosoft(token) {
   const started = await call(token, 'connect', { appOrigin: E2E_BASE_URL, ...MS });
   expect(started.status, JSON.stringify(started.body)).toBe(200);
-  expect(new URL(started.body.url).searchParams.get('scope')).toBe('offline_access User.Read Files.ReadWrite.All');
+  expect(new URL(started.body.url).searchParams.get('scope')).toBe('offline_access User.Read Files.ReadWrite.All Sites.Read.All');
   const consent = await fetch(started.body.url, { redirect: 'manual' });
   expect(consent.status).toBe(302);
   expect(new URL(consent.headers.get('location')).pathname).toMatch(/\/sheet-sync\/oauth\/msgraph\/callback$/);

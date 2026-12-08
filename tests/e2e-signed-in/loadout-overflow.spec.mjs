@@ -51,6 +51,18 @@ for (const width of [1440, 1024]) {
     await openSheet(page, sheet);
 
     await page.locator('[data-tool-toolbar] button[aria-label="Text"]').click();
+    if (width === 1440) {
+      // Since the owner's tools tidy (2026-12-08: Tape and Laser hidden,
+      // Camera folded into Image) the whole Text row fits at 1440: no More
+      // button, and every tool still clear of the right-hand buttons.
+      await expect.poll(async () => (await measure(page)).tools.length).toBeGreaterThan(1);
+      await page.waitForTimeout(600);
+      await expect(page.locator('[data-loadout-more]')).toHaveCount(0);
+      const row = await measure(page);
+      for (const tool of row.tools) expect(tool.right).toBeLessThanOrEqual(row.exportsLeft);
+      await page.screenshot({ path: test.info().outputPath(`loadout-${width}.png`), clip: { x: 0, y: 0, width, height: 120 } });
+      return;
+    }
     await expect(page.locator('[data-loadout-more]')).toBeVisible();
     const before = await measure(page);
     expect(before.tools.length).toBeGreaterThan(1);
