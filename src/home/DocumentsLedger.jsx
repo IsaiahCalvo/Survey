@@ -336,7 +336,8 @@ export default function DocumentsLedger({
   const makeNotebookPaper = async () => {
     try {
       const file = await createNotebookPaperFile(documents.map((d) => d?.name));
-      await onDropFiles([file], { projectId: null, open: true });
+      // Made here, so no upload check or sheet ask, as Blank document.
+      await onDropFiles([file], { projectId: null, open: true, newDocument: true });
     } catch (err) {
       console.error('[DocumentsLedger] notebook paper failed', err);
       showToast('Could not make the notebook paper. Try again.', 'error');
@@ -1108,7 +1109,7 @@ export default function DocumentsLedger({
       {templatesOpen && (
         <PaperTemplatesDialog
           existingNames={documents.map((d) => d?.name)}
-          onCreate={(file) => onDropFiles([file], { projectId: null, open: true })}
+          onCreate={(file) => onDropFiles([file], { projectId: null, open: true, newDocument: true })}
           onClose={() => setTemplatesOpen(false)}
         />
       )}
