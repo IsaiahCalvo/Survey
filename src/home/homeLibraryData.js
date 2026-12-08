@@ -109,10 +109,14 @@ const serverOpens = new Map();
 export function recordDocumentOpened(documentId, { client = defaultClient, enabled } = {}) {
   if (!documentId || String(documentId).startsWith('temp-')) return;
   if (!(enabled ?? isFeatureOn('home-columns'))) return;
+  // A file kept only on this device (a visitor's, or device-files) has no
+  // server row, and its id must never leave the device (KAL-658).
+  const local = String(documentId).startsWith('device-');
   const at = Date.now();
   const emit = (detail) => {
     try { globalThis.dispatchEvent?.(new CustomEvent(OPENED_EVENT, { detail })); } catch { /* no window */ }
   };
+  if (local) { emit({ documentId, at }); return; }
   if (!client?.rpc || !isSupabaseAvailable()) return;
   pendingOpens.set(documentId, at);
   emit({ documentId, at });
