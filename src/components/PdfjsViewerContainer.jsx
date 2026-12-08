@@ -3935,7 +3935,14 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // A zoom-limit ease from the previous gesture that was still running on
     // top of this one (owner 2026-10-04) is carried into the new leftover.
     const easingUnder = elasticRef.current;
-    if (g.elastic || easingUnder || (g.elasticZoom && Math.abs(preview.displayScale / newScale - 1) > 1e-4)) {
+    // A desktop pinch inside the zoom limits can still show the page rubber-
+    // banded past an edge (rubberClamp in resolveGesturePreview) while the
+    // commit puts it at the edge: that difference springs home too (#2335),
+    // instead of dropping the page in one frame.
+    const shownDrift = Boolean(g.elasticZoom) && (
+      Math.abs(preview.shownX - (preview.committedAnchorX - preview.left)) > 0.5
+      || Math.abs(preview.shownY - (preview.committedAnchorY - preview.top)) > 0.5);
+    if (g.elastic || easingUnder || shownDrift || (g.elasticZoom && Math.abs(preview.displayScale / newScale - 1) > 1e-4)) {
       // What the fingers were shown minus what is committed, pivoting on the
       // fingers' point: drawn as a transform and eased away (no jump). A
       // still-running ease is nested exactly as the last frame drew it.
