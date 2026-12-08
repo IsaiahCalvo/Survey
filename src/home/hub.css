@@ -53,6 +53,28 @@
 }
 
 .survey-hub, .survey-hub * { box-sizing: border-box; }
+/* #2346: an open document's top bar ends with the account menu. It reuses
+   Home's ProfileMenu, so it wears .survey-hub for the menu's colours and rows,
+   and takes only the size of its button. */
+.survey-hub.doc-account-menu {
+  width: auto;
+  height: auto;
+  overflow: visible;
+  background: transparent;
+  display: flex;
+  align-items: center;
+}
+/* The open menu's layer on <body>: above the viewer (z-index 5000 in
+   AppShell), so the menu and its tap-to-close scrim cover the document. */
+.survey-hub.doc-account-menu--layer {
+  position: relative;
+  z-index: 6000;
+}
+.survey-hub.doc-account-menu .who {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
 .survey-hub {
   width: 100%;
   height: 100%;

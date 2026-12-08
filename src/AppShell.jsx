@@ -82,6 +82,7 @@ import SurveyModeChip from './components/SurveyModeChip';
 import MotionPresence from './components/MotionPresence.jsx';
 import TabBar from './TabBar';
 import { RenameModal } from './home/BulkModals';
+import { HubChromeContext, ProfileMenu } from './home/HubShell.jsx';
 import { useConfirmDialog } from './components/dialogPrompts';
 import { DISCARD_LOCAL_DRAFT_EVENT, RENAME_OPEN_DOCUMENT_EVENT, canRenameTab, closeConfirmFor, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose } from './tabs/tabStrip.js';
 import { useTabSession } from './tabs/useTabSession.js';
@@ -366,6 +367,7 @@ const CompactColorPicker = lazy(() => import('./components/CompactColorPicker'))
 // Guest links (Nightly): the join card and badge load only for a guest link
 // or a guest session, never on a normal first load.
 const GuestLinkGate = lazy(() => import('./guest/GuestLinkGate.jsx'));
+const AccountSettings = lazy(() => import('./components/AccountSettings').then((m) => ({ default: m.AccountSettings })));
 const GuestBadge = lazy(() => import('./guest/GuestLinkGate.jsx').then((m) => ({ default: m.GuestBadge })));
 
 /* Dev build stamp (git hash · dev-server start time, injected by vite.config's
@@ -1480,6 +1482,16 @@ export default function App({ devPreviewReturnTab = null }) {
 
   // Authentication state
   const { user, isAuthenticated, loading: authLoading, signOut: authSignOut } = useAuth();
+  // #2346: the account menu at the right end of an open document's top bar
+  // (Home's ProfileMenu). Settings opens over the document from here, since
+  // Home's own Settings sits under the viewer.
+  const [docSettingsOpen, setDocSettingsOpen] = useState(false);
+  const docAccountChrome = useMemo(() => ({
+    user: user ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
+    onSettings: () => setDocSettingsOpen(true),
+    onSignOut: () => { setDocSettingsOpen(false); return authSignOut && authSignOut(); },
+    docTopBar: true,
+  }), [user, authSignOut]);
   // Guest links (flag 'guest-links'): /?guest=<secret>
   // opens one shared document without an account (guest/GuestLinkGate.jsx).
   const [guestLinksEnabled, setGuestLinksEnabled] = useState(() => isFeatureOn('guest-links'));
@@ -4448,6 +4460,15 @@ export default function App({ devPreviewReturnTab = null }) {
               />
               </>
               )}
+              {/* #2346: your picture and account menu, at the top bar's right
+                  end as in Walkthru and Plot (suite rules, Where things sit). */}
+              {user?.id && !user.is_anonymous && !isNarrowShell && (
+                <HubChromeContext.Provider value={docAccountChrome}>
+                  <div className="survey-hub doc-account-menu">
+                    <ProfileMenu showShortcuts />
+                  </div>
+                </HubChromeContext.Provider>
+              )}
             </div>
           )}
 
@@ -6818,6 +6839,14 @@ export default function App({ devPreviewReturnTab = null }) {
             viewport bottom. PDFViewer still publishes bottomToolbarApi so
             the top-bar tools consume the same state and handlers. */}
       </div>
+
+      {/* #2346: Settings from the document's account menu. AccountSettings
+          draws its own fixed page with a close button. */}
+      {docSettingsOpen && user && !user.is_anonymous && (
+        <Suspense fallback={null}>
+          <AccountSettings isOpen onClose={() => setDocSettingsOpen(false)} />
+        </Suspense>
+      )}
 
       {/* Authentication Modal */}
       {guestLinksEnabled && (guestLinkToken || user?.is_anonymous) ? (

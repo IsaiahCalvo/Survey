@@ -2,6 +2,7 @@
    Ported from the Claude Design prototype (survey-hub/shell.jsx). All markup is
    rendered inside a `.survey-hub` root so hub.css stays fully scoped. */
 import { useState, useRef, useEffect, useLayoutEffect, useContext, useMemo, createContext } from 'react';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../contexts/AuthContext';
 import AppIcon from '../Icons';
 import DismissBarrier from '../components/DismissBarrier';
@@ -255,8 +256,13 @@ const isExpoNativeShell = () => {
    that's where they'll be able to see their archives"). Desktop keeps Archive
    pinned at the bottom of the left rail, so putting it in the desktop menu too
    would be the same destination offered twice. */
-const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = false, tab, onNav }) => {
-  const { user, onSettings, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu } = useContext(HubChromeContext);
+/* `docTopBar` in HubChromeContext (#2346): the same menu at the right end of
+   an open document's top bar (AppShell). The button is the picture alone and
+   the menu drops down from it, as the account menu sits in Walkthru and Plot. */
+export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = false, tab, onNav }) => {
+  const { user, onSettings, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu, docTopBar = false } = useContext(HubChromeContext);
+  const compact = docTopBar;
+  const placement = docTopBar ? 'down' : 'up';
   // Nightly 'help-menu': "Help & support" in this menu.
   const helpOn = useMemo(() => isFeatureOn('help-menu'), []);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -272,7 +278,7 @@ const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = 
   // loading screen and the loaded list are two different shells, so a menu
   // opened while the list was still loading closed the moment it arrived.
   // Each shell has a desktop and a phone menu; only the one opened shows.
-  const menuId = showArchive ? 'mobile' : 'desktop';
+  const menuId = compact ? 'document' : (showArchive ? 'mobile' : 'desktop');
   const [localOpen, setLocalOpen] = useState(false);
   const shared = typeof setOpenProfileMenu === 'function';
   const open = shared ? openProfileMenu === menuId : localOpen;
@@ -287,6 +293,19 @@ const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = 
   // KAL-66: keyboard focus goes into the menu as it opens and back to this
   // button when it closes (useMenuFocus; mouse/touch unchanged).
   useMenuFocus(menuRef, open);
+  // The down-opening menu sits on <body>, so it is placed under its button
+  // by the button's own box, and again if the window changes size.
+  const [anchor, setAnchor] = useState(null);
+  useLayoutEffect(() => {
+    if (!open || placement !== 'down' || !ref.current) return undefined;
+    const place = () => {
+      const r = ref.current?.getBoundingClientRect();
+      if (r) setAnchor({ top: r.bottom + 6, right: Math.max(8, window.innerWidth - r.right) });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [open, placement]);
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event) => {
@@ -319,27 +338,7 @@ const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = 
   const name = user?.name || user?.email?.split('@')[0] || userName;
   const email = user?.email || '';
   const initials = initialsOf(name);
-  return (
-    <div className="who" ref={ref} style={{ position: 'relative' }}>
-      <button
-        type="button"
-        aria-label="Open account menu"
-        aria-expanded={open}
-        onClick={() => {
-          if (open) setConfirmSignOut(false);
-          setOpen(!open);
-        }}
-        // KAL-65: the shared chip, to the right like every left-rail control.
-        {...tip(email || name, 'right')}
-        style={{ display: 'flex', alignItems: 'center', gap: 7, width: '100%', background: open ? 'var(--ink-600)' : 'transparent', border: 0, borderRadius: 6, padding: '4px 6px', cursor: 'pointer', fontFamily: 'inherit', color: 'inherit', textAlign: 'left' }}
-      >
-        <Avatar initials={initials} id={user?.id || email || name} size={24} />
-        <div style={{ minWidth: 0 }}>
-          <div className="name">{name}</div>
-          <div className="who-meta">{resolvedMeta}</div>
-        </div>
-      </button>
-      {open && (
+  const menuLayer = (
         <>
           <div
             className="profile-menu-scrim"
@@ -351,7 +350,7 @@ const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = 
               setConfirmSignOut(false);
             }}
           />
-          <div ref={menuRef} className="profile-menu-popup" role="menu" aria-label="Account menu" style={{ position: 'absolute', bottom: 'calc(100% + 6px)', left: 0, width: 270, background: 'var(--ink-700)', border: '1px solid var(--ink-500)', borderRadius: 10, boxShadow: '0 16px 40px rgba(0,0,0,0.5)', overflow: 'hidden', zIndex: 50 }}>
+          <div ref={menuRef} className="profile-menu-popup" role="menu" aria-label="Account menu" data-side={placement === 'down' ? 'bottom' : 'top'} style={{ position: 'absolute', ...(placement === 'down' ? { position: 'fixed', top: anchor?.top ?? 0, right: anchor?.right ?? 8, visibility: anchor ? 'visible' : 'hidden' } : { bottom: 'calc(100% + 6px)', left: 0 }), width: 270, background: 'var(--ink-700)', border: '1px solid var(--ink-500)', borderRadius: 10, boxShadow: '0 16px 40px rgba(0,0,0,0.5)', overflow: 'hidden', zIndex: 50 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 12 }}>
               <Avatar initials={initials} id={user?.id || email || name} size={34} />
               <div style={{ minWidth: 0 }}>
@@ -423,7 +422,57 @@ const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = 
             </div>
           </div>
         </>
+  );
+  return (
+    <div className="who" ref={ref} style={{ position: 'relative' }}>
+      {compact ? (
+        <button
+          type="button"
+          className="chrome-control"
+          data-doc-account-menu=""
+          aria-label="Open account menu"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => {
+            if (open) setConfirmSignOut(false);
+            setOpen(!open);
+          }}
+          {...tip(email || name, 'below')}
+          style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: 0, color: 'inherit' }}
+        >
+          <Avatar initials={initials} id={user?.id || email || name} size={24} />
+        </button>
+      ) : (
+      <button
+        type="button"
+        aria-label="Open account menu"
+        aria-expanded={open}
+        onClick={() => {
+          if (open) setConfirmSignOut(false);
+          setOpen(!open);
+        }}
+        // KAL-65: the shared chip, to the right like every left-rail control.
+        {...tip(email || name, 'right')}
+        style={{ display: 'flex', alignItems: 'center', gap: 7, width: '100%', background: open ? 'var(--ink-600)' : 'transparent', border: 0, borderRadius: 6, padding: '4px 6px', cursor: 'pointer', fontFamily: 'inherit', color: 'inherit', textAlign: 'left' }}
+      >
+        <Avatar initials={initials} id={user?.id || email || name} size={24} />
+        <div style={{ minWidth: 0 }}>
+          <div className="name">{name}</div>
+          <div className="who-meta">{resolvedMeta}</div>
+        </div>
+      </button>
       )}
+      {open && (placement === 'down' && typeof document !== 'undefined'
+        // In an open document's top bar the menu goes to <body>: the bar
+        // clips and its cluster is transformed, so a fixed menu inside it
+        // was cut off. It keeps .survey-hub for its colours and rows.
+        ? createPortal(
+          <div className="survey-hub doc-account-menu doc-account-menu--layer">
+            {menuLayer}
+          </div>,
+          document.body,
+        )
+        : menuLayer)}
       {helpOn && (
         <HelpSupportDialog open={helpOpen} onClose={() => setHelpOpen(false)} onShortcuts={showShortcuts ? openKeyboardShortcuts : null} />
       )}
