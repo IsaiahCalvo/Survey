@@ -21,9 +21,17 @@ import {
   EMAIL_MUTED_STYLE as MUTED,
   EMAIL_FINE_STYLE as FINE,
   EMAIL_ICON_BASE,
-  WALKTHRU_EMAIL_ACCENT,
-  PLOT_EMAIL_ACCENT,
+  type EmailAccent,
 } from '../_shared/emailLayout.ts';
+
+// Each app's accent from the SUITE-RULES accents table: light tone with white
+// words on the card, bright tone with dark words in dark mode (#2362).
+export const WALKTHRU_EMAIL_ACCENT: EmailAccent = {
+  light: '#ba4f2c', onLight: '#ffffff', dark: '#e07a5e', onDark: '#131315',
+};
+export const PLOT_EMAIL_ACCENT: EmailAccent = {
+  light: '#0062e6', onLight: '#ffffff', dark: '#5b9cff', onDark: '#131315',
+};
 
 export const WALKTHRU_BRAND = {
   name: 'Walkthru',

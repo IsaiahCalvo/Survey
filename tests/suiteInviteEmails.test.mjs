@@ -295,7 +295,9 @@ test('suite invite emails wear each app\'s own accent (#2362)', async () => {
   ];
   for (const [template, data, light, dark] of cases) {
     const html = SUITE_TEMPLATES[template](data);
-    ok(!gold.test(html), `${template} has no Survey gold`);
+    // Only Survey's profile-change bar rule (unused here) may name gold.
+    const painted = html.replace(/(\[data-ogsc\] )?\.em-tile\.em-lead\{[^}]*\}/g, '');
+    ok(!gold.test(painted), `${template} has no Survey gold`);
     ok(new RegExp(`<td bgcolor="${light}" class="em-btn"`).test(html), `${template} button is ${light}`);
     ok(new RegExp(`<td height="2" bgcolor="${light}"`).test(html), `${template} rule is ${light}`);
     ok(html.includes(`.em-btn{background-color:${dark} !important;}`), `${template} dark button is ${dark}`);

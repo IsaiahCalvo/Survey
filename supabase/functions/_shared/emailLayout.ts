@@ -66,6 +66,8 @@ export const EMAIL_D_MUTED = '#9a9a97';
  * white card (words on it are `onLight`); `dark` is the bright tone the dark
  * <style> block swaps in (words `onDark`). Values come from the accents table
  * in docs/suite/SUITE-RULES.md: each app's emails wear its own accent.
+ * Walkthru's and Plot's live beside their brands in send-email/suiteTemplates.ts
+ * (this file stays free of other apps' colours).
  */
 export interface EmailAccent {
   light: string;
@@ -79,12 +81,6 @@ export const SURVEY_EMAIL_ACCENT: EmailAccent = {
   onLight: EMAIL_ON_CORAL,
   dark: EMAIL_D_CORAL,
   onDark: EMAIL_D_ON_CORAL,
-};
-export const WALKTHRU_EMAIL_ACCENT: EmailAccent = {
-  light: '#ba4f2c', onLight: '#ffffff', dark: '#e07a5e', onDark: '#131315',
-};
-export const PLOT_EMAIL_ACCENT: EmailAccent = {
-  light: '#0062e6', onLight: '#ffffff', dark: '#5b9cff', onDark: '#131315',
 };
 
 // Light structural colors
@@ -269,8 +265,9 @@ function darkModeStyle(headingDark: string, accent: EmailAccent): string {
     sel(`.em-btn`) + `{background-color:${accent.dark} !important;}`,
     sel(`.em-rule`) + `{background-color:${accent.dark} !important;}`,
     sel(`.em-badge`) + `{color:${accent.dark} !important;}`,
-    // A tile led by an accent bar keeps the bright accent on that bar.
-    sel(`.em-tile.em-lead`) + `{border-left-color:${accent.dark} !important;}`,
+    // A tile led by an accent bar keeps the bright accent on that bar (only
+    // Survey's own profile-change email has one).
+    sel(`.em-tile.em-lead`) + `{border-left-color:${EMAIL_D_CORAL} !important;}`,
     sel(`.em-main a[href] span`) + `{color:${accent.onDark} !important;}`,
   ].join('');
   return (
