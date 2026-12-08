@@ -125,6 +125,13 @@
   html.survey-viewer-open:has(.mobile-pdf-sheet:not(.is-collapsed)) .undo-toast {
     bottom: calc(var(--mobile-viewer-dock-height, 62px) + 64px);
   }
+  /* A sheet that has started to close (aria-hidden from its first closing
+     frame, useMobileSheetMotion) no longer lifts it: with no other sheet up,
+     the toast glides down as the sheet slides, not after it is gone (KAL-863,
+     Dec 7 tester note). */
+  html.survey-viewer-open:has(.mobile-pdf-sheet:not(.is-collapsed)[aria-hidden="true"]):not(:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]))) .undo-toast {
+    bottom: calc(var(--mobile-viewer-dock-height, 62px) + 8px);
+  }
   /* Size to the words (a left:50% box only gets half the screen, so at 320px
      "Deleted page 2" wrapped), and give Undo a full 44px touch target now
      that page delete / project archive / revision restore have no confirm. */

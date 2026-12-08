@@ -146,9 +146,7 @@ for (const layout of LAYOUTS) {
           await press(layout, visible(page.getByRole('menuitem', { name: 'Add from OneDrive' })));
         } else {
           await press(layout, row);
-          // #2331: the header's one OneDrive button opens a menu; the Link row keeps its hook.
-          await press(layout, visible(page.locator('.projects-open-actions').getByRole('button', { name: 'OneDrive', exact: true })));
-          await press(layout, visible(page.getByRole('menu').locator('[data-project-add-onedrive]')));
+          await press(layout, visible(page.locator('[data-project-add-onedrive]')));
         }
         const picker = page.locator('[data-drive-picker="true"]');
         await expect(visible(page.getByText(`Add to ${projectName} from OneDrive`))).toBeVisible();
@@ -210,9 +208,7 @@ for (const layout of LAYOUTS) {
           await press(layout, visible(page.getByRole('menuitem', { name: 'Add from OneDrive' })));
         } else {
           await press(layout, row);
-          // #2331: the header's one OneDrive button opens a menu; the Link row keeps its hook.
-          await press(layout, visible(page.locator('.projects-open-actions').getByRole('button', { name: 'OneDrive', exact: true })));
-          await press(layout, visible(page.getByRole('menu').locator('[data-project-add-onedrive]')));
+          await press(layout, visible(page.locator('[data-project-add-onedrive]')));
         }
         const picker = page.locator('[data-drive-picker="true"]');
         await expect(picker.getByText('Your Microsoft account has no OneDrive.', { exact: false })).toBeVisible({ timeout: 30_000 });

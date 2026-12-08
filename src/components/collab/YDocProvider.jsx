@@ -179,6 +179,9 @@ const NULL_CTX_DISABLED = Object.freeze({
   docRole: null,
   canComment: null,
   transportState: null,
+  // No document id (a guest's try-out) or no live layer: nothing to share it
+  // over. Left out, the sync chip read "Syncing..." for ever (#2379).
+  isDocShared: false,
   loginExpired: false,
   reSignInModalOpen: false,
   setReSignInModalOpen: () => {},

@@ -39,6 +39,7 @@ test('other failures keep their own reason', async () => {
 
 test('both upload paths in Dashboard use it', () => {
   const src = fs.readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
-  assert.equal((src.match(/await reportDocumentCreateFailure\(createErr\)/g) || []).length, 2);
+  assert.match(src, /await reportDocumentCreateFailure\(createErr\);/);
+  assert.match(src, /await reportDocumentCreateFailure\(createErr, onError\);/);
   assert.doesNotMatch(src, /prepare the document in the cloud: ' \+/);
 });

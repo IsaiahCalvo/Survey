@@ -404,7 +404,7 @@ import { buildCaretAnchor, createDoubleTapTracker, editEntryKeyForHit, shouldHan
 import { createMultiTouchTapGate } from './utils/multiTouchTapGate';
 import { isLiveFormWidgetTarget } from './utils/formWidgetPointerTargets.js';
 import { canManageCollaborativeSpaces } from './utils/collaborativeSpaceAccess';
-import { combineCollaborationSyncStatus } from './utils/collaborationSyncStatus';
+import { combineCollaborationSyncStatus, isTryOutDocument, TRY_OUT_SYNC_STATUS } from './utils/collaborationSyncStatus';
 import { sanitizeConsoleLogText } from './utils/consoleLogFilter';
 import { scopeHistoryStateForCalloutRestore } from './utils/calloutHistoryScope';
 import { shouldRunSurveyMarkerSync } from './utils/surveyMarkerSyncSafety';
@@ -723,6 +723,8 @@ const SURVEY_LOCATE_MAX_FIT_MULTIPLE = 3;
 const eraseTransitionChangedScreen = (result, before, meta) => (
   eraseTransitionChangedScreenWith(result, before, meta, jsonEqual)
 );
+
+export { default as YDocProvider } from './components/collab/YDocProvider.jsx';
 
 export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, onCloseAfterFailure, tabId, isActive, documentLocked = false, mobileMode = false, onTopToolbarApiChange, onBottomToolbarApiChange, onLeftRailApiChange, onRightRailApiChange, onPageDrop, onUpdatePDFFile, onRequestCreateTemplate, initialViewState, onViewStateChange, templates = [], onTemplatesChange, onRefetchTemplates, user, isMSAuthenticated, msLogin, graphClient, msAccount, msNeedsReconnect, ensureFreshToken, msGetAuthSignals, entities, setEntities, onUnsavedAnnotationsChange, onAnnotationsExistChange, onRemotePdfVersion }) {
   // Phase 35 UAT diag — mirror current PDF filename to window so the dev-only
@@ -23504,7 +23506,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [cloudSyncStatus, pdfFile?.id]);
 
   const displayedCloudSyncStatus = useMemo(() => combineCollaborationSyncStatus({
-    annotationStatus: cloudSyncStatus,
+    annotationStatus: isTryOutDocument({ userId: user?.id, documentId: pdfFile?.id })
+      ? TRY_OUT_SYNC_STATUS
+      : cloudSyncStatus,
     transportState: yjsTransportState,
     isSharedDocument: yjsIsDocShared === true || (
       yjsDocRole === 'editor'
@@ -23514,6 +23518,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }), [
     cloudSyncStatus,
     documentOwnerId,
+    pdfFile?.id,
     user?.id,
     yjsDocRole,
     yjsIsDocShared,

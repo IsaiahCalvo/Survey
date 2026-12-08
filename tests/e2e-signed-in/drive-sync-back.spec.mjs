@@ -168,8 +168,7 @@ test('open from OneDrive, draw, Sync now writes the marked-up PDF back; a OneDri
     await signIn(page, E2E_ACCOUNTS.owner);
 
     // Home: OneDrive › Plans › the PDF.
-    await page.getByRole('button', { name: 'OneDrive', exact: true }).filter({ visible: true }).first().click();
-    await page.getByRole('menu').getByRole('menuitem', { name: 'Link PDF from OneDrive', exact: true }).click();
+    await page.getByRole('button', { name: 'Open from OneDrive' }).filter({ visible: true }).first().click();
     const picker = page.locator('[data-drive-picker="true"]');
     await picker.locator('.sheet-sync-folder-list:not(.drive-picker-recent)').getByRole('listitem').filter({ hasText: 'Plans' }).click();
     await picker.locator(`[data-drive-file="${name}"]`).click();
@@ -242,15 +241,11 @@ test('open from OneDrive, draw, Sync now writes the marked-up PDF back; a OneDri
   }
 });
 
-test('flag off: Home\'s OneDrive menu has no Link row', async ({ page, context }) => {
+test('flag off: no OneDrive entry on Home', async ({ page, context }) => {
   await context.addInitScript(() => { try { localStorage.setItem('survey.flag.drive-sync-back', '0'); } catch { /* */ } });
   await signIn(page, E2E_ACCOUNTS.owner);
   await expect(page.getByRole('heading', { name: 'Documents' }).first()).toBeVisible({ timeout: 30_000 });
-  // #2331: open the menu, prove it is the OneDrive menu by its Import row, then count Link rows.
-  await page.getByRole('button', { name: 'OneDrive', exact: true }).filter({ visible: true }).first().click();
-  const menu = page.getByRole('menu');
-  await expect(menu.getByRole('menuitem', { name: 'Import from OneDrive / SharePoint', exact: true })).toBeVisible();
-  await expect(menu.getByRole('menuitem', { name: 'Link PDF from OneDrive', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Open from OneDrive' })).toHaveCount(0);
 });
 
 for (const layout of [
@@ -276,7 +271,7 @@ for (const layout of [
         await serveDriveActions(context, drive);
         await signIn(page, E2E_ACCOUNTS.owner);
         await page.locator('[data-home-new="phone"]').filter({ visible: true }).first().tap();
-        await page.getByRole('menuitem', { name: 'Link PDF from OneDrive', exact: true }).tap();
+        await page.getByRole('menuitem', { name: 'Link PDF' }).tap();
         const picker = page.locator('[data-drive-picker="true"]');
         await picker.locator('.sheet-sync-folder-list:not(.drive-picker-recent)').getByRole('listitem').filter({ hasText: 'Plans' }).tap();
         await picker.locator(`[data-drive-file="${name}"]`).tap();

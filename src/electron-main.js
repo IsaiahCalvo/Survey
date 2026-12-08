@@ -296,6 +296,24 @@ ipcMain.handle('developer-mode:set', async (_event, enabled) => {
   return { ok: true, developerMode };
 });
 
+const MIN_WINDOW_WIDTH = 800;
+const MIN_WINDOW_HEIGHT = 700;
+
+// #2352: View > Zoom In / Zoom Out / Fit Page and their keys both zoom the
+// PDF. Ctrl/Cmd+0 is Fit page in the viewer (KAL-444), so the menu says so.
+const PDF_ZOOM_MENU_ITEMS = Object.freeze([
+  { label: 'Fit Page', accelerator: 'CmdOrCtrl+0', direction: 'reset' },
+  { label: 'Zoom In', accelerator: 'CmdOrCtrl+Plus', direction: 'in' },
+  { label: 'Zoom Out', accelerator: 'CmdOrCtrl+-', direction: 'out' },
+]);
+
+function sendPdfZoom(win, direction) {
+  if (!win || win.isDestroyed() || !['in', 'out', 'reset'].includes(direction)) return;
+  win.webContents.executeJavaScript(
+    `window.dispatchEvent(new CustomEvent('pdf-zoom', { detail: { direction: '${direction}' } }))`
+  ).catch(() => {});
+}
+
 function createWindow() {
   // Set icon path based on platform and environment
   // Use app.getAppPath() to get the actual app directory, which works in both dev and production
@@ -335,6 +353,12 @@ function createWindow() {
   const win = new BrowserWindow({
     width: 1200,
     height: 800,
+    // #2354: the layout fits down to 800 x 700 (Home's columns and Preview,
+    // and the viewer's left rail down to History and the account button).
+    // Below that things overlapped, so the window stops there, as Acrobat and
+    // Bluebeam do.
+    minWidth: MIN_WINDOW_WIDTH,
+    minHeight: MIN_WINDOW_HEIGHT,
     icon: iconPath,
     webPreferences: {
       nodeIntegration: false,
@@ -349,6 +373,19 @@ function createWindow() {
     },
   });
   surveyMainWindow = win;
+
+  // #2351: on Windows and Linux, closing the window quits the app. Go through
+  // app.quit() first, so before-quit asks the page to save open documents
+  // while the window still exists (the same path as File > Quit). Without
+  // this the window was gone before before-quit ran, and nothing was saved.
+  win.on('close', (event) => {
+    if (process.platform === 'darwin' || isQuitting) return;
+    event.preventDefault();
+    // The save can take up to 5 s; the window goes away now, as a close
+    // should. If a save fails, the quit is called off and it comes back.
+    win.hide();
+    app.quit();
+  });
 
   // Spelling fixes on right-click in a text box. Survey draws its own menu
   // (the browser's never shows, owner 2026-11-12), but only Chromium knows
@@ -392,9 +429,7 @@ function createWindow() {
       event.preventDefault();
       // Forward zoom intent to renderer via custom DOM event
       const direction = (input.key === '+' || input.key === '=') ? 'in' : (input.key === '-' ? 'out' : 'reset');
-      win.webContents.executeJavaScript(
-        `window.dispatchEvent(new CustomEvent('pdf-zoom', { detail: { direction: '${direction}' } }))`
-      ).catch(() => {});
+      sendPdfZoom(win, direction);
     }
     // 2026-04-26 — Block developer keyboard shortcuts unless developer
     // mode is on. Cmd/Ctrl+R reloads the app, Cmd/Ctrl+Shift+R force
@@ -718,7 +753,21 @@ function createAppMenu() {
           }
         },
         { type: 'separator' },
-        { role: isMac ? 'close' : 'quit' }
+        {
+          // #2351: Ctrl/Cmd+W closes the open document, as in Acrobat, Revu
+          // and browsers. It used to be Window > Close, which closed the
+          // whole app. The page closes the tab through the same path as the
+          // tab's own x (it asks first when there are unsaved changes).
+          label: 'Close Document',
+          accelerator: 'CmdOrCtrl+W',
+          click: () => {
+            const win = getTargetWindow();
+            if (win && !win.isDestroyed()) {
+              win.webContents.send('menu:close-document');
+            }
+          }
+        },
+        ...(isMac ? [] : [{ role: 'quit' }])
       ]
     },
     {
@@ -748,9 +797,17 @@ function createAppMenu() {
             { type: 'separator' }
           ]
           : []),
-        { role: 'resetZoom' },
-        { role: 'zoomIn' },
-        { role: 'zoomOut' },
+        // #2352: the zoom items zoom the drawing, the same as the keys
+        // printed beside them (before-input-event above sends those keys to
+        // the PDF). Electron's zoom roles scaled the whole interface instead.
+        // registerAccelerator: false leaves the keys to before-input-event,
+        // so one key press zooms once.
+        ...PDF_ZOOM_MENU_ITEMS.map(({ label, accelerator, direction }) => ({
+          label,
+          accelerator,
+          registerAccelerator: false,
+          click: () => sendPdfZoom(getTargetWindow(), direction),
+        })),
         { type: 'separator' },
         { role: 'togglefullscreen' }
       ]
@@ -765,7 +822,8 @@ function createAppMenu() {
             { type: 'separator' },
             { role: 'front' }
           ]
-          : [{ role: 'close' }])
+          // #2351: no Ctrl+W here any more; it closes the document (File).
+          : [{ label: 'Close Window', click: () => getTargetWindow()?.close() }])
       ]
     },
     {
@@ -1891,6 +1949,11 @@ ipcMain.on('app:saveComplete', (event, result) => {
     isQuitting = false;
     quitAttempt++;
     console.warn('Quit canceled: local document changes could not be saved.');
+    // #2351: a window hidden by its close button comes back, so the person
+    // sees the document that could not be saved.
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (!win.isDestroyed() && typeof win.isVisible === 'function' && !win.isVisible()) win.show();
+    }
   }
   // Successful saves retain the existing timeout-based quit behavior.
 });
