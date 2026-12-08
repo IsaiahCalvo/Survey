@@ -53,6 +53,10 @@ export const FEATURE_FLAGS = Object.freeze({
   // one-look (gold look), view-strip, page-comments-one and marker-tap-card
   // moved to rollout; their /flags rows were turned on.
   // 2026-12-03: Wave 2 and 2b move to rollout with their /flags rows on.
+  // 2026-12-07: recheck batch 1 (home-tags, home-shared-views, home-columns,
+  // share-extras, version-delete, tracking-filters, spotlight, area-redact,
+  // commenter-role, phone-sign)
+  // passed on main and moves to rollout with its /flags rows on.
   // suite-match follows once its phone fixes land.
   // On surveytool.app since 2026-11-09 (owner: "let's deploy it", with a
   // "Beta" tag under its tool icon).
@@ -200,7 +204,7 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   // Drawboard Projects parity DL-28 / RV-22 (2026-11-12): delete one version
   // from the Versions list (Undo toast); the one before becomes current.
-  'version-delete': Object.freeze({ label: 'Delete one version: take a single version out of the Versions list, with Undo', stage: 'beta' }),
+  'version-delete': Object.freeze({ label: 'Delete one version: take a single version out of the Versions list, with Undo', stage: 'rollout', defaultOn: true }),
   'mark-library': Object.freeze({
     label: 'Mark library: save marks to a personal or project library and drop them on any page',
     stage: 'rollout',
@@ -217,7 +221,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // over the Survey list stay on Nightly until they look right.
   'tracking-filters': Object.freeze({
     label: 'Survey list chips: Assigned to me, Due soon, Late, Hide done',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'guest-links': Object.freeze({
     label: 'Guest links: open one document without an account, as viewer or editor, until a set time',
@@ -430,15 +435,18 @@ export const FEATURE_FLAGS = Object.freeze({
   // Drawboard Home parity (2026-11-10), one flag each so Isaiah can pick.
   'home-tags': Object.freeze({
     label: 'Home: your own labels on documents (row chips, Labels list, search by label)',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'home-shared-views': Object.freeze({
     label: 'Home: Shared by me and Shared with me filters',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'home-columns': Object.freeze({
     label: 'Home: Last opened and Created columns, more sorts, list sizes',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard Projects parity (2026-11-10).
   'project-issues': Object.freeze({
@@ -447,7 +455,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'share-extras': Object.freeze({
     label: 'Share dialog: owner row with (you), sort by Role / Name / Activity, personal message on email invites',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'home-templates': Object.freeze({
     label: 'Home New menu: Notebook paper in one tap and Other templates (ruled, Cornell, grids, graph, isometric, hex, music)',
@@ -486,8 +495,9 @@ export const FEATURE_FLAGS = Object.freeze({
     stage: 'beta',
   }),
   spotlight: Object.freeze({
-    label: 'Spotlight: share your view from the people list; others follow your document, page and zoom (green frame, N following)',
-    stage: 'beta',
+    label: 'Spotlight: share your view from the people list; others follow your document, page and zoom (accent frame, N following)',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'page-op-sync': Object.freeze({
     label: 'Page changes in one window reload the PDF in the other windows that have it open',
@@ -542,7 +552,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'commenter-role': Object.freeze({
     label: 'Commenter role: share a document or project so people can read, comment and reply, but not draw or answer',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'marker-tap-card': Object.freeze({
     label: 'Marker tap card: a tapped Survey Marker shows its Category, Tag and checklist items; Expand opens the Survey panel on it',
@@ -662,7 +673,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'area-redact': Object.freeze({
     label: 'Redact area: drag a box over any part of a page and it is blacked out (Apply redactions makes the redacted copy)',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'hatch-fill': Object.freeze({
     label: 'Hatch fill: rectangles, ellipses, polygons and clouds can be filled with diagonal, cross, horizontal, vertical or grid lines',
@@ -694,7 +706,7 @@ export const FEATURE_FLAGS = Object.freeze({
     stage: 'rollout',
     defaultOn: true,
   }),
-  'phone-sign': Object.freeze({ label: 'Add signature: Phone tab (scan a QR code, sign on the phone, it lands on the Draw pad)', stage: 'beta' }),
+  'phone-sign': Object.freeze({ label: 'Add signature: Phone tab (scan a QR code, sign on the phone, it lands on the Draw pad)', stage: 'rollout', defaultOn: true }),
   // Drawboard's More menu (KAL-718): one mark's look put on other marks.
   'copy-format': Object.freeze({
     label: 'Copy format / Paste format in the mark menu: give marks the line, fill, width, style and arrow heads of another',
