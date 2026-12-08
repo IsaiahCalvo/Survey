@@ -36,6 +36,7 @@ import { PaperOverlayGlyph, PaperOverlayMenu } from './components/PaperOverlayMe
 import ViewStripMenu from './components/ViewStripMenu.jsx';
 import { ThinLinesGlyph, ThinLinesMenu } from './components/ThinLinesMenu.jsx';
 import { applyToolBarCompact, applyToolBarHidden, useToolBarCompact, useToolBarHidden } from './utils/toolBarVisibility';
+import { cancelToolBarFold, foldToolBar } from './utils/toolBarFold.js';
 import './styles/toolBarVisibility.css';
 import RailFlyout from './components/RailFlyout.jsx';
 import { setPageContinuous, setPageDirection, setPageSpreadMode, usePageContinuous, usePageDirection, usePageSpreadMode } from './utils/pageSpreadSetting.js';
@@ -2832,8 +2833,22 @@ export default function App({ devPreviewReturnTab = null }) {
   // phone header is its own way back).
   const [toolBarSettingsEnabled] = useState(() => isFeatureOn('toolbar-settings'));
   const [toolBarHidden] = useToolBarHidden();
+  // A press on the switch (the card, or a workspace) folds the bar away or
+  // back over --motion-panel (utils/toolBarFold.js, KAL-863); the first
+  // paint and a change to or from the phone layout apply at once.
+  const toolBarAppliedRef = useRef(null);
   useEffect(() => {
-    applyToolBarHidden(toolBarSettingsEnabled && toolBarHidden && !isNarrowShell);
+    const previous = toolBarAppliedRef.current;
+    toolBarAppliedRef.current = { hidden: toolBarHidden, narrow: isNarrowShell };
+    const apply = () => applyToolBarHidden(toolBarSettingsEnabled && toolBarHidden && !isNarrowShell);
+    if (previous && toolBarSettingsEnabled && !isNarrowShell && !previous.narrow && previous.hidden !== toolBarHidden) {
+      // After React's commit: the fold holds the page, which flushes the
+      // viewer's render, and must not run inside this effect.
+      queueMicrotask(() => foldToolBar({ hidden: toolBarHidden, apply }));
+      return;
+    }
+    cancelToolBarFold();
+    apply();
   }, [toolBarSettingsEnabled, toolBarHidden, isNarrowShell]);
   // VT-34: the same card can make the tool bar compact (desktop only too).
   const [toolBarCompact] = useToolBarCompact();
@@ -6230,7 +6245,7 @@ export default function App({ devPreviewReturnTab = null }) {
           )}
         </div>
         )}
-        <div className={isMobileViewer ? 'mobile-pdf-work-area' : undefined} style={{ flex: 1, overflow: 'hidden', position: 'relative', display: 'flex' }}>
+        <div className={isMobileViewer ? 'mobile-pdf-work-area' : undefined} data-chrome-work-area="true" style={{ flex: 1, overflow: 'hidden', position: 'relative', display: 'flex' }}>
           {/* Phone: the host is exactly the rail (--mobile-rail-w, 36px on
               board 1). It used to be a fixed 44px and left an 8px empty strip
               beside the rail; the owner spotted it on 2026-09-22. */}

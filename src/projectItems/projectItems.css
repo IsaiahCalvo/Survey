@@ -6,9 +6,30 @@
   font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent;
   margin-bottom: -1px; display: inline-flex; align-items: center;
 }
+/* The suite states (#2308): hover glides in and out on the state time, a
+   press shows at once and never matches hover. The tabs rest on the ground,
+   so they take ground-hover and ground-pressed. A finger press is marked
+   data-press (glyphOnlyButtons.js installFingerPress). The chosen tab keeps
+   its look under hover; a press still shows on it. */
+.project-items-tabs button {
+  border-radius: 6px 6px 0 0;
+  transition: color var(--motion-state) var(--ease-out), background-color var(--motion-state) var(--ease-out);
+}
 .project-items-tabs button.is-on { color: var(--text-1); border-bottom-color: var(--accent); }
 @media (hover: hover) and (pointer: fine) {
-  .project-items-tabs button:not(.is-on):hover { color: var(--text-1); }
+  .project-items-tabs button:not(.is-on):hover:not(:is(:active, [data-press])) {
+    color: var(--text-1);
+    background-color: var(--hover-ground);
+  }
+}
+.project-items-tabs button:is(:active, [data-press]) {
+  color: var(--text-1);
+  background-color: var(--pressed-ground);
+  transition: none;
+}
+.project-items-tabs button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
 .project-items { display: flex; flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
