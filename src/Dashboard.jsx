@@ -66,6 +66,7 @@ import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
 import DriveFilePicker, { DriveConnectDialog } from './components/DriveFilePicker.jsx';
 import WalkthruHandoffDialog from './home/WalkthruHandoffDialog.jsx';
 import { announceDriveLinkChanged, chooseGoogleDrivePdf, driveCall, fetchDrivePdf, googlePickerApiKey } from './services/driveFilesClient.js';
+import { findLinkedDocument } from './services/driveLinkedDocument.js';
 import { drivePlace } from './utils/driveLinks.js';
 import { archiveItems, restoreArchiveItems } from './services/archiveService';
 import { useUndoToast } from './hooks/useUndoToast.js';
@@ -2471,6 +2472,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // Google's Picker needs a browser key; without one the entry stays hidden.
   const canOpenFromGoogleDrive = canOpenFromDrive && Boolean(googlePickerApiKey());
   const openFromDrive = async (picked, { project = null, onNotConnected = null } = {}) => {
+    // Already in Survey and linked to this file: open that document, never a copy.
+    if (!project) {
+      const existing = await findLinkedDocument(picked, { client: supabase });
+      if (existing) {
+        await handleDocumentClick(existing);
+        showToast(`Opened ${existing.name}. It's already in Survey and saves back to ${drivePlace(picked || {})}.`, 'success');
+        return true;
+      }
+    }
     const got = await fetchDrivePdf(picked);
     if (got.error && onNotConnected && (got.code === 'not_connected' || got.code === 'reconnect')) { onNotConnected(got); return false; }
     if (got.error) { showToast(got.error, 'warn'); return false; }
