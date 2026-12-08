@@ -6,35 +6,17 @@
  * OneDrive picker) opens that document instead of adding a copy: after a save
  * back the file's bytes differ from the first upload, so the upload's
  * same-bytes check no longer finds it, and each open made a new document
- * (on Free, it hit the document limit). Archived or replaced documents don't
- * count; the newest link wins. Any failure falls back to a normal open.
+ * (on Free, it hit the document limit). The browser can't read a link's drive
+ * and item ids, so the server's driveLinkedDocument action looks it up and
+ * returns only a document the caller can open. Any failure (including a
+ * server without that action yet) falls back to a normal open.
  */
-export async function findLinkedDocument({ driveId, itemId, provider = 'msgraph' } = {}, { client } = {}) {
-  if (!client || !driveId || !itemId) return null;
+export async function findLinkedDocument({ driveId, itemId, provider = 'msgraph' } = {}, { call } = {}) {
+  if (typeof call !== 'function' || !driveId || !itemId) return null;
   try {
-    const { data: links, error } = await client
-      .from('document_drive_links')
-      .select('document_id, updated_at')
-      .eq('provider', provider || 'msgraph')
-      .eq('drive_id', driveId)
-      .eq('item_id', itemId)
-      .order('updated_at', { ascending: false })
-      .limit(10);
-    if (error || !links?.length) return null;
-    const ids = links.map((link) => link.document_id).filter(Boolean);
-    if (!ids.length) return null;
-    const { data: docs, error: docError } = await client
-      .from('documents')
-      .select('id, name, file_path, content_sha256, archived, project_id, user_id, created_at, superseded_by')
-      .in('id', ids)
-      .eq('archived', false)
-      .is('superseded_by', null);
-    if (docError || !docs?.length) return null;
-    for (const id of ids) {
-      const doc = docs.find((row) => row.id === id);
-      if (doc) return doc;
-    }
-    return null;
+    const out = await call('driveLinkedDocument', { driveId, itemId, ...(provider === 'google' ? { provider } : {}) });
+    const doc = out && !out.error ? out.document : null;
+    return doc && doc.id && !doc.archived && !doc.superseded_by ? doc : null;
   } catch {
     return null;
   }

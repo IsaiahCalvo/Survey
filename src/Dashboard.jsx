@@ -2474,7 +2474,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const openFromDrive = async (picked, { project = null, onNotConnected = null } = {}) => {
     // Already in Survey and linked to this file: open that document, never a copy.
     if (!project) {
-      const existing = await findLinkedDocument(picked, { client: supabase });
+      const existing = await findLinkedDocument(picked, { call: driveCall });
       if (existing) {
         await handleDocumentClick(existing);
         showToast(`Opened ${existing.name}. It's already in Survey and saves back to ${drivePlace(picked || {})}.`, 'success');
