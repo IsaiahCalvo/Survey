@@ -134,8 +134,8 @@ test('small helpers', () => {
   assert.match(localDay(new Date(2026, 0, 5)), /^2026-01-05$/);
 });
 
-test('flag is a Nightly beta', () => {
-  assert.equal(FEATURE_FLAGS['project-issues']?.stage, 'beta');
+test('flag is a stable (rollout)', () => {
+  assert.equal(FEATURE_FLAGS['project-issues']?.stage, 'rollout');
 });
 
 test('migration: numbers never reused, server writes the log, owner deletes only archived', () => {

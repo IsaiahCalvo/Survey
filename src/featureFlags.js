@@ -61,6 +61,10 @@ export const FEATURE_FLAGS = Object.freeze({
   // project-export, restrict-editing, upload-check, upload-review,
   // document-review, photo-upload) passed on main and moves to rollout with
   // its /flags rows on.
+  // 2026-12-07: recheck batch 3 (project-issues, sheet-set-view,
+  // sheet-register, project-activity, project-photos, project-access,
+  // item-assign-email, offline-docs, page-op-sync, page-records) passed on
+  // main and moves to rollout with its /flags rows on.
   // suite-match follows once its phone fixes land.
   // On surveytool.app since 2026-11-09 (owner: "let's deploy it", with a
   // "Beta" tag under its tool icon).
@@ -461,7 +465,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // Drawboard Projects parity (2026-11-10).
   'project-issues': Object.freeze({
     label: 'Projects: Issues and Tasks lists with IDs, statuses, filters, archive, CSV and activity',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'share-extras': Object.freeze({
     label: 'Share dialog: owner row with (you), sort by Role / Name / Activity, personal message on email invites',
@@ -474,7 +479,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'sheet-set-view': Object.freeze({
     label: 'Project sheets as a set: previous / next sheet, sheet picker, Shift+Left / Right, List and Grid views, Open all',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'drawboard-keys': Object.freeze({
     label: 'Drawboard keys: Shift+Up / Down previous / next page; Alt+O / Alt+U next / previous version (with Versions on)',
@@ -482,19 +488,23 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'sheet-register': Object.freeze({
     label: 'Sheet register: sheet number, revision and discipline on Home, discipline and open-items filters, sheet number sort, bulk status and discipline, Edit details, list CSV',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'project-activity': Object.freeze({
     label: 'Projects: an Activity tab with what happened to the project (files, revisions, issues, people) in 15-minute groups',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'project-photos': Object.freeze({
     label: 'Projects: a Photos tab (add, group by day/week/month, filter, mark up with pen/text/arrow) and photos on issues and tasks',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'project-access': Object.freeze({
     label: 'Projects: project settings (cover picture, description, company-wide access), close and reopen a project, leave a project, role guide',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'team-plus': Object.freeze({
     label: 'Team page: a note in the invite email, invite many people from a CSV file (Email, Role), download the team list as a CSV',
@@ -502,7 +512,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'item-assign-email': Object.freeze({
     label: 'Issues and tasks: email the person an item is assigned to, with a link that opens the item in its project',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   spotlight: Object.freeze({
     label: 'Spotlight: share your view from the people list; others follow your document, page and zoom (accent frame, N following)',
@@ -511,7 +522,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'page-op-sync': Object.freeze({
     label: 'Page changes in one window reload the PDF in the other windows that have it open',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard PDF Pro trial (2026-11-10): "Snap to content" beside "Snap to annotations".
   'snap-content': Object.freeze({
@@ -526,7 +538,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // document on this device so it opens with no signal; marks sync later.
   'offline-docs': Object.freeze({
     label: 'Available offline: keep a document on this device so it opens with no signal',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Open a PDF with no account; it stays on this device until saved to an
   // account (Drawboard's "Temporary" files, without their two-tab data loss).
@@ -758,7 +771,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // saved as a page list with the marks; the PDF is built only on the way out.
   'page-records': Object.freeze({
     label: 'Page changes never rewrite the PDF: other windows follow at once and it works offline',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard file model (2026-11-10, drive-sync-back-plan.md): open a PDF
   // from OneDrive or SharePoint and save the marked-up PDF back to it.
