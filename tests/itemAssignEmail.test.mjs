@@ -58,8 +58,8 @@ test('bad ids are refused before any read', async () => {
   assert.deepEqual(await prepareItemAssignEmail({ admin, callerId: ME, itemId: 'nope' }), { refusal: 'bad-request' });
 });
 
-test('flag is a Nightly beta flag; the claim table is for the server only', () => {
-  assert.equal(FEATURE_FLAGS['item-assign-email']?.stage, 'beta');
+test('flag is a stable (rollout) flag; the claim table is for the server only', () => {
+  assert.equal(FEATURE_FLAGS['item-assign-email']?.stage, 'rollout');
   const sql = readFileSync(new URL('../supabase/migrations/20261114150000_item_assign_email.sql', import.meta.url), 'utf8');
   assert.match(sql, /'item-assign-email',\s*'off'/);
   assert.match(sql, /PRIMARY KEY \(item_id, assignee_id, assigned_at\)/);

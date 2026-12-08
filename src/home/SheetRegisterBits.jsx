@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import DialogCard, { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../components/DialogCard.jsx';
 import ValueSelect from '../components/ValueSelect.jsx';
+import { useEdgeFade } from '../hooks/useEdgeFade.js';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import { countLabel } from './countLabel.js';
 import {
@@ -37,8 +38,10 @@ export function SheetLine({ info, openItems = 0 }) {
 
 export function RegisterChips({ filter, onChange, disciplines, openCounts, phone = false }) {
   const toggle = (patch) => onChange({ ...filter, ...patch });
+  const rowRef = useRef(null);
+  useEdgeFade(rowRef, phone);
   return (
-    <div className={`doc-review-chips${phone ? ' doc-review-chips--phone' : ''}`} role="group" aria-label="Filter by discipline and open items" data-sheet-register-chips="">
+    <div ref={rowRef} data-edge-fade={phone ? '' : undefined} className={`doc-review-chips${phone ? ' doc-review-chips--phone' : ''}`} role="group" aria-label="Filter by discipline and open items" data-sheet-register-chips="">
       {(disciplines || []).map(({ discipline, count }) => (
         <button
           key={discipline || '__none__'}

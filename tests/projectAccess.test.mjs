@@ -65,8 +65,8 @@ test('activity says who left, access changes and closing', () => {
   assert.equal(describeProjectEvent({ action: 'project_reopened' }), 'reopened the project');
 });
 
-test('flag is a Nightly beta flag and the database keeps its rules', () => {
-  assert.equal(FEATURE_FLAGS['project-access']?.stage, 'beta');
+test('flag is a stable (rollout) flag and the database keeps its rules', () => {
+  assert.equal(FEATURE_FLAGS['project-access']?.stage, 'rollout');
   const sql = readFileSync(new URL('../supabase/migrations/20261114130000_project_access.sql', import.meta.url), 'utf8');
   assert.match(sql, /'project-access',\s*'off'/);
   assert.match(sql, /use project settings to change access/);

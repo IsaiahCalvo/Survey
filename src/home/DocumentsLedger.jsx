@@ -40,6 +40,7 @@ import { isPhoneLayout } from '../utils/layoutMode.js';
 import { canManageDocument, manageSelectionBlock, shareBlockReason } from './documentPermissions.js';
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import MenuRows from '../components/MenuRows.jsx';
+import MotionPresence from '../components/MotionPresence.jsx';
 import NewDocumentDialog from './NewDocumentDialog.jsx';
 import PaperTemplatesDialog, { createNotebookPaperFile } from './PaperTemplatesDialog.jsx';
 import { useSampleDrawing } from './useSampleDrawing.js';
@@ -70,6 +71,7 @@ import {
   EMPTY_REGISTER_FILTER, REGISTER_SORTS, disciplineCounts, matchesRegisterSearch, passesRegisterFilter,
   registerCsv, registerCsvName, registerFilterIsEmpty, sheetInfo, sortRegisterRows,
 } from '../sheets/sheetRegister.js';
+import useMenuExit from '../hooks/useMenuExit.js';
 
 const ledgerHeader = {
   background: 'var(--ink-700)',
@@ -105,6 +107,8 @@ const isPhoneWidth = () => isPhoneLayout();
    what opened it. */
 function DocumentActionMenu({ anchorRect, point = null, items, onClose, returnFocusTo = null, focusFirst = false, minWidth = 168 }) {
   const ref = useRef(null);
+  // #2365: fades out on the menu exit time instead of vanishing.
+  useMenuExit(ref);
   const tip = useTooltip();
 
   useEffect(() => {
@@ -330,7 +334,8 @@ export default function DocumentsLedger({
   const makeNotebookPaper = async () => {
     try {
       const file = await createNotebookPaperFile(documents.map((d) => d?.name));
-      await onDropFiles([file], { projectId: null, open: true });
+      // Made here, so no upload check or sheet ask, as Blank document.
+      await onDropFiles([file], { projectId: null, open: true, newDocument: true });
     } catch (err) {
       console.error('[DocumentsLedger] notebook paper failed', err);
       showToast('Could not make the notebook paper. Try again.', 'error');
@@ -861,6 +866,8 @@ export default function DocumentsLedger({
   // and a dimmed Select sat over the empty state, which says it already
   // (polish pass, KAL-652, as Archive and Issues). All files keeps them.
   const sharedViewEmpty = sharedViewsOn && homeView !== 'all' && viewCounts[homeView] === 0;
+  // #2399: Shared by me before its list has loaded: no empty notice yet.
+  const sharedViewPending = sharedViewsOn && homeView !== 'all' && viewCounts[homeView] == null;
   const subtitle = (
     <>
     <DismissBarrier
@@ -1038,7 +1045,7 @@ export default function DocumentsLedger({
       {templatesOpen && (
         <PaperTemplatesDialog
           existingNames={documents.map((d) => d?.name)}
-          onCreate={(file) => onDropFiles([file], { projectId: null, open: true })}
+          onCreate={(file) => onDropFiles([file], { projectId: null, open: true, newDocument: true })}
           onClose={() => setTemplatesOpen(false)}
         />
       )}
@@ -1257,6 +1264,13 @@ export default function DocumentsLedger({
   };
   const homeViews = sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : [];
   const pickHomeView = (next) => { setHomeView(next); setTagFilter(null); };
+  // #2394: a label shows every document with it, so picking one leaves the
+  // shared views for All (only the label shows as picked, and nothing else
+  // filters). Picking the picked label again clears it.
+  const pickTag = (tag) => {
+    setHomeView('all');
+    setTagFilter((cur) => (cur && tag && cur.toLowerCase() === tag.toLowerCase() ? null : tag));
+  };
   const documentsNav = (sharedViewsOn || tagsReady) ? (
     <HomeNavSection
       views={homeViews}
@@ -1265,7 +1279,7 @@ export default function DocumentsLedger({
       tags={tagsReady ? tagRows : null}
       tag={tagFilter}
       onView={pickHomeView}
-      onTag={(tag) => setTagFilter((cur) => (cur && cur.toLowerCase() === tag.toLowerCase() ? null : tag))}
+      onTag={pickTag}
     />
   ) : null;
   // An empty list says why and offers the way out, as Archive and Issues do.
@@ -1286,7 +1300,7 @@ export default function DocumentsLedger({
       return { icon: 'search', line: 'No documents match your search', secondaryLabel: 'Clear search', onSecondary: () => setSearch('') };
     }
     if (extrasOn && tagFilter) {
-      return { icon: 'tag', line: `No documents tagged "${tagFilter}"`, secondaryLabel: 'Show all files', onSecondary: () => setTagFilter(null) };
+      return { icon: 'tag', line: `No documents tagged "${tagFilter}"`, ...showAll };
     }
     if (extrasOn && homeView === 'shared-by-me') {
       return {
@@ -1397,7 +1411,7 @@ export default function DocumentsLedger({
                   </>
                 )}
               </div>}
-              {docs.length === 0 && (
+              {docs.length === 0 && !sharedViewPending && (
                 mapped.length === 0 ? (
                   <div style={{ paddingTop: 96 }}>
                     <EmptyState
@@ -1736,7 +1750,7 @@ export default function DocumentsLedger({
               tags={tagsReady ? tagRows : null}
               tag={tagFilter}
               onView={pickHomeView}
-              onTag={setTagFilter}
+              onTag={pickTag}
             />
           ) : null}
           {reviewOn && mapped.length > 0 && (
@@ -1745,7 +1759,7 @@ export default function DocumentsLedger({
           {registerOn && mapped.length > 0 && (
             <RegisterChips filter={registerFilter} onChange={setRegisterFilter} disciplines={disciplineRows} openCounts={{ with: openWithCount }} phone />
           )}
-          {docs.length === 0 && (
+          {docs.length === 0 && !sharedViewPending && (
             mapped.length === 0 ? (
               <EmptyState
                 icon="doc"
@@ -1776,6 +1790,9 @@ export default function DocumentsLedger({
             />
           ) : docs.map(renderMobileCard))}
         </div>
+        {/* The sheet leaves on the dialog exit (120 ms fade, card to 0.98),
+            as it came in, instead of vanishing in one frame. */}
+        <MotionPresence open={Boolean(mobileDetailDoc)} kind="dialog">
         {mobileDetailDoc ? (
           <div className="documents-mobile-detail-scrim" onClick={closeMobileDetail}>
             <section
@@ -1846,6 +1863,7 @@ export default function DocumentsLedger({
             </section>
           </div>
         ) : null}
+        </MotionPresence>
       </div>
     </HubShell>
     <FileDropOverlay overlay={dropOverlay} />
@@ -1898,6 +1916,10 @@ export default function DocumentsLedger({
             { label: 'Share', reason: selectionBlock('share'), onClick: () => onShare && onShare(selectedRaw()) },
             { label: `Delete ${docMenu.ids.length} documents`, danger: true, reason: selectionBlock('delete'), onClick: () => archiveSelected(selectedAllRaw()) },
           ] : [
+            // A phone has no preview panel: Details opens the phone's details
+            // sheet (team, review status and owner, dates, labels), which
+            // nothing opened before (2318 tester pass).
+            ...(isPhoneLayout() ? [{ label: 'Details', onClick: () => showDocumentDetails(doc) }] : []),
             ...(registerOn ? [{ label: 'Edit details…', onClick: () => { setDocMenu(null); setDetailsTarget(doc.id); } }] : []),
             { label: 'Rename', reason: manageSelectionBlock([doc.raw], user?.id, 'rename'), onClick: () => setRenameTarget(doc.raw) },
             { label: 'Copy', onClick: () => setClipboardDoc(doc.raw) },

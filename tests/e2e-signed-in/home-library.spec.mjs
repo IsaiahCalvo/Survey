@@ -209,7 +209,13 @@ test.describe('Home extras, shared views only', () => {
   test.use({ viewport: { width: 1400, height: 900 } });
   test('the list layout is the original one', async ({ page }) => {
     test.setTimeout(120_000);
-    await page.addInitScript(() => { localStorage.setItem('survey.flag.home-shared-views', '1'); });
+    // home-tags and home-columns are stable since Dec 7 (on for everyone), so
+    // this turns them off by hand to keep shared views alone.
+    await page.addInitScript(() => {
+      localStorage.setItem('survey.flag.home-shared-views', '1');
+      localStorage.setItem('survey.flag.home-tags', '0');
+      localStorage.setItem('survey.flag.home-columns', '0');
+    });
     await signInAt(page, E2E_ACCOUNTS.owner, '/');
     await expect(visible(page.locator('[data-home-nav] button', { hasText: 'Shared by me' }))).toBeVisible({ timeout: 45_000 });
     await expect(visible(page.locator('.documents-ledger-row'))).toBeVisible();

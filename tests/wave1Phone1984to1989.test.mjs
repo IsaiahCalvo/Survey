@@ -37,7 +37,7 @@ test('#1985: the phone page pill chevron opens the View card from the same body 
 const GROUPS = {
   draw: { label: 'Draw', tools: [{ id: 'pen' }, { id: 'highlighter' }, { id: 'eraser' }, { id: 'ruler', toggle: true }] },
   shape: { label: 'Shapes', tools: ['rect', 'ellipse', 'polygon', 'cloud', 'polyline', 'line', 'arrow', 'counter', 'measure'].map((id) => ({ id })) },
-  review: { label: 'Text', tools: ['text', 'callout', 'stamp', 'image', 'camera', 'hyperlink', 'area-redact', 'pin', 'snapshot', 'signature', 'sticky-note', 'equation', 'audio-note', 'mystery'].map((id) => ({ id })) },
+  review: { label: 'Text', tools: ['text', 'callout', 'stamp', 'image', 'hyperlink', 'area-redact', 'pin', 'snapshot', 'signature', 'sticky-note', 'equation', 'audio-note', 'mystery'].map((id) => ({ id })) },
 };
 
 test('#1986: the phone rail gets the desktop five groups, every tool kept', () => {
@@ -45,7 +45,7 @@ test('#1986: the phone rail gets the desktop five groups, every tool kept', () =
   assert.deepEqual(Object.keys(five), ['draw', 'shape', 'review', 'measure', 'insert']);
   assert.deepEqual(five.shape.tools.map((t) => t.id), ['rect', 'ellipse', 'polygon', 'cloud', 'polyline', 'line', 'arrow']);
   assert.deepEqual(five.review.tools.map((t) => t.id), ['text', 'callout', 'area-redact', 'mystery']);
-  assert.deepEqual(five.insert.tools.map((t) => t.id), ['sticky-note', 'pin', 'camera', 'image', 'hyperlink', 'audio-note', 'equation', 'snapshot', 'signature', 'stamp']);
+  assert.deepEqual(five.insert.tools.map((t) => t.id), ['sticky-note', 'pin', 'image', 'hyperlink', 'audio-note', 'snapshot', 'signature', 'stamp']);
   assert.deepEqual(five.measure.tools.map((t) => t.id), ['measure-scale', 'measure-length', 'measure-perimeter', 'measure-area', 'counter']);
   assert.equal(five.measure.armsGroup, true);
   assert.deepEqual(phoneMeasureKinds({ depth: true, angle: true }).map((k) => k.measureKind), ['scale', 'length', 'polylength', 'perimeter', 'area', 'wallArea', 'volume', 'angle']);

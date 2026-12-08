@@ -20,6 +20,7 @@
  */
 import { withUpgradeHint } from '../utils/accountPlatform.js';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useDialogExit } from '../hooks/useMenuExit.js';
 import { AuthContext } from '../contexts/AuthContext';
 import { createDocumentInvite, buildInviteUrl, resendDocumentInvite } from '../services/documentInviteService';
 import { createProjectInvite, resendProjectInvite } from '../services/projectInviteService';
@@ -67,6 +68,9 @@ export default function ShareModal({
   item = null,
 }) {
   const tip = useTooltip();
+  // #2407: the dialog fades out when it closes, whether its caller unmounts it or `open` turns false.
+  const scrimRef = useRef(null);
+  useDialogExit(scrimRef, open);
   // Tolerant of missing provider — direct context read so tests/standalone
   // renders don't throw the way `useAuth` does.
   const auth = useContext(AuthContext) || {};
@@ -274,6 +278,7 @@ export default function ShareModal({
 
   return (
     <div
+      ref={scrimRef}
       onClick={onClose}
       style={{
         position: 'fixed', inset: 0, background: C.scrim,

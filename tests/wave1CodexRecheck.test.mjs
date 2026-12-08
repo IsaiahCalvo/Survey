@@ -66,7 +66,7 @@ test('#1983 phone: a mouse and a disabled button are never marked', () => {
 test('#1983 phone: the press rules repeat for the finger mark, at once', () => {
   const states = read('src/styles/states.css');
   assert.match(states, /:where\(button, \[role='button'\], \[role='tab'\], \[role='option'\]\)\[data-press\]:not\(:disabled\)/);
-  assert.match(states, /\.mobile-survey-notes-save, \.home-filter-chip\.is-on\)\[data-press\]:not\(:disabled\)[^{]*\{\s*background-color: var\(--accent-press\) !important;/);
+  assert.match(states, /\.mobile-survey-notes-save\)\[data-press\]:not\(:disabled\)[^{]*\{\s*background-color: var\(--accent-press\) !important;/);
   assert.match(states, /\.btn\.primary:not\(:disabled\)\[data-press\]/);
   assert.match(states, /html\[data-look="suite"\][^{]*:is\(\[data-glyph-only\], \.chrome-icon-btn\)[^{]*\[data-press\] \{\s*transition-duration: 0s;\s*background-color: var\(--pressed\) !important;/);
   const phone = read('src/mobile/mobilePdfViewer.css');

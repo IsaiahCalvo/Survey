@@ -1,0 +1,16 @@
+// #2291: after Survey is turned on, the seeded "Door Agent Template" is either
+// already open (Survey restores a drawing's template from its marks, #1588),
+// or listed in the picker. A bare /Door Agent Template/ button match finds
+// two buttons when it is open (the template menus), so pick its picker row,
+// or check it is the active template.
+import { expect } from '@playwright/test';
+
+export async function useDoorAgentTemplate(page) {
+  const row = page.locator('.survey-rail__template-row, .mobile-survey-template-row')
+    .filter({ hasText: 'Door Agent Template' }).filter({ visible: true }).first();
+  const active = page.getByRole('button', { name: /^(Survey template|Template): Door Agent Template\. Switch template$/ })
+    .filter({ visible: true }).first();
+  await expect(row.or(active).first()).toBeVisible();
+  if (await row.isVisible()) await row.click();
+  await expect(active).toBeVisible();
+}

@@ -140,7 +140,7 @@ const visibleButton = (page, name) => page.getByRole('button', { name, exact: tr
 /** Survey mode keeps its category armed: leave it before arming another tool. */
 async function leaveSurveyUnless(page, tool, how) {
   if (tool === 'survey') return;
-  const leave = page.getByRole('button', { name: 'Leave Survey' }).filter({ visible: true }).first();
+  const leave = page.getByRole('button', { name: 'Exit Survey mode' }).filter({ visible: true }).first();
   if (await leave.count()) { await leave[how](); await sleep(500); }
 }
 
@@ -150,7 +150,7 @@ async function armDesk(H, tool) {
   await H.escape();
   await leaveSurveyUnless(page, tool, 'click');
   if (tool === 'survey') {
-    if (!(await page.getByRole('button', { name: 'Leave Survey' }).filter({ visible: true }).count())) {
+    if (!(await page.getByRole('button', { name: 'Exit Survey mode' }).filter({ visible: true }).count())) {
       await visibleButton(page, 'Survey').click();
       await page.getByRole('button', { name: /Gesture Contract Template/ }).filter({ visible: true }).first().click();
       await sleep(800);
@@ -176,7 +176,7 @@ async function armPhone(H, tool) {
   await H.escape();
   await leaveSurveyUnless(page, tool, 'tap');
   if (tool === 'survey') {
-    if (!(await page.getByRole('button', { name: 'Leave Survey' }).filter({ visible: true }).count())) {
+    if (!(await page.getByRole('button', { name: 'Exit Survey mode' }).filter({ visible: true }).count())) {
       await tap(/^Open survey$/);
       // The first time asks for the template; later the last one is reused.
       // (Not the survey bar's template switch, which also carries the name.)

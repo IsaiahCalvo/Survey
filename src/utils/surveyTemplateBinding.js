@@ -13,6 +13,47 @@ const versionedSettings = (template) => ({
   exportKitId: template?.exportKitId || undefined,
   autoComplete: template?.autoComplete === false ? false : undefined,
 });
+// A library link (libraryEntryId on a Category or a Category Type, added by
+// Home's library pass) is not a new version of the template: a drawing that
+// kept the version from before the link takes the link as it is (#2301:
+// the viewer's copy without it was refused as out of date, so the agent's
+// "add this line?" failed, and a save from it would drop the link).
+const linkOf = (thing) => (typeof thing?.libraryEntryId === 'string' && thing.libraryEntryId ? thing.libraryEntryId : null);
+export function withLibraryLinksFrom(template, latest) {
+  if (!template || !latest) return template;
+  const latestModules = latest.modules || latest.spaces || [];
+  const latestCategory = new Map();
+  for (const m of latestModules) for (const c of m?.categories || []) if (c?.id) latestCategory.set(`${m.id}|${c.id}`, c);
+  let changed = false;
+  const modules = (template.modules || template.spaces || []).map((m) => {
+    let moduleChanged = false;
+    const categories = (m?.categories || []).map((c) => {
+      const theirs = latestCategory.get(`${m?.id}|${c?.id}`);
+      if (!theirs) return c;
+      let next = c;
+      if (!linkOf(c) && linkOf(theirs)) next = { ...next, libraryEntryId: linkOf(theirs) };
+      if (Array.isArray(c.types) && Array.isArray(theirs.types)) {
+        const theirTypes = new Map(theirs.types.filter((t) => t?.id).map((t) => [t.id, t]));
+        let typesChanged = false;
+        const types = c.types.map((t) => {
+          const link = linkOf(theirTypes.get(t?.id));
+          if (!t || linkOf(t) || !link) return t;
+          typesChanged = true;
+          return { ...t, libraryEntryId: link };
+        });
+        if (typesChanged) next = { ...next, types };
+      }
+      if (next !== c) moduleChanged = true;
+      return next;
+    });
+    if (!moduleChanged) return m;
+    changed = true;
+    return { ...m, categories };
+  });
+  if (!changed) return template;
+  return { ...template, modules, ...(template.spaces ? { spaces: modules } : {}) };
+}
+
 export function templateFingerprint(template) {
   const settings = versionedSettings(template);
   if (Object.values(settings).every((v) => v === undefined)) return legacyFingerprint(template);
@@ -31,6 +72,8 @@ export function needsTemplateVersionChoice(binding, latest) {
   if (!binding?.used || !binding.snapshot || !latest) return false;
   const fingerprint = templateFingerprint(latest);
   if (fingerprint === binding.fingerprint || fingerprint === binding.reviewedFingerprint) return false;
+  // Only library links were added since: the same version (#2301).
+  if (templateFingerprint(withLibraryLinksFrom(binding.snapshot, latest)) === fingerprint) return false;
   // A binding stored (or reviewed) before answer lists joined the
   // fingerprint: same modules and the snapshot's answers unchanged is the
   // same version. Changed answers ask once; the choice then stores a full
@@ -102,4 +145,21 @@ export function followModuleOrder(active, latest) {
   if (next.some((module) => !module)) return null;
   const candidate = { ...active, modules: next, ...(active.spaces ? { spaces: next } : {}) };
   return templateFingerprint(candidate) === templateFingerprint(latest) ? candidate : null;
+}
+
+// #2311: a template changed by someone else while this drawing stayed open.
+// The app's template list may not have heard yet (no reload, no realtime),
+// so a save re-reads the row first. `row` is the template row as stored
+// ({ id, name, config }); the open copy has moved behind when the two differ.
+export function templateRowMovedFrom(openTemplate, row) {
+  if (!openTemplate || !row?.config || typeof row.config !== 'object') return false;
+  const { sharedFrom: _sharedFrom, ballInCourtEntities, ...config } = row.config;
+  const stored = { ...config, name: config.name || row.name || 'Untitled Template', entities: config.entities ?? ballInCourtEntities ?? [] };
+  return templateFingerprint(stored) !== templateFingerprint(openTemplate);
+}
+
+/** The stored row as the open template, for the "template updated" choice. */
+export function templateFromStoredRow(openTemplate, row) {
+  const { sharedFrom: _sharedFrom, ballInCourtEntities, ...config } = row?.config || {};
+  return { ...openTemplate, ...config, entities: config.entities ?? ballInCourtEntities ?? [], id: openTemplate.id, supabaseId: openTemplate.supabaseId || row?.id };
 }

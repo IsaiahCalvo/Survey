@@ -103,10 +103,10 @@ test('list size is remembered on this device', () => {
   assert.equal(readListView(storage).density, 'medium');
 });
 
-test('flags and migration: each Home extra has its own beta flag and a row', () => {
+test('flags and migration: each Home extra has its own flag and a row, stable since Dec 7', () => {
   const sql = readFileSync(new URL('../supabase/migrations/20261110171000_home_library.sql', import.meta.url), 'utf8');
   for (const key of ['home-tags', 'home-shared-views', 'home-columns']) {
-    assert.equal(FEATURE_FLAGS[key]?.stage, 'beta', key);
+    assert.equal(FEATURE_FLAGS[key]?.stage, 'rollout', key);
     assert.match(sql, new RegExp(`'${key}', 'off'`));
   }
   // Personal rows: RLS on both tables, reads only your own.

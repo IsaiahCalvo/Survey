@@ -67,6 +67,7 @@ import {
 import { showToast, dismissToast } from './utils/toast';
 import { isDeviceDocumentId, DEVICE_ACTOR_ID } from './services/deviceFiles.js';
 import { openExternalDestination, withUpgradeHint } from './utils/accountPlatform.js';
+import { showSurveyNeedsPro } from './utils/surveyNeedsPro.js';
 // ExcelJS (~1MB) is loaded on demand inside the three async export/sync handlers
 // below — see `await import('exceljs')` — so it stays out of the main viewer chunk.
 import ExcelLockedModal from './components/ExcelLockedModal';
@@ -151,7 +152,7 @@ import OcrTextLayer from './components/OcrTextLayer';
 import SpaceRegionOverlay from './SpaceRegionOverlay';
 import PdfjsViewerContainer from './components/PdfjsViewerContainer';
 import SurveyTemplateVersionDialog from './components/SurveyTemplateVersionDialog';
-import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, writeTemplateBinding } from './utils/surveyTemplateBinding';
+import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, templateFromStoredRow, templateRowMovedFrom, withLibraryLinksFrom, writeTemplateBinding } from './utils/surveyTemplateBinding';
 import { planSurveyCategoryTransferRestore, surveyCategoryTransferCheckpoint, surveyCategoryTransferStepId } from './utils/surveyCategoryTransferHistory';
 import { planSurveyMarkerTransfer } from './utils/surveyMarkerTransfer.js';
 import { notifyTemplatesChanged } from './hooks/libraryChangeBus.js';
@@ -244,7 +245,7 @@ import { buildAnnotationSelectionContextKey, didAnnotationSelectionContextChange
 import { buildBulkDeletePlan } from './lib/collab/bulkDeletePlan.js';
 import { guardLockedMarksOnSave, lockedMarksOnPage, withCalloutLock, withMarkLock, withSurveyMarkerLock } from './utils/markLock.js';
 import { calloutToAnnotationObject, projectCalloutsIntoByPage, deriveCalloutsFromByPage, applyCalloutListToByPage } from './utils/calloutAnnotationBridge';
-import { DISCARD_LOCAL_DRAFT_EVENT } from './tabs/tabStrip.js';
+import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, SAVE_LOCAL_FILES_EVENT } from './tabs/tabStrip.js';
 import { buildHistoryEventRowFromDebugEvent, recordDocumentHistoryEvent, recordAndNotifyDocumentHistoryEvent, buildPartialEraseHistoryRow } from './services/documentHistoryService.js';
 import { buildTextSearchDiagLogSection, emitTextSearchDiag } from './utils/textSearchDiag';
 import {
@@ -404,7 +405,7 @@ import { buildCaretAnchor, createDoubleTapTracker, editEntryKeyForHit, shouldHan
 import { createMultiTouchTapGate } from './utils/multiTouchTapGate';
 import { isLiveFormWidgetTarget } from './utils/formWidgetPointerTargets.js';
 import { canManageCollaborativeSpaces } from './utils/collaborativeSpaceAccess';
-import { combineCollaborationSyncStatus } from './utils/collaborationSyncStatus';
+import { combineCollaborationSyncStatus, isTryOutDocument, TRY_OUT_SYNC_STATUS } from './utils/collaborationSyncStatus';
 import { sanitizeConsoleLogText } from './utils/consoleLogFilter';
 import { scopeHistoryStateForCalloutRestore } from './utils/calloutHistoryScope';
 import { shouldRunSurveyMarkerSync } from './utils/surveyMarkerSyncSafety';
@@ -432,7 +433,8 @@ import { planOutsideEditReconcile } from './utils/pdfOutsideEdits.js';
 import { setStampPickerOpen, useStampPickerOpen } from './components/StampPickerCard.jsx';
 import { setSignatureCardOpen, useSignatureCardOpen } from './components/SignatureCard.jsx';
 import { pickImageToInsert } from './components/InsertImage.jsx';
-import ImageCameraHost, { IMAGE_CAMERA_OPEN_EVENT } from './components/ImageCameraHost.jsx';
+import ImageCameraHost from './components/ImageCameraHost.jsx';
+import { useImageInsertMenu } from './components/ImageInsertMenu.jsx';
 import AreaRedactHost, { boxQuad as areaRedactQuad } from './components/AreaRedactHost.jsx';
 import LinkToolHost from './components/LinkToolHost.jsx';
 import StickyNoteHost from './components/StickyNoteHost.jsx';
@@ -679,6 +681,10 @@ import { stampChangedSurveyMarkers } from './services/surveyMarkerStamp.js';
 // Every open tab keeps its viewer mounted, and a tab behind keeps real sizes at
 // the same screen spot (utils/tabBehind.js). Look this tab's pages and
 // overlays up under its own root (pdfjsWrapperRef), never document-wide.
+// The Image button closes an open Stamp or Signature card, as the Insert
+// row's other card buttons do.
+const closeInsertCards = () => { setStampPickerOpen(false); setSignatureCardOpen(false); };
+
 const queryInViewer = (root, selector) => root?.querySelector?.(selector) || null;
 // Export sources built from the page list, so not the stored file (r3b #5).
 const rebuiltExportSources = new WeakSet();
@@ -3326,6 +3332,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // Measure, Insert in the top bar, as Drawboard PDF (utils/toolbarRows.js).
   const [toolGroupsFiveOn] = useState(() => isFeatureOn('tool-groups-five'));
   const [imageCameraEnabled] = useState(() => isFeatureOn('image-camera'));
+  // Owner 2026-12-08: Image and Camera are one button; Image opens Upload
+  // image / Take photo (components/ImageInsertMenu.jsx).
+  const imageMenu = useImageInsertMenu({ camera: imageCameraEnabled, onBeforeOpen: closeInsertCards });
   const [areaRedactEnabled] = useState(() => isFeatureOn('area-redact'));
   const rulerOn = useRulerOn();
   const [noteToolEnabled] = useState(() => isFeatureOn('note-tool'));
@@ -6706,6 +6715,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     enterSurveyTemplateVersion(binding?.used ? binding.snapshot : template);
   }, [readSurveyTemplateBinding, storeSurveyTemplateBinding, enterSurveyTemplateVersion]);
 
+  // A library link added to the template since this drawing took its
+  // version is taken as it is, so the version stays current and a save keeps
+  // the link (#2301).
+  useEffect(() => {
+    if (!selectedTemplate) return;
+    const linked = withLibraryLinksFrom(selectedTemplate, appTemplates.find((template) => template.id === selectedTemplate.id));
+    if (linked !== selectedTemplate) setSelectedTemplate(linked);
+  }, [appTemplates, selectedTemplate]);
+
   const requireCurrentSurveyTemplate = useCallback(() => {
     const latest = appTemplates.find((template) => template.id === selectedTemplate?.id);
     if (!latest || templateFingerprint(latest) === templateFingerprint(selectedTemplate)) return true;
@@ -6725,7 +6743,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const surveyMemoryDocKey = surveyMemoryDocumentKey(pdfFile, pdfFilePath);
   const handleSurveyToggle = useCallback(() => {
     if (!features?.advancedSurvey) {
-      showToast(withUpgradeHint('Survey templates are part of the Pro plan.', 'Please upgrade to use this tool.'), 'warn');
+      showSurveyNeedsPro();
       return;
     }
     if (!showSurveyPanel) {
@@ -8977,9 +8995,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
     return result;
   }, [printableSurveyMarkers, surveyMarkers, showSurveyPanel, selectedModuleId]);
+  // #2313: outside Survey mode, marks drawn in Survey mode export too, so '*'
+  // also when there are such marks but no Survey Markers.
+  const hasSurveyDrawnMarks = useMemo(() => (
+    Object.values(annotationsByPage || {}).some((pageData) => (pageData?.objects || []).some((obj) => (obj?.moduleId ?? obj?.spaceId ?? null) != null))
+    || (callouts || []).some((callout) => (callout?.moduleId ?? callout?.spaceId ?? null) != null)
+  ), [annotationsByPage, callouts]);
   const exportActiveModuleId = isSurveyVisibilityContext({ showSurveyPanel, selectedModuleId })
     ? selectedModuleId
-    : (Object.keys(exportableSurveyMarkers).length > 0 ? '*' : null);
+    : ((Object.keys(exportableSurveyMarkers).length > 0 || hasSurveyDrawnMarks) ? '*' : null);
   // Same rule for page objects: the screen decides per object with
   // isAnnotationVisibleInSurveyMode (regular markup hidden inside a template,
   // other modules' markers hidden, region-scoped marks untouched). Print gets
@@ -20330,6 +20354,24 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // #1926: a template whose own create was refused has no cloud row, so an
   // edit to it makes the create again with the edited template. If that is
   // refused too, say so instead of dropping the edit with no word.
+  // #2311: someone may have changed the template while this drawing stayed
+  // open, and the app's list may not know yet (no reload, no realtime). Each
+  // change made here from the open copy reads the stored row first; if it
+  // moved, nothing is written (that would save this old copy over their
+  // change) and the "template updated" choice shows, as after a reload.
+  const storedTemplateMoved = useCallback(async (supabaseTemplateId) => {
+    if (!supabaseTemplateId || !selectedTemplate) return false;
+    const { data: storedRow, error: readError } = await supabase
+      .from('templates').select('id, name, config').eq('id', supabaseTemplateId).maybeSingle()
+      .then((r) => r, (e) => ({ data: null, error: e }));
+    if (readError || !templateRowMovedFrom(selectedTemplate, storedRow)) return false;
+    const binding = readSurveyTemplateBinding(selectedTemplate.id);
+    if (binding?.used) setPendingTemplateVersion({ binding, latest: templateFromStoredRow(selectedTemplate, storedRow) });
+    notifyTemplatesChanged();
+    showToast('This template was changed since the drawing opened, so nothing was saved. Pick a version, then try again.', 'warn');
+    return true;
+  }, [selectedTemplate, readSurveyTemplateBinding]);
+
   const retryRefusedTemplateCreate = useCallback(async (baseTemplate, nextTemplate, warning) => {
     const tracker = cloudTemplateIdsRef.current;
     if (!createSupabaseTemplate || !(await tracker.createFailed(baseTemplate))) return null;
@@ -20410,10 +20452,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       updatedAt: new Date().toISOString()
     };
 
-    setSelectedTemplate(updatedTemplate);
-
     // Persist to Supabase
     const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
+    if (updateSupabaseTemplate && await storedTemplateMoved(supabaseTemplateId)) return null;
+
+    setSelectedTemplate(updatedTemplate);
     if (updateSupabaseTemplate && !supabaseTemplateId) {
       await retryRefusedTemplateCreate(selectedTemplate, updatedTemplate, 'Warning: Template was modified locally but failed to save to cloud. Your changes may not persist.');
     }
@@ -20441,7 +20484,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
 
     return updatedTemplate;
-  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate]);
+  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate, storedTemplateMoved]);
 
   // Survey-rail "Create category" plumbing (CreateCategoryModal, opened by the
   // desktop plus button in the Categories heading row).
@@ -20472,10 +20515,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       updatedAt: new Date().toISOString()
     };
 
-    setSelectedTemplate(updatedTemplate);
-
     // Persist to Supabase
     const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
+    if (updateSupabaseTemplate && await storedTemplateMoved(supabaseTemplateId)) return null;
+
+    setSelectedTemplate(updatedTemplate);
     if (updateSupabaseTemplate && !supabaseTemplateId) {
       await retryRefusedTemplateCreate(selectedTemplate, updatedTemplate, 'Warning: Category was added locally but failed to save to cloud. Your changes may not persist.');
     }
@@ -20502,7 +20546,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
 
     return updatedTemplate;
-  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate]);
+  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate, storedTemplateMoved]);
 
   // KAL-529: the Survey agent's "add this line?" card. Appends one checklist
   // line to a category of the CURRENT template, persisted the same way as a
@@ -20532,9 +20576,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       updatedAt: new Date().toISOString()
     };
 
-    setSelectedTemplate(updatedTemplate);
-
     const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
+    if (updateSupabaseTemplate && await storedTemplateMoved(supabaseTemplateId)) return null;
+
+    setSelectedTemplate(updatedTemplate);
     if (updateSupabaseTemplate && !supabaseTemplateId) {
       await retryRefusedTemplateCreate(selectedTemplate, updatedTemplate, 'Warning: The line was added locally but failed to save to cloud. Your changes may not persist.');
     }
@@ -20559,7 +20604,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
 
     return newItem.id;
-  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate]);
+  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate, storedTemplateMoved]);
 
   // (b) Clone the current template with the category appended, persist it as a
   //     NEW template, and switch this document to it — mirrors
@@ -20639,6 +20684,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     } else if (decision === 'modifyTemplate') {
       // Modify the current template and persist to Supabase
       templateToUse = await handleModifyCurrentTemplate(newColumnsByCategory);
+    }
+    // No template came back (the stored one changed while this drawing stayed
+    // open, #2311, or the save failed): its own message says why. Import
+    // nothing rather than read rows into a template that isn't there.
+    if (!templateToUse) {
+      setPendingNewColumns(null);
+      setShowNewColumnsModal(false);
+      return;
     }
 
     // Continue with import using the appropriate function based on sync type
@@ -23506,7 +23559,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [cloudSyncStatus, pdfFile?.id]);
 
   const displayedCloudSyncStatus = useMemo(() => combineCollaborationSyncStatus({
-    annotationStatus: cloudSyncStatus,
+    annotationStatus: isTryOutDocument({ userId: user?.id, documentId: pdfFile?.id })
+      ? TRY_OUT_SYNC_STATUS
+      : cloudSyncStatus,
     transportState: yjsTransportState,
     isSharedDocument: yjsIsDocShared === true || (
       yjsDocRole === 'editor'
@@ -23516,6 +23571,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }), [
     cloudSyncStatus,
     documentOwnerId,
+    pdfFile?.id,
     user?.id,
     yjsDocRole,
     yjsIsDocShared,
@@ -26074,6 +26130,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // the file is still the one Survey last read or wrote, and a change made in
   // another app is said at once, with a way to open the changed file.
   const localFileLinkRef = useRef(null);
+  const [localFileLinked, setLocalFileLinked] = useState(false);
   useEffect(() => {
     const api = typeof window !== 'undefined' ? window.electronAPI : null;
     if (!isFeatureOn('outside-edits') || !canLinkLocalFile(api, pdfFilePath)) return undefined;
@@ -26104,24 +26161,29 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
     let live = true;
     link.start()
-      .then(() => { if (live) localFileLinkRef.current = link; })
+      .then(() => { if (live) { localFileLinkRef.current = link; setLocalFileLinked(true); } })
       .catch((error) => console.warn('[LocalFileLink] could not watch the file:', error?.message || error));
     return () => {
       live = false;
-      if (localFileLinkRef.current === link) localFileLinkRef.current = null;
+      if (localFileLinkRef.current === link) { localFileLinkRef.current = null; setLocalFileLinked(false); }
       link.stop();
       dismissToast(toastId);
     };
   }, [pdfFilePath, tabId]);
   const saveToLinkedFileRef = useRef(null);
+  // Resolves true once the file is written (or there is no file to write),
+  // false when it could not be (#2351: quitting waits on it).
   saveToLinkedFileRef.current = async () => {
     const link = localFileLinkRef.current;
-    if (!link) return;
+    if (!link) return true;
     const name = fileNameOf(link.filePath);
     const id = `local-file-save-${tabId || link.filePath}`;
+    let written = false;
     await handleExportAnnotatedPDF({
       deliver: async (buffer) => {
         const out = await link.save(buffer);
+        written = out.ok === true;
+        if (written) markLocalFileWrittenRef.current?.();
         if (out.ok) showToast(`Saved to ${name}`, 'success', { id });
         else if (out.reason === 'gone') showToast(`${name} was moved or deleted, so nothing was written. Use Export annotated PDF to save a copy.`, 'warn', { id });
         else {
@@ -26132,7 +26194,48 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }
       },
     });
+    return written;
   };
+
+  // #2351: a document with an id that is linked to its PDF on this computer
+  // (a Ctrl+O file) keeps its marks in Survey's own copy as they are made, so
+  // closing it loses nothing in Survey; what is left is the PDF on disk. Any
+  // undo or redo step taken here since the file was opened or last written
+  // means the disk copy is behind. The tops of the history stacks change on
+  // every step (a capped stack keeps its length), and both empty is a reset
+  // (a document switch), not an edit. AppShell keeps the answer on the tab.
+  const editedSinceDiskWriteRef = useRef(false);
+  const historyTopsRef = useRef(null);
+  const [localFileBehind, setLocalFileBehind] = useState(false);
+  const markLocalFileWrittenRef = useRef(null);
+  markLocalFileWrittenRef.current = () => {
+    editedSinceDiskWriteRef.current = false;
+    setLocalFileBehind(false);
+  };
+  useEffect(() => {
+    const tops = [
+      localAnnotationUndoRef.current[localAnnotationUndoRef.current.length - 1],
+      localAnnotationRedoRef.current[localAnnotationRedoRef.current.length - 1],
+      undoHistory[undoHistory.length - 1],
+      redoHistory[redoHistory.length - 1],
+      yjsUndoManager?.undoStack?.[yjsUndoManager.undoStack.length - 1],
+      yjsUndoManager?.redoStack?.[yjsUndoManager.redoStack.length - 1],
+    ];
+    const before = historyTopsRef.current;
+    historyTopsRef.current = tops;
+    const stepped = before !== null && tops.some((top, i) => top !== before[i]) && tops.some((top) => top !== undefined);
+    if (stepped) editedSinceDiskWriteRef.current = true;
+    const behind = localFileLinked && editedSinceDiskWriteRef.current;
+    if (behind !== localFileBehind) setLocalFileBehind(behind);
+  });
+  useEffect(() => {
+    if (!tabId) return undefined;
+    window.dispatchEvent(new CustomEvent(LOCAL_FILE_BEHIND_EVENT, { detail: { tabId, behind: localFileBehind } }));
+    return undefined;
+  }, [tabId, localFileBehind]);
+  useEffect(() => {
+    editedSinceDiskWriteRef.current = false;
+  }, [pdfFilePath]);
 
   // KAL-393: File menu → Export markup (XFDF).
   useEffect(() => {
@@ -26322,9 +26425,33 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
     };
 
-    const removeListener = window.electronAPI.onBeforeQuit(handleBeforeQuit);
+    const removeListener = window.electronAPI.onBeforeQuit((payload) => {
+      // #2351: "Don't Save" on the quit prompt already put this file's local
+      // copy back to its last save; saving now would bring the marks back.
+      if (localDraftDiscardedRef.current) {
+        window.electronAPI?.notifySaveComplete?.({ saved: true, quitAttemptId: payload?.quitAttemptId });
+        return undefined;
+      }
+      return handleBeforeQuit(payload);
+    });
     return removeListener;
   }, [hasUnsavedAnnotations, handleSaveDocument]);
+
+  // #2351: closing this tab or quitting the desktop app, the person chose
+  // Save for this file: write it as Ctrl+S does, and say whether that worked.
+  useEffect(() => {
+    if (!tabId) return undefined;
+    const onSaveLocalFiles = (event) => {
+      const detail = event?.detail;
+      if (!detail || !Array.isArray(detail.tabIds) || !detail.tabIds.includes(tabId) || !Array.isArray(detail.waits)) return;
+      detail.waits.push((async () => {
+        await handleSaveDocument(true);
+        return (await saveToLinkedFileRef.current?.()) === true;
+      })());
+    };
+    window.addEventListener(SAVE_LOCAL_FILES_EVENT, onSaveLocalFiles);
+    return () => window.removeEventListener(SAVE_LOCAL_FILES_EVENT, onSaveLocalFiles);
+  }, [tabId, handleSaveDocument]);
 
   // Migrate legacy surveyMarkers to new system (one-time, when template is selected)
   useEffect(() => {
@@ -40203,7 +40330,9 @@ ${pageBlocks}
           onRedact={handleRedactArea}
         />
       )}
-      {/* Nightly 'image-camera': the Text group's Camera button takes a photo for the page. */}
+      {/* The Image button's Upload image / Take photo menu. */}
+      {imageMenu.element}
+      {/* 'image-camera': Take photo on the Image menu takes a photo for the page. */}
       {imageCameraEnabled && (
         <ImageCameraHost
           enabled={isActive !== false}
@@ -43382,16 +43511,16 @@ ${pageBlocks}
                   { id: 'callout', label: 'Callout', iconName: 'callout' },
                   // Nightly 'stamp-tool': opens Drawboard's Stamp card.
                   ...(isFeatureOn('stamp-tool') ? [{ id: 'stamp', label: 'Stamp', iconName: 'stamp', picker: true }] : []),
-                  // Nightly 'insert-image': picks a picture and drops it on the page.
-                  ...(isFeatureOn('insert-image') ? [{ id: 'image', label: 'Image', iconName: 'image', action: true }] : []),
-                  // Nightly 'image-camera': take a photo and drop it on the page.
-                  ...(imageCameraEnabled ? [{ id: 'camera', label: 'Camera', iconName: 'camera', action: 'camera' }] : []),
+                  // 'insert-image': Upload image, or Take photo with 'image-camera'
+                  // on (owner 2026-12-08: one button, not Image and Camera).
+                  ...(isFeatureOn('insert-image') ? [{ id: 'image', label: 'Image', iconName: 'image', action: 'image' }] : []),
                   // Nightly 'link-tool': drag a box, then say where it links (Shift+H).
                   ...(linkToolOn ? [{ id: 'hyperlink', label: 'Hyperlink', iconName: 'hyperlink' }] : []),
                   // Nightly 'comment-pins': the pin split button (N; M cycles the type).
                   ...(pinsDocOn ? [{ id: 'pin', label: 'Page comment', pin: true }] : []),
                   // Nightly 'snapshot-tool': drag an area, it is copied as a picture.
-                  ...(snapshotToolEnabled ? [{ id: 'snapshot', label: 'Snapshot', iconName: 'snapshot' }] : []),
+                  // Owner 2026-12-08: the name says what it does.
+                  ...(snapshotToolEnabled ? [{ id: 'snapshot', label: 'Copy area as image', iconName: 'snapshot' }] : []),
                   // Nightly 'signature-tool': saved signatures, click the page to sign.
                   ...(signatureToolEnabled ? [{ id: 'signature', label: 'Signature', iconName: 'signature', picker: 'signature' }] : []),
                   // Nightly 'text-highlight-tool': Select text that highlights as you drag.
@@ -43409,7 +43538,9 @@ ${pageBlocks}
                   ...(textReviewRemoveEnabled ? [{ id: 'text-remove', label: 'Remove text marks', iconName: 'textRemoveTool', highlightMode: 'remove' }] : []),
                   // Nightly 'note-tool': click the page to leave a sticky note.
                   // Imported PDF notes still render through pdfAnnotationImporter.
-                  ...(noteToolEnabled ? [{ id: 'sticky-note', label: 'Note', iconName: 'stickyNote' }] : []),
+                  // Owner 2026-12-08 (one way to comment): Note shows only where
+                  // Page comment can't (a file on this device, or signed out).
+                  ...(noteToolEnabled && !pinsDocOn ? [{ id: 'sticky-note', label: 'Note', iconName: 'stickyNote' }] : []),
                   // Nightly 'equation-tool': type LaTeX, it lands mid-page as a picture.
                   ...(equationToolEnabled ? [{ id: 'equation', label: 'Equation', iconName: 'equation', action: 'equation' }] : []),
                   // Nightly 'audio-note': record or pick a clip, pinned mid-page as a speaker badge.
@@ -43460,9 +43591,8 @@ ${pageBlocks}
                       setStampPickerOpen(!stampPickerOpen);
                       return;
                     }
-                    if (t.action === 'camera') {
-                      if (stampPickerOpen) setStampPickerOpen(false);
-                      window.dispatchEvent(new CustomEvent(IMAGE_CAMERA_OPEN_EVENT));
+                    if (t.action === 'image') {
+                      imageMenu.toggle(e);
                       return;
                     }
                     if (t.action === 'equation' || t.action === 'audio-note') {
@@ -43516,6 +43646,7 @@ ${pageBlocks}
                       data-tool-switch="true"
                       onClick={onMainClick}
                       aria-disabled={viewOnlyTool || undefined}
+                      {...(t.action === 'image' && imageMenu.hasMenu ? { 'aria-haspopup': 'menu', 'aria-expanded': imageMenu.open } : {})}
                       {...chromeTip(viewOnlyTool ? 'View only' : isUnderlineMenu ? (activeTool === 'squiggly' ? 'Wavy underline' : 'Underline') : isStrikeMenu ? 'Strike through' : t.label, 'below')}
                       // UX 2026-09-16 (desktop sizing pass): shared
                       // .chrome-subcontrol box + shared 18px glyph, as the
@@ -43806,7 +43937,7 @@ ${pageBlocks}
                 >
                   {/* Owner 2026-10-07 (survey bar round): FIRST item, the
                       template menu ([gold survey glyph] <template> v); LAST
-                      item, "Done" (Leave Survey), with an Undo toast. The bar
+                      item, "Exit" (Exit Survey mode), with an Undo toast. The bar
                       only shows in Survey, so the bar IS the "you are in
                       Survey" signal. */}
                   <div className="survey-subrow__side survey-subrow__side--start">
@@ -43879,11 +44010,11 @@ ${pageBlocks}
                     <button
                       type="button"
                       className="survey-subrow__done"
-                      aria-label="Leave Survey"
+                      aria-label="Exit Survey mode"
                       onClick={handleLeaveSurvey}
-                      {...chromeTip('Leave Survey', 'below')}
+                      {...chromeTip('Exit Survey mode', 'below')}
                     >
-                      {surveyBarFit.plan.done === 'glyph' ? <Icon name="editListDone" size={16} color="currentColor" /> : 'Done'}
+                      {surveyBarFit.plan.done === 'glyph' ? <Icon name="editListDone" size={16} color="currentColor" /> : 'Exit'}
                     </button>
                     )}
                   </div>
