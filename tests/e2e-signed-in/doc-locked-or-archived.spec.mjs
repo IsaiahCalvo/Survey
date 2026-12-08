@@ -182,20 +182,28 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     // Hold the role check at Editor, so this client writes as an Editor and
     // the server is the one to refuse it.
     const roleCheck = '**/rest/v1/rpc/get_my_document_role*';
-    await page.route(roleCheck, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '"editor"' }));
-    // A write the server turns down (the annotation update, its snapshot or
-    // its mark count): the editor is a Viewer now.
-    const refused = page.waitForResponse((res) => /\/rest\/v1\/rpc\/(append_annotation_update|store_annotation_snapshot|set_document_markup_count)\b/.test(res.url()) && res.status() === 403, { timeout: 30_000 });
+    let editorAnswers = 0;
+    await page.route(roleCheck, (route) => { editorAnswers += 1; return route.fulfill({ status: 200, contentType: 'application/json', body: '"editor"' }); });
     const demote = await admin.from('document_collaborators').update({ role: 'viewer' }).eq('document_id', doc.id).eq('role', 'editor').select('id');
     if (demote.error) throw demote.error;
+    // The proof the server refused the mark: a 403 on the mark's own write
+    // (its annotation update or the snapshot that carries it) for this
+    // document. The mark count RPC writes list metadata on its own timer, so
+    // its 403 proves nothing about the mark and is not counted.
+    const refused = page.waitForResponse((res) => {
+      if (res.status() !== 403) return false;
+      if (!/\/rest\/v1\/rpc\/(append_annotation_update|store_annotation_snapshot)\b/.test(res.url())) return false;
+      try { return JSON.parse(res.request().postData() || '{}').p_document_id === doc.id; } catch { return false; }
+    }, { timeout: 30_000 });
+    // The client's live role check (every 5 s) has answered Editor since the
+    // demotion, so it draws, and says the refusal, as an Editor.
+    const answersAtDemotion = editorAnswers;
+    await expect.poll(() => editorAnswers, { timeout: 15_000 }).toBeGreaterThan(answersAtDemotion);
     await drawRect(page, 0.5, 0.6);
     await refused;
-    // The role check is held at Editor, so this client still sees the old
-    // role: only then is the refusal said, once.
-    const oldRole = await page.evaluate(() => !/View-only access/.test(document.body.innerText));
-    if (oldRole) {
-      await expect(page.getByText('You can no longer edit this document. Your last change was not saved.').filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
-    }
+    // Still Editor on this client (no View-only), and the refusal is said.
+    await expect(page.getByText('View-only access').filter({ visible: true })).toHaveCount(0);
+    await expect(page.getByText('You can no longer edit this document. Your last change was not saved.').filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
 
     // The role check reports Viewer again: View-only, and no lasting error.
     await page.unroute(roleCheck);
