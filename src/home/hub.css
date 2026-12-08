@@ -6299,7 +6299,7 @@ html[data-look='suite'] .survey-hub .templates-mobile-back-button { background: 
      [data-press] mark (glyphOnlyButtons.js installFingerPress) repeats each
      :active press rule, since a phone sets :active late or not at all.
      The press shows with no transition (suite rule: pressed, at once); the
-     row's own rest rule eases the release back. (The row menu's 44px press zone was already here, above.) */
+     rest rule below eases the release back over --motion-state. (The row menu's 44px press zone was already here, above.) */
 .survey-hub [data-edge-fade][data-fade-start][data-fade-end] {
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
@@ -6313,6 +6313,10 @@ html[data-look='suite'] .survey-hub .templates-mobile-back-button { background: 
   mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
 }
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .survey-hub .mobile-doc-card,
+  .survey-hub .mobile-project-card {
+    transition: background-color var(--motion-state, 150ms) var(--ease-out, cubic-bezier(0.33, 1, 0.68, 1));
+  }
   .survey-hub .mobile-doc-card[data-press],
   .survey-hub .mobile-project-card[data-press] {
     background: var(--pressed);
@@ -6323,6 +6327,10 @@ html[data-look='suite'] .survey-hub .templates-mobile-back-button { background: 
   }
 }
 @media (max-width: 860px), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .survey-hub .projects-mobile-folder-row.drill,
+  .survey-hub .projects-mobile-file-row {
+    transition: background-color var(--motion-state, 150ms) var(--ease-out, cubic-bezier(0.33, 1, 0.68, 1));
+  }
   .survey-hub .projects-mobile-folder-row.drill[data-press],
   .survey-hub .projects-mobile-file-row[data-press] {
     background: var(--pressed);
