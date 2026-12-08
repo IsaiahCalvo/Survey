@@ -63,35 +63,42 @@ export function resolveReadOnlyReason({ accessRevoked, docRole } = {}) {
 /**
  * Refresh a mounted document's role, keeping the last answer through errors.
  *
- * `onSettled({ request, startedAt, answer, role })`, when given, is called
- * each time the newest read has replied and its answer is applied: `answer` is
- * what the read said (null on an error), `role` the role the document now has.
- * A read overtaken by a newer one is not reported. `startedAt` is
- * `now()` when the read began, so a caller can tell a read that started after
- * some moment from one that was already on its way.
+ * `refresh(reason)` names why it was asked (focus, poll, ...). When given,
+ * `onSettled({ request, reason, startedAt, answer, role, current })` is called
+ * as each read replies, AFTER its answer is applied: `answer` is what the read
+ * said (null on an error), `role` the role the document now has, `current`
+ * whether this read was still the newest (an overtaken read's answer is not
+ * applied). `startedAt` is `now()` when the read began. A throwing onSettled
+ * never breaks refresh(). Nothing is reported after dispose().
  *
  * @param {() => Promise<string|null>} readRole
  * @param {(role: string) => void} onRoleChange
- * @param {(settled: { request: number, startedAt: number, answer: string|null, role: string|null }) => void} [onSettled]
+ * @param {(settled: { request: number, reason: string, startedAt: number, answer: string|null, role: string|null, current: boolean }) => void} [onSettled]
  * @param {() => number} [now]
  */
 export function createDocumentRoleRefresh(readRole, onRoleChange, onSettled, now = () => Date.now()) {
   let currentRole = null;
   let generation = 0;
+  let disposed = false;
   return {
     get role() { return currentRole; },
-    async refresh() {
+    async refresh(reason = 'call') {
       const request = ++generation;
       const startedAt = now();
       const answer = await readRole();
-      if (request !== generation) return;
-      if (answer && answer !== currentRole) {
+      if (disposed) return;
+      const current = request === generation;
+      if (current && answer && answer !== currentRole) {
         currentRole = answer;
         onRoleChange(answer);
       }
-      onSettled?.({ request, startedAt, answer: answer || null, role: currentRole });
+      if (typeof onSettled === 'function') {
+        try {
+          onSettled({ request, reason: String(reason), startedAt, answer: answer || null, role: currentRole, current });
+        } catch { /* a listener's own error is not the role read's */ }
+      }
     },
-    dispose() { generation += 1; },
+    dispose() { disposed = true; generation += 1; },
   };
 }
 

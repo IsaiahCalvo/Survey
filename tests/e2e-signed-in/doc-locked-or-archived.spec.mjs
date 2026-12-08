@@ -186,13 +186,13 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     const demote = await admin.from('document_collaborators').update({ role: 'viewer' }).eq('document_id', doc.id).eq('role', 'editor').select('id');
     if (demote.error) throw demote.error;
     // Ask for a role check now (the client re-checks on window focus) rather
-    // than waiting on its 5 s timer, and wait for the document to say that a
-    // check which STARTED after this moment has settled (documentRole.js,
-    // DOCUMENT_ROLE_SETTLED_EVENT). The document keeps only its newest check,
-    // so that one settling as Editor means Editor is the role it draws with;
-    // a check already on its way before the focus is overtaken and never
-    // reported. The listener goes in before the focus, inside the try, and
-    // comes off in its finally.
+    // than waiting on its 5 s timer, and wait for the document to report that
+    // very check (reason 'focus', started after this moment) as settled
+    // (documentRole.js, DOCUMENT_ROLE_SETTLED_EVENT; reported after its
+    // answer is applied). If a newer check overtook it, wait for that newer
+    // one too: the document acts on the newest. Either way the role it now
+    // draws with must be Editor. The listener goes in before the focus,
+    // inside the try, and comes off in its finally.
     let settled;
     try {
       await page.evaluate((docId) => {
@@ -205,7 +205,10 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
       }, doc.id);
       settled = await page.waitForFunction(() => {
         const box = window.__e2eRoleSettled;
-        return box.seen.find((s) => s.startedAt >= box.since) || null;
+        const focusRead = box.seen.find((s) => s.reason === 'focus' && s.startedAt >= box.since);
+        if (!focusRead) return null;
+        const applied = focusRead.current ? focusRead : box.seen.find((s) => s.current && s.request > focusRead.request);
+        return applied ? { focusRead, applied } : null;
       }, null, { timeout: 15_000, polling: 50 }).then((handle) => handle.jsonValue());
     } finally {
       await page.evaluate(() => {
@@ -213,31 +216,49 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
         if (box) window.removeEventListener('survey:document-role-settled', box.onSettled);
       }).catch(() => {});
     }
-    expect(settled.answer).toBe('editor');
-    expect(settled.role).toBe('editor');
-    // It draws at once after that: the list metadata write on its own timer
-    // is refused too once the server has the Viewer, and that stops the sync.
-    // The proof the server refused the mark: a 403 on the mark's own write
-    // (its annotation update or the snapshot that carries it) for this
-    // document, sent after the draw began. The mark count RPC writes list
-    // metadata on its own timer, so its 403 proves nothing about the mark and
-    // is not counted.
-    const sentAfterDraw = new Set();
-    const onRequest = (req) => sentAfterDraw.add(req);
-    page.on('request', onRequest);
+    expect(settled.focusRead.answer).toBe('editor');
+    expect(settled.applied.role).toBe('editor');
+
+    // Draw at once (the list metadata write on its own timer is refused too
+    // once the server has the Viewer, and that stops the sync). The proof the
+    // server refused the MARK: a 403 on a WAL append for this document, sent
+    // after the pointer went down, whose update carries the new mark's id.
+    // Earlier writes, snapshots and other marks don't count.
+    const marksBefore = new Set(await page.locator(MARKS).evaluateAll((els) => els.map((el) => el.getAttribute('data-annotation-id'))));
+    const sentAfterPointerDown = new Set();
+    const refusedAppends = [];
+    const onRequest = (req) => sentAfterPointerDown.add(req);
+    const onResponse = (res) => {
+      if (res.status() !== 403 || !sentAfterPointerDown.has(res.request())) return;
+      if (new URL(res.url()).pathname !== '/rest/v1/rpc/append_annotation_update') return;
+      try {
+        const body = JSON.parse(res.request().postData() || '{}');
+        if (body.p_document_id !== doc.id) return;
+        refusedAppends.push(Buffer.from(String(body.p_data || '').replace(/^\\x/, ''), 'hex').toString('latin1'));
+      } catch { /* not a WAL append body */ }
+    };
+    page.on('response', onResponse);
     try {
-      const refused = page.waitForResponse((res) => {
-        if (res.status() !== 403 || !sentAfterDraw.has(res.request())) return false;
-        const path = new URL(res.url()).pathname;
-        if (path !== '/rest/v1/rpc/append_annotation_update' && path !== '/rest/v1/rpc/store_annotation_snapshot') return false;
-        try { return JSON.parse(res.request().postData() || '{}').p_document_id === doc.id; } catch { return false; }
-      }, { timeout: 30_000 });
-      // Draw only now that the newest role check has settled as Editor, so
-      // the client draws, and says the refusal, as an Editor.
-      await drawRect(page, 0.5, 0.6);
-      await refused;
+      const box = await page.locator(PAGE).boundingBox();
+      await page.keyboard.press('r');
+      const x = box.x + box.width * 0.5;
+      const y = box.y + box.height * 0.6;
+      await page.mouse.move(x, y);
+      page.on('request', onRequest);
+      await page.mouse.down();
+      await page.mouse.move(x + 60, y + 40, { steps: 6 });
+      await page.mouse.up();
+      await page.keyboard.press('Escape');
+      let markId = null;
+      await expect.poll(async () => {
+        const ids = await page.locator(MARKS).evaluateAll((els) => els.map((el) => el.getAttribute('data-annotation-id')));
+        markId = ids.find((id) => id && !marksBefore.has(id)) || markId;
+        return markId;
+      }, { timeout: 10_000 }).not.toBeNull();
+      await expect.poll(() => refusedAppends.some((bytes) => bytes.includes(markId)), { timeout: 30_000 }).toBe(true);
     } finally {
       page.off('request', onRequest);
+      page.off('response', onResponse);
     }
     // Still Editor on this client (no View-only), and the refusal is said.
     await expect(page.getByText('View-only access').filter({ visible: true })).toHaveCount(0);

@@ -1624,7 +1624,7 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
             table: 'document_collaborators',
             filter: `document_id=eq.${docId}`,
           }, () => {
-            void refreshRoleRef.current?.();
+            void refreshRoleRef.current?.('realtime');
             void refreshSharedState({ force: true });
           })
           .subscribe();
@@ -1678,27 +1678,30 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
         window.dispatchEvent(new CustomEvent(DOCUMENT_ROLE_SETTLED_EVENT, { detail: { docId, ...settled } }));
       } catch { /* no window events: nothing to tell */ }
     }, () => (typeof performance !== 'undefined' ? performance.now() : Date.now()));
-    const refreshVisible = () => {
+    const refreshVisible = (reason) => {
       if (isActiveRef.current && document.visibilityState !== 'hidden' && roleRefresh.role !== 'owner') {
-        void roleRefresh.refresh();
+        void roleRefresh.refresh(reason);
       }
     };
+    const onPoll = () => refreshVisible('poll');
+    const onFocus = () => refreshVisible('focus');
+    const onVisible = () => refreshVisible('visible');
     refreshRoleRef.current = roleRefresh.refresh;
     // Realtime delivery can lag or miss project-level changes.
-    const timer = setInterval(refreshVisible, 5000);
-    window.addEventListener('focus', refreshVisible);
-    document.addEventListener('visibilitychange', refreshVisible);
+    const timer = setInterval(onPoll, 5000);
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       roleRefresh.dispose();
       refreshRoleRef.current = null;
       clearInterval(timer);
-      window.removeEventListener('focus', refreshVisible);
-      document.removeEventListener('visibilitychange', refreshVisible);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [docId]);
 
   useEffect(() => {
-    if (isActive !== false) void refreshRoleRef.current?.();
+    if (isActive !== false) void refreshRoleRef.current?.('active');
   }, [docId, isActive]);
 
   // Banner gates: must have a non-ok storage state AND the user has not dismissed it this session.
