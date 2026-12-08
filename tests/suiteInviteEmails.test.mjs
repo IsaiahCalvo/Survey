@@ -277,3 +277,32 @@ test('send-email never hands a signed-in caller\'s list or object to a template'
   ok(/caller\.type !== 'user'/.test(loop));
   ok(!/if \(typeof val !== 'string'\) \{ safeData\[k\] = val; continue; \}/.test(loop));
 });
+
+// Survey #2362: each app's invite emails wear that app's accent (SUITE-RULES
+// accents table), never Survey's gold.
+test('suite invite emails wear each app\'s own accent (#2362)', async () => {
+  const { SUITE_TEMPLATES } = await import(
+    new URL('../supabase/functions/send-email/suiteTemplates.ts', import.meta.url).href
+  );
+  const { renderEmailLayout, emailButton } = await import(
+    new URL('../supabase/functions/_shared/emailLayout.ts', import.meta.url).href
+  );
+  const gold = /#(8b6500|d8a84e)/i;
+  const cases = [
+    ['walkthru-invite', { inviterName: 'Dana', walkthroughName: 'Collier NYC', inviteUrl: 'https://walkthru.kalvoe.com/walkthroughs/w1' }, '#ba4f2c', '#e07a5e'],
+    ['walkthru-company-invite', { companyName: 'Kal Voe', inviteUrl: 'https://walkthru.kalvoe.com/invites/t' }, '#ba4f2c', '#e07a5e'],
+    ['plot-invite', { inviterName: 'Dana', projectName: 'Collier', inviteUrl: 'https://surveytool.app/invite/t?app=plot' }, '#0062e6', '#5b9cff'],
+  ];
+  for (const [template, data, light, dark] of cases) {
+    const html = SUITE_TEMPLATES[template](data);
+    ok(!gold.test(html), `${template} has no Survey gold`);
+    ok(new RegExp(`<td bgcolor="${light}" class="em-btn"`).test(html), `${template} button is ${light}`);
+    ok(new RegExp(`<td height="2" bgcolor="${light}"`).test(html), `${template} rule is ${light}`);
+    ok(html.includes(`.em-btn{background-color:${dark} !important;}`), `${template} dark button is ${dark}`);
+    ok(html.includes(`.em-rule{background-color:${dark} !important;}`), `${template} dark rule is ${dark}`);
+  }
+  // Survey's own emails keep gold when no accent is passed.
+  const survey = renderEmailLayout({ heading: 'Hi', bodyHtml: emailButton('Open', 'https://survey.kalvoe.com/x') });
+  ok(survey.includes('<td bgcolor="#8b6500" class="em-btn"'));
+  ok(survey.includes('.em-rule{background-color:#d8a84e !important;}'));
+});

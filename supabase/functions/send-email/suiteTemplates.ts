@@ -21,18 +21,22 @@ import {
   EMAIL_MUTED_STYLE as MUTED,
   EMAIL_FINE_STYLE as FINE,
   EMAIL_ICON_BASE,
+  WALKTHRU_EMAIL_ACCENT,
+  PLOT_EMAIL_ACCENT,
 } from '../_shared/emailLayout.ts';
 
 export const WALKTHRU_BRAND = {
   name: 'Walkthru',
   logoUrl: `${EMAIL_ICON_BASE}/walkthru/icon-192.png`,
   link: { href: 'https://walkthru.kalvoe.com', label: 'walkthru.kalvoe.com' },
+  accent: WALKTHRU_EMAIL_ACCENT,
 };
 
 export const PLOT_BRAND = {
   name: 'Plot',
   logoUrl: `${EMAIL_ICON_BASE}/plot/icon-192.png`,
   link: { href: 'https://plot.kalvoe.com', label: 'plot.kalvoe.com' },
+  accent: PLOT_EMAIL_ACCENT,
 };
 
 /** The From name for a template: each app's own invites come from that app. */
@@ -63,8 +67,8 @@ export const SUITE_TEMPLATES: Record<string, (data: Data) => string> = {
     bodyHtml:
       `<p style="${P}"><strong>${who(data, 'Someone')}</strong> shared <strong>${data.walkthroughName || 'a walk'}</strong> with you on Walkthru. You can <strong>${data.role === 'Editor' ? 'view and edit' : 'view'}</strong> it.</p>` +
       emailQuote(who(data, 'Someone'), data.message) +
-      emailFileCard(data.walkthroughName || 'Shared walk', `Shared by ${who(data, 'a Walkthru user')}`, 'WALK') +
-      emailButton('Open walk', data.inviteUrl) +
+      emailFileCard(data.walkthroughName || 'Shared walk', `Shared by ${who(data, 'a Walkthru user')}`, 'WALK', WALKTHRU_EMAIL_ACCENT) +
+      emailButton('Open walk', data.inviteUrl, true, WALKTHRU_EMAIL_ACCENT) +
       `<p style="${MUTED}" class="em-mut">Sign in or make a free account with this email address to open it.</p>` +
       `<p style="${FINE}" class="em-mut">If you weren't expecting this, you can safely ignore this email.</p>`,
   }),
@@ -77,7 +81,7 @@ export const SUITE_TEMPLATES: Record<string, (data: Data) => string> = {
     footerReason: `You're receiving this because ${who(data, 'a Walkthru user')} invited this address to a Company on Walkthru.`,
     bodyHtml:
       `<p style="${P}"><strong>${who(data, 'Someone')}</strong> invited you to join <strong>${data.companyName || 'their Company'}</strong> on Walkthru as ${data.role || 'a member'}.</p>` +
-      emailButton('Accept invite', data.inviteUrl) +
+      emailButton('Accept invite', data.inviteUrl, true, WALKTHRU_EMAIL_ACCENT) +
       `<p style="${MUTED}" class="em-mut">Sign in or make a free account with this email address to accept.${data.expiresAt ? ` The invite ends on ${String(data.expiresAt).slice(0, 10)}.` : ''}</p>` +
       `<p style="${FINE}" class="em-mut">If you weren't expecting this invite, you can safely ignore this email.</p>`,
   }),
@@ -92,8 +96,8 @@ export const SUITE_TEMPLATES: Record<string, (data: Data) => string> = {
     bodyHtml:
       `<p style="${P}"><strong>${who(data, 'Someone')}</strong> invited you to <strong>${data.projectName || 'a Plot job'}</strong> as <strong>${data.role || 'Viewer'}</strong>.</p>` +
       emailQuote(who(data, 'Someone'), data.message) +
-      emailFileCard(data.projectName || 'Plot job', `Shared by ${who(data, 'a Plot user')}`, 'PLT') +
-      emailButton('Accept invite', data.inviteUrl) +
+      emailFileCard(data.projectName || 'Plot job', `Shared by ${who(data, 'a Plot user')}`, 'PLT', PLOT_EMAIL_ACCENT) +
+      emailButton('Accept invite', data.inviteUrl, true, PLOT_EMAIL_ACCENT) +
       `<p style="${MUTED}" class="em-mut">Accept with this email address, then sign in to Plot with it to open the job.${data.expiresAt ? ` This invite expires on ${data.expiresAt}.` : ''}</p>` +
       `<p style="${FINE}" class="em-mut">If you weren't expecting this invite, you can safely ignore this email.</p>`,
   }),
