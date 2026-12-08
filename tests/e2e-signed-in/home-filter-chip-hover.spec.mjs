@@ -28,11 +28,17 @@ test('the picked filter chip keeps its fill under a mouse hover; an unpicked one
   const unpicked = chips.locator('button.home-filter-chip[aria-pressed="false"]').first();
   await expect(picked).toBeVisible();
   await expect(unpicked).toBeVisible();
-  const fill = (locator) => locator.evaluate((el) => { const cs = getComputedStyle(el); return `${cs.backgroundColor} ${cs.backgroundImage}`; });
-  // Read once the state transitions have settled (the suite's 150 ms).
+  // Everything that paints the chip's box: fill, gradient, border, shadow, filter.
+  const fill = (locator) => locator.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return [cs.backgroundColor, cs.backgroundImage, cs.borderColor, cs.boxShadow, cs.filter].join(' | ');
+  });
+  // The suite's state transition is 150 ms. Wait past it first, then read
+  // until two reads 150 ms apart agree.
   const settled = async (locator) => {
+    await page.waitForTimeout(300);
     let last = await fill(locator);
-    await expect.poll(async () => { const now = await fill(locator); const same = now === last; last = now; return same; }, { intervals: [200, 200, 200] }).toBe(true);
+    await expect.poll(async () => { const now = await fill(locator); const same = now === last; last = now; return same; }, { intervals: [150, 150, 150, 150] }).toBe(true);
     return last;
   };
 
@@ -41,10 +47,15 @@ test('the picked filter chip keeps its fill under a mouse hover; an unpicked one
   const unpickedRest = await settled(unpicked);
   expect(pickedRest).not.toBe(unpickedRest);
 
+  // Positive control: the check sees a hover when there is one. Wait until
+  // the unpicked chip has visibly changed, then let it settle.
   await unpicked.hover();
+  await expect.poll(() => fill(unpicked), { intervals: [50, 100, 100, 200], timeout: 5_000 }).not.toBe(unpickedRest);
   const unpickedHover = await settled(unpicked);
   expect(unpickedHover, 'an unpicked chip shows the hover').not.toBe(unpickedRest);
 
+  // The picked chip: the hover gets the same wait the unpicked one needed
+  // to show its change, plus the settle, before it is read.
   await picked.hover();
   const pickedHover = await settled(picked);
   expect(pickedHover, 'the picked chip keeps its fill under hover').toBe(pickedRest);
