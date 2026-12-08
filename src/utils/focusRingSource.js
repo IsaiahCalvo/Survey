@@ -24,6 +24,8 @@
 
 const ROOT_ATTRIBUTE = 'data-focus-ring';
 const NAVIGATION_KEYS = new Set(['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown']);
+// Keys that only change another key; they move nothing and end no watch.
+const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta']);
 // Keys that press the focused control. Space presses on key up.
 const ACTIVATION_KEYS = new Set(['Enter', ' ']);
 
@@ -83,6 +85,8 @@ export function installFocusRingSource(win = typeof window !== 'undefined' ? win
     if (pending && doc.activeElement !== pending.before) keyMovedFocus();
   }, options);
   win.addEventListener('keydown', (event) => {
+    // A Shift tap while Space is held: the browser still presses on Space up.
+    if (MODIFIER_KEYS.has(event?.key)) return;
     // A new key ends the last key's watch: an Escape that shuts a dialog and
     // sends focus back must not count as an earlier Enter's move (Codex, #969).
     pending = null;

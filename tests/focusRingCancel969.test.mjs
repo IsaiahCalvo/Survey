@@ -83,3 +83,17 @@ test('a Space that opens a dialog on key up still counts', () => {
   win.fire('keyup', { key: ' ' });
   assert.equal(win.attrs['data-focus-ring'], 'keyboard');
 });
+
+// Codex on Walkthru #969 (fourth look): a Shift tap while Space is held must
+// not clear it; the browser still presses the button on Space up.
+test('a held Space still counts after a Shift, Control, Alt or Meta tap', () => {
+  for (const modifier of ['Shift', 'Control', 'Alt', 'Meta']) {
+    const win = start();
+    win.fire('keydown', { key: ' ' });
+    win.fire('keydown', { key: modifier });
+    win.fire('keyup', { key: modifier });
+    win.doc.activeElement = 'dialog-button';
+    win.fire('keyup', { key: ' ' });
+    assert.equal(win.attrs['data-focus-ring'], 'keyboard', modifier);
+  }
+});
