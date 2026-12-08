@@ -97,13 +97,23 @@ export function createLocalFileLink({ api, filePath, onOutsideChange = () => {},
     filePath,
     get knownSha() { return knownSha; },
 
-    /** Reads the file once (its fingerprint now) and starts watching it. */
-    async start() {
+    /**
+     * Reads the file once and starts watching it. With no `expectSha` the file
+     * as it is now is the one Survey knows (it was just picked). With one (a
+     * link remembered from an earlier session, #2319) Survey knows only the
+     * file it last read or wrote: if the file differs now, another app changed
+     * it meanwhile, so the viewer is told and Save will not overwrite it.
+     */
+    async start({ expectSha = null } = {}) {
       const first = await read();
       if (first.state === 'gone') throw new Error(`${fileNameOf(filePath)} is no longer there.`);
-      knownSha = first.sha;
+      knownSha = expectSha || first.sha;
       removeListener = api.onFileChanged(onWatch);
       await api.startFileWatcher(filePath, watchId);
+      if (first.sha !== knownSha && toldSha !== first.sha) {
+        toldSha = first.sha;
+        onOutsideChange({ kind: 'changed', bytes: first.bytes, sha: first.sha });
+      }
       return knownSha;
     },
 
@@ -138,3 +148,70 @@ export function createLocalFileLink({ api, filePath, onOutsideChange = () => {},
     },
   };
 }
+
+// ── Links kept across restarts (#2319) ─────────────────────────────────────
+// A tab that comes back after the desktop app restarts, or a document opened
+// with "Open existing", is opened from the cloud row, not from the file, so
+// the viewer has no disk path. This device remembers, per document, the file
+// it was linked to and the fingerprint Survey last read or wrote there.
+
+export const LOCAL_FILE_LINK_REMEMBERED_EVENT = 'survey:local-file-link-remembered';
+const LINKS_KEY = 'survey.localFileLinks.v1';
+const MAX_LINKS = 200;
+// A fingerprint no file has: the file is treated as changed until Survey writes it.
+export const UNKNOWN_FILE_SHA = 'unknown';
+
+/** A path on this computer's disk, not a cloud storage path ("user-id/doc.pdf"). */
+export function isDiskPath(filePath) {
+  return typeof filePath === 'string' && /^(\/|[A-Za-z]:[\\/]|\\\\)/.test(filePath);
+}
+
+const defaultStorage = () => {
+  try { return globalThis.localStorage || null; } catch { return null; }
+};
+
+const readLinks = (storage) => {
+  try {
+    const parsed = JSON.parse(storage?.getItem(LINKS_KEY) || '{}');
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch { return {}; }
+};
+
+/** The file this document was last linked to on this device: { filePath, sha } or null. */
+export function recallLocalFileLink(documentId, storage = defaultStorage()) {
+  if (!documentId || !storage) return null;
+  const entry = readLinks(storage)[String(documentId)];
+  return entry && isDiskPath(entry.filePath) ? { filePath: entry.filePath, sha: entry.sha || UNKNOWN_FILE_SHA } : null;
+}
+
+export function rememberLocalFileLink(documentId, { filePath, sha } = {}, storage = defaultStorage()) {
+  if (!documentId || !storage || !isDiskPath(filePath)) return;
+  const links = readLinks(storage);
+  links[String(documentId)] = { filePath, sha: sha || UNKNOWN_FILE_SHA, at: Date.now() };
+  const ids = Object.keys(links);
+  if (ids.length > MAX_LINKS) {
+    ids.sort((a, b) => (links[a].at || 0) - (links[b].at || 0))
+      .slice(0, ids.length - MAX_LINKS)
+      .forEach((id) => { delete links[id]; });
+  }
+  try { storage.setItem(LINKS_KEY, JSON.stringify(links)); } catch { /* storage full or off: the link lasts this session only */ }
+}
+
+/**
+ * A file picked on disk turned out to be a document Survey already has
+ * ("Open existing", or identical bytes under another name): link the document
+ * to it. `pickedSha` is passed only when the picked bytes are the document's
+ * own, so writing the document back over them loses nothing. Otherwise Survey
+ * keeps the fingerprint it last wrote to this same file; a file Survey never
+ * wrote counts as changed, so Save asks first instead of overwriting it.
+ */
+export function linkPickedFile(documentId, filePath, { pickedSha = null, storage = defaultStorage() } = {}) {
+  if (!documentId || !isDiskPath(filePath)) return;
+  const prior = recallLocalFileLink(documentId, storage);
+  const sha = pickedSha || (prior && prior.filePath === filePath ? prior.sha : UNKNOWN_FILE_SHA);
+  rememberLocalFileLink(documentId, { filePath, sha }, storage);
+  try {
+    globalThis.dispatchEvent?.(new CustomEvent(LOCAL_FILE_LINK_REMEMBERED_EVENT, { detail: { documentId: String(documentId) } }));
+  } catch { /* no window (tests) */ }
+}
+

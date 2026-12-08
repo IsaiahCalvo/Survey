@@ -427,7 +427,7 @@ import { bookmarkDeleteMessage, removeBookmarkWithDescendants, restoreRemovedBoo
 import { useYDoc } from './hooks/useYDoc.js';
 import { useZoomState } from './hooks/useZoomState';
 import { isFeatureOn } from './featureFlags.js';
-import { canLinkLocalFile, createLocalFileLink, fileNameOf, LOCAL_FILE_REOPEN_EVENT } from './services/localFileLink.js';
+import { canLinkLocalFile, createLocalFileLink, fileNameOf, isDiskPath, LOCAL_FILE_LINK_REMEMBERED_EVENT, LOCAL_FILE_REOPEN_EVENT, recallLocalFileLink, rememberLocalFileLink } from './services/localFileLink.js';
 import { planOutsideEditReconcile } from './utils/pdfOutsideEdits.js';
 import { setStampPickerOpen, useStampPickerOpen } from './components/StampPickerCard.jsx';
 import { setSignatureCardOpen, useSignatureCardOpen } from './components/SignatureCard.jsx';
@@ -26072,14 +26072,35 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // the file is still the one Survey last read or wrote, and a change made in
   // another app is said at once, with a way to open the changed file.
   const localFileLinkRef = useRef(null);
+  // #2319: a tab back after a restart, or opened with "Open existing", has the
+  // cloud path, not the file's. The link this device remembers for the
+  // document is used then; one that can't be restored is said on Save.
+  const localFileLinkLostRef = useRef(null);
+  const linkDocumentId = pdfFile?.id != null ? String(pdfFile.id) : null;
+  const [localFileLinkRecall, setLocalFileLinkRecall] = useState(0);
+  useEffect(() => {
+    if (!linkDocumentId || typeof window === 'undefined') return undefined;
+    const onRemembered = (event) => {
+      if (event?.detail?.documentId === linkDocumentId) setLocalFileLinkRecall((n) => n + 1);
+    };
+    window.addEventListener(LOCAL_FILE_LINK_REMEMBERED_EVENT, onRemembered);
+    return () => window.removeEventListener(LOCAL_FILE_LINK_REMEMBERED_EVENT, onRemembered);
+  }, [linkDocumentId]);
   useEffect(() => {
     const api = typeof window !== 'undefined' ? window.electronAPI : null;
-    if (!isFeatureOn('outside-edits') || !canLinkLocalFile(api, pdfFilePath)) return undefined;
-    const name = fileNameOf(pdfFilePath);
-    const toastId = `local-file-change-${tabId || pdfFilePath}`;
+    localFileLinkLostRef.current = null;
+    if (!isFeatureOn('outside-edits')) return undefined;
+    const remembered = isDiskPath(pdfFilePath) ? null : recallLocalFileLink(linkDocumentId);
+    const linkPath = remembered ? remembered.filePath : (isDiskPath(pdfFilePath) ? pdfFilePath : null);
+    if (!canLinkLocalFile(api, linkPath)) {
+      if (remembered) localFileLinkLostRef.current = { filePath: linkPath };
+      return undefined;
+    }
+    const name = fileNameOf(linkPath);
+    const toastId = `local-file-change-${tabId || linkPath}`;
     const link = createLocalFileLink({
       api,
-      filePath: pdfFilePath,
+      filePath: linkPath,
       onOutsideChange: (change) => {
         if (change.kind === 'gone') {
           showToast(`${name} was moved or deleted on this computer. Your marks are still here in Survey.`, 'warn', { id: toastId, duration: Infinity });
@@ -26091,9 +26112,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           action: {
             label: 'Open the changed file',
             onClick: () => {
-              dismissToast(`local-file-save-${tabId || pdfFilePath}`);
+              dismissToast(`local-file-save-${tabId || linkPath}`);
               window.dispatchEvent(new CustomEvent(LOCAL_FILE_REOPEN_EVENT, {
-                detail: { filePath: pdfFilePath, fileName: name, fileSize: change.bytes.length, data: change.bytes },
+                detail: { filePath: linkPath, fileName: name, fileSize: change.bytes.length, data: change.bytes },
               }));
             },
           },
@@ -26101,26 +26122,45 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       },
     });
     let live = true;
-    link.start()
-      .then(() => { if (live) localFileLinkRef.current = link; })
-      .catch((error) => console.warn('[LocalFileLink] could not watch the file:', error?.message || error));
+    link.start({ expectSha: remembered?.sha || null })
+      .then((sha) => {
+        if (!live) return;
+        localFileLinkRef.current = link;
+        rememberLocalFileLink(linkDocumentId, { filePath: linkPath, sha });
+      })
+      .catch((error) => {
+        if (live) localFileLinkLostRef.current = { filePath: linkPath };
+        console.warn('[LocalFileLink] could not watch the file:', error?.message || error);
+      });
     return () => {
       live = false;
       if (localFileLinkRef.current === link) localFileLinkRef.current = null;
       link.stop();
       dismissToast(toastId);
     };
-  }, [pdfFilePath, tabId]);
+  }, [pdfFilePath, tabId, linkDocumentId, localFileLinkRecall]);
   const saveToLinkedFileRef = useRef(null);
   saveToLinkedFileRef.current = async () => {
     const link = localFileLinkRef.current;
-    if (!link) return;
+    if (!link) {
+      const lost = localFileLinkLostRef.current;
+      if (lost) {
+        showToast(`This document is no longer linked to ${fileNameOf(lost.filePath)}, so nothing was written to it.`, 'warn', {
+          id: `local-file-save-${tabId || lost.filePath}`,
+          action: { label: 'Save a copy', onClick: () => handleExportAnnotatedPDF() },
+        });
+      }
+      return;
+    }
     const name = fileNameOf(link.filePath);
     const id = `local-file-save-${tabId || link.filePath}`;
     await handleExportAnnotatedPDF({
       deliver: async (buffer) => {
         const out = await link.save(buffer);
-        if (out.ok) showToast(`Saved to ${name}`, 'success', { id });
+        if (out.ok) {
+          rememberLocalFileLink(linkDocumentId, { filePath: link.filePath, sha: out.sha });
+          showToast(`Saved to ${name}`, 'success', { id });
+        }
         else if (out.reason === 'gone') showToast(`${name} was moved or deleted, so nothing was written. Use Export annotated PDF to save a copy.`, 'warn', { id });
         else {
           showToast(`${name} was changed in another app since Survey last saved it, so it was not overwritten.`, 'warn', {
