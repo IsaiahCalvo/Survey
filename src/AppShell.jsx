@@ -142,10 +142,12 @@ const HISTORY_GLYPH = 14;
 const CHIP_TAB_SWITCH_STILL_MS = 400;
 // Marks its element, for its whole life, with whether it came in on a tab
 // switch: then its entry animation is off (styles.css). Kept from mount, so a
-// later render can't flip the animation on and replay it.
-function MountMotionFlag({ className, instant, children }) {
+// later render can't flip the animation on and replay it. Every other prop
+// (MotionPresence's closing state, aria-hidden, inert) goes on to the span,
+// so the exit still plays.
+function MountMotionFlag({ instant, children, ...rest }) {
   const [atMount] = useState(Boolean(instant));
-  return <span className={className} data-motion-instant={atMount ? 'true' : undefined}>{children}</span>;
+  return <span {...rest} data-motion-instant={atMount ? 'true' : undefined}>{children}</span>;
 }
 import { TooltipChipHost, TooltipContext, TooltipProvider, makeTooltipBinding } from './components/Tooltip';
 import { measureStripRect, useViewerTopOverlayRef, subscribeViewerTopOverlays } from './utils/viewerTopOverlay.js';
