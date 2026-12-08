@@ -1458,8 +1458,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return { added: 0, skipped: failed + rejected.length };
     }
     if (!user) {
-      if (onError) onError('Sign in to save this document to Survey.');
-      else {
+      if (onError) {
+        // The New / Import card shows the words; sign-in opens as on the
+        // old Upload path (#2419).
+        onError('Sign in to save this document to Survey.');
+        onShowAuthModal?.();
+      } else {
         setDashboardError('Please sign in to upload documents.');
         onShowAuthModal();
       }

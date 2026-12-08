@@ -9,6 +9,7 @@ import { bytesToPgHex } from '../../supabase/functions/_shared/pgBytea.js';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { RUN, must } from './accountFixtures.mjs';
 import { adminClient, apiClientFor, expect, signIn, test } from './helpers.mjs';
+import { chooseFileFromHome } from './homeNewImport.mjs';
 
 async function sheetPdf(label) {
   const pdf = await PDFDocument.create();
@@ -58,9 +59,7 @@ test('a new version keeps the old copy\'s marks in the same spot', async ({ page
   try {
     await signIn(page, owner);
     // Same name, new contents -> the app asks; take "Upload as new version".
-    const chooser = page.waitForEvent('filechooser');
-    await page.locator('button.documents-desktop-upload').filter({ visible: true }).first().click();
-    await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: await sheetPdf('Rev B') });
+    await chooseFileFromHome(page, { name, mimeType: 'application/pdf', buffer: await sheetPdf('Rev B') });
     const ask = page.getByRole('dialog', { name: 'You already have this file name' });
     await expect(ask).toBeVisible();
     await expect(ask).toContainText('brings your marks across to the same spots');

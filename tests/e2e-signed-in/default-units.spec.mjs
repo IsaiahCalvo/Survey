@@ -4,6 +4,7 @@
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { seedSheet } from './seedSheet.mjs';
 import { expect, pickMeasureTool, profileChip, signIn, test } from './helpers.mjs';
+import { chooseHomeAction } from './homeNewImport.mjs';
 
 async function openAnnotationSettings(page) {
   const tab = page.getByRole('tab', { name: 'Annotations' });
@@ -38,7 +39,7 @@ test('Metric units start the page scale on 1:100 and a new document on A4', asyn
     await expect(page.locator('.account-settings-overlay')).toHaveCount(0);
 
     // A new blank document starts on A4.
-    await page.locator('[data-home-new="desktop"]').filter({ visible: true }).first().click();
+    await chooseHomeAction(page, 'New document');
     const form = page.locator('[data-new-document-dialog]');
     await expect(form.getByRole('button', { name: 'Page size' })).toContainText('A4');
     await form.getByRole('button', { name: 'Cancel' }).click();
