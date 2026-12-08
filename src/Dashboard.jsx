@@ -2547,6 +2547,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       waitForStorage: Boolean(onError),
     });
     if (!documentId || outcome === 'failed' || outcome === 'skipped') return false;
+    // Saving back to the drive file is still beta (KAL-916): on stable the
+    // file comes in as a plain copy, as OneDrive / SharePoint imports do.
+    if (!isFeatureOn('drive-sync-back')) {
+      showToast(project
+        ? `${got.file.name} added to ${project.name || 'the project'} from ${place}.`
+        : `${got.file.name} opened from ${place}.`, 'success');
+      return true;
+    }
     const linked = await driveCall('driveLink', {
       documentId, driveId: got.driveId, itemId: got.itemId, eTag: got.eTag,
       ...(got.cTag ? { cTag: got.cTag } : {}),
@@ -3876,7 +3884,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           accept={`${OFFICE_IMPORT_ACCEPT},.kvjob${photoUploadOn ? `,${PHOTO_ACCEPT}` : ''}`}
           onMicrosoft={() => chooseOfficeImport(suiteImport.project)}
           onLinkMicrosoft={canOpenFromDrive ? () => chooseLinkedPdf(suiteImport.project) : null}
-          onGoogle={canOpenFromDrive && googlePickerApiKey() ? () => openFromGoogleDrive(suiteImport.project) : null}
+          onGoogle={canImportOffice && googlePickerApiKey() ? () => openFromGoogleDrive(suiteImport.project) : null}
           suspended={Boolean(uploadCheck || duplicateModal || suiteGoogleOpen)}
           onClose={() => setSuiteImport(null)}
         />
