@@ -186,6 +186,10 @@ test.describe('sideways iPhone notch', () => {
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height || r.width >= window.innerWidth - 1 || r.right < 0 || r.left > window.innerWidth) continue;
         if (getComputedStyle(el).visibility === 'hidden' || el.closest('[aria-hidden="true"]')) continue;
+        // Home stays mounted under an open document, covered by the viewer and
+        // inert (AppShell.jsx), so its chips are neither seen nor reached
+        // (#2293). Only that wrapper is left out; any other inert part counts.
+        if (el.closest('[data-sheet-set-host] > [inert]')) continue;
         if (el.matches('h2, span') && (el.childElementCount || !el.textContent.trim())) continue;
         if (r.left < notch - 1 || r.right > window.innerWidth - notch + 1) {
           out.push(`${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 24)}" ${Math.round(r.left)}..${Math.round(r.right)}`);
