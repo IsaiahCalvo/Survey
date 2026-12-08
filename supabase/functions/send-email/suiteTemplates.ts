@@ -78,7 +78,7 @@ export const SUITE_TEMPLATES: Record<string, (data: Data) => string> = {
       emailQuote(who(data, 'Someone'), data.message) +
       emailFileCard(data.walkthroughName || 'Shared walk', `Shared by ${who(data, 'a Walkthru user')}`, 'WALK', WALKTHRU_EMAIL_ACCENT) +
       emailButton('Open walk', data.inviteUrl, true, WALKTHRU_EMAIL_ACCENT) +
-      `<p style="${MUTED}" class="em-mut">Sign in or make a free account with this email address to open it.</p>` +
+      `<p style="${MUTED}" class="em-mut">Sign in or make a free account with this email address to open it.${emailDate(data.expiresAt) ? ` This invite expires on ${emailDate(data.expiresAt)}.` : ''}</p>` +
       `<p style="${FINE}" class="em-mut">If you weren't expecting this, you can safely ignore this email.</p>`,
   }),
 

@@ -3,6 +3,7 @@
    bar's views and Tags list, the phone's filter chips, the list-size menu and
    Tiles. Styles: homeLibrary.css. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Expander from '../components/Expander.jsx';
 import { createPortal } from 'react-dom';
 import { Icon } from './HubShell';
 import DismissBarrier from '../components/DismissBarrier';
@@ -20,7 +21,10 @@ const VIEW_LABEL = { all: 'All files', 'shared-by-me': 'Shared by me', 'shared-w
    to put on or take off. It stays open after each change so you can add
    several, and closes on Escape or a press outside. `docs` = the documents it
    acts on (one, or a selection). */
-export function TagPopover({ anchorRect, docs, tagsByDoc, onAdd, onRemove, onClose }) {
+export function TagPopover({ anchorRect, docs, tagsByDoc, onAdd, onRemove, onClose, ...motion }) {
+  // MotionPresence keeps the popover a moment after it closes, to fade out
+  // (#2396); the leaving copy takes no clicks and has no dismiss layer.
+  const closing = motion['data-motion-state'] === 'closing';
   const ref = useRef(null);
   const inputRef = useRef(null);
   const [text, setText] = useState('');
@@ -65,8 +69,9 @@ export function TagPopover({ anchorRect, docs, tagsByDoc, onAdd, onRemove, onClo
   const title = docs.length === 1 ? docs[0].name : `${docs.length} documents`;
   return createPortal(
     <>
-      <DismissBarrier insideRefs={[ref]} onDismiss={onClose} blurFieldOnEscape={false} />
+      {closing ? null : <DismissBarrier insideRefs={[ref]} onDismiss={onClose} blurFieldOnEscape={false} />}
       <div
+        {...motion}
         ref={ref}
         role="dialog"
         aria-label={`Labels for ${title}`}
@@ -127,7 +132,7 @@ export function TagCell({ tags, onOpen, compact = false }) {
       type="button"
       className={`home-tag-cell${tags?.length ? '' : ' is-empty'}`}
       data-home-tag-cell=""
-      onClick={(event) => { event.stopPropagation(); onOpen(event.currentTarget.getBoundingClientRect()); }}
+      onClick={(event) => { event.stopPropagation(); onOpen(event.currentTarget.getBoundingClientRect(), event.currentTarget); }}
       onDoubleClick={(event) => event.stopPropagation()}
       aria-label={tags?.length ? `Labels: ${tags.join(', ')}. Edit labels` : 'Add label'}
     >
@@ -146,7 +151,7 @@ export function TagCell({ tags, onOpen, compact = false }) {
 /* The side bar under Documents (desktop and tablet): All files, Shared by
    me, Shared with me with their counts, then the Tags group that folds
    like Drawboard's. */
-export function HomeNavSection({ views, view, counts, tags, tag, onView, onTag }) {
+export function HomeNavSection({ views, view, counts, tags, tagsKnown = true, tag, onView, onTag }) {
   const [tagsOpen, setTagsOpen] = useState(true);
   return (
     <div className="home-nav-section" data-home-nav="">
@@ -174,7 +179,9 @@ export function HomeNavSection({ views, view, counts, tags, tag, onView, onTag }
                 Tag is a device's name across the suite (CONTEXT.md). */}
             <Icon name={tagsOpen ? 'chevronDown' : 'chevronRight'} size={12} color="currentColor" />Labels
           </button>
-          {tagsOpen && (tags.length ? tags.map((row) => (
+          {/* #2398: the list folds with --motion-collapse (Expander). */}
+          <Expander open={tagsOpen} className="home-nav-tags">
+          {tags.length ? tags.map((row) => (
             <button
               key={row.tag}
               type="button"
@@ -186,7 +193,23 @@ export function HomeNavSection({ views, view, counts, tags, tag, onView, onTag }
               <span className="home-nav-item__label">{row.tag}</span>
               <span className="home-nav-item__count">{row.count}</span>
             </button>
-          )) : <div className="home-nav-empty">No labels yet</div>)}
+          )) : tagsKnown
+            ? <div className="home-nav-empty">No labels yet</div>
+            // #2416: the labels are still loading: grey rows of a label row's
+            // size, never "No labels yet" that real rows then push down.
+            : (
+              <div role="status" aria-label="Loading labels…" data-home-nav-tags-pending="">
+                {[0, 1].map((i) => (
+                  // A button, as the real rows are, so it takes their size
+                  // (29px); never focusable, never clickable.
+                  <button key={i} type="button" tabIndex={-1} className="home-nav-item is-tag is-pending" aria-hidden="true">
+                    <Icon name="tag" size={11} color="currentColor" />
+                    <span className="home-nav-item__label"><span className="home-nav-pending-bar" style={{ width: i ? '48%' : '64%' }} />{'\u00a0'}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </Expander>
         </>
       ) : null}
     </div>

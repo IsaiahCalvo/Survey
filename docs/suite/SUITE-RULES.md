@@ -162,13 +162,16 @@ Rayon exactly over time.
   icon and words, in every action menu and popover list (Survey's
   `--menu-font`, `--menu-item-pad-x`, `--menu-item-gap`). Plot's other
   chrome words stay 12px.
-- **Save status:** Survey's sync chip (`src/components/SyncStatusChip.jsx`):
-  a dot and a short word, with the details on click. Where there is no
-  room for the word (a narrow rail, a panel header), the dot shows alone
-  and the word is its tooltip, as in Survey's left rail. Its words where the
-  meaning is the same: "Up to date", "Saving...", "Offline", "Not saved".
-  Each app keeps its own spot for it (see "Where things sit") and its own
-  `ok`, `warn` and `danger` colours.
+- **Save status:** owner 2026-12-08: no separate sync chip or "Saved" word
+  in any app, on a desk or a phone. The dot on your own picture is the save
+  status, on its edge at 4:30, with a ring of the bar's own fill. A click
+  on the dot opens the details (the words, the sentence, Retry now); its
+  tooltip is the word. On a phone the dot is not a button of its own: the
+  picture opens Active users, which shows the words and Retry now. Its
+  words where the meaning is the same: "Up to date", "Saving...",
+  "Offline", "Not saved". Each app keeps its own `ok`, `warn` and `danger`
+  colours. Survey: `src/components/SyncStatusChip.jsx` (`badge`), on the
+  face from `src/components/PresenceAvatars.jsx` (`ownBadge`).
 
 ### Test reports on looks
 
@@ -367,7 +370,7 @@ first, in all three repos.
 
 | Thing | Where | Survey | Walkthru | Plot |
 | --- | --- | --- | --- | --- |
-| Share, with Export inside it | Top bar, right side, one button | Built | Built | Built: one Share button, sharing first, then every export (Plot audit, 2026-12-07). At the right end of the tab strip across the top, left of Issue (KAL-908). File's Export… keeps the format picker. |
+| Share, with Export inside it | Top bar, right side, one button. On a phone, at the foot of the left tool rail, above More (owner 2026-12-08) | Built. Phone: the rail foot, where the hand button was; the hand's choices (Annotate with, Hold to shape) are in More | Built | Built: one Share button, sharing first, then every export (Plot audit, 2026-12-07). At the right end of the tab strip across the top, left of Issue (KAL-908). File's Export… keeps the format picker. |
 | Pinned tools: show or hide the pinned bar | Top bar, right side, left of Share. The pin icon below. | Built | Built | No pinned tools |
 | Pin a tool (Survey), Pin the tool in use (Walkthru) | A + at the end of the pinned bar | Built: "Pin a tool" opens a picker of every tool | Built: "Pin the tool in use" pins the armed tool, with no picker. The two differ on purpose: each button's words say what it does. | No pinned tools |
 | Your picture and account menu | The top bar, right end | Built | Built (tab strip) | Built. Right end of the tab strip across the top, after Issue (KAL-908). |
@@ -375,7 +378,8 @@ first, in all three repos.
 | Home: make one | A "New" button at the top of each list card (New project, New template) | Built | New project (KAL-917) | New project, New template (KAL-917). A Block or Typical is still made inside a job. |
 | App switch (Survey / Walkthru / Plot tabs) | None, in any app (owner 2026-12-08, KAL-917). An app's own links to another app stay where the work goes there (Send to Survey). | None | None | None |
 | Properties panel: opens on a pick, Collapse menu, Pin to side panel | Floats on the right of the viewer; a pick opens it, Collapse menu shuts it until Expand menu, the pin docks it | Nightly flag `properties-panel` | Node side panel | Docked beside a strip of icons at the right edge, as Survey's and Walkthru's right rails (KAL-908, `src/shell/props-fold.ts`). The strip's Properties button, the panel's Collapse and the selection bar's Expand menu open and shut it; a pick never does. Shut, only the strip shows and the plan takes the room. |
-| Sync status, History | Left rail, at the foot | Built | Sync status: Built. No History yet: the `drawing_history_events` table has no writer. | History is a left rail panel; Saved shows at the right end of the tab strip |
+| Sync status | The dot on your picture (see "Save status" above). No chip of its own. | On the face at the left rail foot; phone: the face at the rail foot | On your picture in the tab strip | On your picture at the right end of the tab strip |
+| History | Left rail, at the foot | Built | No History yet: the `drawing_history_events` table has no writer. | A left rail panel |
 | View tools (Page fit, Paper, Grid, Dark pages, Full screen) | The Page fit button on the right rail opens one View card: fit, page layout, then the view buttons | Built: Page fit opens the View card (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Snapping, Dark pages, Hide marks). Full screen stays on the rail. | Built: Page fit opens the same View card as Survey (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Dark pages, Hide marks). Snapping shows in it on a phone only. No Full screen. | No view tools |
 
 ### Settings
