@@ -66,6 +66,10 @@ test('phone: row More > Details sets the review status and owner', async ({ page
     await page.getByRole('button', { name: 'Close details' }).tap();
     await expect(page.locator('.documents-mobile-detail-scrim')).toHaveCount(0);
     expect(await page.evaluate(() => window.__e2eSheetClosing)).toBe(true);
+
+    // Reduce motion: the More glyph takes no motion.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect.poll(() => more.evaluate((el) => getComputedStyle(el.querySelector('svg')).transitionDuration)).toBe('0s');
   } finally {
     await admin.from('document_reviews').delete().eq('document_id', id);
     await admin.from('documents').delete().eq('id', id);

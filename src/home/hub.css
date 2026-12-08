@@ -375,8 +375,14 @@
    (2318 recheck: the phone row's More showed no press). */
 .hub-icon-btn:not(:disabled):is(:active, [data-press]) > svg { transform: scale(0.88); }
 .hub-icon-btn > svg { transition: transform 100ms var(--ease-out); }
+/* Reduce motion stops every hub glyph's grow and shrink motion. !important
+   because later, narrower rules set their own: the phone More glyph
+   (button[aria-label="More"] > svg, below) and states.css's glyph-only
+   grow (.survey-hub [data-glyph-only] > *, 120ms). */
 @media (prefers-reduced-motion: reduce) {
-  .hub-icon-btn > svg { transition: none; }
+  .hub-icon-btn > svg,
+  button[aria-label="More"] > svg,
+  .survey-hub [data-glyph-only] > * { transition: none !important; }
 }
 /* Polish round 5 (2026-10-04): a dialog's × — Share, Rename, Move / Copy, New
    project, Manage access, the phone Document details — keeps its 24px look
