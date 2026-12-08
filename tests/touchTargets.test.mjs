@@ -108,7 +108,10 @@ test('the tool bar plan keeps the wider loadout clear of Export', () => {
   assert.ok(plan.clusterLeft >= 78 + 12 + 85, 'and Pan / Select stay clear of Undo / Redo');
   const hook = read('src/hooks/useResponsiveToolbar.js');
   assert.match(hook, /getPropertyValue\('--chrome-tool-gap'\)/);
-  assert.match(hook, /loadoutReserve: widestSubtoolsWidth\(toolGap\) \+ surveyRoom/);
+  // The live gutter still feeds the reserve; since 2026-12-08 so does the
+  // longest row's tool count (never under eight, widestLoadout.test.mjs).
+  assert.match(hook, /loadoutReserve: widestSubtoolsWidth\(toolGap, widestToolsRef\.current\) \+ surveyRoom/);
+  assert.equal(widestSubtoolsWidth(12, 8), widestSubtoolsWidth(12));
   // Design review 2026-10-27 (820px tablet): Export keeps at least the tool
   // gutter from the last tool, never the 8px floor against a 12px gutter.
   assert.match(hook, /edgeClearance: Math\.max\(EDGE_CLEARANCE, toolGap\)/);

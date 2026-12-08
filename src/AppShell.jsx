@@ -2996,6 +2996,7 @@ export default function App({ devPreviewReturnTab = null }) {
     formatRowRef,
     enabled: Boolean(isViewerVisible && !isMobileViewer && bottomToolbarApi),
     overflowSlotsRef: toolbarOverflowSlotsRef,
+    widestLoadoutTools: bottomToolbarApi?.widestLoadoutTools,
   });
   // Which group's tools the tool bar shows right of the group icons, and
   // whether the formatting row is on screen (utils/toolbarRows.js).
