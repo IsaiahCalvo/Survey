@@ -4,6 +4,7 @@
 // reloads, and "Save to my account" after signing in uploads it with its marks.
 import { E2E_ACCOUNTS, E2E_DOCUMENT } from './accounts.mjs';
 import { adminClient, expect, test } from './helpers.mjs';
+import { chooseFileFromHome } from './homeNewImport.mjs';
 
 const PAGE = '.survey-pdfjs-page-div[data-page-number="1"]';
 const PAGE_TEXT = 'Type your name in the box:';
@@ -36,9 +37,7 @@ test('signed out: a PDF opens, keeps its marks on this device, and saves to an a
   try {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.getByText('Continue without an account').click({ timeout: 60_000 });
-    const chooser = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Upload PDF' }).click();
-    await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: (await import('node:fs')).readFileSync(FIXTURE) });
+    await chooseFileFromHome(page, { name, mimeType: 'application/pdf', buffer: (await import('node:fs')).readFileSync(FIXTURE) });
 
     // It opens at once, with no sign-in ask.
     await expect(page.getByText(PAGE_TEXT).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
@@ -111,9 +110,7 @@ test('Save to my account keeps the device copy when the marks don\'t reach the s
   try {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.getByText('Continue without an account').click({ timeout: 60_000 });
-    const chooser = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Upload PDF' }).click();
-    await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: (await import('node:fs')).readFileSync(FIXTURE) });
+    await chooseFileFromHome(page, { name, mimeType: 'application/pdf', buffer: (await import('node:fs')).readFileSync(FIXTURE) });
     await expect(page.getByText(PAGE_TEXT).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
     await page.waitForTimeout(1_000);
     await drawLine(page, 0);
@@ -187,9 +184,7 @@ test('a failed Save never deletes a document the account already had with the sa
 
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.getByText('Continue without an account').click({ timeout: 60_000 });
-    const chooser = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Upload PDF' }).click();
-    await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: bytes });
+    await chooseFileFromHome(page, { name, mimeType: 'application/pdf', buffer: bytes });
     await expect(page.getByText(PAGE_TEXT).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
     await page.waitForTimeout(1_000);
     await drawLine(page, 0);
@@ -233,9 +228,7 @@ test('a device file left open across sign-in keeps its marks, and Save to my acc
   try {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     await page.getByText('Continue without an account').click({ timeout: 60_000 });
-    const chooser = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Upload PDF' }).click();
-    await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: (await import('node:fs')).readFileSync(FIXTURE) });
+    await chooseFileFromHome(page, { name, mimeType: 'application/pdf', buffer: (await import('node:fs')).readFileSync(FIXTURE) });
     await expect(page.getByText(PAGE_TEXT).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
     await page.waitForTimeout(1_000);
     await drawLine(page, 0);
@@ -295,9 +288,7 @@ test('a selection with a device file and a cloud document: Duplicate leaves the 
   page.on('console', (msg) => { if (msg.type() === 'error' && /DocumentDuplicate/.test(msg.text())) errors.push(msg.text()); });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.getByText('Continue without an account').click({ timeout: 60_000 });
-  const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Upload PDF' }).click();
-  await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: (await import('node:fs')).readFileSync(FIXTURE) });
+  await chooseFileFromHome(page, { name, mimeType: 'application/pdf', buffer: (await import('node:fs')).readFileSync(FIXTURE) });
   await expect(page.getByText(PAGE_TEXT).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
   await page.getByRole('button', { name: `Close ${name}` }).click();
   await page.getByRole('button', { name: 'Sign in', exact: true }).filter({ visible: true }).first().click();
@@ -343,9 +334,7 @@ test('two tabs on one device file never wipe each other (Drawboard loses one tab
   const a = await context.newPage();
   await a.goto('/', { waitUntil: 'domcontentloaded' });
   await a.getByText('Continue without an account').click({ timeout: 60_000 });
-  const chooser = a.waitForEvent('filechooser');
-  await a.getByRole('button', { name: 'Upload PDF' }).click();
-  await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: (await import('node:fs')).readFileSync(FIXTURE) });
+  await chooseFileFromHome(a, { name, mimeType: 'application/pdf', buffer: (await import('node:fs')).readFileSync(FIXTURE) });
   await expect(a.getByText(PAGE_TEXT).filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
 
   const b = await context.newPage();
@@ -384,10 +373,9 @@ test('flag off: signed out still asks to sign in', async ({ page, context }) => 
   });
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.getByText('Continue without an account').click({ timeout: 60_000 });
-  const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Upload PDF' }).click();
-  await (await chooser).setFiles(FIXTURE);
-  await expect(page.getByText('Please sign in to upload documents.')).toBeVisible({ timeout: 20_000 });
+  await chooseFileFromHome(page, FIXTURE);
+  // New / Import (#2280) says it in its own words (#2419).
+  await expect(page.getByText('Sign in to save this document to Survey.')).toBeVisible({ timeout: 20_000 });
 });
 
 for (const layout of [
@@ -409,9 +397,7 @@ for (const layout of [
       const name = `E2E device phone ${Date.now()}.pdf`;
       await page.goto('/', { waitUntil: 'domcontentloaded' });
       await page.getByText('Continue without an account').tap({ timeout: 60_000 });
-      const chooser = page.waitForEvent('filechooser');
-      await page.getByRole('button', { name: 'Upload PDF' }).filter({ visible: true }).first().tap();
-      await (await chooser).setFiles({ name, mimeType: 'application/pdf', buffer: (await import('node:fs')).readFileSync(FIXTURE) });
+      await chooseFileFromHome(page, { name, mimeType: 'application/pdf', buffer: (await import('node:fs')).readFileSync(FIXTURE) }, { press: (target) => target.tap() });
       await expect(page.locator(`${PAGE} canvas`).first()).toBeVisible({ timeout: 60_000 });
       await page.waitForTimeout(1_500);
       // Draw with the pen tool from the phone toolbar is covered elsewhere;

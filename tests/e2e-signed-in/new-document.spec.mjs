@@ -1,10 +1,11 @@
 // New blank document from Home (beta flag 'new-document', Drawboard PDF Pro
-// trial audit 2026-11-09: Home could only upload). Desktop: New opens the
-// form; phone: New opens a sheet with Upload PDF and Blank document. The
+// trial audit 2026-11-09: Home could only upload). New / Import opens a
+// sheet with Choose a file and New document (#2280). The
 // made PDF is saved like an upload and opens with the asked-for pages.
 import crypto from 'node:crypto';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { adminClient, expect, signIn, test } from './helpers.mjs';
+import { openHomeNew } from './homeNewImport.mjs';
 
 async function removeByName(name) {
   const admin = adminClient();
@@ -27,12 +28,11 @@ for (const layout of ['desktop', 'phone']) {
       try {
         await signIn(page, E2E_ACCOUNTS.owner);
         const press = (locator) => (layout === 'phone' ? locator.tap() : locator.click());
-        await press(page.locator(`[data-home-new="${layout}"]`).filter({ visible: true }).first());
-        if (layout === 'phone') {
-          const sheet = page.locator('[data-home-new-sheet]');
-          await expect(sheet.getByRole('menuitem', { name: 'Upload PDF' })).toBeVisible();
-          await press(sheet.getByRole('menuitem', { name: 'Blank document' }));
-        }
+        // New / Import (#2280, #2419) opens one sheet on both layouts, with
+        // the device file picker beside New document.
+        const sheet = await openHomeNew(page, { press });
+        await expect(sheet.getByRole('button', { name: 'Choose a file', exact: true })).toBeVisible();
+        await press(sheet.getByRole('button', { name: 'New document', exact: true }));
         const dialog = page.locator('[data-new-document-dialog]');
         await expect(dialog).toBeVisible();
         const box = await dialog.boundingBox();
@@ -69,9 +69,12 @@ for (const layout of ['desktop', 'phone']) {
   });
 }
 
-test('flag off: Home keeps a plain Upload', async ({ page }) => {
+// Since #2280 Home always has New / Import; with the flag off it has no
+// New document (#2419).
+test('flag off: New / Import has no New document', async ({ page }) => {
   test.setTimeout(90_000);
   await signIn(page, E2E_ACCOUNTS.owner);
-  await expect(page.locator('button.documents-desktop-upload').filter({ visible: true })).toHaveCount(1);
-  await expect(page.locator('[data-home-new]')).toHaveCount(0);
+  const sheet = await openHomeNew(page);
+  await expect(sheet.getByRole('button', { name: 'Choose a file', exact: true })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'New document', exact: true })).toHaveCount(0);
 });

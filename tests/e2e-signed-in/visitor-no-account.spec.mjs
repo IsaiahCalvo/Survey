@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { DESKTOP, PHONE } from '../../debug/scenarios/test-plan/tp-local-doc.mjs';
 import { expect, test } from './helpers.mjs';
+import { chooseFileFromHome } from './homeNewImport.mjs';
 
 const PAGE = '.survey-pdfjs-page-div[data-page-number="1"]';
 const FIXTURE = 'debug/fixtures/order-pages.pdf'; // 8 pages
@@ -29,9 +30,7 @@ async function drawBox(page) {
 async function openAsVisitor(page) {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Continue without an account' }).click({ timeout: 60_000 });
-  const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'Upload PDF' }).filter({ visible: true }).first().click();
-  await (await chooser).setFiles({ name: NAME, mimeType: 'application/pdf', buffer: fs.readFileSync(FIXTURE) });
+  await chooseFileFromHome(page, { name: NAME, mimeType: 'application/pdf', buffer: fs.readFileSync(FIXTURE) });
   await expect(page.locator(PAGE)).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole('dialog', { name: 'Welcome back' })).toHaveCount(0);
   await page.waitForTimeout(1_500);

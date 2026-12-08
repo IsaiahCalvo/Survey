@@ -15,7 +15,11 @@ import { createClient } from '@supabase/supabase-js';
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { adminClient, expect, signIn, test } from './helpers.mjs';
+import { chooseHomeAction, openHomeNew } from './homeNewImport.mjs';
 import { createGoogleDriveClient, driveAction, DriveError } from '../../supabase/functions/_shared/driveFiles/service.js';
+
+// New / Import's Google Drive button reads "Connect Google Drive" until connected.
+const GOOGLE_DRIVE = /^(Connect )?Google Drive$/;
 
 const PAGE = '.survey-pdfjs-page-div[data-page-number="1"]';
 const FIXTURE = fs.readFileSync('debug/fixtures/clickable-link-test.pdf');
@@ -194,8 +198,8 @@ test('open from Google Drive, draw, Sync now writes the marked-up PDF back; a Go
     await serveDriveActions(context, drive);
     await signIn(page, E2E_ACCOUNTS.owner);
 
-    // Home: Google Drive › Google's Picker › the PDF.
-    await page.getByRole('button', { name: 'Open from Google Drive' }).filter({ visible: true }).first().click();
+    // Home: New / Import › Google Drive (#2280, #2419) › Google's Picker › the PDF.
+    await chooseHomeAction(page, GOOGLE_DRIVE);
     await expect(page.getByText(`${name} opened from Google Drive`, { exact: false })).toBeVisible({ timeout: 60_000 });
     await expect(page.locator(PAGE).first()).toBeVisible({ timeout: 60_000 });
     const picker = await page.evaluate(() => window.__picker);
@@ -262,7 +266,9 @@ test('flag off: no Google Drive entry on Home', async ({ page, context }) => {
   await context.addInitScript(() => { try { localStorage.setItem('survey.flag.drive-sync-back', '0'); } catch { /* */ } });
   await signIn(page, E2E_ACCOUNTS.owner);
   await expect(page.getByRole('heading', { name: 'Documents' }).first()).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByRole('button', { name: 'Open from Google Drive' })).toHaveCount(0);
+  // New / Import keeps the Google Drive button, but it can't be used.
+  const sheet = await openHomeNew(page);
+  await expect(sheet.getByRole('button', { name: GOOGLE_DRIVE })).toBeDisabled();
 });
 
 for (const layout of [
@@ -287,8 +293,7 @@ for (const layout of [
       try {
         await serveDriveActions(context, drive);
         await signIn(page, E2E_ACCOUNTS.owner);
-        await page.locator('[data-home-new="phone"]').filter({ visible: true }).first().tap();
-        await page.getByRole('menuitem', { name: 'Open from Google Drive' }).tap();
+        await chooseHomeAction(page, GOOGLE_DRIVE, { press: (target) => target.tap() });
         await expect(page.locator(`${PAGE} canvas`).first()).toBeVisible({ timeout: 60_000 });
         await page.waitForTimeout(1_500);
         await drawLine(page, 0);

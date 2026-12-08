@@ -13,6 +13,7 @@ import { createClient } from '@supabase/supabase-js';
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { adminClient, expect, signIn, test } from './helpers.mjs';
+import { chooseHomeAction, openHomeNew } from './homeNewImport.mjs';
 import { createDriveClient, driveAction, DriveError } from '../../supabase/functions/_shared/driveFiles/service.js';
 
 const PAGE = '.survey-pdfjs-page-div[data-page-number="1"]';
@@ -167,8 +168,8 @@ test('open from OneDrive, draw, Sync now writes the marked-up PDF back; a OneDri
     await serveDriveActions(context, drive);
     await signIn(page, E2E_ACCOUNTS.owner);
 
-    // Home: OneDrive › Plans › the PDF.
-    await page.getByRole('button', { name: 'Open from OneDrive' }).filter({ visible: true }).first().click();
+    // Home: New / Import › Link PDF from OneDrive (#2280, #2419) › Plans › the PDF.
+    await chooseHomeAction(page, 'Link PDF from OneDrive');
     const picker = page.locator('[data-drive-picker="true"]');
     await picker.locator('.sheet-sync-folder-list:not(.drive-picker-recent)').getByRole('listitem').filter({ hasText: 'Plans' }).click();
     await picker.locator(`[data-drive-file="${name}"]`).click();
@@ -245,7 +246,8 @@ test('flag off: no OneDrive entry on Home', async ({ page, context }) => {
   await context.addInitScript(() => { try { localStorage.setItem('survey.flag.drive-sync-back', '0'); } catch { /* */ } });
   await signIn(page, E2E_ACCOUNTS.owner);
   await expect(page.getByRole('heading', { name: 'Documents' }).first()).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByRole('button', { name: 'Open from OneDrive' })).toHaveCount(0);
+  const sheet = await openHomeNew(page);
+  await expect(sheet.getByRole('button', { name: 'Link PDF from OneDrive' })).toHaveCount(0);
 });
 
 for (const layout of [
@@ -270,8 +272,7 @@ for (const layout of [
       try {
         await serveDriveActions(context, drive);
         await signIn(page, E2E_ACCOUNTS.owner);
-        await page.locator('[data-home-new="phone"]').filter({ visible: true }).first().tap();
-        await page.getByRole('menuitem', { name: 'Link PDF' }).tap();
+        await chooseHomeAction(page, 'Link PDF from OneDrive', { press: (target) => target.tap() });
         const picker = page.locator('[data-drive-picker="true"]');
         await picker.locator('.sheet-sync-folder-list:not(.drive-picker-recent)').getByRole('listitem').filter({ hasText: 'Plans' }).tap();
         await picker.locator(`[data-drive-file="${name}"]`).tap();
