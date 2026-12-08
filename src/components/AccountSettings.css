@@ -816,6 +816,17 @@
   border-radius: 6px;
 }
 
+.account-connected-account-mark {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.account-connected-account-status svg { vertical-align: -1px; }
+
+.account-connected-error { color: var(--danger-text); font-size: 12px; margin: 0 0 12px; }
+
 .account-connected-account-name {
   font-size: 14px;
   font-weight: 600;

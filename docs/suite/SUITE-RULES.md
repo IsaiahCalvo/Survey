@@ -371,6 +371,9 @@ first, in all three repos.
 | Pinned tools: show or hide the pinned bar | Top bar, right side, left of Share. The pin icon below. | Built | Built | No pinned tools |
 | Pin a tool (Survey), Pin the tool in use (Walkthru) | A + at the end of the pinned bar | Built: "Pin a tool" opens a picker of every tool | Built: "Pin the tool in use" pins the armed tool, with no picker. The two differ on purpose: each button's words say what it does. | No pinned tools |
 | Your picture and account menu | The top bar, right end | Built | Built (tab strip) | Built. Right end of the tab strip across the top, after Issue (KAL-908). |
+| Home: the rail | Left: Documents, Projects, Templates; Archive and your picture at the foot. Your picture opens Survey's account menu: picture, name and email on top, then one row per place with its icon (Settings / Account, Connected Storage, Sign out). | Built | Built (KAL-917) | Built (KAL-917). Plot's Blocks and Typicals are tabs on its Templates page, beside Job templates. |
+| Home: make one | A "New" button at the top of each list card (New project, New template) | Built | New project (KAL-917) | New project, New template (KAL-917). A Block or Typical is still made inside a job. |
+| App switch (Survey / Walkthru / Plot tabs) | None, in any app (owner 2026-12-08, KAL-917). An app's own links to another app stay where the work goes there (Send to Survey). | None | None | None |
 | Properties panel: opens on a pick, Collapse menu, Pin to side panel | Floats on the right of the viewer; a pick opens it, Collapse menu shuts it until Expand menu, the pin docks it | Nightly flag `properties-panel` | Node side panel | Docked beside a strip of icons at the right edge, as Survey's and Walkthru's right rails (KAL-908, `src/shell/props-fold.ts`). The strip's Properties button, the panel's Collapse and the selection bar's Expand menu open and shut it; a pick never does. Shut, only the strip shows and the plan takes the room. |
 | Sync status, History | Left rail, at the foot | Built | Sync status: Built. No History yet: the `drawing_history_events` table has no writer. | History is a left rail panel; Saved shows at the right end of the tab strip |
 | View tools (Page fit, Paper, Grid, Dark pages, Full screen) | The Page fit button on the right rail opens one View card: fit, page layout, then the view buttons | Built: Page fit opens the View card (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Snapping, Dark pages, Hide marks). Full screen stays on the rail. | Built: Page fit opens the same View card as Survey (Fit, Pages, Scroll, then Paper, Thin PDF lines, Page grid, Dark pages, Hide marks). Snapping shows in it on a phone only. No Full screen. | No view tools |
@@ -384,7 +387,15 @@ not need is left out, not left empty.
 
 | Survey | Walkthru | Plot |
 | --- | --- | --- |
-| General, Annotations, Connected services, Subscription, Company, Crash reports, Privacy | General, Nodes, Capture & Audio, Subscription | General, Drawing. Opens from your picture or the File menu's Settings…. No Subscription: Plot has no plans. |
+| General, Annotations, Connected services, Subscription, Company, Crash reports, Privacy | General, Nodes, Capture & Audio, Connected services, Subscription | General, Drawing, Connected services. Opens from your picture or the File menu's Settings…. No Subscription: Plot has no plans. |
+
+Settings opens as a dialog over Home in every app, 900px wide with one
+fixed height, so it never jumps between sections (KAL-917). Connected
+services lists the Kal Voe account, Microsoft and Google, one row each,
+each with one state and one button: a company's sign-in and its file link
+(OneDrive, Google Drive) are one row, never a "Link" and an "Unlink" for
+the same company at once. Unlink is held back, with the reason in words,
+when that account is the only way to sign in.
 
 ## One icon for one thing
 

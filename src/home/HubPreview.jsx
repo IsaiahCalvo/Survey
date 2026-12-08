@@ -45,6 +45,14 @@ const mockAuthValue = {
   updatePassword: asyncNoop,
   updateProfile: asyncNoop,
   refreshSubscriptionTier: asyncNoop,
+  // Settings > Connected services reads these; the preview links Microsoft
+  // for sign-in so the one-row-per-account list has something to show.
+  getLinkedIdentities: async () => [
+    { provider: 'email', identity_id: 'preview-email', identity_data: { email: 'isaiah@example.com' } },
+    { provider: 'azure', identity_id: 'preview-azure', identity_data: { email: 'isaiah@kalvoe.com' } },
+  ],
+  linkGoogleAccount: asyncNoop,
+  unlinkIdentityAccount: async () => [],
   isAuthenticated: false,
   isSupabaseAvailable: false,
   plan: 'developer',
@@ -68,7 +76,8 @@ const mockMSGraphValue = {
   logout: asyncNoop,
   updateLastUsed: asyncNoop,
   connectionRestored: true,
-  needsReconnect: false,
+  // ?msReconnect=1 shows the "sign-in ran out" state in Settings.
+  needsReconnect: typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('msReconnect') === '1',
   handleOAuthCallback: asyncNoop,
   ensureFreshToken: async () => true,
 };
