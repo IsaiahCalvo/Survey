@@ -42,6 +42,7 @@ export default function MenuRows({ items, tip, onClose, tipSide }) {
         disabled={it.reason ? undefined : it.disabled}
         aria-disabled={it.reason ? true : undefined}
         {...(it.reason && tip ? tip(it.reason, tipSide) : {})}
+        {...(it.attrs || {})}
         onClick={() => { if (it.disabled && !it.reason) return; onClose?.(); activateOrExplain(it.reason, it.onClick); }}
       >
         {it.iconNode || (icon ? <Icon name={icon} size={14} color="currentColor" /> : (anyIcon ? <span className="hub-menu__icon-gap" aria-hidden="true" /> : null))}

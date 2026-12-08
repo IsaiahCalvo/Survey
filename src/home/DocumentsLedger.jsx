@@ -332,6 +332,8 @@ export default function DocumentsLedger({
   const canCreateTemplates = templatesOn && Boolean(onDropFiles);
   const canCreate = canCreateBlank || canCreateTemplates;
   const [newMenu, setNewMenu] = useState(null);
+  // #2331: Home's one OneDrive button and its menu.
+  const [oneDriveMenu, setOneDriveMenu] = useState(null);
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const makeNotebookPaper = async () => {
     try {
@@ -1051,15 +1053,33 @@ export default function DocumentsLedger({
           onClose={() => setNewMenu(null)}
         />
       )}
-      {onOpenFromDrive && (
-        <button className="btn documents-desktop-new" data-home-onedrive="desktop" aria-label="Open from OneDrive" {...tip('Open a linked PDF from OneDrive', 'below')} onClick={() => onOpenFromDrive()}>
-          <Icon name="oneDrive" size={12} /><span className="documents-desktop-label">Link PDF</span>
+      {/* #2331: one OneDrive button; its menu holds both ways in, with the
+          same words as the project header's. */}
+      {(onOpenFromDrive || onImportOffice) && (
+        <button
+          className="btn documents-desktop-new"
+          data-home-onedrive-menu="desktop"
+          aria-label="OneDrive"
+          aria-haspopup="menu"
+          aria-expanded={Boolean(oneDriveMenu)}
+          {...tip('Link or import a PDF from OneDrive', 'below')}
+          onClick={(e) => { const trigger = e.currentTarget; setOneDriveMenu(oneDriveMenu ? null : { rect: trigger.getBoundingClientRect(), trigger, fromKeyboard: e.detail === 0 }); }}
+        >
+          <Icon name="oneDrive" size={12} /><span className="documents-desktop-label">OneDrive</span>
         </button>
       )}
-      {onImportOffice && (
-        <button className="btn documents-desktop-new" aria-label="Import from OneDrive / SharePoint" {...tip('Import from OneDrive / SharePoint', 'below')} onClick={() => onImportOffice()}>
-          <Icon name="oneDrive" size={12} /><span className="documents-desktop-label">OneDrive / SharePoint</span>
-        </button>
+      {oneDriveMenu && (
+        <DocumentActionMenu
+          anchorRect={oneDriveMenu.rect}
+          returnFocusTo={oneDriveMenu.trigger}
+          focusFirst={oneDriveMenu.fromKeyboard}
+          minWidth={230}
+          items={[
+            ...(onOpenFromDrive ? [{ label: 'Link PDF from OneDrive', attrs: { 'data-home-onedrive': 'desktop' }, onClick: () => { setOneDriveMenu(null); onOpenFromDrive(); } }] : []),
+            ...(onImportOffice ? [{ label: 'Import from OneDrive / SharePoint', onClick: () => { setOneDriveMenu(null); onImportOffice(); } }] : []),
+          ]}
+          onClose={() => setOneDriveMenu(null)}
+        />
       )}
       {onOpenFromGoogleDrive && (
         <button className="btn documents-desktop-new" data-home-googledrive="desktop" aria-label="Open from Google Drive" {...tip('Open a PDF from Google Drive', 'below')} onClick={() => onOpenFromGoogleDrive()}>
@@ -1079,8 +1099,8 @@ export default function DocumentsLedger({
           <div role="menu" aria-label="New" style={{ display: 'grid', gap: 4 }}>
             {[
               ...(onUpload ? [{ key: 'upload', icon: 'upload', label: 'Upload PDF', run: () => onUpload() }] : []),
-              ...(onOpenFromDrive ? [{ key: 'onedrive', icon: 'oneDrive', label: 'Link PDF', run: () => onOpenFromDrive() }] : []),
-              ...(onImportOffice ? [{ key: 'office', icon: 'oneDrive', label: 'OneDrive / SharePoint', run: () => onImportOffice() }] : []),
+              ...(onOpenFromDrive ? [{ key: 'onedrive', icon: 'oneDrive', label: 'Link PDF from OneDrive', run: () => onOpenFromDrive() }] : []),
+              ...(onImportOffice ? [{ key: 'office', icon: 'oneDrive', label: 'Import from OneDrive / SharePoint', run: () => onImportOffice() }] : []),
               ...(onOpenFromGoogleDrive ? [{ key: 'googledrive', icon: 'googleDrive', label: 'Open from Google Drive', run: () => onOpenFromGoogleDrive() }] : []),
               ...createItems,
             ].map((row) => (

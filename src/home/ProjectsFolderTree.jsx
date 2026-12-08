@@ -308,6 +308,8 @@ export default function ProjectsFolderTree({
   // what to anchor to. `null` when closed.
   const [teamMenu, setTeamMenu] = useState(null); // { id, rect }
   const [fileMenu, setFileMenu] = useState(null); // { id, rect }
+  // #2331: the project header's one OneDrive button and its menu.
+  const [oneDriveMenu, setOneDriveMenu] = useState(null); // { project, rect }
   // Rename from a row menu (owner 2026-10-28: projects and their files can be
   // renamed like Documents): { kind: 'project' | 'file', id, name } | null.
   const [renameTarget, setRenameTarget] = useState(null);
@@ -1486,12 +1488,31 @@ export default function ProjectsFolderTree({
                   {projectRoleFor(open) !== 'viewer' ? (
                     <button className="btn" onClick={() => addFiles(open)}><Icon name="upload" size={12} />Add files</button>
                   ) : null}
-                  {onAddFromDrive && projectRoleFor(open) !== 'viewer' ? (
-                    <button className="btn" data-project-add-onedrive onClick={() => onAddFromDrive(open)}><Icon name="oneDrive" size={12} />Link PDF from OneDrive</button>
+                  {/* #2331: one OneDrive button; its menu holds both ways in,
+                      with the same words as Home's. */}
+                  {(onAddFromDrive || onImportOffice) && projectRoleFor(open) !== 'viewer' ? (
+                    <button
+                      type="button"
+                      className="btn"
+                      data-project-onedrive-menu
+                      aria-haspopup="menu"
+                      aria-expanded={Boolean(oneDriveMenu)}
+                      onClick={(e) => { const rect = e.currentTarget.getBoundingClientRect(); setOneDriveMenu((cur) => (cur ? null : { project: open, rect })); }}
+                    >
+                      <Icon name="oneDrive" size={12} />OneDrive
+                    </button>
                   ) : null}
-                  {onImportOffice && projectRoleFor(open) !== 'viewer' ? (
-                    <button type="button" className="btn" onClick={() => onImportOffice(open)}><Icon name="oneDrive" size={12} />From OneDrive / SharePoint</button>
-                  ) : null}
+                  {oneDriveMenu && (
+                    <PopupMenu
+                      anchorRect={oneDriveMenu.rect}
+                      minWidth={230}
+                      onClose={() => setOneDriveMenu(null)}
+                      items={[
+                        ...(onAddFromDrive ? [{ label: 'Link PDF from OneDrive', attrs: { 'data-project-add-onedrive': '' }, onClick: () => onAddFromDrive(oneDriveMenu.project) }] : []),
+                        ...(onImportOffice ? [{ label: 'Import from OneDrive / SharePoint', onClick: () => onImportOffice(oneDriveMenu.project) }] : []),
+                      ]}
+                    />
+                  )}
                   {/* Kal Voe suite (KAL-594, Nightly flag 'suite'): a Walkthru
                       walk's plan and nodes, as Survey Markers. */}
                   {onAddFromWalkthru && projectRoleFor(open) !== 'viewer' ? (
