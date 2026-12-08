@@ -63,7 +63,6 @@ import {
 } from './homeLibrary.js';
 import { useHomeExtras } from './homeLibraryData.js';
 import { DocumentsSkeleton, ListRowsSkeleton } from '../components/Skeleton';
-import MotionPresence from '../components/MotionPresence.jsx';
 import { HomeFilterChips, HomeNavSection, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
 import { ReviewChips, ReviewFields, ReviewLine, useDocumentReviews, useReviewPeople } from './DocumentReviewBits.jsx';
 import { EMPTY_REVIEW_FILTER, REVIEW_STATUSES, passesReviewFilter, reviewFilterIsEmpty, reviewStatusCounts, reviewStatus } from './documentReview.js';
