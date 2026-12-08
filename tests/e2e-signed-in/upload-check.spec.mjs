@@ -30,7 +30,7 @@ test('upload check: shows the title block reading, Cancel uploads nothing, edits
   const fileName = `Scan 0042 ${RUN}.pdf`;
   const finalName = `Kitchen plan ${RUN}`;
   const bytes = await titledSheet('Upload check sheet', sheet, 'C');
-  const input = page.locator('input[type="file"][accept="application/pdf"]:not([multiple])').first();
+  const input = page.locator('input[type="file"][accept*="application/pdf"]:not([multiple])').first();
   const rowsNamed = async (names) => (await admin.from('documents').select('name, sheet_number, sheet_revision').eq('user_id', user.id).in('name', names)).data || [];
 
   try {
