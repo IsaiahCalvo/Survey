@@ -272,6 +272,30 @@ export function mayAddNamed(turnText, itemName) {
   return !tag || !squash(turnText).includes(tag);
 }
 
+/**
+ * set_answers' `answers`, as a list of { checklist_item_id, value } (#2276).
+ * The realtime voice model doesn't always follow the schema: it can send the
+ * list as a JSON string, one answer on its own, or a map of line id to
+ * value. Those are read as the list. Anything else is refused, never
+ * dropped: a dropped list let all_lines alone write every line.
+ */
+export function readAnswers(answers) {
+  if (answers == null || answers === '') return [];
+  let list = answers;
+  if (typeof list === 'string') {
+    try { list = JSON.parse(list); } catch { list = undefined; }
+  }
+  if (list && !Array.isArray(list) && typeof list === 'object') {
+    list = 'checklist_item_id' in list
+      ? [list]
+      : Object.entries(list).map(([id, value]) => ({ checklist_item_id: id, value }));
+  }
+  if (!Array.isArray(list) || list.some((a) => !a || typeof a !== 'object' || typeof a.checklist_item_id !== 'string')) {
+    throw new ToolError('answers must be a list of { checklist_item_id, value }, or null. Nothing changed.');
+  }
+  return list.map((a) => ({ ...a }));
+}
+
 export function createSurveyAgentToolbox({
   getBridge = () => surveyAgentBridge.current,
   attachments = new Map(),
@@ -908,7 +932,7 @@ export function createSurveyAgentToolbox({
       const marker = markerOf(b, itemId);
       const entry = categoryIndex(b.template).find(marker.moduleId, marker.categoryId);
       const addition = String(note || '').trim();
-      const named = (Array.isArray(answers) ? answers : []).map((a) => ({ ...a }));
+      const named = readAnswers(answers);
       const entity = entityFor(b, entitySaid);
       if (!named.length && !allLines && !addition && !entity) throw new ToolError('No answers given (and no note or entity).');
       if ((named.length || allLines) && !entry) throw new ToolError('This item has no category in the template, so it has no checklist.');

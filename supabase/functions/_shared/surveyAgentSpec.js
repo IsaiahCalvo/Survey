@@ -209,7 +209,7 @@ export function buildSurveyAgentTools(answerValues, { annotations = false, marku
             additionalProperties: false,
           },
         },
-        all_lines: { type: ['string', 'null'], enum: [...answers, null], description: 'An answer for every line not in answers, when the person spoke about the item as a whole ("everything is installed", "it works"). null otherwise.' },
+        all_lines: { type: ['string', 'null'], enum: [...answers, null], description: 'An answer for every line not in answers, when the person spoke about the item as a whole ("everything is installed", "it works"). null otherwise. It is not a yes/no switch: "N" here writes N on every other line.' },
         note: { type: ['string', 'null'], description: 'What they said that no line covers (for example "No power."), written cleanly, or null.' },
         entity: { type: ['string', 'null'], description: 'A status or owner they said that is one of the entities ("not started" for Not Started), by name or id; set after the answers. null otherwise.' },
       },
