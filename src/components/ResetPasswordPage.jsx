@@ -24,6 +24,12 @@ import { C } from '../uiPalette';
 import './ResetPasswordPage.css';
 
 
+// A touch screen skips the New password autoFocus, so the phone keyboard
+// doesn't pop up before the person has read the card (#2392).
+function touchScreen() {
+  try { return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true; } catch { return false; }
+}
+
 function goHome() {
   if (typeof window !== 'undefined') window.location.assign('/');
 }
@@ -191,7 +197,7 @@ export default function ResetPasswordPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="new-password"
                   disabled={submitting}
-                  autoFocus
+                  autoFocus={!touchScreen()}
                   style={inputStyle()}
                 />
               </label>
