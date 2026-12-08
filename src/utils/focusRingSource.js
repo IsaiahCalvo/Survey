@@ -71,7 +71,13 @@ export function installFocusRingSource(win = typeof window !== 'undefined' ? win
       if (pending === watching) pending = null;
     }, LATE_FOCUS_MS);
   };
-  win.addEventListener('pointerdown', () => { pending = null; spaceFrom = null; setSource(doc, 'pointer'); }, options);
+  // A press, leaving the window or hiding the page ends every watch: focus
+  // that moves after that is not the key's (Codex, #969).
+  const endAll = () => { pending = null; spaceFrom = null; };
+  win.addEventListener('pointerdown', () => { endAll(); setSource(doc, 'pointer'); }, options);
+  // Capture on window also sees every element's blur; only the window's own counts.
+  win.addEventListener('blur', (event) => { if (!event?.target?.nodeType) endAll(); }, options);
+  doc.addEventListener?.('visibilitychange', () => { if (doc.visibilityState === 'hidden') endAll(); }, options);
   // A focus move that comes later, within the window.
   win.addEventListener('focusin', () => {
     if (pending && doc.activeElement !== pending.before) keyMovedFocus();
@@ -80,6 +86,9 @@ export function installFocusRingSource(win = typeof window !== 'undefined' ? win
     // A new key ends the last key's watch: an Escape that shuts a dialog and
     // sends focus back must not count as an earlier Enter's move (Codex, #969).
     pending = null;
+    // Any other key also ends a held Space: Space, Escape, then Space up
+    // must not count Escape's focus return as Space's press.
+    if (event?.key !== ' ') spaceFrom = null;
     const source = focusSourceFromKey(event);
     if (source === 'keyboard') { setSource(doc, 'keyboard'); return; }
     if (source !== 'maybe-keyboard') return;
