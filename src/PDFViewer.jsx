@@ -404,7 +404,7 @@ import { buildCaretAnchor, createDoubleTapTracker, editEntryKeyForHit, shouldHan
 import { createMultiTouchTapGate } from './utils/multiTouchTapGate';
 import { isLiveFormWidgetTarget } from './utils/formWidgetPointerTargets.js';
 import { canManageCollaborativeSpaces } from './utils/collaborativeSpaceAccess';
-import { combineCollaborationSyncStatus } from './utils/collaborationSyncStatus';
+import { combineCollaborationSyncStatus, isTryOutDocument, TRY_OUT_SYNC_STATUS } from './utils/collaborationSyncStatus';
 import { sanitizeConsoleLogText } from './utils/consoleLogFilter';
 import { scopeHistoryStateForCalloutRestore } from './utils/calloutHistoryScope';
 import { shouldRunSurveyMarkerSync } from './utils/surveyMarkerSyncSafety';
@@ -23506,7 +23506,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [cloudSyncStatus, pdfFile?.id]);
 
   const displayedCloudSyncStatus = useMemo(() => combineCollaborationSyncStatus({
-    annotationStatus: cloudSyncStatus,
+    annotationStatus: isTryOutDocument({ userId: user?.id, documentId: pdfFile?.id })
+      ? TRY_OUT_SYNC_STATUS
+      : cloudSyncStatus,
     transportState: yjsTransportState,
     isSharedDocument: yjsIsDocShared === true || (
       yjsDocRole === 'editor'
@@ -23516,6 +23518,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }), [
     cloudSyncStatus,
     documentOwnerId,
+    pdfFile?.id,
     user?.id,
     yjsDocRole,
     yjsIsDocShared,
