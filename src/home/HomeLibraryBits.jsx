@@ -158,7 +158,7 @@ export function HomeNavSection({ views, view, counts, tags, tag, onView, onTag }
           onClick={() => onView(key)}
         >
           <span className="home-nav-item__label">{VIEW_LABEL[key]}</span>
-          <span className="home-nav-item__count">{counts[key] ?? 0}</span>
+          <ViewCount className="home-nav-item__count" value={counts[key]} />
         </button>
       ))}
       {tags ? (
@@ -192,6 +192,13 @@ export function HomeNavSection({ views, view, counts, tags, tag, onView, onTag }
   );
 }
 
+/* A view's count; while it is still loading (null) a grey placeholder of a
+   digit's size stands in, never a 0 that turns into the real count (#2399). */
+function ViewCount({ className, value }) {
+  if (value == null) return <span className={`${className} is-pending`} aria-hidden="true" data-count-pending="" />;
+  return <span className={className}>{value}</span>;
+}
+
 /* The phone's filter chips under the search (Drawboard's phone Home):
    All, Shared by me, Shared with me with counts, then a chip per tag. They
    scroll sideways. */
@@ -202,7 +209,7 @@ export function HomeFilterChips({ views, view, counts, tags, tag, onView, onTag 
         const on = view === key && !tag;
         return (
           <button key={key} type="button" aria-pressed={on} className={`home-filter-chip${on ? ' is-on' : ''}`} onClick={() => onView(key)}>
-            {key === 'all' ? 'All' : VIEW_LABEL[key]}<span className="home-filter-chip__count">{counts[key] ?? 0}</span>
+            {key === 'all' ? 'All' : VIEW_LABEL[key]}<ViewCount className="home-filter-chip__count" value={counts[key]} />
           </button>
         );
       })}
