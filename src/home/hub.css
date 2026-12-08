@@ -705,6 +705,17 @@ html[data-look="suite"] .hub-menu__item:active {
   transition-duration: 0s;
 }
 
+/* #2355: the left rail's rows (Documents, Projects, Templates, Archive) and
+   the account button at its foot snapped to their hover grey, while Upload and
+   New beside them faded. Same rule as the menu rows: hover in and out over the
+   suite state time, a press at once. */
+html[data-look="suite"] .survey-hub :is(.nav button, .who > button) {
+  transition: var(--state-all);
+}
+html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
+  transition-duration: 0s;
+}
+
 /* #1984 / #1987, suite look (one-look): an action menu takes the shared menu
    motion (SUITE-RULES "Motion": slide 8px from the side it opens on, 100ms
    ease out; the exit fades in 80ms ease in) instead of the grow
