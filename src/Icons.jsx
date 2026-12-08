@@ -1028,13 +1028,19 @@ const ICON_RENDERERS = {
     // Squiggle, Strikethrough). Stroked, so they sit in the tool row with the
     // rest; the selection bar keeps its filled letterforms.
     // Owner 2026-12-08: Highlight and Redact went back to the drawings they
-    // had (Highlight a T on a slanted marker block, Redact a letter under a
-    // bar), drawn in this row's stroke and in the same 4-20 band as the U and
-    // S letters beside them, so the five read as one set.
-    textHighlightTool: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      'M7.3 4h12.9a1 1 0 0 1 .97 1.22l-3.1 14a1 1 0 0 1-.98.78H4.2a1 1 0 0 1-.97-1.22l3.1-14A1 1 0 0 1 7.3 4Z',
-      'M8.9 8.5h6.6', 'M12.2 8.5v7.5',
-    ]),
+    // had (Highlight a T cut out of a slanted marker block, Redact a letter
+    // under a bar), in the same 4-20 band as the U and S letters beside them,
+    // so the five read as one set. The block is solid (the T an even-odd
+    // hole, no mask id to clash) so it never reads as the Text box's T.
+    textHighlightTool: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <path
+          fill={color}
+          fillRule="evenodd"
+          d="M7.1 3.25h13.1a1.75 1.75 0 0 1 1.7 2.13l-3.1 14a1.75 1.75 0 0 1-1.7 1.37H4a1.75 1.75 0 0 1-1.7-2.13l3.1-14A1.75 1.75 0 0 1 7.1 3.25Z M8.15 7.75h8.1v1.5h-3.3v7.5h-1.5v-7.5h-3.3Z"
+        />
+      </svg>
+    ),
     textUnderlineTool: (size, color, style, className) => strokeGlyph(size, color, style, className, [
       'M6 4v6a6 6 0 0 0 12 0V4', 'M4 20h16',
     ]),
