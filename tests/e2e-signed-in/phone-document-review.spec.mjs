@@ -32,7 +32,16 @@ test('phone: row More > Details sets the review status and owner', async ({ page
     await signIn(page, E2E_ACCOUNTS.owner);
     const row = page.locator(`[data-document-id="${id}"]`).filter({ visible: true }).first();
     await expect(row).toBeVisible({ timeout: 30_000 });
-    await row.getByRole('button', { name: 'More', exact: true }).tap();
+    // A finger on More shows the press at once (the glyph shrinks), before
+    // the finger lifts.
+    const more = row.getByRole('button', { name: 'More', exact: true });
+    const moreBox = await more.boundingBox();
+    const cdp = await page.context().newCDPSession(page);
+    const touch = { x: moreBox.x + moreBox.width / 2, y: moreBox.y + moreBox.height / 2, id: 1 };
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touch] });
+    await expect(more).toHaveAttribute('data-press', '');
+    await expect.poll(() => more.evaluate((el) => getComputedStyle(el.querySelector('svg')).transform)).toMatch(/^matrix\(0\.88/);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await page.getByRole('menuitem', { name: 'Details', exact: true }).tap();
     const sheet = page.locator('[data-doc-review-panel]').filter({ visible: true }).first();
     await expect(sheet).toBeVisible();
@@ -43,6 +52,20 @@ test('phone: row More > Details sets the review status and owner', async ({ page
     await ownerSelect.selectOption({ value: ownerId });
     await expect.poll(async () => (await review())?.owner_id, { timeout: 15_000 }).toBe(ownerId);
     await expect(sheet.getByLabel('Review status')).toHaveValue('approved');
+
+    // Close: the sheet leaves on the dialog exit, not in one frame.
+    // An observer armed before the tap records the closing mark, so a slow
+    // machine can't miss the 120 ms window.
+    await page.evaluate(() => {
+      window.__e2eSheetClosing = false;
+      const observer = new MutationObserver(() => {
+        if (document.querySelector('.documents-mobile-detail-scrim[data-motion-state="closing"]')) { window.__e2eSheetClosing = true; observer.disconnect(); }
+      });
+      observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-motion-state'] });
+    });
+    await page.getByRole('button', { name: 'Close details' }).tap();
+    await expect(page.locator('.documents-mobile-detail-scrim')).toHaveCount(0);
+    expect(await page.evaluate(() => window.__e2eSheetClosing)).toBe(true);
   } finally {
     await admin.from('document_reviews').delete().eq('document_id', id);
     await admin.from('documents').delete().eq('id', id);

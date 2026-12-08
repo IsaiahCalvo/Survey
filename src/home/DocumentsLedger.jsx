@@ -41,6 +41,7 @@ import { canManageDocument, manageSelectionBlock, shareBlockReason } from './doc
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import MenuRows from '../components/MenuRows.jsx';
 import DialogCard from '../components/DialogCard.jsx';
+import MotionPresence from '../components/MotionPresence.jsx';
 import NewDocumentDialog from './NewDocumentDialog.jsx';
 import PaperTemplatesDialog, { createNotebookPaperFile } from './PaperTemplatesDialog.jsx';
 import { useSampleDrawing } from './useSampleDrawing.js';
@@ -1847,6 +1848,9 @@ export default function DocumentsLedger({
             />
           ) : docs.map(renderMobileCard))}
         </div>
+        {/* The sheet leaves on the dialog exit (120 ms fade, card to 0.98),
+            as it came in, instead of vanishing in one frame. */}
+        <MotionPresence open={Boolean(mobileDetailDoc)} kind="dialog">
         {mobileDetailDoc ? (
           <div className="documents-mobile-detail-scrim" onClick={closeMobileDetail}>
             <section
@@ -1917,6 +1921,7 @@ export default function DocumentsLedger({
             </section>
           </div>
         ) : null}
+        </MotionPresence>
       </div>
     </HubShell>
     <FileDropOverlay overlay={dropOverlay} />
