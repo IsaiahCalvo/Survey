@@ -19,6 +19,7 @@ import { AI_NOTICE_VERSION, hasAiConsent } from '../legal/legalVersions';
 import { classifyMediaFile } from '../services/surveyMediaService';
 import { answerSetFor, templateHasTypedItems } from '../services/answerSets.js';
 import { createSurveyAgentToolbox, placementOf, surveyAgentBridge } from '../agent/surveyAgentTools.js';
+import { photoLookNote } from '../agent/photoQuestion.js';
 import { buildAnnotationTools } from '../agent/annotationTools.js';
 import { ANNOTATION_AGENT_FLAG } from '../../supabase/functions/_shared/annotationAgentSpec.js';
 import { activeAgentDocument } from '../agent/webmcp.js';
@@ -699,9 +700,11 @@ export default function SurveyAgentPanel({
     offerNotesRef.current = [];
     const turnToolbox = turnToolboxRef.current(bridge, { annotations, offersOn, photosOn });
     try {
+      // #2286: a question with a photo attached is looked at first.
+      const photoNote = await photoLookNote({ files: job.files, said: job.said, photosOn, toolbox: turnToolbox });
       const result = await runSurveyAgentTurn({
         history: historyRef.current,
-        userText: `${job.said || 'Attach these files.'}${fileNote}${selectedNote}${offerNote}${job.note ? `\n[${job.note}]` : ''}`,
+        userText: `${job.said || 'Attach these files.'}${fileNote}${photoNote}${selectedNote}${offerNote}${job.note ? `\n[${job.note}]` : ''}`,
         call,
         toolbox: turnToolbox,
         answerValues: answerSetFor(bridge.template).map((a) => a.value),
