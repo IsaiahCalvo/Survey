@@ -132,6 +132,8 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
   const upload = homeNewButton(page);
   await expect(back.or(upload).first()).toBeVisible({ timeout: 60_000 });
   if (await back.isVisible()) await back.click();
+  // Home is active again: one enabled New / Import trigger.
+  await expect(upload).toHaveCount(1);
   if (phone) {
     await page.getByRole('button', { name: 'More', exact: true }).first().click();
     await page.getByRole('menuitem', { name: 'Share', exact: true }).click();

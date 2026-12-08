@@ -144,5 +144,6 @@ test.describe('Home templates, flag off', () => {
     await expect(sheet.getByRole('button', { name: 'Other templates', exact: true })).toHaveCount(0);
     await sheet.getByRole('button', { name: 'New document', exact: true }).click();
     await expect(page.locator('[data-new-document-dialog]')).toBeVisible();
+    await expect(page.locator('.documents-row-menu')).toHaveCount(0);
   });
 });

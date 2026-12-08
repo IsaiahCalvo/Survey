@@ -244,9 +244,12 @@ test('open from OneDrive, draw, Sync now writes the marked-up PDF back; a OneDri
 
 test('flag off: no OneDrive entry on Home', async ({ page, context }) => {
   await context.addInitScript(() => { try { localStorage.setItem('survey.flag.drive-sync-back', '0'); } catch { /* */ } });
+  // Microsoft is connected, so only the flag can hide the entry.
+  await serveDriveActions(context, fakeOneDrive(`E2E flag-off plan ${Date.now()}.pdf`));
   await signIn(page, E2E_ACCOUNTS.owner);
   await expect(page.getByRole('heading', { name: 'Documents' }).first()).toBeVisible({ timeout: 30_000 });
   const sheet = await openHomeNew(page);
+  await expect(sheet.getByRole('button', { name: 'OneDrive / SharePoint', exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(sheet.getByRole('button', { name: 'Link PDF from OneDrive' })).toHaveCount(0);
 });
 

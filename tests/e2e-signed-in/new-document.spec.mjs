@@ -5,7 +5,7 @@
 import crypto from 'node:crypto';
 import { E2E_ACCOUNTS } from './accounts.mjs';
 import { adminClient, expect, signIn, test } from './helpers.mjs';
-import { openHomeNew } from './homeNewImport.mjs';
+import { homeNewButton, openHomeNew } from './homeNewImport.mjs';
 
 async function removeByName(name) {
   const admin = adminClient();
@@ -74,6 +74,7 @@ for (const layout of ['desktop', 'phone']) {
 test('flag off: New / Import has no New document', async ({ page }) => {
   test.setTimeout(90_000);
   await signIn(page, E2E_ACCOUNTS.owner);
+  await expect(homeNewButton(page)).toHaveCount(1, { timeout: 60_000 });
   const sheet = await openHomeNew(page);
   await expect(sheet.getByRole('button', { name: 'Choose a file', exact: true })).toBeVisible();
   await expect(sheet.getByRole('button', { name: 'New document', exact: true })).toHaveCount(0);

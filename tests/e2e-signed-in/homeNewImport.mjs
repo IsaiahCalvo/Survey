@@ -1,27 +1,30 @@
-// Home's one New / Import button (#2280, KAL-914) replaced the old Upload
-// button and the New menu. It opens the New / Import dialog: Create in Survey
-// (New document, New project, Notebook paper, Other templates), From Cloud
-// Storage (OneDrive / SharePoint, Google Drive, Link PDF from OneDrive) and
-// From this device (Choose a file). Specs open it here (#2419).
 import { expect } from '@playwright/test';
 
+// Home's New / Import trigger, only while Home is the active surface: an
+// open drawing makes Home inert, and an upload disables the button.
+const TRIGGER = '[data-home-new][aria-haspopup="dialog"]:not(:disabled):not([inert] *)';
+
 export function homeNewButton(page) {
-  return page.locator('[data-home-new]').filter({ visible: true }).first();
+  return page.locator(TRIGGER).filter({ visible: true });
 }
 
+// The live New / Import dialog. The card's closing copy sits under an
+// aria-hidden, inert overlay, so it never matches.
 export function homeNewSheet(page) {
-  return page.locator('[data-home-new-sheet]');
+  return page
+    .getByRole('dialog', { name: 'New / Import' })
+    .and(page.locator('[data-home-new-sheet]:not([inert] *):not([aria-hidden="true"] *)'));
 }
 
-// `press` lets a spec click with its own pointer helper (touch, mouse).
 export async function openHomeNew(page, { timeout = 60_000, press = null } = {}) {
   const sheet = homeNewSheet(page);
-  // Cancelling a step it started (the upload check) brings the sheet back.
-  if (await sheet.isVisible()) return sheet;
+  // Cancelling a step it started (the upload check) brings the dialog back.
+  if (await sheet.count() === 1 && await sheet.isVisible()) return sheet;
   const button = homeNewButton(page);
-  await expect(button).toBeVisible({ timeout });
+  await expect(button).toHaveCount(1, { timeout });
   await (press ? press(button) : button.click());
-  await expect(sheet).toBeVisible({ timeout: 20_000 });
+  await expect(sheet).toHaveCount(1, { timeout: 20_000 });
+  await expect(sheet).toBeVisible();
   return sheet;
 }
 
@@ -32,7 +35,6 @@ export async function chooseHomeAction(page, name, options) {
   return sheet;
 }
 
-// The device file picker: New / Import, then Choose a file.
 export async function chooseFileFromHome(page, files, options) {
   const sheet = await openHomeNew(page, options);
   const pick = sheet.getByRole('button', { name: 'Choose a file', exact: true });

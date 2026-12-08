@@ -76,7 +76,7 @@ test('upload check: shows the title block reading, Cancel uploads nothing, edits
     await page.waitForTimeout(800);
     await page.goto('/');
     // A phone reopens the last drawing (#1723); New / Import is on Documents.
-    const back = page.getByRole('button', { name: 'Back to documents' });
+    const back = page.locator('[data-mobile-pdf-header="true"]').getByRole('button', { name: 'Back to documents', exact: true });
     await expect(back).toBeVisible({ timeout: 60_000 });
     await back.click();
     await pickFile({ name: fileName, mimeType: 'application/pdf', buffer: bytes });

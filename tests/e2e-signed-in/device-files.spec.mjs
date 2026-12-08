@@ -376,6 +376,8 @@ test('flag off: signed out still asks to sign in', async ({ page, context }) => 
   await chooseFileFromHome(page, FIXTURE);
   // New / Import (#2280) says it in its own words (#2419).
   await expect(page.getByText('Sign in to save this document to Survey.')).toBeVisible({ timeout: 20_000 });
+  // And sign-in opens, as the old Upload path did.
+  await expect(page.getByRole('dialog', { name: 'Welcome back' })).toBeVisible();
 });
 
 for (const layout of [
