@@ -91,7 +91,7 @@ export const SUITE_TEMPLATES: Record<string, (data: Data) => string> = {
     bodyHtml:
       `<p style="${P}"><strong>${who(data, 'Someone')}</strong> invited you to join <strong>${data.companyName || 'their Company'}</strong> on Walkthru as ${data.role || 'a member'}.</p>` +
       emailButton('Accept invite', data.inviteUrl, true, WALKTHRU_EMAIL_ACCENT) +
-      `<p style="${MUTED}" class="em-mut">Sign in or make a free account with this email address to accept.${data.expiresAt ? ` The invite ends on ${String(data.expiresAt).slice(0, 10)}.` : ''}</p>` +
+      `<p style="${MUTED}" class="em-mut">Sign in or make a free account with this email address to accept.${emailDate(data.expiresAt) ? ` The invite ends on ${emailDate(data.expiresAt)}.` : ''}</p>` +
       `<p style="${FINE}" class="em-mut">If you weren't expecting this invite, you can safely ignore this email.</p>`,
   }),
 
