@@ -866,6 +866,8 @@ export default function DocumentsLedger({
   // and a dimmed Select sat over the empty state, which says it already
   // (polish pass, KAL-652, as Archive and Issues). All files keeps them.
   const sharedViewEmpty = sharedViewsOn && homeView !== 'all' && viewCounts[homeView] === 0;
+  // #2399: Shared by me before its list has loaded: no empty notice yet.
+  const sharedViewPending = sharedViewsOn && homeView !== 'all' && viewCounts[homeView] == null;
   const subtitle = (
     <>
     <DismissBarrier
@@ -1327,6 +1329,13 @@ export default function DocumentsLedger({
   };
   const homeViews = sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : [];
   const pickHomeView = (next) => { setHomeView(next); setTagFilter(null); };
+  // #2394: a label shows every document with it, so picking one leaves the
+  // shared views for All (only the label shows as picked, and nothing else
+  // filters). Picking the picked label again clears it.
+  const pickTag = (tag) => {
+    setHomeView('all');
+    setTagFilter((cur) => (cur && tag && cur.toLowerCase() === tag.toLowerCase() ? null : tag));
+  };
   const documentsNav = (sharedViewsOn || tagsReady) ? (
     <HomeNavSection
       views={homeViews}
@@ -1335,7 +1344,7 @@ export default function DocumentsLedger({
       tags={tagsReady ? tagRows : null}
       tag={tagFilter}
       onView={pickHomeView}
-      onTag={(tag) => setTagFilter((cur) => (cur && cur.toLowerCase() === tag.toLowerCase() ? null : tag))}
+      onTag={pickTag}
     />
   ) : null;
   // An empty list says why and offers the way out, as Archive and Issues do.
@@ -1356,7 +1365,7 @@ export default function DocumentsLedger({
       return { icon: 'search', line: 'No documents match your search', secondaryLabel: 'Clear search', onSecondary: () => setSearch('') };
     }
     if (extrasOn && tagFilter) {
-      return { icon: 'tag', line: `No documents tagged "${tagFilter}"`, secondaryLabel: 'Show all files', onSecondary: () => setTagFilter(null) };
+      return { icon: 'tag', line: `No documents tagged "${tagFilter}"`, ...showAll };
     }
     if (extrasOn && homeView === 'shared-by-me') {
       return {
@@ -1467,7 +1476,7 @@ export default function DocumentsLedger({
                   </>
                 )}
               </div>}
-              {docs.length === 0 && (
+              {docs.length === 0 && !sharedViewPending && (
                 mapped.length === 0 ? (
                   <div style={{ paddingTop: 96 }}>
                     <EmptyState
@@ -1806,7 +1815,7 @@ export default function DocumentsLedger({
               tags={tagsReady ? tagRows : null}
               tag={tagFilter}
               onView={pickHomeView}
-              onTag={setTagFilter}
+              onTag={pickTag}
             />
           ) : null}
           {reviewOn && mapped.length > 0 && (
@@ -1815,7 +1824,7 @@ export default function DocumentsLedger({
           {registerOn && mapped.length > 0 && (
             <RegisterChips filter={registerFilter} onChange={setRegisterFilter} disciplines={disciplineRows} openCounts={{ with: openWithCount }} phone />
           )}
-          {docs.length === 0 && (
+          {docs.length === 0 && !sharedViewPending && (
             mapped.length === 0 ? (
               <EmptyState
                 icon="doc"

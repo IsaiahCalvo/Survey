@@ -23,7 +23,8 @@ function readCache(userId) {
     return {
       tags: new Map(Object.entries(parsed.tags || {})),
       opened: new Map(Object.entries(parsed.opened || {}).map(([id, ms]) => [id, Number(ms) || 0])),
-      sharedByMe: new Set(Array.isArray(parsed.sharedByMe) ? parsed.sharedByMe : []),
+      // #2399: null until the server has answered once (unknown, not none).
+      sharedByMe: Array.isArray(parsed.sharedByMe) ? new Set(parsed.sharedByMe) : null,
     };
   } catch {
     return null;
@@ -35,12 +36,13 @@ function writeCache(userId, state) {
     safeStorage()?.setItem(cacheKey(userId), JSON.stringify({
       tags: Object.fromEntries(state.tags),
       opened: Object.fromEntries(state.opened),
-      sharedByMe: [...state.sharedByMe],
+      sharedByMe: state.sharedByMe ? [...state.sharedByMe] : null,
     }));
   } catch { /* full or private */ }
 }
 
-const EMPTY = { tags: new Map(), opened: new Map(), sharedByMe: new Set() };
+// sharedByMe stays null until my_shared_document_ids answers (#2399).
+const EMPTY = { tags: new Map(), opened: new Map(), sharedByMe: null };
 
 /* Opening a document stamps its Last opened on the server, by the server's
    clock. The device shows its own time at once ("Just now") only until the
