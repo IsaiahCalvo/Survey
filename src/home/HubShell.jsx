@@ -15,7 +15,8 @@ import useBrowserOnline from '../hooks/useBrowserOnline.js';
 import { isDocumentDrag, readDocumentDragIds } from './documentSelection.js';
 import { isFeatureOn, releaseChannel } from '../featureFlags.js';
 import { NIGHTLY_COLOR } from '../nightlyBrand.js';
-import { walkthruAppUrl } from '../suite/suiteApps.js';
+import { suiteAppLinks } from '../suite/suiteApps.js';
+import './suiteImport.css';
 
 const IS_MAC = typeof navigator !== 'undefined'
   && /(Mac|iPhone|iPod|iPad)/i.test(`${navigator.platform || ''} ${navigator.userAgent || ''}`);
@@ -255,8 +256,15 @@ const isExpoNativeShell = () => {
    that's where they'll be able to see their archives"). Desktop keeps Archive
    pinned at the bottom of the left rail, so putting it in the desktop menu too
    would be the same destination offered twice. */
+const SuiteAppLinks = ({ inMenu = false }) => suiteAppLinks(releaseChannel()).map(({ name, href }) => (
+  <a key={name} href={href} role={inMenu ? 'menuitem' : undefined}
+    className={inMenu ? 'hub-menu__item' : undefined} aria-current={name === 'Survey' ? 'page' : undefined}>
+    {name}
+  </a>
+));
+
 const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = false, tab, onNav }) => {
-  const { user, onSettings, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu } = useContext(HubChromeContext);
+  const { user, onSettings, onConnectedStorage, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu } = useContext(HubChromeContext);
   // Nightly 'help-menu': "Help & support" in this menu.
   const helpOn = useMemo(() => isFeatureOn('help-menu'), []);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -360,6 +368,9 @@ const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = 
               </div>
             </div>
             <div style={{ height: 1, background: 'var(--ink-500)' }} />
+            {showArchive && <div className="suite-app-switcher-menu" role="group" aria-label="Kal Voe apps">
+              <SuiteAppLinks inMenu />
+            </div>}
             <div className="profile-menu-actions" style={{ padding: 4 }}>
               {showArchive && (
                 <button
@@ -373,22 +384,12 @@ const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = 
                 </button>
               )}
               <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); onSettings && onSettings(); }}>
-                <Icon name="settings" size={15} color="var(--ink-200)" />Settings
+                <Icon name="settings" size={15} color="var(--ink-200)" />Settings / Account
               </button>
-              {/* Kal Voe suite (KAL-648, Nightly flag 'suite'): Walkthru signs in
-                  with this same account, so it is one tap away. */}
-              {SUITE_LIBRARY_ON && (
-                <a
-                  role="menuitem"
-                  className="hub-menu__item"
-                  href={walkthruAppUrl(releaseChannel())}
-                  style={{ textDecoration: 'none' }}
-                  target="_blank"
-                  rel="noopener"
-                  onClick={() => { setOpen(false); setConfirmSignOut(false); }}
-                >
-                  <Icon name="pagePin" size={15} color="var(--ink-200)" />Open Walkthru
-                </a>
+              {onConnectedStorage && (
+                <button type="button" role="menuitem" className="hub-menu__item" onClick={() => { setOpen(false); setConfirmSignOut(false); onConnectedStorage(); }}>
+                  <Icon name="oneDrive" size={15} color="var(--ink-200)" />Connected Storage
+                </button>
               )}
               {/* KAL-444: Home's visible way into the shortcuts sheet (the
                   viewer's is the keyboard button on its left rail). Desktop
@@ -692,6 +693,9 @@ export const HubShell = ({ tab, onNav, title, mobileTitle = null, subtitle, acti
           {releaseChannel() === 'nightly'
             ? <div className="brand"><span className="brand-dot" style={{ background: NIGHTLY_COLOR }}></span>Survey Nightly</div>
             : <div className="brand"><span className="brand-dot"></span>Survey</div>}
+          <nav className="suite-app-switcher" aria-label="Kal Voe apps">
+            <SuiteAppLinks />
+          </nav>
           <nav className="nav">
             {primaryNavItems.map(([key, icon, label, disabled]) => (
               key === 'projects' && projectDrop
