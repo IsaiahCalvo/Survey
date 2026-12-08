@@ -29,8 +29,10 @@ test('emailLayout frame invariants', async () => {
 
   // Logo: absolute hosted URL, explicit dimensions, EMPTY alt (the live-text
   // wordmark beside it already says "Survey"; non-empty alt would read twice).
-  assert.equal(EMAIL_LOGO_URL, 'https://survey.kalvoe.com/logo192.png');
-  assert.ok(html.includes('src="https://survey.kalvoe.com/logo192.png"'), 'logo img src');
+  // The hosted suite icon set (brand/icons, KAL-915), so a new icon reaches
+  // every email without a template change.
+  assert.equal(EMAIL_LOGO_URL, 'https://kalvoe.com/kal-voe/brand/icons/survey/icon-192.png');
+  assert.ok(html.includes('src="https://kalvoe.com/kal-voe/brand/icons/survey/icon-192.png"'), 'logo img src');
   assert.ok(/img [^>]*alt=""[^>]*width="30" height="30"/.test(html), 'logo alt + attribute dimensions');
   assert.ok(html.includes('>SURVEY<'), 'hardcoded uppercase wordmark (Outlook ignores text-transform)');
 
