@@ -53,6 +53,10 @@ export const FEATURE_FLAGS = Object.freeze({
   // one-look (gold look), view-strip, page-comments-one and marker-tap-card
   // moved to rollout; their /flags rows were turned on.
   // 2026-12-03: Wave 2 and 2b move to rollout with their /flags rows on.
+  // 2026-12-08: recheck batch 2 (company-admin, sheet-revisions,
+  // project-export, restrict-editing, upload-check, upload-review,
+  // document-review, photo-upload) passed on main and moves to rollout with
+  // its /flags rows on.
   // suite-match follows once its phone fixes land.
   // On surveytool.app since 2026-11-09 (owner: "let's deploy it", with a
   // "Beta" tag under its tool icon).
@@ -161,7 +165,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'company-admin': Object.freeze({
     label: 'Company workspace: people, roles, seats, shared storage and activity log (Enterprise)',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'microsoft-sign-in': Object.freeze({
     label: 'Sign in with Microsoft (work, school or personal account)',
@@ -232,7 +237,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // Drawboard Projects trial audit (2026-11-09): more measure tools.
   'sheet-revisions': Object.freeze({
     label: 'Sheet revisions: read the sheet number from the title block on upload and offer it as a new version',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'layer-focus': Object.freeze({ label: 'Layers: Focus on selected layer fades the marks on other layers (10-80%), this sitting only', stage: 'rollout' }),
   'thin-lines': Object.freeze({ label: 'Viewer: Thin PDF lines button (rail): Thin / Medium / Thick makes faint drawing lines easier to see on screen', stage: 'rollout' }),
@@ -277,26 +283,29 @@ export const FEATURE_FLAGS = Object.freeze({
   // Drawboard Projects round 2 (2026-11-10): its "Review & Publish" step.
   'upload-check': Object.freeze({
     label: 'Upload check: fix each file\'s name, sheet number and revision before it uploads',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard Projects parity EX-10/12/17 (2026-11-12): Export project, one
   // zip of every file (with marks, every revision if asked), comments and
   // the Issues and Tasks registers, built on the device.
-  'project-export': Object.freeze({ label: 'Export project: one zip of every file with marks or originals, all revisions, comments and issues CSVs', stage: 'beta' }),
+  'project-export': Object.freeze({ label: 'Export project: one zip of every file with marks or originals, all revisions, comments and issues CSVs', stage: 'rollout', defaultOn: true }),
   // Drawboard Projects parity EX-09 (2026-11-12): "Restrict editing" on
   // export. The PDF opens without a password, but changes and new marks need
   // the password shown after the export (AES-256).
-  'restrict-editing': Object.freeze({ label: 'Restrict editing: export a PDF that opens freely but needs a password to change or mark up', stage: 'beta' }),
+  'restrict-editing': Object.freeze({ label: 'Restrict editing: export a PDF that opens freely but needs a password to change or mark up', stage: 'rollout', defaultOn: true }),
   // Drawboard Projects parity UP-10..23 (2026-11-12): the upload check as a
   // review grid. On its own or with 'upload-check' (it replaces that step).
   'upload-review': Object.freeze({
     label: 'Upload review: title-block pictures, discipline, bulk revision and discipline, Remove, Show problems, one document per page',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard Projects round 2 (2026-11-10): review status per drawing.
   'document-review': Object.freeze({
     label: 'Document review: status, owner and annotation count on each document, with filter chips',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard phone apps (2026-11-10): PDFs opened from Files, Mail or Teams.
   'open-in-survey': Object.freeze({
@@ -306,7 +315,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // Drawboard phone apps (2026-11-10): a photo or camera shot becomes a PDF.
   'photo-upload': Object.freeze({
     label: 'Photo or camera: Upload takes photos too and turns each into a one-page PDF',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard phone apps (2026-11-10): night / glare reading.
   'dark-pages': Object.freeze({

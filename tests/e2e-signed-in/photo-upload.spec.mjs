@@ -74,6 +74,8 @@ for (const size of [{ name: 'desktop', width: 1400, height: 900 }, { name: 'phon
 }
 
 test('photo upload: with the flag off the picker takes PDFs only', async ({ page }) => {
+  // Stable since Dec 8 (on for everyone), so this turns it off by hand.
+  await page.addInitScript(() => localStorage.setItem('survey.flag.photo-upload', '0'));
   await signIn(page, E2E_ACCOUNTS.owner);
   await expect(page.locator('input[type="file"]:not([multiple])').first()).toHaveAttribute('accept', 'application/pdf', { timeout: 30_000 });
 });

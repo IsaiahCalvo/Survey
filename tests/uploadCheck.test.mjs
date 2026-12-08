@@ -62,8 +62,8 @@ test('a renamed file keeps its bytes and owner', async () => {
   assert.deepEqual([...new Uint8Array(await next.arrayBuffer())], [1, 2, 3]);
 });
 
-test('upload-check is a Nightly beta flag with a migration row', () => {
-  assert.equal(FEATURE_FLAGS['upload-check'].stage, 'beta');
+test('upload-check is a stable (rollout) flag with a migration row', () => {
+  assert.equal(FEATURE_FLAGS['upload-check'].stage, 'rollout');
   const sql = readFileSync(new URL('../supabase/migrations/20261110132000_upload_check_flag.sql', import.meta.url), 'utf8');
   assert.match(sql, /'upload-check'/);
 });
