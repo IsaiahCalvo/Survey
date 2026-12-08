@@ -4,6 +4,7 @@
   "private": true,
   "main": "src/electron-main.js",
   "scripts": {
+    "brand:icons": "node brand/icons/build-icons.mjs",
     "dev:ui": "vite",
     "dev:auth:configure": "node scripts/configure-dev-auth.mjs",
     "dev:electron": "wait-on -t 30000 http://localhost:5173 && NODE_ENV=development electron .",
