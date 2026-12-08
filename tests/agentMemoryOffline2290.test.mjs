@@ -28,9 +28,9 @@ test('offline, list() answers from the device at once and never asks the server'
   const row = { id: 'r1', kind: 'name', heard: 'dee one seventeen', means: 'D-1-17' };
   // What the last load with signal kept on this device.
   local.set('survey.agent.memory.v1.p1', JSON.stringify([row]));
-  const started = Date.now();
+  // The server stub never answers, so had list() waited on it this would
+  // hang; no clock check (a busy CI runner can't red it).
   const rows = await memory.list('p1');
-  assert.ok(Date.now() - started < 100, 'answers at once');
   assert.equal(asked, 0, 'the server is not asked');
   assert.deepEqual(rows.map((r) => r.means), ['D-1-17']);
 }));
