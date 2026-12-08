@@ -20,10 +20,14 @@ function htmlUnder(dir) {
   return out;
 }
 
-test('suite marks: the tab icon is coral in both tab-strip modes', () => {
+test('suite marks: the tab icon is the suite icon set, light and dark tiles', () => {
+  // Written by brand/icons (KAL-915): the light tile in a light browser, the
+  // dark tile in a dark one. Survey's light gold is the owner's brighter gold.
   const svg = read('public/favicon.svg');
-  assert.ok(svg.includes('.m { stroke: #8b6500; }'), 'deep coral on a light tab strip');
-  assert.ok(svg.includes('{ .m { stroke: #d8a84e; } }'), 'bright coral on a dark tab strip');
+  assert.equal(svg, read('public/kal-voe/brand/icons/survey/favicon.svg'));
+  assert.ok(svg.includes('@media (prefers-color-scheme:dark)'), 'switches with the browser');
+  assert.ok(svg.includes('stroke="#c99a00"'), 'brighter gold on a light tab strip');
+  assert.ok(svg.includes('stroke="#d8a84e"'), 'bright gold on a dark tab strip');
   assert.doesNotMatch(svg, OLD_GOLD);
 });
 
