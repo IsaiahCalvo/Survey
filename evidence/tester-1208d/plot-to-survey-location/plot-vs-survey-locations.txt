@@ -1,0 +1,31 @@
+Plot export (Chain-1208-C Depot Schedules.xlsx), sending side:
+== Access Control Point Schedule
+Termination Location | Termination Enclosure | Point Name | Floor | Point Description | Access Control Board | Block List | Cables | Access Control Board Terminations | Lock Power Terminations | Device Power Terminations | Typical Wiring Detail | Lock Type (Fail Safe/Secure) | Unlock on FA | Notes | Plan Tag | Page
+ |  | D-1-01 | 1 | Exam A C |  | CR(T1),DC(T1),REX(T1),LU(T1) | L | CR(L1)-A/B/+/- / DC(L3)-DPI/GND (DPI) / LU(L4)-NO/COM / REX(L2)-REX1/GND (REX1)/12V+ (AUX; AC12: 12V Out +)/12V- (AUX; AC12: 12V Out -) |  |  | A6(L01) | Fail Secure | No | Door note C: keep closed | DOOR-C1 | B02
+== Camera Schedule
+Block Name | Floor | Location | Camera Type | Block Description | In/Out | Surface | Ceiling Type | Wall Type | Installation | Cables | Manufacturer | Camera Part Number | Part Number 1 | Part Number 2 | Installation Detail | Termination Location | Mount Height | Lens (H) | View Angle | Heading | Purpose | Reach | Page
+CAM-C1 | 1 | Lobby C | Fixed | Chain-1208-C note: aim at entry | Indoor | Wall | N/A |  | Wall | A1 |  |  |  |  | Q14 | PoE Switch (By Others) |  | No lens figures |  |  |  |  | B02
+== AV and Paging Schedule
+Location | Floor | Block Name | Description | Termination Location | Termination Board | Termination Port | Cable | Type | Manufacturer | Model Number | Cable Tag | IP Address | Notes | Page
+IT Closet C | 1 | IC-C1 | Video Intercom | IC-C1, IT Closet C | PoE Switch (By Others) |  | A1, L2, L3, L4, E1, E2 | A9 | Verkada | TD53 | IC-C1-A1, REX-D-01-02, DC-D-01-02, LU-D-01-02, IC-D-01-02, IC-C1-E2 |  |  | B02
+
+Plot Survey package (.kvjob) items:
+  CAM-C1 location='Lobby C' notes=Chain-1208-C note: aim at entry
+  IC-C1 location='IT Closet C' notes=None
+  DOOR-C1 location='Exam A C' notes=Door note C: keep closed
+
+Survey Nightly Export data (B02 sheet), receiving side:
+== Cameras - Security
+Row ID | Changed By | Changed Date | Item | Entity | Notes
+<row id> | GT | 12/8/2026 | CAM-C1 | GC | Chain-1208-C note: aim at entry
+== Doors - Security
+Row ID | Changed By | Changed Date | Item | Entity | Notes
+<row id> | GT | 12/8/2026 | DOOR-C1 | GC | Door note C: keep closed
+== Intercoms - Security
+Row ID | Changed By | Changed Date | Item | Entity | Notes
+<row id> | GT | 12/8/2026 | IC-C1 | GC | 
+
+Survey XFDF marker contents:
+  CAM-C1 · Entity: GC · Note: Chain-1208-C note: aim at entry
+  IC-C1 · Entity: GC
+  DOOR-C1 · Entity: GC · Note: Door note C: keep closed
