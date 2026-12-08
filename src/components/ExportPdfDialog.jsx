@@ -32,6 +32,8 @@ import DialogCard from './DialogCard.jsx';
 import OneDriveFileSaveModal from './OneDriveFileSaveModal.jsx';
 import { checkOfficeDestination, safeHttpsUrl, saveOfficeExport } from '../services/officeDriveExport.js';
 import { showToast } from '../utils/toast';
+import { DriveConnectDialog } from './DriveFilePicker.jsx';
+import { saveToGoogleDrive } from '../services/googleDriveSave.js';
 
 const CLOUD = 'OneDrive / SharePoint';
 
@@ -97,7 +99,7 @@ function MarkModePreview({ mode }) {
   );
 }
 
-export default function ExportPdfDialog({ open, api, fileName = '', onClose, onSend, graphClient, ensureFreshToken, connectMicrosoft }) {
+export default function ExportPdfDialog({ open, api, fileName = '', onClose, onSend, graphClient, ensureFreshToken, connectMicrosoft, googleDrive = false }) {
   const cardRef = useRef(null);
   // #2407: AppShell unmounts this dialog on close, so its scrim plays the exit here.
   const overlayRef = useRef(null);
@@ -116,7 +118,9 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
   const [destination, setDestination] = useState('pdf');
   const [pending, setPending] = useState(null);
   const [conflict, setConflict] = useState(null);
-  useFocusTrap(cardRef, open && !pending, { onEscape: busy ? undefined : onClose });
+  // An export waiting for Google to be connected (KAL-916).
+  const [googleAsk, setGoogleAsk] = useState(null);
+  useFocusTrap(cardRef, open && !pending && !googleAsk, { onEscape: busy ? undefined : onClose });
 
   useEffect(() => {
     if (!open) return;
@@ -125,6 +129,7 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
     setDestination('pdf');
     setPending(null);
     setConflict(null);
+    setGoogleAsk(null);
     setOffAuthors(new Set());
     setOffLayers(new Set());
     setWithComments(false);
@@ -155,6 +160,9 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
         : customCheck?.pages?.length || 0;
   const powerpoint = destination.startsWith('pptx');
   const cloud = destination.endsWith('-cloud');
+  const google = destination.endsWith('-google');
+  // Made here and sent on, not downloaded: no comments CSV or lock beside it.
+  const remote = cloud || google;
   // Burn marks into the PDF before PowerPoint rasterizes each page.
   const exportMode = powerpoint && mode !== 'plain' ? 'flattened' : mode;
   const modeLabel = { annotated: 'editable marks', flattened: 'marks burned in', plain: 'no marks' }[exportMode] || '';
@@ -172,12 +180,29 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
   const filterBits = [
     filter.authors && `${authorsOn.length} of ${authors.length} people`,
     filter.layers && `${layersOn.length} of ${layers.length} layers`,
-    !cloud && !powerpoint && withComments && 'comments CSV',
-    !cloud && !powerpoint && restrict && 'editing locked',
+    !remote && !powerpoint && withComments && 'comments CSV',
+    !remote && !powerpoint && restrict && 'editing locked',
   ].filter(Boolean);
   const summaryText = [pageCount ? `${pageCount} page${pageCount === 1 ? '' : 's'}` : '', modeLabel, ...filterBits].filter(Boolean).join(' · ');
   // Before the page count arrives the line starts with the mode ("editable marks").
   const summary = summaryText.charAt(0).toUpperCase() + summaryText.slice(1);
+
+  const saveGoogle = async (exported) => {
+    try {
+      const saved = await saveToGoogleDrive(exported);
+      const url = safeHttpsUrl(saved.webViewLink);
+      showToast(`Saved ${saved.name} to Google Drive, in the ${saved.folder} folder.`, 'success', url ? {
+        action: { label: 'Open in Google Drive', onClick: () => window.open(url, '_blank', 'noopener,noreferrer') },
+      } : {});
+      onClose();
+    } catch (err) {
+      if (err?.code === 'not_connected' || err?.code === 'reconnect') {
+        setGoogleAsk(exported);
+        return;
+      }
+      throw err;
+    }
+  };
 
   const run = async () => {
     if (!api?.exportPdfWithOptions) return;
@@ -190,13 +215,13 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
       }
       const result = await api.exportPdfWithOptions({
         mode: exportMode,
-        deliver: !cloud && !powerpoint,
+        deliver: !remote && !powerpoint,
         pages,
         custom,
         ...(info?.authors ? { filter, commentsCsv: withComments && info.commentCount > 0 } : {}),
-        ...(restrictOn && restrict && !cloud && !powerpoint ? { restrict: true } : {}),
+        ...(restrictOn && restrict && !remote && !powerpoint ? { restrict: true } : {}),
       });
-      if (result?.ok && (cloud || powerpoint)) {
+      if (result?.ok && (remote || powerpoint)) {
         let exported = { bytes: result.bytes, fileName: result.fileName, extension: 'pdf', contentType: 'application/pdf' };
         if (powerpoint) {
           const { pdfToPowerPoint, PPTX_MIME } = await import('../utils/pptxExport.js');
@@ -209,6 +234,8 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
         }
         if (cloud) {
           setPending(exported);
+        } else if (google) {
+          await saveGoogle(exported);
         } else {
           const { deliverExportFile } = await import('../utils/exportPdfBytes.js');
           const outcome = await deliverExportFile(exported.bytes, exported.fileName, {
@@ -259,6 +286,20 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
     }
   };
 
+  if (googleAsk) return (
+    <DriveConnectDialog
+      provider="google"
+      purpose="save"
+      onClose={() => setGoogleAsk(null)}
+      onDone={async () => {
+        const exported = googleAsk;
+        setGoogleAsk(null);
+        setBusy(true);
+        setError('');
+        try { await saveGoogle(exported); } catch (err) { setError(err?.message || 'The file could not be saved.'); } finally { setBusy(false); }
+      }}
+    />
+  );
   if (pending && conflict) return (
     <DialogCard
       title="A file with this name already exists"
@@ -320,6 +361,10 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
                   ...(connectMicrosoft ? [
                     { value: 'pdf-cloud', label: 'Save PDF to OneDrive / SharePoint' },
                     { value: 'pptx-cloud', label: 'Save PowerPoint to OneDrive / SharePoint' },
+                  ] : []),
+                  ...(googleDrive ? [
+                    { value: 'pdf-google', label: 'Save PDF to Google Drive' },
+                    { value: 'pptx-google', label: 'Save PowerPoint to Google Drive' },
                   ] : []),
                 ]}
               />
@@ -384,7 +429,7 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
             {showLayers && (
               <FilterList id="layers" label="Layers" rows={layers} off={offLayers} onToggle={(id) => setOffLayers((s) => toggleIn(s, id))} />
             )}
-            {!cloud && !powerpoint && info?.commentCount > 0 && (
+            {!remote && !powerpoint && info?.commentCount > 0 && (
               <div className="xpdf-section">
                 <div className="xpdf-pages">
                   <button
@@ -405,7 +450,7 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
                 </p>
               </div>
             )}
-            {!cloud && !powerpoint && restrictOn && (
+            {!remote && !powerpoint && restrictOn && (
               <div className="xpdf-section">
                 <div className="xpdf-pages">
                   <button
@@ -432,7 +477,7 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, onS
             <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose} disabled={busy}>Cancel</button>
             <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad xpdf-go" onClick={run} disabled={busy || (pages === 'custom' && !customCheck?.pages)}>
               <Icon name="download" size={14} />
-              <span>{cloud ? graphClient ? 'Choose destination' : 'Connect Microsoft' : 'Export'}</span>
+              <span>{cloud ? graphClient ? 'Choose destination' : 'Connect Microsoft' : google ? 'Save to Google Drive' : 'Export'}</span>
             </button>
           </div>
         </div>

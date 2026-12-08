@@ -7028,6 +7028,7 @@ export default function App({ devPreviewReturnTab = null }) {
           graphClient={graphClient}
           ensureFreshToken={ensureFreshToken}
           connectMicrosoft={msLogin}
+          googleDrive={Boolean(user?.id && !user.is_anonymous)}
           fileName={activeTab?.name || activeTab?.file?.name || ''}
           onSend={user?.id && !user.is_anonymous && documents.some((row) => row.id === persistableDocumentId(activeTab)) ? (app) => {
             const row = documents.find((doc) => doc.id === persistableDocumentId(activeTab));
