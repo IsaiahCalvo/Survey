@@ -45,7 +45,9 @@ for (const [name, css, target] of [
       assert.match(rule.selector, /\.mobile-pdf-sheet:not\(\.is-collapsed\):not\(\[aria-hidden="true"\]\)/, `${name}: a closing sheet no longer hides it`);
       assert.match(rule.body, /opacity:\s*0/);
       assert.match(rule.body, /pointer-events:\s*none/);
-      assert.match(rule.body, /transition:\s*opacity var\(--motion-dialog-exit\) var\(--ease-in\),\s*translate var\(--motion-dialog-exit\) var\(--ease-in\),\s*visibility 0s linear var\(--motion-dialog-exit\)/);
+      // PR 2441 iPhone check: the sheet covers the row in a frame or two,
+      // so the fade is short and front-loaded (most of it shows first).
+      assert.match(rule.body, /transition:\s*opacity var\(--motion-menu-exit\) var\(--ease-out\),\s*translate var\(--motion-menu-exit\) var\(--ease-out\),\s*visibility 0s linear var\(--motion-menu-exit\)/);
       assert.match(rule.body, /translate:\s*0 8px/);
       assert.doesNotMatch(rule.body, /\b(top|bottom|left|right|width|height|all)\b\s*[:]/);
     }
@@ -69,4 +71,19 @@ test('the sheet slide starts after the parked frame is on screen', () => {
   const hook = readFileSync(new URL('../src/mobile/useMobileSheetMotion.js', import.meta.url), 'utf8');
   assert.match(hook, /let raf = window\.requestAnimationFrame\(\(\) => \{\s*raf = window\.requestAnimationFrame\(settle\);\s*\}\);/);
   assert.match(hook, /void sheet\.getBoundingClientRect\(\);\s*sheet\.style\.transition = `transform \$\{SHEET_OPEN_MS\}ms/);
+});
+
+// PR 2441 iPhone check: closing the Survey sheet with no template leaves
+// Survey after the sheet has gone, so the row came back with Survey's pins and
+// then swapped. While Survey's set shows, the row waits out the close and the
+// exit; the set swap inside a hidden or returning row adds no second fade.
+test('the phone row waits longer to return while it wears Survey\'s pins', () => {
+  const rule = rulesFor(dockCss, '.pinned-dock-shell.is-phone.is-survey-set').find((r) => r.selector === '.pinned-dock-shell.is-phone.is-survey-set');
+  assert.ok(rule, 'survey-set rule');
+  const wait = Number(rule.body.match(/opacity var\(--motion-dialog\) var\(--ease-out\) (\d+)ms/)?.[1]);
+  const close = Number(sheetMotion.match(/export const SHEET_CLOSE_MS = (\d+);/)?.[1]);
+  assert.ok(wait >= close + 60, `waits ${wait}ms, past the ${close}ms close and the exit`);
+  const dock = read('src/components/PinnedToolsDock.jsx');
+  assert.match(dock, /phone && state\.pinSet === 'survey' \? ' is-survey-set' : ''/);
+  assert.match(dock, /if \(shell && Number\(window\.getComputedStyle\(shell\)\.opacity\) < 0\.99\) return;\s*dock\.animate\(/);
 });

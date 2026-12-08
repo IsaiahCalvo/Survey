@@ -45,9 +45,9 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]), .mobile
   visibility: hidden;
   pointer-events: none;
   transition:
-    opacity var(--motion-dialog-exit) var(--ease-in),
-    translate var(--motion-dialog-exit) var(--ease-in),
-    visibility 0s linear var(--motion-dialog-exit);
+    opacity var(--motion-menu-exit) var(--ease-out),
+    translate var(--motion-menu-exit) var(--ease-out),
+    visibility 0s linear var(--motion-menu-exit);
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet-set-bar.is-phone,

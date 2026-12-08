@@ -430,6 +430,10 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     shownPinSetRef.current = state.pinSet;
     const dock = dockRef.current;
     if (!phone || !dock || leaving || prefersReducedMotion() || typeof dock.animate !== 'function') return;
+    // Hidden or still fading back in under a sheet: the row's own return
+    // fade shows the new set; a second fade inside it would blink it out.
+    const shell = shellRef.current;
+    if (shell && Number(window.getComputedStyle(shell).opacity) < 0.99) return;
     dock.animate([{ opacity: 0 }, { opacity: 1 }], { duration: PIN_SET_FADE_MS, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' });
   }, [state.pinSet, phone, leaving]);
 
@@ -1384,7 +1388,7 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
   return (
     <>
       {zones}
-      <div ref={shellRef} className={`pinned-dock-shell is-${placement}${phone ? ' is-phone' : ''}`} data-pinned-dock-shell={placement}>
+      <div ref={shellRef} className={`pinned-dock-shell is-${placement}${phone ? ' is-phone' : ''}${phone && state.pinSet === 'survey' ? ' is-survey-set' : ''}`} data-pinned-dock-shell={placement}>
         <div
           ref={dockRef}
           className={`pinned-dock ${vertical ? 'is-vertical' : 'is-horizontal'}${carried ? ' is-dragging' : ''}${pinDrag ? ' is-reordering' : ''}${leaving ? ' is-leaving' : ''}`}
