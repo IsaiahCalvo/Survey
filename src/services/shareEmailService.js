@@ -7,6 +7,9 @@
  * a definite failure or an uncertain outcome to its caller.
  */
 import { supabase } from '../supabaseClient';
+import { withTimeout } from '../utils/accountPlatform.js';
+
+const INVITE_EMAIL_TIMEOUT_MS = 15_000;
 
 // Copied invite links use the same site as the invite emails
 // (send-invite-email's CANONICAL_ORIGIN), on every channel: the desktop app
@@ -67,51 +70,23 @@ export async function sendInviteEmailSmart({ token, kind, name, inviterName, mes
     : kind === 'template'
       ? (name ? `the template "${name}"` : 'a template')
       : (name || 'a document');
+  const controller = new AbortController();
+  const body = {
+    token,
+    displayName,
+    inviterName: inviterName || 'A Survey user',
+    // The inviter's own words (share dialog, Nightly flag share-extras).
+    ...(typeof message === 'string' && message.trim() ? { message: message.trim() } : null),
+  };
   try {
-    const { data, error } = await supabase.functions.invoke('send-invite-email', {
-      body: {
-        token,
-        displayName,
-        inviterName: inviterName || 'A Survey user',
-        // The inviter's own words (share dialog, Nightly flag share-extras);
-        // left out when empty so older servers see the same body as before.
-        ...(typeof message === 'string' && message.trim() ? { message: message.trim() } : null),
-      },
-    });
-    if (error) {
-      console.warn('[GOAL-1] send-invite-email invoke error:', error?.message || error);
-      let response = data || null;
-      if (!response && error?.context?.clone) {
-        try { response = await error.context.clone().json(); } catch { /* no structured body */ }
-      }
-      const status = Number(error?.context?.status) || 0;
-      const hasStructuredRetryability = typeof response?.retryable === 'boolean';
-      const deliveryUncertain = response?.retryable === false
-        || response?.error === 'Delivery outcome unknown'
-        || (!hasStructuredRetryability && (status === 0 || status >= 500));
-      return {
-        success: false,
-        retryable: hasStructuredRetryability
-          ? response.retryable === true && !deliveryUncertain
-          : !deliveryUncertain,
-        deliveryUncertain,
-        error: response?.error || error.message || String(error),
-        response,
-      };
-    }
-    if (data?.sent !== true) {
-      const deliveryUncertain = data?.retryable === false
-        || data?.error === 'Delivery outcome unknown';
-      return {
-        success: false,
-        retryable: !deliveryUncertain,
-        deliveryUncertain,
-        error: data?.error || 'Email was not sent',
-        response: data,
-      };
-    }
-    return { success: true, retryable: false, response: data };
+    // Include the session lookup and reading the response body in the deadline.
+    return await withTimeout(
+      deliverInviteEmail(body, controller.signal),
+      INVITE_EMAIL_TIMEOUT_MS,
+      'Invite email confirmation timed out',
+    );
   } catch (err) {
+    controller.abort();
     console.warn('[GOAL-1] send-invite-email threw:', err?.message || err);
     return {
       success: false,
@@ -120,6 +95,43 @@ export async function sendInviteEmailSmart({ token, kind, name, inviterName, mes
       error: err?.message || String(err),
     };
   }
+}
+
+async function deliverInviteEmail(body, signal) {
+  const { data, error } = await supabase.functions.invoke('send-invite-email', { body, signal });
+  if (error) {
+    console.warn('[GOAL-1] send-invite-email invoke error:', error?.message || error);
+    let response = data || null;
+    if (!response && error?.context?.clone) {
+      try { response = await error.context.clone().json(); } catch { /* no structured body */ }
+    }
+    const status = Number(error?.context?.status) || 0;
+    const hasStructuredRetryability = typeof response?.retryable === 'boolean';
+    const deliveryUncertain = response?.retryable === false
+      || response?.error === 'Delivery outcome unknown'
+      || (!hasStructuredRetryability && (status === 0 || status >= 500));
+    return {
+      success: false,
+      retryable: hasStructuredRetryability
+        ? response.retryable === true && !deliveryUncertain
+        : !deliveryUncertain,
+      deliveryUncertain,
+      error: response?.error || error.message || String(error),
+      response,
+    };
+  }
+  if (data?.sent !== true) {
+    const deliveryUncertain = data?.retryable === false
+      || data?.error === 'Delivery outcome unknown';
+    return {
+      success: false,
+      retryable: !deliveryUncertain,
+      deliveryUncertain,
+      error: data?.error || 'Email was not sent',
+      response: data,
+    };
+  }
+  return { success: true, retryable: false, response: data };
 }
 
 export function inviteEmailFailureMessage(

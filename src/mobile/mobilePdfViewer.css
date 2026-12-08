@@ -3992,6 +3992,34 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
   font-variant-numeric: tabular-nums;
 }
 
+/* KAL-863: Select / Done cross-fades the header row and the action bar. Both
+   versions lie in one slot (one grid cell); the one not in use fades out and
+   then hides, so the bar pill never jumps to its new width in one frame. */
+.mobile-pages-swap {
+  display: grid;
+}
+.mobile-pages-swap > * {
+  grid-area: 1 / 1;
+  transition: opacity var(--motion-state) var(--ease-out), visibility 0s;
+}
+.mobile-pages-swap > .is-away {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--motion-state) var(--ease-out), visibility 0s linear var(--motion-state);
+}
+.mobile-pages-counter-slot {
+  flex: 0 0 28px;
+}
+.mobile-pages-actions-slot {
+  flex: 0 0 auto;
+  justify-items: center;
+  margin: 8px 0 4px;
+}
+.mobile-pages-actions-slot > .mobile-pages-actions {
+  margin: 0;
+}
+
 .mobile-pages-track {
   /* UX 2026-09-16: run the sheet's own 16px gutter down the thumbnail strip.
      At 1px the first page card — and its gold selected border — sat flush

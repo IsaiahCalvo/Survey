@@ -664,7 +664,9 @@ export async function applyWalkFloorPageOrder({
   }
   if (!plan.length) return { blob, nodes, pageLocations };
 
-  const outDoc = await PDFDocument.create();
+  // No creation or change dates: the same walk must give the same bytes each
+  // send, so the document dedupe (content_sha256) reuses the first copy (#2316).
+  const outDoc = await PDFDocument.create({ updateMetadata: false });
   const pageIndexMap = new Map();
   for (const item of plan) {
     let addedPage;

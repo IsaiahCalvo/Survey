@@ -39,6 +39,19 @@ export function getSyncStatusViewModel(status, queueSize = 0, manualSyncing = fa
     };
   }
 
+  // A guest's try-out (no account, no document id): nothing is kept, and
+  // there is no cloud to check (#2379).
+  if (stage === 'try-out') {
+    return {
+      state: 'offline',
+      tone: 'warning',
+      canRetry: false,
+      label: 'Not saved',
+      detail: 'This is a try-out. Your marks are not saved. Sign in to keep them.',
+      retryLabel: '',
+    };
+  }
+
   // The server turned an edit down and the document can't be changed any more.
   if (stage === 'blocked') {
     return {
@@ -152,6 +165,7 @@ export function getCompactSyncStatusMessage(status, queueSize = 0, { offline = b
   const errorText = String(status?.error?.message || status?.error || '').toLowerCase();
 
   if (stage === 'device-only') return 'Only on this device: sign in and save it to your account to keep it safe.';
+  if (stage === 'try-out') return 'Try-out: your marks are not saved. Sign in to keep them.';
   if (stage === 'blocked') return BLOCKED_DETAIL[status?.reason] || BLOCKED_DETAIL.denied;
   if (stage === 'offline-copy') return 'Offline copy: changes are saved on this device and sync when you are back online.';
 
