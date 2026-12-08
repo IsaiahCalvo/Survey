@@ -27,10 +27,15 @@ const NAVIGATION_KEYS = new Set(['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'Ar
 // Keys that press the focused control. Space presses on key up.
 const ACTIVATION_KEYS = new Set(['Enter', ' ']);
 
+// How long after a key a focus move still counts as that key's. A dialog or
+// menu can take focus a microtask, a frame or its opening motion later
+// (Codex on Walkthru #969).
+export const LATE_FOCUS_MS = 300;
+
 let installed = false;
-// The element that held focus when a navigation key went down; a focus change
-// in that same task means the key moved focus.
-let pendingKeyFocus = null;
+// Where focus was when a key that may move it went down; a focus change soon
+// after means the key moved focus.
+let pending = null;
 // Where focus was when Space went down: a button presses on Space's key up.
 let spaceFrom = null;
 
@@ -51,15 +56,26 @@ export function installFocusRingSource(win = typeof window !== 'undefined' ? win
   installed = true;
   const doc = win.document;
   const options = { capture: true, passive: true };
-  // A focus change in the task after the key means the key moved focus.
-  const checkSoon = (before) => {
-    pendingKeyFocus = before;
-    win.setTimeout(() => {
-      if (pendingKeyFocus === before && doc.activeElement !== before) setSource(doc, 'keyboard');
-      pendingKeyFocus = null;
-    }, 0);
+  const keyMovedFocus = () => {
+    pending = null;
+    setSource(doc, 'keyboard');
   };
-  win.addEventListener('pointerdown', () => { pendingKeyFocus = null; spaceFrom = null; setSource(doc, 'pointer'); }, options);
+  const watch = (before) => {
+    const watching = { before };
+    pending = watching;
+    // Focus already moved by the next task, as the arrow keys always did.
+    win.setTimeout(() => {
+      if (pending === watching && doc.activeElement !== before) keyMovedFocus();
+    }, 0);
+    win.setTimeout(() => {
+      if (pending === watching) pending = null;
+    }, LATE_FOCUS_MS);
+  };
+  win.addEventListener('pointerdown', () => { pending = null; spaceFrom = null; setSource(doc, 'pointer'); }, options);
+  // A focus move that comes later, within the window.
+  win.addEventListener('focusin', () => {
+    if (pending && doc.activeElement !== pending.before) keyMovedFocus();
+  }, options);
   win.addEventListener('keydown', (event) => {
     const source = focusSourceFromKey(event);
     if (source === 'keyboard') { setSource(doc, 'keyboard'); return; }
@@ -68,13 +84,13 @@ export function installFocusRingSource(win = typeof window !== 'undefined' ? win
     // group); in the viewer it pans the page and must not light the toolbar.
     const before = doc.activeElement;
     if (event.key === ' ') spaceFrom = before;
-    checkSoon(before);
+    watch(before);
   }, options);
   win.addEventListener('keyup', (event) => {
     if (!event || event.key !== ' ' || spaceFrom === null) return;
     const before = spaceFrom;
     spaceFrom = null;
-    if (doc.activeElement === before) checkSoon(before);
+    if (doc.activeElement === before) watch(before);
     else setSource(doc, 'keyboard');
   }, options);
 }
@@ -82,6 +98,6 @@ export function installFocusRingSource(win = typeof window !== 'undefined' ? win
 /** Test helper: forget all state. */
 export function resetFocusRingSourceForTests() {
   installed = false;
-  pendingKeyFocus = null;
+  pending = null;
   spaceFrom = null;
 }

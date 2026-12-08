@@ -18,9 +18,15 @@ function fakeWindow() {
     attrs, doc,
     document: doc,
     addEventListener: (type, fn) => { handlers[type] = fn; },
-    setTimeout: (fn) => { timers.push(fn); },
+    setTimeout: (fn, ms = 0) => { timers.push({ fn, ms }); },
     fire: (type, event = {}) => handlers[type](event),
-    flush: () => { while (timers.length) timers.shift()(); },
+    flush: () => { while (timers.length) timers.shift().fn(); },
+    // Runs only the timers due within `ms`, keeping later ones waiting.
+    advance: (ms) => {
+      const due = timers.filter((t) => t.ms <= ms);
+      for (const t of due) timers.splice(timers.indexOf(t), 1);
+      for (const t of due) t.fn();
+    },
   };
 }
 
@@ -68,5 +74,32 @@ test('Enter or Space that moves nothing, and Escape that closes, leave rings off
   win.fire('keydown', { key: 'Escape' });
   win.doc.activeElement = 'opener';
   win.flush();
+  assert.equal(win.attrs['data-focus-ring'], 'pointer');
+});
+
+// Codex on Walkthru #969: a dialog can take focus a microtask, a frame or its
+// opening motion after the key, past the next task.
+test('a focus move that comes late, after the next task, still counts', () => {
+  const win = start();
+  win.fire('keydown', { key: 'Enter' });
+  win.advance(16);
+  assert.equal(win.attrs['data-focus-ring'], 'pointer');
+  win.doc.activeElement = 'dialog-button';
+  win.fire('focusin');
+  assert.equal(win.attrs['data-focus-ring'], 'keyboard');
+});
+
+test('the late window closes, and a press closes it early', () => {
+  const win = start();
+  win.fire('keydown', { key: 'Enter' });
+  win.flush();
+  win.doc.activeElement = 'dialog-button';
+  win.fire('focusin');
+  assert.equal(win.attrs['data-focus-ring'], 'pointer');
+  win.doc.activeElement = 'opener';
+  win.fire('keydown', { key: 'Enter' });
+  win.fire('pointerdown');
+  win.doc.activeElement = 'dialog-button';
+  win.fire('focusin');
   assert.equal(win.attrs['data-focus-ring'], 'pointer');
 });
