@@ -11,7 +11,6 @@ import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
 import { adminClient, expect, signIn, test } from './helpers.mjs';
 
 const PAGE = '.survey-pdfjs-page-div[data-page-number="1"]';
-const MARKS = '[data-overlay-page="1"] [data-annotation-id]';
 
 async function seedDocument(label) {
   const admin = adminClient();
@@ -168,13 +167,16 @@ const savedDocState = async (documentId) => {
   };
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const snapshot = await readSnapshot();
+    // Paged by seq (seq > the last one read), not by offset, so a pruned
+    // prefix can't shift a row out of the window.
     const rows = [];
-    for (let from = 0; ; from += 1000) {
+    for (let last = -1; ;) {
       const page = await admin.from('annotation_updates').select('seq, data').eq('document_id', documentId)
-        .order('seq', { ascending: true }).range(from, from + 999);
+        .gt('seq', last).order('seq', { ascending: true }).limit(1000);
       if (page.error) throw page.error;
       rows.push(...(page.data || []));
       if (!page.data || page.data.length < 1000) break;
+      last = page.data[page.data.length - 1].seq;
     }
     const again = await readSnapshot();
     if ((snapshot?.at_seq ?? null) !== (again?.at_seq ?? null) || (snapshot?.updated_at ?? null) !== (again?.updated_at ?? null)) continue;
@@ -265,80 +267,53 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
 
     // Draw at once (the list metadata write on its own timer is refused too
     // once the server has the Viewer, and that stops the sync). The proof the
-    // server refused the MARK: a 403 on this document's WAL append or
-    // snapshot, sent after the pointer went down, whose Yjs update, applied
-    // to a scratch Y.Doc holding the server's saved state for this document,
-    // adds the new mark to the marks map (the root map each mark is kept in by
-    // its id, MARKS_MAP in annotationMarkStore.js; so a deletion, a field-only
-    // change or the same key in another map does not count). The mark's id is
-    // taken from the draw itself: an observer records every new mark page 1
-    // shows once the pointer is down, even one rolled back at once.
+    // server refused the MARK: a 403 on this page's own WAL append for this
+    // document (its p_client_id is this browser's annoClientId, alone or with
+    // the writer after a colon), sent after
+    // the pointer went down, whose Yjs update adds a new entry to the marks map
+    // (MARKS_MAP in annotationMarkStore.js) when applied to a scratch Y.Doc
+    // holding the server's saved snapshot and WAL. A WAL append carries only
+    // this page's own local changes (annotationDocSync.js leaves remote,
+    // hydrate and rollback updates out), and every item in it must come from
+    // one Yjs client, so the mark is this page's draw: a snapshot, which can
+    // hold other people's marks, is not used. Each refused append is judged on
+    // its own; one that needs state the scratch doc lacks is set aside and
+    // named if nothing else proves the refusal.
     const serverState = await savedDocState(doc.id);
-    const marksBefore = await page.locator(MARKS).evaluateAll((els) => els.map((el) => el.getAttribute('data-annotation-id')));
+    const pageClientId = await page.evaluate(() => localStorage.getItem('annoClientId'));
+    expect(pageClientId).toBeTruthy();
     const sentAfterPointerDown = new Set();
-    const refusedUpdates = [];
+    const refusedAppends = [];
     const onRequest = (req) => sentAfterPointerDown.add(req);
     const onResponse = (res) => {
       if (res.status() !== 403 || !sentAfterPointerDown.has(res.request())) return;
-      const path = new URL(res.url()).pathname;
+      if (new URL(res.url()).pathname !== '/rest/v1/rpc/append_annotation_update') return;
       try {
         const body = JSON.parse(res.request().postData() || '{}');
-        if (body.p_document_id !== doc.id) return;
-        const hex = (value) => Buffer.from(String(value || '').replace(/^\\x/, ''), 'hex');
-        if (path === '/rest/v1/rpc/append_annotation_update') refusedUpdates.push(new Uint8Array(hex(body.p_data)));
-        else if (path === '/rest/v1/rpc/store_annotation_snapshot') {
-          const bytes = hex(body.p_snapshot);
-          refusedUpdates.push(new Uint8Array(body.p_encoding_version === 2 ? gunzipSync(bytes) : bytes));
-        }
+        const writer = String(body.p_client_id || '');
+        if (body.p_document_id !== doc.id || (writer !== pageClientId && !writer.startsWith(`${pageClientId}:`))) return;
+        refusedAppends.push(new Uint8Array(Buffer.from(String(body.p_data || '').replace(/^\\x/, ''), 'hex')));
       } catch { /* not an annotation write body */ }
     };
-    // Applied on top of the saved state, the update leaves this mark in the
-    // marks map, where the saved state alone did not have it.
-    // An update that needs state the scratch doc lacks is not judged: it
-    // stops the test with that reason instead of reading as "no mark".
-    const addsMark = (update, markIds) => {
-      const scratch = new Y.Doc();
-      if (serverState) Y.applyUpdate(scratch, serverState);
-      const marks = scratch.getMap('marks');
-      const had = new Set(markIds.filter((id) => marks.has(id)));
-      Y.applyUpdate(scratch, update);
-      if (scratch.store.pendingStructs || scratch.store.pendingDs) {
-        throw new Error('a refused update needs Yjs state the saved snapshot and WAL do not have');
+    const judge = (update) => {
+      try {
+        const structs = Y.decodeUpdate(update).structs.filter((struct) => struct.constructor?.name !== 'Skip');
+        const clients = new Set(structs.map((struct) => struct.id.client));
+        if (clients.size !== 1) return { addsMark: false, why: `items from ${clients.size} Yjs clients` };
+        const scratch = new Y.Doc();
+        if (serverState) Y.applyUpdate(scratch, serverState);
+        const marks = scratch.getMap('marks');
+        const before = new Set(marks.keys());
+        Y.applyUpdate(scratch, update);
+        if (scratch.store.pendingStructs || scratch.store.pendingDs) return { addsMark: false, why: 'needs Yjs state the saved snapshot and WAL do not have' };
+        const added = [...marks.keys()].filter((key) => !before.has(key));
+        return { addsMark: added.length > 0, why: added.length ? null : 'adds no mark' };
+      } catch (error) {
+        return { addsMark: false, why: `does not decode (${error.message})` };
       }
-      return markIds.some((id) => !had.has(id) && marks.has(id));
     };
     page.on('response', onResponse);
     try {
-      await page.evaluate(({ before }) => {
-        // Records ids only once the pointer is down on the page, and reads
-        // each added node at the moment it was added: the parent it went into
-        // (record.target) says it is page 1's overlay, so a mark added and
-        // taken away again before this callback runs is still counted.
-        const known = new Set(before);
-        const seen = [];
-        let armed = false;
-        const onDown = () => { armed = true; };
-        window.addEventListener('pointerdown', onDown, { capture: true });
-        const onPage = (node) => Boolean(node?.closest?.('[data-overlay-page="1"]'));
-        const note = (el, parent) => {
-          if (!armed || !(el instanceof Element)) return;
-          const found = [];
-          if (el.hasAttribute('data-annotation-id') && (onPage(el) || onPage(parent))) found.push(el);
-          if (onPage(el) || onPage(parent)) found.push(...el.querySelectorAll('[data-annotation-id]'));
-          for (const mark of found) {
-            const id = mark.getAttribute('data-annotation-id');
-            if (id && !known.has(id)) { known.add(id); seen.push(id); }
-          }
-        };
-        const observer = new MutationObserver((records) => {
-          for (const record of records) {
-            if (record.type === 'attributes') note(record.target, record.target.parentElement);
-            else record.addedNodes.forEach((node) => note(node, record.target));
-          }
-        });
-        observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-annotation-id'] });
-        window.__e2eNewMarks = { seen, observer, stop: () => { observer.disconnect(); window.removeEventListener('pointerdown', onDown, { capture: true }); } };
-      }, { before: marksBefore });
       const box = await page.locator(PAGE).boundingBox();
       await page.keyboard.press('r');
       const x = box.x + box.width * 0.5;
@@ -349,16 +324,17 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
       await page.mouse.move(x + 60, y + 40, { steps: 6 });
       await page.mouse.up();
       await page.keyboard.press('Escape');
-      let markIds = [];
-      await expect.poll(async () => {
-        markIds = await page.evaluate(() => [...(window.__e2eNewMarks?.seen || [])]);
-        return markIds.length;
-      }, { timeout: 10_000 }).toBeGreaterThan(0);
-      await expect.poll(() => refusedUpdates.some((update) => addsMark(update, markIds)), { timeout: 30_000 }).toBe(true);
+      let verdicts = [];
+      await expect.poll(() => {
+        verdicts = refusedAppends.map(judge);
+        return verdicts.some((verdict) => verdict.addsMark);
+      }, { timeout: 30_000 }).toBe(true).catch((error) => {
+        const reasons = verdicts.map((verdict) => verdict.why).join('; ') || 'none sent';
+        throw new Error(`no refused append from this page adds the drawn mark (${refusedAppends.length} refused: ${reasons})`, { cause: error });
+      });
     } finally {
       page.off('request', onRequest);
       page.off('response', onResponse);
-      await page.evaluate(() => { window.__e2eNewMarks?.stop(); }).catch(() => {});
     }
     // Still Editor on this client (no View-only), and the refusal is said.
     await expect(page.getByText('View-only access').filter({ visible: true })).toHaveCount(0);
