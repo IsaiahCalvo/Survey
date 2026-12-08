@@ -6,6 +6,7 @@
 //
 // Pure, so tests can drive it (tests/wave1Phone1984to1989.test.mjs).
 import {
+  FIVE_GROUP_HIDDEN_IDS,
   FIVE_GROUP_INSERT_IDS,
   FIVE_GROUP_MEASURE_TOOLS,
   FIVE_GROUP_SHAPE_IDS,
@@ -42,7 +43,7 @@ export function phoneFiveGroups(groups, { depth = false, angle = false } = {}) {
   const byId = new Map(all.map((tool) => [tool.id, tool]));
   const pick = (ids) => ids.map((id) => byId.get(id)).filter(Boolean);
   const drawIds = new Set((groups.draw.tools || []).map((tool) => tool.id));
-  const placed = new Set([...drawIds, ...FIVE_GROUP_SHAPE_IDS, ...FIVE_GROUP_TEXT_IDS, ...FIVE_GROUP_MEASURE_TOOLS, ...FIVE_GROUP_INSERT_IDS, 'measure']);
+  const placed = new Set([...drawIds, ...FIVE_GROUP_SHAPE_IDS, ...FIVE_GROUP_TEXT_IDS, ...FIVE_GROUP_MEASURE_TOOLS, ...FIVE_GROUP_INSERT_IDS, ...FIVE_GROUP_HIDDEN_IDS, 'measure']);
   const leftover = all.filter((tool) => !placed.has(tool.id));
   return {
     draw: groups.draw,
