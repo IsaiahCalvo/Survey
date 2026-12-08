@@ -68,8 +68,10 @@ test('every phone sheet shows its grab handle: the row is flex in the base rule'
   assert.match(viewer, /\n\.mobile-pdf-sheet__handle \{[^}]*display: flex;\s*align-items: center;\s*height: 20px !important;/);
 });
 
-test("the sync popover's retry button has a 44px touch box", () => {
-  assert.match(viewer, /\.mobile-pdf-tools__sync-details button::after \{\s*content: '';\s*position: absolute;\s*inset: -8px;/);
+// Owner 2026-12-08: the sync popover left with the rail's sync dot; Retry now
+// sits in the Active users sheet's sync row.
+test("the sync row's retry button has a 44px touch box", () => {
+  assert.match(viewer, /\.mobile-pdf-users-sheet__sync button \{\s*width: 44px;\s*height: 44px;/);
 });
 
 // Round 4: the phone sign-in card.

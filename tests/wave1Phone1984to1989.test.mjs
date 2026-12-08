@@ -7,15 +7,17 @@ import { phoneActiveGroup, phoneFiveGroups, phoneMeasureKinds, toolToGroup } fro
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const chrome = read('src/mobile/MobilePdfViewerChrome.jsx');
 
-test('#1984: phone Share sits at the top bar right end, in its own group; More drops the exports', () => {
-  const at = chrome.indexOf('<div className="mobile-pdf-header__share">');
-  assert.ok(at > chrome.indexOf('className="mobile-pdf-header__history"'), 'after undo and redo');
-  assert.match(chrome.slice(at, at + 400), /<ExportMenu\s+triggerIcon="share"/);
-  assert.match(chrome, /data-share-right=\{shareExportOne \? 'true' : undefined\}/);
-  const css = read('src/mobile/mobilePdfViewer.css');
-  assert.match(css, /\.mobile-pdf-header__share \{\s*margin-left: auto;/);
+// Owner 2026-12-08: Share moved off the top bar to the rail foot, where the
+// hand button was; the header keeps no Share.
+test('#1984: phone Share sits at the rail foot as its own button; More drops the exports', () => {
+  assert.doesNotMatch(chrome, /<div className="mobile-pdf-header__share">/);
+  assert.doesNotMatch(chrome, /data-share-right=/);
+  const at = chrome.indexOf('label="Share or export"');
+  assert.ok(at > 0, 'a rail Share button');
+  assert.ok(at < chrome.indexOf('className="mobile-pdf-tools__footer-stack"'), 'above More, History and your picture');
+  assert.match(chrome.slice(at - 300, at + 300), /icon="share"/);
   assert.match(chrome, /const \[exportsInShare\] = useState\(\(\) => isFeatureOn\('share-export-one'\)\);/);
-  const more = chrome.slice(chrome.indexOf('aria-label="More document options">'));
+  const more = chrome.slice(chrome.indexOf('className="mobile-pdf-tools__popover is-more"'));
   assert.ok(more.indexOf('{!exportsInShare && (') < more.indexOf('Export annotated PDF'));
 });
 
