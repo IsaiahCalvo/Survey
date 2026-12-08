@@ -37,7 +37,13 @@ import useBrowserOnline from '../hooks/useBrowserOnline.js';
 // and the history button, a long label shortens ("Offline · 3 saved locally"
 // reads "Offline · 3"), the full label stays in the tooltip, and the details
 // card opens upward, lined up with the pill's right edge so it stays on screen.
-export default function SyncStatusChip({ status, queueSize = 0, enabled = true, compact = false, onRetry = null, row = false }) {
+// `badge` (owner 2026-12-08: "get rid of the sync status ... it can live in
+// the bottom right-hand corner of the glyph"): no chip of its own. The dot
+// sits on your own picture in the rail foot, where your presence dot was
+// (PresenceAvatars `ownBadge`), still a button named by its state, so a click
+// syncs now or opens the details. `badgeSide` says where the details open:
+// 'right' beside the collapsed rail, 'up' above the one-row footer.
+export default function SyncStatusChip({ status, queueSize = 0, enabled = true, compact = false, onRetry = null, row = false, badge = false, badgeSide = 'right' }) {
   // UX: when the user manually clicks the chip, force the chip into the orange
   // syncing-spinner state for ~1.2s so they get visible feedback that the click
   // landed — even when the underlying sync resolves instantly or fails silently
@@ -148,7 +154,9 @@ export default function SyncStatusChip({ status, queueSize = 0, enabled = true, 
         insideRefs={dismissInsideRefs}
         onDismiss={() => setDetailsOpen(false)}
       />
-      {compact
+      {badge
+        ? <BadgeSyncStatusDot state={state} label={label} accessibleLabel={accessibleLabel} dotColor={dotColor} detailsOpen={detailsOpen} onActivate={handlePrimaryAction} tipSide={badgeSide === 'up' ? 'above' : 'right'} />
+        : compact
         ? <CompactSyncStatusChip state={state} label={label} accessibleLabel={accessibleLabel} dotColor={dotColor} detailsOpen={detailsOpen} onActivate={handlePrimaryAction} />
         : <ExpandedSyncStatusChip state={state} label={label} accessibleLabel={accessibleLabel} dotColor={dotColor} detailsOpen={detailsOpen} onActivate={handlePrimaryAction} row={row} />}
       {detailsOpen && state !== 'synced' && (
@@ -159,10 +167,10 @@ export default function SyncStatusChip({ status, queueSize = 0, enabled = true, 
           aria-label="Sync status details"
           style={{
             position: 'absolute',
-            left: compact ? '36px' : row ? undefined : '50%',
-            right: row ? 0 : undefined,
-            bottom: compact ? '-12px' : 'calc(100% + 8px)',
-            transform: compact || row ? undefined : 'translateX(-50%)',
+            left: badge ? (badgeSide === 'up' ? '-14px' : '28px') : compact ? '36px' : row ? undefined : '50%',
+            right: row && !badge ? 0 : undefined,
+            bottom: badge ? (badgeSide === 'up' ? 'calc(100% + 12px)' : '-8px') : compact ? '-12px' : 'calc(100% + 8px)',
+            transform: compact || row || badge ? undefined : 'translateX(-50%)',
             width: 'min(320px, calc(100vw - 32px))',
             padding: '7px 8px 7px 10px',
             borderRadius: 'var(--radius-md)',
@@ -210,6 +218,46 @@ export default function SyncStatusChip({ status, queueSize = 0, enabled = true, 
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+function BadgeSyncStatusDot({ state, label, accessibleLabel, dotColor, detailsOpen, onActivate, tipSide }) {
+  const tip = useTooltip();
+  return (
+    <div
+      role="button"
+      data-sync-status-chip=""
+      data-sync-badge={state}
+      aria-live="polite"
+      aria-label={accessibleLabel}
+      aria-expanded={detailsOpen}
+      aria-controls={detailsOpen ? 'sync-status-details' : undefined}
+      tabIndex={0}
+      onClick={onActivate}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onActivate(); } }}
+      {...(detailsOpen ? {} : tip(label, tipSide))}
+      style={{
+        // A 20px target round an 8px dot with the face's 2px ring, so it is
+        // easy to hit without looking bigger than the presence dot it took
+        // the place of.
+        width: '20px',
+        height: '20px',
+        display: 'grid',
+        placeItems: 'center',
+        borderRadius: '50%',
+        cursor: 'pointer',
+      }}
+    >
+      <span aria-hidden="true" style={{
+        width: '8px',
+        height: '8px',
+        boxSizing: 'content-box',
+        borderRadius: '50%',
+        border: '2px solid var(--surface-1)',
+        background: dotColor,
+        transition: 'background-color var(--motion-state, 150ms) var(--ease-out, ease-out)',
+      }} />
     </div>
   );
 }

@@ -60,9 +60,13 @@ test('every foot control is marked for the glide, in both footers', () => {
   for (const name of ['toolbars', 'shortcuts', 'pins']) {
     assert.equal((src.match(new RegExp(`data-rail-flip="${name}"`, 'g')) || []).length, 1, name);
   }
-  for (const name of ['sync', 'history', 'presence']) {
+  for (const name of ['history', 'presence']) {
     assert.equal((src.match(new RegExp(`data-rail-flip="${name}"`, 'g')) || []).length, 2, name);
   }
+  // Owner 2026-12-08: the sync chip left the foot; its dot rides on your
+  // picture (PresenceAvatars ownBadge), which glides with the faces.
+  assert.equal((src.match(/data-rail-flip="sync"/g) || []).length, 0, 'sync');
+  assert.equal((src.match(/ownBadge=\{/g) || []).length, 2, 'sync dot on your picture, in both footers');
   assert.match(src, /<RailFootFlip watch=\{isCollapsed\}/);
 });
 

@@ -653,7 +653,24 @@ export function useMobileSheetMotion(onClose, options = {}) {
     if (enterPhase !== 'parked') return undefined;
     // Functional: a swap that took over in the meantime must not be undone by
     // a frame callback queued for the slide.
-    const settle = () => setEnterPhase((phase) => (phase === 'parked' ? 'settling' : phase));
+    const toSettling = () => setEnterPhase((phase) => (phase === 'parked' ? 'settling' : phase));
+    // Owner 2026-12-08 ("needs to be smoother"): the slide used to wait for
+    // the re-render that sets 'settling', so on a busy frame the dim faded in
+    // ~100ms before the sheet moved and the sheet then jumped most of the way
+    // in one frame. The slide is written onto the sheet in the same frame
+    // callback, so it starts on the next paint whatever React is doing; the
+    // 'settling' render sets the same values and changes nothing.
+    const settle = () => {
+      const sheet = sheetElRef.current;
+      // Still parked (offscreen, no transition): a swap or a close that took
+      // over in the meantime has written its own style, which stays.
+      const parked = sheet?.style.transform === 'translateY(100%)' && sheet.style.transition === 'none';
+      if (parked && !prefersReducedMotion()) {
+        sheet.style.transition = `transform ${SHEET_OPEN_MS}ms ${SHEET_OPEN_EASING}`;
+        sheet.style.transform = 'translateY(0)';
+      }
+      toSettling();
+    };
     if (registry.awaitingHandover) {
       // Another browse sheet is still up: give the dock's close of it a moment
       // to arrive and hand over (claimSwap), then slide up on our own.

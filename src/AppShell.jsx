@@ -6363,6 +6363,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 onOpenPanel={openMobileDocumentPanel}
                 onAuxPanelStateChange={setMobileAuxPanel}
                 auxCloseRequestKey={mobileAuxCloseRequestKey}
+                canShare={Boolean(activeShareDocId && user?.id && !user.is_anonymous)}
                 versions={documentVersions.shown
                   ? { label: `Versions (v${documentVersions.open.versionNumber} of ${documentVersions.versions.length})`, onOpen: documentVersions.showList }
                   : null}

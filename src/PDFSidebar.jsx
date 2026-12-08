@@ -1085,15 +1085,8 @@ const PDFSidebar = React.forwardRef(({
             gap: '10px',
             background: 'var(--panel-bg)'
           }}>
-            <span data-rail-flip="sync" style={{ display: 'inline-flex' }}>
-              <SyncStatusChip
-                status={cloudSyncStatus}
-                queueSize={cloudSyncQueueSize}
-                enabled
-                compact
-                onRetry={cloudSyncOnRetry}
-              />
-            </span>
+            {/* Owner 2026-12-08: no sync chip of its own. Your picture's
+                dot below carries the save state (PresenceAvatars ownBadge). */}
             {documentId && (
               <span data-rail-flip="history" style={{ display: 'inline-flex' }}>
                 <HistoryButton isActive={false} onClick={toggleHistoryPanel} />
@@ -1107,6 +1100,16 @@ const PDFSidebar = React.forwardRef(({
                 currentUserDisplayName={footerPresence.currentUserDisplayName}
                 enabled
                 compact
+                ownBadge={(
+                  <SyncStatusChip
+                    status={cloudSyncStatus}
+                    queueSize={cloudSyncQueueSize}
+                    enabled
+                    badge
+                    badgeSide="right"
+                    onRetry={cloudSyncOnRetry}
+                  />
+                )}
               />
             </span>
           </div>
@@ -1500,7 +1503,7 @@ const PDFSidebar = React.forwardRef(({
           display: 'grid',
           // The side columns never go narrower than what they hold, so the
           // faces never run under the sync pill; the pill's label trims.
-          gridTemplateColumns: 'minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr)',
+          gridTemplateColumns: 'minmax(max-content, 1fr) minmax(max-content, 1fr)',
           alignItems: 'center',
           columnGap: '8px',
           background: 'var(--panel-bg)',
@@ -1515,18 +1518,17 @@ const PDFSidebar = React.forwardRef(({
               currentUserDisplayName={footerPresence.currentUserDisplayName}
               enabled
               row
+              ownBadge={(
+                <SyncStatusChip
+                  status={cloudSyncStatus}
+                  queueSize={cloudSyncQueueSize}
+                  enabled
+                  badge
+                  badgeSide="up"
+                  onRetry={cloudSyncOnRetry}
+                />
+              )}
             />
-          </div>
-          <div style={{ minWidth: 0, maxWidth: '100%', display: 'flex', justifyContent: 'center' }}>
-            <span data-rail-flip="sync" style={{ display: 'flex', minWidth: 0, maxWidth: '100%' }}>
-              <SyncStatusChip
-                status={cloudSyncStatus}
-                queueSize={cloudSyncQueueSize}
-                enabled
-                row
-                onRetry={cloudSyncOnRetry}
-              />
-            </span>
           </div>
           <div style={{ justifySelf: 'end', display: 'flex', alignItems: 'center' }}>
             {documentId && (

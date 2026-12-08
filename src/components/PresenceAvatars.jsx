@@ -60,6 +60,9 @@ const OVERLAP = 6;
 const STEP_OVERLAP = OVERLAP - RING * 2;
 const DOT = 8;
 const LIST_FACE = 20;
+// The own badge's 20px box centred on the face's dot centre (FACE/2 + its
+// radius / sqrt 2, from the face's top-left, which is the root's top-left).
+const OWN_BADGE_AT = Math.round((FACE / 2 + (FACE / 2) / Math.SQRT2 - 10) * 100) / 100;
 
 export default function PresenceAvatars({
   presence = [],
@@ -69,6 +72,10 @@ export default function PresenceAvatars({
   enabled = true,
   // `row` (the expanded footer) is the default layout; only `compact` changes it.
   compact = false,
+  // Owner 2026-12-08: the save state rides on your own picture. A node (the
+  // SyncStatusChip `badge`) drawn where your face's presence dot was, as its
+  // own button beside the group's.
+  ownBadge = null,
 }) {
   const [hoverOpen, setHoverOpen] = useState(false);
   const [pinnedOpen, setPinnedOpen] = useState(false);
@@ -108,7 +115,8 @@ export default function PresenceAvatars({
     };
   }, [pinnedOpen]);
 
-  if (!enabled || users.length === 0) return null;
+  // No faces yet: the save state still shows, on its own.
+  if (!enabled || users.length === 0) return ownBadge ? <span data-presence-own-badge="" style={{ display: 'inline-flex' }}>{ownBadge}</span> : null;
 
   const people = users.map((u) => ({ ...u, state: presenceState(u.row, { now, isCurrent: u.isCurrent }) }));
   const total = people.length;
@@ -167,6 +175,7 @@ export default function PresenceAvatars({
             person={person}
             offset={idx > 0 ? -STEP_OVERLAP : 0}
             vertical={vertical}
+            hideDot={Boolean(ownBadge) && person.isCurrent}
           />
         ))}
         {hasOverflow && (
@@ -200,6 +209,21 @@ export default function PresenceAvatars({
           </span>
         )}
       </button>
+      {ownBadge && visible[0]?.isCurrent && (
+        <span
+          data-presence-own-badge=""
+          style={{
+            position: 'absolute',
+            zIndex: 4,
+            // Centred where your face's dot sat: 4:30 on its edge.
+            left: `${OWN_BADGE_AT}px`,
+            top: `${OWN_BADGE_AT}px`,
+            display: 'inline-flex',
+          }}
+        >
+          {ownBadge}
+        </span>
+      )}
       {listOpen && (
         <div
           data-presence-list=""
@@ -258,7 +282,7 @@ export default function PresenceAvatars({
 // the status dot on the edge at 4:30. In a group each face paints over the one
 // before it (Astryx order) but every status dot paints above all the faces,
 // its surface ring cutting a clean notch into the next face.
-function Face({ person, offset = 0, vertical = false, size = FACE, dot = DOT, ringColor = 'var(--surface-1)' }) {
+function Face({ person, offset = 0, vertical = false, size = FACE, dot = DOT, ringColor = 'var(--surface-1)', hideDot = false }) {
   const inGroup = size === FACE;
   // Centre of the dot on the circle at 45 degrees: r / sqrt(2) from the centre.
   const dotOuter = dot + RING * 2;
@@ -287,7 +311,7 @@ function Face({ person, offset = 0, vertical = false, size = FACE, dot = DOT, ri
       }}
     >
       {person.initials}
-      <span
+      {!hideDot && <span
         data-presence-dot={person.state}
         style={{
           position: 'absolute',
@@ -304,7 +328,7 @@ function Face({ person, offset = 0, vertical = false, size = FACE, dot = DOT, ri
           boxShadow: person.state === 'here' ? undefined : 'inset 0 0 0 1.5px var(--text-3)',
           boxSizing: 'content-box',
         }}
-      />
+      />}
     </span>
   );
 }

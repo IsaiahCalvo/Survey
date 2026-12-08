@@ -5,10 +5,12 @@
  * blink back on once the sheet had fully gone. Now:
  *   - they fade out on the dialog exit time as the sheet starts to rise, and
  *     take no taps from that moment;
- *   - they fade back in on the dialog time as soon as the sheet starts to
- *     slide away (a closing sheet is aria-hidden, useMobileSheetMotion);
- *   - only opacity and visibility change (visibility waits for the fade), so
- *     reduced motion (0ms tokens) makes it instant.
+ *   - owner 2026-12-08: they come back only once the closing sheet has
+ *     nearly left (a 140ms wait on the dialog time; a closing sheet is
+ *     aria-hidden, useMobileSheetMotion), rising 8px as they fade in, so they
+ *     never show through under the sheet on its way down;
+ *   - only opacity, translate and visibility change (visibility waits for the
+ *     fade), and reduced motion turns the motion off.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,14 +45,20 @@ for (const [name, css, target] of [
       assert.match(rule.selector, /\.mobile-pdf-sheet:not\(\.is-collapsed\):not\(\[aria-hidden="true"\]\)/, `${name}: a closing sheet no longer hides it`);
       assert.match(rule.body, /opacity:\s*0/);
       assert.match(rule.body, /pointer-events:\s*none/);
-      assert.match(rule.body, /transition:\s*opacity var\(--motion-dialog-exit\) var\(--ease-in\),\s*visibility 0s linear var\(--motion-dialog-exit\)/);
+      assert.match(rule.body, /transition:\s*opacity var\(--motion-dialog-exit\) var\(--ease-in\),\s*translate var\(--motion-dialog-exit\) var\(--ease-in\),\s*visibility 0s linear var\(--motion-dialog-exit\)/);
+      assert.match(rule.body, /translate:\s*0 8px/);
       assert.doesNotMatch(rule.body, /\b(top|bottom|left|right|width|height|all)\b\s*[:]/);
     }
   });
 
-  test(`the phone ${name} fades back in on the dialog time`, () => {
+  test(`the phone ${name} fades back in on the dialog time once the sheet has nearly left`, () => {
     const base = rulesFor(css, target).find((r) => r.selector === target);
     assert.ok(base, `${name}: base rule`);
-    assert.match(base.body, /transition:\s*opacity var\(--motion-dialog\) var\(--ease-out\),\s*visibility 0s/);
+    assert.match(base.body, /transition:\s*opacity var\(--motion-dialog\) var\(--ease-out\) 140ms,\s*translate var\(--motion-dialog\) var\(--ease-out\) 140ms,\s*visibility 0s linear 140ms/);
+  });
+
+  test(`reduced motion turns the phone ${name}'s step aside off`, () => {
+    const blocks = css.split('@media').filter((b) => /^\s*\(prefers-reduced-motion: reduce\)/.test(b));
+    assert.ok(blocks.some((b) => b.includes(target) && /translate:\s*none;\s*transition:\s*none/.test(b)), `${name}: reduced motion rule`);
   });
 }

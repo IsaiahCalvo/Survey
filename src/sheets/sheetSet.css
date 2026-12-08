@@ -26,7 +26,13 @@
   bottom: calc(var(--mobile-dock-bar-height, 46px) + 8px);
   max-width: calc(100% - 16px);
   z-index: 5450;
-  transition: opacity var(--motion-dialog) var(--ease-out), visibility 0s;
+  /* Owner 2026-12-08: back only once the sheet has nearly left, rising its
+     8px as it fades in (as the pinned dock, PinnedToolsDock.css). */
+  translate: 0 0;
+  transition:
+    opacity var(--motion-dialog) var(--ease-out) 140ms,
+    translate var(--motion-dialog) var(--ease-out) 140ms,
+    visibility 0s linear 140ms;
 }
 [data-sheet-set-host]:has(.pinned-dock-shell.is-phone) .sheet-set-bar.is-phone {
   bottom: calc(var(--mobile-dock-bar-height, 46px) + 64px);
@@ -35,9 +41,20 @@
    rather than blinking off on its first frame and on again after it left. */
 body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .sheet-set-bar.is-phone {
   opacity: 0;
+  translate: 0 8px;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity var(--motion-dialog-exit) var(--ease-in), visibility 0s linear var(--motion-dialog-exit);
+  transition:
+    opacity var(--motion-dialog-exit) var(--ease-in),
+    translate var(--motion-dialog-exit) var(--ease-in),
+    visibility 0s linear var(--motion-dialog-exit);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-set-bar.is-phone,
+  body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .sheet-set-bar.is-phone {
+    translate: none;
+    transition: none;
+  }
 }
 
 .sheet-set-bar__btn,
