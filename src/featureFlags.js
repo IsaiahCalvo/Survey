@@ -54,7 +54,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // moved to rollout; their /flags rows were turned on.
   // 2026-12-03: Wave 2 and 2b move to rollout with their /flags rows on.
   // 2026-12-07: recheck batch 1 (home-tags, home-shared-views, home-columns,
-  // share-extras, version-delete, tracking-filters, spotlight, area-redact)
+  // share-extras, version-delete, tracking-filters, spotlight, area-redact,
+  // commenter-role, phone-sign)
   // passed on main and moves to rollout with its /flags rows on.
   // suite-match follows once its phone fixes land.
   // On surveytool.app since 2026-11-09 (owner: "let's deploy it", with a
@@ -551,7 +552,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'commenter-role': Object.freeze({
     label: 'Commenter role: share a document or project so people can read, comment and reply, but not draw or answer',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'marker-tap-card': Object.freeze({
     label: 'Marker tap card: a tapped Survey Marker shows its Category, Tag and checklist items; Expand opens the Survey panel on it',
@@ -704,7 +706,7 @@ export const FEATURE_FLAGS = Object.freeze({
     stage: 'rollout',
     defaultOn: true,
   }),
-  'phone-sign': Object.freeze({ label: 'Add signature: Phone tab (scan a QR code, sign on the phone, it lands on the Draw pad)', stage: 'beta' }),
+  'phone-sign': Object.freeze({ label: 'Add signature: Phone tab (scan a QR code, sign on the phone, it lands on the Draw pad)', stage: 'rollout', defaultOn: true }),
   // Drawboard's More menu (KAL-718): one mark's look put on other marks.
   'copy-format': Object.freeze({
     label: 'Copy format / Paste format in the mark menu: give marks the line, fill, width, style and arrow heads of another',

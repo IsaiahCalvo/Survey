@@ -16,8 +16,8 @@ import {
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const SAMPLE_ID = '1b4e28ba-2fa1-41d2-883f-0016d3cca427';
 
-test('phone-sign is a Nightly beta flag with an off-by-default row', () => {
-  assert.equal(FEATURE_FLAGS['phone-sign']?.stage, 'beta');
+test('phone-sign is a stable (rollout) flag; its row was seeded off', () => {
+  assert.equal(FEATURE_FLAGS['phone-sign']?.stage, 'rollout');
   assert.match(read('../supabase/migrations/20261113004000_phone_signatures.sql'), /\('phone-sign', 'off'/);
 });
 

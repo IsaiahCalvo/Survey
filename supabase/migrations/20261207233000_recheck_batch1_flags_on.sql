@@ -4,5 +4,6 @@ update public.feature_flags
    set mode = 'on'
  where key in (
    'home-tags', 'home-shared-views', 'home-columns', 'share-extras',
-   'version-delete', 'tracking-filters', 'spotlight', 'area-redact'
+   'version-delete', 'tracking-filters', 'spotlight', 'area-redact',
+   'commenter-role', 'phone-sign'
  );
