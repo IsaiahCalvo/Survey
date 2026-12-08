@@ -856,9 +856,11 @@ html[data-look="suite"] .btn:active {
    the selected fill. The old look keeps its own steps. */
 html[data-look='suite'] .chrome-pill { background: var(--hover); }
 @media (hover: hover) {
-  /* Same :not() list as the old-look hover above, so this one outweighs it
-     (#2406: the old rule won and the pill stayed on raised under the mouse). */
-  html[data-look='suite'] .chrome-pill:hover:not(:disabled):not([aria-disabled='true']):not(:active) { background: var(--surface-3); }
+  html[data-look='suite'] .chrome-pill:not(:disabled):hover { background: var(--surface-3); }
+  /* #2406: the old-look hover above (one class, :hover, three :not()) beat the
+     line before and the pill stayed on raised under the mouse. One more :not()
+     outweighs it, and stays below a Templates swipe-row pill's own hover. */
+  html[data-look='suite'] .chrome-pill:not(:disabled):not([aria-disabled='true']):hover { background: var(--surface-3); }
 }
 html[data-look='suite'] .chrome-pill[data-state='open'] { background: var(--surface-3); }
 

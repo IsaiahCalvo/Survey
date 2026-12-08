@@ -9,7 +9,7 @@ const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
 test('the suite pill hover outweighs the old-look hover and fades on the state time', () => {
   const css = read('../src/styles.css');
-  assert.ok(css.includes("html[data-look='suite'] .chrome-pill:hover:not(:disabled):not([aria-disabled='true']):not(:active) { background: var(--surface-3); }"));
+  assert.ok(css.includes("html[data-look='suite'] .chrome-pill:not(:disabled):not([aria-disabled='true']):hover { background: var(--surface-3); }"));
   const base = css.slice(css.indexOf('.chrome-pill {\n'), css.indexOf('}', css.indexOf('.chrome-pill {\n')));
   assert.match(base, /transition: background-color var\(--motion-state\) var\(--ease-out\)/);
 });
