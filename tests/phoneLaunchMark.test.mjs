@@ -20,8 +20,8 @@ test('it shows on phone screens only while the boot frame is still in #root', ()
 test('it matches the native launch image: same gold, same share of the screen', () => {
   assert.match(html, /<div class="boot-mark"[^>]*><svg[^>]*><g fill="none" stroke="#d8a84e"/);
   assert.match(html, /\.boot-mark svg \{\s*width: calc\(max\(100vw, 100vh\) \* 0\.2994\);/);
-  const ios = readFileSync(resolve('ios/App/App/Base.lproj/LaunchScreen.storyboard'), 'utf8');
-  assert.match(ios, /contentMode="scaleAspectFill"/);
+  // The native launch screen's own layout is pinned with its storyboard fix,
+  // not here, so that fix can change how it draws the same mark.
 });
 
 // #2377 recheck (iOS sim): the native launch screen still dropped ~0.7 s
