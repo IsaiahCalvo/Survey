@@ -250,7 +250,7 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     await page.route(snapshotRoute, async (route) => {
       snapshotsHeld.add(route.request());
       await snapshotGate;
-      await route.continue().catch(() => {});
+      await route.fallback().catch(() => {});
     });
     await expect.poll(() => [...snapshotsOut].every((req) => snapshotsHeld.has(req)), { timeout: 30_000 }).toBe(true);
     const demote = await admin.from('document_collaborators').update({ role: 'viewer' }).eq('document_id', doc.id).eq('role', 'editor').select('id');
