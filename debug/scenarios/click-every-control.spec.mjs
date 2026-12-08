@@ -345,11 +345,11 @@ test.describe('desktop 1440x900', () => {
       () => shown(page, '[data-survey-template-menu] [role="option"]'));
     await step('survey bar: template menu closes (Escape stays in Survey)', () => page.keyboard.press('Escape'),
       async () => (await hidden(page, '[data-survey-template-menu] [role="option"]')) && shown(page, '.survey-subrow'));
-    await step('survey bar: Done leaves Survey', () => button(page, 'Leave Survey').click({ timeout: 5000 }),
+    await step('survey bar: Exit leaves Survey', () => button(page, 'Exit Survey mode').click({ timeout: 5000 }),
       async () => (await hidden(page, '.survey-subrow')) && shown(page, '.undo-toast'));
     await step('toast: Undo goes back into Survey', () => page.locator('.undo-toast').getByRole('button', { name: 'Undo' }).click({ timeout: 5000 }),
       () => shown(page, '.survey-subrow'));
-    await step('survey bar: Done again', () => button(page, 'Leave Survey').click({ timeout: 5000 }),
+    await step('survey bar: Exit again', () => button(page, 'Exit Survey mode').click({ timeout: 5000 }),
       () => hidden(page, '.survey-subrow'));
     await page.locator('.undo-toast').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
 
@@ -578,11 +578,11 @@ test.describe('phone 390x844 touch', () => {
       () => shown(page, '.mobile-styled-select__menu'));
     await step('survey strip: template menu closes', () => surveyTemplateButton().tap({ timeout: 5000 }),
       () => hidden(page, '.mobile-styled-select__menu'));
-    await step('survey strip: Done leaves Survey', () => button(page, 'Leave Survey').tap({ timeout: 5000 }),
+    await step('survey strip: Exit leaves Survey', () => button(page, 'Exit Survey mode').tap({ timeout: 5000 }),
       async () => (await hidden(page, '.mobile-pdf-properties--survey')) && shown(page, '.undo-toast'));
     await step('toast: Undo goes back into Survey', () => page.locator('.undo-toast').getByRole('button', { name: 'Undo' }).tap({ timeout: 5000 }),
       () => shown(page, '.mobile-pdf-properties--survey'));
-    await step('survey strip: Done again', () => button(page, 'Leave Survey').tap({ timeout: 5000 }),
+    await step('survey strip: Exit again', () => button(page, 'Exit Survey mode').tap({ timeout: 5000 }),
       () => hidden(page, '.mobile-pdf-properties--survey'));
     await page.locator('.undo-toast').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
 

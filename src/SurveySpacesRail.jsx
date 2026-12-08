@@ -2540,7 +2540,7 @@ const SurveySpacesRail = ({
               <button
                 type="button"
                 className="mobile-pdf-sheet-backdrop"
-                aria-label="Close Survey panel"
+                aria-label="Close Survey"
                 // Slide down like a swipe, then collapse (owner 2026-09-30:
                 // a tap outside is how a phone sheet closes).
                 onClick={() => requestSurveySheetClose()}
@@ -2938,7 +2938,7 @@ const SurveySpacesRail = ({
                             requestAnimationFrame(() => { applyLayoutDrivenZoom(); });
                           }}
                           className="mobile-survey-close"
-                          aria-label="Close Survey panel"
+                          aria-label="Close Survey"
                         >
                           <Icon name="close" size={18} color="currentColor" />
                         </button>
@@ -5001,7 +5001,7 @@ const SurveySpacesRail = ({
                           <button
                             type="button"
                             className="mobile-survey-close"
-                            aria-label="Close Survey panel"
+                            aria-label="Close Survey"
                             onClick={() => {
                               setIsSurveyPanelCollapsed(true);
                               requestAnimationFrame(() => { applyLayoutDrivenZoom(); });

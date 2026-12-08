@@ -1623,15 +1623,15 @@ function MobileSurveyProperties({ survey, onOpenSurveyList }) {
         options={(survey.modules || []).map((module) => ({ value: module.id, label: module.name || 'Untitled Module' }))}
         onChange={(value) => survey.onSelectModule?.(value)}
       />
-      {/* A rule keeps the module and "Done" from reading as one phrase. */}
+      {/* A rule keeps the module and "Exit" from reading as one phrase. */}
       <span aria-hidden="true" className="mobile-pdf-properties__divider mobile-pdf-properties__done-rule" />
       <button
         type="button"
         className="mobile-pdf-properties__done"
-        aria-label="Leave Survey"
+        aria-label="Exit Survey mode"
         onClick={() => survey.onExit?.()}
       >
-        Done
+        Exit
       </button>
     </div>
   );
