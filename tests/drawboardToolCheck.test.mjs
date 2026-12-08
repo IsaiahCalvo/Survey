@@ -100,7 +100,8 @@ test('tool icons: the new and replaced glyphs exist and the tools use them', () 
   }
   const viewer = read('src/PDFViewer.jsx');
   assert.match(viewer, /\{ id: 'measure', measure: true, label: 'Measure', iconName: 'tapeMeasure' \}/);
-  assert.match(viewer, /\{ id: 'snapshot', label: 'Snapshot', iconName: 'snapshot' \}/);
+  // Owner 2026-12-08: Snapshot is named for what it does.
+  assert.match(viewer, /\{ id: 'snapshot', label: 'Copy area as image', iconName: 'snapshot' \}/);
   assert.match(viewer, /\{ id: 'signature', label: 'Signature', iconName: 'signature', picker: 'signature' \}/);
   const phone = read('src/mobile/MobilePdfViewerChrome.jsx');
   assert.match(phone, /\{ id: 'measure', label: 'Measure', icon: 'tapeMeasure', measure: true \}/);
@@ -163,9 +164,11 @@ test('Note: edits change words and colour only, and only on Survey notes', () =>
 test('Note: tool, Text row, picked bar and PDF export are wired', () => {
   assert.equal(resolveToolBarGroup({ activeTool: 'sticky-note' }), 'review');
   const viewer = read('src/PDFViewer.jsx');
-  assert.match(viewer, /noteToolEnabled \? \[\{ id: 'sticky-note', label: 'Note', iconName: 'stickyNote' \}\]/);
+  // Owner 2026-12-08 (one way to comment): Note only where Page comment can't go.
+  assert.match(viewer, /noteToolEnabled && !pinsDocOn \? \[\{ id: 'sticky-note', label: 'Note', iconName: 'stickyNote' \}\]/);
   assert.match(viewer, /<StickyNoteHost[\s\S]{0,200}hostRef=\{pdfjsWrapperRef\}/);
-  assert.match(read('src/mobile/MobilePdfViewerChrome.jsx'), /\{ id: 'sticky-note', label: 'Note', icon: 'stickyNote', flag: 'note-tool' \}/);
+  assert.match(read('src/mobile/MobilePdfViewerChrome.jsx'), /\{ id: 'sticky-note', label: 'Note', icon: 'stickyNote', flag: 'note-tool', notWithPins: true \}/);
+  assert.match(read('src/mobile/MobilePdfViewerChrome.jsx'), /!\(tool\.notWithPins && bottomToolbarApi\?\.pinsAvailable\)/);
   // The picked bar shows Note for exactly one picked note.
   const api = { selectedNote: { id: 'n3', text: '', color: NOTE_DEFAULT_COLOR }, editSelectedNote: () => {} };
   assert.equal(planSelectionQuickBar({ items: [{ id: 'n3', typeKey: 'rect' }], api }).note, true);

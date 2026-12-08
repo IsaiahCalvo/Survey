@@ -43483,7 +43483,8 @@ ${pageBlocks}
                   // Nightly 'comment-pins': the pin split button (N; M cycles the type).
                   ...(pinsDocOn ? [{ id: 'pin', label: 'Page comment', pin: true }] : []),
                   // Nightly 'snapshot-tool': drag an area, it is copied as a picture.
-                  ...(snapshotToolEnabled ? [{ id: 'snapshot', label: 'Snapshot', iconName: 'snapshot' }] : []),
+                  // Owner 2026-12-08: the name says what it does.
+                  ...(snapshotToolEnabled ? [{ id: 'snapshot', label: 'Copy area as image', iconName: 'snapshot' }] : []),
                   // Nightly 'signature-tool': saved signatures, click the page to sign.
                   ...(signatureToolEnabled ? [{ id: 'signature', label: 'Signature', iconName: 'signature', picker: 'signature' }] : []),
                   // Nightly 'text-highlight-tool': Select text that highlights as you drag.
@@ -43501,7 +43502,9 @@ ${pageBlocks}
                   ...(textReviewRemoveEnabled ? [{ id: 'text-remove', label: 'Remove text marks', iconName: 'textRemoveTool', highlightMode: 'remove' }] : []),
                   // Nightly 'note-tool': click the page to leave a sticky note.
                   // Imported PDF notes still render through pdfAnnotationImporter.
-                  ...(noteToolEnabled ? [{ id: 'sticky-note', label: 'Note', iconName: 'stickyNote' }] : []),
+                  // Owner 2026-12-08 (one way to comment): Note shows only where
+                  // Page comment can't (a file on this device, or signed out).
+                  ...(noteToolEnabled && !pinsDocOn ? [{ id: 'sticky-note', label: 'Note', iconName: 'stickyNote' }] : []),
                   // Nightly 'equation-tool': type LaTeX, it lands mid-page as a picture.
                   ...(equationToolEnabled ? [{ id: 'equation', label: 'Equation', iconName: 'equation', action: 'equation' }] : []),
                   // Nightly 'audio-note': record or pick a clip, pinned mid-page as a speaker badge.

@@ -211,11 +211,12 @@ const TOOL_GROUPS = {
       // Pins save on a cloud document: hidden on a device file or signed out.
       { id: 'pin', label: 'Page comment', icon: 'pagePin', flag: 'comment-pins', cloudOnly: true },
       // Nightly 'snapshot-tool': drag an area, it is copied as a picture.
-      { id: 'snapshot', label: 'Snapshot', icon: 'snapshot', flag: 'snapshot-tool' },
+      { id: 'snapshot', label: 'Copy area as image', icon: 'snapshot', flag: 'snapshot-tool' },
       // Nightly 'signature-tool': the saved signatures; a tap drops one mid-page.
       { id: 'signature', label: 'Signature', icon: 'signature', flag: 'signature-tool', picker: 'signature' },
       // Nightly 'note-tool': tap the page to leave a sticky note.
-      { id: 'sticky-note', label: 'Note', icon: 'stickyNote', flag: 'note-tool' },
+      // Owner 2026-12-08 (one way to comment): only where Page comment can't go.
+      { id: 'sticky-note', label: 'Note', icon: 'stickyNote', flag: 'note-tool', notWithPins: true },
       // Nightly 'equation-tool': type LaTeX, it lands mid-page.
       { id: 'equation', label: 'Equation', icon: 'equation', flag: 'equation-tool', action: 'equation' },
       // Nightly 'audio-note': record or pick a clip, pinned mid-page.
@@ -3427,7 +3428,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     />
                   </>
                 )}
-                {!regionApi && (railToolGroups[openCategory]?.tools || []).filter((tool) => (!tool.flag || isFeatureOn(tool.flag)) && (!tool.cloudOnly || bottomToolbarApi?.pinsAvailable)).map((tool) => ((openCategory === 'shape' || openCategory === 'measure') && !tool.toggle ? (
+                {!regionApi && (railToolGroups[openCategory]?.tools || []).filter((tool) => (!tool.flag || isFeatureOn(tool.flag)) && (!tool.cloudOnly || bottomToolbarApi?.pinsAvailable) && !(tool.notWithPins && bottomToolbarApi?.pinsAvailable)).map((tool) => ((openCategory === 'shape' || openCategory === 'measure') && !tool.toggle ? (
                   <RailButton
                     key={tool.id}
                     // #1986: in the Measure group (Nightly 'tool-groups-five')
