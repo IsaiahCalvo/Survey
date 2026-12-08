@@ -40,6 +40,7 @@ import { isPhoneLayout } from '../utils/layoutMode.js';
 import { canManageDocument, manageSelectionBlock, shareBlockReason } from './documentPermissions.js';
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import MenuRows from '../components/MenuRows.jsx';
+import MotionPresence from '../components/MotionPresence.jsx';
 import NewDocumentDialog from './NewDocumentDialog.jsx';
 import PaperTemplatesDialog, { createNotebookPaperFile } from './PaperTemplatesDialog.jsx';
 import { useSampleDrawing } from './useSampleDrawing.js';
@@ -70,6 +71,7 @@ import {
   EMPTY_REGISTER_FILTER, REGISTER_SORTS, disciplineCounts, matchesRegisterSearch, passesRegisterFilter,
   registerCsv, registerCsvName, registerFilterIsEmpty, sheetInfo, sortRegisterRows,
 } from '../sheets/sheetRegister.js';
+import useMenuExit from '../hooks/useMenuExit.js';
 
 const ledgerHeader = {
   background: 'var(--ink-700)',
@@ -105,6 +107,8 @@ const isPhoneWidth = () => isPhoneLayout();
    what opened it. */
 function DocumentActionMenu({ anchorRect, point = null, items, onClose, returnFocusTo = null, focusFirst = false, minWidth = 168 }) {
   const ref = useRef(null);
+  // #2365: fades out on the menu exit time instead of vanishing.
+  useMenuExit(ref);
   const tip = useTooltip();
 
   useEffect(() => {
@@ -330,7 +334,8 @@ export default function DocumentsLedger({
   const makeNotebookPaper = async () => {
     try {
       const file = await createNotebookPaperFile(documents.map((d) => d?.name));
-      await onDropFiles([file], { projectId: null, open: true });
+      // Made here, so no upload check or sheet ask, as Blank document.
+      await onDropFiles([file], { projectId: null, open: true, newDocument: true });
     } catch (err) {
       console.error('[DocumentsLedger] notebook paper failed', err);
       showToast('Could not make the notebook paper. Try again.', 'error');
@@ -1040,7 +1045,7 @@ export default function DocumentsLedger({
       {templatesOpen && (
         <PaperTemplatesDialog
           existingNames={documents.map((d) => d?.name)}
-          onCreate={(file) => onDropFiles([file], { projectId: null, open: true })}
+          onCreate={(file) => onDropFiles([file], { projectId: null, open: true, newDocument: true })}
           onClose={() => setTemplatesOpen(false)}
         />
       )}
@@ -1785,6 +1790,9 @@ export default function DocumentsLedger({
             />
           ) : docs.map(renderMobileCard))}
         </div>
+        {/* The sheet leaves on the dialog exit (120 ms fade, card to 0.98),
+            as it came in, instead of vanishing in one frame. */}
+        <MotionPresence open={Boolean(mobileDetailDoc)} kind="dialog">
         {mobileDetailDoc ? (
           <div className="documents-mobile-detail-scrim" onClick={closeMobileDetail}>
             <section
@@ -1855,6 +1863,7 @@ export default function DocumentsLedger({
             </section>
           </div>
         ) : null}
+        </MotionPresence>
       </div>
     </HubShell>
     <FileDropOverlay overlay={dropOverlay} />
@@ -1907,6 +1916,10 @@ export default function DocumentsLedger({
             { label: 'Share', reason: selectionBlock('share'), onClick: () => onShare && onShare(selectedRaw()) },
             { label: `Delete ${docMenu.ids.length} documents`, danger: true, reason: selectionBlock('delete'), onClick: () => archiveSelected(selectedAllRaw()) },
           ] : [
+            // A phone has no preview panel: Details opens the phone's details
+            // sheet (team, review status and owner, dates, labels), which
+            // nothing opened before (2318 tester pass).
+            ...(isPhoneLayout() ? [{ label: 'Details', onClick: () => showDocumentDetails(doc) }] : []),
             ...(registerOn ? [{ label: 'Edit details…', onClick: () => { setDocMenu(null); setDetailsTarget(doc.id); } }] : []),
             { label: 'Rename', reason: manageSelectionBlock([doc.raw], user?.id, 'rename'), onClick: () => setRenameTarget(doc.raw) },
             { label: 'Copy', onClick: () => setClipboardDoc(doc.raw) },

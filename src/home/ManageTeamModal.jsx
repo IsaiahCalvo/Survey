@@ -28,6 +28,7 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 import { checkboxProps } from '../utils/keyActivate';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import DismissBarrier from '../components/DismissBarrier';
+import MotionPresence from '../components/MotionPresence.jsx';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { visibleOpenInvites } from './accessRows';
 import { mergeRetryResult, summarizeInviteSend } from './inviteSendSummary';
@@ -440,7 +441,22 @@ const TeamMenuIcon = ({ label }) => {
   return name ? <Icon name={name} size={14} color="currentColor" /> : <span className="hub-menu__icon-gap" aria-hidden="true" />;
 };
 
-export default function ManageTeamModal({ open, onClose, project, members }) {
+// #2365: the dialog vanished in one frame on close. MotionPresence keeps the
+// last open card for the dialog exit (motion.css: --motion-dialog-exit,
+// 120 ms ease in), lifeless, then drops it.
+export default function ManageTeamModal(props) {
+  return (
+    <MotionPresence open={Boolean(props.open)}>
+      {props.open ? <ManageTeamModalCard {...props} /> : null}
+    </MotionPresence>
+  );
+}
+
+function ManageTeamModalCard({
+  open, onClose, project, members,
+  'data-motion-state': motionState, 'data-motion-kind': motionKind, 'aria-hidden': motionHidden, inert: motionInert,
+}) {
+  const closing = motionState === 'closing';
   const tip = useTooltip();
   // Tolerant of missing provider — direct context read so tests/standalone
   // renders don't throw the way `useAuth` does.
@@ -502,7 +518,7 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
   const mainCardRef = React.useRef(null);
   // avoidTextFields: focusing "Find a teammate…" on open made its typing
   // barrier swallow the first tap and popped the phone keyboard.
-  useFocusTrap(mainCardRef, Boolean(open), {
+  useFocusTrap(mainCardRef, Boolean(open) && !closing, {
     avoidTextFields: true,
     onEscape: () => { if (!transientDismissActiveRef.current) onClose?.(); },
   });
@@ -728,6 +744,7 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
     <>
       {/* R3 (dismiss rules, owner 2026-09-23): typing in the search box — the
           first press elsewhere only ends the typing. */}
+      {!closing && (<>
       <DismissBarrier
         active={searchFocused}
         mode="typing"
@@ -747,7 +764,13 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
           setBulkRoleOpen(false);
         }}
       />
-      <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "var(--overlay-scrim)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110, fontFamily: "var(--font-ui)" }}>
+      </>)}
+      <div
+        data-motion-state={motionState}
+        data-motion-kind={motionKind}
+        aria-hidden={motionHidden}
+        inert={motionInert}
+        onClick={closing ? undefined : onClose} style={{ position: "fixed", inset: 0, background: "var(--overlay-scrim)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110, fontFamily: "var(--font-ui)" }}>
         <div ref={mainCardRef} role="dialog" aria-modal="true" aria-label="Manage team" data-kal31-manage-team="true" onClick={(e) => e.stopPropagation()} style={{ width: 560, background: INK_700, border: `1px solid ${INK_500}`, borderRadius: "var(--radius-dialog)", boxShadow: "var(--shadow-dialog)", color: BONE_100, overflow: "hidden", display: "flex", flexDirection: "column", maxHeight: "84vh" }}>
           {/* Header */}
           <div style={{ padding: "16px 18px 14px", borderBottom: `1px solid ${INK_500}`, display: "flex", alignItems: "center", gap: 12 }}>

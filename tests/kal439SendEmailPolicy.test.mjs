@@ -214,7 +214,7 @@ test('KAL-284(d) unique violations surface as a friendly duplicate-invite messag
     path.join(repoRoot, 'src/services/documentInviteService.js'),
     'utf8',
   );
-  assert.match(src, /error\.code === '23505'[\s\S]+already pending on this document/);
+  assert.match(src, /if \(error\.code === '23505'\) \{\s*return \{\s*success: false,\s*error: "They're already invited\. Press Resend invite in Document access to email them again\.",\s*\};\s*\}/);
 });
 
 test('LIKE wildcards in recipients cannot widen binding lookups', () => {

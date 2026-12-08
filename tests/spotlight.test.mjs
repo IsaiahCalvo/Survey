@@ -26,8 +26,8 @@ function screen({ userId, name, doc = 'doc-1', writer = `w-${userId}` }) {
 
 test.afterEach(() => __spotlightTest.reset());
 
-test('the flag is a Nightly beta flag with its row', () => {
-  assert.equal(FEATURE_FLAGS.spotlight?.stage, 'beta');
+test('the flag is a stable (rollout) flag with its row', () => {
+  assert.equal(FEATURE_FLAGS.spotlight?.stage, 'rollout');
   const sql = readFileSync(new URL('../supabase/migrations/20261110176000_spotlight.sql', import.meta.url), 'utf8');
   assert.match(sql, /'spotlight', 'off'/);
 });

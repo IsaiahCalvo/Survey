@@ -15,8 +15,8 @@ const DESKTOP_DRAW = [
   { id: 'ruler', toggle: true },
 ];
 
-test('suite-match is a Nightly flag', () => {
-  assert.equal(FEATURE_FLAGS['suite-match']?.stage, 'beta');
+test('suite-match is a stable (rollout) flag', () => {
+  assert.equal(FEATURE_FLAGS['suite-match']?.stage, 'rollout');
 });
 
 test('flag off: the Draw row comes back as given, less the Ruler when there is a Measure group', () => {

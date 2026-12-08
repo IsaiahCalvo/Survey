@@ -125,6 +125,9 @@
     "wait-on": "^9.5.1"
   },
   "overrides": {
+    "exceljs": {
+      "unzipper": "^0.12.4"
+    },
     "image-size": "^2.0.3",
     "tar": "^7.5.19",
     "uuid": "11.1.1"

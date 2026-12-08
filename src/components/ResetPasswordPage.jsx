@@ -17,11 +17,18 @@
  */
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
-import { RECOVERY_SESSION_GRACE_MS, resolveRecoveryPhase, validateNewPassword } from './authFlow';
+import { RECOVERY_SESSION_GRACE_MS, recoveryLinkAtBoot, resolveRecoveryPhase, validateNewPassword } from './authFlow';
 import PasswordRequirements from './PasswordRequirements';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import { C } from '../uiPalette';
+import './ResetPasswordPage.css';
 
+
+// A touch screen skips the New password autoFocus, so the phone keyboard
+// doesn't pop up before the person has read the card (#2392).
+function touchScreen() {
+  try { return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true; } catch { return false; }
+}
 
 function goHome() {
   if (typeof window !== 'undefined') window.location.assign('/');
@@ -38,6 +45,7 @@ export default function ResetPasswordPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [graceElapsed, setGraceElapsed] = useState(false);
+  const [linkInUrl] = useState(recoveryLinkAtBoot);
   // Cloudflare Turnstile — the "request a new link" call hits /recover, a
   // captcha-protected endpoint. Set-new-password (updateUser) is not gated.
   const [captchaToken, setCaptchaToken] = useState('');
@@ -61,11 +69,12 @@ export default function ResetPasswordPage() {
       hasSession: !!session,
       bootFinished: !loading,
       graceElapsed,
+      linkInUrl,
     });
     if (next !== 'checking') {
       setPhase((prev) => (prev === 'checking' ? next : prev));
     }
-  }, [session, loading, graceElapsed]);
+  }, [session, loading, graceElapsed, linkInUrl]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -134,6 +143,9 @@ export default function ResetPasswordPage() {
     }
   })();
 
+  // The colour of the card's status bar only (as on the invite page). Buttons
+  // never take it: the main button is always the accent, with its own hover
+  // and press, from hub.css (#2390).
   const accent = (() => {
     if (phase === 'success' || phase === 'link-sent') return C.good;
     if (phase === 'invalid') return C.danger;
@@ -185,7 +197,7 @@ export default function ResetPasswordPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="new-password"
                   disabled={submitting}
-                  autoFocus
+                  autoFocus={!touchScreen()}
                   style={inputStyle()}
                 />
               </label>
@@ -202,10 +214,10 @@ export default function ResetPasswordPage() {
                 />
               </label>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
-                <button type="submit" disabled={submitting} style={btnPrimary(accent)}>
+                <button type="submit" disabled={submitting} className="hub-btn hub-btn--primary" data-reset-main="true">
                   {submitting ? 'Saving…' : 'Set new password'}
                 </button>
-                <button type="button" onClick={goHome} disabled={submitting} style={btnGhost()}>Cancel</button>
+                <button type="button" onClick={goHome} disabled={submitting} className="hub-btn">Cancel</button>
               </div>
             </form>
           )}
@@ -233,17 +245,17 @@ export default function ResetPasswordPage() {
                 />
               )}
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
-                <button type="submit" disabled={submitting} style={btnPrimary(accent)}>
+                <button type="submit" disabled={submitting} className="hub-btn hub-btn--primary" data-reset-main="true">
                   {submitting ? 'Sending…' : 'Request a new link'}
                 </button>
-                <button type="button" onClick={goHome} disabled={submitting} style={btnGhost()}>Back to Survey</button>
+                <button type="button" onClick={goHome} disabled={submitting} className="hub-btn">Back to Survey</button>
               </div>
             </form>
           )}
 
           {(phase === 'success' || phase === 'link-sent') && (
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
-              <button onClick={goHome} style={btnPrimary(accent)}>Back to Survey</button>
+              <button type="button" onClick={goHome} className="hub-btn hub-btn--primary" data-reset-main="true">Back to Survey</button>
             </div>
           )}
 
@@ -266,29 +278,12 @@ function labelStyle() {
 }
 
 // A text field's edge is the only thing saying "type here", so it takes the
-// identifying rule (tokens.css revision 4 allows it on inputs).
+// identifying rule (tokens.css revision 4 allows it on inputs). Keyboard
+// focus shows on that box: ResetPasswordPage.css (#2392).
 function inputStyle() {
   return {
     background: C.bg, color: C.ink, border: `1px solid ${C.ruleStrong}`,
     borderRadius: 6, padding: '8px 10px', fontSize: 13,
-    fontFamily: 'inherit', outline: 'none',
-  };
-}
-
-function btnPrimary(color) {
-  return {
-    background: color, color: 'var(--accent-text)', border: 0, borderRadius: 6,
-    padding: '6px 14px', height: 30, fontSize: 12, fontWeight: 700, cursor: 'pointer',
     fontFamily: 'inherit',
-  };
-}
-
-// A GHOST button paints no fill, so its edge is the whole control — the one
-// button case tokens.css revision 4 gives the identifying rule to.
-function btnGhost() {
-  return {
-    background: 'transparent', color: C.ink, border: `1px solid ${C.ruleStrong}`,
-    borderRadius: 6, padding: '6px 12px', height: 30, fontSize: 12, fontWeight: 500,
-    cursor: 'pointer', fontFamily: 'inherit',
   };
 }

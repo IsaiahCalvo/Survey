@@ -110,7 +110,8 @@ for (const [i, layout] of LAYOUTS.entries()) {
       await page.addInitScript((flags) => { for (const f of flags) localStorage.setItem(`survey.flag.${f}`, '1'); }, FLAGS);
       try {
         await signInAt(page, E2E_ACCOUNTS.owner, layout.app ? '/?mobileNav=tabs&nativeShell=capacitor' : '/');
-        const search = visible(page.getByPlaceholder('Search documents...'));
+        // home-tags (stable since Dec 7) makes it "Search documents and labels...".
+        const search = visible(page.getByPlaceholder(/^Search documents/));
         await expect(search).toBeVisible({ timeout: 45_000 });
         await search.fill(s.tag);
         await search.evaluate((el) => el.blur());

@@ -25,6 +25,10 @@ test('a new upload of the same sheet number is offered as a new version', async 
   await page.addInitScript(() => {
     localStorage.setItem('survey.flag.sheet-revisions', '1');
     localStorage.setItem('survey.flag.document-versions', '1');
+    // upload-check and upload-review (stable) ask first; this spec checks the
+    // new-version offer on its own.
+    localStorage.setItem('survey.flag.upload-check', '0');
+    localStorage.setItem('survey.flag.upload-review', '0');
   });
   const admin = adminClient();
   const api = await apiClientFor(E2E_ACCOUNTS.owner);
@@ -45,7 +49,7 @@ test('a new upload of the same sheet number is offered as a new version', async 
     await signIn(page, E2E_ACCOUNTS.owner);
     await expect(page.getByText(oldName, { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
     // The old row has no saved reading: its file name gives the sheet.
-    await page.locator('input[type="file"][accept="application/pdf"]:not([multiple])').first().setInputFiles({
+    await page.locator('input[type="file"][accept*="application/pdf"]:not([multiple])').first().setInputFiles({
       name: newName,
       mimeType: 'application/pdf',
       buffer: await titledSheet('Sheet rev B', sheet, 'B'),

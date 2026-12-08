@@ -67,6 +67,7 @@ import {
 import { showToast, dismissToast } from './utils/toast';
 import { isDeviceDocumentId, DEVICE_ACTOR_ID } from './services/deviceFiles.js';
 import { openExternalDestination, withUpgradeHint } from './utils/accountPlatform.js';
+import { showSurveyNeedsPro } from './utils/surveyNeedsPro.js';
 // ExcelJS (~1MB) is loaded on demand inside the three async export/sync handlers
 // below — see `await import('exceljs')` — so it stays out of the main viewer chunk.
 import ExcelLockedModal from './components/ExcelLockedModal';
@@ -151,7 +152,7 @@ import OcrTextLayer from './components/OcrTextLayer';
 import SpaceRegionOverlay from './SpaceRegionOverlay';
 import PdfjsViewerContainer from './components/PdfjsViewerContainer';
 import SurveyTemplateVersionDialog from './components/SurveyTemplateVersionDialog';
-import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, withLibraryLinksFrom, writeTemplateBinding } from './utils/surveyTemplateBinding';
+import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, templateFromStoredRow, templateRowMovedFrom, withLibraryLinksFrom, writeTemplateBinding } from './utils/surveyTemplateBinding';
 import { planSurveyCategoryTransferRestore, surveyCategoryTransferCheckpoint, surveyCategoryTransferStepId } from './utils/surveyCategoryTransferHistory';
 import { planSurveyMarkerTransfer } from './utils/surveyMarkerTransfer.js';
 import { notifyTemplatesChanged } from './hooks/libraryChangeBus.js';
@@ -6742,7 +6743,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const surveyMemoryDocKey = surveyMemoryDocumentKey(pdfFile, pdfFilePath);
   const handleSurveyToggle = useCallback(() => {
     if (!features?.advancedSurvey) {
-      showToast(withUpgradeHint('Survey templates are part of the Pro plan.', 'Please upgrade to use this tool.'), 'warn');
+      showSurveyNeedsPro();
       return;
     }
     if (!showSurveyPanel) {
@@ -8994,9 +8995,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     });
     return result;
   }, [printableSurveyMarkers, surveyMarkers, showSurveyPanel, selectedModuleId]);
+  // #2313: outside Survey mode, marks drawn in Survey mode export too, so '*'
+  // also when there are such marks but no Survey Markers.
+  const hasSurveyDrawnMarks = useMemo(() => (
+    Object.values(annotationsByPage || {}).some((pageData) => (pageData?.objects || []).some((obj) => (obj?.moduleId ?? obj?.spaceId ?? null) != null))
+    || (callouts || []).some((callout) => (callout?.moduleId ?? callout?.spaceId ?? null) != null)
+  ), [annotationsByPage, callouts]);
   const exportActiveModuleId = isSurveyVisibilityContext({ showSurveyPanel, selectedModuleId })
     ? selectedModuleId
-    : (Object.keys(exportableSurveyMarkers).length > 0 ? '*' : null);
+    : ((Object.keys(exportableSurveyMarkers).length > 0 || hasSurveyDrawnMarks) ? '*' : null);
   // Same rule for page objects: the screen decides per object with
   // isAnnotationVisibleInSurveyMode (regular markup hidden inside a template,
   // other modules' markers hidden, region-scoped marks untouched). Print gets
@@ -20347,6 +20354,24 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // #1926: a template whose own create was refused has no cloud row, so an
   // edit to it makes the create again with the edited template. If that is
   // refused too, say so instead of dropping the edit with no word.
+  // #2311: someone may have changed the template while this drawing stayed
+  // open, and the app's list may not know yet (no reload, no realtime). Each
+  // change made here from the open copy reads the stored row first; if it
+  // moved, nothing is written (that would save this old copy over their
+  // change) and the "template updated" choice shows, as after a reload.
+  const storedTemplateMoved = useCallback(async (supabaseTemplateId) => {
+    if (!supabaseTemplateId || !selectedTemplate) return false;
+    const { data: storedRow, error: readError } = await supabase
+      .from('templates').select('id, name, config').eq('id', supabaseTemplateId).maybeSingle()
+      .then((r) => r, (e) => ({ data: null, error: e }));
+    if (readError || !templateRowMovedFrom(selectedTemplate, storedRow)) return false;
+    const binding = readSurveyTemplateBinding(selectedTemplate.id);
+    if (binding?.used) setPendingTemplateVersion({ binding, latest: templateFromStoredRow(selectedTemplate, storedRow) });
+    notifyTemplatesChanged();
+    showToast('This template was changed since the drawing opened, so nothing was saved. Pick a version, then try again.', 'warn');
+    return true;
+  }, [selectedTemplate, readSurveyTemplateBinding]);
+
   const retryRefusedTemplateCreate = useCallback(async (baseTemplate, nextTemplate, warning) => {
     const tracker = cloudTemplateIdsRef.current;
     if (!createSupabaseTemplate || !(await tracker.createFailed(baseTemplate))) return null;
@@ -20427,10 +20452,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       updatedAt: new Date().toISOString()
     };
 
-    setSelectedTemplate(updatedTemplate);
-
     // Persist to Supabase
     const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
+    if (updateSupabaseTemplate && await storedTemplateMoved(supabaseTemplateId)) return null;
+
+    setSelectedTemplate(updatedTemplate);
     if (updateSupabaseTemplate && !supabaseTemplateId) {
       await retryRefusedTemplateCreate(selectedTemplate, updatedTemplate, 'Warning: Template was modified locally but failed to save to cloud. Your changes may not persist.');
     }
@@ -20458,7 +20484,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
 
     return updatedTemplate;
-  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate]);
+  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate, storedTemplateMoved]);
 
   // Survey-rail "Create category" plumbing (CreateCategoryModal, opened by the
   // desktop plus button in the Categories heading row).
@@ -20489,10 +20515,11 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       updatedAt: new Date().toISOString()
     };
 
-    setSelectedTemplate(updatedTemplate);
-
     // Persist to Supabase
     const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
+    if (updateSupabaseTemplate && await storedTemplateMoved(supabaseTemplateId)) return null;
+
+    setSelectedTemplate(updatedTemplate);
     if (updateSupabaseTemplate && !supabaseTemplateId) {
       await retryRefusedTemplateCreate(selectedTemplate, updatedTemplate, 'Warning: Category was added locally but failed to save to cloud. Your changes may not persist.');
     }
@@ -20519,7 +20546,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
 
     return updatedTemplate;
-  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate]);
+  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate, storedTemplateMoved]);
 
   // KAL-529: the Survey agent's "add this line?" card. Appends one checklist
   // line to a category of the CURRENT template, persisted the same way as a
@@ -20549,9 +20576,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       updatedAt: new Date().toISOString()
     };
 
-    setSelectedTemplate(updatedTemplate);
-
     const supabaseTemplateId = await cloudTemplateIdsRef.current.resolve(selectedTemplate);
+    if (updateSupabaseTemplate && await storedTemplateMoved(supabaseTemplateId)) return null;
+
+    setSelectedTemplate(updatedTemplate);
     if (updateSupabaseTemplate && !supabaseTemplateId) {
       await retryRefusedTemplateCreate(selectedTemplate, updatedTemplate, 'Warning: The line was added locally but failed to save to cloud. Your changes may not persist.');
     }
@@ -20576,7 +20604,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
 
     return newItem.id;
-  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate]);
+  }, [requireCurrentSurveyTemplate, selectedTemplate, updateSupabaseTemplate, sanitizeTemplateConfig, handleTemplatesChange, appTemplates, retryRefusedTemplateCreate, storedTemplateMoved]);
 
   // (b) Clone the current template with the category appended, persist it as a
   //     NEW template, and switch this document to it — mirrors
@@ -20656,6 +20684,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     } else if (decision === 'modifyTemplate') {
       // Modify the current template and persist to Supabase
       templateToUse = await handleModifyCurrentTemplate(newColumnsByCategory);
+    }
+    // No template came back (the stored one changed while this drawing stayed
+    // open, #2311, or the save failed): its own message says why. Import
+    // nothing rather than read rows into a template that isn't there.
+    if (!templateToUse) {
+      setPendingNewColumns(null);
+      setShowNewColumnsModal(false);
+      return;
     }
 
     // Continue with import using the appropriate function based on sync type

@@ -141,13 +141,10 @@ for (const layout of LAYOUTS) {
           await expect(row).toBeVisible({ timeout: 3_000 });
         }).toPass({ timeout: 45_000 });
 
-        if (layout.phone) {
-          await press(layout, row.getByRole('button', { name: 'More' }));
-          await press(layout, visible(page.getByRole('menuitem', { name: 'Add from OneDrive' })));
-        } else {
-          await press(layout, row);
-          await press(layout, visible(page.locator('[data-project-add-onedrive]')));
-        }
+        // #2280: with New / Import on, the project header has no OneDrive
+        // button of its own; the row's More menu keeps Add from OneDrive.
+        await press(layout, row.getByRole('button', { name: 'More' }));
+        await press(layout, visible(page.getByRole('menuitem', { name: 'Add from OneDrive' })));
         const picker = page.locator('[data-drive-picker="true"]');
         await expect(visible(page.getByText(`Add to ${projectName} from OneDrive`))).toBeVisible();
         // Recent (KAL-702): the newest PDFs, with where each lives. The phone
@@ -203,13 +200,10 @@ for (const layout of LAYOUTS) {
           await tab.click();
           await expect(row).toBeVisible({ timeout: 3_000 });
         }).toPass({ timeout: 45_000 });
-        if (layout.phone) {
-          await press(layout, row.getByRole('button', { name: 'More' }));
-          await press(layout, visible(page.getByRole('menuitem', { name: 'Add from OneDrive' })));
-        } else {
-          await press(layout, row);
-          await press(layout, visible(page.locator('[data-project-add-onedrive]')));
-        }
+        // #2280: with New / Import on, the project header has no OneDrive
+        // button of its own; the row's More menu keeps Add from OneDrive.
+        await press(layout, row.getByRole('button', { name: 'More' }));
+        await press(layout, visible(page.getByRole('menuitem', { name: 'Add from OneDrive' })));
         const picker = page.locator('[data-drive-picker="true"]');
         await expect(picker.getByText('Your Microsoft account has no OneDrive.', { exact: false })).toBeVisible({ timeout: 30_000 });
         await expect(picker.getByText('You do not have access', { exact: false })).toHaveCount(0);

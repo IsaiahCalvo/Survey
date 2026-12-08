@@ -131,6 +131,7 @@ import { autoCompleteOn, findCompleteEntity } from '../utils/surveyAutoEntity.js
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import CategoryTypesRow from './CategoryTypesRow.jsx';
 import { categoryTypesOf, normalizeEntryName } from '../library/libraryModel.js';
+import useMenuExit from '../hooks/useMenuExit.js';
 
 // Nightly 'own-excel-layouts': the dialog and its store load when first opened.
 const OwnExcelLayoutDialog = lazy(() => Promise.all([
@@ -798,6 +799,8 @@ const MODULE_TAB_MORE_STYLE = {
    ============================================================ */
 function MoreMenu({ anchorRect, items, onClose }) {
   const ref = useRef(null);
+  // #2365: fades out on the menu exit time instead of vanishing.
+  useMenuExit(ref);
   const [pos, setPos] = useState(null);
 
   /* Scrolling invalidates the anchor rectangle. Outside press / Escape are

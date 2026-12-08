@@ -869,8 +869,10 @@ const SurveySpacesRail = ({
   const handleCreateCategoryConfirm = async (option, { categoryName, newTemplateName }) => {
     try {
       if (option === 'modifyTemplate') {
-        await addCategoryToCurrentTemplate?.(selectedModuleId, categoryName);
-        showToast('Category added', 'success');
+        // Null when nothing was saved (the stored template changed while
+        // this drawing stayed open, #2311): its own warning says why.
+        const added = await addCategoryToCurrentTemplate?.(selectedModuleId, categoryName);
+        if (added) showToast('Category added', 'success');
       } else if (option === 'newTemplate') {
         await addCategoryAsNewTemplate?.(selectedModuleId, categoryName, newTemplateName);
         showToast(`New template '${newTemplateName}' created`, 'success');
@@ -1148,6 +1150,12 @@ const SurveySpacesRail = ({
   // rail tab (Drawboard model, owner 2026-10-07).
   const toggleDesktopSurveyPanel = () => {
     if (isSurveyPanelCollapsed && !showSurveyPanel && proLocked('survey')) return;
+    // #2332: on Free the panel stays shut. Its empty picker offered New
+    // template, which Free can't keep; the one Pro toast says why instead.
+    if (isSurveyPanelCollapsed && !showSurveyPanel && !features?.advancedSurvey) {
+      handleSurveyToggle();
+      return;
+    }
     setRailIconHover(null);
     if (!isSurveyPanelCollapsed) {
       setIsSurveyPanelCollapsed(true);

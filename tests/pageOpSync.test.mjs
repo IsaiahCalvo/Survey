@@ -15,9 +15,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 const ME = 'viewer-me';
 const OTHER = 'viewer-other';
 
-test('the flag is a Nightly beta and is seeded off', () => {
+test('the flag is stable (rollout) and was seeded off', () => {
   assert.equal(PAGE_OP_SYNC_FLAG, 'page-op-sync');
-  assert.equal(FEATURE_FLAGS[PAGE_OP_SYNC_FLAG]?.stage, 'beta');
+  assert.equal(FEATURE_FLAGS[PAGE_OP_SYNC_FLAG]?.stage, 'rollout');
   assert.equal(PDF_FILE_VERSION_META_KEY, 'pdfFileVersion');
   const dir = new URL('../supabase/migrations/', import.meta.url);
   const seed = readdirSync(dir).find((name) => name.endsWith('_page_op_sync_flag.sql'));
