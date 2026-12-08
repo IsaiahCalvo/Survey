@@ -24,7 +24,7 @@ test('touch screens get 44px buttons and fields', () => {
 
 test('the requirements (i) is 44px to a finger, and a touch screen skips autoFocus', () => {
   const touch = css.slice(css.indexOf('@media (pointer: coarse)'));
-  assert.match(touch, /\[aria-label='Password requirements'\]::after \{[^}]*inset: -13px;/);
+  assert.match(touch, /\[aria-label='Password requirements'\]::after \{[^}]*inset: -14px;/);
   assert.match(page, /autoFocus=\{!touchScreen\(\)\}/);
   assert.match(page, /matchMedia\?\.\('\(pointer: coarse\)'\)/);
 });
