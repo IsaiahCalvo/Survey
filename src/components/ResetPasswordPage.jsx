@@ -21,6 +21,7 @@ import { RECOVERY_SESSION_GRACE_MS, recoveryLinkAtBoot, resolveRecoveryPhase, va
 import PasswordRequirements from './PasswordRequirements';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import { C } from '../uiPalette';
+import './ResetPasswordPage.css';
 
 
 function goHome() {
@@ -271,11 +272,12 @@ function labelStyle() {
 }
 
 // A text field's edge is the only thing saying "type here", so it takes the
-// identifying rule (tokens.css revision 4 allows it on inputs).
+// identifying rule (tokens.css revision 4 allows it on inputs). Keyboard
+// focus shows on that box: ResetPasswordPage.css (#2392).
 function inputStyle() {
   return {
     background: C.bg, color: C.ink, border: `1px solid ${C.ruleStrong}`,
     borderRadius: 6, padding: '8px 10px', fontSize: 13,
-    fontFamily: 'inherit', outline: 'none',
+    fontFamily: 'inherit',
   };
 }
