@@ -183,24 +183,34 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     // the server is the one to refuse it.
     const roleCheck = '**/rest/v1/rpc/get_my_document_role*';
     await page.route(roleCheck, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '"editor"' }));
-    // The client's role check for this document, started after the demotion
-    // and answered Editor: a reply the client gets while the server already
-    // has it as a Viewer. A check started before the demotion can still be
-    // in flight, so only one that started at or after askedAt (the page's own
-    // clock, read once the demotion is done) counts. Armed before the
-    // demotion so no reply is missed.
-    let askedAt = Infinity;
+    // The client's role check for this document that the focus event below
+    // starts, answered Editor: a reply the client gets while the server
+    // already has it as a Viewer. In one step the page's fetch starts marking
+    // role checks and the focus event asks for one, so a check already in
+    // flight (sent before the demotion) carries no mark and never counts.
+    // Armed before the demotion so no reply is missed.
+    const MARK = 'x-e2e-role-check';
     const editorReply = page.waitForResponse((res) => {
       if (new URL(res.url()).pathname !== '/rest/v1/rpc/get_my_document_role') return false;
-      if (!(res.request().timing().startTime >= askedAt)) return false;
+      if (res.request().headers()[MARK] !== 'after-demotion') return false;
       try { return JSON.parse(res.request().postData() || '{}').doc_id === doc.id; } catch { return false; }
     }, { timeout: 15_000 });
     const demote = await admin.from('document_collaborators').update({ role: 'viewer' }).eq('document_id', doc.id).eq('role', 'editor').select('id');
     if (demote.error) throw demote.error;
-    askedAt = await page.evaluate(() => Date.now());
     // Ask for that role check now (the client re-checks on window focus)
     // rather than waiting on its 5 s timer.
-    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await page.evaluate((mark) => {
+      const plain = window.fetch;
+      window.__e2ePlainFetch = plain;
+      window.fetch = (input, init = {}) => {
+        const url = typeof input === 'string' ? input : (input?.url || String(input));
+        if (!url.includes('/rest/v1/rpc/get_my_document_role')) return plain(input, init);
+        const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined));
+        headers.set(mark, 'after-demotion');
+        return plain(input, { ...init, headers });
+      };
+      window.dispatchEvent(new Event('focus'));
+    }, MARK);
     // The proof the server refused the mark: a 403 on the mark's own write
     // (its annotation update or the snapshot that carries it) for this
     // document. The mark count RPC writes list metadata on its own timer, so
@@ -214,6 +224,8 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     // Draw only once that Editor reply has fully arrived, so the client draws,
     // and says the refusal, as an Editor.
     const reply = await editorReply;
+    // Later role checks go out plain again.
+    await page.evaluate(() => { if (window.__e2ePlainFetch) window.fetch = window.__e2ePlainFetch; });
     await reply.finished();
     expect(await reply.json()).toBe('editor');
     await drawRect(page, 0.5, 0.6);
