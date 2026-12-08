@@ -96,7 +96,7 @@ function MarkModePreview({ mode }) {
   );
 }
 
-export default function ExportPdfDialog({ open, api, fileName = '', onClose, graphClient, ensureFreshToken, connectMicrosoft }) {
+export default function ExportPdfDialog({ open, api, fileName = '', onClose, onSend, graphClient, ensureFreshToken, connectMicrosoft }) {
   const cardRef = useRef(null);
   const [mode, setMode] = useState('annotated');
   const [pages, setPages] = useState('all');
@@ -299,6 +299,10 @@ export default function ExportPdfDialog({ open, api, fileName = '', onClose, gra
             <button type="button" className="hub-icon-btn dialog-touch-pad" aria-label="Close" onClick={onClose} disabled={busy}><Icon name="close" size={13} /></button>
           </div>
           <div className="pdft-body xpdf-body">
+            {onSend && <div className="suite-import-actions">
+              <button type="button" className="hub-btn dialog-touch-pad" disabled={busy} onClick={() => onSend('walkthru')}>Send to Walkthru</button>
+              <button type="button" className="hub-btn dialog-touch-pad" disabled={busy} onClick={() => onSend('plot')}>Send to Plot</button>
+            </div>}
             <div className="xpdf-section">
               <span className="xpdf-label">Export as</span>
               <ValueSelect
