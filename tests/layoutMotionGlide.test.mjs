@@ -81,6 +81,11 @@ test('the save dot on your picture leaves the face centre free for the people li
   assert.ok(at > face / 2, `badge box starts at ${at}px, past the face centre ${face / 2}px`);
   const chip = read('../src/components/SyncStatusChip.jsx');
   assert.match(chip, new RegExp(`width: '${box}px',\\s*height: '${box}px'`));
+  // On touch the rail's 44px button zones would spread it over the face.
+  const touch = read('../src/styles/touchTargets.css');
+  for (const m of touch.matchAll(/\[data-chrome-rail\]:not\(\[data-presence-footer='expanded'\]\) :is\(button, \[role='button'\]\)([^{]*)\{/g)) {
+    assert.match(m[1], /:not\(\[data-sync-badge\]\)/);
+  }
 });
 
 test('a panel opening or closing holds the viewers for the motion', () => {
