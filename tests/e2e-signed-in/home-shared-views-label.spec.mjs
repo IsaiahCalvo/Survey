@@ -1,6 +1,7 @@
 // Home's shared views (Nightly flag home-shared-views) with labels (home-tags):
 // - #2399: while the Shared by me list is still loading, its count is a grey
-//   placeholder, never a 0 that then turns into the real count;
+//   placeholder, never a 0 that then turns into the real count, and the
+//   list shows placeholder rows, never a blank space;
 // - #2394: picking a label shows every document with it, even when a shared
 //   view was picked before, and only the label shows as picked.
 import crypto from 'node:crypto';
@@ -64,7 +65,7 @@ for (const layout of LAYOUTS) {
       }, FLAGS);
       let release;
       const held = new Promise((resolve) => { release = resolve; });
-      await page.route('**/rest/v1/rpc/my_shared_document_ids*', async (route) => { await held; await route.continue(); });
+      await page.route('**/rest/v1/rpc/my_shared_document_ids*', async (route) => { await held; await route.continue().catch(() => {}); });
       try {
         await signIn(page, E2E_ACCOUNTS.owner, '/');
         await expect(visible(page.getByText(name, { exact: true }))).toBeVisible({ timeout: 45_000 });
@@ -76,9 +77,16 @@ for (const layout of LAYOUTS) {
         await expect(view).not.toContainText(/\d/);
         const box = await pending.boundingBox();
         expect(box.width).toBeGreaterThan(3);
+        // Picked before its list loads: placeholder rows, never a blank list.
+        await view.click();
+        const placeholder = visible(page.locator('[data-skeleton="true"]', { hasText: 'Loading shared files' }));
+        await expect(placeholder).toBeVisible();
+        await expect(page.getByText(/No documents|Nothing has been shared/)).toHaveCount(0);
         release();
         await expect(pending).toHaveCount(0, { timeout: 30_000 });
         await expect(view).toContainText(/[1-9]\d*/);
+        await expect(placeholder).toHaveCount(0);
+        await expect(visible(page.getByText(name, { exact: true }))).toBeVisible();
       } finally {
         release();
         await page.unroute('**/rest/v1/rpc/my_shared_document_ids*').catch(() => {});
