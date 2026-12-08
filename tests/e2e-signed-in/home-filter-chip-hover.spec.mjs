@@ -28,28 +28,32 @@ test('the picked filter chip keeps its fill under a mouse hover; an unpicked one
   const unpicked = chips.locator('button.home-filter-chip[aria-pressed="false"]').first();
   await expect(picked).toBeVisible();
   await expect(unpicked).toBeVisible();
-  // Everything that paints the chip's box: fill, gradient, border, shadow, filter.
-  const fill = (locator) => locator.evaluate((el) => {
-    const cs = getComputedStyle(el);
-    return [cs.backgroundColor, cs.backgroundImage, cs.borderColor, cs.boxShadow, cs.filter].join(' | ');
-  });
-  // Wait past the chip's own transition (its longest duration + delay, read
-  // from the page), then read twice with a plain wait of that length between.
+  // Wait past the chip's own transition: its longest duration plus its
+  // longest delay (no list pairing), plus 50 ms. Read twice with a plain wait
+  // of that length between; with `hovered`, each read also checks, in the
+  // same evaluate, that the chip matches :hover. The paint is everything that
+  // colours the chip's box: fill, gradient, border, shadow, filter.
   const transitionMs = (locator) => locator.evaluate((el) => {
     const cs = getComputedStyle(el);
     const ms = (v) => v.split(',').map((t) => (t.trim().endsWith('ms') ? parseFloat(t) : parseFloat(t) * 1000) || 0);
-    const d = ms(cs.transitionDuration);
-    const w = ms(cs.transitionDelay);
-    return Math.max(0, ...d.map((x, i) => x + (w[i % w.length] || 0)));
+    return Math.max(0, ...ms(cs.transitionDuration)) + Math.max(0, ...ms(cs.transitionDelay));
   });
-  const settled = async (locator) => {
+  const read = (locator) => locator.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { paint: [cs.backgroundColor, cs.backgroundImage, cs.borderColor, cs.boxShadow, cs.filter].join(' | '), hover: el.matches(':hover') };
+  });
+  const settled = async (locator, { hovered = false } = {}) => {
     const wait = (await transitionMs(locator)) + 50;
     await page.waitForTimeout(wait);
-    const first = await fill(locator);
+    const first = await read(locator);
     await page.waitForTimeout(wait);
-    const second = await fill(locator);
-    expect(second, 'the paint has stopped changing').toBe(first);
-    return second;
+    const second = await read(locator);
+    if (hovered) {
+      expect(first.hover, 'hovered at the first read').toBe(true);
+      expect(second.hover, 'hovered at the second read').toBe(true);
+    }
+    expect(second.paint, 'the paint has stopped changing').toBe(first.paint);
+    return second.paint;
   };
 
   await page.mouse.move(2, 2);
@@ -60,15 +64,14 @@ test('the picked filter chip keeps its fill under a mouse hover; an unpicked one
   // Positive control: the check sees a hover when there is one. Wait until
   // the unpicked chip has visibly changed, then let it settle.
   await unpicked.hover();
-  await expect.poll(() => fill(unpicked), { intervals: [50, 100, 100, 200], timeout: 5_000 }).not.toBe(unpickedRest);
-  const unpickedHover = await settled(unpicked);
+  await expect.poll(async () => (await read(unpicked)).paint, { intervals: [50, 100, 100, 200], timeout: 5_000 }).not.toBe(unpickedRest);
+  const unpickedHover = await settled(unpicked, { hovered: true });
   expect(unpickedHover, 'an unpicked chip shows the hover').not.toBe(unpickedRest);
 
   // The picked chip: the hover gets the same wait the unpicked one needed
   // to show its change, plus the settle, before it is read.
   await picked.hover();
-  const pickedHover = await settled(picked);
-  expect(await picked.evaluate((el) => el.matches(':hover')), 'the picked chip is hovered when it is read').toBe(true);
+  const pickedHover = await settled(picked, { hovered: true });
   expect(pickedHover, 'the picked chip keeps its fill under hover').toBe(pickedRest);
   await page.screenshot({ path: test.info().outputPath('picked-chip-hover.png') });
 });
