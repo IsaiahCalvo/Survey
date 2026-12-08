@@ -162,6 +162,7 @@ function policyDeps(authHeader: string) {
                 walkthroughId: row.walkthrough_id,
                 walkthroughName: row.walkthrough_name,
                 role: row.role,
+                expiresAt: row.expires_at ?? null,
             };
         },
         findWalkthruCompanyInviteForMail: async (inviteId: string) => {
