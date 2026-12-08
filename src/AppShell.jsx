@@ -359,8 +359,7 @@ const PDFViewer = retryingLazy(
   () => loadPDFViewerModule().then((m) => ({ default: memo(m.PDFViewer, behindTabPropsEqual) })),
   ViewerLoadFailed,
 );
-// The viewer entry also loads the document's collaboration scope. Keep the
-// provider and all its children off Home, including the lock banner.
+// The lazy viewer entry keeps YDocProvider and Yjs off Home startup.
 const YDocProvider = retryingLazy(
   () => loadPDFViewerModule().then((m) => ({ default: m.YDocProvider })),
   ViewerLoadFailed,
@@ -6456,41 +6455,44 @@ export default function App({ devPreviewReturnTab = null }) {
                           ));
                         }}
                       />
-                      <PDFViewer
-                        pdfFile={tab.file}
-                        pdfFilePath={tab.filePath}
-                        documentName={tab.name}
-                        onBack={stableBack}
-                        tabId={tab.id}
-                        isActive={isVisible}
-                        documentLocked={documentLockedByTab[tab.id] === true}
-                        mobileMode={isNarrowShell}
-                        onTopToolbarApiChange={chrome.top}
-                        onBottomToolbarApiChange={chrome.bottom}
-                        onLeftRailApiChange={chrome.left}
-                        onRightRailApiChange={chrome.right}
-                        onUpdatePDFFile={stableUpdatePDFFile}
-                        onRemotePdfVersion={stableRemotePdfVersion}
-                        onCloseAfterFailure={stableTabClose}
-                        onUnsavedAnnotationsChange={stableUnsavedAnnotationsChange}
-                        onAnnotationsExistChange={stableAnnotationsExistChange}
-                        onRequestCreateTemplate={stableCreateTemplateRequest}
-                        initialViewState={tabViewState}
-                        onViewStateChange={stableViewStateChange}
-                        templates={appTemplates}
-                        onTemplatesChange={stableTemplatesChange}
-                        onRefetchTemplates={stableRefetchTemplates}
-                        user={user}
-                        isMSAuthenticated={isMSAuthenticated}
-                        msLogin={msLogin}
-                        graphClient={graphClient}
-                        msAccount={msAccount}
-                        msNeedsReconnect={msNeedsReconnect}
-                        ensureFreshToken={ensureFreshToken}
-                        msGetAuthSignals={msGetAuthSignals}
-                        entities={entities}
-                        setEntities={setEntities}
-                      />
+                      {/* Keep collaboration mounted if the viewer suspends again. */}
+                      <Suspense fallback={<QuietLoading label={openingLabel(tab.name || tab.file?.name)} background="var(--surface-0)" />}>
+                        <PDFViewer
+                          pdfFile={tab.file}
+                          pdfFilePath={tab.filePath}
+                          documentName={tab.name}
+                          onBack={stableBack}
+                          tabId={tab.id}
+                          isActive={isVisible}
+                          documentLocked={documentLockedByTab[tab.id] === true}
+                          mobileMode={isNarrowShell}
+                          onTopToolbarApiChange={chrome.top}
+                          onBottomToolbarApiChange={chrome.bottom}
+                          onLeftRailApiChange={chrome.left}
+                          onRightRailApiChange={chrome.right}
+                          onUpdatePDFFile={stableUpdatePDFFile}
+                          onRemotePdfVersion={stableRemotePdfVersion}
+                          onCloseAfterFailure={stableTabClose}
+                          onUnsavedAnnotationsChange={stableUnsavedAnnotationsChange}
+                          onAnnotationsExistChange={stableAnnotationsExistChange}
+                          onRequestCreateTemplate={stableCreateTemplateRequest}
+                          initialViewState={tabViewState}
+                          onViewStateChange={stableViewStateChange}
+                          templates={appTemplates}
+                          onTemplatesChange={stableTemplatesChange}
+                          onRefetchTemplates={stableRefetchTemplates}
+                          user={user}
+                          isMSAuthenticated={isMSAuthenticated}
+                          msLogin={msLogin}
+                          graphClient={graphClient}
+                          msAccount={msAccount}
+                          msNeedsReconnect={msNeedsReconnect}
+                          ensureFreshToken={ensureFreshToken}
+                          msGetAuthSignals={msGetAuthSignals}
+                          entities={entities}
+                          setEntities={setEntities}
+                        />
+                      </Suspense>
                     </YDocProvider>
                   </Suspense>
                 </div>
