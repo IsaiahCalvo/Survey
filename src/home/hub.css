@@ -360,7 +360,11 @@
 /* Owner 2026-09-23: no visible box on a lone-icon button, ever. Hover
    brightens and grows the glyph; the button itself stays clear. */
 .hub-icon-btn:not(:disabled):hover { background: transparent; }
-.hub-icon-btn:not(:disabled):hover:not(:active):not([data-press]) > svg { transform: scale(1.12); }
+/* Mouse only (suite rule: no hover on touch). On a phone a tap left the
+   glyph sitting at 1.12 after the finger lifted (2318 recheck). */
+@media (hover: hover) and (pointer: fine) {
+  .hub-icon-btn:not(:disabled):hover:not(:active):not([data-press]) > svg { transform: scale(1.12); }
+}
 /* A destructive glyph already rests at --danger, so only a NEUTRAL icon button
    brightens its glyph on hover — otherwise the red × would turn grey under the
    pointer, and a hover rule that repaints a colour with itself is dead CSS. */
@@ -371,6 +375,9 @@
    (2318 recheck: the phone row's More showed no press). */
 .hub-icon-btn:not(:disabled):is(:active, [data-press]) > svg { transform: scale(0.88); }
 .hub-icon-btn > svg { transition: transform 100ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  .hub-icon-btn > svg { transition: none; }
+}
 /* Polish round 5 (2026-10-04): a dialog's × — Share, Rename, Move / Copy, New
    project, Manage access, the phone Document details — keeps its 24px look
    but is 44px to a finger on a touch screen (it measured 24). */
