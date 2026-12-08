@@ -143,15 +143,15 @@ test.describe('desktop 1440x900', () => {
     await openViewer(page, false);
     const survey = button(page, 'Survey');
 
-    // In: pick the template. The survey bar names it first and ends with Done.
+    // In: pick the template. The survey bar names it first and ends with Exit.
     await survey.click();
     await page.getByRole('button', { name: /Rail Model Template/ }).filter({ visible: true }).first().click();
     await expect(templateTrigger(page)).toBeVisible();
     await expect(templateTrigger(page)).toContainText('Rail Model Template');
     await expect(leave(page)).toBeVisible();
-    await expect(leave(page)).toHaveText('Done');
+    await expect(leave(page)).toHaveText('Exit');
     await expect(page.locator('[data-survey-mode-chip]')).toHaveCount(0);
-    // The bar: template is the first item, Done the last, Done >= 32px tall.
+    // The bar: template is the first item, Exit the last, Exit >= 32px tall.
     const order = await page.locator('.survey-subrow button').evaluateAll((nodes) => nodes
       .filter((node) => node.getBoundingClientRect().width > 0)
       .map((node) => node.getAttribute('aria-label')));

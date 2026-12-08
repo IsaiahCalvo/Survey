@@ -119,7 +119,7 @@ async function openSurveyCategory(page, touch) {
     await collapse.click();
     await collapse.waitFor({ state: 'hidden', timeout: 5_000 });
   }
-  const backdrop = await firstVisible(page.getByRole('button', { name: 'Close Survey' }));
+  const backdrop = await firstVisible(page.getByRole('button', { name: 'Close Survey', exact: true }).and(page.locator('.mobile-pdf-sheet-backdrop')));
   if (backdrop) await backdrop.click({ position: { x: 4, y: 4 } });
 }
 
@@ -145,7 +145,7 @@ async function waitMarkerProjection(page, key, id, expected, equality = true) {
 }
 
 async function selectMarker(page, touch, id) {
-  const backdrop = await firstVisible(page.getByRole('button', { name: 'Close Survey' }));
+  const backdrop = await firstVisible(page.getByRole('button', { name: 'Close Survey', exact: true }).and(page.locator('.mobile-pdf-sheet-backdrop')));
   if (backdrop) {
     await backdrop.click({ force: true });
     await backdrop.waitFor({ state: 'hidden', timeout: 5_000 });
