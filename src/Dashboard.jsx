@@ -88,8 +88,12 @@ import { LOCAL_FILE_REOPEN_EVENT } from './services/localFileLink.js';
 import { FONT_FAMILY, hexToRgba, hasNameConflict } from './viewerShared.js';
 
 // Stable for the dialog's effects; the work module loads on first use.
-const listWalkthruWalks = (client) => import('./suite/walkthruHandoffRun.js').then((m) => m.listWalks(client));
-const readWalkthruWalk = (client, id) => import('./suite/walkthruHandoffRun.js').then((m) => m.readWalk(client, id));
+// #2434: the import stands alone so Vite's preload wrapper covers only the
+// chunk load. Chained inside it, a failed walk-list read counted as a chunk
+// error and main.jsx reloaded the page instead of the dialog showing it.
+const loadWalkthruHandoff = () => import('./suite/walkthruHandoffRun.js');
+const listWalkthruWalks = (client) => loadWalkthruHandoff().then((m) => m.listWalks(client));
+const readWalkthruWalk = (client, id) => loadWalkthruHandoff().then((m) => m.readWalk(client, id));
 
 // --- helpers --------------------------------------------------------------
 // FONT_FAMILY (the one UI font), hexToRgba and hasNameConflict come from
