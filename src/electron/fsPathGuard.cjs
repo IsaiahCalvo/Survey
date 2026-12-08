@@ -97,40 +97,22 @@ function isOpenableSpreadsheet(filePath) {
   return OPENABLE_EXTENSIONS.has(nodePath.extname(filePath).toLowerCase());
 }
 
-// #2339: userData is a trusted root (the page may keep files there), but the
-// app's own state lives there too: the per-account list of picked files, the
-// Microsoft sign-in cache, and Chromium's profile (local storage, cookies,
-// IndexedDB). The page must never read or write those, or with nobody signed
-// in it could read who picked what. These names, at the top of userData, and
-// everything under them, are refused, checked on the path text and on where
-// it really lands (so a link in tmp pointing at one is refused too).
-const APP_STATE_NAMES = Object.freeze([
-  'allowed-file-paths.json', 'ms-auth-cache.bin',
-  'Local Storage', 'Session Storage', 'IndexedDB', 'databases', 'WebStorage',
-  'Cookies', 'Cookies-journal', 'Network', 'Preferences', 'Local State',
-  'Service Worker', 'Partitions', 'blob_storage', 'Shared Dictionary',
-  'SharedStorage', 'SharedStorage-wal', 'Trust Tokens', 'Trust Tokens-journal',
-  'TransportSecurity', 'QuotaManager', 'QuotaManager-journal', 'Code Cache',
-  'GPUCache', 'DawnCache', 'DawnGraphiteCache', 'DawnWebGPUCache', 'Crashpad',
-  'Dictionaries', 'Web Data', 'Web Data-journal',
-  'Login Data', 'Login Data-journal', 'DIPS', 'DIPS-journal',
-]);
-
-function isAppStatePath(candidate, {
+// #2339: userData is the app's own folder: the per-account list of picked
+// files, the Microsoft sign-in cache, and Chromium's whole profile (local
+// storage, cookies, the web cache with past Supabase replies). The page never
+// needs it, and a deny list of names kept missing Chromium files, so the page
+// may reach nothing inside it. This holds even when userData sits inside
+// another allowed entry (a dialog-picked home folder, tmp in the tests), and
+// is checked on the path text and on where it really lands, so a link
+// pointing into it is refused too.
+function isAppDataPath(candidate, {
   userData, fsApi = nodeFs, pathApi = nodePath, caseless = process.platform === 'win32' || process.platform === 'darwin',
 } = {}) {
   if (typeof candidate !== 'string' || !candidate || typeof userData !== 'string' || !userData) return false;
   const fold = (p) => (caseless ? p.toLowerCase() : p);
-  const roots = [pathApi.resolve(userData), resolveRealPath(userData, { fsApi, pathApi })].filter(Boolean);
-  const places = [pathApi.resolve(candidate), resolveRealPath(candidate, { fsApi, pathApi })].filter(Boolean);
-  const names = new Set(APP_STATE_NAMES.map(fold));
-  return places.some((place) => roots.some((root) => {
-    const p = fold(place);
-    const r = fold(root);
-    if (!isWithin(p, r, pathApi) || p === r) return false;
-    const first = p.slice(r.endsWith(pathApi.sep) ? r.length : r.length + 1).split(pathApi.sep)[0];
-    return names.has(first);
-  }));
+  const roots = [pathApi.resolve(userData), resolveRealPath(userData, { fsApi, pathApi })].filter(Boolean).map(fold);
+  const places = [pathApi.resolve(candidate), resolveRealPath(candidate, { fsApi, pathApi })].filter(Boolean).map(fold);
+  return places.some((place) => roots.some((root) => isWithin(place, root, pathApi)));
 }
 
-module.exports = { APP_STATE_NAMES, isAppStatePath, isClearableDirectory, isOpenableSpreadsheet, isPathAllowed, isWithin, resolveRealPath };
+module.exports = { isAppDataPath, isClearableDirectory, isOpenableSpreadsheet, isPathAllowed, isWithin, resolveRealPath };

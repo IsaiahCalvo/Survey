@@ -13,7 +13,7 @@ import { bindDesktopFileAccount } from '../src/services/desktopFileAccount.js';
 
 const require = createRequire(import.meta.url);
 const { createDialogPathStore } = require('../src/electron/dialogPathStore.cjs');
-const { isAppStatePath } = require('../src/electron/fsPathGuard.cjs');
+const { isAppDataPath } = require('../src/electron/fsPathGuard.cjs');
 
 function makeStore(saved = null) {
   const disk = { data: saved };
@@ -109,31 +109,30 @@ test('electron-main keeps the list through the store and the page can set the ac
   assert.match(db, /if \(supabase\) bindDesktopFileAccount\(supabase\);/);
 });
 
-test('the page can never reach the app\'s own files in userData, even through a link', () => {
+test('the page can never reach anything in userData, even through a link or inside a picked folder', () => {
   const base = mkdtempSync(path.join(tmpdir(), 'k2339-'));
   const userData = path.join(base, 'userData');
-  mkdirSync(path.join(userData, 'Local Storage', 'leveldb'), { recursive: true });
+  mkdirSync(path.join(userData, 'Cache', 'Cache_Data'), { recursive: true });
   writeFileSync(path.join(userData, 'allowed-file-paths.json'), '{}');
-  writeFileSync(path.join(userData, 'ms-auth-cache.bin'), 'x');
-  writeFileSync(path.join(userData, 'ok.txt'), 'fine');
+  writeFileSync(path.join(userData, 'Cache', 'Cache_Data', 'f_000001'), 'documents');
   const opts = { userData, caseless: false };
-  assert.equal(isAppStatePath(path.join(userData, 'allowed-file-paths.json'), opts), true);
-  assert.equal(isAppStatePath(path.join(userData, 'ms-auth-cache.bin'), opts), true);
-  assert.equal(isAppStatePath(path.join(userData, 'Local Storage', 'leveldb', '000003.log'), opts), true);
-  assert.equal(isAppStatePath(path.join(userData, 'sub', '..', 'allowed-file-paths.json'), opts), true);
-  assert.equal(isAppStatePath(path.join(userData, 'ok.txt'), opts), false, 'the page\'s own files there still work');
-  assert.equal(isAppStatePath(path.join(userData, 'sub', 'allowed-file-paths.json'), opts), false, 'only the top-level names');
-  assert.equal(isAppStatePath(userData, opts), false);
-  assert.equal(isAppStatePath(path.join(base, 'elsewhere.json'), opts), false);
-  const link = path.join(base, 'peek.json');
-  symlinkSync(path.join(userData, 'allowed-file-paths.json'), link);
-  assert.equal(isAppStatePath(link, opts), true, 'a link pointing at it is refused');
-  assert.equal(isAppStatePath(path.join(userData, 'ALLOWED-FILE-PATHS.JSON'), { userData, caseless: true }), true, 'Windows and macOS ignore case');
+  assert.equal(isAppDataPath(userData, opts), true, 'listing the folder itself is refused');
+  assert.equal(isAppDataPath(path.join(userData, 'allowed-file-paths.json'), opts), true);
+  assert.equal(isAppDataPath(path.join(userData, 'Cache', 'Cache_Data', 'f_000001'), opts), true, 'Chromium web cache');
+  assert.equal(isAppDataPath(path.join(userData, 'DIPS-wal'), opts), true, 'any name, even ones not made yet');
+  assert.equal(isAppDataPath(path.join(base, 'x', '..', 'userData', 'Cookies'), opts), true);
+  assert.equal(isAppDataPath(path.join(base, 'elsewhere.json'), opts), false);
+  assert.equal(isAppDataPath(path.join(base, 'userData2', 'a.pdf'), opts), false, 'a sibling with a longer name is fine');
+  const link = path.join(base, 'peek');
+  symlinkSync(path.join(userData, 'Cache'), link, 'dir');
+  assert.equal(isAppDataPath(path.join(link, 'Cache_Data', 'f_000001'), opts), true, 'a link pointing in is refused');
+  assert.equal(isAppDataPath(path.join(userData.toUpperCase(), 'Cookies'), { userData, caseless: true }), true, 'Windows and macOS ignore case');
 });
 
-test('electron-main refuses app state before any other path check (source pin)', () => {
+test('electron-main refuses userData before any other path check, and it is no root (source pin)', () => {
   const main = readFileSync(new URL('../src/electron-main.js', import.meta.url), 'utf8');
-  const guard = main.indexOf('if (isAppStatePath(resolved, { userData: app.getPath(\'userData\') }))');
+  const guard = main.indexOf('if (isAppDataPath(resolved, { userData: app.getPath(\'userData\') }))');
   assert.ok(guard > 0, 'assertAllowedPath checks app state');
+  assert.doesNotMatch(main, /path\.resolve\(app\.getPath\('userData'\)\)/, 'userData is not an allowed root');
   assert.ok(guard < main.indexOf('if (isPathAllowed(resolved, { entries: [...dialogAllowedPaths, ...buildAllowedRoots()] }))'));
 });

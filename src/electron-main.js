@@ -8,7 +8,7 @@ const os = require('os');
 const { isTrustedElectronAnalyticsSender } = require('./electronAnalyticsBridge');
 const { writeFileAtomic } = require('./electron/atomicFileWriter.cjs');
 const { createTrustedIpcMain } = require('./electron/trustedIpc.cjs');
-const { isAppStatePath, isClearableDirectory, isOpenableSpreadsheet, isPathAllowed } = require('./electron/fsPathGuard.cjs');
+const { isAppDataPath, isClearableDirectory, isOpenableSpreadsheet, isPathAllowed } = require('./electron/fsPathGuard.cjs');
 const { createDialogPathStore } = require('./electron/dialogPathStore.cjs');
 const { watchSheetSyncConsent } = require('./electron/sheetSyncConsent.cjs');
 const {
@@ -892,7 +892,7 @@ function recordDialogPath(filePath) {
 function buildAllowedRoots() {
   return [
     path.resolve(app.getAppPath()),
-    path.resolve(app.getPath('userData')),
+    // userData is not a root: it is the app's own folder (#2339, isAppDataPath).
     path.resolve(os.tmpdir()),
     // macOS iCloud Drive / OneDrive via CloudStorage mount point
     path.resolve(path.join(os.homedir(), 'Library', 'CloudStorage')),
@@ -923,10 +923,11 @@ function assertAllowedPath(p, { forWrite = false } = {}) {
   }
   const resolved = path.resolve(p);
 
-  // #2339: the app's own files in userData (the picked-files list, the
-  // Microsoft sign-in cache, Chromium's profile) are never the page's.
-  if (isAppStatePath(resolved, { userData: app.getPath('userData') })) {
-    const err = new Error(`fs allowlist: app state is not readable or writable from the page: ${resolved}`);
+  // #2339: userData (the picked-files list, the Microsoft sign-in cache,
+  // Chromium's profile and web cache) is never the page's, even when it sits
+  // inside a dialog-picked folder.
+  if (isAppDataPath(resolved, { userData: app.getPath('userData') })) {
+    const err = new Error(`fs allowlist: the app's own folder is not readable or writable from the page: ${resolved}`);
     err.code = 'EPERM';
     throw err;
   }
@@ -1166,7 +1167,7 @@ ipcMain.handle('fs:appendFile', async (event, { path: filePath, data }) => {
 // "TestLogs" anywhere in it, even in unrelated segments); replaced with the strict
 // allowlist guard per KAL-259.
 // KAL-369: the allowlist alone still let this recursive delete wipe a whole
-// trusted root (all of OneDrive, userData, tmp) or any dialog-picked folder.
+// trusted root (all of OneDrive, tmp) or any dialog-picked folder.
 // Save Log's TestLogs folder in the app folder is the only caller, so that
 // exact folder is the only one that may be cleared.
 const DIAGNOSTICS_CLEARABLE_DIRS = () => [path.join(app.getAppPath(), 'TestLogs')];
