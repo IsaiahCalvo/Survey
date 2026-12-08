@@ -6291,34 +6291,40 @@ html[data-look='suite'] .survey-hub .templates-mobile-back-button { background: 
 
 
 /* #2275: phone Home and Projects lists.
-   - The row menu (three dots) keeps its 44x36 button and small glyph; an
-     invisible zone grows the press area to 44 tall, inside the row's own
-     height, so nothing moves and no neighbour loses a tap.
    - A chip row wider than the screen (Home's filter chips and review chips)
-     scrolls sideways. Its edges FADE, only while there is more to scroll
-     that way, instead of cutting a chip in half with no hint, as the
-     Templates module strip does (hub-tabs-fade above). A row that fits
-     gets no fade. */
+     scrolls sideways. Its edges FADE only while there is more to scroll that
+     way; useEdgeFade (src/hooks/useEdgeFade.js) marks them on scroll, resize
+     and content change, so a row that fits never keeps a fade.
+   - A finger press on a list row, or on its row menu, shows at once: the
+     [data-press] mark (glyphOnlyButtons.js installFingerPress) repeats each
+     :active press rule, since a phone sets :active late or not at all.
+     (The row menu's 44px press zone was already here, above.) */
+.survey-hub [data-edge-fade][data-fade-start][data-fade-end] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%);
+}
+.survey-hub [data-edge-fade][data-fade-start]:not([data-fade-end]) {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36px);
+  mask-image: linear-gradient(to right, transparent 0, #000 36px);
+}
+.survey-hub [data-edge-fade][data-fade-end]:not([data-fade-start]) {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%);
+}
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
-  .survey-hub :is(.mobile-doc-card, .projects-mobile-folder-row, .projects-mobile-file-row) .hub-icon-btn[aria-haspopup='menu'] {
-    position: relative;
+  .survey-hub .mobile-doc-card[data-press],
+  .survey-hub .mobile-project-card[data-press] {
+    background: var(--pressed);
+    transition: background var(--state-time, 90ms) var(--state-ease, ease-out);
   }
-  .survey-hub :is(.mobile-doc-card, .projects-mobile-folder-row, .projects-mobile-file-row) .hub-icon-btn[aria-haspopup='menu']::after {
-    content: '';
-    position: absolute;
-    top: calc(50% - 22px);
-    bottom: calc(50% - 22px);
-    left: 0;
-    right: 0;
+  .survey-hub :is(.mobile-doc-card, .mobile-project-card, .projects-mobile-folder-row, .projects-mobile-file-row) [data-glyph-only]:not(:disabled)[data-press] > * {
+    transform: scale(0.88);
   }
-
-  @supports (animation-timeline: scroll()) {
-    .survey-hub .home-filter-chips,
-    .doc-review-chips--phone {
-      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--hub-tabs-fade-start), #000 calc(100% - var(--hub-tabs-fade-end)), transparent 100%);
-      mask-image: linear-gradient(to right, transparent 0, #000 var(--hub-tabs-fade-start), #000 calc(100% - var(--hub-tabs-fade-end)), transparent 100%);
-      animation: hub-tabs-fade linear both;
-      animation-timeline: scroll(self inline);
-    }
+}
+@media (max-width: 860px), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .survey-hub .projects-mobile-folder-row.drill[data-press],
+  .survey-hub .projects-mobile-file-row[data-press] {
+    background: var(--pressed);
+    transition: background var(--state-time, 90ms) var(--state-ease, ease-out);
   }
 }
