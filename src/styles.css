@@ -4011,6 +4011,16 @@ svg[data-svg-annotation-layer][data-selection-hover="move"] {
   html[data-native-shell="expo"].survey-viewer-open .app-toast-host {
     --app-toast-chrome-fallback: 34px;
   }
+  /* #2403 (Safari pass, 2026-12-08): the guest try-out notice sat over the
+     top bar's zoom menu for its 12 s, so Fit page and Fit width could not be
+     tapped. While a viewer control is open (its trigger says aria-expanded),
+     the stack drops under the chrome's layers (the header is 5900, the rails'
+     hosts 5600): a menu the person just opened draws over the notice, as
+     Material puts menus above snackbars. Nothing moves; the notice is back
+     on top the moment the menu shuts. */
+  html.survey-viewer-open:has([aria-expanded="true"]) .app-toast-host {
+    z-index: 5500 !important;
+  }
 }
 
 /* PHONE: the "Document locked" banner is `top: 0` (inline, for desktop), which

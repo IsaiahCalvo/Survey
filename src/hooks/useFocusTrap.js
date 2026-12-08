@@ -6,7 +6,9 @@
  * needs, none of which the browser provides for a div-based overlay:
  *
  *   1. Tab / Shift-Tab cycle only through the container's focusable controls,
- *      so focus can never land on the page behind the overlay.
+ *      so focus can never land on the page behind the overlay. The trap moves
+ *      focus itself on every Tab, so Safari (whose own Tab skips buttons)
+ *      steps the same way as every other browser (#2402).
  *   2. Escape calls `onEscape` (usually the modal's own close handler).
  *   3. On open, focus moves to the first sensible control inside the dialog.
  *   4. On close, focus returns to whatever element opened the dialog.
@@ -30,6 +32,7 @@ import { useEffect, useRef } from 'react';
 import { openModalStack } from './modalStack.js';
 import { notifyBackLayersChanged } from '../utils/backNavigation.js';
 import { focusQuietly } from '../utils/quietFocus.js';
+import { nextTabStop, tabbableOrder } from './trapTabStep.js';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -136,21 +139,11 @@ export const useFocusTrap = (containerRef, isOpen, { onEscape, autoFocus = true,
         return;
       }
 
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const active = document.activeElement;
-
-      // Wrap at both ends, and pull focus back in if it somehow started outside.
-      if (!container.contains(active)) {
-        e.preventDefault();
-        (e.shiftKey ? last : first).focus();
-      } else if (e.shiftKey && active === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && active === last) {
-        e.preventDefault();
-        first.focus();
-      }
+      // Move focus ourselves on every Tab, wrapping at both ends (#2402):
+      // Safari's own Tab skips buttons, so leaving the middle steps to the
+      // browser walked out of the dialog from a text field.
+      e.preventDefault();
+      nextTabStop(tabbableOrder(focusable), document.activeElement, e.shiftKey, container)?.focus();
     };
 
     window.addEventListener('keydown', handleKey, true);

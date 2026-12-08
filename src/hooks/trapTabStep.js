@@ -1,0 +1,51 @@
+// #2402: the focus traps used to step in only at a dialog's two ends and let
+// the browser move focus everywhere else. Safari's default Tab skips buttons
+// (unless "Press Tab to highlight each item" is on), so from a text field the
+// browser jumped straight past every button, out of the dialog, onto the page.
+// The traps now move focus themselves on every Tab, in tabbable order, so the
+// step is the same in every browser. Plot fixed the same thing in #853.
+
+// Tab order: positive tabindex first (lowest first, DOM order on a tie), then
+// everything else in DOM order. A native radio group is one stop, on its
+// checked radio (or its first, when none is checked), as the browser does it.
+export function tabbableOrder(focusable) {
+  const radioStop = new Map();
+  for (const el of focusable) {
+    if (el.tagName !== 'INPUT' || el.type !== 'radio' || !el.name) continue;
+    const current = radioStop.get(el.name);
+    if (!current || (el.checked && !current.checked)) radioStop.set(el.name, el);
+  }
+  const stops = focusable.filter((el) => (
+    el.tagName !== 'INPUT' || el.type !== 'radio' || !el.name || radioStop.get(el.name) === el
+  ));
+  const positive = stops
+    .map((el, index) => ({ el, index, tab: el.tabIndex }))
+    .filter((s) => s.tab > 0)
+    .sort((a, b) => (a.tab - b.tab) || (a.index - b.index))
+    .map((s) => s.el);
+  return [...positive, ...stops.filter((el) => !(el.tabIndex > 0))];
+}
+
+// The stop Tab (or Shift+Tab) should land on from `active`, wrapping at both
+// ends. Focus inside the dialog but not on a stop (the container itself, a
+// radio that is not its group's stop) goes to the nearest stop after it, or
+// before it going back. Focus outside the dialog goes to the first stop (the
+// last, going back).
+export function nextTabStop(order, active, backwards, container) {
+  const n = order.length;
+  if (!n) return null;
+  const index = order.indexOf(active);
+  if (index !== -1) return order[(index + (backwards ? -1 : 1) + n) % n];
+  if (active && container?.contains(active)) {
+    const after = order.findIndex((el) => (
+      // eslint-disable-next-line no-bitwise
+      active.compareDocumentPosition(el) & 4 // DOCUMENT_POSITION_FOLLOWING
+    ));
+    if (backwards) {
+      const before = (after === -1 ? n : after) - 1;
+      return order[before >= 0 ? before : n - 1];
+    }
+    return order[after === -1 ? 0 : after];
+  }
+  return backwards ? order[n - 1] : order[0];
+}
