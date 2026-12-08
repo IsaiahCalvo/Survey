@@ -65,7 +65,7 @@ name: android-signed-in
 # "Export data" Excel file reaches the share sheet (the native download shim)
 # like the PDF does. Each panel button toggles its sheet. Export is off while a
 # survey has no items, so the export runs on the seeded agent drawing (it has
-# E2E Doors items); "Done" (Leave Survey) puts the Survey tool down and the
+# E2E Doors items); "Exit" (Exit Survey mode) puts the Survey tool down and the
 # flow reopens the sample drawing, so the scripts after it find the plain
 # viewer with Pan armed.
 - tapOn: "Open spaces"
@@ -100,9 +100,9 @@ name: android-signed-in
 - takeScreenshot: 09-survey-export-share-sheet
 - pressKey: Back
 - extendedWaitUntil:
-    visible: "Leave Survey"
+    visible: "Exit Survey mode"
     timeout: 30000
-- tapOn: "Leave Survey"
+- tapOn: "Exit Survey mode"
 - extendedWaitUntil:
     notVisible: "Export data"
     timeout: 30000

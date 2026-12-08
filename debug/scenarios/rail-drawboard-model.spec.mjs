@@ -56,7 +56,7 @@ async function prepare(context, templates = [TEMPLATE]) {
 
 // The survey bar's two ends: the template menu (first) and Done (last).
 const templateTrigger = (page) => page.getByRole('button', { name: /^Survey template: / }).filter({ visible: true }).first();
-const leave = (page) => page.getByRole('button', { name: 'Leave Survey' }).filter({ visible: true });
+const leave = (page) => page.getByRole('button', { name: 'Exit Survey mode' }).filter({ visible: true });
 
 async function openViewer(page, phone) {
   await page.goto(VIEWER + (phone ? PHONE : ''));
@@ -156,7 +156,7 @@ test.describe('desktop 1440x900', () => {
       .filter((node) => node.getBoundingClientRect().width > 0)
       .map((node) => node.getAttribute('aria-label')));
     expect(order[0]).toMatch(/^Survey template: Rail Model Template/);
-    expect(order[order.length - 1]).toBe('Leave Survey');
+    expect(order[order.length - 1]).toBe('Exit Survey mode');
     // Fractional layout transforms can report 31.99999 for a 32px control.
     expect((await leave(page).boundingBox()).height).toBeGreaterThanOrEqual(31.99);
 

@@ -167,9 +167,9 @@ async function main() {
     };
 
     const closeSurveyPanel = async () => {
-      // The panel header's ✕ (SurveySpacesRail.jsx:776 'Close Survey panel')
+      // The panel header's ✕ (SurveySpacesRail.jsx:776 'Close Survey')
       // sets showSurveyPanel=false + selectedModuleId=null + tool 'select'.
-      const closeBtn = page.locator('[aria-label="Close Survey panel"]').first();
+      const closeBtn = page.locator('[aria-label="Close Survey"]').first();
       await closeBtn.waitFor({ state: 'visible', timeout: 10000 });
       await closeBtn.click();
       await page.waitForTimeout(800);

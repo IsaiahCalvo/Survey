@@ -43804,7 +43804,7 @@ ${pageBlocks}
                 >
                   {/* Owner 2026-10-07 (survey bar round): FIRST item, the
                       template menu ([gold survey glyph] <template> v); LAST
-                      item, "Done" (Leave Survey), with an Undo toast. The bar
+                      item, "Exit" (Exit Survey mode), with an Undo toast. The bar
                       only shows in Survey, so the bar IS the "you are in
                       Survey" signal. */}
                   <div className="survey-subrow__side survey-subrow__side--start">
@@ -43877,11 +43877,11 @@ ${pageBlocks}
                     <button
                       type="button"
                       className="survey-subrow__done"
-                      aria-label="Leave Survey"
+                      aria-label="Exit Survey mode"
                       onClick={handleLeaveSurvey}
-                      {...chromeTip('Leave Survey', 'below')}
+                      {...chromeTip('Exit Survey mode', 'below')}
                     >
-                      {surveyBarFit.plan.done === 'glyph' ? <Icon name="editListDone" size={16} color="currentColor" /> : 'Done'}
+                      {surveyBarFit.plan.done === 'glyph' ? <Icon name="editListDone" size={16} color="currentColor" /> : 'Exit'}
                     </button>
                     )}
                   </div>

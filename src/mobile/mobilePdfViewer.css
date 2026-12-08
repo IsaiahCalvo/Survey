@@ -3632,7 +3632,7 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 /* No close button on a bottom sheet (owner 2026-09-30): a tap outside it or a
    swipe down closes it. The Survey sheet's header X is hidden here rather than
    removed from SurveySpacesRail.jsx, whose header another pass is reworking. */
-.mobile-survey-sheet .mobile-survey-close[aria-label='Close Survey panel'] {
+.mobile-survey-sheet .mobile-survey-close[aria-label='Close Survey'] {
   display: none !important;
 }
 
