@@ -384,6 +384,14 @@ function createWindow() {
     event.preventDefault();
     if (!quitCheckRunning) app.quit();
   });
+  // Once the person has answered the quit prompt (Save, or Don't Save), the
+  // page's leave-page guard must not stop the close: Don't Save left the
+  // tab's unsaved state set, beforeunload cancelled the close, and Survey kept
+  // running with its window hidden (tester recheck of #2351). In Electron,
+  // preventDefault here means "unload anyway".
+  win.webContents.on('will-prevent-unload', (event) => {
+    if (quitCheckPassed) event.preventDefault();
+  });
 
   // Spelling fixes on right-click in a text box. Survey draws its own menu
   // (the browser's never shows, owner 2026-11-12), but only Chromium knows

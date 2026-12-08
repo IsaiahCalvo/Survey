@@ -114,6 +114,11 @@ test('#2351 a Ctrl+O file on the quit prompt is never said to lose its changes',
   assert.equal(r['quit:mixed:detail'], 'plan.pdf\nsite.pdf\n\nIf you don\'t save, changes to "plan.pdf" are lost. The others keep their marks in Survey.');
 });
 
+test('#2351 once the quit prompt is answered, the page\'s leave-page guard cannot keep the app running hidden', () => {
+  assert.equal(r['unload:beforeAnswer'], false, 'before any answer, the guard still holds');
+  assert.equal(r['unload:afterAnswer'], true, 'after Save or Don\'t Save, the window unloads');
+});
+
 const device = (n, extra = {}) => ({ id: `d${n}`, name: `Device ${n}.pdf`, file: { id: `device-${n}`, name: `Device ${n}.pdf` }, ...extra });
 const local = (n, extra = {}) => ({ id: `l${n}`, name: `Local ${n}.pdf`, file: { name: `Local ${n}.pdf` }, ...extra });
 

@@ -56,7 +56,8 @@ function BrowserWindow(options) {
     show: () => { log.shown++; win.visible = true; },
     webContents: withFallback({
       id: `wc-${windows.length}`,
-      on: noop,
+      handlers: new Map(),
+      on(event, fn) { this.handlers.set(event, fn); return this; },
       send: (channel, payload) => { log.sent.push(channel); log.payloads.push({ channel, payload }); },
       executeJavaScript: (code) => { log.js.push(code); return Promise.resolve(); },
     }),
@@ -114,6 +115,14 @@ const report = (name, value) => process.stdout.write(`${JSON.stringify({ name, v
   };
   const counts = () => ({ quits: log.quits, hidden: log.hidden, shown: log.shown, beforeQuitSent: log.sent.filter((c) => c === 'app:beforeQuit').length });
 
+  // The page's leave-page guard (beforeunload) asks main whether to stay.
+  const unloadIgnored = () => {
+    const event = { prevented: false, preventDefault() { event.prevented = true; } };
+    win.webContents.handlers.get('will-prevent-unload')?.(event);
+    return event.prevented;
+  };
+  report('unload:beforeAnswer', unloadIgnored());
+
   let prevented = false;
   win.winHandlers.get('close')({ preventDefault: () => { prevented = true; } });
   report('close:first', { prevented, quits: log.quits });
@@ -148,6 +157,9 @@ const report = (name, value) => process.stdout.write(`${JSON.stringify({ name, v
   report('quit:save', counts());
   // app.quit() runs before-quit again: the save-before-quit step now goes.
   report('quit:save:second', { prevented: beforeQuit(), ...counts() });
+  // Answered: the page's guard no longer keeps the window (Don't Save left the
+  // tab's unsaved state set, and the app stayed running hidden).
+  report('unload:afterAnswer', unloadIgnored());
 })().catch((error) => {
   quiet.error(error);
   process.exitCode = 1;
