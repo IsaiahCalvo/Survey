@@ -187,6 +187,11 @@ export function recallLocalFileLink(documentId, storage = defaultStorage()) {
 export function rememberLocalFileLink(documentId, { filePath, sha } = {}, storage = defaultStorage()) {
   if (!documentId || !storage || !isDiskPath(filePath)) return;
   const links = readLinks(storage);
+  // One file, one linked document: a new version that took the file over
+  // (#2325) leaves the old one unlinked, also after a restart.
+  Object.keys(links).forEach((id) => {
+    if (id !== String(documentId) && links[id]?.filePath === filePath) delete links[id];
+  });
   links[String(documentId)] = { filePath, sha: sha || UNKNOWN_FILE_SHA, at: Date.now() };
   const ids = Object.keys(links);
   if (ids.length > MAX_LINKS) {
@@ -213,5 +218,26 @@ export function linkPickedFile(documentId, filePath, { pickedSha = null, storage
   try {
     globalThis.dispatchEvent?.(new CustomEvent(LOCAL_FILE_LINK_REMEMBERED_EVENT, { detail: { documentId: String(documentId) } }));
   } catch { /* no window (tests) */ }
+}
+
+// One file is watched by one open document (#2325). When a document links to
+// a file (a new version after "Upload as new version", or Open existing), any
+// other open tab linked to the same file lets go of it, or its watcher would
+// report the new tab's own saves as another app's change.
+export const LOCAL_FILE_LINK_CLAIMED_EVENT = 'survey:local-file-link-claimed';
+
+export function announceLocalFileClaim({ filePath, documentId = null, tabId = null } = {}) {
+  if (!isDiskPath(filePath)) return;
+  try {
+    globalThis.dispatchEvent?.(new CustomEvent(LOCAL_FILE_LINK_CLAIMED_EVENT, { detail: { filePath, documentId, tabId } }));
+  } catch { /* no window (tests) */ }
+}
+
+/** Whether a claim (the event's detail) takes the file away from this tab's link. */
+export function claimTakesFileFrom(claim, { filePath, documentId = null, tabId = null } = {}) {
+  if (!claim || !isDiskPath(filePath) || claim.filePath !== filePath) return false;
+  if (tabId && claim.tabId === tabId) return false;
+  if (documentId && claim.documentId === documentId) return false;
+  return true;
 }
 

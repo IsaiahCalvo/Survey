@@ -427,7 +427,7 @@ import { bookmarkDeleteMessage, removeBookmarkWithDescendants, restoreRemovedBoo
 import { useYDoc } from './hooks/useYDoc.js';
 import { useZoomState } from './hooks/useZoomState';
 import { isFeatureOn } from './featureFlags.js';
-import { canLinkLocalFile, createLocalFileLink, fileNameOf, isDiskPath, LOCAL_FILE_LINK_REMEMBERED_EVENT, LOCAL_FILE_REOPEN_EVENT, recallLocalFileLink, rememberLocalFileLink } from './services/localFileLink.js';
+import { announceLocalFileClaim, canLinkLocalFile, claimTakesFileFrom, createLocalFileLink, fileNameOf, isDiskPath, LOCAL_FILE_LINK_CLAIMED_EVENT, LOCAL_FILE_LINK_REMEMBERED_EVENT, LOCAL_FILE_REOPEN_EVENT, recallLocalFileLink, rememberLocalFileLink } from './services/localFileLink.js';
 import { planOutsideEditReconcile } from './utils/pdfOutsideEdits.js';
 import { setStampPickerOpen, useStampPickerOpen } from './components/StampPickerCard.jsx';
 import { setSignatureCardOpen, useSignatureCardOpen } from './components/SignatureCard.jsx';
@@ -26122,11 +26122,22 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       },
     });
     let live = true;
+    // #2325: another tab (a new version of this file) linked to it: let go.
+    const onClaimed = (event) => {
+      if (!live || !claimTakesFileFrom(event?.detail, { filePath: linkPath, documentId: linkDocumentId, tabId })) return;
+      live = false;
+      if (localFileLinkRef.current === link) localFileLinkRef.current = null;
+      localFileLinkLostRef.current = { filePath: linkPath };
+      link.stop();
+      dismissToast(toastId);
+    };
+    window.addEventListener(LOCAL_FILE_LINK_CLAIMED_EVENT, onClaimed);
     link.start({ expectSha: remembered?.sha || null })
       .then((sha) => {
         if (!live) return;
         localFileLinkRef.current = link;
         rememberLocalFileLink(linkDocumentId, { filePath: linkPath, sha });
+        announceLocalFileClaim({ filePath: linkPath, documentId: linkDocumentId, tabId });
       })
       .catch((error) => {
         if (live) localFileLinkLostRef.current = { filePath: linkPath };
@@ -26134,6 +26145,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       });
     return () => {
       live = false;
+      window.removeEventListener(LOCAL_FILE_LINK_CLAIMED_EVENT, onClaimed);
       if (localFileLinkRef.current === link) localFileLinkRef.current = null;
       link.stop();
       dismissToast(toastId);
