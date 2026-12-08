@@ -26,14 +26,16 @@ const withFallback = (target) => new Proxy(target, {
   get: (t, key) => (key in t ? t[key] : (key === 'then' || typeof key === 'symbol' ? undefined : loose())),
 });
 
-const log = { sent: [], js: [], quits: 0, hidden: 0 };
+const log = { payloads: [], sent: [], js: [], quits: 0, hidden: 0, shown: 0, prompts: [] };
 const appHandlers = new Map();
+const ipcOn = new Map();
+let promptResponse = 2;
 const app = withFallback({
   getAppPath: () => appPath,
   getPath: () => path.join(base, 'userData'),
   isPackaged: false,
   whenReady: () => Promise.resolve(),
-  on: (event, fn) => appHandlers.set(event, fn),
+  on: (event, fn) => appHandlers.set(event, [...(appHandlers.get(event) || []), fn]),
   once: noop,
   getVersion: () => '0.0.0',
   getName: () => 'Survey',
@@ -48,12 +50,14 @@ function BrowserWindow(options) {
     on: (event, fn) => { winHandlers.set(event, fn); return win; },
     once: noop,
     isDestroyed: () => false,
-    isVisible: () => true,
-    hide: () => { log.hidden++; },
+    visible: true,
+    isVisible: () => win.visible,
+    hide: () => { log.hidden++; win.visible = false; },
+    show: () => { log.shown++; win.visible = true; },
     webContents: withFallback({
       id: `wc-${windows.length}`,
       on: noop,
-      send: (channel) => log.sent.push(channel),
+      send: (channel, payload) => { log.sent.push(channel); log.payloads.push({ channel, payload }); },
       executeJavaScript: (code) => { log.js.push(code); return Promise.resolve(); },
     }),
   });
@@ -66,9 +70,9 @@ BrowserWindow.fromWebContents = () => null;
 let template = null;
 const electron = {
   app,
-  ipcMain: { handle: noop, on: noop, removeHandler: noop },
+  ipcMain: { handle: noop, on: (channel, fn) => ipcOn.set(channel, [...(ipcOn.get(channel) || []), fn]), removeHandler: noop },
   BrowserWindow,
-  dialog: loose(),
+  dialog: withFallback({ showMessageBox: async (_win, options) => { log.prompts.push(options); return { response: promptResponse }; } }),
   shell: loose(),
   Menu: { buildFromTemplate: (t) => { template = t; return {}; }, setApplicationMenu: noop },
   safeStorage: loose(),
@@ -99,9 +103,40 @@ const report = (name, value) => process.stdout.write(`${JSON.stringify({ name, v
   for (const label of ['Zoom In', 'Zoom Out', 'Fit Page']) find('View').submenu.find((i) => i.label === label).click();
   report('zoom:js', log.js.slice());
 
+  const page = { sender: win.webContents, senderFrame: { url: `file://${path.join(appPath, 'dist', 'index.html')}` } };
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 20));
+  const lastAsk = (channel) => log.payloads.filter((p) => p.channel === channel).pop()?.payload;
+  const reply = (payload) => (ipcOn.get('app:quitReply') || []).forEach((fn) => fn(page, payload));
+  const beforeQuit = () => {
+    const event = { prevented: false, preventDefault() { event.prevented = true; } };
+    (appHandlers.get('before-quit') || []).forEach((fn) => fn(event));
+    return event.prevented;
+  };
+  const counts = () => ({ quits: log.quits, hidden: log.hidden, shown: log.shown, beforeQuitSent: log.sent.filter((c) => c === 'app:beforeQuit').length });
+
   let prevented = false;
   win.winHandlers.get('close')({ preventDefault: () => { prevented = true; } });
-  report('close:first', { prevented, hidden: log.hidden, quits: log.quits });
+  report('close:first', { prevented, quits: log.quits });
+
+  // Cancel: one unsaved local file, the person picks Cancel.
+  report('quit:cancel:prevented', beforeQuit());
+  reply({ requestId: lastAsk('app:quitListUnsaved').requestId, names: ['plan.pdf'] });
+  await tick();
+  report('quit:cancel:prompt', log.prompts[0]);
+  report('quit:cancel', { ...counts(), decisions: log.sent.filter((c) => c === 'app:quitDecision').length });
+
+  // Save, and the page writes the files.
+  promptResponse = 0;
+  beforeQuit();
+  reply({ requestId: lastAsk('app:quitListUnsaved').requestId, names: ['plan.pdf', 'site.pdf'] });
+  await tick();
+  report('quit:save:decision', lastAsk('app:quitDecision').decision);
+  report('quit:save:promptMessage', log.prompts[1].message);
+  reply({ requestId: lastAsk('app:quitDecision').requestId, ok: true });
+  await tick();
+  report('quit:save', counts());
+  // app.quit() runs before-quit again: the save-before-quit step now goes.
+  report('quit:save:second', { prevented: beforeQuit(), ...counts() });
 })().catch((error) => {
   quiet.error(error);
   process.exitCode = 1;

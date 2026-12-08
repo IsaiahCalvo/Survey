@@ -244,7 +244,7 @@ import { buildAnnotationSelectionContextKey, didAnnotationSelectionContextChange
 import { buildBulkDeletePlan } from './lib/collab/bulkDeletePlan.js';
 import { guardLockedMarksOnSave, lockedMarksOnPage, withCalloutLock, withMarkLock, withSurveyMarkerLock } from './utils/markLock.js';
 import { calloutToAnnotationObject, projectCalloutsIntoByPage, deriveCalloutsFromByPage, applyCalloutListToByPage } from './utils/calloutAnnotationBridge';
-import { DISCARD_LOCAL_DRAFT_EVENT } from './tabs/tabStrip.js';
+import { DISCARD_LOCAL_DRAFT_EVENT, SAVE_LOCAL_BEFORE_QUIT_EVENT } from './tabs/tabStrip.js';
 import { buildHistoryEventRowFromDebugEvent, recordDocumentHistoryEvent, recordAndNotifyDocumentHistoryEvent, buildPartialEraseHistoryRow } from './services/documentHistoryService.js';
 import { buildTextSearchDiagLogSection, emitTextSearchDiag } from './utils/textSearchDiag';
 import {
@@ -26112,14 +26112,18 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     };
   }, [pdfFilePath, tabId]);
   const saveToLinkedFileRef = useRef(null);
+  // Resolves true once the file is written (or there is no file to write),
+  // false when it could not be (#2351: quitting waits on it).
   saveToLinkedFileRef.current = async () => {
     const link = localFileLinkRef.current;
-    if (!link) return;
+    if (!link) return true;
     const name = fileNameOf(link.filePath);
     const id = `local-file-save-${tabId || link.filePath}`;
+    let written = false;
     await handleExportAnnotatedPDF({
       deliver: async (buffer) => {
         const out = await link.save(buffer);
+        written = out.ok === true;
         if (out.ok) showToast(`Saved to ${name}`, 'success', { id });
         else if (out.reason === 'gone') showToast(`${name} was moved or deleted, so nothing was written. Use Export annotated PDF to save a copy.`, 'warn', { id });
         else {
@@ -26130,6 +26134,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }
       },
     });
+    return written;
   };
 
   // KAL-393: File menu → Export markup (XFDF).
@@ -26320,9 +26325,33 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
     };
 
-    const removeListener = window.electronAPI.onBeforeQuit(handleBeforeQuit);
+    const removeListener = window.electronAPI.onBeforeQuit((payload) => {
+      // #2351: "Don't Save" on the quit prompt already put this file's local
+      // copy back to its last save; saving now would bring the marks back.
+      if (localDraftDiscardedRef.current) {
+        window.electronAPI?.notifySaveComplete?.({ saved: true, quitAttemptId: payload?.quitAttemptId });
+        return undefined;
+      }
+      return handleBeforeQuit(payload);
+    });
     return removeListener;
   }, [hasUnsavedAnnotations, handleSaveDocument]);
+
+  // #2351: quitting the desktop app, the person chose Save for this file:
+  // write it as Ctrl+S does, and tell the quit whether that worked.
+  useEffect(() => {
+    if (!tabId) return undefined;
+    const onSaveBeforeQuit = (event) => {
+      const detail = event?.detail;
+      if (!detail || !Array.isArray(detail.tabIds) || !detail.tabIds.includes(tabId) || !Array.isArray(detail.waits)) return;
+      detail.waits.push((async () => {
+        await handleSaveDocument(true);
+        return (await saveToLinkedFileRef.current?.()) === true;
+      })());
+    };
+    window.addEventListener(SAVE_LOCAL_BEFORE_QUIT_EVENT, onSaveBeforeQuit);
+    return () => window.removeEventListener(SAVE_LOCAL_BEFORE_QUIT_EVENT, onSaveBeforeQuit);
+  }, [tabId, handleSaveDocument]);
 
   // Migrate legacy surveyMarkers to new system (one-time, when template is selected)
   useEffect(() => {

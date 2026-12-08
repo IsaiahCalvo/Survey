@@ -375,16 +375,14 @@ function createWindow() {
   surveyMainWindow = win;
 
   // #2351: on Windows and Linux, closing the window quits the app. Go through
-  // app.quit() first, so before-quit asks the page to save open documents
-  // while the window still exists (the same path as File > Quit). Without
-  // this the window was gone before before-quit ran, and nothing was saved.
+  // app.quit() first, so the quit asks about unsaved local files and then has
+  // the page save, while the window still exists (the same path as File >
+  // Quit). Without this the window was gone before before-quit ran.
   win.on('close', (event) => {
-    if (process.platform === 'darwin' || isQuitting) return;
+    if (process.platform === 'darwin') return;
+    if (isQuitting && !quitCheckRunning) return;
     event.preventDefault();
-    // The save can take up to 5 s; the window goes away now, as a close
-    // should. If a save fails, the quit is called off and it comes back.
-    win.hide();
-    app.quit();
+    if (!quitCheckRunning) app.quit();
   });
 
   // Spelling fixes on right-click in a text box. Survey draws its own menu
@@ -1880,6 +1878,92 @@ ipcMain.handle('oauth:openWindow', async (event, { authUrl, redirectUri }) => {
 
     // Load the auth URL (the allowlist-validated, re-serialised copy).
     authWindow.loadURL(policy.authUrl);
+  });
+});
+
+// #2351: quitting (File > Quit, Cmd+Q, the window's close button) with
+// unsaved marks on local files asks first, in one prompt listing them:
+// Save / Don't Save / Cancel, as Drawboard and desktop editors do. Survey
+// never writes a local PDF on quit without that answer. This listener is
+// registered before the save-before-quit one below and runs first; while it
+// waits it holds isQuitting so that one stands by, then quits again.
+let quitCheckPassed = false;
+let quitCheckRunning = false;
+let quitReplySeq = 0;
+const quitReplyWaiters = new Map();
+
+ipcMain.on('app:quitReply', (_event, reply) => {
+  const waiter = quitReplyWaiters.get(reply?.requestId);
+  if (!waiter) return;
+  quitReplyWaiters.delete(reply.requestId);
+  waiter(reply);
+});
+// A failed save cancels the quit (below); the next quit asks again.
+ipcMain.on('app:saveComplete', (_event, result) => {
+  if (result?.saved === false) quitCheckPassed = false;
+});
+
+function askPageForQuit(win, channel, timeoutMs, payload = {}) {
+  return new Promise((resolve) => {
+    const requestId = ++quitReplySeq;
+    const timer = setTimeout(() => { quitReplyWaiters.delete(requestId); resolve(null); }, timeoutMs);
+    quitReplyWaiters.set(requestId, (reply) => { clearTimeout(timer); resolve(reply); });
+    try { win.webContents.send(channel, { ...payload, requestId }); }
+    catch (_) { clearTimeout(timer); quitReplyWaiters.delete(requestId); resolve(null); }
+  });
+}
+
+async function runQuitCheck(win) {
+  // An older page that doesn't answer: nothing to ask about, quit as before.
+  const listed = await askPageForQuit(win, 'app:quitListUnsaved', 1500);
+  const names = Array.isArray(listed?.names)
+    ? listed.names.filter((name) => typeof name === 'string' && name).slice(0, 20)
+    : [];
+  if (names.length === 0) return true;
+  if (!win.isVisible()) win.show();
+  const { response } = await dialog.showMessageBox(win, quitPromptFor(names));
+  if (response === 2) return false;
+  // Save writes each file (the same as Ctrl+S); Don't Save drops the marks.
+  // No answer from the page, or a failed save, keeps the app open.
+  const done = await askPageForQuit(win, 'app:quitDecision', 60000, { decision: response === 0 ? 'save' : 'discard' });
+  return done?.ok === true;
+}
+
+function quitPromptFor(names) {
+  const one = names.length === 1;
+  return {
+    type: 'warning',
+    buttons: ['Save', "Don't Save", 'Cancel'],
+    defaultId: 0,
+    cancelId: 2,
+    noLink: true,
+    message: one
+      ? `Save changes to "${names[0]}" before quitting?`
+      : `Save changes to ${names.length} documents before quitting?`,
+    detail: `${one ? '' : `${names.join('\n')}\n\n`}If you don't save, your changes are lost.`,
+  };
+}
+
+app.on('before-quit', (event) => {
+  if (quitCheckPassed) return;
+  if (isQuitting && !quitCheckRunning) return;
+  const win = surveyMainWindow;
+  if (!win || win.isDestroyed()) return;
+  event.preventDefault();
+  if (quitCheckRunning) return;
+  quitCheckRunning = true;
+  isQuitting = true;
+  runQuitCheck(win).catch(() => false).then((go) => {
+    quitCheckRunning = false;
+    isQuitting = false;
+    if (!go) {
+      if (!win.isDestroyed() && !win.isVisible()) win.show();
+      return;
+    }
+    quitCheckPassed = true;
+    // The save-before-quit step can take up to 5 s; the window goes now.
+    if (process.platform !== 'darwin' && !win.isDestroyed()) win.hide();
+    app.quit();
   });
 });
 

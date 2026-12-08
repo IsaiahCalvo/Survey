@@ -97,6 +97,19 @@ export function closeConfirmFor({ tabs, closingIds, action }) {
  */
 export const DISCARD_LOCAL_DRAFT_EVENT = 'survey:discard-local-draft';
 
+/**
+ * #2351: quitting the desktop app with unsaved local files, the person chose
+ * Save. AppShell sends this with the tabs to save and an empty `waits` list;
+ * each of those tabs' viewers pushes a promise that resolves true once its
+ * file is written (the same as Ctrl+S), false when it could not be.
+ */
+export const SAVE_LOCAL_BEFORE_QUIT_EVENT = 'survey:save-local-before-quit';
+
+/** The open tabs whose local file has marks that are not saved. */
+export function unsavedLocalTabs(tabs) {
+  return (Array.isArray(tabs) ? tabs : []).filter((tab) => shouldWarnBeforeUnloadForTab(tab));
+}
+
 /** The tabs whose local copy a confirmed close drops: the unsaved ones. */
 export function tabIdsToDiscardOnClose(tabs, closingIds) {
   return tabsWithUnsavedWork(tabs, closingIds).map((tab) => tab.id);

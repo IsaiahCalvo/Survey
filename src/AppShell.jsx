@@ -83,7 +83,7 @@ import MotionPresence from './components/MotionPresence.jsx';
 import TabBar from './TabBar';
 import { RenameModal } from './home/BulkModals';
 import { useConfirmDialog } from './components/dialogPrompts';
-import { DISCARD_LOCAL_DRAFT_EVENT, RENAME_OPEN_DOCUMENT_EVENT, canRenameTab, closeConfirmFor, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose } from './tabs/tabStrip.js';
+import { DISCARD_LOCAL_DRAFT_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_BEFORE_QUIT_EVENT, canRenameTab, closeConfirmFor, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
 import { useTabSession } from './tabs/useTabSession.js';
 import {
   MobilePdfViewerDock,
@@ -2090,6 +2090,39 @@ export default function App({ devPreviewReturnTab = null }) {
       const tabId = activeTabIdRef.current;
       if (tabId && tabId !== HOME_TAB_ID) requestCloseTabsRef.current([tabId], 'close');
     });
+  }, []);
+
+  // #2351: the desktop app asks before quitting with unsaved local files.
+  // The main process asks which ones (names for its Save / Don't Save /
+  // Cancel prompt), then says what was chosen: Save writes each file as
+  // Ctrl+S does; Don't Save drops the marks as "Close without saving" does.
+  useEffect(() => {
+    const api = window.electronAPI;
+    if (typeof api?.onQuitListUnsaved !== 'function' || typeof api?.onQuitDecision !== 'function') return undefined;
+    let quitTabIds = [];
+    const offList = api.onQuitListUnsaved(({ requestId } = {}) => {
+      const unsaved = unsavedLocalTabs(tabsRef.current);
+      quitTabIds = unsaved.map((tab) => tab.id);
+      api.replyQuit?.({ requestId, names: unsaved.map((tab) => tab.name || tab.file?.name || 'Untitled') });
+    });
+    const offDecision = api.onQuitDecision(async ({ requestId, decision } = {}) => {
+      const tabIds = quitTabIds.filter((id) => tabsRef.current.some((tab) => tab.id === id));
+      if (decision === 'discard') {
+        for (const tabId of tabIds) {
+          window.dispatchEvent(new CustomEvent(DISCARD_LOCAL_DRAFT_EVENT, { detail: { tabId } }));
+        }
+        api.replyQuit?.({ requestId, ok: true });
+        return;
+      }
+      const detail = { tabIds, waits: [] };
+      window.dispatchEvent(new CustomEvent(SAVE_LOCAL_BEFORE_QUIT_EVENT, { detail }));
+      const results = await Promise.all(detail.waits.map((wait) => Promise.resolve(wait).catch(() => false)));
+      // A tab whose viewer did not answer has not been written: never call
+      // that saved, so the quit stops instead of losing its marks.
+      const allWritten = results.length === tabIds.length && results.every((saved) => saved === true);
+      api.replyQuit?.({ requestId, ok: allWritten });
+    });
+    return () => { offList?.(); offDecision?.(); };
   }, []);
 
   // Download from the tab menu = the viewer's own "Export annotated PDF" for

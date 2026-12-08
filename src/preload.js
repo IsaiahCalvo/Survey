@@ -162,6 +162,20 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('menu:export-review-bundle', subscription);
     return () => ipcRenderer.removeListener('menu:export-review-bundle', subscription);
   },
+  // #2351: before quitting, the main process asks which local files have
+  // unsaved marks, shows Save / Don't Save / Cancel, then tells the page what
+  // was chosen. The page answers each with replyQuit({ requestId, ... }).
+  onQuitListUnsaved: (callback) => {
+    const subscription = (_event, payload) => callback(payload);
+    ipcRenderer.on('app:quitListUnsaved', subscription);
+    return () => ipcRenderer.removeListener('app:quitListUnsaved', subscription);
+  },
+  onQuitDecision: (callback) => {
+    const subscription = (_event, payload) => callback(payload);
+    ipcRenderer.on('app:quitDecision', subscription);
+    return () => ipcRenderer.removeListener('app:quitDecision', subscription);
+  },
+  replyQuit: (payload) => ipcRenderer.send('app:quitReply', payload),
   // #2351: File > Close Document (Ctrl/Cmd+W) closes the open document tab.
   onCloseDocumentMenu: (callback) => {
     const subscription = () => callback();
