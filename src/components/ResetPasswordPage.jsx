@@ -17,7 +17,7 @@
  */
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../contexts/AuthContext';
-import { RECOVERY_SESSION_GRACE_MS, resolveRecoveryPhase, validateNewPassword } from './authFlow';
+import { RECOVERY_SESSION_GRACE_MS, recoveryLinkAtBoot, resolveRecoveryPhase, validateNewPassword } from './authFlow';
 import PasswordRequirements from './PasswordRequirements';
 import TurnstileWidget, { TURNSTILE_ENABLED } from './TurnstileWidget';
 import { C } from '../uiPalette';
@@ -38,6 +38,7 @@ export default function ResetPasswordPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [graceElapsed, setGraceElapsed] = useState(false);
+  const [linkInUrl] = useState(recoveryLinkAtBoot);
   // Cloudflare Turnstile — the "request a new link" call hits /recover, a
   // captcha-protected endpoint. Set-new-password (updateUser) is not gated.
   const [captchaToken, setCaptchaToken] = useState('');
@@ -61,11 +62,12 @@ export default function ResetPasswordPage() {
       hasSession: !!session,
       bootFinished: !loading,
       graceElapsed,
+      linkInUrl,
     });
     if (next !== 'checking') {
       setPhase((prev) => (prev === 'checking' ? next : prev));
     }
-  }, [session, loading, graceElapsed]);
+  }, [session, loading, graceElapsed, linkInUrl]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
