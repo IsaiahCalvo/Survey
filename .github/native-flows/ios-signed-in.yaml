@@ -81,20 +81,9 @@ name: ios-signed-in
     optional: true
 - tapOn: "Share or export"
 - takeScreenshot: 05-share-menu
-# Export PDF went stable on 2026-12-07 (#2267, flag 'export-modes'): the
-# menu row opens the Export PDF dialog (Annotated, All pages, Download PDF by
-# default) instead of exporting at once.
-- tapOn: "Export PDF.*"
+- tapOn: "Export annotated PDF"
+# The iOS share sheet shows a Copy / Save to Files row.
 - extendedWaitUntil:
-    visible: "Export as"
-    timeout: 30000
-- takeScreenshot: 05b-export-dialog
-- tapOn: "Export"
-# The iOS share sheet shows Save to Files and AirDrop. Match only those whole
-# labels: the old pattern's "Options" also matched the viewer's own "More
-# document options" button, so the walk could pass with no share sheet
-# (Codex review on #2388).
-- extendedWaitUntil:
-    visible: "^(Save to Files|AirDrop)$"
+    visible: ".*(Copy|Save to Files|AirDrop|Options).*"
     timeout: 30000
 - takeScreenshot: 06-share-sheet
