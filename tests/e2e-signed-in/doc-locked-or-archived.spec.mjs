@@ -182,23 +182,31 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     // Hold the role check at Editor, so this client writes as an Editor and
     // the server is the one to refuse it.
     const roleCheck = '**/rest/v1/rpc/get_my_document_role*';
-    let editorAnswers = 0;
-    await page.route(roleCheck, (route) => { editorAnswers += 1; return route.fulfill({ status: 200, contentType: 'application/json', body: '"editor"' }); });
+    await page.route(roleCheck, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '"editor"' }));
     const demote = await admin.from('document_collaborators').update({ role: 'viewer' }).eq('document_id', doc.id).eq('role', 'editor').select('id');
     if (demote.error) throw demote.error;
+    // The client's live role check (every 5 s) for this document, answered
+    // Editor after the demotion. Watched from here, so it is a reply the
+    // client gets while the server already has it as a Viewer.
+    const editorReply = page.waitForResponse((res) => {
+      if (new URL(res.url()).pathname !== '/rest/v1/rpc/get_my_document_role') return false;
+      try { return JSON.parse(res.request().postData() || '{}').doc_id === doc.id; } catch { return false; }
+    }, { timeout: 15_000 });
     // The proof the server refused the mark: a 403 on the mark's own write
     // (its annotation update or the snapshot that carries it) for this
     // document. The mark count RPC writes list metadata on its own timer, so
     // its 403 proves nothing about the mark and is not counted.
     const refused = page.waitForResponse((res) => {
       if (res.status() !== 403) return false;
-      if (!/\/rest\/v1\/rpc\/(append_annotation_update|store_annotation_snapshot)\b/.test(res.url())) return false;
+      const path = new URL(res.url()).pathname;
+      if (path !== '/rest/v1/rpc/append_annotation_update' && path !== '/rest/v1/rpc/store_annotation_snapshot') return false;
       try { return JSON.parse(res.request().postData() || '{}').p_document_id === doc.id; } catch { return false; }
     }, { timeout: 30_000 });
-    // The client's live role check (every 5 s) has answered Editor since the
-    // demotion, so it draws, and says the refusal, as an Editor.
-    const answersAtDemotion = editorAnswers;
-    await expect.poll(() => editorAnswers, { timeout: 15_000 }).toBeGreaterThan(answersAtDemotion);
+    // Draw only once that Editor reply has fully arrived, so the client draws,
+    // and says the refusal, as an Editor.
+    const reply = await editorReply;
+    await reply.finished();
+    expect(await reply.json()).toBe('editor');
     await drawRect(page, 0.5, 0.6);
     await refused;
     // Still Editor on this client (no View-only), and the refusal is said.
