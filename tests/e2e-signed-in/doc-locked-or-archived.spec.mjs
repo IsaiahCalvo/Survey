@@ -278,15 +278,16 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     // snapshot and WAL, adds a marks entry (MARKS_MAP in
     // annotationMarkStore.js) that is the rectangle drawn here: a drawn Rect
     // (not one read from the PDF) on page 1, at the spot and size of the drag
-    // (to 5 PDF points plus half its stroke), created strictly after the
+    // (its stroke saved inside the drag, to 2 pt), created strictly after the
     // page's own pointerdown. A queued or recovered write of any other mark
     // fails that, wherever it comes from.
     // Writer: the page listener sees this page's requests only, and the
     // browser context holds this one page for the whole draw (checked), so no
-    // other tab sharing annoClientId can send one. The handle's own part of
-    // the writer id (annotationDocSync.js activeWriterId: annoClientId plus a
-    // random part) lives only in memory and the page can't read it, so
-    // p_client_id must be this annoClientId or it plus exactly one ':part'.
+    // other tab sharing annoClientId can send one. p_client_id must be the
+    // full writer id of the page's one live sync handle for this document
+    // (annotationDocSync.js keeps its handles on
+    // globalThis.__annotationDocSyncActiveStates__), the same before and
+    // after the draw.
     // Out of scope here: an append lost in transit whose repair snapshot is
     // the refused write. This case pins the refused WAL append (#1704).
     // Every refused append is judged on its own, and every one that does not
@@ -296,8 +297,16 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     expect(pageClientId).toBeTruthy();
     const sentAfterPointerDown = new Set();
     const refusedAppends = [];
-    const writerOk = (writer) => writer === pageClientId
-      || (writer.startsWith(`${pageClientId}:`) && !writer.slice(pageClientId.length + 1).includes(':') && writer.length > pageClientId.length + 1);
+    // The page's one live sync handle for this document, read from the
+    // handles annotationDocSync.js keeps on globalThis by document id.
+    const handleWriters = () => page.evaluate((docId) => (
+      [...(globalThis.__annotationDocSyncActiveStates__?.get(docId) || [])].map((state) => state.writerId)
+    ), doc.id);
+    const writersAtStart = await handleWriters();
+    expect(writersAtStart, 'one live sync handle for the document').toHaveLength(1);
+    const pageWriter = writersAtStart[0];
+    expect(pageWriter.startsWith(`${pageClientId}:`)).toBe(true);
+    const writerOk = (writer) => writer === pageWriter;
     const onRequest = (req) => sentAfterPointerDown.add(req);
     const onResponse = (res) => {
       if (res.status() !== 403 || !sentAfterPointerDown.has(res.request())) return;
@@ -323,10 +332,12 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     const isDrawnRect = (entry) => {
       const o = entry?.o || {};
       if (entry?.p !== 1 || String(o.type || '').toLowerCase() !== 'rect' || o.isPdfImported) return 'not a drawn Rect on page 1';
-      // 5 pt, plus half the stroke (a stroke widens the box it saves).
-      const slack = 5 + (Number(o.strokeWidth) || 0) / 2;
-      const near = (a, b) => Number.isFinite(a) && Math.abs(a - b) <= slack;
-      if (!near(o.left, drawn.left) || !near(o.top, drawn.top) || !near(o.width, drawn.width) || !near(o.height, drawn.height)) {
+      // A drawn box saves its stroke inside the drag: left and top move in
+      // by half the stroke, width and height shrink by the whole stroke.
+      // Then 2 pt for rounding.
+      const sw = Number(o.strokeWidth) || 0;
+      const near = (a, b) => Number.isFinite(a) && Math.abs(a - b) <= 2;
+      if (!near(o.left, drawn.left + sw / 2) || !near(o.top, drawn.top + sw / 2) || !near(o.width, drawn.width - sw) || !near(o.height, drawn.height - sw)) {
         return `a Rect at ${[o.left, o.top, o.width, o.height].map(Number).map((n) => n.toFixed(1)).join(', ')}, not the drag`;
       }
       const created = Date.parse(o.meta?.createdAt || '');
@@ -399,6 +410,7 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
         throw new Error(`no refused append from this page adds the drawn rectangle (${refusedAppends.length} refused: ${reasons})`, { cause: error });
       });
       expect(extraPages, 'no other tab opened while the rectangle was drawn').toEqual([]);
+      expect(await handleWriters(), 'the same one sync handle after the draw').toEqual([pageWriter]);
     } finally {
       page.off('request', onRequest);
       page.off('response', onResponse);
