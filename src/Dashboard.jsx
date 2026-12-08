@@ -1434,7 +1434,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   // Use the same upload path for drops and the file picker.
-  const handleDroppedFiles = async (dropped, { projectId = null, projectName = null, open = false, sample = false, newDocument = false, onError = null } = {}) => {
+  const handleDroppedFiles = async (dropped, { projectId = null, projectName = null, open = false, sample = false, newDocument = false, skipCheck = false, onError = null } = {}) => {
     const report = onError || ((message, level = 'error') => showToast(message, level));
     let failed = 0;
     let files = [];
@@ -1490,8 +1490,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const targetProjectId = isUploadableProjectId(projectId) ? projectId : null;
     let checked = null;
     // A blank document made with New skips the upload check and the sheet
-    // ask: it is never a new revision of a sheet (R4-C S1).
-    if (uploadCheckOn() && !newDocument) {
+    // ask: it is never a new revision of a sheet (R4-C S1). skipCheck: a PDF
+    // opened from another app opens at once, with no review step. The sample
+    // drawing is Survey's own, so it opens at once too.
+    if (uploadCheckOn() && !newDocument && !skipCheck && !sample) {
       checked = await askUploadCheck(pdfs.map(asPdfFile), { projectId: targetProjectId });
       if (!checked) return { added: 0, skipped: failed + rejected.length + pdfs.length, cancelled: true };
     }
@@ -1542,7 +1544,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       for (const entry of entries) {
         if (entry.disabled) continue;
         if (entry.error) showToast(entry.error, 'error');
-        else await droppedFilesRef.current([entry.file], { open: true });
+        else await droppedFilesRef.current([entry.file], { open: true, skipCheck: true });
       }
     };
     const onOpened = () => { drain().catch((err) => console.warn('[Dashboard] open file failed', err)); };

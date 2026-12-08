@@ -80,6 +80,9 @@ test('Acrobat colour change and delete come back with "Upload as new version"', 
   try {
     await page.addInitScript(() => {
       try { localStorage.setItem('survey.flag.outside-edits', '1'); } catch { /* */ }
+      // upload-check and upload-review (stable) ask first; this spec checks the
+      // new-version offer, so they stay off here.
+      try { localStorage.setItem('survey.flag.upload-check', '0'); localStorage.setItem('survey.flag.upload-review', '0'); } catch { /* */ }
     });
     await signIn(page, E2E_ACCOUNTS.owner);
     await upload(page, name, await sourcePdf(`Round trip ${size}`), phone);

@@ -57,6 +57,9 @@ test('a new version keeps the old copy\'s marks in the same spot', async ({ page
   }));
 
   try {
+    // upload-check and upload-review (stable) ask first; this spec checks the
+    // new-version offer, so they stay off here.
+    await page.addInitScript(() => { localStorage.setItem('survey.flag.upload-check', '0'); localStorage.setItem('survey.flag.upload-review', '0'); });
     await signIn(page, owner);
     // Same name, new contents -> the app asks; take "Upload as new version".
     await chooseFileFromHome(page, { name, mimeType: 'application/pdf', buffer: await sheetPdf('Rev B') });

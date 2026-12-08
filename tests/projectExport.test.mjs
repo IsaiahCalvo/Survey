@@ -11,8 +11,8 @@ import { FEATURE_FLAGS } from '../src/featureFlags.js';
 
 const sql = readFileSync(new URL('../supabase/migrations/20261112131000_project_export_flag.sql', import.meta.url), 'utf8');
 
-test('the flag is a Nightly beta flag with its row', () => {
-  assert.equal(FEATURE_FLAGS['project-export']?.stage, 'beta');
+test('the flag is a stable (rollout) flag with its row', () => {
+  assert.equal(FEATURE_FLAGS['project-export']?.stage, 'rollout');
   assert.match(sql, /'project-export', 'off'/);
 });
 

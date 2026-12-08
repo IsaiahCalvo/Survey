@@ -87,6 +87,9 @@ test('a new person signs up, marks up, exports and shares; the invitee signs up 
   const owner = { email: `e2e-journey-owner-${stamp}@example.com`, firstName: 'Jo', lastName: 'Journey', label: 'Jo Journey' };
   const invitee = { email: `e2e-journey-invitee-${stamp}@example.com`, firstName: 'Sam', lastName: 'Shared', label: 'Sam Shared' };
 
+  // upload-check and upload-review (stable) ask before the upload; their own
+  // specs walk them, so this journey keeps them off (flag state only).
+  await page.addInitScript(() => { localStorage.setItem('survey.flag.upload-check', '0'); localStorage.setItem('survey.flag.upload-review', '0'); });
   // 1. Sign up.
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   await signUp(page, owner);

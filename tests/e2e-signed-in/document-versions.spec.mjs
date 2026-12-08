@@ -161,6 +161,9 @@ test('versions: "Upload as new version" keeps the old copy as v1 instead of arch
 
   try {
     await page.addInitScript(() => localStorage.setItem('survey.flag.document-versions', '1'));
+    // upload-check and upload-review (stable) ask first; this spec checks the
+    // new-version offer, so they stay off here.
+    await page.addInitScript(() => { localStorage.setItem('survey.flag.upload-check', '0'); localStorage.setItem('survey.flag.upload-review', '0'); });
     await signIn(page, E2E_ACCOUNTS.owner);
     await chooseFileFromHome(page, { name, mimeType: 'application/pdf', buffer: await sheetPdf('Upload B', { extraBox: true }) });
     const ask = page.getByRole('dialog', { name: 'You already have this file name' });

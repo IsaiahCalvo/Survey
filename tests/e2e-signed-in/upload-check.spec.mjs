@@ -24,6 +24,8 @@ async function titledSheet(heading, sheet, rev) {
 test('upload check: shows the title block reading, Cancel uploads nothing, edits are saved', async ({ page }) => {
   test.setTimeout(180_000);
   await page.addInitScript(() => localStorage.setItem('survey.flag.upload-check', '1'));
+  // upload-review (stable) takes over from the check card; this spec checks the card.
+  await page.addInitScript(() => localStorage.setItem('survey.flag.upload-review', '0'));
   const admin = adminClient();
   const api = await apiClientFor(E2E_ACCOUNTS.owner);
   const { data: { user } } = await api.auth.getUser();
