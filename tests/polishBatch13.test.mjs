@@ -11,8 +11,10 @@ const pressEnds = (cls) => (states.match(new RegExp(`:not\\(${cls}\\)[^{]*\\{\\n
 test('the picked Home filter chip wears the one selected fill and presses like every chosen control (#2333)', () => {
   const css = read('src/home/homeLibrary.css');
   assert.match(css, /\.home-filter-chip\.is-on \{ background: var\(--surface-3\); border-color: var\(--surface-3\); color: var\(--text-1\); \}/);
-  // Hover keeps the same fill (a selected control is not repainted by hover).
-  assert.match(css, /\.home-filter-chip\.is-on:hover:not\(:active\) \{ background: var\(--surface-3\); border-color: var\(--surface-3\); \}/);
+  // Hover keeps the same fill: the chip is aria-pressed, which the app-wide
+  // hover rule skips, so no chip hover rule is needed (a copy is a dead rule).
+  assert.doesNotMatch(css, /\.home-filter-chip\.is-on:hover/);
+  assert.match(states, /\.survey-hub button:not\(:disabled\):not\(\[aria-disabled='true'\]\):not\(\[aria-pressed='true'\]\)[^{]*:hover:not\(:active\)/);
   // Mouse and touch: the neutral selected press, not an accent one.
   assert.match(read('src/home/HomeLibraryBits.jsx'), /aria-pressed=\{on\} className=\{`home-filter-chip\$\{on \? ' is-on' : ''\}`\}/);
   assert.equal(pressEnds('\\.home-filter-chip\\.is-on'), 0);
