@@ -1445,8 +1445,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     let checked = null;
     // A blank document made with New skips the upload check and the sheet
     // ask: it is never a new revision of a sheet (R4-C S1). skipCheck: a PDF
-    // opened from another app opens at once, with no review step.
-    if (uploadCheckOn() && !newDocument && !skipCheck) {
+    // opened from another app opens at once, with no review step. The sample
+    // drawing is Survey's own, so it opens at once too.
+    if (uploadCheckOn() && !newDocument && !skipCheck && !sample) {
       checked = await askUploadCheck(pdfs.map(asPdfFile), { projectId: targetProjectId });
       if (!checked) return { added: 0, skipped: failed + rejected.length + pdfs.length };
     }

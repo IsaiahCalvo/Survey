@@ -209,6 +209,10 @@ test('"Upload as new version" brings comment threads across with the marks', asy
     await page.addInitScript(() => {
       localStorage.setItem('survey.flag.document-versions', '1');
       localStorage.setItem('survey.flag.mark-comments', '1');
+      // upload-check and upload-review (stable) ask first; this spec checks the
+      // new-version offer, so they stay off here.
+      localStorage.setItem('survey.flag.upload-check', '0');
+      localStorage.setItem('survey.flag.upload-review', '0');
     });
     await signIn(page, E2E_ACCOUNTS.owner);
     const chooser = page.waitForEvent('filechooser');
