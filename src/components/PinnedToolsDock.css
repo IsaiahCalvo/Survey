@@ -409,8 +409,13 @@
    blinking off on the first frame and back on after the sheet has gone. */
 /* The rising sheet covers the row within a frame or two, so it fades out
    fast and front-loaded (80ms ease-out): most of the fade shows before the
-   sheet reaches it, rather than a slow ease-in the sheet cuts short. */
-body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .pinned-dock-shell.is-phone {
+   sheet reaches it, rather than a slow ease-in the sheet cuts short.
+   It waits while the sheet is still parked below the screen (its inline
+   translateY(100%), useMobileSheetMotion): on an iPhone the sheet's first
+   layout can hold the page 100-180ms, and a fade started then had run out
+   before the next frame, so the row blinked off before the sheet showed
+   (PR 2441 recheck). Now it starts with the slide. */
+body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([style*="translateY(100%)"]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .pinned-dock-shell.is-phone {
   opacity: 0;
   translate: 0 8px;
   visibility: hidden;
@@ -430,8 +435,8 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]), .mobile
 @media (prefers-reduced-motion: reduce) {
   .pinned-dock-shell.is-phone,
   .pinned-dock-shell.is-phone.is-survey-set,
-  body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .pinned-dock-shell.is-phone,
-  html:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"])) .pinned-dock-shell.is-phone {
+  body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([style*="translateY(100%)"]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .pinned-dock-shell.is-phone,
+  html:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([style*="translateY(100%)"])) .pinned-dock-shell.is-phone {
     translate: none;
     transition: none;
   }
@@ -440,7 +445,7 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]), .mobile
    stacking context, so the dock stood on top of the Pages sheet's Add / Paste
    / Select row and the Survey sheet's Export data / Report row. While any
    phone sheet is up the dock steps away, as the undo toast lifts away. */
-html:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"])) .pinned-dock-shell.is-phone {
+html:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([style*="translateY(100%)"])) .pinned-dock-shell.is-phone {
   opacity: 0;
   translate: 0 8px;
   visibility: hidden;

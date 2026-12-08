@@ -43,6 +43,7 @@ for (const [name, css, target] of [
     assert.ok(hidden.length >= 1, `${name}: a hidden rule`);
     for (const rule of hidden) {
       assert.match(rule.selector, /\.mobile-pdf-sheet:not\(\.is-collapsed\):not\(\[aria-hidden="true"\]\)/, `${name}: a closing sheet no longer hides it`);
+      assert.match(rule.selector, /:not\(\[aria-hidden="true"\]\):not\(\[style\*="translateY\(100%\)"\]\)/, `${name}: a parked sheet (not yet sliding) does not hide it yet`);
       assert.match(rule.body, /opacity:\s*0/);
       assert.match(rule.body, /pointer-events:\s*none/);
       // PR 2441 iPhone check: the sheet covers the row in a frame or two,

@@ -39,7 +39,7 @@
 }
 /* KAL-863: fades with the sheet (as the pinned dock, PinnedToolsDock.css)
    rather than blinking off on its first frame and on again after it left. */
-body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .sheet-set-bar.is-phone {
+body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([style*="translateY(100%)"]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .sheet-set-bar.is-phone {
   opacity: 0;
   translate: 0 8px;
   visibility: hidden;
@@ -51,7 +51,7 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]), .mobile
 }
 @media (prefers-reduced-motion: reduce) {
   .sheet-set-bar.is-phone,
-  body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .sheet-set-bar.is-phone {
+  body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]):not([style*="translateY(100%)"]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .sheet-set-bar.is-phone {
     translate: none;
     transition: none;
   }
