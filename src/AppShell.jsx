@@ -14,7 +14,7 @@ import CounterSeriesMenu, { counterSeriesMenuWidth } from './components/CounterS
 // in PDFViewer's publisher effects, not here — preserve that contract.
 // (Note: CLAUDE.md still says the guard lives in AppShell; that line is stale.)
 
-import { registerAgentDocumentOpener } from './agent/webmcp.js';
+import { registerAgentDocumentOpener } from './agent/agentDocumentOpener.js';
 import PageGridToggle, { PageGridGlyph } from './components/PageGridToggle';
 import DarkPagesToggle, { DarkPagesGlyph } from './components/DarkPagesToggle';
 import { applyDarkPages, loadDarkPages } from './utils/darkPages';
@@ -36,6 +36,7 @@ import { PaperOverlayGlyph, PaperOverlayMenu } from './components/PaperOverlayMe
 import ViewStripMenu from './components/ViewStripMenu.jsx';
 import { ThinLinesGlyph, ThinLinesMenu } from './components/ThinLinesMenu.jsx';
 import { applyToolBarCompact, applyToolBarHidden, useToolBarCompact, useToolBarHidden } from './utils/toolBarVisibility';
+import { cancelToolBarFold, foldToolBar } from './utils/toolBarFold.js';
 import './styles/toolBarVisibility.css';
 import RailFlyout from './components/RailFlyout.jsx';
 import { setPageContinuous, setPageDirection, setPageSpreadMode, usePageContinuous, usePageDirection, usePageSpreadMode } from './utils/pageSpreadSetting.js';
@@ -93,7 +94,6 @@ import {
 import { createKeyboardViewportController } from './mobile/keyboardViewport';
 import { SheetPreview } from './mobile/MobileToolSheetControls';
 import { toolStylePreview } from './utils/toolStylePreview.js';
-import YDocProvider from './components/collab/YDocProvider.jsx';
 import { ARROWHEAD_MENU_ORDER, ARROWHEAD_SHORT_LABELS } from './components/Callout/types';
 import { AuthModal } from './components/AuthModal';
 import { guestTokenFrom } from './services/guestLinkToken.js';
@@ -137,6 +137,18 @@ import { composeTextColor, splitTextColor } from './utils/textColorOpacity';
 import { CHROME_GLYPH, FONT_FAMILY, RAIL_CARET, RAIL_CONTROL, RAIL_CONTROL_GLYPH, RAIL_SPLIT_CONTROL_W, REVIEW_TOOL_IDS, ZOOM_MODE_OPTIONS, appDebug, coerceScrollMode, ensureRgbaOpacity, getWindowTrackpadInteractionDebugSavePayload, hexToRgba, writeSaveLogExtraFiles } from './viewerShared';
 // Owner 2026-09-22: undo/redo draw at 14 (the phone's HISTORY_GLYPH) - see MobilePdfViewerChrome.
 const HISTORY_GLYPH = 14;
+// After a tab switch, the Survey mode chip shows or goes with no motion for
+// this long (the new tab's viewer publishes its state a frame or two later).
+const CHIP_TAB_SWITCH_STILL_MS = 400;
+// Marks its element, for its whole life, with whether it came in on a tab
+// switch: then its entry animation is off (styles.css). Kept from mount, so a
+// later render can't flip the animation on and replay it. Every other prop
+// (MotionPresence's closing state, aria-hidden, inert) goes on to the span,
+// so the exit still plays.
+function MountMotionFlag({ instant, children, ...rest }) {
+  const [atMount] = useState(Boolean(instant));
+  return <span {...rest} data-motion-instant={atMount ? 'true' : undefined}>{children}</span>;
+}
 import { TooltipChipHost, TooltipContext, TooltipProvider, makeTooltipBinding } from './components/Tooltip';
 import { measureStripRect, useViewerTopOverlayRef, subscribeViewerTopOverlays } from './utils/viewerTopOverlay.js';
 import DismissBarrier from './components/DismissBarrier.jsx';
@@ -358,6 +370,11 @@ function ViewerLoadFailed() {
 // A tab behind skips the renders its parent does for the front tab.
 const PDFViewer = retryingLazy(
   () => loadPDFViewerModule().then((m) => ({ default: memo(m.PDFViewer, behindTabPropsEqual) })),
+  ViewerLoadFailed,
+);
+// The lazy viewer entry keeps YDocProvider and Yjs off Home startup.
+const YDocProvider = retryingLazy(
+  () => loadPDFViewerModule().then((m) => ({ default: m.YDocProvider })),
   ViewerLoadFailed,
 );
 // Lazy boundary: the compact color picker only renders deep inside the bottom
@@ -2079,6 +2096,19 @@ export default function App({ devPreviewReturnTab = null }) {
 
   const handleTabCloseRequest = (tabId) => requestCloseTabs([tabId], 'close');
 
+  // #2351: desktop File > Close Document (Ctrl/Cmd+W) closes the document in
+  // front the same way as its tab's x, never the whole app. On Home it does
+  // nothing.
+  const requestCloseTabsRef = useRef(requestCloseTabs);
+  requestCloseTabsRef.current = requestCloseTabs;
+  useEffect(() => {
+    if (typeof window.electronAPI?.onCloseDocumentMenu !== 'function') return undefined;
+    return window.electronAPI.onCloseDocumentMenu(() => {
+      const tabId = activeTabIdRef.current;
+      if (tabId && tabId !== HOME_TAB_ID) requestCloseTabsRef.current([tabId], 'close');
+    });
+  }, []);
+
   // Download from the tab menu = the viewer's own "Export annotated PDF" for
   // that document. A tab that is not in front is brought up first and its
   // export runs as soon as its viewer has the document; a restored tab that
@@ -2682,6 +2712,13 @@ export default function App({ devPreviewReturnTab = null }) {
   // Nightly 'survey-mode-tools' (owner 2026-11-23): the Survey chip beside
   // Undo / Redo says you are in Survey mode and leaves it.
   const [surveyModeChipEnabled] = useState(() => isFeatureOn('survey-mode-tools'));
+  // When the active tab last changed: the Survey mode chip's coming and going
+  // in the next moment follows the tab, not the person, so it doesn't move.
+  const chipTabSwitchRef = useRef({ tab: activeTabId, at: -Infinity });
+  if (chipTabSwitchRef.current.tab !== activeTabId) {
+    chipTabSwitchRef.current = { tab: activeTabId, at: globalThis.performance?.now?.() ?? Date.now() };
+  }
+  const chipTabJustSwitched = ((globalThis.performance?.now?.() ?? Date.now()) - chipTabSwitchRef.current.at) < CHIP_TAB_SWITCH_STILL_MS;
   // The phone header opens the shared export dialog with an event.
   const [exportPdfDialogOpen, setExportPdfDialogOpen] = useState(false);
   // Share from inside a document (Drawboard PDF Pro trial audit 2026-11-09:
@@ -2815,8 +2852,22 @@ export default function App({ devPreviewReturnTab = null }) {
   // phone header is its own way back).
   const [toolBarSettingsEnabled] = useState(() => isFeatureOn('toolbar-settings'));
   const [toolBarHidden] = useToolBarHidden();
+  // A press on the switch (the card, or a workspace) folds the bar away or
+  // back over --motion-panel (utils/toolBarFold.js, KAL-863); the first
+  // paint and a change to or from the phone layout apply at once.
+  const toolBarAppliedRef = useRef(null);
   useEffect(() => {
-    applyToolBarHidden(toolBarSettingsEnabled && toolBarHidden && !isNarrowShell);
+    const previous = toolBarAppliedRef.current;
+    toolBarAppliedRef.current = { hidden: toolBarHidden, narrow: isNarrowShell };
+    const apply = () => applyToolBarHidden(toolBarSettingsEnabled && toolBarHidden && !isNarrowShell);
+    if (previous && toolBarSettingsEnabled && !isNarrowShell && !previous.narrow && previous.hidden !== toolBarHidden) {
+      // After React's commit: the fold holds the page, which flushes the
+      // viewer's render, and must not run inside this effect.
+      queueMicrotask(() => foldToolBar({ hidden: toolBarHidden, apply }));
+      return;
+    }
+    cancelToolBarFold();
+    apply();
   }, [toolBarSettingsEnabled, toolBarHidden, isNarrowShell]);
   // VT-34: the same card can make the tool bar compact (desktop only too).
   const [toolBarCompact] = useToolBarCompact();
@@ -4525,16 +4576,18 @@ export default function App({ devPreviewReturnTab = null }) {
             {/* It fades and slides in and out (styles.css
                 .survey-mode-chip-motion) instead of popping; MotionPresence
                 keeps it drawn for its exit. */}
-            <MotionPresence open={Boolean(surveyModeChipEnabled && bottomToolbarApi?.showSurveyPanel)} kind="toast">
+            {/* A tab switch swaps the window in one frame: the chip then
+                comes and goes with no motion (tab-switch-smooth.spec). */}
+            <MotionPresence open={Boolean(surveyModeChipEnabled && bottomToolbarApi?.showSurveyPanel)} kind="toast" instant={chipTabJustSwitched}>
               {surveyModeChipEnabled && bottomToolbarApi?.showSurveyPanel ? (
-                <span className="survey-mode-chip-motion">
+                <MountMotionFlag className="survey-mode-chip-motion" instant={chipTabJustSwitched}>
                   <SurveyModeChip
                     toolbar={bottomToolbarApi.surveyToolbar || null}
                     onLeave={bottomToolbarApi.onLeaveSurvey || null}
                     tip={chromeTip}
                     compact={isNarrowShell}
                   />
-                </span>
+                </MountMotionFlag>
               ) : null}
             </MotionPresence>
           </div>
@@ -6213,7 +6266,7 @@ export default function App({ devPreviewReturnTab = null }) {
           )}
         </div>
         )}
-        <div className={isMobileViewer ? 'mobile-pdf-work-area' : undefined} style={{ flex: 1, overflow: 'hidden', position: 'relative', display: 'flex' }}>
+        <div className={isMobileViewer ? 'mobile-pdf-work-area' : undefined} data-chrome-work-area="true" style={{ flex: 1, overflow: 'hidden', position: 'relative', display: 'flex' }}>
           {/* Phone: the host is exactly the rail (--mobile-rail-w, 36px on
               board 1). It used to be a fixed 44px and left an 8px empty strip
               beside the rail; the owner spotted it on 2026-09-22. */}
@@ -6432,62 +6485,65 @@ export default function App({ devPreviewReturnTab = null }) {
                     ...tabWrapperHiding(isVisible)
                   }}
                 >
-                  <YDocProvider docId={tab.file?.id} isActive={isVisible}>
-                    {/* KAL-49 — document lock banner. Mounted as a sibling
-                        inside YDocProvider so it sees the same per-tab Y.Doc
-                        scope (the lock state is a document-level concept and
-                        keys on the same documentId). */}
-                    <DocumentLockBanner
-                      documentId={tab.file?.id || null}
-                      viewerUserId={user?.id || null}
-                      isActive={isVisible}
-                      readOnlyWithoutLock={fileSuperseded(tab.file) || (tab.id === activeTabId && Boolean(olderVersionOpen))}
-                      onLockStateChange={(isLocked) => {
-                        setDocumentLockedByTab((current) => (
-                          current[tab.id] === isLocked
-                            ? current
-                            : { ...current, [tab.id]: isLocked }
-                        ));
-                      }}
-                    />
-                    <Suspense fallback={<QuietLoading label={openingLabel(tab.name || tab.file?.name)} background="var(--surface-0)" />}>
-                    <PDFViewer
-                      pdfFile={tab.file}
-                      pdfFilePath={tab.filePath}
-                      documentName={tab.name}
-                      onBack={stableBack}
-                      tabId={tab.id}
-                      isActive={isVisible}
-                      documentLocked={documentLockedByTab[tab.id] === true}
-                      mobileMode={isNarrowShell}
-                      onTopToolbarApiChange={chrome.top}
-                      onBottomToolbarApiChange={chrome.bottom}
-                      onLeftRailApiChange={chrome.left}
-                      onRightRailApiChange={chrome.right}
-                      onUpdatePDFFile={stableUpdatePDFFile}
-                      onRemotePdfVersion={stableRemotePdfVersion}
-                      onCloseAfterFailure={stableTabClose}
-                      onUnsavedAnnotationsChange={stableUnsavedAnnotationsChange}
-                      onAnnotationsExistChange={stableAnnotationsExistChange}
-                      onRequestCreateTemplate={stableCreateTemplateRequest}
-                      initialViewState={tabViewState}
-                      onViewStateChange={stableViewStateChange}
-                      templates={appTemplates}
-                      onTemplatesChange={stableTemplatesChange}
-                      onRefetchTemplates={stableRefetchTemplates}
-                      user={user}
-                      isMSAuthenticated={isMSAuthenticated}
-                      msLogin={msLogin}
-                      graphClient={graphClient}
-                      msAccount={msAccount}
-                      msNeedsReconnect={msNeedsReconnect}
-                      ensureFreshToken={ensureFreshToken}
-                      msGetAuthSignals={msGetAuthSignals}
-                      entities={entities}
-                      setEntities={setEntities}
-                    />
-                    </Suspense>
-                  </YDocProvider>
+                  <Suspense fallback={<QuietLoading label={openingLabel(tab.name || tab.file?.name)} background="var(--surface-0)" />}>
+                    <YDocProvider docId={tab.file?.id} isActive={isVisible}>
+                      {/* KAL-49 — document lock banner. Mounted as a sibling
+                          inside YDocProvider so it sees the same per-tab Y.Doc
+                          scope (the lock state is a document-level concept and
+                          keys on the same documentId). */}
+                      <DocumentLockBanner
+                        documentId={tab.file?.id || null}
+                        viewerUserId={user?.id || null}
+                        isActive={isVisible}
+                        readOnlyWithoutLock={fileSuperseded(tab.file) || (tab.id === activeTabId && Boolean(olderVersionOpen))}
+                        onLockStateChange={(isLocked) => {
+                          setDocumentLockedByTab((current) => (
+                            current[tab.id] === isLocked
+                              ? current
+                              : { ...current, [tab.id]: isLocked }
+                          ));
+                        }}
+                      />
+                      {/* Keep collaboration mounted if the viewer suspends again. */}
+                      <Suspense fallback={<QuietLoading label={openingLabel(tab.name || tab.file?.name)} background="var(--surface-0)" />}>
+                        <PDFViewer
+                          pdfFile={tab.file}
+                          pdfFilePath={tab.filePath}
+                          documentName={tab.name}
+                          onBack={stableBack}
+                          tabId={tab.id}
+                          isActive={isVisible}
+                          documentLocked={documentLockedByTab[tab.id] === true}
+                          mobileMode={isNarrowShell}
+                          onTopToolbarApiChange={chrome.top}
+                          onBottomToolbarApiChange={chrome.bottom}
+                          onLeftRailApiChange={chrome.left}
+                          onRightRailApiChange={chrome.right}
+                          onUpdatePDFFile={stableUpdatePDFFile}
+                          onRemotePdfVersion={stableRemotePdfVersion}
+                          onCloseAfterFailure={stableTabClose}
+                          onUnsavedAnnotationsChange={stableUnsavedAnnotationsChange}
+                          onAnnotationsExistChange={stableAnnotationsExistChange}
+                          onRequestCreateTemplate={stableCreateTemplateRequest}
+                          initialViewState={tabViewState}
+                          onViewStateChange={stableViewStateChange}
+                          templates={appTemplates}
+                          onTemplatesChange={stableTemplatesChange}
+                          onRefetchTemplates={stableRefetchTemplates}
+                          user={user}
+                          isMSAuthenticated={isMSAuthenticated}
+                          msLogin={msLogin}
+                          graphClient={graphClient}
+                          msAccount={msAccount}
+                          msNeedsReconnect={msNeedsReconnect}
+                          ensureFreshToken={ensureFreshToken}
+                          msGetAuthSignals={msGetAuthSignals}
+                          entities={entities}
+                          setEntities={setEntities}
+                        />
+                      </Suspense>
+                    </YDocProvider>
+                  </Suspense>
                 </div>
               );
             })}
@@ -6906,6 +6962,11 @@ export default function App({ devPreviewReturnTab = null }) {
           ensureFreshToken={ensureFreshToken}
           connectMicrosoft={msLogin}
           fileName={activeTab?.name || activeTab?.file?.name || ''}
+          onSend={user?.id && !user.is_anonymous && documents.some((row) => row.id === persistableDocumentId(activeTab)) ? (app) => {
+            const row = documents.find((doc) => doc.id === persistableDocumentId(activeTab));
+            setExportPdfDialogOpen(false);
+            dashboardRef.current?.sendDocumentTransfer(row, app);
+          } : null}
           onClose={() => setExportPdfDialogOpen(false)}
         />
       )}

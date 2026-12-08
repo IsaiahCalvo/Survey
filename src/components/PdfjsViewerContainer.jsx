@@ -24,7 +24,8 @@
  * method or callback (PDFViewer assumes the handle never throws).
  */
 import { stepMountWindow } from '../utils/mountWindowStep.js';
-import { holdViewersForLayoutMotion, isLayoutMotionQuiet, LAYOUT_MOTION_EVENT } from '../utils/viewerMotion.js';
+import { TOOL_BAR_FOLD_EASE, TOOL_BAR_FOLD_MS } from '../utils/toolBarFold.js';
+import { holdViewersForLayoutMotion, isLayoutMotionQuiet, LAYOUT_MOTION_EVENT, VIEWER_EDGE_HOLD_EVENT, VIEWER_EDGE_SETTLE_EVENT, resolveEdgeHold } from '../utils/viewerMotion.js';
 import { registerAgentViewer } from '../agent/webmcp';
 import '../styles/pageReveal.css';
 import {
@@ -93,6 +94,8 @@ import { computeDetailTileBox, resolveDetailTileStyle } from '../utils/pdfDetail
 import { LIVE_ZOOM_EVENT } from '../utils/liveZoomEvents.js';
 import { createZoomGlide, retargetZoomGlide, stepZoomGlide } from '../utils/zoomGlide.js';
 import { PAGE_GLIDE_MS, startPageGlide } from '../utils/pageScrollGlide.js';
+import { pairedLeft } from '../utils/pageScrollGlide.js';
+import { pairedTiming } from '../utils/pageScrollGlide.js';
 import { FLY_SCROLL_MS, flyDurationMs, flyPanAt, isPointInBand } from '../utils/viewerFlyTo.js';
 import { isLiveFormWidgetTarget } from '../utils/formWidgetPointerTargets.js';
 import { isSelectionGrabPress } from '../hooks/useSelectionGrabHandoff.js';
@@ -1149,6 +1152,22 @@ function occluderRestingRect(node) {
 // A frame later than this counts as a stall for a stallSafe elastic glide.
 const ELASTIC_STALL_MS = 50;
 const FRAME_MS = 1000 / 60;
+
+// The Survey panel's own slide on the right (SurveySpacesRail: surveyRailExpand
+// / surveyRailCollapse, set inline on #survey-rail-panel). A band re-fit and
+// the centring glide ride it the way they ride the Pages panel's slide (the
+// stable polish pass, Dec 8: the page re-fit trailed the Survey panel by
+// about 380 ms).
+const RIGHT_PANEL_SLIDES = new Set(['surveyRailExpand', 'surveyRailCollapse']);
+function rightPanelSlide(nodes) {
+  for (const node of nodes) {
+    const slide = node?.getAnimations?.().find(
+      (animation) => RIGHT_PANEL_SLIDES.has(animation.animationName) && animation.playState !== 'finished',
+    );
+    if (slide) return slide;
+  }
+  return undefined;
+}
 const VIEWPORT_SCROLLBAR_SIZE = 12;
 const VIEWPORT_SCROLLBAR_FADE_MS = 200;
 const VIEWPORT_SCROLLBAR_HOLD_MS = 700;
@@ -1651,6 +1670,8 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
 
   const scrollerRef = useRef(null);
   const contentRef = useRef(null);
+  // The page's glide home when the tool bar folds at the top of a file.
+  const edgeGlideRef = useRef(null);
   const nativePinchSurfaceRef = useRef(null);
   const nativeScrollMarkerRef = useRef(null);
   const nativeAnchorMarkerRef = useRef(null);
@@ -1830,6 +1851,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // The sideways glide that centres a fitting page between the panels, and
   // the side-panel measurer's handles for a tab coming back to the front.
   const bandCentreGlideRef = useRef(null);
+  const sideScrollExactRef = useRef(null);
   const sideMeasureRef = useRef(null);
   // The zoom-out floor (a quarter of fit width) is measured against the band
   // between open side panels, not the full viewer: otherwise a fit to that
@@ -1905,6 +1927,12 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     bandCentreGlideRef.current || elasticRef.current?.stallSafe,
   ), []);
   const elasticRafRef = useRef(0);
+  // A band re-fit riding a panel's slide is drawn by a Web Animation on the
+  // content node (scale and translate, on the slide's clock and curve), so
+  // the page and the panel change on the same frame whatever reads them
+  // first, and a busy main thread never holds the page back (Codex recheck3
+  // on #2007). { anim, owner: the elastic state, a: its ease }.
+  const refitAnimRef = useRef(null);
   // Desktop wheel/trackpad edge overscroll (screen px), owned by the wheel
   // controller alone and drawn on top of any other live transform.
   const wheelShiftRef = useRef({ x: 0, y: 0 });
@@ -2694,6 +2722,61 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     return () => ro.disconnect();
   }, []);
 
+  // The tool bar folding away or back moves the viewer's top edge
+  // (holdPagesThroughEdgeChange): take the new height in that same frame and
+  // keep the page on its spot, instead of a frame late from the observer.
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return undefined;
+    let anchor = null;
+    const onHold = () => {
+      // A glide still running (the bar shown again mid-fold) counts where the
+      // page is drawn now, so the next hold starts from there, not from home.
+      const glide = edgeGlideRef.current;
+      let drawnOff = 0;
+      if (glide) {
+        const progress = glide.animation.effect?.getComputedTiming?.().progress;
+        if (glide.animation.playState === 'running' && Number.isFinite(progress)) drawnOff = glide.from * (1 - progress);
+        glide.animation.cancel();
+        edgeGlideRef.current = null;
+      }
+      anchor = isInTabBehind(el) || !el.clientHeight ? null : el.getBoundingClientRect().top + padTopRef.current - el.scrollTop + drawnOff;
+    };
+    const onSettle = () => {
+      if (anchor == null) return;
+      const was = anchor;
+      anchor = null;
+      const h = el.clientHeight;
+      if (h > 0 && h !== containerHRef.current) flushSync(() => setContainerH(h));
+      const { scrollTop, leftover } = resolveEdgeHold({
+        anchor: was,
+        scrollerTop: el.getBoundingClientRect().top,
+        padTop: padTopRef.current,
+        maxScrollTop: el.scrollHeight - el.clientHeight,
+      });
+      el.scrollTop = scrollTop;
+      // Scrolling can't hold it all (the top of a file): draw the page where
+      // it was and glide it home with the bar. Added on top of any live-zoom
+      // transform, and gone when it ends, so nothing is left behind.
+      const content = contentRef.current;
+      if (leftover && content && typeof content.animate === 'function' && !prefersReducedMotion()) {
+        const animation = content.animate(
+          [{ transform: `translateY(${leftover}px)` }, { transform: 'translateY(0px)' }],
+          { duration: TOOL_BAR_FOLD_MS, easing: TOOL_BAR_FOLD_EASE, composite: 'add' },
+        );
+        const glide = { animation, from: leftover };
+        edgeGlideRef.current = glide;
+        animation.onfinish = () => { if (edgeGlideRef.current === glide) edgeGlideRef.current = null; };
+      }
+    };
+    document.addEventListener(VIEWER_EDGE_HOLD_EVENT, onHold);
+    document.addEventListener(VIEWER_EDGE_SETTLE_EVENT, onSettle);
+    return () => {
+      document.removeEventListener(VIEWER_EDGE_HOLD_EVENT, onHold);
+      document.removeEventListener(VIEWER_EDGE_SETTLE_EVENT, onSettle);
+    };
+  }, [pageSizes?.length || 0]);
+
   // ---- scroll room for the tool strips over the top of the viewer ----------
   // Re-resolve the room from the measured strip height. Growing takes effect at
   // once; shrinking only gives back room already scrolled off screen, so the
@@ -2838,10 +2921,15 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     const el = scrollerRef.current;
     if (!el || gestureRef.current) return;
     const room = sideRoomRef.current;
+    // A room change still waiting for its commit has not moved scrollLeft
+    // yet; judge the scroll it will leave (Codex recheck4 on #2007: a wheel
+    // mid Pages close settled the glide's room, then the wheel's own scroll
+    // event gave the rest back against the old scrollLeft, a 12 to 22 px snap).
+    const applied = appliedSideRoomRef.current;
     const next = resolveSideRoom({
       room,
       inset: sideInsetRef.current,
-      scrollLeft: el.scrollLeft,
+      scrollLeft: compensateScrollLeftForSideRoom(el.scrollLeft, applied.left, room.left),
       pageScrollMax: Math.max(0, getHorizontalScrollMax(scaleRef.current) - room.right),
     });
     if (next.left !== room.left || next.right !== room.right) {
@@ -2893,7 +2981,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
             ? leftRail.querySelector('.left-rail__panel')?.getAnimations?.().find(
               (animation) => animation.animationName === 'leftRailPanelIn' || animation.animationName === 'leftRailPanelOut',
             )
-            : undefined;
+            : (next.right !== prev.right ? rightPanelSlide(registered) : undefined);
           holdViewersForLayoutMotion();
           flushSync(() => syncSideRoom());
           refitForBand({ leftRailChanged, slide });
@@ -2951,6 +3039,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         if (centreTries++ < 60) centreRaf = requestAnimationFrame(() => centreInBand());
         return;
       }
+      // The unrounded scroll the side room commit asked for, this task only.
+      const exactSideScroll = slide ? sideScrollExactRef.current?.exact ?? null : null;
+      sideScrollExactRef.current = null;
       const target = bandCentreTarget();
       if (target == null || Math.abs(target - el.scrollLeft) < 0.5) return;
       cancelCentreGlide();
@@ -2965,6 +3056,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         axis: 'left',
         fromFirstFrame: true,
         pairedAnimation: slide,
+        // Beside a panel's slide the page rides that slide's own clock and
+        // curve (a translate on the pages, see startPairedShift), starting
+        // from where the side room commit really left it.
+        shiftNode: slide ? contentRef.current : null,
+        fromExact: slide ? exactSideScroll : null,
         shouldStop: () => Boolean(gestureRef.current || pendingAnchorRef.current || zoomGlideRef.current),
         onEnd: () => {
           if (glide && bandCentreGlideRef.current !== glide) return;
@@ -3090,6 +3186,16 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       liveScrollTop: el.scrollLeft,
       maxScrollTop: el.scrollWidth - el.clientWidth,
       snapshotScrollTop: snapshot,
+    });
+    // The browser keeps whole pixels, so the page can show up to a pixel off
+    // after this write. A centring glide that starts in this same task starts
+    // from the exact value instead, so the page does not step before the
+    // panel moves (Codex on #2007, Dec 8: the same-zoom close moved the PDF
+    // 1 px a frame before the panel's slide began).
+    const exactNote = { exact: compensateScrollLeftForSideRoom(base, previous.left, sideRoom.left) };
+    sideScrollExactRef.current = exactNote;
+    queueMicrotask(() => {
+      if (sideScrollExactRef.current === exactNote) sideScrollExactRef.current = null;
     });
     el.scrollLeft = compensateScrollLeftForSideRoom(base, previous.left, sideRoom.left);
     // A band re-fit's ease still running pivots on a point in the content's
@@ -3509,9 +3615,57 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     }));
   }, [viewerId]);
 
+  const dropRefitAnim = useCallback(() => {
+    const held = refitAnimRef.current;
+    refitAnimRef.current = null;
+    if (!held) return;
+    if (held.owner) held.owner.waapi = null;
+    try { held.anim.cancel(); } catch { /* already gone */ }
+  }, []);
+
+  const startRefitAnim = useCallback((e, a) => {
+    const node = contentRef.current;
+    if (typeof node?.animate !== 'function') return;
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const { duration, delay, keyEasing, easing } = pairedTiming(a.slide);
+    const z0 = Math.max(1e-4, a.z0 || 1);
+    let anim;
+    try {
+      anim = node.animate(
+        [
+          { scale: `${z0}`, translate: `${a.tx0 || 0}px ${a.ty0 || 0}px`, easing: keyEasing },
+          { scale: '1', translate: '0px 0px' },
+        ],
+        { duration, delay, easing, fill: 'backwards' },
+      );
+    } catch {
+      return;
+    }
+    e.waapi = anim;
+    refitAnimRef.current = { anim, owner: e, a };
+    if (Number.isFinite(a.t0)) {
+      // Started from a frame: the slide's own start, or one frame in when the
+      // first frame came late (the stall rule in stepElastic).
+      anim.startTime = a.t0;
+    } else {
+      // Started with the slide, in the task that changed the layout. It holds
+      // its first frame (paused at 0) until the slide's clock starts, then
+      // takes the slide's start time, so it never moves a frame early. The
+      // content node still shows the committed flip transform, which this
+      // animation now draws.
+      node.style.transform = 'none';
+      if (a.slide?.startTime != null) anim.startTime = a.slide.startTime;
+      else anim.pause();
+      a.slide?.ready?.then?.(() => {
+        if (e.waapi === anim && a.slide?.startTime != null) anim.startTime = a.slide.startTime;
+      }, () => {});
+    }
+  }, []);
+
   const stopElastic = useCallback((render = true) => {
     if (elasticRafRef.current) cancelAnimationFrame(elasticRafRef.current);
     elasticRafRef.current = 0;
+    dropRefitAnim();
     const had = Boolean(elasticRef.current);
     const zoomed = had && Math.abs((elasticRef.current.z || 1) - 1) > 1e-4;
     elasticRef.current = null;
@@ -3521,7 +3675,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       // Once that frame has dropped the leftover transform.
       requestAnimationFrame(() => window.dispatchEvent(new Event(ELASTIC_SETTLED_EVENT)));
     }
-  }, [publishElasticZoom]);
+  }, [publishElasticZoom, dropRefitAnim]);
 
   const stepElastic = useCallback((now) => {
     elasticRafRef.current = 0;
@@ -3547,7 +3701,48 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     }
     a.lastNow = now;
     let done;
-    if (a.kind === 'ease') {
+    // A band re-fit beside a panel's slide rides that slide: its clock and
+    // its curve, so the page and the panel are at the same progress on every
+    // frame and end together (Codex on #2007, Dec 8). A slide that is gone
+    // (the panel turned back) hands over to the spring from where it is.
+    // The slide's clock, unless the page was held up: a first frame that
+    // comes late (the re-fit's own commit stalled the main thread) starts
+    // one frame in, and a stalled frame carries on from where it was (the
+    // stallSafe rule above moves a.t0), so the move always shows instead of
+    // catching up in one jump (Dec 8: Fit width at 1280, 1112 -> 835 px wide
+    // in one frame after a 110 ms stall).
+    if (a.kind === 'ease' && a.slide && a.slide.startTime != null && !a.pairStarted) {
+      a.pairStarted = true;
+      if (now - a.t0 > 2 * FRAME_MS) a.t0 = now - FRAME_MS;
+    }
+    // The re-fit belongs to this ease only: a new release or a new elastic
+    // state drops the old animation.
+    const held = refitAnimRef.current;
+    if (held && (held.owner !== e || held.a !== a)) dropRefitAnim();
+    if (a.kind === 'ease' && a.slide && a.pairStarted && !e.waapi) startRefitAnim(e, a);
+    const waapiStart = e.waapi ? e.waapi.startTime : null;
+    const paired = a.kind === 'ease' && a.slide
+      ? pairedLeft(a.slide, now, waapiStart ?? (a.pairStarted ? a.t0 : undefined))
+      : null;
+    if (a.kind === 'ease' && a.slide && !paired) {
+      // The slide is gone (the panel turned back): the spring takes over
+      // from where the page is drawn now.
+      dropRefitAnim();
+      a.slide = null;
+      a.z0 = e.z;
+      a.tx0 = e.tx;
+      a.ty0 = e.ty;
+      a.t0 = now - FRAME_MS;
+    }
+    if (paired) {
+      // Linear in scale, as the animation interpolates it: the page's edges
+      // then move in step with the panel's.
+      const z0 = Math.max(1e-4, a.z0 || 1);
+      e.z = paired.done ? 1 : 1 + (z0 - 1) * paired.left;
+      e.tx = paired.done ? 0 : a.tx0 * paired.left;
+      e.ty = paired.done ? 0 : a.ty0 * paired.left;
+      done = paired.done;
+    } else if (a.kind === 'ease') {
       // Zoom limit: immediate Apple/Drawboard rubber-band spring return (starts
       // moving at full speed on release with zero ease-in pause, settles cleanly
       // in ~350 ms pivoting on the fingers'/cursor's anchor point).
@@ -3568,11 +3763,25 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       done = Math.abs(sx.x) < 0.2 && Math.abs(sy.x) < 0.2 && Math.abs(sx.v) < 6 && Math.abs(sy.v) < 6;
     }
     if (a.kind === 'ease') publishElasticZoom(done ? 1 : e.z);
-    if (done) elasticRef.current = null;
-    else elasticRafRef.current = requestAnimationFrame(stepElastic);
-    paintLiveFrame();
+    const drawnByAnim = Boolean(e.waapi) && !done;
+    if (done) {
+      dropRefitAnim();
+      elasticRef.current = null;
+    } else elasticRafRef.current = requestAnimationFrame(stepElastic);
+    // The animation draws the page while it plays; React only draws a frame
+    // when the state changes hands.
+    if (!drawnByAnim || !a.drawnOnce) paintLiveFrame();
+    if (drawnByAnim) a.drawnOnce = true;
     if (done) window.dispatchEvent(new Event(ELASTIC_SETTLED_EVENT));
-  }, [paintLiveFrame, publishElasticZoom]);
+  }, [paintLiveFrame, publishElasticZoom, dropRefitAnim, startRefitAnim]);
+
+  // A pinch or wheel zoom that starts over a riding re-fit, or a new elastic
+  // state, takes the drawing back: this render already drew the elastic
+  // state itself, so drop the animation before the frame paints.
+  useLayoutEffect(() => {
+    const held = refitAnimRef.current;
+    if (held && (gestureRef.current || elasticRef.current !== held.owner || held.owner.anim !== held.a)) dropRefitAnim();
+  });
 
   const stopZoomNotchBounce = useCallback((render = false) => {
     if (zoomNotchRafRef.current) cancelAnimationFrame(zoomNotchRafRef.current);
@@ -3648,6 +3857,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       stallSafe: Boolean(e.stallSafe),
       slide: e.slide,
     };
+    // Beside a panel's slide the re-fit starts now, with the slide, so no
+    // frame (and no reader early in a frame) sees one move without the other.
+    if (zoomed && e.slide) startRefitAnim(e, e.anim);
     if (!zoomed && Number.isFinite(now)) {
       if (elasticRafRef.current) cancelAnimationFrame(elasticRafRef.current);
       elasticRafRef.current = 0;
@@ -3655,7 +3867,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       return;
     }
     if (!elasticRafRef.current) elasticRafRef.current = requestAnimationFrame(stepElastic);
-  }, [stepElastic, stopElastic]);
+  }, [stepElastic, stopElastic, startRefitAnim]);
 
   // The edge spring's speed right now (px/s), so a new kick on one axis keeps
   // the other axis moving exactly as it was.
@@ -7148,9 +7360,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // home over the committed layout (pivot in the content node's own box).
     const elastic = elasticRef.current;
     liveTransformOrigin = `${elastic.ax}px ${elastic.ay - layout.padTop}px`;
-    renderedLiveZoom = elastic.z;
-    liveTranslateX = elastic.tx;
-    liveTranslateY = elastic.ty;
+    // A re-fit riding a panel's slide: its animation draws the scale and
+    // translate about this same origin, so the inline transform stays still.
+    if (!elastic.waapi) {
+      renderedLiveZoom = elastic.z;
+      liveTranslateX = elastic.tx;
+      liveTranslateY = elastic.ty;
+    }
   }
   // A zoom-limit ease still running when a new pinch / ctrl+wheel starts keeps
   // easing ON TOP of the new gesture (owner 2026-10-04: it used to be cut off,

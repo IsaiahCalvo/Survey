@@ -80,6 +80,8 @@ import { SURVEY_LIST_SEARCH_FROM, surveyTemplateSections } from './utils/surveyP
 import { publishSideRoom, subscribeRightPanelYield } from './sidebar/panelLayoutStore.js';
 import { publishChromeInset } from './utils/chromeInsets.js';
 import { useProLock } from './hooks/useProLock.js';
+import { useAuth } from './contexts/AuthContext';
+import { planEditsTemplates } from './utils/templatePlan.js';
 import { keyboardControlProps } from './utils/keyboardActivation.js';
 import { REMOTE_ANSWERS_EVENT, remoteAnswerMessage } from './utils/remoteAnswerChanges.js';
 
@@ -130,6 +132,14 @@ const preserveElementViewportY = (element, mutateLayout) => {
 // darkens to the house --pressed fill and lets go, as when a finger presses
 // it. Arming plays it forwards; disarming plays the very same press
 // backwards. 280ms; nothing under prefers-reduced-motion.
+// The desktop panel's slide (surveyRailExpand / surveyRailCollapse, 0.2s).
+const RAIL_PANEL_SLIDE_MS = 200;
+// Past its 200 ms, how long a closing slide may run late before the panel
+// goes anyway (long frames on a busy page).
+const RAIL_PANEL_SLIDE_BACKSTOP_MS = 300;
+// The suite's panel curve (SUITE-RULES Motion: --motion-panel, ease out), the
+// same as the left panel's and the page's re-fit beside it.
+const PANEL_EASE = 'cubic-bezier(0.33, 1, 0.68, 1)';
 const CATEGORY_PRESS_MS = 280;
 const CATEGORY_PRESS_EASE = 'cubic-bezier(0.33, 1, 0.68, 1)';
 function playCategoryArmPress(root, categoryId, direction = 'normal') {
@@ -656,6 +666,9 @@ const SurveySpacesRail = ({
   // two showed users two different tooltips on the same control).
   const tip = useTooltip();
   const proLocked = useProLock();
+  // #2287: the database lets only a plan with templates change one.
+  const { tier: planTier } = useAuth();
+  const planCanEditTemplates = planEditsTemplates(planTier);
   // Nightly 'survey-report': a report beside Export data (PowerPoint, PDF, Excel or CSV).
   const [surveyReportOn] = useState(() => isFeatureOn('survey-report'));
   const [sheetSyncOn] = useState(() => isFeatureOn('sheet-team-sync'));
@@ -707,11 +720,12 @@ const SurveySpacesRail = ({
   // Desktop panel motion (owner 2026-09-30 "the expand animation isn't
   // smooth"; 2026-10-07 Drawboard rail): the open panel slides out from under
   // the Survey rail (surveyRailExpand) and, once closed, stays drawn for the
-  // 0.2s it takes to slide back under it (surveyRailCollapse). A timer, not
-  // animationend, ends that, so reduced motion (no animation) cannot strand
-  // it on screen.
+  // 0.2s it takes to slide back under it (surveyRailCollapse). The slide's
+  // own finish ends that, with a timer as a backstop, so a slide that never
+  // runs cannot strand it on screen.
   const [railPanelLeaving, setRailPanelLeaving] = useState(false);
   const railPanelWasOpenRef = useRef(false);
+  const railPanelElRef = useRef(null);
   useLayoutEffect(() => {
     if (mobileMode) return undefined;
     if (!isSurveyPanelCollapsed) {
@@ -721,9 +735,29 @@ const SurveySpacesRail = ({
     }
     if (!railPanelWasOpenRef.current) return undefined;
     railPanelWasOpenRef.current = false;
+    // Reduce motion: no slide plays, so the panel goes at once (Codex
+    // recheck3 on #2007: it stayed on screen ~210 ms after the click).
+    if (prefersReducedMotion()) {
+      setRailPanelLeaving(false);
+      return undefined;
+    }
     setRailPanelLeaving(true);
-    const timer = window.setTimeout(() => setRailPanelLeaving(false), 200);
-    return () => window.clearTimeout(timer);
+    // The panel goes when its own slide finishes. A timer, even one counted
+    // from the slide's first frame, took it away early whenever frames ran
+    // long: the page's re-fit riding the slide then lost its clock (Dec 8
+    // tester note: cut at 75%; Codex recheck4 at 390 wide: cancelled at
+    // 183 ms of 200). The timer stays only as a backstop, for a slide that
+    // never started or never ends.
+    let timer = 0;
+    let live = true;
+    const end = () => { if (live) setRailPanelLeaving(false); };
+    const frame = window.requestAnimationFrame(() => {
+      const slide = railPanelElRef.current?.getAnimations?.()
+        .find((animation) => animation.animationName === 'surveyRailCollapse');
+      slide?.finished?.then(end, () => {});
+      timer = window.setTimeout(end, RAIL_PANEL_SLIDE_MS + (slide ? RAIL_PANEL_SLIDE_BACKSTOP_MS : 2 * (1000 / 60)));
+    });
+    return () => { live = false; window.cancelAnimationFrame(frame); window.clearTimeout(timer); };
   }, [isSurveyPanelCollapsed, mobileMode]);
   const desktopSurveyPanelShown = !isSurveyPanelCollapsed || railPanelLeaving;
   // Round 5 #15: an answer on the open Survey Marker changed on another
@@ -1759,6 +1793,7 @@ const SurveySpacesRail = ({
   // The panel's element, so the chat can be drawn inside it.
   const surveyRailRef = useCallback((el) => {
     (mobileMode ? surveySheetFocusRef : sideOccluderRef)(el);
+    railPanelElRef.current = el;
     setSurveyRailEl(el);
   }, [mobileMode, surveySheetFocusRef, sideOccluderRef]);
   const surveyAgentCategoryOf = (marker) => {
@@ -1783,9 +1818,14 @@ const SurveySpacesRail = ({
       canEdit: canEditSurveyMarkers !== false,
       // KAL-529: the agent may offer a new line or category only to someone
       // who can change this template (not one shared with them to use only).
+      // Nor on a plan without templates (Free): the save is refused there, so
+      // the line stayed only in this document and the "template updated"
+      // prompt came back on every open (#2287).
       canEditTemplate: canEditSurveyMarkers !== false && Boolean(selectedTemplate)
-        && !(selectedTemplate.sharedFrom && !selectedTemplate.sharedFrom.canEdit)
+        && !(selectedTemplate.sharedFrom && !selectedTemplate.sharedFrom.canEdit) && planCanEditTemplates
         && typeof addChecklistItemToCurrentTemplate === 'function',
+      // Why not, when it is the plan: the agent says so plainly.
+      templatePlanBlocked: !planCanEditTemplates,
       addChecklistLine: (moduleId, categoryId, text) => addChecklistItemToCurrentTemplate?.(moduleId, categoryId, text),
       addCategory: (moduleId, name) => addCategoryToCurrentTemplate?.(moduleId, name),
       selectedMarkerId: Object.keys(expandedSurveyMarkers || {}).find((id) => expandedSurveyMarkers[id] && surveyMarkers?.[id]) || null,
@@ -2502,7 +2542,7 @@ const SurveySpacesRail = ({
               <button
                 type="button"
                 className="mobile-pdf-sheet-backdrop"
-                aria-label="Close Survey panel"
+                aria-label="Close Survey"
                 // Slide down like a swipe, then collapse (owner 2026-09-30:
                 // a tap outside is how a phone sheet closes).
                 onClick={() => requestSurveySheetClose()}
@@ -2644,14 +2684,14 @@ const SurveySpacesRail = ({
                 // smooth"; 2026-10-07 Drawboard rail): the panel is laid out
                 // ONCE at its 320px and slides out from under the Survey rail
                 // (surveyRailExpand), and back under it on close
-                // (surveyRailCollapse) - transforms only, 0.2s ease, so no row
+                // (surveyRailCollapse) - transforms only, 0.2s on the suite panel curve, so no row
                 // re-wraps mid-motion. Both end in an animationend the viewer's
                 // side-room measure listens for; off under prefers-reduced-motion
                 // (styles.css). On the phone the sheet rises from the bottom
                 // (useMobileSheetMotion), so no keyframe here.
                 animation: mobileMode
                   ? 'none'
-                  : (railPanelLeaving ? 'surveyRailCollapse 0.2s ease forwards' : 'surveyRailExpand 0.2s ease'),
+                  : (railPanelLeaving ? `surveyRailCollapse 0.2s ${PANEL_EASE} forwards` : `surveyRailExpand 0.2s ${PANEL_EASE}`),
                 // Phone: the sheet hook's resize glide owns every height
                 // change (2026-10-01), so no CSS height leg to fight it.
                 transition: mobileMode ? 'none' : 'right 0.2s ease, top 0.2s ease, height 0.2s ease',
@@ -2900,7 +2940,7 @@ const SurveySpacesRail = ({
                             requestAnimationFrame(() => { applyLayoutDrivenZoom(); });
                           }}
                           className="mobile-survey-close"
-                          aria-label="Close Survey panel"
+                          aria-label="Close Survey"
                         >
                           <Icon name="close" size={18} color="currentColor" />
                         </button>
@@ -3439,22 +3479,32 @@ const SurveySpacesRail = ({
                             {/* Phone: an h2 (owner 2026-10-02, UI consistency audit) - the
                                 sheet's first heading under the page's h1, which skipped
                                 from h1 to h3 for screen readers. Its look is the class's. */}
-                            {(mobileMode || copyModeActive) && (
-                            <CategoriesHeadingTag className={mobileMode ? 'mobile-survey-categories-heading' : 'survey-rail__cats-head'}>
-                              {/* Owner 2026-10-01: no "Tap category to place" hint on the
-                                  phone any more - a tap opens the category, and each row
-                                  carries its own "+ Place". */}
+                            {/* KAL-863: on the phone the head line folds shut (grid rows,
+                                --motion-collapse) while a category is open, with the
+                                category's own fold, instead of display: none shoving
+                                the list up 36px in one frame (mobileSurveyPanel.css). */}
+                            {mobileMode ? (
+                              <div className="mobile-survey-categories-fold" {...(mobileAccordionOpen ? { 'aria-hidden': 'true', inert: true } : {})}>
+                                <div className="mobile-survey-categories-fold__inner">
+                                  <CategoriesHeadingTag className="mobile-survey-categories-heading">
+                                    {/* Owner 2026-10-01: no "Tap category to place" hint on the
+                                        phone any more - a tap opens the category, and each row
+                                        carries its own "+ Place". */}
+                                    <span>Categories</span>
+                                    {surveyAgentButton && (
+                                      <SectionIconActions phone className="survey-rail__cats-actions">
+                                        {surveyAgentButton}
+                                      </SectionIconActions>
+                                    )}
+                                  </CategoriesHeadingTag>
+                                </div>
+                              </div>
+                            ) : copyModeActive && (
+                            <CategoriesHeadingTag className="survey-rail__cats-head">
                               <span>Categories</span>
-                              {!mobileMode && (
-                                <SectionIconActions className="survey-rail__cats-actions">
-                                  <SectionIconButton action="add" label="Add category" disabled={!canEditSurveyCategories} onClick={openCreateCategoryModal} />
-                                </SectionIconActions>
-                              )}
-                              {mobileMode && surveyAgentButton && (
-                                <SectionIconActions phone className="survey-rail__cats-actions">
-                                  {surveyAgentButton}
-                                </SectionIconActions>
-                              )}
+                              <SectionIconActions className="survey-rail__cats-actions">
+                                <SectionIconButton action="add" label="Add category" disabled={!canEditSurveyCategories} onClick={openCreateCategoryModal} />
+                              </SectionIconActions>
                             </CategoriesHeadingTag>
                             )}
 
@@ -3800,9 +3850,16 @@ const SurveySpacesRail = ({
                                       </div>
                                       </SwipeActionsRow>
 
-                                      {/* Expanded surveyMarkers list */}
-                                      {mobileMode && isExpanded && surveyMarkerCount === 0 && (
-                                        <div className="mobile-survey-item-empty">No Survey Markers yet</div>
+                                      {/* Expanded surveyMarkers list. KAL-863: an empty
+                                          category's "No Survey Markers yet" folds open and
+                                          shut like a full one (it appeared at full height in
+                                          one frame, shoving the rows below 40px). */}
+                                      {mobileMode && (
+                                        <MobileSurveyMarkerCollapse open={Boolean(isExpanded && surveyMarkerCount === 0)}>
+                                          {isExpanded && surveyMarkerCount === 0 && (
+                                            <div className="mobile-survey-item-empty">No Survey Markers yet</div>
+                                          )}
+                                        </MobileSurveyMarkerCollapse>
                                       )}
                                       <MobileSurveyMarkerCollapse
                                         open={Boolean(isExpanded && surveyMarkerCount > 0)}
@@ -4946,7 +5003,7 @@ const SurveySpacesRail = ({
                           <button
                             type="button"
                             className="mobile-survey-close"
-                            aria-label="Close Survey panel"
+                            aria-label="Close Survey"
                             onClick={() => {
                               setIsSurveyPanelCollapsed(true);
                               requestAnimationFrame(() => { applyLayoutDrivenZoom(); });

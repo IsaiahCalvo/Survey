@@ -162,6 +162,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('menu:export-review-bundle', subscription);
     return () => ipcRenderer.removeListener('menu:export-review-bundle', subscription);
   },
+  // #2351: File > Close Document (Ctrl/Cmd+W) closes the open document tab.
+  onCloseDocumentMenu: (callback) => {
+    const subscription = () => callback();
+    ipcRenderer.on('menu:close-document', subscription);
+    return () => ipcRenderer.removeListener('menu:close-document', subscription);
+  },
   // KAL-444: Help > Keyboard Shortcuts opens the in-app shortcuts sheet.
   onKeyboardShortcutsMenu: (callback) => {
     const subscription = () => callback();
