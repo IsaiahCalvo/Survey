@@ -10,7 +10,8 @@
 //   0. a beta flag in a stable production build: always off
 //   1. localStorage 'survey.flag.<key>' = '1' / '0' (or the flag's older key)
 //   2. the nightly build (VITE_RELEASE_CHANNEL=nightly) turns every BETA flag
-//      on, except one marked nightlyOn: false (kept hidden). Rollout flags
+//      on, except one marked nightlyOn: false (kept hidden). A flag marked
+//      hidden: true stops here, off (owner 2026-12-08). Rollout flags
 //      go on to steps 3-5 there as on stable, so Survey Nightly is the live
 //      app plus the beta features and nothing else
 //      (owner 2026-10-27: nightly turned 'pro-lock' on, so Survey tools
@@ -573,9 +574,14 @@ export const FEATURE_FLAGS = Object.freeze({
     label: 'Image: put a picture from a file or the clipboard on the page as a mark you can move, resize and rotate',
     stage: 'rollout',
   }),
+  // Owner 2026-12-08 ("I want to hide the tape tool and the laser tool"):
+  // Tape and Laser pointer are off everywhere, Nightly too. Tape marks already
+  // on a page still draw, export and pick as before; only the buttons go.
+  // A test build can still turn them on with localStorage.
   'tape-tool': Object.freeze({
     label: 'Tape: an opaque band that covers part of the page; tap it under Pan to see what is under it',
-    stage: 'rollout',
+    stage: 'beta',
+    hidden: true,
   }),
   'turn-scale-keys': Object.freeze({
     label: 'Keys: Ctrl / Cmd + Left / Right turn the picked mark 1° (5° with Shift), Ctrl / Cmd + Up / Down scale it',
@@ -635,9 +641,11 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   // Owner 2026-11-13 ("nothing can be missing" vs Drawboard PDF Pro): the
   // Review group's other text tools, each a drag over words.
+  // Hidden with Tape (owner 2026-12-08), Nightly too.
   'laser-pointer': Object.freeze({
     label: 'Laser pointer: a glowing line that follows the pen or mouse and fades away; never saved',
-    stage: 'rollout',
+    stage: 'beta',
+    hidden: true,
   }),
   'measure-angle': Object.freeze({
     label: 'Angle measure (Drawboard protractor): click three points, the corner in the middle, to read the angle in degrees',
@@ -854,6 +862,10 @@ export function isFeatureOn(key, { storage = safeStorage(), env = readEnv() } = 
   if (own !== '1' && own !== '0' && def.legacyKey) own = read(storage, def.legacyKey);
   if (own === '1') return true;
   if (own === '0') return false;
+  // A hidden flag (owner 2026-12-08: Tape, Laser pointer) is off in every
+  // build, whatever /flags says; only a localStorage override turns it on, in
+  // Nightly or a test build (stable has already returned above).
+  if (def.hidden) return false;
   if (def.stage === 'beta' && def.nightlyOn !== false && releaseChannel(env) === 'nightly') return true;
   if (def.env && env?.[def.env] === '1') return true;
   const cached = readCache(storage);

@@ -74,5 +74,5 @@ test('phones get Snapshot too; a finger runs it only where fingers run tools', (
   const src = readFileSync(new URL('../src/components/SnapshotTool.jsx', import.meta.url), 'utf8');
   assert.match(src, /!pointerMayUseTool\(event\.pointerType\)/);
   const phone = readFileSync(new URL('../src/mobile/MobilePdfViewerChrome.jsx', import.meta.url), 'utf8');
-  assert.match(phone, /\{ id: 'snapshot', label: 'Snapshot', icon: 'snapshot', flag: 'snapshot-tool' \}/);
+  assert.match(phone, /\{ id: 'snapshot', label: 'Copy area as image', icon: 'snapshot', flag: 'snapshot-tool' \}/);
 });
