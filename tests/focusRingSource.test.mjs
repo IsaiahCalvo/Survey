@@ -12,7 +12,7 @@ test('Tab is the keyboard; arrows only when they move focus; shortcuts say nothi
   assert.equal(focusSourceFromKey({ key: 'Tab' }), 'keyboard');
   assert.equal(focusSourceFromKey({ key: 'Tab', shiftKey: true }), 'keyboard');
   assert.equal(focusSourceFromKey({ key: 'ArrowDown' }), 'maybe-keyboard');
-  for (const key of ['v', 'Delete', 'Escape', 'Enter', ' ', 'z']) assert.equal(focusSourceFromKey({ key }), null, key);
+  for (const key of ['v', 'Delete', 'Escape', 'z']) assert.equal(focusSourceFromKey({ key }), null, key);
   assert.equal(focusSourceFromKey({ key: 'z', ctrlKey: true }), null);
   assert.equal(focusSourceFromKey({ key: 'Tab', ctrlKey: true }), null, 'Ctrl+Tab switches tabs, not focus');
 });

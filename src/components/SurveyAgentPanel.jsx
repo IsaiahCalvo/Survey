@@ -37,6 +37,7 @@ import { startNativeHandsFree } from '../agent/nativeHandsFree.js';
 import { loadNativeSpeech } from '../agent/nativeSpeechLoader.js';
 import { hearLocally, isSureHearing, prepareLocalHearing, sharesMicSafely, startDeviceHearing } from '../agent/deviceHearing.js';
 import { runOfflineTurn } from '../agent/offlineHelper.js';
+import { heardForLines } from '../agent/saidLines.js';
 import { deviceModelInfo, downloadDeviceModel, readyDeviceModel } from '../agent/deviceModel.js';
 import { keepScreenAwake } from '../agent/keepAwake.js';
 import { getMicLevel, levelFromRms, setMicLevel, startStreamMeter, subscribeMicLevel } from '../agent/micLevel.js';
@@ -653,7 +654,7 @@ export default function SurveyAgentPanel({
   // if the person opens another one mid-turn, the remaining tools refuse
   // instead of writing there.
   const turnToolboxRef = useRef(null);
-  turnToolboxRef.current = (bridge, { annotations, offersOn, photosOn }) => createSurveyAgentToolbox({
+  turnToolboxRef.current = (bridge, { annotations, offersOn, photosOn, heard = null }) => createSurveyAgentToolbox({
     attachments: attachmentsRef.current,
     documentId: bridge.documentId || null,
     undoLastTurn: () => undoLastRef.current(),
@@ -663,6 +664,7 @@ export default function SurveyAgentPanel({
     walkItems: () => [...walkItemsRef.current],
     memory: agentMemory,
     offered: offersOn ? offeredRef.current : null,
+    heard,
     askPhoto: photosOn ? async ({ blob, question }) => {
       const jpeg = await shrinkPhoto(blob);
       const res = await call({ action: 'look', image: await blobToBase64(jpeg), mime: 'image/jpeg', question, ...(AGENT_LANG !== 'en' ? { lang: AGENT_LANG } : {}) });
@@ -697,8 +699,20 @@ export default function SurveyAgentPanel({
     const photosOn = isFeatureOn(PHOTO_QUESTIONS_FLAG) && statusRef.current?.photos === true;
     const offerNote = offerNotesRef.current.length ? `\n[${offerNotesRef.current.join(' ')}]` : '';
     offerNotesRef.current = [];
-    const turnToolbox = turnToolboxRef.current(bridge, { annotations, offersOn, photosOn });
+    // set_answers writes only lines these words speak about (#2302): the
+    // message, and the agent's last question when this answers it.
+    const turnToolbox = turnToolboxRef.current(bridge, { annotations, offersOn, photosOn, heard: heardForLines(job.said, historyRef.current) });
     try {
+      // No signal at all: the device reads it first, before the turn gathers
+      // the plan's context for a server it can't reach (#2290: ~15 s).
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        const done = await tryOfflineRef.current(job);
+        if (done !== null) return done;
+        waitReasonRef.current = 'offline';
+        retryAfterRef.current = null;
+        enqueueRef.current(job);
+        return null;
+      }
       const result = await runSurveyAgentTurn({
         history: historyRef.current,
         userText: `${job.said || 'Attach these files.'}${fileNote}${selectedNote}${offerNote}${job.note ? `\n[${job.note}]` : ''}`,
@@ -779,26 +793,13 @@ export default function SurveyAgentPanel({
       if (activeTurnRef.current === turn) activeTurnRef.current = null;
       turnRef.current = false;
       setBusy(false);
+      // A message sent while this turn worked goes next (#2290).
+      if (afterTurnRef.current.length) setTimeout(() => drainAfterTurnRef.current(), 0);
     }
   }, [call, toolbox]);
 
-  // spoken: said hands-free, so it may be talked over or cut off mid-thought;
-  // onCarry(words) then takes the words back to lead the next turn. note:
-  // a line for the agent only, not shown.
-  const send = useCallback(async (text, { spoken = false, onCarry = null, note = null } = {}) => {
-    const said = String(text || '').trim();
-    const files = pendingFiles;
-    if ((!said && !files.length) || turnRef.current) return null;
-    if (!surveyAgentBridge.current?.template) {
-      push({ role: 'error', text: 'Open Survey mode with a template first.' });
-      return null;
-    }
-    setDraft('');
-    setPendingFiles([]);
-    const entryId = newId('e');
-    setEntries((list) => [...list, { id: entryId, role: 'user', text: said || 'Attach these.', files: files.map((f) => f.name), at: Date.now() }]);
-    // Messages wait their turn behind ones still waiting for signal.
-    const job = { said, files, entryId, docKey: surveyAgentBridge.current?.waitKey || null, spoken, onCarry, note };
+  // A message's own run: behind ones still waiting for signal, else now.
+  const sendJob = useCallback(async (job) => {
     if (queueRef.current.length) {
       // With no signal, what the rules can read is done now; the rest waits.
       const done = await tryOfflineRef.current(job);
@@ -807,7 +808,40 @@ export default function SurveyAgentPanel({
       return null;
     }
     return runJob(job);
-  }, [pendingFiles, runJob]);
+  }, [runJob]);
+  const afterTurnRef = useRef([]);
+  const drainAfterTurnRef = useRef(() => {});
+  drainAfterTurnRef.current = () => {
+    if (turnRef.current || !afterTurnRef.current.length) return;
+    const { job, resolve } = afterTurnRef.current.shift();
+    markEntry(job.entryId, { waiting: false });
+    resolve(sendJob(job));
+  };
+
+  // spoken: said hands-free, so it may be talked over or cut off mid-thought;
+  // onCarry(words) then takes the words back to lead the next turn. note:
+  // a line for the agent only, not shown.
+  const send = useCallback(async (text, { spoken = false, onCarry = null, note = null } = {}) => {
+    const said = String(text || '').trim();
+    const files = pendingFiles;
+    if (!said && !files.length) return null;
+    // Spoken words over a running turn are joined to the draft by the mic.
+    if (turnRef.current && spoken) return null;
+    if (!surveyAgentBridge.current?.template) {
+      push({ role: 'error', text: 'Open Survey mode with a template first.' });
+      return null;
+    }
+    setDraft('');
+    setPendingFiles([]);
+    const entryId = newId('e');
+    const behindTurn = turnRef.current;
+    setEntries((list) => [...list, { id: entryId, role: 'user', text: said || 'Attach these.', files: files.map((f) => f.name), at: Date.now(), ...(behindTurn ? { waiting: 'turn' } : {}) }]);
+    const job = { said, files, entryId, docKey: surveyAgentBridge.current?.waitKey || null, spoken, onCarry, note };
+    // Sent while a turn is still working: it shows at once and goes next,
+    // never dropped (#2290).
+    if (behindTurn) return new Promise((resolve) => { afterTurnRef.current.push({ job, resolve }); });
+    return sendJob(job);
+  }, [pendingFiles, sendJob]);
 
   // Signal back: send what waited, oldest first, and stop at the first
   // message that has to wait again. A message waits for its own document.
@@ -1705,7 +1739,7 @@ export default function SurveyAgentPanel({
               <div className="survey-agent__bubble">
                 {entry.role === 'error' && <Icon name="warningCircle" size={14} color="currentColor" />}
                 <span>{entry.text}</span>
-                {entry.waiting ? <div className="survey-agent__files">Waiting for signal</div> : null}
+                {entry.waiting ? <div className="survey-agent__files" data-testid="survey-agent-waiting">{entry.waiting === 'turn' ? 'Sends after the reply above' : 'Waiting for signal'}</div> : null}
                 {entry.offline ? <div className="survey-agent__files" data-testid="survey-agent-offline-done">{entry.byModel ? 'Read by the model on this device, no signal needed. Check it.' : entry.changes?.length ? 'Done on this device, no signal needed' : 'Answered on this device, no signal needed'}</div> : null}
                 {entry.files?.length ? <div className="survey-agent__files">{entry.files.join(', ')}</div> : null}
               </div>
@@ -1992,7 +2026,7 @@ export default function SurveyAgentPanel({
                 className="survey-agent__send"
                 aria-label="Send"
                 {...tip('Send', 'left')}
-                disabled={!ready || thinking || (!draft.trim() && !pendingFiles.length)}
+                disabled={!ready || transcribing || (!draft.trim() && !pendingFiles.length)}
               >
                 <ArrowUpIcon />
               </button>

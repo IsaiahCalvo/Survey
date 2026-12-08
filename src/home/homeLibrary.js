@@ -74,10 +74,11 @@ export function inHomeView(raw, { view = 'all', userId = null, sharedByMeIds = n
 }
 
 export function homeViewCounts(raws, { userId = null, sharedByMeIds = null } = {}) {
-  const counts = { all: 0, 'shared-by-me': 0, 'shared-with-me': 0 };
+  // #2399: Shared by me is null (not 0) until the shared list has loaded.
+  const counts = { all: 0, 'shared-by-me': sharedByMeIds ? 0 : null, 'shared-with-me': 0 };
   for (const raw of raws || []) {
     counts.all += 1;
-    if (inHomeView(raw, { view: 'shared-by-me', userId, sharedByMeIds })) counts['shared-by-me'] += 1;
+    if (sharedByMeIds && inHomeView(raw, { view: 'shared-by-me', userId, sharedByMeIds })) counts['shared-by-me'] += 1;
     if (inHomeView(raw, { view: 'shared-with-me', userId })) counts['shared-with-me'] += 1;
   }
   return counts;

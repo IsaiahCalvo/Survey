@@ -45,9 +45,9 @@ test('KAL-436: selecting a real template preserves the PDF and isolates Survey a
 
   // Owner 2026-10-07 (Drawboard rail + Survey chip): no "Expand / Close Survey
   // panel" chevrons and no "Exit Survey" any more. The Survey tab opens and
-  // closes the panel; "Done" (Leave Survey) at the end of the survey bar
+  // closes the panel; "Exit" (Exit Survey mode) at the end of the survey bar
   // leaves Survey (the floating Survey chip is gone, survey bar round).
-  await expect(page.getByRole('button', { name: 'Leave Survey' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Exit Survey mode' })).toBeVisible();
   await expect(pdfPage).toHaveAttribute('data-kal436-identity', 'same-mounted-pdf');
 
   const after = await page.evaluate(() => ({
@@ -98,7 +98,7 @@ test('KAL-436: selecting a real template preserves the PDF and isolates Survey a
   await expect(page.getByText('Existing Survey Data', { exact: true })).toBeVisible();
   await expect(page.getByText('Walls', { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Leave Survey' }).click();
+  await page.getByRole('button', { name: 'Exit Survey mode' }).click();
   await expect(page.getByRole('button', { name: 'Survey', exact: true })).toBeVisible();
 
   const restored = await page.evaluate(() => ({

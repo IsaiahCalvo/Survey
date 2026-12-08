@@ -151,7 +151,7 @@ import OcrTextLayer from './components/OcrTextLayer';
 import SpaceRegionOverlay from './SpaceRegionOverlay';
 import PdfjsViewerContainer from './components/PdfjsViewerContainer';
 import SurveyTemplateVersionDialog from './components/SurveyTemplateVersionDialog';
-import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, writeTemplateBinding } from './utils/surveyTemplateBinding';
+import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, withLibraryLinksFrom, writeTemplateBinding } from './utils/surveyTemplateBinding';
 import { planSurveyCategoryTransferRestore, surveyCategoryTransferCheckpoint, surveyCategoryTransferStepId } from './utils/surveyCategoryTransferHistory';
 import { planSurveyMarkerTransfer } from './utils/surveyMarkerTransfer.js';
 import { notifyTemplatesChanged } from './hooks/libraryChangeBus.js';
@@ -404,7 +404,7 @@ import { buildCaretAnchor, createDoubleTapTracker, editEntryKeyForHit, shouldHan
 import { createMultiTouchTapGate } from './utils/multiTouchTapGate';
 import { isLiveFormWidgetTarget } from './utils/formWidgetPointerTargets.js';
 import { canManageCollaborativeSpaces } from './utils/collaborativeSpaceAccess';
-import { combineCollaborationSyncStatus } from './utils/collaborationSyncStatus';
+import { combineCollaborationSyncStatus, isTryOutDocument, TRY_OUT_SYNC_STATUS } from './utils/collaborationSyncStatus';
 import { sanitizeConsoleLogText } from './utils/consoleLogFilter';
 import { scopeHistoryStateForCalloutRestore } from './utils/calloutHistoryScope';
 import { shouldRunSurveyMarkerSync } from './utils/surveyMarkerSyncSafety';
@@ -723,6 +723,8 @@ const SURVEY_LOCATE_MAX_FIT_MULTIPLE = 3;
 const eraseTransitionChangedScreen = (result, before, meta) => (
   eraseTransitionChangedScreenWith(result, before, meta, jsonEqual)
 );
+
+export { default as YDocProvider } from './components/collab/YDocProvider.jsx';
 
 export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, onCloseAfterFailure, tabId, isActive, documentLocked = false, mobileMode = false, onTopToolbarApiChange, onBottomToolbarApiChange, onLeftRailApiChange, onRightRailApiChange, onPageDrop, onUpdatePDFFile, onRequestCreateTemplate, initialViewState, onViewStateChange, templates = [], onTemplatesChange, onRefetchTemplates, user, isMSAuthenticated, msLogin, graphClient, msAccount, msNeedsReconnect, ensureFreshToken, msGetAuthSignals, entities, setEntities, onUnsavedAnnotationsChange, onAnnotationsExistChange, onRemotePdfVersion }) {
   // Phase 35 UAT diag — mirror current PDF filename to window so the dev-only
@@ -6703,6 +6705,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
     enterSurveyTemplateVersion(binding?.used ? binding.snapshot : template);
   }, [readSurveyTemplateBinding, storeSurveyTemplateBinding, enterSurveyTemplateVersion]);
+
+  // A library link added to the template since this drawing took its
+  // version is taken as it is, so the version stays current and a save keeps
+  // the link (#2301).
+  useEffect(() => {
+    if (!selectedTemplate) return;
+    const linked = withLibraryLinksFrom(selectedTemplate, appTemplates.find((template) => template.id === selectedTemplate.id));
+    if (linked !== selectedTemplate) setSelectedTemplate(linked);
+  }, [appTemplates, selectedTemplate]);
 
   const requireCurrentSurveyTemplate = useCallback(() => {
     const latest = appTemplates.find((template) => template.id === selectedTemplate?.id);
@@ -23504,7 +23515,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [cloudSyncStatus, pdfFile?.id]);
 
   const displayedCloudSyncStatus = useMemo(() => combineCollaborationSyncStatus({
-    annotationStatus: cloudSyncStatus,
+    annotationStatus: isTryOutDocument({ userId: user?.id, documentId: pdfFile?.id })
+      ? TRY_OUT_SYNC_STATUS
+      : cloudSyncStatus,
     transportState: yjsTransportState,
     isSharedDocument: yjsIsDocShared === true || (
       yjsDocRole === 'editor'
@@ -23514,6 +23527,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }), [
     cloudSyncStatus,
     documentOwnerId,
+    pdfFile?.id,
     user?.id,
     yjsDocRole,
     yjsIsDocShared,
@@ -43804,7 +43818,7 @@ ${pageBlocks}
                 >
                   {/* Owner 2026-10-07 (survey bar round): FIRST item, the
                       template menu ([gold survey glyph] <template> v); LAST
-                      item, "Done" (Leave Survey), with an Undo toast. The bar
+                      item, "Exit" (Exit Survey mode), with an Undo toast. The bar
                       only shows in Survey, so the bar IS the "you are in
                       Survey" signal. */}
                   <div className="survey-subrow__side survey-subrow__side--start">
@@ -43877,11 +43891,11 @@ ${pageBlocks}
                     <button
                       type="button"
                       className="survey-subrow__done"
-                      aria-label="Leave Survey"
+                      aria-label="Exit Survey mode"
                       onClick={handleLeaveSurvey}
-                      {...chromeTip('Leave Survey', 'below')}
+                      {...chromeTip('Exit Survey mode', 'below')}
                     >
-                      {surveyBarFit.plan.done === 'glyph' ? <Icon name="editListDone" size={16} color="currentColor" /> : 'Done'}
+                      {surveyBarFit.plan.done === 'glyph' ? <Icon name="editListDone" size={16} color="currentColor" /> : 'Exit'}
                     </button>
                     )}
                   </div>

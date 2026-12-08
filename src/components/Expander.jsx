@@ -19,8 +19,13 @@ export default function Expander({ open, className = '', children }) {
 
   // Worked out during render, so the render that opens already draws the
   // folded section and the render that closes already starts folding.
+  // Reduced motion has nothing to play (--motion-collapse is 0ms): open and
+  // close in that same render, with no style read and no unmount timer.
+  const reduced = prefersReducedMotion();
   if (open && !mounted) setMounted(true);
+  if (open && !shown && reduced) setShown(true);
   if (!open && shown) setShown(false);
+  if (!open && mounted && reduced) setMounted(false);
 
   // Opening: the folded style must be on screen before data-open lands, or
   // there is nothing to grow from. It used to wait two frames, but on a busy
@@ -34,12 +39,14 @@ export default function Expander({ open, className = '', children }) {
     setShown(true);
   }, [open, shown]);
 
+  // Only a section that is folding shut waits to leave: a closed one that was
+  // never opened has nothing to remove.
   useEffect(() => {
-    if (open) return undefined;
+    if (open || !mounted) return undefined;
     const wait = prefersReducedMotion() ? 0 : MOTION_MS.collapse;
     const timer = setTimeout(() => setMounted(false), wait);
     return () => clearTimeout(timer);
-  }, [open]);
+  }, [open, mounted]);
 
   if (!mounted) return null;
   return (

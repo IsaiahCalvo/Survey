@@ -40,7 +40,6 @@ import { isPhoneLayout } from '../utils/layoutMode.js';
 import { canManageDocument, manageSelectionBlock, shareBlockReason } from './documentPermissions.js';
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import MenuRows from '../components/MenuRows.jsx';
-import DialogCard from '../components/DialogCard.jsx';
 import NewDocumentDialog from './NewDocumentDialog.jsx';
 import PaperTemplatesDialog, { createNotebookPaperFile } from './PaperTemplatesDialog.jsx';
 import { useSampleDrawing } from './useSampleDrawing.js';
@@ -253,11 +252,9 @@ export default function DocumentsLedger({
   onNav,
   onOpenDocument,
   onUpload,
-  // drive-sync-back (Nightly): opens the OneDrive picker; null hides it.
-  onOpenFromDrive = null,
-  onImportOffice = null,
-  // drive-sync-back (Nightly): opens Google's Drive picker; null hides it.
-  onOpenFromGoogleDrive = null,
+  onSuiteImport,
+  onCreateProject,
+  onSendDocument,
   onDropFiles,
   uploadBusy = false,
   onShare,
@@ -323,15 +320,12 @@ export default function DocumentsLedger({
   // Nightly 'new-document': New makes a blank document (desktop) or opens a
   // small New sheet with Upload and Blank document (phone).
   const [newDocumentOn] = useState(() => isFeatureOn('new-document'));
-  const [newSheetOpen, setNewSheetOpen] = useState(false);
   const [newDocOpen, setNewDocOpen] = useState(false);
   const canCreateBlank = newDocumentOn && Boolean(onDropFiles);
   // Nightly 'home-templates' (Drawboard's + menu > Create): Notebook paper in
   // one tap and Other templates. New then opens a menu on desktop.
   const [templatesOn] = useState(() => isFeatureOn('home-templates'));
   const canCreateTemplates = templatesOn && Boolean(onDropFiles);
-  const canCreate = canCreateBlank || canCreateTemplates;
-  const [newMenu, setNewMenu] = useState(null);
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const makeNotebookPaper = async () => {
     try {
@@ -343,7 +337,8 @@ export default function DocumentsLedger({
     }
   };
   const createItems = [
-    canCreateBlank && { key: 'blank', icon: 'plus', label: 'Blank document', run: () => setNewDocOpen(true) },
+    canCreateBlank && { key: 'blank', icon: 'plus', label: 'New document', run: () => setNewDocOpen(true) },
+    onCreateProject && { key: 'project', label: 'New project', run: onCreateProject },
     canCreateTemplates && { key: 'notebook', icon: 'document', label: 'Notebook paper', run: makeNotebookPaper },
     canCreateTemplates && { key: 'templates', icon: 'template', label: 'Other templates', run: () => setTemplatesOpen(true) },
   ].filter(Boolean);
@@ -866,6 +861,8 @@ export default function DocumentsLedger({
   // and a dimmed Select sat over the empty state, which says it already
   // (polish pass, KAL-652, as Archive and Issues). All files keeps them.
   const sharedViewEmpty = sharedViewsOn && homeView !== 'all' && viewCounts[homeView] === 0;
+  // #2399: Shared by me before its list has loaded: no empty notice yet.
+  const sharedViewPending = sharedViewsOn && homeView !== 'all' && viewCounts[homeView] == null;
   const subtitle = (
     <>
     <DismissBarrier
@@ -1014,89 +1011,24 @@ export default function DocumentsLedger({
       <div className="documents-mobile-search-actions hub-mobile-search-actions">
         <Search placeholder={tagsReady ? 'Search documents and labels...' : 'Search documents...'} value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" width="100%" />
         {mobileSortControl}
-        {canCreate || onOpenFromDrive || onImportOffice || onOpenFromGoogleDrive ? (
-          <button className="btn primary hub-mobile-primary-action" data-home-new="phone" disabled={uploadBusy} aria-haspopup="dialog" onClick={() => setNewSheetOpen(true)}>
-            {uploadBusy ? uploadButtonBody : (<><Icon name="plus" size={12} />New</>)}
+        {(onSuiteImport || onUpload) && (
+          <button className="btn primary hub-mobile-primary-action" data-home-new="phone" disabled={uploadBusy} aria-haspopup={onSuiteImport ? 'dialog' : undefined} onClick={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload()}>
+            {uploadBusy ? uploadButtonBody : <><Icon name="plus" size={12} />{onSuiteImport ? 'New / Import' : 'New'}</>}
           </button>
-        ) : onUpload ? (
-          <button className="btn primary hub-mobile-primary-action" disabled={uploadBusy} onClick={() => onUpload()}>{uploadButtonBody}</button>
-        ) : null}
+        )}
       </div>
       <div className="documents-desktop-search">
         <Search placeholder={tagsReady ? 'Search documents and labels...' : 'Search documents...'} value={search} onChange={setSearch} dismissActionSelector=".hub-empty-state button" />
       </div>
-      {canCreateTemplates ? (
-        <button
-          className="btn documents-desktop-new"
-          data-home-new="desktop"
-          disabled={uploadBusy}
-          aria-haspopup="menu"
-          aria-expanded={Boolean(newMenu)}
-          onClick={(e) => { const trigger = e.currentTarget; setNewMenu(newMenu ? null : { rect: trigger.getBoundingClientRect(), trigger, fromKeyboard: e.detail === 0 }); }}
-        >
-          <Icon name="plus" size={12} />New
-        </button>
-      ) : canCreateBlank && (
-        <button className="btn documents-desktop-new" data-home-new="desktop" disabled={uploadBusy} aria-haspopup="dialog" onClick={() => setNewDocOpen(true)}>
-          <Icon name="plus" size={12} />New
-        </button>
-      )}
-      {newMenu && (
-        <DocumentActionMenu
-          anchorRect={newMenu.rect}
-          returnFocusTo={newMenu.trigger}
-          focusFirst={newMenu.fromKeyboard}
-          minWidth={190}
-          items={createItems.map((it) => ({ label: it.label, icon: it.icon, onClick: () => { setNewMenu(null); it.run(); } }))}
-          onClose={() => setNewMenu(null)}
-        />
-      )}
-      {onOpenFromDrive && (
-        <button className="btn documents-desktop-new" data-home-onedrive="desktop" aria-label="Open from OneDrive" {...tip('Open a linked PDF from OneDrive', 'below')} onClick={() => onOpenFromDrive()}>
-          <Icon name="oneDrive" size={12} /><span className="documents-desktop-label">Link PDF</span>
-        </button>
-      )}
-      {onImportOffice && (
-        <button className="btn documents-desktop-new" aria-label="Import from OneDrive / SharePoint" {...tip('Import from OneDrive / SharePoint', 'below')} onClick={() => onImportOffice()}>
-          <Icon name="oneDrive" size={12} /><span className="documents-desktop-label">OneDrive / SharePoint</span>
-        </button>
-      )}
-      {onOpenFromGoogleDrive && (
-        <button className="btn documents-desktop-new" data-home-googledrive="desktop" aria-label="Open from Google Drive" {...tip('Open a PDF from Google Drive', 'below')} onClick={() => onOpenFromGoogleDrive()}>
-          <Icon name="googleDrive" size={12} /><span className="documents-desktop-label">Google Drive</span>
-        </button>
-      )}
       {registerOn && !sharedViewEmpty && (
         <button className="btn documents-desktop-new" data-sheet-register-export="desktop" disabled={docs.length === 0} aria-label="Export list" onClick={() => exportRegisterCsv(docs)} {...tip('Export the drawing list as a CSV')}>
           <Icon name="download" size={12} /><span className="documents-desktop-label">Export list</span>
         </button>
       )}
-      {onUpload && (
-        <button className="btn primary documents-desktop-upload" disabled={uploadBusy} onClick={() => onUpload()}>{uploadButtonBody}</button>
-      )}
-      {newSheetOpen && (
-        <DialogCard title="New" onClose={() => setNewSheetOpen(false)} width={320} atRoot cardProps={{ 'data-home-new-sheet': 'true' }}>
-          <div role="menu" aria-label="New" style={{ display: 'grid', gap: 4 }}>
-            {[
-              ...(onUpload ? [{ key: 'upload', icon: 'upload', label: 'Upload PDF', run: () => onUpload() }] : []),
-              ...(onOpenFromDrive ? [{ key: 'onedrive', icon: 'oneDrive', label: 'Link PDF', run: () => onOpenFromDrive() }] : []),
-              ...(onImportOffice ? [{ key: 'office', icon: 'oneDrive', label: 'OneDrive / SharePoint', run: () => onImportOffice() }] : []),
-              ...(onOpenFromGoogleDrive ? [{ key: 'googledrive', icon: 'googleDrive', label: 'Open from Google Drive', run: () => onOpenFromGoogleDrive() }] : []),
-              ...createItems,
-            ].map((row) => (
-              <button
-                key={row.key}
-                type="button"
-                role="menuitem"
-                className="hub-btn dialog-touch-pad"
-                style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, justifyContent: 'flex-start', width: '100%' }}
-                onClick={() => { setNewSheetOpen(false); row.run(); }}
-              >
-                <Icon name={row.icon} size={14} />{row.label}
-              </button>
-            ))}
-          </div>
-        </DialogCard>
+      {(onSuiteImport || onUpload) && (
+        <button className="btn primary documents-desktop-upload" data-home-new={onSuiteImport ? 'desktop' : undefined} disabled={uploadBusy} aria-haspopup={onSuiteImport ? 'dialog' : undefined} onClick={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload()}>
+          {onSuiteImport && !uploadBusy ? <><Icon name="plus" size={12} />New / Import</> : uploadButtonBody}
+        </button>
       )}
       {newDocOpen && (
         <NewDocumentDialog
@@ -1327,6 +1259,13 @@ export default function DocumentsLedger({
   };
   const homeViews = sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : [];
   const pickHomeView = (next) => { setHomeView(next); setTagFilter(null); };
+  // #2394: a label shows every document with it, so picking one leaves the
+  // shared views for All (only the label shows as picked, and nothing else
+  // filters). Picking the picked label again clears it.
+  const pickTag = (tag) => {
+    setHomeView('all');
+    setTagFilter((cur) => (cur && tag && cur.toLowerCase() === tag.toLowerCase() ? null : tag));
+  };
   const documentsNav = (sharedViewsOn || tagsReady) ? (
     <HomeNavSection
       views={homeViews}
@@ -1335,7 +1274,7 @@ export default function DocumentsLedger({
       tags={tagsReady ? tagRows : null}
       tag={tagFilter}
       onView={pickHomeView}
-      onTag={(tag) => setTagFilter((cur) => (cur && cur.toLowerCase() === tag.toLowerCase() ? null : tag))}
+      onTag={pickTag}
     />
   ) : null;
   // An empty list says why and offers the way out, as Archive and Issues do.
@@ -1356,7 +1295,7 @@ export default function DocumentsLedger({
       return { icon: 'search', line: 'No documents match your search', secondaryLabel: 'Clear search', onSecondary: () => setSearch('') };
     }
     if (extrasOn && tagFilter) {
-      return { icon: 'tag', line: `No documents tagged "${tagFilter}"`, secondaryLabel: 'Show all files', onSecondary: () => setTagFilter(null) };
+      return { icon: 'tag', line: `No documents tagged "${tagFilter}"`, ...showAll };
     }
     if (extrasOn && homeView === 'shared-by-me') {
       return {
@@ -1467,16 +1406,16 @@ export default function DocumentsLedger({
                   </>
                 )}
               </div>}
-              {docs.length === 0 && (
+              {docs.length === 0 && !sharedViewPending && (
                 mapped.length === 0 ? (
                   <div style={{ paddingTop: 96 }}>
                     <EmptyState
                       icon="doc"
                       line="No documents yet"
                       description={onUpload ? "Upload a PDF, or drag one here, to start marking it up." : "Nothing has been shared with you yet."}
-                      actionIcon="upload"
-                      actionLabel={onUpload ? "Upload PDF" : undefined}
-                      onAction={() => onUpload && onUpload()}
+                      actionIcon={onSuiteImport ? 'plus' : 'upload'}
+                      actionLabel={onSuiteImport ? 'New / Import' : onUpload ? 'Upload PDF' : undefined}
+                      onAction={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload?.()}
                       {...sampleAction}
                     />
                   </div>
@@ -1806,7 +1745,7 @@ export default function DocumentsLedger({
               tags={tagsReady ? tagRows : null}
               tag={tagFilter}
               onView={pickHomeView}
-              onTag={setTagFilter}
+              onTag={pickTag}
             />
           ) : null}
           {reviewOn && mapped.length > 0 && (
@@ -1815,15 +1754,15 @@ export default function DocumentsLedger({
           {registerOn && mapped.length > 0 && (
             <RegisterChips filter={registerFilter} onChange={setRegisterFilter} disciplines={disciplineRows} openCounts={{ with: openWithCount }} phone />
           )}
-          {docs.length === 0 && (
+          {docs.length === 0 && !sharedViewPending && (
             mapped.length === 0 ? (
               <EmptyState
                 icon="doc"
                 line="No documents yet"
                 description={onUpload ? "Upload a PDF to start marking it up." : "Nothing has been shared with you yet."}
-                actionIcon="upload"
-                actionLabel={onUpload ? "Upload PDF" : undefined}
-                onAction={() => onUpload && onUpload()}
+                actionIcon={onSuiteImport ? 'plus' : 'upload'}
+                actionLabel={onSuiteImport ? 'New / Import' : onUpload ? 'Upload PDF' : undefined}
+                onAction={() => onSuiteImport ? onSuiteImport({ actions: createItems }) : onUpload?.()}
                 {...sampleAction}
               />
             ) : (
@@ -1978,6 +1917,10 @@ export default function DocumentsLedger({
               label: 'Download',
               onClick: () => { requestHomeDownload(doc.raw.id); onOpenDocument(doc.raw); },
             }] : []),
+            ...(onSendDocument && canDownloadDoc(doc.raw) ? [
+              { label: 'Send to Walkthru', onClick: () => onSendDocument(doc.raw, 'walkthru') },
+              { label: 'Send to Plot', onClick: () => onSendDocument(doc.raw, 'plot') },
+            ] : []),
             { label: 'Delete', danger: true, reason: manageSelectionBlock([doc.raw], user?.id, 'delete'), onClick: () => onDelete && onDelete([doc.raw]) },
             { label: 'Share', reason: manageSelectionBlock([doc.raw], user?.id, 'share'), onClick: () => onShare && onShare([doc.raw]) },
             {
