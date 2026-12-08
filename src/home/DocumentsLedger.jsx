@@ -1969,6 +1969,10 @@ export default function DocumentsLedger({
             { label: 'Share', reason: selectionBlock('share'), onClick: () => onShare && onShare(selectedRaw()) },
             { label: `Delete ${docMenu.ids.length} documents`, danger: true, reason: selectionBlock('delete'), onClick: () => archiveSelected(selectedAllRaw()) },
           ] : [
+            // A phone has no preview panel: Details opens the phone's details
+            // sheet (team, review status and owner, dates, labels), which
+            // nothing opened before (2318 tester pass).
+            ...(isPhoneLayout() ? [{ label: 'Details', onClick: () => showDocumentDetails(doc) }] : []),
             ...(registerOn ? [{ label: 'Edit details…', onClick: () => { setDocMenu(null); setDetailsTarget(doc.id); } }] : []),
             { label: 'Rename', reason: manageSelectionBlock([doc.raw], user?.id, 'rename'), onClick: () => setRenameTarget(doc.raw) },
             { label: 'Copy', onClick: () => setClipboardDoc(doc.raw) },
