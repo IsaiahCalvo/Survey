@@ -81,3 +81,33 @@ test('the closing styles exist for both', () => {
   assert.match(motion, /\[data-motion-state="closing"\]\[data-motion-kind="menu"\] \{\s*animation: sv-fade-out var\(--motion-menu-exit\) var\(--ease-in\) forwards;/);
   assert.match(motion, /:is\(\[role="dialog"\], \[role="alertdialog"\]\)\[aria-modal="true"\]\[data-motion-state="closing"\] \{\s*animation: sv-dialog-out var\(--motion-dialog-exit\)/);
 });
+
+test('every other floating menu gets the same exit from one watcher at the app root', async () => {
+  const { wantsMenuExit, MENU_EXIT_SELECTOR } = await import('../src/utils/menuExitWatcher.js');
+  assert.equal(MENU_EXIT_SELECTOR, '[role="menu"], .hub-menu');
+  const el = (matches, inner = null) => ({
+    nodeType: 1,
+    matches: (sel) => matches.some((m) => sel.includes(m)),
+    querySelector: () => inner,
+  });
+  assert.equal(wantsMenuExit(el(['[role="menu"]'])), true);
+  assert.equal(wantsMenuExit(el(['.hub-menu'])), true);
+  assert.equal(wantsMenuExit(el([])), false, 'not a menu');
+  assert.equal(wantsMenuExit(el(['[role="menu"]', '[data-motion-state]'])), false, 'already closing');
+  assert.equal(wantsMenuExit(el(['[role="menu"]', '[data-annotation-context-menu]'])), false, 'the right-click menu on marks leaves at once');
+  assert.equal(wantsMenuExit(el(['[role="menu"]'], {})), false, 'opted out inside');
+  assert.equal(wantsMenuExit({ nodeType: 3 }), false);
+  assert.equal(wantsMenuExit(null), false);
+  const main = read('../src/main.jsx');
+  assert.match(main, /import \{ installMenuExit \} from '\.\/utils\/menuExitWatcher\.js';/);
+  assert.match(main, /document\.body\) installMenuExit\(\);/);
+  const hook = read('../src/hooks/useMenuExit.js');
+  assert.match(hook, /if \(!isFloating\(node\)\) \{\s*node\.remove\(\);\s*return null;/, 'a menu laid out in the page goes at once');
+  assert.match(hook, /removeAttribute\('data-testid'\)/);
+});
+
+test('the Templates More menu uses it too', () => {
+  const src = read('../src/home/TemplatesEditor.jsx');
+  assert.match(src, /import useMenuExit from '\.\.\/hooks\/useMenuExit\.js';/);
+  assert.match(src, /function MoreMenu\([^)]*\) \{\s*const ref = useRef\(null\);\s*\/\/ #2365[^\n]*\n\s*useMenuExit\(ref\);/);
+});

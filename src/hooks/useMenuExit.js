@@ -15,18 +15,28 @@
 import { useLayoutEffect } from 'react';
 import { exitMs } from '../utils/motion.js';
 
-export function playMenuExit(node, parent) {
+export function playMenuExit(node, parent, before = null) {
   if (!node || node.isConnected || !parent?.isConnected) return null;
   const ms = exitMs('menu');
   if (!(ms > 0)) return null;
   node.removeAttribute('id');
   node.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+  // A test that finds the menu again by its test id finds the new one only.
+  node.removeAttribute('data-testid');
+  node.querySelectorAll('[data-testid]').forEach((el) => el.removeAttribute('data-testid'));
   node.setAttribute('data-motion-state', 'closing');
   node.setAttribute('data-motion-kind', 'menu');
   node.setAttribute('aria-hidden', 'true');
   node.setAttribute('inert', '');
   node.style.pointerEvents = 'none';
-  parent.appendChild(node);
+  if (before && before.parentNode === parent) parent.insertBefore(node, before);
+  else parent.appendChild(node);
+  // Only a floating menu fades where it was. One laid out in the page would
+  // hold its space and then let go of it: take it away at once, as before.
+  if (!isFloating(node)) {
+    node.remove();
+    return null;
+  }
   let gone = false;
   const drop = () => {
     if (gone) return;
@@ -37,6 +47,12 @@ export function playMenuExit(node, parent) {
   node.addEventListener('animationend', ended);
   setTimeout(drop, ms + 50);
   return node;
+}
+
+function isFloating(node) {
+  if (typeof getComputedStyle !== 'function' || typeof Element === 'undefined' || !(node instanceof Element)) return true;
+  const cs = getComputedStyle(node);
+  return (cs.position === 'fixed' || cs.position === 'absolute') && cs.display !== 'none' && cs.visibility !== 'hidden';
 }
 
 export default function useMenuExit(ref) {
