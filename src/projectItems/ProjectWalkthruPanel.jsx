@@ -180,7 +180,7 @@ function WalkCard({ walk, projectId, documents = [], client, phone, now }) {
   const summary = [
     pageSummary.label,
     `${c.nodes || 0} ${(c.nodes || 0) === 1 ? 'node' : 'nodes'}`,
-    c.plainNodes ? `${c.plainNodes} plain` : null,
+    c.plainNodes ? `${c.plainNodes} ${c.plainNodes === 1 ? 'Default node' : 'Default nodes'}` : null,
   ].filter(Boolean).join(' · ');
 
   return (

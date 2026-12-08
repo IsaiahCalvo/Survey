@@ -48,6 +48,30 @@ function importedJobMarkups(doc, manifest) {
   return list(doc?.importedMarkups).filter((entry) => entry.jobId === jobId);
 }
 
+/**
+ * The words of a marker's checklist item, from the Project's templates: the
+ * marker's own Module first, then any Module with its Category. Without it the
+ * return labels answers with item ids ("ho-cl1: true"), which mean nothing to
+ * the designer in Plot (#2370).
+ */
+export function checklistLabelsFrom(templates) {
+  const same = (a, b) => a != null && b != null && String(a) === String(b);
+  const modulesOf = (t) => t?.modules || t?.spaces || t?.config?.modules || t?.config?.spaces || [];
+  return (marker, itemId) => {
+    if (!marker) return null;
+    const modules = list(templates).flatMap((template) => list(modulesOf(template)));
+    const ordered = [...modules.filter((m) => same(m?.id, marker.moduleId)), ...modules.filter((m) => !same(m?.id, marker.moduleId))];
+    for (const module of ordered) {
+      const category = list(module?.categories || module?.cats).find((c) => same(c?.id, marker.categoryId));
+      if (!category) continue;
+      const item = list(category.checklist || category.items).find((it) => it && typeof it === 'object' && same(it.id, itemId));
+      const text = clean(typeof item?.text === 'string' ? item.text : item?.name);
+      if (text) return text;
+    }
+    return null;
+  };
+}
+
 export function fieldEvidence(marker, labelOf = () => null) {
   const notes = clean(typeof marker.note === 'string' ? marker.note : marker.note?.text) || clean(marker.notes);
   const description = clean(marker.description);
@@ -448,11 +472,21 @@ function markShape(a, type) {
  * @param {Array<object>|{objects?:Array<object>}} annotations  the page's marks (or getByPage() entry), in page units
  * @param {{pageId:string, page:{width:number,height:number,rotation?:number}, author?:string|null}} at
  */
+// A PDF link box (Plot prints each Typical code as a link to its detail
+// Sheet; Survey loads it as an imported Link annotation) is not a mark anyone
+// drew in the field, so it never goes back as a red line (#2369).
+function isLinkBox(a) {
+  const pdfType = String(a?.pdfAnnotationType || a?.data?.pdfAnnotationType || '').toLowerCase();
+  const kind = String(a?.exportType || a?.data?.markupType || '').toLowerCase();
+  const link = a?.data?.link;
+  return pdfType === 'link' || kind === 'link' || (Boolean(link) && typeof link === 'object');
+}
+
 export function markupsFromPage(annotations, { pageId, page, author = null }) {
   const out = [];
   const items = Array.isArray(annotations) ? annotations : list(annotations?.objects);
   for (const a of items) {
-    if (!a || a.deleted || a.hidden) continue;
+    if (!a || a.deleted || a.hidden || isLinkBox(a)) continue;
     const type = typeOf(a);
     const tool = toolOf(a);
     if (!type || type.includes('surveymarker') || type.includes('marker') || type.includes('highlight') || tool.includes('highlight') || type.includes('image') || type.includes('measure')) continue;

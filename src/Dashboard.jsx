@@ -2337,7 +2337,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
     const matchedPages = ret.jobPagesOf(documents, manifest);
     const markups = ret.collectJobMarkups(documents, manifest, marksByDoc, matchedPages);
-    const { manifest: back } = ret.buildReturnManifest({ manifest, documents, markups, libraryOf: transferCategory });
+    const { manifest: back } = ret.buildReturnManifest({
+      manifest, documents, markups, libraryOf: transferCategory, checklistLabelOf: ret.checklistLabelsFrom(templates),
+    });
     if (matchedPages.size === 0) throw new Error('This project has no drawings from that Plot job.');
     return ret.writeReturnJob(zip, back);
   };
