@@ -151,7 +151,7 @@ import OcrTextLayer from './components/OcrTextLayer';
 import SpaceRegionOverlay from './SpaceRegionOverlay';
 import PdfjsViewerContainer from './components/PdfjsViewerContainer';
 import SurveyTemplateVersionDialog from './components/SurveyTemplateVersionDialog';
-import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, writeTemplateBinding } from './utils/surveyTemplateBinding';
+import { acceptTemplateVersion, bindUsedTemplate, followModuleOrder, needsTemplateVersionChoice, isRetainedSurveyTemplate, isSurveyTemplateRestorationReady, hasSurveyTemplateMarks, startSurveyTemplateObservation, observeUnusedSurveyTemplateUpdate, readTemplateBinding, templateBindingKey, templateFingerprint, withLibraryLinksFrom, writeTemplateBinding } from './utils/surveyTemplateBinding';
 import { planSurveyCategoryTransferRestore, surveyCategoryTransferCheckpoint, surveyCategoryTransferStepId } from './utils/surveyCategoryTransferHistory';
 import { planSurveyMarkerTransfer } from './utils/surveyMarkerTransfer.js';
 import { notifyTemplatesChanged } from './hooks/libraryChangeBus.js';
@@ -244,7 +244,7 @@ import { buildAnnotationSelectionContextKey, didAnnotationSelectionContextChange
 import { buildBulkDeletePlan } from './lib/collab/bulkDeletePlan.js';
 import { guardLockedMarksOnSave, lockedMarksOnPage, withCalloutLock, withMarkLock, withSurveyMarkerLock } from './utils/markLock.js';
 import { calloutToAnnotationObject, projectCalloutsIntoByPage, deriveCalloutsFromByPage, applyCalloutListToByPage } from './utils/calloutAnnotationBridge';
-import { DISCARD_LOCAL_DRAFT_EVENT } from './tabs/tabStrip.js';
+import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, SAVE_LOCAL_FILES_EVENT } from './tabs/tabStrip.js';
 import { buildHistoryEventRowFromDebugEvent, recordDocumentHistoryEvent, recordAndNotifyDocumentHistoryEvent, buildPartialEraseHistoryRow } from './services/documentHistoryService.js';
 import { buildTextSearchDiagLogSection, emitTextSearchDiag } from './utils/textSearchDiag';
 import {
@@ -404,7 +404,7 @@ import { buildCaretAnchor, createDoubleTapTracker, editEntryKeyForHit, shouldHan
 import { createMultiTouchTapGate } from './utils/multiTouchTapGate';
 import { isLiveFormWidgetTarget } from './utils/formWidgetPointerTargets.js';
 import { canManageCollaborativeSpaces } from './utils/collaborativeSpaceAccess';
-import { combineCollaborationSyncStatus } from './utils/collaborationSyncStatus';
+import { combineCollaborationSyncStatus, isTryOutDocument, TRY_OUT_SYNC_STATUS } from './utils/collaborationSyncStatus';
 import { sanitizeConsoleLogText } from './utils/consoleLogFilter';
 import { scopeHistoryStateForCalloutRestore } from './utils/calloutHistoryScope';
 import { shouldRunSurveyMarkerSync } from './utils/surveyMarkerSyncSafety';
@@ -6705,6 +6705,15 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     }
     enterSurveyTemplateVersion(binding?.used ? binding.snapshot : template);
   }, [readSurveyTemplateBinding, storeSurveyTemplateBinding, enterSurveyTemplateVersion]);
+
+  // A library link added to the template since this drawing took its
+  // version is taken as it is, so the version stays current and a save keeps
+  // the link (#2301).
+  useEffect(() => {
+    if (!selectedTemplate) return;
+    const linked = withLibraryLinksFrom(selectedTemplate, appTemplates.find((template) => template.id === selectedTemplate.id));
+    if (linked !== selectedTemplate) setSelectedTemplate(linked);
+  }, [appTemplates, selectedTemplate]);
 
   const requireCurrentSurveyTemplate = useCallback(() => {
     const latest = appTemplates.find((template) => template.id === selectedTemplate?.id);
@@ -23506,7 +23515,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [cloudSyncStatus, pdfFile?.id]);
 
   const displayedCloudSyncStatus = useMemo(() => combineCollaborationSyncStatus({
-    annotationStatus: cloudSyncStatus,
+    annotationStatus: isTryOutDocument({ userId: user?.id, documentId: pdfFile?.id })
+      ? TRY_OUT_SYNC_STATUS
+      : cloudSyncStatus,
     transportState: yjsTransportState,
     isSharedDocument: yjsIsDocShared === true || (
       yjsDocRole === 'editor'
@@ -23516,6 +23527,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }), [
     cloudSyncStatus,
     documentOwnerId,
+    pdfFile?.id,
     user?.id,
     yjsDocRole,
     yjsIsDocShared,
@@ -26074,6 +26086,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // the file is still the one Survey last read or wrote, and a change made in
   // another app is said at once, with a way to open the changed file.
   const localFileLinkRef = useRef(null);
+  const [localFileLinked, setLocalFileLinked] = useState(false);
   // #2319: a tab back after a restart, or opened with "Open existing", has the
   // cloud path, not the file's. The link this device remembers for the
   // document is used then; one that can't be restored is said on Save.
@@ -26134,7 +26147,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const onClaimed = (event) => {
       if (!live || !claimTakesFileFrom(event?.detail, { filePath: linkPath, documentId: linkDocumentId, tabId })) return;
       live = false;
-      if (localFileLinkRef.current === link) localFileLinkRef.current = null;
+      if (localFileLinkRef.current === link) { localFileLinkRef.current = null; setLocalFileLinked(false); }
       localFileLinkLostRef.current = { filePath: linkPath };
       link.stop();
       dismissToast(toastId);
@@ -26144,6 +26157,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       .then((sha) => {
         if (!live) return;
         localFileLinkRef.current = link;
+        setLocalFileLinked(true);
         localFileLinkHadRef.current = { documentId: linkDocumentId, filePath: linkPath };
         rememberLocalFileLink(linkDocumentId, { filePath: linkPath, sha }, { userId: linkUserId });
         announceLocalFileClaim({ filePath: linkPath, documentId: linkDocumentId, tabId });
@@ -26155,12 +26169,14 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     return () => {
       live = false;
       window.removeEventListener(LOCAL_FILE_LINK_CLAIMED_EVENT, onClaimed);
-      if (localFileLinkRef.current === link) localFileLinkRef.current = null;
+      if (localFileLinkRef.current === link) { localFileLinkRef.current = null; setLocalFileLinked(false); }
       link.stop();
       dismissToast(toastId);
     };
   }, [pdfFilePath, tabId, linkDocumentId, linkUserId, localFileLinkRecall]);
   const saveToLinkedFileRef = useRef(null);
+  // Resolves true once the file is written (or there is no file to write),
+  // false when it could not be (#2351: quitting waits on it).
   saveToLinkedFileRef.current = async () => {
     const link = localFileLinkRef.current;
     if (!link) {
@@ -26171,13 +26187,17 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           action: { label: 'Save a copy', onClick: () => handleExportAnnotatedPDF() },
         });
       }
-      return;
+      // Nothing to write: quitting (#2351) need not wait.
+      return true;
     }
     const name = fileNameOf(link.filePath);
     const id = `local-file-save-${tabId || link.filePath}`;
+    let written = false;
     await handleExportAnnotatedPDF({
       deliver: async (buffer) => {
         const out = await link.save(buffer);
+        written = out.ok === true;
+        if (written) markLocalFileWrittenRef.current?.();
         if (out.ok) {
           rememberLocalFileLink(linkDocumentId, { filePath: link.filePath, sha: out.sha }, { userId: linkUserId });
           showToast(`Saved to ${name}`, 'success', { id });
@@ -26191,7 +26211,48 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         }
       },
     });
+    return written;
   };
+
+  // #2351: a document with an id that is linked to its PDF on this computer
+  // (a Ctrl+O file) keeps its marks in Survey's own copy as they are made, so
+  // closing it loses nothing in Survey; what is left is the PDF on disk. Any
+  // undo or redo step taken here since the file was opened or last written
+  // means the disk copy is behind. The tops of the history stacks change on
+  // every step (a capped stack keeps its length), and both empty is a reset
+  // (a document switch), not an edit. AppShell keeps the answer on the tab.
+  const editedSinceDiskWriteRef = useRef(false);
+  const historyTopsRef = useRef(null);
+  const [localFileBehind, setLocalFileBehind] = useState(false);
+  const markLocalFileWrittenRef = useRef(null);
+  markLocalFileWrittenRef.current = () => {
+    editedSinceDiskWriteRef.current = false;
+    setLocalFileBehind(false);
+  };
+  useEffect(() => {
+    const tops = [
+      localAnnotationUndoRef.current[localAnnotationUndoRef.current.length - 1],
+      localAnnotationRedoRef.current[localAnnotationRedoRef.current.length - 1],
+      undoHistory[undoHistory.length - 1],
+      redoHistory[redoHistory.length - 1],
+      yjsUndoManager?.undoStack?.[yjsUndoManager.undoStack.length - 1],
+      yjsUndoManager?.redoStack?.[yjsUndoManager.redoStack.length - 1],
+    ];
+    const before = historyTopsRef.current;
+    historyTopsRef.current = tops;
+    const stepped = before !== null && tops.some((top, i) => top !== before[i]) && tops.some((top) => top !== undefined);
+    if (stepped) editedSinceDiskWriteRef.current = true;
+    const behind = localFileLinked && editedSinceDiskWriteRef.current;
+    if (behind !== localFileBehind) setLocalFileBehind(behind);
+  });
+  useEffect(() => {
+    if (!tabId) return undefined;
+    window.dispatchEvent(new CustomEvent(LOCAL_FILE_BEHIND_EVENT, { detail: { tabId, behind: localFileBehind } }));
+    return undefined;
+  }, [tabId, localFileBehind]);
+  useEffect(() => {
+    editedSinceDiskWriteRef.current = false;
+  }, [pdfFilePath]);
 
   // KAL-393: File menu → Export markup (XFDF).
   useEffect(() => {
@@ -26381,9 +26442,33 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       }
     };
 
-    const removeListener = window.electronAPI.onBeforeQuit(handleBeforeQuit);
+    const removeListener = window.electronAPI.onBeforeQuit((payload) => {
+      // #2351: "Don't Save" on the quit prompt already put this file's local
+      // copy back to its last save; saving now would bring the marks back.
+      if (localDraftDiscardedRef.current) {
+        window.electronAPI?.notifySaveComplete?.({ saved: true, quitAttemptId: payload?.quitAttemptId });
+        return undefined;
+      }
+      return handleBeforeQuit(payload);
+    });
     return removeListener;
   }, [hasUnsavedAnnotations, handleSaveDocument]);
+
+  // #2351: closing this tab or quitting the desktop app, the person chose
+  // Save for this file: write it as Ctrl+S does, and say whether that worked.
+  useEffect(() => {
+    if (!tabId) return undefined;
+    const onSaveLocalFiles = (event) => {
+      const detail = event?.detail;
+      if (!detail || !Array.isArray(detail.tabIds) || !detail.tabIds.includes(tabId) || !Array.isArray(detail.waits)) return;
+      detail.waits.push((async () => {
+        await handleSaveDocument(true);
+        return (await saveToLinkedFileRef.current?.()) === true;
+      })());
+    };
+    window.addEventListener(SAVE_LOCAL_FILES_EVENT, onSaveLocalFiles);
+    return () => window.removeEventListener(SAVE_LOCAL_FILES_EVENT, onSaveLocalFiles);
+  }, [tabId, handleSaveDocument]);
 
   // Migrate legacy surveyMarkers to new system (one-time, when template is selected)
   useEffect(() => {
@@ -43865,7 +43950,7 @@ ${pageBlocks}
                 >
                   {/* Owner 2026-10-07 (survey bar round): FIRST item, the
                       template menu ([gold survey glyph] <template> v); LAST
-                      item, "Done" (Leave Survey), with an Undo toast. The bar
+                      item, "Exit" (Exit Survey mode), with an Undo toast. The bar
                       only shows in Survey, so the bar IS the "you are in
                       Survey" signal. */}
                   <div className="survey-subrow__side survey-subrow__side--start">
@@ -43938,11 +44023,11 @@ ${pageBlocks}
                     <button
                       type="button"
                       className="survey-subrow__done"
-                      aria-label="Leave Survey"
+                      aria-label="Exit Survey mode"
                       onClick={handleLeaveSurvey}
-                      {...chromeTip('Leave Survey', 'below')}
+                      {...chromeTip('Exit Survey mode', 'below')}
                     >
-                      {surveyBarFit.plan.done === 'glyph' ? <Icon name="editListDone" size={16} color="currentColor" /> : 'Done'}
+                      {surveyBarFit.plan.done === 'glyph' ? <Icon name="editListDone" size={16} color="currentColor" /> : 'Exit'}
                     </button>
                     )}
                   </div>

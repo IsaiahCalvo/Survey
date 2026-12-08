@@ -58,20 +58,20 @@ export default function SurveyMarkerPlace({
 
   return (
     <div
-      className={`survey-place survey-place--${variant}`}
+      className={`survey-marker-place survey-marker-place--${variant}`}
       data-testid="survey-marker-place"
       onClick={(e) => e.stopPropagation()}
     >
       {PLACE_FIELDS.map(({ key, label, placeholder, wide }) => (
         <label
           key={key}
-          className={`survey-place__field${wide ? ' is-wide' : ''}`}
+          className={`survey-marker-place__field${wide ? ' is-wide' : ''}`}
           data-place-field={key}
         >
-          <span className="survey-place__label">{label}</span>
+          <span className="survey-marker-place__label">{label}</span>
           <input
             type="text"
-            className="survey-place__input"
+            className="survey-marker-place__input"
             aria-label={label}
             placeholder={canEdit ? placeholder : '—'}
             value={drafts[key]}

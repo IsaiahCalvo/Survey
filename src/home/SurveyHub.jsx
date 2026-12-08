@@ -407,20 +407,25 @@ export default function SurveyHub({
         )
       )}
 
-      {tab === 'library' && (
-        <Suspense fallback={<HubLoading {...common} tab="templates" />}>
+      {/* One boundary, always mounted, round both code-split tabs: a tab
+          change (navigateToTab, a transition) that waits for Library's or
+          Archive's code keeps the current tab on screen until it is ready.
+          With a boundary of their own, mounted by the change itself, the
+          first visit flashed another tab's loading frame ("Loading
+          templates..." for Library) for ~300 ms (KAL-863). The fallback only
+          shows when the tab is opened outright, not by a transition. */}
+      <Suspense fallback={<HubLoading {...common} tab={tab === 'library' ? 'templates' : 'documents'} />}>
+        {tab === 'library' && (
           <LibraryScreen {...common} templates={templates} onSaveTemplates={onSaveTemplates} />
-        </Suspense>
-      )}
+        )}
 
-      {/* KAL-280 — Archive owns its own data: it reads the archived slice
-          directly rather than filtering the hub's live lists, because those
-          lists deliberately exclude archived rows. */}
-      {tab === 'archive' && (
-        <Suspense fallback={<HubLoading {...common} tab="documents" />}>
+        {/* KAL-280 — Archive owns its own data: it reads the archived slice
+            directly rather than filtering the hub's live lists, because those
+            lists deliberately exclude archived rows. */}
+        {tab === 'archive' && (
           <ArchiveScreenContainer {...common} />
-        </Suspense>
-      )}
+        )}
+      </Suspense>
 
       <ShareModal
         open={!!share && !share.manage}

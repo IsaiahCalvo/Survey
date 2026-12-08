@@ -137,10 +137,11 @@ test('#2066: phone Survey placement and the active Draw settings can render toge
 
   const markup = render(drawing);
   assert.match(markup, /aria-label="Survey template"/);
-  assert.match(markup, /aria-label="Leave Survey">Done/);
+  assert.match(markup, /aria-label="Exit Survey mode">Exit</);
   assert.match(markup, /aria-label="pen settings"/);
-  assert.match(render({ ...drawing, activeTool: 'pan' }), /aria-label="Leave Survey"/);
-  assert.doesNotMatch(render({ ...drawing, regionEditing: true }), /aria-label="Leave Survey"/);
-  assert.doesNotMatch(render({ ...drawing, showSurveyPanel: false }), /aria-label="Leave Survey"/);
-  assert.doesNotMatch(render({ ...drawing, surveyToolbar: null }), /aria-label="Leave Survey"/);
+  assert.match(render({ ...drawing, activeTool: 'pan' }), /aria-label="Exit Survey mode">Exit</);
+  // The exit control itself, by its class, whatever its words (#2334).
+  assert.doesNotMatch(render({ ...drawing, regionEditing: true }), /mobile-pdf-properties__done"/);
+  assert.doesNotMatch(render({ ...drawing, showSurveyPanel: false }), /mobile-pdf-properties__done"/);
+  assert.doesNotMatch(render({ ...drawing, surveyToolbar: null }), /mobile-pdf-properties__done"/);
 });

@@ -54,6 +54,7 @@ import { OFFICE_IMPORT_ACCEPT, officeImportKind, officeImportPdf, openOfficeDriv
 import { useDocuments, useProjects, useStorage, useTemplates } from './hooks/useDatabase';
 import { beginLocalRename, confirmLocalRename, failLocalRename } from './hooks/documentNameBus.js';
 import { useSubscriptionLimits } from './hooks/useSubscriptionLimits';
+import { planEditsTemplates } from './utils/templatePlan.js';
 import { getSupabaseSession, supabase } from './supabaseClient';
 import { isStorageFileNotFoundError, isSupabaseRowNotFoundError } from './utils/storageErrors';
 import { countSurveyMarkersReferencingChecklistItem } from './services/documentAnnotationService';
@@ -2215,20 +2216,23 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         const { saveCategoryLinks } = await import('./suite/categoryLinks.js');
         const store = suiteLibraryStore(user.id);
         if (store) {
+          const libraryReady = () => Promise.race([store.ready(), new Promise((resolve) => { setTimeout(resolve, 3000); })]);
           linkOutcome = await saveCategoryLinks({
             links,
             templates,
             templateId: template?.id,
             moduleId,
             linkTemplates: async (list) => {
-              await Promise.race([store.ready(), new Promise((resolve) => { setTimeout(resolve, 3000); })]);
+              await libraryReady();
               return store.linkTemplates(list).templates;
             },
+            libraryReady,
             saveTemplates: hubSaveTemplates,
             flushLibrary: () => store.flush(),
             entryOnServer: (id) => store.getState().serverRows.some((row) => row.id === id),
             setNodeTypeEntry: (nodeTypeId, entryId) => supabase.schema('walkthru').from('node_types')
               .update({ library_entry_id: entryId }).eq('id', nodeTypeId).select('id'),
+            canSaveTemplates: planEditsTemplates(subscriptionTier),
           });
         }
       } catch (error) {
@@ -3915,6 +3919,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           readWalk={readWalkthruWalk}
           onSend={sendWalkthruWalk}
           onAddCategory={addWalkCategoryToModule}
+          canSaveTemplates={planEditsTemplates(subscriptionTier)}
           onClose={() => setWalkthruTargetProject(null)}
         />
       )}

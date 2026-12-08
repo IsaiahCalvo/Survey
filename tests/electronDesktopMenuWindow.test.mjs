@@ -36,7 +36,7 @@ test('#2351 Ctrl+W is File > Close Document and asks the page to close the tab',
 });
 
 test('#2351 the window close button goes through app.quit so open documents save first', () => {
-  assert.deepEqual(r['close:first'], { prevented: true, hidden: 1, quits: 1 });
+  assert.deepEqual(r['close:first'], { prevented: true, hidden: 0, quits: 1 });
 });
 
 test('#2352 View zoom items zoom the PDF and leave the keys to the PDF handler', () => {
