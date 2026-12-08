@@ -120,7 +120,12 @@
          #2353 (suite rule "Show the frame at once"): the frame is the 32px
          tab bar with its line AND Home's 168px left rail, in the suite
          ground the first paint already wears, on a first start too (no saved
-         look yet), not only the one line under the bar. Desktop sizes only. */
+         look yet), not only the one line under the bar. Desktop sizes only.
+         The rail is Home's alone, so it is drawn only when Home is the
+         screen coming (html[data-boot-rail], set by the script below): the
+         site root with no ?docId= and no saved document tab to reopen. A
+         public card page (/sign/, /invite/, /reset-password, ...) or a
+         restored document gets the bar alone, as before. */
       .boot-frame { display: none; }
       @media screen and (min-device-width: 600px) and (min-device-height: 600px) {
         .boot-frame,
@@ -129,7 +134,7 @@
           height: 32px;
           border-bottom: 1px solid #2c2c2f;
         }
-        .boot-frame::after {
+        html[data-boot-rail] .boot-frame::after {
           content: '';
           position: fixed;
           top: 33px;
@@ -173,6 +178,29 @@
             }
           }
         } catch (e) { /* never block boot on URL parsing */ }
+      })();
+    </script>
+    <script>
+      /* #2353: draw Home's rail in the boot frame only when Home is what
+         loads. Any other path is a page of its own; ?docId= opens a
+         document; a saved tab session (src/tabs/tabStrip.js,
+         survey.openTabs.v1:<user>) with an active document reopens that
+         document. Unsure means no rail: the bar alone never shows a wrong
+         screen. */
+      (function () {
+        try {
+          var loc = window.location;
+          if (loc.pathname !== '/' && loc.pathname !== '/index.html') return;
+          if (new URLSearchParams(loc.search).get('docId')) return;
+          var store = window.localStorage;
+          for (var i = 0; i < store.length; i += 1) {
+            var key = store.key(i);
+            if (!key || key.indexOf('survey.openTabs.v1:') !== 0) continue;
+            var saved = JSON.parse(store.getItem(key) || 'null');
+            if (saved && saved.active) return;
+          }
+          document.documentElement.setAttribute('data-boot-rail', '');
+        } catch (e) { /* no rail when unsure */ }
       })();
     </script>
     <!-- UX 2026-05-15: JetBrains Mono powers the monospace text in the home

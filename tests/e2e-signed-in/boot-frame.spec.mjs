@@ -28,3 +28,33 @@ for (const saved of [true, false]) {
     await page.screenshot({ path: test.info().outputPath('boot-frame.png') });
   });
 }
+
+// The rail is Home's alone: a page of its own, a ?docId= link or a saved
+// document tab to reopen gets the bar alone, so the frame never shows a
+// screen that is not coming.
+const railCases = [
+  { name: 'a public card page', path: '/sign/not-a-real-token', rail: false },
+  { name: 'a reset-password link', path: '/reset-password', rail: false },
+  { name: 'a share link to a document', path: '/?docId=00000000-0000-0000-0000-000000000000', rail: false },
+  { name: 'a saved document tab to reopen', path: '/', session: { v: 1, tabs: [{ id: 'd1', name: 'A.pdf' }], active: 'd1' }, rail: false },
+  { name: 'saved tabs with Home in front', path: '/', session: { v: 1, tabs: [{ id: 'd1', name: 'A.pdf' }], active: null }, rail: true },
+];
+for (const c of railCases) {
+  test(`boot frame: ${c.rail ? 'Home\'s rail' : 'the bar alone'} for ${c.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 800 });
+    await page.addInitScript((session) => {
+      for (const key of Object.keys(localStorage)) if (key.startsWith('survey.openTabs.v1:')) localStorage.removeItem(key);
+      if (session) localStorage.setItem('survey.openTabs.v1:e2e-user', JSON.stringify(session));
+    }, c.session || null);
+    await page.route(/\/src\/entry\.jsx/, (route) => route.abort());
+    await page.goto(c.path);
+    const frame = page.locator('#root > .boot-frame');
+    await expect(frame).toHaveCount(1);
+    const look = await frame.evaluate((el) => ({
+      bar: getComputedStyle(el).height,
+      rail: getComputedStyle(el, '::after').content,
+    }));
+    expect(look.bar).toBe('32px');
+    expect(look.rail).toBe(c.rail ? '""' : 'none');
+  });
+}
