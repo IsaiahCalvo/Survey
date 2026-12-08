@@ -161,10 +161,20 @@ function ensureFormLayerCss() {
        only its thin blue edge. While focus moves by keyboard
        (focusRingSource.js), the field's section draws the same 2px ring as
        the checkbox beside it. On the section, not the control: the control is
-       scaled by the zoom transform, which would thin the ring when zoomed out. */
+       scaled by the zoom transform, which would thin the ring when zoomed out.
+       #2387: a form field sits on the page's paper, not on the dark chrome,
+       and the app's light grey ring measured 1.5:1 on white. On a PDF control
+       the ring is two-tone: a dark 2px line (reads on white) inside a light
+       band (reads on a dark page). The checkbox, radio and dropdown keep the
+       app-wide ring on the control itself, recoloured to match. */
+    .pdfjsFormLayer section > :is(input[type='checkbox'], input[type='radio'], select):focus-visible {
+      outline-color: var(--surface-0) !important;
+      box-shadow: 0 0 0 6px var(--text-1);
+    }
     html[data-focus-ring='keyboard'] .pdfjsFormLayer section:has(> :is(input:not([type='checkbox'], [type='radio']), textarea):focus-visible) {
-      outline: 2px solid var(--text-2);
+      outline: 2px solid var(--surface-0);
       outline-offset: 2px;
+      box-shadow: 0 0 0 6px var(--text-1);
     }
     .pdfjsFormLayer .pdfWidgetTick { display: none; }
     .pdfjsFormLayer input:checked ~ .pdfWidgetChrome .pdfWidgetTick { display: block; }
