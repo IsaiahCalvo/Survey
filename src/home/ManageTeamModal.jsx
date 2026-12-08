@@ -440,7 +440,10 @@ const TeamMenuIcon = ({ label }) => {
   return name ? <Icon name={name} size={14} color="currentColor" /> : <span className="hub-menu__icon-gap" aria-hidden="true" />;
 };
 
-export default function ManageTeamModal({ open, onClose, project, members }) {
+export default function ManageTeamModal({ open, onClose, project, members, ...motion }) {
+  // #2365: the call site keeps a closed modal for the 120 ms dialog exit
+  // (MotionPresence) and hands it the closing attributes for the scrim.
+  const closing = motion['data-motion-state'] === 'closing';
   const tip = useTooltip();
   // Tolerant of missing provider — direct context read so tests/standalone
   // renders don't throw the way `useAuth` does.
@@ -502,7 +505,7 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
   const mainCardRef = React.useRef(null);
   // avoidTextFields: focusing "Find a teammate…" on open made its typing
   // barrier swallow the first tap and popped the phone keyboard.
-  useFocusTrap(mainCardRef, Boolean(open), {
+  useFocusTrap(mainCardRef, Boolean(open) && !closing, {
     avoidTextFields: true,
     onEscape: () => { if (!transientDismissActiveRef.current) onClose?.(); },
   });
@@ -738,7 +741,7 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
         }}
       />
       <DismissBarrier
-        active={openMenu != null || openInviteMenu != null || openRoleSel != null || bulkRoleOpen}
+        active={!closing && (openMenu != null || openInviteMenu != null || openRoleSel != null || bulkRoleOpen)}
         insideSelector="[data-manage-team-dismiss-surface='true']"
         onDismiss={() => {
           setOpenMenu(null);
@@ -747,7 +750,7 @@ export default function ManageTeamModal({ open, onClose, project, members }) {
           setBulkRoleOpen(false);
         }}
       />
-      <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "var(--overlay-scrim)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110, fontFamily: "var(--font-ui)" }}>
+      <div {...motion} onClick={onClose} style={{ position: "fixed", inset: 0, background: "var(--overlay-scrim)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110, fontFamily: "var(--font-ui)" }}>
         <div ref={mainCardRef} role="dialog" aria-modal="true" aria-label="Manage team" data-kal31-manage-team="true" onClick={(e) => e.stopPropagation()} style={{ width: 560, background: INK_700, border: `1px solid ${INK_500}`, borderRadius: "var(--radius-dialog)", boxShadow: "var(--shadow-dialog)", color: BONE_100, overflow: "hidden", display: "flex", flexDirection: "column", maxHeight: "84vh" }}>
           {/* Header */}
           <div style={{ padding: "16px 18px 14px", borderBottom: `1px solid ${INK_500}`, display: "flex", alignItems: "center", gap: 12 }}>

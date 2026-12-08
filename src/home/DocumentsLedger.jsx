@@ -41,6 +41,7 @@ import { canManageDocument, manageSelectionBlock, shareBlockReason } from './doc
 import { activateOrExplain } from '../utils/disabledReasonToast.js';
 import MenuRows from '../components/MenuRows.jsx';
 import DialogCard from '../components/DialogCard.jsx';
+import MotionPresence from '../components/MotionPresence.jsx';
 import NewDocumentDialog from './NewDocumentDialog.jsx';
 import PaperTemplatesDialog, { createNotebookPaperFile } from './PaperTemplatesDialog.jsx';
 import { useSampleDrawing } from './useSampleDrawing.js';
@@ -104,7 +105,10 @@ const isPhoneWidth = () => isPhoneLayout();
    .documents-row-menu), takes focus on its first item, and Up/Down/Home/End
    move through it; Escape (DismissBarrier) closes it and focus goes back to
    what opened it. */
-function DocumentActionMenu({ anchorRect, point = null, items, onClose, returnFocusTo = null, focusFirst = false, minWidth = 168 }) {
+function DocumentActionMenu({ anchorRect, point = null, items, onClose, returnFocusTo = null, focusFirst = false, minWidth = 168, ...motion }) {
+  // #2365: MotionPresence keeps a closed menu for its 80 ms exit and hands it
+  // the closing attributes; they go on the card, and nothing dismisses it twice.
+  const closing = motion['data-motion-state'] === 'closing';
   const ref = useRef(null);
   const tip = useTooltip();
 
@@ -163,8 +167,9 @@ function DocumentActionMenu({ anchorRect, point = null, items, onClose, returnFo
 
   return createPortal(
     <>
-      <DismissBarrier insideRefs={[ref]} onDismiss={onClose} />
+      {closing ? null : <DismissBarrier insideRefs={[ref]} onDismiss={onClose} />}
       <div
+        {...motion}
         ref={ref}
         role="menu"
         tabIndex={-1}
@@ -1041,7 +1046,8 @@ export default function DocumentsLedger({
           <Icon name="plus" size={12} />New
         </button>
       )}
-      {newMenu && (
+      <MotionPresence open={Boolean(newMenu)} kind="menu">
+      {newMenu ? (
         <DocumentActionMenu
           anchorRect={newMenu.rect}
           returnFocusTo={newMenu.trigger}
@@ -1050,7 +1056,8 @@ export default function DocumentsLedger({
           items={createItems.map((it) => ({ label: it.label, icon: it.icon, onClick: () => { setNewMenu(null); it.run(); } }))}
           onClose={() => setNewMenu(null)}
         />
-      )}
+      ) : null}
+      </MotionPresence>
       {onOpenFromDrive && (
         <button className="btn documents-desktop-new" data-home-onedrive="desktop" aria-label="Open from OneDrive" {...tip('Open a linked PDF from OneDrive', 'below')} onClick={() => onOpenFromDrive()}>
           <Icon name="oneDrive" size={12} /><span className="documents-desktop-label">Link PDF</span>
@@ -1939,7 +1946,8 @@ export default function DocumentsLedger({
       initialName={renameTarget?.name || ''}
       onConfirm={(name) => (renameTarget?.device_file ? renameDeviceFile(renameTarget, name) : onRename?.(renameTarget, name))}
     />
-    {docMenu && (() => {
+    <MotionPresence open={Boolean(docMenu)} kind="menu">
+    {docMenu ? (() => {
       const doc = docs.find((d) => d.id === docMenu.id);
       if (!doc) return null;
       const locked = doc.raw?.locked_at != null;
@@ -1989,8 +1997,10 @@ export default function DocumentsLedger({
           ]}
         />
       );
-    })()}
-    {bulkMenu && (
+    })() : null}
+    </MotionPresence>
+    <MotionPresence open={Boolean(bulkMenu)} kind="menu">
+    {bulkMenu ? (
       <DocumentActionMenu
         anchorRect={bulkMenu.rect}
         returnFocusTo={bulkMenu.trigger}
@@ -1999,7 +2009,8 @@ export default function DocumentsLedger({
         items={registerBulkItems(selectedDocs).map(({ label, onClick }) => ({ label, onClick }))}
         onClose={() => setBulkMenu(null)}
       />
-    )}
+    ) : null}
+    </MotionPresence>
     {bulkChoice && (
       <BulkChoiceDialog
         kind={bulkChoice.kind}

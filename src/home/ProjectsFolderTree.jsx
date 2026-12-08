@@ -49,6 +49,7 @@ import { SortableRearrangeList, SortableRearrangeRow } from '../reorder/Sortable
 import { pickByIds } from './selectionById';
 import useMobileEdgeSwipeBack from './useMobileEdgeSwipeBack';
 import DismissBarrier from '../components/DismissBarrier';
+import MotionPresence from '../components/MotionPresence.jsx';
 import { checkboxProps } from '../utils/keyActivate';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import useFileDropZone from '../hooks/useFileDropZone';
@@ -167,7 +168,10 @@ function menuGroupLine(key) {
   return isPhoneLayout() ? null : { separator: true, key: `group-${key}` };
 }
 
-function PopupMenu({ anchorRect, onClose, items, align = 'right', minWidth = 160 }) {
+function PopupMenu({ anchorRect, onClose, items, align = 'right', minWidth = 160, ...motion }) {
+  // #2365: MotionPresence keeps a closed menu for its 80 ms exit and hands it
+  // the closing attributes; they go on the card, and nothing dismisses it twice.
+  const closing = motion['data-motion-state'] === 'closing';
   const tip = useTooltip();
   const ref = useRef(null);
 
@@ -205,8 +209,9 @@ function PopupMenu({ anchorRect, onClose, items, align = 'right', minWidth = 160
 
   return createPortal(
     <>
-      <DismissBarrier insideRefs={[ref]} onDismiss={onClose} menu />
+      {closing ? null : <DismissBarrier insideRefs={[ref]} onDismiss={onClose} menu />}
       <div
+        {...motion}
         ref={ref}
         role="menu"
         className="hub-menu"
@@ -2509,7 +2514,8 @@ export default function ProjectsFolderTree({
 
       {/* Per-project "more" menu — portalled to <body>, fixed-positioned from
           the trigger rect, so no ancestor overflow can clip it. */}
-      {teamMenu && (() => {
+      <MotionPresence open={Boolean(teamMenu)} kind="menu">
+      {teamMenu ? (() => {
         const proj = filtered.find((p) => p.id === teamMenu.id);
         if (!proj) return null;
         const projPinned = pinnedIds.has(proj.id);
@@ -2558,13 +2564,15 @@ export default function ProjectsFolderTree({
             ]}
           />
         );
-      })()}
+      })() : null}
+      </MotionPresence>
 
       {/* File-row "more" menu — also portalled + fixed-positioned. Resolved
           by document id at render time: if the doc vanished (deleted, moved,
           list rebuilt) while the menu was open, it renders nothing rather
           than retargeting a different row. */}
-      {fileMenu && (() => {
+      <MotionPresence open={Boolean(fileMenu)} kind="menu">
+      {fileMenu ? (() => {
         const f = openFiles.find((d) => d.id === fileMenu.id);
         if (!f) return null;
         const locked = f.locked_at != null;
@@ -2604,7 +2612,8 @@ export default function ProjectsFolderTree({
             ]}
           />
         );
-      })()}
+      })() : null}
+      </MotionPresence>
 
       {exportProject && (
         <ProjectExportDialog
@@ -2637,12 +2646,16 @@ export default function ProjectsFolderTree({
 
       {/* Manage Team modal — open state driven entirely by local React state.
           This is the team-management surface, distinct from the share modal. */}
-      <ManageTeamModal
-        open={!!teamModalProject}
-        onClose={() => setTeamModalProject(null)}
-        project={teamModalProject}
-        members={teamModalMembers}
-      />
+      <MotionPresence open={Boolean(teamModalProject)} kind="dialog">
+        {teamModalProject ? (
+          <ManageTeamModal
+            open
+            onClose={() => setTeamModalProject(null)}
+            project={teamModalProject}
+            members={teamModalMembers}
+          />
+        ) : null}
+      </MotionPresence>
 
       {/* Hidden OS file picker — Add files / Upload files programmatically
           .click() this. Picked File objects are mapped into local docs. */}
