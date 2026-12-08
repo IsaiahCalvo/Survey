@@ -21,20 +21,29 @@ const META_MAP = 'annoMeta'; // annotationDocStore.js
 let prior = null;
 const hexBytes = (hex) => Buffer.from(String(hex).replace(/^\\x/, ''), 'hex');
 
+// The whole stored doc: the snapshot, then every update after it, a page at
+// a time (the API caps one read at 1,000 rows; annotationDocSync.js pages the
+// same way). A failed read throws, so it never looks like "key absent".
+const UPDATE_PAGE_ROWS = 500;
 async function storedDoc() {
   const admin = adminClient();
   const doc = new Y.Doc();
-  const { data: snap } = await admin.from('annotation_snapshots').select('snapshot, at_seq, encoding_version').eq('document_id', E2E_SURVEY.documentId).maybeSingle();
-  let from = 0;
+  const { data: snap, error: snapError } = await admin.from('annotation_snapshots').select('snapshot, at_seq, encoding_version').eq('document_id', E2E_SURVEY.documentId).maybeSingle();
+  if (snapError) throw snapError;
+  let cursor = 0;
   if (snap?.snapshot) {
     let bytes = hexBytes(snap.snapshot);
     if (Number(snap.encoding_version) === 2) bytes = zlib.gunzipSync(bytes);
     Y.applyUpdate(doc, bytes);
-    from = Number(snap.at_seq) || 0;
+    cursor = Number(snap.at_seq) || 0;
   }
-  const { data: rows, error } = await admin.from('annotation_updates').select('seq, data').eq('document_id', E2E_SURVEY.documentId).gt('seq', from).order('seq');
-  if (error) throw error;
-  for (const row of rows || []) Y.applyUpdate(doc, hexBytes(row.data));
+  for (;;) {
+    const { data: rows, error } = await admin.from('annotation_updates').select('seq, data').eq('document_id', E2E_SURVEY.documentId).gt('seq', cursor).order('seq').limit(UPDATE_PAGE_ROWS);
+    if (error) throw error;
+    for (const row of rows || []) Y.applyUpdate(doc, hexBytes(row.data));
+    if (!rows || rows.length < UPDATE_PAGE_ROWS) break;
+    cursor = Number(rows[rows.length - 1].seq);
+  }
   return doc;
 }
 
@@ -70,15 +79,28 @@ async function writeTemplate(lines) {
 }
 
 test.beforeAll(async () => {
-  const { data } = await adminClient().from('templates').select('config').eq('id', E2E_SURVEY.templateId).single();
+  const { data, error } = await adminClient().from('templates').select('config').eq('id', E2E_SURVEY.templateId).single();
+  if (error) throw error;
   original = data.config;
   const meta = (await storedDoc()).getMap(META_MAP);
   prior = { had: meta.has(BINDING), value: structuredClone(meta.get(BINDING) ?? null) };
 });
 
+// Both clean-up steps run even if the first fails, and either failure fails
+// the run, so a half-restored seed is never left behind silently.
 test.afterAll(async () => {
-  if (original) await adminClient().from('templates').update({ config: original }).eq('id', E2E_SURVEY.templateId);
-  if (prior) await restoreBinding();
+  const failures = [];
+  if (original) {
+    try {
+      const { error } = await adminClient().from('templates').update({ config: original }).eq('id', E2E_SURVEY.templateId);
+      if (error) throw error;
+    } catch (err) { failures.push(err); }
+  }
+  if (prior) {
+    try { await restoreBinding(); } catch (err) { failures.push(err); }
+  }
+  if (failures.length === 1) throw failures[0];
+  if (failures.length > 1) throw new AggregateError(failures, 'conditional-lines clean-up failed twice');
 });
 
 async function openSurveyItem(page) {
