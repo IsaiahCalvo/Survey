@@ -2079,6 +2079,19 @@ export default function App({ devPreviewReturnTab = null }) {
 
   const handleTabCloseRequest = (tabId) => requestCloseTabs([tabId], 'close');
 
+  // #2351: desktop File > Close Document (Ctrl/Cmd+W) closes the document in
+  // front the same way as its tab's x, never the whole app. On Home it does
+  // nothing.
+  const requestCloseTabsRef = useRef(requestCloseTabs);
+  requestCloseTabsRef.current = requestCloseTabs;
+  useEffect(() => {
+    if (typeof window.electronAPI?.onCloseDocumentMenu !== 'function') return undefined;
+    return window.electronAPI.onCloseDocumentMenu(() => {
+      const tabId = activeTabIdRef.current;
+      if (tabId && tabId !== HOME_TAB_ID) requestCloseTabsRef.current([tabId], 'close');
+    });
+  }, []);
+
   // Download from the tab menu = the viewer's own "Export annotated PDF" for
   // that document. A tab that is not in front is brought up first and its
   // export runs as soon as its viewer has the document; a restored tab that
