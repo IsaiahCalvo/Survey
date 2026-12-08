@@ -16,8 +16,15 @@ import { useLayoutEffect } from 'react';
 import { exitMs } from '../utils/motion.js';
 
 export function playMenuExit(node, parent, before = null) {
+  return playExit(node, parent, before, 'menu');
+}
+
+// The same for a dialog its caller unmounts (#2409, #2407): the scrim and its
+// card play the 120 ms dialog exit (motion.css: the scrim fades, the card
+// fades and shrinks to 0.98).
+export function playExit(node, parent, before = null, kind = 'menu') {
   if (!node || node.isConnected || !parent?.isConnected) return null;
-  const ms = exitMs('menu');
+  const ms = exitMs(kind);
   if (!(ms > 0)) return null;
   node.removeAttribute('id');
   node.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
@@ -25,7 +32,7 @@ export function playMenuExit(node, parent, before = null) {
   node.removeAttribute('data-testid');
   node.querySelectorAll('[data-testid]').forEach((el) => el.removeAttribute('data-testid'));
   node.setAttribute('data-motion-state', 'closing');
-  node.setAttribute('data-motion-kind', 'menu');
+  node.setAttribute('data-motion-kind', kind);
   node.setAttribute('aria-hidden', 'true');
   node.setAttribute('inert', '');
   node.style.pointerEvents = 'none';
@@ -45,7 +52,13 @@ export function playMenuExit(node, parent, before = null) {
   };
   const ended = (event) => { if (event.target === node) drop(); };
   node.addEventListener('animationend', ended);
-  setTimeout(drop, ms + 50);
+  // A busy page can start the exit late; the backstop counts from its start.
+  let backstop = setTimeout(drop, ms + 50);
+  node.addEventListener('animationstart', (event) => {
+    if (event.target !== node) return;
+    clearTimeout(backstop);
+    backstop = setTimeout(drop, ms + 50);
+  });
   return node;
 }
 
@@ -53,6 +66,22 @@ function isFloating(node) {
   if (typeof getComputedStyle !== 'function' || typeof Element === 'undefined' || !(node instanceof Element)) return true;
   const cs = getComputedStyle(node);
   return (cs.position === 'fixed' || cs.position === 'absolute') && cs.display !== 'none' && cs.visibility !== 'hidden';
+}
+
+/**
+ * Give a dialog's root (its scrim) the dialog exit when it leaves the page:
+ * its caller unmounts it, or it renders nothing once `open` turns false.
+ */
+export function useDialogExit(ref, open = true) {
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    const node = ref.current;
+    const parent = node?.parentNode || null;
+    return () => {
+      queueMicrotask(() => playExit(node, parent, null, 'dialog'));
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 }
 
 export default function useMenuExit(ref) {

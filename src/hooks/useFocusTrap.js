@@ -49,6 +49,46 @@ const isReachable = (el) => (
   && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0)
 );
 
+// The last few controls that had focus, newest last, so a dialog can give
+// focus back to the control that led to it when its opener is gone.
+const focusHistory = [];
+let watchingFocus = false;
+function watchFocusHistory() {
+  if (watchingFocus || typeof document === 'undefined') return;
+  watchingFocus = true;
+  document.addEventListener('focusin', (event) => {
+    const el = event.target;
+    if (!el || el === document.body || el.nodeType !== 1) return;
+    const at = focusHistory.indexOf(el);
+    if (at !== -1) focusHistory.splice(at, 1);
+    focusHistory.push(el);
+    if (focusHistory.length > 8) focusHistory.shift();
+  }, true);
+}
+
+// A control focus can go back to: still in the page, not inside the dialog
+// that is closing, and not in a part of the page that is leaving (a closing
+// menu's copy) or hidden from assistive tech.
+const canTakeFocusBack = (el, container) => Boolean(
+  el?.isConnected
+  && (typeof document === 'undefined' || el !== document.body)
+  && typeof el.focus === 'function'
+  && !(container && container.contains(el))
+  && !el.closest('[inert], [aria-hidden="true"], [data-motion-state="closing"]')
+);
+
+// From the first import, so the control that led to the first dialog is known.
+watchFocusHistory();
+
+/** Where focus goes when a dialog closes. Exported for tests. */
+export function returnFocusTarget(opener, container, history = focusHistory) {
+  if (canTakeFocusBack(opener, container)) return opener;
+  for (let i = history.length - 1; i >= 0; i -= 1) {
+    if (canTakeFocusBack(history[i], container)) return history[i];
+  }
+  return opener;
+}
+
 const focusableWithin = (container) => (
   container ? Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(isReachable) : []
 );
@@ -103,6 +143,11 @@ export const useFocusTrap = (containerRef, isOpen, { onEscape, autoFocus = true,
       const index = openTraps.indexOf(token);
       if (index !== -1) openTraps.splice(index, 1); notifyBackLayersChanged();
       if (retryTimer) clearTimeout(retryTimer);
+      // #2407 / #2409: the opener may be gone by now (a menu row), or focus
+      // may already have been inside the dialog when it opened (an autoFocus
+      // field): then go back to the last control outside it that can still
+      // take focus (the Share or export button, the Wall area button).
+      openerRef.current = returnFocusTarget(openerRef.current, containerRef.current);
       // Back to the opener without popping its tooltip chip (quietFocus.js).
       focusQuietly(openerRef.current);
       openerRef.current = null;
