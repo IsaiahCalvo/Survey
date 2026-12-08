@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../supabaseClient';
 import ValueSelect from '../components/ValueSelect.jsx';
+import { useEdgeFade } from '../hooks/useEdgeFade.js';
 import { isPhoneLayout } from '../utils/layoutMode.js';
 import { presenceInitials } from '../components/presenceIdentity.js';
 import { showToast } from '../utils/toast';
@@ -117,8 +118,10 @@ export function useDocumentReviews(enabled, ids) {
 
 export function ReviewChips({ filter, onChange, counts, phone = false }) {
   const toggle = (patch) => onChange({ ...filter, ...patch });
+  const rowRef = useRef(null);
+  useEdgeFade(rowRef, phone);
   return (
-    <div className={`doc-review-chips${phone ? ' doc-review-chips--phone' : ''}`} role="group" aria-label="Filter by review" data-doc-review-chips="">
+    <div ref={rowRef} data-edge-fade={phone ? '' : undefined} className={`doc-review-chips${phone ? ' doc-review-chips--phone' : ''}`} role="group" aria-label="Filter by review" data-doc-review-chips="">
       {REVIEW_STATUSES.map((s) => (
         <button
           key={s.id}
