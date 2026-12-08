@@ -32,8 +32,8 @@ test('the hook listens to scroll, resize and content change', () => {
 
 test('fades key off the marks; rows and row menus answer a finger press', () => {
   assert.match(block, /\[data-edge-fade\]\[data-fade-start\]\[data-fade-end\] \{/);
-  assert.match(block, /\.mobile-doc-card\[data-press\],\s*\.survey-hub \.mobile-project-card\[data-press\] \{\s*background: var\(--pressed\);/);
-  assert.match(block, /\.projects-mobile-folder-row\.drill\[data-press\],\s*\.survey-hub \.projects-mobile-file-row\[data-press\] \{\s*background: var\(--pressed\);/);
+  assert.match(block, /\.mobile-doc-card\[data-press\],\s*\.survey-hub \.mobile-project-card\[data-press\] \{\s*background: var\(--pressed\);\s*transition: none;/);
+  assert.match(block, /\.projects-mobile-folder-row\.drill\[data-press\],\s*\.survey-hub \.projects-mobile-file-row\[data-press\] \{\s*background: var\(--pressed\);\s*transition: none;/);
   assert.match(block, /\[data-glyph-only\]:not\(:disabled\)\[data-press\] > \* \{\s*transform: scale\(0\.88\);/);
   assert.doesNotMatch(block, /animation-timeline/);
 });
