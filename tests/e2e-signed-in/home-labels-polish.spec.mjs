@@ -177,6 +177,7 @@ test.describe('Home labels, loading', () => {
       // The Labels list: grey rows, not "No labels yet".
       await expect(nav.locator('[data-home-nav-tags-pending]')).toBeVisible();
       await expect(nav.getByText('No labels yet')).toHaveCount(0);
+      const pendingRowHeight = (await nav.locator('.home-nav-item.is-pending').first().boundingBox()).height;
       // Shared by me picked before its list loads: placeholder rows and a
       // grey count, never a blank list or "0 files".
       await nav.getByRole('button', { name: /Shared by me/ }).click();
@@ -189,6 +190,8 @@ test.describe('Home labels, loading', () => {
       releaseTags();
       await expect(nav.locator('[data-home-nav-tags-pending]')).toHaveCount(0, { timeout: 30_000 });
       await expect(nav.locator('.home-nav-item.is-tag', { hasText: label })).toBeVisible();
+      // A grey row is a real row's height, so the list below never drops.
+      expect(Math.abs((await nav.locator('.home-nav-item.is-tag', { hasText: label }).boundingBox()).height - pendingRowHeight)).toBeLessThan(0.5);
       releaseShared();
       await expect(visible(page.getByText(name, { exact: true }))).toBeVisible({ timeout: 30_000 });
       await expect(page.locator('[data-skeleton="true"]', { hasText: 'Loading shared files' })).toHaveCount(0);

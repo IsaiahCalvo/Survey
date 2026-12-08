@@ -17,7 +17,7 @@
    things were chosen. */
 .survey-hub .nav button.active:has(+ * .home-nav-item.active) { background: transparent; font-weight: 600; }
 .survey-hub .home-nav-item.is-pending { pointer-events: none; }
-.survey-hub .home-nav-pending-bar { display: block; height: 8px; border-radius: 3px; background: currentColor; opacity: .18; }
+.survey-hub .home-nav-pending-bar { display: inline-block; vertical-align: middle; height: 8px; border-radius: 3px; background: currentColor; opacity: .18; }
 .survey-hub .home-nav-empty { padding: 4px 8px 4px 30px; font-size: 11px; color: var(--text-3); }
 
 .survey-hub :is(.nav .home-nav-item, .nav .home-nav-group, [data-home-col]) {

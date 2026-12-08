@@ -199,9 +199,12 @@ export function HomeNavSection({ views, view, counts, tags, tagsKnown = true, ta
             : (
               <div role="status" aria-label="Loading labels…" data-home-nav-tags-pending="">
                 {[0, 1].map((i) => (
-                  <div key={i} className="home-nav-item is-tag is-pending" aria-hidden="true">
-                    <span className="home-nav-pending-bar" style={{ width: i ? '48%' : '64%' }} />
-                  </div>
+                  // A button, as the real rows are, so it takes their size
+                  // (29px); never focusable, never clickable.
+                  <button key={i} type="button" tabIndex={-1} className="home-nav-item is-tag is-pending" aria-hidden="true">
+                    <Icon name="tag" size={11} color="currentColor" />
+                    <span className="home-nav-item__label"><span className="home-nav-pending-bar" style={{ width: i ? '48%' : '64%' }} />{'\u00a0'}</span>
+                  </button>
                 ))}
               </div>
             )}
