@@ -869,8 +869,10 @@ const SurveySpacesRail = ({
   const handleCreateCategoryConfirm = async (option, { categoryName, newTemplateName }) => {
     try {
       if (option === 'modifyTemplate') {
-        await addCategoryToCurrentTemplate?.(selectedModuleId, categoryName);
-        showToast('Category added', 'success');
+        // Null when nothing was saved (the stored template changed while
+        // this drawing stayed open, #2311): its own warning says why.
+        const added = await addCategoryToCurrentTemplate?.(selectedModuleId, categoryName);
+        if (added) showToast('Category added', 'success');
       } else if (option === 'newTemplate') {
         await addCategoryAsNewTemplate?.(selectedModuleId, categoryName, newTemplateName);
         showToast(`New template '${newTemplateName}' created`, 'success');
