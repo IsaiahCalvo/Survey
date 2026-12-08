@@ -1830,6 +1830,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
   // The sideways glide that centres a fitting page between the panels, and
   // the side-panel measurer's handles for a tab coming back to the front.
   const bandCentreGlideRef = useRef(null);
+  const sideScrollExactRef = useRef(null);
   const sideMeasureRef = useRef(null);
   // The zoom-out floor (a quarter of fit width) is measured against the band
   // between open side panels, not the full viewer: otherwise a fit to that
@@ -2951,6 +2952,9 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         if (centreTries++ < 60) centreRaf = requestAnimationFrame(() => centreInBand());
         return;
       }
+      // The unrounded scroll the side room commit asked for, this task only.
+      const exactSideScroll = slide ? sideScrollExactRef.current?.exact ?? null : null;
+      sideScrollExactRef.current = null;
       const target = bandCentreTarget();
       if (target == null || Math.abs(target - el.scrollLeft) < 0.5) return;
       cancelCentreGlide();
@@ -2965,6 +2969,11 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
         axis: 'left',
         fromFirstFrame: true,
         pairedAnimation: slide,
+        // Beside a panel's slide the page rides that slide's own clock and
+        // curve (a translate on the pages, see startPairedShift), starting
+        // from where the side room commit really left it.
+        shiftNode: slide ? contentRef.current : null,
+        fromExact: slide ? exactSideScroll : null,
         shouldStop: () => Boolean(gestureRef.current || pendingAnchorRef.current || zoomGlideRef.current),
         onEnd: () => {
           if (glide && bandCentreGlideRef.current !== glide) return;
@@ -3090,6 +3099,16 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       liveScrollTop: el.scrollLeft,
       maxScrollTop: el.scrollWidth - el.clientWidth,
       snapshotScrollTop: snapshot,
+    });
+    // The browser keeps whole pixels, so the page can show up to a pixel off
+    // after this write. A centring glide that starts in this same task starts
+    // from the exact value instead, so the page does not step before the
+    // panel moves (Codex on #2007, Dec 8: the same-zoom close moved the PDF
+    // 1 px a frame before the panel's slide began).
+    const exactNote = { exact: compensateScrollLeftForSideRoom(base, previous.left, sideRoom.left) };
+    sideScrollExactRef.current = exactNote;
+    queueMicrotask(() => {
+      if (sideScrollExactRef.current === exactNote) sideScrollExactRef.current = null;
     });
     el.scrollLeft = compensateScrollLeftForSideRoom(base, previous.left, sideRoom.left);
     // A band re-fit's ease still running pivots on a point in the content's

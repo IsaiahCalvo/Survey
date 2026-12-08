@@ -1,0 +1,199 @@
+// Codex on #2007 (Dec 8): on a Pages panel close the PDF moved 1 px on the
+// panel's first moving frame and only crossed the next frame, and every PDF x
+// was a whole pixel. Beside a panel's slide the page now rides that slide:
+// the scroll lands at once and a translate on the pages returns to 0 on the
+// panel's own clock (start time) and curve (duration, keyframe easing).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import { startPageGlide, pairedTiming, readShift } from '../src/utils/pageScrollGlide.js';
+
+const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
+
+function scroller(left = 300) {
+  const listeners = [];
+  return {
+    scrollLeft: left, scrollTop: 0, clientWidth: 1000, clientHeight: 800, scrollWidth: 3000, scrollHeight: 800,
+    addEventListener: (type, fn) => listeners.push([type, fn]),
+    removeEventListener: (type, fn) => {
+      const i = listeners.findIndex(([t, f]) => t === type && f === fn);
+      if (i >= 0) listeners.splice(i, 1);
+    },
+    fire: (type) => listeners.filter(([t]) => t === type).forEach(([, fn]) => fn()),
+    listeners,
+  };
+}
+
+// A CSS animation as Chrome reports it: the curve sits on the keyframes.
+function panelSlide({ pending = true, startTime = null } = {}) {
+  let resolve;
+  const slide = {
+    pending,
+    startTime,
+    ready: new Promise((r) => { resolve = r; }),
+    effect: {
+      getTiming: () => ({ duration: 200, delay: 0, easing: 'linear' }),
+      getKeyframes: () => [
+        { offset: 0, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', transform: 'none' },
+        { offset: 1, easing: 'linear', transform: 'translateX(-100%)' },
+      ],
+    },
+  };
+  slide.start = (time) => { slide.pending = false; slide.startTime = time; resolve(slide); };
+  return slide;
+}
+
+function pagesNode() {
+  const node = { calls: [], shown: 0 };
+  node.animate = (keyframes, options) => {
+    const shift = { keyframes, options, startTime: null, cancelled: false, onfinish: null };
+    shift.cancel = () => { shift.cancelled = true; node.shown = 0; };
+    node.calls.push(shift);
+    return shift;
+  };
+  return node;
+}
+
+function withShown(node, fn) {
+  const before = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = (n) => ({ translate: n === node && node.shown ? `${node.shown}px 0px` : 'none' });
+  try { return fn(); } finally { globalThis.getComputedStyle = before; }
+}
+
+const ride = (overrides = {}) => {
+  const el = overrides.el || scroller();
+  const node = pagesNode();
+  const slide = overrides.slide || panelSlide();
+  const ends = [];
+  const frames = [];
+  const glide = startPageGlide({
+    el, to: 420, axis: 'left', reducedMotion: false, fromFirstFrame: true,
+    pairedAnimation: slide, shiftNode: node, fromExact: overrides.fromExact ?? null,
+    onEnd: (reason) => ends.push(reason),
+    raf: (fn) => { frames.push(fn); return frames.length; },
+    caf: () => {},
+    now: () => 0,
+    shouldStop: overrides.shouldStop,
+  });
+  return { el, node, slide, ends, frames, glide };
+};
+
+test('the panel\'s curve is read from its keyframes, as CSS animations keep it', () => {
+  const timing = pairedTiming(panelSlide());
+  assert.equal(timing.duration, 200);
+  assert.equal(timing.keyEasing, 'cubic-bezier(0.4, 0, 0.2, 1)');
+  assert.equal(timing.easing, 'linear');
+  // No animation to copy: the page glide's own length.
+  assert.equal(pairedTiming(null).duration, 250);
+});
+
+test('beside a panel slide the scroll lands at once and the pages are drawn back where they were', () => {
+  const { el, node } = ride();
+  assert.equal(el.scrollLeft, 420, 'the scroll position is the target from the start');
+  assert.equal(node.calls.length, 1);
+  const [shift] = node.calls;
+  assert.deepEqual(shift.keyframes, [
+    { translate: '120px 0px', easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+    { translate: '0px 0px' },
+  ], 'starts 120 px back (exactly where the page was shown) and returns on the panel\'s curve');
+  assert.equal(shift.options.duration, 200, 'the panel\'s length, not the 250 ms page glide');
+  assert.equal(shift.options.fill, 'backwards');
+});
+
+test('the page takes the panel\'s start time, whether the panel is running or still pending', async () => {
+  const running = panelSlide({ pending: false, startTime: 960 });
+  assert.equal(ride({ slide: running }).node.calls[0].startTime, 960);
+
+  const pending = panelSlide();
+  const { node } = ride({ slide: pending });
+  assert.equal(node.calls[0].startTime, null, 'both pending: they start in the same frame');
+  pending.start(1016);
+  await pending.ready;
+  await Promise.resolve();
+  assert.equal(node.calls[0].startTime, 1016);
+});
+
+test('a side room commit that rounded the scroll: the page starts from where it really was', () => {
+  const el = scroller(300);
+  const { node } = ride({ el, fromExact: 300.6 });
+  assert.ok(Math.abs(parseFloat(node.calls[0].keyframes[0].translate) - 119.4) < 1e-9);
+  // Too far off to be rounding: ignored.
+  const far = ride({ el: scroller(300), fromExact: 310 });
+  assert.equal(far.node.calls[0].keyframes[0].translate, '120px 0px');
+});
+
+test('stopping part-way keeps the page where it is shown', () => {
+  const { el, node, ends, glide } = ride();
+  node.shown = 48.5; // the translate still drawn at that moment
+  withShown(node, () => glide.cancel());
+  assert.equal(el.scrollLeft, 420 - 48.5, 'the leftover shift goes into the scroll position');
+  assert.equal(node.calls[0].cancelled, true);
+  assert.deepEqual(ends, ['cancel']);
+});
+
+test('a wheel, a press, a zoom or another scroll writer stops it the same way', () => {
+  for (const [act, reason] of [['wheel', 'wheel'], ['pointerdown', 'pointer'], ['touchstart', 'touch']]) {
+    const { el, node, ends } = ride();
+    node.shown = 30;
+    withShown(node, () => el.fire(act));
+    assert.equal(el.scrollLeft, 390);
+    assert.deepEqual(ends, [reason]);
+    assert.equal(el.listeners.length, 0, 'listeners removed');
+  }
+  const zoom = ride({ shouldStop: () => true });
+  zoom.node.shown = 10;
+  withShown(zoom.node, () => zoom.frames.shift()());
+  assert.deepEqual(zoom.ends, ['zoom']);
+  assert.equal(zoom.el.scrollLeft, 410);
+
+  const other = ride();
+  other.el.scrollLeft = 500;
+  withShown(other.node, () => other.frames.shift()());
+  assert.deepEqual(other.ends, ['external']);
+});
+
+test('the end is quiet: the shift is already 0, nothing moves', () => {
+  const { el, node, ends } = ride();
+  node.calls[0].onfinish();
+  assert.equal(el.scrollLeft, 420);
+  assert.equal(node.calls[0].cancelled, true);
+  assert.deepEqual(ends, ['done']);
+});
+
+test('a new target while riding carries on from where the page is shown', () => {
+  const { el, node, glide, frames } = ride();
+  node.shown = 60;
+  withShown(node, () => glide.retarget(600));
+  assert.equal(el.scrollLeft, 360, 'settled first');
+  assert.equal(glide.target, 600);
+  assert.ok(glide.isRunning());
+  assert.ok(frames.length >= 1);
+});
+
+test('readShift reads the axis it was asked for', () => {
+  const node = {};
+  const before = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = () => ({ translate: '12.5px -4px' });
+  try {
+    assert.equal(readShift(node, true), 12.5);
+    assert.equal(readShift(node, false), -4);
+  } finally { globalThis.getComputedStyle = before; }
+});
+
+test('without a node to shift, a paired glide is the frame-clock glide as before', () => {
+  const el = scroller(0);
+  const frames = [];
+  startPageGlide({
+    el, to: 100, axis: 'left', reducedMotion: false, fromFirstFrame: true,
+    pairedAnimation: panelSlide({ pending: false, startTime: 0 }),
+    raf: (fn) => frames.push(fn), now: () => 0,
+  });
+  assert.equal(el.scrollLeft, 0, 'nothing jumps to the target');
+});
+
+test('the viewer rides the left rail slide with the pages node and the unrounded side room scroll', () => {
+  const src = read('../src/components/PdfjsViewerContainer.jsx');
+  assert.match(src, /pairedAnimation: slide,[\s\S]{0,400}shiftNode: slide \? contentRef\.current : null,\s*fromExact: slide \? exactSideScroll : null,/);
+  assert.match(src, /const exactNote = \{ exact: compensateScrollLeftForSideRoom\(base, previous\.left, sideRoom\.left\) \};\s*sideScrollExactRef\.current = exactNote;\s*queueMicrotask\(/);
+});
