@@ -114,16 +114,30 @@
         }
       }
       /* KAL-819: until the app's code has run (about half a second on a
-         reload), the suite look draws the one line every desktop screen
-         starts with, under the 32px tab bar, so the window is not an empty
-         field that the app then pops into. React replaces #root's children
-         on its first render, so this goes away on its own. */
+         reload), the window draws Home's frame, so it is not an empty field
+         that the app then pops into. React replaces #root's children on its
+         first render, so this goes away on its own.
+         #2353 (suite rule "Show the frame at once"): the frame is the 32px
+         tab bar with its line AND Home's 168px left rail, in the suite
+         ground the first paint already wears, on a first start too (no saved
+         look yet), not only the one line under the bar. Desktop sizes only. */
       .boot-frame { display: none; }
       @media screen and (min-device-width: 600px) and (min-device-height: 600px) {
+        .boot-frame,
         html[data-look="suite"] .boot-frame {
           display: block;
           height: 32px;
           border-bottom: 1px solid #2c2c2f;
+        }
+        .boot-frame::after {
+          content: '';
+          position: fixed;
+          top: 33px;
+          bottom: 0;
+          left: 0;
+          width: 168px;
+          box-sizing: border-box;
+          border-right: 1px solid #2c2c2f;
         }
       }
     </style>
