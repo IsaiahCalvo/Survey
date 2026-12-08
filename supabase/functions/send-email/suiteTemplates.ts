@@ -21,6 +21,7 @@ import {
   EMAIL_MUTED_STYLE as MUTED,
   EMAIL_FINE_STYLE as FINE,
   EMAIL_ICON_BASE,
+  emailDate,
   type EmailAccent,
 } from '../_shared/emailLayout.ts';
 
@@ -106,7 +107,7 @@ export const SUITE_TEMPLATES: Record<string, (data: Data) => string> = {
       emailQuote(who(data, 'Someone'), data.message) +
       emailFileCard(data.projectName || 'Plot job', `Shared by ${who(data, 'a Plot user')}`, 'PLT', PLOT_EMAIL_ACCENT) +
       emailButton('Accept invite', data.inviteUrl, true, PLOT_EMAIL_ACCENT) +
-      `<p style="${MUTED}" class="em-mut">Accept with this email address, then sign in to Plot with it to open the job.${data.expiresAt ? ` This invite expires on ${data.expiresAt}.` : ''}</p>` +
+      `<p style="${MUTED}" class="em-mut">Accept with this email address, then sign in to Plot with it to open the job.${emailDate(data.expiresAt) ? ` This invite expires on ${emailDate(data.expiresAt)}.` : ''}</p>` +
       `<p style="${FINE}" class="em-mut">If you weren't expecting this invite, you can safely ignore this email.</p>`,
   }),
 };
