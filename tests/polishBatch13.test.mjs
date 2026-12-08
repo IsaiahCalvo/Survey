@@ -8,11 +8,19 @@ const states = read('src/styles/states.css');
 // The two app-wide press rules (plain and chosen) end with the same list.
 const pressEnds = (cls) => (states.match(new RegExp(`:not\\(${cls}\\)[^{]*\\{\\n\\s*background-color: var\\(--pressed`, 'g')) || []).length;
 
-test('phone pass: the chosen coral filter chip presses to the darker coral, never a grey', () => {
-  assert.equal(pressEnds('\\.home-filter-chip\\.is-on'), 2);
-  assert.match(states, /\.mobile-survey-notes-save, \.home-filter-chip\.is-on\):active:not\(:disabled\)/);
+test('the picked Home filter chip wears the one selected fill and presses like every chosen control (#2333)', () => {
   const css = read('src/home/homeLibrary.css');
-  assert.match(css, /\.home-filter-chip\.is-on:hover:not\(:active\) \{ background: var\(--accent-light\);/);
+  assert.match(css, /\.home-filter-chip\.is-on \{ background: var\(--surface-3\); border-color: var\(--surface-3\); color: var\(--text-1\); \}/);
+  // Hover keeps the same fill (a selected control is not repainted by hover).
+  assert.match(css, /\.home-filter-chip\.is-on:hover:not\(:active\) \{ background: var\(--surface-3\); border-color: var\(--surface-3\); \}/);
+  // Mouse and touch: the neutral selected press, not an accent one.
+  assert.match(read('src/home/HomeLibraryBits.jsx'), /aria-pressed=\{on\} className=\{`home-filter-chip\$\{on \? ' is-on' : ''\}`\}/);
+  assert.equal(pressEnds('\\.home-filter-chip\\.is-on'), 0);
+  assert.doesNotMatch(states, /home-filter-chip/);
+  assert.match(states, /:is\(\[aria-selected='true'\], \[aria-pressed='true'\][^{\n]*?\):active:not\(:disabled\)[^{]*\{\s*background-color: var\(--pressed-2, var\(--pressed\)\) !important;/);
+  assert.match(states, /:is\(\[aria-selected='true'\], \[aria-pressed='true'\][^{\n]*?\)\[data-press\]:not\(:disabled\)[^{]*\{\s*transition-duration: 0s;\s*background-color: var\(--pressed-2, var\(--pressed\)\) !important;/);
+  // Notes Save keeps its accent press.
+  assert.match(states, /\.mobile-survey-notes-save\):active:not\(:disabled\)/);
 });
 
 test('phone pass: document review chips rest on raised and press a step past hover', () => {
