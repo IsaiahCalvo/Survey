@@ -234,6 +234,10 @@
 .survey-hub .btn:not(:disabled):hover { background: var(--hover); transform: none; box-shadow: none; }
 .hub-btn:not(:disabled):active,
 .survey-hub .btn:not(:disabled):active { background: var(--pressed); transform: none; box-shadow: none; }
+/* #2393: a press shows at once (suite rules, Timing); release eases back to
+   hover over the state time. Covers every variant's :active fill below. */
+.hub-btn:not(:disabled):active,
+.survey-hub .btn:not(:disabled):active { transition-duration: 0s; }
 
 /* Polish round 2 (2026-10-04): the New project dialog's file picker drew the
    browser's own light-grey "Choose Files" button, the one bright native
