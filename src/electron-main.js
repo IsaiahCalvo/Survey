@@ -8,7 +8,7 @@ const os = require('os');
 const { isTrustedElectronAnalyticsSender } = require('./electronAnalyticsBridge');
 const { writeFileAtomic } = require('./electron/atomicFileWriter.cjs');
 const { createTrustedIpcMain } = require('./electron/trustedIpc.cjs');
-const { isClearableDirectory, isOpenableSpreadsheet, isPathAllowed } = require('./electron/fsPathGuard.cjs');
+const { isAppStatePath, isClearableDirectory, isOpenableSpreadsheet, isPathAllowed } = require('./electron/fsPathGuard.cjs');
 const { createDialogPathStore } = require('./electron/dialogPathStore.cjs');
 const { watchSheetSyncConsent } = require('./electron/sheetSyncConsent.cjs');
 const {
@@ -922,6 +922,14 @@ function assertAllowedPath(p, { forWrite = false } = {}) {
     throw err;
   }
   const resolved = path.resolve(p);
+
+  // #2339: the app's own files in userData (the picked-files list, the
+  // Microsoft sign-in cache, Chromium's profile) are never the page's.
+  if (isAppStatePath(resolved, { userData: app.getPath('userData') })) {
+    const err = new Error(`fs allowlist: app state is not readable or writable from the page: ${resolved}`);
+    err.code = 'EPERM';
+    throw err;
+  }
 
   // KAL-369: the path text must be inside a dialog-chosen path or a static
   // root (exact match or child, as before) AND its real location on disk,

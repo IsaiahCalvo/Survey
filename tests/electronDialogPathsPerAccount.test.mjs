@@ -5,12 +5,15 @@
 // account: the same rule as the desktop file links.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { createRequire } from 'node:module';
 import { bindDesktopFileAccount } from '../src/services/desktopFileAccount.js';
 
 const require = createRequire(import.meta.url);
 const { createDialogPathStore } = require('../src/electron/dialogPathStore.cjs');
+const { isAppStatePath } = require('../src/electron/fsPathGuard.cjs');
 
 function makeStore(saved = null) {
   const disk = { data: saved };
@@ -62,13 +65,14 @@ test('picks made with no account last this run only and are never saved', () => 
   assert.equal(active.has('/tmp/x.pdf'), false);
 });
 
-test('the list from before (owner unknown) goes to the first account that signs in only', () => {
-  const { store, active, disk } = makeStore(['/old/a.xlsx', '/old']);
-  store.setAccount('alice');
-  assert.deepEqual([...active], ['/old/a.xlsx', '/old']);
+test('the list from before (owner unknown) is dropped on the first start; nobody gets it', () => {
+  const { store, active, disk } = makeStore(['/Users/alice/old/a.xlsx', '/Users/alice/old']);
+  assert.deepEqual(disk.data, { version: 2, lastAccount: null, byAccount: {} }, 'wiped from disk at once');
+  store.setAccount('bob');
+  assert.equal(active.size, 0, 'bob, first to sign in, does not inherit alice\'s picks');
   const again = makeStore(disk.data);
-  again.store.setAccount('bob');
-  assert.equal(again.active.size, 0);
+  again.store.setAccount('alice');
+  assert.equal(again.active.size, 0, 'alice re-picks her files once');
 });
 
 test('an unreadable store starts empty; bad entries are dropped', () => {
@@ -103,4 +107,33 @@ test('electron-main keeps the list through the store and the page can set the ac
   assert.match(preload, /setFileAccount: \(userId\) => ipcRenderer\.invoke\('fs:setAccount', userId \?\? null\)/);
   const db = readFileSync(new URL('../src/hooks/useDatabase.js', import.meta.url), 'utf8');
   assert.match(db, /if \(supabase\) bindDesktopFileAccount\(supabase\);/);
+});
+
+test('the page can never reach the app\'s own files in userData, even through a link', () => {
+  const base = mkdtempSync(path.join(tmpdir(), 'k2339-'));
+  const userData = path.join(base, 'userData');
+  mkdirSync(path.join(userData, 'Local Storage', 'leveldb'), { recursive: true });
+  writeFileSync(path.join(userData, 'allowed-file-paths.json'), '{}');
+  writeFileSync(path.join(userData, 'ms-auth-cache.bin'), 'x');
+  writeFileSync(path.join(userData, 'ok.txt'), 'fine');
+  const opts = { userData, caseless: false };
+  assert.equal(isAppStatePath(path.join(userData, 'allowed-file-paths.json'), opts), true);
+  assert.equal(isAppStatePath(path.join(userData, 'ms-auth-cache.bin'), opts), true);
+  assert.equal(isAppStatePath(path.join(userData, 'Local Storage', 'leveldb', '000003.log'), opts), true);
+  assert.equal(isAppStatePath(path.join(userData, 'sub', '..', 'allowed-file-paths.json'), opts), true);
+  assert.equal(isAppStatePath(path.join(userData, 'ok.txt'), opts), false, 'the page\'s own files there still work');
+  assert.equal(isAppStatePath(path.join(userData, 'sub', 'allowed-file-paths.json'), opts), false, 'only the top-level names');
+  assert.equal(isAppStatePath(userData, opts), false);
+  assert.equal(isAppStatePath(path.join(base, 'elsewhere.json'), opts), false);
+  const link = path.join(base, 'peek.json');
+  symlinkSync(path.join(userData, 'allowed-file-paths.json'), link);
+  assert.equal(isAppStatePath(link, opts), true, 'a link pointing at it is refused');
+  assert.equal(isAppStatePath(path.join(userData, 'ALLOWED-FILE-PATHS.JSON'), { userData, caseless: true }), true, 'Windows and macOS ignore case');
+});
+
+test('electron-main refuses app state before any other path check (source pin)', () => {
+  const main = readFileSync(new URL('../src/electron-main.js', import.meta.url), 'utf8');
+  const guard = main.indexOf('if (isAppStatePath(resolved, { userData: app.getPath(\'userData\') }))');
+  assert.ok(guard > 0, 'assertAllowedPath checks app state');
+  assert.ok(guard < main.indexOf('if (isPathAllowed(resolved, { entries: [...dialogAllowedPaths, ...buildAllowedRoots()] }))'));
 });

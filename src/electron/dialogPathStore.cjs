@@ -11,8 +11,10 @@
 //     same person signing back in picks up where they left off;
 //   * a different account signing in forgets every other account's paths;
 //   * picks made with no account are trusted for this run only, never saved.
-// The list from before (a plain array, owner unknown) goes to the first
-// account that signs in, then is gone.
+// The list from before (a plain array, owner unknown) is dropped on the first
+// start: nobody can say whose picks those were, so nobody gets them. People
+// pick their files once more; Survey's own file links already re-ask when a
+// link is lost.
 
 const MAX_PATHS = 400;
 
@@ -20,14 +22,14 @@ function createDialogPathStore({ active, read = () => null, write = () => {} } =
   if (!(active instanceof Set)) throw new TypeError('createDialogPathStore needs the active Set');
   let lastAccount = null;
   let byAccount = {};
-  let legacy = null;
   let current = null;
   let guest = [];
 
+  let dropLegacy = false;
   try {
     const saved = read();
     if (Array.isArray(saved)) {
-      legacy = saved.filter((p) => typeof p === 'string');
+      dropLegacy = true;
     } else if (saved && typeof saved === 'object' && saved.version === 2) {
       lastAccount = typeof saved.lastAccount === 'string' ? saved.lastAccount : null;
       for (const [id, paths] of Object.entries(saved.byAccount || {})) {
@@ -39,6 +41,7 @@ function createDialogPathStore({ active, read = () => null, write = () => {} } =
   const save = () => {
     try { write({ version: 2, lastAccount, byAccount }); } catch (_) { /* best-effort */ }
   };
+  if (dropLegacy) save();
   const refill = () => {
     active.clear();
     for (const p of current ? (byAccount[current] || []) : guest) active.add(p);
@@ -66,8 +69,6 @@ function createDialogPathStore({ active, read = () => null, write = () => {} } =
         refill();
         return;
       }
-      if (legacy && !lastAccount) byAccount[id] = [...new Set([...(byAccount[id] || []), ...legacy])];
-      legacy = null;
       byAccount = { [id]: byAccount[id] || [] };
       lastAccount = id;
       current = id;
