@@ -60,9 +60,12 @@ const OVERLAP = 6;
 const STEP_OVERLAP = OVERLAP - RING * 2;
 const DOT = 8;
 const LIST_FACE = 20;
-// The own badge's 20px box centred on the face's dot centre (FACE/2 + its
+// The own badge's box centred on the face's dot centre (FACE/2 + its
 // radius / sqrt 2, from the face's top-left, which is the root's top-left).
-const OWN_BADGE_AT = Math.round((FACE / 2 + (FACE / 2) / Math.SQRT2 - 10) * 100) / 100;
+// Its box stays off the face's centre, so a click on your picture still opens
+// the people list and only a click on the dot opens the save details.
+const OWN_BADGE_BOX = 14;
+const OWN_BADGE_AT = Math.round((FACE / 2 + (FACE / 2) / Math.SQRT2 - OWN_BADGE_BOX / 2) * 100) / 100;
 
 export default function PresenceAvatars({
   presence = [],

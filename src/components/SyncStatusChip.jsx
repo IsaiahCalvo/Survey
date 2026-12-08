@@ -238,11 +238,11 @@ function BadgeSyncStatusDot({ state, label, accessibleLabel, dotColor, detailsOp
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onActivate(); } }}
       {...(detailsOpen ? {} : tip(label, tipSide))}
       style={{
-        // A 20px target round an 8px dot with the face's 2px ring, so it is
-        // easy to hit without looking bigger than the presence dot it took
-        // the place of.
-        width: '20px',
-        height: '20px',
+        // A 14px target round an 8px dot with the face's 2px ring: as big as
+        // it can be without covering the face's centre, where a click opens
+        // the people list (PresenceAvatars OWN_BADGE_BOX).
+        width: '14px',
+        height: '14px',
         display: 'grid',
         placeItems: 'center',
         borderRadius: '50%',

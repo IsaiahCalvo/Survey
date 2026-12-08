@@ -70,6 +70,19 @@ test('every foot control is marked for the glide, in both footers', () => {
   assert.match(src, /<RailFootFlip watch=\{isCollapsed\}/);
 });
 
+test('the save dot on your picture leaves the face centre free for the people list', () => {
+  // Dec 8 CI: a 20px dot target covered the face's centre, so a click on your
+  // picture opened the save details instead of the people list (Spotlight E2E).
+  const avatars = read('../src/components/PresenceAvatars.jsx');
+  const num = (name) => Number(avatars.match(new RegExp(`const ${name} = (\\d+);`))[1]);
+  const face = num('FACE');
+  const box = num('OWN_BADGE_BOX');
+  const at = face / 2 + (face / 2) / Math.SQRT2 - box / 2;
+  assert.ok(at > face / 2, `badge box starts at ${at}px, past the face centre ${face / 2}px`);
+  const chip = read('../src/components/SyncStatusChip.jsx');
+  assert.match(chip, new RegExp(`width: '${box}px',\\s*height: '${box}px'`));
+});
+
 test('a panel opening or closing holds the viewers for the motion', () => {
   assert.equal(isLayoutMotionQuiet(), false);
   holdViewersForLayoutMotion();
