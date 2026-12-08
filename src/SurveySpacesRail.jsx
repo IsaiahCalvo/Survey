@@ -130,6 +130,8 @@ const preserveElementViewportY = (element, mutateLayout) => {
 // darkens to the house --pressed fill and lets go, as when a finger presses
 // it. Arming plays it forwards; disarming plays the very same press
 // backwards. 280ms; nothing under prefers-reduced-motion.
+// The desktop panel's slide (surveyRailExpand / surveyRailCollapse, 0.2s).
+const RAIL_PANEL_SLIDE_MS = 200;
 const CATEGORY_PRESS_MS = 280;
 const CATEGORY_PRESS_EASE = 'cubic-bezier(0.33, 1, 0.68, 1)';
 function playCategoryArmPress(root, categoryId, direction = 'normal') {
@@ -722,8 +724,16 @@ const SurveySpacesRail = ({
     if (!railPanelWasOpenRef.current) return undefined;
     railPanelWasOpenRef.current = false;
     setRailPanelLeaving(true);
-    const timer = window.setTimeout(() => setRailPanelLeaving(false), 200);
-    return () => window.clearTimeout(timer);
+    // The slide starts on the next frame, so the 200 ms are counted from
+    // there, plus two frames: a timer started now took the panel away while
+    // ~13 px of it still showed, and the page's re-fit riding the slide lost
+    // its clock at 75% and settled the rest on its own (Dec 8 tester note).
+    // The end state is under the rail, so the spare frames never show.
+    let timer = 0;
+    const frame = window.requestAnimationFrame(() => {
+      timer = window.setTimeout(() => setRailPanelLeaving(false), RAIL_PANEL_SLIDE_MS + 2 * (1000 / 60));
+    });
+    return () => { window.cancelAnimationFrame(frame); window.clearTimeout(timer); };
   }, [isSurveyPanelCollapsed, mobileMode]);
   const desktopSurveyPanelShown = !isSurveyPanelCollapsed || railPanelLeaving;
   // Round 5 #15: an answer on the open Survey Marker changed on another
