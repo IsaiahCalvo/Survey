@@ -84,7 +84,7 @@ import MotionPresence from './components/MotionPresence.jsx';
 import TabBar from './TabBar';
 import { RenameModal } from './home/BulkModals';
 import { useConfirmDialog } from './components/dialogPrompts';
-import { DISCARD_LOCAL_DRAFT_EVENT, RENAME_OPEN_DOCUMENT_EVENT, canRenameTab, closeConfirmFor, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose } from './tabs/tabStrip.js';
+import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
 import { useTabSession } from './tabs/useTabSession.js';
 import {
   MobilePdfViewerDock,
@@ -2018,7 +2018,15 @@ export default function App({ devPreviewReturnTab = null }) {
   tabsRef.current = tabs;
   const bottomToolbarApiRef = useRef(bottomToolbarApi);
   bottomToolbarApiRef.current = bottomToolbarApi;
-  const [askTabConfirm, tabConfirmDialog] = useConfirmDialog();
+  const [askTabConfirmDialog, tabConfirmDialog] = useConfirmDialog();
+  // #2351: Save on a close confirm writes each unsaved file first (as Ctrl+S)
+  // and the close goes on only if every one was written. A saved file then
+  // has nothing for "Close without saving" below to drop.
+  const askTabConfirm = async (confirm) => {
+    const answer = await askTabConfirmDialog(confirm);
+    if (answer === 'save') return saveLocalTabsRef.current(confirm.unsavedIds || []);
+    return answer === true;
+  };
   const [renameTabId, setRenameTabId] = useState(null);
 
   const closeTabsNow = (tabIds) => {
@@ -2081,6 +2089,18 @@ export default function App({ devPreviewReturnTab = null }) {
     if (ids.length) closeTabsNowRef.current(ids);
   }, [signedInUserId]);
 
+  // #2351: Save on a close confirm, or on the quit prompt: each tab's viewer
+  // writes its file as Ctrl+S does. True only when every one was written; a
+  // tab whose viewer did not answer has not been, so it never counts as saved.
+  const saveLocalTabs = async (tabIds) => {
+    const detail = { tabIds, waits: [] };
+    window.dispatchEvent(new CustomEvent(SAVE_LOCAL_FILES_EVENT, { detail }));
+    const results = await Promise.all(detail.waits.map((wait) => Promise.resolve(wait).catch(() => false)));
+    return results.length === tabIds.length && results.every((saved) => saved === true);
+  };
+  const saveLocalTabsRef = useRef(saveLocalTabs);
+  saveLocalTabsRef.current = saveLocalTabs;
+
   const requestCloseTabs = async (tabIds, action = 'close') => {
     const ids = (tabIds || []).filter((id) => id !== HOME_TAB_ID);
     if (!ids.length) return;
@@ -2107,6 +2127,53 @@ export default function App({ devPreviewReturnTab = null }) {
       const tabId = activeTabIdRef.current;
       if (tabId && tabId !== HOME_TAB_ID) requestCloseTabsRef.current([tabId], 'close');
     });
+  }, []);
+
+  // #2351: a viewer says its document's PDF on this computer is behind its
+  // marks (a Ctrl+O file); the close and quit prompts read it off the tab.
+  useEffect(() => {
+    const onBehind = (event) => {
+      const { tabId, behind } = event?.detail || {};
+      if (!tabId) return;
+      setTabs((prev) => (prev.some((tab) => tab.id === tabId && (tab.localFileBehind === true) !== (behind === true))
+        ? prev.map((tab) => (tab.id === tabId ? { ...tab, localFileBehind: behind === true } : tab))
+        : prev));
+    };
+    window.addEventListener(LOCAL_FILE_BEHIND_EVENT, onBehind);
+    return () => window.removeEventListener(LOCAL_FILE_BEHIND_EVENT, onBehind);
+  }, []);
+
+  // #2351: the desktop app asks before quitting with unsaved local files.
+  // The main process asks which ones (names for its Save / Don't Save /
+  // Cancel prompt), then says what was chosen: Save writes each file as
+  // Ctrl+S does; Don't Save drops the marks as "Close without saving" does.
+  useEffect(() => {
+    const api = window.electronAPI;
+    if (typeof api?.onQuitListUnsaved !== 'function' || typeof api?.onQuitDecision !== 'function') return undefined;
+    let quitTabIds = [];
+    const offList = api.onQuitListUnsaved(({ requestId } = {}) => {
+      const unsaved = unsavedLocalTabs(tabsRef.current);
+      quitTabIds = unsaved.map((tab) => tab.id);
+      api.replyQuit?.({
+        requestId,
+        names: unsaved.map((tab) => tab.name || tab.file?.name || 'Untitled'),
+        // Files whose marks stay in Survey either way: the prompt never says
+        // their changes are lost.
+        keptInSurvey: unsaved.filter(keepsMarksInSurvey).map((tab) => tab.name || tab.file?.name || 'Untitled'),
+      });
+    });
+    const offDecision = api.onQuitDecision(async ({ requestId, decision } = {}) => {
+      const tabIds = quitTabIds.filter((id) => tabsRef.current.some((tab) => tab.id === id));
+      if (decision === 'discard') {
+        for (const tabId of tabIds) {
+          window.dispatchEvent(new CustomEvent(DISCARD_LOCAL_DRAFT_EVENT, { detail: { tabId } }));
+        }
+        api.replyQuit?.({ requestId, ok: true });
+        return;
+      }
+      api.replyQuit?.({ requestId, ok: await saveLocalTabsRef.current(tabIds) });
+    });
+    return () => { offList?.(); offDecision?.(); };
   }, []);
 
   // Download from the tab menu = the viewer's own "Export annotated PDF" for
