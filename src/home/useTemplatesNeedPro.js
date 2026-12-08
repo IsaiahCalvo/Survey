@@ -16,6 +16,8 @@ import { isFeatureOn } from '../featureFlags.js';
 import { PAID_TIERS, PRO_LOCK_FLAG } from '../utils/proLock.js';
 import { showToast } from '../utils/toast.js';
 import { TEMPLATES_PRO_NOTE } from './templatePersistence.js';
+import { isPurchaseUiHidden } from '../utils/accountPlatform.js';
+import { OPEN_SETTINGS_EVENT } from './openSettings.js';
 
 /** True on a signed-in account whose plan is known and is not paid. */
 function planLockedFor(auth) {
@@ -34,8 +36,14 @@ export function useTemplatesNeedPro() {
   const proLocked = useProLock();
   return useCallback(() => {
     if (!planLockedFor(auth)) return false;
+    // #2332: the note offers See plans, the same way forward as Survey's.
     if (isFeatureOn(PRO_LOCK_FLAG)) return proLocked('templates');
-    showToast(TEMPLATES_PRO_NOTE, 'warn', { id: 'templates-need-pro' });
+    showToast(TEMPLATES_PRO_NOTE, 'warn', {
+      id: 'templates-need-pro',
+      ...(isPurchaseUiHidden() ? {} : {
+        action: { label: 'See plans', onClick: () => window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: { tab: 'subscription' } })) },
+      }),
+    });
     return true;
   }, [auth, proLocked]);
 }

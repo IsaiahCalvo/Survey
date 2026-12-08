@@ -3073,6 +3073,13 @@ export default function App({ devPreviewReturnTab = null }) {
 
   const openMobileSurveyPanel = useCallback(() => {
     if (!mobileSurveyPanelOpen && !rightRailApi?.showSurveyPanel && proLocked('survey')) return;
+    // #2332: on Free the sheet stays shut and the one Pro toast says why
+    // (the viewer's toggle shows it). Unknown until the viewer registers.
+    if (!mobileSurveyPanelOpen && !rightRailApi?.showSurveyPanel && rightRailApi?.features
+      && !rightRailApi.features.advancedSurvey && rightRailApi.pdfFile === activeTab?.file) {
+      rightRailApi.handleSurveyToggle?.();
+      return;
+    }
     // The dock is visible while PDFViewer still loads. Keep that tap for this
     // document only; a second tap cancels it before the viewer registers.
     if (rightRailApi?.pdfFile !== activeTab?.file || typeof rightRailApi?.handleSurveyToggle !== 'function') {
@@ -3116,6 +3123,10 @@ export default function App({ devPreviewReturnTab = null }) {
     }
     if (typeof rightRailApi?.handleSurveyToggle !== 'function') return;
     pendingMobilePanelRequestRef.current = null;
+    if (!rightRailApi.showSurveyPanel && rightRailApi.features && !rightRailApi.features.advancedSurvey) {
+      rightRailApi.handleSurveyToggle(); // #2332: the Pro toast; the sheet stays shut
+      return;
+    }
     leftRailApi?.ref?.current?.closePanel?.({ handover: true });
     setMobileAuxCloseRequestKey((key) => key + 1);
     setMobileSurveyRequestKey((key) => key + 1);
