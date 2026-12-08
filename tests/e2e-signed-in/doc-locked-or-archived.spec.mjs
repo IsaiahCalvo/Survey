@@ -139,17 +139,117 @@ test('the owner\'s other window is told at once when the document goes to Archiv
   }
 });
 
+// Round 5 #19 has two paths since the role is polled live (every 5 s):
+// - the demotion reaches the screen first: View-only, and a draw is blocked
+//   before it is sent;
+// - the client still holds the old role when it writes: the server refuses
+//   the write, and once the role is known there is no lasting error, even
+//   after reload (#1704).
+const updateCount = async (documentId) => {
+  const { count, error } = await adminClient().from('annotation_updates').select('*', { count: 'exact', head: true }).eq('document_id', documentId);
+  if (error) throw error;
+  return count;
+};
+
+test('made a Viewer while the document is open: View-only, and a draw adds nothing (round 5 #19)', async ({ page }) => {
+  test.setTimeout(180_000);
+  const doc = await seedDocument('made viewer live');
+  const admin = adminClient();
+  try {
+    await openAsEditor(page, doc.name);
+    const before = await updateCount(doc.id);
+    const demote = await admin.from('document_collaborators').update({ role: 'viewer' }).eq('document_id', doc.id).eq('role', 'editor').select('id');
+    if (demote.error) throw demote.error;
+    await expect(page.getByText('View-only access').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+    await expect.poll(() => page.evaluate(() => document.body.getAttribute('data-readonly'))).toBe('true');
+    await drawRect(page, 0.5, 0.6);
+    await page.waitForTimeout(3_000);
+    expect(await updateCount(doc.id)).toBe(before);
+    await expect(page.getByText(/You can no longer edit this document/).filter({ visible: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Not saved/ }).filter({ visible: true })).toHaveCount(0);
+  } finally {
+    await doc.remove();
+  }
+});
+
 test('made a Viewer after a refused change: no lasting error, even after reload (round 5 #19)', async ({ page }) => {
   test.setTimeout(180_000);
   const doc = await seedDocument('made viewer');
   const admin = adminClient();
+  const roleCheck = '**/rest/v1/rpc/get_my_document_role*';
   try {
     await openAsEditor(page, doc.name);
+    const before = await updateCount(doc.id);
+    // Hold the role check at Editor, so this client writes as an Editor and
+    // the server is the one to refuse it.
+    await page.route(roleCheck, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '"editor"' }));
     const demote = await admin.from('document_collaborators').update({ role: 'viewer' }).eq('document_id', doc.id).eq('role', 'editor').select('id');
     if (demote.error) throw demote.error;
-    // The server turns this mark down: the editor is a Viewer now.
-    await drawRect(page, 0.5, 0.6);
+    // Ask for a role check now (the client re-checks on window focus) rather
+    // than waiting on its 5 s timer, and wait for the document to say that a
+    // check which STARTED after this moment has settled (documentRole.js,
+    // DOCUMENT_ROLE_SETTLED_EVENT). The document keeps only its newest check,
+    // so that one settling as Editor means Editor is the role it draws with;
+    // a check already on its way before the focus is overtaken and never
+    // reported. The listener goes in before the focus, inside the try, and
+    // comes off in its finally.
+    let settled;
+    try {
+      await page.evaluate((docId) => {
+        const seen = [];
+        const onSettled = (event) => { if (event.detail?.docId === docId) seen.push(event.detail); };
+        window.__e2eRoleSettled = { seen, onSettled, since: null };
+        window.addEventListener('survey:document-role-settled', onSettled);
+        window.__e2eRoleSettled.since = performance.now();
+        window.dispatchEvent(new Event('focus'));
+      }, doc.id);
+      settled = await page.waitForFunction(() => {
+        const box = window.__e2eRoleSettled;
+        return box.seen.find((s) => s.startedAt >= box.since) || null;
+      }, null, { timeout: 15_000, polling: 50 }).then((handle) => handle.jsonValue());
+    } finally {
+      await page.evaluate(() => {
+        const box = window.__e2eRoleSettled;
+        if (box) window.removeEventListener('survey:document-role-settled', box.onSettled);
+      }).catch(() => {});
+    }
+    expect(settled.answer).toBe('editor');
+    expect(settled.role).toBe('editor');
+    // It draws at once after that: the list metadata write on its own timer
+    // is refused too once the server has the Viewer, and that stops the sync.
+    // The proof the server refused the mark: a 403 on the mark's own write
+    // (its annotation update or the snapshot that carries it) for this
+    // document, sent after the draw began. The mark count RPC writes list
+    // metadata on its own timer, so its 403 proves nothing about the mark and
+    // is not counted.
+    const sentAfterDraw = new Set();
+    const onRequest = (req) => sentAfterDraw.add(req);
+    page.on('request', onRequest);
+    try {
+      const refused = page.waitForResponse((res) => {
+        if (res.status() !== 403 || !sentAfterDraw.has(res.request())) return false;
+        const path = new URL(res.url()).pathname;
+        if (path !== '/rest/v1/rpc/append_annotation_update' && path !== '/rest/v1/rpc/store_annotation_snapshot') return false;
+        try { return JSON.parse(res.request().postData() || '{}').p_document_id === doc.id; } catch { return false; }
+      }, { timeout: 30_000 });
+      // Draw only now that the newest role check has settled as Editor, so
+      // the client draws, and says the refusal, as an Editor.
+      await drawRect(page, 0.5, 0.6);
+      await refused;
+    } finally {
+      page.off('request', onRequest);
+    }
+    // Still Editor on this client (no View-only), and the refusal is said.
+    await expect(page.getByText('View-only access').filter({ visible: true })).toHaveCount(0);
     await expect(page.getByText('You can no longer edit this document. Your last change was not saved.').filter({ visible: true }).first()).toBeVisible({ timeout: 15_000 });
+
+    // The role check reports Viewer again: View-only, and no lasting error.
+    await page.unroute(roleCheck);
+    await expect(page.getByText('View-only access').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('button', { name: /^Up to date/ }).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText(/You can no longer edit this document/).filter({ visible: true })).toHaveCount(0, { timeout: 10_000 });
+    await expect(page.getByRole('button', { name: /^Not saved/ }).filter({ visible: true })).toHaveCount(0);
+    expect(await updateCount(doc.id)).toBe(before);
 
     await page.reload();
     await expect(page.locator(`${PAGE} canvas`).first()).toBeVisible({ timeout: 60_000 });
@@ -159,7 +259,9 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     await expect(page.getByText(/You can no longer edit this document/).filter({ visible: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Not saved/ }).filter({ visible: true })).toHaveCount(0);
     await expect.poll(() => page.evaluate(() => document.body.getAttribute('data-readonly'))).toBe('true');
+    expect(await updateCount(doc.id)).toBe(before);
   } finally {
+    await page.unroute(roleCheck).catch(() => {});
     await doc.remove();
   }
 });

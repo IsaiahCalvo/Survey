@@ -60,19 +60,40 @@ export function resolveReadOnlyReason({ accessRevoked, docRole } = {}) {
   return null;
 }
 
-/** Refresh a mounted document's role, keeping the last answer through errors. */
-export function createDocumentRoleRefresh(readRole, onRoleChange) {
+/**
+ * Refresh a mounted document's role, keeping the last answer through errors.
+ *
+ * `onSettled({ request, startedAt, answer, role })`, when given, is called
+ * each time the newest read has replied and its answer is applied: `answer` is
+ * what the read said (null on an error), `role` the role the document now has.
+ * A read overtaken by a newer one is not reported. `startedAt` is
+ * `now()` when the read began, so a caller can tell a read that started after
+ * some moment from one that was already on its way.
+ *
+ * @param {() => Promise<string|null>} readRole
+ * @param {(role: string) => void} onRoleChange
+ * @param {(settled: { request: number, startedAt: number, answer: string|null, role: string|null }) => void} [onSettled]
+ * @param {() => number} [now]
+ */
+export function createDocumentRoleRefresh(readRole, onRoleChange, onSettled, now = () => Date.now()) {
   let currentRole = null;
   let generation = 0;
   return {
     get role() { return currentRole; },
     async refresh() {
       const request = ++generation;
-      const role = await readRole();
-      if (request !== generation || !role || role === currentRole) return;
-      currentRole = role;
-      onRoleChange(role);
+      const startedAt = now();
+      const answer = await readRole();
+      if (request !== generation) return;
+      if (answer && answer !== currentRole) {
+        currentRole = answer;
+        onRoleChange(answer);
+      }
+      onSettled?.({ request, startedAt, answer: answer || null, role: currentRole });
     },
     dispose() { generation += 1; },
   };
 }
+
+/** The window event a mounted document sends when a role read has settled. */
+export const DOCUMENT_ROLE_SETTLED_EVENT = 'survey:document-role-settled';

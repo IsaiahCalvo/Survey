@@ -112,7 +112,7 @@ import {
 // surface (per checker W5: ship an actual surface, not paper-over).
 import { auditResidue } from '../../lib/collab/cleanupResidueAudit.js';
 import { isOwner } from '../../lib/collab/permissionScope.js';
-import { createDocumentRoleRefresh, fetchMyDocumentRole } from '../../lib/collab/documentRole.js';
+import { createDocumentRoleRefresh, DOCUMENT_ROLE_SETTLED_EVENT, fetchMyDocumentRole } from '../../lib/collab/documentRole.js';
 import { canCommentRole, drawingRole } from '../../utils/collaboratorRoles.js';
 import { createBackoffState } from '../../utils/pollingBackoff.js';
 import { CleanupResidueReviewPanel } from './CleanupResidueReviewPanel.jsx';
@@ -1671,7 +1671,13 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
     const roleRefresh = createDocumentRoleRefresh(() => fetchMyDocumentRole(supabase, docId), (role) => {
       setDocRole(role);
       setViewerBannerDismissed(false);
-    });
+    }, (settled) => {
+      // Says which role this document now acts on, after each newest read
+      // (the signed-in E2E waits on it instead of watching network traffic).
+      try {
+        window.dispatchEvent(new CustomEvent(DOCUMENT_ROLE_SETTLED_EVENT, { detail: { docId, ...settled } }));
+      } catch { /* no window events: nothing to tell */ }
+    }, () => (typeof performance !== 'undefined' ? performance.now() : Date.now()));
     const refreshVisible = () => {
       if (isActiveRef.current && document.visibilityState !== 'hidden' && roleRefresh.role !== 'owner') {
         void roleRefresh.refresh();
