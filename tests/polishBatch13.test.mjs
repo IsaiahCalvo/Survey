@@ -8,13 +8,111 @@ const states = read('src/styles/states.css');
 // The two app-wide press rules (plain and chosen) end with the same list.
 const pressEnds = (cls) => (states.match(new RegExp(`:not\\(${cls}\\)[^{]*\\{\\n\\s*background-color: var\\(--pressed`, 'g')) || []).length;
 
+// --- #2333: which hover rules in the hub's sheets reach the picked chip ---
+// The chip: <button type="button" aria-pressed="true" class="home-filter-chip
+// [is-tag] is-on"> in .home-filter-chips[role=toolbar][data-home-chips],
+// inside .survey-hub. A rule reaches it when its last compound can match the
+// hovered chip (only the chip's own tag, classes and attributes, and any
+// :not() that the chip does not match) and every ancestor compound is one of
+// the chip's own ancestors (html, body, #root, .survey-hub, the chips row).
+const stripComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '');
+const splitTop = (text, sep) => {
+  const parts = [];
+  let depth = 0;
+  let quote = null;
+  let start = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quote) { if (ch === quote) quote = null; continue; }
+    if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '(' || ch === '[') depth += 1;
+    else if (ch === ')' || ch === ']') depth -= 1;
+    else if (depth === 0 && sep.test(ch)) { parts.push(text.slice(start, i)); start = i + 1; }
+  }
+  parts.push(text.slice(start));
+  return parts.map((p) => p.trim()).filter(Boolean);
+};
+const cssRules = (text) => {
+  const out = [];
+  const walk = (src) => {
+    let i = 0;
+    while (i < src.length) {
+      const open = src.indexOf('{', i);
+      if (open < 0) break;
+      const head = src.slice(i, open).trim();
+      let depth = 1;
+      let j = open + 1;
+      while (j < src.length && depth) { if (src[j] === '{') depth += 1; else if (src[j] === '}') depth -= 1; j += 1; }
+      const body = src.slice(open + 1, j - 1);
+      if (head.startsWith('@')) { if (/^@(media|supports|layer|container)/.test(head)) walk(body); } else out.push({ selectors: splitTop(head, /,/), body });
+      i = j;
+    }
+  };
+  walk(stripComments(text));
+  return out;
+};
+// A compound selector in its simple parts: tag, .class, [attr], :pseudo(...).
+const splitCompound = (compound) => {
+  const parts = [];
+  let i = 0;
+  while (i < compound.length) {
+    let j = i + 1;
+    if (compound[i] === '[') { while (j < compound.length && compound[j - 1] !== ']') j += 1; } else {
+      if (compound[i] === ':' && compound[j] === ':') j += 1;
+      let depth = 0;
+      while (j < compound.length && (depth > 0 || !/[.#[:]/.test(compound[j]))) {
+        if (compound[j] === '(') depth += 1;
+        else if (compound[j] === ')') depth -= 1;
+        j += 1;
+      }
+    }
+    parts.push(compound.slice(i, j));
+    i = j;
+  }
+  return parts;
+};
+const CHIP = { tags: ['button', '*'], classes: ['home-filter-chip', 'is-tag', 'is-on'], attrs: [/^\[aria-pressed(=(['"])true\2)?\]$/, /^\[type(=(['"])button\2)?\]$/] };
+const ANCESTORS = { tags: ['html', 'body', 'div', '*'], classes: ['survey-hub', 'home-filter-chips'], ids: ['#root'], attrs: [/^\[data-(look|home-chips)[^\]]*\]$/, /^\[role=(['"])toolbar\1\]$/] };
+const compoundMatches = (compound, who, hovered) => splitCompound(compound).every((part) => {
+  if (part.startsWith('::')) return false;
+  if (part.startsWith('.')) return who.classes.includes(part.slice(1));
+  if (part.startsWith('#')) return (who.ids || []).includes(part);
+  if (part.startsWith('[')) return who.attrs.some((re) => re.test(part));
+  const fn = part.match(/^:([a-z-]+)\((.*)\)$/);
+  if (fn) {
+    const args = splitTop(fn[2], /,/);
+    if (fn[1] === 'not') return !args.some((arg) => !/:has\(/.test(arg) && compoundMatches(arg, who, hovered));
+    if (fn[1] === 'is' || fn[1] === 'where') return args.some((arg) => compoundMatches(arg, who, hovered));
+    return true; // :has() and the rest: assume it can match
+  }
+  if (part.startsWith(':')) return part === ':hover' ? hovered : [':enabled', ':focus', ':focus-within', ':first-child', ':last-child'].includes(part);
+  return who.tags.includes(part);
+});
+const reachesHoveredChip = (selector) => {
+  const compounds = splitTop(selector, /[\s>+~]/);
+  const last = compounds.pop();
+  if (!last || !splitCompound(last).some((p) => p === ':hover' || /^:(is|where)\(.*:hover/.test(p))) return false;
+  return compoundMatches(last, CHIP, true) && compounds.every((c) => compoundMatches(c, ANCESTORS, false));
+};
+const HUB_SHEETS = ['src/styles/states.css', 'src/home/hub.css', 'src/home/homeLibrary.css'];
+const hubHoverRepaints = () => HUB_SHEETS.flatMap((file) => cssRules(read(file))
+  .filter((rule) => /(^|;|\s)background(-color)?\s*:(?!\s*var\(--surface-3\))/.test(rule.body))
+  .flatMap((rule) => rule.selectors.filter(reachesHoveredChip).map((selector) => ({ file, selector }))));
+
 test('the picked Home filter chip wears the one selected fill and presses like every chosen control (#2333)', () => {
   const css = read('src/home/homeLibrary.css');
   assert.match(css, /\.home-filter-chip\.is-on \{ background: var\(--surface-3\); border-color: var\(--surface-3\); color: var\(--text-1\); \}/);
-  // Hover keeps the same fill: the chip is aria-pressed, which the app-wide
-  // hover rule skips, so no chip hover rule is needed (a copy is a dead rule).
-  assert.doesNotMatch(css, /\.home-filter-chip\.is-on:hover/);
-  assert.match(states, /\.survey-hub button:not\(:disabled\):not\(\[aria-disabled='true'\]\):not\(\[aria-pressed='true'\]\)[^{]*:hover:not\(:active\)/);
+  // Hover keeps the same fill. The chip has no hover rule of its own (a copy
+  // of its fill is a dead rule); the one shared hub hover rule skips it by
+  // its aria-pressed, and no hover rule in the hub's sheets repaints it.
+  assert.doesNotMatch(css, /home-filter-chip[^,{]*:hover/);
+  const shared = hubHoverRepaints().filter((r) => r.selector.startsWith('.survey-hub button:not(:disabled)'));
+  assert.equal(shared.length, 0, 'the shared hub button hover rule must skip the picked chip');
+  const sharedSelectors = cssRules(states).flatMap((r) => r.selectors)
+    .filter((sel) => sel.startsWith('.survey-hub button:not(:disabled)') && /:hover:not\(:active\)$/.test(sel));
+  assert.equal(sharedSelectors.length, 1);
+  assert.ok(splitCompound(splitTop(sharedSelectors[0], /[\s>+~]/).pop()).includes(":not([aria-pressed='true'])"), 'that one selector skips aria-pressed itself');
+  assert.deepEqual(hubHoverRepaints().map((r) => `${r.file}: ${r.selector}`), [], 'no hover rule repaints the picked chip');
   // Mouse and touch: the neutral selected press, not an accent one.
   assert.match(read('src/home/HomeLibraryBits.jsx'), /aria-pressed=\{on\} className=\{`home-filter-chip\$\{on \? ' is-on' : ''\}`\}/);
   assert.equal(pressEnds('\\.home-filter-chip\\.is-on'), 0);
