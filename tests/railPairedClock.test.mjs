@@ -221,11 +221,17 @@ test('a re-fit riding a slide is at the slide\'s progress on every frame and end
   assert.deepEqual(pairedLeft(panelSlide(), 1000), { left: 1, done: false });
   assert.equal(pairedLeft({ ...slide, playState: 'idle' }, 1100), null);
   assert.equal(pairedLeft({ pending: false, startTime: null }, 1100), null);
+  // A held-up page measures from its own start, so a stall never skips ahead.
+  const held = pairedLeft(slide, 1050, 1050 - 1000 / 60);
+  assert.ok(held.left > mid.left && held.left < 1, 'a later start leaves more of the move to go');
+  assert.deepEqual(pairedLeft(slide, 1050, undefined), mid);
 });
 
 test('the band re-fit ease rides the slide, and the Survey panel\'s slide is found as well as the Pages panel\'s', () => {
   const src = read('../src/components/PdfjsViewerContainer.jsx');
-  assert.match(src, /const paired = a\.kind === 'ease' && a\.slide \? pairedLeft\(a\.slide, now\) : null;/);
+  assert.match(src, /const paired = a\.kind === 'ease' && a\.slide \? pairedLeft\(a\.slide, now, a\.pairStarted \? a\.t0 : undefined\) : null;/);
+  // A late first paired frame starts one frame in, not caught up in one jump.
+  assert.match(src, /if \(now - a\.t0 > 2 \* FRAME_MS\) a\.t0 = now - FRAME_MS;/);
   assert.match(src, /e\.z = paired\.done \? 1 : Math\.exp\(Math\.log\(z0\) \* paired\.left\);/);
   assert.match(src, /const RIGHT_PANEL_SLIDES = new Set\(\['surveyRailExpand', 'surveyRailCollapse'\]\);/);
   assert.match(src, /: \(next\.right !== prev\.right \? rightPanelSlide\(registered\) : undefined\);/);

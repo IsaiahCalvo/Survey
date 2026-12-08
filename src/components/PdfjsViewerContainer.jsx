@@ -3645,7 +3645,17 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // its curve, so the page and the panel are at the same progress on every
     // frame and end together (Codex on #2007, Dec 8). A slide that is gone
     // (the panel turned back) hands over to the spring from where it is.
-    const paired = a.kind === 'ease' && a.slide ? pairedLeft(a.slide, now) : null;
+    // The slide's clock, unless the page was held up: a first frame that
+    // comes late (the re-fit's own commit stalled the main thread) starts
+    // one frame in, and a stalled frame carries on from where it was (the
+    // stallSafe rule above moves a.t0), so the move always shows instead of
+    // catching up in one jump (Dec 8: Fit width at 1280, 1112 -> 835 px wide
+    // in one frame after a 110 ms stall).
+    if (a.kind === 'ease' && a.slide && a.slide.startTime != null && !a.pairStarted) {
+      a.pairStarted = true;
+      if (now - a.t0 > 2 * FRAME_MS) a.t0 = now - FRAME_MS;
+    }
+    const paired = a.kind === 'ease' && a.slide ? pairedLeft(a.slide, now, a.pairStarted ? a.t0 : undefined) : null;
     if (a.kind === 'ease' && a.slide && !paired) {
       a.slide = null;
       a.z0 = e.z;

@@ -268,16 +268,18 @@ export function cssEasing(text) {
 /**
  * How much of a move is still to go at frame time `now` when it rides a
  * panel's slide: 1 before the slide's clock starts, 0 at its end, on the
- * slide's own curve. null when the slide is gone (cancelled, replaced).
+ * slide's own curve and length. `start` is when the move began, the slide's
+ * own start time unless the page was held up (a stalled frame). null when the
+ * slide is gone (cancelled, replaced).
  */
-export function pairedLeft(animation, now) {
+export function pairedLeft(animation, now, start = animation?.startTime) {
   if (!animation) return null;
   if (animation.startTime == null) {
     return animation.pending ? { left: 1, done: false } : null;
   }
   if (animation.playState === 'idle') return null;
   const { duration, delay, keyEasing, easing } = pairedTiming(animation);
-  const p = Math.min(1, Math.max(0, (finite(now) - finite(animation.startTime) - delay) / duration));
+  const p = Math.min(1, Math.max(0, (finite(now) - finite(start, animation.startTime) - delay) / duration));
   if (p >= 1) return { left: 0, done: true };
   const curve = keyEasing !== 'linear' ? keyEasing : easing;
   return { left: 1 - cssEasing(curve)(p), done: false };
