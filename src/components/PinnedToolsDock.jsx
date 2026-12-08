@@ -93,6 +93,8 @@ const PIN_ENTER_EASING = 'cubic-bezier(0.2, 0.9, 0.25, 1.15)'; // walkthu's pop
 const PIN_LEAVE_MS = 150;
 const DOCK_RESIZE_MS = 200;
 const DOCK_HIDE_MS = 150;
+// The phone dock's pin set swap fades in on the dialog time (--motion-dialog).
+const PIN_SET_FADE_MS = 150;
 const PIN_GAP_PX = 2; // .pinned-dock__pins gap
 const PIN_SIZE_PX = 32; // .pinned-dock__pin
 const PHONE_PIN_SIZE_PX = 38;
@@ -417,6 +419,19 @@ export default function PinnedToolsDock({ api, tip, store: suppliedStore, phone 
     animation.finished.catch(() => undefined).then(() => { if (live) setLeaving(false); });
     return () => { live = false; };
   }, [leaving]);
+
+  // KAL-863: on the phone the dock swaps its pin set (Survey's / the markup
+  // one) as Survey starts or ends, often right as a sheet slides away and the
+  // dock fades back in. The new set fades in over the dialog time instead of
+  // replacing the old one in a single frame. Reduced motion: at once.
+  const shownPinSetRef = useRef(state.pinSet);
+  useLayoutEffect(() => {
+    if (shownPinSetRef.current === state.pinSet) return;
+    shownPinSetRef.current = state.pinSet;
+    const dock = dockRef.current;
+    if (!phone || !dock || leaving || prefersReducedMotion() || typeof dock.animate !== 'function') return;
+    dock.animate([{ opacity: 0 }, { opacity: 1 }], { duration: PIN_SET_FADE_MS, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' });
+  }, [state.pinSet, phone, leaving]);
 
   // The dock pops in when it is shown again (walkthu: 190 ms, slight overshoot).
   useEffect(() => {

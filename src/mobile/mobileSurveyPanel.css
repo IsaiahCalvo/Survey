@@ -191,9 +191,22 @@
 }
 
 /* The back line's own "Categories" says where it goes, so the panel's
-   "Categories" head line steps aside while a category is open. */
-.mobile-survey-sheet .mobile-survey-head.is-drilled ~ .mobile-survey-card .mobile-survey-categories-heading {
-  display: none;
+   "Categories" head line steps aside while a category is open.
+   KAL-863: it folds shut and open again on --motion-collapse (grid rows, the
+   same clock as the category's own fold) and fades, instead of display: none
+   moving the whole list 36px in one frame. Reduced motion: instant. */
+.mobile-survey-sheet .mobile-survey-categories-fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--motion-collapse) var(--ease-out), opacity var(--motion-collapse) var(--ease-out);
+}
+.mobile-survey-sheet .mobile-survey-categories-fold__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+.mobile-survey-sheet .mobile-survey-head.is-drilled ~ .mobile-survey-card .mobile-survey-categories-fold {
+  grid-template-rows: 0fr;
+  opacity: 0;
 }
 
 /* The chosen template's name IS the template switcher: the sheet title

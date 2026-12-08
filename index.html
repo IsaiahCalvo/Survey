@@ -145,6 +145,29 @@
           border-right: 1px solid #2c2c2f;
         }
       }
+      /* #2377: on a phone the native launch screen (the gold mark on the
+         ground colour, ios/App/App/Assets.xcassets/Splash.imageset) gave way
+         to about 2 s of blank screen while the app's code loaded. The same
+         mark, at the same size and place, shows until React's first render
+         takes the boot frame out of #root, so launch hands straight to the
+         app. The launch image fills the screen (aspect fill), so its mark is
+         818/2732 (0.2994) of the screen's longer side. The SVG is drawn in
+         that image's own pixels, framed to the mark. */
+      .boot-mark { display: none; }
+      @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+        body:has(#root > .boot-frame:only-child) .boot-mark {
+          display: flex;
+          position: fixed;
+          inset: 0;
+          align-items: center;
+          justify-content: center;
+          pointer-events: none;
+        }
+        .boot-mark svg {
+          width: calc(max(100vw, 100vh) * 0.2994);
+          height: calc(max(100vw, 100vh) * 0.2994);
+        }
+      }
     </style>
     <script>
       /* UX 2026-07-12 (mobile demo parity, S5 first-paint determinism): the
@@ -216,6 +239,26 @@
   </head>
   <body>
     <div id="root"><div class="boot-frame" aria-hidden="true"></div></div>
+    <div class="boot-mark" aria-hidden="true"><svg viewBox="957 957 818 818"><g fill="none" stroke="#d8a84e" stroke-width="73" stroke-linecap="round"><circle cx="1366" cy="1366" r="372.5"/><line x1="1366" y1="993.5" x2="1366" y2="1096.5"/><line x1="1366" y1="1738.5" x2="1366" y2="1635.5"/><line x1="993.5" y1="1366" x2="1096.5" y2="1366"/><line x1="1738.5" y1="1366" x2="1635.5" y2="1366"/><line x1="1263.5" y1="1276.5" x2="1469.5" y2="1276.5"/><line x1="1263.5" y1="1456.5" x2="1387.5" y2="1456.5"/></g></svg></div>
+    <script>
+      // #2377: in the phone apps the native launch screen stays up (the
+      // SplashScreen plugin, capacitor.config.ts) until this page has painted
+      // its own copy of the mark above. Two animation frames means the page's
+      // first frame is on screen, so the swap shows no blank frame between.
+      (function () {
+        var cap = window.Capacitor;
+        if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return;
+        if (typeof cap.nativePromise !== 'function') return;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            try {
+              var done = cap.nativePromise('SplashScreen', 'hide', { fadeOutDuration: 0 });
+              if (done && typeof done.catch === 'function') done.catch(function () {});
+            } catch (e) {}
+          });
+        });
+      })();
+    </script>
     <script type="module" src="/src/entry.jsx"></script>
   </body>
 </html>
