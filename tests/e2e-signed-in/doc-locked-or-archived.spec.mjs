@@ -154,23 +154,40 @@ const updateCount = async (documentId) => {
 };
 
 // The server's saved Yjs state for a document: its snapshot, then every WAL
-// update in order, as one update (null when nothing is saved yet).
+// update in order (paged past PostgREST's 1,000-row cap), as one update (null
+// when nothing is saved yet). Snapshot and WAL are two reads, so the snapshot
+// is read again after the WAL: if a compaction moved it in between, the reads
+// start over.
 const savedDocState = async (documentId) => {
   const admin = adminClient();
   const bytesOf = (value) => new Uint8Array(Buffer.from(String(value || '').replace(/^\\x/, ''), 'hex'));
-  const doc = new Y.Doc();
-  let any = false;
-  const snap = await admin.from('annotation_snapshots').select('snapshot, encoding_version').eq('document_id', documentId).maybeSingle();
-  if (snap.error) throw snap.error;
-  if (snap.data) {
-    const raw = bytesOf(snap.data.snapshot);
-    Y.applyUpdate(doc, snap.data.encoding_version === 2 ? new Uint8Array(gunzipSync(raw)) : raw);
-    any = true;
+  const readSnapshot = async () => {
+    const snap = await admin.from('annotation_snapshots').select('snapshot, encoding_version, at_seq, updated_at').eq('document_id', documentId).maybeSingle();
+    if (snap.error) throw snap.error;
+    return snap.data;
+  };
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const snapshot = await readSnapshot();
+    const rows = [];
+    for (let from = 0; ; from += 1000) {
+      const page = await admin.from('annotation_updates').select('seq, data').eq('document_id', documentId)
+        .order('seq', { ascending: true }).range(from, from + 999);
+      if (page.error) throw page.error;
+      rows.push(...(page.data || []));
+      if (!page.data || page.data.length < 1000) break;
+    }
+    const again = await readSnapshot();
+    if ((snapshot?.at_seq ?? null) !== (again?.at_seq ?? null) || (snapshot?.updated_at ?? null) !== (again?.updated_at ?? null)) continue;
+    const doc = new Y.Doc();
+    if (snapshot) {
+      const raw = bytesOf(snapshot.snapshot);
+      Y.applyUpdate(doc, snapshot.encoding_version === 2 ? new Uint8Array(gunzipSync(raw)) : raw);
+    }
+    for (const row of rows) Y.applyUpdate(doc, bytesOf(row.data));
+    if (doc.store.pendingStructs || doc.store.pendingDs) throw new Error('the saved snapshot and WAL do not replay on their own');
+    return snapshot || rows.length ? Y.encodeStateAsUpdate(doc) : null;
   }
-  const wal = await admin.from('annotation_updates').select('data').eq('document_id', documentId).order('seq', { ascending: true });
-  if (wal.error) throw wal.error;
-  for (const row of wal.data || []) { Y.applyUpdate(doc, bytesOf(row.data)); any = true; }
-  return any ? Y.encodeStateAsUpdate(doc) : null;
+  throw new Error('the saved state kept changing while it was read');
 };
 
 test('made a Viewer while the document is open: View-only, and a draw adds nothing (round 5 #19)', async ({ page }) => {
@@ -254,9 +271,8 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     // adds the new mark to the marks map (the root map each mark is kept in by
     // its id, MARKS_MAP in annotationMarkStore.js; so a deletion, a field-only
     // change or the same key in another map does not count). The mark's id is
-    // taken from the draw itself: an observer, armed before the pointer goes
-    // down, records every new mark the page shows, even one rolled back at
-    // once.
+    // taken from the draw itself: an observer records every new mark page 1
+    // shows once the pointer is down, even one rolled back at once.
     const serverState = await savedDocState(doc.id);
     const marksBefore = await page.locator(MARKS).evaluateAll((els) => els.map((el) => el.getAttribute('data-annotation-id')));
     const sentAfterPointerDown = new Set();
@@ -278,25 +294,37 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     };
     // Applied on top of the saved state, the update leaves this mark in the
     // marks map, where the saved state alone did not have it.
+    // An update that needs state the scratch doc lacks is not judged: it
+    // stops the test with that reason instead of reading as "no mark".
     const addsMark = (update, markIds) => {
-      try {
-        const scratch = new Y.Doc();
-        if (serverState) Y.applyUpdate(scratch, serverState);
-        const marks = scratch.getMap('marks');
-        const had = new Set(markIds.filter((id) => marks.has(id)));
-        Y.applyUpdate(scratch, update);
-        return markIds.some((id) => !had.has(id) && marks.has(id));
-      } catch { return false; }
+      const scratch = new Y.Doc();
+      if (serverState) Y.applyUpdate(scratch, serverState);
+      const marks = scratch.getMap('marks');
+      const had = new Set(markIds.filter((id) => marks.has(id)));
+      Y.applyUpdate(scratch, update);
+      if (scratch.store.pendingStructs || scratch.store.pendingDs) {
+        throw new Error('a refused update needs Yjs state the saved snapshot and WAL do not have');
+      }
+      return markIds.some((id) => !had.has(id) && marks.has(id));
     };
     page.on('response', onResponse);
     try {
-      await page.evaluate(({ selector, before }) => {
+      await page.evaluate(({ before }) => {
+        // Records ids only once the pointer is down on the page, and reads
+        // each added node at the moment it was added: the parent it went into
+        // (record.target) says it is page 1's overlay, so a mark added and
+        // taken away again before this callback runs is still counted.
         const known = new Set(before);
         const seen = [];
-        const note = (el) => {
-          if (!(el instanceof Element)) return;
-          const found = el.matches(selector) ? [el] : [];
-          found.push(...el.querySelectorAll(selector));
+        let armed = false;
+        const onDown = () => { armed = true; };
+        window.addEventListener('pointerdown', onDown, { capture: true });
+        const onPage = (node) => Boolean(node?.closest?.('[data-overlay-page="1"]'));
+        const note = (el, parent) => {
+          if (!armed || !(el instanceof Element)) return;
+          const found = [];
+          if (el.hasAttribute('data-annotation-id') && (onPage(el) || onPage(parent))) found.push(el);
+          if (onPage(el) || onPage(parent)) found.push(...el.querySelectorAll('[data-annotation-id]'));
           for (const mark of found) {
             const id = mark.getAttribute('data-annotation-id');
             if (id && !known.has(id)) { known.add(id); seen.push(id); }
@@ -304,13 +332,13 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
         };
         const observer = new MutationObserver((records) => {
           for (const record of records) {
-            if (record.type === 'attributes') note(record.target);
-            else record.addedNodes.forEach(note);
+            if (record.type === 'attributes') note(record.target, record.target.parentElement);
+            else record.addedNodes.forEach((node) => note(node, record.target));
           }
         });
         observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-annotation-id'] });
-        window.__e2eNewMarks = { seen, observer };
-      }, { selector: MARKS, before: marksBefore });
+        window.__e2eNewMarks = { seen, observer, stop: () => { observer.disconnect(); window.removeEventListener('pointerdown', onDown, { capture: true }); } };
+      }, { before: marksBefore });
       const box = await page.locator(PAGE).boundingBox();
       await page.keyboard.press('r');
       const x = box.x + box.width * 0.5;
@@ -330,7 +358,7 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     } finally {
       page.off('request', onRequest);
       page.off('response', onResponse);
-      await page.evaluate(() => { window.__e2eNewMarks?.observer.disconnect(); }).catch(() => {});
+      await page.evaluate(() => { window.__e2eNewMarks?.stop(); }).catch(() => {});
     }
     // Still Editor on this client (no View-only), and the refusal is said.
     await expect(page.getByText('View-only access').filter({ visible: true })).toHaveCount(0);
