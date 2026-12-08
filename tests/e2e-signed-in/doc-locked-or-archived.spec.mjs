@@ -223,12 +223,36 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
   const doc = await seedDocument('made viewer');
   const admin = adminClient();
   const roleCheck = '**/rest/v1/rpc/get_my_document_role*';
+  // The app's own snapshot save (store_annotation_snapshot) runs on its own
+  // timer. If one lands after the demote it is refused first, sync stops,
+  // and the rectangle is never sent as an append (#2293, 3 of 21 runs). So
+  // snapshot saves are tracked from the start, and from just before the
+  // demote until the refused append is proved, new ones are held back.
+  const snapshotRoute = '**/rest/v1/rpc/store_annotation_snapshot*';
+  const isSnapshot = (req) => new URL(req.url()).pathname === '/rest/v1/rpc/store_annotation_snapshot';
+  const snapshotsOut = new Set();
+  const snapshotsHeld = new Set();
+  const onSnapshotSent = (req) => { if (isSnapshot(req)) snapshotsOut.add(req); };
+  const onSnapshotDone = (req) => { snapshotsOut.delete(req); };
+  let releaseSnapshots = () => {};
+  page.on('request', onSnapshotSent);
+  page.on('requestfinished', onSnapshotDone);
+  page.on('requestfailed', onSnapshotDone);
   try {
     await openAsEditor(page, doc.name);
     const before = await updateCount(doc.id);
     // Hold the role check at Editor, so this client writes as an Editor and
     // the server is the one to refuse it.
     await page.route(roleCheck, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '"editor"' }));
+    // Hold new snapshot saves, then wait until every one still out is a
+    // held one (any sent before the hold has had its answer).
+    const snapshotGate = new Promise((resolve) => { releaseSnapshots = resolve; });
+    await page.route(snapshotRoute, async (route) => {
+      snapshotsHeld.add(route.request());
+      await snapshotGate;
+      await route.continue().catch(() => {});
+    });
+    await expect.poll(() => [...snapshotsOut].every((req) => snapshotsHeld.has(req)), { timeout: 30_000 }).toBe(true);
     const demote = await admin.from('document_collaborators').update({ role: 'viewer' }).eq('document_id', doc.id).eq('role', 'editor').select('id');
     if (demote.error) throw demote.error;
     // Ask for a role check now (the client re-checks on window focus) rather
@@ -412,6 +436,8 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
       expect(extraPages, 'no other tab opened while the rectangle was drawn').toEqual([]);
       expect(await handleWriters(), 'the same one sync handle after the draw').toEqual([pageWriter]);
     } finally {
+      releaseSnapshots();
+      await page.unroute(snapshotRoute).catch(() => {});
       page.off('request', onRequest);
       page.off('response', onResponse);
       page.context().off('page', onPage);
@@ -438,6 +464,11 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     await expect.poll(() => page.evaluate(() => document.body.getAttribute('data-readonly'))).toBe('true');
     expect(await updateCount(doc.id)).toBe(before);
   } finally {
+    releaseSnapshots();
+    await page.unroute(snapshotRoute).catch(() => {});
+    page.off('request', onSnapshotSent);
+    page.off('requestfinished', onSnapshotDone);
+    page.off('requestfailed', onSnapshotDone);
     await page.unroute(roleCheck).catch(() => {});
     await doc.remove();
   }
