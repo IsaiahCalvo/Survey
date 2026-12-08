@@ -96,9 +96,11 @@ export const FIVE_GROUP_TEXT_IDS = Object.freeze([
   'text', 'callout', 'text-highlight', 'text-underline', 'text-squiggly', 'text-strikeout',
   'text-remove', 'text-redact', 'area-redact',
 ]);
-/** The Insert row's tools, in row order (Drawboard's Insert strip order). */
+/** The Insert row's tools, in row order (Drawboard's Insert strip order).
+ * Camera is not one of them: it is Take photo on Image's menu (owner
+ * 2026-12-08, components/ImageInsertMenu.jsx). */
 export const FIVE_GROUP_INSERT_IDS = Object.freeze([
-  'sticky-note', 'pin', 'camera', 'image', 'hyperlink', 'audio-note', 'equation', 'snapshot', 'signature', 'stamp',
+  'sticky-note', 'pin', 'image', 'hyperlink', 'audio-note', 'equation', 'snapshot', 'signature', 'stamp',
 ]);
 /** Insert tools that stay armed (the rest open a card or a picker once). */
 export const FIVE_GROUP_INSERT_ARMED_TOOLS = Object.freeze(['sticky-note', 'pin', 'hyperlink', 'snapshot']);

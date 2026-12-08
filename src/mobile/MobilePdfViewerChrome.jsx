@@ -20,7 +20,7 @@ import PenTypeTiles from '../components/PenTypePicker.jsx';
 import { setStampPickerOpen, useStampPickerOpen } from '../components/StampPickerCard.jsx';
 import { setSignatureCardOpen, useSignatureCardOpen } from '../components/SignatureCard.jsx';
 import { pickImageToInsert } from '../components/InsertImage.jsx';
-import { IMAGE_CAMERA_OPEN_EVENT } from '../components/ImageCameraHost.jsx';
+import { useImageInsertMenu } from '../components/ImageInsertMenu.jsx';
 import { toggleRuler, useRulerOn } from '../utils/ruler.js';
 import { arrangeToolGroups } from '../utils/suiteToolGroups.js';
 import { phoneActiveGroup, phoneFiveGroups, toolToGroup } from './mobileFiveGroups.js';
@@ -145,6 +145,9 @@ const keepTextEditFocus = (event) => {
   event.preventDefault();
 };
 
+// The Image button closes an open Stamp or Signature card first.
+const closeInsertCards = () => { setStampPickerOpen(false); setSignatureCardOpen(false); };
+
 // Group icons stay shared with the desktop toolbar. Sub-tools keep their own
 // glyphs, so the Text group can differ from its Text Box option.
 const TOOL_GROUPS = {
@@ -197,10 +200,10 @@ const TOOL_GROUPS = {
       // Nightly 'stamp-tool': opens Drawboard's Stamp card; a tap on a stamp
       // drops it in the middle of the page in view (a finger only pans).
       { id: 'stamp', label: 'Stamp', icon: 'stamp', flag: 'stamp-tool', picker: true },
-      // Nightly 'insert-image': picks a photo or picture and drops it mid-page.
-      { id: 'image', label: 'Image', icon: 'image', flag: 'insert-image', action: true },
-      // Nightly 'image-camera': opens the phone's camera; the photo lands mid-page.
-      { id: 'camera', label: 'Camera', icon: 'camera', flag: 'image-camera', action: 'camera' },
+      // 'insert-image': Upload image, or Take photo with 'image-camera' on
+      // (owner 2026-12-08: one button, not Image and Camera). The photo or
+      // picture lands mid-page.
+      { id: 'image', label: 'Image', icon: 'image', flag: 'insert-image', action: 'image' },
       // Nightly 'link-tool': drag a box, then say where it links.
       { id: 'hyperlink', label: 'Hyperlink', icon: 'hyperlink', flag: 'link-tool' },
       // Nightly 'area-redact': drag a box to mark part of the page for redaction.
@@ -3223,6 +3226,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   const [measureMenuRect, setMeasureMenuRect] = useState(null);
   const stampPickerOpen = useStampPickerOpen();
   const signatureCardOpen = useSignatureCardOpen();
+  const [imageCameraOn] = useState(() => isFeatureOn('image-camera'));
+  const imageMenu = useImageInsertMenu({ camera: imageCameraOn, onBeforeOpen: closeInsertCards });
   const rulerOn = useRulerOn();
   const selectTool = (toolId) => {
     bottomToolbarApi?.setActiveTool?.(toolId);
@@ -3465,14 +3470,15 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     disabled={tool.disabled || railToolViewOnly(tool)}
                     data-morph-icon={tool.icon}
                     data-tool-switch="true"
-                    onClick={() => {
+                    {...(tool.action === 'image' && imageMenu.hasMenu ? { 'aria-haspopup': 'menu', 'aria-expanded': imageMenu.open } : {})}
+                    onClick={(e) => {
                       if (tool.disabled || railToolViewOnly(tool)) return;
                       if (tool.toggle) { toggleRuler(); return; }
                       if (tool.picker === 'signature') { if (stampPickerOpen) setStampPickerOpen(false); setSignatureCardOpen(!signatureCardOpen); return; }
                       if (signatureCardOpen) setSignatureCardOpen(false);
                       if (tool.picker) { setStampPickerOpen(!stampPickerOpen); return; }
                       if (tool.action === 'equation') { if (stampPickerOpen) setStampPickerOpen(false); window.dispatchEvent(new CustomEvent(EQUATION_OPEN_EVENT)); return; }
-                      if (tool.action === 'camera') { if (stampPickerOpen) setStampPickerOpen(false); window.dispatchEvent(new CustomEvent(IMAGE_CAMERA_OPEN_EVENT)); return; }
+                      if (tool.action === 'image') { imageMenu.toggle(e); return; }
                       if (tool.action === 'audio-note') { if (stampPickerOpen) setStampPickerOpen(false); window.dispatchEvent(new CustomEvent(AUDIO_NOTE_OPEN_EVENT)); return; }
                       if (tool.action) { if (stampPickerOpen) setStampPickerOpen(false); pickImageToInsert(); return; }
                       if (stampPickerOpen) setStampPickerOpen(false);
@@ -3480,6 +3486,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     }}
                   />
                 )))}
+                {imageMenu.element}
                 {measureMenuRect && createPortal(
                   <div
                     style={{ position: 'fixed', inset: 0, zIndex: 999998 }}

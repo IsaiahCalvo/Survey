@@ -432,7 +432,8 @@ import { planOutsideEditReconcile } from './utils/pdfOutsideEdits.js';
 import { setStampPickerOpen, useStampPickerOpen } from './components/StampPickerCard.jsx';
 import { setSignatureCardOpen, useSignatureCardOpen } from './components/SignatureCard.jsx';
 import { pickImageToInsert } from './components/InsertImage.jsx';
-import ImageCameraHost, { IMAGE_CAMERA_OPEN_EVENT } from './components/ImageCameraHost.jsx';
+import ImageCameraHost from './components/ImageCameraHost.jsx';
+import { useImageInsertMenu } from './components/ImageInsertMenu.jsx';
 import AreaRedactHost, { boxQuad as areaRedactQuad } from './components/AreaRedactHost.jsx';
 import LinkToolHost from './components/LinkToolHost.jsx';
 import StickyNoteHost from './components/StickyNoteHost.jsx';
@@ -679,6 +680,10 @@ import { stampChangedSurveyMarkers } from './services/surveyMarkerStamp.js';
 // Every open tab keeps its viewer mounted, and a tab behind keeps real sizes at
 // the same screen spot (utils/tabBehind.js). Look this tab's pages and
 // overlays up under its own root (pdfjsWrapperRef), never document-wide.
+// The Image button closes an open Stamp or Signature card, as the Insert
+// row's other card buttons do.
+const closeInsertCards = () => { setStampPickerOpen(false); setSignatureCardOpen(false); };
+
 const queryInViewer = (root, selector) => root?.querySelector?.(selector) || null;
 // Export sources built from the page list, so not the stored file (r3b #5).
 const rebuiltExportSources = new WeakSet();
@@ -3326,6 +3331,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // Measure, Insert in the top bar, as Drawboard PDF (utils/toolbarRows.js).
   const [toolGroupsFiveOn] = useState(() => isFeatureOn('tool-groups-five'));
   const [imageCameraEnabled] = useState(() => isFeatureOn('image-camera'));
+  // Owner 2026-12-08: Image and Camera are one button; Image opens Upload
+  // image / Take photo (components/ImageInsertMenu.jsx).
+  const imageMenu = useImageInsertMenu({ camera: imageCameraEnabled, onBeforeOpen: closeInsertCards });
   const [areaRedactEnabled] = useState(() => isFeatureOn('area-redact'));
   const rulerOn = useRulerOn();
   const [noteToolEnabled] = useState(() => isFeatureOn('note-tool'));
@@ -40286,7 +40294,9 @@ ${pageBlocks}
           onRedact={handleRedactArea}
         />
       )}
-      {/* Nightly 'image-camera': the Text group's Camera button takes a photo for the page. */}
+      {/* The Image button's Upload image / Take photo menu. */}
+      {imageMenu.element}
+      {/* 'image-camera': Take photo on the Image menu takes a photo for the page. */}
       {imageCameraEnabled && (
         <ImageCameraHost
           enabled={isActive !== false}
@@ -43465,10 +43475,9 @@ ${pageBlocks}
                   { id: 'callout', label: 'Callout', iconName: 'callout' },
                   // Nightly 'stamp-tool': opens Drawboard's Stamp card.
                   ...(isFeatureOn('stamp-tool') ? [{ id: 'stamp', label: 'Stamp', iconName: 'stamp', picker: true }] : []),
-                  // Nightly 'insert-image': picks a picture and drops it on the page.
-                  ...(isFeatureOn('insert-image') ? [{ id: 'image', label: 'Image', iconName: 'image', action: true }] : []),
-                  // Nightly 'image-camera': take a photo and drop it on the page.
-                  ...(imageCameraEnabled ? [{ id: 'camera', label: 'Camera', iconName: 'camera', action: 'camera' }] : []),
+                  // 'insert-image': Upload image, or Take photo with 'image-camera'
+                  // on (owner 2026-12-08: one button, not Image and Camera).
+                  ...(isFeatureOn('insert-image') ? [{ id: 'image', label: 'Image', iconName: 'image', action: 'image' }] : []),
                   // Nightly 'link-tool': drag a box, then say where it links (Shift+H).
                   ...(linkToolOn ? [{ id: 'hyperlink', label: 'Hyperlink', iconName: 'hyperlink' }] : []),
                   // Nightly 'comment-pins': the pin split button (N; M cycles the type).
@@ -43543,9 +43552,8 @@ ${pageBlocks}
                       setStampPickerOpen(!stampPickerOpen);
                       return;
                     }
-                    if (t.action === 'camera') {
-                      if (stampPickerOpen) setStampPickerOpen(false);
-                      window.dispatchEvent(new CustomEvent(IMAGE_CAMERA_OPEN_EVENT));
+                    if (t.action === 'image') {
+                      imageMenu.toggle(e);
                       return;
                     }
                     if (t.action === 'equation' || t.action === 'audio-note') {
@@ -43599,6 +43607,7 @@ ${pageBlocks}
                       data-tool-switch="true"
                       onClick={onMainClick}
                       aria-disabled={viewOnlyTool || undefined}
+                      {...(t.action === 'image' && imageMenu.hasMenu ? { 'aria-haspopup': 'menu', 'aria-expanded': imageMenu.open } : {})}
                       {...chromeTip(viewOnlyTool ? 'View only' : isUnderlineMenu ? (activeTool === 'squiggly' ? 'Wavy underline' : 'Underline') : isStrikeMenu ? 'Strike through' : t.label, 'below')}
                       // UX 2026-09-16 (desktop sizing pass): shared
                       // .chrome-subcontrol box + shared 18px glyph, as the

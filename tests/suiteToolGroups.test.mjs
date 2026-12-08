@@ -19,9 +19,31 @@ test('suite-match is a Nightly flag', () => {
   assert.equal(FEATURE_FLAGS['suite-match']?.stage, 'beta');
 });
 
-test('flag off: the Draw row comes back exactly as given (same array)', () => {
-  assert.equal(arrangeDrawTools(DESKTOP_DRAW, { suiteMatch: false, measureGroup: true }), DESKTOP_DRAW);
-  assert.equal(rulerGroup({ suiteMatch: false, measureGroup: true }), 'draw');
+test('flag off: the Draw row comes back as given, less the Ruler when there is a Measure group', () => {
+  assert.equal(arrangeDrawTools(DESKTOP_DRAW, { suiteMatch: false, measureGroup: false }), DESKTOP_DRAW);
+  assert.equal(rulerGroup({ suiteMatch: false, measureGroup: false }), 'draw');
+  // Owner 2026-12-08: "The ruler tool should go into the measure tool group",
+  // for everyone, not only with 'suite-match'.
+  assert.equal(rulerGroup({ suiteMatch: false, measureGroup: true }), 'measure');
+  assert.deepEqual(ids(arrangeDrawTools(DESKTOP_DRAW, { suiteMatch: false, measureGroup: true })),
+    ['pen', 'highlighter', 'tape', 'laser', 'eraser']);
+  const noRuler = [{ id: 'pen' }, { id: 'eraser' }];
+  assert.equal(arrangeDrawTools(noRuler, { suiteMatch: false, measureGroup: true }), noRuler);
+});
+
+test('flag off with five groups: the phone Ruler goes last in Measure', () => {
+  const groups = {
+    draw: { label: 'Draw', tools: [{ id: 'pen' }, { id: 'eraser' }, { id: 'ruler', flag: 'ruler-tool', toggle: true }] },
+    shape: { label: 'Shapes', tools: [{ id: 'rect' }] },
+    measure: { label: 'Measure', tools: [{ id: 'measure-length' }, { id: 'counter' }] },
+  };
+  const next = arrangeToolGroups(groups, { suiteMatch: false, measureGroup: true });
+  assert.deepEqual(ids(next.draw.tools), ['pen', 'eraser']);
+  assert.deepEqual(ids(next.measure.tools), ['measure-length', 'counter', 'ruler']);
+  assert.equal(next.shape, groups.shape);
+  // No Measure group: nothing moves.
+  const three = { draw: groups.draw, shape: groups.shape };
+  assert.equal(arrangeToolGroups(three, { suiteMatch: false, measureGroup: true }), three);
 });
 
 test('flag on: Pen, Highlighter, Eraser, Tape, Laser pointer', () => {

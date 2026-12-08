@@ -22,9 +22,11 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 test('new tools are rollout flags with a seeded off row', () => {
   const migration = read('supabase/migrations/20261113190000_drawboard_tool_flags.sql');
   for (const key of ['text-markup-tools', 'laser-pointer', 'measure-angle', 'note-tool']) {
-    assert.equal(FEATURE_FLAGS[key]?.stage, 'rollout', key);
+    // Owner 2026-12-08: the Laser pointer is hidden everywhere (a hidden beta flag).
+    assert.equal(FEATURE_FLAGS[key]?.stage, key === 'laser-pointer' ? 'beta' : 'rollout', key);
     assert.match(migration, new RegExp(`\\('${key}', 'off'`), key);
   }
+  assert.equal(FEATURE_FLAGS['laser-pointer'].hidden, true);
 });
 
 test('the laser is a Draw tool and leaves no mark', () => {
