@@ -1291,6 +1291,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       onDocumentSelect(file);
     };
     const openWhenStored = waitForStorage && onError;
+    // #2425: whether a tab opens it now, before its bytes are stored.
+    const openedBeforeStored = !openWhenStored && wantsOpen();
     if (!openWhenStored) openUploaded();
 
     // OPTIMISTIC LIST UPDATE — carry both key spellings so the file shows
@@ -1330,6 +1332,22 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return true;
       } catch (err) {
         console.error('Error uploading file in background:', err);
+        // #2425: the row went in before its bytes. If this upload made the
+        // row and nothing has it open, take the empty row back out, so a cut
+        // upload never leaves a normal-looking file that then opens as
+        // "corrupted". An open tab keeps its row: it holds the bytes and its
+        // marks save to that row.
+        if (file.createdNew && !openedBeforeStored) {
+          setDocuments((prev) => prev.filter((d) => d.id !== resolvedDoc.id));
+          try {
+            await deleteDocumentEverywhere({ docId: resolvedDoc.id, filePath: resolvedDoc.file_path, source: 'upload-cut-rollback' });
+          } catch (cleanupErr) {
+            console.warn('[upload] could not take back the empty row after a cut upload', cleanupErr?.message || cleanupErr);
+          }
+          refetchAllDocuments();
+          report('Couldn’t save the document to the cloud: ' + (err.message || 'Unknown error') + '. It was not added. Check your connection and upload it again.');
+          return false;
+        }
         report('Couldn’t save the document to the cloud: ' + (err.message || 'Unknown error') + '. Your file is still on disk — try uploading again or check your connection.');
         return false;
       } finally {
