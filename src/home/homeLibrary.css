@@ -17,7 +17,7 @@
    things were chosen. */
 .survey-hub .nav button.active:has(+ * .home-nav-item.active) { background: transparent; font-weight: 600; }
 .survey-hub .home-nav-item.is-pending { pointer-events: none; }
-.survey-hub .home-nav-pending-bar { display: inline-block; vertical-align: middle; height: 8px; border-radius: 3px; background: currentColor; opacity: .18; }
+.survey-hub .home-nav-pending-bar { display: inline-block; vertical-align: middle; height: 8px; border-radius: var(--radius-xs); background: currentColor; opacity: .18; }
 .survey-hub .home-nav-empty { padding: 4px 8px 4px 30px; font-size: 11px; color: var(--text-3); }
 
 .survey-hub :is(.nav .home-nav-item, .nav .home-nav-group, [data-home-col]) {
@@ -89,7 +89,7 @@
   .home-tag-popover__field input { align-self: stretch; height: auto; font-size: 16px; }
   .home-tag-popover__field .hub-icon-btn { width: 44px; height: 44px; margin-right: -2px; }
   .home-tag-popover__chips { gap: 8px; }
-  .home-tag-chip.is-toggle { height: 44px; padding: 0 14px; font-size: 13px; border-radius: 22px; }
+  .home-tag-chip.is-toggle { height: 44px; padding: 0 14px; font-size: 13px; border-radius: var(--radius-pill); }
 }
 
 /* Phone filter chips: one row that scrolls sideways. */
