@@ -183,22 +183,21 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     // the server is the one to refuse it.
     const roleCheck = '**/rest/v1/rpc/get_my_document_role*';
     await page.route(roleCheck, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '"editor"' }));
-    // The client's role check for this document, sent after the demotion and
-    // answered Editor: a reply the client gets while the server already has
-    // it as a Viewer. Armed before the demotion so no refresh is missed.
-    let demoted = false;
-    const sentAfterDemotion = new Set();
-    const noteRoleCheck = (req) => {
-      if (demoted && new URL(req.url()).pathname === '/rest/v1/rpc/get_my_document_role') sentAfterDemotion.add(req);
-    };
-    page.on('request', noteRoleCheck);
+    // The client's role check for this document, started after the demotion
+    // and answered Editor: a reply the client gets while the server already
+    // has it as a Viewer. A check started before the demotion can still be
+    // in flight, so only one that started at or after askedAt (the page's own
+    // clock, read once the demotion is done) counts. Armed before the
+    // demotion so no reply is missed.
+    let askedAt = Infinity;
     const editorReply = page.waitForResponse((res) => {
-      if (!sentAfterDemotion.has(res.request())) return false;
+      if (new URL(res.url()).pathname !== '/rest/v1/rpc/get_my_document_role') return false;
+      if (!(res.request().timing().startTime >= askedAt)) return false;
       try { return JSON.parse(res.request().postData() || '{}').doc_id === doc.id; } catch { return false; }
     }, { timeout: 15_000 });
     const demote = await admin.from('document_collaborators').update({ role: 'viewer' }).eq('document_id', doc.id).eq('role', 'editor').select('id');
     if (demote.error) throw demote.error;
-    demoted = true;
+    askedAt = await page.evaluate(() => Date.now());
     // Ask for that role check now (the client re-checks on window focus)
     // rather than waiting on its 5 s timer.
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
@@ -215,7 +214,6 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     // Draw only once that Editor reply has fully arrived, so the client draws,
     // and says the refusal, as an Editor.
     const reply = await editorReply;
-    page.off('request', noteRoleCheck);
     await reply.finished();
     expect(await reply.json()).toBe('editor');
     await drawRect(page, 0.5, 0.6);
