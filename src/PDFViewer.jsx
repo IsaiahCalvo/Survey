@@ -67,6 +67,7 @@ import {
 import { showToast, dismissToast } from './utils/toast';
 import { isDeviceDocumentId, DEVICE_ACTOR_ID } from './services/deviceFiles.js';
 import { openExternalDestination, withUpgradeHint } from './utils/accountPlatform.js';
+import { showSurveyNeedsPro } from './utils/surveyNeedsPro.js';
 // ExcelJS (~1MB) is loaded on demand inside the three async export/sync handlers
 // below — see `await import('exceljs')` — so it stays out of the main viewer chunk.
 import ExcelLockedModal from './components/ExcelLockedModal';
@@ -6734,7 +6735,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const surveyMemoryDocKey = surveyMemoryDocumentKey(pdfFile, pdfFilePath);
   const handleSurveyToggle = useCallback(() => {
     if (!features?.advancedSurvey) {
-      showToast(withUpgradeHint('Survey templates are part of the Pro plan.', 'Please upgrade to use this tool.'), 'warn');
+      showSurveyNeedsPro();
       return;
     }
     if (!showSurveyPanel) {
