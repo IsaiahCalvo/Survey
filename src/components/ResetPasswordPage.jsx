@@ -136,6 +136,9 @@ export default function ResetPasswordPage() {
     }
   })();
 
+  // The colour of the card's status bar only (as on the invite page). Buttons
+  // never take it: the main button is always the accent, with its own hover
+  // and press, from hub.css (#2390).
   const accent = (() => {
     if (phase === 'success' || phase === 'link-sent') return C.good;
     if (phase === 'invalid') return C.danger;
@@ -204,10 +207,10 @@ export default function ResetPasswordPage() {
                 />
               </label>
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
-                <button type="submit" disabled={submitting} style={btnPrimary(accent)}>
+                <button type="submit" disabled={submitting} className="hub-btn hub-btn--primary" data-reset-main="true">
                   {submitting ? 'Saving…' : 'Set new password'}
                 </button>
-                <button type="button" onClick={goHome} disabled={submitting} style={btnGhost()}>Cancel</button>
+                <button type="button" onClick={goHome} disabled={submitting} className="hub-btn">Cancel</button>
               </div>
             </form>
           )}
@@ -235,17 +238,17 @@ export default function ResetPasswordPage() {
                 />
               )}
               <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
-                <button type="submit" disabled={submitting} style={btnPrimary(accent)}>
+                <button type="submit" disabled={submitting} className="hub-btn hub-btn--primary" data-reset-main="true">
                   {submitting ? 'Sending…' : 'Request a new link'}
                 </button>
-                <button type="button" onClick={goHome} disabled={submitting} style={btnGhost()}>Back to Survey</button>
+                <button type="button" onClick={goHome} disabled={submitting} className="hub-btn">Back to Survey</button>
               </div>
             </form>
           )}
 
           {(phase === 'success' || phase === 'link-sent') && (
             <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 4 }}>
-              <button onClick={goHome} style={btnPrimary(accent)}>Back to Survey</button>
+              <button type="button" onClick={goHome} className="hub-btn hub-btn--primary" data-reset-main="true">Back to Survey</button>
             </div>
           )}
 
@@ -274,23 +277,5 @@ function inputStyle() {
     background: C.bg, color: C.ink, border: `1px solid ${C.ruleStrong}`,
     borderRadius: 6, padding: '8px 10px', fontSize: 13,
     fontFamily: 'inherit', outline: 'none',
-  };
-}
-
-function btnPrimary(color) {
-  return {
-    background: color, color: 'var(--accent-text)', border: 0, borderRadius: 6,
-    padding: '6px 14px', height: 30, fontSize: 12, fontWeight: 700, cursor: 'pointer',
-    fontFamily: 'inherit',
-  };
-}
-
-// A GHOST button paints no fill, so its edge is the whole control — the one
-// button case tokens.css revision 4 gives the identifying rule to.
-function btnGhost() {
-  return {
-    background: 'transparent', color: C.ink, border: `1px solid ${C.ruleStrong}`,
-    borderRadius: 6, padding: '6px 12px', height: 30, fontSize: 12, fontWeight: 500,
-    cursor: 'pointer', fontFamily: 'inherit',
   };
 }
