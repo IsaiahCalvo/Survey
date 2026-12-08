@@ -106,9 +106,9 @@ async function outcome(fn) {
   report('clearDir:userData', await outcome(() => handlers.get('fs:clearDir')(appPage, userData)));
 
   fs.writeFileSync(path.join(outside, 'secret.txt'), 'secret');
-  fs.symlinkSync(outside, path.join(userData, 'escape'), 'dir');
-  report('readFile:viaLink', await outcome(() => handlers.get('fs:readFile')(appPage, path.join(userData, 'escape', 'secret.txt'))));
-  report('writeFile:viaLink', await outcome(() => handlers.get('fs:writeFile')(appPage, { path: path.join(userData, 'escape', 'planted.txt'), data: [1] })));
+  fs.symlinkSync(outside, path.join(plainRoot, 'escape'), 'dir');
+  report('readFile:viaLink', await outcome(() => handlers.get('fs:readFile')(appPage, path.join(plainRoot, 'escape', 'secret.txt'))));
+  report('writeFile:viaLink', await outcome(() => handlers.get('fs:writeFile')(appPage, { path: path.join(plainRoot, 'escape', 'planted.txt'), data: [1] })));
   report('writeFile:viaLink:created', fs.existsSync(path.join(outside, 'planted.txt')));
   fs.writeFileSync(path.join(plainRoot, 'ok.txt'), 'fine');
   report('readFile:plain', await outcome(() => handlers.get('fs:readFile')(appPage, path.join(plainRoot, 'ok.txt'))));
