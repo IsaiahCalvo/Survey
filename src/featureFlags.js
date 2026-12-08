@@ -65,7 +65,9 @@ export const FEATURE_FLAGS = Object.freeze({
   // sheet-register, project-activity, project-photos, project-access,
   // item-assign-email, offline-docs, page-op-sync, page-records) passed on
   // main and moves to rollout with its /flags rows on.
-  // suite-match follows once its phone fixes land.
+  // 2026-12-08: recheck batch 4 (survey-report, own-excel-layouts,
+  // drive-sync-back, sheet-team-sync, survey-connector-writes, suite-match)
+  // and team-plus passed on main and move to rollout with their /flags rows on.
   // On surveytool.app since 2026-11-09 (owner: "let's deploy it", with a
   // "Beta" tag under its tool icon).
   'smart-fill': Object.freeze({
@@ -122,7 +124,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // connectors write only for people this flag is on for at /flags.
   'survey-connector-writes': Object.freeze({
     label: 'Outside connector survey writes',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'pro-lock': Object.freeze({
     label: 'Lock Pro features for Free plan',
@@ -156,7 +159,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // Owner 2026-11-12: back to Nightly only.
   'survey-report': Object.freeze({
     label: 'Survey report as a PowerPoint deck (cover, progress chart, issues)',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   layers: Object.freeze({
     label: 'Layers panel (annotation layers + PDF content opacity)',
@@ -198,7 +202,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // app offers a custom layout built by our team instead.
   'own-excel-layouts': Object.freeze({
     label: 'Your own Excel layout: upload your sheet and match its columns',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Owner 2026-10-27: wire it in but keep it hidden, so Nightly does not turn
   // it on by itself; /flags or 'survey.flag.conditional-lines' = '1' does.
@@ -241,7 +246,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // sheet-sync function also lets flag admins and Nightly testers link.
   'sheet-team-sync': Object.freeze({
     label: 'Live team sync with Google Sheets: phones, web and desktop write to the sheet',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Drawboard Projects trial audit (2026-11-09): more measure tools.
   'sheet-revisions': Object.freeze({
@@ -508,7 +514,8 @@ export const FEATURE_FLAGS = Object.freeze({
   }),
   'team-plus': Object.freeze({
     label: 'Team page: a note in the invite email, invite many people from a CSV file (Email, Role), download the team list as a CSV',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   'item-assign-email': Object.freeze({
     label: 'Issues and tasks: email the person an item is assigned to, with a link that opens the item in its project',
@@ -778,7 +785,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // from OneDrive or SharePoint and save the marked-up PDF back to it.
   'drive-sync-back': Object.freeze({
     label: 'Open PDFs from OneDrive and save the marked-up PDF back to OneDrive',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
   // Adobe round trip (2026-11-14, pdfOutsideEdits.js): an exported PDF
   // changed in Acrobat and uploaded as a new version brings those changes.
@@ -820,7 +828,8 @@ export const FEATURE_FLAGS = Object.freeze({
   // Ruler under Measure (Walkthru carries the same flag).
   'suite-match': Object.freeze({
     label: 'Match Walkthru: smaller pen menu with whole words, opacity menus for pen, highlighter and shapes, calmer View card, draw tools in order, Ruler under Measure',
-    stage: 'beta',
+    stage: 'rollout',
+    defaultOn: true,
   }),
 });
 
