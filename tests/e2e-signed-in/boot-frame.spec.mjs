@@ -1,6 +1,8 @@
 // #2353: before the app's code runs, the window already shows Home's frame:
 // the 32px tab bar with its line and the 168px left rail with its edge, on a
 // first start too (suite rule "Show the frame at once").
+import fs from 'node:fs';
+import path from 'node:path';
 import { expect, test } from './helpers.mjs';
 
 for (const saved of [true, false]) {
@@ -58,3 +60,24 @@ for (const c of railCases) {
     expect(look.rail).toBe(c.rail ? '""' : 'none');
   });
 }
+
+// The desktop app loads index.html from disk (file://.../index.html): Home.
+// The rail script is run here with the desktop app's location (a page can't
+// be opened from file:// under this config).
+test('boot frame: Home\'s rail when the desktop app loads index.html from disk', () => {
+  const html = fs.readFileSync(path.resolve('index.html'), 'utf8');
+  const script = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((m) => m[1]).find((body) => body.includes('data-boot-rail'));
+  expect(script).toBeTruthy();
+  const railFor = (location) => {
+    const attrs = {};
+    const window = { location, localStorage: { length: 0, key: () => null, getItem: () => null } };
+    const document = { documentElement: { setAttribute: (name) => { attrs[name] = true; } } };
+    new Function('window', 'document', 'URLSearchParams', script)(window, document, URLSearchParams);
+    return Boolean(attrs['data-boot-rail']);
+  };
+  expect(railFor({ protocol: 'file:', pathname: '/Applications/Survey.app/Contents/Resources/app/dist/index.html', search: '' })).toBe(true);
+  expect(railFor({ protocol: 'file:', pathname: '/C:/Program%20Files/Survey/resources/app/dist/index.html', search: '' })).toBe(true);
+  expect(railFor({ protocol: 'file:', pathname: '/app/dist/index.html', search: '?docId=abc' })).toBe(false);
+  expect(railFor({ protocol: 'https:', pathname: '/sign/abc', search: '' })).toBe(false);
+});

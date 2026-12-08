@@ -190,7 +190,10 @@
       (function () {
         try {
           var loc = window.location;
-          if (loc.pathname !== '/' && loc.pathname !== '/index.html') return;
+          // The desktop app loads file://.../index.html: that is Home too.
+          var home = loc.pathname === '/' || loc.pathname === '/index.html'
+            || (loc.protocol === 'file:' && /\/index\.html$/.test(loc.pathname));
+          if (!home) return;
           if (new URLSearchParams(loc.search).get('docId')) return;
           var store = window.localStorage;
           for (var i = 0; i < store.length; i += 1) {
