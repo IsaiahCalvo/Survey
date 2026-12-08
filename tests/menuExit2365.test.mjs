@@ -63,7 +63,7 @@ test('both shared Home menus use it', () => {
   assert.match(ledger, /function DocumentActionMenu\([^)]*\) \{\s*const ref = useRef\(null\);\s*\/\/ #2365[^\n]*\n\s*useMenuExit\(ref\);/);
   assert.match(tree, /function PopupMenu\([^)]*\) \{\s*const tip = useTooltip\(\);\s*const ref = useRef\(null\);\s*\/\/ #2365[^\n]*\n\s*useMenuExit\(ref\);/);
   const hook = read('../src/hooks/useMenuExit.js');
-  assert.match(hook, /const ms = exitMs\('menu'\);\s*if \(!\(ms > 0\)\) return null;/, 'Reduce motion: gone at once');
+  assert.match(hook, /const ms = exitMs\(kind\);\s*if \(!\(ms > 0\)\) return null;/, 'Reduce motion: gone at once');
   assert.match(hook, /queueMicrotask\(\(\) => playMenuExit\(node, parent\)\)/);
 });
 
