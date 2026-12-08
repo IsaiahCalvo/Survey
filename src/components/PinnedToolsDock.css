@@ -376,15 +376,21 @@
   right: 8px;
   bottom: calc(var(--mobile-dock-bar-height, 46px) + 8px);
   z-index: 5500;
+  transition: opacity var(--motion-dialog) var(--ease-out), visibility 0s;
 }
 /* The phone sheets render inside #chrome-left/right-host, each a 5600
    stacking context, so the dock (a body child at 5700) painted over an open
    sheet, hiding Pages' "Paste"/"Select" and rows in History, Layers, Spaces
    and Survey. While any phone sheet, tool sheet or colour picker is open the
-   dock steps aside; a closed Pages/Survey sheet stays mounted as .is-collapsed. */
-body:has(.mobile-pdf-sheet:not(.is-collapsed), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface) .pinned-dock-shell.is-phone {
+   dock steps aside; a closed Pages/Survey sheet stays mounted as .is-collapsed.
+   KAL-863: it fades out as the sheet starts to rise and back in as soon as
+   the sheet starts to slide away (a closing sheet is aria-hidden), instead of
+   blinking off on the first frame and back on after the sheet has gone. */
+body:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"]), .mobile-pdf-tool-sheet, .mobile-pdf-colorpicker-surface:not([aria-hidden="true"])) .pinned-dock-shell.is-phone {
+  opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  transition: opacity var(--motion-dialog-exit) var(--ease-in), visibility 0s linear var(--motion-dialog-exit);
 }
 .pinned-dock-shell.is-phone .pinned-dock__pin.chrome-subcontrol {
   width: 44px;
@@ -397,9 +403,11 @@ body:has(.mobile-pdf-sheet:not(.is-collapsed), .mobile-pdf-tool-sheet, .mobile-p
    stacking context, so the dock stood on top of the Pages sheet's Add / Paste
    / Select row and the Survey sheet's Export data / Report row. While any
    phone sheet is up the dock steps away, as the undo toast lifts away. */
-html:has(.mobile-pdf-sheet:not(.is-collapsed)) .pinned-dock-shell.is-phone {
+html:has(.mobile-pdf-sheet:not(.is-collapsed):not([aria-hidden="true"])) .pinned-dock-shell.is-phone {
+  opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  transition: opacity var(--motion-dialog-exit) var(--ease-in), visibility 0s linear var(--motion-dialog-exit);
 }
 .pinned-dock__folded.chrome-subcontrol {
   width: 38px;

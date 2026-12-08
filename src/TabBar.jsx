@@ -262,24 +262,38 @@ function TabItem({
           size={13}
           style={{ marginRight: compactHome ? 0 : '7px', flexShrink: 0 }}
         />
-      ) : tab.hasUnsavedAnnotations ? (
+      ) : (
+        // The unsaved dot sits in the same 12px slot the saved tab keeps
+        // empty, and fades: a bare 5px dot pulled the name 7px left and back
+        // on every save (KAL-863).
         <span
           style={{
-            width: '5px',
-            height: '5px',
-            borderRadius: '50%',
-            background: TAB_ACCENT,
-            display: 'inline-block',
+            width: '12px',
             marginRight: '7px',
-            flexShrink: 0
+            flexShrink: 0,
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center'
           }}
-          role="img"
-          aria-label="Unsaved changes (Cmd/Ctrl+S to save)"
-          {...tip('Unsaved changes (Cmd/Ctrl+S to save)', 'below')}
-          data-drag-keep-fill
-        />
-      ) : (
-        <div style={{ width: '12px', marginRight: '7px', flexShrink: 0 }} />
+        >
+          <span
+            style={{
+              width: '5px',
+              height: '5px',
+              borderRadius: '50%',
+              background: TAB_ACCENT,
+              display: 'inline-block',
+              opacity: tab.hasUnsavedAnnotations ? 1 : 0,
+              transition: 'opacity var(--motion-state, 150ms) var(--ease-out, ease-out)'
+            }}
+            {...(tab.hasUnsavedAnnotations ? {
+              role: 'img',
+              'aria-label': 'Unsaved changes (Cmd/Ctrl+S to save)',
+              ...tip('Unsaved changes (Cmd/Ctrl+S to save)', 'below'),
+              'data-drag-keep-fill': true
+            } : { 'aria-hidden': 'true' })}
+          />
+        </span>
       )}
 
       <span

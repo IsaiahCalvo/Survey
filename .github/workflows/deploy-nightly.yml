@@ -33,6 +33,14 @@ on:
 permissions:
   contents: read
 
+# 2026-12-08 — at most one running and one pending: every run checks the commit
+# surveytool.app serves when it starts, so a pending run that a newer one
+# replaces loses nothing (26 sat queued at once that day, each finished
+# "Deploy production" run adding one). A run started by hand gets its own group.
+concurrency:
+  group: deploy-nightly-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
+  cancel-in-progress: false
+
 jobs:
   due:
     runs-on: ubuntu-latest

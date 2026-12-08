@@ -1,6 +1,7 @@
 // src/main.jsx
 import './utils/randomUUIDPolyfill';
 import './utils/blobArrayBuffer';
+import './utils/readableStreamAsyncIterator';
 import { sanitizeConsoleLogText, shouldCaptureConsoleLine } from './utils/consoleLogFilter';
 import { installSurveyAnalytics } from './utils/surveyAnalytics';
 import { installCrashLog, setCrashLogBuild } from './utils/crashLog';

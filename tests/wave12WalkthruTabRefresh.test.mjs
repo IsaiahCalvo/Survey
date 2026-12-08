@@ -25,8 +25,12 @@ test('#1600: SurveyHub forwards walkthruTabOn from Dashboard into ProjectsFolder
   // ProjectsFolderTree enables useProjectWalks and renders the Walkthru tab + panel
   assert.match(tree, /walkthruTabOn = false,/);
   assert.match(tree, /useProjectWalks\(\{ projectId: open\?\.id, enabled: walkthruTabOn \}\)/);
+  assert.match(tree, /const deskWalksOn = !onSuiteImport && walkthruTabOn/);
   assert.match(tree, /walkthru=\{deskWalksOn\}/);
+  assert.match(tree, /const phoneWalksOn = !onSuiteImport && walkthruTabOn/);
   assert.match(tree, /walkthru=\{phoneWalksOn\}/);
+  assert.match(tree, /projectAccountItems\(open, deskWalks, openFiles\)/);
+  assert.match(tree, /projectAccountItems\(mobileDrillProject, phoneWalks, mobileDrillAllFiles, true\)/);
   // useProjectWalks listens to PROJECT_WALKS_EVENT and reloads for the updated project
   assert.match(panel, /window\.addEventListener\(PROJECT_WALKS_EVENT, onChanged\)/);
   assert.match(tabs, /walkthru \? \[\{ key: 'walkthru', label: 'Walkthru' \}\]/);
