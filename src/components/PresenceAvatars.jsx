@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 // list matches the sync status hint and the rail tooltips beside it.
 import { TOOLTIP_SURFACE } from './Tooltip';
 import SpotlightMeButton from '../spotlight/SpotlightMeButton.jsx';
+import useCoarsePointer from '../hooks/useCoarsePointer.js';
 import {
   PRESENCE_STATE_LABEL,
   assignPresenceTints,
@@ -79,7 +80,13 @@ export default function PresenceAvatars({
   // SyncStatusChip `badge`) drawn where your face's presence dot was, as its
   // own button beside the group's.
   ownBadge = null,
+  // On a touch screen the badge takes no taps (touchTargets.css: a finger
+  // meant for your face landed on the dot), so the list opened by your face
+  // shows this row instead: the save words and Retry now (SyncStatusChip
+  // `listRow`), as the phone's Active users sheet does.
+  ownBadgeRow = null,
 }) {
+  const coarsePointer = useCoarsePointer();
   const [hoverOpen, setHoverOpen] = useState(false);
   const [pinnedOpen, setPinnedOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
@@ -249,6 +256,7 @@ export default function PresenceAvatars({
             <div style={{ padding: '4px 12px 6px', fontSize: '11px', color: 'var(--text-3)' }}>
               {total === 1 ? 'Just you on this document' : `${total} on this document`}
             </div>
+            {ownBadgeRow && coarsePointer && ownBadgeRow}
             {people.map((person) => (
               <div
                 key={person.id}

@@ -1110,6 +1110,15 @@ const PDFSidebar = React.forwardRef(({
                     onRetry={cloudSyncOnRetry}
                   />
                 )}
+                ownBadgeRow={(
+                  <SyncStatusChip
+                    status={cloudSyncStatus}
+                    queueSize={cloudSyncQueueSize}
+                    enabled
+                    listRow
+                    onRetry={cloudSyncOnRetry}
+                  />
+                )}
               />
             </span>
           </div>
@@ -1525,6 +1534,15 @@ const PDFSidebar = React.forwardRef(({
                   enabled
                   badge
                   badgeSide="up"
+                  onRetry={cloudSyncOnRetry}
+                />
+              )}
+              ownBadgeRow={(
+                <SyncStatusChip
+                  status={cloudSyncStatus}
+                  queueSize={cloudSyncQueueSize}
+                  enabled
+                  listRow
                   onRetry={cloudSyncOnRetry}
                 />
               )}

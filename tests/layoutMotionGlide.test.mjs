@@ -88,6 +88,22 @@ test('the save dot on your picture leaves the face centre free for the people li
   }
 });
 
+test('on a touch screen the save dot takes no taps; the people list carries the save row', () => {
+  // Dec 8 CI: Chrome moved a tablet tap meant for your face onto the nearby
+  // dot, so the people list never opened (Spotlight E2E, tablet).
+  const touch = read('../src/styles/touchTargets.css');
+  const tier2 = touch.slice(touch.indexOf('@media screen and (min-device-width: 600px) and (min-device-height: 600px) and (pointer: coarse) {'));
+  assert.match(tier2.slice(0, tier2.indexOf('\n}\n')), /\[data-presence-own-badge\] \{\s*pointer-events: none;/);
+  const avatars = read('../src/components/PresenceAvatars.jsx');
+  assert.match(avatars, /\{ownBadgeRow && coarsePointer && ownBadgeRow\}/);
+  const sidebar = read('../src/PDFSidebar.jsx');
+  assert.equal((sidebar.match(/ownBadgeRow=\{\(\s*<SyncStatusChip[^>]*\blistRow\b/g) || []).length, 2, 'save row in both footers');
+  const chip = read('../src/components/SyncStatusChip.jsx');
+  assert.match(chip, /if \(listRow\) \{/);
+  assert.match(chip, /data-presence-sync-row=\{state\}/);
+  assert.match(chip, /aria-label="Retry now"[\s\S]*onClick=\{\(\) => \{ void handleManualClick\(\); \}\}/);
+});
+
 test('a panel opening or closing holds the viewers for the motion', () => {
   assert.equal(isLayoutMotionQuiet(), false);
   holdViewersForLayoutMotion();

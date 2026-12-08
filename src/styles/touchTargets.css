@@ -249,6 +249,15 @@
     width: 44px;
     height: 44px;
   }
+
+  /* The save dot on your picture (PR 2441) takes no taps here. Chrome moves
+     a finger's tap onto the nearest small target, so a tap on your face
+     (which opens the people list) landed on the dot instead (Spotlight E2E
+     on a tablet). The people list shows the save words and Retry now in its
+     place (PresenceAvatars ownBadgeRow), as on a phone. */
+  [data-presence-own-badge] {
+    pointer-events: none;
+  }
 }
 
 /* The tool bar's own gutter (Undo / Redo, Pan / Select, the tool groups and
@@ -273,4 +282,3 @@
   align-items: center;
   box-sizing: border-box;
 }
-

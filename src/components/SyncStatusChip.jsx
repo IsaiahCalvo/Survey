@@ -43,7 +43,11 @@ import useBrowserOnline from '../hooks/useBrowserOnline.js';
 // (PresenceAvatars `ownBadge`), still a button named by its state, so a click
 // syncs now or opens the details. `badgeSide` says where the details open:
 // 'right' beside the collapsed rail, 'up' above the one-row footer.
-export default function SyncStatusChip({ status, queueSize = 0, enabled = true, compact = false, onRetry = null, row = false, badge = false, badgeSide = 'right' }) {
+// `listRow`: the same state as one row of the people list, for a touch
+// screen, where the dot on your picture is no target of its own (a finger
+// meant for your face landed on it): the words, the sentence while it is not
+// up to date, and Retry now, as the phone's Active users sheet shows them.
+export default function SyncStatusChip({ status, queueSize = 0, enabled = true, compact = false, onRetry = null, row = false, badge = false, badgeSide = 'right', listRow = false }) {
   // UX: when the user manually clicks the chip, force the chip into the orange
   // syncing-spinner state for ~1.2s so they get visible feedback that the click
   // landed — even when the underlying sync resolves instantly or fails silently
@@ -146,6 +150,60 @@ export default function SyncStatusChip({ status, queueSize = 0, enabled = true, 
     }
     setDetailsOpen((open) => !open);
   };
+
+  if (listRow) {
+    return (
+      <div
+        data-presence-sync-row={state}
+        role="status"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          minHeight: 'var(--menu-item-h, 28px)',
+          padding: '2px 12px 6px',
+          fontSize: '12px',
+          color: 'var(--text-1)',
+        }}
+      >
+        {/* As wide as the faces below, so the dot sits in their column. */}
+        <span aria-hidden="true" style={{ width: '20px', flex: '0 0 20px', display: 'grid', placeItems: 'center' }}>
+          {state === 'syncing'
+            ? <Spinner size={12} color={dotColor} />
+            : <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: dotColor }} />}
+        </span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block' }}>{label}</span>
+          {state !== 'synced' && compactMessage && (
+            <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-3)', whiteSpace: 'normal' }}>{compactMessage}</span>
+          )}
+        </span>
+        {canRetry && state !== 'synced' && (
+          <button
+            type="button"
+            aria-label="Retry now"
+            {...tip('Retry now', 'above')}
+            onClick={() => { void handleManualClick(); }}
+            style={{
+              width: '32px',
+              height: '32px',
+              flex: '0 0 32px',
+              display: 'grid',
+              placeItems: 'center',
+              border: 0,
+              borderRadius: '50%',
+              background: 'transparent',
+              color: 'var(--text-2)',
+              padding: 0,
+              cursor: 'pointer',
+            }}
+          >
+            <Icon name="retry" size={17} color="currentColor" />
+          </button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div ref={rootRef} style={{ position: 'relative', display: 'inline-flex', ...(row ? { minWidth: 0, maxWidth: '100%' } : null) }}>
