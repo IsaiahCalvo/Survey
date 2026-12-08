@@ -87,3 +87,33 @@ test('readAnswers: null and empty mean no answers; the list is copied', () => {
   assert.deepEqual(read, list);
   assert.notEqual(read[0], list[0]);
 });
+
+// The tester's shapes (survey-2329.md): Talk had set Card reader = Y, then
+// Live sent all_lines "N" with an empty or null list. all_lines sent alone
+// only fills unanswered lines; it never changes an answered one.
+test('all_lines alone never overwrites an answered line', async () => {
+  for (const answers of [null, [], '[]', undefined]) {
+    const { box, markers } = setup();
+    markers.m117.checklistResponses = { 'chk-reader': { selection: 'Y' } };
+    const result = await box.run('set_answers', { item_id: 'm117', answers, all_lines: 'N' });
+    assert.equal(result.isError, false, JSON.stringify(answers));
+    assert.deepEqual(answersOf(markers), { 'chk-lock': 'N', 'chk-reader': 'Y', 'chk-power': 'N', 'chk-cable': 'N' }, JSON.stringify(answers));
+    assert.match(result.content, /Set 3 answers on D-117\. Kept the answered line .*: Card reader installed = Y\./);
+  }
+});
+
+test('all_lines alone on a fully answered item changes nothing and says so', async () => {
+  const { box, markers, writes } = setup();
+  markers.m117.checklistResponses = Object.fromEntries(['chk-lock', 'chk-reader', 'chk-power', 'chk-cable'].map((id) => [id, { selection: 'Y' }]));
+  const result = await box.run('set_answers', { item_id: 'm117', answers: null, all_lines: 'N' });
+  assert.equal(result.isError, true);
+  assert.match(result.content, /already has an answer.*Nothing changed\./);
+  assert.equal(writes.length, 0);
+});
+
+test('all_lines alone on a fresh item still answers every line ("it works")', async () => {
+  const { box, markers } = setup();
+  const result = await box.run('set_answers', { item_id: 'm117', answers: null, all_lines: 'Y' });
+  assert.equal(result.isError, false);
+  assert.deepEqual(answersOf(markers), { 'chk-lock': 'Y', 'chk-reader': 'Y', 'chk-power': 'Y', 'chk-cable': 'Y' });
+});

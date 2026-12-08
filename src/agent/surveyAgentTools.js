@@ -968,7 +968,24 @@ export function createSurveyAgentToolbox({
       if (allLines && !allowed.includes(allLines)) throw new ToolError(`"${allLines}" is not an allowed answer. Allowed: ${allowed.join(', ')}.`);
       const own = named.filter((a) => checklist.has(a.checklist_item_id));
       const given = new Set(own.map((a) => a.checklist_item_id));
-      const list = [...own, ...(allLines ? lines.filter((l) => !given.has(l.id) && itemKind(l) === 'choice').map((l) => ({ checklist_item_id: l.id, value: allLines })) : [])];
+      const responses = marker.checklistResponses || {};
+      // #2276 (plain rule): all_lines sent on its own (no named line, no
+      // note, no entity) only fills lines that have no answer yet; it never
+      // changes an answered line. Live sent all_lines "N" with an empty or
+      // null list and wiped earlier Y's. With named lines or a note the
+      // person spoke about the whole item ("installed but no power"), so
+      // all_lines still answers every other line, as before.
+      const alone = allLines && !named.length && !addition && !entity;
+      const rest = allLines ? lines.filter((l) => !given.has(l.id) && itemKind(l) === 'choice') : [];
+      const kept = alone ? rest.filter((l) => responses[l.id]?.selection) : [];
+      const keptIds = new Set(kept.map((l) => l.id));
+      const list = [...own, ...rest.filter((l) => !keptIds.has(l.id)).map((l) => ({ checklist_item_id: l.id, value: allLines }))];
+      if (alone && !list.length) {
+        throw new ToolError(`Every line of ${nameOf(marker)} already has an answer, and all_lines alone never changes one. Name each line to change. Nothing changed.`);
+      }
+      const keptText = kept.length
+        ? `Kept the answered line${kept.length === 1 ? '' : 's'} (all_lines alone never changes one; name it to change it): ${kept.map((l) => `${itemText(l)} = ${responses[l.id].selection}`).join('; ')}.`
+        : '';
       // Every other module is checked before anything is written, so a turn
       // never half-writes and then reports only the failure.
       for (const { entry: other } of elsewhere.values()) siblingFor(b, itemId, marker, other);
@@ -987,7 +1004,6 @@ export function createSurveyAgentToolbox({
           };
         }
       }
-      const responses = marker.checklistResponses || {};
       const fields = list.map((a) => ({ type: 'answer', id: a.checklist_item_id, before: clone(responses[a.checklist_item_id]), after: a.value }));
       const said = [];
       if (list.length) {
@@ -1022,6 +1038,7 @@ export function createSurveyAgentToolbox({
       return {
         content: [
           what ? `Set ${what} on ${nameOf(marker)}${idNote}.` : '',
+          keptText,
           elsewhereText,
           entitySet ? (what ? entitySet.content : entitySet.content.replace(/\.$/, `${idNote}.`)) : '',
         ].filter(Boolean).join(' '),
