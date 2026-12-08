@@ -109,3 +109,22 @@ export function createDocumentRoleRefresh(readRole, onRoleChange, onSettled, now
 
 /** The window event a mounted document sends when a role read has settled. */
 export const DOCUMENT_ROLE_SETTLED_EVENT = 'survey:document-role-settled';
+
+// One number per focus event, the same for every open document that hears it,
+// and never reused (two focus events can share a timeStamp). It is also
+// written onto the event as `surveyRoleRefreshToken`, so whoever sent the event
+// can tell which role read it started.
+const focusEventTokens = new WeakMap();
+let lastFocusEventToken = 0;
+
+export function focusEventRoleToken(event) {
+  if (!event || typeof event !== 'object') return null;
+  let token = focusEventTokens.get(event);
+  if (token == null) {
+    lastFocusEventToken += 1;
+    token = lastFocusEventToken;
+    focusEventTokens.set(event, token);
+    try { event.surveyRoleRefreshToken = token; } catch { /* frozen event: the WeakMap still has it */ }
+  }
+  return token;
+}

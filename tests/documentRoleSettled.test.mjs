@@ -73,3 +73,16 @@ test('a dispose made inside onRoleChange stops the report', async () => {
 test('the event name is fixed', () => {
   assert.equal(DOCUMENT_ROLE_SETTLED_EVENT, 'survey:document-role-settled');
 });
+
+test('each focus event gets its own token, shared by every listener and written onto the event', async () => {
+  const { focusEventRoleToken } = await import('../src/lib/collab/documentRole.js');
+  const a = { timeStamp: 5 };
+  const b = { timeStamp: 5 };
+  const first = focusEventRoleToken(a);
+  assert.equal(focusEventRoleToken(a), first);
+  assert.equal(a.surveyRoleRefreshToken, first);
+  const second = focusEventRoleToken(b);
+  assert.notEqual(second, first);
+  assert.equal(b.surveyRoleRefreshToken, second);
+  assert.equal(focusEventRoleToken(null), null);
+});

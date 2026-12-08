@@ -153,6 +153,26 @@ const updateCount = async (documentId) => {
   return count;
 };
 
+// The server's saved Yjs state for a document: its snapshot, then every WAL
+// update in order, as one update (null when nothing is saved yet).
+const savedDocState = async (documentId) => {
+  const admin = adminClient();
+  const bytesOf = (value) => new Uint8Array(Buffer.from(String(value || '').replace(/^\\x/, ''), 'hex'));
+  const doc = new Y.Doc();
+  let any = false;
+  const snap = await admin.from('annotation_snapshots').select('snapshot, encoding_version').eq('document_id', documentId).maybeSingle();
+  if (snap.error) throw snap.error;
+  if (snap.data) {
+    const raw = bytesOf(snap.data.snapshot);
+    Y.applyUpdate(doc, snap.data.encoding_version === 2 ? new Uint8Array(gunzipSync(raw)) : raw);
+    any = true;
+  }
+  const wal = await admin.from('annotation_updates').select('data').eq('document_id', documentId).order('seq', { ascending: true });
+  if (wal.error) throw wal.error;
+  for (const row of wal.data || []) { Y.applyUpdate(doc, bytesOf(row.data)); any = true; }
+  return any ? Y.encodeStateAsUpdate(doc) : null;
+};
+
 test('made a Viewer while the document is open: View-only, and a draw adds nothing (round 5 #19)', async ({ page }) => {
   test.setTimeout(180_000);
   const doc = await seedDocument('made viewer live');
@@ -189,8 +209,10 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     if (demote.error) throw demote.error;
     // Ask for a role check now (the client re-checks on window focus) rather
     // than waiting on its 5 s timer, and wait for the document to report the
-    // check THIS focus event started: YDocProvider hands the event's own
-    // timeStamp to the read as its token, and documentRole.js reports it back
+    // check THIS focus event started: YDocProvider mints a number for each
+    // focus event (focusEventRoleToken, never reused, written back onto the
+    // event as surveyRoleRefreshToken), hands it to the read as its token,
+    // and documentRole.js reports it back
     // (DOCUMENT_ROLE_SETTLED_EVENT) after the answer is applied. If a newer
     // check overtook it, wait for that newer one too: the document acts on
     // the newest. Either way the role it now draws with must be Editor. The
@@ -205,7 +227,8 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
         window.addEventListener('survey:document-role-settled', onSettled);
         const focus = new Event('focus');
         window.dispatchEvent(focus);
-        window.__e2eRoleSettled.token = focus.timeStamp;
+        window.__e2eRoleSettled.token = focus.surveyRoleRefreshToken ?? null;
+        if (window.__e2eRoleSettled.token == null) throw new Error('the focus event carried no role token');
       }, doc.id);
       settled = await page.waitForFunction(() => {
         const box = window.__e2eRoleSettled;
@@ -226,11 +249,16 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     // Draw at once (the list metadata write on its own timer is refused too
     // once the server has the Viewer, and that stops the sync). The proof the
     // server refused the MARK: a 403 on this document's WAL append or
-    // snapshot, sent after the pointer went down, whose Yjs update holds the
-    // new mark's record (an entry keyed by its id, found by decoding the
-    // update, not by searching its bytes). Earlier writes and other marks
-    // don't count.
-    const marksBefore = new Set(await page.locator(MARKS).evaluateAll((els) => els.map((el) => el.getAttribute('data-annotation-id'))));
+    // snapshot, sent after the pointer went down, whose Yjs update, applied
+    // to a scratch Y.Doc holding the server's saved state for this document,
+    // adds the new mark to the marks map (the root map each mark is kept in by
+    // its id, MARKS_MAP in annotationMarkStore.js; so a deletion, a field-only
+    // change or the same key in another map does not count). The mark's id is
+    // taken from the draw itself: an observer, armed before the pointer goes
+    // down, records every new mark the page shows, even one rolled back at
+    // once.
+    const serverState = await savedDocState(doc.id);
+    const marksBefore = await page.locator(MARKS).evaluateAll((els) => els.map((el) => el.getAttribute('data-annotation-id')));
     const sentAfterPointerDown = new Set();
     const refusedUpdates = [];
     const onRequest = (req) => sentAfterPointerDown.add(req);
@@ -248,15 +276,41 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
         }
       } catch { /* not an annotation write body */ }
     };
-    // The update has a record keyed by this mark's id: a map entry whose key
-    // is the id, holding content (not a deletion).
-    const holdsMark = (update, markId) => {
+    // Applied on top of the saved state, the update leaves this mark in the
+    // marks map, where the saved state alone did not have it.
+    const addsMark = (update, markIds) => {
       try {
-        return Y.decodeUpdate(update).structs.some((struct) => struct?.parentSub === markId && struct.content && !struct.deleted);
+        const scratch = new Y.Doc();
+        if (serverState) Y.applyUpdate(scratch, serverState);
+        const marks = scratch.getMap('marks');
+        const had = new Set(markIds.filter((id) => marks.has(id)));
+        Y.applyUpdate(scratch, update);
+        return markIds.some((id) => !had.has(id) && marks.has(id));
       } catch { return false; }
     };
     page.on('response', onResponse);
     try {
+      await page.evaluate(({ selector, before }) => {
+        const known = new Set(before);
+        const seen = [];
+        const note = (el) => {
+          if (!(el instanceof Element)) return;
+          const found = el.matches(selector) ? [el] : [];
+          found.push(...el.querySelectorAll(selector));
+          for (const mark of found) {
+            const id = mark.getAttribute('data-annotation-id');
+            if (id && !known.has(id)) { known.add(id); seen.push(id); }
+          }
+        };
+        const observer = new MutationObserver((records) => {
+          for (const record of records) {
+            if (record.type === 'attributes') note(record.target);
+            else record.addedNodes.forEach(note);
+          }
+        });
+        observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-annotation-id'] });
+        window.__e2eNewMarks = { seen, observer };
+      }, { selector: MARKS, before: marksBefore });
       const box = await page.locator(PAGE).boundingBox();
       await page.keyboard.press('r');
       const x = box.x + box.width * 0.5;
@@ -267,16 +321,16 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
       await page.mouse.move(x + 60, y + 40, { steps: 6 });
       await page.mouse.up();
       await page.keyboard.press('Escape');
-      let markId = null;
+      let markIds = [];
       await expect.poll(async () => {
-        const ids = await page.locator(MARKS).evaluateAll((els) => els.map((el) => el.getAttribute('data-annotation-id')));
-        markId = ids.find((id) => id && !marksBefore.has(id)) || markId;
-        return markId;
-      }, { timeout: 10_000 }).not.toBeNull();
-      await expect.poll(() => refusedUpdates.some((update) => holdsMark(update, markId)), { timeout: 30_000 }).toBe(true);
+        markIds = await page.evaluate(() => [...(window.__e2eNewMarks?.seen || [])]);
+        return markIds.length;
+      }, { timeout: 10_000 }).toBeGreaterThan(0);
+      await expect.poll(() => refusedUpdates.some((update) => addsMark(update, markIds)), { timeout: 30_000 }).toBe(true);
     } finally {
       page.off('request', onRequest);
       page.off('response', onResponse);
+      await page.evaluate(() => { window.__e2eNewMarks?.observer.disconnect(); }).catch(() => {});
     }
     // Still Editor on this client (no View-only), and the refusal is said.
     await expect(page.getByText('View-only access').filter({ visible: true })).toHaveCount(0);

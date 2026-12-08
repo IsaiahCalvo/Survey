@@ -112,7 +112,7 @@ import {
 // surface (per checker W5: ship an actual surface, not paper-over).
 import { auditResidue } from '../../lib/collab/cleanupResidueAudit.js';
 import { isOwner } from '../../lib/collab/permissionScope.js';
-import { createDocumentRoleRefresh, DOCUMENT_ROLE_SETTLED_EVENT, fetchMyDocumentRole } from '../../lib/collab/documentRole.js';
+import { createDocumentRoleRefresh, DOCUMENT_ROLE_SETTLED_EVENT, fetchMyDocumentRole, focusEventRoleToken } from '../../lib/collab/documentRole.js';
 import { canCommentRole, drawingRole } from '../../utils/collaboratorRoles.js';
 import { createBackoffState } from '../../utils/pollingBackoff.js';
 import { CleanupResidueReviewPanel } from './CleanupResidueReviewPanel.jsx';
@@ -1684,9 +1684,9 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
       }
     };
     const onPoll = () => refreshVisible('poll');
-    // The focus event's own timeStamp rides along, so the read it started can
-    // be told from any other focus read.
-    const onFocus = (event) => refreshVisible('focus', typeof event?.timeStamp === 'number' ? event.timeStamp : null);
+    // A number minted for this focus event rides along (and is written back
+    // onto the event), so the read it started can be told from any other.
+    const onFocus = (event) => refreshVisible('focus', focusEventRoleToken(event));
     const onVisible = () => refreshVisible('visible');
     refreshRoleRef.current = roleRefresh.refresh;
     // Realtime delivery can lag or miss project-level changes.
