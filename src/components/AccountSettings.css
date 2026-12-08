@@ -690,6 +690,14 @@
   .account-btn-outline-gold { min-height: 44px; }
 }
 
+/* #2358: the small (28px) buttons too (Edit profile, Download my data, Sign
+   out, Delete account). The two-class 28px rule above outranked the one-class
+   touch rule, so on a phone they stayed 28 tall. */
+@media (pointer: coarse) {
+  .account-btn-secondary.account-btn-sm,
+  .account-btn-danger.account-btn-sm { min-height: 44px; }
+}
+
 /* The hover repainted the resting fill, so only the 1px lift showed. The red
    wash now deepens under the pointer. */
 .account-btn-danger:hover:not(:disabled) {
@@ -1236,11 +1244,14 @@
   initial-value: 0px;
 }
 
+/* #2358: where the fade follows the scroll, it runs 64px, so a tab cut at
+   the edge fades out over most of a word instead of reading as a word cut
+   short (36px left "Subscriptio"). The fixed fallback above stays 36px. */
 @keyframes account-tabs-fade {
-  0% { --account-tabs-fade-start: 0px; --account-tabs-fade-end: 36px; }
-  8% { --account-tabs-fade-start: 36px; }
-  92% { --account-tabs-fade-end: 36px; }
-  100% { --account-tabs-fade-start: 36px; --account-tabs-fade-end: 0px; }
+  0% { --account-tabs-fade-start: 0px; --account-tabs-fade-end: 64px; }
+  8% { --account-tabs-fade-start: 64px; }
+  92% { --account-tabs-fade-end: 64px; }
+  100% { --account-tabs-fade-start: 64px; --account-tabs-fade-end: 0px; }
 }
 
 @media (max-width: 640px) {
