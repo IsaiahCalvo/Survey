@@ -14,7 +14,7 @@ import CounterSeriesMenu, { counterSeriesMenuWidth } from './components/CounterS
 // in PDFViewer's publisher effects, not here — preserve that contract.
 // (Note: CLAUDE.md still says the guard lives in AppShell; that line is stale.)
 
-import { registerAgentDocumentOpener } from './agent/webmcp.js';
+import { registerAgentDocumentOpener } from './agent/agentDocumentOpener.js';
 import PageGridToggle, { PageGridGlyph } from './components/PageGridToggle';
 import DarkPagesToggle, { DarkPagesGlyph } from './components/DarkPagesToggle';
 import { applyDarkPages, loadDarkPages } from './utils/darkPages';
@@ -93,7 +93,6 @@ import {
 import { createKeyboardViewportController } from './mobile/keyboardViewport';
 import { SheetPreview } from './mobile/MobileToolSheetControls';
 import { toolStylePreview } from './utils/toolStylePreview.js';
-import YDocProvider from './components/collab/YDocProvider.jsx';
 import { ARROWHEAD_MENU_ORDER, ARROWHEAD_SHORT_LABELS } from './components/Callout/types';
 import { AuthModal } from './components/AuthModal';
 import { guestTokenFrom } from './services/guestLinkToken.js';
@@ -358,6 +357,11 @@ function ViewerLoadFailed() {
 // A tab behind skips the renders its parent does for the front tab.
 const PDFViewer = retryingLazy(
   () => loadPDFViewerModule().then((m) => ({ default: memo(m.PDFViewer, behindTabPropsEqual) })),
+  ViewerLoadFailed,
+);
+// The lazy viewer entry keeps YDocProvider and Yjs off Home startup.
+const YDocProvider = retryingLazy(
+  () => loadPDFViewerModule().then((m) => ({ default: m.YDocProvider })),
   ViewerLoadFailed,
 );
 // Lazy boundary: the compact color picker only renders deep inside the bottom
@@ -6445,62 +6449,65 @@ export default function App({ devPreviewReturnTab = null }) {
                     ...tabWrapperHiding(isVisible)
                   }}
                 >
-                  <YDocProvider docId={tab.file?.id} isActive={isVisible}>
-                    {/* KAL-49 — document lock banner. Mounted as a sibling
-                        inside YDocProvider so it sees the same per-tab Y.Doc
-                        scope (the lock state is a document-level concept and
-                        keys on the same documentId). */}
-                    <DocumentLockBanner
-                      documentId={tab.file?.id || null}
-                      viewerUserId={user?.id || null}
-                      isActive={isVisible}
-                      readOnlyWithoutLock={fileSuperseded(tab.file) || (tab.id === activeTabId && Boolean(olderVersionOpen))}
-                      onLockStateChange={(isLocked) => {
-                        setDocumentLockedByTab((current) => (
-                          current[tab.id] === isLocked
-                            ? current
-                            : { ...current, [tab.id]: isLocked }
-                        ));
-                      }}
-                    />
-                    <Suspense fallback={<QuietLoading label={openingLabel(tab.name || tab.file?.name)} background="var(--surface-0)" />}>
-                    <PDFViewer
-                      pdfFile={tab.file}
-                      pdfFilePath={tab.filePath}
-                      documentName={tab.name}
-                      onBack={stableBack}
-                      tabId={tab.id}
-                      isActive={isVisible}
-                      documentLocked={documentLockedByTab[tab.id] === true}
-                      mobileMode={isNarrowShell}
-                      onTopToolbarApiChange={chrome.top}
-                      onBottomToolbarApiChange={chrome.bottom}
-                      onLeftRailApiChange={chrome.left}
-                      onRightRailApiChange={chrome.right}
-                      onUpdatePDFFile={stableUpdatePDFFile}
-                      onRemotePdfVersion={stableRemotePdfVersion}
-                      onCloseAfterFailure={stableTabClose}
-                      onUnsavedAnnotationsChange={stableUnsavedAnnotationsChange}
-                      onAnnotationsExistChange={stableAnnotationsExistChange}
-                      onRequestCreateTemplate={stableCreateTemplateRequest}
-                      initialViewState={tabViewState}
-                      onViewStateChange={stableViewStateChange}
-                      templates={appTemplates}
-                      onTemplatesChange={stableTemplatesChange}
-                      onRefetchTemplates={stableRefetchTemplates}
-                      user={user}
-                      isMSAuthenticated={isMSAuthenticated}
-                      msLogin={msLogin}
-                      graphClient={graphClient}
-                      msAccount={msAccount}
-                      msNeedsReconnect={msNeedsReconnect}
-                      ensureFreshToken={ensureFreshToken}
-                      msGetAuthSignals={msGetAuthSignals}
-                      entities={entities}
-                      setEntities={setEntities}
-                    />
-                    </Suspense>
-                  </YDocProvider>
+                  <Suspense fallback={<QuietLoading label={openingLabel(tab.name || tab.file?.name)} background="var(--surface-0)" />}>
+                    <YDocProvider docId={tab.file?.id} isActive={isVisible}>
+                      {/* KAL-49 — document lock banner. Mounted as a sibling
+                          inside YDocProvider so it sees the same per-tab Y.Doc
+                          scope (the lock state is a document-level concept and
+                          keys on the same documentId). */}
+                      <DocumentLockBanner
+                        documentId={tab.file?.id || null}
+                        viewerUserId={user?.id || null}
+                        isActive={isVisible}
+                        readOnlyWithoutLock={fileSuperseded(tab.file) || (tab.id === activeTabId && Boolean(olderVersionOpen))}
+                        onLockStateChange={(isLocked) => {
+                          setDocumentLockedByTab((current) => (
+                            current[tab.id] === isLocked
+                              ? current
+                              : { ...current, [tab.id]: isLocked }
+                          ));
+                        }}
+                      />
+                      {/* Keep collaboration mounted if the viewer suspends again. */}
+                      <Suspense fallback={<QuietLoading label={openingLabel(tab.name || tab.file?.name)} background="var(--surface-0)" />}>
+                        <PDFViewer
+                          pdfFile={tab.file}
+                          pdfFilePath={tab.filePath}
+                          documentName={tab.name}
+                          onBack={stableBack}
+                          tabId={tab.id}
+                          isActive={isVisible}
+                          documentLocked={documentLockedByTab[tab.id] === true}
+                          mobileMode={isNarrowShell}
+                          onTopToolbarApiChange={chrome.top}
+                          onBottomToolbarApiChange={chrome.bottom}
+                          onLeftRailApiChange={chrome.left}
+                          onRightRailApiChange={chrome.right}
+                          onUpdatePDFFile={stableUpdatePDFFile}
+                          onRemotePdfVersion={stableRemotePdfVersion}
+                          onCloseAfterFailure={stableTabClose}
+                          onUnsavedAnnotationsChange={stableUnsavedAnnotationsChange}
+                          onAnnotationsExistChange={stableAnnotationsExistChange}
+                          onRequestCreateTemplate={stableCreateTemplateRequest}
+                          initialViewState={tabViewState}
+                          onViewStateChange={stableViewStateChange}
+                          templates={appTemplates}
+                          onTemplatesChange={stableTemplatesChange}
+                          onRefetchTemplates={stableRefetchTemplates}
+                          user={user}
+                          isMSAuthenticated={isMSAuthenticated}
+                          msLogin={msLogin}
+                          graphClient={graphClient}
+                          msAccount={msAccount}
+                          msNeedsReconnect={msNeedsReconnect}
+                          ensureFreshToken={ensureFreshToken}
+                          msGetAuthSignals={msGetAuthSignals}
+                          entities={entities}
+                          setEntities={setEntities}
+                        />
+                      </Suspense>
+                    </YDocProvider>
+                  </Suspense>
                 </div>
               );
             })}
@@ -6919,6 +6926,11 @@ export default function App({ devPreviewReturnTab = null }) {
           ensureFreshToken={ensureFreshToken}
           connectMicrosoft={msLogin}
           fileName={activeTab?.name || activeTab?.file?.name || ''}
+          onSend={user?.id && !user.is_anonymous && documents.some((row) => row.id === persistableDocumentId(activeTab)) ? (app) => {
+            const row = documents.find((doc) => doc.id === persistableDocumentId(activeTab));
+            setExportPdfDialogOpen(false);
+            dashboardRef.current?.sendDocumentTransfer(row, app);
+          } : null}
           onClose={() => setExportPdfDialogOpen(false)}
         />
       )}

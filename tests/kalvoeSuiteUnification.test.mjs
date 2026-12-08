@@ -195,19 +195,39 @@ test('direct sender commits with the ZIP byte count before opening each target',
   }
 });
 
-test('direct receiver checks project, target and bytes, and removes only its own URL parameters', async () => {
+test('direct receiver checks transfer ID, project, target and bytes, and removes only its own URL parameters', async () => {
   const location = { href: `https://survey.kalvoe.com/?project=${projectId}&transfer=${transferId}&mobileNav=tabs#view` };
   const link = readSuiteTransferLink(location.href);
   assert.deepEqual(link, { projectId, transferId });
-  const data = { projectId, targetApp: 'survey', kind: 'kvjob', downloadUrl: 'https://acct.r2.cloudflarestorage.com/file', bytes: 3 };
-  const args = { ...link, client: { functions: { invoke: async (_name, { body }) => {
+  const data = { transferId, projectId, targetApp: 'survey', kind: 'kvjob', downloadUrl: 'https://acct.r2.cloudflarestorage.com/file', bytes: 3 };
+  const clientFor = (data) => ({ functions: { invoke: async (_name, { body }) => {
     assert.deepEqual(body, { op: 'download', transferId });
     return { data };
-  } } } };
-  const result = await downloadSuiteTransfer({ ...args, fetchImpl: async () => new Response('job') });
-  assert.equal(new TextDecoder().decode(result.bytes), 'job');
-  await assert.rejects(downloadSuiteTransfer({ ...args, fetchImpl: async () => new Response('short') }), /incomplete/);
-  await assert.rejects(downloadSuiteTransfer({ ...args, projectId: transferId }), /different project/);
+  } } });
+  for (const sourceApp of ['plot', 'walkthru']) {
+    const result = await downloadSuiteTransfer({
+      ...link,
+      client: clientFor({ ...data, sourceApp }),
+      fetchImpl: async () => new Response('job'),
+    });
+    assert.equal(new TextDecoder().decode(result.bytes), 'job');
+    assert.equal(result.transfer.sourceApp, sourceApp);
+  }
+  await assert.rejects(downloadSuiteTransfer({
+    ...link,
+    client: clientFor(data),
+    fetchImpl: async () => new Response('short'),
+  }), /incomplete/);
+  const invalidDestinations = [
+    { transferId: undefined }, { transferId: projectId }, { projectId: transferId }, { targetApp: 'plot' },
+  ];
+  for (const wrongDestination of invalidDestinations) {
+    await assert.rejects(downloadSuiteTransfer({
+      ...link,
+      client: clientFor({ ...data, ...wrongDestination }),
+      fetchImpl: () => assert.fail('A mismatched transfer reached fetch'),
+    }), /different project or app/);
+  }
   const history = { state: { tab: 1 }, replaceState: (...params) => {
     assert.deepEqual(params, [{ tab: 1 }, '', '/?mobileNav=tabs#view']);
   } };
