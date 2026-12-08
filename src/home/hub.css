@@ -4806,19 +4806,6 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
   background: var(--pressed);
 }
 
-/* #2355: the left rail items and the account button snapped (0s) while
-   Upload and New beside them fade. Hover in, hover out and press back to
-   hover take --motion-state; the press itself lands at once. */
-.survey-hub .nav button,
-.survey-hub .who > button {
-  transition: background-color var(--motion-state) var(--ease-out),
-    color var(--motion-state) var(--ease-out);
-}
-.survey-hub .nav button:active,
-.survey-hub .who > button:active {
-  transition: none;
-}
-
 /* 860px blocks also follow the phone layout rule (layoutMode.js): a sideways
    Pixel is 915 wide but still in the phone layout, and got the desktop header. */
 @media (max-width: 860px), screen and (max-device-width: 599px), screen and (max-device-height: 599px) {

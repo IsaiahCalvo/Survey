@@ -34,12 +34,14 @@ test('the eraser takes a tape whole, never a bite', () => {
   assert.equal(getEraserOperation(pen, 'partial'), 'partial');
 });
 
-test('tape is a Draw tool with its own bar, an ink tool for presses, and a beta flag', () => {
+test('tape is a Draw tool with its own bar, an ink tool for presses, and a hidden flag', () => {
   assert.equal(TOOL_GROUP_BY_TOOL.tape, 'draw');
   assert.equal(markToolForAnnotation({ type: 'path', data: { tape: true } }), 'tape');
   assert.equal(markToolForAnnotation({ type: 'path', data: {} }), 'pen');
   assert.equal(getToolSelectionClass('tape'), 'ink');
-  assert.equal(FEATURE_FLAGS['tape-tool']?.stage, 'rollout');
+  // Owner 2026-12-08: Tape is hidden everywhere; marks already made still draw.
+  assert.equal(FEATURE_FLAGS['tape-tool']?.stage, 'beta');
+  assert.equal(FEATURE_FLAGS['tape-tool']?.hidden, true);
   assert.match(read('supabase/migrations/20261110142000_tape_tool_flag.sql'), /\('tape-tool', 'off'/);
   assert.match(read('src/hooks/useDatabase.js'), /tape: \{ strokeColor: '#ddc3ff', strokeWidth: 20, strokeOpacity: 100 \}/);
 });

@@ -262,13 +262,14 @@ test('open from Google Drive, draw, Sync now writes the marked-up PDF back; a Go
   }
 });
 
-test('flag off: no Google Drive entry on Home', async ({ page, context }) => {
+test('flag off: Google Drive still opens from Home, as a plain copy', async ({ page, context }) => {
   await context.addInitScript(() => { try { localStorage.setItem('survey.flag.drive-sync-back', '0'); } catch { /* */ } });
   await signIn(page, E2E_ACCOUNTS.owner);
   await expect(page.getByRole('heading', { name: 'Documents' }).first()).toBeVisible({ timeout: 30_000 });
-  // New / Import keeps the Google Drive button, but it can't be used.
+  // KAL-916 (#2427): opening from Google Drive is for everyone. The flag now
+  // only gates saving back to the drive file, so the button stays usable.
   const sheet = await openHomeNew(page);
-  await expect(sheet.getByRole('button', { name: GOOGLE_DRIVE })).toBeDisabled();
+  await expect(sheet.getByRole('button', { name: GOOGLE_DRIVE })).toBeEnabled();
 });
 
 for (const layout of [
