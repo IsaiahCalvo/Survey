@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { startPageGlide, pairedTiming, readShift } from '../src/utils/pageScrollGlide.js';
+import { startPageGlide, pairedTiming, readShift, pairedLeft, cssEasing } from '../src/utils/pageScrollGlide.js';
 
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
@@ -196,4 +196,39 @@ test('the viewer rides the left rail slide with the pages node and the unrounded
   const src = read('../src/components/PdfjsViewerContainer.jsx');
   assert.match(src, /pairedAnimation: slide,[\s\S]{0,400}shiftNode: slide \? contentRef\.current : null,\s*fromExact: slide \? exactSideScroll : null,/);
   assert.match(src, /const exactNote = \{ exact: compensateScrollLeftForSideRoom\(base, previous\.left, sideRoom\.left\) \};\s*sideScrollExactRef\.current = exactNote;\s*queueMicrotask\(/);
+});
+
+test('cssEasing follows the CSS curves the panels use', () => {
+  const panel = cssEasing('cubic-bezier(0.4, 0, 0.2, 1)');
+  assert.equal(panel(0), 0);
+  assert.equal(panel(1), 1);
+  assert.ok(Math.abs(panel(0.5) - 0.7742) < 0.01, 'the standard curve is about 77% through at half time');
+  const ease = cssEasing('ease');
+  assert.ok(Math.abs(ease(0.5) - 0.8024) < 0.01);
+  assert.equal(cssEasing('linear')(0.3), 0.3);
+  assert.equal(cssEasing('nonsense')(0.3), 0.3);
+});
+
+test('a re-fit riding a slide is at the slide\'s progress on every frame and ends with it', () => {
+  const slide = panelSlide({ pending: false, startTime: 1000 });
+  slide.playState = 'running';
+  const curve = cssEasing('cubic-bezier(0.4, 0, 0.2, 1)');
+  assert.deepEqual(pairedLeft(slide, 1000), { left: 1, done: false });
+  const mid = pairedLeft(slide, 1050);
+  assert.ok(Math.abs(mid.left - (1 - curve(0.25))) < 1e-9);
+  assert.deepEqual(pairedLeft(slide, 1200), { left: 0, done: true });
+  // Not started yet: nothing moves. Gone: the caller hands over to its spring.
+  assert.deepEqual(pairedLeft(panelSlide(), 1000), { left: 1, done: false });
+  assert.equal(pairedLeft({ ...slide, playState: 'idle' }, 1100), null);
+  assert.equal(pairedLeft({ pending: false, startTime: null }, 1100), null);
+});
+
+test('the band re-fit ease rides the slide, and the Survey panel\'s slide is found as well as the Pages panel\'s', () => {
+  const src = read('../src/components/PdfjsViewerContainer.jsx');
+  assert.match(src, /const paired = a\.kind === 'ease' && a\.slide \? pairedLeft\(a\.slide, now\) : null;/);
+  assert.match(src, /e\.z = paired\.done \? 1 : Math\.exp\(Math\.log\(z0\) \* paired\.left\);/);
+  assert.match(src, /const RIGHT_PANEL_SLIDES = new Set\(\['surveyRailExpand', 'surveyRailCollapse'\]\);/);
+  assert.match(src, /: \(next\.right !== prev\.right \? rightPanelSlide\(registered\) : undefined\);/);
+  // The Survey panel's slide is the one those names point at.
+  assert.match(read('../src/SurveySpacesRail.jsx'), /railPanelLeaving \? 'surveyRailCollapse 0\.2s ease forwards' : 'surveyRailExpand 0\.2s ease'/);
 });

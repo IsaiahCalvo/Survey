@@ -28,6 +28,7 @@
  */
 
 import { easeOutCubic } from './zoomGlide.js';
+import { cubicBezier } from './iconMorph.js';
 
 export const PAGE_GLIDE_MS = 250;
 // A target further than this many screens away is reached by a jump to one
@@ -244,6 +245,42 @@ export function pairedTiming(animation) {
     keyEasing: keyed || 'linear',
     easing: own || 'linear',
   };
+}
+
+const NAMED_EASINGS = {
+  linear: [0, 0, 1, 1],
+  ease: [0.25, 0.1, 0.25, 1],
+  'ease-in': [0.42, 0, 1, 1],
+  'ease-out': [0, 0, 0.58, 1],
+  'ease-in-out': [0.42, 0, 0.58, 1],
+};
+
+/** A CSS easing (a keyword or cubic-bezier()) as a function of 0..1. */
+export function cssEasing(text) {
+  const value = String(text || 'linear').trim();
+  const named = NAMED_EASINGS[value];
+  const m = value.match(/^cubic-bezier\(\s*([-\d.e]+)\s*,\s*([-\d.e]+)\s*,\s*([-\d.e]+)\s*,\s*([-\d.e]+)\s*\)$/);
+  const points = named || (m ? m.slice(1, 5).map(Number) : null);
+  if (!points || points.some((n) => !Number.isFinite(n)) || value === 'linear') return (x) => Math.min(1, Math.max(0, x));
+  return cubicBezier(...points);
+}
+
+/**
+ * How much of a move is still to go at frame time `now` when it rides a
+ * panel's slide: 1 before the slide's clock starts, 0 at its end, on the
+ * slide's own curve. null when the slide is gone (cancelled, replaced).
+ */
+export function pairedLeft(animation, now) {
+  if (!animation) return null;
+  if (animation.startTime == null) {
+    return animation.pending ? { left: 1, done: false } : null;
+  }
+  if (animation.playState === 'idle') return null;
+  const { duration, delay, keyEasing, easing } = pairedTiming(animation);
+  const p = Math.min(1, Math.max(0, (finite(now) - finite(animation.startTime) - delay) / duration));
+  if (p >= 1) return { left: 0, done: true };
+  const curve = keyEasing !== 'linear' ? keyEasing : easing;
+  return { left: 1 - cssEasing(curve)(p), done: false };
 }
 
 /** The node's current `translate` along one axis, in px (0 when none). */
