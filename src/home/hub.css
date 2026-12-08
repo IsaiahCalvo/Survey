@@ -6289,3 +6289,36 @@ html[data-look='suite'] .survey-hub .templates-mobile-back-button { background: 
   }
 }
 
+
+/* #2275: phone Home and Projects lists.
+   - The row menu (three dots) keeps its 44x36 button and small glyph; an
+     invisible zone grows the press area to 44 tall, inside the row's own
+     height, so nothing moves and no neighbour loses a tap.
+   - A chip row wider than the screen (Home's filter chips and review chips)
+     scrolls sideways. Its edges FADE, only while there is more to scroll
+     that way, instead of cutting a chip in half with no hint, as the
+     Templates module strip does (hub-tabs-fade above). A row that fits
+     gets no fade. */
+@media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
+  .survey-hub :is(.mobile-doc-card, .projects-mobile-folder-row, .projects-mobile-file-row) .hub-icon-btn[aria-haspopup='menu'] {
+    position: relative;
+  }
+  .survey-hub :is(.mobile-doc-card, .projects-mobile-folder-row, .projects-mobile-file-row) .hub-icon-btn[aria-haspopup='menu']::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 22px);
+    bottom: calc(50% - 22px);
+    left: 0;
+    right: 0;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .survey-hub .home-filter-chips,
+    .doc-review-chips--phone {
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--hub-tabs-fade-start), #000 calc(100% - var(--hub-tabs-fade-end)), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 var(--hub-tabs-fade-start), #000 calc(100% - var(--hub-tabs-fade-end)), transparent 100%);
+      animation: hub-tabs-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+}
