@@ -1678,13 +1678,15 @@ function YDocProviderInner({ docId, children, closeDocument, isActive }) {
         window.dispatchEvent(new CustomEvent(DOCUMENT_ROLE_SETTLED_EVENT, { detail: { docId, ...settled } }));
       } catch { /* no window events: nothing to tell */ }
     }, () => (typeof performance !== 'undefined' ? performance.now() : Date.now()));
-    const refreshVisible = (reason) => {
+    const refreshVisible = (reason, token = null) => {
       if (isActiveRef.current && document.visibilityState !== 'hidden' && roleRefresh.role !== 'owner') {
-        void roleRefresh.refresh(reason);
+        void roleRefresh.refresh(reason, token);
       }
     };
     const onPoll = () => refreshVisible('poll');
-    const onFocus = () => refreshVisible('focus');
+    // The focus event's own timeStamp rides along, so the read it started can
+    // be told from any other focus read.
+    const onFocus = (event) => refreshVisible('focus', typeof event?.timeStamp === 'number' ? event.timeStamp : null);
     const onVisible = () => refreshVisible('visible');
     refreshRoleRef.current = roleRefresh.refresh;
     // Realtime delivery can lag or miss project-level changes.

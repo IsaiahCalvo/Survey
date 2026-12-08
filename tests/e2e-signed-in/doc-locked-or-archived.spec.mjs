@@ -5,6 +5,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
+import * as Y from 'yjs';
 import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
 import { adminClient, expect, signIn, test } from './helpers.mjs';
 
@@ -186,26 +188,28 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     const demote = await admin.from('document_collaborators').update({ role: 'viewer' }).eq('document_id', doc.id).eq('role', 'editor').select('id');
     if (demote.error) throw demote.error;
     // Ask for a role check now (the client re-checks on window focus) rather
-    // than waiting on its 5 s timer, and wait for the document to report that
-    // very check (reason 'focus', started after this moment) as settled
-    // (documentRole.js, DOCUMENT_ROLE_SETTLED_EVENT; reported after its
-    // answer is applied). If a newer check overtook it, wait for that newer
-    // one too: the document acts on the newest. Either way the role it now
-    // draws with must be Editor. The listener goes in before the focus,
-    // inside the try, and comes off in its finally.
+    // than waiting on its 5 s timer, and wait for the document to report the
+    // check THIS focus event started: YDocProvider hands the event's own
+    // timeStamp to the read as its token, and documentRole.js reports it back
+    // (DOCUMENT_ROLE_SETTLED_EVENT) after the answer is applied. If a newer
+    // check overtook it, wait for that newer one too: the document acts on
+    // the newest. Either way the role it now draws with must be Editor. The
+    // listener goes in before the focus, inside the try, and comes off in
+    // its finally.
     let settled;
     try {
       await page.evaluate((docId) => {
         const seen = [];
         const onSettled = (event) => { if (event.detail?.docId === docId) seen.push(event.detail); };
-        window.__e2eRoleSettled = { seen, onSettled, since: null };
+        window.__e2eRoleSettled = { seen, onSettled, token: null };
         window.addEventListener('survey:document-role-settled', onSettled);
-        window.__e2eRoleSettled.since = performance.now();
-        window.dispatchEvent(new Event('focus'));
+        const focus = new Event('focus');
+        window.dispatchEvent(focus);
+        window.__e2eRoleSettled.token = focus.timeStamp;
       }, doc.id);
       settled = await page.waitForFunction(() => {
         const box = window.__e2eRoleSettled;
-        const focusRead = box.seen.find((s) => s.reason === 'focus' && s.startedAt >= box.since);
+        const focusRead = box.seen.find((s) => s.reason === 'focus' && s.token === box.token);
         if (!focusRead) return null;
         const applied = focusRead.current ? focusRead : box.seen.find((s) => s.current && s.request > focusRead.request);
         return applied ? { focusRead, applied } : null;
@@ -221,21 +225,35 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
 
     // Draw at once (the list metadata write on its own timer is refused too
     // once the server has the Viewer, and that stops the sync). The proof the
-    // server refused the MARK: a 403 on a WAL append for this document, sent
-    // after the pointer went down, whose update carries the new mark's id.
-    // Earlier writes, snapshots and other marks don't count.
+    // server refused the MARK: a 403 on this document's WAL append or
+    // snapshot, sent after the pointer went down, whose Yjs update holds the
+    // new mark's record (an entry keyed by its id, found by decoding the
+    // update, not by searching its bytes). Earlier writes and other marks
+    // don't count.
     const marksBefore = new Set(await page.locator(MARKS).evaluateAll((els) => els.map((el) => el.getAttribute('data-annotation-id'))));
     const sentAfterPointerDown = new Set();
-    const refusedAppends = [];
+    const refusedUpdates = [];
     const onRequest = (req) => sentAfterPointerDown.add(req);
     const onResponse = (res) => {
       if (res.status() !== 403 || !sentAfterPointerDown.has(res.request())) return;
-      if (new URL(res.url()).pathname !== '/rest/v1/rpc/append_annotation_update') return;
+      const path = new URL(res.url()).pathname;
       try {
         const body = JSON.parse(res.request().postData() || '{}');
         if (body.p_document_id !== doc.id) return;
-        refusedAppends.push(Buffer.from(String(body.p_data || '').replace(/^\\x/, ''), 'hex').toString('latin1'));
-      } catch { /* not a WAL append body */ }
+        const hex = (value) => Buffer.from(String(value || '').replace(/^\\x/, ''), 'hex');
+        if (path === '/rest/v1/rpc/append_annotation_update') refusedUpdates.push(new Uint8Array(hex(body.p_data)));
+        else if (path === '/rest/v1/rpc/store_annotation_snapshot') {
+          const bytes = hex(body.p_snapshot);
+          refusedUpdates.push(new Uint8Array(body.p_encoding_version === 2 ? gunzipSync(bytes) : bytes));
+        }
+      } catch { /* not an annotation write body */ }
+    };
+    // The update has a record keyed by this mark's id: a map entry whose key
+    // is the id, holding content (not a deletion).
+    const holdsMark = (update, markId) => {
+      try {
+        return Y.decodeUpdate(update).structs.some((struct) => struct?.parentSub === markId && struct.content && !struct.deleted);
+      } catch { return false; }
     };
     page.on('response', onResponse);
     try {
@@ -255,7 +273,7 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
         markId = ids.find((id) => id && !marksBefore.has(id)) || markId;
         return markId;
       }, { timeout: 10_000 }).not.toBeNull();
-      await expect.poll(() => refusedAppends.some((bytes) => bytes.includes(markId)), { timeout: 30_000 }).toBe(true);
+      await expect.poll(() => refusedUpdates.some((update) => holdsMark(update, markId)), { timeout: 30_000 }).toBe(true);
     } finally {
       page.off('request', onRequest);
       page.off('response', onResponse);

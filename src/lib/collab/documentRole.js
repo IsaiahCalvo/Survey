@@ -63,17 +63,20 @@ export function resolveReadOnlyReason({ accessRevoked, docRole } = {}) {
 /**
  * Refresh a mounted document's role, keeping the last answer through errors.
  *
- * `refresh(reason)` names why it was asked (focus, poll, ...). When given,
- * `onSettled({ request, reason, startedAt, answer, role, current })` is called
+ * `refresh(reason, token)` names why it was asked (focus, poll, ...) and
+ * carries the asker's own token back (the focus event's timeStamp, so a
+ * caller can match the read its own event started). When given,
+ * `onSettled({ request, reason, token, startedAt, answer, role, current })` is called
  * as each read replies, AFTER its answer is applied: `answer` is what the read
  * said (null on an error), `role` the role the document now has, `current`
  * whether this read was still the newest (an overtaken read's answer is not
  * applied). `startedAt` is `now()` when the read began. A throwing onSettled
- * never breaks refresh(). Nothing is reported after dispose().
+ * never breaks refresh(). Nothing is reported after dispose(), including a
+ * dispose() made inside onRoleChange.
  *
  * @param {() => Promise<string|null>} readRole
  * @param {(role: string) => void} onRoleChange
- * @param {(settled: { request: number, reason: string, startedAt: number, answer: string|null, role: string|null, current: boolean }) => void} [onSettled]
+ * @param {(settled: { request: number, reason: string, token: unknown, startedAt: number, answer: string|null, role: string|null, current: boolean }) => void} [onSettled]
  * @param {() => number} [now]
  */
 export function createDocumentRoleRefresh(readRole, onRoleChange, onSettled, now = () => Date.now()) {
@@ -82,7 +85,7 @@ export function createDocumentRoleRefresh(readRole, onRoleChange, onSettled, now
   let disposed = false;
   return {
     get role() { return currentRole; },
-    async refresh(reason = 'call') {
+    async refresh(reason = 'call', token = null) {
       const request = ++generation;
       const startedAt = now();
       const answer = await readRole();
@@ -91,10 +94,12 @@ export function createDocumentRoleRefresh(readRole, onRoleChange, onSettled, now
       if (current && answer && answer !== currentRole) {
         currentRole = answer;
         onRoleChange(answer);
+        // onRoleChange may tear the document down (dispose) on the spot.
+        if (disposed) return;
       }
       if (typeof onSettled === 'function') {
         try {
-          onSettled({ request, reason: String(reason), startedAt, answer: answer || null, role: currentRole, current });
+          onSettled({ request, reason: String(reason), token, startedAt, answer: answer || null, role: currentRole, current });
         } catch { /* a listener's own error is not the role read's */ }
       }
     },

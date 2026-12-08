@@ -9,13 +9,13 @@ test('each read reports its reason, answer and the role applied', async () => {
   const settled = [];
   let clock = 0;
   const watch = createDocumentRoleRefresh(async () => answers.shift(), () => {}, (s) => settled.push(s), () => ++clock);
-  await watch.refresh('focus');
+  await watch.refresh('focus', 123.5);
   await watch.refresh('poll');
   await watch.refresh();
   assert.deepEqual(settled, [
-    { request: 1, reason: 'focus', startedAt: 1, answer: 'editor', role: 'editor', current: true },
-    { request: 2, reason: 'poll', startedAt: 2, answer: null, role: 'editor', current: true },
-    { request: 3, reason: 'call', startedAt: 3, answer: 'viewer', role: 'viewer', current: true },
+    { request: 1, reason: 'focus', token: 123.5, startedAt: 1, answer: 'editor', role: 'editor', current: true },
+    { request: 2, reason: 'poll', token: null, startedAt: 2, answer: null, role: 'editor', current: true },
+    { request: 3, reason: 'call', token: null, startedAt: 3, answer: 'viewer', role: 'viewer', current: true },
   ]);
 });
 
@@ -60,6 +60,14 @@ test('no report after dispose, and the listener is optional', async () => {
   await pending;
   assert.deepEqual(settled, []);
   await createDocumentRoleRefresh(async () => 'owner', () => {}).refresh();
+});
+
+test('a dispose made inside onRoleChange stops the report', async () => {
+  const settled = [];
+  let watch;
+  watch = createDocumentRoleRefresh(async () => 'viewer', () => watch.dispose(), (s) => settled.push(s));
+  await watch.refresh('focus');
+  assert.deepEqual(settled, []);
 });
 
 test('the event name is fixed', () => {
