@@ -863,7 +863,8 @@ export function isFeatureOn(key, { storage = safeStorage(), env = readEnv() } = 
   if (own === '1') return true;
   if (own === '0') return false;
   // A hidden flag (owner 2026-12-08: Tape, Laser pointer) is off in every
-  // build, whatever /flags says; only a test build's localStorage turns it on.
+  // build, whatever /flags says; only a localStorage override turns it on, in
+  // Nightly or a test build (stable has already returned above).
   if (def.hidden) return false;
   if (def.stage === 'beta' && def.nightlyOn !== false && releaseChannel(env) === 'nightly') return true;
   if (def.env && env?.[def.env] === '1') return true;
