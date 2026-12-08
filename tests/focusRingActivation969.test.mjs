@@ -10,22 +10,23 @@ function fakeWindow() {
   const handlers = {};
   const attrs = {};
   const timers = [];
+  const clock = { now: 0 };
   const doc = {
     activeElement: 'opener',
     documentElement: { getAttribute: (k) => attrs[k] ?? null, setAttribute: (k, v) => { attrs[k] = v; } },
   };
   return {
-    attrs, doc,
+    attrs, doc, clock,
     document: doc,
     addEventListener: (type, fn) => { handlers[type] = fn; },
-    setTimeout: (fn, ms = 0) => { timers.push({ fn, ms }); },
+    setTimeout: (fn, ms = 0) => { timers.push({ fn, at: clock.now + ms }); },
     fire: (type, event = {}) => handlers[type](event),
     flush: () => { while (timers.length) timers.shift().fn(); },
-    // Runs only the timers due within `ms`, keeping later ones waiting.
+    // Moves the clock on `ms`: runs, in time order, the timers due by then.
     advance: (ms) => {
-      const due = timers.filter((t) => t.ms <= ms);
-      for (const t of due) timers.splice(timers.indexOf(t), 1);
-      for (const t of due) t.fn();
+      clock.now += ms;
+      timers.sort((a, b) => a.at - b.at);
+      while (timers.length && timers[0].at <= clock.now) timers.shift().fn();
     },
   };
 }
@@ -101,5 +102,44 @@ test('the late window closes, and a press closes it early', () => {
   win.fire('pointerdown');
   win.doc.activeElement = 'dialog-button';
   win.fire('focusin');
+  assert.equal(win.attrs['data-focus-ring'], 'pointer');
+});
+
+// Codex on #969 (second look): an Enter or arrow that moved nothing, then an
+// Escape that shuts a dialog and sends focus back inside the window, must not
+// turn rings on.
+test('an Escape focus return never counts as an earlier key\'s move', () => {
+  const win = start();
+  for (const key of ['Enter', 'ArrowDown']) {
+    win.fire('keydown', { key });
+    win.advance(50);
+    win.fire('keydown', { key: 'Escape' });
+    win.doc.activeElement = key === 'Enter' ? 'dialog-button' : 'opener';
+    win.fire('focusin');
+    assert.equal(win.attrs['data-focus-ring'], 'pointer', key);
+  }
+});
+
+test('a move a microtask later counts', async () => {
+  const win = start();
+  win.fire('keydown', { key: 'Enter' });
+  queueMicrotask(() => { win.doc.activeElement = 'dialog-button'; win.fire('focusin'); });
+  await Promise.resolve();
+  assert.equal(win.attrs['data-focus-ring'], 'keyboard');
+});
+
+test('a move at 299 ms counts and one at 301 ms does not', () => {
+  const later = (win, ms) => {
+    win.setTimeout(() => { win.doc.activeElement = 'dialog-button'; win.fire('focusin'); }, ms);
+  };
+  let win = start();
+  win.fire('keydown', { key: 'Enter' });
+  later(win, 299);
+  win.advance(299);
+  assert.equal(win.attrs['data-focus-ring'], 'keyboard');
+  win = start();
+  win.fire('keydown', { key: 'Enter' });
+  later(win, 301);
+  win.advance(301);
   assert.equal(win.attrs['data-focus-ring'], 'pointer');
 });

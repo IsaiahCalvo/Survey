@@ -77,6 +77,9 @@ export function installFocusRingSource(win = typeof window !== 'undefined' ? win
     if (pending && doc.activeElement !== pending.before) keyMovedFocus();
   }, options);
   win.addEventListener('keydown', (event) => {
+    // A new key ends the last key's watch: an Escape that shuts a dialog and
+    // sends focus back must not count as an earlier Enter's move (Codex, #969).
+    pending = null;
     const source = focusSourceFromKey(event);
     if (source === 'keyboard') { setSource(doc, 'keyboard'); return; }
     if (source !== 'maybe-keyboard') return;
