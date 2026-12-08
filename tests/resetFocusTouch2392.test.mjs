@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 
 const page = readFileSync(new URL('../src/components/ResetPasswordPage.jsx', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/components/ResetPasswordPage.css', import.meta.url), 'utf8');
+const reqs = readFileSync(new URL('../src/components/PasswordRequirements.jsx', import.meta.url), 'utf8');
+const reqsCss = readFileSync(new URL('../src/components/PasswordRequirements.css', import.meta.url), 'utf8');
 
 test('the page loads its own stylesheet and no field turns its outline off inline', () => {
   assert.match(page, /import '\.\/ResetPasswordPage\.css';/);
@@ -22,9 +24,14 @@ test('touch screens get 44px buttons and fields', () => {
   assert.match(touch, /\[data-reset-password-page\] input \{[^}]*min-height: 44px;[^}]*font-size: 16px !important;/);
 });
 
-test('the requirements (i) is 44px to a finger, and a touch screen skips autoFocus', () => {
-  const touch = css.slice(css.indexOf('@media (pointer: coarse)'));
-  assert.match(touch, /\[aria-label='Password requirements'\]::after \{[^}]*inset: -14px;/);
+test('the requirements (i) is 44px to a finger on every page, and a touch screen skips autoFocus', () => {
+  // The pad lives with the component, so account settings and the
+  // finish-account card get it too, not only the reset page.
+  assert.match(reqs, /import '\.\/PasswordRequirements\.css';/);
+  assert.match(reqs, /className="password-requirements-icon"/);
+  const touch = reqsCss.slice(reqsCss.indexOf('@media (pointer: coarse)'));
+  assert.match(touch, /\.password-requirements-icon::after \{[^}]*inset: -14px;/);
+  assert.doesNotMatch(css, /Password requirements/);
   assert.match(page, /autoFocus=\{!touchScreen\(\)\}/);
   assert.match(page, /matchMedia\?\.\('\(pointer: coarse\)'\)/);
 });

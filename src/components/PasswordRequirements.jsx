@@ -9,7 +9,9 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { PASSWORD_MIN_LENGTH, passwordRequirements } from './authFlow';
+import { watchLightPopover } from './dismissRules';
 import Icon from '../Icons';
+import './PasswordRequirements.css';
 
 // Short forms for the open checklist, where two columns must fit a phone.
 const SHORT_LABELS = {
@@ -42,17 +44,15 @@ export default function PasswordRequirements({
   // closes it on leave; a tap outside or Escape closes it.
   const iconRef = useRef(null);
   const touchDown = useRef(false);
-  useEffect(() => {
-    if (!open) return undefined;
-    const onDown = (e) => { if (iconRef.current && !iconRef.current.contains(e.target)) setOpen(false); };
-    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
-    document.addEventListener('pointerdown', onDown, true);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onDown, true);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
+  // The shared light-popover rule closes it on a press outside, and Escape
+  // closes only the checklist: it runs before a dialog's focus trap, so in
+  // account settings Escape no longer shuts the whole Settings window.
+  useEffect(() => (open
+    ? watchLightPopover({
+      contains: (el) => Boolean(iconRef.current?.contains(el)),
+      close: () => setOpen(false),
+    })
+    : undefined), [open]);
   const t = { ...DEFAULT_THEME, ...theme };
   const reqs = passwordRequirements(password, { email, firstName, lastName });
   const allMet = reqs.every((r) => r.met);
@@ -88,6 +88,7 @@ export default function PasswordRequirements({
         role="button"
         tabIndex={0}
         aria-label="Password requirements"
+        className="password-requirements-icon"
         ref={iconRef}
         onPointerDown={(e) => { touchDown.current = e.pointerType !== 'mouse'; }}
         onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOpen(true); }}
