@@ -183,15 +183,25 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     // the server is the one to refuse it.
     const roleCheck = '**/rest/v1/rpc/get_my_document_role*';
     await page.route(roleCheck, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '"editor"' }));
-    const demote = await admin.from('document_collaborators').update({ role: 'viewer' }).eq('document_id', doc.id).eq('role', 'editor').select('id');
-    if (demote.error) throw demote.error;
-    // The client's live role check (every 5 s) for this document, answered
-    // Editor after the demotion. Watched from here, so it is a reply the
-    // client gets while the server already has it as a Viewer.
+    // The client's role check for this document, sent after the demotion and
+    // answered Editor: a reply the client gets while the server already has
+    // it as a Viewer. Armed before the demotion so no refresh is missed.
+    let demoted = false;
+    const sentAfterDemotion = new Set();
+    const noteRoleCheck = (req) => {
+      if (demoted && new URL(req.url()).pathname === '/rest/v1/rpc/get_my_document_role') sentAfterDemotion.add(req);
+    };
+    page.on('request', noteRoleCheck);
     const editorReply = page.waitForResponse((res) => {
-      if (new URL(res.url()).pathname !== '/rest/v1/rpc/get_my_document_role') return false;
+      if (!sentAfterDemotion.has(res.request())) return false;
       try { return JSON.parse(res.request().postData() || '{}').doc_id === doc.id; } catch { return false; }
     }, { timeout: 15_000 });
+    const demote = await admin.from('document_collaborators').update({ role: 'viewer' }).eq('document_id', doc.id).eq('role', 'editor').select('id');
+    if (demote.error) throw demote.error;
+    demoted = true;
+    // Ask for that role check now (the client re-checks on window focus)
+    // rather than waiting on its 5 s timer.
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     // The proof the server refused the mark: a 403 on the mark's own write
     // (its annotation update or the snapshot that carries it) for this
     // document. The mark count RPC writes list metadata on its own timer, so
@@ -205,6 +215,7 @@ test('made a Viewer after a refused change: no lasting error, even after reload 
     // Draw only once that Editor reply has fully arrived, so the client draws,
     // and says the refusal, as an Editor.
     const reply = await editorReply;
+    page.off('request', noteRoleCheck);
     await reply.finished();
     expect(await reply.json()).toBe('editor');
     await drawRect(page, 0.5, 0.6);
