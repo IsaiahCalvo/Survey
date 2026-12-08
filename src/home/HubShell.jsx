@@ -17,6 +17,7 @@ import { isDocumentDrag, readDocumentDragIds } from './documentSelection.js';
 import { isFeatureOn, releaseChannel } from '../featureFlags.js';
 import { NIGHTLY_COLOR } from '../nightlyBrand.js';
 import { walkthruAppUrl } from '../suite/suiteApps.js';
+import { exitMs } from '../utils/motion.js';
 
 const IS_MAC = typeof navigator !== 'undefined'
   && /(Mac|iPhone|iPod|iPad)/i.test(`${navigator.platform || ''} ${navigator.userAgent || ''}`);
@@ -260,7 +261,10 @@ const isExpoNativeShell = () => {
    an open document's top bar (AppShell). The button is the picture alone and
    the menu drops down from it, as the account menu sits in Walkthru and Plot. */
 export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShortcuts = false, tab, onNav }) => {
-  const { user, onSettings, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu, docTopBar = false } = useContext(HubChromeContext);
+  const { user, onSettings, onSignOut, onSignIn, openProfileMenu, setOpenProfileMenu } = useContext(HubChromeContext);
+  // Set only by an open document's top bar (AppShell): a small picture whose
+  // menu drops down.
+  const docTopBar = useContext(HubChromeContext).docTopBar === true;
   const compact = docTopBar;
   const placement = docTopBar ? 'down' : 'up';
   // Nightly 'help-menu': "Help & support" in this menu.
@@ -306,9 +310,28 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
     window.addEventListener('resize', place);
     return () => window.removeEventListener('resize', place);
   }, [open, placement]);
+  // The menu fades out over --motion-menu-exit (80 ms) when it closes, as
+  // ExportMenu's does: the last open copy stays, marked closing, then goes.
+  const [presence, setPresence] = useState(open ? 'open' : 'closed');
+  if (open && presence !== 'open') setPresence('open');
+  else if (!open && presence === 'open') setPresence(exitMs('menu') > 0 ? 'closing' : 'closed');
+  useEffect(() => {
+    if (presence !== 'closing') return undefined;
+    const timer = setTimeout(() => setPresence('closed'), exitMs('menu'));
+    return () => clearTimeout(timer);
+  }, [presence]);
+  const closing = !open && presence === 'closing';
   useEffect(() => {
     if (!open) return undefined;
     const onKeyDown = (event) => {
+      // Tab out of the menu closes it and goes on from the button, as the
+      // Share menu does; Tab in the page behind it is left alone.
+      if (event.key === 'Tab' && menuRef.current?.contains(document.activeElement)) {
+        setOpen(false);
+        setConfirmSignOut(false);
+        ref.current?.querySelector('button[aria-haspopup], button[aria-expanded]')?.focus();
+        return;
+      }
       if (event.key !== 'Escape') return;
       setOpen(false);
       setConfirmSignOut(false);
@@ -340,7 +363,7 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
   const initials = initialsOf(name);
   const menuLayer = (
         <>
-          <div
+          {closing ? null : <div
             className="profile-menu-scrim"
             aria-hidden="true"
             onClick={(event) => {
@@ -349,8 +372,8 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
               setOpen(false);
               setConfirmSignOut(false);
             }}
-          />
-          <div ref={menuRef} className="profile-menu-popup" role="menu" aria-label="Account menu" data-side={placement === 'down' ? 'bottom' : 'top'} style={{ position: 'absolute', ...(placement === 'down' ? { position: 'fixed', top: anchor?.top ?? 0, right: anchor?.right ?? 8, visibility: anchor ? 'visible' : 'hidden' } : { bottom: 'calc(100% + 6px)', left: 0 }), width: 270, background: 'var(--ink-700)', border: '1px solid var(--ink-500)', borderRadius: 10, boxShadow: '0 16px 40px rgba(0,0,0,0.5)', overflow: 'hidden', zIndex: 50 }}>
+          />}
+          <div ref={closing ? undefined : menuRef} {...(closing ? { 'data-motion-state': 'closing', 'data-motion-kind': 'menu', 'aria-hidden': 'true', inert: true } : {})} className="profile-menu-popup" role="menu" aria-label="Account menu" data-side={placement === 'down' ? 'bottom' : 'top'} style={{ position: 'absolute', ...(placement === 'down' ? { position: 'fixed', top: anchor?.top ?? 0, right: anchor?.right ?? 8, visibility: anchor ? 'visible' : 'hidden' } : { bottom: 'calc(100% + 6px)', left: 0 }), width: 270, background: 'var(--ink-700)', border: '1px solid var(--ink-500)', borderRadius: 10, boxShadow: '0 16px 40px rgba(0,0,0,0.5)', overflow: 'hidden', zIndex: 50 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 12 }}>
               <Avatar initials={initials} id={user?.id || email || name} size={34} />
               <div style={{ minWidth: 0 }}>
@@ -428,7 +451,11 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
       {compact ? (
         <button
           type="button"
-          className="chrome-control"
+          // An icon button (.chrome-icon-btn: its initials are a picture, not
+          // a word), so it takes the top bar's hover and press, the same as
+          // Share beside it (states.css). data-glyph-only would be taken off
+          // again by glyphOnlyButtons.js, which sees the initials as text.
+          className={`chrome-control chrome-icon-btn${open ? ' is-active' : ''}`}
           data-doc-account-menu=""
           aria-label="Open account menu"
           aria-haspopup="menu"
@@ -462,7 +489,7 @@ export const ProfileMenu = ({ userName, userMeta, showArchive = false, showShort
         </div>
       </button>
       )}
-      {open && (placement === 'down' && typeof document !== 'undefined'
+      {(open || closing) && (placement === 'down' && typeof document !== 'undefined'
         // In an open document's top bar the menu goes to <body>: the bar
         // clips and its cluster is transformed, so a fixed menu inside it
         // was cut off. It keeps .survey-hub for its colours and rows.

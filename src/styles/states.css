@@ -436,6 +436,15 @@ html[data-look="suite"] :is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar
   transition-duration: 0s;
 }
 
+/* #2346: the account picture at the right end of a document's top bar keeps
+   the selected fill while its menu is open (SUITE-RULES states: "Selected ...
+   Hover does not repaint it. A press still shows."). It is an icon button
+   (.chrome-icon-btn), so the rules above give it Share's hover and press; this
+   only adds the open state, specific enough to beat their hover resets. */
+:is(#chrome-top-host, #chrome-sub-toolbar-host, .tab-bar) .chrome-control.chrome-icon-btn.is-active[data-doc-account-menu][aria-expanded='true']:not(:active) {
+  background-color: var(--surface-3) !important;
+}
+
 /* The round History button in the left rail's band (PDFSidebar.jsx) wears an
    opaque plate the size of the button itself, which covered the button's own
    hover and press fills. The plate takes them instead. */

@@ -71,3 +71,72 @@ test('the document top bar ends with the account menu; Settings opens over the d
     await sheet.remove();
   }
 });
+
+// Tester pass on #2346: the picture presses like Share beside it, keeps the
+// selected fill while its menu is open, Tab out closes the menu, and the menu
+// fades out (--motion-menu-exit) instead of vanishing. Under the suite look.
+test('the account picture presses, stays chosen while open, and Tab out closes its menu', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1400, height: 900 });
+  await page.addInitScript(() => localStorage.setItem('survey.flag.one-look', '1'));
+  const sheet = await seedSheet('Doc account states');
+  try {
+    await signIn(page, E2E_ACCOUNTS.owner);
+    await page.getByText(sheet.name, { exact: true }).filter({ visible: true }).first().click();
+    await page.getByRole('button', { name: 'Open file' }).click();
+    await expect(page.getByText('Doc account states sheet').filter({ visible: true })).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('html')).toHaveAttribute('data-look', 'suite');
+
+    const account = page.locator('[data-doc-account-menu]').filter({ visible: true });
+    const share = page.getByRole('button', { name: 'Share or export', exact: true }).filter({ visible: true });
+    const tokens = await page.evaluate(() => {
+      const probe = document.createElement('div');
+      document.body.appendChild(probe);
+      const read = (v) => { probe.style.backgroundColor = `var(${v})`; return getComputedStyle(probe).backgroundColor; };
+      const out = { hover: read('--hover'), pressed: read('--pressed'), selected: read('--surface-3') };
+      probe.remove();
+      return out;
+    });
+    const fill = (loc) => loc.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const pressFills = async (loc) => {
+      const b = await loc.boundingBox();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+      await expect.poll(() => fill(loc)).toBe(tokens.hover);
+      await page.mouse.down();
+      const pressed = await fill(loc);
+      await page.mouse.move(b.x - 300, b.y + 300);
+      await page.mouse.up();
+      return pressed;
+    };
+    // Share and the picture press to the same fill.
+    expect(await pressFills(share)).toBe(tokens.pressed);
+    expect(await pressFills(account)).toBe(tokens.pressed);
+
+    // Open: the selected fill, which hover does not repaint.
+    await account.click();
+    const menu = page.getByRole('menu', { name: 'Account menu' }).filter({ visible: true });
+    await expect(menu).toBeVisible();
+    await expect.poll(() => fill(account)).toBe(tokens.selected);
+    await page.mouse.move(10, 600);
+    await expect.poll(() => fill(account)).toBe(tokens.selected);
+
+    // Escape: the menu fades out over the menu exit, then leaves the page.
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.profile-menu-popup[data-motion-state="closing"]')).toHaveCount(1);
+    await expect(page.locator('.profile-menu-popup')).toHaveCount(0);
+    await expect.poll(() => fill(account)).not.toBe(tokens.selected);
+
+    // From the keyboard: Enter opens it with focus inside; Tab closes it and
+    // moves on past the picture.
+    await account.focus();
+    await page.keyboard.press('Enter');
+    await expect(menu).toBeVisible();
+    await expect.poll(() => menu.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.profile-menu-popup:not([data-motion-state="closing"])')).toHaveCount(0);
+    await expect(account).toHaveAttribute('aria-expanded', 'false');
+    expect(await page.evaluate(() => !document.activeElement?.closest('.profile-menu-popup'))).toBe(true);
+  } finally {
+    await sheet.remove();
+  }
+});
