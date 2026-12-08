@@ -11,6 +11,7 @@ import {
 
 const enc = (s) => new TextEncoder().encode(s);
 const PATH = '/Users/me/plan.pdf';
+const U = 'user-1';
 
 function memoryStorage() {
   const m = new Map();
@@ -30,12 +31,12 @@ test('a claim takes the file from another tab linked to the same file, never fro
 
 test('remembering a new version unlinks the old one, so a restart does not relink it', () => {
   const storage = memoryStorage();
-  rememberLocalFileLink('doc-v1', { filePath: PATH, sha: 'a' }, storage);
-  rememberLocalFileLink('doc-other', { filePath: '/Users/me/other.pdf', sha: 'b' }, storage);
-  rememberLocalFileLink('doc-v2', { filePath: PATH, sha: 'c' }, storage);
-  assert.equal(recallLocalFileLink('doc-v1', storage), null);
-  assert.deepEqual(recallLocalFileLink('doc-v2', storage), { filePath: PATH, sha: 'c' });
-  assert.deepEqual(recallLocalFileLink('doc-other', storage), { filePath: '/Users/me/other.pdf', sha: 'b' });
+  rememberLocalFileLink('doc-v1', { filePath: PATH, sha: 'a' }, { userId: U, storage });
+  rememberLocalFileLink('doc-other', { filePath: '/Users/me/other.pdf', sha: 'b' }, { userId: U, storage });
+  rememberLocalFileLink('doc-v2', { filePath: PATH, sha: 'c' }, { userId: U, storage });
+  assert.equal(recallLocalFileLink('doc-v1', { userId: U, storage }), null);
+  assert.deepEqual(recallLocalFileLink('doc-v2', { userId: U, storage }), { filePath: PATH, sha: 'c' });
+  assert.deepEqual(recallLocalFileLink('doc-other', { userId: U, storage }), { filePath: '/Users/me/other.pdf', sha: 'b' });
 });
 
 test('once v1 lets go, v2\'s save is not told to anyone as an outside change', async () => {

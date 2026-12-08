@@ -31,6 +31,8 @@ import { openSourceHeadStarts, openSourceCacheStamp } from '../services/openSour
 import { requestR2PdfLink, downloadPdfFromR2 } from '../services/pdfR2Source.js';
 import { retryStorageRead } from '../services/storageRetry.js';
 import { bindLibraryListCacheToAuth } from './libraryListCache.js';
+import { bindLocalFileLinksToAuth } from '../services/localFileLink.js';
+import { readStoredAuthUser } from '../utils/storedAuthUser.js';
 import { pageThumbStore } from '../services/pageThumbStore.js';
 import { useLibraryListCache } from './useLibraryListCache.js';
 import { readLibraryRows, readLibraryIdChunks, sortLibraryRows } from './libraryPagination.js';
@@ -47,6 +49,8 @@ if (supabase) bindSignedUrlCacheToAuth(supabase, signedUrlCache());
 if (supabase) bindOfflineDocumentsToAuth(supabase, offlineDocuments());
 // Same rule for the home lists' device copy (libraryListCache.js).
 if (supabase) bindLibraryListCacheToAuth(supabase);
+// Desktop file links (#2319) are kept per account and forgotten on sign out.
+if (supabase) bindLocalFileLinksToAuth(supabase, { readStoredUser: () => readStoredAuthUser(supabase.auth?.storageKey, globalThis.localStorage) });
 
 const DOCUMENTS_BUCKET = 'documents';
 const PDF_SIGNED_URL_MARGIN_SECONDS = 60;

@@ -26077,6 +26077,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // document is used then; one that can't be restored is said on Save.
   const localFileLinkLostRef = useRef(null);
   const linkDocumentId = pdfFile?.id != null ? String(pdfFile.id) : null;
+  const linkUserId = user?.id || null;
   const [localFileLinkRecall, setLocalFileLinkRecall] = useState(0);
   useEffect(() => {
     if (!linkDocumentId || typeof window === 'undefined') return undefined;
@@ -26090,7 +26091,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     const api = typeof window !== 'undefined' ? window.electronAPI : null;
     localFileLinkLostRef.current = null;
     if (!isFeatureOn('outside-edits')) return undefined;
-    const remembered = isDiskPath(pdfFilePath) ? null : recallLocalFileLink(linkDocumentId);
+    const remembered = isDiskPath(pdfFilePath) ? null : recallLocalFileLink(linkDocumentId, { userId: linkUserId });
     const linkPath = remembered ? remembered.filePath : (isDiskPath(pdfFilePath) ? pdfFilePath : null);
     if (!canLinkLocalFile(api, linkPath)) {
       if (remembered) localFileLinkLostRef.current = { filePath: linkPath };
@@ -26136,7 +26137,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       .then((sha) => {
         if (!live) return;
         localFileLinkRef.current = link;
-        rememberLocalFileLink(linkDocumentId, { filePath: linkPath, sha });
+        rememberLocalFileLink(linkDocumentId, { filePath: linkPath, sha }, { userId: linkUserId });
         announceLocalFileClaim({ filePath: linkPath, documentId: linkDocumentId, tabId });
       })
       .catch((error) => {
@@ -26150,7 +26151,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       link.stop();
       dismissToast(toastId);
     };
-  }, [pdfFilePath, tabId, linkDocumentId, localFileLinkRecall]);
+  }, [pdfFilePath, tabId, linkDocumentId, linkUserId, localFileLinkRecall]);
   const saveToLinkedFileRef = useRef(null);
   saveToLinkedFileRef.current = async () => {
     const link = localFileLinkRef.current;
@@ -26170,7 +26171,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       deliver: async (buffer) => {
         const out = await link.save(buffer);
         if (out.ok) {
-          rememberLocalFileLink(linkDocumentId, { filePath: link.filePath, sha: out.sha });
+          rememberLocalFileLink(linkDocumentId, { filePath: link.filePath, sha: out.sha }, { userId: linkUserId });
           showToast(`Saved to ${name}`, 'success', { id });
         }
         else if (out.reason === 'gone') showToast(`${name} was moved or deleted, so nothing was written. Use Export annotated PDF to save a copy.`, 'warn', { id });

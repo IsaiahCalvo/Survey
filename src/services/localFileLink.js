@@ -156,7 +156,11 @@ export function createLocalFileLink({ api, filePath, onOutsideChange = () => {},
 // it was linked to and the fingerprint Survey last read or wrote there.
 
 export const LOCAL_FILE_LINK_REMEMBERED_EVENT = 'survey:local-file-link-remembered';
-const LINKS_KEY = 'survey.localFileLinks.v1';
+// Kept per account (`survey.localFileLinks.v1:<user id>`) and cleared on sign
+// out, so the next person on this computer never sees which files the last
+// one linked. No account, nothing kept.
+export const LOCAL_FILE_LINKS_PREFIX = 'survey.localFileLinks.v1';
+const linksKey = (userId) => `${LOCAL_FILE_LINKS_PREFIX}:${userId}`;
 const MAX_LINKS = 200;
 // A fingerprint no file has: the file is treated as changed until Survey writes it.
 export const UNKNOWN_FILE_SHA = 'unknown';
@@ -166,31 +170,54 @@ export function isDiskPath(filePath) {
   return typeof filePath === 'string' && /^(\/|[A-Za-z]:[\\/]|\\\\)/.test(filePath);
 }
 
+const isWindowsPath = (filePath) => /^([A-Za-z]:[\\/]|\\\\)/.test(filePath);
+const onMac = () => {
+  try {
+    const nav = globalThis.navigator;
+    return /Mac/.test(nav?.userAgentData?.platform || nav?.platform || nav?.userAgent || '');
+  } catch { return false; }
+};
+
+/**
+ * One spelling per file, for comparing paths. Windows and macOS disks ignore
+ * letter case, so "C:\\Plans\\A.pdf" and "c:/plans/a.pdf" are one file there.
+ * Linux keeps case, so its paths compare as written.
+ */
+export function samePathKey(filePath, { caseless = null } = {}) {
+  if (typeof filePath !== 'string') return '';
+  if (isWindowsPath(filePath)) return filePath.replace(/\//g, '\\').toLowerCase();
+  return (caseless ?? onMac()) ? filePath.toLowerCase() : filePath;
+}
+
+export function isSameFilePath(a, b, options) {
+  return isDiskPath(a) && isDiskPath(b) && samePathKey(a, options) === samePathKey(b, options);
+}
+
 const defaultStorage = () => {
   try { return globalThis.localStorage || null; } catch { return null; }
 };
 
-const readLinks = (storage) => {
+const readLinks = (storage, userId) => {
   try {
-    const parsed = JSON.parse(storage?.getItem(LINKS_KEY) || '{}');
+    const parsed = JSON.parse(storage?.getItem(linksKey(userId)) || '{}');
     return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
   } catch { return {}; }
 };
 
 /** The file this document was last linked to on this device: { filePath, sha } or null. */
-export function recallLocalFileLink(documentId, storage = defaultStorage()) {
-  if (!documentId || !storage) return null;
-  const entry = readLinks(storage)[String(documentId)];
+export function recallLocalFileLink(documentId, { userId = null, storage = defaultStorage() } = {}) {
+  if (!documentId || !userId || !storage) return null;
+  const entry = readLinks(storage, userId)[String(documentId)];
   return entry && isDiskPath(entry.filePath) ? { filePath: entry.filePath, sha: entry.sha || UNKNOWN_FILE_SHA } : null;
 }
 
-export function rememberLocalFileLink(documentId, { filePath, sha } = {}, storage = defaultStorage()) {
-  if (!documentId || !storage || !isDiskPath(filePath)) return;
-  const links = readLinks(storage);
+export function rememberLocalFileLink(documentId, { filePath, sha } = {}, { userId = null, storage = defaultStorage(), caseless = null } = {}) {
+  if (!documentId || !userId || !storage || !isDiskPath(filePath)) return;
+  const links = readLinks(storage, userId);
   // One file, one linked document: a new version that took the file over
   // (#2325) leaves the old one unlinked, also after a restart.
   Object.keys(links).forEach((id) => {
-    if (id !== String(documentId) && links[id]?.filePath === filePath) delete links[id];
+    if (id !== String(documentId) && isSameFilePath(links[id]?.filePath, filePath, { caseless })) delete links[id];
   });
   links[String(documentId)] = { filePath, sha: sha || UNKNOWN_FILE_SHA, at: Date.now() };
   const ids = Object.keys(links);
@@ -199,7 +226,34 @@ export function rememberLocalFileLink(documentId, { filePath, sha } = {}, storag
       .slice(0, ids.length - MAX_LINKS)
       .forEach((id) => { delete links[id]; });
   }
-  try { storage.setItem(LINKS_KEY, JSON.stringify(links)); } catch { /* storage full or off: the link lasts this session only */ }
+  try { storage.setItem(linksKey(userId), JSON.stringify(links)); } catch { /* storage full or off: the link lasts this session only */ }
+}
+
+/** Forget every account's links, or every account's but `keepUserId`'s. */
+export function clearLocalFileLinks({ keepUserId = null, storage = defaultStorage() } = {}) {
+  if (!storage) return;
+  try {
+    const keys = [];
+    for (let i = 0; i < storage.length; i += 1) {
+      const key = storage.key(i);
+      if (key && key.startsWith(LOCAL_FILE_LINKS_PREFIX)) keys.push(key);
+    }
+    const keep = keepUserId ? linksKey(keepUserId) : null;
+    keys.forEach((key) => { if (key !== keep) storage.removeItem(key); });
+  } catch { /* storage off */ }
+}
+
+/** Sign out forgets the links; a different account starts with none. */
+export function bindLocalFileLinksToAuth(client, { storage = defaultStorage(), readStoredUser = () => null } = {}) {
+  if (!client?.auth?.onAuthStateChange) return;
+  client.auth.onAuthStateChange((event, session) => {
+    const actor = session?.user?.id ?? null;
+    if (event === 'SIGNED_OUT' || (event === 'INITIAL_SESSION' && !actor && !readStoredUser())) {
+      clearLocalFileLinks({ storage });
+      return;
+    }
+    if (actor) clearLocalFileLinks({ keepUserId: actor, storage });
+  });
 }
 
 /**
@@ -210,11 +264,11 @@ export function rememberLocalFileLink(documentId, { filePath, sha } = {}, storag
  * keeps the fingerprint it last wrote to this same file; a file Survey never
  * wrote counts as changed, so Save asks first instead of overwriting it.
  */
-export function linkPickedFile(documentId, filePath, { pickedSha = null, storage = defaultStorage() } = {}) {
-  if (!documentId || !isDiskPath(filePath)) return;
-  const prior = recallLocalFileLink(documentId, storage);
-  const sha = pickedSha || (prior && prior.filePath === filePath ? prior.sha : UNKNOWN_FILE_SHA);
-  rememberLocalFileLink(documentId, { filePath, sha }, storage);
+export function linkPickedFile(documentId, filePath, { userId = null, pickedSha = null, storage = defaultStorage(), caseless = null } = {}) {
+  if (!documentId || !userId || !isDiskPath(filePath)) return;
+  const prior = recallLocalFileLink(documentId, { userId, storage });
+  const sha = pickedSha || (prior && isSameFilePath(prior.filePath, filePath, { caseless }) ? prior.sha : UNKNOWN_FILE_SHA);
+  rememberLocalFileLink(documentId, { filePath, sha }, { userId, storage, caseless });
   try {
     globalThis.dispatchEvent?.(new CustomEvent(LOCAL_FILE_LINK_REMEMBERED_EVENT, { detail: { documentId: String(documentId) } }));
   } catch { /* no window (tests) */ }
@@ -234,8 +288,8 @@ export function announceLocalFileClaim({ filePath, documentId = null, tabId = nu
 }
 
 /** Whether a claim (the event's detail) takes the file away from this tab's link. */
-export function claimTakesFileFrom(claim, { filePath, documentId = null, tabId = null } = {}) {
-  if (!claim || !isDiskPath(filePath) || claim.filePath !== filePath) return false;
+export function claimTakesFileFrom(claim, { filePath, documentId = null, tabId = null } = {}, { caseless = null } = {}) {
+  if (!claim || !isSameFilePath(claim.filePath, filePath, { caseless })) return false;
   if (tabId && claim.tabId === tabId) return false;
   if (documentId && claim.documentId === documentId) return false;
   return true;

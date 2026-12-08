@@ -13,6 +13,7 @@ import {
 
 const enc = (s) => new TextEncoder().encode(s);
 const PATH = '/Users/me/plan.pdf';
+const U = 'user-1';
 
 function memoryStorage() {
   const m = new Map();
@@ -50,12 +51,12 @@ test('disk paths and cloud paths are told apart', () => {
 
 test('remember and recall a link per document; cloud paths are not kept', () => {
   const storage = memoryStorage();
-  assert.equal(recallLocalFileLink('doc-1', storage), null);
-  rememberLocalFileLink('doc-1', { filePath: PATH, sha: 'abc' }, storage);
-  assert.deepEqual(recallLocalFileLink('doc-1', storage), { filePath: PATH, sha: 'abc' });
-  rememberLocalFileLink('doc-2', { filePath: 'user/doc-2.pdf', sha: 'x' }, storage);
-  assert.equal(recallLocalFileLink('doc-2', storage), null);
-  assert.equal(recallLocalFileLink('doc-1', null), null, 'no storage: nothing recalled, nothing thrown');
+  assert.equal(recallLocalFileLink('doc-1', { userId: U, storage }), null);
+  rememberLocalFileLink('doc-1', { filePath: PATH, sha: 'abc' }, { userId: U, storage });
+  assert.deepEqual(recallLocalFileLink('doc-1', { userId: U, storage }), { filePath: PATH, sha: 'abc' });
+  rememberLocalFileLink('doc-2', { filePath: 'user/doc-2.pdf', sha: 'x' }, { userId: U, storage });
+  assert.equal(recallLocalFileLink('doc-2', { userId: U, storage }), null);
+  assert.equal(recallLocalFileLink('doc-1', { userId: U, storage: null }), null, 'no storage: nothing recalled, nothing thrown');
 });
 
 test('the store keeps the newest 200 links', () => {
@@ -64,13 +65,13 @@ test('the store keeps the newest 200 links', () => {
   try {
     for (let i = 0; i < 205; i += 1) {
       Date.now = () => 1000 + i;
-      rememberLocalFileLink(`doc-${i}`, { filePath: `/f/${i}.pdf`, sha: String(i) }, storage);
+      rememberLocalFileLink(`doc-${i}`, { filePath: `/f/${i}.pdf`, sha: String(i) }, { userId: U, storage });
     }
   } finally { Date.now = realNow; }
-  assert.equal(recallLocalFileLink('doc-0', storage), null);
-  assert.equal(recallLocalFileLink('doc-4', storage), null);
-  assert.deepEqual(recallLocalFileLink('doc-5', storage), { filePath: '/f/5.pdf', sha: '5' });
-  assert.deepEqual(recallLocalFileLink('doc-204', storage), { filePath: '/f/204.pdf', sha: '204' });
+  assert.equal(recallLocalFileLink('doc-0', { userId: U, storage }), null);
+  assert.equal(recallLocalFileLink('doc-4', { userId: U, storage }), null);
+  assert.deepEqual(recallLocalFileLink('doc-5', { userId: U, storage }), { filePath: '/f/5.pdf', sha: '5' });
+  assert.deepEqual(recallLocalFileLink('doc-204', { userId: U, storage }), { filePath: '/f/204.pdf', sha: '204' });
 });
 
 test('after a restart, Ctrl+S saves back to the same file', async () => {
@@ -81,11 +82,11 @@ test('after a restart, Ctrl+S saves back to the same file', async () => {
   await before.start();
   const first = await before.save(enc('v1+marks'));
   assert.equal(first.ok, true);
-  rememberLocalFileLink('doc-1', { filePath: PATH, sha: first.sha }, storage);
+  rememberLocalFileLink('doc-1', { filePath: PATH, sha: first.sha }, { userId: U, storage });
   await before.stop();
 
   // After the restart: the tab only has the cloud row; the link comes back.
-  const remembered = recallLocalFileLink('doc-1', storage);
+  const remembered = recallLocalFileLink('doc-1', { userId: U, storage });
   assert.equal(remembered.filePath, PATH);
   const told = [];
   const after = createLocalFileLink({ api: d.api, filePath: remembered.filePath, watchId: 'w2', onOutsideChange: (c) => told.push(c) });
@@ -116,9 +117,9 @@ test('Open existing on the same file keeps the fingerprint Survey last wrote', a
   const storage = memoryStorage();
   const d = fakeDesktop('v1+marks');
   const lastWritten = await sha256Hex(enc('v1+marks'));
-  rememberLocalFileLink('doc-1', { filePath: PATH, sha: lastWritten }, storage);
-  linkPickedFile('doc-1', PATH, { storage });
-  const remembered = recallLocalFileLink('doc-1', storage);
+  rememberLocalFileLink('doc-1', { filePath: PATH, sha: lastWritten }, { userId: U, storage });
+  linkPickedFile('doc-1', PATH, { userId: U, storage });
+  const remembered = recallLocalFileLink('doc-1', { userId: U, storage });
   assert.equal(remembered.sha, lastWritten);
   const link = createLocalFileLink({ api: d.api, filePath: PATH, watchId: 'w' });
   await link.start({ expectSha: remembered.sha });
@@ -128,8 +129,8 @@ test('Open existing on the same file keeps the fingerprint Survey last wrote', a
 test('Open existing on a file Survey never wrote: Save asks first instead of overwriting it', async () => {
   const storage = memoryStorage();
   const d = fakeDesktop('a different plan');
-  linkPickedFile('doc-1', PATH, { storage });
-  const remembered = recallLocalFileLink('doc-1', storage);
+  linkPickedFile('doc-1', PATH, { userId: U, storage });
+  const remembered = recallLocalFileLink('doc-1', { userId: U, storage });
   assert.deepEqual(remembered, { filePath: PATH, sha: UNKNOWN_FILE_SHA });
   const told = [];
   const link = createLocalFileLink({ api: d.api, filePath: PATH, watchId: 'w', onOutsideChange: (c) => told.push(c) });
@@ -143,9 +144,9 @@ test('the same bytes under another name: the document links to the file it was p
   const storage = memoryStorage();
   const d = fakeDesktop('v1');
   const sha = await sha256Hex(enc('v1'));
-  rememberLocalFileLink('doc-1', { filePath: '/Users/me/old-place.pdf', sha: 'old' }, storage);
-  linkPickedFile('doc-1', PATH, { pickedSha: sha, storage });
-  assert.deepEqual(recallLocalFileLink('doc-1', storage), { filePath: PATH, sha });
+  rememberLocalFileLink('doc-1', { filePath: '/Users/me/old-place.pdf', sha: 'old' }, { userId: U, storage });
+  linkPickedFile('doc-1', PATH, { userId: U, pickedSha: sha, storage });
+  assert.deepEqual(recallLocalFileLink('doc-1', { userId: U, storage }), { filePath: PATH, sha });
   const link = createLocalFileLink({ api: d.api, filePath: PATH, watchId: 'w' });
   await link.start({ expectSha: sha });
   assert.equal((await link.save(enc('v1+marks'))).ok, true);
@@ -160,12 +161,12 @@ test('a remembered file that is gone after the restart cannot be linked', async 
 
 test('the viewer uses the remembered link and says plainly when it is lost (source pins)', () => {
   const viewer = readFileSync(new URL('../src/PDFViewer.jsx', import.meta.url), 'utf8');
-  assert.match(viewer, /const remembered = isDiskPath\(pdfFilePath\) \? null : recallLocalFileLink\(linkDocumentId\);/);
+  assert.match(viewer, /const remembered = isDiskPath\(pdfFilePath\) \? null : recallLocalFileLink\(linkDocumentId, \{ userId: linkUserId \}\);/);
   assert.match(viewer, /link\.start\(\{ expectSha: remembered\?\.sha \|\| null \}\)/);
   assert.match(viewer, /This document is no longer linked to \$\{fileNameOf\(lost\.filePath\)\}, so nothing was written to it\./);
   assert.match(viewer, /label: 'Save a copy', onClick: \(\) => handleExportAnnotatedPDF\(\)/);
-  assert.match(viewer, /rememberLocalFileLink\(linkDocumentId, \{ filePath: link\.filePath, sha: out\.sha \}\)/);
+  assert.match(viewer, /rememberLocalFileLink\(linkDocumentId, \{ filePath: link\.filePath, sha: out\.sha \}, \{ userId: linkUserId \}\)/);
   const dashboard = readFileSync(new URL('../src/Dashboard.jsx', import.meta.url), 'utf8');
-  assert.match(dashboard, /if \(diskPath && isFeatureOn\('outside-edits'\)\) linkPickedFile\(decision\.doc\.id, diskPath\);/);
-  assert.match(dashboard, /linkPickedFile\(resolvedDoc\.id, filePath, \{ pickedSha: contentSha \}\)/);
+  assert.match(dashboard, /if \(diskPath && isFeatureOn\('outside-edits'\)\) linkPickedFile\(decision\.doc\.id, diskPath, \{ userId: user\?\.id \}\);/);
+  assert.match(dashboard, /linkPickedFile\(resolvedDoc\.id, filePath, \{ userId: user\?\.id, pickedSha: contentSha \}\)/);
 });

@@ -639,7 +639,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       if (choice === 'open-existing') {
         // Desktop (#2319): the existing document takes the picked file as its
         // own, so Cmd/Ctrl+S saves back to it as before.
-        if (diskPath && isFeatureOn('outside-edits')) linkPickedFile(decision.doc.id, diskPath);
+        if (diskPath && isFeatureOn('outside-edits')) linkPickedFile(decision.doc.id, diskPath, { userId: user?.id });
         if (openAfterUpload) await handleDocumentClick(decision.doc);
         return { proceed: false };
       }
@@ -1070,7 +1070,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
             await archiveReplacedDocument(duplicateGate.archiveDocId, resolvedDoc.id);
           }
           // The picked bytes are this document's own: link it to the file (#2319).
-          if (isFeatureOn('outside-edits')) linkPickedFile(resolvedDoc.id, filePath, { pickedSha: contentSha });
+          if (isFeatureOn('outside-edits')) linkPickedFile(resolvedDoc.id, filePath, { userId: user?.id, pickedSha: contentSha });
           if (openAfterUpload) await handleDocumentClick(resolvedDoc);
           refetchAllDocuments();
           perfUpload.end(file.name);
