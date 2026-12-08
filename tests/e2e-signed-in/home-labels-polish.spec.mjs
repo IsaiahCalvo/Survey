@@ -6,7 +6,10 @@
 //   matches its words;
 // - #2398: the Labels list folds with motion; on a phone's first visit the
 //   cards wait for the labels instead of growing when they arrive;
-// - #2400: finger-size targets in the phone popover.
+// - #2400: finger-size targets in the phone popover;
+// - #2416 and the 2404 follow-up: while Shared by me and the labels load,
+//   grey placeholders show (list rows, the file count, the Labels list),
+//   never a blank list, "0 files" or "No labels yet".
 import crypto from 'node:crypto';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { E2E_ACCOUNTS } from './accounts.mjs';
@@ -143,6 +146,65 @@ test.describe('Home labels, desktop', () => {
   });
 });
 
+test.describe('Home labels, loading', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test('while Shared by me and the labels load: placeholder rows, count and labels, never "0 files" or "No labels yet" (#2416)', async ({ page }) => {
+    test.setTimeout(180_000);
+    const admin = adminClient();
+    const ownerId = await userIdOf(admin, E2E_ACCOUNTS.owner);
+    const editorId = await userIdOf(admin, E2E_ACCOUNTS.editor);
+    const name = `HLP load ${RUN}.pdf`;
+    const docId = await addDoc(admin, ownerId, name);
+    const label = `load-${RUN}`.slice(0, 30);
+    await must('share out', admin.from('document_collaborators').insert({ document_id: docId, user_id: editorId, role: 'viewer', status: 'active' }));
+    await must('label', admin.from('document_tags').insert({ user_id: ownerId, document_id: docId, tag: label }));
+    // A new device, with the shared list and the labels held back.
+    await page.addInitScript((flags) => {
+      for (const f of flags) localStorage.setItem(`survey.flag.${f}`, '1');
+      for (const key of Object.keys(localStorage)) if (key.startsWith('survey.home.extras.')) localStorage.removeItem(key);
+    }, FLAGS);
+    let releaseShared;
+    let releaseTags;
+    const heldShared = new Promise((resolve) => { releaseShared = resolve; });
+    const heldTags = new Promise((resolve) => { releaseTags = resolve; });
+    await page.route('**/rest/v1/rpc/my_shared_document_ids*', async (route) => { await heldShared; await route.continue().catch(() => {}); });
+    await page.route('**/rest/v1/document_tags*', async (route) => { if (route.request().method() === 'GET') await heldTags; await route.continue().catch(() => {}); });
+    try {
+      await signIn(page, E2E_ACCOUNTS.owner);
+      const nav = visible(page.locator('[data-home-nav]'));
+      await expect(nav).toBeVisible({ timeout: 45_000 });
+      // The Labels list: grey rows, not "No labels yet".
+      await expect(nav.locator('[data-home-nav-tags-pending]')).toBeVisible();
+      await expect(nav.getByText('No labels yet')).toHaveCount(0);
+      // Shared by me picked before its list loads: placeholder rows and a
+      // grey count, never a blank list or "0 files".
+      await nav.getByRole('button', { name: /Shared by me/ }).click();
+      await expect(visible(page.locator('[data-skeleton="true"]', { hasText: 'Loading shared files' }))).toBeVisible();
+      await expect(page.getByText(/No documents|Nothing has been shared/)).toHaveCount(0);
+      const count = visible(page.locator('.documents-file-count'));
+      await expect(count.locator('[data-count-pending]')).toBeVisible();
+      await expect(count).not.toContainText(/\d/);
+
+      releaseTags();
+      await expect(nav.locator('[data-home-nav-tags-pending]')).toHaveCount(0, { timeout: 30_000 });
+      await expect(nav.locator('.home-nav-item.is-tag', { hasText: label })).toBeVisible();
+      releaseShared();
+      await expect(visible(page.getByText(name, { exact: true }))).toBeVisible({ timeout: 30_000 });
+      await expect(page.locator('[data-skeleton="true"]', { hasText: 'Loading shared files' })).toHaveCount(0);
+      await expect(count).toContainText(/[1-9]\d* files?/);
+    } finally {
+      releaseShared();
+      releaseTags();
+      await page.unroute('**/rest/v1/rpc/my_shared_document_ids*').catch(() => {});
+      await page.unroute('**/rest/v1/document_tags*').catch(() => {});
+      await admin.from('document_tags').delete().eq('document_id', docId);
+      await admin.from('document_collaborators').delete().eq('document_id', docId);
+      await admin.from('documents').delete().eq('id', docId);
+    }
+  });
+});
+
 test.describe('Home labels, phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
@@ -179,7 +241,9 @@ test.describe('Home labels, phone', () => {
       await visible(page.getByRole('menuitem', { name: /labels?…/ })).tap();
       const popover = page.locator('[data-home-tag-popover]');
       await expect(popover).toBeVisible();
-      const size = async (locator) => locator.evaluate((el) => { const r = el.getBoundingClientRect(); return { w: r.width, h: r.height }; });
+      // Measured once the popover's open motion has ended (it slides in).
+      await popover.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+      const size = async (locator) => locator.evaluate((el) => { const r = el.getBoundingClientRect(); return { w: Math.round(r.width * 100) / 100, h: Math.round(r.height * 100) / 100 }; });
       expect((await size(popover.getByRole('button', { name: 'Add labels' }))).h).toBeGreaterThanOrEqual(44);
       expect((await size(popover.getByRole('button', { name: 'Add labels' }))).w).toBeGreaterThanOrEqual(44);
       expect((await size(popover.getByLabel('New labels'))).h).toBeGreaterThanOrEqual(40);

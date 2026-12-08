@@ -882,7 +882,10 @@ export default function DocumentsLedger({
         moved the baseline and pushed "N files" down 3 px. Centred in the
         header's fixed 22 px band, the count stays put in both modes. */}
     <span className="documents-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, visibility: sharedViewEmpty ? 'hidden' : undefined }} aria-hidden={sharedViewEmpty || undefined}>
-      <span className="documents-file-count"><b>{docs.length}</b> {docs.length === 1 ? 'file' : 'files'}</span>
+      {/* #2416: a shared view still loading shows the grey count, never "0 files". */}
+      <span className="documents-file-count">{sharedViewPending
+        ? <><b><span className="is-pending" data-count-pending="" aria-hidden="true" /></b> files</>
+        : <><b>{docs.length}</b> {docs.length === 1 ? 'file' : 'files'}</>}</span>
       <span className="documents-select-row mobile-header-select-row documents-mobile-select-sort-row documents-select-toolbar">
         <span className="documents-mobile-select-main">
           <SectionIconButton
@@ -1353,6 +1356,7 @@ export default function DocumentsLedger({
       view={homeView}
       counts={viewCounts}
       tags={tagsReady ? tagRows : null}
+      tagsKnown={homeExtras.tagsKnown}
       tag={tagFilter}
       onView={pickHomeView}
       onTag={pickTag}

@@ -150,7 +150,7 @@ export function TagCell({ tags, onOpen, compact = false }) {
 /* The side bar under Documents (desktop and tablet): All files, Shared by
    me, Shared with me with their counts, then the Tags group that folds
    like Drawboard's. */
-export function HomeNavSection({ views, view, counts, tags, tag, onView, onTag }) {
+export function HomeNavSection({ views, view, counts, tags, tagsKnown = true, tag, onView, onTag }) {
   const [tagsOpen, setTagsOpen] = useState(true);
   return (
     <div className="home-nav-section" data-home-nav="">
@@ -192,7 +192,19 @@ export function HomeNavSection({ views, view, counts, tags, tag, onView, onTag }
               <span className="home-nav-item__label">{row.tag}</span>
               <span className="home-nav-item__count">{row.count}</span>
             </button>
-          )) : <div className="home-nav-empty">No labels yet</div>}
+          )) : tagsKnown
+            ? <div className="home-nav-empty">No labels yet</div>
+            // #2416: the labels are still loading: grey rows of a label row's
+            // size, never "No labels yet" that real rows then push down.
+            : (
+              <div role="status" aria-label="Loading labels…" data-home-nav-tags-pending="">
+                {[0, 1].map((i) => (
+                  <div key={i} className="home-nav-item is-tag is-pending" aria-hidden="true">
+                    <span className="home-nav-pending-bar" style={{ width: i ? '48%' : '64%' }} />
+                  </div>
+                ))}
+              </div>
+            )}
           </Expander>
         </>
       ) : null}
