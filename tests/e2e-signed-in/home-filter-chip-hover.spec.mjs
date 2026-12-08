@@ -33,13 +33,23 @@ test('the picked filter chip keeps its fill under a mouse hover; an unpicked one
     const cs = getComputedStyle(el);
     return [cs.backgroundColor, cs.backgroundImage, cs.borderColor, cs.boxShadow, cs.filter].join(' | ');
   });
-  // The suite's state transition is 150 ms. Wait past it first, then read
-  // until two reads 150 ms apart agree.
+  // Wait past the chip's own transition (its longest duration + delay, read
+  // from the page), then read twice with a plain wait of that length between.
+  const transitionMs = (locator) => locator.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const ms = (v) => v.split(',').map((t) => (t.trim().endsWith('ms') ? parseFloat(t) : parseFloat(t) * 1000) || 0);
+    const d = ms(cs.transitionDuration);
+    const w = ms(cs.transitionDelay);
+    return Math.max(0, ...d.map((x, i) => x + (w[i % w.length] || 0)));
+  });
   const settled = async (locator) => {
-    await page.waitForTimeout(300);
-    let last = await fill(locator);
-    await expect.poll(async () => { const now = await fill(locator); const same = now === last; last = now; return same; }, { intervals: [150, 150, 150, 150] }).toBe(true);
-    return last;
+    const wait = (await transitionMs(locator)) + 50;
+    await page.waitForTimeout(wait);
+    const first = await fill(locator);
+    await page.waitForTimeout(wait);
+    const second = await fill(locator);
+    expect(second, 'the paint has stopped changing').toBe(first);
+    return second;
   };
 
   await page.mouse.move(2, 2);
@@ -58,6 +68,7 @@ test('the picked filter chip keeps its fill under a mouse hover; an unpicked one
   // to show its change, plus the settle, before it is read.
   await picked.hover();
   const pickedHover = await settled(picked);
+  expect(await picked.evaluate((el) => el.matches(':hover')), 'the picked chip is hovered when it is read').toBe(true);
   expect(pickedHover, 'the picked chip keeps its fill under hover').toBe(pickedRest);
   await page.screenshot({ path: test.info().outputPath('picked-chip-hover.png') });
 });
