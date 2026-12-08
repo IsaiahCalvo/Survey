@@ -61,6 +61,20 @@ const config: CapacitorConfig = {
       resize: 'none',
       resizeOnFullScreen: false,
       scroll: false
+    },
+    // #2377 (iOS sim, 2026-12-08): the native launch screen dropped about
+    // 0.7 s before the web view painted, so the app flashed blank between the
+    // gold mark and index.html's own copy of it. The splash plugin keeps the
+    // launch screen up until index.html hides it on its first painted frame
+    // (the inline script after .boot-mark). launchAutoHide with a 4 s
+    // launchShowDuration is only a backstop if that hide call never comes.
+    // No fade, so the native mark and the page's mark swap in one frame.
+    SplashScreen: {
+      launchAutoHide: true,
+      launchShowDuration: 4000,
+      launchFadeOutDuration: 0,
+      showSpinner: false,
+      backgroundColor: '#131315'
     }
   },
   backgroundColor: '#171a21'

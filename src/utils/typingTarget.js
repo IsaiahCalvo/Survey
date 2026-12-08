@@ -45,6 +45,14 @@ const ORPHAN_TYPING_MS = 1500;
 let lastField = null;
 let lastFieldKeyAt = 0;
 
+// A panel that closes with a glide (MotionPresence) keeps its fields on the
+// page, inert, while it leaves: focus has already fallen to <body>, so the
+// field counts as gone from the moment it turns inert, not when it unmounts.
+function fieldGone(field) {
+  if (field.isConnected === false) return true;
+  return Boolean(field.closest?.('[inert], [data-motion-state="closing"]'));
+}
+
 function isPageRoot(element) {
   if (typeof document === 'undefined') return false;
   return element === document.body || element === document.documentElement;
@@ -56,7 +64,7 @@ function isPageRoot(element) {
  */
 export function isOrphanTyping(element, now = Date.now()) {
   if (!lastField || !isPageRoot(element)) return false;
-  if (lastField.isConnected !== false) return false;
+  if (!fieldGone(lastField)) return false;
   return now - lastFieldKeyAt <= ORPHAN_TYPING_MS;
 }
 
@@ -93,7 +101,7 @@ export function noteTypingKey(target, now = Date.now(), key = null) {
  * that someone else deleted the mark being edited.
  */
 export function typedFieldJustLeft(withinMs = 10000, now = Date.now()) {
-  return Boolean(lastField && lastField.isConnected === false && now - lastFieldKeyAt <= withinMs);
+  return Boolean(lastField && fieldGone(lastField) && now - lastFieldKeyAt <= withinMs);
 }
 
 /** A click anywhere ends the orphan-typing grace. Exported for tests. */

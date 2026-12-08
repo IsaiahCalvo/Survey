@@ -60,13 +60,39 @@ export const EMAIL_D_BORDER = '#3f3f43';
 export const EMAIL_D_INK = '#e8e7e2';
 export const EMAIL_D_TEXT = '#d2d1cc';
 export const EMAIL_D_MUTED = '#9a9a97';
+
+/**
+ * An app's accent in an email: `light` is the button, rule and badge on the
+ * white card (words on it are `onLight`); `dark` is the bright tone the dark
+ * <style> block swaps in (words `onDark`). Values come from the accents table
+ * in docs/suite/SUITE-RULES.md: each app's emails wear its own accent.
+ * Walkthru's and Plot's live beside their brands in send-email/suiteTemplates.ts
+ * (this file stays free of other apps' colours).
+ */
+export interface EmailAccent {
+  light: string;
+  onLight: string;
+  dark: string;
+  onDark: string;
+}
+
+export const SURVEY_EMAIL_ACCENT: EmailAccent = {
+  light: EMAIL_CORAL,
+  onLight: EMAIL_ON_CORAL,
+  dark: EMAIL_D_CORAL,
+  onDark: EMAIL_D_ON_CORAL,
+};
+
 // Light structural colors
 const CARD = '#ffffff';
 const TILE = EMAIL_TILE;
 const BORDER = EMAIL_FRAME;
 const LINE = EMAIL_LINE;
 
-export const EMAIL_LOGO_URL = 'https://survey.kalvoe.com/logo192.png';
+// The suite icon set's hosted copy (brand/icons): change the icon there and
+// every email shows the new one, with no template change.
+export const EMAIL_ICON_BASE = 'https://kalvoe.com/kal-voe/brand/icons';
+export const EMAIL_LOGO_URL = `${EMAIL_ICON_BASE}/survey/icon-192.png`;
 
 // System font stack (email-safe).
 export const EMAIL_FONT =
@@ -91,7 +117,12 @@ export const EMAIL_LIST_STYLE =
  * `withFallback` (default true) appends "If the button doesn't work…" + the
  * visible URL — required on auth emails, harmless elsewhere.
  */
-export function emailButton(label: string, url: string, withFallback: boolean = true): string {
+export function emailButton(
+  label: string,
+  url: string,
+  withFallback: boolean = true,
+  accent: EmailAccent = SURVEY_EMAIL_ACCENT,
+): string {
   const fallback = withFallback
     ? `<p style="margin:14px 0 0;font-family:${EMAIL_FONT};font-size:12px;line-height:1.6;color:${EMAIL_MUTED};" class="em-mut">` +
       `If the button doesn&#8217;t work, copy and paste this link into your browser:<br>` +
@@ -99,11 +130,11 @@ export function emailButton(label: string, url: string, withFallback: boolean = 
     : '';
   return (
     `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 0;">` +
-    `<tr><td bgcolor="${EMAIL_CORAL}" class="em-btn" style="border-radius:6px;background-color:${EMAIL_CORAL};">` +
+    `<tr><td bgcolor="${accent.light}" class="em-btn" style="border-radius:6px;background-color:${accent.light};">` +
     `<a href="${url}" target="_blank" class="em-btn" ` +
     `style="display:inline-block;padding:13px 32px;font-family:${EMAIL_FONT};font-size:14px;font-weight:600;` +
-    `color:${EMAIL_ON_CORAL};text-decoration:none;border-radius:6px;background-color:${EMAIL_CORAL};">` +
-    `<span style="color:${EMAIL_ON_CORAL};">${label}</span></a></td></tr></table>` +
+    `color:${accent.onLight};text-decoration:none;border-radius:6px;background-color:${accent.light};">` +
+    `<span style="color:${accent.onLight};">${label}</span></a></td></tr></table>` +
     fallback
   );
 }
@@ -127,14 +158,19 @@ export function emailCode(code: string): string {
  * `ext` is the uppercase type label; parameterized so non-PDF artifacts
  * (Excel changesets etc.) don't ship with a wrong badge.
  */
-export function emailFileCard(name: string, meta: string, ext: string = 'PDF'): string {
+export function emailFileCard(
+  name: string,
+  meta: string,
+  ext: string = 'PDF',
+  accent: EmailAccent = SURVEY_EMAIL_ACCENT,
+): string {
   return (
     `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" ` +
     `class="em-tile" style="margin:24px 0 0;border:1px solid ${BORDER};border-radius:8px;background-color:${TILE};">` +
     `<tr><td style="padding:16px;width:44px;vertical-align:middle;">` +
     `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>` +
     `<td class="em-card em-badge" width="44" height="52" style="width:44px;height:52px;background-color:${CARD};border:1px solid ${BORDER};border-radius:6px;` +
-    `text-align:center;vertical-align:middle;font-family:${EMAIL_FONT};font-size:10px;font-weight:700;letter-spacing:0.5px;color:${EMAIL_BADGE};" ` +
+    `text-align:center;vertical-align:middle;font-family:${EMAIL_FONT};font-size:10px;font-weight:700;letter-spacing:0.5px;color:${accent.light};" ` +
     `>${ext}</td></tr></table></td>` +
     `<td style="padding:16px 16px 16px 14px;vertical-align:middle;">` +
     `<div class="em-ink" style="font-family:${EMAIL_FONT};font-size:15px;font-weight:600;color:${EMAIL_INK};">${name}</div>` +
@@ -197,19 +233,23 @@ export interface EmailBrand {
   name: string;
   logoUrl?: string | null;
   link?: { href: string; label: string } | null;
+  /** The app's accent for the rule and the dark-mode swaps. Left out, Survey's
+   *  gold. Pass the same accent to emailButton/emailFileCard in the body. */
+  accent?: EmailAccent;
 }
 
 const SURVEY_BRAND: Required<EmailBrand> = {
   name: 'Survey',
   logoUrl: EMAIL_LOGO_URL,
   link: { href: 'https://survey.kalvoe.com', label: 'survey.kalvoe.com' },
+  accent: SURVEY_EMAIL_ACCENT,
 };
 
 // Dark-mode stylesheet: base (light) styles are inline; these class/descendant
 // rules flip the frame in clients that honor prefers-color-scheme (Apple Mail,
 // Outlook apps). [data-ogsc]/[data-ogsb] mirror them for Outlook.com dark.
 // Gmail ignores all of this and auto-inverts the light design — by design.
-function darkModeStyle(headingDark: string): string {
+function darkModeStyle(headingDark: string, accent: EmailAccent): string {
   const rules = (sel: (s: string) => string) => [
     sel(`.em-canvas`) + `{background-color:${EMAIL_D_CANVAS} !important;}`,
     sel(`.em-card`) + `{background-color:${EMAIL_D_CARD} !important;border-color:${EMAIL_D_BORDER} !important;}`,
@@ -222,12 +262,13 @@ function darkModeStyle(headingDark: string): string {
     sel(`.em-main p`) + `,` + sel(`.em-main li`) + `{color:${EMAIL_D_TEXT} !important;}`,
     sel(`.em-main p.em-mut`) + `,` + sel(`.em-main a.em-mut`) + `{color:${EMAIL_D_MUTED} !important;}`,
     // The button takes the bright coral with dark words, as in the apps.
-    sel(`.em-btn`) + `{background-color:${EMAIL_D_CORAL} !important;}`,
-    sel(`.em-rule`) + `{background-color:${EMAIL_D_CORAL} !important;}`,
-    sel(`.em-badge`) + `{color:${EMAIL_D_CORAL} !important;}`,
-    // A tile led by an accent bar keeps the bright accent on that bar.
+    sel(`.em-btn`) + `{background-color:${accent.dark} !important;}`,
+    sel(`.em-rule`) + `{background-color:${accent.dark} !important;}`,
+    sel(`.em-badge`) + `{color:${accent.dark} !important;}`,
+    // A tile led by an accent bar keeps the bright accent on that bar (only
+    // Survey's own profile-change email has one).
     sel(`.em-tile.em-lead`) + `{border-left-color:${EMAIL_D_CORAL} !important;}`,
-    sel(`.em-main a[href] span`) + `{color:${EMAIL_D_ON_CORAL} !important;}`,
+    sel(`.em-main a[href] span`) + `{color:${accent.onDark} !important;}`,
   ].join('');
   return (
     `<style>` +
@@ -240,6 +281,7 @@ function darkModeStyle(headingDark: string): string {
 /** Wrap body content in the Survey email frame; returns a full HTML document. */
 export function renderEmailLayout({ heading, bodyHtml, headingColor, preheader, footerReason, brand }: EmailLayoutOptions): string {
   const who = { ...SURVEY_BRAND, ...(brand || {}) };
+  const tone = who.accent || SURVEY_EMAIL_ACCENT;
   const logoCell = who.logoUrl
     ? `<td width="34" style="vertical-align:middle;">` +
       `<img src="${who.logoUrl}" alt="" width="30" height="30" style="display:block;border:0;border-radius:6px;"></td>`
@@ -261,7 +303,7 @@ export function renderEmailLayout({ heading, bodyHtml, headingColor, preheader, 
     `<!DOCTYPE html>` +
     `<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +
     `<meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark">` +
-    `<title>${who.name}</title>` + darkModeStyle(accentDark) + `</head>` +
+    `<title>${who.name}</title>` + darkModeStyle(accentDark, tone) + `</head>` +
     `<body class="em-canvas" style="margin:0;padding:0;background-color:${EMAIL_BONE};">` +
     preheaderHtml +
     // Full-width wrapper carries the canvas color (Gmail strips body styles).
@@ -279,7 +321,7 @@ export function renderEmailLayout({ heading, bodyHtml, headingColor, preheader, 
     // The coral rule dividing header from content.
     `<tr><td style="padding:22px 40px 0;">` +
     `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>` +
-    `<td height="2" bgcolor="${EMAIL_CORAL}" class="em-rule" style="height:2px;line-height:2px;font-size:2px;mso-line-height-rule:exactly;background-color:${EMAIL_CORAL};">&nbsp;</td>` +
+    `<td height="2" bgcolor="${tone.light}" class="em-rule" style="height:2px;line-height:2px;font-size:2px;mso-line-height-rule:exactly;background-color:${tone.light};">&nbsp;</td>` +
     `</tr></table></td></tr>` +
     // Body.
     `<tr><td style="padding:28px 40px 38px;">` +

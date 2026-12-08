@@ -13,6 +13,9 @@ import { buildAnnotationTools } from './annotationTools.js';
 import { isFeatureOn } from '../featureFlags.js';
 import { categoriesOf, modulesOf } from '../../supabase/functions/_shared/services/templateConfigShape.js';
 import { WORKSPACE_AGENT_TOOLS } from '../../supabase/functions/_shared/workspaceAgentSpec.js';
+import { activeAgentDocumentOpener } from './agentDocumentOpener.js';
+
+export { registerAgentDocumentOpener } from './agentDocumentOpener.js';
 
 // General-annotation agent write tools (text notes, shapes, highlights,
 // callouts) ship behind this flag, off by default; see src/featureFlags.js and
@@ -87,13 +90,6 @@ function activeViewer() {
 }
 
 const documents = new Set();
-const documentOpeners = new Set();
-
-export function registerAgentDocumentOpener(open) {
-  documentOpeners.add(open);
-  return () => documentOpeners.delete(open);
-}
-
 
 // The active PDF tab registers here so agents can change its document.
 export function registerAgentDocument(handle) {
@@ -270,7 +266,7 @@ export function buildAgentTools({ getViewer = activeViewer, getDocument = active
       },
       access: { signIn: true, minRole: 'viewer' },
       execute: async ({ document_id, template_id }, ctx, options) => {
-        const open = [...documentOpeners].at(-1);
+        const open = activeAgentDocumentOpener();
         if (!open) throw new Error('Open the Survey workspace first.');
         await open(document_id, template_id, ctx, options?.signal);
         return text({ document_id, ...(template_id ? { template_id } : {}) });
