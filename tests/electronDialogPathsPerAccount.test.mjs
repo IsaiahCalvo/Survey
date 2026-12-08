@@ -5,7 +5,9 @@
 // account: the same rule as the desktop file links.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -109,8 +111,9 @@ test('electron-main keeps the list through the store and the page can set the ac
   assert.match(db, /if \(supabase\) bindDesktopFileAccount\(supabase\);/);
 });
 
-test('the page can never reach anything in userData, even through a link or inside a picked folder', () => {
+test('the page can never reach anything in userData, even through a link or inside a picked folder', (t) => {
   const base = mkdtempSync(path.join(tmpdir(), 'k2339-'));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
   const userData = path.join(base, 'userData');
   mkdirSync(path.join(userData, 'Cache', 'Cache_Data'), { recursive: true });
   writeFileSync(path.join(userData, 'allowed-file-paths.json'), '{}');
@@ -135,4 +138,32 @@ test('electron-main refuses userData before any other path check, and it is no r
   assert.ok(guard > 0, 'assertAllowedPath checks app state');
   assert.doesNotMatch(main, /path\.resolve\(app\.getPath\('userData'\)\)/, 'userData is not an allowed root');
   assert.ok(guard < main.indexOf('if (isPathAllowed(resolved, { entries: [...dialogAllowedPaths, ...buildAllowedRoots()] }))'));
+});
+
+test('the page\'s fs calls get nothing from a synthetic profile; a same-prefix sibling still works (real IPC handlers)', (t) => {
+  const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const base = mkdtempSync(path.join(tmpdir(), 'k2339-ipc-'));
+  t.after(() => rmSync(base, { recursive: true, force: true }));
+  const env = { ...process.env };
+  delete env.NODE_ENV; // the packaged-app rules (file:// app page)
+  const run = spawnSync(process.execPath, [path.join(repo, 'tests', 'helpers', 'electronAppDataHarness.cjs'), repo, base], { encoding: 'utf8', env, timeout: 60_000 });
+  assert.equal(run.status, 0, run.stderr);
+  const r = Object.fromEntries(run.stdout.split('\n').filter((l) => l.startsWith('{')).map((l) => { const { name, value } = JSON.parse(l); return [name, value]; }));
+  const refused = { served: false, code: 'EPERM' };
+  for (const rel of ['allowed-file-paths.json', 'ms-auth-cache.bin', 'Cache/Cache_Data/f_000001', 'Local Storage/leveldb/000003.log', 'DIPS-wal', 'Network Persistent State']) {
+    assert.deepEqual(r[`read:${rel}`], refused, `read ${rel}`);
+    assert.deepEqual(r[`exists:${rel}`], { served: true, value: false }, `exists ${rel} reads as missing`);
+  }
+  assert.deepEqual(r['list:userData'], refused, 'listing userData shows no names');
+  assert.deepEqual(r['list:Cache'], refused);
+  assert.deepEqual(r['write:Cache'], refused);
+  assert.equal(r['write:Cache:created'], false);
+  assert.deepEqual(r['write:list'], refused);
+  assert.equal(r['write:list:kept'], true);
+  assert.deepEqual(r['read:dotdot'], refused);
+  assert.deepEqual(r['read:sibling'], { served: true, value: 'fine' }, 'Survey-sibling is not inside Survey');
+  assert.deepEqual(r['exists:sibling'], { served: true, value: true });
+  assert.deepEqual(r['list:sibling'], { served: true, value: ['ok.txt'] });
+  assert.equal(r['write:sibling'].served, true);
+  assert.equal(r['write:sibling:content'], 'hi');
 });
