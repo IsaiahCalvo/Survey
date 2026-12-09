@@ -1,4 +1,4 @@
-Survey Nightly 0.1.48 Build 78abac1, Chrome on Linux 1280x800, Dec 9 2026 about 3:35-3:50 PM ET. Made-up project "Chain-1209-D Dup" (new, empty).
+Survey Nightly 0.1.48 Build 78abac1, Chrome on Linux 1280x800, Dec 9 2026 about 3:28-3:34 PM ET. Made-up project "Chain-1209-D Dup" (new, empty).
 1. New project "Chain-1209-D Dup", then New / Import > pick "Chain-1209-D Dup A.pdf" (1 page) > Upload. Not opened. 14 open tabs.
 2. New / Import > pick "Chain-1209-D Dup B copy.pdf" (byte-for-byte copy of A) > Upload.
 3. About 3 s later: "You already have this file. The file you picked is identical to "Chain-1209-D Dup A.pdf", so that document will be opened. Keep "Chain-1209-D Dup B copy.pdf" as an extra name for it?" Buttons: No thanks / Keep both names.
