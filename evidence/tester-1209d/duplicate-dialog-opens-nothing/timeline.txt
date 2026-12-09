@@ -1,0 +1,8 @@
+Survey Nightly 0.1.48 Build 78abac1, Chrome on Linux 1280x800, Dec 9 2026 about 3:35-3:50 PM ET. Made-up project "Chain-1209-D Dup" (new, empty).
+1. New project "Chain-1209-D Dup", then New / Import > pick "Chain-1209-D Dup A.pdf" (1 page) > Upload. Not opened. 14 open tabs.
+2. New / Import > pick "Chain-1209-D Dup B copy.pdf" (byte-for-byte copy of A) > Upload.
+3. About 3 s later: "You already have this file. The file you picked is identical to "Chain-1209-D Dup A.pdf", so that document will be opened. Keep "Chain-1209-D Dup B copy.pdf" as an extra name for it?" Buttons: No thanks / Keep both names.
+4. Keep both names: dialog closes. Tab count checked every 1.5 s for 15 s: 14 each time. Still on the project page. No document opens. The file list still shows only "Chain-1209-D Dup A.pdf"; the extra name is not shown anywhere.
+5. Same with a third copy and "No thanks": tabs 14 for 9 s, still on the project page, one file in the list.
+Also seen the same way on Dec 9, about 1:25 PM ET in "Chain-1209-C Nightly" and "Chain-1209-C Stable" (with the first file already open in a tab).
+For comparison, the same copy picked from Documents (sidebar) > New / Import > Upload: no dialog; the existing document opens in a new tab (15 tabs).
