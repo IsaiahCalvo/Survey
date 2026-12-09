@@ -1,0 +1,21 @@
+Survey Nightly, Chain-1209-A, sheet B02 (from Plot), Dec 9 2026. Marker card shows Location "Lobby A", Floor 1.
+
+Export data (xlsx) headers per category sheet:
+  Cameras - Security: Row ID | Changed By | Changed Date | Item | Entity | Notes
+  Cameras - Security: v1.k1.HA3GGN… | GT | 12/9/2026 | CAM-A1 | GC | Chain-1209-A note: aim at front door
+  Doors - Security: Row ID | Changed By | Changed Date | Item | Entity | Notes
+  Doors - Security: v1.k1.HA3GGN… | GT | 12/9/2026 | DOOR-A1 | GC | Door note A: keep closed
+  Intercoms - Security: Row ID | Changed By | Changed Date | Item | Entity | Notes
+  Intercoms - Security: v1.k1.HA3GGN… | GT | 12/9/2026 | IC-A1 | GC | 
+
+XFDF (Export annotations) <contents>:
+  CAM-A1 · Entity: GC · Note: Chain-1209-A note: aim at front door
+  DOOR-A1 · Entity: GC · Note: Door note A: keep closed
+  IC-A1 · Entity: GC
+
+Annotated PDF marker /Contents:
+  CAM-A1 · Entity: GC · Note: Chain-1209-A note: aim at front door
+  DOOR-A1 · Entity: GC · Note: Door note A: keep closed
+  IC-A1 · Entity: GC
+
+No "Lobby A", "Exam A" or "MDF A" in any of the three exports.
