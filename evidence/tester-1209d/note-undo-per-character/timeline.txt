@@ -1,0 +1,17 @@
+Survey Nightly 0.1.48 Build 78abac1, Chrome on Linux 1280x800, Dec 9 2026 about 3:40-4:10 PM ET. Made-up project "Chain-1209-C Nightly".
+Survey mode > template "QA Template (Updated)" > Camera > Camera 1 > "Add a note..." box. Text typed with real key presses (70 ms between keys).
+
+Survey marker note, typed, then Ctrl+Z (2 runs, same result):
+run 1: "Check lens angle at the door" -> "...the doo" -> "...the do" -> "...the d"
+run 2: "Check lens angle at the door" -> "...the doo" -> "...the do" -> "...the d"
+Same with 0 ms, 50 ms, 60 ms, 300 ms between keys: always one character per Ctrl+Z.
+Same text inserted at once (paste): one Ctrl+Z removes all of it.
+
+Other text boxes, same text, typed with 50 ms between keys, Ctrl+Z once:
+Survey "New issue" Title box: whole text removed in one step.
+Plot device Description box: whole text removed in one step.
+Plot device Location box: whole text removed in one step.
+Walkthru node Notes: whole text removed in one step (3 of 3 runs); if there are pauses of 0.5 s or more between keys, it undoes in smaller pieces.
+Plain browser textarea (blank test page): whole typed text removed in one step.
+
+Toolbar Undo (top left) stays greyed out while the note is edited, so the note's undo is only Ctrl+Z in the box.
