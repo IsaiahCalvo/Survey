@@ -1,0 +1,16 @@
+Survey Nightly, Survey mode, cloud drawn on B02 (106 LAB), Dec 9 2026.
+Export annotations (XFDF): toast "Saved 3 marks"; elements:
+  highlight Survey Marker
+  highlight Survey Marker
+  highlight Survey Marker
+Export PDF > Annotated, All pages (dialog: No author 9, Me 1); page 1 /Annots:
+  /Link
+  /Link
+  /Link
+  /Link
+  /Link
+  /Link
+  /SurveyMarker
+  /SurveyMarker
+  /SurveyMarker
+No cloud (no /Polygon or /Square with cloud border, no <polygon>) in either file.
