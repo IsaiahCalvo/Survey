@@ -74,15 +74,16 @@ test('enabled input/textarea placeholders use --text-3 (>= 4.5:1) instead of bro
 test('aria-controls on sync status chips and mobile survey template button are only set when target is mounted', () => {
   const desktopSync = read('src/components/SyncStatusChip.jsx');
   assert.doesNotMatch(desktopSync, /aria-controls="sync-status-details"/);
-  assert.equal((desktopSync.match(/aria-controls=\{detailsOpen \? 'sync-status-details' : undefined\}/g) || []).length, 2);
-  assert.equal((desktopSync.match(/data-sync-status-chip=""/g) || []).length, 2);
+  assert.equal((desktopSync.match(/aria-controls=\{detailsOpen \? 'sync-status-details' : undefined\}/g) || []).length, 3);
+  assert.equal((desktopSync.match(/data-sync-status-chip=""/g) || []).length, 3);
 
   const states = read('src/styles/states.css');
   assert.match(states, /\[data-sync-status-chip\]/);
 
   const mobileChrome = read('src/mobile/MobilePdfViewerChrome.jsx');
   assert.doesNotMatch(mobileChrome, /aria-controls="mobile-sync-status-details"/);
-  assert.match(mobileChrome, /aria-controls=\{sync\.state !== 'synced' && syncDetailsOpen \? 'mobile-sync-status-details' : undefined\}/);
+  // Owner 2026-12-08: no phone sync button any more (the avatar dot carries it).
+  assert.doesNotMatch(mobileChrome, /mobile-sync-status-details/);
 
   const surveyRail = read('src/SurveySpacesRail.jsx');
   assert.doesNotMatch(surveyRail, /aria-controls="survey-template-list"/);

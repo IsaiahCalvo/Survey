@@ -142,7 +142,17 @@ export function MoveCopyModal({ open, onClose, projects = [], count = 0, onConfi
   );
 }
 
-export function ConfirmModal({ open, onClose, title = 'Are you sure?', message = '', confirmLabel = 'Confirm', busyLabel = null, danger = false, onConfirm, zIndex }) {
+// #2351: "Close without saving" (plain) and Save (primary) for ConfirmModal.
+function SaveChoiceButtons({ disabled, confirmLabel, saveLabel, onConfirm, onSave, onClose }) {
+  return (
+    <>
+      <button disabled={disabled} onClick={() => { onConfirm?.(); onClose(); }} className="hub-btn dialog-touch-pad">{confirmLabel}</button>
+      <button disabled={disabled} onClick={() => { onSave(); onClose(); }} className="hub-btn hub-btn--primary dialog-touch-pad">{saveLabel}</button>
+    </>
+  );
+}
+
+export function ConfirmModal({ open, onClose, title = 'Are you sure?', message = '', confirmLabel = 'Confirm', busyLabel = null, danger = false, onConfirm, saveLabel = null, onSave = null, zIndex }) {
   // KAL-73: when onConfirm returns a promise (bulk delete etc.), the modal
   // stays up with a ring + participle label until it settles. Synchronous
   // confirms keep the old close-immediately behavior — no one-frame spinner.
@@ -177,9 +187,15 @@ export function ConfirmModal({ open, onClose, title = 'Are you sure?', message =
       footer={(
         <>
           <button disabled={submitting} onClick={onClose} className="hub-btn dialog-touch-pad">Cancel</button>
-          {/* A delete confirm is still the dialog's primary action, so it keeps
+          {/* #2351: with a Save choice (close with unsaved files), Save is the
+              primary button and the close-without-saving one is plain, as in
+              every desktop editor's Save / Don't Save / Cancel. */}
+          {saveLabel && onSave ? (
+            <SaveChoiceButtons disabled={submitting} confirmLabel={confirmLabel} saveLabel={saveLabel} onConfirm={onConfirm} onSave={onSave} onClose={onClose} />
+          ) : (
+          /* A delete confirm is still the dialog's primary action, so it keeps
               the filled shape and only swaps gold for the destructive red
-              (is-danger on PRIMARY = --danger-fill + white label). */}
+              (is-danger on PRIMARY = --danger-fill + white label). */
           <button
             disabled={submitting}
             onClick={handleConfirm}
@@ -188,6 +204,7 @@ export function ConfirmModal({ open, onClose, title = 'Are you sure?', message =
             {submitting && <Spinner size={14} color="currentColor" />}
             {submitting ? (busyLabel || `${confirmLabel}…`) : confirmLabel}
           </button>
+          )}
         </>
       )}
     />

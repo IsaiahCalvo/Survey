@@ -56,7 +56,7 @@ async function prepare(context, templates = [TEMPLATE]) {
 
 // The survey bar's two ends: the template menu (first) and Done (last).
 const templateTrigger = (page) => page.getByRole('button', { name: /^Survey template: / }).filter({ visible: true }).first();
-const leave = (page) => page.getByRole('button', { name: 'Leave Survey' }).filter({ visible: true });
+const leave = (page) => page.getByRole('button', { name: 'Exit Survey mode' }).filter({ visible: true });
 
 async function openViewer(page, phone) {
   await page.goto(VIEWER + (phone ? PHONE : ''));
@@ -143,20 +143,20 @@ test.describe('desktop 1440x900', () => {
     await openViewer(page, false);
     const survey = button(page, 'Survey');
 
-    // In: pick the template. The survey bar names it first and ends with Done.
+    // In: pick the template. The survey bar names it first and ends with Exit.
     await survey.click();
     await page.getByRole('button', { name: /Rail Model Template/ }).filter({ visible: true }).first().click();
     await expect(templateTrigger(page)).toBeVisible();
     await expect(templateTrigger(page)).toContainText('Rail Model Template');
     await expect(leave(page)).toBeVisible();
-    await expect(leave(page)).toHaveText('Done');
+    await expect(leave(page)).toHaveText('Exit');
     await expect(page.locator('[data-survey-mode-chip]')).toHaveCount(0);
-    // The bar: template is the first item, Done the last, Done >= 32px tall.
+    // The bar: template is the first item, Exit the last, Exit >= 32px tall.
     const order = await page.locator('.survey-subrow button').evaluateAll((nodes) => nodes
       .filter((node) => node.getBoundingClientRect().width > 0)
       .map((node) => node.getAttribute('aria-label')));
     expect(order[0]).toMatch(/^Survey template: Rail Model Template/);
-    expect(order[order.length - 1]).toBe('Leave Survey');
+    expect(order[order.length - 1]).toBe('Exit Survey mode');
     // Fractional layout transforms can report 31.99999 for a 32px control.
     expect((await leave(page).boundingBox()).height).toBeGreaterThanOrEqual(31.99);
 

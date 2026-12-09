@@ -6,7 +6,9 @@
  * needs, none of which the browser provides for a div-based overlay:
  *
  *   1. Tab / Shift-Tab cycle only through the container's focusable controls,
- *      so focus can never land on the page behind the overlay.
+ *      so focus can never land on the page behind the overlay. The trap moves
+ *      focus itself on every Tab, so Safari (whose own Tab skips buttons)
+ *      steps the same way as every other browser (#2402).
  *   2. Escape calls `onEscape` (usually the modal's own close handler).
  *   3. On open, focus moves to the first sensible control inside the dialog.
  *   4. On close, focus returns to whatever element opened the dialog.
@@ -30,6 +32,7 @@ import { useEffect, useRef } from 'react';
 import { openModalStack } from './modalStack.js';
 import { notifyBackLayersChanged } from '../utils/backNavigation.js';
 import { focusQuietly } from '../utils/quietFocus.js';
+import { nextTabStop, tabbableOrder } from './trapTabStep.js';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -48,6 +51,46 @@ const isReachable = (el) => (
   && !el.closest('[aria-hidden="true"]')
   && (el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0)
 );
+
+// The last few controls that had focus, newest last, so a dialog can give
+// focus back to the control that led to it when its opener is gone.
+const focusHistory = [];
+let watchingFocus = false;
+function watchFocusHistory() {
+  if (watchingFocus || typeof document === 'undefined') return;
+  watchingFocus = true;
+  document.addEventListener('focusin', (event) => {
+    const el = event.target;
+    if (!el || el === document.body || el.nodeType !== 1) return;
+    const at = focusHistory.indexOf(el);
+    if (at !== -1) focusHistory.splice(at, 1);
+    focusHistory.push(el);
+    if (focusHistory.length > 8) focusHistory.shift();
+  }, true);
+}
+
+// A control focus can go back to: still in the page, not inside the dialog
+// that is closing, and not in a part of the page that is leaving (a closing
+// menu's copy) or hidden from assistive tech.
+const canTakeFocusBack = (el, container) => Boolean(
+  el?.isConnected
+  && (typeof document === 'undefined' || el !== document.body)
+  && typeof el.focus === 'function'
+  && !(container && container.contains(el))
+  && !el.closest('[inert], [aria-hidden="true"], [data-motion-state="closing"]')
+);
+
+// From the first import, so the control that led to the first dialog is known.
+watchFocusHistory();
+
+/** Where focus goes when a dialog closes. Exported for tests. */
+export function returnFocusTarget(opener, container, history = focusHistory) {
+  if (canTakeFocusBack(opener, container)) return opener;
+  for (let i = history.length - 1; i >= 0; i -= 1) {
+    if (canTakeFocusBack(history[i], container)) return history[i];
+  }
+  return opener;
+}
 
 const focusableWithin = (container) => (
   container ? Array.from(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(isReachable) : []
@@ -103,6 +146,11 @@ export const useFocusTrap = (containerRef, isOpen, { onEscape, autoFocus = true,
       const index = openTraps.indexOf(token);
       if (index !== -1) openTraps.splice(index, 1); notifyBackLayersChanged();
       if (retryTimer) clearTimeout(retryTimer);
+      // #2407 / #2409: the opener may be gone by now (a menu row), or focus
+      // may already have been inside the dialog when it opened (an autoFocus
+      // field): then go back to the last control outside it that can still
+      // take focus (the Share or export button, the Wall area button).
+      openerRef.current = returnFocusTarget(openerRef.current, containerRef.current);
       // Back to the opener without popping its tooltip chip (quietFocus.js).
       focusQuietly(openerRef.current);
       openerRef.current = null;
@@ -136,21 +184,11 @@ export const useFocusTrap = (containerRef, isOpen, { onEscape, autoFocus = true,
         return;
       }
 
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const active = document.activeElement;
-
-      // Wrap at both ends, and pull focus back in if it somehow started outside.
-      if (!container.contains(active)) {
-        e.preventDefault();
-        (e.shiftKey ? last : first).focus();
-      } else if (e.shiftKey && active === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && active === last) {
-        e.preventDefault();
-        first.focus();
-      }
+      // Move focus ourselves on every Tab, wrapping at both ends (#2402):
+      // Safari's own Tab skips buttons, so leaving the middle steps to the
+      // browser walked out of the dialog from a text field.
+      e.preventDefault();
+      nextTabStop(tabbableOrder(focusable), document.activeElement, e.shiftKey, container)?.focus();
     };
 
     window.addEventListener('keydown', handleKey, true);

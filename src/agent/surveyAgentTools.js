@@ -3,6 +3,7 @@
 // answers it through the Survey panel's own writes (the "bridge" the panel
 // publishes), so sync, Excel rows, auto-entity and role checks behave exactly
 // as if the person had tapped. Every write returns a change with an undo.
+import { isFailAnswer, lineWasSaid, linesCover, withoutFaults } from './saidLines.js';
 import { APP_ONLY_KINDS, answerSetFor, itemAnswerHint, itemAnswerSpec, itemKind, typedAnswer } from '../services/answerSets.js';
 import { categoriesOf, checklistOf, entitiesOf, itemText, modulesOf } from '../services/templateConfigShape.js';
 import { MARK_COLOR_HEX, normalizeItemName, scoreItemName } from '../../supabase/functions/_shared/surveyAgentSpec.js';
@@ -272,6 +273,42 @@ export function mayAddNamed(turnText, itemName) {
   return !tag || !squash(turnText).includes(tag);
 }
 
+/**
+ * set_answers' `answers`, as a list of { checklist_item_id, value } (#2276).
+ * The realtime voice model doesn't always follow the schema: it can send the
+ * list as a JSON string, one answer on its own, or a map of line id to
+ * value. Those are read as the list. Anything else is refused, never
+ * dropped: a dropped list let all_lines alone write every line.
+ */
+export function readAnswers(answers) {
+  if (answers == null || answers === '') return [];
+  let list = answers;
+  if (typeof list === 'string') {
+    try { list = JSON.parse(list); } catch { list = undefined; }
+  }
+  if (list && !Array.isArray(list) && typeof list === 'object') {
+    list = 'checklist_item_id' in list
+      ? [list]
+      : Object.entries(list).map(([id, value]) => ({ checklist_item_id: id, value }));
+  }
+  if (!Array.isArray(list) || list.some((a) => !a || typeof a !== 'object' || typeof a.checklist_item_id !== 'string')) {
+    throw new ToolError('answers must be a list of { checklist_item_id, value }, or null. Nothing changed.');
+  }
+  return list.map((a) => ({ ...a }));
+}
+
+// What set_answers held back and why (#2302), said back so the model asks or
+// keeps it in the note.
+function heldText(notSaid, faultOnly, faultHeld, fault, set) {
+  const quote = (list) => list.map((t) => `"${t}"`).join(', ');
+  const pass = set.find((a) => !isFailAnswer(set, a.value))?.value || 'Y';
+  return [
+    notSaid.length ? `the person did not speak about ${quote(notSaid)}.` : '',
+    faultOnly.length ? `${quote(faultOnly)} came up only in "${fault}", a fault.` : '',
+    faultHeld || faultOnly.length ? `A fault never sets "${pass}".` : '',
+  ].filter(Boolean).join(' ');
+}
+
 export function createSurveyAgentToolbox({
   getBridge = () => surveyAgentBridge.current,
   attachments = new Map(),
@@ -292,6 +329,10 @@ export function createSurveyAgentToolbox({
   // KAL-532: askPhoto({ blob, question }) -> the answer text, from a model
   // that can see. null: no photo questions here.
   askPhoto = null,
+  // The person's words this turn (and the question they answer), or null
+  // where there are none (taps, WebMCP, offline rules, live talk): with
+  // them, set_answers writes only lines they spoke about (#2302).
+  heard = null,
 } = {}) {
   const bridge = () => {
     const b = getBridge();
@@ -396,11 +437,15 @@ export function createSurveyAgentToolbox({
     throw new ToolError(`No item named ${heard}. Check with find_items, find_described or find_on_plan; nothing changed.`);
   };
   const nameOf = (marker) => marker?.name || 'Unnamed item';
+  // On a plan without templates (Free) the agent says that plainly, not
+  // "the template is not editable" (#2287 tester note).
+  const PLAN_NO_TEMPLATES = "This plan can't save template changes; Pro, Enterprise and Developer plans can. Tell the person that in those words, do not offer, and keep it in the note.";
   // Only someone who may change the template sees an offer (KAL-529).
   const templateEditable = (b) => b.canEdit !== false && b.canEditTemplate === true
     && typeof b.addChecklistLine === 'function' && typeof b.addCategory === 'function';
   const offerAllowed = (b) => {
     if (!offered) throw new ToolError('Offering template changes is not on here.');
+    if (b.templatePlanBlocked === true) throw new ToolError(PLAN_NO_TEMPLATES);
     if (!templateEditable(b)) throw new ToolError('This person cannot change the template, so do not offer. Keep it in the note.');
   };
   // Uploads files to an item's note, as a person adding them would.
@@ -816,6 +861,7 @@ export function createSurveyAgentToolbox({
           page_on_screen: b.getCurrentPage?.() || null,
           can_edit: b.canEdit !== false,
           ...(offered ? { template_editable: templateEditable(b) } : {}),
+          ...(offered && b.templatePlanBlocked === true ? { template_note: "This plan can't save template changes (Pro, Enterprise and Developer can)." } : {}),
           // Names and note wording this project taught the agent.
           ...(memory && b.projectId ? { learned: learnedForModel(memoryRows(b)) } : {}),
           // Which sheets a device goes on (sheetKind.js): the project's rule, else the floor plan.
@@ -908,7 +954,72 @@ export function createSurveyAgentToolbox({
       const marker = markerOf(b, itemId);
       const entry = categoryIndex(b.template).find(marker.moduleId, marker.categoryId);
       const addition = String(note || '').trim();
-      const named = (Array.isArray(answers) ? answers : []).map((a) => ({ ...a }));
+      // #2276: a list sent as a string, one answer or a map is read as the
+      // list; anything else is refused, never dropped.
+      let named = readAnswers(answers);
+      // Only lines the person spoke about (#2302): the rest is left as it
+      // was, and said back so the model can ask or keep it in the note.
+      const heardNow = typeof heard === 'function' ? heard() : heard;
+      const notSaid = [];
+      // Words that cover every line ("all done"; "installed" in an
+      // installation module) hold nothing back. A fault ("no power" in a
+      // commissioning module) covers every line with a fail answer only.
+      const { cover, fault } = heardNow != null ? linesCover(heardNow, entry?.module?.name) : { cover: 'any', fault: null };
+      const failOnly = cover === 'bad';
+      let faultHeld = false;
+      const faultOnly = [];
+      const setValues = answerSetFor(b.template);
+      if (heardNow != null && (named.length || allLines) && cover !== 'any') {
+        const own = entry ? activeChecklist(entry.category) : [];
+        const everyLine = own.length > 1
+          ? itemText(own[0]).split(/[^A-Za-z0-9]+/).filter((w) => w && own.every((l) => lineWasSaid(itemText(l), w)))
+          : [];
+        const shared = [nameOf(marker), entry?.category?.name, entry?.module?.name, ...answerSetFor(b.template).map((a) => a.value), ...everyLine].filter(Boolean);
+        const anyLine = new Map(categoryIndex(b.template).list.flatMap(({ category }) => activeChecklist(category)).map((l) => [l.id, l]));
+        named = named.filter((a) => {
+          const line = anyLine.get(a?.checklist_item_id);
+          const fails = isFailAnswer(setValues, a?.value);
+          // A line named only inside a fault ("no power" and "Power at door")
+          // takes a fail answer, never a pass.
+          const words = fault && !fails ? withoutFaults(heardNow) : heardNow;
+          if (!line || lineWasSaid(itemText(line), words, { shared })) return true;
+          if (failOnly && fails) return true;
+          if (fault && !fails && lineWasSaid(itemText(line), heardNow, { shared })) {
+            faultOnly.push(itemText(line));
+            return false;
+          }
+          if (failOnly) faultHeld = true;
+          notSaid.push(itemText(line));
+          return false;
+        });
+        if (allLines && failOnly && isFailAnswer(setValues, allLines)) {
+          // A fault on its own: every line fails, as the module rules say.
+        } else if (allLines) {
+          if (failOnly) faultHeld = true;
+          notSaid.push('every line');
+          allLines = null;
+        }
+        if ((notSaid.length || faultOnly.length) && !named.length && !allLines && !addition && !entitySaid) {
+          throw new ToolError(`Nothing set: ${heldText(notSaid, faultOnly, faultHeld, fault, setValues)} ${faultHeld || faultOnly.length ? 'Set a fail answer on the lines the fault covers, with the reason in the note, or ask.' : 'Answer only the lines they named; put a finding with no line of its own in the note.'}`);
+        }
+      }
+      // Even when the words cover every line ("installed, but no power"), a
+      // line named only inside the fault ("Power at door") never takes a pass.
+      const faultLines = new Set();
+      if (heardNow != null && fault && cover === 'any' && entry) {
+        const shared = [nameOf(marker), entry.category?.name, entry.module?.name].filter(Boolean);
+        for (const l of activeChecklist(entry.category)) {
+          if (lineWasSaid(itemText(l), heardNow, { shared }) && !lineWasSaid(itemText(l), withoutFaults(heardNow), { shared })) faultLines.add(l.id);
+        }
+        named = named.filter((a) => {
+          if (!faultLines.has(a?.checklist_item_id) || isFailAnswer(setValues, a?.value)) return true;
+          faultOnly.push(itemText(activeChecklist(entry.category).find((l) => l.id === a.checklist_item_id)));
+          return false;
+        });
+        if (allLines && !isFailAnswer(setValues, allLines) && faultLines.size) {
+          faultOnly.push(...activeChecklist(entry.category).filter((l) => faultLines.has(l.id)).map((l) => itemText(l)));
+        }
+      }
       const entity = entityFor(b, entitySaid);
       if (!named.length && !allLines && !addition && !entity) throw new ToolError('No answers given (and no note or entity).');
       if ((named.length || allLines) && !entry) throw new ToolError('This item has no category in the template, so it has no checklist.');
@@ -944,7 +1055,26 @@ export function createSurveyAgentToolbox({
       if (allLines && !allowed.includes(allLines)) throw new ToolError(`"${allLines}" is not an allowed answer. Allowed: ${allowed.join(', ')}.`);
       const own = named.filter((a) => checklist.has(a.checklist_item_id));
       const given = new Set(own.map((a) => a.checklist_item_id));
-      const list = [...own, ...(allLines ? lines.filter((l) => !given.has(l.id) && itemKind(l) === 'choice').map((l) => ({ checklist_item_id: l.id, value: allLines })) : [])];
+      const responses = marker.checklistResponses || {};
+      // #2276 (plain rule): all_lines sent on its own (no named line, no
+      // note, no entity) only fills lines that have no answer yet; it never
+      // changes an answered line. Live sent all_lines "N" with an empty or
+      // null list and wiped earlier Y's. With named lines or a note the
+      // person spoke about the whole item ("installed but no power"), so
+      // all_lines still answers every other line, as before.
+      const alone = allLines && !named.length && !addition && !entity;
+      // A line named only inside a fault never takes a pass from all_lines (#2302).
+      const skipAll = (l) => faultLines.has(l.id) && !isFailAnswer(setValues, allLines);
+      const rest = allLines ? lines.filter((l) => !given.has(l.id) && itemKind(l) === 'choice' && !skipAll(l)) : [];
+      const kept = alone ? rest.filter((l) => responses[l.id]?.selection) : [];
+      const keptIds = new Set(kept.map((l) => l.id));
+      const list = [...own, ...rest.filter((l) => !keptIds.has(l.id)).map((l) => ({ checklist_item_id: l.id, value: allLines }))];
+      if (alone && !list.length) {
+        throw new ToolError(`Every line of ${nameOf(marker)} already has an answer, and all_lines alone never changes one. Name each line to change. Nothing changed.`);
+      }
+      const keptText = kept.length
+        ? `Kept the answered line${kept.length === 1 ? '' : 's'} (all_lines alone never changes one; name it to change it): ${kept.map((l) => `${itemText(l)} = ${responses[l.id].selection}`).join('; ')}.`
+        : '';
       // Every other module is checked before anything is written, so a turn
       // never half-writes and then reports only the failure.
       for (const { entry: other } of elsewhere.values()) siblingFor(b, itemId, marker, other);
@@ -963,7 +1093,6 @@ export function createSurveyAgentToolbox({
           };
         }
       }
-      const responses = marker.checklistResponses || {};
       const fields = list.map((a) => ({ type: 'answer', id: a.checklist_item_id, before: clone(responses[a.checklist_item_id]), after: a.value }));
       const said = [];
       if (list.length) {
@@ -998,6 +1127,8 @@ export function createSurveyAgentToolbox({
       return {
         content: [
           what ? `Set ${what} on ${nameOf(marker)}${idNote}.` : '',
+          keptText,
+          notSaid.length || faultOnly.length ? `Not set: ${heldText(notSaid, faultOnly, faultHeld, fault, setValues)}` : '',
           elsewhereText,
           entitySet ? (what ? entitySet.content : entitySet.content.replace(/\.$/, `${idNote}.`)) : '',
         ].filter(Boolean).join(' '),

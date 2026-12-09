@@ -119,6 +119,9 @@ export function PromptModal({
  * `askConfirm({ title, message, confirmLabel, danger, zIndex })` returns a Promise
  * that resolves `true` only when the user presses the primary button, and
  * `false` for every dismissal path (Cancel, ×, Escape, scrim click).
+ * With `saveLabel` (#2351, closing unsaved files) a Save button is the
+ * primary one and resolves `'save'`; the `confirmLabel` button still
+ * resolves `true`.
  * Render `confirmDialog` somewhere in the component's tree.
  */
 export function useConfirmDialog() {
@@ -170,6 +173,8 @@ export function useConfirmDialog() {
       danger={!!state?.danger}
       zIndex={state?.zIndex}
       onConfirm={() => settle(true)}
+      saveLabel={state?.saveLabel || null}
+      onSave={state?.saveLabel ? () => settle('save') : null}
       onClose={() => settle(false)}
     />
   );

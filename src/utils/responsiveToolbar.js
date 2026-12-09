@@ -79,9 +79,13 @@ export const WIDEST_SUBTOOLS_WIDTH = 283;
  * opens the tool bar's gutter to 12px (styles/touchTargets.css, touch audit
  * 2026-10-13) so each button's invisible hit zone can reach 40px; the plan
  * then keeps that much wider loadout clear of Export. */
-export const widestSubtoolsWidth = (toolGap = 6) => {
+export const widestSubtoolsWidth = (toolGap = 6, tools = 8) => {
   const gap = Number.isFinite(toolGap) && toolGap >= 0 ? toolGap : 6;
-  return 8 * 28 + 7 * gap + 17;
+  // A longer row in this layout (the Text row with every text tool on,
+  // utils/toolbarRows.js widestLoadoutTools) keeps its own room; never less
+  // than Shapes' eight.
+  const n = Number.isFinite(tools) ? Math.max(8, Math.round(tools)) : 8;
+  return n * 28 + (n - 1) * gap + 17;
 };
 
 /** The widest formatting row any tool draws: the Arrow tool's colours, rule,

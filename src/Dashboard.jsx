@@ -54,6 +54,7 @@ import { OFFICE_IMPORT_ACCEPT, officeImportKind, officeImportPdf, openOfficeDriv
 import { useDocuments, useProjects, useStorage, useTemplates } from './hooks/useDatabase';
 import { beginLocalRename, confirmLocalRename, failLocalRename } from './hooks/documentNameBus.js';
 import { useSubscriptionLimits } from './hooks/useSubscriptionLimits';
+import { planEditsTemplates } from './utils/templatePlan.js';
 import { getSupabaseSession, supabase } from './supabaseClient';
 import { isStorageFileNotFoundError, isSupabaseRowNotFoundError } from './utils/storageErrors';
 import { countSurveyMarkersReferencingChecklistItem } from './services/documentAnnotationService';
@@ -87,8 +88,12 @@ import { LOCAL_FILE_REOPEN_EVENT } from './services/localFileLink.js';
 import { FONT_FAMILY, hexToRgba, hasNameConflict } from './viewerShared.js';
 
 // Stable for the dialog's effects; the work module loads on first use.
-const listWalkthruWalks = (client) => import('./suite/walkthruHandoffRun.js').then((m) => m.listWalks(client));
-const readWalkthruWalk = (client, id) => import('./suite/walkthruHandoffRun.js').then((m) => m.readWalk(client, id));
+// #2434: the import stands alone so Vite's preload wrapper covers only the
+// chunk load. Chained inside it, a failed walk-list read counted as a chunk
+// error and main.jsx reloaded the page instead of the dialog showing it.
+const loadWalkthruHandoff = () => import('./suite/walkthruHandoffRun.js');
+const listWalkthruWalks = (client) => loadWalkthruHandoff().then((m) => m.listWalks(client));
+const readWalkthruWalk = (client, id) => loadWalkthruHandoff().then((m) => m.readWalk(client, id));
 
 // --- helpers --------------------------------------------------------------
 // FONT_FAMILY (the one UI font), hexToRgba and hasNameConflict come from
@@ -1290,6 +1295,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       onDocumentSelect(file);
     };
     const openWhenStored = waitForStorage && onError;
+    // #2425: whether a tab opens it now, before its bytes are stored.
+    const openedBeforeStored = !openWhenStored && wantsOpen();
     if (!openWhenStored) openUploaded();
 
     // OPTIMISTIC LIST UPDATE — carry both key spellings so the file shows
@@ -1329,6 +1336,22 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return true;
       } catch (err) {
         console.error('Error uploading file in background:', err);
+        // #2425: the row went in before its bytes. If this upload made the
+        // row and nothing has it open, take the empty row back out, so a cut
+        // upload never leaves a normal-looking file that then opens as
+        // "corrupted". An open tab keeps its row: it holds the bytes and its
+        // marks save to that row.
+        if (file.createdNew && !openedBeforeStored) {
+          setDocuments((prev) => prev.filter((d) => d.id !== resolvedDoc.id));
+          try {
+            await deleteDocumentEverywhere({ docId: resolvedDoc.id, filePath: resolvedDoc.file_path, source: 'upload-cut-rollback' });
+          } catch (cleanupErr) {
+            console.warn('[upload] could not take back the empty row after a cut upload', cleanupErr?.message || cleanupErr);
+          }
+          refetchAllDocuments();
+          report('Couldn’t save the document to the cloud: ' + (err.message || 'Unknown error') + '. It was not added. Check your connection and upload it again.');
+          return false;
+        }
         report('Couldn’t save the document to the cloud: ' + (err.message || 'Unknown error') + '. Your file is still on disk — try uploading again or check your connection.');
         return false;
       } finally {
@@ -1415,7 +1438,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   // Use the same upload path for drops and the file picker.
-  const handleDroppedFiles = async (dropped, { projectId = null, projectName = null, open = false, sample = false, newDocument = false, onError = null } = {}) => {
+  const handleDroppedFiles = async (dropped, { projectId = null, projectName = null, open = false, sample = false, newDocument = false, skipCheck = false, onError = null } = {}) => {
     const report = onError || ((message, level = 'error') => showToast(message, level));
     let failed = 0;
     let files = [];
@@ -1457,8 +1480,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       return { added: 0, skipped: failed + rejected.length };
     }
     if (!user) {
-      if (onError) onError('Sign in to save this document to Survey.');
-      else {
+      if (onError) {
+        // The New / Import card shows the words; sign-in opens as on the
+        // old Upload path (#2419).
+        onError('Sign in to save this document to Survey.');
+        onShowAuthModal?.();
+      } else {
         setDashboardError('Please sign in to upload documents.');
         onShowAuthModal();
       }
@@ -1467,8 +1494,10 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const targetProjectId = isUploadableProjectId(projectId) ? projectId : null;
     let checked = null;
     // A blank document made with New skips the upload check and the sheet
-    // ask: it is never a new revision of a sheet (R4-C S1).
-    if (uploadCheckOn() && !newDocument) {
+    // ask: it is never a new revision of a sheet (R4-C S1). skipCheck: a PDF
+    // opened from another app opens at once, with no review step. The sample
+    // drawing is Survey's own, so it opens at once too.
+    if (uploadCheckOn() && !newDocument && !skipCheck && !sample) {
       checked = await askUploadCheck(pdfs.map(asPdfFile), { projectId: targetProjectId });
       if (!checked) return { added: 0, skipped: failed + rejected.length + pdfs.length, cancelled: true };
     }
@@ -1519,7 +1548,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       for (const entry of entries) {
         if (entry.disabled) continue;
         if (entry.error) showToast(entry.error, 'error');
-        else await droppedFilesRef.current([entry.file], { open: true });
+        else await droppedFilesRef.current([entry.file], { open: true, skipCheck: true });
       }
     };
     const onOpened = () => { drain().catch((err) => console.warn('[Dashboard] open file failed', err)); };
@@ -2209,20 +2238,23 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         const { saveCategoryLinks } = await import('./suite/categoryLinks.js');
         const store = suiteLibraryStore(user.id);
         if (store) {
+          const libraryReady = () => Promise.race([store.ready(), new Promise((resolve) => { setTimeout(resolve, 3000); })]);
           linkOutcome = await saveCategoryLinks({
             links,
             templates,
             templateId: template?.id,
             moduleId,
             linkTemplates: async (list) => {
-              await Promise.race([store.ready(), new Promise((resolve) => { setTimeout(resolve, 3000); })]);
+              await libraryReady();
               return store.linkTemplates(list).templates;
             },
+            libraryReady,
             saveTemplates: hubSaveTemplates,
             flushLibrary: () => store.flush(),
             entryOnServer: (id) => store.getState().serverRows.some((row) => row.id === id),
             setNodeTypeEntry: (nodeTypeId, entryId) => supabase.schema('walkthru').from('node_types')
               .update({ library_entry_id: entryId }).eq('id', nodeTypeId).select('id'),
+            canSaveTemplates: planEditsTemplates(subscriptionTier),
           });
         }
       } catch (error) {
@@ -2337,7 +2369,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
     const matchedPages = ret.jobPagesOf(documents, manifest);
     const markups = ret.collectJobMarkups(documents, manifest, marksByDoc, matchedPages);
-    const { manifest: back } = ret.buildReturnManifest({ manifest, documents, markups, libraryOf: transferCategory });
+    const { manifest: back } = ret.buildReturnManifest({
+      manifest, documents, markups, libraryOf: transferCategory, checklistLabelOf: ret.checklistLabelsFrom(templates),
+    });
     if (matchedPages.size === 0) throw new Error('This project has no drawings from that Plot job.');
     return ret.writeReturnJob(zip, back);
   };
@@ -2543,6 +2577,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       waitForStorage: Boolean(onError),
     });
     if (!documentId || outcome === 'failed' || outcome === 'skipped') return false;
+    // Saving back to the drive file is still beta (KAL-916): on stable the
+    // file comes in as a plain copy, as OneDrive / SharePoint imports do.
+    if (!isFeatureOn('drive-sync-back')) {
+      showToast(project
+        ? `${got.file.name} added to ${project.name || 'the project'} from ${place}.`
+        : `${got.file.name} opened from ${place}.`, 'success');
+      return true;
+    }
     const linked = await driveCall('driveLink', {
       documentId, driveId: got.driveId, itemId: got.itemId, eTag: got.eTag,
       ...(got.cTag ? { cTag: got.cTag } : {}),
@@ -3872,7 +3914,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           accept={`${OFFICE_IMPORT_ACCEPT},.kvjob${photoUploadOn ? `,${PHOTO_ACCEPT}` : ''}`}
           onMicrosoft={() => chooseOfficeImport(suiteImport.project)}
           onLinkMicrosoft={canOpenFromDrive ? () => chooseLinkedPdf(suiteImport.project) : null}
-          onGoogle={canOpenFromDrive && googlePickerApiKey() ? () => openFromGoogleDrive(suiteImport.project) : null}
+          onGoogle={canImportOffice && googlePickerApiKey() ? () => openFromGoogleDrive(suiteImport.project) : null}
           suspended={Boolean(uploadCheck || duplicateModal || suiteGoogleOpen)}
           onClose={() => setSuiteImport(null)}
         />
@@ -3909,6 +3951,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           readWalk={readWalkthruWalk}
           onSend={sendWalkthruWalk}
           onAddCategory={addWalkCategoryToModule}
+          canSaveTemplates={planEditsTemplates(subscriptionTier)}
           onClose={() => setWalkthruTargetProject(null)}
         />
       )}

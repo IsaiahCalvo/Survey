@@ -66,6 +66,7 @@ import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { ITEM_LINK_EVENT, takePendingItemLink } from '../projectItems/itemLink.js';
 import { SHEET_VIEW_EVENT, openAllChoice, projectSheets, storedProjectOrder } from '../sheets/sheetSet.js';
 import { SheetViewGlyph } from '../sheets/SheetSetBar.jsx';
+import useMenuExit from '../hooks/useMenuExit.js';
 // Nightly 'project-photos': the Photos tab loads only when opened.
 const ProjectPhotosPanelLazy = lazy(() => import('../projectPhotos/ProjectPhotosPanel.jsx'));
 // Nightly project-access: settings card + cover picture, loaded on demand.
@@ -170,6 +171,8 @@ function menuGroupLine(key) {
 function PopupMenu({ anchorRect, onClose, items, align = 'right', minWidth = 160 }) {
   const tip = useTooltip();
   const ref = useRef(null);
+  // #2365: fades out on the menu exit time instead of vanishing.
+  useMenuExit(ref);
 
   // The width below is a floor, not the menu's real width: long rows such as
   // "Make available offline" at the phone's 15px make it wider, and a menu
@@ -2560,8 +2563,8 @@ export default function ProjectsFolderTree({
               // New drawing > OneDrive).
               ...(onAddFromDrive ? [{ icon: 'oneDrive', label: 'Add from OneDrive', reason: viewerBlocked, onClick: () => onAddFromDrive(proj) }] : []),
               ...(onImportOffice ? [{ icon: 'oneDrive', label: 'Import from OneDrive / SharePoint', reason: viewerBlocked, onClick: () => onImportOffice(proj) }] : []),
-              ...(onAddFromWalkthru ? [{ icon: 'pagePin', label: 'Add a Walkthru walk', reason: viewerBlocked, onClick: () => onAddFromWalkthru(proj) }] : []),
-              ...(onAddFromJobFile ? [{ icon: 'upload', label: 'Add a job file', reason: viewerBlocked, onClick: () => onAddFromJobFile(proj) }] : []),
+              ...(onAddFromWalkthru ? [{ icon: 'pagePin', label: 'Add from Walkthru', reason: viewerBlocked, onClick: () => onAddFromWalkthru(proj) }] : []),
+              ...(onAddFromJobFile ? [{ icon: 'upload', label: 'Add from a job file', reason: viewerBlocked, onClick: () => onAddFromJobFile(proj) }] : []),
               ...(onSendBackToPlot ? [{ icon: 'download', label: 'Send back to Plot', reason: viewerBlocked, onClick: () => onSendBackToPlot(proj) }] : []),
               menuGroupLine('keep'),
               {

@@ -64,6 +64,7 @@ import ButtonGroup from './ButtonGroup.jsx';
 import Expander from './Expander.jsx';
 import { SURVEY_SUPPORT_EMAIL } from '../services/supportContact.js';
 import { profileNameParts } from './profileNameParts.js';
+import { linkedAccountRows } from './linkedAccountsModel.js';
 
 const SUBSCRIPTION_TIMEOUT_MS = 10_000;
 
@@ -77,7 +78,6 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
     signOut,
     getLinkedIdentities,
     linkGoogleAccount,
-    linkMicrosoftAccount,
     unlinkIdentityAccount,
     deleteAccount,
     resetPassword,
@@ -1440,110 +1440,74 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
               <section className="account-section">
                 <h3>Connected services</h3>
                 <p className="account-section-description">
-                  Manage your connections to external services.
+                  The accounts linked to your Kal Voe account.
                 </p>
-
-                {/* Microsoft OneDrive */}
-                <div className="account-connected-account">
-                  <div className="account-connected-account-info">
-                    <div className="account-connected-account-icon">
-                      <Icon name="oneDrive" size={24} />
-                    </div>
-                    <div className="account-connected-account-details">
-                      <div className="account-connected-account-name">Microsoft</div>
-                      {isMSAuthenticated ? (
-                        <div className="account-connected-account-status account-connected-account-status-connected">
-                          Connected as {msAccount?.username || msAccount?.email || msAccount?.name}
+                {identityError && <p role="alert" className="account-connected-error">{identityError}</p>}
+                {linkedAccountRows({
+                  user,
+                  identities,
+                  ms: { isAuthenticated: isMSAuthenticated, needsReconnect: msNeedsReconnect, account: msAccount },
+                  showGoogle: (!isGoogleSignInHidden() || user?.app_metadata?.provider === 'google'),
+                }).map((row) => {
+                  const busy = loading || identityBusy || (row.action === 'unlink' && !identitiesLoaded);
+                  const run = async () => {
+                    setIdentityBusy(true);
+                    setIdentityError('');
+                    try {
+                      if (row.action === 'reconnect' || (row.key === 'microsoft' && row.action === 'link')) {
+                        if (proLocked('onedrive')) return;
+                        await msLogin();
+                      } else if (row.action === 'link') {
+                        await linkGoogleAccount();
+                      } else if (row.action === 'unlink') {
+                        if (row.key === 'microsoft' && isMSAuthenticated) await msLogout();
+                        let rows = identities;
+                        for (const identity of row.identities || []) {
+                          if (rows.length > 1) rows = await unlinkIdentityAccount(identity);
+                        }
+                        setIdentities(rows);
+                      }
+                    } catch (err) {
+                      setIdentityError(err?.message || `Could not update ${row.label}.`);
+                    } finally {
+                      setIdentityBusy(false);
+                    }
+                  };
+                  return (
+                    <div className="account-connected-account" key={row.key} data-linked-account={row.key} data-state={row.state}>
+                      <div className="account-connected-account-info">
+                        <div className="account-connected-account-icon">
+                          {row.key === 'kalvoe'
+                            ? <span className="account-connected-account-mark" aria-hidden="true" />
+                            : <Icon name={row.key === 'microsoft' ? 'oneDrive' : 'google'} size={24} />}
                         </div>
-                      ) : msNeedsReconnect ? (
-                        <div className="account-connected-account-status" style={{ color: 'var(--warning)' }}>
-                          Your sign-in ran out. Reconnect to keep syncing.
+                        <div className="account-connected-account-details">
+                          <div className="account-connected-account-name">{row.label}</div>
+                          <div
+                            className={`account-connected-account-status${row.state === 'linked' || row.state === 'signed-in' ? ' account-connected-account-status-connected' : ''}`}
+                            style={row.state === 'reconnect' ? { color: 'var(--warning)' } : undefined}
+                          >
+                            {row.state === 'reconnect' ? <><Icon name="warningTriangle" size={12} color="var(--warning)" /> </> : null}
+                            {row.status}
+                          </div>
                         </div>
-                      ) : (
-                        <div className="account-connected-account-status">
-                          Not connected. Connect to sync exports to OneDrive.
+                      </div>
+                      {row.action && (
+                        <div className="account-connected-account-actions">
+                          <button
+                            type="button"
+                            className={row.action === 'reconnect' ? 'account-btn-primary' : 'account-btn-secondary'}
+                            disabled={busy || row.unlinkBlocked}
+                            {...(row.unlinkBlocked ? tip('This is how you sign in. Link another account first.', 'below') : {})}
+                            onClick={run}
+                          >
+                            {row.action === 'reconnect' ? 'Reconnect' : row.action === 'unlink' ? 'Unlink' : `Link ${row.label}`}
+                          </button>
                         </div>
                       )}
                     </div>
-                  </div>
-                  <div className="account-connected-account-actions">
-                    {isMSAuthenticated ? (
-                      <button
-                        className="account-btn-secondary"
-                        onClick={async () => {
-                          try {
-                            await msLogout();
-                          } catch (err) {
-                            setError('Failed to disconnect Microsoft account');
-                          }
-                        }}
-                        disabled={loading}
-                      >
-                        Disconnect
-                      </button>
-                    ) : (
-                      // Connect is a plain grey button: two coral Connects
-                      // on one screen were two main actions. Reconnect is
-                      // the one thing to do, so it keeps the coral.
-                      <button
-                        className={msNeedsReconnect ? "account-btn-primary" : "account-btn-secondary"}
-                        onClick={async () => {
-                          if (proLocked('onedrive')) return;
-                          try {
-                            await msLogin();
-                          } catch (err) {
-                            setError('Failed to connect Microsoft account');
-                          }
-                        }}
-                        disabled={loading}
-                      >
-                        {msNeedsReconnect ? 'Reconnect' : 'Connect'}
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <h3 style={{ marginTop: '24px' }}>Connected Sign-In Methods</h3>
-                {identityBusy && <p role="status">Updating sign-in methods…</p>}
-                {identityError && <p role="alert">{identityError}</p>}
-                {[
-                  ['google', 'Google', linkGoogleAccount, 'google'],
-                  ['azure', 'Microsoft', linkMicrosoftAccount, 'oneDrive'],
-                ].filter(([provider]) => provider !== 'google' || (!isGoogleSignInHidden() || user?.app_metadata?.provider === 'google'
-                  || identities.some((identity) => identity.provider === 'google')))
-                  .flatMap(([provider, label, link, icon]) => {
-                    const matches = identities.filter((identity) => identity.provider === provider);
-                    return (matches.length ? matches : [null]).map((identity) => (
-                      <div className="account-connected-account" key={identity?.identity_id || provider}>
-                        <div className="account-connected-account-info">
-                          <div className="account-connected-account-icon"><Icon name={icon} size={24} /></div>
-                          <div>
-                            <div className="account-connected-account-name">{label}</div>
-                            <div className="account-connected-account-status">
-                              {identity ? (identity.identity_data?.email || 'Connected') : 'Available to link'}
-                            </div>
-                          </div>
-                        </div>
-                        <button type="button" className="account-btn-secondary"
-                          disabled={identityBusy || !identitiesLoaded || (identity && identities.length <= 1)}
-                          onClick={async () => {
-                            setIdentityBusy(true);
-                            setIdentityError('');
-                            try {
-                              if (identity) setIdentities(await unlinkIdentityAccount(identity));
-                              else await link();
-                            } catch (error) {
-                              setIdentityError(error.message || 'Could not update sign-in methods.');
-                            } finally {
-                              setIdentityBusy(false);
-                            }
-                          }}
-                        >
-                          {identity ? 'Unlink' : `Link ${label}`}
-                        </button>
-                      </div>
-                    ));
-                  })}
+                  );
+                })}
               </section>
             )}
           </div>

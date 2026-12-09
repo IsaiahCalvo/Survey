@@ -3,6 +3,7 @@
    bar's views and Tags list, the phone's filter chips, the list-size menu and
    Tiles. Styles: homeLibrary.css. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Expander from '../components/Expander.jsx';
 import { createPortal } from 'react-dom';
 import { Icon } from './HubShell';
 import DismissBarrier from '../components/DismissBarrier';
@@ -10,6 +11,7 @@ import { useTooltip } from '../components/Tooltip';
 import PdfPageThumb from './PdfPageThumb';
 import { PdfThumb } from './HubShell';
 import { LIST_DENSITIES, allTags, hasTag, parseTagInput } from './homeLibrary.js';
+import { useEdgeFade } from '../hooks/useEdgeFade.js';
 import './homeLibrary.css';
 
 const VIEW_LABEL = { all: 'All files', 'shared-by-me': 'Shared by me', 'shared-with-me': 'Shared with me' };
@@ -19,7 +21,10 @@ const VIEW_LABEL = { all: 'All files', 'shared-by-me': 'Shared by me', 'shared-w
    to put on or take off. It stays open after each change so you can add
    several, and closes on Escape or a press outside. `docs` = the documents it
    acts on (one, or a selection). */
-export function TagPopover({ anchorRect, docs, tagsByDoc, onAdd, onRemove, onClose }) {
+export function TagPopover({ anchorRect, docs, tagsByDoc, onAdd, onRemove, onClose, ...motion }) {
+  // MotionPresence keeps the popover a moment after it closes, to fade out
+  // (#2396); the leaving copy takes no clicks and has no dismiss layer.
+  const closing = motion['data-motion-state'] === 'closing';
   const ref = useRef(null);
   const inputRef = useRef(null);
   const [text, setText] = useState('');
@@ -64,8 +69,9 @@ export function TagPopover({ anchorRect, docs, tagsByDoc, onAdd, onRemove, onClo
   const title = docs.length === 1 ? docs[0].name : `${docs.length} documents`;
   return createPortal(
     <>
-      <DismissBarrier insideRefs={[ref]} onDismiss={onClose} blurFieldOnEscape={false} />
+      {closing ? null : <DismissBarrier insideRefs={[ref]} onDismiss={onClose} blurFieldOnEscape={false} />}
       <div
+        {...motion}
         ref={ref}
         role="dialog"
         aria-label={`Labels for ${title}`}
@@ -126,7 +132,7 @@ export function TagCell({ tags, onOpen, compact = false }) {
       type="button"
       className={`home-tag-cell${tags?.length ? '' : ' is-empty'}`}
       data-home-tag-cell=""
-      onClick={(event) => { event.stopPropagation(); onOpen(event.currentTarget.getBoundingClientRect()); }}
+      onClick={(event) => { event.stopPropagation(); onOpen(event.currentTarget.getBoundingClientRect(), event.currentTarget); }}
       onDoubleClick={(event) => event.stopPropagation()}
       aria-label={tags?.length ? `Labels: ${tags.join(', ')}. Edit labels` : 'Add label'}
     >
@@ -145,7 +151,7 @@ export function TagCell({ tags, onOpen, compact = false }) {
 /* The side bar under Documents (desktop and tablet): All files, Shared by
    me, Shared with me with their counts, then the Tags group that folds
    like Drawboard's. */
-export function HomeNavSection({ views, view, counts, tags, tag, onView, onTag }) {
+export function HomeNavSection({ views, view, counts, tags, tagsKnown = true, tag, onView, onTag }) {
   const [tagsOpen, setTagsOpen] = useState(true);
   return (
     <div className="home-nav-section" data-home-nav="">
@@ -158,7 +164,7 @@ export function HomeNavSection({ views, view, counts, tags, tag, onView, onTag }
           onClick={() => onView(key)}
         >
           <span className="home-nav-item__label">{VIEW_LABEL[key]}</span>
-          <span className="home-nav-item__count">{counts[key] ?? 0}</span>
+          <ViewCount className="home-nav-item__count" value={counts[key]} />
         </button>
       ))}
       {tags ? (
@@ -173,7 +179,9 @@ export function HomeNavSection({ views, view, counts, tags, tag, onView, onTag }
                 Tag is a device's name across the suite (CONTEXT.md). */}
             <Icon name={tagsOpen ? 'chevronDown' : 'chevronRight'} size={12} color="currentColor" />Labels
           </button>
-          {tagsOpen && (tags.length ? tags.map((row) => (
+          {/* #2398: the list folds with --motion-collapse (Expander). */}
+          <Expander open={tagsOpen} className="home-nav-tags">
+          {tags.length ? tags.map((row) => (
             <button
               key={row.tag}
               type="button"
@@ -185,24 +193,49 @@ export function HomeNavSection({ views, view, counts, tags, tag, onView, onTag }
               <span className="home-nav-item__label">{row.tag}</span>
               <span className="home-nav-item__count">{row.count}</span>
             </button>
-          )) : <div className="home-nav-empty">No labels yet</div>)}
+          )) : tagsKnown
+            ? <div className="home-nav-empty">No labels yet</div>
+            // #2416: the labels are still loading: grey rows of a label row's
+            // size, never "No labels yet" that real rows then push down.
+            : (
+              <div role="status" aria-label="Loading labels…" data-home-nav-tags-pending="">
+                {[0, 1].map((i) => (
+                  // A button, as the real rows are, so it takes their size
+                  // (29px); never focusable, never clickable.
+                  <button key={i} type="button" tabIndex={-1} className="home-nav-item is-tag is-pending" aria-hidden="true">
+                    <Icon name="tag" size={11} color="currentColor" />
+                    <span className="home-nav-item__label"><span className="home-nav-pending-bar" style={{ width: i ? '48%' : '64%' }} />{'\u00a0'}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </Expander>
         </>
       ) : null}
     </div>
   );
 }
 
+/* A view's count; while it is still loading (null) a grey placeholder of a
+   digit's size stands in, never a 0 that turns into the real count (#2399). */
+function ViewCount({ className, value }) {
+  if (value == null) return <span className={`${className} is-pending`} aria-hidden="true" data-count-pending="" />;
+  return <span className={className}>{value}</span>;
+}
+
 /* The phone's filter chips under the search (Drawboard's phone Home):
    All, Shared by me, Shared with me with counts, then a chip per tag. They
    scroll sideways. */
 export function HomeFilterChips({ views, view, counts, tags, tag, onView, onTag }) {
+  const rowRef = useRef(null);
+  useEdgeFade(rowRef);
   return (
-    <div className="home-filter-chips" role="toolbar" aria-label="Filter documents" data-home-chips="">
+    <div ref={rowRef} data-edge-fade="" className="home-filter-chips" role="toolbar" aria-label="Filter documents" data-home-chips="">
       {views.map((key) => {
         const on = view === key && !tag;
         return (
           <button key={key} type="button" aria-pressed={on} className={`home-filter-chip${on ? ' is-on' : ''}`} onClick={() => onView(key)}>
-            {key === 'all' ? 'All' : VIEW_LABEL[key]}<span className="home-filter-chip__count">{counts[key] ?? 0}</span>
+            {key === 'all' ? 'All' : VIEW_LABEL[key]}<ViewCount className="home-filter-chip__count" value={counts[key]} />
           </button>
         );
       })}

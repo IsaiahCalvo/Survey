@@ -75,7 +75,7 @@ test('Survey placement chooses module, category and entity and the category stay
   await expect(row.locator('.survey-subrow__fit > span:not(.is-ghost)')).toHaveText('Existing');
   await checkAnswer();
   await expect(rail.getByRole('button', { name: 'New. Change entity' })).toHaveCount(3);
-  await row.getByRole('button', { name: 'Leave Survey' }).click();
+  await row.getByRole('button', { name: 'Exit Survey mode' }).click();
   await expect(page.getByText('Left Survey', { exact: true })).toBeHidden();
   await page.evaluate(() => {
     const templates = JSON.parse(localStorage.getItem('mobileWorkflowTemplates'));
@@ -102,7 +102,7 @@ test('Survey placement chooses module, category and entity and the category stay
   await expect(version).toBeVisible();
   await version.getByRole('button', { name: 'Keep previous version' }).click();
 
-  await page.locator('.survey-subrow').getByRole('button', { name: 'Leave Survey' }).click();
+  await page.locator('.survey-subrow').getByRole('button', { name: 'Exit Survey mode' }).click();
   await page.evaluate(() => { const value = JSON.parse(localStorage.getItem('mobileWorkflowTemplates')); value[0].name = 'Latest Work Survey'; localStorage.setItem('mobileWorkflowTemplates', JSON.stringify(value)); });
   await page.reload();
   await page.getByRole('toolbar', { name: 'Survey panel', exact: true }).getByRole('button', { name: 'Survey', exact: true }).click();
@@ -140,7 +140,7 @@ test('unused template edits enter latest without a version prompt', async ({ pag
   await page.goto('/?testPdf=clickable-link-test.pdf&surveyTemplateWorkflowE2E=1');
   const toggle = () => page.getByRole('toolbar', { name: 'Survey panel', exact: true }).getByRole('button', { name: 'Survey', exact: true }).click();
   await toggle(); await page.getByRole('button', { name: /Work Survey.*2 modules/ }).click();
-  await page.locator('.survey-subrow').getByRole('button', { name: 'Leave Survey' }).click();
+  await page.locator('.survey-subrow').getByRole('button', { name: 'Exit Survey mode' }).click();
   await page.evaluate(() => { const value = JSON.parse(localStorage.getItem('mobileWorkflowTemplates')); value[0].name = 'Unused revision'; localStorage.setItem('mobileWorkflowTemplates', JSON.stringify(value)); });
   await page.reload(); await toggle();
   await expect(page.getByRole('dialog', { name: 'Survey template updated' })).toBeHidden();

@@ -1027,9 +1027,20 @@ const ICON_RENDERERS = {
     // Text group drag tools (Drawboard Review: Text highlight, Underline,
     // Squiggle, Strikethrough). Stroked, so they sit in the tool row with the
     // rest; the selection bar keeps its filled letterforms.
-    textHighlightTool: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      'm6 15 4.5-11 4.5 11', 'M7.6 11h5.8', 'M4 18.5h16a.5.5 0 0 1 .5.5v1.5a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V19a.5.5 0 0 1 .5-.5Z',
-    ]),
+    // Owner 2026-12-08: Highlight and Redact went back to the drawings they
+    // had (Highlight a T cut out of a slanted marker block, Redact a letter
+    // under a bar), in the same 4-20 band as the U and S letters beside them,
+    // so the five read as one set. The block is solid (the T an even-odd
+    // hole, no mask id to clash) so it never reads as the Text box's T.
+    textHighlightTool: (size, color, style, className) => (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={style} className={className}>
+        <path
+          fill={color}
+          fillRule="evenodd"
+          d="M7.1 3.25h13.1a1.75 1.75 0 0 1 1.7 2.13l-3.1 14a1.75 1.75 0 0 1-1.7 1.37H4a1.75 1.75 0 0 1-1.7-2.13l3.1-14A1.75 1.75 0 0 1 7.1 3.25Z M8.15 7.75h8.1v1.5h-3.3v7.5h-1.5v-7.5h-3.3Z"
+        />
+      </svg>
+    ),
     textUnderlineTool: (size, color, style, className) => strokeGlyph(size, color, style, className, [
       'M6 4v6a6 6 0 0 0 12 0V4', 'M4 20h16',
     ]),
@@ -1041,9 +1052,8 @@ const ICON_RENDERERS = {
       'M16 4H9a3 3 0 0 0-2.83 4', 'M14 12a4 4 0 0 1 0 8H6', 'M4 12h16',
     ]),
     textRedactTool: (size, color, style, className) => strokeGlyph(size, color, style, className, [
-      'M4 5h16', 'M4 19h9',
-      'M4 9.5h16a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z',
-      { d: 'M5.5 11.25h13v1.5h-13z', fill: true },
+      'M5.5 20 12 4l6.5 16',
+      { d: 'M4 11.25h16a.75.75 0 0 1 .75.75v2.5a.75.75 0 0 1-.75.75H4a.75.75 0 0 1-.75-.75V12a.75.75 0 0 1 .75-.75Z', fill: true },
     ]),
     // Redact area (Drawboard Review > Redaction): Lucide "scan" corners (ISC) round a solid box.
     areaRedactTool: (size, color, style, className) => strokeGlyph(size, color, style, className, [

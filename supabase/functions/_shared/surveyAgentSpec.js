@@ -192,7 +192,7 @@ export function buildSurveyAgentTools(answerValues, { annotations = false, marku
       { item_id: id('The item id from find_items.') },
       ['item_id']),
     tool('set_answers',
-      `Record what the person said about one item in one step: checklist answers, a note for the rest, and an entity. Give item_id, or item_name as heard (a tag, or kind, number and floor like "camera twelve fourth floor"); a name is used only when one item clearly fits, else nothing changes and it says which fit. Only the lines listed change, plus every other line when all_lines is set.${answerSetMeaning(answers) ? ` ${answerSetMeaning(answers)}` : ''}`,
+      `Record what the person said about one item in one step: checklist answers, a note for the rest, and an entity. Give item_id, or item_name as heard (a tag, or kind, number and floor like "camera twelve fourth floor"); a name is used only when one item clearly fits, else nothing changes and it says which fit. Only the lines listed change, plus every other line when all_lines is set (all_lines alone fills only unanswered lines).${answerSetMeaning(answers) ? ` ${answerSetMeaning(answers)}` : ''}`,
       {
         item_id: id('The item id, when you have it.'),
         item_name: { type: 'string', description: 'The item name as heard or typed, instead of item_id.' },
@@ -209,7 +209,7 @@ export function buildSurveyAgentTools(answerValues, { annotations = false, marku
             additionalProperties: false,
           },
         },
-        all_lines: { type: ['string', 'null'], enum: [...answers, null], description: 'An answer for every line not in answers, when the person spoke about the item as a whole ("everything is installed", "it works"). null otherwise.' },
+        all_lines: { type: ['string', 'null'], enum: [...answers, null], description: 'An answer for every line not in answers, when the person spoke about the item as a whole ("everything is installed", "it works"). null otherwise. Sent alone (no answers, note or entity) it never changes a line that already has an answer; name that line in answers. It is not a yes/no switch: "N" here writes N on every other line.' },
         note: { type: ['string', 'null'], description: 'What they said that no line covers (for example "No power."), written cleanly, or null.' },
         entity: { type: ['string', 'null'], description: 'A status or owner they said that is one of the entities ("not started" for Not Started), by name or id; set after the answers. null otherwise.' },
       },

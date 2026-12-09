@@ -37,7 +37,7 @@ const measure = (page) => page.evaluate(() => {
   return { tools, exportsLeft, more: more ? box(more) : null, textGroup: textGroup ? box(textGroup) : null };
 });
 
-for (const width of [1440, 1024]) {
+for (const width of [1440, 1024, 860]) {
   test(`Text group tools stay clear of the right-hand buttons at ${width}`, async ({ page }) => {
     test.setTimeout(180_000);
     await page.setViewportSize({ width, height: 900 });
@@ -51,6 +51,20 @@ for (const width of [1440, 1024]) {
     await openSheet(page, sheet);
 
     await page.locator('[data-tool-toolbar] button[aria-label="Text"]').click();
+    if (width >= 1024) {
+      // Since 2026-12-08 the bar keeps room for its longest row (the icons
+      // sit left of centre for the session), so the whole Text row fits at
+      // 1440 and 1024 even with your picture at the right end: no More
+      // button, and every tool clear of the right-hand buttons. At 860 there
+      // is no room left to give, so the row spills into More below.
+      await expect.poll(async () => (await measure(page)).tools.length).toBeGreaterThan(1);
+      await page.waitForTimeout(600);
+      await expect(page.locator('[data-loadout-more]')).toHaveCount(0);
+      const row = await measure(page);
+      for (const tool of row.tools) expect(tool.right).toBeLessThanOrEqual(row.exportsLeft);
+      await page.screenshot({ path: test.info().outputPath(`loadout-${width}.png`), clip: { x: 0, y: 0, width, height: 120 } });
+      return;
+    }
     await expect(page.locator('[data-loadout-more]')).toBeVisible();
     const before = await measure(page);
     expect(before.tools.length).toBeGreaterThan(1);

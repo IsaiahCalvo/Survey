@@ -1348,81 +1348,6 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   transform: translateY(-3px);
 }
 
-.mobile-pdf-tools__sync {
-  width: var(--mobile-rail-chip);
-  height: var(--mobile-rail-chip);
-  padding: 0;
-  display: grid;
-  place-items: center;
-  /* UX 2026-09-22: the one rail control that named no colour, so it fell back to
-     the browser's own button text - pure white in a dark scheme - where More,
-     Version history, the active-users chip and every tool chip are --text-2.
-     Nothing in it paints with currentColor today (the state dot carries its own
-     --success / --warning / --danger, owner ruling 2026-09-17, and that is NOT
-     changed here), but a control whose colour is the UA default is one edit away
-     from painting the wrong white. */
-  color: var(--text-2);
-  background: transparent;
-  border: 0;
-}
-
-.mobile-pdf-tools__sync span {
-  width: 12px;
-  height: 12px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--surface-2);
-}
-
-.mobile-pdf-tools__sync-details {
-  position: fixed;
-  width: min(320px, calc(100vw - 64px));
-  min-width: 0;
-  padding: 7px 8px 7px 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transform: translateY(-50%);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface-2);
-  color: var(--text-2);
-  box-shadow: var(--shadow-popover);
-  text-align: left;
-  /* Above the phone viewer's own layer (5000, AppShell) like the rail's other
-     popovers (7200): at 3100 it opened UNDER the page and never showed. */
-  z-index: 7200;
-}
-
-.mobile-pdf-tools__sync-details [data-sync-message] {
-  min-width: 0;
-  flex: 1;
-  color: var(--text-2);
-  font-size: 12px;
-  /* Wraps: a cut-off sentence ("…save it to yo…") said nothing. */
-  line-height: 1.3;
-}
-
-.mobile-pdf-tools__sync-details button {
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  position: relative;
-}
-/* KAL-653: the retry glyph stays 28px; the pad fills the popover's own 8px
-   gap and padding, so the touch box is 44px. */
-.mobile-pdf-tools__sync-details button::after {
-  content: '';
-  position: absolute;
-  inset: -8px;
-}
-
 /* Owner 2026-10-02: the people faces match the desktop sidebar footer
    (components/presenceIdentity.js, after the Astryx Avatar docs), and a
    status dot on the edge at 4:30. Owner 2026-10-07: fill and ink are set
@@ -1461,6 +1386,13 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   border-radius: 50%;
   background: var(--success);
 }
+
+/* Owner 2026-12-08: your own picture on the rail carries the save state in
+   its dot - green up to date, amber saving or only on this device, red not
+   saved - in place of the separate sync dot that sat above it. */
+.mobile-presence-dot[data-sync-dot="saving"] { background: var(--warning); }
+.mobile-presence-dot[data-sync-dot="not-saved"] { background: var(--danger); }
+.mobile-presence-dot[data-sync-dot] { transition: background-color var(--motion-state) var(--ease-out); }
 
 .mobile-presence-dot[data-presence-dot="idle"] {
   background: var(--presence-ring, var(--surface-1));
@@ -1517,6 +1449,60 @@ html[data-native-shell="expo"] .mobile-pdf-header {
   overflow-y: auto;
 }
 .mobile-pdf-tools__popover.is-presence { bottom: calc(var(--mobile-viewer-dock-height) + 8px); }
+/* Owner 2026-12-08: the rail foot's Share menu opens beside its button, as
+   More does; both take their bottom edge from the button in code. */
+.mobile-pdf-tools__popover.is-share {
+  bottom: calc(var(--mobile-viewer-dock-height) + 120px);
+  max-height: calc(100dvh - var(--app-chrome-top, 34px) - 16px);
+  overflow-y: auto;
+}
+.mobile-pdf-tools__popover-rule {
+  height: 1px;
+  margin: 4px 6px;
+  border: 0;
+  background: var(--border);
+}
+.mobile-pdf-tools__popover-word { flex: 1; min-width: 0; }
+.mobile-pdf-tools__popover-heading {
+  margin: 0;
+  padding: 6px 12px 2px;
+  color: var(--text-3);
+  font: 500 12px/16px var(--font-ui);
+}
+.mobile-pdf-tools__popover-tick { flex: none; color: var(--text-1); }
+/* A file kept only on this device: its save state leads the More menu. */
+.mobile-pdf-tools__popover-status {
+  margin: 0 0 4px;
+  padding: 8px 12px 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text-2);
+  font: 400 13px/18px var(--font-ui);
+  border-bottom: 1px solid var(--border);
+}
+.mobile-pdf-tools__popover-status > span:first-child {
+  width: 10px;
+  height: 10px;
+  margin-top: 4px;
+  flex: none;
+  border-radius: 50%;
+}
+/* iOS check (PR 2441): the sentence ran off the menu's right edge. As a flex
+   item it would not shrink below its text; it wraps inside the menu now. */
+.mobile-pdf-tools__popover-status > span:last-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.mobile-pdf-tools__popover-status strong {
+  display: block;
+  padding: 0;
+  color: var(--text-1);
+  font-size: 14px;
+  font-weight: 600;
+}
 
 /* A phone menu item (owner 2026-10-02, UI consistency audit): 44 tall at
    15/400, like the home "..." menus (.hub-menu__item). It was 36 at 12/650. */
@@ -3632,7 +3618,7 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 /* No close button on a bottom sheet (owner 2026-09-30): a tap outside it or a
    swipe down closes it. The Survey sheet's header X is hidden here rather than
    removed from SurveySpacesRail.jsx, whose header another pass is reworking. */
-.mobile-survey-sheet .mobile-survey-close[aria-label='Close Survey panel'] {
+.mobile-survey-sheet .mobile-survey-close[aria-label='Close Survey'] {
   display: none !important;
 }
 
@@ -3724,6 +3710,48 @@ html[data-keyboard-open='true'] [data-mobile-sheet]:not([data-sheet-keyboard='pa
 .mobile-pdf-users-sheet > header strong { font: var(--sheet-title); }
 .mobile-pdf-users-sheet > header span { color: var(--text-3); font: var(--sheet-subtitle); }
 .mobile-pdf-users-sheet > header button { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; color: var(--text-1); background: transparent; border: 0; border-radius: 6px; }
+
+/* Owner 2026-12-08: the save state, under the title. A dot (a spinner while
+   saving) in the status colour, the short word, the details when something
+   needs saying, and Retry where a retry can help. */
+.mobile-pdf-users-sheet__sync {
+  min-height: 44px;
+  margin: 0 calc(-1 * var(--sheet-pad-x));
+  padding: 8px var(--sheet-pad-x);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: var(--sheet-divider);
+}
+.mobile-pdf-users-sheet__sync > span[aria-hidden] {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+}
+.mobile-pdf-users-sheet__sync p {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  color: var(--text-2);
+  font: 400 13px/18px var(--font-ui);
+}
+.mobile-pdf-users-sheet__sync strong { color: var(--text-1); font-weight: 600; }
+.mobile-pdf-users-sheet__sync button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+.mobile-pdf-users-sheet__sync button:active { background: var(--pressed); }
 
 .mobile-pdf-users-sheet__list {
   min-height: 0;

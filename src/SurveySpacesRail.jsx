@@ -80,6 +80,8 @@ import { SURVEY_LIST_SEARCH_FROM, surveyTemplateSections } from './utils/surveyP
 import { publishSideRoom, subscribeRightPanelYield } from './sidebar/panelLayoutStore.js';
 import { publishChromeInset } from './utils/chromeInsets.js';
 import { useProLock } from './hooks/useProLock.js';
+import { useAuth } from './contexts/AuthContext';
+import { planEditsTemplates } from './utils/templatePlan.js';
 import { keyboardControlProps } from './utils/keyboardActivation.js';
 import { REMOTE_ANSWERS_EVENT, remoteAnswerMessage } from './utils/remoteAnswerChanges.js';
 
@@ -664,6 +666,9 @@ const SurveySpacesRail = ({
   // two showed users two different tooltips on the same control).
   const tip = useTooltip();
   const proLocked = useProLock();
+  // #2287: the database lets only a plan with templates change one.
+  const { tier: planTier } = useAuth();
+  const planCanEditTemplates = planEditsTemplates(planTier);
   // Nightly 'survey-report': a report beside Export data (PowerPoint, PDF, Excel or CSV).
   const [surveyReportOn] = useState(() => isFeatureOn('survey-report'));
   const [sheetSyncOn] = useState(() => isFeatureOn('sheet-team-sync'));
@@ -864,8 +869,10 @@ const SurveySpacesRail = ({
   const handleCreateCategoryConfirm = async (option, { categoryName, newTemplateName }) => {
     try {
       if (option === 'modifyTemplate') {
-        await addCategoryToCurrentTemplate?.(selectedModuleId, categoryName);
-        showToast('Category added', 'success');
+        // Null when nothing was saved (the stored template changed while
+        // this drawing stayed open, #2311): its own warning says why.
+        const added = await addCategoryToCurrentTemplate?.(selectedModuleId, categoryName);
+        if (added) showToast('Category added', 'success');
       } else if (option === 'newTemplate') {
         await addCategoryAsNewTemplate?.(selectedModuleId, categoryName, newTemplateName);
         showToast(`New template '${newTemplateName}' created`, 'success');
@@ -1143,6 +1150,12 @@ const SurveySpacesRail = ({
   // rail tab (Drawboard model, owner 2026-10-07).
   const toggleDesktopSurveyPanel = () => {
     if (isSurveyPanelCollapsed && !showSurveyPanel && proLocked('survey')) return;
+    // #2332: on Free the panel stays shut. Its empty picker offered New
+    // template, which Free can't keep; the one Pro toast says why instead.
+    if (isSurveyPanelCollapsed && !showSurveyPanel && !features?.advancedSurvey) {
+      handleSurveyToggle();
+      return;
+    }
     setRailIconHover(null);
     if (!isSurveyPanelCollapsed) {
       setIsSurveyPanelCollapsed(true);
@@ -1811,9 +1824,14 @@ const SurveySpacesRail = ({
       canEdit: canEditSurveyMarkers !== false,
       // KAL-529: the agent may offer a new line or category only to someone
       // who can change this template (not one shared with them to use only).
+      // Nor on a plan without templates (Free): the save is refused there, so
+      // the line stayed only in this document and the "template updated"
+      // prompt came back on every open (#2287).
       canEditTemplate: canEditSurveyMarkers !== false && Boolean(selectedTemplate)
-        && !(selectedTemplate.sharedFrom && !selectedTemplate.sharedFrom.canEdit)
+        && !(selectedTemplate.sharedFrom && !selectedTemplate.sharedFrom.canEdit) && planCanEditTemplates
         && typeof addChecklistItemToCurrentTemplate === 'function',
+      // Why not, when it is the plan: the agent says so plainly.
+      templatePlanBlocked: !planCanEditTemplates,
       addChecklistLine: (moduleId, categoryId, text) => addChecklistItemToCurrentTemplate?.(moduleId, categoryId, text),
       addCategory: (moduleId, name) => addCategoryToCurrentTemplate?.(moduleId, name),
       selectedMarkerId: Object.keys(expandedSurveyMarkers || {}).find((id) => expandedSurveyMarkers[id] && surveyMarkers?.[id]) || null,
@@ -2530,7 +2548,7 @@ const SurveySpacesRail = ({
               <button
                 type="button"
                 className="mobile-pdf-sheet-backdrop"
-                aria-label="Close Survey panel"
+                aria-label="Close Survey"
                 // Slide down like a swipe, then collapse (owner 2026-09-30:
                 // a tap outside is how a phone sheet closes).
                 onClick={() => requestSurveySheetClose()}
@@ -2928,7 +2946,7 @@ const SurveySpacesRail = ({
                             requestAnimationFrame(() => { applyLayoutDrivenZoom(); });
                           }}
                           className="mobile-survey-close"
-                          aria-label="Close Survey panel"
+                          aria-label="Close Survey"
                         >
                           <Icon name="close" size={18} color="currentColor" />
                         </button>
@@ -4991,7 +5009,7 @@ const SurveySpacesRail = ({
                           <button
                             type="button"
                             className="mobile-survey-close"
-                            aria-label="Close Survey panel"
+                            aria-label="Close Survey"
                             onClick={() => {
                               setIsSurveyPanelCollapsed(true);
                               requestAnimationFrame(() => { applyLayoutDrivenZoom(); });

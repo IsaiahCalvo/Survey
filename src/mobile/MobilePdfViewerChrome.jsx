@@ -20,7 +20,7 @@ import PenTypeTiles from '../components/PenTypePicker.jsx';
 import { setStampPickerOpen, useStampPickerOpen } from '../components/StampPickerCard.jsx';
 import { setSignatureCardOpen, useSignatureCardOpen } from '../components/SignatureCard.jsx';
 import { pickImageToInsert } from '../components/InsertImage.jsx';
-import { IMAGE_CAMERA_OPEN_EVENT } from '../components/ImageCameraHost.jsx';
+import { useImageInsertMenu } from '../components/ImageInsertMenu.jsx';
 import { toggleRuler, useRulerOn } from '../utils/ruler.js';
 import { arrangeToolGroups } from '../utils/suiteToolGroups.js';
 import { phoneActiveGroup, phoneFiveGroups, toolToGroup } from './mobileFiveGroups.js';
@@ -33,7 +33,9 @@ import { QuickColourDots, QuickPaintSwatch } from '../components/QuickStyleContr
 import { isPaintSelectionMixed } from '../utils/paintSelectionMixed.js';
 import { SheetOpacitySlider, SheetPreview, SheetRow, SheetScaleSlider, SheetSection, SheetSegmented, SheetSizeField, SheetSwatchRow } from './MobileToolSheetControls';
 import DismissBarrier from '../components/DismissBarrier';
-import PencilModeControl from '../components/PencilModeControl.jsx';
+import { usePencilMode } from '../components/PencilModeControl.jsx';
+import { DRAW_MODE_OPTIONS, setDrawMode } from '../utils/pencilMode.js';
+import { isHoldToShapeEnabled, setHoldToShapeEnabled } from '../utils/holdToShape.js';
 import Spinner from '../components/Spinner';
 import ActiveSpaceChip from '../sidebar/ActiveSpaceChip';
 import { ARROWHEAD_MENU_ORDER, ARROWHEAD_SHORT_LABELS } from '../components/Callout/types';
@@ -67,7 +69,6 @@ import { useTooltip } from '../components/Tooltip';
 import { SECTION_DONE_ICON } from '../components/SectionIconButton.jsx';
 import { OPEN_EXPORT_PDF_EVENT } from '../utils/exportPdfModes.js';
 import ViewStripMenu from '../components/ViewStripMenu.jsx';
-import ExportMenu from '../components/ExportMenu.jsx';
 import { OPEN_VIEWER_SHARE_EVENT } from '../utils/viewerShare.js';
 import { RENAME_OPEN_DOCUMENT_EVENT } from '../tabs/tabStrip.js';
 import { usePolylineCurve } from '../hooks/usePolylineCurve.js';
@@ -145,6 +146,9 @@ const keepTextEditFocus = (event) => {
   event.preventDefault();
 };
 
+// The Image button closes an open Stamp or Signature card first.
+const closeInsertCards = () => { setStampPickerOpen(false); setSignatureCardOpen(false); };
+
 // Group icons stay shared with the desktop toolbar. Sub-tools keep their own
 // glyphs, so the Text group can differ from its Text Box option.
 const TOOL_GROUPS = {
@@ -197,10 +201,10 @@ const TOOL_GROUPS = {
       // Nightly 'stamp-tool': opens Drawboard's Stamp card; a tap on a stamp
       // drops it in the middle of the page in view (a finger only pans).
       { id: 'stamp', label: 'Stamp', icon: 'stamp', flag: 'stamp-tool', picker: true },
-      // Nightly 'insert-image': picks a photo or picture and drops it mid-page.
-      { id: 'image', label: 'Image', icon: 'image', flag: 'insert-image', action: true },
-      // Nightly 'image-camera': opens the phone's camera; the photo lands mid-page.
-      { id: 'camera', label: 'Camera', icon: 'camera', flag: 'image-camera', action: 'camera' },
+      // 'insert-image': Upload image, or Take photo with 'image-camera' on
+      // (owner 2026-12-08: one button, not Image and Camera). The photo or
+      // picture lands mid-page.
+      { id: 'image', label: 'Image', icon: 'image', flag: 'insert-image', action: 'image' },
       // Nightly 'link-tool': drag a box, then say where it links.
       { id: 'hyperlink', label: 'Hyperlink', icon: 'hyperlink', flag: 'link-tool' },
       // Nightly 'area-redact': drag a box to mark part of the page for redaction.
@@ -208,11 +212,12 @@ const TOOL_GROUPS = {
       // Pins save on a cloud document: hidden on a device file or signed out.
       { id: 'pin', label: 'Page comment', icon: 'pagePin', flag: 'comment-pins', cloudOnly: true },
       // Nightly 'snapshot-tool': drag an area, it is copied as a picture.
-      { id: 'snapshot', label: 'Snapshot', icon: 'snapshot', flag: 'snapshot-tool' },
+      { id: 'snapshot', label: 'Copy area as image', icon: 'snapshot', flag: 'snapshot-tool' },
       // Nightly 'signature-tool': the saved signatures; a tap drops one mid-page.
       { id: 'signature', label: 'Signature', icon: 'signature', flag: 'signature-tool', picker: 'signature' },
       // Nightly 'note-tool': tap the page to leave a sticky note.
-      { id: 'sticky-note', label: 'Note', icon: 'stickyNote', flag: 'note-tool' },
+      // Owner 2026-12-08 (one way to comment): only where Page comment can't go.
+      { id: 'sticky-note', label: 'Note', icon: 'stickyNote', flag: 'note-tool', notWithPins: true },
       // Nightly 'equation-tool': type LaTeX, it lands mid-page.
       { id: 'equation', label: 'Equation', icon: 'equation', flag: 'equation-tool', action: 'equation' },
       // Nightly 'audio-note': record or pick a clip, pinned mid-page.
@@ -1114,7 +1119,7 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
        page cluster and undo/redo into each other; the name is on the document
        list you came from, and it stays here as this bar's accessible name so a
        screen reader still announces which document is open. */
-    <header id={id} className="mobile-pdf-header" data-mobile-pdf-header="true" data-share-right={shareExportOne ? 'true' : undefined} aria-label={title}>
+    <header id={id} className="mobile-pdf-header" data-mobile-pdf-header="true" aria-label={title}>
       <DismissBarrier
         active={pageEditing || zoomOpen}
         insideRefs={dismissInsideRefs}
@@ -1486,43 +1491,9 @@ export function MobilePdfViewerHeader({ id, documentName, onBack, topToolbarApi,
           <Icon name="redo" size={HISTORY_GLYPH} color="currentColor" />
         </button>
       </div>
-      {/* #1961, Nightly 'share-export-one': one Share button, as on the
-          desktop top bar. Its menu shares first, then every export.
-          #1984: it sits at the top bar's right end, as on the desktop
-          (SUITE-RULES "Where things sit"), in its own group so a viewer's
-          dimmed undo and redo never dim it. */}
-      {shareExportOne ? (
-        <div className="mobile-pdf-header__share">
-          <ExportMenu
-            triggerIcon="share"
-            triggerLabel="Share or export"
-            triggerClassName="mobile-pdf-header__icon mobile-pdf-header__export"
-            glyphSize={HEADER_GLYPH}
-            triggerProps={{ 'data-mobile-header-export': 'true', 'data-viewer-share': 'true' }}
-            tooltip={tip('Share or export', 'left')}
-            items={[
-              // Signed in, not a guest, and a saved document, as the desktop
-              // menu (wave 1 recheck: a guest got a Share row that did nothing).
-              isFeatureOn('viewer-share') && canShare
-                ? { label: 'Share…', icon: 'share', title: 'Invite people or copy a link to this document.', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_VIEWER_SHARE_EVENT)); } }
-                : null,
-              bottomToolbarApi?.exportPdfWithOptions
-                ? { separatorBefore: true, label: 'Export PDF…', icon: 'download', title: 'Annotated, flattened or plain, and which pages.', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_EXPORT_PDF_EVENT)); } }
-                : bottomToolbarApi?.exportAnnotatedPdf
-                  ? { separatorBefore: true, label: 'Export annotated PDF', icon: 'download', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportAnnotatedPdf(); } }
-                  : null,
-              bottomToolbarApi?.exportXfdf
-                ? { label: 'Export annotations (XFDF)', icon: 'download', title: 'Your marks in a separate file for Acrobat or Bluebeam. Your PDF stays the same.', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportXfdf(); } }
-                : null,
-              bottomToolbarApi?.exportReviewBundle
-                ? { label: 'Export review package (ZIP)', icon: 'download', title: 'Your marks, a log of changes and page pictures in one ZIP file. Your PDF stays the same.', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportReviewBundle(); } }
-                : null,
-            ].filter(Boolean)}
-          />
-        </div>
-      ) : (
-        null
-      )}
+      {/* Owner 2026-12-08: with 'share-export-one' the Share button (every
+          export inside it) lives at the foot of the tool rail, where the
+          drawing-preferences hand was (MobilePdfViewerToolRail). */}
       {/* Spaces chunk B: the active space, floating just under the top bar
           (and under a tool strip when one is open - see the CSS). The words
           open the Spaces sheet; x turns the space off. Hidden while drawing
@@ -1623,15 +1594,15 @@ function MobileSurveyProperties({ survey, onOpenSurveyList }) {
         options={(survey.modules || []).map((module) => ({ value: module.id, label: module.name || 'Untitled Module' }))}
         onChange={(value) => survey.onSelectModule?.(value)}
       />
-      {/* A rule keeps the module and "Done" from reading as one phrase. */}
+      {/* A rule keeps the module and "Exit" from reading as one phrase. */}
       <span aria-hidden="true" className="mobile-pdf-properties__divider mobile-pdf-properties__done-rule" />
       <button
         type="button"
         className="mobile-pdf-properties__done"
-        aria-label="Leave Survey"
+        aria-label="Exit Survey mode"
         onClick={() => survey.onExit?.()}
       >
-        Done
+        Exit
       </button>
     </div>
   );
@@ -2957,7 +2928,7 @@ function MobileActiveToolProperties({ api, showSurveyPlacement }) {
   );
 }
 
-export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedInUser = null, onOpenPanel, onAuxPanelStateChange, auxCloseRequestKey = 0, versions = null }) {
+export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedInUser = null, onOpenPanel, onAuxPanelStateChange, auxCloseRequestKey = 0, versions = null, canShare = false }) {
   const tip = useTooltip();
   const [openCategory, setOpenCategory] = useState(null);
   // Nightly 'suite-match' (owner 2026-11-29): Draw reads Pen, Highlighter,
@@ -2989,11 +2960,18 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // Phone survey round (2026-10-13): the long-list sheet ('categories' |
   // 'entities' | 'templates') - MobileSurveyRail.jsx.
   const [surveyListKind, setSurveyListKind] = useState(null);
-  const [syncDetailsOpen, setSyncDetailsOpen] = useState(false);
-  const [syncDetailsPosition, setSyncDetailsPosition] = useState(null);
+  // Owner 2026-12-08: the rail foot reads Share, More, History and your
+  // picture. Share sits where the drawing-preferences hand was and opens
+  // beside it; More sits where the sync dot was. Each menu stands on its own
+  // button's bottom edge (railMenuBottom).
+  const [shareOpen, setShareOpen] = useState(false);
+  const [railMenuBottom, setRailMenuBottom] = useState(null);
+  const { drawMode } = usePencilMode();
+  const [holdToShape, setHoldToShape] = useState(isHoldToShapeEnabled);
   // Back (browser / Android) closes an open rail flyout first ('back-button').
   useBackLayer(Boolean(openCategory), () => setOpenCategory(null));
   useBackLayer(moreOpen, () => setMoreOpen(false));
+  useBackLayer(shareOpen, () => setShareOpen(false));
   const [hasTouchPointer, setHasTouchPointer] = useState(false);
   // Phase F (motion & feel): the active-users sheet gets the shared bottom-sheet
   // motion — finger-follow drag off the handle + dy>82/vy>0.65 dismiss + spring-
@@ -3008,9 +2986,22 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   // in, Tab stays in, Escape slides it away and focus comes back.
   const usersSheetFocusRef = useSheetFocus(presenceOpen, requestUsersSheetClose, usersSheetProps.ref);
   const popoverRef = useRef(null);
-  const syncButtonRef = useRef(null);
-  const syncDetailsRef = useRef(null);
-  const popoverInsideRefs = useMemo(() => [popoverRef, syncDetailsRef], []);
+  const popoverInsideRefs = useMemo(() => [popoverRef], []);
+  // A rail menu opens beside the button that opened it, its bottom edge on
+  // that button's bottom edge, so it reads as coming out of it.
+  const openRailMenu = (event, which) => {
+    const rect = event?.currentTarget?.getBoundingClientRect?.();
+    if (rect) setRailMenuBottom(Math.max(8, Math.round(window.innerHeight - rect.bottom)));
+    setPresenceOpen(false);
+    if (which === 'share') {
+      setMoreOpen(false);
+      setShareOpen((open) => !open);
+    } else {
+      setShareOpen(false);
+      setHoldToShape(isHoldToShapeEnabled());
+      setMoreOpen((open) => !open);
+    }
+  };
   // withDevFakePresence: dev-only `?fakePeers=N`, as on the desktop footer.
   const presenceUsers = useMemo(() => normalizeMobilePresence(withDevFakePresence({
     presence: leftRailApi?.presence,
@@ -3046,24 +3037,32 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
     return () => coarseQuery?.removeEventListener?.('change', update);
   }, []);
 
-  useEffect(() => {
-    if (sync.state === 'synced') setSyncDetailsOpen(false);
-  }, [sync.state]);
-
-  const activateSyncStatus = () => {
-    setMoreOpen(false);
-    setPresenceOpen(false);
-    if (sync.state === 'synced') {
-      setSyncDetailsOpen(false);
-      void leftRailApi?.cloudSyncOnRetry?.();
-      return;
-    }
-    const rect = syncButtonRef.current?.getBoundingClientRect();
-    if (rect) {
-      setSyncDetailsPosition({ left: rect.right + 8, top: rect.top + (rect.height / 2) });
-    }
-    setSyncDetailsOpen((open) => !open);
-  };
+  // Owner 2026-12-08: no separate sync dot on the rail any more. Your
+  // picture's own dot (bottom right, 4:30) carries the sync colour, its name
+  // starts with the sync word, and the Active users sheet it opens says what
+  // is going on, with Retry where a retry can help.
+  const syncTone = sync.state === 'unavailable' ? 'here'
+    : sync.tone === 'warning' || sync.state === 'syncing' ? 'saving'
+      : sync.state === 'offline' ? 'not-saved' : 'here';
+  const syncWord = sync.state === 'unavailable' ? '' : `${String(sync.label).replace(/(\.\.\.|…)$/, '')}. `;
+  const shareItems = [
+    // Signed in, not a guest, and a saved document, as the desktop menu
+    // (wave 1 recheck: a guest got a Share row that did nothing).
+    isFeatureOn('viewer-share') && canShare
+      ? { label: 'Share…', icon: 'share', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_VIEWER_SHARE_EVENT)); } }
+      : null,
+    bottomToolbarApi?.exportPdfWithOptions
+      ? { separatorBefore: true, label: 'Export PDF…', icon: 'download', onSelect: () => { commitPanelTyping(); window.dispatchEvent(new CustomEvent(OPEN_EXPORT_PDF_EVENT)); } }
+      : bottomToolbarApi?.exportAnnotatedPdf
+        ? { separatorBefore: true, label: 'Export annotated PDF', icon: 'download', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportAnnotatedPdf(); } }
+        : null,
+    bottomToolbarApi?.exportXfdf
+      ? { label: 'Export annotations (XFDF)', icon: 'download', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportXfdf(); } }
+      : null,
+    bottomToolbarApi?.exportReviewBundle
+      ? { label: 'Export review package (ZIP)', icon: 'download', onSelect: () => { commitPanelTyping(); bottomToolbarApi.exportReviewBundle(); } }
+      : null,
+  ].filter(Boolean);
 
   const activeTool = bottomToolbarApi?.activeTool || 'pan';
   const activeGroup = phoneActiveGroup(activeTool, { fiveGroups: toolGroupsFiveOn, measureMode: bottomToolbarApi?.measureMode, map: railToolToGroup });
@@ -3223,6 +3222,8 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   const [measureMenuRect, setMeasureMenuRect] = useState(null);
   const stampPickerOpen = useStampPickerOpen();
   const signatureCardOpen = useSignatureCardOpen();
+  const [imageCameraOn] = useState(() => isFeatureOn('image-camera'));
+  const imageMenu = useImageInsertMenu({ camera: imageCameraOn, onBeforeOpen: closeInsertCards });
   const rulerOn = useRulerOn();
   const selectTool = (toolId) => {
     bottomToolbarApi?.setActiveTool?.(toolId);
@@ -3297,11 +3298,11 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
   return (
     <>
       <DismissBarrier
-        active={moreOpen || syncDetailsOpen}
+        active={moreOpen || shareOpen}
         insideRefs={popoverInsideRefs}
         onDismiss={() => {
           setMoreOpen(false);
-          setSyncDetailsOpen(false);
+          setShareOpen(false);
         }}
       />
       <aside className="mobile-pdf-tools" aria-label="Document tools">
@@ -3422,7 +3423,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     />
                   </>
                 )}
-                {!regionApi && (railToolGroups[openCategory]?.tools || []).filter((tool) => (!tool.flag || isFeatureOn(tool.flag)) && (!tool.cloudOnly || bottomToolbarApi?.pinsAvailable)).map((tool) => ((openCategory === 'shape' || openCategory === 'measure') && !tool.toggle ? (
+                {!regionApi && (railToolGroups[openCategory]?.tools || []).filter((tool) => (!tool.flag || isFeatureOn(tool.flag)) && (!tool.cloudOnly || bottomToolbarApi?.pinsAvailable) && !(tool.notWithPins && bottomToolbarApi?.pinsAvailable)).map((tool) => ((openCategory === 'shape' || openCategory === 'measure') && !tool.toggle ? (
                   <RailButton
                     key={tool.id}
                     // #1986: in the Measure group (Nightly 'tool-groups-five')
@@ -3465,14 +3466,15 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     disabled={tool.disabled || railToolViewOnly(tool)}
                     data-morph-icon={tool.icon}
                     data-tool-switch="true"
-                    onClick={() => {
+                    {...(tool.action === 'image' && imageMenu.hasMenu ? { 'aria-haspopup': 'menu', 'aria-expanded': imageMenu.open } : {})}
+                    onClick={(e) => {
                       if (tool.disabled || railToolViewOnly(tool)) return;
                       if (tool.toggle) { toggleRuler(); return; }
                       if (tool.picker === 'signature') { if (stampPickerOpen) setStampPickerOpen(false); setSignatureCardOpen(!signatureCardOpen); return; }
                       if (signatureCardOpen) setSignatureCardOpen(false);
                       if (tool.picker) { setStampPickerOpen(!stampPickerOpen); return; }
                       if (tool.action === 'equation') { if (stampPickerOpen) setStampPickerOpen(false); window.dispatchEvent(new CustomEvent(EQUATION_OPEN_EVENT)); return; }
-                      if (tool.action === 'camera') { if (stampPickerOpen) setStampPickerOpen(false); window.dispatchEvent(new CustomEvent(IMAGE_CAMERA_OPEN_EVENT)); return; }
+                      if (tool.action === 'image') { imageMenu.toggle(e); return; }
                       if (tool.action === 'audio-note') { if (stampPickerOpen) setStampPickerOpen(false); window.dispatchEvent(new CustomEvent(AUDIO_NOTE_OPEN_EVENT)); return; }
                       if (tool.action) { if (stampPickerOpen) setStampPickerOpen(false); pickImageToInsert(); return; }
                       if (stampPickerOpen) setStampPickerOpen(false);
@@ -3480,6 +3482,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                     }}
                   />
                 )))}
+                {imageMenu.element}
                 {measureMenuRect && createPortal(
                   <div
                     style={{ position: 'fixed', inset: 0, zIndex: 999998 }}
@@ -3584,38 +3587,28 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               never turns gold (gold = the active tool, owner 2026-10-02). The
               trigger says it is open (aria-expanded) and its glyph lights to
               --text-1, as the Spaces export icon does (styles.css). */}
-          <PencilModeControl
-            surface="phone"
-            className="mobile-pdf-tools__button"
-            glyph={RAIL_GLYPH}
-            onOpen={() => { setMoreOpen(false); setPresenceOpen(false); }}
-          />
-          <RailButton
-            icon="more"
-            label="More document options"
-            aria-haspopup="menu"
-            aria-expanded={moreOpen}
-            onClick={() => { setMoreOpen((open) => !open); setPresenceOpen(false); }}
-          />
+          {/* Owner 2026-12-08: Share (with every export inside) sits where
+              the drawing-preferences hand was; the hand's choices moved into
+              More. With the flag off, Share and Export stay in the top bar. */}
+          {exportsInShare && shareItems.length > 0 && (
+            <RailButton
+              icon="share"
+              label="Share or export"
+              aria-haspopup="menu"
+              aria-expanded={shareOpen}
+              data-mobile-header-export="true"
+              data-viewer-share="true"
+              onClick={(event) => openRailMenu(event, 'share')}
+            />
+          )}
           <div className="mobile-pdf-tools__footer-stack">
-            <button
-              ref={syncButtonRef}
-              type="button"
-              className="mobile-pdf-tools__sync"
-              aria-label={sync.state === 'synced' ? `${sync.label}. Tap to sync now.` : `${sync.label}. ${sync.compactMessage}`}
-              aria-expanded={sync.state !== 'synced' && syncDetailsOpen}
-              aria-controls={sync.state !== 'synced' && syncDetailsOpen ? 'mobile-sync-status-details' : undefined}
-              // The desktop chip's hover hint is the bare label; so is this.
-              {...tip(sync.label, 'left')}
-              disabled={leftRailApi?.cloudSyncEnabled === false}
-              onClick={activateSyncStatus}
-            >
-              {/* Same look as the desktop chip (SyncStatusChip): a dot, and a
-                  small spinner in its place while syncing. */}
-              {sync.state === 'syncing'
-                ? <Spinner size={14} color={sync.color} style={{ boxShadow: 'none' }} />
-                : <span style={{ background: sync.color }} />}
-            </button>
+            <RailButton
+              icon="more"
+              label="More document options"
+              aria-haspopup="menu"
+              aria-expanded={moreOpen}
+              onClick={(event) => openRailMenu(event, 'more')}
+            />
             <RailButton
               icon="history"
               label="History"
@@ -3623,6 +3616,7 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
               onClick={() => {
                 setPresenceOpen(false);
                 setMoreOpen(false);
+                setShareOpen(false);
                 onOpenPanel?.('history');
               }}
             />
@@ -3630,25 +3624,97 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                 the visitor no name: the "U" face read as a stranger. */}
             {!isDeviceDocumentId(leftRailApi?.documentId) && (
             <RailButton
-              label={`${presenceCount} active user${presenceCount === 1 ? '' : 's'}`}
+              label={`${syncWord}${presenceCount} active user${presenceCount === 1 ? '' : 's'}`}
               aria-haspopup="dialog"
               aria-expanded={presenceOpen}
-              onClick={() => { setPresenceOpen((open) => !open); setMoreOpen(false); }}
+              data-sync-state={sync.state}
+              onClick={() => { setPresenceOpen((open) => !open); setMoreOpen(false); setShareOpen(false); }}
             >
               <span className="mobile-pdf-tools__avatar" style={presenceUsers[0]?.face}>
                 {userInitial}
-                <span className="mobile-presence-dot" data-presence-dot="here" />
+                <span className="mobile-presence-dot" data-presence-dot="here" data-sync-dot={syncTone} />
               </span>
               {presenceCount > 1 && <span className="mobile-pdf-tools__user-count">+{presenceCount - 1}</span>}
             </RailButton>
             )}
           </div>
 
+          <MotionPresence open={shareOpen} kind="menu">
+          {shareOpen ? (
+            <div className="mobile-pdf-tools__popover is-share" role="menu" aria-label="Share or export" style={railMenuBottom != null ? { bottom: railMenuBottom } : undefined}>
+              {shareItems.map((item, index) => [
+                item.separatorBefore && index > 0
+                  ? <hr key={`${item.label}-rule`} className="mobile-pdf-tools__popover-rule" />
+                  : null,
+                <button
+                  key={item.label}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setShareOpen(false);
+                    item.onSelect();
+                  }}
+                >
+                  <Icon name={item.icon} size={16} color="currentColor" />
+                  {item.label}
+                </button>,
+              ])}
+            </div>
+          ) : null}
+          </MotionPresence>
+
           {/* Opens and closes on the menu motion (motion.css); MotionPresence
               keeps it for its exit (owner 2026-12-02). */}
           <MotionPresence open={moreOpen} kind="menu">
           {moreOpen ? (
-            <div className="mobile-pdf-tools__popover is-more" role="group" aria-label="More document options">
+            <div className="mobile-pdf-tools__popover is-more" role="group" aria-label="More document options" style={railMenuBottom != null ? { bottom: railMenuBottom } : undefined}>
+              {/* A file kept only on this device has no picture on the rail
+                  to carry the sync dot, so its save state leads this menu. */}
+              {isDeviceDocumentId(leftRailApi?.documentId) && sync.state !== 'unavailable' && (
+                <p className="mobile-pdf-tools__popover-status" data-sync-state={sync.state}>
+                  <span aria-hidden="true" style={{ background: sync.color }} />
+                  <span>
+                    <strong>{sync.label}</strong>
+                    {sync.compactMessage}
+                  </span>
+                </p>
+              )}
+              {/* Owner 2026-12-08: the drawing-preferences hand left the rail;
+                  its choices live here (docs/GESTURE-CONTRACT.md). */}
+              <p className="mobile-pdf-tools__popover-heading">Annotate with</p>
+              {DRAW_MODE_OPTIONS.map((option) => (
+                <button
+                  key={option.mode}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={option.mode === drawMode}
+                  data-pencil-mode-option={option.mode}
+                  onClick={() => {
+                    setMoreOpen(false);
+                    setDrawMode(option.mode);
+                  }}
+                >
+                  <Icon name={option.icon} size={16} color="currentColor" />
+                  <span className="mobile-pdf-tools__popover-word" aria-label={option.label}>{option.short}</span>
+                  {option.mode === drawMode && <Icon name="check" size={16} color="currentColor" className="mobile-pdf-tools__popover-tick" />}
+                </button>
+              ))}
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={holdToShape}
+                data-hold-to-shape="true"
+                onClick={() => {
+                  setMoreOpen(false);
+                  setHoldToShapeEnabled(!holdToShape);
+                  setHoldToShape(!holdToShape);
+                }}
+              >
+                <Icon name="shapes" size={16} color="currentColor" />
+                <span className="mobile-pdf-tools__popover-word">Hold to shape</span>
+                {holdToShape && <Icon name="check" size={16} color="currentColor" className="mobile-pdf-tools__popover-tick" />}
+              </button>
+              <hr className="mobile-pdf-tools__popover-rule" />
               {!exportsInShare && (
               <>
               <button
@@ -3819,35 +3885,6 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
         </div>
       ) : null}
       </MotionPresence>
-      {syncDetailsOpen && sync.state !== 'synced' && syncDetailsPosition && typeof document !== 'undefined' && createPortal(
-        <div
-          ref={syncDetailsRef}
-          id="mobile-sync-status-details"
-          className="mobile-pdf-tools__sync-details"
-          role="dialog"
-          aria-label="Sync status details"
-          style={{ left: syncDetailsPosition.left, top: syncDetailsPosition.top }}
-        >
-          <span data-sync-message>{sync.compactMessage}</span>
-          {typeof leftRailApi?.cloudSyncOnRetry === 'function' && sync.canRetry !== false && (
-            <button
-              type="button"
-              aria-label="Retry now"
-              {...tip('Retry now', 'left')}
-              // A button glyph is chrome, not a status dot: --text-2, as on
-              // the desktop chip's Retry.
-              style={{ color: 'var(--text-2)' }}
-              onClick={() => {
-                setSyncDetailsOpen(false);
-                void leftRailApi.cloudSyncOnRetry();
-              }}
-            >
-              <Icon name="retry" size={17} color="currentColor" />
-            </button>
-          )}
-        </div>,
-        document.body,
-      )}
       {presenceOpen && (
         <>
           <button
@@ -3867,6 +3904,28 @@ export function MobilePdfViewerToolRail({ bottomToolbarApi, leftRailApi, signedI
                 <span>{presenceCount} viewing this document</span>
               </div>
             </header>
+            {/* Owner 2026-12-08: the save state that the rail's own dot used
+                to show, now told by your picture's dot and spelled out here. */}
+            {sync.state !== 'unavailable' && (
+              <div className="mobile-pdf-users-sheet__sync" data-sync-state={sync.state} role="status">
+                {sync.state === 'syncing'
+                  ? <Spinner size={12} color={sync.color} style={{ boxShadow: 'none' }} />
+                  : <span aria-hidden="true" style={{ background: sync.color }} />}
+                <p>
+                  <strong>{sync.label}</strong>
+                  {sync.state !== 'synced' && <span>{sync.compactMessage}</span>}
+                </p>
+                {typeof leftRailApi?.cloudSyncOnRetry === 'function' && sync.canRetry !== false && sync.state !== 'synced' && (
+                  <button
+                    type="button"
+                    aria-label="Retry now"
+                    onClick={() => { void leftRailApi.cloudSyncOnRetry(); }}
+                  >
+                    <Icon name="retry" size={17} color="currentColor" />
+                  </button>
+                )}
+              </div>
+            )}
             <div className="mobile-pdf-users-sheet__list">
               {(presenceUsers.length ? presenceUsers : [{ id: 'current', label: 'You', initials: 'U', isCurrent: true }]).map((person) => (
                 <div key={person.id} className="mobile-pdf-users-sheet__row">

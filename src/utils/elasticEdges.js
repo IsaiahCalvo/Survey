@@ -828,6 +828,12 @@ export function createMacWheelOverscroll() {
     tailUntil: -Infinity, tailFloor: 0,
   });
   let axes = { x: makeAxis(), y: makeAxis() };
+  // The last frame drawn (#2336). A wheel event's timeStamp can be older than
+  // that frame (it waited while the frame painted): a change of motion that
+  // started there would already be part of a frame along when first drawn and
+  // drop a few px more than the curve allows. Each one starts no earlier.
+  let lastFrame = -Infinity;
+  const notBeforeFrame = (now) => Math.max(now, lastFrame);
   const capOf = (s) => s.dim * ELASTIC_MAX_BOUNCE_FRACTION;
   const shownFor = (s, force) => {
     const cap = capOf(s);
@@ -853,14 +859,16 @@ export function createMacWheelOverscroll() {
     return { x, v };
   };
   // Keep whatever is showing, moving as it moves (no jump, no change of speed).
-  const toSpring = (s, now) => {
+  const toSpring = (s, at) => {
+    const now = notBeforeFrame(at);
     const { x, v } = stateAt(s, now);
     s.mode = 'spring'; s.x0 = x; s.b = v + k * x; s.t0 = now; s.pulses = []; s.force = 0;
   };
   // Fingers lifted (or stopped): home from here at once, carrying `velocity`
   // (px/s, + = further past the far edge) like Blink's momentum-animated state.
   // Running on is capped so the page never goes past the soft cap.
-  const springHome = (s, now, velocity = 0) => {
+  const springHome = (s, at, velocity = 0) => {
+    const now = notBeforeFrame(at);
     const { x } = stateAt(s, now);
     let b = MAC_RUBBERBAND_AMPLITUDE * finite(velocity);
     const room = Math.max(0, capOf(s) - Math.abs(x));
@@ -868,8 +876,8 @@ export function createMacWheelOverscroll() {
     if (Math.sign(b) === Math.sign(x) || !x) b = Math.sign(b) * Math.min(Math.abs(b), maxB);
     s.mode = 'spring'; s.x0 = x; s.b = b; s.t0 = now; s.pulses = []; s.force = 0;
   };
-  const toStretch = (s, now) => {
-    const { x } = stateAt(s, now);
+  const toStretch = (s, at) => {
+    const { x } = stateAt(s, notBeforeFrame(at));
     s.mode = 'stretch'; s.force = x ? forceFor(s, x) : 0; s.pulses = [];
   };
   const ignoreRest = (s, level) => { s.ignore = true; s.floor = level; s.growth = 0; };
@@ -1007,6 +1015,7 @@ export function createMacWheelOverscroll() {
     idle: release,
     release,
     frame(now) {
+      lastFrame = Math.max(lastFrame, now);
       const out = { x: 0, y: 0, active: false };
       for (const name of ['x', 'y']) {
         const s = axes[name];
@@ -1029,6 +1038,6 @@ export function createMacWheelOverscroll() {
       return out;
     },
     active() { return axes.x.mode !== 'idle' || axes.y.mode !== 'idle'; },
-    reset() { axes = { x: makeAxis(), y: makeAxis() }; },
+    reset() { axes = { x: makeAxis(), y: makeAxis() }; lastFrame = -Infinity; },
   };
 }

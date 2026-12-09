@@ -83,8 +83,9 @@ import SurveyModeChip from './components/SurveyModeChip';
 import MotionPresence from './components/MotionPresence.jsx';
 import TabBar from './TabBar';
 import { RenameModal } from './home/BulkModals';
+import { HubChromeContext, ProfileMenu } from './home/HubShell.jsx';
 import { useConfirmDialog } from './components/dialogPrompts';
-import { DISCARD_LOCAL_DRAFT_EVENT, RENAME_OPEN_DOCUMENT_EVENT, canRenameTab, closeConfirmFor, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose } from './tabs/tabStrip.js';
+import { DISCARD_LOCAL_DRAFT_EVENT, LOCAL_FILE_BEHIND_EVENT, RENAME_OPEN_DOCUMENT_EVENT, SAVE_LOCAL_FILES_EVENT, canRenameTab, closeConfirmFor, keepsMarksInSurvey, persistableDocumentId, pickActiveTabAfterClose, tabIdsForCloseAction, tabIdsToDiscardOnClose, unsavedLocalTabs } from './tabs/tabStrip.js';
 import { useTabSession } from './tabs/useTabSession.js';
 import {
   MobilePdfViewerDock,
@@ -137,6 +138,18 @@ import { composeTextColor, splitTextColor } from './utils/textColorOpacity';
 import { CHROME_GLYPH, FONT_FAMILY, RAIL_CARET, RAIL_CONTROL, RAIL_CONTROL_GLYPH, RAIL_SPLIT_CONTROL_W, REVIEW_TOOL_IDS, ZOOM_MODE_OPTIONS, appDebug, coerceScrollMode, ensureRgbaOpacity, getWindowTrackpadInteractionDebugSavePayload, hexToRgba, writeSaveLogExtraFiles } from './viewerShared';
 // Owner 2026-09-22: undo/redo draw at 14 (the phone's HISTORY_GLYPH) - see MobilePdfViewerChrome.
 const HISTORY_GLYPH = 14;
+// After a tab switch, the Survey mode chip shows or goes with no motion for
+// this long (the new tab's viewer publishes its state a frame or two later).
+const CHIP_TAB_SWITCH_STILL_MS = 400;
+// Marks its element, for its whole life, with whether it came in on a tab
+// switch: then its entry animation is off (styles.css). Kept from mount, so a
+// later render can't flip the animation on and replay it. Every other prop
+// (MotionPresence's closing state, aria-hidden, inert) goes on to the span,
+// so the exit still plays.
+function MountMotionFlag({ instant, children, ...rest }) {
+  const [atMount] = useState(Boolean(instant));
+  return <span {...rest} data-motion-instant={atMount ? 'true' : undefined}>{children}</span>;
+}
 import { TooltipChipHost, TooltipContext, TooltipProvider, makeTooltipBinding } from './components/Tooltip';
 import { measureStripRect, useViewerTopOverlayRef, subscribeViewerTopOverlays } from './utils/viewerTopOverlay.js';
 import DismissBarrier from './components/DismissBarrier.jsx';
@@ -371,6 +384,7 @@ const CompactColorPicker = lazy(() => import('./components/CompactColorPicker'))
 // Guest links (Nightly): the join card and badge load only for a guest link
 // or a guest session, never on a normal first load.
 const GuestLinkGate = lazy(() => import('./guest/GuestLinkGate.jsx'));
+const AccountSettings = lazy(() => import('./components/AccountSettings').then((m) => ({ default: m.AccountSettings })));
 const GuestBadge = lazy(() => import('./guest/GuestLinkGate.jsx').then((m) => ({ default: m.GuestBadge })));
 
 /* Dev build stamp (git hash · dev-server start time, injected by vite.config's
@@ -1485,6 +1499,16 @@ export default function App({ devPreviewReturnTab = null }) {
 
   // Authentication state
   const { user, isAuthenticated, loading: authLoading, signOut: authSignOut } = useAuth();
+  // #2346: the account menu at the right end of an open document's top bar
+  // (Home's ProfileMenu). Settings opens over the document from here, since
+  // Home's own Settings sits under the viewer.
+  const [docSettingsOpen, setDocSettingsOpen] = useState(false);
+  const docAccountChrome = useMemo(() => ({
+    user: user ? { id: user.id, name: user.user_metadata?.full_name || user.name || user.email, email: user.email } : null,
+    onSettings: () => setDocSettingsOpen(true),
+    onSignOut: () => { setDocSettingsOpen(false); return authSignOut && authSignOut(); },
+    docTopBar: true,
+  }), [user, authSignOut]);
   // Guest links (flag 'guest-links'): /?guest=<secret>
   // opens one shared document without an account (guest/GuestLinkGate.jsx).
   const [guestLinksEnabled, setGuestLinksEnabled] = useState(() => isFeatureOn('guest-links'));
@@ -2006,7 +2030,15 @@ export default function App({ devPreviewReturnTab = null }) {
   tabsRef.current = tabs;
   const bottomToolbarApiRef = useRef(bottomToolbarApi);
   bottomToolbarApiRef.current = bottomToolbarApi;
-  const [askTabConfirm, tabConfirmDialog] = useConfirmDialog();
+  const [askTabConfirmDialog, tabConfirmDialog] = useConfirmDialog();
+  // #2351: Save on a close confirm writes each unsaved file first (as Ctrl+S)
+  // and the close goes on only if every one was written. A saved file then
+  // has nothing for "Close without saving" below to drop.
+  const askTabConfirm = async (confirm) => {
+    const answer = await askTabConfirmDialog(confirm);
+    if (answer === 'save') return saveLocalTabsRef.current(confirm.unsavedIds || []);
+    return answer === true;
+  };
   const [renameTabId, setRenameTabId] = useState(null);
 
   const closeTabsNow = (tabIds) => {
@@ -2069,6 +2101,18 @@ export default function App({ devPreviewReturnTab = null }) {
     if (ids.length) closeTabsNowRef.current(ids);
   }, [signedInUserId]);
 
+  // #2351: Save on a close confirm, or on the quit prompt: each tab's viewer
+  // writes its file as Ctrl+S does. True only when every one was written; a
+  // tab whose viewer did not answer has not been, so it never counts as saved.
+  const saveLocalTabs = async (tabIds) => {
+    const detail = { tabIds, waits: [] };
+    window.dispatchEvent(new CustomEvent(SAVE_LOCAL_FILES_EVENT, { detail }));
+    const results = await Promise.all(detail.waits.map((wait) => Promise.resolve(wait).catch(() => false)));
+    return results.length === tabIds.length && results.every((saved) => saved === true);
+  };
+  const saveLocalTabsRef = useRef(saveLocalTabs);
+  saveLocalTabsRef.current = saveLocalTabs;
+
   const requestCloseTabs = async (tabIds, action = 'close') => {
     const ids = (tabIds || []).filter((id) => id !== HOME_TAB_ID);
     if (!ids.length) return;
@@ -2095,6 +2139,53 @@ export default function App({ devPreviewReturnTab = null }) {
       const tabId = activeTabIdRef.current;
       if (tabId && tabId !== HOME_TAB_ID) requestCloseTabsRef.current([tabId], 'close');
     });
+  }, []);
+
+  // #2351: a viewer says its document's PDF on this computer is behind its
+  // marks (a Ctrl+O file); the close and quit prompts read it off the tab.
+  useEffect(() => {
+    const onBehind = (event) => {
+      const { tabId, behind } = event?.detail || {};
+      if (!tabId) return;
+      setTabs((prev) => (prev.some((tab) => tab.id === tabId && (tab.localFileBehind === true) !== (behind === true))
+        ? prev.map((tab) => (tab.id === tabId ? { ...tab, localFileBehind: behind === true } : tab))
+        : prev));
+    };
+    window.addEventListener(LOCAL_FILE_BEHIND_EVENT, onBehind);
+    return () => window.removeEventListener(LOCAL_FILE_BEHIND_EVENT, onBehind);
+  }, []);
+
+  // #2351: the desktop app asks before quitting with unsaved local files.
+  // The main process asks which ones (names for its Save / Don't Save /
+  // Cancel prompt), then says what was chosen: Save writes each file as
+  // Ctrl+S does; Don't Save drops the marks as "Close without saving" does.
+  useEffect(() => {
+    const api = window.electronAPI;
+    if (typeof api?.onQuitListUnsaved !== 'function' || typeof api?.onQuitDecision !== 'function') return undefined;
+    let quitTabIds = [];
+    const offList = api.onQuitListUnsaved(({ requestId } = {}) => {
+      const unsaved = unsavedLocalTabs(tabsRef.current);
+      quitTabIds = unsaved.map((tab) => tab.id);
+      api.replyQuit?.({
+        requestId,
+        names: unsaved.map((tab) => tab.name || tab.file?.name || 'Untitled'),
+        // Files whose marks stay in Survey either way: the prompt never says
+        // their changes are lost.
+        keptInSurvey: unsaved.filter(keepsMarksInSurvey).map((tab) => tab.name || tab.file?.name || 'Untitled'),
+      });
+    });
+    const offDecision = api.onQuitDecision(async ({ requestId, decision } = {}) => {
+      const tabIds = quitTabIds.filter((id) => tabsRef.current.some((tab) => tab.id === id));
+      if (decision === 'discard') {
+        for (const tabId of tabIds) {
+          window.dispatchEvent(new CustomEvent(DISCARD_LOCAL_DRAFT_EVENT, { detail: { tabId } }));
+        }
+        api.replyQuit?.({ requestId, ok: true });
+        return;
+      }
+      api.replyQuit?.({ requestId, ok: await saveLocalTabsRef.current(tabIds) });
+    });
+    return () => { offList?.(); offDecision?.(); };
   }, []);
 
   // Download from the tab menu = the viewer's own "Export annotated PDF" for
@@ -2700,6 +2791,13 @@ export default function App({ devPreviewReturnTab = null }) {
   // Nightly 'survey-mode-tools' (owner 2026-11-23): the Survey chip beside
   // Undo / Redo says you are in Survey mode and leaves it.
   const [surveyModeChipEnabled] = useState(() => isFeatureOn('survey-mode-tools'));
+  // When the active tab last changed: the Survey mode chip's coming and going
+  // in the next moment follows the tab, not the person, so it doesn't move.
+  const chipTabSwitchRef = useRef({ tab: activeTabId, at: -Infinity });
+  if (chipTabSwitchRef.current.tab !== activeTabId) {
+    chipTabSwitchRef.current = { tab: activeTabId, at: globalThis.performance?.now?.() ?? Date.now() };
+  }
+  const chipTabJustSwitched = ((globalThis.performance?.now?.() ?? Date.now()) - chipTabSwitchRef.current.at) < CHIP_TAB_SWITCH_STILL_MS;
   // The phone header opens the shared export dialog with an event.
   const [exportPdfDialogOpen, setExportPdfDialogOpen] = useState(false);
   // Share from inside a document (Drawboard PDF Pro trial audit 2026-11-09:
@@ -2898,6 +2996,7 @@ export default function App({ devPreviewReturnTab = null }) {
     formatRowRef,
     enabled: Boolean(isViewerVisible && !isMobileViewer && bottomToolbarApi),
     overflowSlotsRef: toolbarOverflowSlotsRef,
+    widestLoadoutTools: bottomToolbarApi?.widestLoadoutTools,
   });
   // Which group's tools the tool bar shows right of the group icons, and
   // whether the formatting row is on screen (utils/toolbarRows.js).
@@ -3105,6 +3204,13 @@ export default function App({ devPreviewReturnTab = null }) {
 
   const openMobileSurveyPanel = useCallback(() => {
     if (!mobileSurveyPanelOpen && !rightRailApi?.showSurveyPanel && proLocked('survey')) return;
+    // #2332: on Free the sheet stays shut and the one Pro toast says why
+    // (the viewer's toggle shows it). Unknown until the viewer registers.
+    if (!mobileSurveyPanelOpen && !rightRailApi?.showSurveyPanel && rightRailApi?.features
+      && !rightRailApi.features.advancedSurvey && rightRailApi.pdfFile === activeTab?.file) {
+      rightRailApi.handleSurveyToggle?.();
+      return;
+    }
     // The dock is visible while PDFViewer still loads. Keep that tap for this
     // document only; a second tap cancels it before the viewer registers.
     if (rightRailApi?.pdfFile !== activeTab?.file || typeof rightRailApi?.handleSurveyToggle !== 'function') {
@@ -3148,6 +3254,10 @@ export default function App({ devPreviewReturnTab = null }) {
     }
     if (typeof rightRailApi?.handleSurveyToggle !== 'function') return;
     pendingMobilePanelRequestRef.current = null;
+    if (!rightRailApi.showSurveyPanel && rightRailApi.features && !rightRailApi.features.advancedSurvey) {
+      rightRailApi.handleSurveyToggle(); // #2332: the Pro toast; the sheet stays shut
+      return;
+    }
     leftRailApi?.ref?.current?.closePanel?.({ handover: true });
     setMobileAuxCloseRequestKey((key) => key + 1);
     setMobileSurveyRequestKey((key) => key + 1);
@@ -4480,6 +4590,15 @@ export default function App({ devPreviewReturnTab = null }) {
               />
               </>
               )}
+              {/* #2346: your picture and account menu, at the top bar's right
+                  end as in Walkthru and Plot (suite rules, Where things sit). */}
+              {user?.id && !user.is_anonymous && !isNarrowShell && (
+                <HubChromeContext.Provider value={docAccountChrome}>
+                  <div className="survey-hub doc-account-menu">
+                    <ProfileMenu showShortcuts />
+                  </div>
+                </HubChromeContext.Provider>
+              )}
             </div>
           )}
 
@@ -4557,16 +4676,18 @@ export default function App({ devPreviewReturnTab = null }) {
             {/* It fades and slides in and out (styles.css
                 .survey-mode-chip-motion) instead of popping; MotionPresence
                 keeps it drawn for its exit. */}
-            <MotionPresence open={Boolean(surveyModeChipEnabled && bottomToolbarApi?.showSurveyPanel)} kind="toast">
+            {/* A tab switch swaps the window in one frame: the chip then
+                comes and goes with no motion (tab-switch-smooth.spec). */}
+            <MotionPresence open={Boolean(surveyModeChipEnabled && bottomToolbarApi?.showSurveyPanel)} kind="toast" instant={chipTabJustSwitched}>
               {surveyModeChipEnabled && bottomToolbarApi?.showSurveyPanel ? (
-                <span className="survey-mode-chip-motion">
+                <MountMotionFlag className="survey-mode-chip-motion" instant={chipTabJustSwitched}>
                   <SurveyModeChip
                     toolbar={bottomToolbarApi.surveyToolbar || null}
                     onLeave={bottomToolbarApi.onLeaveSurvey || null}
                     tip={chromeTip}
                     compact={isNarrowShell}
                   />
-                </span>
+                </MountMotionFlag>
               ) : null}
             </MotionPresence>
           </div>
@@ -6275,6 +6396,7 @@ export default function App({ devPreviewReturnTab = null }) {
                 onOpenPanel={openMobileDocumentPanel}
                 onAuxPanelStateChange={setMobileAuxPanel}
                 auxCloseRequestKey={mobileAuxCloseRequestKey}
+                canShare={Boolean(activeShareDocId && user?.id && !user.is_anonymous)}
                 versions={documentVersions.shown
                   ? { label: `Versions (v${documentVersions.open.versionNumber} of ${documentVersions.versions.length})`, onOpen: documentVersions.showList }
                   : null}
@@ -6854,6 +6976,14 @@ export default function App({ devPreviewReturnTab = null }) {
             the top-bar tools consume the same state and handlers. */}
       </div>
 
+      {/* #2346: Settings from the document's account menu. AccountSettings
+          draws its own fixed page with a close button. */}
+      {docSettingsOpen && user && !user.is_anonymous && (
+        <Suspense fallback={null}>
+          <AccountSettings isOpen onClose={() => setDocSettingsOpen(false)} />
+        </Suspense>
+      )}
+
       {/* Authentication Modal */}
       {guestLinksEnabled && (guestLinkToken || user?.is_anonymous) ? (
         <Suspense fallback={null}>
@@ -6940,6 +7070,7 @@ export default function App({ devPreviewReturnTab = null }) {
           graphClient={graphClient}
           ensureFreshToken={ensureFreshToken}
           connectMicrosoft={msLogin}
+          googleDrive={Boolean(user?.id && !user.is_anonymous)}
           fileName={activeTab?.name || activeTab?.file?.name || ''}
           onSend={user?.id && !user.is_anonymous && documents.some((row) => row.id === persistableDocumentId(activeTab)) ? (app) => {
             const row = documents.find((doc) => doc.id === persistableDocumentId(activeTab));

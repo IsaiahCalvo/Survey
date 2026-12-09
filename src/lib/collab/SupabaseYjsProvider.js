@@ -179,6 +179,43 @@ export function decodeAndApply(ydoc, awareness, frameBytes, origin) {
  * @param {(state: 'online'|'offline') => void} [options.onTransportState]
  * @returns {{ disconnect: () => void, send: (eventName: string, payload: object) => Promise<void>, getChannel: () => any }}
  */
+// KAL-309's content-free hint ('excel_sync_applied') comes on this same
+// channel, yjs:<documentId>. realtime-js gives every caller of
+// supabase.channel(topic) the one channel for that topic, and only the first
+// subscribe() joins it: a second listener that subscribed on its own (PDFViewer
+// did, and its effect runs before this provider's) left this transport's
+// subscribe callback silent, so it never went 'online' and a shared document's
+// save dot stayed on "Syncing" for good. Listeners now hear the hint through
+// the transport that owns the channel.
+const excelSyncAppliedListeners = new Map();
+
+export function onExcelSyncApplied(documentId, listener) {
+  if (!documentId || typeof listener !== 'function') return () => {};
+  let set = excelSyncAppliedListeners.get(documentId);
+  if (!set) {
+    set = new Set();
+    excelSyncAppliedListeners.set(documentId, set);
+  }
+  set.add(listener);
+  return () => {
+    set.delete(listener);
+    if (set.size === 0 && excelSyncAppliedListeners.get(documentId) === set) {
+      excelSyncAppliedListeners.delete(documentId);
+    }
+  };
+}
+
+function notifyExcelSyncApplied(documentId, payload) {
+  const set = excelSyncAppliedListeners.get(documentId);
+  if (!set) return;
+  for (const listener of [...set]) {
+    try { listener(payload); } catch (err) {
+      // eslint-disable-next-line no-console
+      console.warn('[SupabaseYjsProvider] excel_sync_applied listener threw', err?.message);
+    }
+  }
+}
+
 export function connect(documentId, ydoc, options = {}) {
   if (!documentId) throw new Error('[SupabaseYjsProvider] documentId required');
   if (!ydoc) throw new Error('[SupabaseYjsProvider] ydoc required (borrow from ydocRegistry)');
@@ -332,6 +369,10 @@ export function connect(documentId, ydoc, options = {}) {
             // eslint-disable-next-line no-console
             console.warn('[SupabaseYjsProvider] sync_request reply failed', err?.message);
           }
+        })
+        .on('broadcast', { event: 'excel_sync_applied' }, ({ payload }) => {
+          if (detached) return;
+          notifyExcelSyncApplied(documentId, payload);
         })
         .on('broadcast', { event: 'update_rejected' }, ({ payload }) => {
           // UX comment: server-side validator (Plan 28-05 trigger / Edge Function)
