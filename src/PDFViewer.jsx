@@ -23807,6 +23807,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     // Subscribing here too took the join first and left the transport stuck
     // 'connecting' (a shared document's save dot never left "Syncing"), and
     // this cleanup removed the transport's channel. Hear the hint through it.
+    // (yjsDoc is this tab's per-document Y.Doc: it changes only with
+    // pdfFile.id, so it stays out of the deps, which keep a template or mode
+    // change from re-running this listener, KAL-436.)
     if (yjsDoc) {
       const off = onExcelSyncApplied(documentId, onHint);
       return () => {
@@ -23822,7 +23825,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       cancelled = true;
       try { supabase.removeChannel(channel); } catch { /* */ }
     };
-  }, [pdfFile?.id, user?.id, cloudSyncEnabled, yjsDoc]);
+  }, [pdfFile?.id, user?.id, cloudSyncEnabled]);
 
   // Live presence list — feeds the stacked-avatars row in the toolbar.
   // Uses cloudSyncActive (operational flag) so presence stops fetching when

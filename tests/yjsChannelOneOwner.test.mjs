@@ -64,6 +64,4 @@ test('PDFViewer opens no yjs channel of its own while the live layer owns it', (
   const effectStart = src.lastIndexOf('useEffect(() => {', channelAt);
   const body = src.slice(effectStart, channelAt);
   assert.match(body, /if \(yjsDoc\) \{\s*const off = onExcelSyncApplied\(documentId, onHint\);\s*return \(\) => \{/);
-  const effectEnd = src.indexOf('}, [', channelAt);
-  assert.match(src.slice(effectEnd, effectEnd + 80), /yjsDoc\]\);/);
 });
