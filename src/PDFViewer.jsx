@@ -499,6 +499,7 @@ import { pageCountChange, pageNumberAfterOperation, transformPageState } from '.
 import { usePdfjsFormFieldPersistence } from './hooks/usePdfjsFormFieldPersistence.js';
 import { useRegionOverlayVisibility } from './hooks/useRegionOverlayVisibility.js';
 import { userRedo, userUndo } from './lib/collab/crdtUndoManager.js';
+import { onExcelSyncApplied } from './lib/collab/SupabaseYjsProvider.js';
 import { moveItemById } from './reorder/flatReorderUtils.js';
 
 import {
@@ -23797,19 +23798,31 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     };
     // Live: a content-free post-commit hint from the Edge (channel yjs:<documentId>,
     //    event 'excel_sync_applied') → re-fetch + materialize missed ops.
+    const onHint = () => {
+      if (cancelled) return;
+      // Schedule with the current backoff so a flaky fetch can't hot-loop.
+      setTimeout(() => { void runReconcile(); }, backoff);
+    };
+    // With the live layer on, YDocProvider's transport owns yjs:<documentId>.
+    // Subscribing here too took the join first and left the transport stuck
+    // 'connecting' (a shared document's save dot never left "Syncing"), and
+    // this cleanup removed the transport's channel. Hear the hint through it.
+    if (yjsDoc) {
+      const off = onExcelSyncApplied(documentId, onHint);
+      return () => {
+        cancelled = true;
+        off();
+      };
+    }
     const channel = supabase
       .channel(`yjs:${documentId}`)
-      .on('broadcast', { event: 'excel_sync_applied' }, () => {
-        if (cancelled) return;
-        // Schedule with the current backoff so a flaky fetch can't hot-loop.
-        setTimeout(() => { void runReconcile(); }, backoff);
-      })
+      .on('broadcast', { event: 'excel_sync_applied' }, onHint)
       .subscribe();
     return () => {
       cancelled = true;
       try { supabase.removeChannel(channel); } catch { /* */ }
     };
-  }, [pdfFile?.id, user?.id, cloudSyncEnabled]);
+  }, [pdfFile?.id, user?.id, cloudSyncEnabled, yjsDoc]);
 
   // Live presence list — feeds the stacked-avatars row in the toolbar.
   // Uses cloudSyncActive (operational flag) so presence stops fetching when
