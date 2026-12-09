@@ -42,12 +42,15 @@
    exit time (suite Motion table). */
 .view-drawer[data-phone='true'] {
   position: fixed;
+  /* Owner 2026-12-08: a card the width of its rows, centred under the page
+     pill (left is set in code), not the width of the screen. */
   left: 8px;
-  right: 8px;
+  right: auto;
   bottom: auto;
-  width: auto;
-  max-width: 400px;
-  margin: 0 auto;
+  width: min(264px, calc(100vw - 16px));
+  max-width: none;
+  margin: 0;
+  transform-origin: var(--menu-origin, top center);
   max-height: calc(100dvh - 120px);
   overflow-y: auto;
   border-bottom: 1px solid var(--border);

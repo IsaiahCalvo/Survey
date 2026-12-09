@@ -169,14 +169,13 @@ test('desktop and mobile sync indicators keep details compact without moving adj
   assert.match(desktop, /data-sync-message/);
   assert.match(desktop, /aria-label="Retry now"/);
   assert.doesNotMatch(desktop, />Retry now</);
-  assert.match(mobile, /aria-expanded=/);
-  assert.match(mobile, /mobile-pdf-tools__sync-details/);
-  assert.match(mobile, /data-sync-message/);
+  // Owner 2026-12-08: the phone has no sync button. The dot on your
+  // picture carries the state; the Active users sheet holds the words and Retry.
+  assert.doesNotMatch(mobile, /mobile-pdf-tools__sync-details/);
+  assert.match(mobile, /data-sync-dot=\{syncTone\}/);
+  assert.match(mobile, /mobile-pdf-users-sheet__sync/);
   assert.match(mobile, /aria-label="Retry now"/);
   assert.doesNotMatch(mobile, />Retry now</);
-  assert.match(mobile, /createPortal\([\s\S]*?document\.body/);
-  assert.match(mobile, /if \(sync\.state === 'synced'\)[\s\S]*?cloudSyncOnRetry/);
-  assert.match(mobile, /ref=\{syncDetailsRef\}/);
 });
 
 test('fast successful sync stays visible for the minimum activity duration', () => {
@@ -341,12 +340,3 @@ test('a file only on this device: amber dot, no retry, the whole sentence shows'
   assert.match(mobile, /cloudSyncOnRetry === 'function' && sync\.canRetry !== false/);
 });
 
-// 2026-11-14: the phone viewer sits in a 5000 layer (AppShell); the sync
-// popup at 3100 opened under the page and never showed on a phone.
-test('the phone sync popup sits above the phone viewer layer', () => {
-  const css = readFileSync(new URL('../src/mobile/mobilePdfViewer.css', import.meta.url), 'utf8');
-  const block = css.slice(css.indexOf('.mobile-pdf-tools__sync-details {'), css.indexOf('}', css.indexOf('.mobile-pdf-tools__sync-details {')));
-  const z = Number(/z-index:\s*(\d+)/.exec(block)?.[1]);
-  assert.ok(z > 5000, `sync popup z-index ${z} must be above 5000`);
-  assert.match(readFileSync(new URL('../src/AppShell.jsx', import.meta.url), 'utf8'), /position: 'absolute', inset: 0, zIndex: 5000/);
-});

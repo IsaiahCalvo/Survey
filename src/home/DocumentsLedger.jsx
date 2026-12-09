@@ -62,6 +62,7 @@ import {
   matchesHomeSearch, readListView, relativeTime, sortHomeRows, tagCounts, writeListView,
 } from './homeLibrary.js';
 import { useHomeExtras } from './homeLibraryData.js';
+import { DocumentsSkeleton, ListRowsSkeleton } from '../components/Skeleton';
 import { HomeFilterChips, HomeNavSection, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
 import { ReviewChips, ReviewFields, ReviewLine, useDocumentReviews, useReviewPeople } from './DocumentReviewBits.jsx';
 import { EMPTY_REVIEW_FILTER, REVIEW_STATUSES, passesReviewFilter, reviewFilterIsEmpty, reviewStatusCounts, reviewStatus } from './documentReview.js';
@@ -880,7 +881,10 @@ export default function DocumentsLedger({
         moved the baseline and pushed "N files" down 3 px. Centred in the
         header's fixed 22 px band, the count stays put in both modes. */}
     <span className="documents-mobile-summary" style={{ display: 'inline-flex', alignItems: 'center', gap: 10, visibility: sharedViewEmpty ? 'hidden' : undefined }} aria-hidden={sharedViewEmpty || undefined}>
-      <span className="documents-file-count"><b>{docs.length}</b> {docs.length === 1 ? 'file' : 'files'}</span>
+      {/* #2416: a shared view still loading shows the grey count, never "0 files". */}
+      <span className="documents-file-count">{sharedViewPending
+        ? <><b><span className="is-pending" data-count-pending="" aria-hidden="true" /></b> files</>
+        : <><b>{docs.length}</b> {docs.length === 1 ? 'file' : 'files'}</>}</span>
       <span className="documents-select-row mobile-header-select-row documents-mobile-select-sort-row documents-select-toolbar">
         <span className="documents-mobile-select-main">
           <SectionIconButton
@@ -1213,10 +1217,19 @@ export default function DocumentsLedger({
   ) : null;
 
   /* Home extras: the Add tag popover, the extra columns and their header. */
-  const openTags = (list, rect) => {
+  // #2396: the popover hands focus back to what opened it (a Labels cell, or
+  // the More button whose menu held "Add label…").
+  const openTags = (list, rect, opener = null) => {
     if (!tagsReady || !list.length) return;
+    const back = opener || docMenu?.trigger || bulkMenu?.trigger
+      || (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null);
     setDocMenu(null);
-    setTagPopover({ ids: list.map((d) => d.id), rect });
+    setTagPopover({ ids: list.map((d) => d.id), rect, opener: back });
+  };
+  const closeTags = () => {
+    const opener = tagPopover?.opener;
+    setTagPopover(null);
+    if (opener?.isConnected) requestAnimationFrame(() => { if (opener.isConnected) opener.focus({ preventScroll: true }); });
   };
   const HOME_HEAD_LABEL = { project: 'Project', opened: 'Last opened', created: 'Created', edited: 'Last edited', size: 'Size', tags: 'Labels' };
   const homeHeaderCell = (key) => {
@@ -1251,7 +1264,7 @@ export default function DocumentsLedger({
     if (key === 'tags') {
       return (
         <span key={key} style={{ minWidth: 0, display: 'flex', paddingRight: 8 }}>
-          <TagCell tags={d.tags} compact={density === 'compact'} onOpen={(rect) => openTags([d], rect)} />
+          <TagCell tags={d.tags} compact={density === 'compact'} onOpen={(rect, el) => openTags([d], rect, el)} />
         </span>
       );
     }
@@ -1277,6 +1290,7 @@ export default function DocumentsLedger({
       view={homeView}
       counts={viewCounts}
       tags={tagsReady ? tagRows : null}
+      tagsKnown={homeExtras.tagsKnown}
       tag={tagFilter}
       onView={pickHomeView}
       onTag={pickTag}
@@ -1300,7 +1314,8 @@ export default function DocumentsLedger({
       return { icon: 'search', line: 'No documents match your search', secondaryLabel: 'Clear search', onSecondary: () => setSearch('') };
     }
     if (extrasOn && tagFilter) {
-      return { icon: 'tag', line: `No documents tagged "${tagFilter}"`, ...showAll };
+      // #2400: "label", as everywhere in this feature (Tag is a device's name).
+      return { icon: 'tag', line: `No documents with the label "${tagFilter}"`, ...showAll };
     }
     if (extrasOn && homeView === 'shared-by-me') {
       return {
@@ -1411,6 +1426,9 @@ export default function DocumentsLedger({
                   </>
                 )}
               </div>}
+              {/* A shared view whose list is still loading shows placeholder
+                  rows, never a blank list the rows pop into (2404 follow-up). */}
+              {docs.length === 0 && sharedViewPending && <ListRowsSkeleton rows={5} bare label="Loading shared files…" />}
               {docs.length === 0 && !sharedViewPending && (
                 mapped.length === 0 ? (
                   <div style={{ paddingTop: 96 }}>
@@ -1720,7 +1738,7 @@ export default function DocumentsLedger({
                 {tagsReady ? (
                   <div>
                     <div className="section-label">Labels</div>
-                    <div style={{ marginTop: 3 }}><TagCell tags={previewDoc.tags} onOpen={(rect) => openTags([previewDoc], rect)} /></div>
+                    <div style={{ marginTop: 3 }}><TagCell tags={previewDoc.tags} onOpen={(rect, el) => openTags([previewDoc], rect, el)} /></div>
                   </div>
                 ) : null}
               </div>
@@ -1759,6 +1777,7 @@ export default function DocumentsLedger({
           {registerOn && mapped.length > 0 && (
             <RegisterChips filter={registerFilter} onChange={setRegisterFilter} disciplines={disciplineRows} openCounts={{ with: openWithCount }} phone />
           )}
+          {docs.length === 0 && sharedViewPending && <ListRowsSkeleton rows={5} bare label="Loading shared files…" />}
           {docs.length === 0 && !sharedViewPending && (
             mapped.length === 0 ? (
               <EmptyState
@@ -1788,7 +1807,12 @@ export default function DocumentsLedger({
               onContextMenu={() => {}}
               onMore={(event, d) => openDocMenu(event, d)}
             />
-          ) : docs.map(renderMobileCard))}
+          ) : (tagsReady && !homeExtras.tagsKnown
+            // #2398: a first visit has no copy of the labels yet; the cards
+            // wait for them under the loading rows, so a card never grows by
+            // a label row and pushes the ones under it down.
+            ? <DocumentsSkeleton rows={Math.min(8, docs.length)} label="Loading labels…" />
+            : docs.map(renderMobileCard)))}
         </div>
         {/* The sheet leaves on the dialog exit (120 ms fade, card to 0.98),
             as it came in, instead of vanishing in one frame. */}
@@ -1847,7 +1871,7 @@ export default function DocumentsLedger({
                 <div><span>{columnsOn ? 'Created' : 'Uploaded'}</span><strong>{mobileDetailDoc.uploadedAbs}</strong></div>
                 {columnsOn ? <div><span>Last opened</span><strong>{mobileDetailDoc.openedMs ? relativeTime(mobileDetailDoc.openedMs) : 'Not opened yet'}</strong></div> : null}
                 {tagsReady ? (
-                  <div><span>Labels</span><TagCell tags={mobileDetailDoc.tags} onOpen={(rect) => openTags([mobileDetailDoc], rect)} /></div>
+                  <div><span>Labels</span><TagCell tags={mobileDetailDoc.tags} onOpen={(rect, el) => openTags([mobileDetailDoc], rect, el)} /></div>
                 ) : null}
               </div>
               {/* Same pair as the desktop preview panel: a wide Open file,
@@ -1980,16 +2004,24 @@ export default function DocumentsLedger({
         />
       );
     })()}
-    {tagPopover && (
+    <MotionPresence open={Boolean(tagPopover)} kind="menu">
+    {tagPopover ? (
       <TagPopover
         anchorRect={tagPopover.rect || { left: 16, right: 16, top: 80, bottom: 80 }}
         docs={mapped.filter((d) => tagPopover.ids.includes(d.id))}
         tagsByDoc={homeExtras.tagsByDoc}
-        onAdd={(ids, tags) => homeExtras.addTags(ids, tags).then((ok) => { if (!ok) showToast('Survey could not save that label. Try again.', 'error'); })}
-        onRemove={(ids, tag) => homeExtras.removeTag(ids, tag).then((ok) => { if (!ok) showToast('Survey could not remove that label. Try again.', 'error'); })}
-        onClose={() => setTagPopover(null)}
+        onAdd={(ids, tags) => homeExtras.addTags(ids, tags).then((ok) => {
+          if (!ok) showToast('Survey could not save that label. Try again.', 'error');
+          else if (ok === 'queued') showToast('Offline: the label is kept on this device and syncs when you are back online.', 'info');
+        })}
+        onRemove={(ids, tag) => homeExtras.removeTag(ids, tag).then((ok) => {
+          if (!ok) showToast('Survey could not remove that label. Try again.', 'error');
+          else if (ok === 'queued') showToast('Offline: the change is kept on this device and syncs when you are back online.', 'info');
+        })}
+        onClose={closeTags}
       />
-    )}
+    ) : null}
+    </MotionPresence>
     </>
   );
 }

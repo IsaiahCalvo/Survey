@@ -42,7 +42,7 @@ test('mobile viewer popovers consume the first outside gesture through the share
     /counterMenu/,
     'the counter series is a shared dropdown now, not a bespoke popover',
   );
-  assert.match(toolRail, /active=\{moreOpen \|\| syncDetailsOpen\}[\s\S]*insideRefs=\{popoverInsideRefs\}/);
+  assert.match(toolRail, /active=\{moreOpen \|\| shareOpen\}[\s\S]*insideRefs=\{popoverInsideRefs\}/);
 
   for (const source of [styledSelect, header, toolProperties, toolRail]) {
     assert.doesNotMatch(source, /document\.addEventListener\(['"](?:pointerdown|mousedown|click)/);

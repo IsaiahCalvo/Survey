@@ -43,7 +43,9 @@ for (const on of [true, false]) {
 
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  test('phone header Share opens the access dialog', async ({ page }) => {
+  // Owner 2026-12-08: on a phone Share (with every export inside) sits at
+  // the foot of the left tool rail, where the hand was; the top bar has none.
+  test('phone rail Share opens the access dialog', async ({ page }) => {
     test.setTimeout(120_000);
     await page.addInitScript(() => localStorage.setItem('survey.flag.viewer-share', '1'));
     const sheet = await seedSheet('Phone share');
@@ -53,14 +55,19 @@ test.describe('phone', () => {
       await page.waitForTimeout(1200);
       const open = page.getByRole('button', { name: 'Open file' });
       if (await open.isVisible().catch(() => false)) await open.tap();
-      const header = page.locator('[data-mobile-pdf-header]');
       await expect(page.locator('.survey-pdfjs-page-div[data-page-number="1"] canvas').filter({ visible: true }).first()).toBeVisible({ timeout: 60_000 });
-      const share = header.locator('[data-viewer-share]');
-      await expect(share).toBeVisible();
-      const hb = await header.boundingBox();
-      const kids = await header.locator(':scope > *').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left, r.right]));
-      for (let i = 1; i < kids.length; i += 1) expect(kids[i][0], JSON.stringify(kids)).toBeGreaterThanOrEqual(kids[i - 1][1] - 0.5);
-      expect(kids.at(-1)[1]).toBeLessThanOrEqual(hb.x + hb.width + 0.5);
+      await expect(page.locator('[data-mobile-pdf-header] [data-viewer-share]')).toHaveCount(0);
+      const rail = page.locator('aside.mobile-pdf-tools');
+      const share = rail.locator('[data-viewer-share]').filter({ visible: true });
+      await expect(share).toHaveCount(1);
+      await expect(share).toHaveAccessibleName('Share or export');
+      // Inside the screen, just above More at the rail foot (the rail's
+      // buttons are tight, so compare centres, not edges).
+      const sb = await share.boundingBox();
+      const more = await rail.getByRole('button', { name: 'More document options' }).filter({ visible: true }).boundingBox();
+      expect(sb.x).toBeGreaterThanOrEqual(0);
+      expect(sb.y + sb.height / 2).toBeLessThan(more.y + more.height / 2);
+      expect(more.y - sb.y).toBeLessThan(80);
       await share.tap();
       await page.getByRole('menuitem', { name: 'Share…', exact: true }).tap();
       const dialog = page.getByRole('dialog').filter({ visible: true }).first();
