@@ -3274,6 +3274,13 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     pendingAnchorRef.current = null;
     const el = scrollerRef.current;
     if (!el) return;
+    // The wheel turned while a re-fit waited (#2338): the user's scroll wins,
+    // on top of the planned one. The re-fit's ease pivots on a point in the
+    // content, so it moves with the scroll and needs no change.
+    if (p.wheelFrom) {
+      p.left += el.scrollLeft - p.wheelFrom.left;
+      p.top += el.scrollTop - p.wheelFrom.top;
+    }
     // A panel's band re-fit: its scroll writes are the panel moving the page.
     if (p.layoutMotion) holdViewersForLayoutMotion();
     const maxLeft = getHorizontalScrollMax(scale);
@@ -3935,7 +3942,14 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // A zoom-limit ease from the previous gesture that was still running on
     // top of this one (owner 2026-10-04) is carried into the new leftover.
     const easingUnder = elasticRef.current;
-    if (g.elastic || easingUnder || (g.elasticZoom && Math.abs(preview.displayScale / newScale - 1) > 1e-4)) {
+    // A desktop pinch inside the zoom limits can still show the page rubber-
+    // banded past an edge (rubberClamp in resolveGesturePreview) while the
+    // commit puts it at the edge: that difference springs home too (#2335),
+    // instead of dropping the page in one frame.
+    const shownDrift = Boolean(g.elasticZoom) && (
+      Math.abs(preview.shownX - (preview.committedAnchorX - preview.left)) > 0.5
+      || Math.abs(preview.shownY - (preview.committedAnchorY - preview.top)) > 0.5);
+    if (g.elastic || easingUnder || shownDrift || (g.elasticZoom && Math.abs(preview.displayScale / newScale - 1) > 1e-4)) {
       // What the fingers were shown minus what is committed, pivoting on the
       // fingers' point: drawn as a transform and eased away (no jump). A
       // still-running ease is nested exactly as the last frame drew it.
@@ -5256,6 +5270,16 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     // scrolling must never fight a coast. Passive, so native scrolling and the
     // ctrl+wheel zoom path are both left exactly as they were.
     const onWheelStopGlide = () => { cancelPanInertia(); };
+    // #2338: a plain wheel while a panel's band re-fit waits to lay out. The
+    // anchor effect would write the scroll planned before the wheel and wipe
+    // it, so note where the wheel started; the effect keeps what the wheel
+    // scrolled on top of the plan.
+    const onWheelDuringRefit = (event) => {
+      const pending = pendingAnchorRef.current;
+      if (pending?.layoutMotion && !pending.wheelFrom && !(event.ctrlKey || event.metaKey)) {
+        pending.wheelFrom = { left: el.scrollLeft, top: el.scrollTop };
+      }
+    };
     // C5: no browser autoscroll circle and no middle-click "open link in a
     // new tab" inside the viewer - the middle button is a pan here.
     const stopMiddleDefault = (event) => {
@@ -5277,6 +5301,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
     el.addEventListener('pointercancel', onPointerAbort, { capture: true, passive: false });
     el.addEventListener('lostpointercapture', onPointerAbort, { capture: true, passive: false });
     el.addEventListener('wheel', onWheelStopGlide, { capture: true, passive: true });
+    el.addEventListener('wheel', onWheelDuringRefit, { capture: true, passive: true });
     el.addEventListener('mousedown', stopMiddleDefault, { capture: true, passive: false });
     el.addEventListener('auxclick', stopMiddleDefault, { capture: true, passive: false });
     return () => {
@@ -5289,6 +5314,7 @@ const PdfjsViewerContainer = forwardRef(function PdfjsViewerContainer({
       el.removeEventListener('pointercancel', onPointerAbort, true);
       el.removeEventListener('lostpointercapture', onPointerAbort, true);
       el.removeEventListener('wheel', onWheelStopGlide, true);
+      el.removeEventListener('wheel', onWheelDuringRefit, true);
       cancelPanInertia();
       finishPan();
     };
