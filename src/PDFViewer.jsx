@@ -493,12 +493,13 @@ import { CALLOUT_MARK_GROUP, getMarkGroup } from './utils/markToolGroup.js';
 import { dropStashedSelection, hasAnyPageSelection, isItemSelected, pageHasSelection } from './utils/pageSelectionPresence.js';
 import { isSelectionGrabPress, noteOverlayTapPick } from './hooks/useSelectionGrabHandoff.js';
 import { revealInOwnScroller } from './utils/revealInOwnScroller.js';
-import { FIVE_GROUP_INSERT_ARMED_TOOLS, FIVE_GROUP_INSERT_IDS, FIVE_GROUP_SHAPE_IDS, FIVE_GROUP_TEXT_IDS, fiveGroupRowForTool, resolveSurveyBarPush, resolveToolBarGroup, showsSurveyRow, TOOL_BAR_GROUPS } from './utils/toolbarRows.js';
+import { FIVE_GROUP_INSERT_ARMED_TOOLS, FIVE_GROUP_SHAPE_IDS, fiveGroupRowForTool, resolveSurveyBarPush, resolveToolBarGroup, reviewRowFor, showsSurveyRow, TOOL_BAR_GROUPS, widestLoadoutTools } from './utils/toolbarRows.js';
 import { cycleLassoMode } from './utils/lassoSelection.js';
 import { pageCountChange, pageNumberAfterOperation, transformPageState } from './utils/pageAnnotationReindex.js';
 import { usePdfjsFormFieldPersistence } from './hooks/usePdfjsFormFieldPersistence.js';
 import { useRegionOverlayVisibility } from './hooks/useRegionOverlayVisibility.js';
 import { userRedo, userUndo } from './lib/collab/crdtUndoManager.js';
+import { onExcelSyncApplied } from './lib/collab/SupabaseYjsProvider.js';
 import { moveItemById } from './reorder/flatReorderUtils.js';
 
 import {
@@ -23444,6 +23445,53 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   const [textReviewRemoveEnabled] = useState(() => isFeatureOn('text-review-remove'));
   const textDragToolsOn = textHighlightToolEnabled || textMarkupToolsEnabled || textReviewRemoveEnabled;
   const [insertImageEnabled] = useState(() => isFeatureOn('insert-image'));
+  // The Text (and Insert) row's tools in the old one-row order, drawn by the
+  // tool bar below and counted so AppShell keeps room for the longest row
+  // (utils/toolbarRows.js widestLoadoutTools).
+  const reviewRowList = useMemo(() => [
+    { id: 'text', label: 'Text', iconName: 'textBox' },
+    { id: 'callout', label: 'Callout', iconName: 'callout' },
+    // Nightly 'stamp-tool': opens Drawboard's Stamp card.
+    ...(isFeatureOn('stamp-tool') ? [{ id: 'stamp', label: 'Stamp', iconName: 'stamp', picker: true }] : []),
+    // 'insert-image': Upload image, or Take photo with 'image-camera'
+    // on (owner 2026-12-08: one button, not Image and Camera).
+    ...(isFeatureOn('insert-image') ? [{ id: 'image', label: 'Image', iconName: 'image', action: 'image' }] : []),
+    // Nightly 'link-tool': drag a box, then say where it links (Shift+H).
+    ...(linkToolOn ? [{ id: 'hyperlink', label: 'Hyperlink', iconName: 'hyperlink' }] : []),
+    // Nightly 'comment-pins': the pin split button (N; M cycles the type).
+    ...(pinsDocOn ? [{ id: 'pin', label: 'Page comment', pin: true }] : []),
+    // Nightly 'snapshot-tool': drag an area, it is copied as a picture.
+    // Owner 2026-12-08: the name says what it does.
+    ...(snapshotToolEnabled ? [{ id: 'snapshot', label: 'Copy area as image', iconName: 'snapshot' }] : []),
+    // Nightly 'signature-tool': saved signatures, click the page to sign.
+    ...(signatureToolEnabled ? [{ id: 'signature', label: 'Signature', iconName: 'signature', picker: 'signature' }] : []),
+    // Nightly 'text-highlight-tool': Select text that highlights as you drag.
+    ...(textDragToolsOn ? [{ id: 'text-highlight', label: 'Highlight text', iconName: 'textHighlightTool', highlightMode: 'highlight' }] : []),
+    // Nightly 'text-markup-tools': Drawboard Review's other text tools.
+    ...(textMarkupToolsEnabled ? [
+      { id: 'text-underline', label: 'Underline text', iconName: 'textUnderlineTool', highlightMode: 'underline' },
+      { id: 'text-squiggly', label: 'Squiggle text', iconName: 'textSquiggleTool', highlightMode: 'squiggly' },
+      { id: 'text-strikeout', label: 'Strike through text', iconName: 'textStrikeTool', highlightMode: 'strikeout' },
+      { id: 'text-redact', label: 'Redact text', iconName: 'textRedactTool', highlightMode: 'redact' },
+    ] : []),
+    // Nightly 'area-redact': drag a box to mark part of the page for redaction.
+    ...(areaRedactEnabled ? [{ id: 'area-redact', label: 'Redact area', iconName: 'areaRedactTool' }] : []),
+    // Nightly 'text-review-remove': drag over words to take their marks off.
+    ...(textReviewRemoveEnabled ? [{ id: 'text-remove', label: 'Remove text marks', iconName: 'textRemoveTool', highlightMode: 'remove' }] : []),
+    // Nightly 'note-tool': click the page to leave a sticky note.
+    // Imported PDF notes still render through pdfAnnotationImporter.
+    // Owner 2026-12-08 (one way to comment): Note shows only where
+    // Page comment can't (a file on this device, or signed out).
+    ...(noteToolEnabled && !pinsDocOn ? [{ id: 'sticky-note', label: 'Note', iconName: 'stickyNote' }] : []),
+    // Nightly 'equation-tool': type LaTeX, it lands mid-page as a picture.
+    ...(equationToolEnabled ? [{ id: 'equation', label: 'Equation', iconName: 'equation', action: 'equation' }] : []),
+    // Nightly 'audio-note': record or pick a clip, pinned mid-page as a speaker badge.
+    ...(audioNoteEnabled ? [{ id: 'audio-note', label: 'Audio note', iconName: 'audioNote', action: 'audio-note' }] : []),
+  ], [linkToolOn, pinsDocOn, snapshotToolEnabled, signatureToolEnabled, textDragToolsOn, textMarkupToolsEnabled, areaRedactEnabled, textReviewRemoveEnabled, noteToolEnabled, equationToolEnabled, audioNoteEnabled]);
+  const widestLoadoutToolCount = useMemo(
+    () => widestLoadoutTools(reviewRowList, toolGroupsFiveOn),
+    [reviewRowList, toolGroupsFiveOn],
+  );
   const libraryPlacementEnabled = markLibraryEnabled || stampToolEnabled || insertImageEnabled || imageCameraEnabled || signatureToolEnabled;
   // Markups list (Nightly 'markup-list'): every mark in one rail panel.
   const [markupListEnabled] = useState(() => isFeatureOn('markup-list'));
@@ -23750,13 +23798,28 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
     };
     // Live: a content-free post-commit hint from the Edge (channel yjs:<documentId>,
     //    event 'excel_sync_applied') → re-fetch + materialize missed ops.
+    const onHint = () => {
+      if (cancelled) return;
+      // Schedule with the current backoff so a flaky fetch can't hot-loop.
+      setTimeout(() => { void runReconcile(); }, backoff);
+    };
+    // With the live layer on, YDocProvider's transport owns yjs:<documentId>.
+    // Subscribing here too took the join first and left the transport stuck
+    // 'connecting' (a shared document's save dot never left "Syncing"), and
+    // this cleanup removed the transport's channel. Hear the hint through it.
+    // (yjsDoc is this tab's per-document Y.Doc: it changes only with
+    // pdfFile.id, so it stays out of the deps, which keep a template or mode
+    // change from re-running this listener, KAL-436.)
+    if (yjsDoc) {
+      const off = onExcelSyncApplied(documentId, onHint);
+      return () => {
+        cancelled = true;
+        off();
+      };
+    }
     const channel = supabase
       .channel(`yjs:${documentId}`)
-      .on('broadcast', { event: 'excel_sync_applied' }, () => {
-        if (cancelled) return;
-        // Schedule with the current backoff so a flaky fetch can't hot-loop.
-        setTimeout(() => { void runReconcile(); }, backoff);
-      })
+      .on('broadcast', { event: 'excel_sync_applied' }, onHint)
       .subscribe();
     return () => {
       cancelled = true;
@@ -28936,6 +28999,8 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       toolBarContextTool: subToolTool,
       // Nightly 'tool-groups-five' (utils/toolbarRows.js resolveToolBarGroup).
       toolGroupsFive: toolGroupsFiveOn,
+      // How many tools the longest Text / Insert row holds (toolbarRows.js).
+      widestLoadoutTools: widestLoadoutToolCount,
       pickedMeasureKind,
       lastMeasureKind,
       lastInsertTool,
@@ -29194,6 +29259,7 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   }, [
     isActive,
     onBottomToolbarApiChange,
+    widestLoadoutToolCount,
     canRestoreFromHistory,
     canWriteComments,
     bottomToolbarRef,
@@ -43506,57 +43572,7 @@ ${pageBlocks}
 
             {(subRowCategory === 'review' || subRowCategory === 'insert') && (
               <>
-                {[
-                  { id: 'text', label: 'Text', iconName: 'textBox' },
-                  { id: 'callout', label: 'Callout', iconName: 'callout' },
-                  // Nightly 'stamp-tool': opens Drawboard's Stamp card.
-                  ...(isFeatureOn('stamp-tool') ? [{ id: 'stamp', label: 'Stamp', iconName: 'stamp', picker: true }] : []),
-                  // 'insert-image': Upload image, or Take photo with 'image-camera'
-                  // on (owner 2026-12-08: one button, not Image and Camera).
-                  ...(isFeatureOn('insert-image') ? [{ id: 'image', label: 'Image', iconName: 'image', action: 'image' }] : []),
-                  // Nightly 'link-tool': drag a box, then say where it links (Shift+H).
-                  ...(linkToolOn ? [{ id: 'hyperlink', label: 'Hyperlink', iconName: 'hyperlink' }] : []),
-                  // Nightly 'comment-pins': the pin split button (N; M cycles the type).
-                  ...(pinsDocOn ? [{ id: 'pin', label: 'Page comment', pin: true }] : []),
-                  // Nightly 'snapshot-tool': drag an area, it is copied as a picture.
-                  // Owner 2026-12-08: the name says what it does.
-                  ...(snapshotToolEnabled ? [{ id: 'snapshot', label: 'Copy area as image', iconName: 'snapshot' }] : []),
-                  // Nightly 'signature-tool': saved signatures, click the page to sign.
-                  ...(signatureToolEnabled ? [{ id: 'signature', label: 'Signature', iconName: 'signature', picker: 'signature' }] : []),
-                  // Nightly 'text-highlight-tool': Select text that highlights as you drag.
-                  ...(textDragToolsOn ? [{ id: 'text-highlight', label: 'Highlight text', iconName: 'textHighlightTool', highlightMode: 'highlight' }] : []),
-                  // Nightly 'text-markup-tools': Drawboard Review's other text tools.
-                  ...(textMarkupToolsEnabled ? [
-                    { id: 'text-underline', label: 'Underline text', iconName: 'textUnderlineTool', highlightMode: 'underline' },
-                    { id: 'text-squiggly', label: 'Squiggle text', iconName: 'textSquiggleTool', highlightMode: 'squiggly' },
-                    { id: 'text-strikeout', label: 'Strike through text', iconName: 'textStrikeTool', highlightMode: 'strikeout' },
-                    { id: 'text-redact', label: 'Redact text', iconName: 'textRedactTool', highlightMode: 'redact' },
-                  ] : []),
-                  // Nightly 'area-redact': drag a box to mark part of the page for redaction.
-                  ...(areaRedactEnabled ? [{ id: 'area-redact', label: 'Redact area', iconName: 'areaRedactTool' }] : []),
-                  // Nightly 'text-review-remove': drag over words to take their marks off.
-                  ...(textReviewRemoveEnabled ? [{ id: 'text-remove', label: 'Remove text marks', iconName: 'textRemoveTool', highlightMode: 'remove' }] : []),
-                  // Nightly 'note-tool': click the page to leave a sticky note.
-                  // Imported PDF notes still render through pdfAnnotationImporter.
-                  // Owner 2026-12-08 (one way to comment): Note shows only where
-                  // Page comment can't (a file on this device, or signed out).
-                  ...(noteToolEnabled && !pinsDocOn ? [{ id: 'sticky-note', label: 'Note', iconName: 'stickyNote' }] : []),
-                  // Nightly 'equation-tool': type LaTeX, it lands mid-page as a picture.
-                  ...(equationToolEnabled ? [{ id: 'equation', label: 'Equation', iconName: 'equation', action: 'equation' }] : []),
-                  // Nightly 'audio-note': record or pick a clip, pinned mid-page as a speaker badge.
-                  ...(audioNoteEnabled ? [{ id: 'audio-note', label: 'Audio note', iconName: 'audioNote', action: 'audio-note' }] : []),
-                  // TODO: Revisit native PDF text markup tools later. Underline,
-                  // squiggly, and strike-through are hidden from the toolbar for now.
-                  // { id: 'underline', label: 'Underline', iconName: 'underline', menu: 'underline' },
-                  // { id: 'strikeout', label: 'Strike Through', iconName: 'strikeout', menu: 'strike' }
-                ].filter((t) => !toolGroupsFiveOn
-                  // Nightly 'tool-groups-five': the Text row keeps the text
-                  // tools; the rest sit in Insert, each in Drawboard's order.
-                  || (subRowCategory === 'insert' ? FIVE_GROUP_INSERT_IDS : FIVE_GROUP_TEXT_IDS).includes(t.id))
-                  .sort((a, b) => (toolGroupsFiveOn
-                    ? (subRowCategory === 'insert' ? FIVE_GROUP_INSERT_IDS : FIVE_GROUP_TEXT_IDS).indexOf(a.id)
-                      - (subRowCategory === 'insert' ? FIVE_GROUP_INSERT_IDS : FIVE_GROUP_TEXT_IDS).indexOf(b.id)
-                    : 0))
+                {reviewRowFor(reviewRowList, subRowCategory, toolGroupsFiveOn)
                   .map(t => {
                   const isUnderlineMenu = t.menu === 'underline';
                   const isStrikeMenu = t.menu === 'strike';

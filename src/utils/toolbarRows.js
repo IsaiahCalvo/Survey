@@ -210,3 +210,27 @@ export function showsFormatRow(api) {
   if (api.activeTool === 'eraser' || api.richTextEditor) return true;
   return FORMAT_ROW_TOOLS.includes(api.contextTool) || FORMAT_ROW_TOOLS.includes(api.activeTool);
 }
+
+/**
+ * The tools of one review row (PDFViewer's Text row list): the whole list, or with 'tool-groups-five'
+ * only the Text ('review') or Insert ('insert') group's, in Drawboard's order.
+ */
+export function reviewRowFor(tools, category, toolGroupsFive) {
+  if (!toolGroupsFive) return tools;
+  const ids = category === 'insert' ? FIVE_GROUP_INSERT_IDS : FIVE_GROUP_TEXT_IDS;
+  return tools.filter((t) => ids.includes(t.id)).sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+}
+
+/**
+ * How many tools the longest review row holds in this layout. The tool bar
+ * keeps room for it right of the group icons (useResponsiveToolbar), moving
+ * the icons left once for the whole session rather than letting that row run
+ * into More while the left of the bar sits empty. Never under the eight a
+ * Shapes row holds (WIDEST_SUBTOOLS_WIDTH).
+ */
+export function widestLoadoutTools(tools, toolGroupsFive) {
+  const rows = toolGroupsFive
+    ? [reviewRowFor(tools, 'review', true), reviewRowFor(tools, 'insert', true)]
+    : [tools];
+  return Math.max(8, ...rows.map((row) => row.length));
+}
