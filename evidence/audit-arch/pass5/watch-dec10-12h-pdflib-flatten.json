@@ -1,0 +1,36 @@
+{
+  "recordedAtUtc": "2026-12-10T12:57:30Z",
+  "watchTick": "2026-12-10T12:00Z",
+  "originMain": "e2bfcca970aa93acae88863e4709be8da5ed7d48",
+  "originNightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "remeasured624": false,
+  "cloneLine": "PDFViewer.jsx:13095",
+  "paintEnabledLine": "PDFViewer.jsx:41663",
+  "live": {
+    "kalvoeIndex": "index-CdwYOyxP.js",
+    "surveytoolIndex": "index-fwSd0wuz.js",
+    "surveytoolLastModified": "2026-12-10T06:00:33Z",
+    "surveytoolAgeSec": 21586,
+    "nightlyIndex": "index-DBQhEi6K.js",
+    "nightlyLastModified": "2026-12-10T06:00:42Z",
+    "htmlMaxAge": 0
+  },
+  "pdfLib2130": {
+    "packageJson": [
+      "pdf-lib ^1.17.1",
+      "@cantoo/pdf-lib 2.11.1"
+    ],
+    "cantooSrc": "src/utils/restrictPdfEditing.js:44",
+    "liveChunks": {
+      "vendor-pdflib-Rbvp50NM.js": 423894,
+      "restrictPdfEditing-wMVQ1CFO.js": 1563,
+      "es-C2MpFM2z.js": 567960
+    },
+    "combinedBytes": 991854
+  },
+  "flatten2154": {
+    "pageOpsWorker": "src/utils/pdfPageMutationOffThread.js",
+    "flattenBake": "src/utils/pdfAnnotationsPdfLib.js main thread",
+    "exportFlattenedMarks": "mark picking only, not bake"
+  }
+}
