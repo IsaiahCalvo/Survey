@@ -1299,3 +1299,18 @@ Local Nightly 5173. Guest home settle **1737 ms**. Editor open **1961 ms**. Uplo
 | Search no match | “No matches for “ZZZ-NO-MATCH-AUDIT”” | Yes | — |
 
 Evidence `qa-evidence` `3fee5037f` `evidence/audit-empty-1137/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7586483477) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7586483493) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7586483491).
+
+### Probe 5 — 220-page throwaway PDF (13:07 UTC)
+
+`?testPdf=_audit-220.pdf`. First canvas **2655 ms**, ready **2819 ms**. Jump 2 **498 ms**. Jump 150 **1020 ms** (over 1 s). Markup on page 150 **262 ms**. Heap used **145 → 174 MB** (total 207 MB). No new issue.
+
+| Step | Time | Over 1 s? | Issue |
+| --- | --- | --- | --- |
+| DOMContentLoaded | 60 ms | No | — |
+| First canvas | 2655 ms | Yes | **#2230** |
+| Ready (Pan) | 2819 ms | Yes | **#2230** |
+| Jump page 2 | 498 ms | No | — |
+| Jump page 150 | 1020 ms | Yes | **#2230** |
+| Rect markup p150 | 262 ms | No | — |
+
+Evidence `qa-evidence` `f747f2bb1` `evidence/audit-large-1137/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7587043201).
