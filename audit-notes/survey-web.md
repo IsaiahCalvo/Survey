@@ -813,3 +813,27 @@ Evidence `qa-evidence` `da1c747aa` `evidence/audit-kbd-0237/`.
 Editor open **1930 ms** — **#2230**. No new issue.
 
 Evidence `qa-evidence` `43fe7dbcb` `evidence/audit-empty-0237/`.
+
+### Probe 5 — 220-page PDF (04:07 UTC)
+
+Throwaway `_audit-220.pdf` (128 KB). Heap **154→173 MB**.
+
+| Check | Time | Note |
+| --- | --- | --- |
+| First canvas / ready | **2563 / 2714 ms** | **#2230** |
+| Jump page 2 | 507 ms | Landed |
+| Jump page 150 | **1159 ms** | Flag >1 s |
+| Markup rect on 150 | **322 ms** | Handles visible |
+| Memory | 173 MB | Fine |
+
+Evidence `qa-evidence` `ba91a06ef` `evidence/audit-large-0237/`. No new issue.
+
+### Watch 02:37 tables (probes 1–5)
+
+| Probe | Result | Timing | Issue |
+| --- | --- | --- | --- |
+| 1 Pens/handles/zoom | Handles 5.5/20/44. Ctrl+1 Fit width 1304×1688. Zoom range still split | Open 3935 ms; pen 628; Ctrl-wheel 270 | **#2110** **#2230** |
+| 2 vs Bluebeam/Drawboard | Layers + 12 stamp presets. No compare, empty Library, no Status | Open 2591 ms | **#2142** **#2162** **#2159** **#2198** |
+| 3 Keyboard | 91-row sheet; Ctrl+F in-app; sheet see-through | `?` 28 ms | **#2246** |
+| 4 Empty/error/loading | After Continue/Projects/Templates/Bookmarks/Search helpful. First paint blank | Guest settle 1901 ms | **#2139** |
+| 5 220-page PDF | Open 2.6 s; jump 150 1.2 s; markup 322 ms; 173 MB | First canvas 2563 ms | **#2230** |
