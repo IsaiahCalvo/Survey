@@ -23,7 +23,7 @@ test('captured output comes back whole, with the same exit code', async () => {
     assert.equal(result.exitCode, 0);
     assert.equal(result.killed, false);
     assert.match(result.output, /hello from the probe/);
-    assert.match(result.output, /# pass 1/);
+    assert.match(result.output, /(#|ℹ) pass 1/);
   } finally { pass.done(); }
 
   const fail = probe(`test('broken', () => { throw new Error('captured failure'); });`);
