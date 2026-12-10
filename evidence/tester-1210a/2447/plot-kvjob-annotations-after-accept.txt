@@ -1,0 +1,11 @@
+Plot Nightly, document "Chain-1210-A Cedar Depot", after "Accepted 7 field changes" from Survey's project-page Send to Plot (Dec 9 2026, about 8:34 PM ET).
+Export > Download Survey package (.kvjob) > package.json "annotations" (7 entries; before the Accept it had 0):
+  field-mark-108R          page B02  rectangle  color #2563eb  (0.184,0.224) (0.192,0.232)
+  field-mark-111R          page B02  rectangle  color #2563eb  (0.435,0.561) (0.440,0.568)
+  field-mark-114R          page B02  rectangle  color #2563eb  (0.186,0.585) (0.191,0.592)
+  field-mark-117R          page B02  rectangle  color #2563eb  (0.762,0.085) (0.772,0.094)
+  field-mark-225R          page B02  rectangle  color #2563eb  (0.783,0.938) (0.790,0.945)
+  field-mark-226R          page B02  rectangle  color #2563eb  (0.849,0.938) (0.856,0.945)
+  field-mark-3278b5f1-21   page B02  cloud      color #c42747  (0.573,0.542) (0.718,0.636)
+
+Devices in the same file: CAM-1210, DOOR-1210, IC-1210 on B02 and CAM-1210-2 on B03 (unchanged by the Accept).
