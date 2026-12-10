@@ -12,7 +12,7 @@ Effort: low = hours in one file; medium = a few files + a test; high = split a g
 
 | Order | Issue | Saving | Effort |
 | ---: | --- | --- | --- |
-| 1 | [#2176](https://github.com/IsaiahCalvo/Survey/issues/2176) dense-ink tab crash | Crash path unchanged on `c27c2d7c6` vs `002965076` (clone still `PDFViewer.jsx` **13095**). Last DEV measure: die at stroke **624**. Production hashed preview **survives 5,000**. | medium |
+| 1 | [#2176](https://github.com/IsaiahCalvo/Survey/issues/2176) dense-ink tab crash | Clone still `PDFViewer.jsx` **13095**. DEV dies at **624**. Production skinny climb survives **5,000**. Real Package 2 erased path JSON is **~25–29 KB** (path+polygons), vs skinny climb **194 B**. | medium |
 | 2 | [#2121](https://github.com/IsaiahCalvo/Survey/issues/2121) in-page SVG cull + overlay mount | Off-screen marks stop paying paint/hit-test. Overlay canvases exist only for the zoom proxy. Helps #2176 and #2177 but does not replace the clone fix. | medium |
 | 3 | [#2177](https://github.com/IsaiahCalvo/Survey/issues/2177) eraser arm/drag | On `002965076` DEV 500-stroke: arm **361 ms**, drag **852 ms** (was ~450 / ~850). Do not warm the hidden overlay bitmap for eraser. | medium |
 | 4 | [#2119](https://github.com/IsaiahCalvo/Survey/issues/2119) [#2120](https://github.com/IsaiahCalvo/Survey/issues/2120) split PDFViewer, lazy Fabric | Live Kalvoe now lazy-loads `PDFViewer-DTeTtt1D.js` **2.22 MB** and `vendor-fabric-D5ehR-A9.js` **297 KB** (not in the HTML). Source file is still giant. | high |
@@ -186,7 +186,7 @@ Hashed `vite preview` `:4178` (`index-BmRASeOv.js`). `?testPdf=` is DEV-only; pr
 - `performance.memory` 2790 / 3760 at 5000. Extrapolated OOM **~8–11k**, not 624 / 2000.
 - Root-cause line: `PDFViewer.jsx` **13067** `deepClone(pageState)` in `getAnnotationPageHistorySnapshot`, kept in `undoHistory` ~13386 (cap 50). Caller: `addHistoryCheckpoint` fast path ~13349 from `handleSaveAnnotations` `path:created` ~30499. Live commit in `commitShapeCreation` ~3025 is a **shallow** append. `useSVGInteraction.cloneAnnotations` is **not** on this path. Local-history `cloneJson` of the new stroke (cap 100) is cheap.
 
-Watch timer `audit-arch-watch-3h` still running (`sub_fec769fb-7d02-49e2-9c14-d188b73eb851`). 2026-12-10 12:00 tick: `origin/main` still **`e2bfcca97`**, nightly still `78abac1e9`. Crash files **unchanged**; did **not** re-run 624. Live hashes unchanged (Kalvoe `index-CdwYOyxP.js`, surveytool `index-fwSd0wuz.js` age ~6 h, nightly `index-DBQhEi6K.js`). Probe: live `vendor-pdflib` **424 KB** plus cantoo `es-C2MpFM2z.js` **568 KB**; flatten bake still on the main thread. No product PR.
+Watch timer `audit-arch-watch-3h` still running (`sub_fec769fb-7d02-49e2-9c14-d188b73eb851`). 2026-12-10 15:00 tick: git SHAs frozen (`origin/main` **`e2bfcca97`**, nightly `78abac1e9`). Crash files **unchanged**; did **not** re-run 624. Kalvoe still `index-CdwYOyxP.js` / `main-DA-Ga2BO.js` **1,136,292 B**. surveytool.app still `index-fwSd0wuz.js` (~9 h stale). **Nightly hosts split:** `survey-nightly.kalvoe.com` (pages-preview) rolled to `index-SsmCpM5Y.js` / `main-DJA4OE3c.js` **1,135,908 B** / `PDFViewer-BRkglu3c.js` **2,208,142 B**; `surveytool-nightly.vercel.app` still `index-DBQhEi6K.js`. Probe: Package 2 erased path JSON **24.5–28.8 KB** vs skinny climb **194 B**. Leftover `hubControls.js` **43** / `hooks.js` **38** lines still unused. No product PR.
 
 ## Prioritized savings list
 
