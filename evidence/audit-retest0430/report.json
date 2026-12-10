@@ -1,0 +1,49 @@
+{
+  "utc": "2026-12-10T04:30:30.341Z",
+  "checked": [
+    "#2139 first: (blank)",
+    "time #2230 first canvas: 2577ms",
+    "SLOW #2230 first canvas: 2577ms > 1s",
+    "time #2230 ready: 2675ms",
+    "SLOW #2230 ready: 2675ms > 1s",
+    "#2142 compare aria: false",
+    "time #2246 ?: 37ms",
+    "#2162 library: Home clickable-link-test.pdf Survey Nightly Documents Projects Templates Library Archive DU Dev Test User Synced · Developer My library Synced Categories 0 Add NIGHTLY"
+  ],
+  "timings": [
+    {
+      "name": "#2230 first canvas",
+      "ms": 2577
+    },
+    {
+      "name": "#2230 ready",
+      "ms": 2675
+    },
+    {
+      "name": "#2246 ?",
+      "ms": 37
+    }
+  ],
+  "findings": [
+    {
+      "issue": 2139,
+      "still": true
+    },
+    {
+      "issue": 2230,
+      "still": true
+    },
+    {
+      "issue": 2142,
+      "still": true
+    },
+    {
+      "issue": 2246,
+      "still": true
+    },
+    {
+      "issue": 2162,
+      "still": true
+    }
+  ]
+}
