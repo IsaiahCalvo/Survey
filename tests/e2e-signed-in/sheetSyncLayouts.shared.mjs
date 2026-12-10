@@ -185,9 +185,12 @@ export const LAYOUT_TESTS = [
         if (action === 'choose') waiting = null;
         return route.fallback({ url });
       }
+      // A choice pressed while this answer is on its way clears what waits:
+      // then the answer goes back as the server sent it.
+      const add = waiting;
       const res = await route.fetch({ url });
       const body = await res.json();
-      if (body?.link) Object.assign(body.link, waiting(body.link));
+      if (body?.link && waiting === add) Object.assign(body.link, add(body.link));
       return route.fulfill({ response: res, json: body });
     });
     const admin = adminClient();

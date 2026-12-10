@@ -14,7 +14,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
 import { adminClient, expect, signIn, test } from './helpers.mjs';
-import { SLOW, SLOW_TIME_SCRIPT } from './slowTime.mjs';
+import { SLOW_TIME_SCRIPT, captureScale } from './slowTime.mjs';
 
 const FIXTURE = 'debug/fixtures/package2-rev4.pdf';
 const QUERY = 'Schneider';
@@ -163,12 +163,13 @@ test('clicking a search result glides there, lands centred, zooms only a little,
     for (const index of order) {
       // Let any drawing from the last jump finish first.
       await page.waitForTimeout(1500);
-      await page.evaluate((s) => window.__setTimeScale(s), SLOW);
+      const slow = await captureScale(page);
+      await page.evaluate((s) => window.__setTimeScale(s), slow);
       await startRecorder(page);
       await rows.nth(index).click();
       // About 1.2 s of page time: the scroll (320 ms) and the fly (up to
       // 520 ms) are over by then.
-      await page.waitForTimeout(1200 / SLOW);
+      await page.waitForTimeout(1200 / slow);
       const frames = await stopRecorder(page);
       await page.evaluate(() => window.__setTimeScale(1));
       const { last, moving, biggestStep, total, seen } = analyse(frames);
