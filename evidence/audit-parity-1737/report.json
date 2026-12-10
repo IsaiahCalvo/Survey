@@ -1,0 +1,105 @@
+{
+  "utc": "2026-12-10T17:38:26.310Z",
+  "checked": [
+    "time first canvas: 2508ms",
+    "SLOW first canvas: 2508ms > 1s",
+    "time ready: 2553ms",
+    "SLOW ready: 2553ms > 1s",
+    "page box: {\"x\":425.140625,\"y\":120.90625,\"width\":589.703125,\"height\":763.15625}",
+    "time pen: 621ms",
+    "pen paths: 26->28",
+    "pen type picker: 1",
+    "time highlighter: 574ms",
+    "highlighter paths: 28->30",
+    "time rect: 626ms",
+    "rect paths: 30->46",
+    "time text: 1266ms",
+    "SLOW text: 1266ms > 1s",
+    "time eraser: 610ms",
+    "eraser paths: 40->30",
+    "handles: {\"n\":0,\"quick\":true,\"pressed\":[\"Rectangle Select\",\"Rectangle Select\",\"Snapping\"]}",
+    "time snap Shift+S: 7ms",
+    "Fit options count: 1",
+    "time open Fit options: 307ms",
+    "time Fit page: 206ms",
+    "Fit page size: {\"w\":590,\"h\":763}",
+    "time Fit width: 206ms",
+    "Fit width size: {\"w\":590,\"h\":763}",
+    "time Fit height: 205ms",
+    "Fit height size: {\"w\":590,\"h\":763}",
+    "time Ctrl+1 Fit width: 261ms",
+    "Ctrl+1 size: {\"w\":1304,\"h\":1688}",
+    "time Ctrl+2 Fit height: 258ms",
+    "Ctrl+2 size: {\"w\":590,\"h\":763}",
+    "time ctrl-wheel: 281ms",
+    "zoom before/after wheel: 96% -> 303%",
+    "time ctrl+= x8: 469ms",
+    "zoom after ctrl+=: 735%"
+  ],
+  "timings": [
+    {
+      "name": "first canvas",
+      "ms": 2508
+    },
+    {
+      "name": "ready",
+      "ms": 2553
+    },
+    {
+      "name": "pen",
+      "ms": 621
+    },
+    {
+      "name": "highlighter",
+      "ms": 574
+    },
+    {
+      "name": "rect",
+      "ms": 626
+    },
+    {
+      "name": "text",
+      "ms": 1266
+    },
+    {
+      "name": "eraser",
+      "ms": 610
+    },
+    {
+      "name": "snap Shift+S",
+      "ms": 7
+    },
+    {
+      "name": "open Fit options",
+      "ms": 307
+    },
+    {
+      "name": "Fit page",
+      "ms": 206
+    },
+    {
+      "name": "Fit width",
+      "ms": 206
+    },
+    {
+      "name": "Fit height",
+      "ms": 205
+    },
+    {
+      "name": "Ctrl+1 Fit width",
+      "ms": 261
+    },
+    {
+      "name": "Ctrl+2 Fit height",
+      "ms": 258
+    },
+    {
+      "name": "ctrl-wheel",
+      "ms": 281
+    },
+    {
+      "name": "ctrl+= x8",
+      "ms": 469
+    }
+  ]
+}
