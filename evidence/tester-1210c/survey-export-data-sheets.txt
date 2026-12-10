@@ -1,0 +1,5 @@
+Survey "Export data" workbook, project template Chain-1207-AI Security, made-up Chain-1210-C docs, Dec 9 2026
+Stable  sheets: _SurveyMetadata, Door - Security, Camera - Security, Reader - Security, HVAC - Security
+Nightly sheets: _SurveyMetadata, Door - Security, Camera - Security, Reader - Security, HVAC - Security, Summary
+Nightly "Summary" sheet columns: Category, Items, Done, Partly done, Not started, With issues (Camera row: 2 items, 0 done, 0 partly, 2 not started, 0 issues), plus a title line, an "Exported <date>" line and an "N items: ... done" line.
+All other exports (annotated/flattened/plain PDF, XFDF, review ZIP, Report pptx/pdf/xlsx/csv) matched in structure; byte sizes differ only by a character or two of file name.
