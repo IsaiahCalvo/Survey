@@ -1,0 +1,128 @@
+{
+  "utc": "2026-12-10T12:46:01.198Z",
+  "checked": [
+    "#2139 first paint: (blank)",
+    "continue visible: true",
+    "time guest home: 1737ms",
+    "SLOW guest home: 1737ms > 1s",
+    "after continue: Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents y",
+    "time preview-empty: 737ms",
+    "time preview-loading: 732ms",
+    "time preview-error: 729ms",
+    "time upload txt: 5221ms",
+    "SLOW upload txt: 5221ms > 1s",
+    "time upload png: 5212ms",
+    "SLOW upload png: 5212ms > 1s",
+    "time upload corrupt: 5216ms",
+    "SLOW upload corrupt: 5216ms > 1s",
+    "time upload huge65mb: 5216ms",
+    "SLOW upload huge65mb: 5216ms > 1s",
+    "time editor open: 1961ms",
+    "SLOW editor open: 1961ms > 1s"
+  ],
+  "timings": [
+    {
+      "name": "guest home",
+      "ms": 1737
+    },
+    {
+      "name": "preview-empty",
+      "ms": 737
+    },
+    {
+      "name": "preview-loading",
+      "ms": 732
+    },
+    {
+      "name": "preview-error",
+      "ms": 729
+    },
+    {
+      "name": "upload txt",
+      "ms": 5221
+    },
+    {
+      "name": "upload png",
+      "ms": 5212
+    },
+    {
+      "name": "upload corrupt",
+      "ms": 5216
+    },
+    {
+      "name": "upload huge65mb",
+      "ms": 5216
+    },
+    {
+      "name": "editor open",
+      "ms": 1961
+    }
+  ],
+  "rows": [
+    {
+      "surface": "Guest first paint",
+      "copy": "(blank)",
+      "helpful": false
+    },
+    {
+      "surface": "Guest Documents",
+      "copy": "Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened C",
+      "helpful": true
+    },
+    {
+      "surface": "Guest Projects",
+      "copy": "Home Survey Nightly Documents Projects Templates Library Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project NIGHTLY",
+      "helpful": true
+    },
+    {
+      "surface": "Guest Templates",
+      "copy": "Home Survey Nightly Documents Projects Templates Library Archive Sign in Templates 0 templates Ctrl K New template No templates yet Create a template to define your survey structure. New template Enti",
+      "helpful": true
+    },
+    {
+      "surface": "hubPreview=1&empty=1",
+      "copy": "Survey Nightly Documents Projects Templates Library Archive IC Isaiah Calvo Synced · Developer Templates 0 templates Ctrl K New template No templates yet Create a template to define your survey struct",
+      "helpful": false
+    },
+    {
+      "surface": "hubPreview=1&hubLoading=documents",
+      "copy": "Survey Nightly Documents Projects Templates Library Archive IC Isaiah Calvo Synced · Developer Templates 0 templates Ctrl K New template No templates yet Create a template to define your survey struct",
+      "helpful": false
+    },
+    {
+      "surface": "hubPreview=1&hubError=documents",
+      "copy": "Survey Nightly Documents Projects Templates Library Archive IC Isaiah Calvo Synced · Developer Templates 0 templates Ctrl K New template No templates yet Create a template to define your survey struct",
+      "helpful": false
+    },
+    {
+      "surface": "upload txt",
+      "copy": "Home Survey Nightly Documents Projects Templates Library Archive Sign in Templates 0 templates Ctrl K New template No templates yet Create a template to define your survey structure. New template Entities 0 NIGHTLY Upload takes a PDF or a photo.",
+      "helpful": true
+    },
+    {
+      "surface": "upload png",
+      "copy": "Home Survey Nightly Documents Projects Templates Library Archive Sign in Templates 0 templates Ctrl K New template No templates yet Create a template to define your survey structure. New template Entities 0 Please sign in to upload documents. Welcome back Sign in to your Kal Voe ",
+      "helpful": true
+    },
+    {
+      "surface": "upload corrupt",
+      "copy": "Home Survey Nightly Documents Projects Templates Library Archive Sign in Templates 0 templates Ctrl K New template No templates yet Create a template to define your survey structure. New template Entities 0 Please sign in to upload documents. Welcome back Sign in to your Kal Voe ",
+      "helpful": true
+    },
+    {
+      "surface": "upload huge65mb",
+      "copy": "Home Survey Nightly Documents Projects Templates Library Archive Sign in Templates 0 templates Ctrl K New template No templates yet Create a template to define your survey structure. New template Entities 0 Please sign in to upload documents. Welcome back Sign in to your Kal Voe ",
+      "helpful": true
+    },
+    {
+      "surface": "Bookmarks",
+      "copy": "Home clickable-link-test.pdf Bookmarks No bookmarks yet. Create one to get started. DU Syncing... Survey Nightly Documents Projects Templates Library Archive DU Dev Test User Synced · Developer Templa",
+      "helpful": true
+    },
+    {
+      "surface": "Search no match",
+      "copy": "Home clickable-link-test.pdf Search text No matches No matches for “ZZZ-NO-MATCH-AUDIT” DU Syncing... Survey Nightly Documents Projects Templates Library Archive DU Dev Test User Synced · Developer Te",
+      "helpful": true
+    }
+  ]
+}
