@@ -973,3 +973,27 @@ Evidence `qa-evidence` `c466fc8b4` `evidence/audit-kbd-0537/`. Comments [#2246](
 Editor open **1918 ms** — **#2230**. No new issue.
 
 Evidence `qa-evidence` `7a5b3d9f7` `evidence/audit-empty-0537/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7577774423) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7577774417) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7577774414).
+
+### Probe 5 — 220-page PDF (07:07 UTC)
+
+Throwaway `_audit-220.pdf` (128 KB). Heap **145→173 MB**.
+
+| Check | Time | Note |
+| --- | --- | --- |
+| First canvas / ready | **2560 / 2714 ms** | **#2230** |
+| Jump page 2 | 510 ms | Landed (chip 1 while PAGE 2 text true) |
+| Jump page 150 | **1106 ms** | Flag >1 s. Chip 148 while PAGE 150 text true — not a new ticket |
+| Markup rect on 150 | **316 ms** | Handles visible |
+| Memory | 173 MB | Fine |
+
+Evidence `qa-evidence` `452a066bd` `evidence/audit-large-0537/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7578222908). No new issue.
+
+### Watch 05:37 tables (probes 1–5)
+
+| Probe | Result | Timing | Issue |
+| --- | --- | --- | --- |
+| 1 Pens/handles/zoom | Handles 5.5/20/44. Ctrl+1 Fit width 1304×1688. Zoom range still split | Open 2513 ms; pen 632; Ctrl-wheel 259 | **#2110** **#2230** |
+| 2 vs Bluebeam/Drawboard | Layers + 12 stamp presets. No compare, empty Library, no Status | Open 2533 ms | **#2142** **#2162** **#2159** **#2198** **#2249** |
+| 3 Keyboard | 91-row sheet; Ctrl+F in-app; sheet see-through | `?` 28 ms | **#2246** |
+| 4 Empty/error/loading | After Continue/Projects/Templates/Bookmarks/Search helpful. First paint blank | Guest settle 1718 ms | **#2139** **#2178** |
+| 5 220-page PDF | Open 2.6 s; jump 150 1.1 s; markup 316 ms; 173 MB | First canvas 2560 ms | **#2230** |
