@@ -28,7 +28,14 @@ export function persisted(name, handler, dump, load) {
 
   async function read() {
     const res = await fetch(objectUrl, { headers: auth });
-    if (!res.ok) { await res.body?.cancel(); return; }
+    if (!res.ok) {
+      const why = await res.text();
+      // Nothing kept yet (a fresh stack): the fake starts empty. Any other
+      // failure stops the request, so an empty store never overwrites the
+      // kept one.
+      if (res.status === 404 || /not.?found/i.test(why)) return;
+      throw new Error(`[${name}] could not read the fake's store: ${res.status} ${why}`);
+    }
     const text = await res.text();
     if (text !== known) { load(text); known = text; }
   }
@@ -52,6 +59,7 @@ export function persisted(name, handler, dump, load) {
       res = await put();
     }
     if (!res.ok) throw new Error(`[${name}] could not keep the fake's store: ${res.status} ${await res.text()}`);
+    await res.body?.cancel();
     known = text;
   }
 
