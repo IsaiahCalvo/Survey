@@ -1,0 +1,54 @@
+{
+  "path": "/opt/cursor/artifacts/pass18/Untitled walkthrough.kvjob",
+  "size": 1513,
+  "zip": true,
+  "files": [
+    {
+      "name": "package.json",
+      "bytes": 762
+    },
+    {
+      "name": "library.json",
+      "bytes": 2
+    },
+    {
+      "name": "pages/P01.pdf",
+      "bytes": 1854
+    }
+  ],
+  "package": {
+    "format": "kalvoe.job",
+    "version": 1,
+    "sourceApp": "walkthru",
+    "exportedAt": "2026-12-10T04:26:35.544Z",
+    "job": {
+      "suiteJobId": "a4f9269c-11ad-49c0-af8f-e83102687acc",
+      "name": "Untitled walkthrough",
+      "source": {
+        "app": "walkthru",
+        "nativeId": "a4f9269c-11ad-49c0-af8f-e83102687acc"
+      }
+    },
+    "pages": [
+      {
+        "pageId": "P01",
+        "file": "pages/P01.pdf",
+        "pageIndex": 0,
+        "widthPt": 640,
+        "heightPt": 480,
+        "title": "Floor 1",
+        "source": {
+          "app": "walkthru",
+          "nativeId": "d750df75-688c-47da-a7ff-9128af81cb29:0"
+        }
+      }
+    ],
+    "items": [],
+    "annotations": [],
+    "media": [],
+    "notes": [
+      "P01 (\"Floor 1\") is a PNG picture, not a PDF. It is saved here as a one-page PDF the size of the picture (one pixel to one point)."
+    ]
+  },
+  "manifest": null
+}

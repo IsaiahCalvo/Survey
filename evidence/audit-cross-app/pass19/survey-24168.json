@@ -1,0 +1,54 @@
+{
+  "path": "/opt/cursor/artifacts/pass19/survey-p13-walkthru.kvjob",
+  "size": 24168,
+  "zip": true,
+  "files": [
+    {
+      "name": "pages/",
+      "bytes": 0
+    },
+    {
+      "name": "pages/f610e01e-a742-41e1-aeee-ec61b3bd2856.pdf",
+      "bytes": 23183
+    },
+    {
+      "name": "package.json",
+      "bytes": 607
+    }
+  ],
+  "package": {
+    "format": "kalvoe.job",
+    "version": 1,
+    "sourceApp": "survey",
+    "exportedAt": "2026-12-10T04:17:07.776Z",
+    "job": {
+      "suiteJobId": "0a6526ab-2f3f-4f88-b1fd-12537a127743",
+      "name": "P13 Audit 240566",
+      "source": {
+        "app": "survey",
+        "nativeId": "0a6526ab-2f3f-4f88-b1fd-12537a127743",
+        "version": 1
+      }
+    },
+    "pages": [
+      {
+        "pageId": "f610e01e-a742-41e1-aeee-ec61b3bd2856:1",
+        "pageIndex": 0,
+        "file": "pages/f610e01e-a742-41e1-aeee-ec61b3bd2856.pdf",
+        "title": "clickable-link-test.pdf",
+        "widthPt": 612,
+        "heightPt": 792,
+        "rotation": 0,
+        "source": {
+          "app": "survey",
+          "nativeId": "f610e01e-a742-41e1-aeee-ec61b3bd2856:1",
+          "version": 1
+        }
+      }
+    ],
+    "items": [],
+    "annotations": [],
+    "media": []
+  },
+  "manifest": null
+}

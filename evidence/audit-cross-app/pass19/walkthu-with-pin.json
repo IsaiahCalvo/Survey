@@ -1,0 +1,95 @@
+{
+  "path": "/opt/cursor/artifacts/pass19/walkthu-with-pin.kvjob",
+  "size": 2133,
+  "zip": true,
+  "files": [
+    {
+      "name": "package.json",
+      "bytes": 1580
+    },
+    {
+      "name": "library.json",
+      "bytes": 110
+    },
+    {
+      "name": "pages/P01.pdf",
+      "bytes": 1854
+    },
+    {
+      "name": "media/00c00301-1aa1-455f-bdfb-2aa22bab342e.png",
+      "bytes": 1949
+    }
+  ],
+  "package": {
+    "format": "kalvoe.job",
+    "version": 1,
+    "sourceApp": "walkthru",
+    "exportedAt": "2026-12-10T04:36:10.066Z",
+    "job": {
+      "suiteJobId": "a4f9269c-11ad-49c0-af8f-e83102687acc",
+      "name": "Untitled walkthrough",
+      "source": {
+        "app": "walkthru",
+        "nativeId": "a4f9269c-11ad-49c0-af8f-e83102687acc"
+      }
+    },
+    "pages": [
+      {
+        "pageId": "P01",
+        "file": "pages/P01.pdf",
+        "pageIndex": 0,
+        "widthPt": 640,
+        "heightPt": 480,
+        "title": "Floor 1",
+        "source": {
+          "app": "walkthru",
+          "nativeId": "d750df75-688c-47da-a7ff-9128af81cb29:0"
+        }
+      }
+    ],
+    "items": [
+      {
+        "suiteId": "5017005a-bcb1-47e7-af5d-e5062b58277a",
+        "tag": "P19 Camera pin",
+        "library": {
+          "categoryName": "Camera"
+        },
+        "pageId": "P01",
+        "position": {
+          "x": 0.42,
+          "y": 0.37
+        },
+        "location": "IDF closet",
+        "mediaIds": [
+          "00c00301-1aa1-455f-bdfb-2aa22bab342e"
+        ],
+        "notes": [
+          "P19 walk note on camera"
+        ],
+        "source": {
+          "app": "walkthru",
+          "nativeId": "5017005a-bcb1-47e7-af5d-e5062b58277a",
+          "version": 1
+        }
+      }
+    ],
+    "annotations": [],
+    "media": [
+      {
+        "mediaId": "00c00301-1aa1-455f-bdfb-2aa22bab342e",
+        "kind": "photo",
+        "file": "media/00c00301-1aa1-455f-bdfb-2aa22bab342e.png",
+        "capturedAt": "2026-12-10T03:38:03.772Z",
+        "suiteId": "5017005a-bcb1-47e7-af5d-e5062b58277a",
+        "source": {
+          "app": "walkthru",
+          "nativeId": "00c00301-1aa1-455f-bdfb-2aa22bab342e"
+        }
+      }
+    ],
+    "notes": [
+      "P01 (\"Floor 1\") is a PNG picture, not a PDF. It is saved here as a one-page PDF the size of the picture (one pixel to one point)."
+    ]
+  },
+  "manifest": null
+}

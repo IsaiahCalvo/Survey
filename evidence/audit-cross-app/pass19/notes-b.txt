@@ -1,0 +1,26 @@
+[2026-12-10T04:38:18.776Z] active walks 83cea0b9-fa6b-416d-a3f4-46f803fe8a81|Untitled walkthrough|arch=true || a4f9269c-11ad-49c0-af8f-e83102687acc|Untitled walkthrough|arch=false
+[2026-12-10T04:38:19.019Z] walksBefore a4f9269c-11ad-49c0-af8f-e83102687acc
+[2026-12-10T04:38:19.054Z] nav http://127.0.0.1:3000/import?project=0a6526ab-2f3f-4f88-b1fd-12537a127743&transfer=7dcd5a74-0693-4540-a8fb-95a38a02365d
+[2026-12-10T04:38:19.569Z] nav http://127.0.0.1:3000/auth?next=%2Fimport%3Fproject%3D0a6526ab-2f3f-4f88-b1fd-12537a127743%26transfer%3D7dcd5a74-0693-4540-a8fb-95a38a02365d
+[2026-12-10T04:38:19.819Z] nav http://127.0.0.1:3000/import?project=0a6526ab-2f3f-4f88-b1fd-12537a127743&transfer=7dcd5a74-0693-4540-a8fb-95a38a02365d
+[2026-12-10T04:38:19.882Z] import sign=form
+[2026-12-10T04:38:37.893Z] walk-import-retry=18873ms
+[2026-12-10T04:38:37.893Z] walk import url=http://127.0.0.1:3000/import?project=0a6526ab-2f3f-4f88-b1fd-12537a127743&transfer=7dcd5a74-0693-4540-a8fb-95a38a02365d
+[2026-12-10T04:38:37.902Z] walk import Home Import document Couldn't open the walkthrough — your file uploaded, try again. (Could not verify the PDF preview.) Try again
+[2026-12-10T04:38:38.143Z] walks after 83cea0b9-fa6b-416d-a3f4-46f803fe8a81|Untitled walkthrough|arch=true || a4f9269c-11ad-49c0-af8f-e83102687acc|Untitled walkthrough|arch=false || 0f296e45-6c70-471b-a99e-7f7c0d901d46|clickable-link-test.pdf|arch=false
+[2026-12-10T04:38:38.199Z] new-ish walks 
+[2026-12-10T04:38:38.262Z] newest=0f296e45-6c70-471b-a99e-7f7c0d901d46
+[2026-12-10T04:38:38.319Z] new floors clickable-link-test.pdf
+[2026-12-10T04:38:38.367Z] new nodes 
+[2026-12-10T04:38:38.413Z] new notes 0|
+[2026-12-10T04:38:38.463Z] new media 0
+[2026-12-10T04:38:48.018Z] survey-open-imported=5097ms
+[2026-12-10T04:38:48.024Z] survey viewer Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels Untitled walkthrough.pdf 1 mark P13 Audit
+[2026-12-10T04:38:48.842Z] pin visible=false
+[2026-12-10T04:38:48.847Z] note visible=false
+[2026-12-10T04:38:50.411Z] plot recent=P12Pass12Job · P12Pass12Plot.plt
+[2026-12-10T04:38:52.943Z] plot after open recent Plot File P12Pass12Plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size A
+[2026-12-10T04:38:53.095Z] underlay count=3
+[2026-12-10T04:38:56.434Z] plot-underlay-kvjob=3338ms
+[2026-12-10T04:38:56.438Z] plot after underlay kvjob Plot File P12Pass12Plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P12Pass12Plot Sheet B1 REVISION # D
+[2026-12-10T04:38:56.667Z] place visible=false text=Replace floor plan…
