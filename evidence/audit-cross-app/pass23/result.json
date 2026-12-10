@@ -1,0 +1,47 @@
+{
+  "shas": { "survey": "c27c2d7c6", "walkthu": "29e3048", "plot": "2671aee1f" },
+  "olive": {
+    "survey_sub": "pro|active",
+    "survey_chip": "Synced · Pro",
+    "walk_chip": "Synced · Free",
+    "walk_settings": "Current plan Free",
+    "app_metadata_account_plan": ""
+  },
+  "caps": {
+    "survey_free_project": "You've reached the limit of 1 project on the Free plan. Upgrade to Pro for unlimited projects.",
+    "walk_free_third": "Free accounts are limited to 2 active documents. Upgrade to Pro for unlimited documents.",
+    "walks_after_third": "2"
+  },
+  "flip": {
+    "user_subscriptions_pro": { "survey": "Synced · Pro", "walk": "Synced · Free" },
+    "app_metadata_account_plan_pro": { "walk_after_relogin": "Synced · Pro", "survey": "Synced · Pro" }
+  },
+  "checkout": { "create-checkout-session": "TimeoutError 8000ms" },
+  "search": {
+    "survey_docs_P13": { "hits": 0, "api": 0 },
+    "survey_docs_ISS-11": { "hits": 0, "api": 0 },
+    "survey_docs_Untitled": { "hits": 1, "api": 0 },
+    "survey_projects_P13": { "hits": 1, "api": 8, "note": "detail RPCs after the list narrowed, not a search index" },
+    "survey_projects_ISS-11": { "hits": 0, "api": 0 },
+    "survey_issues_ISS-11": { "hits": 1, "api": 0 },
+    "survey_issues_Untitled": { "hits": 0, "api": 0 },
+    "walk_P13": { "hits": 0, "api": 0 },
+    "walk_ISS-11": { "hits": 0, "api": 0 },
+    "walk_Untitled": { "hits": 1, "api": 0 },
+    "plot": "no job search; RECENT list only"
+  },
+  "export": {
+    "survey_ui": "We couldn't reach the server. Check your connection and try again.",
+    "survey_download_ms": 18008,
+    "export-account-probe_ms": 8003,
+    "collectRows": { "walkthroughs": false, "project_items": false, "project_walkthroughs": false },
+    "walkthru": "no Download my data",
+    "plot": "no account; .plt files on disk"
+  },
+  "cleanup": {
+    "throwaways": 0,
+    "vault": ["e2e-editor@example.com", "e2e-free@example.com", "e2e-owner@example.com", "e2e-pro@example.com", "e2e-viewer@example.com"],
+    "sample": "E2E Sample Project",
+    "olive_sub": "pro|active"
+  }
+}

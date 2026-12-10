@@ -1,0 +1,145 @@
+[2026-12-10T05:39:49.260Z] {"survey":"c27c2d7c6","walkthu":"29e3048","plot":"2671aee1f"}
+[2026-12-10T05:39:49.315Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T05:39:49.382Z] sample E2E Sample Project
+[2026-12-10T05:39:49.439Z] olive app_meta |
+[2026-12-10T05:39:49.508Z] olive sub pro|active
+[2026-12-10T05:39:49.582Z] export tables walk=16
+[2026-12-10T05:39:57.585Z] export-account-probe=8003ms
+[2026-12-10T05:39:57.586Z] export-account fail TimeoutError The operation was aborted due to timeout
+[2026-12-10T05:40:05.586Z] create-checkout-session-probe=8000ms
+[2026-12-10T05:40:05.586Z] create-checkout-session fail TimeoutError The operation was aborted due to timeout
+[2026-12-10T05:40:09.357Z] olive-survey-in=3568ms
+[2026-12-10T05:40:09.370Z] olive survey Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Free Documents 0 files Loading documents…
+[2026-12-10T05:40:44.241Z] olive survey settings Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks N
+[2026-12-10T05:40:46.295Z] olive company Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Rev
+[2026-12-10T05:40:47.773Z] walk olive=true
+[2026-12-10T05:40:49.200Z] olive walk hub Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import All Draft Ready Name Status Last edited Untitled walkthr
+[2026-12-10T05:40:50.672Z] olive walk settings Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Settings General Nodes Capture & Audio Connected services Subscription Subscription Manage your plan, transcription access, and billing. Transcription availability and usage limits depend on acco
+[2026-12-10T05:40:51.147Z] created free 200 18eff022-642e-465d-82d0-84ada77c88ba
+[2026-12-10T05:40:51.712Z] free before {"projects":"1","walks":"2","tier":"free"}
+[2026-12-10T05:40:55.535Z] free survey Home Survey Documents All files 0 Shared by me Shared with me 0 Labels Projects Templates Archive PF P23 Free Synced · Free Documents 0 files Ctrl K Export list New / Import Fi
+[2026-12-10T05:41:00.745Z] free-new-project-click=2820ms
+[2026-12-10T05:41:00.771Z] free project toast  |  |  | You've reached the limit of 1 project on the Free plan. Upgrade to Pro for unlimited projects.
+See plans body=Home Survey Documents Projects Templates Archive PF P23 Free Synced · Free Projects 1 project Ctrl K New project P23 Free Only Project P 1 New / Import Send to Plot Send to Walkthru Manage team Files
+[2026-12-10T05:41:36.291Z] walk free=true
+[2026-12-10T05:41:38.079Z] free walk hub Home Walkthru Documents 2 Projects Templates 0 Archive PF p23-free Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P23 Cap Walk A 
+[2026-12-10T05:41:42.266Z] free-third-walk-upload=4040ms
+[2026-12-10T05:41:42.295Z] free walk toast  | Free accounts are limited to 2 active documents. Upgrade to Pro for unlimited documents.
+Retry Home Walkthru Documents 2 Projects Templates 0 Archive PF p23-free Synced · Free Documents 2 documents Search documents Select New / Import Free accounts are limited to 2 active documents. Upgrade to Pro for unlimited documents. Retry A
+[2026-12-10T05:41:42.575Z] walks after upload 2
+[2026-12-10T05:41:42.780Z] flipped user_subscriptions to pro
+[2026-12-10T05:41:47.927Z] after sub flip survey Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PF P23 Free Synced · Pro Documents 0 files Ctrl K Export list New 
+[2026-12-10T05:41:49.752Z] walk after sub=true
+[2026-12-10T05:41:51.549Z] after sub flip walk Home Walkthru Documents 2 Projects Templates 0 Archive PF p23-free Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edi
+[2026-12-10T05:41:51.745Z] set app_metadata account_plan=pro (local mock, not Stripe)
+[2026-12-10T05:42:54.237Z] walk re-in after meta=true
+[2026-12-10T05:42:56.007Z] after meta walk Home Walkthru Documents 2 Projects Templates 0 Archive PF p23-free Synced · Pro Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edit
+[2026-12-10T05:42:57.524Z] walk settings after meta Home Walkthru Documents 2 Projects Templates 0 Archive PF p23-free Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription Subscription Manage your plan, transcription access, and billing. Transcription availa
+[2026-12-10T05:42:59.310Z] survey after meta Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PF P23 Free Synced · Pro Documents 0 files Ctr
+[2026-12-10T05:43:35.700Z] SECTION FAIL search locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByPlaceholder(/Search documents/i).first()
+    - locator resolved to <input value="" placeholder="Search documents and labels..."/>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    10 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+
+    at /tmp/p23.mjs:276:21
+    at async section (/tmp/p23.mjs:33:9)
+    at async file:///tmp/p23.mjs:264:3
+[2026-12-10T05:43:56.953Z] survey-download-my-data=18008ms
+[2026-12-10T05:43:56.976Z] export banner  | We couldn't reach the server. Check your connection and try again. download=none Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine 
+[2026-12-10T05:43:57.974Z] walk export in=true
+[2026-12-10T05:44:00.047Z] walk settings export? Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Y
+[2026-12-10T05:44:01.305Z] plot export surface Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt
+[2026-12-10T05:44:01.533Z] export-account collectRows has walkthroughs=false
+[2026-12-10T05:44:01.533Z] export-account collectRows has project_items=false
+[2026-12-10T05:44:01.533Z] export-account collectRows has project_walkthroughs=false
+[2026-12-10T05:44:01.885Z] cleanup admin {"status":200,"json":{},"text":"{}"}
+[2026-12-10T05:44:01.933Z] throwaways=0
+[2026-12-10T05:44:01.990Z] vault=e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T05:44:02.047Z] sample=E2E Sample Project
+[2026-12-10T05:44:02.100Z] olive still pro|active
+[2026-12-10T05:44:02.103Z] harness=
+
+--- search ---
+[2026-12-10T05:44:40.877Z] survey-doc-search=1242ms
+[2026-12-10T05:44:40.878Z] doc P13 api=0 
+[2026-12-10T05:44:40.882Z] doc P13 Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and res
+[2026-12-10T05:44:44.682Z] survey-doc-iss=816ms
+[2026-12-10T05:44:44.686Z] doc ISS-11 api=0 Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 0 files Ctrl K Export list N
+[2026-12-10T05:44:45.905Z] doc untitled Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs rev
+[2026-12-10T05:44:49.217Z] survey-project-search=922ms
+[2026-12-10T05:44:49.217Z] proj api=0 
+[2026-12-10T05:44:49.222Z] proj Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import Needs re
+[2026-12-10T05:45:20.648Z] FAIL locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('text=P13 Audit').first()
+
+    at /tmp/p23-search.mjs:99:45
+
+--- search2 ---
+[2026-12-10T05:45:50.771Z] FAIL locator.click: Error: strict mode violation: locator('nav').getByText('Projects', { exact: true }) resolved to 2 elements:
+    1) <button class="">…</button> aka getByRole('button', { name: 'Projects' })
+    2) <button class="">…</button> aka getByLabel('Home sections').getByText('Projects')
+
+Call log:
+  - waiting for locator('nav').getByText('Projects', { exact: true })
+
+    at /tmp/p23-search2.mjs:60:65
+
+--- search2 ---
+[2026-12-10T05:46:29.829Z] FAIL locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByLabel('Home sections').getByText('Projects', { exact: true })
+    - locator resolved to <button class="">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    - waiting for element to be visible, enabled and stable
+  - element was detached from the DOM, retrying
+    - locator resolved to <button class="">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click 
+
+--- search2 ---
+[2026-12-10T05:47:08.689Z] projects tab Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample P
+[2026-12-10T05:47:08.876Z] survey projects/issues FAIL locator.fill: Error: strict mode violation: getByPlaceholder('Search projects...') resolved to 2 elements:
+[2026-12-10T05:47:09.703Z] walk=true
+[2026-12-10T05:47:12.516Z] walk-search-p13=832ms
+[2026-12-10T05:47:12.520Z] walk P13 api=0 Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 0 of 1 document Search documents Select New / Import All Draft Ready No documents m
+[2026-12-10T05:47:13.367Z] walk-search-iss=715ms
+[2026-12-10T05:47:13.370Z] walk ISS api=0 Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 0 of 1 document Search documents Select New / Import All Draft R
+[2026-12-10T05:47:14.216Z] walk Untitled Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 of 1 document Search documents Select New / Import All Draft Ready Name Status Las
+[2026-12-10T05:47:15.634Z] plot Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt
+
+--- search3 ---
+[2026-12-10T05:47:48.195Z] projects tab Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P20 Audit Revoke 307e O 1 P13 Audit 240566 O 1 E2E Sample Project O 1 New / Import 
+[2026-12-10T05:47:49.084Z] survey-project-search=888ms
+[2026-12-10T05:47:49.084Z] proj P13 api=8 POST /rest/v1/rpc/project_people_names | POST /rest/v1/rpc/get_project_walkthrough | POST /rest/v1/rpc/get_project_walkthrough | POST /rest/v1/rpc/plot_list_jobs?project_id=eq.0a6526ab-2f3f-4f88-b1fd-12537a127743&order=id.asc&offset=0&limit=500 | POST /rest/v1/rpc/suite_list_project_transfers | POST /rest/v1/rpc/list_project_walkthroughs | POST /rest/v1/rpc/get_project_walkthrough | POST /rest/v1/
+[2026-12-10T05:47:49.087Z] proj P13 Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 1 project Ctrl K New project P13 Audit 240566 O V E 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos 
+[2026-12-10T05:47:49.978Z] proj ISS api=0 Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 0 projects Ctrl K New project No projects match your search. No projects match your search.
+[2026-12-10T05:47:52.565Z] issues tab Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot
+[2026-12-10T05:47:53.295Z] survey-issue-search=729ms
+[2026-12-10T05:47:53.295Z] issue api=0 
+[2026-12-10T05:47:53.298Z] issue Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all F
+[2026-12-10T05:47:54.216Z] issue walk Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample P
