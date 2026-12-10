@@ -1,0 +1,38 @@
+[
+  {
+    "chord": "Control+f",
+    "ms": 928,
+    "urlSame": true,
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "search": 1,
+    "dialog": 0,
+    "dialogName": null
+  },
+  {
+    "chord": "Control+s",
+    "ms": 894,
+    "urlSame": true,
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "search": 1,
+    "dialog": 0,
+    "dialogName": null
+  },
+  {
+    "chord": "Control+p",
+    "ms": 862,
+    "urlSame": true,
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "search": 1,
+    "dialog": 0,
+    "dialogName": null
+  },
+  {
+    "chord": "Control+/",
+    "ms": 382,
+    "urlSame": true,
+    "url": "http://127.0.0.1:5173/?testPdf=clickable-link-test.pdf",
+    "search": 1,
+    "dialog": 1,
+    "dialogName": "Keyboard shortcuts"
+  }
+]
