@@ -885,3 +885,17 @@ Local Nightly 5173. Stamp-tool / layers / calibrate-entry / measure-plus on. No 
 | **#2198** no markup Status | Yes | Export list click; no Accepted/Rejected/Open | `export-list.png` |
 
 Comments: [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7575899107) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7575899109) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7575899088) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7575899106) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7575899328) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7575899311) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7575899319) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7575899332). Evidence `qa-evidence` `1ece38f97`. Next tick 05:37 close-out then a new 3-hour watch.
+
+## End of watch 02:37–05:37 UTC (closed 2026-12-10 05:37 UTC)
+
+Timer `survey-web-audit-watch-0537` unsubscribed. No product code. No new issues this watch. Probes 1–5 plus cycle retests at 04:30, 04:52, 05:15.
+
+| Probe | Result | Timing | Issue |
+| --- | --- | --- | --- |
+| 1 Pens/handles/zoom vs Walkthru/Plot | Handles 5.5/20/44 same. Ctrl+1 Fit width 1304×1688. Zoom range still split | Open 3935 ms; pen 628; Ctrl-wheel 270 | **#2110** **#2230** |
+| 2 vs Bluebeam / Drawboard | Layers + 12 stamp presets. No compare, empty Library, no Status | Open 2591 ms | **#2142** **#2162** **#2159** **#2198** **#2249** |
+| 3 Keyboard | 91-row sheet; Ctrl+F in-app; sheet see-through | `?` 28 ms | **#2246** |
+| 4 Empty/error/loading | After Continue/Projects/Templates/Bookmarks/Search helpful. First paint blank | Guest settle 1901 ms | **#2139** |
+| 5 220-page PDF | Open 2.6 s; jump 150 1.2 s; markup 322 ms; 173 MB | First canvas 2563 ms | **#2230** |
+
+Last retest 05:15 still-open: **#2139** **#2230** **#2142** **#2246** **#2162** **#2159** **#2249** **#2198**. Evidence `qa-evidence` `1ece38f97`. Next watch starts 2026-12-10 05:37 UTC.
