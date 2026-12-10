@@ -1,0 +1,36 @@
+{
+  "recordedAtUtc": "2026-12-10T06:01:00Z",
+  "watchTick": "2026-12-10T06:00Z",
+  "originMain": "2790cd5791b9b8b0f2a1cd489b6c13d0953a76c7",
+  "originMainPrev": "c27c2d7c6a3002af37340bd2996cf63a1dcb6d95",
+  "originNightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "mainCommit": "KAL-922 #2466 CI only \u2014 crash files unchanged",
+  "remeasured624": false,
+  "cloneLine": "PDFViewer.jsx:13095",
+  "paintEnabledLine": "PDFViewer.jsx:41663",
+  "live": {
+    "kalvoeIndex": "index-BHEfasJO.js",
+    "kalvoeMain": {
+      "file": "main-C_qDzypr.js",
+      "bytes": 1136292
+    },
+    "surveytoolIndex": "index-fwSd0wuz.js",
+    "surveytoolMain": {
+      "file": "main-DOcSo9Uy.js",
+      "bytes": 1137438
+    },
+    "nightlyIndex": "index-DBQhEi6K.js",
+    "nightlyMain": "main-UAxvIeoP.js",
+    "htmlMaxAge": 0,
+    "indexBytes": 6960,
+    "mapDeps": 194,
+    "sharedChunkNames": 152,
+    "uniqueHashesEach": 42
+  },
+  "ci2466": {
+    "deployProductionWorkflowRun": "branches: [main] so PR Build and tests no longer start Deploy production",
+    "iosNative": "dropped src/** public/** index.html vite.config.js from PR paths; still on package.json; also runs on main after green Build and tests",
+    "monitor": "skip Playwright smoke when deploy job was skipped (~1500 runner-min/week claimed)",
+    "testShards": "--jobs=4 inside each shard"
+  }
+}
