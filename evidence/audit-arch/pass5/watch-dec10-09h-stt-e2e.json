@@ -1,0 +1,41 @@
+{
+  "recordedAtUtc": "2026-12-10T09:01:30Z",
+  "watchTick": "2026-12-10T09:00Z",
+  "originMain": "e2bfcca970aa93acae88863e4709be8da5ed7d48",
+  "originMainPrev": "2790cd5791b9b8b0f2a1cd489b6c13d0953a76c7",
+  "originNightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "mainCommit": "KAL-922 #2473 E2E wait for unit tests; E2E_SERVE=build",
+  "remeasured624": false,
+  "cloneLine": "PDFViewer.jsx:13095",
+  "paintEnabledLine": "PDFViewer.jsx:41663",
+  "live": {
+    "kalvoeIndex": "index-CdwYOyxP.js",
+    "kalvoeMain": {
+      "file": "main-DA-Ga2BO.js",
+      "bytes": 1136292
+    },
+    "surveytoolIndex": "index-fwSd0wuz.js",
+    "surveytoolLastModified": "2026-12-10T06:00:33Z",
+    "nightlyIndex": "index-DBQhEi6K.js",
+    "nightlyLastModified": "2026-12-10T06:00:42Z",
+    "htmlMaxAge": 0
+  },
+  "stt2153": {
+    "clientTranscribeTimeoutMs": 30000,
+    "retryDelaysMs": [
+      1000,
+      3000
+    ],
+    "worstWaitMs": 94000,
+    "maxAudioBytes": 4194304,
+    "lines": {
+      "CALL_TIMEOUT_MS": "src/agent/surveyAgentClient.js:34",
+      "withRetries": "src/agent/surveyAgentClient.js:71",
+      "MAX_AUDIO_BYTES": "supabase/functions/survey-agent/index.ts:95"
+    }
+  },
+  "ci2473": {
+    "e2eWaitsForBuildAndTests": true,
+    "e2eServeBuildOptional": "E2E_SERVE=build / dispatch input serve"
+  }
+}
