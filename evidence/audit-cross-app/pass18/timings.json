@@ -1,0 +1,22 @@
+{
+  "send": {
+    "walk-signin": 2462,
+    "loadProjects-survey": 68,
+    "loadProjects-plot": 55,
+    "send-survey-wall": 2593,
+    "send-plot-wall": 2592,
+    "download-kvjob": 403,
+    "kvjob-bytes": 1513
+  },
+  "concurrent": {
+    "olive-create-issue": 404,
+    "eddie-reload-after-create": 1927,
+    "concurrent-title-blur": 188,
+    "eddie-photo-upload": 111
+  },
+  "deletion": {
+    "create-p18": 655,
+    "archive-p18": 2057,
+    "purge-p18": 3246
+  }
+}
