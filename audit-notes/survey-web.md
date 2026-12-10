@@ -795,3 +795,21 @@ Evidence `qa-evidence` `408aa997e` `evidence/audit-compete-0237/`.
 `?` opens sheet in **28 ms**. Left-rail Keyboard shortcuts button present. 91 rows: Tools / View / Search / Edit / Selecting / Drawing / Polygon / Pages / Document / Help. No floating “Press ?” pill. Ctrl+/ opens the sheet (378 ms). Ctrl+F opens in-app Search text (not browser find). Ctrl+S stays in the app. Ctrl+P no print dialog this run. Sheet still see-through — **#2246**. Open **2603 ms** — **#2230**. Chord 30 s waits were Playwright waiting on a missing dialog, not product. No new issue.
 
 Evidence `qa-evidence` `da1c747aa` `evidence/audit-kbd-0237/`.
+
+### Probe 4 — empty / error / loading (03:45 UTC)
+
+| Surface | Copy | Helpful? | Time |
+| --- | --- | --- | --- |
+| Guest `/` first paint | Blank pane | No — **#2139** | — |
+| After Continue | No documents yet / Upload a PDF | Yes | 1901 ms settle |
+| Guest Projects | No projects yet. Create a project to group related documents. | Yes | — |
+| Guest Templates | No templates yet. Create a template… | Yes | — |
+| `.txt` | Upload takes a PDF or a photo | Yes | 5.2 s filechooser padding, not product |
+| `.png` / corrupt / 65 MB | Sign-in wall | Mixed — **#2178** for size | — |
+| Bookmarks | No bookmarks yet. Create one to get started. | Yes | — |
+| Search no match | No matches for “ZZZ-NO-MATCH-AUDIT” | Yes | — |
+| hubPreview empty/loading/error | Still painted Templates this tick (flaky vs intended query) | — | ~735 ms |
+
+Editor open **1930 ms** — **#2230**. No new issue.
+
+Evidence `qa-evidence` `43fe7dbcb` `evidence/audit-empty-0237/`.
