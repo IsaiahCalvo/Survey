@@ -147,8 +147,12 @@ const SpaceSortableCard = React.memo(function SpaceSortableCard({
   React.useEffect(() => {
     if (editingRegionId === null) return;
     requestAnimationFrame(() => {
-      editingRegionInputRef.current?.focus();
-      editingRegionInputRef.current?.select();
+      // Already focused (a tap or the menu's Rename focused and selected it
+      // at once): selecting again here would swallow what was typed since.
+      const input = editingRegionInputRef.current;
+      if (!input || document.activeElement === input) return;
+      input.focus();
+      input.select();
     });
   }, [editingRegionId]);
 
