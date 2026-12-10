@@ -1,0 +1,7 @@
+{
+  "walk-user-before": 36,
+  "walk-user-after-survey-out": 52,
+  "walk-refresh-after-survey-out": 38,
+  "walk-reload": 1981,
+  "walk-open-after-stale": 1631
+}

@@ -1,0 +1,10 @@
+{
+  "survey-download-my-data": 4082,
+  "export-account-probe": 8001,
+  "delete-account-probe": 8002,
+  "survey-sign-out-click": 2056,
+  "auth-logout-global": 38,
+  "get-user-after-logout": 43,
+  "refresh-after-logout": 10,
+  "walk-reload-after-logout": 1843
+}

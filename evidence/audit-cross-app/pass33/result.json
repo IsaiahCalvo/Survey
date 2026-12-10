@@ -1,0 +1,126 @@
+{
+  "tier": {
+    "oliveJwt": {
+      "role": "authenticated",
+      "exp": 1796892496,
+      "expInS": 3600,
+      "app_metadata": {
+        "provider": "email",
+        "providers": [
+          "email"
+        ]
+      },
+      "user_metadata_keys": [
+        "ai_assistant_consent",
+        "email_verified",
+        "first_name",
+        "full_name",
+        "last_name",
+        "terms_accepted"
+      ]
+    },
+    "eddieJwt": {
+      "role": "authenticated",
+      "exp": 1796892496,
+      "expInS": 3600,
+      "app_metadata": {
+        "provider": "email",
+        "providers": [
+          "email"
+        ]
+      },
+      "user_metadata_keys": [
+        "ai_assistant_consent",
+        "email_verified",
+        "first_name",
+        "full_name",
+        "last_name",
+        "terms_accepted"
+      ]
+    },
+    "oliveRpc": {
+      "status": 200,
+      "text": "\"pro\"",
+      "ms": 25
+    },
+    "eddieRpc": {
+      "status": 200,
+      "text": "\"free\"",
+      "ms": 24
+    },
+    "oliveSurveyFoot": "Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro",
+    "oliveWalkFoot": true,
+    "eddieSurveyFoot": "Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free",
+    "oliveSurveyMenu": "Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro OO Olive Owner e2e-owner@example.com Settings / Account Connected Storage Keyboard shortcuts Sign out Survey 0.1.48 Build c27c2d7c6 Docume",
+    "oliveSurveySettings": "Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels Untitled walkthrough.pdf 1 mark P13 Audit",
+    "oliveWalkSettings": "Home This page isn't here The link may be old or mistyped. Go home",
+    "oliveWalkNew": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages, job packages and images Choose file Documents 1 document Search documents Selec",
+    "oliveWalkNewToast": "",
+    "oliveTemplates": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Templates 1 template Ctrl K New template E2E Doors 1 module Excel layout Survey (standard) Report layout Full report Y / N / N/A Modules 1 Installation 1 Categ",
+    "eddieTemplates": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Templates 0 templates Saving needs Pro Ctrl K New template Templates are part of Pro A survey starts from a template. On Free you can still mark up drawings. Try a sample drawing Entities 0",
+    "eddieTemplatesToast": " | ",
+    "eddieNewProject": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Na"
+  },
+  "export": {
+    "hasDownload": true,
+    "downloadUi": "Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened La",
+    "downloadToast": "",
+    "deleteDialog": "Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels Untitled walkthrough.pdf 1 mark P13 Audit",
+    "exportProbe": {
+      "fail": "TimeoutError",
+      "msg": "The operation was aborted due to timeout",
+      "ms": 8001
+    },
+    "deleteProbe": {
+      "fail": "TimeoutError",
+      "msg": "The operation was aborted due to timeout",
+      "ms": 8002
+    },
+    "walkSettings": "Home This page isn't here The link may be old or mistyped. Go home",
+    "walkHasDelete": false,
+    "walkHasDownload": false,
+    "plotTitle": "Plot",
+    "plotBody": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+  },
+  "session": {
+    "userBefore": {
+      "status": 200,
+      "ms": 64
+    },
+    "surveyAfter": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a ",
+    "walkAfterSurveyOut": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import All Draft Ready Name Status Last edited Untitled walkthrough PNG · 1 plan Draft 1h ago Preview",
+    "walkStillSigned": true,
+    "logoutStatus": 403,
+    "userAfterLogout": {
+      "status": 403,
+      "text": "{\"code\":403,\"error_code\":\"session_not_found\",\"msg\":\"Session from session_id claim in JWT does not exist\"}",
+      "ms": 43
+    },
+    "refreshAfterLogout": {
+      "status": 400,
+      "text": "{\"code\":400,\"error_code\":\"refresh_token_not_found\",\"msg\":\"Invalid Refresh Token: Refresh Token Not Found\"}"
+    },
+    "walkAfterReload": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import All Draft Ready Name Status Last edited Untitled walkthrough PNG · 1 plan Draft 1h ago Preview Untitled walkthrough PNG · 1 plan Sta",
+    "walkSignedAfterReload": true
+  },
+  "sql": {
+    "vault": "e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com",
+    "sample": "E2E Sample Project",
+    "tiers": "",
+    "oliveCounts": {
+      "projects": "3",
+      "docs": "4",
+      "walks": "3",
+      "items": "7"
+    },
+    "eddieP13": "editor",
+    "rpcs": "delete_account_owned_rows\nmy_effective_tier",
+    "after": {
+      "p33": "0",
+      "sample": "E2E Sample Project",
+      "vault": "5",
+      "p13eddie": "editor",
+      "olive": "e2e-owner@example.com"
+    }
+  }
+}

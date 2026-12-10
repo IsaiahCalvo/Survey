@@ -1,0 +1,52 @@
+[2026-12-10T07:48:15.692Z] p33 start
+[2026-12-10T07:48:15.706Z] shas {"survey":"2790cd579","walkthu":"d16d60b","plot":"2671aee1f"}
+[2026-12-10T07:48:15.909Z] sql err ERROR:  invalid input value for enum subscription_tier: "-"
+[2026-12-10T07:48:16.345Z] tiers 
+[2026-12-10T07:48:16.345Z] olive counts {"projects":"3","docs":"4","walks":"3","items":"7"}
+[2026-12-10T07:48:16.665Z] olive jwt app_metadata {"provider":"email","providers":["email"]} expInS=3600
+[2026-12-10T07:48:16.715Z] my_effective_tier olive=200 "pro" eddie=200 "free"
+[2026-12-10T07:48:24.079Z] feet surveyOlive=Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro eddie=Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free
+[2026-12-10T07:48:34.792Z] olive settings Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels Untitled walkthrough.pdf 1 mark P13 Audit
+[2026-12-10T07:48:37.006Z] walk settings Home This page isn't here The link may be old or mistyped. Go home
+[2026-12-10T07:48:38.937Z] walk new Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages, job packages and images Choose file Documents 1 document Search documents Selec toast=
+[2026-12-10T07:48:42.019Z] eddie templates Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Templates 0 templates Saving needs Pro Ctrl K New template Templates are part of Pro A survey starts from a template. On Free you can still mark up drawings. Try a sample drawing Entities 0
+[2026-12-10T07:49:13.081Z] SECTION FAIL tier locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Create|Save|New project/i }).last()
+    - locator resolved to <button disabled type="button" class="hub-btn hub-btn--primary dialog-touch-pad">Create project</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is not enabled
+     - retrying click action
+       - waiting 500ms
+
+    at /tmp/p33.mjs:247:85
+    at async section (/tmp/p33.mjs:45:9)
+    at async file:///tmp/p33.mjs:157:3
+[2026-12-10T07:49:37.148Z] survey-download-my-data=4082ms
+[2026-12-10T07:49:37.172Z] download ui Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened La
+[2026-12-10T07:49:41.113Z] delete dialog Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels Untitled walkthrough.pdf 1 mark P13 Audit
+[2026-12-10T07:49:50.720Z] export-account-probe=8001ms
+[2026-12-10T07:49:50.720Z] export probe {"fail":"TimeoutError","msg":"The operation was aborted due to timeout","ms":8001}
+[2026-12-10T07:49:58.722Z] delete-account-probe=8002ms
+[2026-12-10T07:49:58.722Z] delete probe {"fail":"TimeoutError","msg":"The operation was aborted due to timeout","ms":8002}
+[2026-12-10T07:50:00.111Z] walk export/delete download=false delete=false
+[2026-12-10T07:50:01.263Z] plot title=Plot
+[2026-12-10T07:50:07.471Z] survey-sign-out-click=2056ms
+[2026-12-10T07:50:07.502Z] after survey out walkStill=true survey=Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a 
+[2026-12-10T07:50:07.920Z] auth-logout-global=38ms
+[2026-12-10T07:50:07.920Z] logout global 403
+[2026-12-10T07:50:07.963Z] get-user-after-logout=43ms
+[2026-12-10T07:50:07.973Z] refresh-after-logout=10ms
+[2026-12-10T07:50:07.974Z] user after logout {"status":403,"text":"{\"code\":403,\"error_code\":\"session_not_found\",\"msg\":\"Session from session_id claim in JWT does not exist\"}","ms":43} refresh {"status":400,"text":"{\"code\":400,\"error_code\":\"refresh_token_not_found\",\"msg\":\"Invalid Refresh Token: Refresh Token Not Found\"}"}
+[2026-12-10T07:50:09.817Z] walk-reload-after-logout=1843ms
+[2026-12-10T07:50:09.839Z] walk after reload signed=true Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import All Draft Ready Name Status Last edited Untitled walkthrough PNG · 1 plan Draft 1h ago Preview Untitled walkthrough PNG · 1 plan Sta
+[2026-12-10T07:50:10.667Z] cleanup {"p33":"0","sample":"E2E Sample Project","vault":"5","p13eddie":"editor","olive":"e2e-owner@example.com"}

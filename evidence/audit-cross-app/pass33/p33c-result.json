@@ -1,0 +1,25 @@
+{
+  "sqlFks": "project_collaborators FOREIGN KEY (invited_by) REFERENCES auth.users(id) ON DELETE SET NULL\nproject_collaborators FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE\nproject_collaborators FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE\nproject_items FOREIGN KEY (assignee_id) REFERENCES auth.users(id) ON DELETE SET NULL\nproject_items FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL\nproject_items FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE\nproject_walkthroughs FOREIGN KEY (added_by) REFERENCES auth.users(id) ON DELETE SET NULL\nproject_walkthroughs FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE\nproject_walkthroughs FOREIGN KEY (walkthrough_id) REFERENCES walkthru.walkthroughs(id) ON DELETE CASCADE",
+  "activeWalks": "1",
+  "suiteSync": {
+    "status": 200,
+    "text": "{\"ok\":true,\"changed\":false,\"configured\":false}"
+  },
+  "walkSettings": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you override at send time. Default expiry Per share 24h 3d 7d 30d Never Watermark On shared canvas Show recipient email + document name Download Recipient permission Off PDF only PD",
+  "walkPlan": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Settings General Nodes Capture & Audio Connected services Subscription Subscription Manage your plan, transcription access, and billing. Transcription availability and usage limits depend on account configuration. Current plan Stripe manages paid subscriptions. Developer accounts bypass billing for testing. Plan Access Free Cloud transcription availability and usage limits depend on account configuration. Server-local processing is available only when configured. Billing Stripe Tier list A visual breakdown",
+  "walkHasDownload": false,
+  "walkHasDelete": true,
+  "walkDelete": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you s",
+  "walkTemplates": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get started.",
+  "walkKeys": [],
+  "walkHasAccess": false,
+  "walkJwt": null,
+  "walkStill": true,
+  "after": {
+    "sample": "E2E Sample Project",
+    "vault": "5",
+    "p13eddie": "editor",
+    "olive": "e2e-owner@example.com",
+    "p33": "0"
+  }
+}

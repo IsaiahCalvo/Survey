@@ -1,0 +1,15 @@
+[2026-12-10T07:54:17.591Z] p33e start
+[2026-12-10T07:54:22.210Z] walk cookie {"names":["sb-sb-auth-token.0","sb-sb-auth-token.1"],"rawLen":3285,"parsedKeys":["access_token","token_type","expires_in","expires_at","refresh_token","user","weak_password"],"hasAccess":true} jwt {"role":"authenticated","expInS":3598,"hasAccountPlan":false,"app_metadata_keys":["provider","providers"]}
+[2026-12-10T07:54:22.247Z] walk-user-before=36ms
+[2026-12-10T07:54:22.247Z] walk user before {"status":200,"ms":36,"text":"{\"id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"aud\":\"authenticated\",\"role\":\"authenticated\",\"email\":\"e2e-owner@example.com\",\"email_confirmed_a"}
+[2026-12-10T07:54:22.804Z] sessions after survey out 0
+[2026-12-10T07:54:22.875Z] walk-user-after-survey-out=52ms
+[2026-12-10T07:54:22.880Z] walk user after {"status":403,"ms":52,"text":"{\"code\":403,\"error_code\":\"session_not_found\",\"msg\":\"Session from session_id claim in JWT does not exist\"}"}
+[2026-12-10T07:54:22.918Z] walk-refresh-after-survey-out=38ms
+[2026-12-10T07:54:22.919Z] walk refresh {"status":400,"ms":38,"text":"{\"code\":400,\"error_code\":\"refresh_token_not_found\",\"msg\":\"Invalid Refresh Token: Refresh Token Not F"}
+[2026-12-10T07:54:24.900Z] walk-reload=1981ms
+[2026-12-10T07:54:24.917Z] reload signed=true Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import All Draft Ready Name
+[2026-12-10T07:54:25.423Z] sessions after reload 0
+[2026-12-10T07:54:27.054Z] walk-open-after-stale=1631ms
+[2026-12-10T07:54:27.060Z] open after stale Home Untitled walkthrough E Couldn’t load walkthrough The request failed. Try it again. Retry
+[2026-12-10T07:54:27.607Z] after {"olive":"e2e-owner@example.com","vault":"5","sample":"E2E Sample Project","p13":"editor"}
