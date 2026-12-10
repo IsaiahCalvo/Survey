@@ -2,6 +2,8 @@
   "watch": 4,
   "ceiling_usd": 15,
   "total_usd": 0,
+  "wrapped_at": "2026-12-10T02:25:00Z",
+  "status": "stopped",
   "jobs": [
     {
       "probe": 1,

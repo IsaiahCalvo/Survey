@@ -853,4 +853,46 @@ Unused $0: local whisper.cpp medium on 6 Spanish + 1 English espeak clips vs the
 
 Product pin **translates**: “D-117 está instalada” → “D-117 is installed.” then `set_entity`. `-l es` keeps the Spanish and product grammar **leaves**. `SurveyAgentPanel.jsx` still always sends `lang: AGENT_LANG` (`en`). Comment on [#2218](https://github.com/IsaiahCalvo/Survey/issues/2218#issuecomment-7491685901). No new issue. `watch4-2218-stt.md`.
 
+## Watch 4 wrap — 2026-12-10T02:25Z (stop was 2026-12-07T20:29Z)
+
+Watch ended at 20:29Z on 7 Dec. This wrap is late: the recurring timer kept firing after the stop timer (`deliveryCount` 140). Both timers unsubscribed. **No new probe.** Auditor OpenAI spend **$0** / $15. Tester billed ~$0.05 on Walkthru Nightly (STT + Summary). This session stayed signed out.
+
+Last recorded SHAs at 18:10Z: Survey `002965076`, Walkthu `51516af5`. Now: Survey `main` **`c27c2d7c6`**, Walkthu `master` **`29e3048e6`**. After 20:29Z, Survey AI files did move (`liveTalk.js`, `surveyAgentTools.js`, `saidLines.js`, `surveyAgentSpec.js` — #2276/#2302/#2290/#2288/#2287). Watch-list issues did **not** change state: Survey all still OPEN except #2184 (closed during the watch); Walkthu all still OPEN except #867/#869 (closed during the watch). No per-ticket re-comments on wrap.
+
+Paid probes Talk 20-turn, timed Live, cloud STT 10 clips, Walkthru Summary stayed parked for this auditor. Tester ran STT + Summary on Nightly; Talk/Live not on Stable.
+
+| Probe | Result | Cost | When | Issue |
+| --- | --- | ---: | --- | --- |
+| local STT tiny/base/small | baseline WER on 48 phrases | $0 | 14:32 | — |
+| local STT medium/turbo | medium best ID orthography | $0 | 14:47 | — |
+| STT rules postprocess | regex recover tags | $0 | 14:47 | #889 later |
+| failure-handling local | withRetries sim | $0 | 14:47 | #2151 |
+| budget projection | mix vs $150/$50 | $0 | 14:47 | #2195 #843 |
+| tag extractor | regex + snap | $0 | 15:21 | — |
+| OpenAI callsites | map of fetch() | $0 | 15:21 | #2151 |
+| Walkthru summary local LLM | fallback 10/10; 3B obey 1/6 | $0 | 15:25 | #795 |
+| cache/batch plan | prefix cache | $0 | 15:21 | #2243 |
+| Talk 20-turn local | 12/20 product grammar | $0 | 15:42 | #2157 |
+| leftover ablation | filler-strip | $0 | 15:43 | #2157 |
+| typical-mix Talk $ | leftover 8/20 | $0 | 15:45 | #2195 |
+| leftover drop-one-token | — | $0 | 15:45 | #2157 |
+| Walkthru summary local STT cues | fallback + timestamps | $0 | 16:08 | #794 |
+| Talk grammar corpus 100 | product 53/100 | $0 | 16:11 | #2157 |
+| Live-swap VAD+whisper+grammar+TTS | tiny 820 ms | $0 | 16:15 | — |
+| Summary prompt injection | 0/6 leak, 1/6 obey | $0 | 16:14 | #795 |
+| spec extractTags + fallback | 16/16 then 45/45 | $0 | 16:16 | — |
+| live UI sign-in | Turnstile; no password | $0 | 16:22 | parked |
+| grammar sketch 100 | 53→**97/100** | $0 | 16:28 | #2157 |
+| grammar sketch 48 | 24→**42/48** | $0 | 16:37 | #2157 |
+| walkNodes injection | 0/6 leak, 1/6 obey | $0 | 16:58 | #795 |
+| #2220 40-char hint STT | 3/3 doors under cut | $0 | 17:22 | #2220 |
+| 10/50/200 users vs pockets | 10 under; 50 Survey over $190 | $0 | 17:25 | #2195 #843 |
+| 6 deterministic replacements | spec tests 45/45; no PR | $0 | 17:25 | — |
+| timeout/retry/rate | no new issue | $0 | 17:25 | #2151 #797 |
+| Tester vs local STT | cloud 0.754/7/16; local 0.135/12/16; normalizer 0.230/15/16 | $0 | 17:35 | #889 |
+| #2238 rename/move | write, no confirm, no Undo | $0 | 17:45 | #2238 |
+| #2218 Spanish STT pin | en translates; es keeps words | $0 | 18:16 | #2218 |
+
+**Total this watch: $0.** Tester ~$0.05 not on this cap. Live-kit + local-vs-cloud: https://github.com/IsaiahCalvo/Survey/tree/qa-evidence/evidence/audit-ai/
+
 
