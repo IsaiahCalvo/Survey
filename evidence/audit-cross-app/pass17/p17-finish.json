@@ -1,0 +1,31 @@
+{
+  "notes": [
+    "[2026-12-10T04:18:34.370Z] nav https://walkthru.kalvoe.com/import?project=0a6526ab-2f3f-4f88-b1fd-12537a127743&transfer=7dcd5a74-0693-4540-a8fb-95a38a02365d",
+    "[2026-12-10T04:18:34.892Z] nav https://walkthru.kalvoe.com/auth?next=%2Fimport%3Fproject%3D0a6526ab-2f3f-4f88-b1fd-12537a127743%26transfer%3D7dcd5a74-0693-4540-a8fb-95a38a02365d",
+    "[2026-12-10T04:18:35.118Z] nav https://walkthru.kalvoe.com/import?project=0a6526ab-2f3f-4f88-b1fd-12537a127743&transfer=7dcd5a74-0693-4540-a8fb-95a38a02365d",
+    "[2026-12-10T04:18:35.190Z] walk sign=form",
+    "[2026-12-10T04:18:41.191Z] walk-import=6876ms",
+    "[2026-12-10T04:18:41.192Z] walk after import url=https://walkthru.kalvoe.com/import?project=0a6526ab-2f3f-4f88-b1fd-12537a127743&transfer=7dcd5a74-0693-4540-a8fb-95a38a02365d",
+    "[2026-12-10T04:18:41.200Z] walk after import Home Import document Kal Voe transfers need a shared account. Try again",
+    "[2026-12-10T04:18:41.572Z] walks a4f9269c-11ad-49c0-af8f-e83102687acc|Untitled walkthrough || 83cea0b9-fa6b-416d-a3f4-46f803fe8a81|Untitled walkthrough",
+    "[2026-12-10T04:18:42.491Z] walk signin form",
+    "[2026-12-10T04:18:44.695Z] walk in Home Untitled walkthrough E Up to date Untitled walkthrough Start 4 164% 1 / 1",
+    "[2026-12-10T04:18:44.700Z] walk auth {\"label\":\"walk-in\",\"href\":\"https://walkthru.kalvoe.com/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc\",\"ls\":[],\"cookie\":[\"sb-sb-auth-token.0\",\"sb-sb-auth-token.1\"]}",
+    "[2026-12-10T04:18:50.670Z] survey in ",
+    "[2026-12-10T04:18:50.706Z] survey auth {\"label\":\"survey-in\",\"href\":\"https://survey.kalvoe.com/\",\"ls\":[\"sb-sb-auth-token\"],\"cookie\":[]}",
+    "[2026-12-10T04:18:50.738Z] cookies before [\"sb-sb-auth-token.0@walkthru.kalvoe.com\",\"sb-sb-auth-token.1@walkthru.kalvoe.com\"]",
+    "[2026-12-10T04:18:54.472Z] walk after own sign-out Home Untitled walkthrough E Up to date Untitled walkthrough Start 4 164% 1 / 1",
+    "[2026-12-10T04:18:54.491Z] walk auth after {\"label\":\"walk-out\",\"href\":\"https://walkthru.kalvoe.com/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc\",\"ls\":[],\"cookie\":[\"sb-sb-auth-token.0\",\"sb-sb-auth-token.1\"]}",
+    "[2026-12-10T04:18:56.991Z] survey after walk sign-out ",
+    "[2026-12-10T04:18:56.997Z] survey still Olive=false",
+    "[2026-12-10T04:18:57.004Z] survey auth after walk-out {\"label\":\"survey-after-walk\",\"href\":\"https://survey.kalvoe.com/\",\"ls\":[\"sb-sb-auth-token\"],\"cookie\":[]}",
+    "[2026-12-10T04:19:13.555Z] survey localhost after sign-out Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last ",
+    "[2026-12-10T04:19:16.106Z] walk after survey localhost sign-out Home Untitled walkthrough E Up to date Untitled walkthrough Start 4 164% 1 / 1",
+    "[2026-12-10T04:19:16.110Z] cookies after [\"sb-sb-auth-token.0@walkthru.kalvoe.com\",\"sb-sb-auth-token.1@walkthru.kalvoe.com\"]",
+    "[2026-12-10T04:19:16.110Z] signout=34430ms"
+  ],
+  "timings": {
+    "walk-import": 6876,
+    "signout": 34430
+  }
+}
