@@ -955,3 +955,21 @@ Tools (from sheet): Pan M, Rectangle Select V, Lasso Alt+V, Text Select Shift+V,
 | `?` | n/a | Opens sheet (28 ms) | None |
 
 Evidence `qa-evidence` `c466fc8b4` `evidence/audit-kbd-0537/`. Comments [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7577309803) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7577309817).
+
+### Probe 4 — empty / error / loading (06:45 UTC)
+
+| Surface | Copy | Helpful? | Time |
+| --- | --- | --- | --- |
+| Guest `/` first paint | Blank pane | No — **#2139** | — |
+| After Continue | No documents yet / Upload a PDF | Yes | 1718 ms settle |
+| Guest Projects | No projects yet. Create a project to group related documents. | Yes | — |
+| Guest Templates | No templates yet. Create a template… | Yes | — |
+| `.txt` | Upload takes a PDF or a photo | Yes | 5.2 s filechooser padding, not product |
+| `.png` / corrupt / 65 MB | Sign-in wall | Mixed — **#2178** for size | ~5.2 s padding |
+| Bookmarks | No bookmarks yet. Create one to get started. | Yes | — |
+| Search no match | No matches for “ZZZ-NO-MATCH-AUDIT” | Yes | — |
+| hubPreview empty/loading/error | Still painted Templates this tick (flaky vs intended query) | — | ~735–738 ms |
+
+Editor open **1918 ms** — **#2230**. No new issue.
+
+Evidence `qa-evidence` `7a5b3d9f7` `evidence/audit-empty-0537/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7577774423) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7577774417) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7577774414).
