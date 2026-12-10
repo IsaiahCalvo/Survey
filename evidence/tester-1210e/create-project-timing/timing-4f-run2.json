@@ -1,0 +1,642 @@
+{
+ "name": "Chain-1210-E Tm4f r2",
+ "nFiles": 4,
+ "run": 2,
+ "totalMs": 2843,
+ "requests": 64,
+ "filesShown": 4,
+ "slowest": [
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/documents?[select]",
+   "type": "fetch",
+   "st": 201,
+   "start": 924,
+   "dur": 261,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/storage/v1/object/documents/<id>/<id>.pdf",
+   "type": "fetch",
+   "st": 200,
+   "start": 604,
+   "dur": 242,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/storage/v1/object/documents/<id>/<id>.pdf",
+   "type": "fetch",
+   "st": 200,
+   "start": 603,
+   "dur": 237,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/storage/v1/object/documents/<id>/<id>.pdf",
+   "type": "fetch",
+   "st": 200,
+   "start": 603,
+   "dur": 215,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/storage/v1/object/documents/<id>/<id>.pdf",
+   "type": "fetch",
+   "st": 200,
+   "start": 1362,
+   "dur": 196,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/documents?[select]",
+   "type": "fetch",
+   "st": 201,
+   "start": 1677,
+   "dur": 183,
+   "size": 0
+  }
+ ],
+ "all": [
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/project_collaborators?[select,user_id,status,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 95,
+   "dur": 48,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/projects?[select,user_id,user_archived_at,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 95,
+   "dur": 77,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/projects?[select,id,user_archived_at,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 172,
+   "dur": 29,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/projects?[select,user_id,user_archived_at,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 241,
+   "dur": 65,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/project_collaborators?[select,user_id,status,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 242,
+   "dur": 80,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/rpc/project_people_names",
+   "type": "fetch",
+   "st": 200,
+   "start": 260,
+   "dur": 74,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/project_collaborators?[select,project_id,status]",
+   "type": "fetch",
+   "st": 200,
+   "start": 260,
+   "dur": 76,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/projects?[select,id,user_archived_at,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 324,
+   "dur": 42,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/rpc/project_people_names",
+   "type": "fetch",
+   "st": 200,
+   "start": 337,
+   "dur": 80,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/projects?[select]",
+   "type": "fetch",
+   "st": 201,
+   "start": 389,
+   "dur": 149,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/project_collaborators?[select,project_id,status]",
+   "type": "fetch",
+   "st": 200,
+   "start": 411,
+   "dur": 88,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/rpc/project_people_names",
+   "type": "fetch",
+   "st": 200,
+   "start": 412,
+   "dur": 76,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/rpc/project_people_names",
+   "type": "fetch",
+   "st": 200,
+   "start": 501,
+   "dur": 61,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "survey-nightly.kalvoe.com/assets/pdf.worker.min-Dkey6ZUl.mjs",
+   "type": "script",
+   "st": 200,
+   "start": 592,
+   "dur": 135,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "survey-nightly.kalvoe.com/assets/pdf.worker.min-Dkey6ZUl.mjs",
+   "type": "script",
+   "st": 200,
+   "start": 598,
+   "dur": 122,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "survey-nightly.kalvoe.com/assets/pdf.worker.min-Dkey6ZUl.mjs",
+   "type": "script",
+   "st": 200,
+   "start": 599,
+   "dur": 123,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/storage/v1/object/documents/<id>/<id>.pdf",
+   "type": "fetch",
+   "st": 200,
+   "start": 603,
+   "dur": 215,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/storage/v1/object/documents/<id>/<id>.pdf",
+   "type": "fetch",
+   "st": 200,
+   "start": 603,
+   "dur": 237,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/rpc/project_people_names",
+   "type": "fetch",
+   "st": 200,
+   "start": 604,
+   "dur": 77,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/project_collaborators?[select,project_id,status]",
+   "type": "fetch",
+   "st": 200,
+   "start": 604,
+   "dur": 88,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/storage/v1/object/documents/<id>/<id>.pdf",
+   "type": "fetch",
+   "st": 200,
+   "start": 604,
+   "dur": 242,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/rpc/project_people_names",
+   "type": "fetch",
+   "st": 200,
+   "start": 690,
+   "dur": 77,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/storage/v1/object/info/documents/<id>/<id>.pdf",
+   "type": "fetch",
+   "st": 200,
+   "start": 817,
+   "dur": 62,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/storage/v1/object/info/documents/<id>/<id>.pdf",
+   "type": "fetch",
+   "st": 200,
+   "start": 837,
+   "dur": 53,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/storage/v1/object/info/documents/<id>/<id>.pdf",
+   "type": "fetch",
+   "st": 200,
+   "start": 843,
+   "dur": 96,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/documents?[select,user_id,content_sha256,limit,project_id]",
+   "type": "fetch",
+   "st": 200,
+   "start": 890,
+   "dur": 31,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/documents?[select,user_id,content_sha256,limit,project_id]",
+   "type": "fetch",
+   "st": 200,
+   "start": 892,
+   "dur": 75,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/documents?[select]",
+   "type": "fetch",
+   "st": 201,
+   "start": 924,
+   "dur": 261,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/documents?[select,user_id,content_sha256,limit,project_id]",
+   "type": "fetch",
+   "st": 200,
+   "start": 942,
+   "dur": 60,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/documents?[select]",
+   "type": "fetch",
+   "st": 201,
+   "start": 969,
+   "dur": 152,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/documents?[select]",
+   "type": "fetch",
+   "st": 201,
+   "start": 1017,
+   "dur": 178,
+   "size": 0
+  },
+  {
+   "m": "PATCH",
+   "u": "<project>.supabase.co/rest/v1/documents?[id,select]",
+   "type": "fetch",
+   "st": 200,
+   "start": 1206,
+   "dur": 86,
+   "size": 0
+  },
+  {
+   "m": "PATCH",
+   "u": "<project>.supabase.co/rest/v1/documents?[id,select]",
+   "type": "fetch",
+   "st": 200,
+   "start": 1281,
+   "dur": 58,
+   "size": 0
+  },
+  {
+   "m": "PATCH",
+   "u": "<project>.supabase.co/rest/v1/documents?[id,select]",
+   "type": "fetch",
+   "st": 200,
+   "start": 1281,
+   "dur": 84,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "survey-nightly.kalvoe.com/assets/pdf.worker.min-Dkey6ZUl.mjs",
+   "type": "script",
+   "st": 200,
+   "start": 1358,
+   "dur": 139,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/storage/v1/object/documents/<id>/<id>.pdf",
+   "type": "fetch",
+   "st": 200,
+   "start": 1362,
+   "dur": 196,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/storage/v1/object/info/documents/<id>/<id>.pdf",
+   "type": "fetch",
+   "st": 200,
+   "start": 1581,
+   "dur": 54,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/documents?[select,user_id,content_sha256,limit,project_id]",
+   "type": "fetch",
+   "st": 200,
+   "start": 1639,
+   "dur": 36,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/documents?[select]",
+   "type": "fetch",
+   "st": 201,
+   "start": 1677,
+   "dur": 183,
+   "size": 0
+  },
+  {
+   "m": "PATCH",
+   "u": "<project>.supabase.co/rest/v1/documents?[id,select]",
+   "type": "fetch",
+   "st": 200,
+   "start": 1918,
+   "dur": 59,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/project_collaborators?[select,user_id,status,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2046,
+   "dur": 44,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/project_collaborators?[select,user_id,status,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2046,
+   "dur": 54,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/projects?[select,user_id,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2046,
+   "dur": 63,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/documents?[select,user_id,archived,user_archived_at,superseded_by,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2046,
+   "dur": 89,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/document_collaborators?[select,user_id,status,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2046,
+   "dur": 91,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/projects?[select,user_id,user_archived_at,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2046,
+   "dur": 91,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/documents?[select,id,archived,user_archived_at,superseded_by,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2135,
+   "dur": 40,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/projects?[select,id,user_archived_at,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2136,
+   "dur": 77,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/documents?[select,project_id,user_id,archived,user_archived_at,superseded_by,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2194,
+   "dur": 89,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/project_collaborators?[select,user_id,status,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2237,
+   "dur": 59,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/documents?[select,user_id,archived,user_archived_at,superseded_by,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2237,
+   "dur": 90,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/document_collaborators?[select,user_id,status,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2237,
+   "dur": 98,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/projects?[select,user_id,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2238,
+   "dur": 59,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/project_collaborators?[select,project_id,status]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2252,
+   "dur": 87,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/rpc/project_people_names",
+   "type": "fetch",
+   "st": 200,
+   "start": 2253,
+   "dur": 39,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/documents?[select,id,archived,user_archived_at,superseded_by,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2336,
+   "dur": 34,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/rpc/project_people_names",
+   "type": "fetch",
+   "st": 200,
+   "start": 2341,
+   "dur": 71,
+   "size": 0
+  },
+  {
+   "m": "GET",
+   "u": "<project>.supabase.co/rest/v1/documents?[select,project_id,user_id,archived,user_archived_at,superseded_by,order,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2373,
+   "dur": 130,
+   "size": 0
+  },
+  {
+   "m": "HEAD",
+   "u": "<project>.supabase.co/rest/v1/projects?[select,user_id]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2571,
+   "dur": 32,
+   "size": 0
+  },
+  {
+   "m": "HEAD",
+   "u": "<project>.supabase.co/rest/v1/documents?[select,user_id]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2572,
+   "dur": 44,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/rpc/get_actual_storage_usage",
+   "type": "fetch",
+   "st": 200,
+   "start": 2572,
+   "dur": 56,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/rpc/plot_list_jobs?[project_id,order,offset,limit]",
+   "type": "fetch",
+   "st": 200,
+   "start": 2711,
+   "dur": 92,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/rpc/suite_list_project_transfers",
+   "type": "fetch",
+   "st": 200,
+   "start": 2712,
+   "dur": 86,
+   "size": 0
+  },
+  {
+   "m": "POST",
+   "u": "<project>.supabase.co/rest/v1/rpc/list_project_walkthroughs",
+   "type": "fetch",
+   "st": 200,
+   "start": 2714,
+   "dur": 136,
+   "size": 0
+  }
+ ]
+}

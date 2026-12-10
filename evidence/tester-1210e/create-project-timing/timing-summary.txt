@@ -1,0 +1,9 @@
+files | run | total ms | requests | slowest request | slowest upload ms | files shown
+2 | 1 | 3631 | 52 | POST storage upload 938ms | 938 | 2
+2 | 2 | 5137 | 52 | POST storage upload 1678ms | 1678 | 2
+2 | 3 | 3168 | 52 | POST storage upload 613ms | 613 | 2
+4 | 1 | 3106 | 64 | POST rpc/list_project_walkthroughs 336ms | 283 | 4
+4 | 2 | 2843 | 64 | POST documents 261ms | 242 | 4
+4 | 3 | 3125 | 64 | POST storage upload 836ms | 836 | 4
+2 files: runs [3631, 5137, 3168] median 3631 ms
+4 files: runs [3106, 2843, 3125] median 3106 ms
