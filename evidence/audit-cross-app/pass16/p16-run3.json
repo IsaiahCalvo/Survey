@@ -1,0 +1,67 @@
+{
+  "notes": [
+    "[2026-12-10T03:55:46.604Z] olive survey sign=signed",
+    "[2026-12-10T03:55:46.879Z] olive localhost files ready",
+    "[2026-12-10T03:55:49.291Z] kalvoe cookies/ls {\"cookies\":[],\"ls\":[\"survey-hub-tab\",\"survey.flags.server\",\"survey.crashReports.live.v1\"]}",
+    "[2026-12-10T03:55:49.328Z] localhost ls keys [\"survey-hub-tab\",\"survey.libraryList.v1:c7ef1966-0176-4c09-bb8d-6ee05cd581ed:projects\",\"survey.lastKnownTier\",\"survey.libraryList.v1:c7ef1966-0176-4c09-bb8d-6ee05cd581ed:documents:all\",\"survey.libraryList.v1:c7ef1966-0176-4c09-bb8d-6ee05cd581ed:templates\",\"survey.flags.server\",\"survey.crashReports.live.v1\",\"sb-sb-auth-token\"]",
+    "[2026-12-10T03:55:49.839Z] localhost Issues selected=Issues",
+    "[2026-12-10T03:55:52.492Z] localhost Issues still after 2.5s=Issues panel=true",
+    "[2026-12-10T03:55:52.493Z] localhost-issues-stay=7746ms",
+    "[2026-12-10T03:55:52.733Z] create-issue=240ms",
+    "[2026-12-10T03:55:52.733Z] created P16 ISS reverse",
+    "[2026-12-10T03:55:52.738Z] no comment box",
+    "[2026-12-10T03:56:00.700Z] upload-photo=6026ms",
+    "[2026-12-10T03:56:00.700Z] uploaded survey photo",
+    "[2026-12-10T03:56:01.726Z] sendPlot=true",
+    "[2026-12-10T03:56:13.761Z] send-plot=12033ms",
+    "[2026-12-10T03:56:13.768Z] sendPlot bodyHit={\"preparing\":false,\"couldNot\":false,\"toastSlice\":null,\"assigns\":[],\"href\":\"http://127.0.0.1:5173/\"}",
+    "[2026-12-10T03:56:26.292Z] send-walk=12046ms",
+    "[2026-12-10T03:56:26.299Z] sendWalk hit={\"preparing\":false,\"couldNot\":false,\"slice\":null,\"assigns\":[],\"href\":\"http://127.0.0.1:5173/\"}",
+    "[2026-12-10T03:57:04.924Z] FATAL locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.auth-submit-btn, button[type=submit]').first()\n\nlocator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('.auth-submit-btn, button[type=submit]').first()\n\n    at signIn (/tmp/p16-run3.mjs:35:76)\n    at async file:///tmp/p16-run3.mjs:194:28"
+  ],
+  "timings": {
+    "localhost-issues-stay": 7746,
+    "create-issue": 240,
+    "upload-photo": 6026,
+    "send-plot": 12033,
+    "send-walk": 12046
+  },
+  "events": [
+    {
+      "t": 1796874949451,
+      "http": "200 https://sb.kalvoe.com/rest/v1/project_items?select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_date%2Ctags%2Clinks%2Ccreated_by%2Ccreated_at%"
+    },
+    {
+      "t": 1796874952752,
+      "http": "201 https://sb.kalvoe.com/rest/v1/project_items?select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_date%2Ctags%2Clinks%2Ccreated_by%2Ccreated_at%"
+    },
+    {
+      "t": 1796874952861,
+      "http": "200 https://sb.kalvoe.com/rest/v1/project_photos?select=id%2Cproject_id%2Cpath%2Cmarked_path%2Cwidth%2Cheight%2Cbytes%2Ccaption%2Cuploaded_by%2Ccreated_at%2Cmarked_by%2Cmarked_at&proje"
+    },
+    {
+      "t": 1796874953540,
+      "http": "200 https://sb.kalvoe.com/rest/v1/project_photos?select=id%2Cproject_id%2Cpath%2Cmarked_path%2Cwidth%2Cheight%2Cbytes%2Ccaption%2Cuploaded_by%2Ccreated_at%2Cmarked_by%2Cmarked_at&proje"
+    },
+    {
+      "t": 1796874953542,
+      "http": "200 https://sb.kalvoe.com/rest/v1/project_items?select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_date%2Ctags%2Clinks%2Ccreated_by%2Ccreated_at%"
+    },
+    {
+      "t": 1796874954745,
+      "http": "201 https://sb.kalvoe.com/rest/v1/project_photos?select=id%2Cproject_id%2Cpath%2Cmarked_path%2Cwidth%2Cheight%2Cbytes%2Ccaption%2Cuploaded_by%2Ccreated_at%2Cmarked_by%2Cmarked_at"
+    },
+    {
+      "t": 1796874962103,
+      "http": "503 https://sb.kalvoe.com/functions/v1/suite-transfer"
+    },
+    {
+      "t": 1796874974595,
+      "http": "503 https://sb.kalvoe.com/functions/v1/suite-transfer"
+    },
+    {
+      "t": 1796874986739,
+      "http": "200 http://127.0.0.1:3000/src/lib/suite/suite-transfer.ts"
+    }
+  ]
+}

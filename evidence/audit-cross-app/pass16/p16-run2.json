@@ -1,0 +1,492 @@
+{
+  "notes": [
+    "[2026-12-10T03:52:27.503Z] A open {\"tablists\":1,\"selected\":\"Files\",\"all\":[\"Files:on\",\"Issues:off\",\"Tasks:off\",\"Activity:off\",\"Photos:off\"],\"issuesPanel\":false,\"photosPanel\":false,\"walksEmbed\":true,\"iframes\":0,\"iss\":false,\"sendPlot\":true,\"sendWalk\":true,\"newIssue\":false,\"addPhoto\":false,\"href\":\"/\",\"cookieChunks\":0,\"storedUser\":null,\"parseErr\":null,\"reloads\":0,\"assigns\":[]}",
+    "[2026-12-10T03:52:28.212Z] A Issues click=false now={\"tablists\":0,\"selected\":null,\"all\":[],\"issuesPanel\":false,\"photosPanel\":false,\"walksEmbed\":false,\"iframes\":0,\"iss\":false,\"sendPlot\":false,\"sendWalk\":false,\"newIssue\":false,\"addPhoto\":false,\"href\":\"/\",\"cookieChunks\":0,\"storedUser\":null,\"parseErr\":null,\"reloads\":0,\"assigns\":[]}",
+    "[2026-12-10T03:52:33.926Z] A T1 snapBack=false last=undefined seq=->Files>Files>Files>Files>->->->Files>Files>Files>Files>->Files>Files>Files>Files>ERR reloads=undefined",
+    "[2026-12-10T03:52:34.272Z] snap-allow=6120ms",
+    "[2026-12-10T03:52:36.544Z] B open {\"tablists\":1,\"selected\":\"Files\",\"all\":[\"Files:on\",\"Issues:off\",\"Tasks:off\",\"Activity:off\",\"Photos:off\"],\"issuesPanel\":false,\"photosPanel\":false,\"walksEmbed\":true,\"iframes\":0,\"iss\":false,\"sendPlot\":true,\"sendWalk\":true,\"newIssue\":false,\"addPhoto\":false,\"href\":\"/\",\"cookieChunks\":0,\"storedUser\":null,\"parseErr\":null,\"reloads\":0,\"assigns\":[]}",
+    "[2026-12-10T03:52:36.720Z] B Issues click=false now={\"tablists\":0,\"selected\":null,\"all\":[],\"issuesPanel\":false,\"photosPanel\":false,\"walksEmbed\":false,\"iframes\":0,\"iss\":false,\"sendPlot\":false,\"sendWalk\":false,\"newIssue\":false,\"addPhoto\":false,\"href\":\"/\",\"cookieChunks\":0,\"storedUser\":null,\"parseErr\":null,\"reloads\":0,\"assigns\":[]}",
+    "[2026-12-10T03:52:42.429Z] B T1 stay=false snapBack=false last=undefined seq=->->Files>Files>Files>Files>ERR>Files>Files>Files>Files>ERR>Files>Files>Files>Files>ERR blockedReloads=undefined",
+    "[2026-12-10T03:52:42.745Z] snap-block=6041ms",
+    "[2026-12-10T03:52:42.827Z] B Photos click=false now={\"tablists\":0,\"selected\":null,\"all\":[],\"issuesPanel\":false,\"photosPanel\":false,\"walksEmbed\":false,\"iframes\":0,\"iss\":false,\"sendPlot\":false,\"sendWalk\":false,\"newIssue\":false,\"addPhoto\":false,\"href\":\"/\",\"cookieChunks\":0,\"storedUser\":null,\"parseErr\":null,\"reloads\":0,\"assigns\":[]}",
+    "[2026-12-10T03:52:46.985Z] B T2 last=null photosPanel=false seq=->Files>Files>Files>Files>->->Files>Files>Files>Files>ERR>-",
+    "[2026-12-10T03:52:49.090Z] create-issue=1529ms",
+    "[2026-12-10T03:52:49.182Z] created issue visible=false",
+    "[2026-12-10T03:52:49.220Z] no comment box",
+    "[2026-12-10T03:52:58.297Z] no Add photo",
+    "[2026-12-10T03:52:59.054Z] sendPlotVisible=true",
+    "[2026-12-10T03:53:09.091Z] send-plot-click=10034ms",
+    "[2026-12-10T03:53:09.213Z] afterSendPlot href=https://survey.kalvoe.com/ toast=[] hit=null assigns=[]",
+    "[2026-12-10T03:53:10.325Z] sendWalkVisible=true",
+    "[2026-12-10T03:53:20.370Z] send-walk-click=10041ms",
+    "[2026-12-10T03:53:20.392Z] afterSendWalk href=https://survey.kalvoe.com/ toast=[\"\",\"\",\"\",\"\"] assigns=[]",
+    "[2026-12-10T03:53:24.788Z] walk reverse {\"p16iss\":false,\"p16note\":false,\"p16comment\":false,\"p15\":false,\"addPlan\":false,\"comments\":false,\"slice\":\"Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in or Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms\"}",
+    "[2026-12-10T03:53:55.971Z] walkBodyHit {\"p16iss\":false,\"p16note\":false,\"p16comment\":false,\"p15\":false}",
+    "[2026-12-10T03:53:59.427Z] vera open {\"tablists\":1,\"selected\":\"Files\",\"all\":[\"Files:on\",\"Issues:off\",\"Tasks:off\",\"Activity:off\",\"Photos:off\"],\"issuesPanel\":false,\"photosPanel\":false,\"walksEmbed\":true,\"iframes\":0,\"iss\":false,\"sendPlot\":false,\"sendWalk\":false,\"newIssue\":false,\"addPhoto\":false,\"href\":\"/\",\"cookieChunks\":0,\"storedUser\":null,\"parseErr\":null,\"reloads\":0,\"assigns\":[]}",
+    "[2026-12-10T03:54:01.073Z] vera issues {\"tablists\":1,\"selected\":\"Files\",\"all\":[\"Files:on\",\"Issues:off\",\"Tasks:off\",\"Activity:off\",\"Photos:off\"],\"issuesPanel\":false,\"photosPanel\":false,\"walksEmbed\":false,\"iframes\":0,\"iss\":false,\"sendPlot\":false,\"sendWalk\":false,\"newIssue\":false,\"addPhoto\":false,\"href\":\"/\",\"cookieChunks\":0,\"storedUser\":null,\"parseErr\":null,\"reloads\":0,\"assigns\":[]}",
+    "[2026-12-10T03:54:01.147Z] vera New issue hidden/absent",
+    "[2026-12-10T03:54:01.168Z] vera onlyEditorsToast=false",
+    "[2026-12-10T03:54:02.485Z] vera addPhoto=0 addPhotoBtn=0 sendPlot=0 sendWalk=0",
+    "[2026-12-10T03:54:06.803Z] vera walk {\"empty\":false,\"addPlan\":false,\"denied\":true,\"comments\":false,\"start\":false,\"slice\":\"Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in or Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Service Pricing Docs About Kal Voe C\"}",
+    "[2026-12-10T03:54:37.208Z] vera commentNew=0",
+    "[2026-12-10T03:54:40.381Z] vera plot Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "[2026-12-10T03:54:40.382Z] vera=44311ms"
+  ],
+  "timings": {
+    "snap-allow": 6120,
+    "snap-block": 6041,
+    "create-issue": 1529,
+    "send-plot-click": 10034,
+    "send-walk-click": 10041,
+    "vera": 44311
+  },
+  "result": {
+    "snapAllow": {
+      "seq": "->Files>Files>Files>Files>->->->Files>Files>Files>Files>->Files>Files>Files>Files>ERR",
+      "snapBack": false,
+      "last": {
+        "t": 5412,
+        "err": "page.evaluate: Execution context was destroyed, most likely because of a navigat"
+      },
+      "stacks": []
+    },
+    "snapBlock": {
+      "seq": "->->Files>Files>Files>Files>ERR>Files>Files>Files>Files>ERR>Files>Files>Files>Files>ERR",
+      "stay": false,
+      "snapBack": false,
+      "last": {
+        "t": 5407,
+        "err": "page.evaluate: Execution context was destroyed, most likely because of a navigat"
+      }
+    },
+    "reverse": {
+      "sendPlot": {
+        "url": "https://survey.kalvoe.com/",
+        "toast": [],
+        "assigns": []
+      },
+      "sendWalk": {
+        "url": "https://survey.kalvoe.com/",
+        "toast": [
+          "",
+          "",
+          "",
+          ""
+        ],
+        "assigns": []
+      },
+      "walk": {
+        "p16iss": false,
+        "p16note": false,
+        "p16comment": false,
+        "p15": false
+      }
+    },
+    "vera": {
+      "plot": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+    },
+    "reloads": []
+  },
+  "events": [
+    {
+      "t": 1796874745437,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874747486,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874747487,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874747691,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874748685,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874748687,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874749744,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874750761,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874750762,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874751795,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874752543,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874752545,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874753634,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874754284,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874754285,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874754497,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874756537,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874756537,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874756683,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874757545,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874757546,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874758587,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874759371,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874759371,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874760347,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874761106,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874761106,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874762135,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874763298,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874763299,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874764284,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874765327,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874765328,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874766348,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874767188,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874767188,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874768186,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874769238,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874769238,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874770301,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874771422,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874771422,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874772703,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874773642,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874773643,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874774689,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874775435,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874775435,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874776414,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874777110,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874777110,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874778060,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874778744,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874778744,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874779562,
+      "http": "503 https://sb.kalvoe.com/functions/v1/suite-transfer"
+    },
+    {
+      "t": 1796874779691,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874780387,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874780387,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874781370,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874782161,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874782161,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874783191,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874784000,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874784001,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874785044,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874785907,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874785927,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874787142,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874787973,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874787974,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874789114,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874790024,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874790025,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874790844,
+      "http": "503 https://sb.kalvoe.com/functions/v1/suite-transfer"
+    },
+    {
+      "t": 1796874790962,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874792024,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874792039,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874793110,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874794028,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874794028,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874795132,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874795943,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874795943,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874797120,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874797828,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874797828,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874798944,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874799673,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874799673,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874800741,
+      "nav": "https://walkthru.kalvoe.com/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc"
+    },
+    {
+      "t": 1796874802353,
+      "nav": "https://walkthru.kalvoe.com/auth?next=%2Fwalkthroughs%2Fa4f9269c-11ad-49c0-af8f-e83102687acc"
+    },
+    {
+      "t": 1796874836088,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874838281,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874839324,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874839324,
+      "http": "400 https://sb.kalvoe.com/rest/v1/rpc/get_project_walkthrough"
+    },
+    {
+      "t": 1796874840341,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874842321,
+      "nav": "https://survey.kalvoe.com/"
+    },
+    {
+      "t": 1796874842712,
+      "nav": "https://walkthru.kalvoe.com/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc"
+    },
+    {
+      "t": 1796874843118,
+      "nav": "https://walkthru.kalvoe.com/auth?next=%2Fwalkthroughs%2Fa4f9269c-11ad-49c0-af8f-e83102687acc"
+    },
+    {
+      "t": 1796874877410,
+      "nav": "https://plot.kalvoe.com/"
+    }
+  ]
+}

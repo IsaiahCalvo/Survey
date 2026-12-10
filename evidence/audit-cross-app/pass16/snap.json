@@ -1,0 +1,19 @@
+{
+  "notes": [
+    "[2026-12-10T03:48:01.729Z] NAV https://survey.kalvoe.com/",
+    "[2026-12-10T03:48:04.319Z] opened {\"tablists\":1,\"selected\":\"Files\",\"all\":[\"Files:on\",\"Issues:off\",\"Tasks:off\",\"Activity:off\",\"Photos:off\"],\"issuesPanel\":false,\"photosPanel\":false,\"walksEmbed\":true,\"iss\":false,\"href\":\"https://survey.kalvoe.com/\"}",
+    "[2026-12-10T03:48:04.540Z] embedReady=true {\"tablists\":1,\"selected\":\"Files\",\"all\":[\"Files:on\",\"Issues:off\",\"Tasks:off\",\"Activity:off\",\"Photos:off\"],\"issuesPanel\":false,\"photosPanel\":false,\"walksEmbed\":true,\"iss\":false,\"href\":\"https://survey.kalvoe.com/\"}",
+    "[2026-12-10T03:48:04.731Z] NAV https://survey.kalvoe.com/",
+    "[2026-12-10T03:48:05.687Z] embed+1s {\"tablists\":0,\"selected\":null,\"all\":[],\"issuesPanel\":false,\"photosPanel\":false,\"walksEmbed\":false,\"iss\":false,\"href\":\"https://survey.kalvoe.com/\"}",
+    "[2026-12-10T03:48:05.688Z] T1 clickIssues=false",
+    "[2026-12-10T03:48:07.522Z] NAV https://survey.kalvoe.com/",
+    "[2026-12-10T03:48:09.671Z] NAV https://survey.kalvoe.com/",
+    "[2026-12-10T03:48:10.914Z] T1 timeline 0:null|issPanel=false 252:null|issPanel=false 531:Files|issPanel=false 852:Files|issPanel=false 1125:Files|issPanel=false 1383:Files|issPanel=false 1636:Files|issPanel=false 1888:null|issPanel=false 2151:null|issPanel=false 2416:null|issPanel=false 2686:Files|issPanel=false 2985:Files|issPanel=false 3284:Files|issPanel=false 3537:Files|issPanel=false 3790:Files|issPanel=false 4043:null|issPanel=false 4315:null|issPanel=false 4595:Files|issPanel=false 4926:Files|issPanel=false",
+    "[2026-12-10T03:48:10.914Z] T1 end selected=Files issuesPanel=false snaps=false",
+    "[2026-12-10T03:48:11.139Z] T2 clickPhotos=true",
+    "[2026-12-10T03:48:11.599Z] NAV https://survey.kalvoe.com/",
+    "[2026-12-10T03:48:13.567Z] FATAL page.evaluate: Execution context was destroyed, most likely because of a navigation",
+    "[2026-12-10T03:48:13.602Z] NAV https://survey.kalvoe.com/"
+  ],
+  "pageErrors": []
+}

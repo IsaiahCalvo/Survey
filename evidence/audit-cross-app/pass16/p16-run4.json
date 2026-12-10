@@ -1,0 +1,46 @@
+{
+  "notes": [
+    "[2026-12-10T03:57:48.823Z] filled description field",
+    "[2026-12-10T03:57:50.275Z] comment=1054ms",
+    "[2026-12-10T03:57:50.276Z] posted comment",
+    "[2026-12-10T03:57:50.969Z] sendPlot toast=[\"Preparing the project for Plot…\"]",
+    "[2026-12-10T03:57:51.185Z] sendWalk toast=[\"Preparing the project for Plot…\"]",
+    "[2026-12-10T03:57:53.208Z] olive walk sign=signed-form",
+    "[2026-12-10T03:57:55.216Z] walk after form Home Untitled walkthrough E Up to date Untitled walkthrough Start 4 164% 1 / 1",
+    "[2026-12-10T03:57:56.186Z] walk hits {\"p16iss\":false,\"p16note\":false,\"p15\":true,\"addPlan\":false,\"comments\":true,\"commentNew\":1}",
+    "[2026-12-10T03:57:59.603Z] vera sendPlot=0 sendWalk=0",
+    "[2026-12-10T03:58:00.026Z] vera New issue=false",
+    "[2026-12-10T03:58:00.990Z] vera commentInput=0 titleDisabled=true",
+    "[2026-12-10T03:58:02.065Z] vera addPhoto=0",
+    "[2026-12-10T03:58:03.793Z] vera walk sign=signed-form",
+    "[2026-12-10T03:58:05.407Z] vera walk {\"addPlan\":false,\"comments\":false,\"denied\":true,\"slice\":\"Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home\"}",
+    "[2026-12-10T03:58:35.410Z] vera commentNew=0",
+    "[2026-12-10T03:58:35.896Z] vera=38444ms"
+  ],
+  "timings": {
+    "comment": 1054,
+    "vera": 38444
+  },
+  "events": [
+    {
+      "t": 1796875068395,
+      "http": "200 https://sb.kalvoe.com/rest/v1/project_item_comments?select=id%2Cauthor_id%2Cbody%2Ccreated_at&item_id=eq.b8d37e0b-ca04-41a2-bda1-950c57cac5ef&order=created_at.asc&limit=500"
+    },
+    {
+      "t": 1796875069294,
+      "http": "201 https://sb.kalvoe.com/rest/v1/project_item_comments?select=id%2Cauthor_id%2Cbody%2Ccreated_at"
+    },
+    {
+      "t": 1796875071343,
+      "http": "503 https://sb.kalvoe.com/functions/v1/suite-transfer"
+    },
+    {
+      "t": 1796875071610,
+      "http": "200 http://127.0.0.1:3000/src/lib/suite/suite-transfer.ts"
+    },
+    {
+      "t": 1796875073268,
+      "http": "304 http://127.0.0.1:3000/src/lib/suite/suite-transfer.ts"
+    }
+  ]
+}
