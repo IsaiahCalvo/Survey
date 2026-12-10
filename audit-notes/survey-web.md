@@ -771,3 +771,21 @@ Live `?testPdf=clickable-link-test.pdf`. Survey code still `HANDLE_RADIUS` 5.5, 
 
 Open **3935 / 3754 ms** — comment **#2230**. No new issue.
 
+
+### Probe 2 — vs Bluebeam Revu and Drawboard PDF (03:00 UTC)
+
+Public docs (Firecrawl, 4 credits): Bluebeam Compare Documents + Overlay Pages, Markups List Status, Tool Chest. Drawboard Layers (separate groups), Measurements (length/area/volume + calibrate), Layers for design variations.
+
+Live Nightly 5173. Open **2591 / 2689 ms**. No new issue.
+
+| Feature | Bluebeam | Drawboard | Survey live | Gap |
+| --- | --- | --- | --- | --- |
+| Markups list | Status, compare results in list | Author/type | Export list only; no Status | **#2198** |
+| Tool chest / library | Tool Chest + community libraries | Markup Library | Home Library Categories 0 | **#2162** |
+| Measure / calibrate | Viewports | Calibrate + length/area/volume | Measure group present; Calibrate button 0 this tick | **#2249** |
+| Layers | Assign + flatten | Public/Personal/Focus | Default layer + PDF fade 100–Off; hidden left out of exports | Weaker than Drawboard |
+| Stamps | Dynamic date/user | Stamps | 12 static presets | **#2159** |
+| Search | Text + VisualSearch | Search | Search text field 391 ms | No symbol search |
+| Compare | Compare + Overlay | Layers for variations | None in aria/Share | **#2142** |
+
+Evidence `qa-evidence` `408aa997e` `evidence/audit-compete-0237/`.
