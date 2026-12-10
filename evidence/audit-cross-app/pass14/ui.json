@@ -1,0 +1,27 @@
+{
+  "notes": [
+    "1796873047741 walk sign-in 4602ms url=https://walkthru.kalvoe.com/",
+    "1796873053207 open walk 5233ms notFound=false url=https://walkthru.kalvoe.com/walkthroughs/83cea0b9-fa6b-416d-a3f4-46f803fe8a81",
+    "1796873053571 no Comments button",
+    "1796873054739 notes visible=false",
+    "1796873057930 #2217 deeplink 3171ms hasProject=true",
+    "1796873086342 #890 New document 8039ms err=none url=https://walkthru.kalvoe.com/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc",
+    "1796873146548 FATAL locator.waitFor: Timeout 60000ms exceeded.\nCall log:\n  - waiting for getByRole('dialog', { name: 'Welcome back' }) to be visible\n"
+  ],
+  "timings": {
+    "walkSignInMs": 4602,
+    "openWalkMs": 5233,
+    "deeplinkMs": 3171,
+    "uiCreateMs": 8039
+  },
+  "urls": {
+    "walk": "https://walkthru.kalvoe.com/walkthroughs/83cea0b9-fa6b-416d-a3f4-46f803fe8a81",
+    "projectHome": "https://walkthru.kalvoe.com/?project=0a6526ab-2f3f-4f88-b1fd-12537a127743",
+    "uiCreate": "https://walkthru.kalvoe.com/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc"
+  },
+  "bodySnips": {
+    "walk": "Home\nUntitled walkthrough\nE\nUp to date\nUntitled walkthrough\nStart\n4\n100%",
+    "notes": "Home\nUntitled walkthrough\nE\nUp to date\nUntitled walkthrough\nStart\n4\n100%\nNotes\n\n\n"
+  },
+  "createdViaUi": true
+}

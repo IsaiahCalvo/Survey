@@ -1,0 +1,33 @@
+{
+  "notes": [
+    "1796873214710 walk buttons [\"Home tab\",\"Untitled walkthrough\",\"Close Untitled walkthrough\",\"User menu\",\"Up to date. Everything is backed up to the cloud.\",\"Undo\",\"Redo\",\"Pan tool\",\"Select tool\",\"Node tool\",\"Draw tools\",\"Shape tools\",\"Text tools\",\"Measure tools\",\"Insert tools\",\"Rectangle Select\",\"Lasso Select\",\"Text Select\",\"Pinned tools\",\"Share or export\",\"Close share dialog\",\"Public link\",\"Invite by email\",\"Guest edit\",\"Create link\",\"Done\",\"Start\",\"Close dialog\",\"Keep Node\",\"Delete Node\",\"Close add-audio dialog\",\"Start recording\",\"Choose file\",\"Open tool set settings\",\"Use pinned Pen, 3 points, 100% opacity, color #ff0000\",\"Pin the tool in use\",\"Move pinned tools\",\"Open notes and workspace\",\"Notes\",\"Media\"]",
+    "1796873214727 no Add plan (walk may already have a floor)",
+    "1796873214729 Notes btn=true",
+    "1796873214731 Photos btn=false",
+    "1796873214733 Photo btn=false",
+    "1796873214735 Camera btn=false",
+    "1796873214737 Comments btn=false",
+    "1796873218212 survey sign-in 2305ms",
+    "1796873224373 issues hasP14=false",
+    "1796873226253 survey shows walk comment=false",
+    "1796873226599 invite btn=true",
+    "1796873227884 copy 20ms hasInvite=true host=survey.kalvoe.com",
+    "1796873234244 vera 5922ms url=https://survey.kalvoe.com/invite/f104ebb0f1649bc34bfcd8b397c9e914",
+    "1796873237311 plot p13=false issue=false"
+  ],
+  "timings": {
+    "surveySignInMs": 2305,
+    "copyLinkMs": 20,
+    "veraMs": 5922
+  },
+  "urls": {
+    "vera": "https://survey.kalvoe.com/invite/f104ebb0f1649bc34bfcd8b397c9e914"
+  },
+  "bodySnips": {
+    "issues": "Home\nSurvey\nDocuments\nProjects\nTemplates\nArchive\nOO\nOlive Owner\nSynced · Free\nProjects\n2 projects\nCtrl K\nNew\n project\nP13 Audit 240566\nO\n1\nE2E Sample Project\nO\n1\nNew / Import\nSend to Plot\nSend to Walkthru\nManage team\nFiles\nIssues\nTasks\nActivity\nPhotos\nFiles\n1\nName\nLast edited by\nEdited\nclickable-link-test.pdf\nOO\nOlive\nToday\nTeam\nOO\nOlive Owner\nOwner",
+    "vera": "Survey · Invite\nYou already accepted this invite\nThis invite was used previously. Your access is still active.\nBack to Survey\nOpen project",
+    "plot": "Plot\n\nShop drawings for a job. One .plt in the job folder.\n\nNew Project\nOpen…\nRECENT\nP12Pass12Job · P12Pass12Plot.plt"
+  },
+  "inviteUrlPresent": true,
+  "inviteHost": "survey.kalvoe.com"
+}

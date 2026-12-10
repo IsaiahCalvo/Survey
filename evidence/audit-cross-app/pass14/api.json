@@ -1,0 +1,85 @@
+{
+  "steps": [
+    {
+      "t": 1796872968807,
+      "step": "auth",
+      "ms": 122,
+      "status": 200,
+      "ok": true
+    },
+    {
+      "t": 1796872968825,
+      "step": "create_project_walkthrough",
+      "ms": 18,
+      "status": 200,
+      "id": "83cea0b9-fa6b-416d-a3f4-46f803fe8a81",
+      "err": null
+    },
+    {
+      "t": 1796872968829,
+      "step": "select walkthroughs",
+      "ms": 4,
+      "status": 200,
+      "text": "[{\"id\":\"83cea0b9-fa6b-416d-a3f4-46f803fe8a81\",\"name\":\"Untitled walkthrough\",\"owner_id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"deleted_at\":null}]"
+    },
+    {
+      "t": 1796872968835,
+      "step": "insert floor",
+      "ms": 6,
+      "status": 201,
+      "id": "9e5a3b52-a39a-44fe-8dcf-3949d2d72742",
+      "err": null
+    },
+    {
+      "t": 1796872968845,
+      "step": "insert note",
+      "ms": 9,
+      "status": 201,
+      "id": "5161abe6-239f-4ad8-a34d-ee0a73a22210",
+      "err": null
+    },
+    {
+      "t": 1796872968853,
+      "step": "add_annotation_comment",
+      "ms": 8,
+      "status": 200,
+      "id": "968be5bb-aa3e-4dd5-87d4-c1b5690dab72",
+      "err": null
+    },
+    {
+      "t": 1796872968860,
+      "step": "select comments",
+      "ms": 7,
+      "status": 200,
+      "text": "[{\"id\":\"968be5bb-aa3e-4dd5-87d4-c1b5690dab72\",\"body\":\"P14 Walkthru comment for #2199\",\"author_id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\"}]"
+    },
+    {
+      "t": 1796872968864,
+      "step": "insert issue",
+      "ms": 4,
+      "status": 201,
+      "id": "90869035-a4e5-4386-8f93-36839e9c0cb1",
+      "err": null
+    },
+    {
+      "t": 1796872968869,
+      "step": "survey item comments",
+      "ms": 5,
+      "status": 200,
+      "text": "[]"
+    },
+    {
+      "t": 1796872968872,
+      "step": "project_walkthroughs",
+      "ms": 3,
+      "status": 200,
+      "text": "[{\"project_id\":\"0a6526ab-2f3f-4f88-b1fd-12537a127743\",\"walkthrough_id\":\"83cea0b9-fa6b-416d-a3f4-46f803fe8a81\",\"added_by\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"created_at\":\"2026-12-10T03:22:48.821495+00:00\",\"updated_at\":\"2026-12-10T03:22:48.821495+00:00\"}]"
+    }
+  ],
+  "walkId": "83cea0b9-fa6b-416d-a3f4-46f803fe8a81",
+  "floorId": "9e5a3b52-a39a-44fe-8dcf-3949d2d72742",
+  "noteId": "5161abe6-239f-4ad8-a34d-ee0a73a22210",
+  "commentId": "968be5bb-aa3e-4dd5-87d4-c1b5690dab72",
+  "issueId": "90869035-a4e5-4386-8f93-36839e9c0cb1",
+  "userId": "c7ef1966-0176-4c09-bb8d-6ee05cd581ed"
+}
