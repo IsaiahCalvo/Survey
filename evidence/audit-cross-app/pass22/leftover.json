@@ -1,0 +1,16 @@
+{
+  "notes": [
+    "[2026-12-10T05:33:55.170Z] delId=ac97487a-6385-45d5-9d4c-a256ee43331e 200",
+    "[2026-12-10T05:33:55.798Z] before {\"auth\":\"1\",\"projects\":\"1\",\"walks\":\"1\",\"subs\":\"1\",\"metrics\":\"1\",\"sample\":\"E2E Sample Project\",\"olive\":\"1\",\"plot\":true}",
+    "[2026-12-10T05:34:06.871Z] survey-delete-invoke=8001ms Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PD P22 Delete Synced · Free Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a samp",
+    "[2026-12-10T05:34:07.640Z] after UI {\"auth\":\"1\",\"projects\":\"1\",\"walks\":\"1\",\"subs\":\"1\",\"metrics\":\"1\",\"sample\":\"E2E Sample Project\",\"olive\":\"1\",\"plot\":true}",
+    "[2026-12-10T05:34:07.762Z] admin delete no prep {\"status\":500,\"json\":{\"code\":\"23503\",\"message\":\"insert or update on table \\\"usage_metrics\\\" violates foreign key constraint \\\"usage_metrics_user_id_fkey\\\"\",\"detail\":\"Key (user_id)=(ac97487a-6385-45d5-9d4c-a256ee43331e) is not present in table \\\"users\\\".\"},\"text\":\"{\\\"code\\\":\\\"23503\\\",\\\"message\\\":\\\"insert or update on table \\\\\\\"usage_metrics\\\\\\\" violates foreign key constraint \\\\\\\"usage_metrics_user_id_fkey\\\\\\\"\\\",\\\"detail\\\":\\\"Key (user_id)=(ac97487a-6385-45d5-9d4c-a256ee43331e) is not present in table \\\\\\\"users\\\\\\\".\\\"}\"}",
+    "[2026-12-10T05:34:08.203Z] after raw admin {\"auth\":\"1\",\"projects\":\"1\",\"walks\":\"1\",\"subs\":\"1\",\"metrics\":\"1\",\"sample\":\"E2E Sample Project\",\"olive\":\"1\",\"plot\":true}",
+    "[2026-12-10T05:34:08.370Z] admin delete after metrics wipe {\"status\":500,\"json\":{\"code\":\"23503\",\"message\":\"insert or update on table \\\"usage_metrics\\\" violates foreign key constraint \\\"usage_metrics_user_id_fkey\\\"\",\"detail\":\"Key (user_id)=(ac97487a-6385-45d5-9d4c-a256ee43331e) is not present in table \\\"users\\\".\"},\"text\":\"{\\\"code\\\":\\\"23503\\\",\\\"message\\\":\\\"insert or update on table \\\\\\\"usage_metrics\\\\\\\" violates foreign key constraint \\\\\\\"usage_metrics_user_id_fkey\\\\\\\"\\\",\\\"detail\\\":\\\"Key (user_id)=(ac97487a-6385-45d5-9d4c-a256ee43331e) is not present in table \\\\\\\"users\\\\\\\".\\\"}\"}",
+    "[2026-12-10T05:34:08.846Z] after metrics wipe admin {\"auth\":\"1\",\"projects\":\"1\",\"walks\":\"1\",\"subs\":\"1\",\"metrics\":\"0\",\"sample\":\"E2E Sample Project\",\"olive\":\"1\",\"plot\":true}",
+    "[2026-12-10T05:34:09.166Z] final admin {\"status\":200,\"json\":{},\"text\":\"{}\"}",
+    "[2026-12-10T05:34:09.225Z] throwaways=0",
+    "[2026-12-10T05:34:09.277Z] vault=e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com",
+    "[2026-12-10T05:34:09.338Z] sample=E2E Sample Project"
+  ]
+}

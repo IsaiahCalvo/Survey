@@ -1,0 +1,97 @@
+{
+  "notif": {
+    "eddieSawIssueLive": true,
+    "eddieSawIssueReload": true,
+    "eddieCmtLive": false,
+    "eddieDiscLive": false,
+    "eddieDiscReload": false,
+    "oliveActWalkHasComment": false,
+    "eddieActWalkHasComment": false,
+    "walkHomeHasNotifUi": false,
+    "itemComments": "1",
+    "walkComments": "2",
+    "eventsNow": "issue_created|ISS-10 P22 activity seed 307e || issue_created|ISS-9 P22 activity seed 307e || member_added| || member_removed| || project_access| || member_added| || member_removed|e2e-editor@example.com || issue_created|ISS-8 P20 conflict seed",
+    "emails": "",
+    "plotHasAuthOrFeed": false
+  },
+  "life": {},
+  "live": {},
+  "offline": {},
+  "sql": {},
+  "shas": {
+    "survey": "c27c2d7c6",
+    "walkthu": "29e3048",
+    "plot": "2671aee1f"
+  },
+  "fatal": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('button').filter({ hasText: /Olive|Synced/ }).first()\n",
+  "rest": {
+    "signoutSurvey": {
+      "walkStill": false,
+      "walkReload": false
+    },
+    "password": {
+      "passId": "effa06f4-4efd-4341-b369-a1fd098d64ab",
+      "emailLocked": true,
+      "walkAfter": false,
+      "walkReload": false,
+      "surveyStill": true,
+      "oldFail": false,
+      "newOk": false,
+      "oldWalkFail": true,
+      "newWalkOk": false
+    }
+  },
+  "fin": {
+    "photos": {
+      "before": 5,
+      "afterSql": 6,
+      "oliveLive": 5,
+      "oliveTiles0": 5,
+      "eddieTiles": 6,
+      "oliveRel": 0,
+      "toast": " |  |  | Survey could not add a photo. Failed to fetch",
+      "mid": 6,
+      "recon": 6,
+      "fin": 6
+    }
+  },
+  "life2": {
+    "surveyOut": {
+      "walkStill": true,
+      "walkRel": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import All Draft Ready Name Status Last edi"
+    },
+    "walkOut": {
+      "surveyStill": true
+    },
+    "delete": {
+      "before": {
+        "auth": "1",
+        "projects": "1",
+        "walks": "1",
+        "plot": true,
+        "sample": "1"
+      },
+      "mid": {
+        "auth": "1",
+        "projects": "1",
+        "walks": "1"
+      },
+      "after": {
+        "auth": "1",
+        "projects": "1",
+        "walks": "1",
+        "sample": "E2E Sample Project",
+        "olive": "1",
+        "plot": true
+      }
+    }
+  },
+  "close": {
+    "password": {
+      "oldDlg": true,
+      "newDlg": false,
+      "oldWalk": true,
+      "newWalk": true
+    }
+  }
+}

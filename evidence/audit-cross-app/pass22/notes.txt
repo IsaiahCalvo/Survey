@@ -1,0 +1,233 @@
+[2026-12-10T05:09:46.050Z] shas {"survey":"c27c2d7c6","walkthu":"29e3048","plot":"2671aee1f"}
+[2026-12-10T05:09:46.121Z] db postgres
+[2026-12-10T05:09:46.180Z] sample project E2E Sample Project
+[2026-12-10T05:09:46.247Z] p13 issues=9
+[2026-12-10T05:09:46.321Z] p13 photos=5
+[2026-12-10T05:09:46.387Z] events 
+[2026-12-10T05:09:46.391Z] harness grep 
+[2026-12-10T05:09:50.708Z] survey-signin-both=4155ms
+[2026-12-10T05:09:53.648Z] activity0 olive has tab=true eddie=true
+[2026-12-10T05:09:55.337Z] olive-create-activity-issue=382ms
+[2026-12-10T05:09:55.424Z] issueActId=a5dcddb3-fb7b-4a53-a6a2-e2d2bc5bf111
+[2026-12-10T05:10:00.434Z] eddie saw issue on Activity live=true bodyHasTitle=true
+[2026-12-10T05:10:02.871Z] eddie-activity-reload=1955ms
+[2026-12-10T05:10:02.874Z] eddie activity after reload saw=true snippet=Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage 
+[2026-12-10T05:10:05.481Z] olive-issue-comment=1535ms
+[2026-12-10T05:10:05.552Z] item comments sql=1
+[2026-12-10T05:10:09.824Z] eddie saw survey comment live on activity=false
+[2026-12-10T05:10:10.725Z] eddie discussion live has comment=false
+[2026-12-10T05:10:13.079Z] eddie discussion after reload has comment=false
+[2026-12-10T05:10:18.474Z] olive activity after eddie reply live has eddie=false
+[2026-12-10T05:10:20.138Z] walk sign=form
+[2026-12-10T05:10:23.749Z] walk comments sql=2
+[2026-12-10T05:10:27.183Z] survey activity has walk comment=false
+[2026-12-10T05:10:28.089Z] eddie survey activity has walk comment=false
+[2026-12-10T05:10:30.519Z] walkthru home notif/inbox=false snippet=Home Untitled walkthrough Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import All Draft Ready Name Status Last edited Untitled walkthroug
+[2026-12-10T05:10:30.822Z] email_send_events 
+[2026-12-10T05:10:30.822Z] p13 events issue_created|ISS-10 P22 activity seed 307e || issue_created|ISS-9 P22 activity seed 307e || member_added| || member_removed| || project_access| || member_added| || member_removed|e2e-editor@example.com || issue_created|ISS-8 P20 conflict seed
+[2026-12-10T05:10:32.596Z] plot body Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P22DeleteJob · P22Delete.plt
+[2026-12-10T05:10:45.086Z] shared walk sign=already
+[2026-12-10T05:10:47.974Z] both signed in walkIn=true survey=Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labe
+[2026-12-10T05:11:00.420Z] survey-signout=248ms
+[2026-12-10T05:11:05.425Z] shot fail 16-survey-signed-out page.screenshot: Timeout 5000ms exceeded.
+[2026-12-10T05:11:11.437Z] after survey sign-out, walk still in=true Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Ph
+[2026-12-10T05:11:14.501Z] walk after reload still in=true
+[2026-12-10T05:11:16.155Z] new survey tab after survey sign-out shows login=true
+[2026-12-10T05:11:28.911Z] rev walk sign=already
+[2026-12-10T05:12:30.413Z] FATAL locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('button').filter({ hasText: /Olive|Synced/ }).first()
+
+    at /tmp/p22-all.mjs:376:79
+    at async file:///tmp/p22-all.mjs:375:3
+
+--- rest ---
+[2026-12-10T05:14:08.188Z] rest start sample=E2E Sample Project
+[2026-12-10T05:14:27.281Z] shared walk sign=no-form in=false
+[2026-12-10T05:14:39.188Z] survey-signout=245ms
+[2026-12-10T05:14:49.531Z] after survey sign-out walk still in=false Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. P
+[2026-12-10T05:14:56.461Z] walk reload after survey sign-out in=false
+[2026-12-10T05:15:11.362Z] rev walk sign=no-form
+[2026-12-10T05:15:23.570Z] SECTION FAIL signout locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Account menu' }) to be visible
+
+    at openWalkMenu (/tmp/p22-rest.mjs:132:14)
+    at /tmp/p22-rest.mjs:180:11
+    at async section (/tmp/p22-rest.mjs:48:9)
+    at async file:///tmp/p22-rest.mjs:143:3
+[2026-12-10T05:15:23.726Z] pass user status=200 id=effa06f4-4efd-4341-b369-a1fd098d64ab err=
+[2026-12-10T05:15:27.687Z] pass survey Home Survey Documents All files 0 Shared by me Shared with me 0 Labels Projects Templates Archive PP P22 Pass Synced · Pro Documents 0 f
+[2026-12-10T05:15:39.123Z] pass walk=no-form
+[2026-12-10T05:15:50.459Z] survey email locked=true
+[2026-12-10T05:15:57.770Z] password-save=6029ms
+[2026-12-10T05:15:57.775Z] pw save Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PP P22 Pass Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Up
+[2026-12-10T05:16:07.047Z] walk still in after password change=false
+[2026-12-10T05:16:14.069Z] walk reload after password=false
+[2026-12-10T05:16:16.917Z] survey still in after password=true
+[2026-12-10T05:16:53.055Z] old pw survey dialog open=false 
+[2026-12-10T05:17:14.969Z] new pw survey ok=false
+[2026-12-10T05:17:26.489Z] old pw walk=no-form
+[2026-12-10T05:17:32.996Z] old pw walk rejected=true Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, a
+[2026-12-10T05:17:44.627Z] new pw walk=no-form
+[2026-12-10T05:17:51.132Z] new pw walk in=false
+[2026-12-10T05:17:51.533Z] del user status=200 id=344f4599-cd86-4d4c-b451-e223b6cc3f72
+[2026-12-10T05:17:54.878Z] create-del-project=1304ms
+[2026-12-10T05:17:54.947Z] delProj=e1dc6381-afa5-499b-958b-d473dfc42799
+[2026-12-10T05:18:06.227Z] del walk=no-form
+[2026-12-10T05:18:46.136Z] upload-del-walk=8006ms
+[2026-12-10T05:18:46.205Z] del walks ui 
+[2026-12-10T05:18:46.545Z] sql walk fallback 37d70aff-09db-44fa-bee0-98cb60268c0f|P22 Delete Walk 307e
+[2026-12-10T05:18:46.545Z] plot exists=true
+[2026-12-10T05:19:16.579Z] SECTION FAIL delete locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('menuitem', { name: /Settings/i })
+
+    at /tmp/p22-rest.mjs:348:64
+    at async section (/tmp/p22-rest.mjs:48:9)
+    at async file:///tmp/p22-rest.mjs:304:3
+[2026-12-10T05:19:24.485Z] live-create=415ms
+[2026-12-10T05:19:28.588Z] 2454 eddie create live=false
+[2026-12-10T05:19:31.428Z] 2454 eddie create reload=true
+[2026-12-10T05:19:33.312Z] 2454 eddie retitle live hits=0
+[2026-12-10T05:19:35.530Z] 2454 eddie retitle reload=P22 olive retitle unique
+[2026-12-10T05:19:41.168Z] 2454 clash sql=P22 OLIVE-WIN
+[2026-12-10T05:19:53.108Z] SECTION FAIL live-2454 locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator('[data-photo-input]') to be visible
+    24 × locator resolved to hidden <input multiple hidden="" type="file" accept="image/*" data-photo-input="true"/>
+
+    at /tmp/p22-rest.mjs:478:47
+    at async section (/tmp/p22-rest.mjs:48:9)
+    at async file:///tmp/p22-rest.mjs:414:3
+[2026-12-10T05:19:53.696Z] throwaways left=1
+[2026-12-10T05:19:53.769Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T05:19:53.847Z] sample E2E Sample Project
+[2026-12-10T05:19:53.859Z] harness 
+
+--- fin ---
+[2026-12-10T05:20:51.944Z] fin start throwaways=p22-del@example.com
+[2026-12-10T05:20:57.251Z] same-ctx walk in=true 
+[2026-12-10T05:21:31.425Z] SECTION FAIL cross-signout locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Olive Owner/i }).first()
+
+    at /tmp/p22-fin.mjs:108:67
+    at async section (/tmp/p22-fin.mjs:37:9)
+    at async file:///tmp/p22-fin.mjs:98:3
+[2026-12-10T05:21:31.666Z] recreate pass 200 0639427e-7889-48dd-a555-dd713eaa23e7
+[2026-12-10T05:21:36.615Z] walk pass in=true
+[2026-12-10T05:22:06.961Z] SECTION FAIL password locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /P22 Pass/i }).first()
+
+    at /tmp/p22-fin.mjs:165:64
+    at async section (/tmp/p22-fin.mjs:37:9)
+    at async file:///tmp/p22-fin.mjs:151:3
+[2026-12-10T05:22:07.033Z] delId=344f4599-cd86-4d4c-b451-e223b6cc3f72
+[2026-12-10T05:22:07.510Z] owned before ui {"auth":"1","projects":"1","walks":"1","plot":true}
+[2026-12-10T05:22:39.285Z] SECTION FAIL delete locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /P22 Delete/i }).first()
+
+    at /tmp/p22-fin.mjs:247:66
+    at async section (/tmp/p22-fin.mjs:37:9)
+    at async file:///tmp/p22-fin.mjs:222:3
+[2026-12-10T05:22:50.217Z] 2454 photos sql 5->6 olive tiles live=5 was=5 eddie=6
+[2026-12-10T05:22:52.404Z] 2454 olive photos reload tiles=0
+[2026-12-10T05:22:59.640Z] 2457 photos offline sql=6 toast= |  |  | Survey could not add a photo. Failed to fetch
+[2026-12-10T05:23:03.971Z] 2457 photos reconnect sql=6
+[2026-12-10T05:23:06.194Z] 2457 photos reload sql=6 tiles=6
+[2026-12-10T05:23:07.601Z] throwaways=1
+[2026-12-10T05:23:07.655Z] vault=e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T05:23:07.707Z] sample=E2E Sample Project
+[2026-12-10T05:23:07.710Z] harness=
+
+--- life ---
+[2026-12-10T05:24:06.454Z] walk in=true
+[2026-12-10T05:24:11.676Z] survey-signout-3=206ms
+[2026-12-10T05:24:18.367Z] walk after survey out still=true Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import All Draft Ready Name Status Last edited Untitled walkthr
+[2026-12-10T05:24:21.430Z] walk reload Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import All Draft Ready Name Status Last edi
+[2026-12-10T05:24:26.489Z] walk2=true
+[2026-12-10T05:24:27.716Z] walk-signout-3=336ms
+[2026-12-10T05:24:34.458Z] survey after walk out still=true Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list N
+[2026-12-10T05:24:39.463Z] survey reload Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pr
+[2026-12-10T05:24:46.020Z] pass walk=true
+[2026-12-10T05:25:01.088Z] password-save-3=7014ms
+[2026-12-10T05:25:01.095Z] pw Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PP P22 Pass Synced · Free Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Label
+[2026-12-10T05:25:05.431Z] walk after pw Home Walkthru Documents 0 Projects Templates 0 Archive PP p22-pass Synced · Free Documents No documents yet Search documents New / Import Drop a floor plan
+[2026-12-10T05:25:08.261Z] walk reload after pw Home Walkthru Documents 0 Projects Templates 0 Archive PP p22-pass Synced · Free Documents No documents yet Search documents New / Import Drop a floor plan
+[2026-12-10T05:26:10.094Z] SECTION FAIL password locator.waitFor: Timeout 60000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog', { name: 'Welcome back' }) to be hidden
+    122 × locator resolved to visible <div role="dialog" aria-modal="true" class="auth-modal" aria-labelledby="auth-modal-title">…</div>
+
+    at signInSurvey (/tmp/p22-life.mjs:60:18)
+    at async file:///tmp/p22-life.mjs:172:5
+    at async section (/tmp/p22-life.mjs:31:9)
+    at async file:///tmp/p22-life.mjs:135:3
+[2026-12-10T05:26:10.703Z] before delete {"auth":"1","projects":"1","walks":"1","plot":true,"sample":"1"}
+[2026-12-10T05:27:51.480Z] survey-delete-ui=6002ms
+[2026-12-10T05:27:51.486Z] survey delete ui Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PD P22 Delete Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet 
+[2026-12-10T05:27:51.801Z] auth after survey ui=1
+[2026-12-10T05:27:52.587Z] walk in after survey delete ui=true
+[2026-12-10T05:27:59.704Z] walk delete ui Home Walkthru Documents 1 Projects Templates 0 Archive PD p22-del Synced · Free Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences t
+[2026-12-10T05:28:00.211Z] after UIs {"auth":"1","projects":"1","walks":"1"}
+[2026-12-10T05:28:00.265Z] rpc ERROR:  service role required
+CONTEXT:  PL/pgSQL function delete_account_owned_rows(uuid) line 7 at RAISE
+
+[2026-12-10T05:28:00.321Z] admin {"status":500,"json":{"code":"23503","message":"insert or update on table \"usage_metrics\" violates foreign key constraint \"usage_metrics_user_id_fkey\"","detail":"Key (user_id)=(344f4599-cd86-4d4c-b451-e223b6cc3f72) is not present in table \"users\"."},"text":"{\"code\":\"23503\",\"message\":\"insert or update on table \\\"usage_metrics\\\" violates foreign key constraint \\\"usage_metrics_user_id_fkey\\\"\",\"detail\":\"Key (user_id)=(344f4599-cd86-4d4c-b"}
+[2026-12-10T05:28:00.585Z] leftover {"auth":"1","projects":"1","walks":"1","sample":"E2E Sample Project","olive":"1","plot":true}
+[2026-12-10T05:28:02.810Z] throwaways=1
+[2026-12-10T05:28:02.874Z] vault=e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T05:28:02.972Z] sample=E2E Sample Project
+[2026-12-10T05:28:02.976Z] harness=
+
+--- close ---
+[2026-12-10T05:29:26.956Z] recreated pass 200 2be82aad-aaff-441e-b890-5444123edb93
+[2026-12-10T05:29:32.199Z] old pw survey dialog=true Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet 
+[2026-12-10T05:29:34.368Z] new pw survey dialog=false Home Survey Documents Projects Templates Archive PP P22 Pass Synced · Free Documents 0 files Loading documents…
+[2026-12-10T05:29:35.553Z] old pw walk=true 
+[2026-12-10T05:29:36.595Z] new pw walk=true 
+[2026-12-10T05:29:38.805Z] walk settings Home Walkthru Documents 0 Projects Templates 0 Archive PP p22-pass Synced · Free Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you ever
+[2026-12-10T05:32:09.592Z] delete-account fn 504 {
+  "message":"The upstream server is timing out"
+}
+[2026-12-10T05:32:09.647Z] rpc exists=0
+[2026-12-10T05:32:13.564Z] SECTION FAIL delete-ui locator.click: Error: strict mode violation: getByRole('button', { name: 'Delete account', exact: true }) resolved to 2 elements:
+    1) <button class="hub-btn hub-btn--primary is-danger dialog-touch-pad">Delete account</button> aka getByRole('dialog', { name: 'Delete account?' }).getByRole('button', { name: 'Delete account' })
+    2) <button type="button" class="account-btn-danger account-btn-sm">Delete account</button> aka getByRole('button', { name: 'Delete account' }).nth(1)
+
+Call log:
+  - waiting for getByRole('button', { name: 'Delete account', exact: true })
+
+    at /tmp/p22-close.mjs:156:74
+    at async section (/tmp/p22-close.mjs:30:9)
+    at async file:///tmp/p22-close.mjs:121:3
+[2026-12-10T05:32:47.542Z] SECTION FAIL offline-title locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText(/P22 olive retitle unique|P22 live ISS/).first()
+
+    at /tmp/p22-close.mjs:207:15
+    at async section (/tmp/p22-close.mjs:30:9)
+    at async file:///tmp/p22-close.mjs:198:3
+[2026-12-10T05:32:47.940Z] cleanup p22-pass@example.com 200 {}
+[2026-12-10T05:32:48.308Z] cleanup p22-del@example.com 200 {}
+[2026-12-10T05:32:48.499Z] throwaways=0
+[2026-12-10T05:32:48.550Z] vault=e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T05:32:48.598Z] sample=E2E Sample Project
+[2026-12-10T05:32:48.606Z] harness=
+
+--- leftover ---
+[2026-12-10T05:33:55.170Z] delId=ac97487a-6385-45d5-9d4c-a256ee43331e 200
+[2026-12-10T05:33:55.798Z] before {"auth":"1","projects":"1","walks":"1","subs":"1","metrics":"1","sample":"E2E Sample Project","olive":"1","plot":true}
+[2026-12-10T05:34:06.871Z] survey-delete-invoke=8001ms Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PD P22 Delete Synced · Free Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a samp
+[2026-12-10T05:34:07.640Z] after UI {"auth":"1","projects":"1","walks":"1","subs":"1","metrics":"1","sample":"E2E Sample Project","olive":"1","plot":true}
+[2026-12-10T05:34:07.762Z] admin delete no prep {"status":500,"json":{"code":"23503","message":"insert or update on table \"usage_metrics\" violates foreign key constraint \"usage_metrics_user_id_fkey\"","detail":"Key (user_id)=(ac97487a-6385-45d5-9d4c-a256ee43331e) is not present in table \"users\"."},"text":"{\"code\":\"23503\",\"message\":\"insert or update on table \\\"usage_metrics\\\" violates foreign key constraint \\\"usage_metrics_user_id_fkey\\\"\",\"detail\":\"Key (user_id)=(ac97487a-6385-45d5-9d4c-a256ee43331e) is not present in table \\\"users\\\".\"}"}
+[2026-12-10T05:34:08.203Z] after raw admin {"auth":"1","projects":"1","walks":"1","subs":"1","metrics":"1","sample":"E2E Sample Project","olive":"1","plot":true}
+[2026-12-10T05:34:08.370Z] admin delete after metrics wipe {"status":500,"json":{"code":"23503","message":"insert or update on table \"usage_metrics\" violates foreign key constraint \"usage_metrics_user_id_fkey\"","detail":"Key (user_id)=(ac97487a-6385-45d5-9d4c-a256ee43331e) is not present in table \"users\"."},"text":"{\"code\":\"23503\",\"message\":\"insert or update on table \\\"usage_metrics\\\" violates foreign key constraint \\\"usage_metrics_user_id_fkey\\\"\",\"detail\":\"Key (user_id)=(ac97487a-6385-45d5-9d4c-a256ee43331e) is not present in table \\\"users\\\".\"}"}
+[2026-12-10T05:34:08.846Z] after metrics wipe admin {"auth":"1","projects":"1","walks":"1","subs":"1","metrics":"0","sample":"E2E Sample Project","olive":"1","plot":true}
+[2026-12-10T05:34:09.166Z] final admin {"status":200,"json":{},"text":"{}"}
+[2026-12-10T05:34:09.225Z] throwaways=0
+[2026-12-10T05:34:09.277Z] vault=e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T05:34:09.338Z] sample=E2E Sample Project
