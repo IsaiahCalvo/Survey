@@ -1,0 +1,21 @@
+{
+ "tag": "s5",
+ "file": "3.7 MB PDF",
+ "offlineAtMs": 1237,
+ "onlineAtMs": 7977,
+ "requests": [
+  "POST documents?[select] @700",
+  "POST object/documents/<id>/<id>.pdf @1142",
+  "POST rpc/my_effective_tier @8011",
+  "POST sheet-sync @9036",
+  "POST rpc/plot_list_jobs?[project_id,order,offset,limit] @9037",
+  "POST rpc/suite_list_project_transfers @9037",
+  "POST rpc/project_people_names @9038",
+  "POST rpc/project_people_names @9423"
+ ],
+ "failed": [
+  "POST object/documents/<id>/<id>.pdf net::ERR_INTERNET_DISCONNECTED @1146"
+ ],
+ "filesBefore": 4,
+ "filesAfter": 5
+}
