@@ -1,0 +1,65 @@
+{
+  "recordedAtUtc": "2026-12-10T15:05:00Z",
+  "watchTick": "2026-12-10T15:00Z",
+  "originMain": "e2bfcca970aa93acae88863e4709be8da5ed7d48",
+  "originNightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "remeasured624": false,
+  "cloneLine": "PDFViewer.jsx:13095",
+  "paintEnabledLine": "PDFViewer.jsx:41663",
+  "live": {
+    "kalvoeIndex": "index-CdwYOyxP.js",
+    "kalvoeIndexBytes": 6960,
+    "kalvoeMain": "main-DA-Ga2BO.js",
+    "kalvoeMainBytes": 1136292,
+    "kalvoePdfViewer": "PDFViewer-Bx2Cedyu.js",
+    "kalvoePdfViewerBytes": 2221987,
+    "surveytoolIndex": "index-fwSd0wuz.js",
+    "surveytoolLastModified": "2026-12-10T06:00:33Z",
+    "surveytoolAgeSec": 32422,
+    "surveytoolNightlyIndex": "index-DBQhEi6K.js",
+    "surveytoolNightlyLastModified": "2026-12-10T06:00:42Z",
+    "kalvoeNightlyOriginHeader": "pages-preview",
+    "kalvoeNightlyIndex": "index-SsmCpM5Y.js",
+    "kalvoeNightlyIndexBytes": 6770,
+    "kalvoeNightlyMain": "main-DJA4OE3c.js",
+    "kalvoeNightlyMainBytes": 1135908,
+    "kalvoeNightlyPdfViewer": "PDFViewer-BRkglu3c.js",
+    "kalvoeNightlyPdfViewerBytes": 2208142,
+    "oldNightlyIndexOnKalvoe": "index-DBQhEi6K.js 404",
+    "htmlMaxAge": 0
+  },
+  "strokeJsonProbe": {
+    "fixture": "tests/fixtures/package2-page1-two-lane-erase.json",
+    "fixtureBytes": 264798,
+    "realPathJsonBytes": [
+      24547,
+      24647,
+      24772,
+      25049,
+      26957,
+      28757
+    ],
+    "realPathJsonBytesNote": "uniq path objects; duplicates in fixture from alternate representations",
+    "dominantFields": "path ~11-15KB + polygons ~10-13KB + paperCenterline ~2-3.5KB",
+    "skinnyClimbStrokeBytes": 194,
+    "page500skinnyBytes": 95403,
+    "history50x500skinnyBytes": 4770150,
+    "page50realLargestBytes": 1252513,
+    "history50x50realBytes": 62625650
+  },
+  "leftover2165": {
+    "hubControlsJs": {
+      "lines": 43,
+      "bytes": 1645,
+      "export": "closeButtonStyle",
+      "importers": 0,
+      "staleComment": "claims dialogPrompts.jsx caller; tests.dialogConsistency forbids closeButtonStyle"
+    },
+    "hooksJs": {
+      "lines": 38,
+      "bytes": 1216,
+      "export": "useKeyPress",
+      "importers": 0
+    }
+  }
+}
