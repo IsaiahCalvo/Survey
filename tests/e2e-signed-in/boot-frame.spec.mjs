@@ -5,13 +5,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from './helpers.mjs';
 
+// The app's code: the dev server's entry, or the built entry (E2E_SERVE=build),
+// which would otherwise run and replace the frame before it is read.
+const APP_CODE = /\/src\/entry\.jsx|\/assets\/index-[\w-]+\.js(\?|$)/;
+
 for (const saved of [true, false]) {
   test(`boot frame: tab bar and left rail before the app runs (${saved ? 'look saved' : 'first start'})`, async ({ page }) => {
     await page.setViewportSize({ width: 1200, height: 800 });
     if (saved) await page.addInitScript(() => localStorage.setItem('survey:look', '1'));
     else await page.addInitScript(() => localStorage.removeItem('survey:look'));
     // Hold the app's code back, so only index.html paints.
-    await page.route(/\/src\/entry\.jsx/, (route) => route.abort());
+    await page.route(APP_CODE, (route) => route.abort());
     await page.goto('/');
     const frame = page.locator('#root > .boot-frame');
     await expect(frame).toHaveCount(1);
@@ -48,7 +52,7 @@ for (const c of railCases) {
       for (const key of Object.keys(localStorage)) if (key.startsWith('survey.openTabs.v1:')) localStorage.removeItem(key);
       if (session) localStorage.setItem('survey.openTabs.v1:e2e-user', JSON.stringify(session));
     }, c.session || null);
-    await page.route(/\/src\/entry\.jsx/, (route) => route.abort());
+    await page.route(APP_CODE, (route) => route.abort());
     await page.goto(c.path);
     const frame = page.locator('#root > .boot-frame');
     await expect(frame).toHaveCount(1);
