@@ -1,0 +1,41 @@
+{
+  "recordedAtUtc": "2026-12-10T18:02:00Z",
+  "watchTick": "2026-12-10T18:00Z",
+  "originMain": "e2bfcca970aa93acae88863e4709be8da5ed7d48",
+  "originNightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "remeasured624": false,
+  "cloneLine": "PDFViewer.jsx:13095",
+  "paintEnabledLine": "PDFViewer.jsx:41663",
+  "live": {
+    "kalvoeIndex": "index-CdwYOyxP.js",
+    "kalvoeMain": "main-DA-Ga2BO.js",
+    "kalvoeMainBytes": 1136292,
+    "surveytoolIndex": "index-fwSd0wuz.js",
+    "surveytoolLastModified": "2026-12-10T06:00:33Z",
+    "surveytoolAgeSec": 43196,
+    "kalvoeNightlyIndex": "index-SsmCpM5Y.js",
+    "kalvoeNightlyOriginHeader": "pages-preview",
+    "kalvoeNightlyEtag": "d62603ccb9d9e643323b0c8cf20a1205",
+    "vercelNightlyIndex": "index-DBQhEi6K.js",
+    "vercelNightlyLastModified": "2026-12-10T06:00:42Z",
+    "htmlMaxAge": 0
+  },
+  "ydocPoll2123": {
+    "file": "src/components/collab/YDocProvider.jsx",
+    "intervalMs": 30000,
+    "intervalLine": 1641,
+    "select": "document_collaborators.user_id where document_id + status=active",
+    "selectLine": 1566,
+    "roleRpc": "get_my_document_role",
+    "roleRpcSkippedWhenUnchanged": true,
+    "hiddenOrInactiveSkip": true,
+    "realtimeAlreadyOn": "postgres_changes document_collaborators",
+    "sourceCommentWorstCasePerHour": 240,
+    "steadyStateSelectsPerHourVisible": 120,
+    "otherIntervals": {
+      "dualWriteDrainMs": 1000,
+      "roleElectionMs": 100,
+      "roleElectionMaxTicks": 100
+    }
+  }
+}
