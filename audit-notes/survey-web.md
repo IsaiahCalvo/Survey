@@ -899,3 +899,25 @@ Timer `survey-web-audit-watch-0537` unsubscribed. No product code. No new issues
 | 5 220-page PDF | Open 2.6 s; jump 150 1.2 s; markup 322 ms; 173 MB | First canvas 2563 ms | **#2230** |
 
 Last retest 05:15 still-open: **#2139** **#2230** **#2142** **#2246** **#2162** **#2159** **#2249** **#2198**. Evidence `qa-evidence` `1ece38f97`. Next watch starts 2026-12-10 05:37 UTC.
+
+## Watch 05:37 UTC 2026-12-10 (24/7 continuation)
+
+Started after close of 02:37–05:37. Timer `survey-web-audit-watch-0837` (`sub_0dda301d-5d66-48a3-bfd2-147fff5407ff`) until **08:37 UTC**. Local Nightly 5173 still up. No product code. Walkthru/Plot clones not on this VM; suite numbers from prior watch code (Walkthru 5.5/20/44, 5–1400%; Plot 5.5/20/44 + pin, 4–3000%).
+
+### Probe 1 — pens / handles / zoom vs Walkthru and Plot
+
+Live Nightly `?testPdf=clickable-link-test.pdf`. Open **2513 / 2587 ms**. Menu Fit width did not change size this tick (same flake as 02:37). **Ctrl+1** Fit width **82 ms** (1304×1688, 213%). Ctrl+2 Fit height 590×763. Text 1281 ms includes typing delay, not product. No new issue.
+
+| Item | Survey live | Walkthru (prior code) | Plot (prior code) | Same? |
+| --- | --- | --- | --- | --- |
+| Pen | Stroke 632 ms; paths 26→28; Basic picker | Same 3 pens | CAD ink | Walkthru same |
+| Highlighter | 581 ms; yellow bar | Ported | n/a | Same vs Walkthru |
+| Rect | 638 ms | Suite handles | handle-kit copies Survey | Same |
+| Text | “AUDIT TEXT” | Ported | Notes box | Same idea |
+| Eraser | 579 ms; paths 40→30 | Ported | n/a | Same vs Walkthru |
+| Handles | `selection-quick-bar` + Rectangle Select pressed; DOM handle count 0 this tick. Code `HANDLE_RADIUS` 5.5, pads 20/44/32 | 5.5 / 20 / 44 | Same + pin | Sizes same in code |
+| Snap | Shift+S 4 ms | Mark snap | CAD osnap | Survey/Walkthru mark snap |
+| Zoom limits | Code 1–4000%. Live Ctrl+= to **783%**, Ctrl-wheel 96→**303%** in 259 ms | 5–1400% | 4–3000% | Split — **#2110** |
+| Zoom-to-fit | Fit options 311 ms. Menu Fit width flake. **Ctrl+1** 1304×1688 | Fit Page/Width/Height | + extents/window/previous | Fit three same; Plot extra |
+
+Evidence `qa-evidence` `31ae4e767` `evidence/audit-parity-0537/`. Comments [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7576330554) [#2110](https://github.com/IsaiahCalvo/Survey/issues/2110#issuecomment-7576330555).
