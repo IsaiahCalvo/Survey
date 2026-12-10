@@ -748,3 +748,26 @@ Timer `survey-web-audit-watch-2012` unsubscribed. This close-out is late: the ag
 | 5 220-page PDF | Open ~2.7–3.1 s; jump 150 ~1.2–1.4 s; markup ~267–293 ms | First canvas 2716–3125 ms | **#2230** |
 
 Last retest 18:00 still-open: **#2230** **#2139** **#2246** **#2142** **#2162**. Evidence `qa-evidence` `ace981988`. Next watch starts 2026-12-10 02:37 UTC.
+
+## Watch 02:37 UTC 2026-12-10 (24/7 continuation)
+
+Started after late close of 17:12–20:12. Timer `survey-web-audit-watch-0537` until **05:37 UTC**. Local Nightly 5173 rebuilt (`npm install` + `VITE_RELEASE_CHANNEL=nightly`). No product code. Evidence `qa-evidence` `cf8b98ffb`.
+
+### Probe 1 — pens / handles / zoom vs Walkthru and Plot
+
+Live `?testPdf=clickable-link-test.pdf`. Survey code still `HANDLE_RADIUS` 5.5, pads 20/44/32 (pen), zoom `MIN_SCALE` 0.01 / `MAX_SCALE` 40. Walkthru/Plot clones not on this VM; last-watch source: Walkthru 5.5/20/44 and 5–1400%; Plot 5.5/20/44 + Visio pin and 4–3000%.
+
+| Item | Survey live | Walkthru (prior source) | Plot (prior source) | Same? |
+| --- | --- | --- | --- | --- |
+| Pen | Stroke 628 ms; paths 26→28; Basic picker | Same 3 pens | CAD ink | Walkthru same |
+| Highlighter | 574 ms; yellow bar | Ported | n/a | Same vs Walkthru |
+| Rect | 622 ms | Suite handles | handle-kit copies Survey | Same |
+| Text | “AUDIT TEXT” (1273 ms includes typing) | Ported | Notes box | Same idea |
+| Eraser | 605 ms; paths 40→30 | Ported | n/a | Same vs Walkthru |
+| Handles | `selection-quick-bar` + Rectangle Select pressed; DOM handle count 0 this tick | 5.5 / 20 / 44 | Same + pin | Sizes same in code |
+| Snap | Shift+S 3 ms; “Snapping off” toast | Mark snap | CAD osnap | Survey/Walkthru mark snap |
+| Zoom limits | Code 1–4000%. Live Ctrl+= to **785%**, Ctrl-wheel 96→**303%** in 270 ms | 5–1400% | 4–3000% | Split — **#2110** |
+| Zoom-to-fit | Fit options 296 ms. Menu Fit width did not change size this tick (flake). **Ctrl+1** Fit width **475 ms** (1304×1688). Ctrl+2 Fit height 705 ms (590×763) | Fit Page/Width/Height | + extents/window/previous | Fit three same; Plot extra |
+
+Open **3935 / 3754 ms** — comment **#2230**. No new issue.
+
