@@ -1,0 +1,92 @@
+[2026-12-10T06:25:22.865Z] shas {"survey":"2790cd579","walkthu":"d16d60b","plot":"2671aee1f"}
+[2026-12-10T06:25:22.875Z] share-diff survey  7 files changed, 174 insertions(+), 28 deletions(-)
+[2026-12-10T06:25:22.878Z] share-diff walkthu  2 files changed, 16 insertions(+), 1 deletion(-)
+[2026-12-10T06:25:22.938Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T06:25:22.963Z] mailpit0 {"total":0,"subjects":[]}
+[2026-12-10T06:25:23.032Z] email_send_events 0
+[2026-12-10T06:25:27.341Z] axe survey-signin {"n":3,"impact":{"serious":1,"moderate":2}}
+[2026-12-10T06:25:27.423Z] trap survey-signin escaped=0 last={"tag":"A","role":null,"name":"Terms of Service","inDialog":true}
+[2026-12-10T06:26:12.449Z] survey-keyboard-signin=45025ms
+[2026-12-10T06:26:12.456Z] survey keyboard signin=false Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet 
+[2026-12-10T06:26:50.521Z] SECTION FAIL a11y-survey-signin locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('Olive Owner', { exact: true }).first() to be visible
+
+    at /tmp/p26.mjs:174:66
+    at async section (/tmp/p26.mjs:44:9)
+    at async file:///tmp/p26.mjs:152:3
+[2026-12-10T06:26:50.862Z] pM=4a02d304-9f18-452c-99db-253c2bdb0e41 iss=a078e941-8d3a-47ca-9363-974cf02e135b
+[2026-12-10T06:29:20.950Z] assign fn 504 { "message":"The upstream server is timing out" }
+[2026-12-10T06:29:22.711Z] SECTION FAIL mail-assign-mention locator.click: Target page, context or browser has been closed
+Call log:
+  - waiting for getByRole('dialog', { name: 'Welcome back' }).getByRole('button', { name: 'Sign in', exact: true })
+    - locator resolved to <button type="submit" class="auth-submit-btn">Sign in</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+
+    at signInSurvey (/tmp/p26.mjs:105:72)
+    at async file:///tmp/p26.mjs:253:5
+    at async section (/tmp/p26.mjs:44:9)
+    at async file:///tmp/p26.mjs:228:3
+[2026-12-10T06:29:22.743Z] SECTION FAIL walkthu-mail-a11y browserContext.newPage: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /opt/google/chrome/chrome --disable-field-trial-config --disable-background-networking --disable-background- … [chrome argv trimmed]
+[2026-12-10T06:29:22.743Z] SECTION FAIL plot-a11y browser.newContext: Target page, context or browser has been closed
+    at async file:///tmp/p26.mjs:350:17
+    at async section (/tmp/p26.mjs:44:9)
+    at async file:///tmp/p26.mjs:349:3
+[2026-12-10T06:29:22.748Z] mailpit-end {"total":0,"subjects":[]}
+[2026-12-10T06:29:22.808Z] email_send_events 0
+[2026-12-10T06:29:22.865Z] sql err ERROR:  column "email" does not exist
+[2026-12-10T06:29:22.865Z] project_invites p26 
+[2026-12-10T06:29:22.921Z] walk shares guest 0
+[2026-12-10T06:29:22.977Z] sql err ERROR:  column "email" does not exist
+[2026-12-10T06:29:23.293Z] p26 projects 0
+[2026-12-10T06:29:23.358Z] sample E2E Sample Project
+[2026-12-10T06:29:23.414Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T06:30:08.853Z] p26b start
+[2026-12-10T06:30:10.846Z] survey-keyboard-signin-fresh=322ms
+[2026-12-10T06:30:10.866Z] survey keyboard fresh signed=true focusedSignIn=true Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Free Documents 0 files Loading documents…
+[2026-12-10T06:30:11.481Z] axe survey-hub {"n":5,"impact":{"serious":3,"moderate":2},"top":["html-has-lang","label-content-name-mismatch","landmark-unique","meta-viewport","nested-interactive"]}
+[2026-12-10T06:30:12.194Z] survey-keyboard-project=517ms
+[2026-12-10T06:30:13.401Z] axe survey-files {"n":5,"impact":{"serious":3,"moderate":2},"top":["html-has-lang","label-content-name-mismatch","landmark-unique","meta-viewport","nested-interactive"]}
+[2026-12-10T06:30:15.396Z] survey-keyboard-open-walk=1849ms
+[2026-12-10T06:30:15.403Z] open walk after key Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P20 Audit Revoke 307e O 1 P13 Audit 240566 
+[2026-12-10T06:30:17.801Z] trap survey-manage-team escaped=0
+[2026-12-10T06:30:17.986Z] axe survey-manage-team {"n":5,"impact":{"serious":3,"moderate":2},"top":["html-has-lang","label-content-name-mismatch","landmark-unique","meta-viewport","nested-interactive"]}
+[2026-12-10T06:30:17.991Z] manage team Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name La
+[2026-12-10T06:30:31.406Z] olive issue Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P26 Mail 307e O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New /
+[2026-12-10T06:30:34.962Z] SECTION FAIL assign-ui locator.click: Error: strict mode violation: getByRole('tab', { name: /^Activity/i }) resolved to 2 elements:
+    1) <button class="" role="tab" type="button" aria-selected="false">Activity</button> aka getByRole('tablist', { name: 'Project lists' }).getByRole('tab', { name: 'Activity' })
+    2) <button class="" role="tab" type="button" aria-selected="false">Activity</button> aka getByRole('region', { name: 'ISS-1 details' }).getByRole('tab', { name: 'Activity' })
+
+Call log:
+  - waiting for getByRole('tab', { name: /^Activity/i })
+
+    at /tmp/p26b.mjs:214:54
+    at async section (/tmp/p26b.mjs:42:9)
+    at async file:///tmp/p26b.mjs:189:3
+[2026-12-10T06:30:35.667Z] axe walk-signin {"n":1,"impact":{"moderate":1},"top":["meta-viewport"]}
+[2026-12-10T06:30:36.078Z] walk-keyboard-signin=287ms
+[2026-12-10T06:30:36.078Z] walk keyboard signin=true
+[2026-12-10T06:30:37.339Z] axe walk-projects {"n":2,"impact":{"serious":1,"moderate":1},"top":["label-content-name-mismatch","meta-viewport"]}
+[2026-12-10T06:30:39.015Z] walk-keyboard-project=1515ms
+[2026-12-10T06:30:39.173Z] axe walk-project-detail {"n":2,"impact":{"serious":1,"moderate":1},"top":["label-content-name-mismatch","meta-viewport"]}
+[2026-12-10T06:30:41.434Z] walk-keyboard-open-walk=1811ms
+[2026-12-10T06:30:41.438Z] walk after open Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P26 Mail 307e P13 Audit 240566 P20 Audit Rev
+[2026-12-10T06:30:44.741Z] trap walk-share escaped=0
+[2026-12-10T06:30:44.969Z] axe walk-share {"n":4,"impact":{"serious":1,"moderate":3},"top":["label-content-name-mismatch","landmark-unique","meta-viewport","region"]}
+[2026-12-10T06:30:44.975Z] walk share Home Untitled walkthrough E Up to date Untitled walkthrough Start C 4 164% 1 / 1 Search
+[2026-12-10T06:30:46.362Z] walk settings Home Untitled walkthrough This page isn't here The link may be old or mistyped. Go home
+[2026-12-10T06:30:46.669Z] axe walk-settings {"n":1,"impact":{"moderate":1},"top":["meta-viewport"]}
+[2026-12-10T06:30:48.124Z] plot Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt
+[2026-12-10T06:30:48.402Z] axe plot-home {"n":1,"impact":{"moderate":1},"top":["region"]}
+[2026-12-10T06:30:48.433Z] plot-keyboard-tabs=31ms
+[2026-12-10T06:30:48.434Z] plot focus {"tag":"BUTTON","name":"New Project","inDialog":null}
+[2026-12-10T06:30:48.602Z] plot dialogs=0 signinBtns=0
+[2026-12-10T06:30:48.625Z] mailpit {"total":0,"subjects":[]}
+[2026-12-10T06:30:48.679Z] email_send_events 0
+[2026-12-10T06:30:48.909Z] p26 projects 0
+[2026-12-10T06:30:48.957Z] sample E2E Sample Project
+[2026-12-10T06:30:49.027Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com

@@ -1,0 +1,408 @@
+{
+  "axe": {
+    "survey-signin": {
+      "violations": 3,
+      "byImpact": {
+        "serious": 1,
+        "moderate": 2
+      },
+      "top": [
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute"
+        },
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination"
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled"
+        }
+      ]
+    },
+    "survey-hub": {
+      "violations": 5,
+      "byImpact": {
+        "serious": 3,
+        "moderate": 2
+      },
+      "top": [
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must have their visible text as part of their accessible name"
+        },
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "nodes": 2,
+          "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination"
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled"
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 4,
+          "help": "Interactive controls must not be nested"
+        }
+      ]
+    },
+    "survey-files": {
+      "violations": 5,
+      "byImpact": {
+        "serious": 3,
+        "moderate": 2
+      },
+      "top": [
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        },
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination"
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled"
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Interactive controls must not be nested"
+        }
+      ]
+    },
+    "survey-manage-team": {
+      "violations": 5,
+      "byImpact": {
+        "serious": 3,
+        "moderate": 2
+      },
+      "top": [
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute"
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name"
+        },
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination"
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled"
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Interactive controls must not be nested"
+        }
+      ]
+    },
+    "walk-signin": {
+      "violations": 1,
+      "byImpact": {
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled"
+        }
+      ]
+    },
+    "walk-projects": {
+      "violations": 2,
+      "byImpact": {
+        "serious": 1,
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must have their visible text as part of their accessible name"
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled"
+        }
+      ]
+    },
+    "walk-project-detail": {
+      "violations": 2,
+      "byImpact": {
+        "serious": 1,
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must have their visible text as part of their accessible name"
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled"
+        }
+      ]
+    },
+    "walk-share": {
+      "violations": 4,
+      "byImpact": {
+        "serious": 1,
+        "moderate": 3
+      },
+      "top": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 2,
+          "help": "Elements must have their visible text as part of their accessible name"
+        },
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination"
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled"
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "nodes": 3,
+          "help": "All page content should be contained by landmarks"
+        }
+      ]
+    },
+    "walk-settings": {
+      "violations": 1,
+      "byImpact": {
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled"
+        }
+      ]
+    },
+    "plot-home": {
+      "violations": 1,
+      "byImpact": {
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "region",
+          "impact": "moderate",
+          "nodes": 3,
+          "help": "All page content should be contained by landmarks"
+        }
+      ]
+    }
+  },
+  "traps": {
+    "survey-signin": {
+      "escaped": 0,
+      "hops": [
+        {
+          "tag": "INPUT",
+          "role": null,
+          "name": "password",
+          "inDialog": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Forgot password?",
+          "inDialog": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Sign in",
+          "inDialog": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Continue with Google",
+          "inDialog": true
+        },
+        {
+          "tag": "A",
+          "role": null,
+          "name": "Terms of Service",
+          "inDialog": true
+        },
+        {
+          "tag": "A",
+          "role": null,
+          "name": "Privacy Policy",
+          "inDialog": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Sign in with company SSO",
+          "inDialog": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Create an account",
+          "inDialog": true
+        }
+      ]
+    },
+    "survey-manage-team": {
+      "escaped": 0,
+      "sample": [
+        {
+          "tag": "BUTTON",
+          "name": "Invite",
+          "inDialog": true
+        },
+        {
+          "tag": "INPUT",
+          "name": "",
+          "inDialog": true
+        },
+        {
+          "tag": "SPAN",
+          "name": "Users",
+          "inDialog": true
+        },
+        {
+          "tag": "SPAN",
+          "name": "Role",
+          "inDialog": true
+        },
+        {
+          "tag": "SPAN",
+          "name": "Added",
+          "inDialog": true
+        },
+        {
+          "tag": "BUTTON",
+          "name": "More",
+          "inDialog": true
+        }
+      ]
+    },
+    "walk-share": {
+      "escaped": 0,
+      "sample": [
+        {
+          "tag": "BUTTON",
+          "name": "Download PowerPoint (.pptx)",
+          "inDialog": null
+        },
+        {
+          "tag": "BUTTON",
+          "name": "Save PowerPoint to OneDrive / SharePoint",
+          "inDialog": null
+        },
+        {
+          "tag": "A",
+          "name": "Download Excel (.xlsx)",
+          "inDialog": null
+        },
+        {
+          "tag": "A",
+          "name": "Download node list",
+          "inDialog": null
+        },
+        {
+          "tag": "BUTTON",
+          "name": "Save Excel to OneDrive / SharePoint",
+          "inDialog": null
+        },
+        {
+          "tag": "BUTTON",
+          "name": "Make a live Excel node list",
+          "inDialog": null
+        }
+      ]
+    }
+  },
+  "keyboard": {
+    "surveySignin": false,
+    "surveySigninFresh": true,
+    "surveyFocusedSignIn": true,
+    "walkSignin": true,
+    "plotDialogs": 0,
+    "plotSignIn": 0
+  },
+  "mail": {
+    "total": 0,
+    "subjects": []
+  },
+  "fn": {
+    "assign": {
+      "status": 504,
+      "body": "{\n  \"message\":\"The upstream server is timing out\"\n}"
+    }
+  }
+}

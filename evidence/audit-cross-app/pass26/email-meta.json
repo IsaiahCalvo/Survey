@@ -1,0 +1,93 @@
+{
+  "EMAIL_CORAL": "#8b6500",
+  "surveyAccent": "#8b6500",
+  "walkthruAccent": "#ba4f2c",
+  "senders": {
+    "survey": {
+      "name": "Kal Voe — Survey",
+      "email": "no-reply@hosted-survey.example"
+    },
+    "walkthru": {
+      "name": "Kal Voe — Walkthru",
+      "email": "no-reply@hosted-survey.example"
+    },
+    "plot": {
+      "name": "Kal Voe — Plot",
+      "email": "no-reply@hosted-survey.example"
+    },
+    "mentionFn": {
+      "name": "Survey",
+      "email": "no-reply@hosted-survey.example"
+    },
+    "walkDirect": "Kal Voe — Walkthru <from KALVOE_EMAIL_FROM>"
+  },
+  "names": {
+    "suiteSurvey": "Kal Voe — Survey",
+    "walkthru": "Kal Voe — Walkthru",
+    "plot": "Kal Voe — Plot"
+  },
+  "mentionOriginLocal": "https://hosted-survey.example",
+  "mentionOriginUnknown": "https://hosted-survey.example",
+  "commentLink": "https://hosted-survey.example/?docId=doc-1&comment=cmt-1",
+  "itemLink": "https://hosted-survey.example/?project=0a6526ab-2f3f-4f88-b1fd-12537a127743&item=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa&kind=issue",
+  "templates": {
+    "survey-mention.html": {
+      "unsub": false,
+      "hrefs": [
+        "https://hosted-survey.example/?docId=doc-1&comment=cmt-1",
+        "https://hosted-survey.example/?docId=doc-1&comment=cmt-1",
+        "https://hosted-survey.example"
+      ],
+      "hasKalVoe": false,
+      "hasSurveyWord": true,
+      "hasWalkthru": false,
+      "hasPlot": false
+    },
+    "survey-assign.html": {
+      "unsub": false,
+      "hrefs": [
+        "https://hosted-survey.example/?project=0a6526ab-2f3f-4f88-b1fd-12537a127743&item=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa&kind=issue",
+        "https://hosted-survey.example/?project=0a6526ab-2f3f-4f88-b1fd-12537a127743&item=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa&kind=issue",
+        "https://hosted-survey.example"
+      ],
+      "hasKalVoe": false,
+      "hasSurveyWord": true,
+      "hasWalkthru": false,
+      "hasPlot": false
+    },
+    "walkthru-invite.html": {
+      "unsub": false,
+      "hrefs": [
+        "http://127.0.0.1:3000/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc",
+        "http://127.0.0.1:3000/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc",
+        "https://hosted-walkthru.example"
+      ],
+      "hasKalVoe": false,
+      "hasSurveyWord": false,
+      "hasWalkthru": true,
+      "hasPlot": false
+    },
+    "plot-invite.html": {
+      "unsub": false,
+      "hrefs": [
+        "http://127.0.0.1:5173/invite/p26-plot",
+        "http://127.0.0.1:5173/invite/p26-plot",
+        "https://hosted-plot.example"
+      ],
+      "hasKalVoe": false,
+      "hasSurveyWord": false,
+      "hasWalkthru": false,
+      "hasPlot": true
+    },
+    "walkthru-company-plain.html": {
+      "unsub": false,
+      "hrefs": [
+        "http://127.0.0.1:3000/settings"
+      ],
+      "hasKalVoe": false,
+      "hasSurveyWord": false,
+      "hasWalkthru": true,
+      "hasPlot": false
+    }
+  }
+}
