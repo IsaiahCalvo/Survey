@@ -1,0 +1,155 @@
+[2026-12-10T07:15:23.605Z] p30 start
+[2026-12-10T07:15:23.618Z] shas {"survey":"2790cd579","walkthu":"d16d60b","plot":"2671aee1f"}
+[2026-12-10T07:15:23.709Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T07:15:23.771Z] sample E2E Sample Project
+[2026-12-10T07:15:25.106Z] seed p=005227c8-c3e2-45f9-ae8b-d21324e28087 w=09ac2b75-aea2-4fdd-85a9-889d4c633ed9 issue=6003fbbd-1d8a-44ef-be32-28e86c2df8d8 pin=2f390e34-e34d-4e27-b26c-255d04c991f3
+[2026-12-10T07:15:25.381Z] tokens ok
+[2026-12-10T07:15:25.396Z] olive itemPatch=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:25.398Z] olive itemInsert=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:25.400Z] olive itemArchive=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:25.401Z] olive projRename=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:25.403Z] olive inviteInsert=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:25.405Z] olive walkRename=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:25.407Z] olive pinPatch=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:25.428Z] olive walkDelete=200 [{"id":"09ac2b75-aea2-4fdd-85a9-889d4c633ed9","owner_id":"c7ef1966-0176-4c09-bb8d-6ee05cd5
+[2026-12-10T07:15:25.438Z] olive p20Read=200 [{"id":"250aa4cd-e596-4cf2-a419-c87ecda2f0bb","name":"P20 Audit Revoke 307e"}]
+[2026-12-10T07:15:25.448Z] olive p20Photo=200 [{"id":"4cf7eb3f-ad7a-40ae-b920-3e784a9f3fa1","path":"250aa4cd-e596-4cf2-a419-c87ecda2f0bb
+[2026-12-10T07:15:25.723Z] eddie itemPatch=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:25.725Z] eddie itemInsert=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:25.727Z] eddie itemArchive=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:25.728Z] eddie projRename=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:25.729Z] eddie inviteInsert=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:25.731Z] eddie walkRename=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:25.732Z] eddie pinPatch=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:25.743Z] eddie walkDelete=200 []
+[2026-12-10T07:15:25.753Z] eddie p20Read=200 []
+[2026-12-10T07:15:25.766Z] eddie p20Photo=200 []
+[2026-12-10T07:15:26.035Z] vera itemPatch=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:26.037Z] vera itemInsert=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:26.039Z] vera itemArchive=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:26.040Z] vera projRename=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:26.049Z] vera inviteInsert=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:26.050Z] vera walkRename=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:26.053Z] vera pinPatch=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T07:15:26.069Z] vera walkDelete=200 []
+[2026-12-10T07:15:26.083Z] vera p20Read=200 []
+[2026-12-10T07:15:26.093Z] vera p20Photo=200 []
+[2026-12-10T07:15:26.481Z] after rest walkAlive=0 proj=P30ZIG307e proj
+[2026-12-10T07:15:26.683Z] paths pdf=c7ef1966-0176-4c09-bb8d-6ee05cd581ed/602a06b5-9e0a-4a2f-9be6-b4f8e4822a41.pdf p13photo=0a6526ab-2f3f-4f88-b1fd-12537a127743/a981fcbc-65f7-4077-8195-fa1db10256c5.png p20photo=250aa4cd-e596-4cf2-a419-c87ecda2f0bb/4cf7eb3f-ad7a-40ae-b920-3e784a9f3fa1.png walk=c7ef1966-0176-4c09-bb8d-6ee05cd581ed/a4f9269c-11ad-49c0-af8f-e83102687acc/source/d6a73dae-aa06-448e-a52c-91bc34b4bd97/v1/p15-plan.png
+[2026-12-10T07:15:26.705Z] sign olive pdf3600 200 ttl=3600 get=200/1854 
+[2026-12-10T07:15:26.713Z] sign olive pdf600 200 ttl=600 get=200/1854 
+[2026-12-10T07:15:26.720Z] sign olive p13photo 200 ttl=3600 get=200/1949 
+[2026-12-10T07:15:26.727Z] sign olive p20photo 200 ttl=3600 get=200/1949 
+[2026-12-10T07:15:26.738Z] sign olive walk900 200 ttl=900 get=200/1949 
+[2026-12-10T07:15:26.746Z] sign eddie pdf3600 200 ttl=3600 get=200/1854 
+[2026-12-10T07:15:26.753Z] sign eddie pdf600 200 ttl=600 get=200/1854 
+[2026-12-10T07:15:26.760Z] sign eddie p13photo 200 ttl=3600 get=200/1949 
+[2026-12-10T07:15:26.764Z] sign eddie p20photo 400 ttl=undefined get=n/a not_found
+[2026-12-10T07:15:26.771Z] sign eddie walk900 400 ttl=undefined get=n/a not_found
+[2026-12-10T07:15:26.781Z] sign vera pdf3600 200 ttl=3600 get=200/1854 
+[2026-12-10T07:15:26.789Z] sign vera pdf600 200 ttl=600 get=200/1854 
+[2026-12-10T07:15:26.799Z] sign vera p13photo 200 ttl=3600 get=200/1949 
+[2026-12-10T07:15:26.803Z] sign vera p20photo 400 ttl=undefined get=n/a not_found
+[2026-12-10T07:15:26.807Z] sign vera walk900 400 ttl=undefined get=n/a not_found
+[2026-12-10T07:15:26.813Z] anon GET olive-signed pdf {"status":200,"bytes":1854,"ms":2,"type":"application/pdf"}
+[2026-12-10T07:15:26.825Z] public documents GET {"status":400,"bytes":98,"ms":12,"type":"application/json; charset=utf-8"}
+[2026-12-10T07:15:26.909Z] upload eddie project-photos 400 {"statusCode":"403","error":"Unauthorized","message":"new row violates row-level security policy","code":"AccessDenied"}
+[2026-12-10T07:15:26.916Z] upload vera project-photos 400 {"statusCode":"403","error":"Unauthorized","message":"new row violates row-level security policy","code":"AccessDenied"}
+[2026-12-10T07:15:38.674Z] vera newIssue visible=false
+[2026-12-10T07:15:43.460Z] vera titleDisabled=true Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P30ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Pr
+[2026-12-10T07:15:44.486Z] vera importBtn=false
+[2026-12-10T07:15:46.319Z] vera manage Manage team P30ZIG307e proj Only the owner can invite Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 10, 2026 EE Eddie Editor e2e-editor@example.com Editor Dec 10, 2026 VV Vera Viewer e2e-viewer@example.com Viewer invite=false
+[2026-12-10T07:16:22.835Z] SECTION FAIL ui-vera locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-project-items-tabs]').getByRole('tab', { name: /^Files/i })
+    - locator resolved to <button role="tab" type="button" class="is-on" aria-selected="true">Files</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" aria-disabled="true" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" aria-disabled="true" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <button type="button" role="menuitem" aria-disabled="true" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at clickTab (/tmp/p30.mjs:143:107)
+    at /tmp/p30.mjs:354:11
+    at async section (/tmp/p30.mjs:46:9)
+    at async file:///tmp/p30.mjs:297:3
+[2026-12-10T07:16:32.443Z] eddie newIssue=true
+[2026-12-10T07:16:34.081Z] eddie titleDisabled=false
+[2026-12-10T07:16:37.060Z] eddie title sql=P30ZIG307e eddie ui toast= |  | 
+[2026-12-10T07:16:37.985Z] eddie importBtn=true
+[2026-12-10T07:16:40.658Z] eddie manage invite=false Manage team P30ZIG307e proj Only the owner can invite Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 10, 2026 EE Eddie Editor e2e-editor@example.com Editor Dec 10, 2026 VV V
+[2026-12-10T07:16:45.612Z] eddie walk project Home Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Projects 3 projects Search projects + New project P30ZIG307e proj P13 Audit 240566 E2E Sample Project Project details P30ZIG307e proj
+[2026-12-10T07:16:48.401Z] eddie direct walk Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home
+[2026-12-10T07:16:58.709Z] sql-project-rename=66ms
+[2026-12-10T07:17:06.812Z] eddie walk live rename ms=null
+[2026-12-10T07:17:06.812Z] eddie-walk-live-proj-rename-miss=8000ms
+[2026-12-10T07:17:11.155Z] eddie-walk-reload-proj=3910ms
+[2026-12-10T07:17:11.167Z] eddie walk after reload renamed=true Home Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Projects 3 projects Search projects + New project P30ZIG307e renamed P13 Audit 240566 E2E Sam
+[2026-12-10T07:17:51.701Z] eddie survey live walk rename ms=null
+[2026-12-10T07:17:51.701Z] eddie-survey-live-walk-rename-miss=8000ms
+[2026-12-10T07:17:54.049Z] eddie survey after reload walk=false Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P30ZIG307e renamed O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Ne
+[2026-12-10T07:17:57.380Z] eddie walk P13 doc renamed=true Home Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Projects 3 projects Search projects + New project P30ZIG307e renamed P13 Audit 240566 E2E Sample Project Project 
+[2026-12-10T07:18:00.757Z] cleanup {"p30":"0","sample":"E2E Sample Project","vault":"5","p13":"P13 Audit 240566","doc":"Untitled walkthrough.pdf","p13vera":"viewer"}
+[2026-12-10T07:19:18.966Z] p30b start
+[2026-12-10T07:19:20.355Z] seed p=75894d0b-58ea-49d4-b9b3-76ac469b5bd6 w=e75a9cf1-39f2-4bdd-8d0f-1932d02ba93e issue=7cd22fc3-c9cd-4aa9-8ba2-2af0a4414d60 pin=17e7f88b-501e-4bbf-92b2-7fa4ad5f0472
+[2026-12-10T07:19:20.691Z] olive itemPatch=200 [{"id":"7cd22fc3-c9cd-4aa9-8ba2-2af0a4414d60","project_id":"75894d0b-58ea-49d4-b9b3-76ac469b5bd6","k
+[2026-12-10T07:19:20.706Z] olive itemInsert=201 [{"id":"e5e88324-0650-404d-bcc2-43c6bbdf1ec9","project_id":"75894d0b-58ea-49d4-b9b3-76ac469b5bd6","k
+[2026-12-10T07:19:20.718Z] olive itemStatus=400 {"code":"23514","details":null,"hint":null,"message":"new row for relation \"project_items\" violate
+[2026-12-10T07:19:20.732Z] olive projRename=200 [{"id":"75894d0b-58ea-49d4-b9b3-76ac469b5bd6","user_id":"c7ef1966-0176-4c09-bb8d-6ee05cd581ed","name
+[2026-12-10T07:19:20.746Z] olive inviteInsert=201 [{"id":"50cc36ba-e0d8-46a0-86e6-2e1b5063c7c7","project_id":"75894d0b-58ea-49d4-b9b3-76ac469b5bd6","t
+[2026-12-10T07:19:20.760Z] olive walkRename=200 [{"id":"e75a9cf1-39f2-4bdd-8d0f-1932d02ba93e","owner_id":"c7ef1966-0176-4c09-bb8d-6ee05cd581ed","cli
+[2026-12-10T07:19:20.775Z] olive pinPatch=200 [{"id":"17e7f88b-501e-4bbf-92b2-7fa4ad5f0472","owner_id":"c7ef1966-0176-4c09-bb8d-6ee05cd581ed","wal
+[2026-12-10T07:19:20.785Z] olive p20Read=200 [{"id":"250aa4cd-e596-4cf2-a419-c87ecda2f0bb","name":"P20 Audit Revoke 307e"}]
+[2026-12-10T07:19:21.141Z] eddie itemPatch=200 [{"id":"7cd22fc3-c9cd-4aa9-8ba2-2af0a4414d60","project_id":"75894d0b-58ea-49d4-b9b3-76ac469b5bd6","k
+[2026-12-10T07:19:21.157Z] eddie itemInsert=201 [{"id":"9cf34123-b96d-4f96-8024-8faa6981b9b9","project_id":"75894d0b-58ea-49d4-b9b3-76ac469b5bd6","k
+[2026-12-10T07:19:21.161Z] eddie itemStatus=400 {"code":"23514","details":null,"hint":null,"message":"new row for relation \"project_items\" violate
+[2026-12-10T07:19:21.166Z] eddie projRename=200 [{"id":"75894d0b-58ea-49d4-b9b3-76ac469b5bd6","user_id":"c7ef1966-0176-4c09-bb8d-6ee05cd581ed","name
+[2026-12-10T07:19:21.170Z] eddie inviteInsert=403 {"code":"42501","details":null,"hint":null,"message":"new row violates row-level security policy for
+[2026-12-10T07:19:21.174Z] eddie walkRename=200 []
+[2026-12-10T07:19:21.179Z] eddie pinPatch=200 []
+[2026-12-10T07:19:21.181Z] eddie p20Read=200 []
+[2026-12-10T07:19:21.711Z] vera itemPatch=200 []
+[2026-12-10T07:19:21.716Z] vera itemInsert=403 {"code":"42501","details":null,"hint":null,"message":"new row violates row-level security policy for
+[2026-12-10T07:19:21.719Z] vera itemStatus=200 []
+[2026-12-10T07:19:21.727Z] vera projRename=200 []
+[2026-12-10T07:19:21.730Z] vera inviteInsert=403 {"code":"42501","details":null,"hint":null,"message":"new row violates row-level security policy for
+[2026-12-10T07:19:21.734Z] vera walkRename=200 []
+[2026-12-10T07:19:21.739Z] vera pinPatch=200 []
+[2026-12-10T07:19:21.745Z] vera p20Read=200 []
+[2026-12-10T07:19:22.203Z] anon GET olive-signed P20 photo {"status":200,"bytes":1949,"ms":5}
+[2026-12-10T07:19:22.208Z] vera sign P20 400 not_found
+[2026-12-10T07:20:32.039Z] vera fields {"title":{"disabled":true,"editable":false},"status":{"disabled":"missing","editable":false},"desc":{"disabled":true,"editable":false}}
+[2026-12-10T07:20:36.624Z] vera files import count=0
+[2026-12-10T07:20:40.548Z] vera viewer Home Untitled walkthrough.pdf VV VV Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P30ZIG307e 
+[2026-12-10T07:20:43.255Z] vera after t Home Untitled walkthrough.pdf VV VV Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New 
+[2026-12-10T07:21:15.382Z] SECTION FAIL vera-fields-markup-walk locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('P30ZIG307e proj').first()
+
+    at /tmp/p30b.mjs:262:48
+    at async section (/tmp/p30b.mjs:44:9)
+    at async file:///tmp/p30b.mjs:210:3
+[2026-12-10T07:21:26.048Z] eddie more=false
+[2026-12-10T07:21:30.139Z] olive walk Home P30ZIG307e walk E Up to date P30ZIG307e walk Start 4 100%
+[2026-12-10T07:21:32.744Z] eddie P30 walk Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home
+[2026-12-10T07:21:46.745Z] eddie survey walk rename live=null
+[2026-12-10T07:21:46.746Z] eddie-survey-walk-rename-miss=8000ms
+[2026-12-10T07:21:51.096Z] eddie survey walk rename reload=true Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P30ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New /
+[2026-12-10T07:21:54.443Z] cleanup {"p30":"0","sample":"E2E Sample Project","vault":"5","p13":"P13 Audit 240566","doc":"Untitled walkthrough.pdf"}

@@ -1,0 +1,320 @@
+{
+  "rest": {
+    "matrix": [
+      {
+        "who": "olive",
+        "itemPatch": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "itemInsert": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "itemArchive": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "projRename": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "inviteInsert": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "walkRename": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "pinPatch": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "walkDelete": "200 [{\"id\":\"09ac2b75-aea2-4fdd-85a9-889d4c633ed9\",\"owner_id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd5",
+        "p20Read": "200 [{\"id\":\"250aa4cd-e596-4cf2-a419-c87ecda2f0bb\",\"name\":\"P20 Audit Revoke 307e\"}]",
+        "p20Photo": "200 [{\"id\":\"4cf7eb3f-ad7a-40ae-b920-3e784a9f3fa1\",\"path\":\"250aa4cd-e596-4cf2-a419-c87ecda2f0bb"
+      },
+      {
+        "who": "eddie",
+        "itemPatch": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "itemInsert": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "itemArchive": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "projRename": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "inviteInsert": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "walkRename": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "pinPatch": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "walkDelete": "200 []",
+        "p20Read": "200 []",
+        "p20Photo": "200 []"
+      },
+      {
+        "who": "vera",
+        "itemPatch": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "itemInsert": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "itemArchive": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "projRename": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "inviteInsert": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "walkRename": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "pinPatch": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+        "walkDelete": "200 []",
+        "p20Read": "200 []",
+        "p20Photo": "200 []"
+      }
+    ],
+    "matrixFixed": [
+      {
+        "who": "olive",
+        "itemPatch": "200 [{\"id\":\"7cd22fc3-c9cd-4aa9-8ba2-2af0a4414d60\",\"project_id\":\"75894d0b-58ea-49d4-b9b3-76ac469b5bd6\",\"k",
+        "itemInsert": "201 [{\"id\":\"e5e88324-0650-404d-bcc2-43c6bbdf1ec9\",\"project_id\":\"75894d0b-58ea-49d4-b9b3-76ac469b5bd6\",\"k",
+        "itemStatus": "400 {\"code\":\"23514\",\"details\":null,\"hint\":null,\"message\":\"new row for relation \\\"project_items\\\" violate",
+        "projRename": "200 [{\"id\":\"75894d0b-58ea-49d4-b9b3-76ac469b5bd6\",\"user_id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"name",
+        "inviteInsert": "201 [{\"id\":\"50cc36ba-e0d8-46a0-86e6-2e1b5063c7c7\",\"project_id\":\"75894d0b-58ea-49d4-b9b3-76ac469b5bd6\",\"t",
+        "walkRename": "200 [{\"id\":\"e75a9cf1-39f2-4bdd-8d0f-1932d02ba93e\",\"owner_id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"cli",
+        "pinPatch": "200 [{\"id\":\"17e7f88b-501e-4bbf-92b2-7fa4ad5f0472\",\"owner_id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"wal",
+        "p20Read": "200 [{\"id\":\"250aa4cd-e596-4cf2-a419-c87ecda2f0bb\",\"name\":\"P20 Audit Revoke 307e\"}]"
+      },
+      {
+        "who": "eddie",
+        "itemPatch": "200 [{\"id\":\"7cd22fc3-c9cd-4aa9-8ba2-2af0a4414d60\",\"project_id\":\"75894d0b-58ea-49d4-b9b3-76ac469b5bd6\",\"k",
+        "itemInsert": "201 [{\"id\":\"9cf34123-b96d-4f96-8024-8faa6981b9b9\",\"project_id\":\"75894d0b-58ea-49d4-b9b3-76ac469b5bd6\",\"k",
+        "itemStatus": "400 {\"code\":\"23514\",\"details\":null,\"hint\":null,\"message\":\"new row for relation \\\"project_items\\\" violate",
+        "projRename": "200 [{\"id\":\"75894d0b-58ea-49d4-b9b3-76ac469b5bd6\",\"user_id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"name",
+        "inviteInsert": "403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for",
+        "walkRename": "200 []",
+        "pinPatch": "200 []",
+        "p20Read": "200 []"
+      },
+      {
+        "who": "vera",
+        "itemPatch": "200 []",
+        "itemInsert": "403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for",
+        "itemStatus": "200 []",
+        "projRename": "200 []",
+        "inviteInsert": "403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for",
+        "walkRename": "200 []",
+        "pinPatch": "200 []",
+        "p20Read": "200 []"
+      }
+    ]
+  },
+  "ui": {},
+  "storage": {
+    "paths": {
+      "pdfPath": "c7ef1966-0176-4c09-bb8d-6ee05cd581ed/602a06b5-9e0a-4a2f-9be6-b4f8e4822a41.pdf",
+      "p13Photo": "0a6526ab-2f3f-4f88-b1fd-12537a127743/a981fcbc-65f7-4077-8195-fa1db10256c5.png",
+      "p20Photo": "250aa4cd-e596-4cf2-a419-c87ecda2f0bb/4cf7eb3f-ad7a-40ae-b920-3e784a9f3fa1.png",
+      "walkAsset": "c7ef1966-0176-4c09-bb8d-6ee05cd581ed/a4f9269c-11ad-49c0-af8f-e83102687acc/source/d6a73dae-aa06-448e-a52c-91bc34b4bd97/v1/p15-plan.png"
+    },
+    "signs": [
+      {
+        "who": "olive",
+        "label": "pdf3600",
+        "status": 200,
+        "err": "",
+        "ttlClaim": 3600,
+        "got": {
+          "status": 200,
+          "bytes": 1854,
+          "ms": 4,
+          "type": "application/pdf"
+        }
+      },
+      {
+        "who": "olive",
+        "label": "pdf600",
+        "status": 200,
+        "err": "",
+        "ttlClaim": 600,
+        "got": {
+          "status": 200,
+          "bytes": 1854,
+          "ms": 3,
+          "type": "application/pdf"
+        }
+      },
+      {
+        "who": "olive",
+        "label": "p13photo",
+        "status": 200,
+        "err": "",
+        "ttlClaim": 3600,
+        "got": {
+          "status": 200,
+          "bytes": 1949,
+          "ms": 3,
+          "type": "image/png"
+        }
+      },
+      {
+        "who": "olive",
+        "label": "p20photo",
+        "status": 200,
+        "err": "",
+        "ttlClaim": 3600,
+        "got": {
+          "status": 200,
+          "bytes": 1949,
+          "ms": 2,
+          "type": "image/png"
+        }
+      },
+      {
+        "who": "olive",
+        "label": "walk900",
+        "status": 200,
+        "err": "",
+        "ttlClaim": 900,
+        "got": {
+          "status": 200,
+          "bytes": 1949,
+          "ms": 2,
+          "type": "image/png"
+        }
+      },
+      {
+        "who": "eddie",
+        "label": "pdf3600",
+        "status": 200,
+        "err": "",
+        "ttlClaim": 3600,
+        "got": {
+          "status": 200,
+          "bytes": 1854,
+          "ms": 2,
+          "type": "application/pdf"
+        }
+      },
+      {
+        "who": "eddie",
+        "label": "pdf600",
+        "status": 200,
+        "err": "",
+        "ttlClaim": 600,
+        "got": {
+          "status": 200,
+          "bytes": 1854,
+          "ms": 2,
+          "type": "application/pdf"
+        }
+      },
+      {
+        "who": "eddie",
+        "label": "p13photo",
+        "status": 200,
+        "err": "",
+        "ttlClaim": 3600,
+        "got": {
+          "status": 200,
+          "bytes": 1949,
+          "ms": 3,
+          "type": "image/png"
+        }
+      },
+      {
+        "who": "eddie",
+        "label": "p20photo",
+        "status": 400,
+        "err": "not_found",
+        "got": null
+      },
+      {
+        "who": "eddie",
+        "label": "walk900",
+        "status": 400,
+        "err": "not_found",
+        "got": null
+      },
+      {
+        "who": "vera",
+        "label": "pdf3600",
+        "status": 200,
+        "err": "",
+        "ttlClaim": 3600,
+        "got": {
+          "status": 200,
+          "bytes": 1854,
+          "ms": 3,
+          "type": "application/pdf"
+        }
+      },
+      {
+        "who": "vera",
+        "label": "pdf600",
+        "status": 200,
+        "err": "",
+        "ttlClaim": 600,
+        "got": {
+          "status": 200,
+          "bytes": 1854,
+          "ms": 5,
+          "type": "application/pdf"
+        }
+      },
+      {
+        "who": "vera",
+        "label": "p13photo",
+        "status": 200,
+        "err": "",
+        "ttlClaim": 3600,
+        "got": {
+          "status": 200,
+          "bytes": 1949,
+          "ms": 5,
+          "type": "image/png"
+        }
+      },
+      {
+        "who": "vera",
+        "label": "p20photo",
+        "status": 400,
+        "err": "not_found",
+        "got": null
+      },
+      {
+        "who": "vera",
+        "label": "walk900",
+        "status": 400,
+        "err": "not_found",
+        "got": null
+      }
+    ],
+    "anonGetOlivePdf": {
+      "status": 200,
+      "bytes": 1854,
+      "ms": 2,
+      "type": "application/pdf"
+    },
+    "publicDocuments": {
+      "status": 400,
+      "bytes": 98,
+      "ms": 12,
+      "type": "application/json; charset=utf-8"
+    },
+    "brand": [],
+    "upload_eddie": {
+      "status": 400,
+      "text": "{\"statusCode\":\"403\",\"error\":\"Unauthorized\",\"message\":\"new row violates row-level security policy\",\"code\":\"AccessDenied\"}"
+    },
+    "upload_vera": {
+      "status": 400,
+      "text": "{\"statusCode\":\"403\",\"error\":\"Unauthorized\",\"message\":\"new row violates row-level security policy\",\"code\":\"AccessDenied\"}"
+    },
+    "anonGetP20": {
+      "status": 200,
+      "bytes": 1949,
+      "ms": 5
+    }
+  },
+  "rename": {
+    "walkSawLive": null,
+    "walkSawReload": true,
+    "surveySawWalkLive": null,
+    "surveySawWalkReload": false,
+    "walkSawDoc": true,
+    "surveySawWalkLive2": null,
+    "surveySawWalkReload2": true
+  },
+  "sql": {
+    "seed": {
+      "pId": "005227c8-c3e2-45f9-ae8b-d21324e28087",
+      "wId": "09ac2b75-aea2-4fdd-85a9-889d4c633ed9",
+      "issueId": "6003fbbd-1d8a-44ef-be32-28e86c2df8d8",
+      "pinId": "2f390e34-e34d-4e27-b26c-255d04c991f3"
+    },
+    "after": {
+      "p30": "0",
+      "sample": "E2E Sample Project",
+      "vault": "5",
+      "p13": "P13 Audit 240566",
+      "doc": "Untitled walkthrough.pdf",
+      "p13vera": "viewer"
+    },
+    "after2": {
+      "p30": "0",
+      "sample": "E2E Sample Project",
+      "vault": "5",
+      "p13": "P13 Audit 240566",
+      "doc": "Untitled walkthrough.pdf"
+    }
+  }
+}
