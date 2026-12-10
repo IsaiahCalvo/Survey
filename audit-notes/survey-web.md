@@ -837,3 +837,17 @@ Evidence `qa-evidence` `ba91a06ef` `evidence/audit-large-0237/`. No new issue.
 | 3 Keyboard | 91-row sheet; Ctrl+F in-app; sheet see-through | `?` 28 ms | **#2246** |
 | 4 Empty/error/loading | After Continue/Projects/Templates/Bookmarks/Search helpful. First paint blank | Guest settle 1901 ms | **#2139** |
 | 5 220-page PDF | Open 2.6 s; jump 150 1.2 s; markup 322 ms; 173 MB | First canvas 2563 ms | **#2230** |
+
+### 04:30 UTC cycle retest (watch 02:37–05:37)
+
+Local Nightly 5173, guest `/` then `?testPdf=clickable-link-test.pdf`. No new issue.
+
+| Issue | Still? | Time | Evidence |
+| --- | --- | --- | --- |
+| **#2139** blank first paint | Yes | — | `evidence/audit-retest0430/guest-first.png` |
+| **#2230** open slowness | Yes | First canvas **2577 ms**, ready **2675 ms** | `report.json` |
+| **#2142** no Compare | Yes | aria Compare/Overlay false | — |
+| **#2246** see-through shortcuts | Yes | `?` **37 ms**; PDF text/arrow show through 91-row sheet | `sheet.png` |
+| **#2162** empty Library | Yes | “My library / Categories 0” | `library.png` |
+
+Comments: [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7575072879) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7575072872) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7575072869) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7575072865) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7575073197). Evidence `qa-evidence` `310f541b7`. Next ticks ~04:52, 05:15, 05:37 (close-out then new watch).
