@@ -1,0 +1,222 @@
+[2026-12-10T05:53:41.479Z] shas {"survey":"c27c2d7c6","walkthu":"29e3048","plot":"2671aee1f"}
+[2026-12-10T05:53:41.565Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T05:53:41.633Z] sample E2E Sample Project
+[2026-12-10T05:53:41.700Z] pin before 0.4200,0.3700
+[2026-12-10T05:53:45.876Z] survey-signin-both=3881ms
+[2026-12-10T05:53:49.400Z] create-issue=402ms
+[2026-12-10T05:53:49.486Z] issueId=503c63d9-c6d7-4593-9fd9-47666e727d70
+[2026-12-10T05:53:54.988Z] eddie saw create live=false
+[2026-12-10T05:53:57.051Z] SECTION FAIL concurrent-delete-while-edit locator.click: Error: strict mode violation: getByRole('button', { name: /More for ISS/ }) resolved to 25 elements:
+    1) <div tabindex="0" role="button" class="item-row is-open" data-keyboard-control="" data-item-row="503c63d9-c6d7-4593-9fd9-47666e727d70">…</div> aka getByRole('button', { name: 'ISS-12 P24 concurrent seed' })
+    2) <button type="button" data-glyph-only="" class="hub-icon-btn" aria-haspopup="menu" aria-label="More for ISS-12">…</button> aka getByRole('button', { name: 'ISS-12 P24 concurrent seed' }).getByLabel('More for ISS-')
+    3) <div tabindex="0" role="button" class="item-row" data-keyboard-control="" data-item-row="9295be33-ec78-44f9-b359-417c554c9b77">…</div> aka getByRole('button', { name: 'ISS-11 P22 OLIVE-WIN Draft —' })
+    4) <button type="button" data-glyph-only="" class="hub-icon-btn" aria-haspopup="menu" aria-label="More for ISS-11">…</button> aka getByRole('button', { name: 'More for ISS-11', exact: true })
+    5) <div tabindex="0" role="button" class="item-row" data-keyboard-control="" data-item-row="a5dcddb3-fb7b-4a53-a6a2-e2d2bc5bf111">…</div> aka getByRole('button', { name: 'ISS-10 P22 activity seed 307e' })
+    6) <button type="button" data-g
+[2026-12-10T05:53:58.203Z] walk a=true
+[2026-12-10T05:53:59.098Z] walk b=true
+[2026-12-10T05:54:02.960Z] pins visible a=true b=true aBody=Home Untitled walkthrough E Up to date Untitled walkthrough Start C 4 164% 1 / 1
+[2026-12-10T05:54:05.723Z] pin-dual-drag=2243ms
+[2026-12-10T05:54:05.797Z] pin drag a=690,415 b=690,415 before=0.4200,0.3700 after=0.4200,0.3700|v=1
+[2026-12-10T05:54:08.098Z] pin after reload sql=0.4200,0.3700|v=1 sync_conflicts=0 a=Home Untitled walkthrough E Up to date Untitled walkthrough Start C 4 164% 1 / 1
+[2026-12-10T05:54:09.007Z] p24=3ee4f4b6-9e25-4391-8f30-5e1a2d4024b0 walk24=e0dddeb3-c89a-486e-b5e4-9f9670776551
+[2026-12-10T05:54:19.494Z] p24 files Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Break Links 307e O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 
+[2026-12-10T05:54:54.549Z] SECTION FAIL break-links locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /More/ }).first()
+    - locator resolved to <div tabindex="0" role="button" data-keyboard-control="" data-drag-rearrange-row="true" class="projects-list-row is-selected" data-project-id="3ee4f4b6-9e25-4391-8f30-5e1a2d4024b0">…</div>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <button type="button" role="menuitem" class="hub-menu__item">…</button> from <div role="menu" class="hub-menu">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    10 × waiting for element to be visible, enabled and stable
+       - element is vi
+[2026-12-10T05:55:15.048Z] tz-ny-create=8766ms
+[2026-12-10T05:55:20.322Z] tz America/New_York dueUi=Dec 15 dueInput=2026-12-15 sql=2026-12-15|P24 TZ ny 307e activity=Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Break Links 307e O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Ope
+[2026-12-10T05:55:24.349Z] walk ny=true
+[2026-12-10T05:55:25.811Z] tz America/New_York walk Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P24 Link Walk 307e 0 plans Draft 
+[2026-12-10T05:55:39.382Z] tz-lon-create=3648ms
+[2026-12-10T05:55:43.646Z] tz Europe/London dueUi=Dec 15 dueInput=2026-12-15 sql=2026-12-15|P24 TZ lon 307e activity=Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Break Links 307e O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Ope
+[2026-12-10T05:55:47.419Z] walk lon=true
+[2026-12-10T05:55:48.890Z] tz Europe/London walk Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P24 Link Walk 307e 0 plans Draft 
+[2026-12-10T05:56:02.395Z] tz-tyo-create=3633ms
+[2026-12-10T05:56:08.678Z] tz Asia/Tokyo dueUi=Dec 15 dueInput=2026-12-15 sql=2026-12-15|P24 TZ tyo 307e activity=Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Break Links 307e O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Ope
+[2026-12-10T05:56:13.522Z] walk tyo=true
+[2026-12-10T05:56:14.991Z] tz Asia/Tokyo walk Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P24 Link Walk 307e 0 plans Draft 
+[2026-12-10T05:56:19.722Z] stale last-edited NY=Untitled walkthrough PNG · 1 plan Draft just now P24 Link Walk 307e 0 plans Draft 2m ago Preview
+[2026-12-10T05:56:19.722Z] stale last-edited TYO=Untitled walkthrough PNG · 1 plan Draft just now P24 Link Walk 307e 0 plans Draft 2m ago Preview
+[2026-12-10T05:56:20.174Z] all tz dues P24 TZ lon 307e|2026-12-15 || P24 TZ ny 307e|2026-12-15 || P24 TZ tyo 307e|2026-12-15
+[2026-12-10T05:56:20.249Z] leftover p24 projects 3ee4f4b6-9e25-4391-8f30-5e1a2d4024b0
+[2026-12-10T05:56:20.418Z] pin restored 0.4200,0.3700
+[2026-12-10T05:56:20.464Z] throwaway walks 0
+[2026-12-10T05:56:20.513Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T05:56:20.563Z] sample E2E Sample Project
+
+--- rest ---
+[2026-12-10T05:57:34.622Z] reuse issue 503c63d9-c6d7-4593-9fd9-47666e727d70 ISS-12
+[2026-12-10T05:57:37.898Z] olive-archive=1289ms
+[2026-12-10T05:57:37.915Z] archive toast= |  |  | Issue archived
+Undo
+[2026-12-10T05:57:39.866Z] eddie after archive save toast= |  |  val=P24 EDDIE STILL EDITING sql=P24 EDDIE STILL EDITING|arch=true|gone=false
+[2026-12-10T05:57:41.837Z] eddie reload list has seed=false has EDDIE=false Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activi
+[2026-12-10T05:57:47.373Z] FAIL locator.boundingBox: Error: strict mode violation: locator('[data-pin-id="5017005a-bcb1-47e7-af5d-e5062b58277a"]') resolved to 2 elements:
+    1) <div data-tip="" tabindex="0" role="button" data-no-pan="true" data-selected="true" aria-label="Node P19 Camera pin" data-pin-id="5017005a-bcb1-47e7-af5d-e5062b58277a" class="absolute w-[22px] h-[22px] overflow-hidden rounded-full bg-white border-[3px] border-[var(--accent)] shadow-[0_2px_8px_rgba(0,0,0,0.3)] pointer-events-auto transition-transform select-none">…</div> aka getByRole('button', { name: 'Node P19 Camera pin' })
+    2) <div data-testid="pin-popup" data-popup-stage="compact-mid" data-pin-id="5017005a-bcb1-47e7-af5d-e5062b58277a" class="z-10 bg-[var(--surface-card)] border border-[var(--divider-on-surface)] shadow-[var(--shadow-float)] text-[var(--text-on-surface)] overflow-hidden w-[220px] rounded-[8px]">…</div> aka getByTestId('pin-popup')
+
+Call log:
+  - waiting for locator('[data-pin-id="5017005a-bcb1-47e7-af5d-e5062b58277a"]')
+
+    at /tmp/p24-rest.mjs:132:25
+[2026-12-10T05:57:47.447Z] pin 0.4200,0.3700
+[2026-12-10T05:57:47.516Z] p24 left 0
+[2026-12-10T05:57:47.569Z] walks p24 0
+[2026-12-10T05:57:47.625Z] sample E2E Sample Project
+[2026-12-10T05:57:47.679Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+
+--- rest2 ---
+[2026-12-10T05:59:31.820Z] pin start 0.4200,0.3700|v=1|t=P19 Camera pin
+[2026-12-10T05:59:32.859Z] walk a=true
+[2026-12-10T05:59:33.876Z] walk b=true
+[2026-12-10T05:59:37.965Z] pinA box {"x":769.88623046875,"y":410.47344970703125,"width":36.09442138671875,"height":36.094451904296875}
+[2026-12-10T05:59:40.224Z] after A UI drag sql=0.4200,0.3700|v=1
+[2026-12-10T05:59:43.349Z] after B UI drag sql=0.4200,0.3700|v=1
+[2026-12-10T05:59:44.949Z] after A title sql=P24 OLIVE PIN TITLE|v=1
+[2026-12-10T05:59:46.299Z] after B title sql=P24 EDDIE PIN TITLE|v=1 toasts= |  |  | Loading annotations… |  |  |  | Loading annotations…
+[2026-12-10T05:59:46.775Z] pin-sql-last-write=121ms
+[2026-12-10T05:59:46.898Z] sql last-write 0.2800,0.6100|v=3 conflicts=0
+[2026-12-10T05:59:49.696Z] reload a=Home Untitled walkthrough E Up to date Untitled walkthrough Start C 4 164% 1 / 1
+[2026-12-10T05:59:50.537Z] p24=55595629-8543-4ac0-b39a-753354f6a63d walk24=d71e113b-3203-41f1-9cd7-bca179dfe7fe doc24=
+[2026-12-10T06:00:00.921Z] survey before rename Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Break Links 307e O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 
+[2026-12-10T06:00:01.602Z] walk=true
+[2026-12-10T06:00:34.620Z] walk projects before Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P24 Link Walk 307e 0 plans Draft just now Untitled walkthrough PNG · 1 plan Draft 3m ago Preview P24 Link Walk 307e 0 plans Status Draft Last edited just now Nodes 0 Pho
+[2026-12-10T06:00:35.032Z] rename-sql=74ms
+[2026-12-10T06:00:37.540Z] walk projects live after rename (no reload) Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P24 Link Walk 307e 0 plans Draft just now Untitled walkthrough PNG · 1 plan Draft 3m ago Preview P24 Link Walk 307e 0 plans Status Draft Last edited just now Nodes 0 Pho
+[2026-12-10T06:00:41.380Z] survey after rename Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Renamed 307e O E 2 P20 Audit Revoke 307e O 1 P13 Audit 2405
+[2026-12-10T06:01:14.738Z] walk projects reload Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P24 Link Walk 307e 0 plans Draft just now Untitled walkthrough PNG · 1 plan Draft 4m ago Preview P24 Link Walk 307e 0 plans Status Draft Last edited just now Nodes 0 Photos 0 Audio None Open Double-click a ro
+[2026-12-10T06:01:14.937Z] walk project detail after rename Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P24 Link Walk 307e 0 plans Draft just now Untitled walkthrough PNG · 1 plan Draft 4m ago Preview P24 Link Walk 307e 0 plans Status Draft Last edited just now Nodes 0 Pho
+[2026-12-10T06:02:20.067Z] walk after doc rename Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P24 Link Walk 307e 0 plans Draft 2m ago Untitled walkthrough PNG · 1 plan Draft 5m ago Preview P24 Link Walk 307e 0 plans Status Draft Last edited 2m ago Nodes 0 Photos 
+[2026-12-10T06:02:21.563Z] survey docs after rename Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Rev
+[2026-12-10T06:03:28.769Z] walk after doc delete Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P24 Link Walk 307e 0 plans Draft 3m ago Untitled walkthrough PNG · 1 plan Draft 7m ago Preview P24 Link Walk 307e 0 plans Status Draft Last edited 3m ago Nodes 0 Photos 
+[2026-12-10T06:03:30.208Z] plot Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt
+[2026-12-10T06:03:30.432Z] purge-project=71ms
+[2026-12-10T06:03:30.621Z] after purge links=0 walk=P24 Link Walk 307e|del=false projectRows=0
+[2026-12-10T06:04:03.735Z] walk after purge Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P24 Link Walk 307e 0 plans Draft 3m ago Untitled walkthrough PNG · 1 plan Draft 7m ago Preview P24 Link Walk 307e 0 plans Status 
+[2026-12-10T06:04:06.756Z] walk home after purge Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P24 Link Walk 307e 0 plans Draft 4m ago Untitled walkthrough PNG · 1 plan Draft 7m ago Prev
+[2026-12-10T06:04:09.799Z] open untitled after purge Home Untitled walkthrough E Up to date Untitled walkthrough Start C 4 100% 1 / 1
+[2026-12-10T06:04:12.055Z] walk survey-projects dead id Home Untitled walkthrough Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 3 projects Search projects + New project P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project All p
+[2026-12-10T06:04:13.855Z] survey after purge Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs re
+[2026-12-10T06:04:25.442Z] stale NY Untitled walkthrough PNG · 1 plan Draft just now P24 Link Walk 307e 0 plans Draft 4m ago Preview Unt
+[2026-12-10T06:04:25.442Z] stale LON Untitled walkthrough PNG · 1 plan Draft just now P24 Link Walk 307e 0 plans Draft 4m ago Preview Unt
+[2026-12-10T06:04:25.442Z] stale TYO Untitled walkthrough PNG · 1 plan Draft just now P24 Link Walk 307e 0 plans Draft 4m ago Preview Unt
+[2026-12-10T06:04:33.320Z] survey docs NY Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks N
+[2026-12-10T06:04:33.323Z] survey docs TYO Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks N
+[2026-12-10T06:04:34.571Z] pin 0.4200,0.3700|t=P19 Camera pin
+[2026-12-10T06:04:34.660Z] p24 left 0
+[2026-12-10T06:04:34.759Z] walks p24 0
+[2026-12-10T06:04:34.847Z] p24 items 0
+[2026-12-10T06:04:34.918Z] sample E2E Sample Project
+[2026-12-10T06:04:35.004Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+
+--- rest3 ---
+[2026-12-10T06:05:19.290Z] p24=ac64659c-fe40-41bd-8a48-ea78ed8fb6d0 doc= insErr check empty=true
+[2026-12-10T06:05:21.250Z] walk=true
+[2026-12-10T06:05:26.026Z] projects before Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P24 Break Links 307e P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P24 Break Links 307e Search documents Share / Members New / Import Documents 1 Name Untitled walkthrough Survey documents 0 None linked yet. Plot drawings 0 None link
+[2026-12-10T06:05:28.795Z] detail before Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P24 Break Links 307e P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P24 Break Links 307e Search documents Share / Members New / Import Documents 1 Name Untitled walkthrough Survey documents 0 None linked yet. Plot drawings 0 None link
+[2026-12-10T06:05:31.849Z] detail live after rename Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P24 Break Links 307e P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P24 Break Links 307e Search documents Share / Members New / Import Documents 1 Name Untitled walkthrough Survey documents 0 None linked yet. Plot drawings 0 None link
+[2026-12-10T06:05:34.326Z] detail reload after rename Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P24 Renamed 307e P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P24 Renamed 307e Search documents Share / Members New / Import Documents 1 Name Untitled walkthrough Survey documents 0 None linked yet. Plot drawings 0 None linked yet.
+[2026-12-10T06:06:06.198Z] FAIL locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('P24 Renamed 307e').first()
+
+    at /tmp/p24-rest3.mjs:101:49
+[2026-12-10T06:06:06.465Z] p24 left 0
+[2026-12-10T06:06:06.521Z] sample E2E Sample Project
+[2026-12-10T06:06:06.583Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T06:06:06.637Z] walk name Untitled walkthrough
+
+--- rest4 ---
+[2026-12-10T06:06:55.549Z] p24=5842ae09-ca30-4b5d-9adb-cd0dc3d8a4a5 doc24=ccf26867-ffde-4650-8d38-24daace10f7b
+INSERT 0 1
+[2026-12-10T06:06:57.438Z] walk=true
+[2026-12-10T06:07:03.962Z] detail with doc Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P24 Break Links 307e P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P24 Break Links 307e Search documents Share / Members New / Import Documents 0 No Walkthru documents yet. Survey documents 1 Name P24 Doc.pdf Open in Survey Import PDF into Walkthru Plo
+[2026-12-10T06:07:04.615Z] sql err ERROR:  invalid input syntax for type uuid: "ccf26867-ffde-4650-8d38-24daace10f7b
+INSERT 0 1"
+LINE 1: ...documents SET name='P24 Doc RENAMED.pdf' WHERE id='ccf26867-...
+                                                             ^
+
+[2026-12-10T06:07:06.418Z] doc live Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P24 Break Links 307e P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P24 Break Links 307e Search documents Share / Members New / Import Documents 0 No Walkthru documents yet. Survey documents 1 Na
+[2026-12-10T06:07:08.917Z] doc reload Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P24 Break Links 307e P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P24 Break Links 307e Search documents Share / Members New / Import Documents 0 No Walkthru documents yet. Survey documents 1 Name P24 Doc.pdf Open in Survey Import PDF into Walkthru Plo
+[2026-12-10T06:07:09.218Z] sql err ERROR:  invalid input syntax for type uuid: "ccf26867-ffde-4650-8d38-24daace10f7b
+INSERT 0 1"
+LINE 1: DELETE FROM public.documents WHERE id='ccf26867-ffde-4650-8d...
+                                              ^
+
+[2026-12-10T06:07:11.472Z] doc deleted Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P24 Break Links 307e P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P24 Break Links 307e Search documents Share / Members New / Import Documents 0 No Walkthru documents yet. Survey documents 1 Na
+[2026-12-10T06:07:13.576Z] survey files before walk rename Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Break Links 307e O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activi
+[2026-12-10T06:07:15.291Z] survey files live after walk rename Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Break Links 307e O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activi
+[2026-12-10T06:07:17.697Z] survey files reload after walk rename Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Break Links 307e O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activi
+[2026-12-10T06:07:28.206Z] note toasts= |  |  | Loading annotations… |  |  |  | Loading annotations…
+[2026-12-10T06:07:28.213Z] note a=Home Untitled walkthrough E Up to date Untitled walkthrough Start P19 Camera pin Category Default — None — C Camera ••• C 4 164% 1 / 1 Category No category Camera P24 OLIVE NOTE | b=Home Untitled walkthrough E Up to date Untitled walkthrough Start P19 Camera pin Category Default — None — C Camera ••• 
+[2026-12-10T06:07:28.843Z] stamp walk=2026-12-10 06:07:28.724092+00
+[2026-12-10T06:07:28.893Z] stamp doc=2026-12-10 06:07:28.782538+00
+[2026-12-10T06:07:32.704Z] stale ny sql=2026-12-10 06:07:28.724092+00 clip=Untitled walkthrough PNG · 1 plan Draft just now Preview Untitled walkthrough PNG · 1 plan Status Draft Last e
+[2026-12-10T06:08:06.903Z] FAIL locator.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByPlaceholder(/Search/i).first()
+    - locator resolved to <input value="" placeholder="Search documents and labels..."/>
+    - fill("Untitled walkthrough")
+  - attempting fill action
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+      - waiting 100ms
+    60 × waiting for element to be visible, enabled and editable
+       - element is not visible
+     - retrying fill action
+       - waiting 500ms
+
+    at /tmp/p24-rest4.mjs:179:20
+[2026-12-10T06:08:07.286Z] p24 left 0
+[2026-12-10T06:08:07.370Z] docs p24 0
+[2026-12-10T06:08:07.457Z] sample E2E Sample Project
+[2026-12-10T06:08:07.537Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T06:08:07.611Z] walk Untitled walkthrough
+[2026-12-10T06:08:07.691Z] pin P19 Camera pin|0.4200,0.3700
+
+--- rest5 ---
+[2026-12-10T06:08:51.101Z] p24=7ae4efed-17d8-42a7-9515-6aad2281cb6b doc24=1d7c84b6-f24c-4baf-8911-57689ea8e9bc
+[2026-12-10T06:08:59.009Z] doc live Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P24 Break Links 307e P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P24 Break Links 307e Search documents Share / Members New / Import Documents 0 No Walkthru documents yet. Survey documents 1 Na
+[2026-12-10T06:09:01.440Z] doc reload Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P24 Break Links 307e P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P24 Break Links 307e Search documents Share / Members New / Import Documents 0 No Walkthru documents yet. Survey documents 1 Name P24 Doc RENAMED.pdf Open in Survey 
+[2026-12-10T06:09:04.110Z] doc gone Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P24 Break Links 307e P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P24 Break Links 307e Search documents Share / Members New / Import Documents 0 No Walkthru documents yet. Survey documents 0 N
+[2026-12-10T06:09:06.313Z] p13 files before Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Break Links 307e O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos F
+[2026-12-10T06:09:08.109Z] p13 files live Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Break Links 307e O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos F
+[2026-12-10T06:09:10.850Z] p13 files reload Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Break Links 307e O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited Untitl
+[2026-12-10T06:09:11.777Z] stamp walk=2026-12-01 23:30:00+00
+[2026-12-10T06:09:11.828Z] stamp doc=2026-12-01 23:30:00+00
+[2026-12-10T06:09:15.491Z] stale ny sql=2026-12-01 23:30:00+00 clip=Untitled walkthrough PNG · 1 plan Draft Dec 1 Preview Untitled walkthrough PNG · 1 plan Status Draft Last edit
+[2026-12-10T06:09:19.318Z] survey ny Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels clickable-link-test.p
+[2026-12-10T06:09:23.030Z] stale lon sql=2026-12-01 23:30:00+00 clip=Untitled walkthrough PNG · 1 plan Draft Dec 1 Preview Untitled walkthrough PNG · 1 plan Status Draft Last edit
+[2026-12-10T06:09:26.984Z] survey lon Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels clickable-link-test.p
+[2026-12-10T06:09:30.572Z] stale tyo sql=2026-12-01 23:30:00+00 clip=Untitled walkthrough PNG · 1 plan Draft Dec 1 Preview Untitled walkthrough PNG · 1 plan Status Draft Last edit
+[2026-12-10T06:09:34.388Z] survey tyo Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels clickable-link-test.p
+[2026-12-10T06:09:34.682Z] stale-three-tz=22853ms
+[2026-12-10T06:09:35.091Z] p24 0
+[2026-12-10T06:09:35.165Z] sample E2E Sample Project
+[2026-12-10T06:09:35.239Z] vault e2e-editor@example.com
+[2026-12-10T06:09:35.305Z] walk Untitled walkthrough|2026-12-10 06:09:34.840866+00
+[2026-12-10T06:09:35.352Z] p13 P13 Audit 240566

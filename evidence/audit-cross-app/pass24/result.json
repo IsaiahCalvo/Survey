@@ -1,0 +1,41 @@
+{
+  "pin": {
+    "before": "0.4200,0.3700",
+    "mid": "0.4200,0.3700|v=1",
+    "afterRel": "0.4200,0.3700|v=1",
+    "conflict": "0",
+    "da": "690,415",
+    "db": "690,415"
+  },
+  "tz": {
+    "ny": {
+      "tz": "America/New_York",
+      "dueUi": "Dec 15",
+      "dueInput": "2026-12-15",
+      "sqlRow": "2026-12-15|P24 TZ ny 307e",
+      "act": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Break Links 307e O E 2 P20 Audit Revoke 307e O 1 P13 Audit 2",
+      "walk": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Nam"
+    },
+    "lon": {
+      "tz": "Europe/London",
+      "dueUi": "Dec 15",
+      "dueInput": "2026-12-15",
+      "sqlRow": "2026-12-15|P24 TZ lon 307e",
+      "act": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Break Links 307e O E 2 P20 Audit Revoke 307e O 1 P13 Audit 2",
+      "walk": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Nam"
+    },
+    "tyo": {
+      "tz": "Asia/Tokyo",
+      "dueUi": "Dec 15",
+      "dueInput": "2026-12-15",
+      "sqlRow": "2026-12-15|P24 TZ tyo 307e",
+      "act": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P24 Break Links 307e O E 2 P20 Audit Revoke 307e O 1 P13 Audit 2",
+      "walk": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Nam"
+    },
+    "stale": {
+      "nyEdited": "Untitled walkthrough PNG · 1 plan Draft just now P24 Link Walk 307e 0 plans Draft 2m ago Preview",
+      "tyEdited": "Untitled walkthrough PNG · 1 plan Draft just now P24 Link Walk 307e 0 plans Draft 2m ago Preview"
+    },
+    "sqlDues": "P24 TZ lon 307e|2026-12-15 || P24 TZ ny 307e|2026-12-15 || P24 TZ tyo 307e|2026-12-15"
+  }
+}
