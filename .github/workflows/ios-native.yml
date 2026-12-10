@@ -39,7 +39,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-native-${{ github.ref }}
+  # workflow_run always has github.ref = the default branch, so group by the
+  # triggering commit instead: otherwise each green main CI cancels the native
+  # check still running for the previous one (45-80 min jobs).
+  group: ios-native-${{ github.event.workflow_run.head_sha || github.ref }}
   cancel-in-progress: true
 
 defaults:
@@ -60,6 +63,10 @@ jobs:
       BUNDLE_ID: com.kalvoe.survey
     steps:
       - uses: actions/checkout@v7
+        with:
+          # workflow_run's github.sha is the default branch tip at start, not
+          # the commit whose CI just passed (and main can move while we queue).
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -146,6 +153,10 @@ jobs:
       APP_ID: com.kalvoe.survey
     steps:
       - uses: actions/checkout@v7
+        with:
+          # workflow_run's github.sha is the default branch tip at start, not
+          # the commit whose CI just passed (and main can move while we queue).
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -213,6 +224,10 @@ jobs:
       OUT: ${{ github.workspace }}/android-flow-out
     steps:
       - uses: actions/checkout@v7
+        with:
+          # workflow_run's github.sha is the default branch tip at start, not
+          # the commit whose CI just passed (and main can move while we queue).
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -350,6 +365,10 @@ jobs:
       MAESTRO_CLI_NO_ANALYTICS: '1'
     steps:
       - uses: actions/checkout@v7
+        with:
+          # workflow_run's github.sha is the default branch tip at start, not
+          # the commit whose CI just passed (and main can move while we queue).
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
