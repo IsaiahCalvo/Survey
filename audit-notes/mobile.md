@@ -194,4 +194,22 @@ Stylus / pen parity. **268681 ms**. Evidence Walkthru `qa-evidence` `1fe4c221` `
 
 Comments `#2110`. Walkthru `#786` `#841` `#802`. No new issue. `#2232` stays closed.
 
-Next: **W3 probe 5** big 50+ page / 100 MB-class PDF.
+### W3 probe 4 recheck (2026-12-10)
+
+Walkthu `master` `29e3048e` (PR #884) + Survey `main` `c27c2d7` (#2265 ancestor). **#786 still reproduces** (no highlighter/handles). **#841 palm ignore is fixed in source**; finger 10×10 still inks. Comments on those Walkthru issues.
+
+### W3 probe 5 DONE (~02:35 UTC)
+
+Big 50+ page / 100 MB-class PDF. **9047 ms** open + ~9 s jump. Evidence Walkthru `qa-evidence` `2ce9a0b9` `evidence/audit-mobile/w3/bigpdf/`. Guest: Continue without an account + New / Import, no password. File **109,223,025 bytes · 52 pages**.
+
+| | `/mobile` 390 |
+| --- | --- |
+| First page | canvas **3188 ms**, pill **1 / 52**, **On this device · 109.22 MB** |
+| Last page | jump **52 / 52** in **993 ms**; canvases 49–52 |
+| Memory | JS heap 68 → 268 → **489 MB**; **no warning** |
+| Crash | **none** |
+| Scroll | viewer **59.5 FPS**, p95 16.8 ms, max 33.4 ms; **8** lazy canvases / 52 page boxes |
+
+Walkthru Expo not running this VM. Phone preview still injects the whole file as JSON into a WebView (page 1 only). New Walkthru [#1006](https://github.com/IsaiahCalvo/Walkthu/issues/1006). Linear [KAL-890](https://linear.app/kal-voe/issue/KAL-890/open-every-page-of-a-pdf-uploaded-in-walkthru-mobile) commented. **No new Survey issue** — this file opens.
+
+Next: **W3 probe 6** Walkthru vs Survey parity matrix. Do not invent more probes after 6.
