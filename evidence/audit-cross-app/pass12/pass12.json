@@ -1,0 +1,361 @@
+{
+  "startedAt": "2026-12-10T02:40:28.389Z",
+  "endedAt": "2026-12-10T02:45:59.414Z",
+  "shas": {
+    "survey": "c27c2d7c6",
+    "plot": "2671aee1f",
+    "walk": "29e3048e6"
+  },
+  "kongUp": false,
+  "steps": [
+    {
+      "step": "start",
+      "at": "2026-12-10T02:40:29.387Z",
+      "shas": {
+        "survey": "c27c2d7c6",
+        "plot": "2671aee1f",
+        "walk": "29e3048e6"
+      },
+      "kongUp": false,
+      "startedAt": "2026-12-10T02:40:28.389Z"
+    },
+    {
+      "step": "issue-890",
+      "at": "2026-12-10T02:40:29.387Z",
+      "status": "blocked-no-local-stack",
+      "note": "Last live fail 2026-12-07 on Walkthu 51516af, 5550 ms toast. Issue closed Done without a passing live retest. This pass cannot sign vault testers into production."
+    },
+    {
+      "step": "survey-office-err",
+      "at": "2026-12-10T02:41:32.240Z",
+      "message": "locator.waitFor: Timeout 15000ms exceeded.\nCall log:\n  - waiting for getByRole('dialog', { name: 'Export PDF' }) to be visible\n",
+      "stack": [
+        "locator.waitFor: Timeout 15000ms exceeded.",
+        "Call log:",
+        "  - waiting for getByRole('dialog', { name: 'Export PDF' }) to be visible",
+        ""
+      ]
+    },
+    {
+      "step": "walk-upload-220",
+      "at": "2026-12-10T02:41:36.786Z",
+      "ms": 43,
+      "viewer": true,
+      "snippet": "Files Kept on this device only. Sign in to keep it in your account. Sign in P12-220-pages Start 4 75% 1 / 220"
+    },
+    {
+      "step": "walk-220-open",
+      "at": "2026-12-10T02:41:36.788Z",
+      "ms": 4347,
+      "mem": {
+        "usedMB": 113,
+        "totalMB": 173,
+        "limitMB": 4192
+      },
+      "snippet": "Files Kept on this device only. Sign in to keep it in your account. Sign in P12-220-pages Start 4 75% 1 / 220"
+    },
+    {
+      "step": "walk-220-flip",
+      "at": "2026-12-10T02:41:38.576Z",
+      "ms": 1783,
+      "mem": {
+        "usedMB": 115,
+        "totalMB": 173,
+        "limitMB": 4192
+      },
+      "snippet": "Files Kept on this device only. Sign in to keep it in your account. Sign in P12-220-pages Start 4 75% 1 / 220"
+    },
+    {
+      "step": "walk-share-copy",
+      "at": "2026-12-10T02:41:40.004Z",
+      "hasPptx": false,
+      "hasXlsx": false,
+      "deviceFile": true,
+      "snippet": "Files Kept on this device only. Sign in to keep it in your account. Sign in P12-220-pages Share walkthrough Download PDF Print Start 4 75% 1 / 220"
+    },
+    {
+      "step": "walk-pptx",
+      "at": "2026-12-10T02:41:40.004Z",
+      "ms": 0,
+      "file": null,
+      "reason": "Share hides Office downloads on /try device files"
+    },
+    {
+      "step": "walk-xlsx",
+      "at": "2026-12-10T02:41:40.004Z",
+      "ms": 0,
+      "file": null,
+      "reason": "Share hides Office downloads on /try device files"
+    },
+    {
+      "step": "plot-home",
+      "at": "2026-12-10T02:41:41.342Z",
+      "snippet": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… No recent jobs yet.",
+      "hasPowerPoint": false
+    },
+    {
+      "step": "plot-err",
+      "at": "2026-12-10T02:42:13.143Z",
+      "message": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-add-sheet]').first()\n    - locator resolved to <button type=\"button\" role=\"menuitem\" class=\"menu-item\" data-add-sheet=\"B\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    58 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n"
+    },
+    {
+      "step": "survey-220-open",
+      "at": "2026-12-10T02:42:19.010Z",
+      "ms": 5633,
+      "pager": "next-page",
+      "mem": {
+        "usedMB": 227,
+        "totalMB": 249,
+        "limitMB": 4192
+      },
+      "snippet": "Home P12-220-pages.pdf DU DU Survey Documents Projects Templates Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K New / Import File Project Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing PAGE 1 / 220 virtualization stress fixture — Pass 12 throwaway PAGE 2 / 220 virtualization stress fixture — Pass 12 throwaway PAGE 3 /"
+    },
+    {
+      "step": "survey-220-flip",
+      "at": "2026-12-10T02:42:28.651Z",
+      "ms": 9638,
+      "mem": {
+        "usedMB": 237,
+        "totalMB": 290,
+        "limitMB": 4192
+      },
+      "snippet": "Home P12-220-pages.pdf DU DU Survey Documents Projects Templates Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K New / Import File Project Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing PAGE 10 / 220 virtualization stress fixture — Pass 12 throwaway PAGE 11 / 220 virtualization stress fixture — Pass 12 throwaway PAGE 1",
+      "totalMs": 15322
+    },
+    {
+      "step": "slow3g-survey",
+      "at": "2026-12-10T02:42:37.100Z",
+      "ms": 7008,
+      "ready": false,
+      "snippet": ""
+    },
+    {
+      "step": "offline-survey",
+      "at": "2026-12-10T02:42:45.278Z",
+      "ms": 8178,
+      "snippet": ""
+    },
+    {
+      "step": "recover-survey",
+      "at": "2026-12-10T02:42:59.403Z",
+      "ms": 14125,
+      "snippet": ""
+    },
+    {
+      "step": "net-plot-err",
+      "at": "2026-12-10T02:44:29.413Z",
+      "message": "page.goto: Timeout 90000ms exceeded.\nCall log:\n  - navigating to \"https://plot.kalvoe.com/\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "step": "net-walk-err",
+      "at": "2026-12-10T02:45:59.414Z",
+      "message": "page.goto: Timeout 90000ms exceeded.\nCall log:\n  - navigating to \"https://walkthru.kalvoe.com/try\", waiting until \"domcontentloaded\"\n"
+    },
+    {
+      "step": "done",
+      "at": "2026-12-10T02:45:59.414Z",
+      "ms": 331025
+    }
+  ],
+  "fill3": {
+    "at": "2026-12-10T02:51:24.058Z",
+    "steps": [
+      {
+        "step": "export-file",
+        "at": "2026-12-10T02:50:36.963Z",
+        "stem": "survey-pptx",
+        "suggested": "clickable-link-test-flattened.pptx",
+        "dest": "/tmp/survey-qa-evidence/evidence/audit-cross-app/pass12/exports/survey-pptx-clickable-link-test-flattened.pptx",
+        "bytes": 293690,
+        "kind": "zip",
+        "pptx": true,
+        "xlsx": false,
+        "zipNames": [
+          "_rels/",
+          "docProps/",
+          "ppt/",
+          "ppt/_rels/",
+          "ppt/charts/",
+          "ppt/charts/_rels/",
+          "ppt/embeddings/",
+          "ppt/media/",
+          "ppt/slideLayouts/",
+          "ppt/slideLayouts/_rels/",
+          "ppt/slideMasters/",
+          "ppt/slideMasters/_rels/",
+          "ppt/slides/",
+          "ppt/slides/_rels/",
+          "ppt/theme/",
+          "ppt/notesMasters/",
+          "ppt/notesMasters/_rels/",
+          "ppt/notesSlides/",
+          "ppt/notesSlides/_rels/",
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "docProps/app.xml",
+          "docProps/core.xml",
+          "ppt/_rels/presentation.xml.rels",
+          "ppt/theme/theme1.xml",
+          "ppt/presentation.xml",
+          "ppt/presProps.xml",
+          "ppt/tableStyles.xml",
+          "ppt/viewProps.xml",
+          "ppt/slideLayouts/slideLayout1.xml",
+          "ppt/slideLayouts/_rels/slideLayout1.xml.rels",
+          "ppt/slides/slide1.xml",
+          "ppt/slides/_rels/slide1.xml.rels",
+          "ppt/notesSlides/notesSlide1.xml",
+          "ppt/notesSlides/_rels/notesSlide1.xml.rels",
+          "ppt/slideMasters/slideMaster1.xml",
+          "ppt/slideMasters/_rels/slideMaster1.xml.rels",
+          "ppt/notesMasters/notesMaster1.xml",
+          "ppt/notesMasters/_rels/notesMaster1.xml.rels",
+          "ppt/media/image-1-1.png"
+        ],
+        "name": "survey-pptx-clickable-link-test-flattened.pptx"
+      },
+      {
+        "step": "survey-pptx",
+        "at": "2026-12-10T02:50:36.964Z",
+        "ms": 7332,
+        "picked": "pptx",
+        "file": {
+          "stem": "survey-pptx",
+          "suggested": "clickable-link-test-flattened.pptx",
+          "dest": "/tmp/survey-qa-evidence/evidence/audit-cross-app/pass12/exports/survey-pptx-clickable-link-test-flattened.pptx",
+          "bytes": 293690,
+          "kind": "zip",
+          "pptx": true,
+          "xlsx": false,
+          "zipNames": [
+            "_rels/",
+            "docProps/",
+            "ppt/",
+            "ppt/_rels/",
+            "ppt/charts/",
+            "ppt/charts/_rels/",
+            "ppt/embeddings/",
+            "ppt/media/",
+            "ppt/slideLayouts/",
+            "ppt/slideLayouts/_rels/",
+            "ppt/slideMasters/",
+            "ppt/slideMasters/_rels/",
+            "ppt/slides/",
+            "ppt/slides/_rels/",
+            "ppt/theme/",
+            "ppt/notesMasters/",
+            "ppt/notesMasters/_rels/",
+            "ppt/notesSlides/",
+            "ppt/notesSlides/_rels/",
+            "[Content_Types].xml",
+            "_rels/.rels",
+            "docProps/app.xml",
+            "docProps/core.xml",
+            "ppt/_rels/presentation.xml.rels",
+            "ppt/theme/theme1.xml",
+            "ppt/presentation.xml",
+            "ppt/presProps.xml",
+            "ppt/tableStyles.xml",
+            "ppt/viewProps.xml",
+            "ppt/slideLayouts/slideLayout1.xml",
+            "ppt/slideLayouts/_rels/slideLayout1.xml.rels",
+            "ppt/slides/slide1.xml",
+            "ppt/slides/_rels/slide1.xml.rels",
+            "ppt/notesSlides/notesSlide1.xml",
+            "ppt/notesSlides/_rels/notesSlide1.xml.rels",
+            "ppt/slideMasters/slideMaster1.xml",
+            "ppt/slideMasters/_rels/slideMaster1.xml.rels",
+            "ppt/notesMasters/notesMaster1.xml",
+            "ppt/notesMasters/_rels/notesMaster1.xml.rels",
+            "ppt/media/image-1-1.png"
+          ],
+          "name": "survey-pptx-clickable-link-test-flattened.pptx"
+        }
+      },
+      {
+        "step": "plot-220-open",
+        "at": "2026-12-10T02:50:51.585Z",
+        "ms": 12187,
+        "snippet": "Plot File P12Pass12Plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Notes Schedules Open a Sheet to see what is on it. Sheet Select — Scale None Snap on Opened",
+        "mem": {
+          "usedMB": 184,
+          "totalMB": 204,
+          "limitMB": 4192
+        }
+      },
+      {
+        "step": "export-file",
+        "at": "2026-12-10T02:50:52.936Z",
+        "stem": "plot-xlsx",
+        "suggested": "P12Pass12Plot Camera Schedule.xlsx",
+        "dest": "/tmp/survey-qa-evidence/evidence/audit-cross-app/pass12/exports/plot-xlsx-P12Pass12Plot Camera Schedule.xlsx",
+        "bytes": 1631,
+        "kind": "zip",
+        "pptx": false,
+        "xlsx": true,
+        "zipNames": [
+          "[Content_Types].xml",
+          "_rels/.rels",
+          "xl/workbook.xml",
+          "xl/_rels/workbook.xml.rels",
+          "xl/worksheets/sheet1.xml"
+        ],
+        "name": "plot-xlsx-P12Pass12Plot Camera Schedule.xlsx"
+      },
+      {
+        "step": "plot-xlsx",
+        "at": "2026-12-10T02:50:52.936Z",
+        "ms": 15799,
+        "file": {
+          "stem": "plot-xlsx",
+          "suggested": "P12Pass12Plot Camera Schedule.xlsx",
+          "dest": "/tmp/survey-qa-evidence/evidence/audit-cross-app/pass12/exports/plot-xlsx-P12Pass12Plot Camera Schedule.xlsx",
+          "bytes": 1631,
+          "kind": "zip",
+          "pptx": false,
+          "xlsx": true,
+          "zipNames": [
+            "[Content_Types].xml",
+            "_rels/.rels",
+            "xl/workbook.xml",
+            "xl/_rels/workbook.xml.rels",
+            "xl/worksheets/sheet1.xml"
+          ],
+          "name": "plot-xlsx-P12Pass12Plot Camera Schedule.xlsx"
+        }
+      },
+      {
+        "step": "walk-err",
+        "at": "2026-12-10T02:51:24.057Z",
+        "message": "page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('text=/1 \\\\/ 220/') to be visible\n"
+      }
+    ]
+  },
+  "fill4": {
+    "at": "2026-12-10T02:52:42.522Z",
+    "steps": [
+      {
+        "step": "plot-sheet",
+        "at": "2026-12-10T02:51:40.843Z",
+        "snippet": "Plot File P12Pass12Plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P12Pass12Plot Sheet B1 REVISION # DA"
+      },
+      {
+        "step": "plot-220-placed",
+        "at": "2026-12-10T02:51:56.196Z",
+        "ms": 15349,
+        "snippet": "Plot File P12Pass12Plot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P12Pass12Plot Sheet B1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way,",
+        "mem": {
+          "usedMB": 13,
+          "totalMB": 19,
+          "limitMB": 4192
+        }
+      },
+      {
+        "step": "walk-err",
+        "at": "2026-12-10T02:52:42.324Z",
+        "message": "page.waitForSelector: Timeout 45000ms exceeded.\nCall log:\n  - waiting for locator('text=/1 \\\\/ 220/') to be visible\n",
+        "snippet": "Files Kept on this device only. Sign in to keep it in your account. Sign in P12-220-pages Start 4 75% 1 / 220"
+      }
+    ]
+  }
+}
