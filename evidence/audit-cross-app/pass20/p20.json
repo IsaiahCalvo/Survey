@@ -1,0 +1,60 @@
+{
+  "timings": {
+    "olive-create-issue": 489,
+    "offline-title-edits": 2912,
+    "offline-photo-adds": 8289,
+    "create-p20": 1320,
+    "invite-email": 4239
+  },
+  "result": {
+    "offline": {
+      "issueId": "12173551-f642-4b6b-ac6c-d4944b125f1f",
+      "sqlMid": "P20 OLIVE-ONLINE",
+      "eddieOfflineInput": "P20 conflict seed",
+      "oliveOnlineInput": "P20 OLIVE-ONLINE",
+      "eddieAfterReconnect": "P20 conflict seed",
+      "sqlReconnect": "P20 OLIVE-ONLINE",
+      "eddieAfterReload": "P20 OLIVE-ONLINE",
+      "sqlFinalIssue": "P20 OLIVE-ONLINE",
+      "issueDupes": "1",
+      "photosBefore": "4",
+      "photosReconnect": "5",
+      "photosAfter": "5",
+      "eddieTiles": 4,
+      "oliveTiles": 5
+    },
+    "revoke": {},
+    "cap": {},
+    "sql": {}
+  },
+  "notes": [
+    "[2026-12-10T04:45:20.783Z] db postgres|true",
+    "[2026-12-10T04:45:20.839Z] walks 83cea0b9-fa6b-416d-a3f4-46f803fe8a81|Untitled walkthrough|arch=true|del=false || a4f9269c-11ad-49c0-af8f-e83102687acc|Untitled walkthrough|arch=false|del=false || 0f296e45-6c70-471b-a99e-7f7c0d901d46|clickable-link-test.pdf|arch=false|del=true",
+    "[2026-12-10T04:45:20.891Z] active=1",
+    "[2026-12-10T04:45:20.950Z] p13 issues=7",
+    "[2026-12-10T04:45:21.000Z] p13 photos=4",
+    "[2026-12-10T04:45:25.286Z] olive home Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and res",
+    "[2026-12-10T04:45:28.873Z] olive-create-issue=489ms",
+    "[2026-12-10T04:45:28.937Z] issueId=12173551-f642-4b6b-ac6c-d4944b125f1f",
+    "[2026-12-10T04:45:31.456Z] eddie offline",
+    "[2026-12-10T04:45:34.368Z] offline-title-edits=2912ms",
+    "[2026-12-10T04:45:34.448Z] while eddie offline: eddieInput=P20 conflict seed oliveInput=P20 OLIVE-ONLINE sql=P20 OLIVE-ONLINE",
+    "[2026-12-10T04:45:34.801Z] eddie online again",
+    "[2026-12-10T04:45:37.871Z] after reconnect no reload: eddieInput=P20 conflict seed sql=P20 OLIVE-ONLINE",
+    "[2026-12-10T04:45:40.111Z] after eddie reload: eddie=P20 OLIVE-ONLINE oliveStill=P20 OLIVE-ONLINE sql=P20 OLIVE-ONLINE p20-issue-rows=1",
+    "[2026-12-10T04:45:41.711Z] eddie offline for photos",
+    "[2026-12-10T04:45:45.308Z] olive photo while eddie offline sql=5 ui=",
+    "[2026-12-10T04:45:50.000Z] offline-photo-adds=8289ms",
+    "[2026-12-10T04:45:50.005Z] eddie photo offline body Home Survey Documents Projects Templates Archive EE Eddie Editor Offline · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Day Week ",
+    "[2026-12-10T04:45:54.219Z] photos after reconnect sql=5 before=4 eddieTiles=4 oliveTiles=5",
+    "[2026-12-10T04:45:57.431Z] photos after eddie reload sql=5 tiles=5",
+    "[2026-12-10T04:46:03.223Z] create-p20=1320ms",
+    "[2026-12-10T04:46:03.322Z] p20id=250aa4cd-e596-4cf2-a419-c87ecda2f0bb",
+    "[2026-12-10T04:46:04.654Z] linked walk to p20 1",
+    "[2026-12-10T04:46:09.240Z] invite-email=4239ms",
+    "[2026-12-10T04:46:39.242Z] invite email dialog ",
+    "[2026-12-10T04:46:39.647Z] invites after email ee66ebbb-aa3c-4a4f-a008-3b3f66918c62|e2e-viewer@example.com|editor|acc=false|rev=false",
+    "[2026-12-10T04:46:39.670Z] FATAL locator.click: Error: strict mode violation: getByRole('dialog', { name: 'Invite User' }).getByRole('button', { name: /Copy link/i }) resolved to 2 elements:\n    1) <button class=\"hub-btn\">Copy link</button> aka getByRole('button', { name: 'Copy link' }).first()\n    2) <button type=\"button\" class=\"hub-btn share-dialog-touch-pad\" data-invite-notice-copy=\"e2e-viewer@example.com\">Copy link</button> aka getByRole('button', { name: 'Copy link' }).nth(1)\n\nCall log:\n  - waiting for getByRole('dialog', { name: 'Invite User' }).getByRole('button', { name: /Copy link/i })\n\n    at /tmp/p20-all.mjs:254:63",
+    "[2026-12-10T04:46:39.675Z] harness cleanup reverted"
+  ]
+}

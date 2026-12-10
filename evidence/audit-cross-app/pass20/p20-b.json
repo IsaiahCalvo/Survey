@@ -1,0 +1,75 @@
+{
+  "timings": {
+    "vera-accept": 5119,
+    "remove-vera": 3405,
+    "vera-reload": 2589,
+    "import-no-harness": 8748,
+    "import-at-cap": 14285,
+    "import-rollback": 18247
+  },
+  "result": {
+    "revoke": {
+      "veraSees": true,
+      "veraSeesAfter": false,
+      "removed": true,
+      "collabs": "|owner|active",
+      "invite": "true|viewer"
+    },
+    "cap": {
+      "start": {
+        "active": "1",
+        "walks": "83cea0b9-fa6b-416d-a3f4-46f803fe8a81|Untitled walkthrough|arch=true|del=false || a4f9269c-11ad-49c0-af8f-e83102687acc|Untitled walkthrough|arch=false|del=false || 0f296e45-6c70-471b-a99e-7f7c0d901d46|clickable-link-test.pdf|arch=false|del=true"
+      },
+      "noHarness": {
+        "body": "Home Import document Kal Voe transfers need a shared account. Try again",
+        "active": "1"
+      },
+      "atCap": {
+        "body": "Home Import document Free accounts are limited to 2 active documents. Upgrade to Pro for unlimited documents. Try again",
+        "active": "2",
+        "walks": "83cea0b9-fa6b-416d-a3f4-46f803fe8a81|Untitled walkthrough|arch=false|del=false || a4f9269c-11ad-49c0-af8f-e83102687acc|Untitled walkthrough|arch=false|del=false || 0f296e45-6c70-471b-a99e-7f7c0d901d46|clickable-link-test.pdf|arch=false|del=true"
+      },
+      "rollback": {
+        "body": "Home Import document Couldn't open the walkthrough — your file uploaded, try again. (Could not verify the PDF preview.) Try again",
+        "active": "1",
+        "walks": "83cea0b9-fa6b-416d-a3f4-46f803fe8a81|Untitled walkthrough|arch=true|del=false || a4f9269c-11ad-49c0-af8f-e83102687acc|Untitled walkthrough|arch=false|del=false || 0f296e45-6c70-471b-a99e-7f7c0d901d46|clickable-link-test.pdf|arch=false|del=true || 1b835626-c1ed-42a4-a6ec-3066aacb200b|clickable-link-test.pdf|arch=false|del=true"
+      }
+    }
+  },
+  "notes": [
+    "[2026-12-10T04:47:15.063Z] emailToken len=32 activeWalks=1",
+    "[2026-12-10T04:47:25.786Z] vera-accept=5119ms",
+    "[2026-12-10T04:47:25.815Z] vera invite Survey · Invite Welcome. You have view access You have Viewer access for now. Upgrade to Pro or higher to unlock Editor access. Upgrade to use editor permissions. Your original role (editor) is preserved and activates automatically after upgrade. Back to Survey Open project",
+    "[2026-12-10T04:47:28.095Z] vera after cta url=http://127.0.0.1:5173/ Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P20 Audit Revoke 307e O V 2 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited ",
+    "[2026-12-10T04:47:28.176Z] collabs |owner|active || e2e-viewer@example.com|viewer|active",
+    "[2026-12-10T04:47:28.243Z] invite acc true|viewer",
+    "[2026-12-10T04:47:30.542Z] vera hub P20=true Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P20 Audit Revoke 307e O V 2 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited ",
+    "[2026-12-10T04:47:30.890Z] vera project Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P20 Audit Revoke 307e O V 2 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your ",
+    "[2026-12-10T04:47:32.053Z] vera walk sign=form",
+    "[2026-12-10T04:47:36.061Z] vera walk url=http://127.0.0.1:3000/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home",
+    "[2026-12-10T04:47:38.713Z] team before remove Manage team P20 Audit Revoke 307e Invite Select Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 10, 2026 VV Vera Viewer e2e-viewer@example.com Viewer Dec 10, 2026 2 members Done",
+    "[2026-12-10T04:47:39.491Z] more=2",
+    "[2026-12-10T04:47:42.892Z] remove-vera=3405ms",
+    "[2026-12-10T04:47:42.969Z] removed=true collabs |owner|active",
+    "[2026-12-10T04:47:49.151Z] vera live after remove Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P20 Audit Revoke 307e O V 2 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru Untitled walkthrough 1 drawing · 1 node · added 1 min ago Open walk Site ph",
+    "[2026-12-10T04:47:52.064Z] vera-reload=2589ms",
+    "[2026-12-10T04:47:52.144Z] vera reload url=http://127.0.0.1:5173/ Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited Untitled walkthrough.pdf OO Olive Today clickable-link-test.pdf OO Olive Today From your Kal Voe account Walkthru Untitled walkthrough 1 pa",
+    "[2026-12-10T04:47:53.551Z] vera hub P20 after reload=false",
+    "[2026-12-10T04:48:02.084Z] vera walk after=already",
+    "[2026-12-10T04:48:05.087Z] vera walk after url=http://127.0.0.1:3000/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home",
+    "[2026-12-10T04:48:05.841Z] cap start {\"active\":\"1\",\"walks\":\"83cea0b9-fa6b-416d-a3f4-46f803fe8a81|Untitled walkthrough|arch=true|del=false || a4f9269c-11ad-49c0-af8f-e83102687acc|Untitled walkthrough|arch=false|del=false || 0f296e45-6c70-471b-a99e-7f7c0d901d46|clickable-link-test.pdf|arch=false|del=true\"}",
+    "[2026-12-10T04:48:06.586Z] no-harness sign=form",
+    "[2026-12-10T04:48:14.589Z] import-no-harness=8748ms",
+    "[2026-12-10T04:48:14.667Z] no-harness Home Import document Kal Voe transfers need a shared account. Try again active=1",
+    "[2026-12-10T04:48:15.055Z] unarchived extra active=2",
+    "[2026-12-10T04:48:15.056Z] harness patched",
+    "[2026-12-10T04:48:30.542Z] import-at-cap=14285ms",
+    "[2026-12-10T04:48:30.617Z] at-cap Home Import document Free accounts are limited to 2 active documents. Upgrade to Pro for unlimited documents. Try again active=2",
+    "[2026-12-10T04:48:30.703Z] shot fail 26-import-at-cap EIO: i/o error, close",
+    "[2026-12-10T04:48:30.973Z] re-archived extra active=1",
+    "[2026-12-10T04:48:49.220Z] import-rollback=18247ms",
+    "[2026-12-10T04:48:49.240Z] rollback Home Import document Couldn't open the walkthrough — your file uploaded, try again. (Could not verify the PDF preview.) Try again",
+    "[2026-12-10T04:48:49.810Z] after rollback {\"body\":\"Home Import document Couldn't open the walkthrough — your file uploaded, try again. (Could not verify the PDF preview.) Try again\",\"active\":\"1\",\"walks\":\"83cea0b9-fa6b-416d-a3f4-46f803fe8a81|Untitled walkthrough|arch=true|del=false || a4f9269c-11ad-49c0-af8f-e83102687acc|Untitled walkthrough|arch=false|del=false || 0f296e45-6c70-471b-a99e-7f7c0d901d46|clickable-link-test.pdf|arch=false|del=true || 1b835626-c1ed-42a4-a6ec-3066aacb200b|clickable-link-test.pdf|arch=false|del=true\"}",
+    "[2026-12-10T04:48:49.879Z] harness cleanup reverted"
+  ]
+}
