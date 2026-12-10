@@ -1,0 +1,143 @@
+{
+  "words": {
+    "surveySign": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Welcome back Sign in to your Kal Voe account Email Password Forgot password? ",
+    "walkSign": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in or Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey, United States.",
+    "plotHome": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "surveyProjects": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P31ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this",
+    "surveyAccount": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro OO Olive Owner e2e-owner@example.com Settings / Account Connected Storage Keyboard shortcuts Sign out Survey 0.1.48 Build c27c2d7c6 Projects 4 projects Ctrl K New project P31ZIG307e proj O E V 3 P20 Aud",
+    "surveyTemplates": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Templates 1 template Ctrl K New template E2E Doors 1 module Excel layout Survey (standard) Report layout Full report Y / N / N/A Modules 1 Installation 1 Categories 1 3 items Entities 0 No entitie",
+    "surveyArchive": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Archive 0 items Nothing in Archive Things you archive wait here for 30 days, so you can restore them. Go to documents",
+    "surveyDocs": "Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks N",
+    "surveyP31files": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P31ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this",
+    "surveyP31issues": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P31ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files ",
+    "surveyP31activity": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P31ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 7:15",
+    "surveyDates": "Manage team P31ZIG307e proj Invite Select Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 10, 2026 EE Eddie Editor e2e-editor@example.com Editor Dec 10, 2026 VV Vera Viewer e2e-viewer@example.com Viewer Dec 10, 2026 3 members Done",
+    "walkProjects": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P31ZIG307e proj P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P31ZIG307e proj Search documents Share / Members New / Import Documents 1 Name P31ZIG307e walk Survey documents 0 None linked yet. P",
+    "walkAccount": "EO e2e-owner e2e-owner@example.com Settings / Account Connected Storage Sign out",
+    "walkTemplates": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get started.",
+    "walkDocs": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P31ZIG307e walk 0 plans Draft just now Untitled walkthrough PNG · 1 plan Draft 1h ago Previ",
+    "walkP31": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P31ZIG307e proj P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P31ZIG307e proj Search documents Share / Members New / Import Documents 1 Name P31ZIG307e walk Survey documents 0 None linked yet. P",
+    "walkP13": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P31ZIG307e proj P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P13 Audit 240566 Search documents Share / Members New / Import Documents 1 Name Untitled walkthrough Survey documents 2 Name clickable-link-test.pdf Open in Survey Import P",
+    "plotAfter": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "plotAccount": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "hits": {
+      "surveyProjects": {
+        "Project": 3,
+        "Projects": 2,
+        "Walk": 1,
+        "Walkthru": 1,
+        "Walkthrough": 0,
+        "walkthrough": 0,
+        "Document": 1,
+        "Documents": 1,
+        "Issue": 1,
+        "Issues": 1,
+        "Pin": 0,
+        "Node": 0,
+        "Block": 0,
+        "Marker": 0,
+        "Job": 0,
+        "Sheet": 0,
+        "Template": 1,
+        "Templates": 1,
+        "Archive": 1,
+        "Sign in": 0,
+        "Sign out": 0,
+        "Settings": 0,
+        "Account": 0
+      },
+      "walkProjects": {
+        "Project": 4,
+        "Projects": 2,
+        "Walk": 1,
+        "Walkthru": 1,
+        "Walkthrough": 0,
+        "walkthrough": 0,
+        "Document": 2,
+        "Documents": 2,
+        "Issue": 0,
+        "Issues": 0,
+        "Pin": 0,
+        "Node": 0,
+        "Block": 0,
+        "Marker": 0,
+        "Job": 0,
+        "Sheet": 0,
+        "Template": 1,
+        "Templates": 1,
+        "Archive": 1,
+        "Sign in": 0,
+        "Sign out": 0,
+        "Settings": 0,
+        "Account": 0
+      },
+      "plotHome": {
+        "Project": 1,
+        "Projects": 0,
+        "Walk": 0,
+        "Walkthru": 0,
+        "Walkthrough": 0,
+        "walkthrough": 0,
+        "Document": 0,
+        "Documents": 0,
+        "Issue": 0,
+        "Issues": 0,
+        "Pin": 0,
+        "Node": 0,
+        "Block": 0,
+        "Marker": 0,
+        "Job": 1,
+        "Sheet": 0,
+        "Template": 0,
+        "Templates": 0,
+        "Archive": 0,
+        "Sign in": 0,
+        "Sign out": 0,
+        "Settings": 0,
+        "Account": 0
+      }
+    }
+  },
+  "search": {},
+  "activity": {
+    "mailBefore": {
+      "total": 0
+    },
+    "oliveReloadSaw": false,
+    "oliveActivityText": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P31ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 7:15 AM SO Someone created the issue ISS-1 P",
+    "oliveIssuesSaw": false,
+    "walkthuNotice": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects + New project P31ZIG307e proj P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P31ZIG307e proj Search documents Share / Members New /",
+    "sql": {
+      "afterEvents": "title|P31ZIG307e eddie-edit|f2caad08-b3bf-421c-a1b6-a659d03390d1\ncreated|P31ZIG307e issue|",
+      "afterProj": "issue_created|ISS-1 P31ZIG307e issue|\nmember_added||\nmember_added||\nproject_created|P31ZIG307e proj|",
+      "emails": "0"
+    },
+    "mailAfter": {
+      "total": 0,
+      "subjects": []
+    },
+    "bellCount": 0,
+    "eddieIssueActivity": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P31ZIG307e proj O E 2 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Phot",
+    "oliveIssueActivity": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P31ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity ",
+    "oliveProjectActivity": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P31ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Is"
+  },
+  "sql": {
+    "seed": {
+      "pId": "70a3b101-10e5-45cd-b6a7-3bd6c028981e",
+      "wId": "44926099-2d13-43d0-b5c3-4d2a23be3eb2",
+      "issueId": "06647336-dc5e-4471-82c1-d3b179675c19"
+    },
+    "after": {
+      "p31": "0",
+      "sample": "E2E Sample Project",
+      "vault": "5",
+      "p13": "P13 Audit 240566"
+    },
+    "afterb": {
+      "p31": "0",
+      "sample": "E2E Sample Project",
+      "vault": "5",
+      "p13": "P13 Audit 240566"
+    }
+  }
+}
