@@ -39,6 +39,16 @@ const localChromium = process.env.PW_CHROMIUM_PATH
 
 const port = new URL(E2E_BASE_URL).port;
 
+// 2026-12-10 (KAL-922) — E2E_SERVE=build serves a production build of the app
+// (`vite build --mode e2e` + `vite preview`) instead of the dev server. The dev
+// server sends ~1,300 separate files to every fresh browser page; a sample of
+// 23 tests ran 28% faster against the build. Off by default until a full CI
+// run is clean with it.
+const serveBuild = process.env.E2E_SERVE === 'build';
+const serveCommand = serveBuild
+  ? `npx vite build --mode e2e --outDir dist-e2e && npx vite preview --mode e2e --outDir dist-e2e --host 127.0.0.1 --port ${port} --strictPort`
+  : `npx vite --mode e2e --host 127.0.0.1 --port ${port} --strictPort`;
+
 export default defineConfig({
   testDir: './tests/e2e-signed-in',
   testMatch: '*.spec.mjs',
@@ -59,7 +69,7 @@ export default defineConfig({
     launchOptions: localChromium ? { executablePath: localChromium } : {},
   },
   webServer: {
-    command: `npx vite --mode e2e --host 127.0.0.1 --port ${port} --strictPort`,
+    command: serveCommand,
     url: E2E_BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
