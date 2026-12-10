@@ -213,3 +213,15 @@ Big 50+ page / 100 MB-class PDF. **9047 ms** open + ~9 s jump. Evidence Walkthru
 Walkthru Expo not running this VM. Phone preview still injects the whole file as JSON into a WebView (page 1 only). New Walkthru [#1006](https://github.com/IsaiahCalvo/Walkthu/issues/1006). Linear [KAL-890](https://linear.app/kal-voe/issue/KAL-890/open-every-page-of-a-pdf-uploaded-in-walkthru-mobile) commented. **No new Survey issue** — this file opens.
 
 Next: **W3 probe 6** Walkthru vs Survey parity matrix. Do not invent more probes after 6.
+
+### W3 probe 6 DONE (~02:39 UTC)
+
+Parity matrix + closed recheck. **13743 ms**. Evidence Walkthru `qa-evidence` `3f05299b` `evidence/audit-mobile/w3/parity/`. Guest, no password. Walkthru Expo down; Walkthru cells from `master` `29e3048e`.
+
+**Timings:** welcome 1389 ms; Continue without an account 20 ms; sample **949 ms**; zoom menu 351 ms; landscape sample 1896 ms; tablet home 1431 ms.
+
+Live 390: Documents / Projects / Templates; New / Import **113×28**; Draw shows Pen / Highlighter / Eraser; zoom readout **stuck at 27%** after plus/minus (page does zoom). Tablet 820 is **desktop sidebar**. PWA: no manifest, `/sw.js` is HTML. Landscape clips draw tools (`#2131`).
+
+Closed: **[#2232](https://github.com/IsaiahCalvo/Survey/issues/2232) still broken** ([comment](https://github.com/IsaiahCalvo/Survey/issues/2232#issuecomment-7573047022)). `#2145` stays closed. Comments `#2191` `#2192`. Walkthru `#823` paint still 28 (not reopened). No new Survey issue.
+
+W3 probes 1–6 **DONE**. Do not invent more probes.
