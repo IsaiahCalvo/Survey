@@ -1,0 +1,82 @@
+{
+  "offline": {
+    "oliveToast": " |  |  | Survey could not save that change. TypeError: Failed to fetch",
+    "oliveBody": "Home Survey Documents Projects Templates Archive OO Olive Owner Offline · Pro Projects 4 projects Ctrl K New project P32ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 ",
+    "sqlWhileOffline": "P32ZIG307e issue",
+    "eddieWalk": "Home Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Projects 3 projects Search projects + New project P32ZIG307e proj P13 Audit 240566 E2E Sample Project Project details P32ZIG307e proj Search documents Share / Members New / Import Documents 1 N",
+    "walkHasIssue": false,
+    "eddieSql": "P32ZIG307e eddie-online",
+    "eddieToast": " |  | ",
+    "walkName": "P32ZIG307e walk-online",
+    "oliveToastReconnect": " |  | ",
+    "afterReload": {
+      "titleSql": "P32ZIG307e eddie-online",
+      "ui": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P32ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 N",
+      "toast": " |  | "
+    },
+    "filesWalkName": true
+  },
+  "share": {
+    "guestCreate": {
+      "status": 200,
+      "hasToken": true,
+      "id": "7d7faad2-629d-4694-80de-351b898f5ee2"
+    },
+    "walk": {
+      "id": "467b3ff9-4253-4db6-be6b-9390e94e9732",
+      "prefix": "FzRkyJRK"
+    }
+  },
+  "remove": {
+    "eddieSignBefore": {
+      "status": 200,
+      "err": ""
+    },
+    "eddieGetBefore": {
+      "status": 200,
+      "bytes": 23183,
+      "ms": 5
+    },
+    "oliveToast": " |  | ",
+    "manageAfter": "Manage team P32ZIG307e proj Invite Select Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 10, 2026 EE Eddie Editor e2e-editor@example.com Editor Dec 10, 2026 VV Vera Viewer e2e-viewer@example.com Viewer Dec 10, 2026 Invite user Change role View activity ",
+    "sqlRole": "",
+    "eddieSurveyLive": {
+      "sawRemoved": null,
+      "stillHasProj": true,
+      "text": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P32ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot"
+    },
+    "eddiePatch": "200 []",
+    "eddieList": "200 []",
+    "eddieSignAfter": {
+      "status": 200,
+      "err": ""
+    },
+    "eddieGetSignedAfter": {
+      "status": 200,
+      "bytes": 23183,
+      "ms": 4
+    },
+    "eddieWalkLive": {
+      "stillHasProj": true,
+      "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Projects 3 projects Search projects + New project P32ZIG307e proj P13 Audit 240566 E2E Sample Project Project det"
+    },
+    "eddieSurveyReload": false,
+    "eddieWalkReload": false,
+    "p13eddie": "editor",
+    "titleStill": "P32ZIG307e issue"
+  },
+  "sql": {
+    "seed": {
+      "pId": "bbfe615d-2d07-4809-a90e-b58b698f0f99",
+      "wId": "2b0ce6c6-b8c4-4c87-9d53-35a4685b666e",
+      "issueId": "5dcb3914-ae9b-4716-a274-c9272bba9bc7"
+    },
+    "after": {
+      "p32": "0",
+      "sample": "E2E Sample Project",
+      "vault": "5",
+      "p13": "P13 Audit 240566",
+      "p13eddie": "editor"
+    }
+  }
+}

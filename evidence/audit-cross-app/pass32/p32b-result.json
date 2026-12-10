@@ -1,0 +1,44 @@
+{
+  "share": {
+    "guestCreate": {
+      "status": 200,
+      "hasToken": true,
+      "id": "41c5b656-7f52-4df4-adf8-9aebf49eadc7"
+    },
+    "anonGuestJoin": "Home clickable-link-test.pdf PG Survey Documents All files 1 Shared by me 0 Shared with me 1 Labels No labels yet Projects Templates Archive PG P32 guest Synced · Free Documents 1 file Ctrl K Export list Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No",
+    "anonGuest": "Home clickable-link-test.pdf PG Survey Documents All files 1 Shared by me 0 Shared with me 1 Labels No labels yet Projects Templates Archive PG P32 guest Synced · Free Documents 1 file Ctrl K Export list Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Last opened Last edited ↓ Labels clickable-link-te",
+    "veraGuest": "Home clickable-link-test.pdf Survey Documents All files 5 Shared by me 0 Shared with me 5 Labels No labels yet Projects Templates Archive VV Vera Viewer Synced · Free Documents 5 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 5 ",
+    "anonWalk": "P32ZIG307e walk Read-only share view. Shared 12/10/2026, expires in 7 days 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan",
+    "veraWalk": "P32ZIG307e walk Read-only share view. Shared 12/10/2026, expires in 7 days 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan",
+    "walkProjectShare": "Home Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Projects 3 projects Search projects + New project P32ZIG307e proj P13 Audit 240566 E2E Sample Project Project details P32ZIG307e proj Search documents Share / Members New / Import Copy project link Manage members in Survey Project member Owner Project member Editor Project",
+    "anonGuestAfterJoin": "Home clickable-link-test.pdf Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PG P32 guest Synced · Free Documents 0 files Ctrl K Export list File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Nothing has been shared with ",
+    "anonGuestAfter": "Home clickable-link-test.pdf Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PG P32 guest Synced · Free Documents 0 files Ctrl K Export list File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Nothing has been shared with ",
+    "anonWalkAfter": "This page isn't here The link may be old or mistyped. Go home",
+    "surveyShareUi": "Manage team P32ZIG307e proj Invite Select Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 10, 2026 EE Eddie Editor e2e-editor@example.com Editor Dec 10, 2026 VV Vera Viewer e2e-viewer@example.com Viewer Dec 10, 2026 3 members Done"
+  },
+  "remove": {
+    "signBefore": {
+      "status": 200,
+      "err": "{\"signedURL\":\"/object/sign/documents/c7ef1966-0176-4c09-bb8d-6ee05cd581ed/71abe79b-e6b3-45a5-9aa5-77aa2912a69c.pdf?token=eyJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJkb2N1bW"
+    },
+    "getBefore": {
+      "status": 200,
+      "bytes": 23183,
+      "ms": 7
+    }
+  },
+  "sql": {
+    "seed": {
+      "pId": "8e6a10a0-7515-4dad-8399-e4c8ce53bf36",
+      "wId": "0849ef7d-25bd-4ad8-bf8b-cd0c8efccceb",
+      "docId": "71abe79b-e6b3-45a5-9aa5-77aa2912a69c",
+      "issueId": "51ec0c0b-8954-44df-9f98-68bb66eb7c19"
+    },
+    "after": {
+      "p32": "0",
+      "sample": "E2E Sample Project",
+      "vault": "5",
+      "p13eddie": "editor"
+    }
+  }
+}

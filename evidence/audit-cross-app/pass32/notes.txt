@@ -1,0 +1,62 @@
+[2026-12-10T07:36:24.139Z] p32 start
+[2026-12-10T07:36:24.152Z] shas {"survey":"2790cd579","walkthu":"d16d60b","plot":"2671aee1f"}
+[2026-12-10T07:36:24.222Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T07:36:24.292Z] sample E2E Sample Project
+[2026-12-10T07:36:25.208Z] seed p=bbfe615d-2d07-4809-a90e-b58b698f0f99 w=2b0ce6c6-b8c4-4c87-9d53-35a4685b666e issue=5dcb3914-ae9b-4716-a274-c9272bba9bc7
+[2026-12-10T07:36:25.545Z] tokens ok
+[2026-12-10T07:36:25.574Z] guest rpc 200 [{"id":"7d7faad2-629d-4694-80de-351b898f5ee2","token":"1a140c1a5d63478eb750bad817c22d6344eeb8f4ccad473681792ccee4e75d00","role":"viewer","expires_at":"2026-12-11T07:36:25.56848+00:
+[2026-12-10T07:36:25.714Z] share id=467b3ff9-4253-4db6-be6b-9390e94e9732 prefix=FzRkyJRK
+[2026-12-10T07:36:36.511Z] olive-set-offline=2ms
+[2026-12-10T07:36:39.142Z] olive offline toast= |  |  | Survey could not save that change. TypeError: Failed to fetch sql=P32ZIG307e issue
+[2026-12-10T07:36:42.246Z] eddie walk project Home Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Projects 3 projects Search projects + New project P32ZIG307e proj P13 Audit 240566 E2E Sample Project Project details P32ZIG307e proj Search documents Share / Members New / Import Documents 1 N
+[2026-12-10T07:36:46.474Z] eddie-online-edit=932ms
+[2026-12-10T07:36:46.544Z] eddie online sql=P32ZIG307e eddie-online toast= |  | 
+[2026-12-10T07:36:47.799Z] olive-set-online=1ms
+[2026-12-10T07:36:57.395Z] olive reconnect live eddie=null stillOfflineTitle=false toast= |  | 
+[2026-12-10T07:36:57.396Z] olive-saw-eddie-miss=8000ms
+[2026-12-10T07:37:00.611Z] after reload {"titleSql":"P32ZIG307e eddie-online","ui":"Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P32ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 N","toast":" |  | "}
+[2026-12-10T07:37:33.505Z] SECTION FAIL share-links locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Open|Continue|Join|Go in/i }).first()
+    - locator resolved to <span tabindex="0" role="button" data-home-col="opened">Last opened</span>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="guest-join" data-testid="guest-join">…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="guest-join" data-testid="guest-join">…</div> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div class="guest-join" data-testid="guest-join">…</div> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at tryGuestJoin (/tmp/p32.mjs:213:59)
+    at async file:///tmp/p32.mjs:323:36
+    at async section (/tmp/p32.mjs:43:9)
+    at async file:///tmp/p32.mjs:312:3
+[2026-12-10T07:37:56.482Z] eddie sign before 200 
+[2026-12-10T07:37:58.004Z] fallback SQL remove eddie
+[2026-12-10T07:37:58.004Z] olive-remove-eddie=66ms
+[2026-12-10T07:37:58.081Z] removed sqlRole= toast= |  | 
+[2026-12-10T07:38:03.509Z] eddie survey live {"sawRemoved":null,"stillHasProj":true,"text":"Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P32ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot"}
+[2026-12-10T07:38:03.921Z] eddie-patch-after-remove=20ms
+[2026-12-10T07:38:03.921Z] eddie patch after 200 []
+[2026-12-10T07:38:03.924Z] eddie list after 200 []
+[2026-12-10T07:38:03.932Z] eddie sign after 200 
+[2026-12-10T07:38:03.936Z] eddie GET old signed {"status":200,"bytes":23183,"ms":4}
+[2026-12-10T07:38:05.743Z] eddie-survey-reload=681ms
+[2026-12-10T07:38:05.752Z] eddie survey reload has P32=false
+[2026-12-10T07:38:09.688Z] eddie walk reload has P32=false
+[2026-12-10T07:38:11.026Z] cleanup {"p32":"0","sample":"E2E Sample Project","vault":"5","p13":"P13 Audit 240566","p13eddie":"editor"}

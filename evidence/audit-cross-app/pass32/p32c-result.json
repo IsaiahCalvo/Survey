@@ -1,0 +1,51 @@
+{
+  "remove": {
+    "signBefore": {
+      "status": 200,
+      "err": ""
+    },
+    "getBefore": {
+      "status": 200,
+      "bytes": 23183,
+      "ms": 7,
+      "urlHost": "127.0.0.1:54421"
+    },
+    "oliveToast": " |  |  | ",
+    "sqlRole": "",
+    "manageAfter": "Manage team P32ZIG307e proj Invite Select Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 10, 2026 VV Vera Viewer e2e-viewer@example.com Viewer Dec 10, 2026 Removed e2e-editor@example.com. 2 members Done",
+    "eddieSurveyLive": true,
+    "eddieWalkLive": true,
+    "patch": "200 []",
+    "list": "[]",
+    "signAfter": {
+      "status": 400,
+      "err": "not_found",
+      "hasUrl": false
+    },
+    "getOldSigned": {
+      "status": 200,
+      "bytes": 23183,
+      "ms": 5,
+      "urlHost": "127.0.0.1:54421"
+    },
+    "eddieSurveyReload": false,
+    "eddieWalkReload": false,
+    "p13eddie": "editor",
+    "titleStill": "P32ZIG307e issue"
+  },
+  "sql": {
+    "seed": {
+      "pId": "1568d504-534d-455e-8f8d-e0a0b93e3376",
+      "wId": "13efad4f-3019-4808-a55d-a480b6b7d24d",
+      "docId": "d4443ab8-e391-4487-9922-21c92764bc5c",
+      "issueId": "1ca506fa-1982-4ba7-b7a7-03de7b6d9784"
+    },
+    "after": {
+      "p32": "0",
+      "leftoverObj": "0",
+      "sample": "E2E Sample Project",
+      "vault": "5",
+      "p13eddie": "editor"
+    }
+  }
+}
