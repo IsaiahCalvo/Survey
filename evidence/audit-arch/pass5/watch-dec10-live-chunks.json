@@ -1,0 +1,54 @@
+{
+  "recordedAtUtc": "2026-12-10T03:02:00Z",
+  "watchTick": "2026-12-10T03:00Z",
+  "originMain": "c27c2d7c6a3002af37340bd2996cf63a1dcb6d95",
+  "originMainPrev": "00296507697177094e99ed385780a86d99393e0f",
+  "originNightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "originNightlyPrev": "c16d19248ea2af375e7ac1571ce3261a005ed2a3",
+  "kalvoeIndex": "index-BUgYGdKw.js",
+  "surveytoolIndex": "index-CYSbT-Ol.js",
+  "nightlyIndex": "index-BRDR7QdY.js",
+  "crashPath": {
+    "svgAnnotationLayerVsPrevMain": "unchanged",
+    "useSVGInteraction": "unchanged",
+    "deepCloneUtil": "unchanged",
+    "historyNormalization": "unchanged",
+    "paintEnabledExpression": "identical, line 41466 -> 41663",
+    "cloneLine": "identical, PDFViewer.jsx 13095 [pageKey]: deepClone(pageState)",
+    "remeasured624": false,
+    "reason": "crash files content unchanged vs 002965076"
+  },
+  "liveChunksBytes": {
+    "kalvoe": {
+      "index": 6960,
+      "mainJs": 1136292,
+      "mainCss": 395467,
+      "pdfViewer": 2221987,
+      "pdfViewerCss": 54102,
+      "vendorFabric": 297262,
+      "vendorSupabase": 217346,
+      "icons": 124052
+    },
+    "surveytool": {
+      "index": 6960,
+      "mainJs": 1137448,
+      "pdfViewer": 2221987,
+      "vendorFabric": 297262
+    },
+    "nightly": {
+      "index": 6960,
+      "mainJs": 1137473,
+      "pdfViewerHash": "PDFViewer-DrVeJpGZ.js"
+    }
+  },
+  "mapDeps": {
+    "kalvoeIndexChunks": 194,
+    "sharedKalvoeSurveytool": 152,
+    "uniqueEach": 42
+  },
+  "leftover2165": [
+    "src/home/hubControls.js",
+    "src/utils/hooks.js"
+  ],
+  "ydocPoll2123": "YDocProvider.jsx:1639 setInterval(refreshSharedState, 30_000)"
+}
