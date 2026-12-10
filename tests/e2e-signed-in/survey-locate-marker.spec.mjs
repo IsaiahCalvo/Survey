@@ -13,7 +13,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { E2E_ACCOUNTS, E2E_PROJECT } from './accounts.mjs';
 import { adminClient, expect, signIn, test } from './helpers.mjs';
-import { SLOW, SLOW_TIME_SCRIPT } from './slowTime.mjs';
+import { SLOW_TIME_SCRIPT, captureScale } from './slowTime.mjs';
 
 const FIXTURE = 'debug/fixtures/package2-rev4.pdf';
 
@@ -135,10 +135,10 @@ test('Locate on page centres and zooms to the marker on the first click, every t
       const marker = MARKERS[index];
       // The first pass over the four markers is captured in slow motion; the
       // second runs at full speed (and keeps the run short).
-      const timeScale = step < 4 ? SLOW : 1;
       // The marker's name is its row's text field.
       const row = rows.filter({ has: page.locator(`input[value="${marker.name}"]`) });
       await page.waitForTimeout(1500);
+      const timeScale = step < 4 ? await captureScale(page) : 1;
       // Slow motion: record where the marker is drawn every frame of the move.
       await page.evaluate(({ s, id }) => {
         window.__setTimeScale(s);

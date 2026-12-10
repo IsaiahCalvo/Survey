@@ -167,17 +167,23 @@ function prepareWorkdir() {
   const googleDir = path.join(functionsDir, FAKE_GOOGLE_FUNCTION);
   fs.mkdirSync(googleDir, { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'scripts/e2e-fake-google.mjs'), path.join(googleDir, 'fake.mjs'));
+  // Both fakes keep their store in the stack's Storage, so it outlives the
+  // edge worker that made it (scripts/e2e-fake-persist.mjs).
+  fs.copyFileSync(path.join(ROOT, 'scripts/e2e-fake-persist.mjs'), path.join(googleDir, 'persist.mjs'));
   fs.writeFileSync(path.join(googleDir, 'index.ts'), [
-    "import { fakeGoogleHandler } from './fake.mjs';",
-    'Deno.serve(fakeGoogleHandler);',
+    "import { fakeGoogleHandler, dumpFakeGoogle, loadFakeGoogle } from './fake.mjs';",
+    "import { persisted } from './persist.mjs';",
+    "Deno.serve(persisted('google', fakeGoogleHandler, dumpFakeGoogle, loadFakeGoogle));",
     '',
   ].join('\n'));
   const msgraphDir = path.join(functionsDir, FAKE_MSGRAPH_FUNCTION);
   fs.mkdirSync(msgraphDir, { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'scripts/e2e-fake-msgraph.mjs'), path.join(msgraphDir, 'fake.mjs'));
+  fs.copyFileSync(path.join(ROOT, 'scripts/e2e-fake-persist.mjs'), path.join(msgraphDir, 'persist.mjs'));
   fs.writeFileSync(path.join(msgraphDir, 'index.ts'), [
-    "import { fakeMsgraphHandler } from './fake.mjs';",
-    'Deno.serve(fakeMsgraphHandler);',
+    "import { fakeMsgraphHandler, dumpFakeMsgraph, loadFakeMsgraph } from './fake.mjs';",
+    "import { persisted } from './persist.mjs';",
+    "Deno.serve(persisted('msgraph', fakeMsgraphHandler, dumpFakeMsgraph, loadFakeMsgraph));",
     '',
   ].join('\n'));
   fs.writeFileSync(path.join(functionsDir, '.env'), [

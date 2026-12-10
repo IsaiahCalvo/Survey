@@ -22,10 +22,10 @@ on:
   workflow_dispatch:
     inputs:
       serve:
-        description: 'What the suite opens: dev (the Vite dev server) or build (a production build)'
+        description: 'What the suite opens: build (a production build; specs that need the dev server still get it) or dev (the Vite dev server for every spec)'
         type: choice
-        options: [dev, build]
-        default: dev
+        options: [build, dev]
+        default: build
       perf:
         description: 'Run the big-drawing-set profilers (scripts/perf) instead of the suite'
         type: boolean
@@ -58,7 +58,8 @@ on:
       - 'supabase/migrations/**'
       - 'supabase/config.toml'
       - 'scripts/e2e-local-supabase.mjs'
-      - 'scripts/e2e-fake-groq.mjs'
+      - 'scripts/e2e-fake-*.mjs'
+      - 'scripts/e2e-preview.config.mjs'
       - 'tests/e2e-signed-in/**'
       - 'playwright.e2e-signed-in.config.mjs'
       - 'tests/e2e-speed/**'
@@ -193,7 +194,11 @@ jobs:
           CI: '1'
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ strategy.job-total }}
-          E2E_SERVE: ${{ inputs.serve || 'dev' }}
+          # A production build loads in ~half the time of the dev server's
+          # ~2,200 files per fresh page (KAL-922 follow-up). The specs in
+          # DEV_SERVER_SPECS (playwright.e2e-signed-in.config.mjs) still run
+          # on a dev server next to it.
+          E2E_SERVE: ${{ inputs.serve || 'build' }}
 
       # Times Home and the first page on a production build; fails on a big
       # slowdown (budgets in tests/e2e-speed/budget.mjs, times on the summary).
