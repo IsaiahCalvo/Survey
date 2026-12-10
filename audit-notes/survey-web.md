@@ -1265,3 +1265,19 @@ Live Nightly 5173. Open **2499 / 2597 ms**. Layers 522 ms. Search “Interactive
 | Compare | Compare + Overlay | Layers for variations | None in aria/Share | **#2142** |
 
 Evidence `qa-evidence` `1e7d2f600` `evidence/audit-compete-1137/`. Comments [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7585243674) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7585243628) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7585243645) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7585245822) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7585245837) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7585245981).
+
+### Probe 3 — keyboard shortcuts and power-user flow (12:22 UTC)
+
+Live Nightly 5173. Open **2542 / 2636 ms**. Rail “Keyboard shortcuts” button present. `?` opens sheet in **27 ms** (91 rows). Dialog node style `bg rgb(33, 37, 46)` / opacity 1, but the panel is still see-through — PDF title, link, checkboxes, and markups show through (**#2246**). No on-screen “Press ?” pill. No new issue.
+
+| Chord | Browser conflict? | Result |
+| --- | --- | --- |
+| `?` | none | Cheat sheet 27 ms |
+| Ctrl+/ | none | Same cheat sheet |
+| Ctrl+F | stays in-app | Search text field; URL unchanged |
+| Ctrl+S | stays in-app | URL unchanged; no native save |
+| Ctrl+P | stays in-app | URL unchanged; no native print dialog in this headless run |
+
+Sheet lists Tools (Pan M, Rect V, Lasso Alt+V, Text Select Shift+V, Pen P, Highlighter H, Eraser E, Partial erase Shift+E, shapes R/O/G/K/L/A, Counter C), View (zoom, Fit page/width/height, Space pan, Page Up/Down, snap), Search (Ctrl+F, Enter / Shift+Enter), Edit (undo/redo, copy/cut/paste, Delete, arrows, Esc), Drawing (width/opacity, polygon click/shift/Enter/Esc), Pages (select all), Document (Save, Print), Help (`?`). Customizable: “To change a shortcut, click it, then press the new keys.”
+
+Evidence `qa-evidence` `cc77067c9` `evidence/audit-kbd-1137/`. Comments [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7585815582) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7585815563).
