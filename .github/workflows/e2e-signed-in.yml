@@ -99,6 +99,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       actions: read
+      pull-requests: read
     outputs:
       run: ${{ steps.wait.outputs.run }}
     steps:
