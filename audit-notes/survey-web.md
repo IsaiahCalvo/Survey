@@ -789,3 +789,9 @@ Live Nightly 5173. Open **2591 / 2689 ms**. No new issue.
 | Compare | Compare + Overlay | Layers for variations | None in aria/Share | **#2142** |
 
 Evidence `qa-evidence` `408aa997e` `evidence/audit-compete-0237/`.
+
+### Probe 3 — keyboard shortcuts (03:22 UTC)
+
+`?` opens sheet in **28 ms**. Left-rail Keyboard shortcuts button present. 91 rows: Tools / View / Search / Edit / Selecting / Drawing / Polygon / Pages / Document / Help. No floating “Press ?” pill. Ctrl+/ opens the sheet (378 ms). Ctrl+F opens in-app Search text (not browser find). Ctrl+S stays in the app. Ctrl+P no print dialog this run. Sheet still see-through — **#2246**. Open **2603 ms** — **#2230**. Chord 30 s waits were Playwright waiting on a missing dialog, not product. No new issue.
+
+Evidence `qa-evidence` `da1c747aa` `evidence/audit-kbd-0237/`.
