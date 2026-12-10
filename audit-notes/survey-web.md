@@ -734,3 +734,17 @@ Local Nightly 5173. Evidence `qa-evidence` `ace981988` `evidence/audit-retest180
 | **#2162** | Yes | — | Home Library: Categories 0, no starter presets |
 
 Comments: [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7491292168) [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7491292167) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7491292272) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7491292148) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7491292694).
+
+## End of watch 17:12–20:12 UTC (closed 2026-12-10 02:37 UTC)
+
+Timer `survey-web-audit-watch-2012` unsubscribed. This close-out is late: the agent VM slept after the 18:00 cycle, so ticks 18:22–20:12 never ran. Last live work: 18:00 retest. No product code. No new issues this watch.
+
+| Probe | Result | Timing | Issue |
+| --- | --- | --- | --- |
+| 1 Pens/handles/zoom vs Walkthru/Plot | Handles 5.5/20/44 same. Fit page/width/height work. Zoom range still split | Open 3.2–3.6 s; pen 768; Fit width 214 | **#2110** **#2230** |
+| 2 vs Bluebeam / Drawboard | Layers + stamp presets. No compare, no markup Status, empty Library | Open 3091 ms | **#2142** **#2198** **#2162** **#2159** |
+| 3 Keyboard | 91-row sheet; Ctrl+F in-app; sheet see-through | `?` 77 / 29 / 36 ms | **#2246** |
+| 4 Empty/error/loading | First paint blank; after Continue “No documents yet” | Guest first paint blank; after Continue 2318 ms | **#2139** |
+| 5 220-page PDF | Open ~2.7–3.1 s; jump 150 ~1.2–1.4 s; markup ~267–293 ms | First canvas 2716–3125 ms | **#2230** |
+
+Last retest 18:00 still-open: **#2230** **#2139** **#2246** **#2142** **#2162**. Evidence `qa-evidence` `ace981988`. Next watch starts 2026-12-10 02:37 UTC.
