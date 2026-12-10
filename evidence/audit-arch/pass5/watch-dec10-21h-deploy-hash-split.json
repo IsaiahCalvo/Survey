@@ -1,0 +1,43 @@
+{
+  "recordedAtUtc": "2026-12-10T21:02:00Z",
+  "watchTick": "2026-12-10T21:00Z",
+  "originMainPrev": "e2bfcca970aa93acae88863e4709be8da5ed7d48",
+  "originMain": "ed0e45158008d057e88c652a3d5bf579dcb56539",
+  "originNightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "mainCommit": "KAL-922: browser tests open a built app, fakes keep their files (#2502)",
+  "mainFilesChanged": 12,
+  "crashFilesChanged": false,
+  "remeasured624": false,
+  "cloneLine": "PDFViewer.jsx:13095",
+  "paintEnabledLine": "PDFViewer.jsx:41663",
+  "live": {
+    "kalvoeIndex": "index-CCxwxrDJ.js",
+    "kalvoeIndexBytes": 6960,
+    "kalvoeMain": "main-D9IC_VCf.js",
+    "kalvoeMainBytes": 1136292,
+    "kalvoePdfViewer": "PDFViewer-Da1RSTD5.js",
+    "kalvoePdfViewerBytes": 2221987,
+    "surveytoolIndex": "index-CKSefy6Q.js",
+    "surveytoolIndexBytes": 6960,
+    "surveytoolMain": "main-CJXCB0xX.js",
+    "surveytoolMainBytes": 1137443,
+    "surveytoolPdfViewer": "PDFViewer-tYIO0r7w.js",
+    "surveytoolPdfViewerBytes": 2221987,
+    "surveytoolLastModified": "2026-12-10T21:00:38Z",
+    "vercelNightlyIndex": "index-ZnAaA8LX.js",
+    "vercelNightlyMain": "main-kbfrwKww.js",
+    "vercelNightlyMainBytes": 1137468,
+    "vercelNightlyPdfViewer": "PDFViewer-B18-a_AW.js",
+    "vercelNightlyPdfViewerBytes": 2221987,
+    "vercelNightlyLastModified": "2026-12-10T21:00:39Z",
+    "kalvoeNightlyIndex": "index-SsmCpM5Y.js",
+    "kalvoeNightlyOriginHeader": "pages-preview",
+    "sharedVendor": {
+      "vendor-fabric-D5ehR-A9.js": true,
+      "vendor-pdflib-Rbvp50NM.js": true
+    },
+    "htmlMaxAge": 0,
+    "mainJsDeltaSurveytoolVsKalvoe": 1151,
+    "mainJsDeltaVercelNightlyVsKalvoe": 1176
+  }
+}
