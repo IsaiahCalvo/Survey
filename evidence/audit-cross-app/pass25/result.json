@@ -1,0 +1,80 @@
+{
+  "rpcBeforeRemove": [
+    {
+      "who": "olive",
+      "list": "404 {\"code\":\"PGRST202\",\"details\":\"Searched for the function public.list_project_walk",
+      "get": "404 {\"code\":\"PGRST202\",\"details\":\"Searched for the function walkthru.get_project_wal",
+      "nodes": "200 [{\"id\":\"a025a4af-800c-4828-9a09-7c9a0d19cb5e\",\"title\":\"P25 Perm Pin\"}]",
+      "patch": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+      "del": "200 [{\"id\":\"0937a019-6d47-4dca-a858-48ebe42d90e3\",\"owner_id\":\"c7ef1966-0176-4c09-bb8",
+      "canRead": "404 {\"code\":\"PGRST202\",\"details\":\"Searched f"
+    },
+    {
+      "who": "eddie",
+      "list": "404 {\"code\":\"PGRST202\",\"details\":\"Searched for the function public.list_project_walk",
+      "get": "404 {\"code\":\"PGRST202\",\"details\":\"Searched for the function walkthru.get_project_wal",
+      "nodes": "200 []",
+      "patch": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+      "del": "200 []",
+      "canRead": "404 {\"code\":\"PGRST202\",\"details\":\"Searched f"
+    },
+    {
+      "who": "vera",
+      "list": "404 {\"code\":\"PGRST202\",\"details\":\"Searched for the function public.list_project_walk",
+      "get": "404 {\"code\":\"PGRST202\",\"details\":\"Searched for the function walkthru.get_project_wal",
+      "nodes": "200 []",
+      "patch": "400 {\"code\":\"PGRST102\",\"details\":null,\"hint\":null,\"message\":\"Empty or invalid json\"}",
+      "del": "200 []",
+      "canRead": "404 {\"code\":\"PGRST202\",\"details\":\"Searched f"
+    }
+  ],
+  "rpcEddieRemoved": {
+    "list": "404 {\"code\":\"PGRST202\",\"details\":\"Searched for the function public.list_pr",
+    "get": "404 {\"code\":\"PGRST202\",\"details\":\"Searched for the function walkthru.get_p",
+    "nodes": 200,
+    "patch": 400
+  },
+  "signSurvey": {
+    "status": 200,
+    "exp": 1796886927,
+    "ttl": 3600,
+    "urlHead": "http://127.0.0.1:54421/object/sign/walkthrough-assets/c7ef1966-0176-4c09-bb8d-6ee05cd581ed/walkthroughs/a4f9269c-11ad-49",
+    "sizeHint": 1949
+  },
+  "signWalk": {
+    "status": 200,
+    "exp": 1796884227,
+    "ttl": 900,
+    "urlHead": "http://127.0.0.1:54421/object/sign/walkthrough-assets/c7ef1966-0176-4c09-bb8d-6ee05cd581ed/walkthroughs/a4f9269c-11ad-49"
+  },
+  "mediaDelete": {
+    "listAfter": 404,
+    "mediaLeft": "0",
+    "objLeft": "1",
+    "signedGet": 404
+  },
+  "surveyOpenNet": {
+    "total": 6,
+    "rest": 0,
+    "auth": 0,
+    "fn": 0,
+    "api": 0,
+    "stor": 6
+  },
+  "walkProjectsNet": {
+    "total": 7,
+    "rest": 0,
+    "auth": 0,
+    "fn": 0,
+    "api": 7,
+    "stor": 0
+  },
+  "walkDetailNet": {
+    "total": 0,
+    "rest": 0,
+    "auth": 0,
+    "fn": 0,
+    "api": 0,
+    "stor": 0
+  }
+}

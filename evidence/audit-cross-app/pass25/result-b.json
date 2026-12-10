@@ -1,0 +1,83 @@
+{
+  "rpcP13": [
+    {
+      "who": "eddie",
+      "list": "200 [{\"walkthrough_id\":\"a4f9269c-11ad-49c0-af8f-e83102687acc\",\"name\":\"Untitled walkthrough\",\"address\":null,\"updated_at\":\"2026-12-10T06:09:34.840",
+      "get": "400 {\"code\":\"42703\",\"details\":null,\"hint\":null,\"message\":\"column edit.style does not exist\"}",
+      "nodes": "200 []",
+      "media": "200 []",
+      "patch": "200 []",
+      "del": "200 []"
+    },
+    {
+      "who": "vera",
+      "list": "200 [{\"walkthrough_id\":\"a4f9269c-11ad-49c0-af8f-e83102687acc\",\"name\":\"Untitled walkthrough\",\"address\":null,\"updated_at\":\"2026-12-10T06:09:34.840",
+      "get": "400 {\"code\":\"42703\",\"details\":null,\"hint\":null,\"message\":\"column edit.style does not exist\"}",
+      "nodes": "200 []",
+      "media": "200 []",
+      "patch": "200 []",
+      "del": "200 []"
+    },
+    {
+      "who": "olive",
+      "list": "200 [{\"walkthrough_id\":\"a4f9269c-11ad-49c0-af8f-e83102687acc\",\"name\":\"Untitled walkthrough\",\"address\":null,\"updated_at\":\"2026-12-10T06:09:34.840",
+      "get": "400 {\"code\":\"42703\",\"details\":null,\"hint\":null,\"message\":\"column edit.style does not exist\"}",
+      "nodes": "200 [{\"id\":\"5017005a-bcb1-47e7-af5d-e5062b58277a\",\"title\":\"P19 Camera pin\"}]",
+      "media": "200 [{\"id\":\"00c00301-1aa1-455f-bdfb-2aa22bab342e\",\"kind\":\"photo\",\"storage_path\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed/walkth",
+      "patch": "0 skipped",
+      "del": "0 skipped"
+    }
+  ],
+  "throwaway": {
+    "eddie": {
+      "list": 200,
+      "get": 400,
+      "nodes": 200,
+      "patch": 200,
+      "del": 200,
+      "listBody": "[{\"walkthrough_id\":\"8d01678f-8b10-4ec9-bb76-f835426883cd\",\"name\":\"P25b Perm Walk\",\"address\":null,\"updated_at\":\"2026-12-10T06:18:06.512377+00:00\",\"added_at\":\"2026-12-10T06:18:06.627255+00:00\",\"floors\":",
+      "getBody": "{\"code\":\"42703\",\"details\":null,\"hint\":null,\"message\":\"column edit.style does not exist\"}",
+      "patchBody": "[]",
+      "delBody": "[]"
+    },
+    "vera": {
+      "list": 200,
+      "get": 400,
+      "patch": 200,
+      "del": 200,
+      "listBody": "[{\"walkthrough_id\":\"8d01678f-8b10-4ec9-bb76-f835426883cd\",\"name\":\"P25b Perm Walk\",\"address\":null,\"updated_at\":\"2026-12-10T06:18:06.512377+00:00\",\"added_at\":\"2026-12-10T06:18:06.627255+00:00\",\"floors\":"
+    },
+    "olive": {
+      "list": 200,
+      "get": 400,
+      "listBody": "[{\"walkthrough_id\":\"8d01678f-8b10-4ec9-bb76-f835426883cd\",\"name\":\"P25b Perm Walk\",\"address\":null,\"updated_at\":\"2026-12-10T06:18:06.512377+00:00\",\"added_at\":\"2026-12-10T06:18:06.627255+00:00\",\"floors\":"
+    },
+    "pinTitle": "P25b Pin",
+    "walkAlive": "1"
+  },
+  "eddieRemoved": {
+    "list": 200,
+    "get": 200,
+    "nodes": 200,
+    "patch": 200,
+    "del": 200,
+    "listBody": "[]",
+    "getBody": "[]"
+  },
+  "mediaUploadDelete": {
+    "upload": 200,
+    "getBefore": 404,
+    "bytesBefore": 48,
+    "ttl": {
+      "exp": 1796887138,
+      "ttl": 3600
+    },
+    "eddieSign": 400,
+    "veraSign": 400,
+    "mediaLeft": "0",
+    "objLeft": "1",
+    "linkLeft": "0",
+    "signedGetAfter": 404,
+    "bytesAfter": 48
+  }
+}

@@ -1,0 +1,71 @@
+[2026-12-10T06:14:56.323Z] shas {"survey":"c27c2d7c6","walkthu":"29e3048","plot":"2671aee1f"}
+[2026-12-10T06:14:56.375Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T06:14:56.429Z] sample E2E Sample Project
+[2026-12-10T06:14:56.477Z] p13 roles e2e-editor@example.com:editor,e2e-owner@example.com:owner,e2e-viewer@example.com:viewer
+[2026-12-10T06:14:56.746Z] tokens ok
+[2026-12-10T06:14:57.465Z] pPerm=1300b7cc-b56f-4246-8b0e-720b1e10186a wPerm=0937a019-6d47-4dca-a858-48ebe42d90e3 pinPerm=a025a4af-800c-4828-9a09-7c9a0d19cb5e
+[2026-12-10T06:14:57.516Z] rpc olive list=404 {"code":"PGRST202","details":"Searched for the function public.list_project_walk
+[2026-12-10T06:14:57.516Z] rpc olive get=404 {"code":"PGRST202","details":"Searched for the function [hosted-walkthru]_project_wal
+[2026-12-10T06:14:57.516Z] rpc olive nodes=200 [{"id":"a025a4af-800c-4828-9a09-7c9a0d19cb5e","title":"P25 Perm Pin"}]
+[2026-12-10T06:14:57.516Z] rpc olive patch=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T06:14:57.516Z] rpc olive del=200 [{"id":"0937a019-6d47-4dca-a858-48ebe42d90e3","owner_id":"c7ef1966-0176-4c09-bb8
+[2026-12-10T06:14:57.516Z] rpc olive canRead=404 {"code":"PGRST202","details":"Searched f
+[2026-12-10T06:14:57.539Z] rpc eddie list=404 {"code":"PGRST202","details":"Searched for the function public.list_project_walk
+[2026-12-10T06:14:57.540Z] rpc eddie get=404 {"code":"PGRST202","details":"Searched for the function [hosted-walkthru]_project_wal
+[2026-12-10T06:14:57.540Z] rpc eddie nodes=200 []
+[2026-12-10T06:14:57.540Z] rpc eddie patch=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T06:14:57.540Z] rpc eddie del=200 []
+[2026-12-10T06:14:57.540Z] rpc eddie canRead=404 {"code":"PGRST202","details":"Searched f
+[2026-12-10T06:14:57.568Z] rpc vera list=404 {"code":"PGRST202","details":"Searched for the function public.list_project_walk
+[2026-12-10T06:14:57.568Z] rpc vera get=404 {"code":"PGRST202","details":"Searched for the function [hosted-walkthru]_project_wal
+[2026-12-10T06:14:57.568Z] rpc vera nodes=200 []
+[2026-12-10T06:14:57.568Z] rpc vera patch=400 {"code":"PGRST102","details":null,"hint":null,"message":"Empty or invalid json"}
+[2026-12-10T06:14:57.568Z] rpc vera del=200 []
+[2026-12-10T06:14:57.568Z] rpc vera canRead=404 {"code":"PGRST202","details":"Searched f
+[2026-12-10T06:14:57.692Z] pin title after probes= walkAlive=0
+[2026-12-10T06:15:01.818Z] eddie survey files Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P25 Perms 307e O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Oli
+[2026-12-10T06:15:02.640Z] eddie walk signin=true
+[2026-12-10T06:15:05.118Z] eddie direct walk Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home
+[2026-12-10T06:15:07.597Z] eddie survey-project-walk Home Walkthrough This page isn't here The link may be old or mistyped. Go home
+[2026-12-10T06:15:11.305Z] vera survey files Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P25 Perms 307e O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner EE Eddie Editor Editor VV Ver
+[2026-12-10T06:15:12.141Z] vera walk signin=true
+[2026-12-10T06:15:14.522Z] vera direct walk Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home
+[2026-12-10T06:15:17.130Z] vera survey-project-walk Home Walkthrough This page isn't here The link may be old or mistyped. Go home
+[2026-12-10T06:15:21.239Z] olive survey files Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P25 Perms 307e O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files I
+[2026-12-10T06:15:23.982Z] olive direct walk Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home
+[2026-12-10T06:15:24.319Z] eddie removed list=404 {"code":"PGRST202","details":"Searched for the function public.list_project_walk
+[2026-12-10T06:15:24.319Z] eddie removed get=404 {"code":"PGRST202","details":"Searched for the function [hosted-walkthru]_project_wal
+[2026-12-10T06:15:24.319Z] eddie removed nodes=200 patch=400
+[2026-12-10T06:15:26.989Z] eddie hub after remove Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files
+[2026-12-10T06:15:27.336Z] issueId=a62c629b-644d-4e7d-905f-32ed50e4c446
+[2026-12-10T06:15:27.405Z] link walk-photo-to-issue ERROR:  photo and item are not in the same project
+[2026-12-10T06:15:27.421Z] sign survey {"status":200,"exp":1796886927,"ttl":3600,"urlHead":"http://127.0.0.1:54421/object/sign/walkthrough-assets/c7ef1966-0176-4c09-bb8d-6ee05cd581ed/walkthroughs/a4f9269c-11ad-49","sizeHint":1949}
+[2026-12-10T06:15:27.421Z] sign walk {"status":200,"exp":1796884227,"ttl":900,"urlHead":"http://127.0.0.1:54421/object/sign/walkthrough-assets/c7ef1966-0176-4c09-bb8d-6ee05cd581ed/walkthroughs/a4f9269c-11ad-49"}
+[2026-12-10T06:15:27.423Z] GET signed survey status=404 bytes=48 type=application/json; charset=utf-8
+[2026-12-10T06:15:27.434Z] sign eddie=400 {"statusCode":"404","error":"not_found","message":"Object not found","code":"NoSuchKey"}
+[2026-12-10T06:15:27.434Z] sign vera=400 {"statusCode":"404","error":"not_found","message":"Object not found","code":"NoSuchKey"}
+[2026-12-10T06:15:32.997Z] p13 files photos Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P25 Perms 307e O V 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited Untitled walkthrough.pdf OO Olive Today clickable-
+[2026-12-10T06:15:34.375Z] p13 photos tab Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P25 Perms 307e O V 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all 
+[2026-12-10T06:15:36.098Z] issue detail Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P25 Perms 307e O V 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all 
+[2026-12-10T06:15:36.837Z] list before delete walk 404 {"code":"PGRST202","details":"Searched for the function public.list_project_walkthroughs without parameters or with a single unnamed json/jsonb parameter, but n
+[2026-12-10T06:15:36.850Z] media signed before delete 200 get=404
+[2026-12-10T06:15:37.097Z] after walk delete list=404 {"code":"PGRST202","details":"Searched for the function public.list_project_walkthroughs without parameters or with a single unnamed json/jsonb parameter, but n
+[2026-12-10T06:15:37.097Z] after walk delete mediaRows=0 storageObj=1 signedGET=404
+[2026-12-10T06:15:39.112Z] p25 files after media-walk delete Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P25 Perms 307e O V 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name L
+[2026-12-10T06:15:39.801Z] scale-seed-sql=270ms
+[2026-12-10T06:15:39.959Z] scale counts issues=50 docs=20 walks=5
+[2026-12-10T06:15:49.270Z] survey-project-open=5686ms
+[2026-12-10T06:15:49.270Z] survey open net {"total":6,"rest":0,"auth":0,"fn":0,"api":0,"stor":6} sample=[hosted-storage]/object/info/documents/p25/large-1.pdf | [hosted-storage]/object/documents/p25/large-1.pdf | [hosted-storage]/object/info/documents/p25/large-11.pdf | [hosted-storage]/object/documents/p25/large-11.pdf | [hosted-storage]/object/info/documents/p25/large-10.pdf | [hosted-storage]/object/documents/p25/large-10.pdf
+[2026-12-10T06:15:52.224Z] large files Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P25 Large 307e O E 2 P25 Perms 307e O V 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 20 Name Last edite
+[2026-12-10T06:15:55.566Z] walk-projects-page=1058ms
+[2026-12-10T06:15:55.566Z] walk projects net {"total":7,"rest":0,"auth":0,"fn":0,"api":7,"stor":0}
+[2026-12-10T06:15:58.369Z] walk-project-detail=2534ms
+[2026-12-10T06:15:58.373Z] walk detail net {"total":0,"rest":0,"auth":0,"fn":0,"api":0,"stor":0} body=Home Walkthru Documents 6 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 5 projects Search projects + New project P25 Large 307e P25 Perms 307e P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project Project details P25 Large 307e Search documents Share / Members New / Import Documents 5 Name P25 Large Walk 1 P25 Large Walk 2 P25 Large Walk 3 P25 Large Walk 4 P25 Large Walk
+[2026-12-10T06:15:59.322Z] sql err ERROR:  Direct deletion from storage tables is not allowed. Use the Storage API instead.
+[2026-12-10T06:15:59.377Z] p25 projects 0
+[2026-12-10T06:15:59.425Z] p25 walks 0
+[2026-12-10T06:15:59.476Z] p25 items 0
+[2026-12-10T06:15:59.523Z] sample E2E Sample Project
+[2026-12-10T06:15:59.574Z] p13 P13 Audit 240566
+[2026-12-10T06:15:59.638Z] pin P19 Camera pin
+[2026-12-10T06:15:59.697Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com

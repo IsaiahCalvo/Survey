@@ -1,0 +1,74 @@
+[2026-12-10T06:18:05.525Z] p25b tokens ok pin=P19 Camera pin
+[2026-12-10T06:18:05.573Z] p13 roles e2e-editor@example.com:editor,e2e-owner@example.com:owner,e2e-viewer@example.com:viewer
+[2026-12-10T06:18:05.820Z] rpc eddie list=200 [{"walkthrough_id":"a4f9269c-11ad-49c0-af8f-e83102687acc","name":"Untitled walkthrough","address":null,"updated_at":"2026-12-10T06:09:34.840
+[2026-12-10T06:18:05.820Z] rpc eddie get=400 {"code":"42703","details":null,"hint":null,"message":"column edit.style does not exist"}
+[2026-12-10T06:18:05.821Z] rpc eddie nodes=200 []
+[2026-12-10T06:18:05.821Z] rpc eddie media=200 []
+[2026-12-10T06:18:05.821Z] rpc eddie patch=200 []
+[2026-12-10T06:18:05.821Z] rpc eddie del=200 []
+[2026-12-10T06:18:05.896Z] rpc vera list=200 [{"walkthrough_id":"a4f9269c-11ad-49c0-af8f-e83102687acc","name":"Untitled walkthrough","address":null,"updated_at":"2026-12-10T06:09:34.840
+[2026-12-10T06:18:05.896Z] rpc vera get=400 {"code":"42703","details":null,"hint":null,"message":"column edit.style does not exist"}
+[2026-12-10T06:18:05.896Z] rpc vera nodes=200 []
+[2026-12-10T06:18:05.896Z] rpc vera media=200 []
+[2026-12-10T06:18:05.896Z] rpc vera patch=200 []
+[2026-12-10T06:18:05.896Z] rpc vera del=200 []
+[2026-12-10T06:18:05.932Z] rpc olive list=200 [{"walkthrough_id":"a4f9269c-11ad-49c0-af8f-e83102687acc","name":"Untitled walkthrough","address":null,"updated_at":"2026-12-10T06:09:34.840
+[2026-12-10T06:18:05.932Z] rpc olive get=400 {"code":"42703","details":null,"hint":null,"message":"column edit.style does not exist"}
+[2026-12-10T06:18:05.932Z] rpc olive nodes=200 [{"id":"5017005a-bcb1-47e7-af5d-e5062b58277a","title":"P19 Camera pin"}]
+[2026-12-10T06:18:05.932Z] rpc olive media=200 [{"id":"00c00301-1aa1-455f-bdfb-2aa22bab342e","kind":"photo","storage_path":"c7ef1966-0176-4c09-bb8d-6ee05cd581ed/walkth
+[2026-12-10T06:18:05.932Z] rpc olive patch=0 skipped
+[2026-12-10T06:18:05.932Z] rpc olive del=0 skipped
+[2026-12-10T06:18:06.084Z] pin before=P19 Camera pin after=P19 Camera pin walkAlive=1
+[2026-12-10T06:18:06.833Z] pB=751764c5-7b0a-458f-9532-b005cc2d76a6 wB=8d01678f-8b10-4ec9-bb76-f835426883cd nB=a331b1ef-ccea-4aa1-9203-43d358259564
+[2026-12-10T06:18:06.876Z] eddie list=200 [{"walkthrough_id":"8d01678f-8b10-4ec9-bb76-f835426883cd","name":"P25b Perm Walk","address":null,"updated_at":"2026-12-10T06:18:06.512377+00:00","added_at":"202
+[2026-12-10T06:18:06.876Z] eddie get=400 {"code":"42703","details":null,"hint":null,"message":"column edit.style does not exist"}
+[2026-12-10T06:18:06.876Z] eddie nodes=200 []
+[2026-12-10T06:18:06.876Z] eddie patch=200 []
+[2026-12-10T06:18:06.876Z] eddie del=200 []
+[2026-12-10T06:18:06.876Z] vera list=200 [{"walkthrough_id":"8d01678f-8b10-4ec9-bb76-f835426883cd","name":"P25b Perm Walk","address":null,"updated_at":"2026-12-10T06:18:06.512377+00:00","added_at":"202
+[2026-12-10T06:18:06.876Z] vera get=400 {"code":"42703","details":null,"hint":null,"message":"column edit.style does not exist"}
+[2026-12-10T06:18:06.876Z] vera patch=200 []
+[2026-12-10T06:18:06.876Z] vera del=200 []
+[2026-12-10T06:18:06.876Z] olive list=200 [{"walkthrough_id":"8d01678f-8b10-4ec9-bb76-f835426883cd","name":"P25b Perm Walk","address":null,"updated_at":"2026-12-10T06:18:06.512377+00:00","added_at":"202
+[2026-12-10T06:18:06.876Z] olive get=400 {"code":"42703","details":null,"hint":null,"message":"column edit.style does not exist"}
+[2026-12-10T06:18:06.982Z] throwaway pin=P25b Pin walkAlive=1
+[2026-12-10T06:18:07.055Z] eddie removed list=200 []
+[2026-12-10T06:18:07.055Z] eddie removed get=200 []
+[2026-12-10T06:18:07.055Z] eddie removed nodes=200 []
+[2026-12-10T06:18:07.055Z] eddie removed patch=200 []
+[2026-12-10T06:18:07.055Z] eddie removed del=200 []
+[2026-12-10T06:18:12.505Z] eddie p13 files Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited Untitled walkthrough.pdf OO Olive Today clickable-link-test.pdf OO Olive Today From your Kal Voe account Walkthru U
+[2026-12-10T06:18:15.463Z] eddie open-walk Blocked request. This host ("[hosted-walkthru]") is not allowed. To allow this host, add "[hosted-walkthru]" to `server.allowedHosts` in vite.config.js.
+[2026-12-10T06:18:16.275Z] eddie walk signin=true
+[2026-12-10T06:18:18.725Z] eddie p13 direct Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home
+[2026-12-10T06:18:21.262Z] eddie p13 survey-walk Home Walkthrough This page isn't here The link may be old or mistyped. Go home
+[2026-12-10T06:18:26.854Z] vera p13 files Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P25b Perms 307e O V 2 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited Untitled walkthrough.pdf OO Olive Today clickable-link-test.pdf OO Olive Today From your Kal Voe account Walkthru Untitled walkthrough 1 
+[2026-12-10T06:18:29.659Z] vera open-walk Blocked request. This host ("[hosted-walkthru]") is not allowed. To allow this host, add "[hosted-walkthru]" to `server.allowedHosts` in vite.config.js.
+[2026-12-10T06:18:30.622Z] vera walk signin=true
+[2026-12-10T06:18:32.960Z] vera p13 direct Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home
+[2026-12-10T06:18:35.705Z] vera p13 survey-walk Home Walkthrough This page isn't here The link may be old or mistyped. Go home
+[2026-12-10T06:18:58.417Z] SECTION FAIL ui-p13-roles locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('[data-project-items-tabs]').first() to be visible
+
+    at openNamedProject (/tmp/p25b.mjs:71:59)
+    at async file:///tmp/p25b.mjs:316:5
+    at async section (/tmp/p25b.mjs:45:9)
+    at async file:///tmp/p25b.mjs:239:3
+[2026-12-10T06:18:58.797Z] upload media 200 {"Key":"walkthrough-assets/c7ef1966-0176-4c09-bb8d-6ee05cd581ed/walkthroughs/85bffca4-ce40-4e23-a983-80b57e012d21/global
+[2026-12-10T06:18:58.862Z] olive sign 200 get=404 bytes=48 type=application/json; charset=utf-8
+[2026-12-10T06:18:58.863Z] olive signed ttl {"exp":1796887138,"ttl":3600}
+[2026-12-10T06:18:58.875Z] eddie sign uploaded=400 {"statusCode":"404","error":"not_found","message":"Object not found","code":"NoSuchKey"}
+[2026-12-10T06:18:58.875Z] vera sign uploaded=400 {"statusCode":"404","error":"not_found","message":"Object not found","code":"NoSuchKey"}
+[2026-12-10T06:18:58.878Z] anon GET olive-signed before delete 404 bytes=48
+[2026-12-10T06:18:58.881Z] list before media-walk delete 200 [{"walkthrough_id":"85bffca4-ce40-4e23-a983-80b57e012d21","name":"P25b Media Walk","address":null,"updated_at":"2026-12-10T06:18:58.464535+00:00","added_at":"2026-12-10T06:18:58.575031+00:00","floors":1,"nodes":1,"plain_
+[2026-12-10T06:18:59.160Z] after delete mediaRows=0 storageObj=1 link=0 signedGET=404 bytes=48
+[2026-12-10T06:18:59.167Z] olive re-sign after walk delete 400 {"statusCode":"404","error":"not_found","message":"Object not found","code":"NoSuchKey"}
+[2026-12-10T06:18:59.175Z] cleanup storage delete 400 {"statusCode":"403","error":"Unauthorized","message":"Access denied","code":"Acc
+[2026-12-10T06:18:59.181Z] p19 sign 200 get=404 bytes=48
+[2026-12-10T06:18:59.493Z] p25 projects 0
+[2026-12-10T06:18:59.555Z] p25 walks 0
+[2026-12-10T06:18:59.623Z] sample E2E Sample Project
+[2026-12-10T06:18:59.713Z] p13 P13 Audit 240566
+[2026-12-10T06:18:59.796Z] pin P19 Camera pin
+[2026-12-10T06:18:59.860Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
