@@ -1,0 +1,140 @@
+{
+  "search": {
+    "surveyDocsToken": {
+      "ms": 777,
+      "hit": false,
+      "empty": false,
+      "text": "Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import Needs review In progress Rev"
+    },
+    "surveyDocsIssue": {
+      "ms": 817,
+      "empty": false,
+      "text": "Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 0 files Ctrl K Export list N"
+    },
+    "surveyDocsWalk": {
+      "ms": 810,
+      "empty": false,
+      "text": "Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 0 files Ctrl K Export list N"
+    },
+    "surveyProjGone": {
+      "ms": 770,
+      "text": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 0 projects Ctrl K New project No projects match your search. No projects match your search."
+    },
+    "surveyProjP13": {
+      "ms": 744,
+      "hit": true,
+      "text": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 1 project Ctrl K New project P13 Audit 240566 O V E 3 New / Import Send to Plot Send to Walkthru Manage team Open"
+    },
+    "surveyProjIss": {
+      "ms": 735,
+      "empty": true,
+      "text": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 0 projects Ctrl K New project No projects match your search. No projects match your search."
+    },
+    "walkDocsP13": {
+      "ms": 713,
+      "empty": true,
+      "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 0 of 1 document Search documents Select New / Import All Draft Ready No documents match. Show all docu"
+    },
+    "walkDocsUntitled": {
+      "ms": 716,
+      "hit": true,
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 of 1 document Search documents Select New / Import All Draft Ready Name Status Last edited Untitled wa"
+    },
+    "walkDocsIss": {
+      "ms": 723,
+      "empty": true,
+      "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 0 of 1 document Search documents Select New / Import All Draft R"
+    },
+    "walkProjP13": {
+      "ms": 720,
+      "hit": true,
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 3 projects Search projects + New project P13 Audit 240566 Project details P13 Audit 240566 Search documen"
+    },
+    "walkProjIss": {
+      "ms": 710,
+      "empty": true,
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 3 projects Search projects + New project No projects match your "
+    },
+    "plotSearchBoxes": 0,
+    "plotRoleSearch": 0,
+    "plotBody": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+  },
+  "offline": {
+    "surveyBefore": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P27ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample",
+    "surveyOfflineBadge": "Home Survey Documents Projects Templates Archive OO Olive Owner Offline · Pro Projects 4 projects Ctrl K New project P27ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 2405",
+    "surveyAfterCreateUi": "Home Survey Documents Projects Templates Archive OO Olive Owner Offline · Pro Projects 4 projects Ctrl K New project P27ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru",
+    "surveySqlDuring": {
+      "beforeCount": "0",
+      "during": "0"
+    },
+    "surveySqlAfter": "0",
+    "surveyReconnect": {
+      "synced": true,
+      "afterReconnectUi": 405,
+      "text": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P27ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New"
+    },
+    "walkUiOffline": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Offline · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P27ZIG307e walk 0 plans Draft just now Untitled walk",
+    "walkSqlDuring": "P27ZIG307e walk",
+    "walkSqlAfter": "P27ZIG307e walk",
+    "walkUiAfter": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P27ZIG307e walk",
+    "surveyFilesAfterWalk": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P27ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Is",
+    "surveyFilesReload": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P27ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Is",
+    "surveyTitleDuring": {
+      "sql": "P27ZIG307e issue",
+      "ui": "Home Survey Documents Projects Templates Archive OO Olive Owner Offline · Pro Projects 4 projects Ctrl K New project P27ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sampl"
+    },
+    "surveyCreateDuring": {
+      "sql": "0",
+      "ui": "Home Survey Documents Projects Templates Archive OO Olive Owner Offline · Pro Projects 4 projects Ctrl K New project P27ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Ne"
+    },
+    "surveyAfter": {
+      "sqlAfter": "P27ZIG307e issue",
+      "offCount": "0",
+      "syncedAt": 37,
+      "ui": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P27ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New"
+    },
+    "walkSaving": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Offline · Free Documents 2 documents Search documents Select New / Import All Draft Read",
+    "walkAfter": {
+      "during": "P27ZIG307e walk",
+      "after": "P27ZIG307e walk",
+      "ui": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P27ZIG307e walk",
+      "done": true
+    }
+  },
+  "undo": {
+    "survey": {
+      "saved": "P27ZIG307e after",
+      "afterZFocus": "P27ZIG307e after",
+      "afterZSave": "P27ZIG307e before",
+      "ui": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P27ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 24056"
+    },
+    "walk": {
+      "renamed": "P27ZIG307e after",
+      "afterZ": "P27ZIG307e after",
+      "ui": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready"
+    },
+    "surveyFilesLive": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P27ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru ",
+    "surveyFilesReload": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P27ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru "
+  },
+  "flaky": {
+    "aborted": 1,
+    "sqlAbort": "P27ZIG307e before",
+    "ui": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P27ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 24056"
+  },
+  "sql": {
+    "seed": {
+      "pId": "80cda243-5606-4036-88e2-cf05520ed04a",
+      "wId": "23aa0ef5-7d05-4ce8-a99e-815d3f3a8712"
+    },
+    "seedB": {
+      "pId": "748180bf-2aec-4880-9100-4c9b96dea2ba",
+      "wId": "edaa77e7-7599-4c11-9cf2-3a47d0193c8a"
+    }
+  },
+  "cleanup": {
+    "left": "0",
+    "walks": "0",
+    "sample": "E2E Sample Project",
+    "vault": "e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com"
+  }
+}

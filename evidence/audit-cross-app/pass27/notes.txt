@@ -1,0 +1,97 @@
+[2026-12-10T06:37:02.726Z] p27 start
+[2026-12-10T06:37:02.796Z] ok
+[2026-12-10T06:37:03.714Z] sql err ERROR:  null value in column "floor_id" of relation "nodes" violates not-null constraint
+[2026-12-10T06:37:03.714Z] seed project=80cda243-5606-4036-88e2-cf05520ed04a walk=23aa0ef5-7d05-4ce8-a99e-815d3f3a8712
+[2026-12-10T06:37:14.594Z] SECTION FAIL search locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByPlaceholder(/Search documents/i).first()
+    - locator resolved to <input value="" placeholder="Search documents and labels..."/>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    15 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+    at typeSearch (/tmp/p27.mjs:79:13)
+    at /tmp/p27.mjs:121:20
+    at async section (/tmp/p27.mjs:44:9)
+    at async file:///tmp/p27.mjs:114:3
+[2026-12-10T06:37:18.827Z] survey-offline-badge-wait=809ms
+[2026-12-10T06:37:21.563Z] offline issue sql during=0
+[2026-12-10T06:37:21.968Z] survey-reconnect-ui=405ms
+[2026-12-10T06:37:23.013Z] offline issue sql after=0 synced=true
+[2026-12-10T06:37:28.405Z] walk name during offline=P27ZIG307e walk
+[2026-12-10T06:37:30.411Z] walk-reconnect-wait=2006ms
+[2026-12-10T06:37:30.729Z] walk name after=P27ZIG307e walk
+[2026-12-10T06:37:40.105Z] SECTION FAIL flaky locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly]
+Call log:
+  - waiting for getByLabel(/Summary/i).first()
+    - locator resolved to <button type="button" class="item-th " aria-label="Sort by Summary">Summary</button>
+    - fill("P27ZIG307e after")
+  - attempting fill action
+    - waiting for element to be visible, enabled and editable
+    at /tmp/p27.mjs:341:21
+    at async section (/tmp/p27.mjs:44:9)
+    at async file:///tmp/p27.mjs:322:3
+[2026-12-10T06:37:43.777Z] SECTION FAIL undo locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly]
+Call log:
+  - waiting for getByLabel(/Summary/i).first()
+    - locator resolved to <button type="button" class="item-th " aria-label="Sort by Summary">Summary</button>
+    - fill("P27ZIG307e after")
+  - attempting fill action
+    - waiting for element to be visible, enabled and editable
+    at /tmp/p27.mjs:372:19
+    at async section (/tmp/p27.mjs:44:9)
+    at async file:///tmp/p27.mjs:361:3
+[2026-12-10T06:37:44.268Z] cleanup projects=0 walks=0 sample=E2E Sample Project
+[2026-12-10T06:37:44.268Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T06:38:40.094Z] p27b start
+[2026-12-10T06:38:40.672Z] seed project=748180bf-2aec-4880-9100-4c9b96dea2ba walk=edaa77e7-7599-4c11-9cf2-3a47d0193c8a
+[2026-12-10T06:38:44.501Z] survey-docs-search-token=777ms
+[2026-12-10T06:38:45.637Z] survey-docs-search-issue=817ms
+[2026-12-10T06:38:46.823Z] survey-docs-search-walk=810ms
+[2026-12-10T06:38:55.513Z] SECTION FAIL search locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('input[placeholder*="Search projects"]').visible().first()
+
+    at typeSearch (/tmp/p27b.mjs:80:13)
+    at /tmp/p27b.mjs:130:16
+    at async section (/tmp/p27b.mjs:42:9)
+    at async file:///tmp/p27b.mjs:107:3
+[2026-12-10T06:39:01.967Z] offline title sql=P27ZIG307e issue
+[2026-12-10T06:39:04.589Z] offline create sql=0
+[2026-12-10T06:39:04.626Z] survey-reconnect-synced=37ms
+[2026-12-10T06:39:06.546Z] after reconnect titles=P27ZIG307e issue offCount=0
+[2026-12-10T06:39:11.649Z] walk sql during=P27ZIG307e walk
+[2026-12-10T06:39:11.654Z] walk-rename-settle=4ms
+[2026-12-10T06:39:11.960Z] walk sql after=P27ZIG307e walk done=true
+[2026-12-10T06:39:17.038Z] flaky aborted=1 sql=P27ZIG307e before
+[2026-12-10T06:39:19.463Z] undo saved=P27ZIG307e after afterZFocus=P27ZIG307e after afterZSave=P27ZIG307e before
+[2026-12-10T06:39:25.443Z] walk renamed=P27ZIG307e after afterZ=P27ZIG307e after
+[2026-12-10T06:39:32.131Z] files live has after=false reload=false
+[2026-12-10T06:39:32.448Z] cleanup projects=0
+[2026-12-10T06:39:32.505Z] sample E2E Sample Project
+[2026-12-10T06:39:32.566Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T06:40:21.915Z] p27c search
+[2026-12-10T06:40:36.419Z] p27c search
+[2026-12-10T06:40:40.321Z] survey-proj-search-gone=770ms
+[2026-12-10T06:40:41.258Z] survey-proj-search-p13=744ms
+[2026-12-10T06:40:42.267Z] survey-proj-search-iss=735ms
+[2026-12-10T06:41:27.561Z] p27d walk+plot search
+[2026-12-10T06:41:39.846Z] FAIL locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByRole('textbox', { name: 'Search documents' }).first() to be visible
+[2026-12-10T06:42:04.372Z] p27e
+[2026-12-10T06:42:07.328Z] walk-docs-search-p13=713ms
+[2026-12-10T06:42:08.208Z] walk-docs-search-untitled=716ms
+[2026-12-10T06:42:09.115Z] walk-docs-search-iss=723ms
+[2026-12-10T06:42:11.205Z] walk-proj-search-p13=720ms
+[2026-12-10T06:42:12.129Z] walk-proj-search-iss=710ms
+[2026-12-10T06:42:13.653Z] plot search=0
