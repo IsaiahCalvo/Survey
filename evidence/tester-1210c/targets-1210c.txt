@@ -1,0 +1,10 @@
+Chain-1210-C targets (ids and transfer values removed). All blocked/aborted before load unless noted.
+Survey Stable  project page Send to Plot      -> https://plot.kalvoe.com/?project=<id>&transfer=<x>   (caught, not loaded)
+Survey Stable  project page Send to Walkthru  -> https://walkthru.kalvoe.com/import?project=<id>&transfer=<x>   (Walkthru Stable, blocked)
+Survey Nightly project page Send to Walkthru  -> https://walkthru.kalvoe.com/import?project=<id>&transfer=<x>   (Walkthru Stable, blocked)
+Survey Nightly Send back to Plot (after choosing the .kvjob in the file picker) -> https://plot.kalvoe.com/?project=<id>&transfer=<x>  (no nightly=1; loaded in Plot, flag was already saved on this device; Plot showed "Field changes from Survey")
+Plot flag off  Send to Survey   -> https://survey.kalvoe.com/?project=<id>&transfer=<x>   (Survey Stable, blocked)
+Plot flag off  Send to Walkthru -> https://walkthru.kalvoe.com/import?project=<id>&transfer=<x>   (Walkthru Stable, aborted before load)
+Plot flag on   Send to Survey   -> https://survey.kalvoe.com/?project=<id>&transfer=<x>   (Survey Stable, blocked)
+Plot flag on   Send to Walkthru -> https://walkthru.kalvoe.com/import?project=<id>&transfer=<x>   (Walkthru Stable, aborted before load)
+Walkthru Stable signed-out, fresh empty context: loaded only, nothing clicked (see wt-stable-*.png).
