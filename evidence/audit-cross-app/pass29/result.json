@@ -1,0 +1,60 @@
+{
+  "live": {
+    "eddieSawWithoutReload": false,
+    "eddieLiveMs": null,
+    "eddieSawAfterReload": true,
+    "walkSawIssue": false,
+    "clash": {
+      "sql": "P29ZIG307e EDDIE-WIN",
+      "oliveVal": "P29ZIG307e OLIVE-WIN",
+      "eddieVal": "P29ZIG307e EDDIE-WIN"
+    },
+    "markup": {
+      "eddieSaw": false,
+      "afterReload": false,
+      "before": 0,
+      "after": 0,
+      "docId": "602a06b5-9e0a-4a2f-9be6-b4f8e4822a41"
+    }
+  },
+  "invite": {
+    "row": "4f166678-2e6f-4a36-8495-9221706d0c4b|2d2a53e0a030e7b989c8721762c7e5a1|viewer|",
+    "collab": "viewer|active",
+    "veraSeesP29": true,
+    "veraWalkSeesP29": true,
+    "plotBody": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "veraSeesAfterRemove": false,
+    "veraWalkAfterRemove": false
+  },
+  "del": {
+    "walkHasExport": false,
+    "walkHasDelete": true,
+    "oliveOwned": {
+      "projects": "4",
+      "docs": "4",
+      "items": "8",
+      "walks": "3",
+      "walkNodes": "1",
+      "storage": "9 documents,project-photos,walkthrough-assets",
+      "annotations": "0",
+      "collab": "4"
+    },
+    "rpcExists": {
+      "delete_account_owned_rows": "delete_account_owned_rows",
+      "prepare_account_deletion": ""
+    }
+  },
+  "sql": {
+    "seed": {
+      "pId": "838b8a20-c06a-4bb2-8f64-36da1cecffb0",
+      "wId": "08d5f9f3-b0ea-408d-b225-579ce0c505a6",
+      "issueId": "5ee07f73-9167-44b2-87d3-a908c472758e"
+    },
+    "after": {
+      "p29": "0",
+      "sample": "E2E Sample Project",
+      "vault": "5",
+      "p13vera": "viewer"
+    }
+  }
+}

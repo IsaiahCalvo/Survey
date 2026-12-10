@@ -1,0 +1,48 @@
+[2026-12-10T07:03:14.721Z] p29b start
+[2026-12-10T07:03:14.731Z] shas {"survey":"2790cd579","walkthu":"d16d60b","plot":"2671aee1f"}
+[2026-12-10T07:03:15.683Z] seed project=838b8a20-c06a-4bb2-8f64-36da1cecffb0 walk=08d5f9f3-b0ea-408d-b225-579ce0c505a6 issue=5ee07f73-9167-44b2-87d3-a908c472758e collab=editor
+[2026-12-10T07:03:25.405Z] signin-olive-eddie=9421ms
+[2026-12-10T07:03:37.895Z] olive-issue-save=321ms
+[2026-12-10T07:03:37.976Z] sql after save P29ZIG307e olive live
+[2026-12-10T07:03:48.244Z] eddie live issue ms=null
+[2026-12-10T07:03:48.244Z] eddie-live-issue-miss=10000ms
+[2026-12-10T07:03:54.104Z] eddie-reload-issues=5520ms
+[2026-12-10T07:03:54.114Z] eddie after reload true
+[2026-12-10T07:03:55.875Z] eddie walk still Home Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Projects 3 projects Search projects + New project P29ZIG307e proj P13 Audit 240566 E2E Sample Project Project details P29ZIG307e proj Search documents Share / Members New / Import Documents 1 Name P29ZIG307e walk Survey documents 0 None linked yet. Plot drawings 0 None linked yet.
+[2026-12-10T07:03:57.533Z] clash sql=P29ZIG307e EDDIE-WIN oliveUI=P29ZIG307e OLIVE-WIN eddieUI=P29ZIG307e EDDIE-WIN
+[2026-12-10T07:04:04.712Z] files after upload Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P29ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Pl
+[2026-12-10T07:04:07.609Z] callout visible=false tools=
+[2026-12-10T07:04:12.125Z] manage team Manage team P29ZIG307e proj Invite Select Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 10, 2026 EE Eddie Editor e2e-editor@example.com Editor Dec 10, 2026 2 members Done
+[2026-12-10T07:04:17.592Z] survey-invite-send=5044ms
+[2026-12-10T07:04:17.598Z] invite dialog Invite User P29ZIG307e proj Share link Press Copy link to create a secure Viewer link Viewer Copy link Anyone with this invite link can join as Viewer. Free users enter as Viewer until upgrade. Invite by email Editor Separate addresses with commas. Each invitee gets an email with a link to join as Editor. Invite from a CSV file Download an example We couldn'
+[2026-12-10T07:04:18.264Z] invite sql 4f166678-2e6f-4a36-8495-9221706d0c4b|2d2a53e0a030e7b989c8721762c7e5a1|viewer|
+[2026-12-10T07:04:24.739Z] vera invite page Survey · Invite Welcome! You now have viewer access to this project. Back to Survey Open project
+[2026-12-10T07:04:27.132Z] vera-accept=5030ms
+[2026-12-10T07:04:27.247Z] vera after Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P29ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues Tasks Activity Photos
+[2026-12-10T07:04:29.200Z] vera collab viewer|active
+[2026-12-10T07:04:30.053Z] vera sees p29=true
+[2026-12-10T07:04:35.033Z] vera walk sees=true Home Walkthru Documents 0 Projects Templates 0 Archive EV e2e-viewer Synced · Free Projects 3 projects Search projects + New project P29ZIG307e proj P13 Audit 240566 E2E Sample Project Project details P29ZIG307e proj
+[2026-12-10T07:04:37.469Z] vera plot Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt
+[2026-12-10T07:04:39.098Z] team more count 11
+[2026-12-10T07:05:11.887Z] after remove 0
+[2026-12-10T07:05:16.008Z] vera-after-remove=4121ms
+[2026-12-10T07:05:16.022Z] vera after remove sees=false Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Open all Files Iss
+[2026-12-10T07:05:23.666Z] vera walk after remove=false
+[2026-12-10T07:05:27.586Z] walk settings export=false delete=true
+[2026-12-10T07:05:28.615Z] walk delete Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared wal
+[2026-12-10T07:05:30.472Z] olive owned {"projects":"4","docs":"4","items":"8","walks":"3","walkNodes":"1","storage":"9 documents,project-photos,walkthrough-assets","annotations":"0","collab":"4"}
+[2026-12-10T07:05:30.472Z] rpc {"delete_account_owned_rows":"delete_account_owned_rows","prepare_account_deletion":""}
+[2026-12-10T07:05:31.190Z] cleanup {"p29":"0","sample":"E2E Sample Project","vault":"5","p13vera":"viewer"}
+[2026-12-10T07:06:22.317Z] doc=602a06b5-9e0a-4a2f-9be6-b4f8e4822a41
+[2026-12-10T07:06:22.387Z] ann before 0
+[2026-12-10T07:06:22.449Z] yjs 
+[2026-12-10T07:06:35.039Z] olive viewer Home Untitled walkthrough.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O 
+[2026-12-10T07:06:35.046Z] eddie viewer Home Untitled walkthrough.pdf EE EE Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send 
+[2026-12-10T07:06:47.637Z] no canvas
+[2026-12-10T07:06:47.667Z] canvas null
+[2026-12-10T07:06:48.257Z] olive after type Home Untitled walkthrough.pdf OO OO 1 pt Solid Aa Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 3 projects Ctrl K New project P20 Audit Revoke 3
+[2026-12-10T07:07:00.569Z] eddie-markup-miss=12083ms
+[2026-12-10T07:07:00.841Z] ann after 0 delta=0 eddieSaw=false
+[2026-12-10T07:07:00.979Z] yjs tables 0 doc_yjs_updates,doc_yjs_state
+[2026-12-10T07:07:04.597Z] eddie-markup-reload=3617ms
+[2026-12-10T07:07:04.619Z] eddie markup after reload false Home Untitled walkthrough.pdf EE EE Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 
