@@ -1,0 +1,11 @@
+{
+  "notes": [
+    "T+0.5 {\"tabs\":[],\"issues\":null,\"photos\":false,\"bodyHit\":{\"files\":true,\"walks\":false,\"iss\":false}}",
+    "afterEarlyIssues {\"tabs\":[],\"issues\":null,\"photos\":false,\"bodyHit\":{\"files\":false,\"walks\":false,\"iss\":false}}",
+    "afterEarlyIssues+2.5s {\"tabs\":[],\"issues\":null,\"photos\":false,\"bodyHit\":{\"files\":false,\"walks\":false,\"iss\":false}}",
+    "walksReady {\"tabs\":[],\"issues\":null,\"photos\":false,\"bodyHit\":{\"files\":true,\"walks\":false,\"iss\":false}}",
+    "afterLateIssues {\"tabs\":[],\"issues\":null,\"photos\":false,\"bodyHit\":{\"files\":false,\"walks\":false,\"iss\":false}}",
+    "afterLateIssues+2.5s {\"tabs\":[],\"issues\":null,\"photos\":false,\"bodyHit\":{\"files\":true,\"walks\":false,\"iss\":false}}",
+    "FATAL locator.focus: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-project-items-tabs]').visible().getByRole('tab', { name: /^Issues$/ })\n    4 \u00d7 waiting for \"https://survey.kalvoe.com/\" navigation to finish...\n      - navigated to \"https://survey.kalvoe.com/\"\n"
+  ]
+}
