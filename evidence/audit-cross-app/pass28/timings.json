@@ -1,0 +1,16 @@
+{
+  "create-checkout-session-probe": 8005,
+  "create-portal-session-probe": 8004,
+  "olive-survey-in": 3895,
+  "olive-walk-in": 3079,
+  "free-new-project": 1514,
+  "walk-send-survey-open": 2542,
+  "walk-send-survey-click": 4073,
+  "survey-send-plot": 3064,
+  "walk-reload-after-survey-out": 1663,
+  "survey-expired-jwt-reload": 1100,
+  "auth-logout-global": 53,
+  "survey-corrupt-jwt-reload": 3086,
+  "p28b-logout": 40,
+  "p28b-refresh-after-logout": 12
+}

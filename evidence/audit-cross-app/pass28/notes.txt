@@ -1,0 +1,92 @@
+[2026-12-10T06:47:18.914Z] p28 start
+[2026-12-10T06:47:18.930Z] shas {"survey":"2790cd579","walkthu":"d16d60b","plot":"2671aee1f"}
+[2026-12-10T06:47:18.994Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-10T06:47:19.054Z] sample E2E Sample Project
+[2026-12-10T06:47:19.118Z] olive sub pro|active
+[2026-12-10T06:47:19.188Z] olive meta 
+[2026-12-10T06:47:19.257Z] eddie sub free
+[2026-12-10T06:47:19.311Z] free sub e2e-free@example.com|free
+[2026-12-10T06:47:20.070Z] seed project=13c1c973-eb75-4551-a14c-451470245e11 walk=c0169030-5553-4f63-9fdc-fbcb09bbb3bb
+[2026-12-10T06:47:28.075Z] create-checkout-session-probe=8005ms
+[2026-12-10T06:47:28.076Z] create-checkout-session fail TimeoutError The operation was aborted due to timeout
+[2026-12-10T06:47:36.080Z] create-portal-session-probe=8004ms
+[2026-12-10T06:47:36.080Z] create-portal-session fail TimeoutError The operation was aborted due to timeout
+[2026-12-10T06:47:40.254Z] olive-survey-in=3895ms
+[2026-12-10T06:47:40.327Z] olive survey hub Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Free Documents 0 files Loading documents…
+[2026-12-10T06:48:15.874Z] olive survey sub Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items 
+[2026-12-10T06:48:18.087Z] olive survey company Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and res
+[2026-12-10T06:48:21.984Z] olive-walk-in=3079ms
+[2026-12-10T06:48:22.033Z] olive walk hub Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P28ZIG307e walk 0 plans Draft 1m 
+[2026-12-10T06:48:26.896Z] olive walk sub Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared
+[2026-12-10T06:48:58.071Z] olive walk company Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Settings General Nodes Capture & Audio Connected services Subscription Subscription Manage your plan, transcription access, and billing. Transcription avai
+[2026-12-10T06:49:00.714Z] plot Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt
+[2026-12-10T06:49:04.278Z] free survey hub Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive FF Fran Free Synced · Free Documents 0 files Ctrl K Export list New / Import File Shee
+[2026-12-10T06:49:05.378Z] free templates Home Survey Documents Projects Templates Archive FF Fran Free Synced · Free Templates 0 templates Saving needs Pro Ctrl K New template Templates are part of Pro A survey starts from a template. On Free you can still mark up drawings. Try a toast= | 
+[2026-12-10T06:49:07.680Z] free-new-project=1514ms
+[2026-12-10T06:49:07.687Z] free new project toast= |  Home Survey Documents Projects Templates Archive FF Fran Free Synced · Free Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New
+[2026-12-10T06:49:15.733Z] walk-send-survey-open=2542ms
+[2026-12-10T06:49:15.760Z] send survey dialog Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P28ZIG307e walk 0 plans Draft 1m ago Untitled walkthrough PNG · 1 plan Draft 39m ago Preview P28ZIG307e walk 0 plans Status Draft toast=
+[2026-12-10T06:49:20.604Z] walk-send-survey-click=4073ms
+[2026-12-10T06:49:20.617Z] after send click Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P28ZIG307e walk 0 plans Draft 1m ago Untitled walkthrough PNG · 1 plan Draft 39m ago Previe toast= | Kal Voe transfers need a shared account.
+[2026-12-10T06:49:24.980Z] send plot dialog Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P28ZIG307e walk 0 plans Draft 1m ago Untitled walkthrough PNG · 1 plan Draft 39m ago Previe
+[2026-12-10T06:49:29.876Z] survey menus sendPlot=0 sendWalk=0
+[2026-12-10T06:49:31.011Z] docs context Edit details… | Rename | Copy | Paste | PDF tools… | Add label… | Send to Walkthru | Send to Plot | Share | Lock document | Make available offline | Delete
+[2026-12-10T06:49:34.301Z] survey-send-plot=3064ms
+[2026-12-10T06:49:34.359Z] survey docs send plot  Blocked request. The Plot app origin is not on the local Vite allow-list.
+[2026-12-10T06:49:34.943Z] send sql transfers=0| projects=P28ZIG307e proj
+[2026-12-10T06:49:43.830Z] session before {"survey":"Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Oli","walk":"Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search docum","plot":"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"}
+[2026-12-10T06:49:53.967Z] after survey sign-out no reload {"survey":"Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New ","walk":"Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Im","plot":"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"}
+[2026-12-10T06:49:57.682Z] walk-reload-after-survey-out=1663ms
+[2026-12-10T06:49:57.701Z] walk after reload Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last ed
+[2026-12-10T06:49:59.370Z] plot after reload Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt
+[2026-12-10T06:50:05.646Z] survey auth keys [{"k":"sb-sb-auth-token","hasAccess":true,"expires":1796889003,"len":2458}]
+[2026-12-10T06:50:05.649Z] expired keys ["sb-sb-auth-token"]
+[2026-12-10T06:50:06.749Z] survey-expired-jwt-reload=1100ms
+[2026-12-10T06:50:06.787Z] survey after expire reload Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Free Documents 4 files Ctrl K Export list  refreshes=[{"app":"survey","u":"/auth/v1/token?grant_type=refresh_token","t":1796885406689}]
+[2026-12-10T06:50:08.763Z] auth-logout-global=53ms
+[2026-12-10T06:50:08.763Z] logout global 204
+[2026-12-10T06:50:11.332Z] survey after global logout Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs re
+[2026-12-10T06:50:15.155Z] walk after global logout Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready Name Status Last edited P28ZIG307e walk
+[2026-12-10T06:50:15.347Z] corrupt keys ["sb-sb-auth-token"]
+[2026-12-10T06:50:18.433Z] survey-corrupt-jwt-reload=3086ms
+[2026-12-10T06:50:18.485Z] survey after corrupt jwt Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No d toast=
+[2026-12-10T06:50:20.772Z] olive second membership {"status":1,"err":"ERROR:  duplicate key value violates unique constraint \"organization_members_one_company\"\nDETAIL:  Key (user_id)=(c7ef1966-0176-4c09-bb8d-6ee05cd581ed) already exists.\n"}
+[2026-12-10T06:50:21.120Z] org members P28 Alpha Co:e2e-owner@example.com:owner | P28 Beta Co:e2e-editor@example.com:owner
+[2026-12-10T06:50:29.136Z] olive projects Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P28 Alpha Only O 1 P28ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Oli
+[2026-12-10T06:50:39.326Z] olive company after seed Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P28 Alpha Only O 1 P28ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Pho
+[2026-12-10T06:51:14.870Z] eddie projects Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P28 Alpha Only O 1 P28ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Oli
+[2026-12-10T06:51:19.493Z] olive walks Home Walkthru Documents 3 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 3 documents Search documents Select New / Import All Draft Ready Name Status Last edited P28 Alpha Walk 0 plans Draft just now P28ZIG307e walk 0 plans Draft 3m ago Untitled walkthrough PNG · 1 plan Draft 41m ago Previe
+[2026-12-10T06:51:26.160Z] olive walk settings org Home Walkthru Documents 3 Projects Templates 0 Archive EO e2e-owner Synced · Free Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Y
+[2026-12-10T06:51:29.891Z] eddie walks Home Walkthru Documents 1 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents 1 document Search documents Select New / Import All Draft Ready Name Status Last edited P28 Beta Walk 0 plans Draft 1m ago Preview P28 Beta Walk 0 plans Status Draft Last edited 1m ago Nodes 0 Photos 0 Audio None Open 
+[2026-12-10T06:51:31.037Z] cleanup {"p28proj":"0","p28walk":"0","p28org":"0","sample":"E2E Sample Project","vault":"5"}
+[2026-12-10T06:53:12.768Z] p28b
+[2026-12-10T06:53:24.279Z] olive settings open Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs re
+[2026-12-10T06:53:24.807Z] olive survey subscription Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened La
+[2026-12-10T06:53:27.036Z] olive survey company Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks N
+[2026-12-10T06:53:31.513Z] olive walk subscription Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Settings General Nodes Capture & Audio Connected services Subscription Subscription Manage your plan, transcription access, and billing. Transcription availability and usage limits depend on account configuration. Current plan Stripe manages paid subscriptions. Developer a
+[2026-12-10T06:53:35.217Z] eddie hub Home Survey Documents All files 4 Shared by me 0 Shared with me 4 Labels No labels yet Projects Templates Archive EE Eddie Editor Synced · Free Documents 4 files Ctrl K Export list
+[2026-12-10T06:53:36.069Z] eddie isolated projects Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P28 Beta Only E 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team EE Eddie Editor Owner
+[2026-12-10T06:53:37.557Z] eddie company Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P28 Beta Only E 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage t
+[2026-12-10T06:53:37.858Z] olive rest alpha={"status":200,"ms":4,"text":"[{\"id\":\"5387db80-7d83-42d2-93ed-91fb0d5613da\",\"name\":\"P28 Alpha Only\"}]"} beta={"status":200,"ms":14,"text":"[]"}
+[2026-12-10T06:53:37.867Z] eddie rest alpha={"status":200,"ms":4,"text":"[]"} beta={"status":200,"ms":3,"text":"[{\"id\":\"d28c1ba6-3ce1-4663-a50a-2b36fd48a9e5\",\"name\":\"P28 Beta Only\"}]"}
+[2026-12-10T06:53:37.907Z] p28b-logout=40ms
+[2026-12-10T06:53:37.907Z] logout 204
+[2026-12-10T06:53:37.919Z] p28b-refresh-after-logout=12ms
+[2026-12-10T06:53:37.920Z] refresh after logout 400 {"code":400,"error_code":"refresh_token_not_found","msg":"Invalid Refresh Token: Refresh Token Not Found"}
+[2026-12-10T06:54:07.936Z] p28b fail locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Account menu' })
+    - locator resolved to <button type="button" aria-expanded="false" aria-label="Account menu" class="group relative flex h-[29px] w-full items-center gap-2 rounded-[6px] px-2 text-left text-[12px] leading-[1.4] pointer-coarse:h-auto pointer-coarse:min-h-[44px] max-sm:w-auto max-sm:shrink-0 max-md:h-auto max-md:min-h-[44px] h-auto py-1.5 max-sm:min-w-[44px] max-sm:justify-center cursor-pointer text-[var(--ink-muted)] hover:text-[var(--ink)]">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div class="fixed inset-0 flex items-center justify-center bg-[var(--scrim)] px-4 backdrop-blur-[8px] [animation:wt-scrim-in_var(--motion-dialog)_var(--ease-out)] z-[120] max-sm:px-0">…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - don
+[2026-12-10T06:54:08.571Z] cleanup b {"p28":"0","org":"0","sample":"E2E Sample Project","vault":"5"}

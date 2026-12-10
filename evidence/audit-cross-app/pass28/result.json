@@ -1,0 +1,106 @@
+{
+  "billing": {
+    "checkout": {
+      "fail": "TimeoutError",
+      "ms": 8006
+    },
+    "portal": {
+      "fail": "TimeoutError",
+      "ms": 8004
+    },
+    "surveyHub": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Free Do",
+    "walkHub": "Synced · Free",
+    "plotHasSignIn": false,
+    "plotHasPlan": false
+  },
+  "send": {
+    "transfers": "0|",
+    "projects": "P28ZIG307e proj"
+  },
+  "session": {
+    "surveyOut": {
+      "surveyWelcome": true,
+      "walkStillOlive": true,
+      "walkAfterReload": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import All Draft Ready"
+    }
+  },
+  "jwt": {
+    "surveyKeys": [
+      "sb-sb-auth-token"
+    ],
+    "surveyRefreshKeptSession": true,
+    "refreshesAfterExpire": [
+      {
+        "app": "survey",
+        "u": "/auth/v1/token?grant_type=refresh_token",
+        "t": 1796885406689
+      }
+    ],
+    "afterGlobalLogout": {
+      "survey": "Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pr",
+      "walk": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Im"
+    },
+    "corrupt": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Shee",
+    "refreshAfterGlobalLogout": {
+      "status": 400,
+      "body": "{\"code\":400,\"error_code\":\"refresh_token_not_found\",\"msg\":\"Invalid Refresh Token: Refresh Token Not Found\"}"
+    }
+  },
+  "org": {
+    "secondMembership": {
+      "status": 1,
+      "err": "ERROR:  duplicate key value violates unique constraint \"organization_members_one_company\"\nDETAIL:  Key (user_id)=(c7ef1966-0176-4c09-bb8d-6ee05cd581ed) already exists.\n"
+    },
+    "members": "P28 Alpha Co:e2e-owner@example.com:owner | P28 Beta Co:e2e-editor@example.com:owner",
+    "oliveSeesBeta": false,
+    "oliveSeesAlpha": true,
+    "oliveCompanyHasSwitcher": 0,
+    "eddieSeesAlpha": true,
+    "eddieSeesBeta": false,
+    "oliveWalkSeesBeta": false,
+    "oliveWalkSeesAlpha": true,
+    "eddieWalkSeesAlpha": false,
+    "eddieWalkSeesBeta": true,
+    "eddieIsolatedSeesAlpha": false,
+    "eddieIsolatedSeesBeta": true,
+    "oliveRestBeta": {
+      "status": 200,
+      "ms": 14,
+      "text": "[]"
+    },
+    "oliveRestAlpha": {
+      "status": 200,
+      "ms": 4,
+      "text": "[{\"id\":\"5387db80-7d83-42d2-93ed-91fb0d5613da\",\"name\":\"P28 Alpha Only\"}]"
+    },
+    "eddieRestAlpha": {
+      "status": 200,
+      "ms": 4,
+      "text": "[]"
+    },
+    "eddieRestBeta": {
+      "status": 200,
+      "ms": 3,
+      "text": "[{\"id\":\"d28c1ba6-3ce1-4663-a50a-2b36fd48a9e5\",\"name\":\"P28 Beta Only\"}]"
+    }
+  },
+  "sql": {
+    "seed": {
+      "pId": "13c1c973-eb75-4551-a14c-451470245e11",
+      "wId": "c0169030-5553-4f63-9fdc-fbcb09bbb3bb"
+    },
+    "after": {
+      "p28proj": "0",
+      "p28walk": "0",
+      "p28org": "0",
+      "sample": "E2E Sample Project",
+      "vault": "5"
+    },
+    "afterB": {
+      "p28": "0",
+      "org": "0",
+      "sample": "E2E Sample Project",
+      "vault": "5"
+    }
+  }
+}
