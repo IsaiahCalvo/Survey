@@ -1,0 +1,57 @@
+{
+  "tick": "2026-12-11T18:00:00Z",
+  "kind": "audit-arch-watch",
+  "git": {
+    "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+    "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+    "vs_1500": "frozen"
+  },
+  "crash_files": {
+    "moved": false,
+    "clone_line": 13095,
+    "paintEnabled_line": 41663,
+    "reclimbed_624": false
+  },
+  "live": {
+    "kalvoe": { "index": "index-C21-DdND.js" },
+    "surveytool": {
+      "index": "index-DavhK8aQ.js",
+      "html_last_modified": "2026-12-11T05:42:11Z",
+      "html_age_s": 44291
+    },
+    "vercel_nightly": { "index": "index-ZnAaA8LX.js" },
+    "kalvoe_nightly": { "index": "index-SsmCpM5Y.js", "note": "pages-preview" }
+  },
+  "probe": {
+    "id": "actions-cascade-and-three-phone-shells",
+    "source": "origin/main 6d1215476",
+    "workflow_run_files": [
+      "backend-alerts.yml",
+      "crash-summary.yml",
+      "dependabot-auto-merge.yml",
+      "deploy-nightly.yml",
+      "deploy-production.yml",
+      "ios-native.yml",
+      "live-journey-check.yml",
+      "mobile-app-builds.yml",
+      "monitor.yml"
+    ],
+    "web_only_src_pr": {
+      "ci": "always (no PR paths-ignore)",
+      "e2e": "yes (paths include src/**)",
+      "ios_native_pr": "no (origin/main paths: ios/** android/** capacitor.config.ts package.json package-lock.json workflow native-flows; no src/**)"
+    },
+    "web_only_main_merge": {
+      "ci": true,
+      "deploy_production": "workflow_run of Build and tests (also Monitor, Live journey, Backend alerts); no branches filter; pick/ship skips most",
+      "deploy_nightly": "workflow_run of Deploy production",
+      "mobile_app_builds": "workflow_run of Deploy production and Deploy nightly",
+      "ios_native_workflow_run": "native + android + android-signed-in on every successful main CI; ios-signed-in walk is once/day via cache key ios-walk-YYYYMMDD"
+    },
+    "phone_shells": [
+      { "kind": "Capacitor", "paths": ["ios/", "android/", "capacitor.config.ts"] },
+      { "kind": "mobile-expo", "expo": "~58.0.19", "files": 23 },
+      { "kind": "mobile-expo-go", "expo": "~57.0.22", "files": 41 }
+    ]
+  }
+}
