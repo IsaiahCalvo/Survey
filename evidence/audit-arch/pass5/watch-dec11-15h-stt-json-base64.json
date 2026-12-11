@@ -1,0 +1,47 @@
+{
+  "tick": "2026-12-11T15:00:00Z",
+  "kind": "audit-arch-watch",
+  "git": {
+    "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+    "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+    "vs_1200": "frozen"
+  },
+  "crash_files": {
+    "moved": false,
+    "clone_line": 13095,
+    "paintEnabled_line": 41663,
+    "reclimbed_624": false
+  },
+  "live": {
+    "kalvoe": { "index": "index-C21-DdND.js" },
+    "surveytool": {
+      "index": "index-DavhK8aQ.js",
+      "html_last_modified": "2026-12-11T05:42:11Z",
+      "html_age_s": 33518
+    },
+    "vercel_nightly": { "index": "index-ZnAaA8LX.js" },
+    "kalvoe_nightly": { "index": "index-SsmCpM5Y.js", "note": "pages-preview" }
+  },
+  "probe": {
+    "id": "stt-json-base64-wire-and-retries",
+    "source": "origin/main 6d1215476, no paid STT call",
+    "client": {
+      "encode": "SurveyAgentPanel.jsx:58 FileReader readAsDataURL, strip data: prefix",
+      "timeout_ms": 30000,
+      "retries": "withRetries delays [1000, 3000]; TRANSIENT includes transcription_failed",
+      "worst_wait_s": 94
+    },
+    "wire": {
+      "decoded_cap_bytes": 4194304,
+      "base64_len_at_cap": 5592408,
+      "audio_field_max_chars": 5872026,
+      "raw_reject_chars": 6072026,
+      "maxRequestBytes": 200000
+    },
+    "edge": {
+      "MAX_AUDIO_BYTES": 4194304,
+      "parse": "req.text() then JSON.parse then atob loop",
+      "upstream": "FormData multipart to OpenAI/Groq (binary after decode)"
+    }
+  }
+}
