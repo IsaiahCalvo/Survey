@@ -1,0 +1,83 @@
+{
+  "tick": "2026-12-11T21:00:00Z",
+  "kind": "audit-arch-watch",
+  "compared_to": "2026-12-11T18:00:00Z",
+  "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+  "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "main_moved": false,
+  "nightly_git_moved": false,
+  "nightly_behind_main_commits": 35,
+  "crash_files_changed": false,
+  "reclimbed_624": false,
+  "clone_line_origin_main": 13095,
+  "paintEnabled_line_origin_main": 41663,
+  "live": {
+    "kalvoe": {
+      "index": "index-C21-DdND.js",
+      "main": "main-CmGWBIiF.js",
+      "main_bytes": 1136292,
+      "pdfviewer": "PDFViewer-C_1di-M1.js",
+      "pdfviewer_bytes": 2221987,
+      "fabric": "vendor-fabric-D5ehR-A9.js",
+      "fabric_bytes": 297262,
+      "css": "main-BIo38Au5.css",
+      "css_bytes": 395467,
+      "mapDeps": 194,
+      "html_cache_control": "public, max-age=0, must-revalidate",
+      "cdn": "cloudflare"
+    },
+    "surveytool": {
+      "index": "index-DavhK8aQ.js",
+      "main": "main-DJ0S5Rs-.js",
+      "main_bytes": 1137436,
+      "pdfviewer": "PDFViewer-CKNyAsdA.js",
+      "pdfviewer_bytes": 2221987,
+      "fabric": "vendor-fabric-D5ehR-A9.js",
+      "fabric_bytes": 297262,
+      "html_last_modified": "2026-12-11T05:42:11Z",
+      "html_age_s": 55184,
+      "html_cache_control": "public, max-age=0, must-revalidate",
+      "cdn": "vercel"
+    },
+    "surveytool_nightly_vercel": {
+      "index_was": "index-ZnAaA8LX.js",
+      "index_now": "index-kgkZsznb.js",
+      "old_index_http": 404,
+      "main": "main-TtkRSIHJ.js",
+      "main_bytes": 1137461,
+      "pdfviewer": "PDFViewer-DfY_I6_i.js",
+      "pdfviewer_bytes": 2221987,
+      "fabric": "vendor-fabric-D5ehR-A9.js",
+      "fabric_bytes": 297262,
+      "deployment_id": "dpl_6uxd2fDRHcPaWNRv3VzyyhRE5r52",
+      "deployment_created": "2026-12-11T20:14:07.625Z",
+      "githubCommitRef": "HEAD",
+      "githubCommitSha": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+      "source": "cli",
+      "note": "Aliased to a CLI deploy of origin/main, not origin/nightly. list_deployments branch=nightly returned 0."
+    },
+    "kalvoe_nightly": {
+      "index": "index-SsmCpM5Y.js",
+      "x_kalvoe_nightly_origin": "pages-preview"
+    }
+  },
+  "vercel_production": {
+    "id": "dpl_D1bZfLFywixo9DYbFxKzdAHTs3TJ",
+    "created": "2026-12-11T04:40:52.331Z",
+    "sha": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+    "aliases": ["surveytool.app", "survey.kalvoe.com", "survey-app-isaiahcalvo123-5536s-projects.vercel.app"],
+    "note": "Vercel lists both production hosts on this deploy; live Kalvoe HTML is still index-C21-DdND.js behind Cloudflare."
+  },
+  "probe": {
+    "id": "doc_yjs_state-snapshotStore-unused",
+    "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+    "findings": [
+      "src/lib/collab/snapshotStore.js is the only src file that .from('doc_yjs_state') (write :116, read :146).",
+      "No src importer of snapshotStore.js besides itself; only src/lib/collab/__tests__/snapshotStore.watermark.test.mjs and agent-cli/survey-roundtrip.mjs import writeByPageSnapshot/readByPageSnapshot.",
+      "Live durable open path is annotation_snapshots + annotation_updates (annotationDocSync.js header + .from at :2625 / :1755).",
+      "Proposed supabase/proposed/20260925_w36_legacy_annotation_tables_cleanup.sql still says snapshotStore is imported by nothing but a test — still true after Nov/Dec connector work.",
+      "MAX_COMPRESSED_BYTES = 12 * 1024 * 1024; encoding_version 2 gzip JSON.",
+      "createHocuspocusYjsProvider has no other src importer; @hocuspocus/provider is not in package.json (pdf-lib and @cantoo/pdf-lib still both listed)."
+    ]
+  }
+}
