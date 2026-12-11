@@ -2839,3 +2839,9 @@ Local Nightly 5173. Guest home wait **1768 ms** includes Continue settle after a
 | Search no match | “No matches for “ZZZ-NO-MATCH-AUDIT”” | Yes | — |
 
 Evidence `qa-evidence` `4d53b5147` `evidence/audit-empty-2037/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7631075873) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7631075859) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7631075895).
+
+### Probe 5 — 220-page throwaway PDF (19:07 UTC)
+
+Local Nightly 5173, `_audit-220.pdf`. First canvas **2618 ms**, ready **2676 ms**, jump page 150 **1028 ms** (landed 148). Jump page 2 494 ms, markup page 150 267 ms. Heap 155→168 MB. Same standing **#2230**; no new issue.
+
+Evidence `qa-evidence` `74baddebe` `evidence/audit-large-2037/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7631650812).
