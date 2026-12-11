@@ -1,0 +1,40 @@
+{
+  "recordedAtUtc": "2026-12-11T00:02:00Z",
+  "watchTick": "2026-12-11T00:00Z",
+  "originMainPrev": "ed0e45158008d057e88c652a3d5bf579dcb56539",
+  "originMain": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+  "originNightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "mainCommit": "KAL-922 round 2: rename keeps the first typed letter; fixed-wait report (#2503)",
+  "mainFilesChanged": 4,
+  "crashFilesChanged": false,
+  "remeasured624": false,
+  "cloneLine": "PDFViewer.jsx:13095",
+  "paintEnabledLine": "PDFViewer.jsx:41663",
+  "live": {
+    "kalvoeIndex": "index-C21-DdND.js",
+    "kalvoeIndexBytes": 6960,
+    "kalvoeMain": "main-CmGWBIiF.js",
+    "kalvoeMainBytes": 1136292,
+    "kalvoePdfViewer": "PDFViewer-C_1di-M1.js",
+    "kalvoePdfViewerBytes": 2221987,
+    "surveytoolIndex": "index-CKSefy6Q.js",
+    "surveytoolLastModified": "2026-12-10T21:00:38Z",
+    "surveytoolAgeSec": 10793,
+    "vercelNightlyIndex": "index-ZnAaA8LX.js",
+    "vercelNightlyLastModified": "2026-12-10T21:00:39Z",
+    "kalvoeNightlyIndex": "index-SsmCpM5Y.js",
+    "kalvoeNightlyOriginHeader": "pages-preview",
+    "htmlMaxAge": 0
+  },
+  "documentAnnotations2124": {
+    "fromCallSites": 12,
+    "upsert": "src/services/annotationCloudSync.js:237 upsertFabricAnnotation",
+    "files": [
+      "src/Dashboard.jsx",
+      "src/lib/collab/crdtBackfill.js",
+      "src/services/documentAnnotationService.js",
+      "src/services/annotationDeleteOutcome.js",
+      "src/services/annotationCloudSync.js"
+    ]
+  }
+}
