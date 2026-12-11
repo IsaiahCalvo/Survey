@@ -1,0 +1,50 @@
+{
+  "tick": "2026-12-11T06:00:00Z",
+  "kind": "audit-arch-watch",
+  "git": {
+    "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+    "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+    "vs_0300": "frozen"
+  },
+  "crash_files": {
+    "moved": false,
+    "clone_line": 13095,
+    "paintEnabled_line": 41663,
+    "reclimbed_624": false
+  },
+  "live": {
+    "kalvoe": {
+      "index": "index-C21-DdND.js",
+      "index_bytes": 6960,
+      "main": "main-CmGWBIiF.js",
+      "main_bytes": 1136292,
+      "PDFViewer": "PDFViewer-C_1di-M1.js",
+      "PDFViewer_bytes": 2221987,
+      "fabric": "vendor-fabric-D5ehR-A9.js",
+      "fabric_bytes": 297262
+    },
+    "surveytool": {
+      "index": "index-DavhK8aQ.js",
+      "index_bytes": 6960,
+      "html_last_modified": "2026-12-11T05:42:11Z",
+      "previous_index": "index-CKSefy6Q.js",
+      "main": "main-DJ0S5Rs-.js",
+      "main_bytes": 1137436,
+      "PDFViewer": "PDFViewer-CKNyAsdA.js",
+      "PDFViewer_bytes": 2221987,
+      "fabric": "vendor-fabric-D5ehR-A9.js",
+      "fabric_bytes": 297262
+    },
+    "vercel_nightly": { "index": "index-ZnAaA8LX.js" },
+    "kalvoe_nightly": { "index": "index-SsmCpM5Y.js", "note": "pages-preview" }
+  },
+  "probe": {
+    "id": "two-undo-stacks-guest-viewerId",
+    "page_snapshot": "getAnnotationPageHistorySnapshot PDFViewer.jsx:13095 deepClone(pageState); addHistoryCheckpoint does not require viewerId; undoHistory cap 50",
+    "local_owner_filter": "filterAnnotationHistoryActionByOwner returns null if userId is not a non-empty string (annotationLocalHistory.js:690)",
+    "viewerId": "yjsUndoCtx?.userId || user?.id || deviceHistoryViewerIdRef.current || null; missing → applyLocalAnnotationHistoryAction returns 'no-viewer'",
+    "device": "deviceHistoryViewerIdRef is DEVICE_ACTOR_ID 'device-local' only when isDeviceDocumentId(pdfFile.id) (id starts with 'device-')",
+    "guest_tools_handoff": "takeHandoff returns a native File (no device- id). Guest has no user.id. Local owner-filter undo is empty. Page-snapshot undoHistory still clones.",
+    "dev_testPdf": "DevTestRoute mockUser.id is 'dev-test-user'; local owner-filter undo is kept."
+  }
+}
