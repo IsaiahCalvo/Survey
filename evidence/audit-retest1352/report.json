@@ -1,13 +1,13 @@
 {
-  "utc": "2026-12-10T13:52:57.369Z",
+  "utc": "2026-12-11T13:54:08.829Z",
   "checked": [
     "#2139 first: (blank)",
-    "time #2230 first canvas: 2586ms",
-    "SLOW #2230 first canvas: 2586ms > 1s",
-    "time #2230 ready: 2684ms",
-    "SLOW #2230 ready: 2684ms > 1s",
+    "time #2230 first canvas: 2603ms",
+    "SLOW #2230 first canvas: 2603ms > 1s",
+    "time #2230 ready: 2626ms",
+    "SLOW #2230 ready: 2626ms > 1s",
     "#2142 compare aria: false",
-    "time #2246 ?: 31ms",
+    "time #2246 ?: 46ms",
     "#2159 stamp btn: 1",
     "#2159 stamp copy: Home clickable-link-test.pdf DU Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K One",
     "#2249 calibrate count after Measure: 0",
@@ -19,15 +19,15 @@
   "timings": [
     {
       "name": "#2230 first canvas",
-      "ms": 2586
+      "ms": 2603
     },
     {
       "name": "#2230 ready",
-      "ms": 2684
+      "ms": 2626
     },
     {
       "name": "#2246 ?",
-      "ms": 31
+      "ms": 46
     }
   ],
   "findings": [
