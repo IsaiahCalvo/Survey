@@ -2238,3 +2238,20 @@ Throwaway `_audit-220.pdf` via `?testPdf=`. Open **2602 / 2758 ms** (**#2230**).
 | Heap | 145 → 174 MB | — |
 
 Evidence `qa-evidence` `9fe159e71` `evidence/audit-large-0837/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7612943532).
+
+### 07:30 UTC cycle retest (watch 05:37–08:37)
+
+Local Nightly 5173. No new issue. All eight still open.
+
+| Issue | Still? | Time | Evidence |
+| --- | --- | --- | --- |
+| **#2139** blank first paint | Yes | — | `evidence/audit-retest0730/guest-first.png` |
+| **#2230** open slowness | Yes | First canvas **2516 ms**, ready **2615 ms** | `report.json` |
+| **#2142** no Compare | Yes | aria Compare/Overlay false | — |
+| **#2246** see-through shortcuts | Yes | `?` **31 ms** | `sheet.png` |
+| **#2162** empty Library | Yes | “My library / Categories 0” | `library.png` |
+| **#2159** no dynamic stamps | Yes | Stamp panel; no date/user | `stamp.png` |
+| **#2249** measure/calibrate | Yes | Measure group present; Calibrate **0** | `measure.png` |
+| **#2198** no markup Status | Yes | Export list dialog; no Accepted/Rejected/Open | `export-list.png` |
+
+Comments: [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7613425275) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7613425282) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7613425293) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7613425271) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7613425559) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7613425557) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7613425561) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7613425550). Evidence `qa-evidence` `47071e0b0`. Next ticks ~07:52, 08:15, 08:37 close-out.
