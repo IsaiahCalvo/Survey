@@ -1,27 +1,33 @@
 {
-  "utc": "2026-12-10T04:30:30.341Z",
+  "utc": "2026-12-11T04:30:33.657Z",
   "checked": [
     "#2139 first: (blank)",
-    "time #2230 first canvas: 2577ms",
-    "SLOW #2230 first canvas: 2577ms > 1s",
-    "time #2230 ready: 2675ms",
-    "SLOW #2230 ready: 2675ms > 1s",
+    "time #2230 first canvas: 2582ms",
+    "SLOW #2230 first canvas: 2582ms > 1s",
+    "time #2230 ready: 2680ms",
+    "SLOW #2230 ready: 2680ms > 1s",
     "#2142 compare aria: false",
-    "time #2246 ?: 37ms",
+    "time #2246 ?: 26ms",
+    "#2159 stamp btn: 1",
+    "#2159 stamp copy: Home clickable-link-test.pdf DU Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K One",
+    "#2249 calibrate count after Measure: 0",
+    "#2249 measure copy: Home clickable-link-test.pdf DU 2 pt Solid Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K OneDrive Exp",
+    "#2198 export list btn: 1",
+    "#2198 export dialog: Export list",
     "#2162 library: Home clickable-link-test.pdf Survey Nightly Documents Projects Templates Library Archive DU Dev Test User Synced · Developer My library Synced Categories 0 Add NIGHTLY"
   ],
   "timings": [
     {
       "name": "#2230 first canvas",
-      "ms": 2577
+      "ms": 2582
     },
     {
       "name": "#2230 ready",
-      "ms": 2675
+      "ms": 2680
     },
     {
       "name": "#2246 ?",
-      "ms": 37
+      "ms": 26
     }
   ],
   "findings": [
@@ -39,6 +45,18 @@
     },
     {
       "issue": 2246,
+      "still": true
+    },
+    {
+      "issue": 2159,
+      "still": true
+    },
+    {
+      "issue": 2249,
+      "still": true
+    },
+    {
+      "issue": 2198,
       "still": true
     },
     {
