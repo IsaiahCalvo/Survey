@@ -1,0 +1,45 @@
+{
+  "tick": "2026-12-11T12:00:00Z",
+  "kind": "audit-arch-watch",
+  "git": {
+    "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+    "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+    "vs_0900": "frozen"
+  },
+  "crash_files": {
+    "moved": false,
+    "clone_line": 13095,
+    "paintEnabled_line": 41663,
+    "reclimbed_624": false
+  },
+  "live": {
+    "kalvoe": { "index": "index-C21-DdND.js" },
+    "surveytool": {
+      "index": "index-DavhK8aQ.js",
+      "html_last_modified": "2026-12-11T05:42:11Z",
+      "html_age_s": 22686
+    },
+    "vercel_nightly": { "index": "index-ZnAaA8LX.js" },
+    "kalvoe_nightly": { "index": "index-SsmCpM5Y.js", "note": "pages-preview" }
+  },
+  "probe": {
+    "id": "eraser-hidden-overlay-backing-store",
+    "source": "origin/main 6d1215476",
+    "visible": "PDFViewer.jsx:41660 visible={suspendFullSvgForProxy} only",
+    "paintEnabled": "PDFViewer.jsx:41663 true for eraser on pdfjsMountedPages or ±1 even when CSS-hidden",
+    "overlay_dom": "LightweightAnnotationOverlay.jsx:619+633 always two <canvas> when hasRenderablePreview",
+    "worker": {
+      "threshold": 500,
+      "line": "LightweightAnnotationOverlay.jsx:251/255",
+      "depends_on_paintEnabled": false
+    },
+    "backing_store": {
+      "MAX_RASTER_SCALE": 2.5,
+      "MAX_BACKING_PIXELS": 4194304,
+      "letter_100pct_dpr2_rgba_MB": 7.396,
+      "letter_css590_dpr1_rgba_MB": 1.72,
+      "letter_css590_dpr2_rgba_MB": 6.874,
+      "clamped_zoom_rgba_MB": 15.999
+    }
+  }
+}
