@@ -1,31 +1,33 @@
 {
-  "utc": "2026-12-10T04:53:11.474Z",
+  "utc": "2026-12-11T04:53:04.469Z",
   "checked": [
     "#2139 first: (blank)",
-    "time #2230 first canvas: 2571ms",
-    "SLOW #2230 first canvas: 2571ms > 1s",
-    "time #2230 ready: 2671ms",
-    "SLOW #2230 ready: 2671ms > 1s",
+    "time #2230 first canvas: 2491ms",
+    "SLOW #2230 first canvas: 2491ms > 1s",
+    "time #2230 ready: 2589ms",
+    "SLOW #2230 ready: 2589ms > 1s",
     "#2142 compare aria: false",
-    "time #2246 ?: 34ms",
+    "time #2246 ?: 28ms",
     "#2159 stamp btn: 1",
-    "#2159 stamp copy: Home clickable-link-test.pdf DU Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K OneDrive Export list Upload File Sheet Status Project Last opened Created Last edit",
-    "#2249 calibrate count: 0",
-    "#2198 export copy: Home clickable-link-test.pdf DU Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K OneDrive Export list Upload File Sheet Stat",
-    "#2162 library: Home clickable-link-test.pdf Survey Nightly Documents Projects Templates Library Archive DU Dev Test User Synced · Developer My library Synced Categories 0 Add NIGHTLY Downloaded clickable-link-test-annotated.pdf"
+    "#2159 stamp copy: Home clickable-link-test.pdf DU Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K One",
+    "#2249 calibrate count after Measure: 0",
+    "#2249 measure copy: Home clickable-link-test.pdf DU 2 pt Solid Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K OneDrive Exp",
+    "#2198 export list btn: 1",
+    "#2198 export dialog: Export list",
+    "#2162 library: Home clickable-link-test.pdf Survey Nightly Documents Projects Templates Library Archive DU Dev Test User Synced · Developer My library Synced Categories 0 Add NIGHTLY"
   ],
   "timings": [
     {
       "name": "#2230 first canvas",
-      "ms": 2571
+      "ms": 2491
     },
     {
       "name": "#2230 ready",
-      "ms": 2671
+      "ms": 2589
     },
     {
       "name": "#2246 ?",
-      "ms": 34
+      "ms": 28
     }
   ],
   "findings": [
@@ -55,7 +57,7 @@
     },
     {
       "issue": 2198,
-      "still": false
+      "still": true
     },
     {
       "issue": 2162,
