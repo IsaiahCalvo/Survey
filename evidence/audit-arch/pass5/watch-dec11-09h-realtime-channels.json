@@ -1,0 +1,48 @@
+{
+  "tick": "2026-12-11T09:00:00Z",
+  "kind": "audit-arch-watch",
+  "git": {
+    "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+    "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+    "vs_0600": "frozen"
+  },
+  "crash_files": {
+    "moved": false,
+    "clone_line": 13095,
+    "paintEnabled_line": 41663,
+    "reclimbed_624": false
+  },
+  "live": {
+    "kalvoe": { "index": "index-C21-DdND.js" },
+    "surveytool": {
+      "index": "index-DavhK8aQ.js",
+      "html_last_modified": "2026-12-11T05:42:11Z",
+      "html_age_s": 11890
+    },
+    "vercel_nightly": { "index": "index-ZnAaA8LX.js" },
+    "kalvoe_nightly": { "index": "index-SsmCpM5Y.js", "note": "pages-preview" }
+  },
+  "probe": {
+    "id": "realtime-channels-per-open-doc",
+    "source": "origin/main 6d1215476, code not live sockets",
+    "per_signed_in_open_document": [
+      {"topic": "yjs:${documentId}", "sites": ["SupabaseYjsProvider.js:225 Yjs broadcast", "PDFViewer.jsx:23821 excel_sync_applied"], "note": "same supabase-js topic; client caches by topic"},
+      {"topic": "ydoc-shared-state:${docId}:${suffix}", "site": "YDocProvider.jsx:1623 postgres_changes document_collaborators + 30s poll :1639"},
+      {"topic": "anno-${documentId}-${random}", "site": "annotationDocSync.js:6015 postgres_changes annotation_updates (WAL SoT)"},
+      {"topic": "anno-live:${documentId}", "site": "annotationLiveBus.js:61 broadcast previews/cursors"},
+      {"topic": "document-annotations:${documentId}", "site": "documentAnnotationService.js:447 via PDFViewer.jsx:22036 leftover surveyMarker rows"},
+      {"topic": "document-presence:${documentId}", "site": "documentAnnotationService.js:629 via useDocumentPresenceList"},
+      {"topic": "document-lock:${documentId}:${random}", "site": "documentLockService.js:86 via PDFViewer.jsx"}
+    ],
+    "optional": [
+      {"topic": "mark-comments:${documentId}:${random}", "when": "comments enabled"}
+    ],
+    "not_imported_from_src": {
+      "fn": "subscribeToAllNonSurveyMarkerAnnotations",
+      "topic": "all-annotations:${documentId}",
+      "file": "annotationCloudSync.js:403/433",
+      "importers": "tests only"
+    },
+    "count": "~7 realtime channels per signed-in open document (plus comments/library/hub)"
+  }
+}
