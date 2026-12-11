@@ -1,0 +1,28 @@
+{
+  "recordedAtUtc": "2026-12-11T03:02:00Z",
+  "watchTick": "2026-12-11T03:00Z",
+  "originMain": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+  "originNightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "crashFilesChanged": false,
+  "remeasured624": false,
+  "cloneLine": "PDFViewer.jsx:13095",
+  "paintEnabledLine": "PDFViewer.jsx:41663",
+  "live": {
+    "kalvoeIndex": "index-C21-DdND.js",
+    "surveytoolIndex": "index-CKSefy6Q.js",
+    "surveytoolLastModified": "2026-12-10T21:00:38Z",
+    "surveytoolAgeSec": 21596,
+    "vercelNightlyIndex": "index-ZnAaA8LX.js",
+    "vercelNightlyLastModified": "2026-12-10T21:00:39Z",
+    "kalvoeNightlyIndex": "index-SsmCpM5Y.js",
+    "kalvoeNightlyOriginHeader": "pages-preview",
+    "htmlMaxAge": 0
+  },
+  "svgCull2121": {
+    "pageWindow": "pdfjsMountedPages.has(pageNumber) || Math.abs(pageNumber - pageNum) <= 1",
+    "pageWindowLine": "PDFViewer.jsx:41609",
+    "staleComment": "SVGAnnotationLayer.jsx:931 currently \u00b12",
+    "inPageMarkCull": false,
+    "offWindowBehavior": "filteredAnnotations returns []; layer stays mounted"
+  }
+}
