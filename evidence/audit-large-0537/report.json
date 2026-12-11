@@ -1,49 +1,48 @@
 {
-  "utc": "2026-12-10T07:08:02.028Z",
+  "utc": "2026-12-11T04:08:02.694Z",
   "checked": [
-    "time domcontentloaded: 52ms",
-    "time first canvas: 2560ms",
-    "SLOW first canvas: 2560ms > 1s",
-    "time ready: 2714ms",
-    "SLOW ready: 2714ms > 1s",
-    "mem open: {\"usedMB\":145,\"totalMB\":175}",
+    "time domcontentloaded: 59ms",
+    "time first canvas: 2555ms",
+    "SLOW first canvas: 2555ms > 1s",
+    "time ready: 2705ms",
+    "SLOW ready: 2705ms > 1s",
+    "mem open: {\"usedMB\":153,\"totalMB\":171}",
     "jump 2 landed: {\"text\":true,\"cur\":\"1\"}",
-    "time jump page 2: 510ms",
+    "time jump page 2: 489ms",
     "jump 150 landed: {\"text\":true,\"cur\":\"148\"}",
-    "time jump page 150: 1106ms",
-    "SLOW jump page 150: 1106ms > 1s",
-    "mem page150: {\"usedMB\":166,\"totalMB\":184}",
-    "time markup page 150: 316ms",
-    "mem after markup: {\"usedMB\":173,\"totalMB\":207}"
+    "time jump page 150: 992ms",
+    "mem page150: {\"usedMB\":165,\"totalMB\":182}",
+    "time markup page 150: 257ms",
+    "mem after markup: {\"usedMB\":172,\"totalMB\":204}"
   ],
   "timings": [
     {
       "name": "domcontentloaded",
-      "ms": 52
+      "ms": 59
     },
     {
       "name": "first canvas",
-      "ms": 2560
+      "ms": 2555
     },
     {
       "name": "ready",
-      "ms": 2714
+      "ms": 2705
     },
     {
       "name": "jump page 2",
-      "ms": 510
+      "ms": 489
     },
     {
       "name": "jump page 150",
-      "ms": 1106
+      "ms": 992
     },
     {
       "name": "markup page 150",
-      "ms": 316
+      "ms": 257
     }
   ],
   "mem": {
-    "usedMB": 173,
-    "totalMB": 207
+    "usedMB": 172,
+    "totalMB": 204
   }
 }
