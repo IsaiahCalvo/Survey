@@ -2377,3 +2377,18 @@ Local Nightly 5173. Guest home wait **6129 ms** includes Continue settle in this
 | Search no match | “No matches for “ZZZ-NO-MATCH-AUDIT”” | Yes | — |
 
 Evidence `qa-evidence` `89eaa18ab` `evidence/audit-empty-1137/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7616505786) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7616505792) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7616505797).
+
+### Probe 5 — 220-page PDF (10:07 UTC)
+
+Throwaway `_audit-220.pdf` via `?testPdf=`. Open **2582 / 2734 ms** (**#2230**). Jump page 2 **501 ms**. Jump page 150 **1042 ms** (over 1 s this tick — still **#2230**, not a new ticket). Markup 260 ms. Heap 145 → 172 MB. No new issue.
+
+| Step | Timing | Flag |
+| --- | --- | --- |
+| First canvas | 2582 ms | **#2230** |
+| Ready | 2734 ms | **#2230** |
+| Jump page 2 | 501 ms | — |
+| Jump page 150 | 1042 ms | Over 1 s; **#2230** |
+| Markup page 150 | 260 ms | — |
+| Heap | 145 → 172 MB | — |
+
+Evidence `qa-evidence` `6d098a92a` `evidence/audit-large-1137/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7616953931). Next ticks ~10:30, 10:52, 11:15 cycle retests, 11:37 close-out.
