@@ -2966,3 +2966,21 @@ Live Nightly 5173. Open **2535 / 2584 ms**. Rail “Keyboard shortcuts” button
 Sheet lists Tools (Pan M, Rect V, Lasso Alt+V, Text Select Shift+V, Pen P, Highlighter H, Eraser E, Partial erase Shift+E, shapes R/O/G/K/L/A, Counter C), View, Search, Edit, Drawing, Pages, Document, Help. Customizable: “To change a shortcut, click it, then press the new keys.”
 
 Evidence `qa-evidence` `fa973fb28` `evidence/audit-kbd-2337/`. Comments [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7635372817) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7635372801).
+
+### Probe 4 — empty / error / loading (21:45 UTC)
+
+Local Nightly 5173. Guest home wait **2345 ms** includes Continue settle after a blank first paint in this script, not a new ticket (**#2139**). Editor open **1943 ms**. Upload waits ~5.2 s are script file-chooser timeouts, not product. `hubPreview` empty/loading/error flags still land on Templates (dev preview not firing in this probe). No new issue.
+
+| Surface | Copy | Helpful? | Issue |
+| --- | --- | --- | --- |
+| Guest `/` first paint | blank | No | **#2139** |
+| Guest Documents after Continue | “No documents yet / Upload a PDF” | Yes | — |
+| Guest Projects | “No projects yet / Create a project” | Yes | — |
+| Guest Templates | “No templates yet / Create a template” | Yes | — |
+| `hubPreview` empty/loading/error | Templates empty copy | Flags not applied | — |
+| Upload `.txt` | “Upload takes a PDF or a photo.” | Yes | — |
+| Upload `.png` / corrupt / 65 MB | Sign-in modal “Please sign in to upload documents.” | Size error missing on 65 MB | **#2178** |
+| Bookmarks | “No bookmarks yet. Create one to get started.” | Yes | — |
+| Search no match | “No matches for “ZZZ-NO-MATCH-AUDIT”” | Yes | — |
+
+Evidence `qa-evidence` `7b5cf3656` `evidence/audit-empty-2337/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7635925388) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7635925378) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7635925392).
