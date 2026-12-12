@@ -241,23 +241,63 @@ test('a remote copy held back by an unsaved field is applied again after the sav
   assert.equal(applyLiveItem(afterOursNewer, theirs, { projectId: P, isSaving })[0].title, 'eddie');
 });
 
-test('changes that arrive during a catch-up read are kept for laying back on top; none kept otherwise', () => {
+test('changes that arrive after a mark are kept for laying back on top; none kept with no mark open', () => {
   const replay = createLiveReplay();
   replay.record('project_items', 'before');
+  assert.equal(replay.size, 0);
   const m = replay.mark();
   replay.record('project_items', 'during-1');
   const m2 = replay.mark();
   replay.record('project_photos', 'during-2');
   assert.deepEqual(replay.since(m), [['project_items', 'during-1'], ['project_photos', 'during-2']]);
+  // Reading does not close: the settle window lays the same log on again.
+  assert.deepEqual(replay.since(m).length, 2);
+  replay.close(m);
   replay.record('project_items', 'during-3');
   assert.deepEqual(replay.since(m2), [['project_photos', 'during-2'], ['project_items', 'during-3']]);
+  replay.close(m2);
+  assert.equal(replay.size, 0);
   replay.record('project_items', 'after');
-  const m3 = replay.mark();
-  assert.deepEqual(replay.since(m3), []);
+  assert.equal(replay.size, 0);
   const small = createLiveReplay({ max: 2 });
   const k = small.mark();
   for (const x of ['a', 'b', 'c']) small.record('t', x);
   assert.deepEqual(small.since(k).map((e) => e[1]), ['b', 'c']);
+});
+
+test('two reads that start with no change in between each keep their own mark', () => {
+  const replay = createLiveReplay();
+  const a = replay.mark();
+  const b = replay.mark();
+  assert.notEqual(a, b);
+  replay.close(a);
+  replay.record('project_items', 'x');
+  assert.deepEqual(replay.since(b), [['project_items', 'x']]);
+  replay.close(b);
+  replay.close(b); // closing twice is harmless
+  assert.equal(replay.size, 0);
+});
+
+test('laying the log on again converges: the last change for a row wins, older item copies are refused', () => {
+  const events = [
+    ins(item({ id: 'n', title: 'new', updated_at: '2026-12-12T10:00:01+00:00' })),
+    upd(item({ id: 'n', title: 'renamed', updated_at: '2026-12-12T10:00:02+00:00' })),
+    upd(item({ title: 'olive', updated_at: '2026-12-12T10:00:03+00:00' })),
+  ];
+  // A full read that landed late, older than the changes.
+  let list = [item()];
+  for (const e of events) list = applyLiveItem(list, e, { projectId: P });
+  const once = list;
+  for (const e of events) list = applyLiveItem(list, e, { projectId: P });
+  assert.deepEqual(list, once);
+  assert.deepEqual(list.map((i) => [i.id, i.title]), [['n', 'renamed'], ['i1', 'olive']]);
+  // Photos: an add then a delete, laid on twice, stays deleted.
+  let photos = [];
+  for (let k = 0; k < 2; k += 1) {
+    photos = applyLivePhoto(photos, ins(photo({ id: 'p2' })), { projectId: P }).photos;
+    photos = applyLivePhoto(photos, del({ id: 'p2' }), { projectId: P }).photos;
+  }
+  assert.deepEqual(photos, []);
 });
 
 test('the channel pauses while the tab is hidden and joins again when it is back', async () => {
@@ -309,8 +349,13 @@ test('both list hooks listen live and keep their own saves', () => {
   const photos = readFileSync(new URL('../src/projectPhotos/projectPhotosData.js', import.meta.url), 'utf8');
   assert.match(photos, /useProjectLive\(\{[\s\S]*?tables: PHOTO_LIVE_TABLES[\s\S]*?applyLivePhoto\(cur, payload/);
   assert.match(photos, /applyLivePhotoLink\(cur, table, payload/);
-  // A markup save that crossed someone else's reads the row once.
-  assert.match(photos, /await rereadIfTouched\(photoId, seenBefore\);[\s\S]*?await rereadIfTouched\(photoId, seenBefore\);/);
+  // A markup answer is not laid over a change that arrived while it was out.
+  assert.equal((photos.match(/if \(\(liveSeen\.current\.get\(photoId\) \|\| 0\) === seenBefore\) setPhotos/g) || []).length, 2);
+  assert.match(photos, /if \(id && !replay\) liveSeen/);
+  // A late re-apply checks the project open now.
+  assert.match(items, /applyLiveItem\(cur, payload, \{ projectId: projectRef\.current, isSaving \}\)/);
   const hook = readFileSync(new URL('../src/projectItems/useProjectLive.js', import.meta.url), 'utf8');
-  assert.match(hook, /const mark = replay\.mark\(\);[\s\S]*?await reloadRef\.current[\s\S]*?replay\.since\(mark\)/);
+  assert.match(hook, /onRejoin: async \(\) => \{\s*const mark = replay\.mark\(\);\s*settle\(mark\);[\s\S]*?await reloadRef\.current[\s\S]*?layBack\(mark\)/);
+  assert.match(hook, /visibilityState === 'visible'\) settle\(replay\.mark\(\)\)/);
+  assert.match(hook, /for \(const t of timers\) clearTimeout\(t\)/);
 });

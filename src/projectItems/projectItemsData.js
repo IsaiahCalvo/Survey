@@ -147,7 +147,8 @@ export function useProjectItems({ projectId, enabled = true, client = defaultCli
     client, projectId, enabled: live, tables: ITEM_LIVE_TABLES, reload,
     onChange: (_table, payload) => {
       const isSaving = (id, field) => fieldSaves.current.has(`${id}:${field}`);
-      const apply = () => setItems((cur) => applyLiveItem(cur, payload, { projectId, isSaving }));
+      // The project open now: a late re-apply after a switch matches nothing.
+      const apply = () => setItems((cur) => applyLiveItem(cur, payload, { projectId: projectRef.current, isSaving }));
       apply();
       const held = heldLiveItem(payload, isSaving);
       if (held) (saveChains.current.get(held) || Promise.resolve()).then(() => setTimeout(apply, 0));

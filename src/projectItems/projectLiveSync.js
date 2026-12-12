@@ -17,8 +17,9 @@
      only removes a row this screen already has.
    - The channel pauses while the browser tab is hidden (realtimePolicy.js).
      Any join after the first (after a drop, or after the hidden tab paused
-     it) reads the list once to catch up, and changes that arrive during
-     that read are laid back on top of it (createLiveReplay).
+     it) reads the list once to catch up. Changes that arrive during a full
+     read (that one, or the hooks' own read when the tab comes back) are laid
+     back on top of it (createLiveReplay).
 
    Pure: no React, no Supabase import, so the merge rules run under
    `node --test`. useProjectLive.js is the React side. */
@@ -82,13 +83,30 @@ export function heldLiveItem(payload, isSaving = () => false) {
 }
 
 /* Catch-up reads ---------------------------------------------------------------
-   A catch-up read is a snapshot: a live change that arrives while it is out
-   would be wiped by it. The log keeps what arrived since a read started, to
-   lay it back on top. It keeps nothing while no read is out. */
+   A full read of the list is a snapshot: a live change that arrives while
+   it is out is wiped when it lands. The list reads in full when the tab comes
+   back into view (the hooks' own visibilitychange read) and after a channel
+   joins again. The log keeps every change that arrives from a mark on, so it
+   can be laid back on top once the read is in.
+
+   Laying the log on top again is always safe: changes arrive in the order the
+   database committed them, so the last one for a row is that row's newest
+   state, and items also refuse a copy older than the one on screen. So a
+   window stays open for a while after the mark (LIVE_SETTLE_MS) and the log
+   is laid on top again at its end, which also covers a read that started
+   before the mark and landed late. The log keeps nothing while no mark is
+   open. */
+export const LIVE_SETTLE_MS = 8000;
+
 export function createLiveReplay({ max = 500 } = {}) {
   let seq = 0;
   let log = []; // { n, table, payload }
-  const open = new Set();
+  const open = new Set(); // marks: { n }
+  const trim = () => {
+    let oldest = Infinity;
+    for (const m of open) oldest = Math.min(oldest, m.n);
+    log = log.filter((e) => e.n > oldest);
+  };
   return {
     record(table, payload) {
       seq += 1;
@@ -96,19 +114,20 @@ export function createLiveReplay({ max = 500 } = {}) {
       log.push({ n: seq, table, payload });
       if (log.length > max) log = log.slice(-max);
     },
+    /** A mark of its own every time, even with no change in between. */
     mark() {
-      const m = seq;
+      const m = { n: seq };
       open.add(m);
       return m;
     },
-    /** What arrived after `mark`, oldest first; closes the mark. */
+    /** What arrived after `mark`, oldest first. */
     since(m) {
-      open.delete(m);
-      const out = log.filter((e) => e.n > m).map((e) => [e.table, e.payload]);
-      const oldest = open.size ? Math.min(...open) : Infinity;
-      log = log.filter((e) => e.n > oldest);
-      return out;
+      return log.filter((e) => e.n > m.n).map((e) => [e.table, e.payload]);
     },
+    close(m) {
+      if (open.delete(m)) trim();
+    },
+    get size() { return log.length; },
   };
 }
 
