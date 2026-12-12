@@ -3135,3 +3135,20 @@ Evidence `qa-evidence` `e0ccd3fff` `evidence/audit-empty-0237/`. Comments [#2139
 Local Nightly 5173, `_audit-220.pdf`. First canvas **2536 ms**, ready **2696 ms**. Jump page 150 **978 ms** this tick (under 1 s; landed 148). Jump page 2 493 ms, markup page 150 267 ms. Heap 154→167 MB. Same standing **#2230**; no new issue.
 
 Evidence `qa-evidence` `4eb2f637d` `evidence/audit-large-0237/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7640860015).
+
+### 01:30 UTC cycle retest (watch 23:37–02:37)
+
+Local Nightly 5173. No new issue. All eight still open.
+
+| Issue | Still? | Time | Evidence |
+| --- | --- | --- | --- |
+| **#2139** blank first paint | Yes | — | `evidence/audit-retest0130/guest-first.png` |
+| **#2230** open slowness | Yes | First canvas **2614 ms**, ready **2621 ms** | `report.json` |
+| **#2142** no Compare | Yes | aria Compare/Overlay false | — |
+| **#2246** see-through shortcuts | Yes | `?` **24 ms** | `sheet.png` |
+| **#2162** empty Library | Yes | “My library / Categories 0” | `library.png` |
+| **#2159** no dynamic stamps | Yes | Stamp panel; no date/user | `stamp.png` |
+| **#2249** measure/calibrate | Yes | Measure group present; Calibrate **0** | `measure.png` |
+| **#2198** no markup Status | Yes | Export list dialog; no Accepted/Rejected/Open | `export-list.png` |
+
+Comments: [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7641301166) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7641301189) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7641301174) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7641301202) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7641301444) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7641301420) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7641303489) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7641301425). Evidence `qa-evidence` `442866f72`. Next ticks ~01:52, 02:15, 02:37 close-out.
