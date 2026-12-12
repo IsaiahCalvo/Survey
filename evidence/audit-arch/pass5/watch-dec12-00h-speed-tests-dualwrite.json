@@ -1,0 +1,76 @@
+{
+  "tick": "2026-12-12T00:00:00Z",
+  "kind": "audit-arch-watch",
+  "compared_to": "2026-12-11T21:00:00Z",
+  "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+  "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "main_moved": false,
+  "nightly_git_moved": false,
+  "crash_files_changed": false,
+  "reclimbed_624": false,
+  "clone_line_origin_main": 13095,
+  "paintEnabled_line_origin_main": 41663,
+  "live": {
+    "kalvoe_index": "index-C21-DdND.js",
+    "surveytool_index": "index-DavhK8aQ.js",
+    "surveytool_html_last_modified": "2026-12-11T05:42:11Z",
+    "surveytool_html_age_s": 65908,
+    "vercel_nightly_index": "index-kgkZsznb.js",
+    "kalvoe_nightly_index": "index-SsmCpM5Y.js",
+    "html_cache_control": "public, max-age=0, must-revalidate"
+  },
+  "probe": {
+    "id": "speed-tests-cannot-fail-merge",
+    "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+    "speed": {
+      "ci_perf_files": [
+        "tests/annotationFieldSyncPerf.test.mjs",
+        "tests/partialEraserComplexity.test.mjs",
+        "tests/roundStrokeOutlinePerformance.test.mjs",
+        "tests/partialEraseCurveLocalityBudget.test.mjs",
+        "tests/cloudStrokeBandPathologicalBudget.test.mjs",
+        "src/lib/collab/__tests__/crdtBackfillLoserLatency.test.mjs"
+      ],
+      "test_perf_continue_on_error": true,
+      "isolated_skipped_on_first_pr_attempt": true,
+      "ci_gate_ignores_perf_outcome": true,
+      "e2e_speed_budgets_ms": {
+        "home": 3000,
+        "firstPage": 4000,
+        "bigFirstPage": 5000,
+        "bigMarks": 6000,
+        "tabBack": 500
+      },
+      "e2e_speed_continue_on_error": false,
+      "e2e_signed_in_triggers": ["pull_request", "workflow_dispatch"],
+      "e2e_signed_in_gates_deploy": false,
+      "bundle_size_budget_blocks_ci": true,
+      "bundle_budget": {
+        "firstLoadJs": 1004489,
+        "firstLoadCss": 91347,
+        "allJs": 6900471
+      }
+    },
+    "document_annotations": {
+      "src_from_sites": 12,
+      "live_survey_marker": [
+        "src/services/documentAnnotationService.js:150",
+        "src/services/documentAnnotationService.js:207",
+        "src/services/documentAnnotationService.js:281",
+        "src/services/documentAnnotationService.js:303"
+      ],
+      "leftover_or_dev": [
+        "src/services/annotationCloudSync.js:121",
+        "src/services/annotationCloudSync.js:181",
+        "src/services/annotationCloudSync.js:241",
+        "src/services/annotationDeleteOutcome.js:66",
+        "src/services/annotationDeleteOutcome.js:79",
+        "src/lib/collab/crdtBackfill.js:342",
+        "src/lib/collab/crdtBackfill.js:564",
+        "src/Dashboard.jsx:2951"
+      ],
+      "dualWriteFabricCommit_src_importers": 0,
+      "upsertFabricAnnotation_live_caller": "src/components/collab/YDocProvider.jsx:1092 drainQueue retry"
+    }
+  }
+}
