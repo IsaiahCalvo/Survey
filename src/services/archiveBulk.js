@@ -18,11 +18,14 @@
  * @param {Object} dispatch  { document: fn(id), project: fn(id), template: fn(id) }
  *                           each returning `{ success, error }`
  * @param {string} verb      past participle used in fallback copy ('restored')
- * @returns {Promise<{ succeeded: Array, failed: Array<{ item, error }> }>}
+ * @returns {Promise<{ succeeded: Array, failed: Array<{ item, error }>, notes?: string[] }>}
  */
 export async function runArchiveBulk(items, dispatch, verb) {
   const succeeded = [];
   const failed = [];
+  // Lines an operation asks to tell the person (a restored project that took
+  // a new name, #2488). Only present when there is one.
+  const notes = [];
 
   for (const item of items || []) {
     const operation = dispatch?.[item?.type];
@@ -32,12 +35,15 @@ export async function runArchiveBulk(items, dispatch, verb) {
     }
     try {
       const result = await operation(item.id);
-      if (result?.success) succeeded.push(item);
+      if (result?.success) {
+        succeeded.push(item);
+        if (typeof result.note === 'string' && result.note) notes.push(result.note);
+      }
       else failed.push({ item, error: result?.error || `${item.name} could not be ${verb}.` });
     } catch (err) {
       failed.push({ item, error: err?.message || `${item.name} could not be ${verb}.` });
     }
   }
 
-  return { succeeded, failed };
+  return notes.length ? { succeeded, failed, notes } : { succeeded, failed };
 }

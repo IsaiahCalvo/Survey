@@ -4,11 +4,14 @@ import Icon from '../Icons';
 import { C } from '../uiPalette';
 import DialogCard from '../components/DialogCard.jsx';
 import { DIALOG_FIELD_STYLE, DIALOG_LABEL_STYLE } from '../components/DialogCard.jsx';
+import { PROJECT_NAME_MAX } from './projectNameRules.js';
 
 const COLORS = C;
 
 export default function CreateProjectModal({
   busy = false,
+  // #2461: picked files are being checked; Create waits for the check.
+  checking = false,
   files = [],
   name = '',
   onCancel,
@@ -22,7 +25,7 @@ export default function CreateProjectModal({
   const inputRef = useRef(null);
   const fileInputRef = useRef(null);
   if (!open) return null;
-  const canSubmit = !!name.trim() && !busy;
+  const canSubmit = !!name.trim() && !busy && !checking;
 
   // Design review 2026-10-27: this was its own card (an 18px title, a rule
   // under the header, 44px fields and buttons on a mouse too). It now sits on
@@ -59,6 +62,7 @@ export default function CreateProjectModal({
             className="dialog-prompt-input"
             aria-label="Project name"
             value={name}
+            maxLength={PROJECT_NAME_MAX}
             disabled={busy}
             onChange={(event) => onNameChange?.(event.target.value)}
             onKeyDown={(event) => {
@@ -95,13 +99,15 @@ export default function CreateProjectModal({
           />
           <button
             type="button"
-            disabled={busy}
+            disabled={busy || checking}
+            aria-busy={checking || undefined}
             aria-labelledby="create-project-files-label create-project-files-pick"
             onClick={() => fileInputRef.current?.click()}
             className="hub-btn dialog-touch-pad"
             style={{ gap: 6 }}
           >
-            <Icon name="plus" size={13} />
+            {/* The spinner takes the plus's place, so the button keeps its size. */}
+            {checking ? <Spinner size={13} color="currentColor" /> : <Icon name="plus" size={13} />}
             <span id="create-project-files-pick">{files.length > 0 ? 'Add more PDFs' : 'Choose PDFs'}</span>
           </button>
         </div>
