@@ -3554,3 +3554,21 @@ Live Nightly 5173. Open **2440 / 2486 ms**. Rail “Keyboard shortcuts” button
 Sheet lists Tools (Pan M, Rect V, Lasso Alt+V, Text Select Shift+V, Pen P, Highlighter H, Eraser E, Partial erase Shift+E, shapes R/O/G/K/L/A, Counter C), View, Search, Edit, Drawing, Pages, Document, Help. Customizable: “To change a shortcut, click it, then press the new keys.”
 
 Evidence `qa-evidence` `4c7fe075e` `evidence/audit-kbd-1137/`. Comments [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7649081378) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7649081381).
+
+### Probe 4 — empty / error / loading (09:45 UTC)
+
+| Surface | Copy | Helpful? | Time |
+| --- | --- | --- | --- |
+| Guest `/` first paint | Blank pane | No — **#2139** | — |
+| After Continue | Documents 0 files / No documents yet | Yes | 1488 ms settle |
+| Guest Projects | No projects yet. Create a project to group related documents. | Yes | — |
+| Guest Templates | No templates yet. Create a template… | Yes | — |
+| `.txt` | Upload takes a PDF or a photo | Yes | 5.2 s filechooser padding, not product |
+| `.png` / corrupt / 65 MB | Sign-in wall | Mixed — **#2178** for size | ~5.2 s |
+| Bookmarks | No bookmarks yet. Create one to get started. | Yes | — |
+| Search no match | No matches for “ZZZ-NO-MATCH-AUDIT” | Yes | — |
+| hubPreview empty/loading/error | Still painted Templates this tick (flaky vs intended query) | — | ~732 ms |
+
+Editor open **1962 ms** — **#2230**. No new issue.
+
+Evidence `qa-evidence` `fbb0d7ec4` `evidence/audit-empty-1137/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7649386599) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7649386614) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7649386618) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7649386622).
