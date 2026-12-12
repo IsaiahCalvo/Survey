@@ -37,7 +37,7 @@ import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
 import { UNREADABLE_PDF_ERROR } from './home/readUploadTitleBlock.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
-import { checkPickedPdfs, createProjectOutcomeNote, refusedFilesMessage } from './home/pdfPickCheck.js';
+import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFilesMessage } from './home/pdfPickCheck.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { isFeatureOn } from './featureFlags.js';
@@ -1716,6 +1716,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // number the later ones like a desktop OS instead of silently creating
     // twin same-name rows. (Identical BYTES in the batch still dedup server-side.)
     const usedNames = new Set();
+    const saveAlias = makeAliasSaver(updateSupabaseDocument,
+      (aliasErr, aliasName) => console.warn(`Could not record alias "${aliasName}":`, aliasErr?.message));
     const batchEntries = files.map((file) => {
       const name = nextAvailableName(file.name, usedNames);
       usedNames.add(name);
@@ -1774,17 +1776,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         // has no room for the ask-modal, and adding a name is non-destructive).
         // Said out loud after Create (#2461), but only when the extra name
         // is really saved (already there, or the write went through).
-        let aliasSaved = false;
-        if (doc && doc.content_sha256 === contentSha && doc.name !== name && 'name_aliases' in doc) {
-          if ((doc.name_aliases || []).includes(name)) {
-            aliasSaved = true;
-          } else {
-            try {
-              await updateSupabaseDocument(doc.id, { name_aliases: [...(doc.name_aliases || []), name] });
-              aliasSaved = true;
-            } catch (aliasErr) { console.warn(`Could not record alias "${name}":`, aliasErr?.message); }
-          }
-        }
+        // One write at a time per row, so names saved side by side all stay.
+        const aliasSaved = !!(doc && doc.content_sha256 === contentSha && doc.name !== name
+          && 'name_aliases' in doc && await saveAlias(doc, name));
         const mergedInto = aliasSaved && doc.id !== newDocId ? doc.name : null;
 
         // Keep this slot until the parser releases its worker and buffers.
@@ -3708,9 +3702,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     if (!user) { showToast('Please sign in to duplicate projects', 'warn'); return false; }
     // Names in use, plus each copy made in this run: a long name cut to fit
     // " (copy)" must not land on a name already taken (#2487).
-    let latestProjects = null;
-    try { latestProjects = await refetchProjects(); } catch { /* the list on screen still counts */ }
-    const takenNames = (latestProjects?.length ? latestProjects : projects).map((project) => project?.name).filter(Boolean);
+    // The fresh read and the list on screen together: a read a newer one
+    // replaced comes back empty, and a free name skipped is harmless.
+    let latestProjects = [];
+    try { latestProjects = (await refetchProjects()) || []; } catch { /* the list on screen still counts */ }
+    const takenNames = [...latestProjects, ...projects].map((project) => project?.name).filter(Boolean);
     const duplicateProjectBundle = async (source) => {
         const stableProjectId = crypto.randomUUID();
         let created;

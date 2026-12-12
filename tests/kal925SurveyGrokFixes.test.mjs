@@ -17,6 +17,7 @@ import {
   checkPickedPdfs,
   createProjectOutcomeNote,
   hasPdfHeader,
+  makeAliasSaver,
   refusedFilesMessage,
 } from '../src/home/pdfPickCheck.js';
 import {
@@ -102,12 +103,34 @@ test('#2461: Create project runs every picked file through the check', () => {
   assert.doesNotMatch(dash, /onFilesChange=\{\(files\) => setProjectFiles/);
   assert.match(dash, /const createNote = createProjectOutcomeNote\(outcome\);/);
   // The "kept as an extra name" line only when that name was really saved.
-  assert.match(dash, /await updateSupabaseDocument\(doc\.id, \{ name_aliases: \[\.\.\.\(doc\.name_aliases \|\| \[\]\), name\] \}\);\n\s*aliasSaved = true;/);
+  assert.match(dash, /const saveAlias = makeAliasSaver\(updateSupabaseDocument,/);
+  assert.match(dash, /'name_aliases' in doc && await saveAlias\(doc, name\)\);/);
   assert.match(dash, /const mergedInto = aliasSaved && doc\.id !== newDocId \? doc\.name : null;/);
   // Closing the dialog drops a pick check still running, and its refusal text.
   assert.match(dash, /const handleCancelCreateProject = \(\) => \{[\s\S]{0,300}projectPickSessionRef\.current \+= 1;\n\s*setProjectFilesChecking\(0\);\n\s*setDashboardError\(''\);\n\s*setIsProjectModalOpen\(false\);/);
   const modal = read('src/home/CreateProjectModal.jsx');
   assert.match(modal, /const canSubmit = !!name\.trim\(\) && !busy && !checking;/);
+});
+
+test('#2461 review: extra names saved side by side all stay, and a failed write is not reported', async () => {
+  const writes = [];
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  const update = async (id, patch) => { await gate; writes.push([id, patch.name_aliases]); };
+  const save = makeAliasSaver(update);
+  const row = { id: 'd1', name: 'Chain.pdf', name_aliases: [] };
+  // Three uploads got the same row back at once, each with an empty list.
+  const pending = [save({ ...row }, 'B.pdf'), save({ ...row }, 'C.pdf'), save({ ...row }, 'B.pdf')];
+  release();
+  assert.deepEqual(await Promise.all(pending), [true, true, true]);
+  assert.deepEqual(writes, [['d1', ['B.pdf']], ['d1', ['B.pdf', 'C.pdf']]]);
+
+  const errors = [];
+  const failing = makeAliasSaver(async () => { throw new Error('offline'); }, (error, name) => errors.push([error.message, name]));
+  assert.equal(await failing(row, 'D.pdf'), false);
+  assert.deepEqual(errors, [['offline', 'D.pdf']]);
+  // A name already on the row needs no write.
+  assert.equal(await failing({ ...row, name_aliases: ['E.pdf'] }, 'E.pdf'), true);
 });
 
 /* ---- #2487: the name's length ------------------------------------------ */
@@ -145,6 +168,7 @@ test('#2487: every place a project is made or renamed keeps the limit', () => {
   assert.match(dash, /const nameProblem = projectNameProblem\(projectName\);/);
   assert.match(dash, /if \(isNameTooLongError\(err\)\) \{\n\s*setDashboardError\(PROJECT_NAME_TOO_LONG\);/);
   assert.match(dash, /const hubRenameProject = async[\s\S]{0,600}projectNameProblem\(name\)/);
+  assert.match(dash, /const takenNames = \[\.\.\.latestProjects, \.\.\.projects\]\.map/);
   assert.match(dash, /const copyName = freeCopyName\(source\.name \|\| 'Untitled Project', takenNames\);\n\s*takenNames\.push\(copyName\);/);
 });
 

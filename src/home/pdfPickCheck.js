@@ -94,6 +94,37 @@ export function refusedFilesMessage(refused) {
 }
 
 /**
+ * Saves the extra names (name_aliases) of documents, one write at a time per
+ * document, each write carrying every name saved before it in this run:
+ * identical files uploaded side by side share one row, and two writes of the
+ * whole list at once would keep only the last name.
+ * `update(id, patch)` writes the row; `onError(error, name)` is told of a
+ * failed write. save(doc, name) resolves true when the name is on the row
+ * (already there, or written), false when the write failed. Never rejects.
+ */
+export function makeAliasSaver(update, onError = () => {}) {
+  const chains = new Map();
+  const saved = new Map();
+  return (doc, name) => {
+    const run = (chains.get(doc.id) || Promise.resolve()).then(async () => {
+      const current = [...new Set([...(saved.get(doc.id) || []), ...(doc.name_aliases || [])])];
+      if (current.includes(name)) return true;
+      const next = [...current, name];
+      try {
+        await update(doc.id, { name_aliases: next });
+      } catch (error) {
+        onError(error, name);
+        return false;
+      }
+      saved.set(doc.id, next);
+      return true;
+    });
+    chains.set(doc.id, run);
+    return run;
+  };
+}
+
+/**
  * What Create project tells the person after the project exists, or '':
  * files that did not upload, and picked files with the same bytes as another
  * one, which became an extra name of that file (Survey keeps one copy).
