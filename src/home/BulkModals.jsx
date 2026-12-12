@@ -211,7 +211,7 @@ export function ConfirmModal({ open, onClose, title = 'Are you sure?', message =
   );
 }
 
-export function RenameModal({ open, onClose, title = 'Rename', initialName = '', onConfirm }) {
+export function RenameModal({ open, onClose, title = 'Rename', initialName = '', onConfirm, maxLength }) {
   const [name, setName] = useState(initialName);
   const inputRef = useRef(null);
 
@@ -273,6 +273,7 @@ export function RenameModal({ open, onClose, title = 'Rename', initialName = '',
           className="dialog-prompt-input"
           aria-label="Name"
           value={name}
+          maxLength={maxLength}
           onChange={(event) => setName(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter') {

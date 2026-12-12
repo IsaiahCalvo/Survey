@@ -1,0 +1,118 @@
+// One set of rules for a project's name, wherever a project is made, renamed
+// or restored (KAL-925: tester reports #2487 and #2488).
+//
+// The database column is varchar(255). A longer name came back as the raw
+// database error ("value too long for type character varying(255). Check your
+// connection"), so the length is checked here first, in plain words. Two names
+// that differ only in letter case or in runs of spaces read the same in the
+// list, so they count as the same name.
+// No imports: the tests load this file on its own.
+
+export const PROJECT_NAME_MAX = 255;
+
+export const PROJECT_NAME_TOO_LONG = `Project names can be up to ${PROJECT_NAME_MAX} characters.`;
+export const PROJECT_NAME_TAKEN = 'A project with this name already exists. Please choose a different name.';
+
+/** Trims the name and turns each run of spaces into one space. */
+export function cleanProjectName(value) {
+  return String(value ?? '').replace(/\s+/g, ' ').trim();
+}
+
+/** The key two names are compared by: cleaned, in lower case. */
+export function projectNameKey(value) {
+  return cleanProjectName(value).toLowerCase();
+}
+
+/** What is wrong with a name, in plain words, or null when it can be saved. */
+export function projectNameProblem(value) {
+  const name = cleanProjectName(value);
+  if (!name) return 'Please enter a project name.';
+  if (name.length > PROJECT_NAME_MAX) {
+    return `${PROJECT_NAME_TOO_LONG} This one has ${name.length}.`;
+  }
+  return null;
+}
+
+/** True when the database refused the name for its length (Postgres 22001). */
+export function isNameTooLongError(error) {
+  const err = error?.originalError || error;
+  return err?.code === '22001' || /value too long for type character varying/i.test(String(err?.message || ''));
+}
+
+/**
+ * `base` with `suffix` after it, the base cut short so the whole name fits
+ * the column ("Name (copy)", "Name (2)").
+ */
+export function projectNameWithSuffix(base, suffix = '') {
+  const room = PROJECT_NAME_MAX - suffix.length;
+  const cut = cleanProjectName(base).slice(0, Math.max(0, room)).trimEnd();
+  return `${cut}${suffix}`;
+}
+
+/**
+ * `name` when no name in `takenNames` reads the same, else the first free
+ * "name (2)", "name (3)" and so on. The number goes after the whole name: a
+ * project name has no file type to keep at the end.
+ */
+export function freeProjectName(name, takenNames = []) {
+  const clean = cleanProjectName(name);
+  const taken = new Set([...takenNames].map(projectNameKey));
+  if (!taken.has(projectNameKey(clean))) return clean;
+  for (let n = 2; n < 10000; n += 1) {
+    const candidate = projectNameWithSuffix(clean, ` (${n})`);
+    if (!taken.has(projectNameKey(candidate))) return candidate;
+  }
+  return projectNameWithSuffix(clean, ` (${Date.now()})`);
+}
+
+/**
+ * After a project comes back from Archive: when a live project the person can
+ * see already has its name, give the restored one the first free "Name (2)",
+ * the way Create refuses a name in use. Returns { from, to } when it renamed
+ * the project, else null. Never throws: the restore itself already worked.
+ *
+ * `client` is the Supabase client (passed in so the tests need no network).
+ */
+export async function renameRestoredProjectIfTaken(client, projectId) {
+  try {
+    if (!client || !projectId) return null;
+    const { data: restored, error } = await client.from('projects')
+      .select('id, name, user_id').eq('id', projectId).maybeSingle();
+    if (error || !restored?.name) return null;
+
+    // Every live project the Projects list shows: the person's own, and the
+    // ones shared with them (as useProjects reads them).
+    const [owned, shared] = await Promise.all([
+      client.from('projects').select('id, name')
+        .eq('user_id', restored.user_id).is('user_archived_at', null).neq('id', projectId),
+      client.from('project_collaborators').select('project_id')
+        .eq('user_id', restored.user_id).eq('status', 'active'),
+    ]);
+    if (owned.error) return null;
+    const others = [...(owned.data || [])];
+    const sharedIds = [...new Set((shared.data || []).map((row) => row.project_id))]
+      .filter((id) => id && id !== projectId && !others.some((p) => p.id === id));
+    if (sharedIds.length) {
+      const { data } = await client.from('projects').select('id, name')
+        .in('id', sharedIds).is('user_archived_at', null);
+      others.push(...(data || []));
+    }
+
+    const names = others.map((p) => p?.name).filter(Boolean);
+    const next = freeProjectName(restored.name, names);
+    if (projectNameKey(next) === projectNameKey(restored.name)) return null;
+    const { data: renamed, error: renameError } = await client.from('projects')
+      .update({ name: next, updated_at: new Date().toISOString() })
+      .eq('id', projectId).eq('name', restored.name)
+      .select('id');
+    if (renameError || !renamed?.length) return null;
+    return { from: restored.name, to: next };
+  } catch {
+    return null;
+  }
+}
+
+/** The line that tells the person their restored project got a new name. */
+export function restoredRenameNote({ from, to }) {
+  return `“${from}” was restored as “${to}” because a project with that name already exists.`;
+}
