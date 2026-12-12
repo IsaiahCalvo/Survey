@@ -23,10 +23,15 @@ export function table(caption, headers, rows) {
 
 export function renderDocs(path, pages) {
   const guide = pages[path];
-  const topics = Object.entries(pages).map(([href, item]) => [href, item.nav]);
-  topics.splice(-1, 0, ['/docs#suite-workflow', 'Suite workflow']);
-  const topicLinks = topics.map(([href, label]) =>
-    `<a href="${href}"${href === path ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('\n');
+  // Pages carry a group ("Apps", "Help"...), shown as small headings in the rail.
+  const topics = Object.entries(pages).map(([href, item]) => [href, item.nav, item.group ?? '']);
+  topics.splice(1, 0, ['/docs#suite-workflow', 'Suite workflow', pages['/docs']?.group ?? '']);
+  let lastGroup = null;
+  const topicLinks = topics.map(([href, label, group]) => {
+    const heading = group !== lastGroup && group ? `<p class="docs-group">${esc(group)}</p>` : '';
+    lastGroup = group;
+    return `${heading}<a href="${href}"${href === path ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
+  }).join('\n');
   const sectionLinks = guide.sections.map(([id, title]) => link(`#${id}`, title)).join('\n');
   const searchLinks = Object.entries(pages).flatMap(([href, item]) => [
     [href, item.title, item.nav, item.desc],
