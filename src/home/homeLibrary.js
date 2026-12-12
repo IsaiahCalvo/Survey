@@ -199,6 +199,19 @@ export function homeLedgerColumns({ width = 0, opened = false, created = false, 
   return { keys: visible, template };
 }
 
+/* The width a ResizeObserver reports as contentRect.width (the content box:
+   no border, padding or scrollbar), read at once (KAL-907). */
+export function contentBoxWidth(el) {
+  if (!el) return 0;
+  const style = globalThis.getComputedStyle?.(el);
+  const px = (name) => parseFloat(style?.[name]) || 0;
+  const width = el.getBoundingClientRect().width
+    - px('borderLeftWidth') - px('borderRightWidth')
+    - px('paddingLeft') - px('paddingRight')
+    - Math.max(0, el.offsetWidth - el.clientWidth - px('borderLeftWidth') - px('borderRightWidth'));
+  return Math.max(0, width);
+}
+
 export const HOME_VIEW_KEY = 'survey.home.listView';
 
 export function readListView(storage) {
