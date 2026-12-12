@@ -109,12 +109,16 @@ export function queueUpdate(ops, { id, patch, before }, { now = () => new Date()
   if (c >= 0) {
     // A new assignee goes as an edit after the insert, so the server logs
     // an assignment (the "Assigned to you" email reads that log).
+    // The insert then carries no assignee (not even one copied by
+    // Duplicate), so the wrong person is never assigned in between.
     const { assignee_id: assignee, ...rest } = patch;
     let next = [...ops];
-    if (Object.keys(rest).length) {
+    const row = { ...ops[c].row, ...rest };
+    if ('assignee_id' in patch) delete row.assignee_id;
+    if (Object.keys(rest).length || 'assignee_id' in patch) {
       // A new opId: a send already under way with the older copy never
       // counts this one as sent.
-      next[c] = { ...ops[c], opId: newOpId(), row: { ...ops[c].row, ...rest } };
+      next[c] = { ...ops[c], opId: newOpId(), row };
     }
     if ('assignee_id' in patch) {
       const u = next.findIndex((op) => op.id === id && op.type === 'update');
@@ -122,7 +126,7 @@ export function queueUpdate(ops, { id, patch, before }, { now = () => new Date()
       else {
         next = [...next, {
           opId: newOpId(), type: 'update', id, patch: { assignee_id: assignee },
-          base: { assignee_id: next[c].row.assignee_id ?? null }, baseUpdatedAt: null, queuedAt: at,
+          base: { assignee_id: null }, baseUpdatedAt: null, queuedAt: at,
         }];
       }
     }
@@ -249,9 +253,26 @@ export async function flushOutbox({ client, ops, columns, online }) {
 export function settleOutbox(ops, result) {
   const done = new Set([...result.sent, ...result.conflicts, ...result.refused].map((x) => x.op.opId));
   const created = new Map(result.sent.filter((x) => x.op.type === 'create' && x.item).map((x) => [x.op.id, x.item]));
+  // Fields this send wrote, per item: an edit that came in while it was under
+  // way now builds on the server's new value, not the value before the send.
+  const wrote = new Map();
+  for (const x of [...result.sent, ...result.conflicts]) {
+    if (!x.item || x.op.type !== 'update') continue;
+    const cur = wrote.get(x.op.id) || { item: x.item, fields: new Set() };
+    for (const f of x.written || []) cur.fields.add(f);
+    cur.item = x.item;
+    wrote.set(x.op.id, cur);
+  }
   const next = [];
   for (const op of ops || []) {
     if (done.has(op.opId)) continue;
+    if (op.type === 'update' && wrote.has(op.id)) {
+      const { item, fields } = wrote.get(op.id);
+      const base = { ...op.base };
+      for (const f of Object.keys(op.patch || {})) if (fields.has(f)) base[f] = item[f] ?? null;
+      next.push({ ...op, base });
+      continue;
+    }
     const item = op.type === 'create' ? created.get(op.id) : null;
     if (!item) { next.push(op); continue; }
     const patch = {};

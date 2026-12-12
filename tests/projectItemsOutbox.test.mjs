@@ -357,3 +357,47 @@ test('assigning a new item still waiting goes after its insert, so the assignee 
   assert.deepEqual(res.sent[1].written, ['assignee_id']);
   assert.equal(server.table.get('n1').assignee_id, 'u3');
 });
+
+test('an edit made while its earlier edit was being sent builds on it, no false clash', async () => {
+  const server = fakeServer([seed()]);
+  const ops = queueUpdate([], { id: 'a', patch: { title: 'A' }, before: seed() });
+  const res = await flushOutbox({ client: server, ops, columns: COLS });
+  // While that send was under way the summary changed again on this device.
+  const now = queueUpdate(ops, { id: 'a', patch: { title: 'AB' }, before: seed() });
+  const next = settleOutbox(now, res);
+  assert.equal(next.length, 1);
+  assert.deepEqual(next[0].base, { title: 'A' });
+  const res2 = await flushOutbox({ client: server, ops: next, columns: COLS });
+  assert.equal(res2.conflicts.length, 0);
+  assert.equal(server.table.get('a').title, 'AB');
+});
+
+test('reassigning a waiting duplicate takes the old assignee off its insert', async () => {
+  const server = fakeServer([]);
+  let ops = queueCreate([], { id: 'd1', project_id: PROJECT, kind: 'issue', title: 'copy', assignee_id: 'u-old' });
+  ops = queueUpdate(ops, { id: 'd1', patch: { assignee_id: 'u-new' }, before: {} });
+  assert.equal('assignee_id' in ops[0].row, false);
+  assert.equal(applyOutbox([], ops)[0].assignee_id, 'u-new');
+  // Only the insert goes before the signal drops again.
+  const original = server.from;
+  let calls = 0;
+  server.from = (name) => { calls += 1; if (calls > 1) { server.down = true; } return original(name); };
+  const res = await flushOutbox({ client: server, ops, columns: COLS });
+  assert.equal(server.table.get('d1').assignee_id, undefined, 'never the old assignee in between');
+  const next = settleOutbox(ops, res);
+  server.down = false;
+  server.from = original;
+  const res2 = await flushOutbox({ client: server, ops: next, columns: COLS });
+  assert.equal(res2.conflicts.length, 0);
+  assert.equal(server.table.get('d1').assignee_id, 'u-new');
+  // An in-flight assignee change made during the first send builds on it too.
+  const s3 = fakeServer([]);
+  let o3 = queueCreate([], { id: 'n2', project_id: PROJECT, kind: 'issue', title: 'x' });
+  o3 = queueUpdate(o3, { id: 'n2', patch: { assignee_id: 'u2' }, before: {} });
+  const r3 = await flushOutbox({ client: s3, ops: o3, columns: COLS });
+  const during = queueUpdate(o3, { id: 'n2', patch: { assignee_id: 'u3' }, before: {} });
+  const left = settleOutbox(during, r3);
+  const r4 = await flushOutbox({ client: s3, ops: left, columns: COLS });
+  assert.equal(r4.conflicts.length, 0);
+  assert.equal(s3.table.get('n2').assignee_id, 'u3');
+});
