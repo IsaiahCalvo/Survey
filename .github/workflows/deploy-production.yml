@@ -149,6 +149,7 @@ jobs:
         run: >-
           supabase functions deploy --project-ref "$SUPABASE_PROJECT_ID" --use-api --jobs 4
           agent-auth
+          agent-sign-in-link
           agent-identity
           archive-purge-sweep
           company-sso
