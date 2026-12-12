@@ -103,20 +103,31 @@ for (const layout of LAYOUTS) {
       // KAL-926: on the phone the views and labels head the Show menu (it
       // closes on a pick), on the desktop they are the side list.
       const showMenu = () => page.locator('[role="menu"]').filter({ has: page.locator('[data-home-view]') });
+      // Tracked here, not read off the page: a menu that just closed stays
+      // on screen for its exit motion, so "visible" can mean "closing".
+      let showOpen = false;
       const openShow = async () => {
-        if (await showMenu().isVisible()) return;
+        if (showOpen) return;
+        await expect(showMenu()).toBeHidden();
         await visible(page.locator('[data-home-show-button]')).tap();
         await expect(showMenu()).toBeVisible();
+        showOpen = true;
       };
       const closeShow = async () => {
-        if (await showMenu().isVisible()) await visible(page.locator('[data-home-show-button]')).tap();
+        if (showOpen) await visible(page.locator('[data-home-show-button]')).tap();
+        showOpen = false;
         await expect(showMenu()).toBeHidden();
       };
       const button = (text) => (layout.phone
         ? showMenu().getByRole('menuitemradio').filter({ hasText: text })
         : visible(page.locator('[data-home-nav] button', { hasText: text })));
       const press = async (text) => {
-        if (layout.phone) { await openShow(); await button(text).tap(); } else await button(text).click();
+        if (!layout.phone) return button(text).click();
+        await openShow();
+        await button(text).tap();
+        // A pick closes the menu.
+        showOpen = false;
+        return expect(showMenu()).toBeHidden();
       };
       // The phone menu says picked with aria-checked, the side list with aria-current.
       const picked = async (text, on) => {
