@@ -38,6 +38,7 @@ import { UNREADABLE_PDF_ERROR } from './home/readUploadTitleBlock.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
+import { isNoEditAccessError } from './lib/writeRefused.js';
 import { isFeatureOn } from './featureFlags.js';
 import { linkTemplatesForSave, suiteLibraryStore } from './library/suiteLibrary.js';
 import { OPEN_FILE_EVENT, takeOpenedFiles } from './mobile/nativeOpenFile.js';
@@ -3423,7 +3424,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return false;
       }
       console.error('[ProjectRename] survey-hub:error', serializeError(err));
-      showToast('Failed to rename project: ' + (err.message || 'Unknown error'), 'error');
+      showToast(isNoEditAccessError(err) ? err.message : 'Failed to rename project: ' + (err.message || 'Unknown error'), 'error');
       await refetchProjects();
       return false;
     }
@@ -3453,6 +3454,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       console.error('[DocumentRename] survey-hub:error', serializeError(err));
       showToast(isNetworkFailure(err)
         ? "You're offline. Renaming a document needs a connection."
+        : isNoEditAccessError(err) ? err.message
         : 'Failed to rename document: ' + (err.message || 'Unknown error'), 'error');
       failLocalRename(doc.id, renameToken, previousName);
       await refetchDocuments();
