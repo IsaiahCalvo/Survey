@@ -270,6 +270,17 @@ test('edits made to a new item while its insert was being sent stay as an edit o
   assert.equal(server.table.get('n1').title, 'second');
 });
 
+test('a clash stays in the queue when the screen never heard it', () => {
+  const ops = queueUpdate([], { id: 'a', patch: { title: 'OLIVE-OFFLINE' }, before: seed() });
+  const result = {
+    sent: [],
+    conflicts: [{ op: ops[0], item: { ...seed(), title: 'EDDIE-ONLINE' }, fields: [{ field: 'title', mine: 'OLIVE-OFFLINE', theirs: 'EDDIE-ONLINE' }] }],
+    refused: [],
+  };
+  assert.deepEqual(settleOutbox(ops, result), [], 'heard: the clash is handed to the screen');
+  assert.equal(settleOutbox(ops, { ...result, conflicts: [] }).length, 1, 'unheard: the clash stays queued for Keep mine');
+});
+
 test('the saved server list takes in what a send brought back', () => {
   const rows = [seed()];
   const res = {
@@ -288,7 +299,19 @@ test('the Issues hook routes failed saves through the outbox and retries on reco
   assert.match(src, /addEventListener\('online'/);
   assert.match(src, /queueCreate\(/);
   assert.match(src, /queueUpdate\(/);
+  // Tab focus sequences the list read then the send, so a late read cannot
+  // store the pre-send snapshot over a queue the send already cleared.
+  assert.match(src, /visibilityState === 'visible'\) reload\(\)\.then/);
+  assert.match(src, /flushGens/);
+  // A clash is not dropped from the queue unless a screen can offer Keep mine.
+  assert.match(src, /syncing > 0/);
+  assert.match(src, /clearTimeout\(keepTimerRef/);
+  // Overlapping saves wait for the prior save to queue or land before choosing `before`.
+  assert.match(src, /priorRes\?\.before \|\| shown/);
   const panel = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /Saved on this device/);
   assert.match(panel, /label: 'Keep mine'/);
+  assert.match(panel, /res\?\.error \|\| res\?\.queued/);
+  const photos = readFileSync(new URL('../src/projectPhotos/ProjectPhotosPanel.jsx', import.meta.url), 'utf8');
+  assert.match(photos, /useProjectItems\(\{ projectId: project\?\.id, userId: user\?\.id/);
 });

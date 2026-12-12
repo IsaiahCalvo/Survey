@@ -244,7 +244,7 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
   const tip = useTooltip();
   const data = useProjectPhotos({ projectId: project?.id });
   // Link names ("ISS-3 Duct clash") come from the Issues and Tasks lists.
-  const { items } = useProjectItems({ projectId: project?.id, enabled: itemsOn });
+  const { items } = useProjectItems({ projectId: project?.id, userId: user?.id, enabled: itemsOn });
   const canEdit = canEditRole(role);
   const userId = user?.id;
   const [grouping, setGrouping] = useState(() => {

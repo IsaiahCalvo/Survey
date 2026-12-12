@@ -24,6 +24,8 @@ const deviceOnline = () => (typeof navigator === 'undefined' ? true : navigator.
 // Issues tab and the Photos tab both read it); each hears how it went.
 const flushes = new Map(); // outbox key -> promise
 const flushListeners = new Set(); // (key, result) => void
+const flushGens = new Map(); // outbox key -> bumped after a send writes the cache
+let syncing = 0; // screens that can show how a send went (onSyncResult)
 
 export function useProjectItems({ projectId, userId = null, enabled = true, client = defaultClient, onSyncResult = null } = {}) {
   const live = Boolean(enabled && projectId && UUID_RE.test(String(projectId)) && client && isSupabaseAvailable());
@@ -40,6 +42,8 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
   keyRef.current = key;
   const onSyncResultRef = useRef(onSyncResult);
   onSyncResultRef.current = onSyncResult;
+  const keepTimerRef = useRef(null);
+  const aliveRef = useRef(true);
   const storage = safeStorage();
   // Only a screen that can show how a send went (onSyncResult) sends and
   // keeps the list, so a clash is never settled where nobody sees it.
@@ -48,6 +52,11 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
   const reload = useCallback(async () => {
     if (!live) return;
     const forProject = projectId;
+    const k = outboxKey(forProject, userId);
+    const wait = flushes.get(k);
+    if (wait) await wait;
+    if (projectRef.current !== forProject) return;
+    const gen = flushGens.get(k) || 0;
     try {
       const { data, error: err } = await client.from('project_items').select(ITEM_COLUMNS)
         .eq('project_id', forProject).order('number', { ascending: false }).limit(5000);
@@ -55,9 +64,17 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       if (err) { setError(err.message || 'load failed'); setLoading(false); return; }
       setError(null);
       const rows = (data || []).filter(Boolean);
+      // A send that finished while this list read was in flight already wrote
+      // the newer rows; this answer can be older than that write.
+      if ((flushGens.get(k) || 0) !== gen) {
+        const saved = readOutbox(storage, k);
+        setItems(applyOutbox(saved.rows ?? rows, saved.ops));
+        setLoading(false);
+        return;
+      }
       // Kept, so the list still opens with no signal.
-      if (syncs) writeOutbox(storage, outboxKey(forProject, userId), { rows });
-      setItems(applyOutbox(rows, readOutbox(storage, outboxKey(forProject, userId)).ops));
+      if (syncs) writeOutbox(storage, k, { rows });
+      setItems(applyOutbox(rows, readOutbox(storage, k).ops));
       setLoading(false);
     } catch (err) {
       if (projectRef.current !== forProject) return;
@@ -77,7 +94,14 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       if (!ops.length) return null;
       const result = await flushOutbox({ client, ops, columns: ITEM_COLUMNS });
       const now = readOutbox(storage, k);
-      writeOutbox(storage, k, { ops: settleOutbox(now.ops, result), rows: mergeSentRows(now.rows, result) });
+      // A clash is handed to a screen that can offer "Keep mine". With none
+      // listening, the clash stays in the queue instead of being dropped.
+      const heard = syncing > 0;
+      writeOutbox(storage, k, {
+        ops: settleOutbox(now.ops, heard ? result : { ...result, conflicts: [] }),
+        rows: mergeSentRows(now.rows, result),
+      });
+      flushGens.set(k, (flushGens.get(k) || 0) + 1);
       return result;
     })().catch(() => null).finally(() => { flushes.delete(k); });
     flushes.set(k, run);
@@ -94,9 +118,10 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     setItems(saved.rows || saved.ops.length ? applyOutbox(saved.rows, saved.ops) : []);
     if (!live) { setLoading(false); return undefined; }
     setLoading(!saved.rows);
+    aliveRef.current = true;
     let stop = false;
     reload().then(() => { if (!stop) flush(); });
-    const onVisible = () => { if (document.visibilityState === 'visible') { reload(); flush(); } };
+    const onVisible = () => { if (document.visibilityState === 'visible') reload().then(() => { if (!stop) flush(); }); };
     const onOnline = () => { flush(); };
     const onFlushed = (k, result) => {
       if (k !== keyRef.current) return;
@@ -114,6 +139,7 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       if (result.refused.length) reload();
       onSyncResultRef.current?.(result);
     };
+    if (syncs) syncing += 1;
     flushListeners.add(onFlushed);
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('online', onOnline);
@@ -124,19 +150,25 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     }, RETRY_MS);
     return () => {
       stop = true;
+      aliveRef.current = false;
+      if (syncs) syncing -= 1;
       flushListeners.delete(onFlushed);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', onOnline);
       clearInterval(timer);
+      clearTimeout(keepTimerRef.current);
     };
-  }, [flush, key, live, reload, storage]);
+  }, [flush, key, live, reload, storage, syncs]);
 
   // Keeps a save on this device. Returns false when storage refused it.
   const keepOps = useCallback((nextOps) => {
     if (!writeOutbox(storage, keyRef.current, { ops: nextOps })) return false;
     setPending(nextOps);
     // Sent soon if the failure was a dropped request rather than no signal.
-    if (deviceOnline()) setTimeout(() => { flush(); }, 5_000);
+    if (deviceOnline()) {
+      clearTimeout(keepTimerRef.current);
+      keepTimerRef.current = setTimeout(() => { if (aliveRef.current) flush(); }, 5_000);
+    }
     return true;
   }, [flush, storage]);
 
@@ -178,8 +210,8 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
   // earlier value back.
   const update = useCallback(async (id, patchArg) => {
     if (!live) return { error: 'offline' };
-    const before = itemsRef.current.find((i) => i.id === id);
-    const patch = typeof patchArg === 'function' ? patchArg(before || {}) : patchArg;
+    const shown = itemsRef.current.find((i) => i.id === id);
+    const patch = typeof patchArg === 'function' ? patchArg(shown || {}) : patchArg;
     if (!patch || !Object.keys(patch).length) return { error: null };
     const keep = (fields, from) => {
       const ops = queueUpdate(readOutbox(storage, keyRef.current).ops, { id, patch: fields, before: from });
@@ -188,7 +220,7 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     // With no signal, or with an earlier change to this item still waiting
     // (it goes first), the change waits on this device.
     if (!deviceOnline() || readOutbox(storage, keyRef.current).ops.some((op) => op.id === id)) {
-      if (!keep(patch, before)) return { error: KEEP_FAILED };
+      if (!keep(patch, shown)) return { error: KEEP_FAILED };
       itemsRef.current = itemsRef.current.map((i) => (i.id === id ? { ...i, ...patch } : i));
       setItems((cur) => cur.map((i) => (i.id === id ? { ...i, ...patch } : i)));
       return { item: itemsRef.current.find((i) => i.id === id) || null, queued: true };
@@ -200,43 +232,82 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     itemsRef.current = itemsRef.current.map((i) => (i.id === id ? { ...i, ...patch } : i));
     setItems((cur) => cur.map((i) => (i.id === id ? { ...i, ...patch } : i)));
     // One item's saves go to the server one after another: two in flight at
-    // once can land out of order, and the older list would win.
-    const prior = saveChains.current.get(id) || Promise.resolve();
-    const sent = prior.then(() => client.from('project_items').update(patch).eq('id', id).select(ITEM_COLUMNS).single());
-    const settled = sent.then(() => undefined, () => undefined);
-    saveChains.current.set(id, settled);
-    settled.then(() => { if (saveChains.current.get(id) === settled) saveChains.current.delete(id); });
-    const { data, error: err } = await sent.catch((e) => ({ data: null, error: e }));
-    const mine = fields.filter((f) => fieldSaves.current.get(`${id}:${f}`) === seq);
-    for (const f of mine) fieldSaves.current.delete(`${id}:${f}`);
-    // The request never reached the database: the change stays on screen
-    // and waits on this device (only fields no newer save has touched).
-    if (err && isWaitForSignalError(err)) {
-      // A newer save owns every field this one touched: nothing to keep.
-      if (!mine.length) return { error: null };
-      const kept = Object.fromEntries(mine.map((f) => [f, patch[f]]));
-      if (keep(kept, before)) return { item: itemsRef.current.find((i) => i.id === id) || null, queued: true };
-    }
-    if (err) {
-      if (before) {
-        setItems((cur) => cur.map((i) => {
-          if (i.id !== id) return i;
-          const back = { ...i };
-          for (const f of mine) back[f] = before[f];
-          return back;
-        }));
+    // once can land out of order, and the older list would win. The chain
+    // resolves after this save has queued or landed, so the next save's
+    // `before` is the last server copy, not an earlier unsaved value.
+    let finish;
+    const done = new Promise((resolve) => { finish = resolve; });
+    const prior = saveChains.current.get(id) || Promise.resolve(null);
+    saveChains.current.set(id, done);
+    done.then(() => { if (saveChains.current.get(id) === done) saveChains.current.delete(id); });
+    const chain = { data: null, error: null, before: shown };
+    try {
+      const priorRes = await prior;
+      const from = priorRes?.data
+        ? { ...(priorRes.before || shown), ...priorRes.data }
+        : (priorRes?.before || shown);
+      chain.before = from;
+      let data = null;
+      let err = null;
+      let queuedNow = false;
+      if (!deviceOnline() || readOutbox(storage, keyRef.current).ops.some((op) => op.id === id)) {
+        queuedNow = true;
+      } else {
+        try {
+          const res = await client.from('project_items').update(patch).eq('id', id).select(ITEM_COLUMNS).single();
+          data = res?.data ?? null;
+          err = res?.error ?? null;
+        } catch (e) {
+          data = null;
+          err = e;
+        }
       }
-      return { error: err.message || 'save failed' };
+      chain.data = data;
+      chain.error = err;
+      const mine = fields.filter((f) => fieldSaves.current.get(`${id}:${f}`) === seq);
+      for (const f of mine) fieldSaves.current.delete(`${id}:${f}`);
+      // The request never reached the database (or a prior save queued this
+      // item): the change stays on screen and waits on this device (only
+      // fields no newer save has touched).
+      if (queuedNow || (err && isWaitForSignalError(err))) {
+        // A newer save owns every field this one touched: nothing to keep.
+        if (!mine.length) {
+          chain.data = null;
+          chain.error = null;
+          return { error: null };
+        }
+        const kept = Object.fromEntries(mine.map((f) => [f, patch[f]]));
+        if (keep(kept, from)) {
+          chain.data = null;
+          chain.error = null;
+          return { item: itemsRef.current.find((i) => i.id === id) || null, queued: true };
+        }
+        if (queuedNow) return { error: KEEP_FAILED };
+      }
+      if (err) {
+        chain.data = null;
+        if (from) {
+          setItems((cur) => cur.map((i) => {
+            if (i.id !== id) return i;
+            const back = { ...i };
+            for (const f of mine) back[f] = from[f];
+            return back;
+          }));
+        }
+        return { error: err.message || 'save failed' };
+      }
+      setItems((cur) => cur.map((i) => {
+        if (i.id !== id) return i;
+        // updated_at only moves forward: a slow, older save never rewinds it.
+        const newer = !i.updated_at || (data.updated_at && Date.parse(data.updated_at) > Date.parse(i.updated_at));
+        const next = { ...i, updated_at: newer ? data.updated_at : i.updated_at };
+        for (const f of mine) next[f] = data[f];
+        return next;
+      }));
+      return { item: data };
+    } finally {
+      finish(chain);
     }
-    setItems((cur) => cur.map((i) => {
-      if (i.id !== id) return i;
-      // updated_at only moves forward: a slow, older save never rewinds it.
-      const newer = !i.updated_at || (data.updated_at && Date.parse(data.updated_at) > Date.parse(i.updated_at));
-      const next = { ...i, updated_at: newer ? data.updated_at : i.updated_at };
-      for (const f of mine) next[f] = data[f];
-      return next;
-    }));
-    return { item: data };
   }, [client, keepOps, live, storage]);
 
   const setArchived = useCallback(async (ids, archived) => {
