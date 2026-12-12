@@ -67,11 +67,12 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       // the send brought back, so read again instead of showing it.
       if ((flushesDone.get(k) || 0) !== sendsBefore && again < 2) { await reload(again + 1); return; }
       setError(null);
-      const rows = (data || []).filter(Boolean);
-      // The base a kept change is compared with never goes back in time,
-      // even if this read is older than a save or send that came back.
+      // An item never goes back in time, on screen or as the base a kept
+      // change is compared with, even if this read is older than a save or
+      // send that came back while it was out.
       const known = serverRef.current;
-      serverRef.current = new Map(rows.map((r) => [r.id, newerOrSame(r, known.get(r.id)) ? r : known.get(r.id)]));
+      const rows = (data || []).filter(Boolean).map((r) => (newerOrSame(r, known.get(r.id)) ? r : known.get(r.id)));
+      serverRef.current = new Map(rows.map((r) => [r.id, r]));
       // Kept, so the list still opens with no signal.
       if (syncs) writeOutbox(storage, k, { rows });
       setItems(applyOutbox(rows, readOutbox(storage, k).ops));
@@ -127,7 +128,10 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       const ops = readOutbox(storage, k).ops;
       setPending(ops);
       const fresh = new Map([...result.sent, ...result.conflicts].filter((x) => x.item).map((x) => [x.item.id, x.item]));
-      for (const [id, row] of fresh) if (newerOrSame(row, serverRef.current.get(id))) serverRef.current.set(id, row);
+      for (const [id, row] of fresh) {
+        if (newerOrSame(row, serverRef.current.get(id))) serverRef.current.set(id, row);
+        else fresh.set(id, serverRef.current.get(id)); // older than what is known: show the newer copy
+      }
       if (fresh.size) {
         setItems((cur) => {
           const have = new Set(cur.map((i) => i.id));

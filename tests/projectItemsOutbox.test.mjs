@@ -339,3 +339,21 @@ test('a send says which fields it wrote, so an offline assignment can email its 
   const panel = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /x\.written\?\.includes\('assignee_id'\)/);
 });
+
+test('assigning a new item still waiting goes after its insert, so the assignee gets the email', async () => {
+  const server = fakeServer([]);
+  let ops = queueCreate([], { id: 'n1', project_id: PROJECT, kind: 'issue', title: 'new' });
+  ops = queueUpdate(ops, { id: 'n1', patch: { assignee_id: 'u2', status: 'open' }, before: {} });
+  ops = queueUpdate(ops, { id: 'n1', patch: { assignee_id: 'u3' }, before: {} });
+  assert.deepEqual(ops.map((op) => op.type), ['create', 'update']);
+  assert.equal(ops[0].row.status, 'open');
+  assert.equal('assignee_id' in ops[0].row, false);
+  assert.deepEqual(ops[1].patch, { assignee_id: 'u3' });
+  const shown = applyOutbox([], ops);
+  assert.equal(shown.length, 1);
+  assert.equal(shown[0].assignee_id, 'u3', 'the list shows the waiting assignee on the new item');
+  const res = await flushOutbox({ client: server, ops, columns: COLS });
+  assert.equal(res.sent.length, 2);
+  assert.deepEqual(res.sent[1].written, ['assignee_id']);
+  assert.equal(server.table.get('n1').assignee_id, 'u3');
+});

@@ -105,14 +105,30 @@ export function queueCreate(ops, row, { now = () => new Date().toISOString() } =
  */
 export function queueUpdate(ops, { id, patch, before }, { now = () => new Date().toISOString() } = {}) {
   const at = now();
-  const i = ops.findIndex((op) => op.id === id);
-  if (i >= 0 && ops[i].type === 'create') {
-    // A new opId: a send already under way with the older copy never
-    // counts this one as sent.
-    const next = [...ops];
-    next[i] = { ...ops[i], opId: newOpId(), row: { ...ops[i].row, ...patch } };
+  const c = ops.findIndex((op) => op.id === id && op.type === 'create');
+  if (c >= 0) {
+    // A new assignee goes as an edit after the insert, so the server logs
+    // an assignment (the "Assigned to you" email reads that log).
+    const { assignee_id: assignee, ...rest } = patch;
+    let next = [...ops];
+    if (Object.keys(rest).length) {
+      // A new opId: a send already under way with the older copy never
+      // counts this one as sent.
+      next[c] = { ...ops[c], opId: newOpId(), row: { ...ops[c].row, ...rest } };
+    }
+    if ('assignee_id' in patch) {
+      const u = next.findIndex((op) => op.id === id && op.type === 'update');
+      if (u >= 0) next[u] = { ...next[u], opId: newOpId(), patch: { ...next[u].patch, assignee_id: assignee }, queuedAt: at };
+      else {
+        next = [...next, {
+          opId: newOpId(), type: 'update', id, patch: { assignee_id: assignee },
+          base: { assignee_id: next[c].row.assignee_id ?? null }, baseUpdatedAt: null, queuedAt: at,
+        }];
+      }
+    }
     return next;
   }
+  const i = ops.findIndex((op) => op.id === id);
   if (i >= 0) {
     const cur = ops[i];
     const base = { ...cur.base };
@@ -134,12 +150,15 @@ export function applyOutbox(rows, ops) {
   for (const op of ops || []) {
     if (op.type === 'create') {
       if (byId.has(op.id)) byId.set(op.id, { ...byId.get(op.id), ...op.row, number: byId.get(op.id).number });
-      else added.push({ number: 0, archived_at: null, created_at: op.queuedAt, updated_at: op.queuedAt, tags: [], links: [], description: '', status: 'draft', assignee_id: null, due_date: null, ...op.row });
+      else {
+        added.push(op.id);
+        byId.set(op.id, { number: 0, archived_at: null, created_at: op.queuedAt, updated_at: op.queuedAt, tags: [], links: [], description: '', status: 'draft', assignee_id: null, due_date: null, ...op.row });
+      }
     } else if (byId.has(op.id)) {
       byId.set(op.id, { ...byId.get(op.id), ...op.patch });
     }
   }
-  return [...added.reverse(), ...list.map((r) => byId.get(r.id))];
+  return [...added.reverse(), ...list.map((r) => r.id)].map((id) => byId.get(id));
 }
 
 function insertRow(row) {
