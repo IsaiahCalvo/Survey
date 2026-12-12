@@ -1,11 +1,11 @@
 {
-  "utc": "2026-12-11T10:52:59.872Z",
+  "utc": "2026-12-12T10:53:03.626Z",
   "checked": [
     "#2139 first: (blank)",
-    "time #2230 first canvas: 2537ms",
-    "SLOW #2230 first canvas: 2537ms > 1s",
-    "time #2230 ready: 2634ms",
-    "SLOW #2230 ready: 2634ms > 1s",
+    "time #2230 first canvas: 2579ms",
+    "SLOW #2230 first canvas: 2579ms > 1s",
+    "time #2230 ready: 2587ms",
+    "SLOW #2230 ready: 2587ms > 1s",
     "#2142 compare aria: false",
     "time #2246 ?: 26ms",
     "#2159 stamp btn: 1",
@@ -19,11 +19,11 @@
   "timings": [
     {
       "name": "#2230 first canvas",
-      "ms": 2537
+      "ms": 2579
     },
     {
       "name": "#2230 ready",
-      "ms": 2634
+      "ms": 2587
     },
     {
       "name": "#2246 ?",
