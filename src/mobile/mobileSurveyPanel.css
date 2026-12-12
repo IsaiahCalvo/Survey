@@ -771,6 +771,32 @@
 
 /* The reorder grip, as on desktop (owner 2026-10-02): a 32px gutter at the
    sheet's edge, the name on the sheet's text line (x 48). */
+/* KAL-926: in Select mode the grip's gutter holds the select box instead,
+   on a category line and on a Survey Marker line, the whole 44px tall. */
+.mobile-survey-sheet .survey-marker-category-row > .survey-marker-leading-control,
+.mobile-survey-sheet .mobile-survey-marker-line > .survey-marker-leading-control {
+  flex: 0 0 var(--survey-grip-w);
+  width: var(--survey-grip-w);
+  height: auto;
+  min-height: 44px;
+  align-self: stretch;
+  margin: 0;
+  padding-left: 12px;
+  box-sizing: border-box;
+  justify-content: flex-start;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-survey-sheet .survey-marker-category-row > .survey-marker-leading-control:hover,
+.mobile-survey-sheet .mobile-survey-marker-line > .survey-marker-leading-control:hover {
+  background: transparent;
+}
+
+.mobile-survey-sheet .survey-marker-category-select-actions {
+  flex: none;
+  margin-right: var(--sheet-pad-x);
+}
+
 .mobile-survey-sheet .survey-marker-category-row > [data-drag-rearrange-handle] {
   flex: 0 0 var(--survey-grip-w);
   width: var(--survey-grip-w) !important;

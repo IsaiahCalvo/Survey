@@ -20,7 +20,7 @@ import { afterMenuCloses, listMenuPointFrom } from './utils/listContextMenu.js';
 import SwipeActionsRow, { buildSwipeActions } from './components/SwipeActionsRow.jsx';
 import SurveyCategoryMoveDialog from './components/SurveyCategoryMoveDialog';
 import SurveyMarkerTransferDialog from './components/SurveyMarkerTransferDialog';
-import SurveyModuleTabs from './components/SurveyModuleTabs';
+import SurveyModuleTabs, { PhoneSurveyModuleTabs } from './components/SurveyModuleTabs';
 import CreateCategoryModal from './components/CreateCategoryModal';
 import Spinner from './components/Spinner';
 import { useTooltip } from './components/Tooltip';
@@ -3072,40 +3072,12 @@ const SurveySpacesRail = ({
                     />
                   )}
                   {mobileMode && surveyModuleOptions.length > 0 && (
-                    <div className="mobile-survey-module-tabs" role="tablist" aria-label="Modules">
-                      {surveyModuleOptions.map((module) => {
-                        const isActive = module.id === selectedModuleId;
-                        return (
-                          <button
-                            key={module.id}
-                            type="button"
-                            role="tab"
-                            aria-selected={isActive}
-                            className={isActive ? 'is-active' : undefined}
-                            onClick={(event) => {
-                              // Bring a half-hidden tab into the row by scrolling
-                              // the ROW sideways only. scrollIntoView also scrolls
-                              // every ancestor that can scroll - including the
-                              // phone sheet, which is overflow: hidden, so a
-                              // nudge there could never be scrolled back and left
-                              // the panel's rows offset under the tabs (owner
-                              // 2026-10-01, "elements are colliding").
-                              const tab = event.currentTarget;
-                              const row = tab.parentElement;
-                              if (row) {
-                                const tabBox = tab.getBoundingClientRect();
-                                const rowBox = row.getBoundingClientRect();
-                                if (tabBox.left < rowBox.left) row.scrollLeft -= rowBox.left - tabBox.left;
-                                else if (tabBox.right > rowBox.right) row.scrollLeft += tabBox.right - rowBox.right;
-                              }
-                              selectSurveyModule(module.id);
-                            }}
-                          >
-                            <span>{module.name || 'Untitled module'}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <PhoneSurveyModuleTabs
+                      modules={surveyModuleOptions}
+                      activeId={selectedModuleId}
+                      onSelect={selectSurveyModule}
+                      onReorder={canEditSurveyCategories ? reorderSurveyModules : undefined}
+                    />
                   )}
 
                   {/* KAL-292 — rows the linked Excel sent that couldn't be matched to a
@@ -3163,18 +3135,13 @@ const SurveySpacesRail = ({
                       // Show categories list first (before surveyMarkers)
                       const hasSurveyMarkers = Object.keys(surveyMarkersByCategory).length > 0;
 
-                      return (
-                        <div>
-                          {/* Select toggle button + compact Excel EXPORT (the
-                              create-category plus button lives in the Categories
-                              heading row below).
-                              UX (mobile demo parity): the select/copy-mode admin
-                              toolbars are desktop-only — the demo's survey sheet has
-                              no category admin chrome, and these desktop-scaled
-                              controls crowded the 392px mobile sheet. Guarded at the
-                              JSX level (not CSS-hidden) so select/copy mode can never
-                              engage on mobile. */}
-                          {mobileMode ? null : !copyModeActive ? (() => {
+                      /* The "Categories" head line's actions: Select (then the
+                         select-mode row: Done, All, Move, Copy, Delete) and Add
+                         category. KAL-926 (owner 2026-12-12: the phone app matches
+                         the web one to one): the phone's own head line carries the
+                         same actions at phone size, so categories can be selected,
+                         moved, copied and deleted in bulk there too. */
+                      const renderCategoryHead = (phone) => {
                             const categoriesForModule = module.categories || [];
                             const selectedCategoryCount = Object.keys(selectedCategories).filter(id => selectedCategories[id]).length;
                             const hasSelectedCategories = selectedCategoryCount > 0;
@@ -3224,14 +3191,13 @@ const SurveySpacesRail = ({
                               setCategorySelectModeForCategory(null);
                               setSelectedCategories({});
                             };
-                            return (
-                              <h3 className="survey-rail__cats-head">
-                                <span>Categories</span>
-                                <SectionIconActions className="survey-rail__cats-actions">
+                            const headActions = (
+                              <>
                                   {categorySelectModeActive ? (
                                     <>
-                                      <SectionIconButton action="select" label="Done" active onClick={exitCategorySelect} />
+                                      <SectionIconButton phone={phone} action="select" label="Done" active onClick={exitCategorySelect} />
                                       <SelectModeButtons
+                                        phone={phone}
                                         count={selectedCategoryCount}
                                         allSelected={allCategoriesSelected}
                                         onToggleAll={() => {
@@ -3270,6 +3236,7 @@ const SurveySpacesRail = ({
                                     <>
                                       {surveyAgentButton}
                                       <SectionIconButton
+                                        phone={phone}
                                         action="select"
                                         label="Select"
                                         nothingToSelect={categoriesForModule.length === 0}
@@ -3278,13 +3245,40 @@ const SurveySpacesRail = ({
                                           setSelectedCategories({});
                                         }}
                                       />
-                                      <SectionIconButton action="add" label="Add category" disabled={!canEditSurveyCategories} onClick={openCreateCategoryModal} />
+                                      <SectionIconButton phone={phone} action="add" label="Add category" disabled={!canEditSurveyCategories} onClick={openCreateCategoryModal} />
                                     </>
                                   )}
+                              </>
+                            );
+                            if (phone) {
+                              return (
+                                <SectionIconActions phone className="survey-rail__cats-actions">
+                                  {headActions}
+                                </SectionIconActions>
+                              );
+                            }
+                            return (
+                              <h3 className="survey-rail__cats-head">
+                                <span>Categories</span>
+                                <SectionIconActions className="survey-rail__cats-actions">
+                                  {headActions}
                                 </SectionIconActions>
                               </h3>
                             );
-                          })() : copyModeActive ? (
+                      };
+
+                      return (
+                        <div>
+                          {/* Select toggle button + compact Excel EXPORT (the
+                              create-category plus button lives in the Categories
+                              heading row below).
+                              UX (mobile demo parity): the select/copy-mode admin
+                              toolbars are desktop-only — the demo's survey sheet has
+                              no category admin chrome, and these desktop-scaled
+                              controls crowded the 392px mobile sheet. Guarded at the
+                              JSX level (not CSS-hidden) so select/copy mode can never
+                              engage on mobile. */}
+                          {mobileMode ? null : !copyModeActive ? renderCategoryHead(false) : copyModeActive ? (
                             /* UX 2026-09-23 (desktop survey polish): copy mode's actions
                                are the head line of the list - a 32px line with a hairline
                                under it, like "Categories" - not a padded block. */
@@ -3497,11 +3491,7 @@ const SurveySpacesRail = ({
                                         phone any more - a tap opens the category, and each row
                                         carries its own "+ Place". */}
                                     <span>Categories</span>
-                                    {surveyAgentButton && (
-                                      <SectionIconActions phone className="survey-rail__cats-actions">
-                                        {surveyAgentButton}
-                                      </SectionIconActions>
-                                    )}
+                                    {renderCategoryHead(true)}
                                   </CategoriesHeadingTag>
                                 </div>
                               </div>
@@ -3612,7 +3602,8 @@ const SurveySpacesRail = ({
                                         {/* Owner 2026-10-02 (phone = desktop): the grip shows on
                                             both platforms wherever a row can be reordered. The
                                             select circle stays a desktop affordance. */}
-                                        {!mobileMode && isCategorySelectable ? (
+                                        {/* KAL-926: in Select mode the phone shows it too. */}
+                                        {(mobileMode ? isCategorySelectModeActive : isCategorySelectable) ? (
                                           <SurveyMarkerLeadingSelect
                                             selected={isCategorySelectionSelected}
                                             category
@@ -3638,7 +3629,9 @@ const SurveySpacesRail = ({
                                                 // category, like desktop's accordion; placing is
                                                 // the row's own "+ Place" button.
                                                 if (mobileMode) {
-                                                  toggleMobileCategory(category.id);
+                                                  // KAL-926: in Select mode a tap picks it, as on desktop.
+                                                  if (isCategorySelectModeActive) toggleCategorySelection();
+                                                  else toggleMobileCategory(category.id);
                                                   return;
                                                 }
                                                 if (isCategorySelectModeActive) {
@@ -3658,7 +3651,7 @@ const SurveySpacesRail = ({
                                                 setActiveTool('survey-marker');
                                               }}
                                               className="survey-marker-category-main"
-                                              aria-expanded={mobileMode ? Boolean(isExpanded) : undefined}
+                                              aria-expanded={mobileMode && !isCategorySelectModeActive ? Boolean(isExpanded) : undefined}
                                               aria-label={mobileMode ? `${category.name || 'Untitled category'}, ${surveyMarkerCount} Survey Marker${surveyMarkerCount === 1 ? '' : 's'}` : undefined}
                                               style={{
                                                 // A resting category name is the bright row ink of
@@ -3686,7 +3679,7 @@ const SurveySpacesRail = ({
                                                 </span>
                                               )}
                                             </button>
-                                            {mobileMode && (
+                                            {mobileMode && !isCategorySelectModeActive && !isItemSelectModeActiveForCategory && (
                                               <button
                                                 type="button"
                                                 className="mobile-survey-place"
@@ -3704,7 +3697,8 @@ const SurveySpacesRail = ({
                                                 an open category's Select swaps in place for its select-mode
                                                 loadout - All, Move, Copy, Delete, Done - on the category's own row,
                                                 not on a new line under it. */}
-                                            {!mobileMode && isExpanded && surveyMarkerCount > 0 && !copyModeActive && !categorySelectModeActive && (() => {
+                                            {/* KAL-926: the phone shows it too, on an open category. */}
+                                            {isExpanded && surveyMarkerCount > 0 && !copyModeActive && !categorySelectModeActive && (() => {
                                               // The count left of the loadout glides with it (owner 2026-10-28).
                                               const glideCount = (from) => glideAcrossNextChange(
                                                 from?.closest?.('.survey-marker-category-row')?.querySelector('.survey-marker-category-main-count'),
@@ -3726,6 +3720,7 @@ const SurveySpacesRail = ({
                                                 && categorySurveyMarkers.every(h => selectedItemsForCategory[h.id] === true);
                                               return (
                                                 <SectionIconActions
+                                                  phone={mobileMode}
                                                   className="survey-marker-category-select-actions"
                                                   role={isItemSelectModeActiveForCategory ? 'toolbar' : undefined}
                                                   aria-label={isItemSelectModeActiveForCategory ? 'Item selection actions' : undefined}
@@ -3733,8 +3728,9 @@ const SurveySpacesRail = ({
                                                 >
                                                   {isItemSelectModeActiveForCategory ? (
                                                     <>
-                                                      <SectionIconButton action="select" label="Done" active onClick={exitItemSelect} />
+                                                      <SectionIconButton phone={mobileMode} action="select" label="Done" active onClick={exitItemSelect} />
                                                       <SelectModeButtons
+                                                        phone={mobileMode}
                                                         count={itemSelectedCount}
                                                         total={categorySurveyMarkers.length}
                                                         allSelected={allItemsSelected}
@@ -3795,6 +3791,7 @@ const SurveySpacesRail = ({
                                                     </>
                                                   ) : (
                                                     <SectionIconButton
+                                                      phone={mobileMode}
                                                       action="select"
                                                       className="survey-marker-category-select"
                                                       onClick={(e) => {
@@ -4000,9 +3997,19 @@ const SurveySpacesRail = ({
                                                     || null;
                                                   const isOpenOnPhone = annotationId === mobileDetailMarkerId;
                                                   return renderMobileSurveyMarker(surveyMarker, category, surveyMarkerName, fallbackName, {
-                                                    isOpen: isOpenOnPhone,
+                                                    isOpen: isOpenOnPhone && !isMarkerSelectable,
                                                     dotColor,
-                                                    grip: (
+                                                    // KAL-926: in the category's Select mode a tap picks
+                                                    // the Survey Marker (the select circle in the grip's
+                                                    // gutter), as on desktop; it doesn't open.
+                                                    grip: isMarkerSelectable ? (
+                                                      <SurveyMarkerLeadingSelect
+                                                        selected={isMarkerSelected}
+                                                        onClick={toggleMarkerSelection}
+                                                        title={isMarkerSelected ? 'Deselect item' : 'Select item'}
+                                                        ariaLabel={`${isMarkerSelected ? 'Deselect' : 'Select'} ${surveyMarkerName}`}
+                                                      />
+                                                    ) : (
                                                       <DragRearrangeHandle
                                                         {...attributes}
                                                         {...listeners}
@@ -4011,7 +4018,7 @@ const SurveySpacesRail = ({
                                                         style={{ width: undefined, height: undefined, marginLeft: 0, color: 'var(--text-3)' }}
                                                       />
                                                     ),
-                                                    onOpen: () => {
+                                                    onOpen: isMarkerSelectable ? toggleMarkerSelection : () => {
                                                       setMobileDetailDropdown(null);
                                                       // One open Survey Marker at a time.
                                                       setExpandedSurveyMarkers({ [annotationId]: true });
