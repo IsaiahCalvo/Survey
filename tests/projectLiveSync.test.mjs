@@ -1,0 +1,256 @@
+// Issues/Tasks and Photos lists stay live for two people on one project
+// (#2454, #2490): src/projectItems/projectLiveSync.js and the publication
+// migration that lets Realtime send these rows.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  ITEM_LIVE_TABLES, PHOTO_LIVE_TABLES, acquireProjectLive, applyLiveItem, applyLivePhoto, applyLivePhotoLink,
+  liveChannelKey, liveChannelTopic,
+} from '../src/projectItems/projectLiveSync.js';
+
+const P = '11111111-1111-4111-8111-111111111111';
+const OTHER_P = '22222222-2222-4222-8222-222222222222';
+const item = (over = {}) => ({
+  id: 'i1', project_id: P, kind: 'issue', number: 1, title: 'Duct clash', status: 'open', tags: [], links: [],
+  updated_at: '2026-12-12T10:00:00.000000+00:00', archived_at: null, ...over,
+});
+const photo = (over = {}) => ({
+  id: 'ph1', project_id: P, path: `${P}/ph1.jpg`, marked_path: null, caption: '', created_at: '2026-12-12T10:00:00+00:00', ...over,
+});
+const ins = (row) => ({ eventType: 'INSERT', new: row, old: {} });
+const upd = (row) => ({ eventType: 'UPDATE', new: row, old: { id: row.id } });
+const del = (old) => ({ eventType: 'DELETE', new: {}, old });
+
+test('another person\'s new issue shows at the top of the list', () => {
+  const list = [item()];
+  const next = applyLiveItem(list, ins(item({ id: 'i2', number: 2, title: 'New' })), { projectId: P });
+  assert.deepEqual(next.map((i) => i.id), ['i2', 'i1']);
+});
+
+test('another person\'s retitle replaces the title on screen', () => {
+  const next = applyLiveItem([item()], upd(item({ title: 'olive live', updated_at: '2026-12-12T10:00:05+00:00' })), { projectId: P });
+  assert.equal(next[0].title, 'olive live');
+  assert.equal(next[0].updated_at, '2026-12-12T10:00:05+00:00');
+});
+
+test('a field this screen is still saving keeps this screen\'s value; other fields still update', () => {
+  const list = [item({ title: 'my typing' })];
+  const remote = item({ title: 'theirs', status: 'closed', updated_at: '2026-12-12T10:00:05+00:00' });
+  const next = applyLiveItem(list, upd(remote), { projectId: P, isSaving: (id, f) => id === 'i1' && f === 'title' });
+  assert.equal(next[0].title, 'my typing');
+  assert.equal(next[0].status, 'closed');
+});
+
+test('an older copy never replaces a newer one (late echo of an earlier save)', () => {
+  const list = [item({ title: 'second', updated_at: '2026-12-12T10:00:09+00:00' })];
+  const next = applyLiveItem(list, upd(item({ title: 'first', updated_at: '2026-12-12T10:00:01+00:00' })), { projectId: P });
+  assert.equal(next, list);
+});
+
+test('the echo of our own save changes nothing and keeps the same array', () => {
+  const list = [item()];
+  assert.equal(applyLiveItem(list, upd(item()), { projectId: P }), list);
+});
+
+test('a column Realtime left out keeps what is on screen', () => {
+  const list = [item({ description: 'long text' })];
+  const partial = { id: 'i1', project_id: P, title: 'renamed', updated_at: '2026-12-12T10:00:05+00:00' };
+  const next = applyLiveItem(list, upd(partial), { projectId: P });
+  assert.equal(next[0].description, 'long text');
+  assert.equal(next[0].title, 'renamed');
+});
+
+test('archive by someone else shows; delete removes; rows of another project are ignored', () => {
+  const list = [item()];
+  const archived = applyLiveItem(list, upd(item({ archived_at: '2026-12-12T10:01:00+00:00', updated_at: '2026-12-12T10:01:00+00:00' })), { projectId: P });
+  assert.ok(archived[0].archived_at);
+  assert.deepEqual(applyLiveItem(list, del({ id: 'i1' }), { projectId: P }), []);
+  assert.equal(applyLiveItem(list, del({ id: 'nope' }), { projectId: P }), list);
+  assert.equal(applyLiveItem(list, ins(item({ id: 'x', project_id: OTHER_P })), { projectId: P }), list);
+  assert.equal(applyLiveItem(list, { eventType: 'TRUNCATE' }, { projectId: P }), list);
+});
+
+test('another person\'s new photo shows in date order and asks for a signed URL', () => {
+  const list = [photo({ id: 'a', created_at: '2026-12-12T10:05:00+00:00' }), photo({ id: 'b', created_at: '2026-12-12T09:00:00+00:00' })];
+  const added = photo({ id: 'c', created_at: '2026-12-12T09:30:00+00:00' });
+  const { photos, sign } = applyLivePhoto(list, ins(added), { projectId: P });
+  assert.deepEqual(photos.map((p) => p.id), ['a', 'c', 'b']);
+  assert.deepEqual(sign.map((p) => p.id), ['c']);
+  const newest = applyLivePhoto(list, ins(photo({ id: 'n', created_at: '2026-12-12T11:00:00+00:00' })), { projectId: P });
+  assert.equal(newest.photos[0].id, 'n');
+});
+
+test('photo markup by someone else repaints; a repeated insert changes nothing; delete removes', () => {
+  const list = [photo()];
+  const marked = applyLivePhoto(list, upd(photo({ marked_path: `${P}/ph1-m1.png` })), { projectId: P });
+  assert.equal(marked.photos[0].marked_path, `${P}/ph1-m1.png`);
+  assert.equal(marked.sign.length, 1);
+  const caption = applyLivePhoto(list, upd(photo({ caption: 'Level 2' })), { projectId: P });
+  assert.equal(caption.photos[0].caption, 'Level 2');
+  assert.equal(caption.sign.length, 0);
+  assert.equal(applyLivePhoto(list, ins(photo()), { projectId: P }).photos, list);
+  assert.deepEqual(applyLivePhoto(list, del({ id: 'ph1' }), { projectId: P }).photos, []);
+  assert.equal(applyLivePhoto(list, ins(photo({ id: 'z', project_id: OTHER_P })), { projectId: P }).photos, list);
+});
+
+test('photo links: add, no duplicates, remove, and a deleted photo takes its links', () => {
+  const links = [{ photo_id: 'ph1', item_id: 'i1' }];
+  const added = applyLivePhotoLink(links, 'project_photo_links', ins({ photo_id: 'ph2', item_id: 'i1', project_id: P }), { projectId: P });
+  assert.equal(added.length, 2);
+  assert.equal(applyLivePhotoLink(links, 'project_photo_links', ins({ photo_id: 'ph1', item_id: 'i1', project_id: P }), { projectId: P }), links);
+  assert.deepEqual(applyLivePhotoLink(links, 'project_photo_links', del({ photo_id: 'ph1', item_id: 'i1' }), { projectId: P }), []);
+  assert.deepEqual(applyLivePhotoLink(added, 'project_photos', del({ id: 'ph1' }), { projectId: P }), [{ photo_id: 'ph2', item_id: 'i1' }]);
+  assert.equal(applyLivePhotoLink(links, 'project_photos', upd(photo()), { projectId: P }), links);
+  assert.equal(applyLivePhotoLink(links, 'project_photo_links', ins({ photo_id: 'q', item_id: 'i1', project_id: OTHER_P }), { projectId: P }), links);
+});
+
+function fakeDoc(state = 'visible') {
+  const fns = new Set();
+  return {
+    visibilityState: state,
+    addEventListener: (e, fn) => { if (e === 'visibilitychange') fns.add(fn); },
+    removeEventListener: (e, fn) => { fns.delete(fn); },
+    set(next) { this.visibilityState = next; for (const fn of [...fns]) fn(); },
+  };
+}
+
+function fakeClient() {
+  const channels = [];
+  const removed = [];
+  return {
+    channels,
+    removed,
+    channel(topic) {
+      const ch = {
+        topic,
+        handlers: [],
+        statusFn: null,
+        on(type, filter, cb) { this.handlers.push({ type, filter, cb }); return this; },
+        subscribe(fn) { this.statusFn = fn; return this; },
+        fire(table, payload) { for (const h of this.handlers) if (h.filter.table === table && (h.filter.event === payload.eventType)) h.cb(payload); },
+      };
+      channels.push(ch);
+      return ch;
+    },
+    removeChannel(ch) { removed.push(ch); },
+  };
+}
+
+test('one filtered channel per project and list, shared by every screen, closed by the last', () => {
+  const client = fakeClient();
+  const doc = fakeDoc();
+  const seenA = [];
+  const seenB = [];
+  const stopA = acquireProjectLive({ client, projectId: P, tables: ITEM_LIVE_TABLES, doc, random: () => 0, onChange: (t, p) => seenA.push([t, p]) });
+  const stopB = acquireProjectLive({ client, projectId: P, tables: [...ITEM_LIVE_TABLES], doc, random: () => 0, onChange: (t, p) => seenB.push([t, p]) });
+  assert.equal(client.channels.length, 1);
+  const ch = client.channels[0];
+  assert.match(ch.topic, new RegExp(`^project-live:items:${P}:`));
+  const byEvent = Object.fromEntries(ch.handlers.map((h) => [h.filter.event, h.filter]));
+  assert.deepEqual(Object.keys(byEvent).sort(), ['DELETE', 'INSERT', 'UPDATE']);
+  assert.equal(byEvent.INSERT.filter, `project_id=eq.${P}`);
+  assert.equal(byEvent.UPDATE.filter, `project_id=eq.${P}`);
+  assert.equal(byEvent.DELETE.filter, undefined); // Postgres can't filter deletes
+  assert.ok(ch.handlers.every((h) => h.type === 'postgres_changes' && h.filter.schema === 'public' && h.filter.table === 'project_items'));
+  ch.fire('project_items', ins(item()));
+  assert.equal(seenA.length, 1);
+  assert.equal(seenB.length, 1);
+  stopA();
+  stopA(); // a second stop is a no-op
+  assert.equal(client.removed.length, 0);
+  stopB();
+  assert.deepEqual(client.removed, [ch]);
+  // A new screen after that opens a fresh channel.
+  const stopC = acquireProjectLive({ client, projectId: P, tables: ITEM_LIVE_TABLES, doc, random: () => 0, onChange: () => {} });
+  assert.equal(client.channels.length, 2);
+  stopC();
+});
+
+test('photos listen to photos and links; links have no UPDATE listener', () => {
+  const client = fakeClient();
+  const stop = acquireProjectLive({ client, projectId: P, tables: PHOTO_LIVE_TABLES, doc: fakeDoc(), random: () => 0, onChange: () => {} });
+  const ch = client.channels[0];
+  assert.match(ch.topic, /^project-live:photos:/);
+  const keys = ch.handlers.map((h) => `${h.filter.table}:${h.filter.event}`).sort();
+  assert.deepEqual(keys, [
+    'project_photo_links:DELETE', 'project_photo_links:INSERT',
+    'project_photos:DELETE', 'project_photos:INSERT', 'project_photos:UPDATE',
+  ]);
+  stop();
+});
+
+test('different projects and lists get their own channels and keys', () => {
+  assert.notEqual(liveChannelKey(P, ITEM_LIVE_TABLES), liveChannelKey(OTHER_P, ITEM_LIVE_TABLES));
+  assert.notEqual(liveChannelKey(P, ITEM_LIVE_TABLES), liveChannelKey(P, PHOTO_LIVE_TABLES));
+  // Each join has its own topic: supabase.channel() reuses a topic it already has.
+  let n = 0;
+  const rnd = () => { n += 1; return n / 10; };
+  assert.notEqual(liveChannelTopic(P, ITEM_LIVE_TABLES, rnd), liveChannelTopic(P, ITEM_LIVE_TABLES, rnd));
+});
+
+test('a channel that drops and joins again asks the list to catch up once; the first join does not', () => {
+  const client = fakeClient();
+  let rejoins = 0;
+  const stop = acquireProjectLive({ client, projectId: P, tables: ITEM_LIVE_TABLES, doc: fakeDoc(), random: () => 0, onChange: () => {}, onRejoin: () => { rejoins += 1; } });
+  const ch = client.channels[0];
+  ch.statusFn('SUBSCRIBED');
+  assert.equal(rejoins, 0);
+  ch.statusFn('CHANNEL_ERROR');
+  ch.statusFn('SUBSCRIBED');
+  assert.equal(rejoins, 1);
+  ch.statusFn('SUBSCRIBED');
+  assert.equal(rejoins, 1);
+  stop();
+});
+
+test('the channel pauses while the tab is hidden and joins again when it is back', async () => {
+  const client = fakeClient();
+  const doc = fakeDoc();
+  const stop = acquireProjectLive({ client, projectId: P, tables: ITEM_LIVE_TABLES, doc, random: () => 0, onChange: () => {} });
+  assert.equal(client.channels.length, 1);
+  doc.set('hidden');
+  await new Promise((r) => setTimeout(r, 0));
+  // The pause waits a grace period (realtimePolicy.js), so a quick switch keeps it.
+  doc.set('visible');
+  assert.equal(client.removed.length, 0);
+  stop();
+  assert.equal(client.removed.length, 1);
+});
+
+test('no project, no tables or no client: nothing opens', () => {
+  const client = fakeClient();
+  acquireProjectLive({ client, projectId: '', tables: ITEM_LIVE_TABLES })();
+  acquireProjectLive({ client, projectId: P, tables: [] })();
+  acquireProjectLive({ client: null, projectId: P, tables: ITEM_LIVE_TABLES })();
+  assert.equal(client.channels.length, 0);
+});
+
+test('one screen throwing never stops the others hearing a change', () => {
+  const client = fakeClient();
+  const doc = fakeDoc();
+  let heard = 0;
+  const s1 = acquireProjectLive({ client, projectId: P, tables: ITEM_LIVE_TABLES, doc, random: () => 0, onChange: () => { throw new Error('boom'); } });
+  const s2 = acquireProjectLive({ client, projectId: P, tables: ITEM_LIVE_TABLES, doc, random: () => 0, onChange: () => { heard += 1; } });
+  client.channels[0].fire('project_items', upd(item()));
+  assert.equal(heard, 1);
+  s1(); s2();
+});
+
+test('the migration adds exactly the three list tables to the publication, guarded and idempotent', () => {
+  const sql = readFileSync(new URL('../supabase/migrations/20261212120000_project_lists_realtime.sql', import.meta.url), 'utf8');
+  assert.match(sql, /array\['project_items', 'project_photos', 'project_photo_links'\]/);
+  assert.match(sql, /alter publication supabase_realtime add table public\.%I/);
+  assert.match(sql, /not exists \(\s*select 1 from pg_publication_tables/);
+  assert.match(sql, /pg_publication where pubname = 'supabase_realtime'/);
+  const code = sql.replace(/^--.*$/gm, '');
+  assert.doesNotMatch(code, /drop table|for all tables/i);
+});
+
+test('both list hooks listen live and keep their own saves', () => {
+  const items = readFileSync(new URL('../src/projectItems/projectItemsData.js', import.meta.url), 'utf8');
+  assert.match(items, /useProjectLive\(\{[\s\S]*?tables: ITEM_LIVE_TABLES[\s\S]*?applyLiveItem\(cur, payload[\s\S]*?fieldSaves\.current\.has/);
+  const photos = readFileSync(new URL('../src/projectPhotos/projectPhotosData.js', import.meta.url), 'utf8');
+  assert.match(photos, /useProjectLive\(\{[\s\S]*?tables: PHOTO_LIVE_TABLES[\s\S]*?applyLivePhoto\(cur, payload/);
+  assert.match(photos, /applyLivePhotoLink\(cur, table, payload/);
+});

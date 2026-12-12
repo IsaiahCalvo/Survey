@@ -5,6 +5,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { normalizeMediaMime, preparePhotoForUpload } from '../services/surveyMediaService';
+import { PHOTO_LIVE_TABLES, applyLivePhoto, applyLivePhotoLink } from '../projectItems/projectLiveSync.js';
+import { useProjectLive } from '../projectItems/useProjectLive.js';
 import {
   PHOTO_MAX_BYTES, PROJECT_PHOTOS_BUCKET, isUuid, markedPhotoPath, photoMimeAllowed, photoPath, shownPath,
 } from './projectPhotos.js';
@@ -93,6 +95,19 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [live, reload]);
+
+  // Photos other people add, mark up or delete show live (projectLiveSync.js).
+  useProjectLive({
+    client, projectId, enabled: live, tables: PHOTO_LIVE_TABLES, onRejoin: reload,
+    onChange: (table, payload) => {
+      if (table === 'project_photos') {
+        const { sign } = applyLivePhoto(photosRef.current, payload, { projectId });
+        setPhotos((cur) => applyLivePhoto(cur, payload, { projectId }).photos);
+        if (sign.length) signFor(sign).catch(() => {});
+      }
+      setLinks((cur) => applyLivePhotoLink(cur, table, payload, { projectId }));
+    },
+  });
 
   /** Shrink (max edge per survey media rules, GPS stripped), upload, add the
      row; when itemId is given, link it too. Returns { photo } or { error }. */

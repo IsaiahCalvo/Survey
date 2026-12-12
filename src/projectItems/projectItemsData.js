@@ -3,6 +3,8 @@
    20261110172000_project_items.sql). Writes show at once and are taken back
    when the server refuses them. */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ITEM_LIVE_TABLES, applyLiveItem } from './projectLiveSync.js';
+import { useProjectLive } from './useProjectLive.js';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { duplicateFields } from './projectItems.js';
 
@@ -136,6 +138,15 @@ export function useProjectItems({ projectId, enabled = true, client = defaultCli
     }
     return { error: null };
   }, [client, live, reload]);
+
+  // Other people's saves show live (projectLiveSync.js). A field this screen
+  // is still saving keeps what this screen shows.
+  useProjectLive({
+    client, projectId, enabled: live, tables: ITEM_LIVE_TABLES, onRejoin: reload,
+    onChange: (_table, payload) => setItems((cur) => applyLiveItem(cur, payload, {
+      projectId, isSaving: (id, field) => fieldSaves.current.has(`${id}:${field}`),
+    })),
+  });
 
   const duplicate = useCallback(async (item) => create(item.kind, duplicateFields(item)), [create]);
 
