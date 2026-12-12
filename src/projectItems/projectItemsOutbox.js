@@ -180,6 +180,18 @@ async function run(promiseLike) {
   }
 }
 
+/** A later edit of this item now builds on the row the insert actually wrote. */
+function rebaseLaterUpdates(list, from, id, item) {
+  if (!item) return;
+  for (let j = from; j < list.length; j += 1) {
+    const later = list[j];
+    if (later.id !== id || later.type !== 'update') continue;
+    const base = { ...later.base };
+    for (const f of Object.keys(later.patch || {})) base[f] = item[f] ?? null;
+    list[j] = { ...later, base };
+  }
+}
+
 /**
  * Sends the waiting work in order. Stops at the first save that fails for
  * want of a signal and keeps it and everything after it.
@@ -195,13 +207,21 @@ export async function flushOutbox({ client, ops, columns, online }) {
     const op = list[i];
     if (op.type === 'create') {
       const ins = await run(client.from('project_items').insert(insertRow(op.row)).select(columns).single());
-      if (!ins.error) { out.sent.push({ op, item: ins.data }); continue; }
+      if (!ins.error) {
+        out.sent.push({ op, item: ins.data });
+        rebaseLaterUpdates(list, i + 1, op.id, ins.data);
+        continue;
+      }
       if (wait(ins.error)) { out.waiting = true; out.remaining = list.slice(i); return out; }
       if (String(ins.error.code) === '23505') {
         // Sent before, but its answer was lost: the server has it already.
         const got = await run(client.from('project_items').select(columns).eq('id', op.id).maybeSingle());
         if (got.error && wait(got.error)) { out.waiting = true; out.remaining = list.slice(i); return out; }
-        if (got.data) { out.sent.push({ op, item: got.data }); continue; }
+        if (got.data) {
+          out.sent.push({ op, item: got.data });
+          rebaseLaterUpdates(list, i + 1, op.id, got.data);
+          continue;
+        }
       }
       out.refused.push({ op, error: ins.error });
       continue;
@@ -257,9 +277,15 @@ export function settleOutbox(ops, result) {
   // way now builds on the server's new value, not the value before the send.
   const wrote = new Map();
   for (const x of [...result.sent, ...result.conflicts]) {
-    if (!x.item || x.op.type !== 'update') continue;
+    if (!x.item || (x.op.type !== 'update' && x.op.type !== 'create')) continue;
     const cur = wrote.get(x.op.id) || { item: x.item, fields: new Set() };
-    for (const f of x.written || []) cur.fields.add(f);
+    if (x.op.type === 'create') {
+      // The insert may still have written an assignee later stripped from the
+      // queue (it was already in flight, or a lost reply retried as 23505).
+      for (const f of Object.keys(x.item)) cur.fields.add(f);
+    } else {
+      for (const f of x.written || []) cur.fields.add(f);
+    }
     cur.item = x.item;
     wrote.set(x.op.id, cur);
   }

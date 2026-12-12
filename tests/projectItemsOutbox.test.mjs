@@ -401,3 +401,27 @@ test('reassigning a waiting duplicate takes the old assignee off its insert', as
   assert.equal(r4.conflicts.length, 0);
   assert.equal(s3.table.get('n2').assignee_id, 'u3');
 });
+
+test('reassigning after the duplicate insert already landed is no false clash', async () => {
+  // The insert left with the old assignee (already in flight).
+  const server = fakeServer([]);
+  const ops = queueCreate([], { id: 'd1', project_id: PROJECT, kind: 'issue', title: 'copy', assignee_id: 'u-old' });
+  const inFlight = await flushOutbox({ client: server, ops, columns: COLS });
+  assert.equal(server.table.get('d1').assignee_id, 'u-old');
+  const during = queueUpdate(ops, { id: 'd1', patch: { assignee_id: 'u-new' }, before: {} });
+  assert.equal('assignee_id' in during[0].row, false);
+  const left = settleOutbox(during, inFlight);
+  const res2 = await flushOutbox({ client: server, ops: left, columns: COLS });
+  assert.equal(res2.conflicts.length, 0);
+  assert.equal(server.table.get('d1').assignee_id, 'u-new');
+
+  // Its answer was lost: retry hits 23505 and loads the row that still has the old assignee.
+  const s2 = fakeServer([{
+    id: 'd2', project_id: PROJECT, kind: 'issue', title: 'copy', assignee_id: 'u-old', number: 1, updated_at: 't1',
+  }]);
+  let o2 = queueCreate([], { id: 'd2', project_id: PROJECT, kind: 'issue', title: 'copy', assignee_id: 'u-old' });
+  o2 = queueUpdate(o2, { id: 'd2', patch: { assignee_id: 'u-new' }, before: {} });
+  const res3 = await flushOutbox({ client: s2, ops: o2, columns: COLS });
+  assert.equal(res3.conflicts.length, 0);
+  assert.equal(s2.table.get('d2').assignee_id, 'u-new');
+});
