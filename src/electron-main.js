@@ -8,7 +8,8 @@ const os = require('os');
 const { isTrustedElectronAnalyticsSender } = require('./electronAnalyticsBridge');
 const { writeFileAtomic } = require('./electron/atomicFileWriter.cjs');
 const { createTrustedIpcMain } = require('./electron/trustedIpc.cjs');
-const { isClearableDirectory, isOpenableSpreadsheet, isPathAllowed } = require('./electron/fsPathGuard.cjs');
+const { isAppDataPath, isClearableDirectory, isOpenableSpreadsheet, isPathAllowed } = require('./electron/fsPathGuard.cjs');
+const { createDialogPathStore } = require('./electron/dialogPathStore.cjs');
 const { watchSheetSyncConsent } = require('./electron/sheetSyncConsent.cjs');
 const {
   resolveTrustedSupabaseOrigin,
@@ -904,7 +905,7 @@ let chokidar = null;
 //    statement inside every handler that accepts a renderer-supplied path.
 //
 // Cross-restart trust: dialog-picked paths are persisted to userData and
-// reloaded on startup (see loadPersistedDialogPaths below), so a locally-stored
+// reloaded on startup (see dialogPathStore below), per Survey account (#2339), so a locally-stored
 // Excel the user linked in a prior session — anywhere on disk, not just the
 // CloudStorage/OneDrive roots — stays trusted after an app restart without
 // forcing a fresh dialog pick. Only paths the user actually chose via a dialog
@@ -914,6 +915,30 @@ let chokidar = null;
 const dialogAllowedPaths = new Set();
 
 /**
+ * Persist user-chosen paths to userData and reload them on the next launch, so a
+ * previously-linked local Excel (anywhere on disk) stays trusted across restarts.
+ * Best-effort; only ever stores paths the user picked via a dialog.
+ * #2339: the list belongs to the signed-in Survey account (fs:setAccount from
+ * the page); dialogAllowedPaths holds only that account's paths. See
+ * src/electron/dialogPathStore.cjs.
+ */
+function dialogAllowStorePath() {
+  try { return path.join(app.getPath('userData'), 'allowed-file-paths.json'); }
+  catch (_) { return null; }
+}
+const dialogPathStore = createDialogPathStore({
+  active: dialogAllowedPaths,
+  read: () => {
+    const store = dialogAllowStorePath();
+    return store ? JSON.parse(fs.readFileSync(store, 'utf8')) : null;
+  },
+  write: (data) => {
+    const store = dialogAllowStorePath();
+    if (store) fs.writeFile(store, JSON.stringify(data), () => {});
+  },
+});
+
+/**
  * Register a user-chosen path so subsequent reads/writes/watches succeed
  * without requiring another dialog. Adds both the resolved path and its
  * parent directory so sibling writes (e.g. .tmp / .bak) are also covered.
@@ -921,39 +946,8 @@ const dialogAllowedPaths = new Set();
 function recordDialogPath(filePath) {
   if (!filePath || typeof filePath !== 'string') return;
   const resolved = path.resolve(filePath);
-  dialogAllowedPaths.add(resolved);
-  dialogAllowedPaths.add(path.dirname(resolved));
-  persistDialogPaths();
+  dialogPathStore.record([resolved, path.dirname(resolved)]);
 }
-
-/**
- * Persist user-chosen paths to userData and reload them on the next launch, so a
- * previously-linked local Excel (anywhere on disk) stays trusted across restarts.
- * Best-effort; only ever stores paths the user picked via a dialog.
- */
-function dialogAllowStorePath() {
-  try { return path.join(app.getPath('userData'), 'allowed-file-paths.json'); }
-  catch (_) { return null; }
-}
-function persistDialogPaths() {
-  const store = dialogAllowStorePath();
-  if (!store) return;
-  try { fs.writeFile(store, JSON.stringify([...dialogAllowedPaths]), () => {}); }
-  catch (_) { /* best-effort; never crash on persistence */ }
-}
-function loadPersistedDialogPaths() {
-  const store = dialogAllowStorePath();
-  if (!store) return;
-  try {
-    const arr = JSON.parse(fs.readFileSync(store, 'utf8'));
-    if (Array.isArray(arr)) {
-      for (const p of arr) {
-        if (typeof p === 'string') dialogAllowedPaths.add(p);
-      }
-    }
-  } catch (_) { /* no store yet, or unreadable — fine */ }
-}
-loadPersistedDialogPaths();
 
 /**
  * Return the list of static trusted root directories. Called fresh each time
@@ -962,7 +956,7 @@ loadPersistedDialogPaths();
 function buildAllowedRoots() {
   return [
     path.resolve(app.getAppPath()),
-    path.resolve(app.getPath('userData')),
+    // userData is not a root: it is the app's own folder (#2339, isAppDataPath).
     path.resolve(os.tmpdir()),
     // macOS iCloud Drive / OneDrive via CloudStorage mount point
     path.resolve(path.join(os.homedir(), 'Library', 'CloudStorage')),
@@ -992,6 +986,15 @@ function assertAllowedPath(p, { forWrite = false } = {}) {
     throw err;
   }
   const resolved = path.resolve(p);
+
+  // #2339: userData (the picked-files list, the Microsoft sign-in cache,
+  // Chromium's profile and web cache) is never the page's, even when it sits
+  // inside a dialog-picked folder.
+  if (isAppDataPath(resolved, { userData: app.getPath('userData') })) {
+    const err = new Error(`fs allowlist: the app's own folder is not readable or writable from the page: ${resolved}`);
+    err.code = 'EPERM';
+    throw err;
+  }
 
   // KAL-369: the path text must be inside a dialog-chosen path or a static
   // root (exact match or child, as before) AND its real location on disk,
@@ -1173,6 +1176,14 @@ ipcMain.handle('shell:openExternal', async (event, url) => {
   return await shell.openExternal(url);
 });
 
+// #2339: the page says which Survey account is signed in (null when none), so
+// only that account's dialog-picked files stay trusted.
+ipcMain.handle('fs:setAccount', async (_event, userId) => {
+  const id = typeof userId === 'string' && userId.length <= 200 ? userId : null;
+  dialogPathStore.setAccount(id);
+  return { ok: true };
+});
+
 ipcMain.handle('fs:readFile', async (event, path) => {
   assertAllowedPath(path);
   try {
@@ -1220,7 +1231,7 @@ ipcMain.handle('fs:appendFile', async (event, { path: filePath, data }) => {
 // "TestLogs" anywhere in it, even in unrelated segments); replaced with the strict
 // allowlist guard per KAL-259.
 // KAL-369: the allowlist alone still let this recursive delete wipe a whole
-// trusted root (all of OneDrive, userData, tmp) or any dialog-picked folder.
+// trusted root (all of OneDrive, tmp) or any dialog-picked folder.
 // Save Log's TestLogs folder in the app folder is the only caller, so that
 // exact folder is the only one that may be cleared.
 const DIAGNOSTICS_CLEARABLE_DIRS = () => [path.join(app.getAppPath(), 'TestLogs')];

@@ -143,6 +143,7 @@
       "src/electron-main.js",
       "src/electronAnalyticsBridge.js",
       "src/electron/atomicFileWriter.cjs",
+      "src/electron/dialogPathStore.cjs",
       "src/electron/fsPathGuard.cjs",
       "src/electron/mainWindowAuthPolicy.cjs",
       "src/electron/msalAuthMain.js",

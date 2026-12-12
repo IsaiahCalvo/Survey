@@ -97,4 +97,22 @@ function isOpenableSpreadsheet(filePath) {
   return OPENABLE_EXTENSIONS.has(nodePath.extname(filePath).toLowerCase());
 }
 
-module.exports = { isClearableDirectory, isOpenableSpreadsheet, isPathAllowed, isWithin, resolveRealPath };
+// #2339: userData is the app's own folder: the per-account list of picked
+// files, the Microsoft sign-in cache, and Chromium's whole profile (local
+// storage, cookies, the web cache with past Supabase replies). The page never
+// needs it, and a deny list of names kept missing Chromium files, so the page
+// may reach nothing inside it. This holds even when userData sits inside
+// another allowed entry (a dialog-picked home folder, tmp in the tests), and
+// is checked on the path text and on where it really lands, so a link
+// pointing into it is refused too.
+function isAppDataPath(candidate, {
+  userData, fsApi = nodeFs, pathApi = nodePath, caseless = process.platform === 'win32' || process.platform === 'darwin',
+} = {}) {
+  if (typeof candidate !== 'string' || !candidate || typeof userData !== 'string' || !userData) return false;
+  const fold = (p) => (caseless ? p.toLowerCase() : p);
+  const roots = [pathApi.resolve(userData), resolveRealPath(userData, { fsApi, pathApi })].filter(Boolean).map(fold);
+  const places = [pathApi.resolve(candidate), resolveRealPath(candidate, { fsApi, pathApi })].filter(Boolean).map(fold);
+  return places.some((place) => roots.some((root) => isWithin(place, root, pathApi)));
+}
+
+module.exports = { isAppDataPath, isClearableDirectory, isOpenableSpreadsheet, isPathAllowed, isWithin, resolveRealPath };
