@@ -1,0 +1,59 @@
+{
+  "tick": "2026-12-12T12:00:00Z",
+  "kind": "audit-arch-watch",
+  "compared_to": "2026-12-12T09:00:00Z",
+  "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+  "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "main_moved": false,
+  "nightly_git_moved": false,
+  "crash_files_changed": false,
+  "reclimbed_624": false,
+  "clone_line_origin_main": 13095,
+  "paintEnabled_line_origin_main": 41663,
+  "live": {
+    "kalvoe_index": "index-C21-DdND.js",
+    "kalvoe_mapDeps": 194,
+    "surveytool_index": "index-DavhK8aQ.js",
+    "surveytool_html_last_modified": "2026-12-11T05:42:11Z",
+    "surveytool_html_age_s": 109106,
+    "vercel_nightly_index": "index-kgkZsznb.js",
+    "kalvoe_nightly_index": "index-SsmCpM5Y.js",
+    "html_cache_control": "public, max-age=0, must-revalidate"
+  },
+  "probe": {
+    "id": "leftover-hubControls-and-utils-hooks-still-unimported",
+    "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+    "in_live_mapDeps": false,
+    "hubControls": {
+      "file": "src/home/hubControls.js",
+      "lines": 43,
+      "bytes": 1645,
+      "exports": ["closeButtonStyle"],
+      "comment_claims_caller": "src/components/dialogPrompts.jsx",
+      "dialogPrompts_uses": "hub-btn classes, not closeButtonStyle",
+      "src_importers": [],
+      "tests": "tests/dialogConsistency.test.mjs asserts dialogs do not contain closeButtonStyle"
+    },
+    "utils_hooks": {
+      "file": "src/utils/hooks.js",
+      "lines": 38,
+      "bytes": 1216,
+      "exports": ["useKeyPress"],
+      "stale_header": ["useDebounce", "useDebouncedCallback", "useLocalStorage"],
+      "src_importers": []
+    },
+    "related_hocuspocus": {
+      "file": "src/lib/collab/HocuspocusYjsProvider.js",
+      "lines": 156,
+      "bytes": 8229,
+      "src_importers": [],
+      "package_json": "no @hocuspocus/provider",
+      "tests": ["tests/hocuspocusYjsProvider.args.test.mjs", "tests/phase28/HocuspocusYjsProvider.test.mjs", "tests/tick74.coverageChips.test.mjs"]
+    },
+    "live_home_also_headded": {
+      "vendor-supabase-CaW-doXZ.js": 217346,
+      "supabaseClient-CBCZDwnT.js": 6023,
+      "HubShell-BcK1lKgt.js": 35607
+    }
+  }
+}
