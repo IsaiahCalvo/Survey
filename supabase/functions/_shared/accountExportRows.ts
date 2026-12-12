@@ -10,3 +10,10 @@ export function groupWalkthruRows(rows: WalkthruExportRow[]) {
   }
   return tables;
 }
+
+// PostgREST answers PGRST205 for a table its schema cache does not have;
+// Postgres itself says 42P01.
+export function isMissingTable(error: unknown) {
+  const code = (error as { code?: string } | null)?.code;
+  return code === 'PGRST205' || code === '42P01';
+}

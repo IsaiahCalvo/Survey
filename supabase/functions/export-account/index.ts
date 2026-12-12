@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { isAgentSession, AGENT_REFUSED_MESSAGE } from '../_shared/agentSession.ts';
 import { parseBody } from '../_shared/inputSchema.js';
-import { groupWalkthruRows } from '../_shared/accountExportRows.ts';
+import { groupWalkthruRows, isMissingTable } from '../_shared/accountExportRows.ts';
 
 // "Download my data": everything the person owns, as rows plus short-lived
 // links to their stored files. The app zips it on the device, so no file
@@ -30,7 +30,7 @@ async function readAll(build: () => any): Promise<any[]> {
   const rows: any[] = [];
   for (;;) {
     const { data, error } = await build().range(rows.length, rows.length + PAGE - 1);
-    if (error) throw new Error(error.message);
+    if (error) throw Object.assign(new Error(error.message), { code: error.code });
     if (!data?.length) break;
     rows.push(...data);
   }
@@ -49,6 +49,17 @@ async function readByIds(admin: AdminClient, table: string, columns: string, col
 
 const byUser = (admin: AdminClient, table: string, columns: string, userId: string, column = 'user_id') =>
   readAll(() => admin.from(table).select(columns).eq(column, userId).order('id'));
+
+// A table only some databases have (project_walkthroughs exists only where
+// Walkthru's schema does): a stack without it exports none, not an error.
+async function optionalTable(read: () => Promise<any[]>) {
+  try {
+    return await read();
+  } catch (error) {
+    if (isMissingTable(error)) return [];
+    throw error;
+  }
+}
 
 function uniqueById(rows: any[]) {
   const seen = new Map();
@@ -129,7 +140,7 @@ async function collectRows(admin: AdminClient, userId: string) {
       ...await readAll(() => admin.from('project_item_comments').select('*').eq('author_id', userId).order('id')),
     ]),
     // Which Walkthru walks are linked to which of the person's projects.
-    project_walkthroughs: await readByIds(admin, 'project_walkthroughs', '*', 'project_id', projectIds, 'walkthrough_id'),
+    project_walkthroughs: await optionalTable(() => readByIds(admin, 'project_walkthroughs', '*', 'project_id', projectIds, 'walkthrough_id')),
     // Files sent between the suite apps; the storage key stays out.
     suite_transfers: await readAll(() => admin.from('suite_transfers')
       .select('id, project_id, source_app, target_app, kind, title, bytes, status, created_at, expires_at')

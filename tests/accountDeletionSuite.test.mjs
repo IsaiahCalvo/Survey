@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runAccountDeletionStages } from '../supabase/functions/_shared/accountDeletion.ts';
-import { groupWalkthruRows } from '../supabase/functions/_shared/accountExportRows.ts';
+import { groupWalkthruRows, isMissingTable } from '../supabase/functions/_shared/accountExportRows.ts';
 import { applyFunctionsUrlOverride, functionsUrlOverride } from '../src/utils/functionsUrlOverride.js';
 import { requestAccountExport } from '../src/services/accountExport.js';
 
@@ -92,7 +92,10 @@ test('export-account gathers issues, walk links, suite transfers and Walkthru ro
   assert.match(source, /readByIds\(admin, 'project_items', '\*', 'project_id', projectIds\)/);
   assert.match(source, /from\('project_items'\)\.select\('\*'\)\.eq\('created_by', userId\)/);
   assert.match(source, /project_item_comments:/);
-  assert.match(source, /readByIds\(admin, 'project_walkthroughs', '\*', 'project_id', projectIds, 'walkthrough_id'\)/);
+  // project_walkthroughs exists only where Walkthru's schema does.
+  assert.match(source, /optionalTable\(\(\) => readByIds\(admin, 'project_walkthroughs', '\*', 'project_id', projectIds, 'walkthrough_id'\)\)/);
+  assert.match(source, /if \(isMissingTable\(error\)\) return \[\];/);
+  assert.match(source, /throw Object\.assign\(new Error\(error\.message\), \{ code: error\.code \}\)/);
   assert.match(source, /from\('suite_transfers'\)/);
   assert.doesNotMatch(source.match(/from\('suite_transfers'\)[\s\S]*?\.eq/)[0], /r2_key/);
   assert.match(source, /admin\.rpc\('account_export_walkthru_rows', \{ target_user_id: userId \}\)/);
@@ -111,6 +114,14 @@ test('Walkthru export rows are grouped by table, in order', () => {
     nodes: [{ id: 'n1' }],
   });
   assert.deepEqual(groupWalkthruRows([]), {});
+});
+
+test('only a missing table is skipped in the export; other errors still fail it', () => {
+  assert.equal(isMissingTable({ code: 'PGRST205' }), true);
+  assert.equal(isMissingTable({ code: '42P01' }), true);
+  for (const other of [{ code: '42501' }, { code: 'PGRST301' }, new Error('timeout'), null, undefined]) {
+    assert.equal(isMissingTable(other), false);
+  }
 });
 
 test('VITE_SUPABASE_FUNCTIONS_URL points every functions.invoke at hand-served functions', () => {
