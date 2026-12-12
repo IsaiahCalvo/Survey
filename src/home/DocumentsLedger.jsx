@@ -2020,7 +2020,8 @@ export default function DocumentsLedger({
         items={[
           ...(tagsReady ? [{ label: 'Add labels…', onClick: () => { const m = bulkMenu; setBulkMenu(null); openTags(selectedDocs, m.rect, m.trigger); } }] : []),
           ...registerBulkItems(selectedDocs).map(({ label, onClick }) => ({ label, onClick })),
-          ...(onPdfTools ? [{ label: 'Merge into one PDF', onClick: () => { setBulkMenu(null); onPdfTools(selectedRaw(), 'merge'); } }] : []),
+          // Merging takes two or more cloud files (a device file can't go in).
+          ...(onPdfTools && selectedDocs.filter((d) => !d.raw?.device_file).length > 1 ? [{ label: 'Merge into one PDF', onClick: () => { setBulkMenu(null); onPdfTools(selectedRaw(), 'merge'); } }] : []),
         ]}
         onClose={() => setBulkMenu(null)}
       />

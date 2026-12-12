@@ -65,7 +65,9 @@ function PopMenu({ anchorRect, items, onClose, minWidth = 180 }) {
   return createPortal(
     <>
       <DismissBarrier insideRefs={[ref]} onDismiss={onClose} menu />
-      <div ref={ref} role="menu" className="hub-menu" data-item-menu style={{ top, left, minWidth: width }}>
+      {/* A short screen (a phone held sideways) scrolls the rows instead of
+          cutting off the bottom ones (the phone list menu's sort rows). */}
+      <div ref={ref} role="menu" className="hub-menu" data-item-menu style={{ top, left, minWidth: width, maxHeight: Math.max(120, window.innerHeight - top - 8), overflowY: 'auto', overscrollBehavior: 'contain' }}>
         <MenuRows items={items} tip={tip} onClose={onClose} />
       </div>
     </>,
