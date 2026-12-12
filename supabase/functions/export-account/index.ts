@@ -64,6 +64,18 @@ async function collectWalkthruRows(admin: AdminClient, userId: string) {
   return groupWalkthruRows(rows);
 }
 
+// Links from the person's projects to Walkthru walks. The table is only
+// created when Walkthru is already in the database; a miss is none.
+async function collectProjectWalkthroughs(admin: AdminClient, projectIds: string[]) {
+  try {
+    return await readByIds(admin, 'project_walkthroughs', '*', 'project_id', projectIds, 'walkthrough_id');
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/project_walkthroughs/.test(message) && /does not exist|schema cache/i.test(message)) return [];
+    throw error;
+  }
+}
+
 async function collectRows(admin: AdminClient, userId: string) {
   const projects = await byUser(admin, 'projects', '*', userId);
   const projectIds = projects.map((p) => p.id);
@@ -129,7 +141,7 @@ async function collectRows(admin: AdminClient, userId: string) {
       ...await readAll(() => admin.from('project_item_comments').select('*').eq('author_id', userId).order('id')),
     ]),
     // Which Walkthru walks are linked to which of the person's projects.
-    project_walkthroughs: await readByIds(admin, 'project_walkthroughs', '*', 'project_id', projectIds, 'walkthrough_id'),
+    project_walkthroughs: await collectProjectWalkthroughs(admin, projectIds),
     // Files sent between the suite apps; the storage key stays out.
     suite_transfers: await readAll(() => admin.from('suite_transfers')
       .select('id, project_id, source_app, target_app, kind, title, bytes, status, created_at, expires_at')

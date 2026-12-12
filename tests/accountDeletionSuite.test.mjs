@@ -93,6 +93,7 @@ test('export-account gathers issues, walk links, suite transfers and Walkthru ro
   assert.match(source, /from\('project_items'\)\.select\('\*'\)\.eq\('created_by', userId\)/);
   assert.match(source, /project_item_comments:/);
   assert.match(source, /readByIds\(admin, 'project_walkthroughs', '\*', 'project_id', projectIds, 'walkthrough_id'\)/);
+  assert.match(source, /if \(\/project_walkthroughs\/\.test\(message\) && \/does not exist\|schema cache\/i\.test\(message\)\) return \[\];/);
   assert.match(source, /from\('suite_transfers'\)/);
   assert.doesNotMatch(source.match(/from\('suite_transfers'\)[\s\S]*?\.eq/)[0], /r2_key/);
   assert.match(source, /admin\.rpc\('account_export_walkthru_rows', \{ target_user_id: userId \}\)/);
