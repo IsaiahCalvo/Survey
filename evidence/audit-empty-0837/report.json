@@ -1,61 +1,61 @@
 {
-  "utc": "2026-12-11T06:45:58.713Z",
+  "utc": "2026-12-12T06:45:50.946Z",
   "checked": [
     "#2139 first paint: (blank)",
     "continue visible: true",
-    "time guest home: 1764ms",
-    "SLOW guest home: 1764ms > 1s",
+    "time guest home: 1899ms",
+    "SLOW guest home: 1899ms > 1s",
     "after continue: Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents y",
-    "time preview-empty: 736ms",
-    "time preview-loading: 737ms",
-    "time preview-error: 736ms",
-    "time upload txt: 5224ms",
-    "SLOW upload txt: 5224ms > 1s",
-    "time upload png: 5212ms",
-    "SLOW upload png: 5212ms > 1s",
-    "time upload corrupt: 5217ms",
-    "SLOW upload corrupt: 5217ms > 1s",
-    "time upload huge65mb: 5215ms",
-    "SLOW upload huge65mb: 5215ms > 1s",
-    "time editor open: 1929ms",
-    "SLOW editor open: 1929ms > 1s"
+    "time preview-empty: 728ms",
+    "time preview-loading: 729ms",
+    "time preview-error: 728ms",
+    "time upload txt: 5222ms",
+    "SLOW upload txt: 5222ms > 1s",
+    "time upload png: 5216ms",
+    "SLOW upload png: 5216ms > 1s",
+    "time upload corrupt: 5215ms",
+    "SLOW upload corrupt: 5215ms > 1s",
+    "time upload huge65mb: 5214ms",
+    "SLOW upload huge65mb: 5214ms > 1s",
+    "time editor open: 2150ms",
+    "SLOW editor open: 2150ms > 1s"
   ],
   "timings": [
     {
       "name": "guest home",
-      "ms": 1764
+      "ms": 1899
     },
     {
       "name": "preview-empty",
-      "ms": 736
+      "ms": 728
     },
     {
       "name": "preview-loading",
-      "ms": 737
+      "ms": 729
     },
     {
       "name": "preview-error",
-      "ms": 736
+      "ms": 728
     },
     {
       "name": "upload txt",
-      "ms": 5224
+      "ms": 5222
     },
     {
       "name": "upload png",
-      "ms": 5212
+      "ms": 5216
     },
     {
       "name": "upload corrupt",
-      "ms": 5217
-    },
-    {
-      "name": "upload huge65mb",
       "ms": 5215
     },
     {
+      "name": "upload huge65mb",
+      "ms": 5214
+    },
+    {
       "name": "editor open",
-      "ms": 1929
+      "ms": 2150
     }
   ],
   "rows": [
