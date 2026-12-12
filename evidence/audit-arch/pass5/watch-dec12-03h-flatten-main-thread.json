@@ -1,0 +1,50 @@
+{
+  "tick": "2026-12-12T03:00:00Z",
+  "kind": "audit-arch-watch",
+  "compared_to": "2026-12-12T00:00:00Z",
+  "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+  "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "main_moved": false,
+  "nightly_git_moved": false,
+  "crash_files_changed": false,
+  "reclimbed_624": false,
+  "clone_line_origin_main": 13095,
+  "paintEnabled_line_origin_main": 41663,
+  "live": {
+    "kalvoe_index": "index-C21-DdND.js",
+    "kalvoe_mapDeps": 194,
+    "surveytool_index": "index-DavhK8aQ.js",
+    "surveytool_html_last_modified": "2026-12-11T05:42:11Z",
+    "surveytool_html_age_s": 76701,
+    "vercel_nightly_index": "index-kgkZsznb.js",
+    "kalvoe_nightly_index": "index-SsmCpM5Y.js",
+    "html_cache_control": "public, max-age=0, must-revalidate"
+  },
+  "probe": {
+    "id": "flatten-bake-still-main-thread",
+    "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+    "pdfAnnotationsPdfLib": {
+      "lines": 8912,
+      "bytes": 392489,
+      "import": "pdf-lib",
+      "worker": false,
+      "savePDFWithFlattenedRegularAnnotationsForPrint": 8005,
+      "PDFDocument_load": 8015
+    },
+    "exportFlattenedMarks": { "lines": 52, "bytes": 2013 },
+    "page_mutate_worker": {
+      "offThread": "src/utils/pdfPageMutationOffThread.js",
+      "worker": "src/workers/pdfPageMutationWorker.js",
+      "worker_lines": 15,
+      "ops": ["delete", "insert", "restore", "duplicate", "copy", "move", "reorder", "rotate"],
+      "callers": ["src/PDFViewer.jsx:15987", "src/hooks/usePageOperations.js:242"]
+    },
+    "flatten_callers": [
+      "src/PDFViewer.jsx:25877 flattened export",
+      "src/PDFViewer.jsx:38870 print",
+      "src/components/BrowserPrintDocument.jsx"
+    ],
+    "flatten_in_home_mapDeps": false,
+    "cantoo_only": "src/utils/restrictPdfEditing.js dynamic import('@cantoo/pdf-lib')"
+  }
+}
