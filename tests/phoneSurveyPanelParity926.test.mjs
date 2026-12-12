@@ -40,6 +40,10 @@ test('the phone module tabs reorder by a held drag and still scroll by a swipe',
 
 test('Bugbot on #2517: Add category opens on the phone; closing a category ends its choosing; a narrow head line never cuts off the actions', () => {
   assert.doesNotMatch(rail, /\{!mobileMode && \(\s*<CreateCategoryModal/);
+  // On the phone it goes to <body>, above the survey sheet.
+  assert.match(rail, /createPortal\(<div style=\{\{ position: 'relative', zIndex: 10003 \}\}>\{createCategoryElement\}<\/div>, document\.body\)/);
+  // However the open category closes, its choosing ends.
+  assert.match(rail, /if \(!choosing\.length \|\| choosing\.every\(\(id\) => expandedCategories\?\.\[id\]\)\) return;/);
   assert.match(rail, /const toggleMobileCategory = \(categoryId\) => \{[\s\S]*?setItemSelectModeActive\?\.\(\{\}\);\s*setSelectedItemsInCategory\?\.\(\{\}\);/);
   assert.match(phoneCss, /\.mobile-survey-categories-heading > \.survey-rail__cats-actions \{\s*flex: 0 1 auto;\s*min-width: 0;\s*overflow-x: auto;/);
 });

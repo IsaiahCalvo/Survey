@@ -1038,6 +1038,18 @@ const SurveySpacesRail = ({
   }, [mobileMode, surveyMarkerNameFocusRequest]);
 
   // Phone: tapping a category opens it (and closes any other, one accordion).
+  // KAL-930: on the phone a category's Survey Marker Select mode lives on its
+  // open line. However that line closes (its own tap, another category, Back,
+  // another module tab), the choosing ends with it, so no closed row keeps
+  // its Place button hidden.
+  useEffect(() => {
+    if (!mobileMode || !itemSelectModeActive) return;
+    const choosing = Object.keys(itemSelectModeActive).filter((id) => itemSelectModeActive[id]);
+    if (!choosing.length || choosing.every((id) => expandedCategories?.[id])) return;
+    setItemSelectModeActive?.({});
+    setSelectedItemsInCategory?.({});
+  }, [mobileMode, itemSelectModeActive, expandedCategories, setItemSelectModeActive, setSelectedItemsInCategory]);
+
   const toggleMobileCategory = (categoryId) => {
     const isOpen = Boolean(expandedCategories?.[categoryId]);
     setExpandedCategories(isOpen ? {} : { [categoryId]: true });
@@ -5213,8 +5225,11 @@ const SurveySpacesRail = ({
         onMove={(destinationId) => handleMoveSurveyCategories?.(movingCategoryIds, destinationId)}
         onClose={() => setMovingCategoryIds(null)}
       />}
-            {/* KAL-930: the phone's head line has Add category too. */}
-            {(
+            {/* KAL-930: the phone's head line has Add category too. There the
+                rail lives in the survey sheet (a transformed, clipped layer), so
+                the dialog goes to <body> above it, as the confirm dialog does. */}
+            {(() => {
+              const createCategoryElement = (
       <CreateCategoryModal
                 isOpen={isCreateCategoryModalOpen}
                 onClose={() => setIsCreateCategoryModalOpen(false)}
@@ -5226,7 +5241,11 @@ const SurveySpacesRail = ({
                 templateId={selectedTemplate?.supabaseId || selectedTemplate?.id || null}
                 currentSurveyId={pdfFile?.id || null}
               />
-            )}
+              );
+              return mobileMode && typeof document !== 'undefined'
+                ? createPortal(<div style={{ position: 'relative', zIndex: 10003 }}>{createCategoryElement}</div>, document.body)
+                : createCategoryElement;
+            })()}
 
             {/* KAL-57: themed confirm dialog for the rail's three bulk-delete
                 actions, replacing native confirm(). Rendered unconditionally
