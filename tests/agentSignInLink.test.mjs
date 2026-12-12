@@ -49,6 +49,20 @@ test('POST works the same as GET', async () => {
   assert.equal((await send('?app=walkthru', 'POST')).status, 200);
 });
 
+test('takes the app from a POST body too', async () => {
+  const mail = [];
+  const response = await handleAgentSignInLink(new Request('https://fn.example.test/functions/v1/agent-sign-in-link', {
+    method: 'POST',
+    body: JSON.stringify({ app: 'walkthru', email: 'someone@example.com' }),
+  }), {
+    generateLink: () => Promise.resolve({ data: { properties: { hashed_token: 'h' } } }),
+    sendMail: (m) => { mail.push(m); return Promise.resolve(true); },
+    rateLimit: () => Promise.resolve(0),
+  });
+  assert.equal(response.status, 200);
+  assert.equal(mail[0].to, AGENT_TEST_EMAIL);
+});
+
 test('builds the sign-in address on the app itself', () => {
   const url = new URL(agentSignInUrl('walkthru', 'h1'));
   assert.equal(url.origin, 'https://walkthru.kalvoe.com');

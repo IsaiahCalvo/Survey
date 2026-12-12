@@ -4,6 +4,8 @@
 // which only agents read. The link never appears in the response, so calling
 // the function gives nothing to anyone who cannot read that inbox.
 
+import { parseBody, s } from '../inputSchema.js';
+
 export const AGENT_TEST_EMAIL = 'kalvoe-claude@agentmail.to';
 
 // Apps whose /auth/callback signs in with ?token_hash=…&type=magiclink.
@@ -13,6 +15,10 @@ export const AGENT_SIGN_IN_APPS = {
 
 // The whole function, not per caller: it only ever mails one inbox.
 export const AGENT_SIGN_IN_PER_MINUTE = 3;
+
+const bodySchema = {
+  app: s.string({ max: 32, optional: true }),
+};
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -76,7 +82,21 @@ export async function handleAgentSignInLink(request, { generateLink, sendMail, r
     return json(503, { error: 'not_configured' });
   }
 
-  const app = new URL(request.url).searchParams.get('app')?.trim().toLowerCase() ?? '';
+  // The app comes from ?app=…, or from a POST body {"app": "…"}. Nothing
+  // else is read: the address is always the agent inbox.
+  let app = new URL(request.url).searchParams.get('app') ?? '';
+  if (!app && request.method === 'POST') {
+    let raw = {};
+    try {
+      raw = await request.json();
+    } catch {
+      raw = {};
+    }
+    const parsed = parseBody(bodySchema, raw && typeof raw === 'object' ? raw : {});
+    if (!parsed.ok) return json(400, { error: 'invalid_body' });
+    app = parsed.value.app ?? '';
+  }
+  app = app.trim().toLowerCase();
   if (!Object.hasOwn(AGENT_SIGN_IN_APPS, app)) {
     return json(400, { error: 'unknown_app', apps: Object.keys(AGENT_SIGN_IN_APPS) });
   }
