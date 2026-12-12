@@ -1890,6 +1890,14 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     overscroll-behavior: contain;
   }
 
+  /* KAL-926: with the bottom tab bar (the phone app's mobileNav=tabs) the
+     menu stops above the bar, not at the screen's edge: its Show group made
+     it tall enough that its last rows (Export list) sat under the bar, where
+     a finger can't reach them. */
+  .survey-hub:not(.hub-mobile-nav-rail) .documents-mobile-sort-menu {
+    max-height: calc(100dvh - var(--mobile-header-h) - 12px - var(--mobile-tabs-h));
+  }
+
   .survey-hub .documents-mobile-sort-menu button {
     width: 100%;
     /* A phone menu row is 44 tall to a finger, like every other phone menu
