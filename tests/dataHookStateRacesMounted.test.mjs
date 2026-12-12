@@ -85,6 +85,7 @@ async function mount(t, hookName, { deferredReads = false, args = [], tablesForU
     import { documentNameSequence, renameRows, subscribeDocumentNames, withRenamesSince } from ${JSON.stringify(new URL('../src/hooks/documentNameBus.js', import.meta.url).href)};
     import { isNetworkFailure, OFFLINE_DOCS_CHANGED_EVENT, offlineDocuments } from ${JSON.stringify(new URL('../src/services/offlineDocuments.js', import.meta.url).href)};
     import { isFeatureOn } from ${JSON.stringify(new URL('../src/featureFlags.js', import.meta.url).href)};
+    import { noEditAccessError, writeRefusedError } from ${JSON.stringify(new URL('../src/lib/writeRefused.js', import.meta.url).href)};
     const state = globalThis[${JSON.stringify(key)}];
     const supabase = state.supabase;
     const useAuth = () => ({ user: state.user });

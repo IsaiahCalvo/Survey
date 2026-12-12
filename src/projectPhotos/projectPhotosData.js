@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { normalizeMediaMime, preparePhotoForUpload } from '../services/surveyMediaService';
+import { writeRefusedError } from '../lib/writeRefused.js';
 import {
   PHOTO_MAX_BYTES, PROJECT_PHOTOS_BUCKET, isUuid, markedPhotoPath, photoMimeAllowed, photoPath, shownPath,
 } from './projectPhotos.js';
@@ -142,8 +143,10 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     const next = markedPhotoPath(projectId, photoId, before.marked_path);
     const up = await client.storage.from(PROJECT_PHOTOS_BUCKET).upload(next, pngBlob, { contentType: 'image/png', upsert: true });
     if (up.error) return { error: up.error.message || 'upload failed' };
-    const { data, error: err } = await client.from('project_photos').update({ marked_path: next })
+    const answer = await client.from('project_photos').update({ marked_path: next })
       .eq('id', photoId).select(PHOTO_COLUMNS).single();
+    const { data } = answer;
+    const err = writeRefusedError(answer);
     if (err) {
       await client.storage.from(PROJECT_PHOTOS_BUCKET).remove([next]).catch(() => {});
       return { error: err.message || 'save failed' };
@@ -160,8 +163,10 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
   const clearMarkup = useCallback(async (photoId) => {
     const before = photosRef.current.find((p) => p.id === photoId);
     if (!live || !before?.marked_path) return { error: null };
-    const { data, error: err } = await client.from('project_photos').update({ marked_path: null })
+    const answer = await client.from('project_photos').update({ marked_path: null })
       .eq('id', photoId).select(PHOTO_COLUMNS).single();
+    const { data } = answer;
+    const err = writeRefusedError(answer);
     if (err) return { error: err.message || 'save failed' };
     client.storage.from(PROJECT_PHOTOS_BUCKET).remove([before.marked_path]).catch(() => {});
     setPhotos((cur) => cur.map((p) => (p.id === photoId ? data : p)));
@@ -206,7 +211,7 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
   const unlink = useCallback(async (photoId, itemId) => {
     if (!live) return { error: null };
     setLinks((cur) => cur.filter((l) => !(l.photo_id === photoId && l.item_id === itemId)));
-    const { error: err } = await client.from('project_photo_links').delete().eq('photo_id', photoId).eq('item_id', itemId);
+    const err = writeRefusedError(await client.from('project_photo_links').delete().eq('photo_id', photoId).eq('item_id', itemId).select('photo_id'));
     if (err) { setLinks((cur) => [...cur, { photo_id: photoId, item_id: itemId }]); return { error: err.message }; }
     return { error: null };
   }, [client, live]);
