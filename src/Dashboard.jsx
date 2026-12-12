@@ -26,7 +26,7 @@ import NewDocumentDialog from './home/NewDocumentDialog.jsx';
 import DialogCard from './components/DialogCard.jsx';
 import ValueSelect from './components/ValueSelect.jsx';
 import CreateProjectModal from './home/CreateProjectModal';
-import { cleanProjectName, isNameTooLongError, projectNameProblem, projectNameWithSuffix, PROJECT_NAME_TAKEN, PROJECT_NAME_TOO_LONG } from './home/projectNameRules.js';
+import { cleanProjectName, freeCopyName, isNameTooLongError, projectNameProblem, PROJECT_NAME_TAKEN, PROJECT_NAME_TOO_LONG, undoRestoreToast } from './home/projectNameRules.js';
 import { preloadedComponent } from './utils/preloadedComponent';
 import BodyPortal from './components/BodyPortal';
 
@@ -1772,14 +1772,20 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         // Two picked files with identical bytes dedup to ONE row — keep the
         // second file's name as an alias automatically (decision 6; bulk flow
         // has no room for the ask-modal, and adding a name is non-destructive).
-        // Said out loud after Create (#2461), not only kept as an alias.
-        const mergedInto = doc && doc.id !== newDocId && doc.name !== name ? doc.name : null;
-        if (doc && doc.content_sha256 === contentSha && doc.name !== name
-            && 'name_aliases' in doc && !(doc.name_aliases || []).includes(name)) {
-          try {
-            await updateSupabaseDocument(doc.id, { name_aliases: [...(doc.name_aliases || []), name] });
-          } catch (aliasErr) { console.warn(`Could not record alias "${name}":`, aliasErr?.message); }
+        // Said out loud after Create (#2461), but only when the extra name
+        // is really saved (already there, or the write went through).
+        let aliasSaved = false;
+        if (doc && doc.content_sha256 === contentSha && doc.name !== name && 'name_aliases' in doc) {
+          if ((doc.name_aliases || []).includes(name)) {
+            aliasSaved = true;
+          } else {
+            try {
+              await updateSupabaseDocument(doc.id, { name_aliases: [...(doc.name_aliases || []), name] });
+              aliasSaved = true;
+            } catch (aliasErr) { console.warn(`Could not record alias "${name}":`, aliasErr?.message); }
+          }
         }
+        const mergedInto = aliasSaved && doc.id !== newDocId ? doc.name : null;
 
         // Keep this slot until the parser releases its worker and buffers.
         const pageCount = await pageCountPromise;
@@ -1954,6 +1960,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   const handleCancelCreateProject = () => {
+    // A pick check still running belongs to the closed dialog: drop its result
+    // and its refusal text so neither lands on the dashboard.
+    projectPickSessionRef.current += 1;
+    setProjectFilesChecking(0);
+    setDashboardError('');
     setIsProjectModalOpen(false);
   };
 
@@ -3446,11 +3457,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       const { failed, notes } = await restoreArchiveItems(succeeded);
       if (failed.length) {
         console.error('[ProjectArchive] survey-hub:undo-partial', JSON.stringify(failed.map(f => f.error)));
-        showToast(failed[0].error, 'error');
-      } else if (notes?.length) {
-        // #2488: a project made meanwhile took this name, so it came back as "Name (2)".
-        showToast(notes.join(' '), 'info', { duration: 8000 });
       }
+      // #2488: a project made meanwhile took this name, so it came back as
+      // "Name (2)"; said even when another item failed.
+      const undoToast = undoRestoreToast({ failed, notes });
+      if (undoToast) showToast(undoToast.message, undoToast.type, notes?.length ? { duration: 8000 } : undefined);
     } catch (err) {
       console.error('[ProjectArchive] survey-hub:undo-error', serializeError(err));
       showToast('Couldn’t restore from Archive: ' + (err.message || 'Unknown error'), 'error');
@@ -3695,14 +3706,21 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const list = Array.isArray(sourceProjects) ? sourceProjects.filter(Boolean) : [];
     if (list.length === 0) return false;
     if (!user) { showToast('Please sign in to duplicate projects', 'warn'); return false; }
+    // Names in use, plus each copy made in this run: a long name cut to fit
+    // " (copy)" must not land on a name already taken (#2487).
+    let latestProjects = null;
+    try { latestProjects = await refetchProjects(); } catch { /* the list on screen still counts */ }
+    const takenNames = (latestProjects?.length ? latestProjects : projects).map((project) => project?.name).filter(Boolean);
     const duplicateProjectBundle = async (source) => {
         const stableProjectId = crypto.randomUUID();
         let created;
         try {
+          const copyName = freeCopyName(source.name || 'Untitled Project', takenNames);
+          takenNames.push(copyName);
           created = await createSupabaseProject({
             id: stableProjectId,
             // Cut the name short so " (copy)" still fits the 255 limit (#2487).
-            name: projectNameWithSuffix(source.name || 'Untitled Project', ' (copy)'),
+            name: copyName,
           });
         } catch (error) {
           error.recoveryValue = { project: { id: stableProjectId }, documents: [] };

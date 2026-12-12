@@ -66,6 +66,21 @@ export function freeProjectName(name, takenNames = []) {
 }
 
 /**
+ * The name a duplicate of `base` gets: "base (copy)", or when that reads the
+ * same as a name in `takenNames`, the first free "base (copy 2)",
+ * "base (copy 3)" and so on, each cut to fit the 255 limit. Cutting a long
+ * name could otherwise make two copies share one name.
+ */
+export function freeCopyName(base, takenNames = []) {
+  const taken = new Set([...takenNames].map(projectNameKey));
+  for (let n = 1; n < 10000; n += 1) {
+    const candidate = projectNameWithSuffix(base, n === 1 ? ' (copy)' : ` (copy ${n})`);
+    if (!taken.has(projectNameKey(candidate))) return candidate;
+  }
+  return projectNameWithSuffix(base, ` (copy ${Date.now()})`);
+}
+
+/**
  * After a project comes back from Archive: when a live project the person can
  * see already has its name, give the restored one the first free "Name (2)",
  * the way Create refuses a name in use. Returns { from, to } when it renamed
@@ -115,4 +130,18 @@ export async function renameRestoredProjectIfTaken(client, projectId) {
 /** The line that tells the person their restored project got a new name. */
 export function restoredRenameNote({ from, to }) {
   return `“${from}” was restored as “${to}” because a project with that name already exists.`;
+}
+
+/**
+ * The toast after Undo on "moved to Archive": the first error when something
+ * did not come back, and always any "restored as Name (2)" note (#2488), so a
+ * project that came back under a new name is said even when another failed.
+ * Returns { message, type } or null when there is nothing to say.
+ */
+export function undoRestoreToast({ failed = [], notes = [] } = {}) {
+  const noteText = (notes || []).filter(Boolean).join(' ');
+  const firstError = (failed || []).length ? failed[0]?.error || 'Some items could not be restored.' : '';
+  if (firstError) return { message: noteText ? `${firstError} ${noteText}` : firstError, type: 'error' };
+  if (noteText) return { message: noteText, type: 'info' };
+  return null;
 }

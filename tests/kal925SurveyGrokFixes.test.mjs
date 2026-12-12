@@ -22,12 +22,14 @@ import {
 import {
   PROJECT_NAME_MAX,
   cleanProjectName,
+  freeCopyName,
   freeProjectName,
   isNameTooLongError,
   projectNameProblem,
   projectNameWithSuffix,
   renameRestoredProjectIfTaken,
   restoredRenameNote,
+  undoRestoreToast,
 } from '../src/home/projectNameRules.js';
 import { runArchiveBulk } from '../src/services/archiveBulk.js';
 import { buildBulkOutcomeMessage, normalizeBulkResult } from '../src/home/archiveScreenModel.js';
@@ -99,6 +101,11 @@ test('#2461: Create project runs every picked file through the check', () => {
   // The old filter that let any ".pdf" name through is gone.
   assert.doesNotMatch(dash, /onFilesChange=\{\(files\) => setProjectFiles/);
   assert.match(dash, /const createNote = createProjectOutcomeNote\(outcome\);/);
+  // The "kept as an extra name" line only when that name was really saved.
+  assert.match(dash, /await updateSupabaseDocument\(doc\.id, \{ name_aliases: \[\.\.\.\(doc\.name_aliases \|\| \[\]\), name\] \}\);\n\s*aliasSaved = true;/);
+  assert.match(dash, /const mergedInto = aliasSaved && doc\.id !== newDocId \? doc\.name : null;/);
+  // Closing the dialog drops a pick check still running, and its refusal text.
+  assert.match(dash, /const handleCancelCreateProject = \(\) => \{[\s\S]{0,300}projectPickSessionRef\.current \+= 1;\n\s*setProjectFilesChecking\(0\);\n\s*setDashboardError\(''\);\n\s*setIsProjectModalOpen\(false\);/);
   const modal = read('src/home/CreateProjectModal.jsx');
   assert.match(modal, /const canSubmit = !!name\.trim\(\) && !busy && !checking;/);
 });
@@ -138,7 +145,26 @@ test('#2487: every place a project is made or renamed keeps the limit', () => {
   assert.match(dash, /const nameProblem = projectNameProblem\(projectName\);/);
   assert.match(dash, /if \(isNameTooLongError\(err\)\) \{\n\s*setDashboardError\(PROJECT_NAME_TOO_LONG\);/);
   assert.match(dash, /const hubRenameProject = async[\s\S]{0,600}projectNameProblem\(name\)/);
-  assert.match(dash, /name: projectNameWithSuffix\(source\.name \|\| 'Untitled Project', ' \(copy\)'\)/);
+  assert.match(dash, /const copyName = freeCopyName\(source\.name \|\| 'Untitled Project', takenNames\);\n\s*takenNames\.push\(copyName\);/);
+});
+
+test('#2487 review: a copy of a long name never takes a name already in use', () => {
+  assert.equal(freeCopyName('Site', []), 'Site (copy)');
+  assert.equal(freeCopyName('Site', ['site (COPY)']), 'Site (copy 2)');
+  assert.equal(freeCopyName('Site', ['Site (copy)', 'Site (copy 2)']), 'Site (copy 3)');
+  // Two long names that share their first 248 characters.
+  const a = `${'L'.repeat(250)} A`;
+  const b = `${'L'.repeat(250)} B`;
+  const first = freeCopyName(a, [a, b]);
+  const second = freeCopyName(b, [a, b, first]);
+  assert.equal(first.length, 255);
+  assert.notEqual(second, first);
+  assert.ok(second.length <= 255 && second.endsWith(' (copy 2)'));
+  // A 255-character name that already ends in " (copy)".
+  const full = projectNameWithSuffix('x'.repeat(255), ' (copy)');
+  const again = freeCopyName(full, [full]);
+  assert.notEqual(again, full);
+  assert.ok(again.length <= 255 && again.endsWith(' (copy 2)'));
 });
 
 /* ---- #2488: restore with a name in use --------------------------------- */
@@ -223,6 +249,16 @@ test('#2488: the Archive toast says the restored project took a new name', async
   // No note, no change to the old shape.
   assert.deepEqual(await runArchiveBulk([{ type: 'document', id: 'd1', name: 'Plan' }], { document: async () => ({ success: true }) }, 'restored'),
     { succeeded: [{ type: 'document', id: 'd1', name: 'Plan' }], failed: [] });
+});
+
+test('#2488 review: Undo still says a project came back under a new name when another item failed', () => {
+  const note = '“Site” was restored as “Site (2)” because a project with that name already exists.';
+  assert.deepEqual(undoRestoreToast({ failed: [{ error: 'Could not restore Plan.' }], notes: [note] }),
+    { message: `Could not restore Plan. ${note}`, type: 'error' });
+  assert.deepEqual(undoRestoreToast({ failed: [], notes: [note] }), { message: note, type: 'info' });
+  assert.deepEqual(undoRestoreToast({ failed: [{ error: 'Could not restore Plan.' }] }), { message: 'Could not restore Plan.', type: 'error' });
+  assert.equal(undoRestoreToast({ failed: [], notes: [] }), null);
+  assert.match(read('src/Dashboard.jsx'), /const undoToast = undoRestoreToast\(\{ failed, notes \}\);/);
 });
 
 test('#2488: restoreProject runs the name check after the restore', () => {
