@@ -3572,3 +3572,17 @@ Evidence `qa-evidence` `4c7fe075e` `evidence/audit-kbd-1137/`. Comments [#2246](
 Editor open **1962 ms** — **#2230**. No new issue.
 
 Evidence `qa-evidence` `fbb0d7ec4` `evidence/audit-empty-1137/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7649386599) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7649386614) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7649386618) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7649386622).
+
+### Probe 5 — 220-page PDF (10:07 UTC)
+
+Throwaway `_audit-220.pdf` (128 KB). Heap **155→168 MB**.
+
+| Check | Time | Note |
+| --- | --- | --- |
+| First canvas / ready | **2600 / 2646 ms** | **#2230** |
+| Jump page 2 | 482 ms | Landed |
+| Jump page 150 | **996 ms** | Just under 1 s; landed ~148; still slow vs nearby pages |
+| Markup rect on 150 | **265 ms** | Handles visible |
+| Memory | 168 MB | Fine |
+
+Evidence `qa-evidence` `b9d3d8f6d` `evidence/audit-large-1137/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7649675241). No new issue.
