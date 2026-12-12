@@ -516,7 +516,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
     try {
       const typed = await askPrompt({
         title: 'Delete account',
-        message: 'This permanently removes your account, your documents, projects, survey photos and audio. Documents other people own stay with them.',
+        message: 'This permanently removes your account, your documents, projects, issues, survey photos and audio, and the Walkthru walks you own. Documents other people own stay with them, and walks in a shared Walkthru organization go to its next member.',
         label: `Type ${ACCOUNT_DELETION_CONFIRMATION} to continue`,
         confirmLabel: 'Continue',
         danger: true,
@@ -553,6 +553,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
     try {
       const result = await downloadMyData({
         functionsClient: supabase.functions,
+        storageBase: import.meta.env.VITE_SUPABASE_URL,
         onProgress: (progress) => setExportProgress(progress),
       });
       if (result.canceled) return;
@@ -890,7 +891,7 @@ export const AccountSettings = ({ isOpen, onClose, initialTab = null }) => {
                     <div className="account-pref-copy">
                       <div className="account-pref-title">Your data</div>
                       <p className="account-pref-description">
-                        One ZIP file with your documents, annotations, survey photos and audio, and account details.
+                        One ZIP file with your documents, annotations, issues, survey photos and audio, your Walkthru walks, and account details.
                       </p>
                     </div>
                     <button

@@ -3,12 +3,24 @@
 // Deno.serve when imported; this collects those handlers and serves them all
 // on one port, at /<name> and /functions/v1/<name>.
 //   deno run -A scripts/e2e-serve-functions.ts delete-account export-account
+// With no names it serves every function in supabase/functions, because the
+// app sends all its calls here once VITE_SUPABASE_FUNCTIONS_URL points at it
+// (scripts/e2e-local-supabase.mjs writes that when E2E_FUNCTIONS_URL is set).
+// A function that fails to load is reported and skipped, not fatal.
 // Needs SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY.
 type Handler = (req: Request) => Response | Promise<Response>;
 
 const handlers = new Map<string, Handler>();
 const realServe = Deno.serve.bind(Deno);
-const names = Deno.args.length ? Deno.args : ['delete-account', 'export-account'];
+
+function allFunctionNames() {
+  const names: string[] = [];
+  for (const entry of Deno.readDirSync(new URL('../supabase/functions/', import.meta.url))) {
+    if (entry.isDirectory && !entry.name.startsWith('_') && !entry.name.startsWith('.')) names.push(entry.name);
+  }
+  return names.sort();
+}
+const names = Deno.args.length ? Deno.args : allFunctionNames();
 
 for (const name of names) {
   Object.defineProperty(Deno, 'serve', {
@@ -22,8 +34,14 @@ for (const name of names) {
     if (handler) handlers.set(name, handler[1] as Handler);
     continue;
   }
-  await import(new URL(`../supabase/functions/${name}/index.ts`, import.meta.url).href);
+  try {
+    await import(new URL(`../supabase/functions/${name}/index.ts`, import.meta.url).href);
+  } catch (error) {
+    if (Deno.args.length) throw error;
+    console.warn(`[e2e-functions] skipped ${name}: ${error instanceof Error ? error.message : error}`);
+  }
 }
+console.log(`[e2e-functions] serving ${[...handlers.keys()].join(', ')}`);
 Object.defineProperty(Deno, 'serve', { configurable: true, value: realServe });
 
 const port = Number(Deno.env.get('E2E_FUNCTIONS_PORT') || 8000);

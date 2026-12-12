@@ -163,7 +163,13 @@ start (some sandboxes refuse its file limit), start the stack with
 `E2E_EDGE_RUNTIME=off`, serve the functions with
 `deno run -A --config supabase/functions/deno.json scripts/e2e-serve-functions.ts`
 (with `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` from
-`.env.e2e`) and set `E2E_FUNCTIONS_URL=http://127.0.0.1:8000/functions/v1`. Its migrations
+`.env.e2e`; with no names it serves every function) and set
+`E2E_FUNCTIONS_URL=http://127.0.0.1:8000/functions/v1`. Set it before
+`node scripts/e2e-local-supabase.mjs up` (or run `... env` again after): it
+writes `VITE_SUPABASE_FUNCTIONS_URL` into `.env.e2e`, so the app itself
+(Download my data, Delete account, checkout) calls the hand-served functions
+too. Without it the app's calls wait on the stack's empty `/functions/v1`
+until the browser gives up. Its migrations
 are a plain copy of `supabase/migrations/`; that folder alone builds the
 database:
 
