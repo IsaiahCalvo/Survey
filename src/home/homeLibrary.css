@@ -92,21 +92,6 @@
   .home-tag-chip.is-toggle { height: 44px; padding: 0 14px; font-size: 13px; border-radius: var(--radius-pill); }
 }
 
-/* Phone filter chips: one row that scrolls sideways. */
-.survey-hub .home-filter-chips {
-  display: flex; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-  padding: 2px 0 10px;
-}
-.survey-hub .home-filter-chips::-webkit-scrollbar { display: none; }
-.survey-hub .home-filter-chip {
-  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px;
-  border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
-  font: 500 13px var(--font-ui); cursor: pointer; white-space: nowrap;
-}
-/* Picked: Survey's one selected fill, as the review chips beside it and the
-   desktop "All files" row (#2333). Hover does not repaint it. */
-.survey-hub .home-filter-chip.is-on { background: var(--surface-3); border-color: var(--surface-3); color: var(--text-1); }
-.survey-hub .home-filter-chip__count { font-size: 11px; opacity: .75; font-variant-numeric: tabular-nums; }
 /* #2399: a count still loading is a grey bar of a digit's size, not a 0.
    currentColor at low strength reads on any fill, picked or not. */
 .survey-hub [data-count-pending] { display: inline-block; width: 1ch; height: .75em; border-radius: var(--radius-xs); background: currentColor; opacity: .25; vertical-align: -0.05em; }
@@ -156,10 +141,6 @@
 
 @media screen and (max-device-width: 599px), screen and (max-device-height: 599px) {
   .survey-hub .home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 2px 10px 12px; gap: 10px; }
-  /* flex: none — on a short screen (a phone held sideways) the list is a
-     short column, and a row that may shrink was squashed to half its chips'
-     height and cut off; the list scrolls instead. */
-  .survey-hub .home-filter-chips { flex: none; padding: 10px 10px 8px; scroll-padding-inline: 10px; }
   .survey-hub .home-tile__thumb { height: 130px; }
   .survey-hub .home-tile__more { top: 136px; }
   .survey-hub .home-tile__name { font-size: 14px; }
@@ -169,7 +150,12 @@
 
 /* Phone sort menu: a line between the sorts and the list sizes. */
 .survey-hub .home-sort-menu-separator { height: 1px; margin: 4px 0; background: var(--border); }
+/* KAL-926: the menu's Show and Sort groups (the desktop rail's views and
+   labels live in this menu on the phone). */
+.survey-hub .home-sort-menu-heading { padding: 8px 9px 4px; font: 600 11px var(--font-ui); color: var(--text-3); letter-spacing: .02em; }
+.survey-hub .home-sort-menu-label { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.survey-hub .home-sort-menu-tag > span:not(.home-sort-menu-count) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.survey-hub .home-sort-menu-count { flex: none; font-size: 11px; font-weight: 400; color: var(--text-3); font-variant-numeric: tabular-nums; }
 
-.survey-hub .home-filter-chip,
 .survey-hub .home-tag-cell,
 .home-tag-chip.is-toggle { -webkit-tap-highlight-color: transparent; }

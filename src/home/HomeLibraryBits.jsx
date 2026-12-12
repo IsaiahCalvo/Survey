@@ -1,6 +1,6 @@
 /* Screens for the Home extras (homeLibrary.js). Copied from Drawboard PDF's
    Home (trial 2026-11-09): the Add tag popover, tag chips on a row, the side
-   bar's views and Tags list, the phone's filter chips, the list-size menu and
+   bar's views and Tags list (the phone's Show menu, KAL-926), the list-size menu and
    Tiles. Styles: homeLibrary.css. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Expander from '../components/Expander.jsx';
@@ -11,10 +11,10 @@ import { useTooltip } from '../components/Tooltip';
 import PdfPageThumb from './PdfPageThumb';
 import { PdfThumb } from './HubShell';
 import { LIST_DENSITIES, allTags, hasTag, parseTagInput } from './homeLibrary.js';
-import { useEdgeFade } from '../hooks/useEdgeFade.js';
 import './homeLibrary.css';
 
-const VIEW_LABEL = { all: 'All files', 'shared-by-me': 'Shared by me', 'shared-with-me': 'Shared with me' };
+export const HOME_VIEW_LABEL = Object.freeze({ all: 'All files', 'shared-by-me': 'Shared by me', 'shared-with-me': 'Shared with me' });
+const VIEW_LABEL = HOME_VIEW_LABEL;
 
 /* Drawboard's Add tag popover: the document's name, a field ("Separate tags
    with commas") with a + button, then every tag you have as a chip you press
@@ -218,37 +218,9 @@ export function HomeNavSection({ views, view, counts, tags, tagsKnown = true, ta
 
 /* A view's count; while it is still loading (null) a grey placeholder of a
    digit's size stands in, never a 0 that turns into the real count (#2399). */
-function ViewCount({ className, value }) {
+export function ViewCount({ className, value }) {
   if (value == null) return <span className={`${className} is-pending`} aria-hidden="true" data-count-pending="" />;
   return <span className={className}>{value}</span>;
-}
-
-/* The phone's filter chips under the search (Drawboard's phone Home):
-   All, Shared by me, Shared with me with counts, then a chip per tag. They
-   scroll sideways. */
-export function HomeFilterChips({ views, view, counts, tags, tag, onView, onTag }) {
-  const rowRef = useRef(null);
-  useEdgeFade(rowRef);
-  return (
-    <div ref={rowRef} data-edge-fade="" className="home-filter-chips" role="toolbar" aria-label="Filter documents" data-home-chips="">
-      {views.map((key) => {
-        const on = view === key && !tag;
-        return (
-          <button key={key} type="button" aria-pressed={on} className={`home-filter-chip${on ? ' is-on' : ''}`} onClick={() => onView(key)}>
-            {key === 'all' ? 'All' : VIEW_LABEL[key]}<ViewCount className="home-filter-chip__count" value={counts[key]} />
-          </button>
-        );
-      })}
-      {(tags || []).map((row) => {
-        const on = Boolean(tag && tag.toLowerCase() === row.tag.toLowerCase());
-        return (
-          <button key={`t:${row.tag}`} type="button" aria-pressed={on} className={`home-filter-chip is-tag${on ? ' is-on' : ''}`} onClick={() => onTag(on ? null : row.tag)}>
-            <Icon name="tag" size={11} color="currentColor" />{row.tag}<span className="home-filter-chip__count">{row.count}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
 }
 
 /* The list-size button at the right of the header (Drawboard's view menu):

@@ -65,7 +65,9 @@ function PopMenu({ anchorRect, items, onClose, minWidth = 180 }) {
   return createPortal(
     <>
       <DismissBarrier insideRefs={[ref]} onDismiss={onClose} menu />
-      <div ref={ref} role="menu" className="hub-menu" data-item-menu style={{ top, left, minWidth: width }}>
+      {/* A short screen (a phone held sideways) scrolls the rows instead of
+          cutting off the bottom ones (the phone list menu's sort rows). */}
+      <div ref={ref} role="menu" className="hub-menu" data-item-menu style={{ top, left, minWidth: width, maxHeight: Math.max(120, window.innerHeight - top - 8), overflowY: 'auto', overscrollBehavior: 'contain' }}>
         <MenuRows items={items} tip={tip} onClose={onClose} />
       </div>
     </>,
@@ -617,9 +619,22 @@ export default function ProjectItemsPanel({
     ...(canDelete && item.archived_at ? [{ label: 'Delete', danger: true, onClick: () => deleteIds([item.id]) }] : []),
   ];
 
+  const sortBy = (key) => setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'number' ? 'desc' : 'asc' }));
+  // KAL-926: the phone has no column heads to tap, so its list menu sorts
+  // by the same fields the desktop's heads do (tap the picked one again to
+  // turn it round).
+  const phoneSortRows = phone ? [
+    { separator: true, key: 'sort-separator' },
+    ...[['number', 'ID'], ['title', 'Summary'], ['status', 'Status'], ['assignee', 'Assignee'], ['due', 'Due']].map(([key, label]) => ({
+      label: `Sort by ${label}${sort.key === key ? (sort.dir === 'asc' ? ' ↑' : ' ↓') : ''}`,
+      icon: sort.key === key ? 'check' : false,
+      onClick: () => sortBy(key),
+    })),
+  ] : [];
   const listMenu = [
     { label: archived ? `Show unarchived ${k.many.toLowerCase()}` : `Show archived ${k.many.toLowerCase()} (${archivedCount})`, icon: 'history', onClick: () => { setArchived((a) => !a); setSel(new Set()); setOpenId(null); } },
     ...(canEdit ? [{ label: 'Export CSV', icon: 'download', onClick: () => exportCsv(shown) }] : []),
+    ...phoneSortRows,
   ];
 
   const visible = shown.filter((i) => !hiddenIds.has(i.id));
@@ -633,7 +648,7 @@ export default function ProjectItemsPanel({
         type="button"
         className={`item-th ${className}${on ? ' is-sorted' : ''}`}
         aria-label={`Sort by ${label}`}
-        onClick={() => setSort((s) => (s.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'number' ? 'desc' : 'asc' }))}
+        onClick={() => sortBy(key)}
       >
         {label}{on && <Icon name={sort.dir === 'asc' ? 'chevronUp' : 'chevronDown'} size={10} />}
       </button>
