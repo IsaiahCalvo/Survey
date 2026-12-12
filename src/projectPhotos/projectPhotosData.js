@@ -12,7 +12,7 @@ import {
 } from './projectPhotos.js';
 import {
   PHOTO_COLUMNS, deviceOnline, flushWaitingProjectPhotos, listWaitingProjectPhotos, mergeWaitingPhotos,
-  onWaitingPhotoUploaded, pendingPhotoRow, photoQueueId, queueProjectPhoto, removeWaitingProjectPhoto, sendProjectPhoto,
+  deleteWaitingProjectPhotos, isWaitingPhotoDeleted, onWaitingPhotoUploaded, pendingPhotoRow, photoQueueId, queueProjectPhoto, sendProjectPhoto,
 } from './projectPhotosOffline.js';
 const SIGNED_SECONDS = 3600;
 const urlCache = new Map(); // path -> { url, until }
@@ -71,7 +71,8 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
   const waitingRef = useRef(waiting);
   waitingRef.current = waiting;
   // Waiting photos that just reached the server: a list read that started
-  // before their row was added must not hide them again (id -> { row, at }).
+  // before their row or link was added must not hide them again
+  // (id -> { row, itemId, at }).
   const justUploaded = useRef(new Map());
   const photosRef = useRef(photos);
   photosRef.current = photos;
@@ -100,13 +101,19 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
       if (ph.error) { setError(ph.error.message || 'load failed'); setLoading(false); return; }
       setError(null);
       const nextPhotos = (ph.data || []).filter(Boolean);
+      const nextLinks = ln.error ? [] : (ln.data || []).filter(Boolean);
       const onServer = new Set(nextPhotos.map((p) => p.id));
-      for (const [id, { row, at }] of justUploaded.current) {
-        if (onServer.has(id) || row.project_id !== forProject || Date.now() - at > 60000) justUploaded.current.delete(id);
-        else nextPhotos.unshift(row);
+      for (const [id, { row, itemId, at }] of justUploaded.current) {
+        const linkSeen = !itemId || nextLinks.some((l) => l.photo_id === id && l.item_id === itemId);
+        if (row.project_id !== forProject || Date.now() - at > 60000 || isWaitingPhotoDeleted(id) || (onServer.has(id) && linkSeen)) {
+          justUploaded.current.delete(id);
+          continue;
+        }
+        if (!onServer.has(id)) nextPhotos.unshift(row);
+        if (!linkSeen) nextLinks.push({ photo_id: id, item_id: itemId });
       }
       setPhotos(nextPhotos);
-      setLinks(ln.error ? [] : (ln.data || []).filter(Boolean));
+      setLinks(nextLinks);
       setLoading(false);
       signFor(nextPhotos).catch(() => {});
     } catch (err) {
@@ -163,8 +170,8 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     const timer = setInterval(() => { if (waitingRef.current.length) flushWaiting(); }, 30000);
     const offQueue = onSurveyMediaQueueChange((docId) => { if (docId === photoQueueId(projectId)) refreshWaiting(); });
     const offUploaded = onWaitingPhotoUploaded((forProject, row, itemId, blob) => {
-      if (forProject !== projectRef.current || !row) return;
-      justUploaded.current.set(row.id, { row, at: Date.now() });
+      if (forProject !== projectRef.current || !row || isWaitingPhotoDeleted(row.id)) return;
+      justUploaded.current.set(row.id, { row, itemId: itemId || null, at: Date.now() });
       setPhotos((cur) => [row, ...cur.filter((p) => p.id !== row.id)]);
       if (itemId) setLinks((cur) => (cur.some((l) => l.photo_id === row.id && l.item_id === itemId) ? cur : [...cur, { photo_id: row.id, item_id: itemId }]));
       // Keep showing the blob on hand: no blank tile while a signed URL loads.
@@ -267,12 +274,22 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     return { photo: data };
   }, [client, live, signFor]);
 
+  /** A waiting photo deleted here: off the device, and off the server and
+     this list too if it reached the server a moment ago. */
+  const dropWaiting = useCallback(async (ids) => {
+    if (!ids.length) return;
+    await deleteWaitingProjectPhotos(client, projectId, ids);
+    for (const id of ids) justUploaded.current.delete(id);
+    setPhotos((cur) => cur.filter((p) => !ids.includes(p.id)));
+    setLinks((cur) => cur.filter((l) => !ids.includes(l.photo_id)));
+  }, [client, projectId]);
+
   /** Delete rows first (links go with them), then their files. */
   const remove = useCallback(async (allIds) => {
     if (!live || !allIds?.length) return { error: null };
     // A photo still waiting on this device never reached the server: drop it here.
     const waitingIds = new Set(waitingRef.current.map((p) => p.id));
-    for (const id of allIds) if (waitingIds.has(id)) await removeWaitingProjectPhoto(projectId, id);
+    await dropWaiting(allIds.filter((id) => waitingIds.has(id)));
     const ids = allIds.filter((id) => !waitingIds.has(id));
     if (!ids.length) return { error: null };
     const before = photosRef.current;
@@ -292,7 +309,7 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     const files = gone.flatMap((p) => [p.path, p.marked_path].filter(Boolean));
     if (files.length) client.storage.from(PROJECT_PHOTOS_BUCKET).remove(files).catch(() => {});
     return { error: null };
-  }, [client, live, projectId, reload]);
+  }, [client, dropWaiting, live, reload]);
 
   const link = useCallback(async (photoIds, itemId) => {
     if (!live || !itemId) return { error: null };
@@ -311,15 +328,18 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
   const unlink = useCallback(async (photoId, itemId) => {
     if (!live) return { error: null };
     // A waiting photo added from this item goes with its link.
-    if (waitingRef.current.some((p) => p.id === photoId)) { await removeWaitingProjectPhoto(projectId, photoId); return { error: null }; }
+    if (waitingRef.current.some((p) => p.id === photoId)) { await dropWaiting([photoId]); return { error: null }; }
     setLinks((cur) => cur.filter((l) => !(l.photo_id === photoId && l.item_id === itemId)));
     const { error: err } = await client.from('project_photo_links').delete().eq('photo_id', photoId).eq('item_id', itemId);
     if (err) { setLinks((cur) => [...cur, { photo_id: photoId, item_id: itemId }]); return { error: err.message }; }
     return { error: null };
-  }, [client, live, projectId]);
+  }, [client, dropWaiting, live]);
 
   // Waiting photos show beside the server's, with their item links.
-  const shownPhotos = useMemo(() => mergeWaitingPhotos(photos, waiting), [photos, waiting]);
+  const shownPhotos = useMemo(
+    () => mergeWaitingPhotos(photos, waiting).filter((p) => !isWaitingPhotoDeleted(p.id)),
+    [photos, waiting],
+  );
   const shownLinks = useMemo(() => {
     const extra = waiting.filter((p) => p.pendingItemId && !photos.some((s) => s.id === p.id))
       .map((p) => ({ photo_id: p.id, item_id: p.pendingItemId }));

@@ -7,7 +7,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   _resetProjectPhotosOfflineForTests,
+  deleteWaitingProjectPhotos,
   flushWaitingProjectPhotos,
+  isWaitingPhotoDeleted,
   isNoSignalError,
   listWaitingProjectPhotos,
   mergeWaitingPhotos,
@@ -77,6 +79,20 @@ function fakeServer() {
         };
         const p = run();
         return { then: (a, b) => p.then(a, b), select: () => ({ single: () => p }) };
+      },
+      delete: () => {
+        const drop = (ids) => {
+          s.calls.push(['delete', table, ...ids]);
+          if (!s.online) return { error: fetchFail() };
+          const data = ids.filter((id) => s.photos.has(id)).map((id) => ({ id, path: s.photos.get(id).path }));
+          for (const id of ids) s.photos.delete(id);
+          s.links = s.links.filter((l) => !ids.includes(l.photo_id));
+          return { data, error: null };
+        };
+        return {
+          eq: async (_col, id) => drop([id]),
+          in: (_col, ids) => ({ select: async () => drop(ids) }),
+        };
       },
       select: () => ({
         eq: (_col, id) => ({
@@ -244,4 +260,47 @@ test('the Photos screens show a waiting photo and keep it on the device', () => 
   assert.match(panel, /!already\.has\(p\.id\) && !p\.pending/, 'a waiting photo cannot be linked from the gallery yet');
   assert.match(data, /queueProjectPhoto\(/);
   assert.match(data, /window\.addEventListener\('online', onOnline\)/);
+});
+
+test('a waiting photo deleted while its upload is under way is taken back off the server, quietly', async () => {
+  _resetSurveyMediaQueueForTests();
+  _resetProjectPhotosOfflineForTests();
+  const server = fakeServer();
+  const photoId = newPhotoId();
+  await queueProjectPhoto({ projectId: PROJECT, photoId, itemId: ITEM, blob: jpeg(), mime: 'image/jpeg' });
+  // The person deletes it the moment the upload starts.
+  const realFrom = server.client.storage.from;
+  server.client.storage.from = (bucket) => {
+    const b = realFrom(bucket);
+    return {
+      ...b,
+      upload: async (...args) => {
+        await deleteWaitingProjectPhotos(null, PROJECT, [photoId]);
+        return b.upload(...args);
+      },
+    };
+  };
+  const uploaded = [];
+  const off = onWaitingPhotoUploaded((_p, row) => uploaded.push(row.id));
+  await flushWaitingProjectPhotos(PROJECT, { client: server.client, onDropped: () => assert.fail('a delete is not an upload failure') });
+  off();
+  assert.equal(isWaitingPhotoDeleted(photoId), true);
+  assert.deepEqual(uploaded, [], 'never shown as uploaded');
+  assert.equal(server.photos.size, 0, 'the row is gone again');
+  assert.equal(server.files.size, 0, 'the file is gone again');
+  assert.deepEqual(server.links, []);
+  assert.equal((await listWaitingProjectPhotos(PROJECT)).length, 0);
+});
+
+test('deleting a waiting photo that reached the server a moment ago deletes it there too', async () => {
+  _resetSurveyMediaQueueForTests();
+  _resetProjectPhotosOfflineForTests();
+  const server = fakeServer();
+  const photoId = newPhotoId();
+  await sendProjectPhoto(server.client, { projectId: PROJECT, photoId, blob: jpeg(), mime: 'image/jpeg' });
+  await queueProjectPhoto({ projectId: PROJECT, photoId, blob: jpeg(), mime: 'image/jpeg' });
+  await deleteWaitingProjectPhotos(server.client, PROJECT, [photoId]);
+  assert.equal(server.photos.size, 0);
+  assert.equal(server.files.size, 0);
+  assert.equal((await listWaitingProjectPhotos(PROJECT)).length, 0);
 });

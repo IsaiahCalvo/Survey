@@ -118,8 +118,16 @@ export function listWaitingProjectPhotos(projectId) {
   return listQueuedSurveyMedia(photoQueueId(projectId));
 }
 
+// Waiting photos deleted on this device this session. A send already under
+// way when the photo was deleted takes its row and file back off the server.
+const cancelled = new Set();
+
+/** True for a waiting photo deleted on this device (it may have reached the server a moment before). */
+export const isWaitingPhotoDeleted = (photoId) => cancelled.has(photoId);
+
 /** Drops a waiting photo (deleted before it ever uploaded). */
 export async function removeWaitingProjectPhoto(projectId, photoId) {
+  cancelled.add(photoId);
   for (const item of await listWaitingProjectPhotos(projectId)) {
     if (item.mediaId === photoId) await removeQueuedSurveyMedia(item);
   }
@@ -176,6 +184,7 @@ export function flushWaitingProjectPhotos(projectId, { client, onDropped, onLink
   const queued = new Map();
   return flushSurveyMediaUploads(photoQueueId(projectId), {
     upload: async ({ file, mediaId, markerId, meta }) => {
+      if (cancelled.has(mediaId)) throw Object.assign(new Error('deleted'), { code: 'cancelled' });
       const res = await sendProjectPhoto(client, {
         projectId,
         photoId: mediaId,
@@ -186,6 +195,11 @@ export function flushWaitingProjectPhotos(projectId, { client, onDropped, onLink
         again: true,
       });
       if (res.error) throw Object.assign(new Error(res.error), { code: res.noSignal ? 'network' : 'refused' });
+      if (cancelled.has(mediaId)) {
+        // Deleted while it was on its way: take it back off the server.
+        await deleteSentPhoto(client, res.row);
+        throw Object.assign(new Error('deleted'), { code: 'cancelled' });
+      }
       files.set(mediaId, file);
       queued.set(mediaId, { mediaId, markerId, name: file?.name || '' });
       return res.row;
@@ -208,12 +222,36 @@ export function flushWaitingProjectPhotos(projectId, { client, onDropped, onLink
       }
       return true;
     },
-    onDropped,
+    onDropped: (item, error) => { if (error?.code !== 'cancelled') onDropped?.(item, error); },
   });
+}
+
+async function deleteSentPhoto(client, row) {
+  try {
+    await client.from('project_photos').delete().eq('id', row.id);
+    if (row.path) await client.storage.from(PROJECT_PHOTOS_BUCKET).remove([row.path]);
+  } catch { /* the delete on screen already ran; a missed one shows again on the next list */ }
+}
+
+/**
+ * Deletes waiting photos for good: off the device, and off the server too in
+ * case one reached it a moment ago (a delete of a row that is not there is
+ * harmless). Never throws.
+ */
+export async function deleteWaitingProjectPhotos(client, projectId, photoIds) {
+  const ids = (photoIds || []).filter(Boolean);
+  for (const id of ids) await removeWaitingProjectPhoto(projectId, id);
+  if (!ids.length || !client || !deviceOnline()) return;
+  try {
+    const { data } = await client.from('project_photos').delete().in('id', ids).select('id, path');
+    const files = (data || []).map((r) => r.path).filter(Boolean);
+    if (files.length) await client.storage.from(PROJECT_PHOTOS_BUCKET).remove(files);
+  } catch { /* nothing reached the server */ }
 }
 
 /** Tests only. */
 export function _resetProjectPhotosOfflineForTests() {
   linkFailures.clear();
+  cancelled.clear();
   uploadedListeners.clear();
 }
