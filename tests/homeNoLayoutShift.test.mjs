@@ -208,7 +208,13 @@ test('the skeleton holds the review and register chip rows that will show', () =
   assert.match(rule(REVIEW_CSS, '.doc-review-chips'), /flex-wrap: wrap/);
   assert.match(rule(SKELETON_CSS, '.sk-docs-chips'), /flex-wrap: wrap/);
   assert.match(SKELETON, /review: \[98, 85, 90, 146, 87, 44, 80, 73\]/);
-  assert.match(SKELETON, /register: \[100, 81, 100\]/);
+  assert.match(SKELETON, /REGISTER_DISCIPLINE_CHIPS = \[/);
+  assert.match(SKELETON, /'Architectural'/);
+  assert.match(SKELETON, /REGISTER_OPEN_CHIPS = \['Open items', 'No open items'\]/);
+  assert.match(SKELETON, /name === 'register'/);
+  assert.match(rule(SKELETON_CSS, '.sk-docs-chip-hold'), /height: 24px/);
+  assert.match(rule(SKELETON_CSS, '.sk-docs-chip-hold'), /padding: 0 10px/);
+  assert.match(rule(SKELETON_CSS, '.sk-docs-chip-hold'), /font-size: 12px/);
   // Same height: 8 px above and below, 24 px chips.
   assert.match(rule(REVIEW_CSS, '.doc-review-chips'), /padding: 8px 10px/);
   assert.match(rule(REVIEW_CSS, '.doc-review-chip'), /height: 24px/);

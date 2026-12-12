@@ -60,13 +60,36 @@ function PhoneRows({ count = 7 }) {
 // the thumbnail column, and a Letter page in the preview at most 360 px tall.
 // `chipRows`: the review / register filter rows the list will show over its
 // header (Nightly flags), held as grey pills of the chips' height.
-// Widths of the real chips (Needs review … No marks; No discipline, Open
-// items, No open items), so the grey row wraps where the loaded one does.
+// Review is a fixed set (Needs review … No marks), so pixel widths wrap
+// where the loaded row does. RegisterChips also draws a pill for every
+// discipline already known from sheet numbers and file names, and drops
+// No discipline when every sheet has one — a mixed drawing set's labels,
+// typed in the chips' own 12px, so that row wraps on the same device.
 const CHIP_WIDTHS = {
   review: [98, 85, 90, 146, 87, 44, 80, 73],
-  register: [100, 81, 100],
 };
+const REGISTER_DISCIPLINE_CHIPS = [
+  'Architectural', 'Civil', 'Electrical', 'Fire Protection',
+  'Mechanical', 'Plumbing', 'Structural', 'No discipline',
+];
+const REGISTER_OPEN_CHIPS = ['Open items', 'No open items'];
 const chipRowNames = (chipRows) => (Array.isArray(chipRows) ? chipRows : range(chipRows).map((r) => (r === 0 ? 'review' : 'register')));
+
+function RegisterChipHolds() {
+  return (
+    <>
+      {REGISTER_DISCIPLINE_CHIPS.map((label) => (
+        <span key={label} className="sk-docs-chip-hold">
+          {label}
+          <span>8</span>
+        </span>
+      ))}
+      {REGISTER_OPEN_CHIPS.map((label) => (
+        <span key={label} className="sk-docs-chip-hold">{label}</span>
+      ))}
+    </>
+  );
+}
 
 export function DocumentsSkeleton({ rows = 8, label = 'Loading documents…', chipRows = 0 }) {
   return (
@@ -76,7 +99,9 @@ export function DocumentsSkeleton({ rows = 8, label = 'Loading documents…', ch
           <div className="sk-docs-list">
             {chipRowNames(chipRows).map((name) => (
               <div className="sk-docs-chips" key={`chips-${name}`}>
-                {(CHIP_WIDTHS[name] || CHIP_WIDTHS.review).map((w, i) => <SkeletonBlock key={i} w={w} h={24} style={{ borderRadius: 999 }} />)}
+                {name === 'register'
+                  ? <RegisterChipHolds />
+                  : (CHIP_WIDTHS[name] || CHIP_WIDTHS.review).map((w, i) => <SkeletonBlock key={i} w={w} h={24} style={{ borderRadius: 999 }} />)}
               </div>
             ))}
             <div className="sk-docs-head">
