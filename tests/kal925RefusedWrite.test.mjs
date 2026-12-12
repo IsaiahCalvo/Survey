@@ -82,6 +82,11 @@ test('project writes a viewer can reach ask for their rows back and check them',
   const photos = read('src/projectPhotos/projectPhotosData.js');
   assert.equal((photos.match(/writeRefusedError\(answer\)/g) || []).length, 2);
   assert.match(photos, /project_photo_links'\)\.delete\(\)[^\n]*\.select\('photo_id'\)/);
+  const photoPanel = read('src/projectPhotos/ProjectPhotosPanel.jsx');
+  // The item strip's remove button must toast unlink's { error } (a refused
+  // write puts the link back; without this it just flickers).
+  assert.match(photoPanel, /const res = await data\.unlink\(/);
+  assert.match(photoPanel, /if \(res\.error\) showToast\(`Survey could not remove that photo\. \$\{res\.error\}`/);
 
   const dash = read('src/Dashboard.jsx');
   assert.equal((dash.match(/isNoEditAccessError\(err\) \? err\.message/g) || []).length, 2);
