@@ -228,6 +228,24 @@ export function stripColumnBox(place, dims, index) {
 }
 
 /**
+ * The box a fit in Across Double, Cover or Grid measures: the tallest and
+ * widest column in the layout, so every page fits at the same zoom. A short
+ * column (the last page alone, Cover's lone page 1) would otherwise fit a
+ * single page and zoom in (#2282). null when the view isn't turned on its
+ * side.
+ */
+export function stripFullColumnBox(place, dims) {
+  if (!place?.strip || !Array.isArray(place.columns)) return null;
+  let best = null;
+  place.columns.forEach((column) => {
+    const box = column?.length ? stripColumnBox(place, dims, column[0]) : null;
+    if (!box) return;
+    best = best ? { w: Math.max(best.w, box.w), h: Math.max(best.h, box.h) } : box;
+  });
+  return best;
+}
+
+/**
  * Pages a column holds in a Horizontal Double, Cover or Grid ('strip-...'
  * modes), for the fit taken on open. 0 when the view isn't turned on its
  * side.
