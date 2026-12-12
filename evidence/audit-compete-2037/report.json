@@ -1,17 +1,17 @@
 {
-  "utc": "2026-12-11T18:00:50.688Z",
+  "utc": "2026-12-12T18:00:54.264Z",
   "checked": [
-    "time first canvas: 2470ms",
-    "SLOW first canvas: 2470ms > 1s",
-    "time open: 2571ms",
-    "SLOW open: 2571ms > 1s",
+    "time first canvas: 2503ms",
+    "SLOW first canvas: 2503ms > 1s",
+    "time open: 2598ms",
+    "SLOW open: 2598ms > 1s",
     "aria: [\"Close clickable-link-test.pdf\",\"Export annotated PDF\",\"More export options\",\"Undo\",\"Redo\",\"Pan\",\"Rectangle Select\",\"Draw\",\"Shapes\",\"Text\",\"Measure\",\"Insert\",\"Survey\",\"Pages\",\"Search text\",\"Bookmarks\",\"Spaces\",\"Layers\",\"Keyboard shortcuts\",\"Just you on this document\",\"Open account menu\",\"Select\",\"Open account menu\",\"Open from OneDrive\",\"Export list\",\"List view\",\"Open link https://claude.com/\",\"Survey\",\"Zoom in\",\"Zoom 96%\",\"Zoom out\",\"Previous page\",\"Edit page number\",\"Next page\",\"Fit options\",\"Page grid\",\"Snapping\"]",
     "flags: {\"annotations\":false,\"library\":false,\"layers\":true,\"stamps\":false,\"search\":true,\"compare\":false,\"calibrate\":false}",
     "Layers btn: 1",
-    "time open Layers: 518ms",
+    "time open Layers: 515ms",
     "Layers copy: Home clickable-link-test.pdf Layers PDF page 100% 75% 50% 25% Off Annotation layers Default layer New annotations go on the selected layer. Hidden layers are left out of exports. DU Syncing... Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates",
-    "time open Library rail: 3303ms",
-    "SLOW open Library rail: 3303ms > 1s",
+    "time open Library rail: 3302ms",
+    "SLOW open Library rail: 3302ms > 1s",
     "library rail copy: Home clickable-link-test.pdf Layers PDF page 100% 75% 50% 25% Off Annotation layers Default layer New annotations go on the selected layer. Hidden layers are left out of exports. DU Syncing... Survey Nightly Documents All files 0 Shared by ",
     "share copy: Home clickable-link-test.pdf Layers PDF page 100% 75% 50% 25% Off Annotation layers Default layer New annotations go on the selected layer. Hidden layers are left out of exports. DU Syncing... Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates",
     "share has compare: false",
@@ -20,7 +20,7 @@
     "stamp dynamic date/user: false",
     "calibrate btn: 0",
     "measure copy: Home clickable-link-test.pdf Layers PDF page 100% 75% 50% 25% Off Annotation layers Default layer New annotations go on the selected layer. Hidden layers are left out of exports. DU Syncing... 2 pt Solid Survey Nightly D",
-    "time search Interactive: 408ms",
+    "time search Interactive: 393ms",
     "search copy: Home clickable-link-test.pdf Search text Type a word to search DU Syncing... 2 pt Solid Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 ",
     "export list btn: 1",
     "export list copy: Home clickable-link-test.pdf Search text Type a word to search DU Syncing... 2 pt Solid Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive DU Dev Test User Synced · Developer Documents 0 ",
@@ -29,23 +29,23 @@
   "timings": [
     {
       "name": "first canvas",
-      "ms": 2470
+      "ms": 2503
     },
     {
       "name": "open",
-      "ms": 2571
+      "ms": 2598
     },
     {
       "name": "open Layers",
-      "ms": 518
+      "ms": 515
     },
     {
       "name": "open Library rail",
-      "ms": 3303
+      "ms": 3302
     },
     {
       "name": "search Interactive",
-      "ms": 408
+      "ms": 393
     }
   ]
 }
