@@ -3784,3 +3784,21 @@ Local Nightly 5173. No new issue.
 | **#2198** no markup Status | Yes | Export list click; no Accepted/Rejected/Open | `export-list.png` |
 
 Comments: [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7653098122) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7653098107) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7653098091) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7653098115) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7653098303) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7653098292) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7653098310) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7653098309). Evidence `qa-evidence` `99053c53c`. Next tick 14:37 close-out.
+
+## End of watch 11:37–14:37 UTC (closed 2026-12-12 14:37 UTC)
+
+Timer `survey-web-audit-watch-1437` unsubscribed. No product code. No new issues this watch. Probes 1–5 plus cycle retests at 13:30, 13:52, 14:15.
+
+| Probe | Result | Timing | Issue |
+| --- | --- | --- | --- |
+| 1 Pens/handles/zoom vs Walkthru/Plot | Handles 5.5/20/44 same. Ctrl+1 Fit width 1304×1688. Zoom range still split | Open 2538 ms; Ctrl-wheel 255 ms to 303%; Ctrl+= 786% | **#2110** **#2230** |
+| 2 vs Bluebeam / Drawboard | Layers + stamp control. No compare, empty Library, no Status | Open 2522 ms | **#2142** **#2162** **#2159** **#2198** **#2249** |
+| 3 Keyboard | 91-row sheet; Ctrl+F in-app; sheet see-through | `?` 24 ms | **#2246** |
+| 4 Empty/error/loading | After Continue/Projects/Templates/Bookmarks/Search helpful. First paint blank | Guest home 1877 ms; editor 1948 ms | **#2139** **#2178** |
+| 5 220-page PDF | Open 2.6 s; jump 150 985 ms; markup 268 ms; 168 MB | First canvas 2471 ms | **#2230** |
+
+Last retest 14:15 still-open: **#2139** **#2230** **#2142** **#2246** **#2162** **#2159** **#2249** **#2198**. Evidence `qa-evidence` `99053c53c`. Next watch starts 2026-12-12 14:37 UTC.
+
+## Watch 14:37 UTC 2026-12-12 (24/7 continuation)
+
+Started after close of 11:37–14:37. Timer `survey-web-audit-watch-1737` (`sub_9305dcc5-9d02-4c7e-a501-7156e7cfb2a3`) until **17:37 UTC**. Local Nightly 5173 still up. No product code. Walkthru/Plot clones not on this VM; suite numbers from prior watch code (Walkthru 5.5/20/44, 5–1400%; Plot 5.5/20/44 + pin, 4–3000%).
