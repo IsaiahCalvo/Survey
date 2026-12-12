@@ -5,7 +5,8 @@ import { JSDOM } from 'jsdom';
 import { buildAgentTools } from '../src/agent/webmcp.js';
 import { WORKSPACE_AGENT_TOOLS } from '../supabase/functions/_shared/workspaceAgentSpec.js';
 import { onRequest as middleware } from '../functions/_middleware.js';
-import { APPS, DOCS_PAGES, HIDDEN_PAGES, PAGES, SITE, SUITE } from '../scripts/build-suite-site.mjs';
+import { APPS, DOCS_PAGES, HIDDEN_PAGES, INFO_PAGES, PAGES, SITE, SUITE } from '../scripts/build-suite-site.mjs';
+import { CHANGELOG } from '../scripts/suite-site/site-pages.mjs';
 
 const publicDir = new URL('../public/', import.meta.url);
 const fileFor = (route) => route === '/tools'
@@ -16,9 +17,11 @@ const fileFor = (route) => route === '/tools'
 );
 const read = (route) => readFileSync(fileFor(route), 'utf8');
 
-test('all six docs and comparison pages serve at their root URLs and appear in the sitemap', async () => {
-  const routes = ['/docs', '/docs/survey', '/docs/walkthru', '/docs/plot', '/docs/agents', '/compare'];
-  assert.deepEqual(DOCS_PAGES, routes);
+test('docs, comparison, security, changelog and support pages serve at their root URLs and appear in the sitemap', async () => {
+  const docs = ['/docs', '/docs/survey', '/docs/walkthru', '/docs/plot', '/docs/account', '/docs/requirements', '/docs/shortcuts', '/docs/troubleshooting', '/docs/glossary', '/docs/agents', '/docs/developers', '/compare'];
+  assert.deepEqual(DOCS_PAGES, docs);
+  assert.deepEqual(INFO_PAGES, ['/security', '/changelog', '/support']);
+  const routes = [...docs, ...INFO_PAGES];
   const sitemap = readFileSync(new URL('kal-voe/sitemap.xml', publicDir), 'utf8');
   const env = {
     ASSETS: { fetch: async (request) => {
@@ -110,4 +113,34 @@ test('client config examples preserve their JSON and expected environment refere
   assert.equal(config('Grok Build Agents Window MCP JSON').mcpServers.walkthru.headers.Authorization, 'Bearer ${KALVOE_SAT}');
   assert.equal(claude.plot.args[1], 'mcp');
   assert.equal(config('Plot stdio over a running local Plot server').mcpServers.plot.env.PLOT_URL, 'http://127.0.0.1:5173');
+});
+
+test('docs rail groups pages and every site page links the new resources in the footer', () => {
+  const doc = new JSDOM(read('/docs/shortcuts')).window.document;
+  const groups = [...doc.querySelectorAll('.docs-links .docs-group')].map((el) => el.textContent);
+  assert.deepEqual(groups, ['Start', 'Apps', 'Help', 'Build', 'Choose']);
+  assert.equal(doc.querySelector('.docs-links a[aria-current="page"]').getAttribute('href'), '/docs/shortcuts');
+  for (const route of PAGES) {
+    const footer = new JSDOM(read(route)).window.document.querySelector('footer');
+    for (const href of ['/docs', '/changelog', '/security', '/support']) {
+      assert.ok(footer.querySelector(`a[href="${href}"]`), `${route} footer links ${href}`);
+    }
+  }
+});
+
+test('changelog entries are dated newest first and name a known app', () => {
+  const dates = CHANGELOG.map(([iso]) => iso);
+  assert.deepEqual([...dates].sort().reverse(), dates);
+  for (const [iso, items] of CHANGELOG) {
+    assert.match(iso, /^2026-\d{2}-\d{2}$/);
+    for (const [app] of items) assert.ok(['suite', ...Object.keys(APPS)].includes(app), `${iso} ${app}`);
+  }
+  const html = read('/changelog');
+  assert.ok(html.includes(`datetime="${dates[0]}"`));
+});
+
+test('Plot sign-in is described as live, not coming soon', () => {
+  for (const route of PAGES) {
+    assert.doesNotMatch(read(route), /Plot accounts (are )?coming/i, route);
+  }
 });

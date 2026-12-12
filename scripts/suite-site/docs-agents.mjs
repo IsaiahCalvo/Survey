@@ -4,7 +4,6 @@ import { PLOT_TOOLS, WALKTHRU_TOOLS } from './docs-companion-tools.mjs';
 import { code, codeBlock, esc, link, list, note, p, table } from './docs-layout.mjs';
 
 const SURVEY = 'https://survey.kalvoe.com/mcp';
-const SURVEY_ALT = 'https://survey.kalvoe.com/mcp';
 const WALKTHRU = 'https://walkthru.kalvoe.com/api/mcp';
 const DEVICE_AUTH = 'https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/agent-auth';
 const PLOT_ENTRY = '/absolute/path/to/Plot/bin/plot.mjs';
@@ -170,7 +169,7 @@ export function agentGuide(apps) {
         codeBlock('Check for WebMCP in the current tab', "Boolean(document.modelContext?.registerTool || navigator.modelContext?.registerTool)") +
         p(`The apps support the current ${code('document.modelContext')} interface and the earlier ${code('navigator.modelContext')} interface where available. Start with ${code('survey_whoami')}, ${code('walkthru_whoami')} or ${code('plot_get_project')}. To disable registration, set the app’s ${code('survey.webmcp')}, ${code('walkthru.webmcp')} or ${code('plot.webmcp')} local storage setting to ${code('off')} and reload.`), 'zero setup navigator.modelContext document.modelContext browser chrome WebMCP'],
       ['remote-mcp', 'Remote MCP and shared device sign-in', table('Hosted endpoints', ['App', 'Streamable HTTP URL', 'Sign-in'], [
-        ['Survey', `${link(SURVEY, SURVEY)} or ${link(SURVEY_ALT, SURVEY_ALT)}`, 'Use OAuth with PKCE in a compatible client, or pass an approved read-only device token.'],
+        ['Survey', link(SURVEY, SURVEY), 'Use OAuth with PKCE in a compatible client, or pass an approved read-only device token.'],
         ['Walkthru', code(WALKTHRU), 'Use the same approved device token. Walkthru also accepts a user access token issued for its own Supabase project.'],
       ]) + note('Walkthru’s HTTP MCP endpoint is in the release source. On December 3, 2026, the public URL still returned a web page to an MCP request. Enable this connection once the host serves an MCP response.') + p(`The Survey device-code flow grants read access. Walkthru limits this shared token to records the token holder owns. Survey item writes need the connector-writes flag, a write-approved connection and the right document role. Use ${link('https://survey.kalvoe.com/agent-link', 'Survey agent access settings')} to revoke a grant.`) +
         list([

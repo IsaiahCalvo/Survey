@@ -255,7 +255,7 @@ test('#1846: vercel.json redirects /pricing.html and legacy .html marketing URLs
   }
 });
 
-test('Muse audit: no leaked ${...} templates, honest Suite math & 100GB storage, honest Plot accounts & Enterprise SSO', () => {
+test('Muse audit: no leaked ${...} templates, honest Suite math & 100GB storage, honest Plot sign-in & Enterprise SSO', () => {
   const filesToCheck = [
     ...PAGES.map((p) => path.join('public', 'kal-voe', pageFile(p))),
     'public/kal-voe/buy/thanks/index.html',
@@ -283,7 +283,7 @@ test('Muse audit: no leaked ${...} templates, honest Suite math & 100GB storage,
   // The suite is one flat price (checkout sends quantity 1). Only Enterprise is per user.
   assert.ok(kvPricing.includes('One flat price, not per user'), 'suite card says it is flat');
   assert.equal((kvPricing.match(/per user/g) || []).length, (kvPricing.match(/not per user/g) || []).length + (kvPricing.match(/Enterprise is \$35 per user|per user \/ month/g) || []).length, 'only Enterprise is priced per user');
-  assert.match(kvPricing, /Plot accounts are coming soon/i);
+  assert.match(kvPricing, /One Kal Voe account across all three apps/i);
   assert.match(kvPricing, /Single sign-on \(SSO, coming soon\)/i);
 
   const svPricing = fs.readFileSync(path.join(root, 'public/pricing/index.html'), 'utf8');
