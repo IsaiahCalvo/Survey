@@ -122,15 +122,6 @@ export function listWaitingProjectPhotos(projectId) {
 // way when the photo was deleted takes its row and file back off the server.
 const cancelled = new Set();
 
-// Item links removed on this device from a photo still in the queue whose
-// row already reached the server: the queue's upload must not add them back.
-const unlinked = new Map(); // photoId -> itemId
-
-/** Removes the item link a queued photo will add on upload. */
-export function forgetWaitingLink(photoId, itemId) {
-  unlinked.set(photoId, itemId);
-}
-
 /** True for a waiting photo deleted on this device (it may have reached the server a moment before). */
 export const isWaitingPhotoDeleted = (photoId) => cancelled.has(photoId);
 
@@ -163,10 +154,14 @@ export function pendingPhotoRow(projectId, item) {
   };
 }
 
-/** Waiting rows first, then the server's; a photo that has both shows once. */
+/**
+ * Waiting rows first, then the server's. A photo in both (its row reached the
+ * server, the queue has not let go of it yet) shows as waiting, so it is
+ * handled as one thing until the queue is done with it.
+ */
 export function mergeWaitingPhotos(serverPhotos, waitingRows) {
-  const onServer = new Set((serverPhotos || []).map((p) => p.id));
-  return [...(waitingRows || []).filter((p) => !onServer.has(p.id)), ...(serverPhotos || [])];
+  const waitingIds = new Set((waitingRows || []).map((p) => p.id));
+  return [...(waitingRows || []), ...(serverPhotos || []).filter((p) => !waitingIds.has(p.id))];
 }
 
 const uploadedListeners = new Set();
@@ -219,8 +214,6 @@ export function flushWaitingProjectPhotos(projectId, { client, onDropped, onLink
         await deleteSentPhoto(client, row);
         return true;
       }
-      if (itemId && unlinked.get(row.id) === itemId) itemId = null;
-      unlinked.delete(row.id);
       if (itemId) {
         const res = await linkProjectPhoto(client, { projectId, photoId: row.id, itemId });
         if (res.error) {
@@ -270,6 +263,5 @@ export async function deleteWaitingProjectPhotos(client, projectId, photoIds) {
 export function _resetProjectPhotosOfflineForTests() {
   linkFailures.clear();
   cancelled.clear();
-  unlinked.clear();
   uploadedListeners.clear();
 }

@@ -12,8 +12,8 @@ import {
 } from './projectPhotos.js';
 import {
   PHOTO_COLUMNS, deviceOnline, flushWaitingProjectPhotos, listWaitingProjectPhotos, mergeWaitingPhotos,
-  deleteWaitingProjectPhotos, forgetWaitingLink, isWaitingPhotoDeleted, onWaitingPhotoUploaded, pendingPhotoRow, photoQueueId,
-  queueProjectPhoto, removeWaitingProjectPhoto, sendProjectPhoto,
+  deleteWaitingProjectPhotos, isWaitingPhotoDeleted, onWaitingPhotoUploaded, pendingPhotoRow, photoQueueId,
+  queueProjectPhoto, sendProjectPhoto,
 } from './projectPhotosOffline.js';
 const SIGNED_SECONDS = 3600;
 const urlCache = new Map(); // path -> { url, until }
@@ -275,10 +275,10 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     return { photo: data };
   }, [client, live, signFor]);
 
-  // Still only on this device: waiting, and not yet in the server list (a
-  // photo that just uploaded can sit in both for a moment).
-  const stillWaiting = useCallback((id) => waitingRef.current.some((p) => p.id === id)
-    && !photosRef.current.some((p) => p.id === id), []);
+  // In the upload queue. Such a photo shows as waiting even once its row has
+  // reached the server, until the queue lets go of it, so a delete or unlink
+  // of it always goes through dropWaiting.
+  const stillWaiting = useCallback((id) => waitingRef.current.some((p) => p.id === id), []);
 
   /** A waiting photo deleted here: off the device, and off the server and
      this list too if it reached the server a moment ago. */
@@ -295,15 +295,11 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     if (!live || !allIds?.length) return { error: null };
     // A deleted photo is never put back by a list read that started earlier.
     for (const id of allIds) justUploaded.current.delete(id);
-    // A photo still waiting on this device never reached the server: drop it
-    // here. One whose row is on the server but is still queued is deleted on
-    // the server below and taken out of the queue, so its upload can't bring
-    // it back.
+    // A photo still waiting on this device: drop it here (and on the server,
+    // in case its row got there a moment ago).
     const onDevice = allIds.filter(stillWaiting);
     const ids = allIds.filter((id) => !onDevice.includes(id));
-    const queued = ids.filter((id) => waitingRef.current.some((p) => p.id === id));
     await dropWaiting(onDevice);
-    for (const id of queued) await removeWaitingProjectPhoto(projectId, id);
     if (!ids.length) return { error: null };
     const before = photosRef.current;
     const gone = before.filter((p) => ids.includes(p.id));
@@ -322,7 +318,7 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     const files = gone.flatMap((p) => [p.path, p.marked_path].filter(Boolean));
     if (files.length) client.storage.from(PROJECT_PHOTOS_BUCKET).remove(files).catch(() => {});
     return { error: null };
-  }, [client, dropWaiting, live, projectId, reload, stillWaiting]);
+  }, [client, dropWaiting, live, reload, stillWaiting]);
 
   const link = useCallback(async (photoIds, itemId) => {
     if (!live || !itemId) return { error: null };
@@ -342,11 +338,9 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     if (!live) return { error: null };
     // A waiting photo added from this item goes with its link.
     if (stillWaiting(photoId)) { await dropWaiting([photoId]); return { error: null }; }
-    // A link removed here is never put back by a list read that started
-    // earlier, or by the queue's upload of a photo whose row is already saved.
+    // A link removed here is never put back by a list read that started earlier.
     const fresh = justUploaded.current.get(photoId);
     if (fresh?.itemId === itemId) justUploaded.current.set(photoId, { ...fresh, itemId: null });
-    if (waitingRef.current.some((p) => p.id === photoId)) forgetWaitingLink(photoId, itemId);
     setLinks((cur) => cur.filter((l) => !(l.photo_id === photoId && l.item_id === itemId)));
     const { error: err } = await client.from('project_photo_links').delete().eq('photo_id', photoId).eq('item_id', itemId);
     if (err) {
@@ -363,10 +357,11 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     [photos, waiting],
   );
   const shownLinks = useMemo(() => {
-    const extra = waiting.filter((p) => p.pendingItemId && !photos.some((s) => s.id === p.id))
+    const extra = waiting
+      .filter((p) => p.pendingItemId && !links.some((l) => l.photo_id === p.id && l.item_id === p.pendingItemId))
       .map((p) => ({ photo_id: p.id, item_id: p.pendingItemId }));
     return extra.length ? [...links, ...extra] : links;
-  }, [links, photos, waiting]);
+  }, [links, waiting]);
 
   return {
     live, photos: shownPhotos, links: shownLinks, urls, loading, error, reload, add, saveMarkup, clearMarkup, remove, link, unlink,

@@ -9,7 +9,6 @@ import {
   _resetProjectPhotosOfflineForTests,
   deleteWaitingProjectPhotos,
   flushWaitingProjectPhotos,
-  forgetWaitingLink,
   isWaitingPhotoDeleted,
   isNoSignalError,
   listWaitingProjectPhotos,
@@ -237,7 +236,9 @@ test('a waiting photo deleted before it uploads never reaches the server', async
 test('waiting photos show beside the server list, once', () => {
   const server = [{ id: 'a' }, { id: 'b' }];
   const waiting = [{ id: 'b', pending: true }, { id: 'c', pending: true }];
-  assert.deepEqual(mergeWaitingPhotos(server, waiting).map((p) => p.id), ['c', 'a', 'b']);
+  const merged = mergeWaitingPhotos(server, waiting);
+  assert.deepEqual(merged.map((p) => p.id), ['b', 'c', 'a']);
+  assert.equal(merged[0].pending, true, 'a photo still queued shows as waiting until the queue lets go');
   assert.deepEqual(mergeWaitingPhotos(server, []).map((p) => p.id), ['a', 'b']);
 });
 
@@ -325,18 +326,3 @@ test('a row the server will not delete keeps its file', async () => {
   assert.ok(!server.calls.some(([op]) => op === 'remove'));
 });
 
-test('an item link removed while the photo is still queued is not added back by its upload', async () => {
-  _resetSurveyMediaQueueForTests();
-  _resetProjectPhotosOfflineForTests();
-  const server = fakeServer();
-  const photoId = newPhotoId();
-  await queueProjectPhoto({ projectId: PROJECT, photoId, itemId: ITEM, blob: jpeg(), mime: 'image/jpeg' });
-  forgetWaitingLink(photoId, ITEM);
-  const uploaded = [];
-  const off = onWaitingPhotoUploaded((_p, row, itemId) => uploaded.push([row.id, itemId]));
-  await flushWaitingProjectPhotos(PROJECT, { client: server.client });
-  off();
-  assert.equal(server.photos.size, 1, 'the photo still uploads');
-  assert.deepEqual(server.links, [], 'without the removed link');
-  assert.deepEqual(uploaded, [[photoId, null]]);
-});
