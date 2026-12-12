@@ -10,6 +10,7 @@
 
 import { requestItemLink } from './projectItems/itemLink.js';
 import { clearSuiteTransferLink, readSuiteTransferLink, downloadSuiteTransfer, uploadSuiteTransfer } from './suite/suiteTransfer.js';
+import { sendToSuiteApp } from './suite/suiteTransferTab.js';
 import { downloadPlotJob, listPlotImports } from './suite/plotImports.js';
 import { findImportedTransfer, rememberImportedTransfer, rememberJobProject } from './suite/jobProjects.js';
 import { loadPdfjs } from './utils/pdfWorkerConfig';
@@ -68,6 +69,8 @@ import { lockDocument, unlockDocument } from './services/documentLockService.js'
 import { resolveDocumentMetadata } from './services/documentMetadataResolver.js';
 import { perfUpload } from './utils/performanceLogger';
 import { showToast } from './utils/toast';
+import { isNativeApp } from './utils/proLock.js';
+import { isElectronApp } from './utils/layoutMode.js';
 import { isPurchaseUiHidden } from './utils/accountPlatform';
 import { documentCreateFailure } from './utils/documentCreateFailure.js';
 import { OPEN_SETTINGS_EVENT } from './home/openSettings.js';
@@ -2445,61 +2448,71 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     transferSending.current = true;
     const app = targetApp === 'plot' ? 'Plot' : 'Walkthru';
     showToast(`Preparing the project for ${app}…`, 'info');
+    // Survey stays open: the other app opens in a new tab (#2484). The tab is
+    // opened now, inside the click, so the upload's wait can't get it blocked.
     try {
-      let file = originalFile;
-      let sourceId = documentId;
-      const source = !documentId && targetApp === 'plot' && findImportedTransfer({
-        projectId: project.id, userId: user.id, sourceApp: 'plot',
+      await sendToSuiteApp({
+        browser: window,
+        kind: isElectronApp() ? 'desktop' : isNativeApp() ? 'phone' : 'web',
+        appName: app,
+        notify: (message, options) => showToast(message, 'success', options),
+        upload: () => buildAndUploadTransfer(project, targetApp, { originalFile, documentId, standalone }),
       });
-      if (!file && source) {
-        try {
-          const downloaded = await downloadSuiteTransfer({ client: supabase, projectId: project.id, transferId: source.transferId });
-          file = downloaded.bytes;
-        } catch {
-          // A source upload can expire. Make a new package from the current PDFs.
-        }
-      }
-      let blob;
-      if (file) {
-        blob = await makePlotReturn(project, file);
-      } else {
-        const [{ exportSurveyJob }, { openAnnotationDoc }, { readPdfPageSizes }] = await Promise.all([
-          import('./suite/surveyJobExport.js'),
-          import('./services/annotationDocSync.js'),
-          import('./suite/walkthruHandoffRun.js'),
-        ]);
-        let query = supabase.from('documents').select('id,name,file_path')
-          .eq('archived', false).order('name');
-        query = standalone ? query.is('project_id', null) : query.eq('project_id', project.id);
-        if (documentId) query = query.eq('id', documentId);
-        const { data: rows, error } = await query;
-        if (error) throw error;
-        if (rows?.length === 1) sourceId = rows[0].id;
-        blob = await exportSurveyJob({
-          project, documents: rows || [], categoryOf: transferCategory,
-          pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
-          readDocument: async (row) => {
-            const pdf = await downloadFromStorage(row.file_path);
-            if (!pdf) throw new Error(`Could not download ${row.name}.`);
-            const handle = await openAnnotationDoc({ documentId: row.id, supabase, actorUserId: user.id, enableRealtime: false });
-            try {
-              return { pdf, markers: handle.getSurveyMarkers(), annotationsByPage: handle.getByPage() };
-            } finally {
-              await handle.destroy?.();
-            }
-          },
-        });
-      }
-      const url = await uploadSuiteTransfer({
-        client: supabase, projectId: project.id, targetApp, title: project.name, blob,
-        metadata: { mode: file ? 'field-changes' : 'import', ...(sourceId ? { sourceId } : {}) },
-      });
-      window.location.assign(url);
     } catch (error) {
       showToast(error.message || `Could not send the project to ${app}.`, 'error');
     } finally {
       transferSending.current = false;
     }
+  };
+  const buildAndUploadTransfer = async (project, targetApp, { originalFile, documentId, standalone }) => {
+    let file = originalFile;
+    let sourceId = documentId;
+    const source = !documentId && targetApp === 'plot' && findImportedTransfer({
+      projectId: project.id, userId: user.id, sourceApp: 'plot',
+    });
+    if (!file && source) {
+      try {
+        const downloaded = await downloadSuiteTransfer({ client: supabase, projectId: project.id, transferId: source.transferId });
+        file = downloaded.bytes;
+      } catch {
+        // A source upload can expire. Make a new package from the current PDFs.
+      }
+    }
+    let blob;
+    if (file) {
+      blob = await makePlotReturn(project, file);
+    } else {
+      const [{ exportSurveyJob }, { openAnnotationDoc }, { readPdfPageSizes }] = await Promise.all([
+        import('./suite/surveyJobExport.js'),
+        import('./services/annotationDocSync.js'),
+        import('./suite/walkthruHandoffRun.js'),
+      ]);
+      let query = supabase.from('documents').select('id,name,file_path')
+        .eq('archived', false).order('name');
+      query = standalone ? query.is('project_id', null) : query.eq('project_id', project.id);
+      if (documentId) query = query.eq('id', documentId);
+      const { data: rows, error } = await query;
+      if (error) throw error;
+      if (rows?.length === 1) sourceId = rows[0].id;
+      blob = await exportSurveyJob({
+        project, documents: rows || [], categoryOf: transferCategory,
+        pageSizes: (pdf) => readPdfPageSizes(pdf, loadPdfjs),
+        readDocument: async (row) => {
+          const pdf = await downloadFromStorage(row.file_path);
+          if (!pdf) throw new Error(`Could not download ${row.name}.`);
+          const handle = await openAnnotationDoc({ documentId: row.id, supabase, actorUserId: user.id, enableRealtime: false });
+          try {
+            return { pdf, markers: handle.getSurveyMarkers(), annotationsByPage: handle.getByPage() };
+          } finally {
+            await handle.destroy?.();
+          }
+        },
+      });
+    }
+    return uploadSuiteTransfer({
+      client: supabase, projectId: project.id, targetApp, title: project.name, blob,
+      metadata: { mode: file ? 'field-changes' : 'import', ...(sourceId ? { sourceId } : {}) },
+    });
   };
   const sendDocumentTransfer = async (document, app) => {
     if (!document?.id || !user?.id || user.is_anonymous) return;
