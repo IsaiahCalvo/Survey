@@ -382,3 +382,14 @@ test('Suite navigation keeps Pricing and Free Tools together with one product me
   }
   assert.match(read('pricing/index.html'), /href="\/compare">Compare Kal Voe with/);
 });
+
+test('KAL-924: the app icons at the top of the home page link to each app page', () => {
+  const html = read('index.html');
+  const bar = html.match(/<nav class="suite-icons" aria-label="Apps">([\s\S]*?)<\/nav>/);
+  assert.ok(bar, 'home page has the suite icon links');
+  for (const k of ['walkthru', 'plot', 'survey']) {
+    assert.match(bar[1], new RegExp(`<a href="/${k}" aria-label="${APPS[k].name}"><img src="/kal-voe/static/${k}\\.svg"[^>]*alt="" /></a>`), `${k} icon links to /${k}`);
+  }
+  const order = [...bar[1].matchAll(/href="\/(\w+)"/g)].map((m) => m[1]);
+  assert.deepEqual(order, ['walkthru', 'plot', 'survey']);
+});

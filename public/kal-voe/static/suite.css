@@ -14,7 +14,11 @@
 .center .ctas{justify-content:center}
 .hero-stage{margin-top:56px}
 .suite-icons{display:flex;gap:12px;justify-content:center;margin:0 0 26px}
-.suite-icons img{width:52px;height:52px;border-radius:12px}
+.suite-icons a{display:block;border-radius:12px;line-height:0;transition:transform .15s var(--ease),box-shadow .2s var(--ease)}
+.suite-icons a:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.suite-icons a:focus-visible{border-radius:12px}
+@media (prefers-reduced-motion:reduce){.suite-icons a{transition:none}.suite-icons a:hover{transform:none}}
+.suite-icons img{display:block;width:52px;height:52px;border-radius:12px}
 
 /* App window frame used by every demo */
 .win{position:relative;width:100%;margin:0;background:var(--d-ground);border:1px solid #2c2c2f;border-radius:14px;box-shadow:var(--shadow);overflow:hidden;color:var(--d-text);font-family:var(--font)}

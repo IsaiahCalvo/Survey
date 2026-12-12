@@ -45,6 +45,9 @@ export { esc };
 const CHECK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ARROW = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const checks = (items) => `<ul class="checks">${items.map((t) => `<li>${CHECK}<span>${t}</span></li>`).join('')}</ul>`;
+// The three app icons at the top of a page. Each one links to that app's own
+// page on kalvoe.com, so a visitor can click straight into Walkthru, Plot or Survey.
+const suiteIcons = () => `<nav class="suite-icons" aria-label="Apps">${ORDER.map((k) => `<a href="/${k}" aria-label="${APPS[k].name}">${appIcon(k, 52)}</a>`).join('')}</nav>`;
 const li = (items) => items.map((t) => `<li>${CHECK}<span>${t}</span></li>`).join('');
 
 function page({ path, title, desc, body, current = path, schema = [], config, docs = false }) {
@@ -193,7 +196,7 @@ function home() {
     ['survey', 'Take the drawings to site in Survey. Mark them up and check off each device as it goes in.', ['Markup and counts on the drawings', 'Installed, tested, commissioned', 'Excel reports and as-built notes']],
   ].map(([k, p, items]) => `<div class="flow-step app-${APPS[k].color}"><header>${appIcon(k, 34)}<b>${APPS[k].name}</b></header><p>${p}</p><ul>${items.map((t) => `<li>${t}</li>`).join('')}</ul></div>`).join(`<div class="flow-arrow">${ARROW}</div>`);
   const body = `<section class="hero center"><div class="wrap">
-  <div class="suite-icons">${ORDER.map((k) => appIcon(k, 52, APPS[k].name)).join('')}</div>
+  ${suiteIcons()}
   <h1>Site walks, shop drawings and field verification</h1>
   <p class="lede">Record site conditions in Walkthru, draw and schedule devices in Plot, then track installation and testing in Survey.</p>
   <div class="ctas"><a class="btn primary lg" href="/buy?app=suite">Get the suite</a><a class="btn ghost lg" href="#apps">Explore the apps</a></div>
@@ -525,14 +528,14 @@ function thanks() {
   const links = ORDER.map((k) => `<a class="btn ghost" href="${APPS[k].url}">Open ${APPS[k].name}</a>`).join('');
   return page({
     path: '/buy/thanks', title: 'You’re all set | Kal Voe', desc: 'Your Kal Voe plan is ready.',
-    body: `<section class="nf"><div class="wrap"><div class="suite-icons">${ORDER.map((k) => appIcon(k, 52, APPS[k].name)).join('')}</div><h1>You’re all set</h1><p class="lede" style="margin:0 auto 28px">Sign in to each app with the email you paid with and your plan is on. Plot needs no sign-in yet while in early access.</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">${links}</div><p class="note" style="margin-top:28px">Something not right? <a href="${MAIL}">Email us</a>.</p></div></section>`,
+    body: `<section class="nf"><div class="wrap">${suiteIcons()}<h1>You’re all set</h1><p class="lede" style="margin:0 auto 28px">Sign in to each app with the email you paid with and your plan is on. Plot needs no sign-in yet while in early access.</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">${links}</div><p class="note" style="margin-top:28px">Something not right? <a href="${MAIL}">Email us</a>.</p></div></section>`,
   }).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />');
 }
 
 function notFound() {
   return page({
     path: '/404', title: 'Page not found | Kal Voe', desc: 'This page does not exist.',
-    body: `<section class="nf"><div class="wrap"><div class="suite-icons">${ORDER.map((k) => appIcon(k, 52, APPS[k].name)).join('')}</div><h1>Page not found</h1><p class="lede" style="margin:0 auto 28px">That page doesn’t exist. Try one of the apps, or go back to the suite.</p><div style="display:flex;gap:12px;justify-content:center"><a class="btn primary" href="/">Kal Voe home</a><a class="btn ghost" href="/pricing">Pricing</a></div></div></section>`,
+    body: `<section class="nf"><div class="wrap">${suiteIcons()}<h1>Page not found</h1><p class="lede" style="margin:0 auto 28px">That page doesn’t exist. Try one of the apps, or go back to the suite.</p><div style="display:flex;gap:12px;justify-content:center"><a class="btn primary" href="/">Kal Voe home</a><a class="btn ghost" href="/pricing">Pricing</a></div></div></section>`,
   }).replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />');
 }
 
