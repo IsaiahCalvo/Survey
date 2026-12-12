@@ -13,8 +13,10 @@ export const AGENT_SIGN_IN_APPS = {
   walkthru: 'https://walkthru.kalvoe.com',
 };
 
-// The whole function, not per caller: it only ever mails one inbox.
-export const AGENT_SIGN_IN_PER_MINUTE = 3;
+// The whole function, not per caller: it only ever mails one inbox. Each new
+// link replaces the account's last one, so one a minute keeps two agents from
+// cancelling each other's link while it is still in the mail.
+export const AGENT_SIGN_IN_PER_MINUTE = 1;
 
 const bodySchema = {
   app: s.string({ max: 32, optional: true }),
@@ -54,7 +56,7 @@ export function agentSignInEmail(app, link) {
     subject: `${name} sign-in link for the agent test account`,
     htmlContent:
       `<p>Open this link once to sign in to ${escapeHtml(name)} as ${escapeHtml(AGENT_TEST_EMAIL)}. ` +
-      `It works one time and stops working after an hour.</p>` +
+      `It works one time, stops working after an hour, and stops working as soon as a newer link is sent.</p>` +
       `<p><a href="${escapeHtml(link)}">Sign in to ${escapeHtml(name)}</a></p>` +
       `<p>${escapeHtml(link)}</p>`,
   };

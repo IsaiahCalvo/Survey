@@ -57,14 +57,15 @@ inbox (KAL-928):
 
 1. Open `https://cvamwtpsuvxvjdnotbeg.supabase.co/functions/v1/agent-sign-in-link?app=walkthru`
    in your browser (GET), or POST to it. It answers
-   `{"sent":true,...}` and never shows the link. It sends at most 3 links a
-   minute across all agents.
+   `{"sent":true,...}` and never shows the link. It sends at most one link a
+   minute across all agents; a 429 means wait a minute.
 2. Read the newest mail in the `kalvoe-claude@agentmail.to` inbox with the
    AgentMail tools. Its subject is "Walkthru sign-in link for the agent test
    account".
 3. Open the link in your browser. It goes to the app's
    `/auth/callback?token_hash=…&type=magiclink` and you land signed in.
-   A link works once and stops working after an hour.
+   A link works once, stops working after an hour, and stops working when
+   a newer link is sent, so always use the newest mail.
 
 Apps it can sign in to today: Walkthru (`app=walkthru`). Survey and Plot
 web need the same `token_hash` handling in their sign-in page first.
