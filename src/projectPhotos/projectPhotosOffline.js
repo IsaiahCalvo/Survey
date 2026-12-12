@@ -205,6 +205,11 @@ export function flushWaitingProjectPhotos(projectId, { client, onDropped, onLink
       return res.row;
     },
     addRef: async (itemId, row) => {
+      if (cancelled.has(row.id)) {
+        // Deleted while it was being linked.
+        await deleteSentPhoto(client, row);
+        return true;
+      }
       if (itemId) {
         const res = await linkProjectPhoto(client, { projectId, photoId: row.id, itemId });
         if (res.error) {
@@ -228,8 +233,9 @@ export function flushWaitingProjectPhotos(projectId, { client, onDropped, onLink
 
 async function deleteSentPhoto(client, row) {
   try {
-    await client.from('project_photos').delete().eq('id', row.id);
-    if (row.path) await client.storage.from(PROJECT_PHOTOS_BUCKET).remove([row.path]);
+    const res = await client.from('project_photos').delete().eq('id', row.id);
+    // The file goes only with its row, never leaving a row with no file.
+    if (!res?.error && row.path) await client.storage.from(PROJECT_PHOTOS_BUCKET).remove([row.path]);
   } catch { /* the delete on screen already ran; a missed one shows again on the next list */ }
 }
 
@@ -241,7 +247,7 @@ async function deleteSentPhoto(client, row) {
 export async function deleteWaitingProjectPhotos(client, projectId, photoIds) {
   const ids = (photoIds || []).filter(Boolean);
   for (const id of ids) await removeWaitingProjectPhoto(projectId, id);
-  if (!ids.length || !client || !deviceOnline()) return;
+  if (!ids.length || !client) return;
   try {
     const { data } = await client.from('project_photos').delete().in('id', ids).select('id, path');
     const files = (data || []).map((r) => r.path).filter(Boolean);

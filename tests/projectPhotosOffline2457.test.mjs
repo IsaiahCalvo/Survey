@@ -304,3 +304,22 @@ test('deleting a waiting photo that reached the server a moment ago deletes it t
   assert.equal(server.files.size, 0);
   assert.equal((await listWaitingProjectPhotos(PROJECT)).length, 0);
 });
+
+test('a row the server will not delete keeps its file', async () => {
+  _resetSurveyMediaQueueForTests();
+  _resetProjectPhotosOfflineForTests();
+  const server = fakeServer();
+  const photoId = newPhotoId();
+  await queueProjectPhoto({ projectId: PROJECT, photoId, blob: jpeg(), mime: 'image/jpeg' });
+  const realStorage = server.client.storage.from;
+  server.client.storage.from = (bucket) => {
+    const b = realStorage(bucket);
+    return { ...b, upload: async (...args) => { await deleteWaitingProjectPhotos(null, PROJECT, [photoId]); return b.upload(...args); } };
+  };
+  const realFrom = server.client.from;
+  server.client.from = (table) => ({ ...realFrom(table), delete: () => ({ eq: async () => ({ error: { code: '42501', message: 'not allowed' } }) }) });
+  await flushWaitingProjectPhotos(PROJECT, { client: server.client });
+  assert.equal(server.photos.size, 1, 'the row stays');
+  assert.equal(server.files.size, 1, 'and so does its file');
+  assert.ok(!server.calls.some(([op]) => op === 'remove'));
+});

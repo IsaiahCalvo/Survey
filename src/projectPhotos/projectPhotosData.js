@@ -274,6 +274,11 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     return { photo: data };
   }, [client, live, signFor]);
 
+  // Still only on this device: waiting, and not yet in the server list (a
+  // photo that just uploaded can sit in both for a moment).
+  const stillWaiting = useCallback((id) => waitingRef.current.some((p) => p.id === id)
+    && !photosRef.current.some((p) => p.id === id), []);
+
   /** A waiting photo deleted here: off the device, and off the server and
      this list too if it reached the server a moment ago. */
   const dropWaiting = useCallback(async (ids) => {
@@ -287,10 +292,12 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
   /** Delete rows first (links go with them), then their files. */
   const remove = useCallback(async (allIds) => {
     if (!live || !allIds?.length) return { error: null };
+    // A deleted photo is never put back by a list read that started earlier.
+    for (const id of allIds) justUploaded.current.delete(id);
     // A photo still waiting on this device never reached the server: drop it here.
-    const waitingIds = new Set(waitingRef.current.map((p) => p.id));
-    await dropWaiting(allIds.filter((id) => waitingIds.has(id)));
-    const ids = allIds.filter((id) => !waitingIds.has(id));
+    const onDevice = allIds.filter(stillWaiting);
+    const ids = allIds.filter((id) => !onDevice.includes(id));
+    await dropWaiting(onDevice);
     if (!ids.length) return { error: null };
     const before = photosRef.current;
     const gone = before.filter((p) => ids.includes(p.id));
@@ -309,13 +316,13 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     const files = gone.flatMap((p) => [p.path, p.marked_path].filter(Boolean));
     if (files.length) client.storage.from(PROJECT_PHOTOS_BUCKET).remove(files).catch(() => {});
     return { error: null };
-  }, [client, dropWaiting, live, reload]);
+  }, [client, dropWaiting, live, reload, stillWaiting]);
 
   const link = useCallback(async (photoIds, itemId) => {
     if (!live || !itemId) return { error: null };
     const have = new Set(links.filter((l) => l.item_id === itemId).map((l) => l.photo_id));
     // A photo still waiting on this device can't be linked on the server yet.
-    for (const p of waitingRef.current) have.add(p.id);
+    for (const p of waitingRef.current) if (stillWaiting(p.id)) have.add(p.id);
     const add2 = (photoIds || []).filter((id) => !have.has(id));
     if (!add2.length) return { error: null };
     setLinks((cur) => [...cur, ...add2.map((photo_id) => ({ photo_id, item_id: itemId }))]);
@@ -323,17 +330,20 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
       .insert(add2.map((photo_id) => ({ photo_id, item_id: itemId, project_id: projectId })));
     if (err) { setLinks((cur) => cur.filter((l) => !(l.item_id === itemId && add2.includes(l.photo_id)))); return { error: err.message }; }
     return { error: null };
-  }, [client, links, live, projectId]);
+  }, [client, links, live, projectId, stillWaiting]);
 
   const unlink = useCallback(async (photoId, itemId) => {
     if (!live) return { error: null };
     // A waiting photo added from this item goes with its link.
-    if (waitingRef.current.some((p) => p.id === photoId)) { await dropWaiting([photoId]); return { error: null }; }
+    if (stillWaiting(photoId)) { await dropWaiting([photoId]); return { error: null }; }
+    // A link removed here is never put back by a list read that started earlier.
+    const fresh = justUploaded.current.get(photoId);
+    if (fresh?.itemId === itemId) justUploaded.current.set(photoId, { ...fresh, itemId: null });
     setLinks((cur) => cur.filter((l) => !(l.photo_id === photoId && l.item_id === itemId)));
     const { error: err } = await client.from('project_photo_links').delete().eq('photo_id', photoId).eq('item_id', itemId);
     if (err) { setLinks((cur) => [...cur, { photo_id: photoId, item_id: itemId }]); return { error: err.message }; }
     return { error: null };
-  }, [client, dropWaiting, live]);
+  }, [client, dropWaiting, live, stillWaiting]);
 
   // Waiting photos show beside the server's, with their item links.
   const shownPhotos = useMemo(
