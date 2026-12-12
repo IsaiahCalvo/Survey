@@ -3727,3 +3727,9 @@ Live Nightly 5173. Guest `/` first paint still blank (**#2139**); Continue witho
 Editor open **1948 ms**. Guest Library still “My library / Categories 0” (**#2162**). No new issue.
 
 Evidence `qa-evidence` `4905fd60e` `evidence/audit-empty-1437/`. Comments [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7651822254) [#2178](https://github.com/IsaiahCalvo/Survey/issues/2178#issuecomment-7651822264) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7651822262) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7651822257).
+
+### Probe 5 — 220-page PDF performance (13:07 UTC)
+
+Live Nightly 5173, `_audit-220.pdf` (126 KB throwaway). DOMContentLoaded **56 ms**. First canvas **2471 ms**, ready **2620 ms** (**#2230**). Jump page 2 **474 ms**. Jump page 150 **985 ms** (landed ~148). Markup on page 150 **268 ms**. Heap: open 154/171 MB → page 150 157/183 MB → after markup 168/197 MB. No new issue.
+
+Evidence `qa-evidence` `6f41d975c` `evidence/audit-large-1437/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7652125350).
