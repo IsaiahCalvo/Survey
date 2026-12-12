@@ -428,7 +428,7 @@ import { bookmarkDeleteMessage, removeBookmarkWithDescendants, restoreRemovedBoo
 import { useYDoc } from './hooks/useYDoc.js';
 import { useZoomState } from './hooks/useZoomState';
 import { isFeatureOn } from './featureFlags.js';
-import { canLinkLocalFile, createLocalFileLink, fileNameOf, LOCAL_FILE_REOPEN_EVENT } from './services/localFileLink.js';
+import { announceLocalFileClaim, canLinkLocalFile, claimTakesFileFrom, createLocalFileLink, fileNameOf, isDiskPath, LOCAL_FILE_LINK_CLAIMED_EVENT, LOCAL_FILE_LINK_REMEMBERED_EVENT, LOCAL_FILE_REOPEN_EVENT, recallLocalFileLink, rememberLocalFileLink } from './services/localFileLink.js';
 import { planOutsideEditReconcile } from './utils/pdfOutsideEdits.js';
 import { setStampPickerOpen, useStampPickerOpen } from './components/StampPickerCard.jsx';
 import { setSignatureCardOpen, useSignatureCardOpen } from './components/SignatureCard.jsx';
@@ -26194,14 +26194,41 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
   // another app is said at once, with a way to open the changed file.
   const localFileLinkRef = useRef(null);
   const [localFileLinked, setLocalFileLinked] = useState(false);
+  // #2319: a tab back after a restart, or opened with "Open existing", has the
+  // cloud path, not the file's. The link this device remembers for the
+  // document is used then; one that can't be restored is said on Save.
+  const localFileLinkLostRef = useRef(null);
+  // The file this open tab last held a link to. When another account signs in
+  // the device forgets the link, but Save in this tab still says so.
+  const localFileLinkHadRef = useRef(null);
+  const linkDocumentId = pdfFile?.id != null ? String(pdfFile.id) : null;
+  const linkUserId = user?.id || null;
+  const [localFileLinkRecall, setLocalFileLinkRecall] = useState(0);
+  useEffect(() => {
+    if (!linkDocumentId || typeof window === 'undefined') return undefined;
+    const onRemembered = (event) => {
+      if (event?.detail?.documentId === linkDocumentId) setLocalFileLinkRecall((n) => n + 1);
+    };
+    window.addEventListener(LOCAL_FILE_LINK_REMEMBERED_EVENT, onRemembered);
+    return () => window.removeEventListener(LOCAL_FILE_LINK_REMEMBERED_EVENT, onRemembered);
+  }, [linkDocumentId]);
   useEffect(() => {
     const api = typeof window !== 'undefined' ? window.electronAPI : null;
-    if (!isFeatureOn('outside-edits') || !canLinkLocalFile(api, pdfFilePath)) return undefined;
-    const name = fileNameOf(pdfFilePath);
-    const toastId = `local-file-change-${tabId || pdfFilePath}`;
+    localFileLinkLostRef.current = null;
+    if (!isFeatureOn('outside-edits')) return undefined;
+    const remembered = isDiskPath(pdfFilePath) ? null : recallLocalFileLink(linkDocumentId, { userId: linkUserId });
+    const linkPath = remembered ? remembered.filePath : (isDiskPath(pdfFilePath) ? pdfFilePath : null);
+    if (!canLinkLocalFile(api, linkPath)) {
+      const had = localFileLinkHadRef.current;
+      if (remembered) localFileLinkLostRef.current = { filePath: linkPath };
+      else if (had && had.documentId === linkDocumentId) localFileLinkLostRef.current = { filePath: had.filePath };
+      return undefined;
+    }
+    const name = fileNameOf(linkPath);
+    const toastId = `local-file-change-${tabId || linkPath}`;
     const link = createLocalFileLink({
       api,
-      filePath: pdfFilePath,
+      filePath: linkPath,
       onOutsideChange: (change) => {
         if (change.kind === 'gone') {
           showToast(`${name} was moved or deleted on this computer. Your marks are still here in Survey.`, 'warn', { id: toastId, duration: Infinity });
@@ -26213,9 +26240,9 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
           action: {
             label: 'Open the changed file',
             onClick: () => {
-              dismissToast(`local-file-save-${tabId || pdfFilePath}`);
+              dismissToast(`local-file-save-${tabId || linkPath}`);
               window.dispatchEvent(new CustomEvent(LOCAL_FILE_REOPEN_EVENT, {
-                detail: { filePath: pdfFilePath, fileName: name, fileSize: change.bytes.length, data: change.bytes },
+                detail: { filePath: linkPath, fileName: name, fileSize: change.bytes.length, data: change.bytes },
               }));
             },
           },
@@ -26223,22 +26250,53 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
       },
     });
     let live = true;
-    link.start()
-      .then(() => { if (live) { localFileLinkRef.current = link; setLocalFileLinked(true); } })
-      .catch((error) => console.warn('[LocalFileLink] could not watch the file:', error?.message || error));
+    // #2325: another tab (a new version of this file) linked to it: let go.
+    const onClaimed = (event) => {
+      if (!live || !claimTakesFileFrom(event?.detail, { filePath: linkPath, documentId: linkDocumentId, tabId })) return;
+      live = false;
+      if (localFileLinkRef.current === link) { localFileLinkRef.current = null; setLocalFileLinked(false); }
+      localFileLinkLostRef.current = { filePath: linkPath };
+      link.stop();
+      dismissToast(toastId);
+    };
+    window.addEventListener(LOCAL_FILE_LINK_CLAIMED_EVENT, onClaimed);
+    link.start({ expectSha: remembered?.sha || null })
+      .then((sha) => {
+        if (!live) return;
+        localFileLinkRef.current = link;
+        setLocalFileLinked(true);
+        localFileLinkHadRef.current = { documentId: linkDocumentId, filePath: linkPath };
+        rememberLocalFileLink(linkDocumentId, { filePath: linkPath, sha }, { userId: linkUserId });
+        announceLocalFileClaim({ filePath: linkPath, documentId: linkDocumentId, tabId });
+      })
+      .catch((error) => {
+        if (live) localFileLinkLostRef.current = { filePath: linkPath };
+        console.warn('[LocalFileLink] could not watch the file:', error?.message || error);
+      });
     return () => {
       live = false;
+      window.removeEventListener(LOCAL_FILE_LINK_CLAIMED_EVENT, onClaimed);
       if (localFileLinkRef.current === link) { localFileLinkRef.current = null; setLocalFileLinked(false); }
       link.stop();
       dismissToast(toastId);
     };
-  }, [pdfFilePath, tabId]);
+  }, [pdfFilePath, tabId, linkDocumentId, linkUserId, localFileLinkRecall]);
   const saveToLinkedFileRef = useRef(null);
   // Resolves true once the file is written (or there is no file to write),
   // false when it could not be (#2351: quitting waits on it).
   saveToLinkedFileRef.current = async () => {
     const link = localFileLinkRef.current;
-    if (!link) return true;
+    if (!link) {
+      const lost = localFileLinkLostRef.current;
+      if (lost) {
+        showToast(`This document is no longer linked to ${fileNameOf(lost.filePath)}, so nothing was written to it.`, 'warn', {
+          id: `local-file-save-${tabId || lost.filePath}`,
+          action: { label: 'Save a copy', onClick: () => handleExportAnnotatedPDF() },
+        });
+      }
+      // Nothing to write: quitting (#2351) need not wait.
+      return true;
+    }
     const name = fileNameOf(link.filePath);
     const id = `local-file-save-${tabId || link.filePath}`;
     let written = false;
@@ -26247,7 +26305,10 @@ export function PDFViewer({ pdfFile, pdfFilePath, documentName = null, onBack, o
         const out = await link.save(buffer);
         written = out.ok === true;
         if (written) markLocalFileWrittenRef.current?.();
-        if (out.ok) showToast(`Saved to ${name}`, 'success', { id });
+        if (out.ok) {
+          rememberLocalFileLink(linkDocumentId, { filePath: link.filePath, sha: out.sha }, { userId: linkUserId });
+          showToast(`Saved to ${name}`, 'success', { id });
+        }
         else if (out.reason === 'gone') showToast(`${name} was moved or deleted, so nothing was written. Use Export annotated PDF to save a copy.`, 'warn', { id });
         else {
           showToast(`${name} was changed in another app since Survey last saved it, so it was not overwritten.`, 'warn', {
