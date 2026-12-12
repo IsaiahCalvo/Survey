@@ -161,7 +161,7 @@ async function run(promiseLike) {
  * Sends the waiting work in order. Stops at the first save that fails for
  * want of a signal and keeps it and everything after it.
  *
- * Returns { remaining, sent: [{ op, item }], conflicts: [{ op, item, fields: [{ field, mine, theirs }] }],
+ * Returns { remaining, sent: [{ op, item, written? }], conflicts: [{ op, item, fields: [{ field, mine, theirs }], written }],
  * refused: [{ op, error }], waiting }.
  */
 export async function flushOutbox({ client, ops, columns, online }) {
@@ -213,8 +213,10 @@ export async function flushOutbox({ client, ops, columns, online }) {
       }
       item = upd.data;
     }
-    if (clashes.length) out.conflicts.push({ op, item, fields: clashes });
-    else out.sent.push({ op, item });
+    // written: the fields this send changed on the server.
+    const written = Object.keys(clean);
+    if (clashes.length) out.conflicts.push({ op, item, fields: clashes, written });
+    else out.sent.push({ op, item, written });
   }
   return out;
 }

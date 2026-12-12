@@ -463,6 +463,8 @@ export default function ProjectItemsPanel({
   const dataRef = useRef(null);
   const lookupRef = useRef(lookupMember);
   lookupRef.current = lookupMember;
+  const userIdRef = useRef(userId);
+  userIdRef.current = userId;
   const onSyncResult = useCallback((result) => {
     const memberName = (id) => lookupRef.current?.(id)?.name || '';
     for (const c of result.conflicts) {
@@ -488,6 +490,14 @@ export default function ProjectItemsPanel({
       } else {
         const it = dataRef.current?.items.find((i) => i.id === r.op.id);
         showToast(`Survey could not save a change made offline${it ? ` to ${itemCode(it.kind, it.number)}` : ''}. ${msg}`, 'error');
+      }
+    }
+    // Nightly 'item-assign-email': an assignment kept offline emails its
+    // assignee once it is on the server (the email reads the server's log).
+    if (isFeatureOn('item-assign-email')) {
+      for (const x of [...result.sent, ...result.conflicts]) {
+        const to = x.written?.includes('assignee_id') ? x.item?.assignee_id : null;
+        if (to && to !== userIdRef.current) notifyItemAssignee(x.item.id).catch(() => {});
       }
     }
     if (result.sent.length && !result.conflicts.length && !result.refused.length && !result.remaining.length) {

@@ -330,3 +330,12 @@ test('a list read older than a finished send is read again, and screens share on
   const panel = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /res\?\.queued \|\| !id/);
 });
+
+test('a send says which fields it wrote, so an offline assignment can email its assignee then', async () => {
+  const server = fakeServer([seed()]);
+  const ops = queueUpdate([], { id: 'a', patch: { assignee_id: 'u2', title: 'P32 issue' }, before: seed() });
+  const res = await flushOutbox({ client: server, ops, columns: COLS });
+  assert.deepEqual(res.sent[0].written, ['assignee_id'], 'the unchanged summary was not written');
+  const panel = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /x\.written\?\.includes\('assignee_id'\)/);
+});

@@ -18,6 +18,9 @@ const KEEP_FAILED = 'This change could not be kept on this device.';
 
 const newId = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID()
   : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16)));
+// updated_at only moves forward: an older copy never replaces a newer one.
+const newerOrSame = (row, known) => !known?.updated_at || !row?.updated_at
+  || Date.parse(row.updated_at) >= Date.parse(known.updated_at);
 const deviceOnline = () => (typeof navigator === 'undefined' ? true : navigator.onLine !== false);
 
 // One send per queue at a time, shared by every screen showing the list (the
@@ -65,7 +68,10 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       if ((flushesDone.get(k) || 0) !== sendsBefore && again < 2) { await reload(again + 1); return; }
       setError(null);
       const rows = (data || []).filter(Boolean);
-      serverRef.current = new Map(rows.map((r) => [r.id, r]));
+      // The base a kept change is compared with never goes back in time,
+      // even if this read is older than a save or send that came back.
+      const known = serverRef.current;
+      serverRef.current = new Map(rows.map((r) => [r.id, newerOrSame(r, known.get(r.id)) ? r : known.get(r.id)]));
       // Kept, so the list still opens with no signal.
       if (syncs) writeOutbox(storage, k, { rows });
       setItems(applyOutbox(rows, readOutbox(storage, k).ops));
@@ -121,7 +127,7 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       const ops = readOutbox(storage, k).ops;
       setPending(ops);
       const fresh = new Map([...result.sent, ...result.conflicts].filter((x) => x.item).map((x) => [x.item.id, x.item]));
-      for (const [id, row] of fresh) serverRef.current.set(id, row);
+      for (const [id, row] of fresh) if (newerOrSame(row, serverRef.current.get(id))) serverRef.current.set(id, row);
       if (fresh.size) {
         setItems((cur) => {
           const have = new Set(cur.map((i) => i.id));
@@ -260,10 +266,7 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       for (const f of mine) next[f] = data[f];
       return next;
     }));
-    const known = serverRef.current.get(id);
-    if (!known?.updated_at || !data.updated_at || Date.parse(data.updated_at) >= Date.parse(known.updated_at)) {
-      serverRef.current.set(id, data);
-    }
+    if (newerOrSame(data, serverRef.current.get(id))) serverRef.current.set(id, data);
     return { item: data };
   }, [client, keepOps, live, storage]);
 
