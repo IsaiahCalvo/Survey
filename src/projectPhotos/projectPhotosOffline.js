@@ -122,6 +122,15 @@ export function listWaitingProjectPhotos(projectId) {
 // way when the photo was deleted takes its row and file back off the server.
 const cancelled = new Set();
 
+// Item links removed on this device from a photo still in the queue whose
+// row already reached the server: the queue's upload must not add them back.
+const unlinked = new Map(); // photoId -> itemId
+
+/** Removes the item link a queued photo will add on upload. */
+export function forgetWaitingLink(photoId, itemId) {
+  unlinked.set(photoId, itemId);
+}
+
 /** True for a waiting photo deleted on this device (it may have reached the server a moment before). */
 export const isWaitingPhotoDeleted = (photoId) => cancelled.has(photoId);
 
@@ -210,6 +219,8 @@ export function flushWaitingProjectPhotos(projectId, { client, onDropped, onLink
         await deleteSentPhoto(client, row);
         return true;
       }
+      if (itemId && unlinked.get(row.id) === itemId) itemId = null;
+      unlinked.delete(row.id);
       if (itemId) {
         const res = await linkProjectPhoto(client, { projectId, photoId: row.id, itemId });
         if (res.error) {
@@ -259,5 +270,6 @@ export async function deleteWaitingProjectPhotos(client, projectId, photoIds) {
 export function _resetProjectPhotosOfflineForTests() {
   linkFailures.clear();
   cancelled.clear();
+  unlinked.clear();
   uploadedListeners.clear();
 }
