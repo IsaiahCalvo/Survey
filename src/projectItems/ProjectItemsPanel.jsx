@@ -37,12 +37,17 @@ import {
   useProjectItems, loadItemEvents, loadItemComments, addItemComment, deleteItemComment, loadLatestComments,
   notifyItemAssignee,
 } from './projectItemsData.js';
+import { clashToastText } from './projectItemsOutbox.js';
 import {
   createSafeLazyExport, ItemDetailErrorBoundary, ItemSectionErrorBoundary,
 } from './ItemDetailBoundary.jsx';
 import { safeArray, safeItemLinks, safeItemTags, safeKindInfo } from './itemDetailSafetyLogic.js';
 import { isFeatureOn } from '../featureFlags.js';
 import './projectItems.css';
+
+// #2481: a change made with no signal waits on this device.
+const SAVED_ON_DEVICE = 'Saved on this device. It syncs when you are back online.';
+const SAVED_TOAST_ID = 'project-items-saved-on-device';
 
 // Nightly 'project-photos': loads only when an item opens with the flag on.
 // Wrapped so a stale post-deploy chunk or undefined module never crashes the
@@ -205,6 +210,7 @@ function ItemDetail({
   const save = async (patch) => {
     const res = await onUpdate(item.id, patch);
     if (res?.error) showToast(`Survey could not save that change. ${res.error}`, 'error');
+    else if (res?.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
     return res;
   };
   // Nightly 'item-assign-email': the new assignee gets an email with a link.
@@ -451,7 +457,44 @@ export default function ProjectItemsPanel({
   const userId = user?.id || null;
   const canEdit = role === 'owner' || role === 'editor';
   const canDelete = role === 'owner';
-  const data = useProjectItems({ projectId: project?.id });
+  // How a send of offline work went (#2481, #2457): a clash keeps the other
+  // person's value and offers "Keep mine"; a refused change says so.
+  const dataRef = useRef(null);
+  const lookupRef = useRef(lookupMember);
+  lookupRef.current = lookupMember;
+  const onSyncResult = useCallback((result) => {
+    const memberName = (id) => lookupRef.current?.(id)?.name || '';
+    for (const c of result.conflicts) {
+      for (const clash of c.fields) {
+        showToast(clashToastText(c, clash, { memberName }), 'info', {
+          id: `item-clash-${c.op.id}-${clash.field}`,
+          duration: Infinity,
+          action: {
+            label: 'Keep mine',
+            onClick: async () => {
+              const res = await dataRef.current?.update(c.op.id, { [clash.field]: clash.mine });
+              if (res?.error) showToast(`Survey could not save that change. ${res.error}`, 'error');
+            },
+          },
+        });
+      }
+    }
+    for (const r of result.refused) {
+      const msg = r.error?.message || 'The server refused it.';
+      if (r.op.type === 'create') {
+        const one = (ITEM_KINDS[r.op.row?.kind] || ITEM_KINDS.issue).one.toLowerCase();
+        showToast(`Survey could not add the ${one} "${r.op.row?.title || ''}" made offline. ${msg}`, 'error', { duration: Infinity });
+      } else {
+        const it = dataRef.current?.items.find((i) => i.id === r.op.id);
+        showToast(`Survey could not save a change made offline${it ? ` to ${itemCode(it.kind, it.number)}` : ''}. ${msg}`, 'error');
+      }
+    }
+    if (result.sent.length && !result.conflicts.length && !result.refused.length && !result.remaining.length) {
+      showToast('Changes made offline are synced.', 'success', { id: SAVED_TOAST_ID });
+    }
+  }, []);
+  const data = useProjectItems({ projectId: project?.id, userId, onSyncResult });
+  dataRef.current = data;
   const { items } = data;
   const [q, setQ] = useState('');
   const [quick, setQuick] = useState(() => new Set());
@@ -530,6 +573,7 @@ export default function ProjectItemsPanel({
     const res = await data.create(kind, { title });
     setCreateBusy(false);
     if (res.error) { showToast(`Survey could not add the ${k.one.toLowerCase()}. ${res.error}`, 'error'); return; }
+    if (res.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
     setCreateDraft(null);
     setArchived(false);
     setOpenId(res.item.id);
@@ -599,7 +643,8 @@ export default function ProjectItemsPanel({
     if (res.error) { showToast(`Survey could not duplicate that. ${res.error}`, 'error'); return; }
     setArchived(false);
     setOpenId(res.item.id);
-    showToast(`${itemCode(res.item.kind, res.item.number)} added`, 'success');
+    if (res.queued) showToast(SAVED_ON_DEVICE, 'info', { id: SAVED_TOAST_ID });
+    else showToast(`${itemCode(res.item.kind, res.item.number)} added`, 'success');
   };
 
   const exportCsv = async (list) => {

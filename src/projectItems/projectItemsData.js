@@ -1,23 +1,49 @@
 /* Data for Projects Issues and Tasks (projectItems.js has the rules). Reads
    and writes public.project_items and its events and comments (migration
    20261110172000_project_items.sql). Writes show at once and are taken back
-   when the server refuses them. */
+   when the server refuses them. A save with no signal waits on this device
+   (projectItemsOutbox.js) and goes when the signal is back. */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { duplicateFields } from './projectItems.js';
+import {
+  applyOutbox, flushOutbox, isWaitForSignalError, mergeSentRows, outboxKey, queueCreate, queueUpdate,
+  readOutbox, safeStorage, settleOutbox, writeOutbox,
+} from './projectItemsOutbox.js';
 
 const ITEM_COLUMNS = 'id, project_id, kind, number, title, description, status, assignee_id, due_date, tags, links, created_by, created_at, updated_at, archived_at';
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const RETRY_MS = 30_000;
+const KEEP_FAILED = 'This change could not be kept on this device.';
 
-export function useProjectItems({ projectId, enabled = true, client = defaultClient } = {}) {
+const newId = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID()
+  : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16)));
+const deviceOnline = () => (typeof navigator === 'undefined' ? true : navigator.onLine !== false);
+
+// One send per queue at a time, shared by every screen showing the list (the
+// Issues tab and the Photos tab both read it); each hears how it went.
+const flushes = new Map(); // outbox key -> promise
+const flushListeners = new Set(); // (key, result) => void
+
+export function useProjectItems({ projectId, userId = null, enabled = true, client = defaultClient, onSyncResult = null } = {}) {
   const live = Boolean(enabled && projectId && UUID_RE.test(String(projectId)) && client && isSupabaseAvailable());
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(live);
   const [error, setError] = useState(null);
+  const [pending, setPending] = useState([]); // this device's waiting work (outbox ops)
   const itemsRef = useRef(items);
   itemsRef.current = items;
   const projectRef = useRef(projectId);
   projectRef.current = projectId;
+  const key = outboxKey(projectId, userId);
+  const keyRef = useRef(key);
+  keyRef.current = key;
+  const onSyncResultRef = useRef(onSyncResult);
+  onSyncResultRef.current = onSyncResult;
+  const storage = safeStorage();
+  // Only a screen that can show how a send went (onSyncResult) sends and
+  // keeps the list, so a clash is never settled where nobody sees it.
+  const syncs = Boolean(onSyncResult);
 
   const reload = useCallback(async () => {
     if (!live) return;
@@ -28,34 +54,116 @@ export function useProjectItems({ projectId, enabled = true, client = defaultCli
       if (projectRef.current !== forProject) return;
       if (err) { setError(err.message || 'load failed'); setLoading(false); return; }
       setError(null);
-      setItems((data || []).filter(Boolean));
+      const rows = (data || []).filter(Boolean);
+      // Kept, so the list still opens with no signal.
+      if (syncs) writeOutbox(storage, outboxKey(forProject, userId), { rows });
+      setItems(applyOutbox(rows, readOutbox(storage, outboxKey(forProject, userId)).ops));
       setLoading(false);
     } catch (err) {
       if (projectRef.current !== forProject) return;
       setError(err?.message || 'load failed');
       setLoading(false);
     }
-  }, [client, live, projectId]);
+  }, [client, live, projectId, storage, syncs, userId]);
+
+  // Sends this device's waiting work. Every screen on the same queue hears
+  // the result (flushListeners) and lays what came back over its list.
+  const flush = useCallback(async () => {
+    if (!live || !syncs) return null;
+    const k = key;
+    if (flushes.has(k)) return flushes.get(k);
+    const run = (async () => {
+      const { ops } = readOutbox(storage, k);
+      if (!ops.length) return null;
+      const result = await flushOutbox({ client, ops, columns: ITEM_COLUMNS });
+      const now = readOutbox(storage, k);
+      writeOutbox(storage, k, { ops: settleOutbox(now.ops, result), rows: mergeSentRows(now.rows, result) });
+      return result;
+    })().catch(() => null).finally(() => { flushes.delete(k); });
+    flushes.set(k, run);
+    const result = await run;
+    if (result) for (const fn of [...flushListeners]) { try { fn(k, result); } catch { /* one screen's own error */ } }
+    return result;
+  }, [client, key, live, storage, syncs]);
 
   useEffect(() => {
-    setItems([]);
+    const saved = readOutbox(storage, key);
+    setPending(saved.ops);
+    // The last list read on this device, with its waiting work, shows at
+    // once (and is all there is with no signal).
+    setItems(saved.rows || saved.ops.length ? applyOutbox(saved.rows, saved.ops) : []);
     if (!live) { setLoading(false); return undefined; }
-    setLoading(true);
-    reload();
-    const onVisible = () => { if (document.visibilityState === 'visible') reload(); };
+    setLoading(!saved.rows);
+    let stop = false;
+    reload().then(() => { if (!stop) flush(); });
+    const onVisible = () => { if (document.visibilityState === 'visible') { reload(); flush(); } };
+    const onOnline = () => { flush(); };
+    const onFlushed = (k, result) => {
+      if (k !== keyRef.current) return;
+      const ops = readOutbox(storage, k).ops;
+      setPending(ops);
+      const fresh = new Map([...result.sent, ...result.conflicts].filter((x) => x.item).map((x) => [x.item.id, x.item]));
+      if (fresh.size) {
+        setItems((cur) => {
+          const have = new Set(cur.map((i) => i.id));
+          const base = [...[...fresh.values()].filter((i) => !have.has(i.id)), ...cur.map((i) => fresh.get(i.id) || i)];
+          return applyOutbox(base, ops.filter((op) => fresh.has(op.id)));
+        });
+      }
+      // A refused change goes back to the server's copy.
+      if (result.refused.length) reload();
+      onSyncResultRef.current?.(result);
+    };
+    flushListeners.add(onFlushed);
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
-  }, [live, reload]);
+    window.addEventListener('online', onOnline);
+    // A save that failed with the device still online (a dropped request)
+    // is tried again now and then, not only when the signal comes back.
+    const timer = setInterval(() => {
+      if (deviceOnline() && readOutbox(storage, key).ops.length) flush();
+    }, RETRY_MS);
+    return () => {
+      stop = true;
+      flushListeners.delete(onFlushed);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onOnline);
+      clearInterval(timer);
+    };
+  }, [flush, key, live, reload, storage]);
+
+  // Keeps a save on this device. Returns false when storage refused it.
+  const keepOps = useCallback((nextOps) => {
+    if (!writeOutbox(storage, keyRef.current, { ops: nextOps })) return false;
+    setPending(nextOps);
+    // Sent soon if the failure was a dropped request rather than no signal.
+    if (deviceOnline()) setTimeout(() => { flush(); }, 5_000);
+    return true;
+  }, [flush, storage]);
 
   const create = useCallback(async (kind, fields = {}) => {
     if (!live) return { error: 'offline' };
-    const { data, error: err } = await client.from('project_items')
-      .insert({ project_id: projectId, kind, title: '', ...fields })
-      .select(ITEM_COLUMNS).single();
-    if (err) return { error: err.message || 'create failed' };
+    // The id is made here, so a retry of an insert whose answer was lost
+    // lands on the same row.
+    const row = { id: newId(), project_id: projectId, kind, title: '', ...fields };
+    const keep = () => {
+      const ops = queueCreate(readOutbox(storage, keyRef.current).ops, { ...row, created_by: userId });
+      if (!keepOps(ops)) return { error: KEEP_FAILED };
+      const local = applyOutbox([], ops.filter((op) => op.id === row.id))[0];
+      setItems((cur) => [local, ...cur.filter((i) => i.id !== local.id)]);
+      return { item: local, queued: true };
+    };
+    if (!deviceOnline()) return keep();
+    let res;
+    try {
+      res = await client.from('project_items').insert(row).select(ITEM_COLUMNS).single();
+    } catch (e) {
+      res = { data: null, error: e };
+    }
+    const { data, error: err } = res || {};
+    if (err) return isWaitForSignalError(err) ? keep() : { error: err.message || 'create failed' };
     setItems((cur) => [data, ...cur.filter((i) => i.id !== data.id)]);
     return { item: data };
-  }, [client, live, projectId]);
+  }, [client, keepOps, live, projectId, storage, userId]);
 
   // Each field remembers the newest save that touched it. A save that comes
   // back late only writes back the fields no newer save has touched, so
@@ -73,6 +181,18 @@ export function useProjectItems({ projectId, enabled = true, client = defaultCli
     const before = itemsRef.current.find((i) => i.id === id);
     const patch = typeof patchArg === 'function' ? patchArg(before || {}) : patchArg;
     if (!patch || !Object.keys(patch).length) return { error: null };
+    const keep = (fields, from) => {
+      const ops = queueUpdate(readOutbox(storage, keyRef.current).ops, { id, patch: fields, before: from });
+      return keepOps(ops);
+    };
+    // With no signal, or with an earlier change to this item still waiting
+    // (it goes first), the change waits on this device.
+    if (!deviceOnline() || readOutbox(storage, keyRef.current).ops.some((op) => op.id === id)) {
+      if (!keep(patch, before)) return { error: KEEP_FAILED };
+      itemsRef.current = itemsRef.current.map((i) => (i.id === id ? { ...i, ...patch } : i));
+      setItems((cur) => cur.map((i) => (i.id === id ? { ...i, ...patch } : i)));
+      return { item: itemsRef.current.find((i) => i.id === id) || null, queued: true };
+    }
     const seq = ++saveSeq.current;
     const fields = Object.keys(patch);
     for (const f of fields) fieldSaves.current.set(`${id}:${f}`, seq);
@@ -89,6 +209,14 @@ export function useProjectItems({ projectId, enabled = true, client = defaultCli
     const { data, error: err } = await sent.catch((e) => ({ data: null, error: e }));
     const mine = fields.filter((f) => fieldSaves.current.get(`${id}:${f}`) === seq);
     for (const f of mine) fieldSaves.current.delete(`${id}:${f}`);
+    // The request never reached the database: the change stays on screen
+    // and waits on this device (only fields no newer save has touched).
+    if (err && isWaitForSignalError(err)) {
+      // A newer save owns every field this one touched: nothing to keep.
+      if (!mine.length) return { error: null };
+      const kept = Object.fromEntries(mine.map((f) => [f, patch[f]]));
+      if (keep(kept, before)) return { item: itemsRef.current.find((i) => i.id === id) || null, queued: true };
+    }
     if (err) {
       if (before) {
         setItems((cur) => cur.map((i) => {
@@ -109,7 +237,7 @@ export function useProjectItems({ projectId, enabled = true, client = defaultCli
       return next;
     }));
     return { item: data };
-  }, [client, live]);
+  }, [client, keepOps, live, storage]);
 
   const setArchived = useCallback(async (ids, archived) => {
     if (!live || !ids?.length) return { error: null };
@@ -140,7 +268,7 @@ export function useProjectItems({ projectId, enabled = true, client = defaultCli
   const duplicate = useCallback(async (item) => create(item.kind, duplicateFields(item)), [create]);
 
   return {
-    live, items, loading, error, reload, create, update, remove, duplicate,
+    live, items, loading, error, reload, create, update, remove, duplicate, pending, flush,
     archive: (ids) => setArchived(ids, true),
     unarchive: (ids) => setArchived(ids, false),
   };
