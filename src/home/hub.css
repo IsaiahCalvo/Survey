@@ -1856,6 +1856,15 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     gap: 6px;
   }
 
+  /* KAL-926: a Show choice other than All files is picked: the button names
+     it and wears the one selected fill, so a narrowed list never looks like
+     the whole library. */
+  .survey-hub .documents-mobile-filter.is-filtered .documents-mobile-filter-visual {
+    background: var(--surface-3);
+    border-color: var(--surface-3);
+    color: var(--text-1);
+  }
+
   .survey-hub .documents-mobile-filter-visual span {
     min-width: 0;
     overflow: hidden;
@@ -1879,6 +1888,14 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     max-height: calc(100dvh - var(--mobile-header-h) - 12px - var(--native-safe-area-bottom, env(safe-area-inset-bottom, 0px)));
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+
+  /* KAL-926: with the bottom tab bar (the phone app's mobileNav=tabs) the
+     menu stops above the bar, not at the screen's edge: its Show group made
+     it tall enough that its last rows (Export list) sat under the bar, where
+     a finger can't reach them. */
+  .survey-hub:not(.hub-mobile-nav-rail) .documents-mobile-sort-menu {
+    max-height: calc(100dvh - var(--mobile-header-h) - 12px - var(--mobile-tabs-h));
   }
 
   .survey-hub .documents-mobile-sort-menu button {
