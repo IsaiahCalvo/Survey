@@ -735,6 +735,29 @@
   flex: none;
 }
 
+/* KAL-930: in Select mode the head line holds Done, All, Move, Copy and
+   Delete. On a narrow phone the "Categories" word gives way first, then the
+   actions scroll sideways, so none is ever cut off out of reach. */
+.mobile-survey-sheet .mobile-survey-categories-heading:has(> .survey-rail__cats-actions) > span:not(.survey-rail__cats-actions) {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-survey-sheet .mobile-survey-categories-heading > .survey-rail__cats-actions {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.mobile-survey-sheet .mobile-survey-categories-heading > .survey-rail__cats-actions::-webkit-scrollbar {
+  display: none;
+}
+
 .mobile-survey-sheet .mobile-survey-categories-heading small {
   min-width: 0;
   color: var(--text-3);

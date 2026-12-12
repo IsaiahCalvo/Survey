@@ -1041,6 +1041,12 @@ const SurveySpacesRail = ({
   const toggleMobileCategory = (categoryId) => {
     const isOpen = Boolean(expandedCategories?.[categoryId]);
     setExpandedCategories(isOpen ? {} : { [categoryId]: true });
+    // KAL-930: a category's Survey Marker Select mode lives on its open line,
+    // so closing it (or opening another, which closes it) ends the choosing.
+    if (itemSelectModeActive && Object.keys(itemSelectModeActive).length) {
+      setItemSelectModeActive?.({});
+      setSelectedItemsInCategory?.({});
+    }
     if (isOpen || (mobileDetailMarker && mobileDetailMarker.categoryId !== categoryId)) {
       setExpandedSurveyMarkers((prev) => (Object.keys(prev || {}).length ? {} : prev));
     }
@@ -5207,7 +5213,8 @@ const SurveySpacesRail = ({
         onMove={(destinationId) => handleMoveSurveyCategories?.(movingCategoryIds, destinationId)}
         onClose={() => setMovingCategoryIds(null)}
       />}
-            {!mobileMode && (
+            {/* KAL-930: the phone's head line has Add category too. */}
+            {(
       <CreateCategoryModal
                 isOpen={isCreateCategoryModalOpen}
                 onClose={() => setIsCreateCategoryModalOpen(false)}

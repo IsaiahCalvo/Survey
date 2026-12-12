@@ -37,3 +37,9 @@ test('the phone module tabs reorder by a held drag and still scroll by a swipe',
   assert.match(tabs, /touchAction: 'manipulation'/);
   assert.match(tabs, /<div className="mobile-survey-module-tabs" role="tablist" aria-label="Modules" data-phone-module-tabs="">/);
 });
+
+test('Bugbot on #2517: Add category opens on the phone; closing a category ends its choosing; a narrow head line never cuts off the actions', () => {
+  assert.doesNotMatch(rail, /\{!mobileMode && \(\s*<CreateCategoryModal/);
+  assert.match(rail, /const toggleMobileCategory = \(categoryId\) => \{[\s\S]*?setItemSelectModeActive\?\.\(\{\}\);\s*setSelectedItemsInCategory\?\.\(\{\}\);/);
+  assert.match(phoneCss, /\.mobile-survey-categories-heading > \.survey-rail__cats-actions \{\s*flex: 0 1 auto;\s*min-width: 0;\s*overflow-x: auto;/);
+});
