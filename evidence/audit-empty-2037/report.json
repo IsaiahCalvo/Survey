@@ -1,29 +1,29 @@
 {
-  "utc": "2026-12-11T18:46:04.123Z",
+  "utc": "2026-12-12T18:46:04.819Z",
   "checked": [
     "#2139 first paint: (blank)",
     "continue visible: true",
-    "time guest home: 1768ms",
-    "SLOW guest home: 1768ms > 1s",
+    "time guest home: 1905ms",
+    "SLOW guest home: 1905ms > 1s",
     "after continue: Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents y",
     "time preview-empty: 734ms",
     "time preview-loading: 731ms",
     "time preview-error: 731ms",
     "time upload txt: 5221ms",
     "SLOW upload txt: 5221ms > 1s",
-    "time upload png: 5212ms",
-    "SLOW upload png: 5212ms > 1s",
-    "time upload corrupt: 5214ms",
-    "SLOW upload corrupt: 5214ms > 1s",
-    "time upload huge65mb: 5213ms",
-    "SLOW upload huge65mb: 5213ms > 1s",
-    "time editor open: 1945ms",
-    "SLOW editor open: 1945ms > 1s"
+    "time upload png: 5211ms",
+    "SLOW upload png: 5211ms > 1s",
+    "time upload corrupt: 5216ms",
+    "SLOW upload corrupt: 5216ms > 1s",
+    "time upload huge65mb: 5212ms",
+    "SLOW upload huge65mb: 5212ms > 1s",
+    "time editor open: 1984ms",
+    "SLOW editor open: 1984ms > 1s"
   ],
   "timings": [
     {
       "name": "guest home",
-      "ms": 1768
+      "ms": 1905
     },
     {
       "name": "preview-empty",
@@ -43,19 +43,19 @@
     },
     {
       "name": "upload png",
-      "ms": 5212
+      "ms": 5211
     },
     {
       "name": "upload corrupt",
-      "ms": 5214
+      "ms": 5216
     },
     {
       "name": "upload huge65mb",
-      "ms": 5213
+      "ms": 5212
     },
     {
       "name": "editor open",
-      "ms": 1945
+      "ms": 1984
     }
   ],
   "rows": [
