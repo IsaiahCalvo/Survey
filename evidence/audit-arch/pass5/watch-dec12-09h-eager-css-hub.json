@@ -1,0 +1,44 @@
+{
+  "tick": "2026-12-12T09:00:00Z",
+  "kind": "audit-arch-watch",
+  "compared_to": "2026-12-12T06:00:00Z",
+  "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+  "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "main_moved": false,
+  "nightly_git_moved": false,
+  "crash_files_changed": false,
+  "reclimbed_624": false,
+  "clone_line_origin_main": 13095,
+  "paintEnabled_line_origin_main": 41663,
+  "live": {
+    "kalvoe_index": "index-C21-DdND.js",
+    "kalvoe_mapDeps": 194,
+    "surveytool_index": "index-DavhK8aQ.js",
+    "surveytool_html_last_modified": "2026-12-11T05:42:11Z",
+    "surveytool_html_age_s": 98306,
+    "vercel_nightly_index": "index-kgkZsznb.js",
+    "kalvoe_nightly_index": "index-SsmCpM5Y.js",
+    "html_cache_control": "public, max-age=0, must-revalidate"
+  },
+  "probe": {
+    "id": "eager-css-hub-from-context-menu-host",
+    "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+    "live_css_in_mapDeps": 19,
+    "live_css_bytes_sum": 566215,
+    "eager_main_css": {
+      "chunk": "main-BIo38Au5.css",
+      "bytes": 395467,
+      "why": "main.jsx imports styles.css and mounts AppContextMenuHost which static-imports hub.css on every page including invite/reset"
+    },
+    "source": {
+      "src/home/hub.css": { "lines": 6392, "bytes": 228415, "importer": "src/components/AppContextMenuHost.jsx" },
+      "src/styles.css": { "lines": 4453, "bytes": 138941, "importer": "src/main.jsx" }
+    },
+    "code_split_css_bytes": 170748,
+    "html_css_links": [],
+    "cantoo_in_home_mapDeps": false,
+    "qpdf_js_in_mapDeps": { "chunk": "qpdf-uJpGdzkb.js", "bytes": 1621 },
+    "teamsHost_in_mapDeps": { "chunk": "teamsHost-DQM-D1Gb.js", "bytes": 9182, "importer": "src/main.jsx" },
+    "survey_kvjob_packer": { "file": "supabase/functions/_shared/suite/jobReturn.js", "lines": 680, "was": 646 }
+  }
+}
