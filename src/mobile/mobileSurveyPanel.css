@@ -735,6 +735,29 @@
   flex: none;
 }
 
+/* KAL-930: in Select mode the head line holds Done, All, Move, Copy and
+   Delete. On a narrow phone the "Categories" word gives way first, then the
+   actions scroll sideways, so none is ever cut off out of reach. */
+.mobile-survey-sheet .mobile-survey-categories-heading:has(> .survey-rail__cats-actions) > span:not(.survey-rail__cats-actions) {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-survey-sheet .mobile-survey-categories-heading > .survey-rail__cats-actions {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.mobile-survey-sheet .mobile-survey-categories-heading > .survey-rail__cats-actions::-webkit-scrollbar {
+  display: none;
+}
+
 .mobile-survey-sheet .mobile-survey-categories-heading small {
   min-width: 0;
   color: var(--text-3);
@@ -771,6 +794,32 @@
 
 /* The reorder grip, as on desktop (owner 2026-10-02): a 32px gutter at the
    sheet's edge, the name on the sheet's text line (x 48). */
+/* KAL-926: in Select mode the grip's gutter holds the select box instead,
+   on a category line and on a Survey Marker line, the whole 44px tall. */
+.mobile-survey-sheet .survey-marker-category-row > .survey-marker-leading-control,
+.mobile-survey-sheet .mobile-survey-marker-line > .survey-marker-leading-control {
+  flex: 0 0 var(--survey-grip-w);
+  width: var(--survey-grip-w);
+  height: auto;
+  min-height: 44px;
+  align-self: stretch;
+  margin: 0;
+  padding-left: 12px;
+  box-sizing: border-box;
+  justify-content: flex-start;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-survey-sheet .survey-marker-category-row > .survey-marker-leading-control:hover,
+.mobile-survey-sheet .mobile-survey-marker-line > .survey-marker-leading-control:hover {
+  background: transparent;
+}
+
+.mobile-survey-sheet .survey-marker-category-select-actions {
+  flex: none;
+  margin-right: var(--sheet-pad-x);
+}
+
 .mobile-survey-sheet .survey-marker-category-row > [data-drag-rearrange-handle] {
   flex: 0 0 var(--survey-grip-w);
   width: var(--survey-grip-w) !important;
