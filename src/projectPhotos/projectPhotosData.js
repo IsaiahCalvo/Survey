@@ -2,16 +2,36 @@
    writes public.project_photos and public.project_photo_links (migration
    20261114120000_project_photos.sql) and the private `project-photos`
    bucket. Signed URLs are cached per path for most of their life. */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { normalizeMediaMime, preparePhotoForUpload } from '../services/surveyMediaService';
+import { onSurveyMediaQueueChange } from '../services/surveyMediaUploadQueue.js';
+import { showToast } from '../utils/toast';
 import {
-  PHOTO_MAX_BYTES, PROJECT_PHOTOS_BUCKET, isUuid, markedPhotoPath, photoMimeAllowed, photoPath, shownPath,
+  PHOTO_MAX_BYTES, PROJECT_PHOTOS_BUCKET, isUuid, markedPhotoPath, photoMimeAllowed, shownPath,
 } from './projectPhotos.js';
-
-const PHOTO_COLUMNS = 'id, project_id, path, marked_path, width, height, bytes, caption, uploaded_by, created_at, marked_by, marked_at';
+import {
+  PHOTO_COLUMNS, deviceOnline, flushWaitingProjectPhotos, listWaitingProjectPhotos, mergeWaitingPhotos,
+  onWaitingPhotoUploaded, pendingPhotoRow, photoQueueId, queueProjectPhoto, removeWaitingProjectPhoto, sendProjectPhoto,
+} from './projectPhotosOffline.js';
 const SIGNED_SECONDS = 3600;
 const urlCache = new Map(); // path -> { url, until }
+
+const pendingUrls = new Map(); // waiting photo id -> object URL of its blob
+
+// Who is adding, for "Uploaded by" on a photo still waiting. Read from the
+// saved session; never waits long for a signal.
+async function sessionUserId(client) {
+  try {
+    const res = await Promise.race([
+      client.auth.getSession(),
+      new Promise((resolve) => { setTimeout(() => resolve(null), 1000); }),
+    ]);
+    return res?.data?.session?.user?.id || null;
+  } catch (_e) {
+    return null;
+  }
+}
 
 const newId = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID()
   : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16)));
@@ -46,6 +66,13 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
   const [urls, setUrls] = useState(() => new Map());
   const [loading, setLoading] = useState(live);
   const [error, setError] = useState(null);
+  // Photos added with no signal, waiting on this device (#2457).
+  const [waiting, setWaiting] = useState([]);
+  const waitingRef = useRef(waiting);
+  waitingRef.current = waiting;
+  // Waiting photos that just reached the server: a list read that started
+  // before their row was added must not hide them again (id -> { row, at }).
+  const justUploaded = useRef(new Map());
   const photosRef = useRef(photos);
   photosRef.current = photos;
   const projectRef = useRef(projectId);
@@ -73,6 +100,11 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
       if (ph.error) { setError(ph.error.message || 'load failed'); setLoading(false); return; }
       setError(null);
       const nextPhotos = (ph.data || []).filter(Boolean);
+      const onServer = new Set(nextPhotos.map((p) => p.id));
+      for (const [id, { row, at }] of justUploaded.current) {
+        if (onServer.has(id) || row.project_id !== forProject || Date.now() - at > 60000) justUploaded.current.delete(id);
+        else nextPhotos.unshift(row);
+      }
       setPhotos(nextPhotos);
       setLinks(ln.error ? [] : (ln.data || []).filter(Boolean));
       setLoading(false);
@@ -84,18 +116,75 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     }
   }, [client, live, projectId, signFor]);
 
+  const refreshWaiting = useCallback(async () => {
+    const forProject = projectId;
+    const items = live ? await listWaitingProjectPhotos(forProject) : [];
+    if (projectRef.current !== forProject) return;
+    const rows = items.map((item) => pendingPhotoRow(forProject, item));
+    setWaiting(rows);
+    setUrls((cur) => {
+      let next = cur;
+      for (const row of rows) {
+        if (next.has(row.path) || !row._blob) continue;
+        let url = pendingUrls.get(row.id);
+        if (!url) {
+          try { url = URL.createObjectURL(row._blob); } catch (_e) { continue; }
+          pendingUrls.set(row.id, url);
+        }
+        if (next === cur) next = new Map(cur);
+        next.set(row.path, url);
+      }
+      return next;
+    });
+  }, [live, projectId]);
+
+  const flushWaiting = useCallback(() => {
+    if (!live || !deviceOnline()) return;
+    flushWaitingProjectPhotos(projectId, {
+      client,
+      onDropped: (_item, err) => showToast(`Survey could not upload a photo that was waiting. ${err?.message || ''}`.trim(), 'error'),
+      onLinkDropped: () => showToast('A photo that was waiting is in project Photos, but Survey could not add it to its issue or task.', 'error'),
+    }).catch(() => {});
+  }, [client, live, projectId]);
+
   useEffect(() => {
-    setPhotos([]); setLinks([]);
+    setPhotos([]); setLinks([]); setWaiting([]);
     if (!live) { setLoading(false); return undefined; }
     setLoading(true);
     reload();
-    const onVisible = () => { if (document.visibilityState === 'visible') reload(); };
+    refreshWaiting();
+    flushWaiting();
+    const onVisible = () => { if (document.visibilityState === 'visible') { reload(); flushWaiting(); } };
+    const onOnline = () => { reload(); flushWaiting(); };
     document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
-  }, [live, reload]);
+    window.addEventListener('online', onOnline);
+    // A signal can come back without an online event (a captive portal, a
+    // server hiccup): try again now and then while photos wait.
+    const timer = setInterval(() => { if (waitingRef.current.length) flushWaiting(); }, 30000);
+    const offQueue = onSurveyMediaQueueChange((docId) => { if (docId === photoQueueId(projectId)) refreshWaiting(); });
+    const offUploaded = onWaitingPhotoUploaded((forProject, row, itemId, blob) => {
+      if (forProject !== projectRef.current || !row) return;
+      justUploaded.current.set(row.id, { row, at: Date.now() });
+      setPhotos((cur) => [row, ...cur.filter((p) => p.id !== row.id)]);
+      if (itemId) setLinks((cur) => (cur.some((l) => l.photo_id === row.id && l.item_id === itemId) ? cur : [...cur, { photo_id: row.id, item_id: itemId }]));
+      // Keep showing the blob on hand: no blank tile while a signed URL loads.
+      const url = pendingUrls.get(row.id) || (blob ? (() => { try { return URL.createObjectURL(blob); } catch (_e) { return null; } })() : null);
+      pendingUrls.delete(row.id);
+      if (url) setUrls((cur) => new Map(cur).set(row.path, url));
+      else signFor([row]).catch(() => {});
+    });
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onOnline);
+      clearInterval(timer);
+      offQueue();
+      offUploaded();
+    };
+  }, [live, reload, refreshWaiting, flushWaiting, projectId, signFor]);
 
   /** Shrink (max edge per survey media rules, GPS stripped), upload, add the
-     row; when itemId is given, link it too. Returns { photo } or { error }. */
+     row; when itemId is given, link it too. With no signal the photo waits on
+     this device and uploads later. Returns { photo, queued? } or { error }. */
   const add = useCallback(async (file, { itemId } = {}) => {
     if (!live) return { error: 'offline' };
     const mime0 = normalizeMediaMime(file?.type, file?.name);
@@ -110,16 +199,25 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     if (!photoMimeAllowed(mime)) return { error: `"${file?.name || 'This photo'}" could not be read on this device. Try a JPEG or PNG.` };
     if (blob.size > PHOTO_MAX_BYTES) return { error: `"${file?.name || 'This photo'}" is over 10 MB.` };
     const id = newId();
-    const path = photoPath(projectId, id, mime);
-    const up = await client.storage.from(PROJECT_PHOTOS_BUCKET).upload(path, blob, { contentType: mime, upsert: false });
-    if (up.error) return { error: up.error.message || 'upload failed' };
-    const { data, error: err } = await client.from('project_photos')
-      .insert({ id, project_id: projectId, path, width: width || null, height: height || null, bytes: blob.size })
-      .select(PHOTO_COLUMNS).single();
-    if (err) {
-      await client.storage.from(PROJECT_PHOTOS_BUCKET).remove([path]).catch(() => {});
-      return { error: err.message || 'save failed' };
+    const sent = deviceOnline()
+      ? await sendProjectPhoto(client, { projectId, photoId: id, blob, mime, width, height })
+      : { error: 'offline', noSignal: true };
+    if (sent.error && sent.noSignal) {
+      // No signal: keep it on this device (same id, so a file the try did
+      // store is found again), show it now, upload on reconnect.
+      try {
+        const row = await queueProjectPhoto({
+          projectId, photoId: id, itemId: itemId || null, blob, mime, width, height, uploadedBy: await sessionUserId(client),
+        });
+        await refreshWaiting();
+        return { photo: row, queued: true };
+      } catch (e) {
+        return { error: e?.message || sent.error };
+      }
     }
+    if (sent.error) return { error: sent.error };
+    const data = sent.row;
+    const path = data.path;
     if (projectRef.current === projectId) {
       setPhotos((cur) => [data, ...cur.filter((p) => p.id !== data.id)]);
       // The blob is on hand: show it at once, no signed-URL round trip.
@@ -133,7 +231,7 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
       if (!linked.error) setLinks((cur) => [...cur, { photo_id: id, item_id: itemId }]);
     }
     return { photo: data };
-  }, [client, live, projectId, signFor]);
+  }, [client, live, projectId, refreshWaiting, signFor]);
 
   /** Save markup as a new marked copy (PNG blob), then drop the old copy. */
   const saveMarkup = useCallback(async (photoId, pngBlob) => {
@@ -170,8 +268,13 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
   }, [client, live, signFor]);
 
   /** Delete rows first (links go with them), then their files. */
-  const remove = useCallback(async (ids) => {
-    if (!live || !ids?.length) return { error: null };
+  const remove = useCallback(async (allIds) => {
+    if (!live || !allIds?.length) return { error: null };
+    // A photo still waiting on this device never reached the server: drop it here.
+    const waitingIds = new Set(waitingRef.current.map((p) => p.id));
+    for (const id of allIds) if (waitingIds.has(id)) await removeWaitingProjectPhoto(projectId, id);
+    const ids = allIds.filter((id) => !waitingIds.has(id));
+    if (!ids.length) return { error: null };
     const before = photosRef.current;
     const gone = before.filter((p) => ids.includes(p.id));
     setPhotos((cur) => cur.filter((p) => !ids.includes(p.id)));
@@ -189,11 +292,13 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     const files = gone.flatMap((p) => [p.path, p.marked_path].filter(Boolean));
     if (files.length) client.storage.from(PROJECT_PHOTOS_BUCKET).remove(files).catch(() => {});
     return { error: null };
-  }, [client, live, reload]);
+  }, [client, live, projectId, reload]);
 
   const link = useCallback(async (photoIds, itemId) => {
     if (!live || !itemId) return { error: null };
     const have = new Set(links.filter((l) => l.item_id === itemId).map((l) => l.photo_id));
+    // A photo still waiting on this device can't be linked on the server yet.
+    for (const p of waitingRef.current) have.add(p.id);
     const add2 = (photoIds || []).filter((id) => !have.has(id));
     if (!add2.length) return { error: null };
     setLinks((cur) => [...cur, ...add2.map((photo_id) => ({ photo_id, item_id: itemId }))]);
@@ -205,13 +310,25 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
 
   const unlink = useCallback(async (photoId, itemId) => {
     if (!live) return { error: null };
+    // A waiting photo added from this item goes with its link.
+    if (waitingRef.current.some((p) => p.id === photoId)) { await removeWaitingProjectPhoto(projectId, photoId); return { error: null }; }
     setLinks((cur) => cur.filter((l) => !(l.photo_id === photoId && l.item_id === itemId)));
     const { error: err } = await client.from('project_photo_links').delete().eq('photo_id', photoId).eq('item_id', itemId);
     if (err) { setLinks((cur) => [...cur, { photo_id: photoId, item_id: itemId }]); return { error: err.message }; }
     return { error: null };
-  }, [client, live]);
+  }, [client, live, projectId]);
 
-  return { live, photos, links, urls, loading, error, reload, add, saveMarkup, clearMarkup, remove, link, unlink };
+  // Waiting photos show beside the server's, with their item links.
+  const shownPhotos = useMemo(() => mergeWaitingPhotos(photos, waiting), [photos, waiting]);
+  const shownLinks = useMemo(() => {
+    const extra = waiting.filter((p) => p.pendingItemId && !photos.some((s) => s.id === p.id))
+      .map((p) => ({ photo_id: p.id, item_id: p.pendingItemId }));
+    return extra.length ? [...links, ...extra] : links;
+  }, [links, photos, waiting]);
+
+  return {
+    live, photos: shownPhotos, links: shownLinks, urls, loading, error, reload, add, saveMarkup, clearMarkup, remove, link, unlink,
+  };
 }
 
 /** Fetch a photo's bytes (for download / zip). */

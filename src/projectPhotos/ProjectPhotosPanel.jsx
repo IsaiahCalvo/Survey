@@ -73,10 +73,15 @@ export function imageFilesFrom(dataTransfer) {
   return out;
 }
 
+// A photo still waiting to upload (#2457) is read from this device.
+const photoBlob = (p) => (p?._blob ? Promise.resolve({ blob: p._blob }) : downloadPhotoBlob(shownPath(p)));
+
+const WAITING_NOTE = 'Saved on this device. It uploads when the signal is back.';
+
 async function downloadPhotos(list, projectName) {
   if (!list.length) return;
   if (list.length === 1) {
-    const res = await downloadPhotoBlob(shownPath(list[0]));
+    const res = await photoBlob(list[0]);
     if (res.error) { showToast('Survey could not download that photo.', 'error'); return; }
     saveFile(res.blob, photoFileName(projectName, list[0]), res.blob.type || 'image/jpeg');
     return;
@@ -85,7 +90,7 @@ async function downloadPhotos(list, projectName) {
   const zip = new JSZip();
   let n = 0;
   for (const [i, p] of list.entries()) {
-    const res = await downloadPhotoBlob(shownPath(p));
+    const res = await photoBlob(p);
     if (res.error) continue;
     zip.file(photoFileName(projectName, p, i), res.blob);
     n += 1;
@@ -207,7 +212,7 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
                   <button type="button" className="hub-icon-btn photo-viewer-nav is-next" aria-label="Next photo" onClick={() => setIndex(index + 1)} {...tip('Next photo')}><Icon name="chevronRight" size={16} /></button>
                 )}
               </div>
-              {canEdit && (
+              {canEdit && !photo.pending && (
                 <div className="photo-viewer-edit">
                   <button type="button" className="hub-btn hub-btn--primary dialog-touch-pad" data-photo-edit disabled={!src} onClick={() => setEditing(true)}>Edit image</button>
                   {photo.marked_path && <button type="button" className="hub-btn dialog-touch-pad" data-photo-original onClick={backToOriginal}>Back to original</button>}
@@ -219,7 +224,9 @@ function PhotoViewer({ photos, index, setIndex, urls, data, lookupMember, itemLa
         <aside className="photo-viewer-info">
           <dl>
             <dt>Uploaded by</dt><dd>{name(photo.uploaded_by)}</dd>
-            <dt>Uploaded on</dt><dd>{uploadedOn(photo.created_at)}</dd>
+            {photo.pending
+              ? (<><dt>Added on</dt><dd>{uploadedOn(photo.created_at)}</dd><dt>Status</dt><dd data-photo-waiting>Waiting to upload. {WAITING_NOTE}</dd></>)
+              : (<><dt>Uploaded on</dt><dd>{uploadedOn(photo.created_at)}</dd></>)}
             {photo.marked_at && (<><dt>Marked up</dt><dd>{name(photo.marked_by)}, {uploadedOn(photo.marked_at)}</dd></>)}
             <dt>Links</dt>
             <dd data-photo-links>
@@ -288,13 +295,16 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
     if (!list.length) return;
     setUploading((n) => n + list.length);
     let ok = 0;
+    let waiting = 0;
     for (const f of list) {
       const res = await data.add(f);
       setUploading((n) => n - 1);
       if (res.error) showToast(`Survey could not add a photo. ${res.error}`, 'error');
+      else if (res.queued) waiting += 1;
       else ok += 1;
     }
     if (ok) showToast(ok === 1 ? 'Photo added' : `${ok} photos added`, 'success');
+    if (waiting) showToast(`${waiting === 1 ? 'Photo' : `${waiting} photos`} waiting to upload. ${WAITING_NOTE}`, 'info');
   }, [canEdit, data]);
 
   // Paste a picture anywhere on the tab (Survey extra).
@@ -416,6 +426,7 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
                       <button type="button" className="photo-tile-download" aria-label="Download photo" onClick={() => downloadPhotos([p], project?.name)} {...tip('Download')}><Icon name="download" size={12} /></button>
                       {(linkCounts.get(p.id) || 0) > 0 && <span className="photo-tile-links" aria-label={`${linkCounts.get(p.id)} links`}><Icon name="paperclip" size={10} />{linkCounts.get(p.id)}</span>}
                       {p.marked_path && <span className="photo-tile-marked" aria-label="Marked up"><Icon name="pen" size={10} /></span>}
+                      {p.pending && <span className="photo-tile-marked photo-tile-waiting" data-photo-waiting={p.id} role="img" aria-label="Waiting to upload" {...tip(WAITING_NOTE)}><Icon name="clock" size={10} /><span className="photo-tile-waiting-text">Waiting to upload</span></span>}
                     </div>
                   );
                 })}
@@ -449,7 +460,7 @@ export default function ProjectPhotosPanel({ project, user, role, lookupMember, 
 /* The gallery picker an item opens with "Browse gallery". */
 function GalleryPicker({ photos, urls, already, onPick, onClose }) {
   const [sel, setSel] = useState(() => new Set());
-  const list = photos.filter((p) => !already.has(p.id));
+  const list = photos.filter((p) => !already.has(p.id) && !p.pending);
   return (
     <DialogCard
       title="Add from project photos"
@@ -511,10 +522,13 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
 
   const upload = useCallback(async (files) => {
     if (!itemId) return;
+    let waiting = 0;
     for (const f of Array.from(files || []).slice(0, 20)) {
       const res = await data.add(f, { itemId });
       if (res.error) showToast(`Survey could not add a photo. ${res.error}`, 'error');
+      else if (res.queued) waiting += 1;
     }
+    if (waiting) showToast(`${waiting === 1 ? 'Photo' : `${waiting} photos`} waiting to upload. ${WAITING_NOTE}`, 'info');
   }, [data, itemId]);
 
   useEffect(() => {
@@ -540,8 +554,17 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
               <button type="button" className="photo-tile-open" aria-label="Open photo" onClick={() => setViewIndex(i)}>
                 <PhotoThumb src={url} eager={i < 8} />
               </button>
+              {p.pending && <span className="item-photo-waiting" data-photo-waiting={p.id} role="img" aria-label="Waiting to upload" {...tip(`Waiting to upload. ${WAITING_NOTE}`)}><Icon name="clock" size={10} /></span>}
               {canEdit && (
-                <button type="button" className="item-photo-remove" aria-label="Remove photo from this item" onClick={() => data.unlink(p.id, item.id)} {...tip('Remove from item')}><Icon name="close" size={9} /></button>
+                <button
+                  type="button"
+                  className="item-photo-remove"
+                  aria-label={p.pending ? 'Remove waiting photo' : 'Remove photo from this item'}
+                  onClick={() => data.unlink(p.id, item.id)}
+                  {...tip(p.pending ? 'Remove photo' : 'Remove from item')}
+                >
+                  <Icon name="close" size={9} />
+                </button>
               )}
             </div>
           );
