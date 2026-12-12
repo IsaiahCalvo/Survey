@@ -401,3 +401,27 @@ test('reassigning a waiting duplicate takes the old assignee off its insert', as
   assert.equal(r4.conflicts.length, 0);
   assert.equal(s3.table.get('n2').assignee_id, 'u3');
 });
+
+test('reassigning while the insert (with the old assignee) is under way is no clash', async () => {
+  const server = fakeServer([]);
+  const ops = queueCreate([], { id: 'd2', project_id: PROJECT, kind: 'issue', title: 'copy', assignee_id: 'u-old' });
+  const res = await flushOutbox({ client: server, ops, columns: COLS });
+  assert.equal(server.table.get('d2').assignee_id, 'u-old');
+  // While the insert was out, the copy was reassigned on this device.
+  const during = queueUpdate(ops, { id: 'd2', patch: { assignee_id: 'u-new' }, before: {} });
+  const next = settleOutbox(during, res);
+  assert.deepEqual(next.map((op) => op.type), ['update']);
+  assert.deepEqual(next[0].base, { assignee_id: 'u-old' });
+  const res2 = await flushOutbox({ client: server, ops: next, columns: COLS });
+  assert.equal(res2.conflicts.length, 0);
+  assert.equal(server.table.get('d2').assignee_id, 'u-new');
+  // Same when the insert landed earlier but its answer was lost (retry hits 23505).
+  const s2 = fakeServer([{ id: 'd3', kind: 'issue', number: 9, title: 'copy', assignee_id: 'u-old', updated_at: 't9' }]);
+  const lost = queueUpdate(queueCreate([], { id: 'd3', project_id: PROJECT, kind: 'issue', title: 'copy', assignee_id: 'u-old' }), { id: 'd3', patch: { assignee_id: 'u-new' }, before: {} });
+  const createOnly = lost.filter((op) => op.type === 'create');
+  const r3 = await flushOutbox({ client: s2, ops: createOnly, columns: COLS });
+  const left = settleOutbox(lost, r3);
+  const r4 = await flushOutbox({ client: s2, ops: left, columns: COLS });
+  assert.equal(r4.conflicts.length, 0);
+  assert.equal(s2.table.get('d3').assignee_id, 'u-new');
+});

@@ -263,6 +263,11 @@ export function settleOutbox(ops, result) {
     cur.item = x.item;
     wrote.set(x.op.id, cur);
   }
+  // An item this send inserted was this device's alone until now (its
+  // insert may even have landed on an earlier try whose answer was lost), so
+  // an edit still waiting on it builds on the server's copy, field by field.
+  // (The newest copy wins: an edit sent after the insert has the later one.)
+  for (const [id, item] of created) wrote.set(id, { item: wrote.get(id)?.item || item, fields: { has: () => true } });
   const next = [];
   for (const op of ops || []) {
     if (done.has(op.opId)) continue;
@@ -273,7 +278,7 @@ export function settleOutbox(ops, result) {
       next.push({ ...op, base });
       continue;
     }
-    const item = op.type === 'create' ? created.get(op.id) : null;
+    const item = op.type === 'create' && created.has(op.id) ? wrote.get(op.id).item : null;
     if (!item) { next.push(op); continue; }
     const patch = {};
     const base = {};
