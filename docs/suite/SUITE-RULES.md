@@ -67,8 +67,11 @@ inbox (KAL-928):
    A link works once, stops working after an hour, and stops working when
    a newer link is sent, so always use the newest mail.
 
-Apps it can sign in to today: Walkthru (`app=walkthru`). Survey and Plot
-web need the same `token_hash` handling in their sign-in page first.
+One link signs you in to all three apps. Walkthru (walkthru.kalvoe.com),
+Survey (survey.kalvoe.com) and Plot (plot.kalvoe.com) share one sign-in on
+kalvoe.com, so after Walkthru's link opens, the other two open signed in as
+the same account (checked 2026-12-12). Ask with `app=walkthru` whichever app
+you are testing. Sign out when you are done.
 
 Never write the link, a token or a password into a repo, a PR, Linear, Slack
 or a chat. The Walkthru and Plot repos are public.
