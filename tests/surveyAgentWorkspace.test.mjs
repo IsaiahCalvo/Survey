@@ -31,7 +31,7 @@ test('template schemas accept canonical and legacy trees, preserve ids and rejec
   assert.equal(result.name, 'Site');
   assert.deepEqual(result.modules[0].categories[0].checklist, [
     { id: 'item-3', text: 'Power works' },
-    { id: 'line-existing', name: 'Installed', text: 'Installed', answer_kind: 'text' },
+    { id: 'line-existing', name: 'Installed', text: 'Installed', kind: 'text' },
   ]);
   assert.equal(result.entities[0].id, 'entity-4');
   assert.throws(() => validateWorkspaceInput(schema('create_template'), { name: 'x', modules: {} }), /modules/);
