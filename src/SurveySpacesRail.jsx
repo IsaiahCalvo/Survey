@@ -944,6 +944,12 @@ const SurveySpacesRail = ({
     setMobileDetailDropdown(null);
     setExpandedSurveyMarkers((prev) => (Object.keys(prev || {}).length ? {} : prev));
     setExpandedCategories((prev) => (Object.keys(prev || {}).length ? {} : prev));
+    // KAL-930: Survey Marker Select lives on the open category line, so Back
+    // (and any other accordion close) must end the choosing too.
+    if (itemSelectModeActive && Object.keys(itemSelectModeActive).length) {
+      setItemSelectModeActive?.({});
+      setSelectedItemsInCategory?.({});
+    }
   };
 
   // Phone: where the list was, so closing the panel (a swipe, the dock, a
@@ -1084,6 +1090,10 @@ const SurveySpacesRail = ({
       // ...and the new module starts with its categories closed (the
       // accordion, and so the sheet's Full screen, belong to one module).
       setExpandedCategories((prev) => (Object.keys(prev || {}).length ? {} : prev));
+      if (itemSelectModeActive && Object.keys(itemSelectModeActive).length) {
+        setItemSelectModeActive?.({});
+        setSelectedItemsInCategory?.({});
+      }
     }
   };
 

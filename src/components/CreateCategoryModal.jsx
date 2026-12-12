@@ -158,6 +158,7 @@ const CreateCategoryModal = ({
       onClose={onClose}
       width={460}
       zIndex={10000}
+      atRoot
       footer={(
         <>
           <button type="button" className="hub-btn dialog-touch-pad" onClick={onClose}>Cancel</button>
