@@ -21,6 +21,7 @@ import { pdfByteCache } from './pdfByteCache.js';
 import { purgeAnnotationDoc } from './annotationDocPurge.js';
 import { normalizeProjectItem } from './archiveContract';
 import { purgeWithSurveyMedia, survivingDocumentsFinder } from './surveyMediaPurge.js';
+import { renameRestoredProjectIfTaken, restoredRenameNote } from '../home/projectNameRules.js';
 
 const PROJECT_ARCHIVE_COLUMNS =
   'id, user_id, name, user_archived_at, user_archive_expires_at, user_archived_by, archive_group_id';
@@ -68,7 +69,13 @@ export async function archiveProject(projectId) {
  */
 export async function restoreProject(projectId) {
   if (!projectId) return { success: false, error: 'No project selected.' };
-  return callArchiveRpc('restore_project', { p_project_id: projectId });
+  const result = await callArchiveRpc('restore_project', { p_project_id: projectId });
+  if (!result.success) return result;
+  // #2488: Create refuses a name already in use, so a restore must not bring
+  // back a second project with it. The restored one takes "Name (2)" and the
+  // toast says so.
+  const renamed = await renameRestoredProjectIfTaken(supabase, projectId);
+  return renamed ? { ...result, renamed, note: restoredRenameNote(renamed) } : result;
 }
 
 /**
