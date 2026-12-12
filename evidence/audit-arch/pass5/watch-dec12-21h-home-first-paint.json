@@ -1,0 +1,58 @@
+{
+  "tick": "2026-12-12T21:00:00Z",
+  "kind": "audit-arch-watch",
+  "compared_to": "2026-12-12T18:00:00Z",
+  "origin_main_prev": "9f54fc93367a2e272d59bfad0a5e334248a314aa",
+  "origin_main": "3530520f711198da58dbda2a1f3ac6e3df1c9797",
+  "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "main_moved": true,
+  "src_changed": true,
+  "crash_files_changed": false,
+  "reclimbed_624": false,
+  "clone_line_origin_main": 13095,
+  "paintEnabled_line_origin_main": 41663,
+  "main_commits": [
+    "8afe757e8 KAL-928 agent sign-in one-time emailed link (#2511)",
+    "5912720bd KAL-926 phone app matches the web (#2509)",
+    "8c746bae9 KAL-929 agent sign-in covers all three apps (#2513)",
+    "6bc4993db KAL-907 Home stops moving after first paint (#2518)",
+    "3530520f7 KAL-925 create-project PDF check / 255-char names (#2506)"
+  ],
+  "live": {
+    "kalvoe_index": "index-_844MfQQ.js",
+    "kalvoe_mapDeps": 195,
+    "kalvoe_main": "main-BtNt7-zM.js",
+    "kalvoe_main_bytes": 1141797,
+    "kalvoe_css": "main-CYhWNsK6.css",
+    "kalvoe_css_bytes": 395428,
+    "surveytool_index": "index-BCaOJSfA.js",
+    "surveytool_mapDeps": 194,
+    "surveytool_main": "main-DRp-Szt-.js",
+    "surveytool_main_bytes": 1138352,
+    "surveytool_html_last_modified": "2026-12-12T20:49:23Z",
+    "surveytool_html_age_s": 671,
+    "vercel_nightly_index": "index-CfWKkKOz.js",
+    "vercel_nightly_css": "main-BIo38Au5.css",
+    "kalvoe_nightly_index": "index-SsmCpM5Y.js",
+    "html_cache_control": "public, max-age=0, must-revalidate"
+  },
+  "vercel_production": {
+    "id": "dpl_CLKMnq7ukkKmXjRUCe7NXBmz2neJ",
+    "created": "2026-12-12T20:35:32.860Z",
+    "githubCommitRef": "HEAD",
+    "githubCommitSha": "8c746bae990cedf6116165f18b52b42f791f750d",
+    "commits_behind_origin_main": 2
+  },
+  "probe": {
+    "id": "kal907-home-first-paint-and-dual-host-lag",
+    "kalvoe_extra_mapDeps": "projectNameRules-CQe3F52F.js 2299 B (KAL-925)",
+    "hub_css_source": { "prev_bytes": 228415, "now_bytes": 229207, "lines": 6409 },
+    "skeleton_css_live": { "now": "Skeleton-f1fYn0DV.css 4841", "prev_chunk": "Skeleton-Bh6VHmux.css 3804" },
+    "thumb_aspects": {
+      "file": "src/services/thumbnailAspects.js",
+      "key": "survey.thumbAspects.v1",
+      "cap": 600
+    },
+    "PDFViewer": { "kalvoe": "PDFViewer-Vlsci2mL.js", "bytes": 2221987 }
+  }
+}
