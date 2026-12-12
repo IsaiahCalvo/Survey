@@ -325,8 +325,13 @@ test('a list read older than a finished send is read again, and screens share on
   const src = readFileSync(new URL('../src/projectItems/projectItemsData.js', import.meta.url), 'utf8');
   assert.match(src, /flushesDone\.get\(k\) \|\| 0\) !== sendsBefore/);
   assert.match(src, /syncScreens\.get\(k\) > 0/);
+  // A stale list never rewinds the conflict base past a newer save, and a
+  // read still older after the retry cap is not applied.
+  assert.match(src, /Date\.parse\(r\.updated_at\) >= Date\.parse\(known\.updated_at\)/);
+  assert.match(src, /again < 2[\s\S]{0,280}setLoading\(false\);\s*return;/);
   const photos = readFileSync(new URL('../src/projectPhotos/ProjectPhotosPanel.jsx', import.meta.url), 'utf8');
   assert.match(photos, /useProjectItems\(\{ projectId: project\?\.id, userId: user\?\.id \|\| null/);
   const panel = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /res\?\.queued \|\| !id/);
+  assert.match(panel, /result\.sent[\s\S]*notifyItemAssignee\(s\.op\.id\)/);
 });

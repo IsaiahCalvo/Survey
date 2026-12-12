@@ -490,10 +490,25 @@ export default function ProjectItemsPanel({
         showToast(`Survey could not save a change made offline${it ? ` to ${itemCode(it.kind, it.number)}` : ''}. ${msg}`, 'error');
       }
     }
+    // Assignment emails wait until the change is on the server log. A queued
+    // assign skipped notifyItemAssignee; send it now that the write landed.
+    if (isFeatureOn('item-assign-email')) {
+      const landed = result.sent.concat((result.conflicts || []).filter((c) => !(c.fields || []).some((f) => f.field === 'assignee_id')));
+      for (const s of landed) {
+        const id = s.op?.type === 'update' ? s.op.patch?.assignee_id : null;
+        if (!id || id === userId) continue;
+        notifyItemAssignee(s.op.id).then((out) => {
+          if (!out.sent) return;
+          const name = lookupRef.current?.(id)?.name || 'They';
+          const it = s.item;
+          showToast(`${name} will get an email about ${itemCode(it?.kind, it?.number)}.`, 'success');
+        });
+      }
+    }
     if (result.sent.length && !result.conflicts.length && !result.refused.length && !result.remaining.length) {
       showToast('Changes made offline are synced.', 'success', { id: SAVED_TOAST_ID });
     }
-  }, []);
+  }, [userId]);
   const data = useProjectItems({ projectId: project?.id, userId, onSyncResult });
   dataRef.current = data;
   const { items } = data;

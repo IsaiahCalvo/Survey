@@ -62,13 +62,26 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       if (err) { setError(err.message || 'load failed'); setLoading(false); return; }
       // A send finished while this read was out: the read is older than what
       // the send brought back, so read again instead of showing it.
-      if ((flushesDone.get(k) || 0) !== sendsBefore && again < 2) { await reload(again + 1); return; }
+      if ((flushesDone.get(k) || 0) !== sendsBefore) {
+        if (again < 2) { await reload(again + 1); return; }
+        // Still older after the retries: keep the send's copy. Applying this
+        // snapshot would rewind the conflict base to the pre-save row.
+        setError(null);
+        setLoading(false);
+        return;
+      }
       setError(null);
       const rows = (data || []).filter(Boolean);
-      serverRef.current = new Map(rows.map((r) => [r.id, r]));
+      // A save can finish while this list read is out. Keep the newer row so
+      // the next queued edit does not clash with this device's own save.
+      const list = rows.map((r) => {
+        const known = serverRef.current.get(r.id);
+        return (!known?.updated_at || !r.updated_at || Date.parse(r.updated_at) >= Date.parse(known.updated_at)) ? r : known;
+      });
+      serverRef.current = new Map(list.map((r) => [r.id, r]));
       // Kept, so the list still opens with no signal.
-      if (syncs) writeOutbox(storage, k, { rows });
-      setItems(applyOutbox(rows, readOutbox(storage, k).ops));
+      if (syncs) writeOutbox(storage, k, { rows: list });
+      setItems(applyOutbox(list, readOutbox(storage, k).ops));
       setLoading(false);
     } catch (err) {
       if (projectRef.current !== forProject) return;
