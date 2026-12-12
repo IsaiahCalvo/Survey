@@ -111,10 +111,14 @@ export function queueUpdate(ops, { id, patch, before }, { now = () => new Date()
     // an assignment (the "Assigned to you" email reads that log).
     const { assignee_id: assignee, ...rest } = patch;
     let next = [...ops];
-    if (Object.keys(rest).length) {
+    const row = { ...ops[c].row, ...rest };
+    // A duplicate copies the old person onto the insert. Take them off so a
+    // dropped follow-up never leaves them assigned.
+    if ('assignee_id' in patch) delete row.assignee_id;
+    if (Object.keys(rest).length || ('assignee_id' in patch && 'assignee_id' in ops[c].row)) {
       // A new opId: a send already under way with the older copy never
       // counts this one as sent.
-      next[c] = { ...ops[c], opId: newOpId(), row: { ...ops[c].row, ...rest } };
+      next[c] = { ...ops[c], opId: newOpId(), row };
     }
     if ('assignee_id' in patch) {
       const u = next.findIndex((op) => op.id === id && op.type === 'update');
@@ -249,11 +253,31 @@ export async function flushOutbox({ client, ops, columns, online }) {
 export function settleOutbox(ops, result) {
   const done = new Set([...result.sent, ...result.conflicts, ...result.refused].map((x) => x.op.opId));
   const created = new Map(result.sent.filter((x) => x.op.type === 'create' && x.item).map((x) => [x.op.id, x.item]));
+  // Last write this send landed for a new item, so a follow-up assignee
+  // compares against what this device just wrote, not the pre-insert value.
+  const landed = new Map();
+  for (const x of result.sent) {
+    if (x.item && created.has(x.item.id)) landed.set(x.item.id, x.item);
+  }
   const next = [];
   for (const op of ops || []) {
     if (done.has(op.opId)) continue;
     const item = op.type === 'create' ? created.get(op.id) : null;
-    if (!item) { next.push(op); continue; }
+    if (!item) {
+      const latest = op.type === 'update' ? landed.get(op.id) : null;
+      if (!latest) { next.push(op); continue; }
+      const patch = {};
+      const base = {};
+      for (const [f, v] of Object.entries(op.patch || {})) {
+        if (sameValue(latest[f], v)) continue;
+        patch[f] = v;
+        base[f] = latest[f] ?? null;
+      }
+      if (Object.keys(patch).length) {
+        next.push({ ...op, patch, base, baseUpdatedAt: latest.updated_at || null });
+      }
+      continue;
+    }
     const patch = {};
     const base = {};
     for (const [f, v] of Object.entries(op.row || {})) {

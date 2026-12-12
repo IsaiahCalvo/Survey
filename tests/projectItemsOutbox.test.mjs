@@ -357,3 +357,41 @@ test('assigning a new item still waiting goes after its insert, so the assignee 
   assert.deepEqual(res.sent[1].written, ['assignee_id']);
   assert.equal(server.table.get('n1').assignee_id, 'u3');
 });
+
+test('a later assignee while a new item\'s insert is in flight is no clash with this device', async () => {
+  const server = fakeServer([]);
+  let ops = queueCreate([], { id: 'n1', project_id: PROJECT, kind: 'issue', title: 'new' });
+  ops = queueUpdate(ops, { id: 'n1', patch: { assignee_id: 'u2' }, before: {} });
+  const res = await flushOutbox({ client: server, ops, columns: COLS });
+  // While that send was under way the assignee changed again on this device.
+  const now = queueUpdate(ops, { id: 'n1', patch: { assignee_id: 'u3' }, before: {} });
+  const next = settleOutbox(now, res);
+  assert.equal(next.length, 1);
+  assert.equal(next[0].type, 'update');
+  assert.deepEqual(next[0].patch, { assignee_id: 'u3' });
+  assert.deepEqual(next[0].base, { assignee_id: 'u2' }, 'the base is what this device just wrote, not the pre-insert empty value');
+  const res2 = await flushOutbox({ client: server, ops: next, columns: COLS });
+  assert.equal(res2.conflicts.length, 0);
+  assert.equal(res2.sent.length, 1);
+  assert.equal(server.table.get('n1').assignee_id, 'u3');
+});
+
+test('reassigning a waiting duplicate does not insert the old assignee', async () => {
+  let ops = queueCreate([], { id: 'n1', project_id: PROJECT, kind: 'issue', title: 'copy', assignee_id: 'u1' });
+  ops = queueUpdate(ops, { id: 'n1', patch: { assignee_id: 'u2' }, before: { assignee_id: 'u1' } });
+  assert.equal('assignee_id' in ops[0].row, false, 'the insert does not carry the person this device already replaced');
+  assert.deepEqual(ops[1].patch, { assignee_id: 'u2' });
+  const server = fakeServer([]);
+  const original = server.from;
+  let reads = 0;
+  server.from = (name) => {
+    const chain = original(name);
+    const maybe = chain.maybeSingle;
+    chain.maybeSingle = () => { reads += 1; if (reads === 1) return Promise.resolve({ data: null, error: NO_SIGNAL }); return maybe(); };
+    return chain;
+  };
+  const res = await flushOutbox({ client: server, ops, columns: COLS });
+  assert.equal(res.waiting, true);
+  assert.equal(res.sent.length, 1);
+  assert.equal('assignee_id' in server.table.get('n1'), false, 'a dropped follow-up leaves the new item unassigned, not the old person');
+});
