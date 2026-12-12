@@ -15,9 +15,10 @@
      only checks row security for the people who have that project open.
    - DELETE cannot be filtered (Postgres sends only the key), so a delete
      only removes a row this screen already has.
-   - The channel pauses while the browser tab is hidden (realtimePolicy.js);
-     the lists already read again when the tab comes back. When a channel
-     joins again after a drop, the list reads once to catch up.
+   - The channel pauses while the browser tab is hidden (realtimePolicy.js).
+     Any join after the first (after a drop, or after the hidden tab paused
+     it) reads the list once to catch up, and changes that arrive during
+     that read are laid back on top of it (createLiveReplay).
 
    Pure: no React, no Supabase import, so the merge rules run under
    `node --test`. useProjectLive.js is the React side. */
@@ -67,6 +68,48 @@ export function applyLiveItem(items, payload, { projectId, isSaving = () => fals
   const out = list.slice();
   out[at] = next;
   return out;
+}
+
+/** The id of the item whose remote copy `applyLiveItem` held back in part
+   (a field this screen is still saving), else null. Once that save settles,
+   apply the same payload again: if the remote save was the later one, its
+   updated_at is still the newest and its value shows; if ours was later, our
+   newer updated_at keeps ours. */
+export function heldLiveItem(payload, isSaving = () => false) {
+  const { event, row } = readLivePayload(payload);
+  if ((event !== 'INSERT' && event !== 'UPDATE') || !row?.id) return null;
+  return Object.keys(row).some((f) => isSaving(row.id, f)) ? row.id : null;
+}
+
+/* Catch-up reads ---------------------------------------------------------------
+   A catch-up read is a snapshot: a live change that arrives while it is out
+   would be wiped by it. The log keeps what arrived since a read started, to
+   lay it back on top. It keeps nothing while no read is out. */
+export function createLiveReplay({ max = 500 } = {}) {
+  let seq = 0;
+  let log = []; // { n, table, payload }
+  const open = new Set();
+  return {
+    record(table, payload) {
+      seq += 1;
+      if (!open.size) return;
+      log.push({ n: seq, table, payload });
+      if (log.length > max) log = log.slice(-max);
+    },
+    mark() {
+      const m = seq;
+      open.add(m);
+      return m;
+    },
+    /** What arrived after `mark`, oldest first; closes the mark. */
+    since(m) {
+      open.delete(m);
+      const out = log.filter((e) => e.n > m).map((e) => [e.table, e.payload]);
+      const oldest = open.size ? Math.min(...open) : Infinity;
+      log = log.filter((e) => e.n > oldest);
+      return out;
+    },
+  };
 }
 
 /* Photos ---------------------------------------------------------------------
@@ -146,7 +189,7 @@ export function liveChannelTopic(projectId, tables, random = Math.random) {
  * insert, update and delete; `onRejoin()` runs when the channel joins again
  * after it dropped (events may have been missed). Returns a stop function.
  */
-export function acquireProjectLive({ client, projectId, tables, onChange, onRejoin, doc, random } = {}) {
+export function acquireProjectLive({ client, projectId, tables, onChange, onRejoin, doc, random, hiddenGraceMs } = {}) {
   if (!projectId || !Array.isArray(tables) || !tables.length || typeof client?.channel !== 'function') {
     return () => {};
   }
@@ -156,6 +199,9 @@ export function acquireProjectLive({ client, projectId, tables, onChange, onRejo
   let entry = byKey.get(key);
   if (!entry) {
     const listeners = new Set();
+    // Any join after the first (a dropped channel coming back, or a new one
+    // after the hidden tab paused it) may have missed changes.
+    let everJoined = false;
     const emit = (table, payload) => {
       for (const l of [...listeners]) { try { l.onChange?.(table, payload); } catch { /* one screen's own error */ } }
     };
@@ -165,6 +211,7 @@ export function acquireProjectLive({ client, projectId, tables, onChange, onRejo
     const gated = createVisibilityGatedSubscription({
       doc,
       random,
+      ...(hiddenGraceMs != null ? { hiddenGraceMs } : {}),
       subscribe: () => {
         let channel = client.channel(liveChannelTopic(projectId, tables, random));
         const filter = `project_id=eq.${projectId}`;
@@ -179,15 +226,15 @@ export function acquireProjectLive({ client, projectId, tables, onChange, onRejo
           if (table !== 'project_photo_links') on('UPDATE', true);
           on('DELETE', false);
         }
-        let joined = false;
-        let dropped = false;
+        let up = false;
         channel.subscribe((status) => {
           if (status === 'SUBSCRIBED') {
-            if (joined && dropped) rejoin();
-            joined = true;
-            dropped = false;
+            if (up) return;
+            up = true;
+            if (everJoined) rejoin();
+            everJoined = true;
           } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
-            dropped = true;
+            up = false;
           }
         });
         return () => {

@@ -97,10 +97,15 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
   }, [live, reload]);
 
   // Photos other people add, mark up or delete show live (projectLiveSync.js).
+  // liveSeen counts remote photo changes, so a markup save can tell that
+  // someone else's landed while it was out (rereadIfTouched).
+  const liveSeen = useRef(new Map()); // photo id -> changes heard
   useProjectLive({
-    client, projectId, enabled: live, tables: PHOTO_LIVE_TABLES, onRejoin: reload,
+    client, projectId, enabled: live, tables: PHOTO_LIVE_TABLES, reload,
     onChange: (table, payload) => {
       if (table === 'project_photos') {
+        const id = payload?.new?.id || payload?.old?.id;
+        if (id) liveSeen.current.set(id, (liveSeen.current.get(id) || 0) + 1);
         const { sign } = applyLivePhoto(photosRef.current, payload, { projectId });
         setPhotos((cur) => applyLivePhoto(cur, payload, { projectId }).photos);
         if (sign.length) signFor(sign).catch(() => {});
@@ -108,6 +113,19 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
       setLinks((cur) => applyLivePhotoLink(cur, table, payload, { projectId }));
     },
   });
+  // A save's answer is only this screen's write. If someone else's change to
+  // the same photo arrived meanwhile, either could be the later one: read the
+  // row once and show what the server has.
+  const rereadIfTouched = useCallback(async (photoId, seenBefore) => {
+    if ((liveSeen.current.get(photoId) || 0) === seenBefore) return;
+    let data = null;
+    try {
+      ({ data } = await client.from('project_photos').select(PHOTO_COLUMNS).eq('id', photoId).maybeSingle());
+    } catch { /* keep this screen's answer */ }
+    if (!data || projectRef.current !== projectId) return;
+    setPhotos((cur) => cur.map((p) => (p.id === photoId ? data : p)));
+    signFor([data]).catch(() => {});
+  }, [client, projectId, signFor]);
 
   /** Shrink (max edge per survey media rules, GPS stripped), upload, add the
      row; when itemId is given, link it too. Returns { photo } or { error }. */
@@ -154,6 +172,7 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
   const saveMarkup = useCallback(async (photoId, pngBlob) => {
     const before = photosRef.current.find((p) => p.id === photoId);
     if (!live || !before) return { error: 'offline' };
+    const seenBefore = liveSeen.current.get(photoId) || 0;
     const next = markedPhotoPath(projectId, photoId, before.marked_path);
     const up = await client.storage.from(PROJECT_PHOTOS_BUCKET).upload(next, pngBlob, { contentType: 'image/png', upsert: true });
     if (up.error) return { error: up.error.message || 'upload failed' };
@@ -168,21 +187,24 @@ export function useProjectPhotos({ projectId, enabled = true, client = defaultCl
     }
     setPhotos((cur) => cur.map((p) => (p.id === photoId ? data : p)));
     try { setUrls((cur) => new Map(cur).set(next, URL.createObjectURL(pngBlob))); } catch (_e) { signFor([data]); }
+    await rereadIfTouched(photoId, seenBefore);
     return { photo: data };
-  }, [client, live, projectId, signFor]);
+  }, [client, live, projectId, rereadIfTouched, signFor]);
 
   /** Back to the clean photo (the original was never touched). */
   const clearMarkup = useCallback(async (photoId) => {
     const before = photosRef.current.find((p) => p.id === photoId);
     if (!live || !before?.marked_path) return { error: null };
+    const seenBefore = liveSeen.current.get(photoId) || 0;
     const { data, error: err } = await client.from('project_photos').update({ marked_path: null })
       .eq('id', photoId).select(PHOTO_COLUMNS).single();
     if (err) return { error: err.message || 'save failed' };
     client.storage.from(PROJECT_PHOTOS_BUCKET).remove([before.marked_path]).catch(() => {});
     setPhotos((cur) => cur.map((p) => (p.id === photoId ? data : p)));
     signFor([data]);
+    await rereadIfTouched(photoId, seenBefore);
     return { photo: data };
-  }, [client, live, signFor]);
+  }, [client, live, rereadIfTouched, signFor]);
 
   /** Delete rows first (links go with them), then their files. */
   const remove = useCallback(async (ids) => {

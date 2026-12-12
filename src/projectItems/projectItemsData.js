@@ -3,7 +3,7 @@
    20261110172000_project_items.sql). Writes show at once and are taken back
    when the server refuses them. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ITEM_LIVE_TABLES, applyLiveItem } from './projectLiveSync.js';
+import { ITEM_LIVE_TABLES, applyLiveItem, heldLiveItem } from './projectLiveSync.js';
 import { useProjectLive } from './useProjectLive.js';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { duplicateFields } from './projectItems.js';
@@ -141,11 +141,17 @@ export function useProjectItems({ projectId, enabled = true, client = defaultCli
 
   // Other people's saves show live (projectLiveSync.js). A field this screen
   // is still saving keeps what this screen shows.
+  // Once that save settles the same copy is applied again, so a remote save
+  // that landed after ours still shows (heldLiveItem).
   useProjectLive({
-    client, projectId, enabled: live, tables: ITEM_LIVE_TABLES, onRejoin: reload,
-    onChange: (_table, payload) => setItems((cur) => applyLiveItem(cur, payload, {
-      projectId, isSaving: (id, field) => fieldSaves.current.has(`${id}:${field}`),
-    })),
+    client, projectId, enabled: live, tables: ITEM_LIVE_TABLES, reload,
+    onChange: (_table, payload) => {
+      const isSaving = (id, field) => fieldSaves.current.has(`${id}:${field}`);
+      const apply = () => setItems((cur) => applyLiveItem(cur, payload, { projectId, isSaving }));
+      apply();
+      const held = heldLiveItem(payload, isSaving);
+      if (held) (saveChains.current.get(held) || Promise.resolve()).then(() => setTimeout(apply, 0));
+    },
   });
 
   const duplicate = useCallback(async (item) => create(item.kind, duplicateFields(item)), [create]);
