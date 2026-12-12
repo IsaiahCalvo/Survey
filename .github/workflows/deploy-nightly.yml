@@ -2,26 +2,26 @@ name: Deploy nightly
 
 # Nightly is a second copy of the web app with every feature flag turned on
 # (VITE_RELEASE_CHANNEL=nightly, see src/featureFlags.js). It is built from the
-# same main commit surveytool.app is serving, right after each production
+# same main commit survey.kalvoe.com is serving, right after each production
 # deploy, so nightly is always stable plus the beta features (Isaiah,
 # 2026-10-22: nightly was a day behind stable). It shares the one production
-# database whose migrations that deploy already applied. Production ships at
-# most every 3 hours, so this adds at most ~8 deploys a day to Vercel's
-# 100-a-day free cap.
+# database whose migrations that deploy already applied.
 # Stable people see only flags turned on at /flags; nightly people see
 # everything. How work moves from nightly to stable: docs/RELEASE-CHANNELS.md.
 #
-# Both Nightly addresses point to the same preview deployment of the Survey
-# project. Keep the legacy alias for existing links.
+# Hosting (2026-12-07): Nightly runs on Cloudflare Pages, not Vercel. The
+# `survey` Pages project builds a preview of the `nightly` branch only, with
+# VITE_RELEASE_CHANNEL=nightly in its Preview variables, and
+# survey-nightly.kalvoe.com points at that branch's alias
+# (nightly.survey-7hm.pages.dev). This workflow just moves the `nightly`
+# branch to the commit production serves; Cloudflare builds it. That keeps
+# Vercel's 100-deploys-a-day free cap for production alone. Every move is one
+# Cloudflare build out of the free 500 a month, so the branch moves only when
+# production's commit changes.
 #
-# GitHub runs this repo's cron schedules only now and then (one scheduled run
-# of any workflow on 2026-10-21 while ~350 others ran), so every finished
-# "Deploy production" run also starts it. Each run deploys only when the
-# commit surveytool.app serves differs from the one the nightly address
-# points at (Vercel keeps it on the deployment as meta.nightlySha). Not a
-# cache mark: runs started by workflow_run can get a read-only Actions cache,
-# and on 2026-10-22 marks stopped saving and every run redeployed. The schedule
-# stays as a backup. Run by hand to deploy again anyway.
+# GitHub runs this repo's cron schedules only now and then, so every finished
+# "Deploy production" run also starts it. The schedule stays as a backup. Run
+# by hand to move nightly again anyway.
 on:
   schedule:
     - cron: '0 10 * * *'
@@ -42,135 +42,72 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  due:
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    outputs:
-      sha: ${{ steps.live.outputs.sha }}
-      wait: ${{ steps.capwait.outputs.wait }}
-    steps:
-      - name: Find the revision production is serving
-        id: live
-        shell: bash
-        run: |
-          sha="$(curl --fail --silent --show-error https://surveytool.app/release.json | jq -r '.commit // empty')"
-          if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "surveytool.app/release.json gave no commit" >&2
-            exit 1
-          fi
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-      # Production comes first: while Vercel's daily cap is refusing deploys
-      # (deploy-production.yml leaves a mark), nightly waits too, so the first
-      # free slot goes to surveytool.app.
-      - name: When did Vercel's daily cap last refuse a deploy?
-        id: cap
-        if: github.event_name != 'workflow_dispatch'
-        uses: actions/cache/restore@v6
-        with:
-          path: .vercel-capped
-          key: vercel-capped-none
-          restore-keys: vercel-capped-
-          lookup-only: true
-      - name: Wait out the cap
-        id: capwait
-        if: github.event_name != 'workflow_dispatch'
-        shell: bash
-        env:
-          CAP_KEY: ${{ steps.cap.outputs.cache-matched-key }}
-        run: |
-          if [[ "$CAP_KEY" =~ ^vercel-capped-([0-9]{8})([0-9]{2})([0-9]{2})$ ]]; then
-            capped_at=$(date -u -d "${BASH_REMATCH[1]} ${BASH_REMATCH[2]}:${BASH_REMATCH[3]}" +%s)
-            # Two hours: long enough for production to take the next free slot.
-            if [ $(( $(date -u +%s) - capped_at )) -lt 7200 ]; then
-              echo "Vercel's cap refused a deploy recently; nightly waits."; echo "wait=true" >> "$GITHUB_OUTPUT"
-            fi
-          fi
-
   deploy:
-    needs: due
-    if: needs.due.outputs.wait != 'true'
-    # Not cancel-in-progress: with a run started after every production run,
-    # a newer run would keep cancelling the one deploying. The check below
-    # runs inside this lock, so a queued run sees the deploy before it.
+    # Not cancel-in-progress: a newer run would keep cancelling the one moving
+    # the branch. The check below runs inside this lock.
     concurrency:
       group: nightly-deploy
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     env:
-      NIGHTLY_HOST: surveytool-nightly.vercel.app
-      NIGHTLY_BRANDED_HOST: survey-nightly.kalvoe.com
-      VERCEL_SCOPE: team_uLSMMTmD4LhtDBm9qJ8DV59v
+      NIGHTLY_HOST: survey-nightly.kalvoe.com
+      # Old address, still listed so sign-in links from older phone builds
+      # keep returning to a Nightly copy.
+      LEGACY_NIGHTLY_HOST: surveytool-nightly.vercel.app
+      GH_TOKEN: ${{ github.token }}
 
     steps:
-      # Compares with what the nightly address serves now, so a production
-      # rollback to an older commit still moves nightly to match.
+      - name: Find the revision production is serving
+        id: live
+        shell: bash
+        run: |
+          sha="$(curl --max-time 20 --fail --silent --show-error https://survey.kalvoe.com/release.json | jq -r '.commit // empty')"
+          if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "survey.kalvoe.com/release.json gave no commit" >&2
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      # Compares with the nightly branch, so a production rollback to an
+      # older commit still moves nightly to match.
       - name: Is nightly already on this revision?
         id: current
-        if: github.event_name != 'workflow_dispatch'
         shell: bash
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          SHA: ${{ needs.due.outputs.sha }}
+          SHA: ${{ steps.live.outputs.sha }}
         run: |
-          api="https://api.vercel.com"
-          auth="Authorization: Bearer $VERCEL_TOKEN"
-          id="$(curl --fail --silent --show-error -H "$auth" "$api/v4/aliases/$NIGHTLY_HOST?teamId=$VERCEL_SCOPE" | jq -r '.deploymentId // empty' || true)"
-          have=""
-          [ -n "$id" ] && have="$(curl --fail --silent --show-error -H "$auth" "$api/v13/deployments/$id?teamId=$VERCEL_SCOPE" | jq -r '.meta.nightlySha // empty' || true)"
-          echo "Nightly serves ${have:-an unknown revision}; production serves $SHA."
-          if [ "$have" = "$SHA" ]; then echo "same=true" >> "$GITHUB_OUTPUT"; fi
+          have="$(gh api "repos/$GITHUB_REPOSITORY/branches/nightly" --jq '.commit.sha' 2>/dev/null || true)"
+          echo "have=$have" >> "$GITHUB_OUTPUT"
+          echo "The nightly branch is at ${have:-nothing yet}; production serves $SHA."
+          if [ "$have" = "$SHA" ] && [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]; then
+            echo "same=true" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Checkout the revision production is serving
+      - name: Move the nightly branch (Cloudflare builds it)
         if: steps.current.outputs.same != 'true'
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.due.outputs.sha }}
-
-      - name: Setup Node.js
-        if: steps.current.outputs.same != 'true'
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-
-      - name: Deploy a nightly preview of the production project
-        if: steps.current.outputs.same != 'true'
-        # The Vercel token can reach only the production project (creating a
-        # separate nightly project returned 403), so nightly is a preview
-        # deployment of that project, built by Vercel from this checkout the
-        # same way production is, then aliased to the nightly address.
         shell: bash
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: team_uLSMMTmD4LhtDBm9qJ8DV59v
-          VERCEL_PROJECT_ID: prj_ix7x9o7mg5Xi5XXVra0kzP3X7o3p
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          SHA: ${{ steps.live.outputs.sha }}
+          HAVE: ${{ steps.current.outputs.have }}
         run: |
-          tested_sha="${{ needs.due.outputs.sha }}"
-          npm install -g vercel@latest
-          url="$(vercel deploy --yes --token "$VERCEL_TOKEN" \
-            --build-env VITE_RELEASE_CHANNEL=nightly \
-            --build-env VITE_SUPABASE_URL="$VITE_SUPABASE_URL" \
-            --build-env VITE_SUPABASE_ANON_KEY="$VITE_SUPABASE_ANON_KEY" \
-            --build-env VERCEL_GIT_COMMIT_SHA="$tested_sha" \
-            --meta nightlySha="$tested_sha")"
-          echo "Deployed $url"
-          # `vercel alias set` looks up the token's user and fails ("User not
-          # found") for this team-scoped token, so alias through the REST API.
-          api="https://api.vercel.com"
-          auth="Authorization: Bearer $VERCEL_TOKEN"
-          id="$(curl --fail --silent --show-error -H "$auth" "$api/v13/deployments/${url#https://}?teamId=$VERCEL_SCOPE" | jq -r '.id')"
-          for host in "$NIGHTLY_HOST" "$NIGHTLY_BRANDED_HOST"; do
-            jq -n --arg alias "$host" '{alias: $alias}' \
-              | curl --fail-with-body --silent --show-error -X POST -H "$auth" -H 'Content-Type: application/json' \
-                  --data @- "$api/v2/deployments/$id/aliases?teamId=$VERCEL_SCOPE"
-            echo
-          done
+          if [ -z "$HAVE" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/nightly -f sha="$SHA" > /dev/null
+          elif [ "$HAVE" = "$SHA" ]; then
+            # Run by hand on the same commit: Cloudflare only builds on a push,
+            # so say so instead of pretending to redeploy.
+            echo "nightly is already on $SHA. To rebuild the same commit, use Retry deployment on the latest nightly preview in Cloudflare Pages."
+            exit 0
+          else
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/nightly" -f sha="$SHA" -F force=true > /dev/null
+          fi
+          echo "Moved nightly to $SHA."
 
       - name: Let sign-in links come back to nightly
         if: steps.current.outputs.same != 'true'
-        # Add both Nightly addresses to Supabase Auth's redirect allow list,
+        # Keep both Nightly addresses on Supabase Auth's redirect allow list,
         # so Google sign-in and email links return to nightly, not production.
         shell: bash
         env:
@@ -178,9 +115,9 @@ jobs:
           SUPABASE_PROJECT_ID: ${{ vars.SUPABASE_PROJECT_ID }}
         run: |
           api="https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_ID/config/auth"
-          current="$(curl --fail --silent --show-error -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$api" | jq -r '.uri_allow_list // ""')"
+          current="$(curl --max-time 20 --fail --silent --show-error -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "$api" | jq -r '.uri_allow_list // ""')"
           next="$(printf '%s' "$current" | sed 's/,*$//')"
-          for host in "$NIGHTLY_HOST" "$NIGHTLY_BRANDED_HOST"; do
+          for host in "$NIGHTLY_HOST" "$LEGACY_NIGHTLY_HOST"; do
             entry="https://$host/**"
             case ",$next," in
               *",$entry,"*) ;;
@@ -189,26 +126,26 @@ jobs:
           done
           [ "$next" != "$current" ] || exit 0
           jq -n --arg list "$next" '{uri_allow_list: $list}' \
-            | curl --fail --silent --show-error -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            | curl --max-time 20 --fail --silent --show-error -X PATCH -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
                 -H 'Content-Type: application/json' --data @- "$api" > /dev/null
           echo "Both Nightly sign-in addresses are allowed."
 
       - name: Verify nightly serves this revision
         if: steps.current.outputs.same != 'true'
-        # Informational: nightly stays behind Vercel's preview sign-in on
-        # purpose, so this anonymous read usually gets Vercel's login page.
-        # It passes only if that protection is ever lifted.
+        # Informational: Cloudflare builds one project at a time on the free
+        # plan, so a busy queue can take longer than this waits.
         continue-on-error: true
         shell: bash
+        env:
+          SHA: ${{ steps.live.outputs.sha }}
         run: |
-          tested_sha="${{ needs.due.outputs.sha }}"
-          for attempt in $(seq 1 60); do
-            live_sha="$(curl --fail --silent "https://$NIGHTLY_HOST/release.json?attempt=$attempt" | jq -r '.commit // empty' 2>/dev/null || true)"
-            if [ "$live_sha" = "$tested_sha" ]; then
-              echo "### Nightly is live at https://$NIGHTLY_HOST (\`$tested_sha\`)" >> "$GITHUB_STEP_SUMMARY"
+          for attempt in $(seq 1 90); do
+            live_sha="$(curl --max-time 20 --fail --silent "https://$NIGHTLY_HOST/release.json?attempt=$attempt" | jq -r '.commit // empty' 2>/dev/null || true)"
+            if [ "$live_sha" = "$SHA" ]; then
+              echo "### Nightly is live at https://$NIGHTLY_HOST (\`$SHA\`)" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
-            sleep 5
+            sleep 10
           done
-          echo "$NIGHTLY_HOST did not reach revision $tested_sha" >&2
+          echo "$NIGHTLY_HOST did not reach revision $SHA within 15 minutes" >&2
           exit 1

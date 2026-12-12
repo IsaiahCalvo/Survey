@@ -5,14 +5,18 @@ One codebase, one database, two copies of the app.
 | Channel | Address | Built from | Who sees unfinished features |
 | --- | --- | --- | --- |
 | Stable (**Survey**) | https://surveytool.app | the newest green `main` commit, at most once every 3 hours (checked every 15 minutes, so a window opens even when no tests run); run the workflow by hand or put `[deploy now]` in a commit title (for a squash merge, the PR title) to ship an urgent fix at once (`deploy-production.yml`) | Nobody sees a **beta** flag, not even testers. **Rollout** flags follow `/flags` |
-| **Survey Nightly** | https://surveytool-nightly.vercel.app | the same `main` commit surveytool.app is serving, right after each production deploy, or on demand (`deploy-nightly.yml`) | Every **beta** flag is on (`VITE_RELEASE_CHANNEL=nightly`); **rollout** flags follow `/flags` exactly as on stable, so Nightly is the live app plus the beta features. Only flag admins and testers listed at `/flags` may use it |
+| **Survey Nightly** | https://survey-nightly.kalvoe.com | the `main` commit reported by Cloudflare production at https://survey.kalvoe.com/release.json, right after each production deploy, or on demand (`deploy-nightly.yml` moves the `nightly` branch; Cloudflare Pages builds it) | Every **beta** flag is on (`VITE_RELEASE_CHANNEL=nightly`); **rollout** flags follow `/flags` exactly as on stable, so Nightly is the live app plus the beta features. Only flag admins and testers listed at `/flags` may use it |
 
 Survey Nightly looks different on purpose: the tab says "Survey Nightly", the
 icon is violet with a moon (`public/nightly/`), and a thin violet line with a
 "Nightly" tag runs across the top of every screen (`src/nightlyBrand.js`).
 Anyone else who signs in there is sent to surveytool.app (`src/nightlyGate.js`,
-`can_use_nightly()` in the database). Vercel's preview sign-in wall is still in
-front of it: open it in a browser that is signed in to vercel.com.
+`can_use_nightly()` in the database). Since 2026-12-07 it runs on Cloudflare
+Pages as a preview of the `nightly` branch in the `survey` project, with
+`VITE_RELEASE_CHANNEL=nightly` in that project's Preview variables; there is
+no Vercel sign-in wall in front of it any more. The old address,
+https://surveytool-nightly.vercel.app, keeps the last Vercel build and no
+longer updates.
 
 Both copies talk to the same production Supabase project, so there is never a
 second schema to keep in step. That is why nightly is built from `main` and not
