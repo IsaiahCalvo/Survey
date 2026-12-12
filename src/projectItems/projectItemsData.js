@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase as defaultClient, isSupabaseAvailable } from '../supabaseClient';
 import { duplicateFields } from './projectItems.js';
 import {
-  applyOutbox, flushOutbox, isWaitForSignalError, mergeSentRows, outboxKey, queueCreate, queueUpdate,
+  applyOutbox, flushOutbox, isWaitForSignalError, mergeSentRows, newerOrSame, outboxKey, queueCreate, queueUpdate,
   readOutbox, safeStorage, settleOutbox, writeOutbox,
 } from './projectItemsOutbox.js';
 
@@ -18,9 +18,6 @@ const KEEP_FAILED = 'This change could not be kept on this device.';
 
 const newId = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID()
   : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16)));
-// updated_at only moves forward: an older copy never replaces a newer one.
-const newerOrSame = (row, known) => !known?.updated_at || !row?.updated_at
-  || Date.parse(row.updated_at) >= Date.parse(known.updated_at);
 const deviceOnline = () => (typeof navigator === 'undefined' ? true : navigator.onLine !== false);
 
 // One send per queue at a time, shared by every screen showing the list (the
@@ -70,11 +67,14 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       const rows = (data || []).filter(Boolean);
       // The base a kept change is compared with never goes back in time,
       // even if this read is older than a save or send that came back.
+      // The list and cache use those same copies, so the screen does not
+      // snap to the older read while later edits are based on the newer one.
       const known = serverRef.current;
-      serverRef.current = new Map(rows.map((r) => [r.id, newerOrSame(r, known.get(r.id)) ? r : known.get(r.id)]));
+      const shown = rows.map((r) => (newerOrSame(r, known.get(r.id)) ? r : known.get(r.id)));
+      serverRef.current = new Map(shown.map((r) => [r.id, r]));
       // Kept, so the list still opens with no signal.
-      if (syncs) writeOutbox(storage, k, { rows });
-      setItems(applyOutbox(rows, readOutbox(storage, k).ops));
+      if (syncs) writeOutbox(storage, k, { rows: shown });
+      setItems(applyOutbox(shown, readOutbox(storage, k).ops));
       setLoading(false);
     } catch (err) {
       if (projectRef.current !== forProject) return;
@@ -131,7 +131,11 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       if (fresh.size) {
         setItems((cur) => {
           const have = new Set(cur.map((i) => i.id));
-          const base = [...[...fresh.values()].filter((i) => !have.has(i.id)), ...cur.map((i) => fresh.get(i.id) || i)];
+          const base = [...[...fresh.values()].filter((i) => !have.has(i.id)), ...cur.map((i) => {
+            const incoming = fresh.get(i.id);
+            if (!incoming) return i;
+            return newerOrSame(incoming, i) ? incoming : i;
+          })];
           return applyOutbox(base, ops.filter((op) => fresh.has(op.id)));
         });
       }

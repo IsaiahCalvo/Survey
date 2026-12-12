@@ -88,6 +88,15 @@ export function sameValue(a, b) {
   return JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 }
 
+/** True when `row` should replace `known`: no stamp to compare, or `row` is at least as new. */
+export function newerOrSame(row, known) {
+  if (!known?.updated_at || !row?.updated_at) return true;
+  const next = Date.parse(row.updated_at);
+  const prev = Date.parse(known.updated_at);
+  if (!Number.isFinite(next) || !Number.isFinite(prev)) return true;
+  return next >= prev;
+}
+
 function newOpId() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
@@ -171,14 +180,17 @@ export async function flushOutbox({ client, ops, columns, online }) {
   for (let i = 0; i < list.length; i += 1) {
     const op = list[i];
     if (op.type === 'create') {
+      // An assignee folded into this insert (the usual offline path) is a
+      // write the assign-email pass needs to see; updates already set written.
+      const written = op.row?.assignee_id ? ['assignee_id'] : [];
       const ins = await run(client.from('project_items').insert(insertRow(op.row)).select(columns).single());
-      if (!ins.error) { out.sent.push({ op, item: ins.data }); continue; }
+      if (!ins.error) { out.sent.push({ op, item: ins.data, written }); continue; }
       if (wait(ins.error)) { out.waiting = true; out.remaining = list.slice(i); return out; }
       if (String(ins.error.code) === '23505') {
         // Sent before, but its answer was lost: the server has it already.
         const got = await run(client.from('project_items').select(columns).eq('id', op.id).maybeSingle());
         if (got.error && wait(got.error)) { out.waiting = true; out.remaining = list.slice(i); return out; }
-        if (got.data) { out.sent.push({ op, item: got.data }); continue; }
+        if (got.data) { out.sent.push({ op, item: got.data, written }); continue; }
       }
       out.refused.push({ op, error: ins.error });
       continue;
@@ -255,7 +267,11 @@ export function mergeSentRows(rows, result) {
   if (!fresh.size) return rows;
   const have = new Set(rows.map((r) => r.id));
   const added = [...fresh.values()].filter((r) => !have.has(r.id));
-  return [...added, ...rows.map((r) => fresh.get(r.id) || r)];
+  return [...added, ...rows.map((r) => {
+    const incoming = fresh.get(r.id);
+    if (!incoming) return r;
+    return newerOrSame(incoming, r) ? incoming : r;
+  })];
 }
 
 const FIELD_WORDS = {

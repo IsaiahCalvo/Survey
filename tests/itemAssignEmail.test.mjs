@@ -67,4 +67,10 @@ test('flag is a stable (rollout) flag; the claim table is for the server only', 
   const fn = readFileSync(new URL('../supabase/functions/notify-comment-mentions/index.ts', import.meta.url), 'utf8');
   assert.match(fn, /prepareItemAssignEmail/);
   assert.match(fn, /'Access-Control-Allow-Origin': '\*'/);
+  // An insert that already has an assignee (offline create, then assign)
+  // logs that assignment, so the email endpoint does not treat it as no-change.
+  const log = readFileSync(new URL('../supabase/migrations/20261212200000_project_items_log_assignee_on_insert.sql', import.meta.url), 'utf8');
+  assert.match(log, /IF TG_OP = 'INSERT'/);
+  assert.match(log, /NEW\.assignee_id IS NOT NULL/);
+  assert.match(log, /v_actor, 'assignee', NULL, NEW\.assignee_id::text/);
 });

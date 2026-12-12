@@ -280,6 +280,12 @@ test('the saved server list takes in what a send brought back', () => {
   assert.deepEqual(merged.map((r) => r.id), ['n1', 'a']);
   assert.equal(merged[1].title, 'new');
   assert.equal(mergeSentRows(null, res), null);
+  const newer = [{ id: 'a', title: 'kept', updated_at: '2026-12-12T12:00:00Z' }];
+  const older = {
+    sent: [{ op: { id: 'a' }, item: { id: 'a', title: 'stale', updated_at: '2026-12-12T11:00:00Z' } }],
+    conflicts: [],
+  };
+  assert.equal(mergeSentRows(newer, older)[0].title, 'kept');
 });
 
 test('the Issues hook routes failed saves through the outbox and retries on reconnect', () => {
@@ -325,6 +331,11 @@ test('a list read older than a finished send is read again, and screens share on
   const src = readFileSync(new URL('../src/projectItems/projectItemsData.js', import.meta.url), 'utf8');
   assert.match(src, /flushesDone\.get\(k\) \|\| 0\) !== sendsBefore/);
   assert.match(src, /syncScreens\.get\(k\) > 0/);
+  // An older list read or send still replaces neither the clash base nor the
+  // on-screen / cached row (a later edit of a snapped-back field would land
+  // as a clean update of the newer server copy).
+  assert.match(src, /writeOutbox\(storage, k, \{ rows: shown \}/);
+  assert.match(src, /newerOrSame\(incoming, i\) \? incoming : i/);
   const photos = readFileSync(new URL('../src/projectPhotos/ProjectPhotosPanel.jsx', import.meta.url), 'utf8');
   assert.match(photos, /useProjectItems\(\{ projectId: project\?\.id, userId: user\?\.id \|\| null/);
   const panel = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
@@ -336,6 +347,12 @@ test('a send says which fields it wrote, so an offline assignment can email its 
   const ops = queueUpdate([], { id: 'a', patch: { assignee_id: 'u2', title: 'P32 issue' }, before: seed() });
   const res = await flushOutbox({ client: server, ops, columns: COLS });
   assert.deepEqual(res.sent[0].written, ['assignee_id'], 'the unchanged summary was not written');
+  // Assigning a new item still waiting is folded into its insert; that send
+  // must still name assignee_id so onSyncResult emails once it lands.
+  let made = queueCreate([], { id: 'n1', project_id: PROJECT, kind: 'issue', title: 'New' });
+  made = queueUpdate(made, { id: 'n1', patch: { assignee_id: 'u2' }, before: {} });
+  const created = await flushOutbox({ client: fakeServer([]), ops: made, columns: COLS });
+  assert.deepEqual(created.sent[0].written, ['assignee_id']);
   const panel = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
   assert.match(panel, /x\.written\?\.includes\('assignee_id'\)/);
 });
