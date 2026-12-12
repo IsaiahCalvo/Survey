@@ -425,3 +425,35 @@ test('reassigning while the insert (with the old assignee) is under way is no cl
   assert.equal(r4.conflicts.length, 0);
   assert.equal(s2.table.get('d3').assignee_id, 'u-new');
 });
+
+test('a new item edited by someone else between its insert and its assignment still clashes with a later local edit', async () => {
+  const server = fakeServer([]);
+  let ops = queueCreate([], { id: 'n5', project_id: PROJECT, kind: 'issue', title: 'mine' });
+  ops = queueUpdate(ops, { id: 'n5', patch: { assignee_id: 'u2' }, before: {} });
+  // Someone else changes the summary right after the insert lands, so the
+  // row the assignment brings back already carries their summary.
+  const original = server.from;
+  server.from = (name) => {
+    const row = server.table.get('n5');
+    if (row && row.title === 'mine') server.table.set('n5', { ...row, title: 'theirs', updated_at: `${row.updated_at}*` });
+    return original(name);
+  };
+  const res = await flushOutbox({ client: server, ops, columns: COLS });
+  server.from = original;
+  assert.deepEqual(res.sent.map((x) => x.op.type), ['create', 'update']);
+  assert.equal(res.sent[1].item.title, 'theirs');
+  // While that send was under way this device changed the summary and the
+  // assignee again.
+  let during = queueUpdate(ops, { id: 'n5', patch: { title: 'mine again' }, before: {} });
+  during = queueUpdate(during, { id: 'n5', patch: { assignee_id: 'u3' }, before: {} });
+  const next = settleOutbox(during, res);
+  const title = next.find((op) => op.patch.title !== undefined);
+  assert.equal(title.base.title, 'mine', 'the base is what this device inserted, not their summary');
+  const assignee = next.find((op) => op.patch.assignee_id !== undefined);
+  assert.equal(assignee.base.assignee_id, 'u2', 'the base is the assignee this device wrote');
+  const res2 = await flushOutbox({ client: server, ops: next, columns: COLS });
+  const clashes = res2.conflicts.flatMap((c) => c.fields);
+  assert.deepEqual(clashes, [{ field: 'title', mine: 'mine again', theirs: 'theirs' }]);
+  assert.equal(server.table.get('n5').title, 'theirs', 'their summary is kept, not overwritten');
+  assert.equal(server.table.get('n5').assignee_id, 'u3');
+});

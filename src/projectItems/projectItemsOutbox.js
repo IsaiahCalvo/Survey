@@ -253,32 +253,34 @@ export async function flushOutbox({ client, ops, columns, online }) {
 export function settleOutbox(ops, result) {
   const done = new Set([...result.sent, ...result.conflicts, ...result.refused].map((x) => x.op.opId));
   const created = new Map(result.sent.filter((x) => x.op.type === 'create' && x.item).map((x) => [x.op.id, x.item]));
-  // Fields this send wrote, per item: an edit that came in while it was under
-  // way now builds on the server's new value, not the value before the send.
-  const wrote = new Map();
+  // What this device knows it put on the server, per item: an edit that came
+  // in while the send was under way builds on that, not on the value before
+  // the send. Only this device's own writes count, never a whole row an edit
+  // brought back: that row can already carry someone else's change, and
+  // taking it as the base would overwrite theirs with no clash.
+  //   An item this send inserted was this device's alone until then (its
+  // insert may even have landed on an earlier try whose answer was lost), so
+  // every field starts from the row the insert gave back; an edit sent after
+  // it in the same send adds only the fields it wrote.
+  const known = new Map();
+  for (const [id, item] of created) known.set(id, { row: { ...item }, all: true });
   for (const x of [...result.sent, ...result.conflicts]) {
     if (!x.item || x.op.type !== 'update') continue;
-    const cur = wrote.get(x.op.id) || { item: x.item, fields: new Set() };
-    for (const f of x.written || []) cur.fields.add(f);
-    cur.item = x.item;
-    wrote.set(x.op.id, cur);
+    const cur = known.get(x.op.id) || { row: {}, all: false };
+    for (const f of x.written || []) cur.row[f] = x.item[f];
+    known.set(x.op.id, cur);
   }
-  // An item this send inserted was this device's alone until now (its
-  // insert may even have landed on an earlier try whose answer was lost), so
-  // an edit still waiting on it builds on the server's copy, field by field.
-  // (The newest copy wins: an edit sent after the insert has the later one.)
-  for (const [id, item] of created) wrote.set(id, { item: wrote.get(id)?.item || item, fields: { has: () => true } });
   const next = [];
   for (const op of ops || []) {
     if (done.has(op.opId)) continue;
-    if (op.type === 'update' && wrote.has(op.id)) {
-      const { item, fields } = wrote.get(op.id);
+    if (op.type === 'update' && known.has(op.id)) {
+      const { row, all } = known.get(op.id);
       const base = { ...op.base };
-      for (const f of Object.keys(op.patch || {})) if (fields.has(f)) base[f] = item[f] ?? null;
+      for (const f of Object.keys(op.patch || {})) if (all || f in row) base[f] = row[f] ?? null;
       next.push({ ...op, base });
       continue;
     }
-    const item = op.type === 'create' && created.has(op.id) ? wrote.get(op.id).item : null;
+    const item = op.type === 'create' && created.has(op.id) ? known.get(op.id).row : null;
     if (!item) { next.push(op); continue; }
     const patch = {};
     const base = {};
