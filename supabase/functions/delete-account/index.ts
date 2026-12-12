@@ -36,10 +36,12 @@ async function readAllRows<T>(admin: AdminClient, fn: string, userId: string): P
   return rows;
 }
 
-// Names PDFs, sidecars, avatars, survey media and thumbnails. Media is keyed
-// by document id, so this must run while the document rows still exist.
+// Names PDFs, sidecars, avatars, survey media, thumbnails and the person's
+// own Walkthru files (not the ones Walkthru just handed to another member of a
+// shared organization). Media is keyed by document id, so this must run while
+// the document rows still exist.
 const listOwnedStorage = (admin: AdminClient, userId: string) =>
-  readAllRows<StoredObject>(admin, 'account_deletion_storage_objects', userId);
+  readAllRows<StoredObject>(admin, 'account_deletion_storage_objects_suite', userId);
 
 const listSidecarMoves = (admin: AdminClient, userId: string) =>
   readAllRows<SidecarMove>(admin, 'account_deletion_sidecar_moves', userId);
@@ -79,6 +81,15 @@ async function removeOwnedStorage(admin: AdminClient, objects: StoredObject[]) {
       if (error) throw new Error(`Could not remove stored files: ${error.message}`);
     }
   }
+}
+
+// Walkthru shares this auth user. Its delete guard refuses anyone with a walk
+// or an organization until walkthru.prepare_account_deletion has handed shared
+// organizations to the next member; without this the Auth delete failed after
+// every Survey row and file was already gone (#2491).
+async function prepareSuiteDeletion(admin: AdminClient, userId: string) {
+  const { error } = await admin.rpc('account_deletion_prepare_suite', { target_user_id: userId });
+  if (error) throw new Error(`Could not prepare Walkthru data for deletion: ${error.message}`);
 }
 
 async function deleteOwnedRows(admin: AdminClient, userId: string) {
@@ -139,6 +150,8 @@ Deno.serve(async (req) => {
       cancelBilling: async () => {
         if (stripe) await deleteStripeCustomer(stripe, subscription?.stripe_customer_id);
       },
+      // Before anything is removed, so a refusal leaves the account whole.
+      prepareSuite: () => prepareSuiteDeletion(admin, user.id),
       deleteDatabaseRows: async () => {
         storedObjects = await listOwnedStorage(admin, user.id);
         sidecarMoves = await listSidecarMoves(admin, user.id);
@@ -150,9 +163,11 @@ Deno.serve(async (req) => {
       },
       deleteAuthUser: async () => {
         // The emptied projects outlive the rows stage so a retry can still
-        // find unmoved sidecars. Delete them here: left to cascade from the
-        // auth user, their metric trigger writes a usage row for the user
-        // being deleted and the delete fails.
+        // find unmoved sidecars. Delete them here, which takes their issues
+        // and walk links with them. (Left to cascade from the auth user, their
+        // metric trigger used to write a usage row for the user being deleted
+        // and fail the delete; record_usage_metric now skips that row.)
+        // Walks the person owns cascade from the auth user.
         const { error: projectsError } = await admin.from('projects').delete().eq('user_id', user.id);
         if (projectsError) throw new Error(`Could not remove projects: ${projectsError.message}`);
         const { error } = await admin.auth.admin.deleteUser(user.id);

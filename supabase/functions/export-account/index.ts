@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.110.8';
 import { isAgentSession, AGENT_REFUSED_MESSAGE } from '../_shared/agentSession.ts';
 import { parseBody } from '../_shared/inputSchema.js';
+import { groupWalkthruRows } from '../_shared/accountExportRows.ts';
 
 // "Download my data": everything the person owns, as rows plus short-lived
 // links to their stored files. The app zips it on the device, so no file
@@ -55,8 +56,22 @@ function uniqueById(rows: any[]) {
   return [...seen.values()];
 }
 
+// Every Walkthru row the person owns (walks, pages, notes, recordings...),
+// grouped by table. One RPC, because the walkthru schema is not exposed to
+// the REST API on every stack.
+async function collectWalkthruRows(admin: AdminClient, userId: string) {
+  const rows = await readAll(() => admin.rpc('account_export_walkthru_rows', { target_user_id: userId }));
+  return groupWalkthruRows(rows);
+}
+
 async function collectRows(admin: AdminClient, userId: string) {
   const projects = await byUser(admin, 'projects', '*', userId);
+  const projectIds = projects.map((p) => p.id);
+  // Issues on the person's projects, and the ones they opened elsewhere.
+  const projectItems = uniqueById([
+    ...await readByIds(admin, 'project_items', '*', 'project_id', projectIds),
+    ...await readAll(() => admin.from('project_items').select('*').eq('created_by', userId).order('id')),
+  ]);
   const templates = await byUser(admin, 'templates', '*', userId);
   const documents = await byUser(admin, 'documents', '*', userId);
   const docIds = documents.map((d) => d.id);
@@ -108,6 +123,18 @@ async function collectRows(admin: AdminClient, userId: string) {
     usage_metrics: await byUser(admin, 'usage_metrics', '*', userId),
     account_kits: await readAll(() => admin.from('account_kits').select('*').eq('user_id', userId).order('kit_id')),
     email_send_events: await byUser(admin, 'email_send_events', 'id, template, recipient, created_at', userId),
+    project_items: projectItems,
+    project_item_comments: uniqueById([
+      ...await readByIds(admin, 'project_item_comments', '*', 'item_id', projectItems.map((i) => i.id)),
+      ...await readAll(() => admin.from('project_item_comments').select('*').eq('author_id', userId).order('id')),
+    ]),
+    // Which Walkthru walks are linked to which of the person's projects.
+    project_walkthroughs: await readByIds(admin, 'project_walkthroughs', '*', 'project_id', projectIds, 'walkthrough_id'),
+    // Files sent between the suite apps; the storage key stays out.
+    suite_transfers: await readAll(() => admin.from('suite_transfers')
+      .select('id, project_id, source_app, target_app, kind, title, bytes, status, created_at, expires_at')
+      .eq('created_by', userId).order('id')),
+    walkthru: await collectWalkthruRows(admin, userId),
   };
 }
 
