@@ -1,0 +1,69 @@
+{
+  "tick": "2026-12-12T06:00:00Z",
+  "kind": "audit-arch-watch",
+  "compared_to": "2026-12-12T03:00:00Z",
+  "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+  "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "main_moved": false,
+  "nightly_git_moved": false,
+  "crash_files_changed": false,
+  "reclimbed_624": false,
+  "clone_line_origin_main": 13095,
+  "paintEnabled_line_origin_main": 41663,
+  "live": {
+    "kalvoe_index": "index-C21-DdND.js",
+    "kalvoe_mapDeps": 194,
+    "surveytool_index": "index-DavhK8aQ.js",
+    "surveytool_html_last_modified": "2026-12-11T05:42:11Z",
+    "surveytool_html_age_s": 87507,
+    "vercel_nightly_index": "index-kgkZsznb.js",
+    "kalvoe_nightly_index": "index-SsmCpM5Y.js",
+    "html_cache_control": "public, max-age=0, must-revalidate"
+  },
+  "probe": {
+    "id": "prod-debug-loggers-still-installed",
+    "origin_main": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+    "unconditional_install": {
+      "crashLog": {
+        "file": "src/utils/crashLog.js",
+        "lines": 544,
+        "src_bytes": 23931,
+        "live_chunk": "crashLog-nI_I0W9K.js",
+        "live_bytes": 11040,
+        "install": "src/main.jsx:76 installCrashLog",
+        "notes": "FREEZE_MS=8000; CRASH_LOG_MAX=20 localStorage; wraps uncaught/rejection/freeze"
+      },
+      "networkLogger": {
+        "file": "src/utils/networkLogger.js",
+        "lines": 142,
+        "src_bytes": 5091,
+        "live_chunk": "networkLogger-9He4MdnW.js",
+        "live_bytes": 1992,
+        "install": "src/main.jsx:453 installNetworkLogger",
+        "notes": "wraps window.fetch + XHR; RING_CAPACITY=200; window.__networkLogSnapshot"
+      },
+      "surveyAnalytics": {
+        "live_chunk": "surveyAnalytics-DmGac7Cr.js",
+        "live_bytes": 7737,
+        "install": "src/main.jsx installSurveyAnalytics"
+      }
+    },
+    "react_scan": {
+      "package": "react-scan ^0.5.7 still in package.json",
+      "dev_gate": "src/entry.jsx if (!import.meta.env.DEV) return",
+      "prod_index_stub": "async function t(){} then console.warn [ReactScan] dev bootstrap failed",
+      "bootstrap": "src/dev/reactScanBootstrap.js not in prod mapDeps"
+    },
+    "performanceLogger": {
+      "file": "src/utils/performanceLogger.js",
+      "lines": 230,
+      "default_off": true,
+      "always_on": "loadTrace for labels starting with 'Load PDF: '",
+      "importers": ["Dashboard.jsx", "PDFViewer.jsx", "PDFPageCanvas.jsx"]
+    },
+    "static_main_imports": [
+      "src/utils/shapeBleedDiagnostics.js (316 lines, spy off by default)",
+      "src/utils/contextMenuDiagnostics.js (389 lines, console opt-in __CTX_DIAG_CONSOLE)"
+    ]
+  }
+}
