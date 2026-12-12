@@ -112,6 +112,11 @@ test('a page shape is remembered beside its picture and read back at once', () =
   rememberThumbAspect('x::y', 0.7, broken);
   assert.equal(readThumbAspect({ id: 'x', content_sha256: 'y' }, broken), 0.7);
   resetThumbAspectsForTests();
+
+  // A file with a stable stamp never borrows an older id-only shape (Bugbot, PR 2518).
+  rememberThumbAspect('id:same', 2, storage);
+  assert.equal(readThumbAspect({ id: 'same', content_sha256: 'fresh' }, storage), null);
+  resetThumbAspectsForTests();
 });
 
 test('the preview box starts at the remembered page shape', () => {
@@ -197,8 +202,13 @@ test('the skeleton holds the review and register chip rows that will show', () =
   assert.match(LEDGER, /\{reviewOn && mapped\.length > 0 && !viewIsEmpty && \(\s*<ReviewChips/);
   assert.match(LEDGER, /\{registerOn && mapped\.length > 0 && !viewIsEmpty && \(\s*<RegisterChips/);
   assert.match(LOADING, /const reviewChips = tab === 'documents' && isFeatureOn\('document-review'\);/);
-  assert.match(LOADING, /const chipRows = \(reviewChips \? 1 : 0\) \+ \(registerOn \? 1 : 0\);/);
-  assert.match(SKELETON, /range\(chipRows\)\.map/);
+  assert.match(LOADING, /const chipRows = \[reviewChips && 'review', registerOn && 'register'\]\.filter\(Boolean\);/);
+  assert.match(SKELETON, /chipRowNames\(chipRows\)\.map/);
+  // The grey pills wrap where the real chips do (Bugbot, PR 2518).
+  assert.match(rule(REVIEW_CSS, '.doc-review-chips'), /flex-wrap: wrap/);
+  assert.match(rule(SKELETON_CSS, '.sk-docs-chips'), /flex-wrap: wrap/);
+  assert.match(SKELETON, /review: \[98, 85, 90, 146, 87, 44, 80, 73\]/);
+  assert.match(SKELETON, /register: \[100, 81, 100\]/);
   // Same height: 8 px above and below, 24 px chips.
   assert.match(rule(REVIEW_CSS, '.doc-review-chips'), /padding: 8px 10px/);
   assert.match(rule(REVIEW_CSS, '.doc-review-chip'), /height: 24px/);

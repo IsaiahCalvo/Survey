@@ -52,7 +52,7 @@
 }
 /* The review / register filter rows (.doc-review-chips: 8 px 10 px round
    24 px chips). */
-.sk-docs-chips { flex: none; display: flex; flex-wrap: nowrap; gap: 6px; padding: 8px 10px; overflow: hidden; }
+.sk-docs-chips { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; overflow: hidden; }
 /* Columns: .documents-ledger-grid.is-preview, with its narrow-pane drops.
    Each row keeps the ledger's 2 px left edge (the previewed row's gold bar). */
 .sk-docs-head, .sk-docs-row {

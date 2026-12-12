@@ -77,7 +77,9 @@ export function rememberThumbAspect(key, aspect, storage = defaultStorage()) {
 export function readThumbAspect(doc, storage = defaultStorage()) {
   load(storage);
   const stable = thumbCacheKey(doc);
-  if (stable && memory.has(stable)) return memory.get(stable);
+  // A file with a stable key only trusts its own shape: an older `id:` entry
+  // may belong to a file that was replaced under the same id.
+  if (stable) return memory.get(stable) || null;
   const local = doc?.id != null ? memory.get(`id:${doc.id}`) : null;
   return local || null;
 }

@@ -125,7 +125,7 @@ export default function HubLoading({ tab, onNav, user, templatesLocked = false, 
      review / register chip rows over the list (KAL-907). */
   const reviewChips = tab === 'documents' && isFeatureOn('document-review');
   const registerOn = tab === 'documents' && isFeatureOn('sheet-register');
-  const chipRows = (reviewChips ? 1 : 0) + (registerOn ? 1 : 0);
+  const chipRows = [reviewChips && 'review', registerOn && 'register'].filter(Boolean);
 
   return (
     <HubShell
