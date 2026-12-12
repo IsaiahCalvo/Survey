@@ -3077,3 +3077,21 @@ Live Nightly `?testPdf=clickable-link-test.pdf`. Open **2481 / 2527 ms**. Menu F
 | Zoom-to-fit | Fit options 299 ms. Menu Fit width flake. **Ctrl+1** 1304×1688 | Fit Page/Width/Height | + extents/window/previous | Fit three same; Plot extra |
 
 Evidence `qa-evidence` `afc7195e3` `evidence/audit-parity-0237/`. Comments [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7638925626) [#2110](https://github.com/IsaiahCalvo/Survey/issues/2110#issuecomment-7638925634).
+
+### Probe 2 — vs Bluebeam Revu and Drawboard PDF (00:00 UTC)
+
+Public docs unchanged from prior watches (no new Firecrawl spend): Bluebeam Compare + Overlay, Markups List Status, Tool Chest, Dynamic Stamps, VisualSearch. Drawboard Layers (Public/Personal/Focus), calibrated measure, Markup Library.
+
+Live Nightly 5173. Open **2487 / 2594 ms**. Layers 560 ms. Search “Interactive” 394 ms. Library-rail 3301 ms is Home navigation, not a new ticket. Stamp overlay copy stayed under Layers this tick (script flake); stamp btn 1 and no dynamic tokens. No new issue.
+
+| Feature | Bluebeam | Drawboard | Survey live | Gap |
+| --- | --- | --- | --- | --- |
+| Markups list | Status, compare results in list | Author/type | Export list only; no Status | **#2198** |
+| Tool chest / library | Tool Chest + community libraries | Markup Library | Home Library Categories 0 | **#2162** |
+| Measure / calibrate | Viewports | Calibrate + length/area/volume | Measure group (2 pt / Solid); Calibrate **0** | **#2249** |
+| Layers | Assign + flatten | Public/Personal/Focus | Default layer + PDF fade 100–Off; hidden left out of exports | Weaker than Drawboard |
+| Stamps | Dynamic date/user | Stamps | Stamp control; no `{date}` / username tokens | **#2159** |
+| Search | VisualSearch | Text search | Search text 394 ms | Weaker than Bluebeam |
+| Compare | Compare + Overlay | Layers for variations | None in aria/Share | **#2142** |
+
+Evidence `qa-evidence` `b1df36d4e` `evidence/audit-compete-0237/`. Comments [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7639429120) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7639429217) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7639429282) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7639429155) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7639429477) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7639429507).
