@@ -425,3 +425,45 @@ test('reassigning while the insert (with the old assignee) is under way is no cl
   assert.equal(r4.conflicts.length, 0);
   assert.equal(s2.table.get('d3').assignee_id, 'u-new');
 });
+
+test('someone else\'s edit after the insert stays a clash, not a silent overwrite', () => {
+  const create = { opId: 'c1', type: 'create', id: 'n1', row: { id: 'n1', project_id: PROJECT, kind: 'issue', title: 'ours' }, queuedAt: 't0' };
+  const assign = { opId: 'u1', type: 'update', id: 'n1', patch: { assignee_id: 'u2' }, base: { assignee_id: null }, queuedAt: 't0' };
+  const res = {
+    sent: [
+      { op: create, item: { id: 'n1', title: 'ours', assignee_id: null, updated_at: 't1' } },
+      { op: assign, item: { id: 'n1', title: 'EDDIE', assignee_id: 'u2', updated_at: 't2' }, written: ['assignee_id'] },
+    ],
+    conflicts: [], refused: [],
+  };
+  // A reassignment during the send gave the create a new opId, so it is
+  // still waiting; Eddie's summary is on the later row this send returned.
+  const during = [
+    { ...create, opId: 'c2' },
+    { opId: 'u2', type: 'update', id: 'n1', patch: { assignee_id: 'u3' }, base: { assignee_id: null }, queuedAt: 't1' },
+  ];
+  const next = settleOutbox(during, res);
+  assert.equal(next.some((op) => op.patch?.title), false, 'their summary is not queued as ours');
+  assert.deepEqual(next.find((op) => op.type === 'update').base, { assignee_id: 'u2' });
+});
+
+test('a newer assignee stays a clash when the in-flight assignment already clashed', () => {
+  const create = { opId: 'c1', type: 'create', id: 'n1', row: { id: 'n1', kind: 'issue', title: 'x' }, queuedAt: 't0' };
+  const assign = { opId: 'u1', type: 'update', id: 'n1', patch: { assignee_id: 'u2' }, base: { assignee_id: null }, queuedAt: 't0' };
+  const res = {
+    sent: [{ op: create, item: { id: 'n1', title: 'x', assignee_id: null, updated_at: 't1' } }],
+    conflicts: [{
+      op: assign,
+      item: { id: 'n1', title: 'x', assignee_id: 'eddie', updated_at: 't2' },
+      fields: [{ field: 'assignee_id', mine: 'u2', theirs: 'eddie' }],
+      written: [],
+    }],
+    refused: [],
+  };
+  const during = [
+    { ...create, opId: 'c2' },
+    { opId: 'u3', type: 'update', id: 'n1', patch: { assignee_id: 'u3' }, base: { assignee_id: null }, queuedAt: 't1' },
+  ];
+  const next = settleOutbox(during, res);
+  assert.deepEqual(next.find((op) => op.type === 'update').base, { assignee_id: null }, 'the clash row is not taken as ours');
+});

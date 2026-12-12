@@ -265,9 +265,25 @@ export function settleOutbox(ops, result) {
   }
   // An item this send inserted was this device's alone until now (its
   // insert may even have landed on an earlier try whose answer was lost), so
-  // an edit still waiting on it builds on the server's copy, field by field.
-  // (The newest copy wins: an edit sent after the insert has the later one.)
-  for (const [id, item] of created) wrote.set(id, { item: wrote.get(id)?.item || item, fields: { has: () => true } });
+  // an edit still waiting on it builds on the fields this device wrote.
+  // A later update in this same send overlays only what it wrote: its full
+  // row can already include someone else's edit, and that must stay a clash.
+  for (const [id, item] of created) {
+    const cur = wrote.get(id);
+    const fields = new Set();
+    for (const f of INSERT_FIELDS) {
+      if (f === 'id' || f === 'project_id' || f === 'kind') continue;
+      if (item[f] !== undefined) fields.add(f);
+    }
+    const merged = { ...item };
+    if (cur) {
+      for (const f of cur.fields) {
+        fields.add(f);
+        merged[f] = cur.item[f] ?? null;
+      }
+    }
+    wrote.set(id, { item: merged, fields });
+  }
   const next = [];
   for (const op of ops || []) {
     if (done.has(op.opId)) continue;
@@ -278,7 +294,7 @@ export function settleOutbox(ops, result) {
       next.push({ ...op, base });
       continue;
     }
-    const item = op.type === 'create' && created.has(op.id) ? wrote.get(op.id).item : null;
+    const item = op.type === 'create' ? created.get(op.id) : null;
     if (!item) { next.push(op); continue; }
     const patch = {};
     const base = {};
