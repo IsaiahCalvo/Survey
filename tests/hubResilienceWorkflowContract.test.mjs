@@ -88,5 +88,5 @@ test('dev preview exposes stable empty, loading, and long-document fixtures used
   assert.match(loading, /aria-busy="true"/);
   // Owner 2026-10-20 (supersedes the 2026-10-04 quiet line): the first load
   // is a skeleton shaped like the tab; Skeleton announces itself (role="status").
-  assert.match(loading, /<ProjectsSkeleton \/>[\s\S]*<TemplatesSkeleton \/>[\s\S]*<DocumentsSkeleton \/>/);
+  assert.match(loading, /<ProjectsSkeleton \/>[\s\S]*<TemplatesSkeleton \/>[\s\S]*<DocumentsSkeleton chipRows=\{chipRows\} \/>/);
 });

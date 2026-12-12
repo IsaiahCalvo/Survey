@@ -26,6 +26,7 @@ import NewDocumentDialog from './home/NewDocumentDialog.jsx';
 import DialogCard from './components/DialogCard.jsx';
 import ValueSelect from './components/ValueSelect.jsx';
 import CreateProjectModal from './home/CreateProjectModal';
+import { cleanProjectName, freeCopyName, isNameTooLongError, projectNameProblem, PROJECT_NAME_TAKEN, PROJECT_NAME_TOO_LONG, undoRestoreToast } from './home/projectNameRules.js';
 import { preloadedComponent } from './utils/preloadedComponent';
 import BodyPortal from './components/BodyPortal';
 
@@ -36,6 +37,7 @@ import { resolveHubInitialLoading } from './home/hubInitialLoadingState.js';
 import { retryCompensatingCleanup, runCompensatingBatch } from './home/compensatingBatch.js';
 import { UNREADABLE_PDF_ERROR } from './home/readUploadTitleBlock.js';
 import { readPdfPageCount, mapUploadsBounded } from './home/pdfUploadWork.js';
+import { checkPickedPdfs, createProjectOutcomeNote, makeAliasSaver, refusedFilesMessage } from './home/pdfPickCheck.js';
 import { DOCUMENT_VERSIONS_CHANGED_EVENT, supersedeDocument } from './services/documentVersionService.js';
 import { isNetworkFailure } from './services/offlineDocuments.js';
 import { isNoEditAccessError } from './lib/writeRefused.js';
@@ -126,6 +128,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   const [dashboardError, setDashboardError] = useState('');
   const [uploadInFlight, setUploadInFlight] = useState(false);
   const createProjectInFlightRef = useRef(false);
+  // #2461: files picked in Create project are checked first. The page count
+  // that check read is kept for the upload; the session number drops a check
+  // that ends after the dialog was closed and opened again.
+  const projectPageCountsRef = useRef(new WeakMap());
+  const projectPickSessionRef = useRef(0);
   // KAL-73: count of background document uploads still writing to storage, so
   // the hub's Upload button can show 'Uploading…' while bytes are in flight.
   const [activeUploads, setActiveUploads] = useState(0);
@@ -274,6 +281,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
   const [projectName, setProjectName] = useState('');
   const [projectFiles, setProjectFiles] = useState([]);
+  const [projectFilesChecking, setProjectFilesChecking] = useState(0);
   const [isDragOver, setIsDragOver] = useState(false);
   const [sortConfig, setSortConfig] = useState({ key: 'uploadedAt', direction: 'desc' });
   const [searchQuery, setSearchQuery] = useState('');
@@ -1587,24 +1595,46 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     }
     setProjectName('');
     setProjectFiles([]);
+    projectPickSessionRef.current += 1;
+    setProjectFilesChecking(0);
+    setDashboardError('');
     setIsDragOver(false);
     setIsProjectModalOpen(true);
+  };
+
+  // #2461: a picked file joins the list only if New / Import would take it:
+  // not empty, a real PDF, not password-protected, and readable. Every file
+  // left out is named in the dialog with its reason; none is dropped silently.
+  const addProjectFiles = async (picked) => {
+    const files = Array.from(picked || []);
+    if (!files.length) return;
+    const session = projectPickSessionRef.current;
+    setProjectFilesChecking((count) => count + 1);
+    try {
+      const { accepted, refused } = await checkPickedPdfs(files, {
+        readBytes: readBlobAsArrayBuffer,
+        countPages: (bytes) => readPdfPageCount(bytes, { readBlobAsArrayBuffer: (data) => data, loadPdfjs }),
+      });
+      if (session !== projectPickSessionRef.current) return;
+      for (const { file, pageCount } of accepted) projectPageCountsRef.current.set(file, pageCount);
+      if (accepted.length) setProjectFiles((prev) => [...prev, ...accepted.map((entry) => entry.file)]);
+      if (refused.length) setDashboardError(refusedFilesMessage(refused));
+    } finally {
+      if (session === projectPickSessionRef.current) setProjectFilesChecking((count) => Math.max(0, count - 1));
+    }
   };
 
   const handleProjectFilesSelected = (event) => {
     const files = Array.from(event.target.files || []);
     event.target.value = '';
-    const onlyPDFs = files.filter(f => f.type === 'application/pdf');
-    setProjectFiles(prev => [...prev, ...onlyPDFs]);
+    void addProjectFiles(files);
   };
 
   const handleDrop = (e) => {
     e.preventDefault();
     e.stopPropagation();
     setIsDragOver(false);
-    const files = Array.from(e.dataTransfer?.files || []);
-    const onlyPDFs = files.filter(f => f.type === 'application/pdf');
-    setProjectFiles(prev => [...prev, ...onlyPDFs]);
+    void addProjectFiles(Array.from(e.dataTransfer?.files || []));
   };
 
   const handleDragOver = (e) => {
@@ -1619,14 +1649,23 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     setIsDragOver(false);
   };
 
-  const persistProject = async (name, files) => {
+  // `outcome` collects what the person should hear once the project exists:
+  // files that did not upload, and picked files with identical bytes that
+  // became an extra name of another one (#2461).
+  const persistProject = async (name, files, outcome = {}) => {
     if (!user) {
       const error = new Error('User not authenticated');
       error.code = 'NOT_AUTHENTICATED';
       throw error;
     }
 
-    const trimmedName = name.trim();
+    const trimmedName = cleanProjectName(name);
+    const nameProblem = projectNameProblem(trimmedName);
+    if (nameProblem) {
+      const error = new Error(nameProblem);
+      error.code = 'PROJECT_NAME_INVALID';
+      throw error;
+    }
 
     // Check subscription limits BEFORE attempting to create project
     const projectCheck = canCreateProject();
@@ -1648,8 +1687,8 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // Refetch projects to ensure we have the latest data
     const latestProjects = await refetchProjects() || supabaseProjects || [];
 
-    if (hasNameConflict(latestProjects, trimmedName, { getName: (project) => project?.name })) {
-      const duplicateError = new Error('A project with this name already exists. Please choose a different name.');
+    if (hasNameConflict(latestProjects, trimmedName, { getName: (project) => cleanProjectName(project?.name) })) {
+      const duplicateError = new Error(PROJECT_NAME_TAKEN);
       duplicateError.code = 'DUPLICATE_PROJECT_NAME';
       throw duplicateError;
     }
@@ -1678,12 +1717,15 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // number the later ones like a desktop OS instead of silently creating
     // twin same-name rows. (Identical BYTES in the batch still dedup server-side.)
     const usedNames = new Set();
+    const saveAlias = makeAliasSaver(updateSupabaseDocument,
+      (aliasErr, aliasName) => console.warn(`Could not record alias "${aliasName}":`, aliasErr?.message));
     const batchEntries = files.map((file) => {
       const name = nextAvailableName(file.name, usedNames);
       usedNames.add(name);
-      return { file, name };
+      // The pick check (#2461) already read the page count: no second parse.
+      return { file, name, knownPageCount: projectPageCountsRef.current.get(file) };
     });
-    const settledFiles = await mapUploadsBounded(batchEntries, async ({ file, name }) => {
+    const settledFiles = await mapUploadsBounded(batchEntries, async ({ file, name, knownPageCount }) => {
       let pageCountPromise;
       try {
         // Fingerprint for dedup (decision 6). The bytes go to the row's own
@@ -1693,11 +1735,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
 
         // Start upload and page count in parallel
         const uploadPromise = uploadToStorage(file, newProject.id, undefined, contentSha, { objectPath: ownDocumentObjectPath(user.id, newDocId) });
-        pageCountPromise = readPdfPageCount(file, { readBlobAsArrayBuffer, loadPdfjs })
-          .catch((err) => {
-            console.error(`Error getting page count for ${file.name}:`, err);
-            return null;
-          });
+        pageCountPromise = Number.isInteger(knownPageCount)
+          ? Promise.resolve(knownPageCount)
+          : readPdfPageCount(file, { readBlobAsArrayBuffer, loadPdfjs })
+            .catch((err) => {
+              console.error(`Error getting page count for ${file.name}:`, err);
+              return null;
+            });
 
         // Wait for upload to complete first
         const filePath = await uploadPromise;
@@ -1731,12 +1775,12 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         // Two picked files with identical bytes dedup to ONE row — keep the
         // second file's name as an alias automatically (decision 6; bulk flow
         // has no room for the ask-modal, and adding a name is non-destructive).
-        if (doc && doc.content_sha256 === contentSha && doc.name !== name
-            && 'name_aliases' in doc && !(doc.name_aliases || []).includes(name)) {
-          try {
-            await updateSupabaseDocument(doc.id, { name_aliases: [...(doc.name_aliases || []), name] });
-          } catch (aliasErr) { console.warn(`Could not record alias "${name}":`, aliasErr?.message); }
-        }
+        // Said out loud after Create (#2461), but only when the extra name
+        // is really saved (already there, or the write went through).
+        // One write at a time per row, so names saved side by side all stay.
+        const aliasSaved = !!(doc && doc.content_sha256 === contentSha && doc.name !== name
+          && 'name_aliases' in doc && await saveAlias(doc, name));
+        const mergedInto = aliasSaved && doc.id !== newDocId ? doc.name : null;
 
         // Keep this slot until the parser releases its worker and buffers.
         const pageCount = await pageCountPromise;
@@ -1748,7 +1792,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
           }
         }
 
-        return { success: true, file: file.name };
+        return { success: true, file: file.name, ...(mergedInto ? { name, mergedInto } : {}) };
       } catch (err) {
         console.error(`Error uploading file ${file.name}:`, err);
         return {
@@ -1769,6 +1813,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     results.forEach(result => {
       if (result.success) {
         successCount++;
+        if (result.mergedInto) outcome.merged = [...(outcome.merged || []), { name: result.name, into: result.mergedInto }];
       } else {
         uploadErrors.push({ fileName: result.file, error: result.error });
       }
@@ -1797,6 +1842,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     // Warn if some files failed but others succeeded
     if (uploadErrors.length > 0) {
       console.warn('Some files failed to upload:', uploadErrors);
+      outcome.failed = uploadErrors;
     }
 
     try {
@@ -1817,11 +1863,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   // flips at once (tester report #1888: a double-click made two projects).
   const handleConfirmCreateProject = async () => {
     if (createProjectInFlightRef.current) return;
-    if (!projectName.trim()) {
-      setDashboardError('Please enter a project name.');
+    // #2487: the name's length is checked here, in plain words, not by the
+    // database's own error.
+    const nameProblem = projectNameProblem(projectName);
+    if (nameProblem) {
+      setDashboardError(nameProblem);
       return;
     }
-    const trimmedProjectName = projectName.trim();
+    const trimmedProjectName = cleanProjectName(projectName);
     createProjectInFlightRef.current = true;
     setUploadInFlight(true);
     try {
@@ -1843,13 +1892,17 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
       console.error('Error refetching projects:', err);
     }
 
-    if (hasNameConflict(latestProjects, trimmedProjectName, { getName: (project) => project?.name })) {
-      setDashboardError('A project with this name already exists. Please choose a different name.');
+    if (hasNameConflict(latestProjects, trimmedProjectName, { getName: (project) => cleanProjectName(project?.name) })) {
+      setDashboardError(PROJECT_NAME_TAKEN);
       return;
     }
     try {
-      const project = await persistProject(trimmedProjectName, projectFiles);
+      const outcome = {};
+      const project = await persistProject(trimmedProjectName, projectFiles, outcome);
       setCreatedProjectId(project.id);
+      // #2461: nothing picked goes missing without a word.
+      const createNote = createProjectOutcomeNote(outcome);
+      if (createNote) showToast(createNote, outcome.failed?.length ? 'warn' : 'info', { duration: 10000 });
       setIsProjectModalOpen(false);
       setProjectName('');
       setProjectFiles([]);
@@ -1857,8 +1910,13 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     } catch (err) {
       console.error('Error creating project:', err);
 
-      if (err?.code === 'DUPLICATE_PROJECT_NAME') {
+      if (err?.code === 'DUPLICATE_PROJECT_NAME' || err?.code === 'PROJECT_NAME_INVALID') {
         setDashboardError(err.message);
+        return;
+      }
+
+      if (isNameTooLongError(err)) {
+        setDashboardError(PROJECT_NAME_TOO_LONG);
         return;
       }
 
@@ -1897,6 +1955,11 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   const handleCancelCreateProject = () => {
+    // A pick check still running belongs to the closed dialog: drop its result
+    // and its refusal text so neither lands on the dashboard.
+    projectPickSessionRef.current += 1;
+    setProjectFilesChecking(0);
+    setDashboardError('');
     setIsProjectModalOpen(false);
   };
 
@@ -3386,11 +3449,14 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const succeeded = await archiveRun;
     if (!succeeded?.length) return;
     try {
-      const { failed } = await restoreArchiveItems(succeeded);
+      const { failed, notes } = await restoreArchiveItems(succeeded);
       if (failed.length) {
         console.error('[ProjectArchive] survey-hub:undo-partial', JSON.stringify(failed.map(f => f.error)));
-        showToast(failed[0].error, 'error');
       }
+      // #2488: a project made meanwhile took this name, so it came back as
+      // "Name (2)"; said even when another item failed.
+      const undoToast = undoRestoreToast({ failed, notes });
+      if (undoToast) showToast(undoToast.message, undoToast.type, notes?.length ? { duration: 8000 } : undefined);
     } catch (err) {
       console.error('[ProjectArchive] survey-hub:undo-error', serializeError(err));
       showToast('Couldn’t restore from Archive: ' + (err.message || 'Unknown error'), 'error');
@@ -3402,9 +3468,17 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
   };
 
   const hubRenameProject = async (project, nextName) => {
-    const name = String(nextName || '').trim();
+    const name = cleanProjectName(nextName);
     if (!project?.id || !name) return false;
     if (!user) { showToast('Please sign in to rename projects', 'warn'); return false; }
+    // #2487: the same length rule as Create, in plain words. The list had
+    // already shown the new name, so read the saved one back.
+    const nameProblem = projectNameProblem(name);
+    if (nameProblem) {
+      showToast(nameProblem, 'warn');
+      await refetchProjects().catch(() => null);
+      return false;
+    }
     try {
       await updateSupabaseProject(
         project.id,
@@ -3424,7 +3498,7 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         return false;
       }
       console.error('[ProjectRename] survey-hub:error', serializeError(err));
-      showToast(isNoEditAccessError(err) ? err.message : 'Failed to rename project: ' + (err.message || 'Unknown error'), 'error');
+      showToast(isNoEditAccessError(err) ? err.message : isNameTooLongError(err) ? PROJECT_NAME_TOO_LONG : 'Failed to rename project: ' + (err.message || 'Unknown error'), 'error');
       await refetchProjects();
       return false;
     }
@@ -3628,13 +3702,23 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
     const list = Array.isArray(sourceProjects) ? sourceProjects.filter(Boolean) : [];
     if (list.length === 0) return false;
     if (!user) { showToast('Please sign in to duplicate projects', 'warn'); return false; }
+    // Names in use, plus each copy made in this run: a long name cut to fit
+    // " (copy)" must not land on a name already taken (#2487).
+    // The fresh read and the list on screen together: a read a newer one
+    // replaced comes back empty, and a free name skipped is harmless.
+    let latestProjects = [];
+    try { latestProjects = (await refetchProjects()) || []; } catch { /* the list on screen still counts */ }
+    const takenNames = [...latestProjects, ...projects].map((project) => project?.name).filter(Boolean);
     const duplicateProjectBundle = async (source) => {
         const stableProjectId = crypto.randomUUID();
         let created;
         try {
+          const copyName = freeCopyName(source.name || 'Untitled Project', takenNames);
+          takenNames.push(copyName);
           created = await createSupabaseProject({
             id: stableProjectId,
-            name: `${source.name || 'Untitled Project'} (copy)`,
+            // Cut the name short so " (copy)" still fits the 255 limit (#2487).
+            name: copyName,
           });
         } catch (error) {
           error.recoveryValue = { project: { id: stableProjectId }, documents: [] };
@@ -4065,10 +4149,9 @@ const Dashboard = forwardRef(function Dashboard({ onDocumentSelect, onDocumentOp
         name={projectName}
         files={projectFiles}
         busy={uploadInFlight}
+        checking={projectFilesChecking > 0}
         onNameChange={setProjectName}
-        onFilesChange={(files) => setProjectFiles((prev) => [...prev, ...files.filter((file) => (
-          file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
-        ))])}
+        onFilesChange={(files) => { void addProjectFiles(files); }}
         onRemoveFile={(index) => setProjectFiles((prev) => prev.filter((_, itemIndex) => itemIndex !== index))}
         onCancel={handleCancelCreateProject}
         onConfirm={handleConfirmCreateProject}

@@ -7,7 +7,7 @@ const tree = read('home/ProjectsFolderTree.jsx');
 
 test('#1601: the create result reaches the project list and its import actions', () => {
   const dashboard = read('Dashboard.jsx');
-  assert.match(dashboard, /const project = await persistProject\(trimmedProjectName, projectFiles\);\s*setCreatedProjectId\(project.id\)/);
+  assert.match(dashboard, /const project = await persistProject\(trimmedProjectName, projectFiles(?:, outcome)?\);\s*setCreatedProjectId\(project.id\)/);
   for (const source of [dashboard, read('home/SurveyHub.jsx')]) {
     assert.match(source, /createdProjectId=\{createdProjectId\}/);
   }

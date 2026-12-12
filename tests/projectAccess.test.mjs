@@ -40,7 +40,9 @@ test('Save sends only what changed', () => {
   assert.deepEqual(settingsChanges({ ...project, company_access: 'editor' }, { name: 'Tower', description: 'Old', access: 'private' }), { access: null });
   assert.deepEqual(settingsChanges(project, { name: 'Tower', description: 'Old', access: 'private', removeCover: true }), { removeCover: true });
   assert.equal(settingsProblem({ name: '  ' }), 'Give the project a name.');
-  assert.equal(settingsProblem({ name: 'x'.repeat(121) }), 'Keep the name under 120 characters.');
+  // #2487: one limit with Create and Rename, the database's 255.
+  assert.equal(settingsProblem({ name: 'x'.repeat(255) }), null);
+  assert.equal(settingsProblem({ name: 'x'.repeat(256) }), 'Project names can be up to 255 characters.');
   assert.equal(settingsProblem({ name: 'ok', description: 'y'.repeat(1001) }), 'Keep the description under 1000 characters.');
   assert.equal(settingsProblem({ name: 'ok' }), null);
 });
