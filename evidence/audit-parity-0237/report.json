@@ -1,69 +1,69 @@
 {
-  "utc": "2026-12-11T23:38:18.504Z",
+  "utc": "2026-12-12T23:38:27.584Z",
   "checked": [
-    "time first canvas: 2481ms",
-    "SLOW first canvas: 2481ms > 1s",
-    "time ready: 2527ms",
-    "SLOW ready: 2527ms > 1s",
+    "time first canvas: 2548ms",
+    "SLOW first canvas: 2548ms > 1s",
+    "time ready: 2619ms",
+    "SLOW ready: 2619ms > 1s",
     "page box: {\"x\":425.140625,\"y\":120.90625,\"width\":589.703125,\"height\":763.15625}",
-    "time pen: 620ms",
+    "time pen: 623ms",
     "pen paths: 26->28",
     "pen type picker: 1",
-    "time highlighter: 584ms",
+    "time highlighter: 587ms",
     "highlighter paths: 28->30",
-    "time rect: 637ms",
+    "time rect: 635ms",
     "rect paths: 30->46",
-    "time text: 1270ms",
-    "SLOW text: 1270ms > 1s",
-    "time eraser: 591ms",
+    "time text: 1262ms",
+    "SLOW text: 1262ms > 1s",
+    "time eraser: 590ms",
     "eraser paths: 40->30",
     "handles: {\"n\":0,\"quick\":true,\"pressed\":[\"Rectangle Select\",\"Rectangle Select\",\"Snapping\"]}",
     "time snap Shift+S: 4ms",
     "Fit options count: 1",
-    "time open Fit options: 299ms",
+    "time open Fit options: 296ms",
     "time Fit page: 206ms",
     "Fit page size: {\"w\":590,\"h\":763}",
-    "time Fit width: 207ms",
+    "time Fit width: 206ms",
     "Fit width size: {\"w\":590,\"h\":763}",
-    "time Fit height: 207ms",
+    "time Fit height: 205ms",
     "Fit height size: {\"w\":590,\"h\":763}",
-    "time Ctrl+1 Fit width: 266ms",
+    "time Ctrl+1 Fit width: 281ms",
     "Ctrl+1 size: {\"w\":1304,\"h\":1688}",
-    "time Ctrl+2 Fit height: 258ms",
+    "time Ctrl+2 Fit height: 259ms",
     "Ctrl+2 size: {\"w\":590,\"h\":763}",
-    "time ctrl-wheel: 281ms",
+    "time ctrl-wheel: 267ms",
     "zoom before/after wheel: 96% -> 303%",
-    "time ctrl+= x8: 446ms",
-    "zoom after ctrl+=: 759%"
+    "time ctrl+= x8: 445ms",
+    "zoom after ctrl+=: 785%"
   ],
   "timings": [
     {
       "name": "first canvas",
-      "ms": 2481
+      "ms": 2548
     },
     {
       "name": "ready",
-      "ms": 2527
+      "ms": 2619
     },
     {
       "name": "pen",
-      "ms": 620
+      "ms": 623
     },
     {
       "name": "highlighter",
-      "ms": 584
+      "ms": 587
     },
     {
       "name": "rect",
-      "ms": 637
+      "ms": 635
     },
     {
       "name": "text",
-      "ms": 1270
+      "ms": 1262
     },
     {
       "name": "eraser",
-      "ms": 591
+      "ms": 590
     },
     {
       "name": "snap Shift+S",
@@ -71,7 +71,7 @@
     },
     {
       "name": "open Fit options",
-      "ms": 299
+      "ms": 296
     },
     {
       "name": "Fit page",
@@ -79,27 +79,27 @@
     },
     {
       "name": "Fit width",
-      "ms": 207
+      "ms": 206
     },
     {
       "name": "Fit height",
-      "ms": 207
+      "ms": 205
     },
     {
       "name": "Ctrl+1 Fit width",
-      "ms": 266
-    },
-    {
-      "name": "Ctrl+2 Fit height",
-      "ms": 258
-    },
-    {
-      "name": "ctrl-wheel",
       "ms": 281
     },
     {
+      "name": "Ctrl+2 Fit height",
+      "ms": 259
+    },
+    {
+      "name": "ctrl-wheel",
+      "ms": 267
+    },
+    {
       "name": "ctrl+= x8",
-      "ms": 446
+      "ms": 445
     }
   ]
 }
