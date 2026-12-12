@@ -132,3 +132,21 @@ html, body { overscroll-behavior: none; }
   .docs-table th, .docs-table td { padding: 9px; }
   .docs-table { min-width: 420px; }
 }
+.docs-group {
+  margin: 14px 0 4px;
+  padding: 0 9px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.docs-links .docs-group:first-child { margin-top: 0; }
+.docs-section h3 { font-size: 19px; }
+.docs-terms { margin: 0; display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr); gap: 0 24px; }
+.docs-terms dt { font-weight: 650; padding: 10px 0; border-top: 1px solid var(--line); }
+.docs-terms dd { margin: 0; padding: 10px 0; border-top: 1px solid var(--line); color: var(--text-2); }
+@media (max-width: 560px) {
+  .docs-terms { grid-template-columns: minmax(0, 1fr); }
+  .docs-terms dd { border-top: 0; padding-top: 0; }
+}
