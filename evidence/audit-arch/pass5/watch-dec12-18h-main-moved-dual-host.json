@@ -1,0 +1,61 @@
+{
+  "tick": "2026-12-12T18:00:00Z",
+  "kind": "audit-arch-watch",
+  "compared_to": "2026-12-12T15:00:00Z",
+  "origin_main_prev": "6d121547603adf6635d82e2b2aed646be5f0ef93",
+  "origin_main": "9f54fc93367a2e272d59bfad0a5e334248a314aa",
+  "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "main_moved": true,
+  "main_commits": [
+    "63b4a7447 KAL-924 kalvoe.com top app icons (#2505)",
+    "6ce4fcbf5 KAL-927 kalvoe.com help pages (#2508)",
+    "9f54fc933 KAL-927 privacy Cloudflare hosting and Brevo (#2510)"
+  ],
+  "src_changed": false,
+  "nightly_git_moved": false,
+  "crash_files_changed": false,
+  "reclimbed_624": false,
+  "clone_line_origin_main": 13095,
+  "paintEnabled_line_origin_main": 41663,
+  "live": {
+    "kalvoe_index": "index-BTjkJRsy.js",
+    "kalvoe_main": "main-BQ40ppyj.js",
+    "kalvoe_main_bytes": 1136292,
+    "kalvoe_privacy": "Cloudflare hosting + Brevo (tip 9f54fc933)",
+    "surveytool_index": "index-DGIab07m.js",
+    "surveytool_main": "main-CevZd_qu.js",
+    "surveytool_main_bytes": 1137422,
+    "surveytool_html_last_modified": "2026-12-12T17:29:48Z",
+    "surveytool_html_age_s": 1860,
+    "surveytool_privacy": "Brevo and Resend (63b4a7447)",
+    "vercel_nightly_index": "index-kgkZsznb.js",
+    "kalvoe_nightly_index": "index-SsmCpM5Y.js",
+    "html_cache_control": "public, max-age=0, must-revalidate"
+  },
+  "vercel_production": {
+    "id": "dpl_CSMQWJY8GhSNbgyy7PMVYcbeZvZN",
+    "created": "2026-12-12T17:27:13.508Z",
+    "githubCommitRef": "HEAD",
+    "githubCommitSha": "63b4a74473d57a0d880ca20cdedcaa9faa9b0e0f",
+    "commits_behind_origin_main": 2
+  },
+  "probe": {
+    "id": "docs-only-main-move-dual-host-still-drifted",
+    "mapDeps_both": 194,
+    "identical_chunk_filenames": 152,
+    "hashed_prefix_mismatches": 30,
+    "main_js_delta_bytes": 1130,
+    "PDFViewer": {
+      "kalvoe": "PDFViewer-QPbwgSGI.js",
+      "surveytool": "PDFViewer-DpiJNcwF.js",
+      "bytes_both": 2221987,
+      "old_kalvoe_hash_still_200": "PDFViewer-C_1di-M1.js"
+    },
+    "unchanged_vendor": {
+      "vendor-pdfjs-4FnjzacC.js": 488605,
+      "vendor-fabric-D5ehR-A9.js": 297262,
+      "vendor-pdflib-Rbvp50NM.js": 423894,
+      "pdf.worker.min-Dkey6ZUl.mjs": 1321667
+    }
+  }
+}
