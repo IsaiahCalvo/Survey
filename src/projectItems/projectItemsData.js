@@ -24,6 +24,8 @@ const deviceOnline = () => (typeof navigator === 'undefined' ? true : navigator.
 // Issues tab and the Photos tab both read it); each hears how it went.
 const flushes = new Map(); // outbox key -> promise
 const flushListeners = new Set(); // (key, result) => void
+const flushesDone = new Map(); // outbox key -> sends finished (a list read older than one is stale)
+const syncScreens = new Map(); // outbox key -> mounted screens that show how a send went
 
 export function useProjectItems({ projectId, userId = null, enabled = true, client = defaultClient, onSyncResult = null } = {}) {
   const live = Boolean(enabled && projectId && UUID_RE.test(String(projectId)) && client && isSupabaseAvailable());
@@ -35,6 +37,9 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
   itemsRef.current = items;
   const projectRef = useRef(projectId);
   projectRef.current = projectId;
+  // The newest copy of each item the server has given back: a change kept on
+  // the device compares against it, never against another unsent change.
+  const serverRef = useRef(new Map());
   const key = outboxKey(projectId, userId);
   const keyRef = useRef(key);
   keyRef.current = key;
@@ -45,19 +50,25 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
   // keeps the list, so a clash is never settled where nobody sees it.
   const syncs = Boolean(onSyncResult);
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (again = 0) => {
     if (!live) return;
     const forProject = projectId;
+    const k = outboxKey(forProject, userId);
+    const sendsBefore = flushesDone.get(k) || 0;
     try {
       const { data, error: err } = await client.from('project_items').select(ITEM_COLUMNS)
         .eq('project_id', forProject).order('number', { ascending: false }).limit(5000);
       if (projectRef.current !== forProject) return;
       if (err) { setError(err.message || 'load failed'); setLoading(false); return; }
+      // A send finished while this read was out: the read is older than what
+      // the send brought back, so read again instead of showing it.
+      if ((flushesDone.get(k) || 0) !== sendsBefore && again < 2) { await reload(again + 1); return; }
       setError(null);
       const rows = (data || []).filter(Boolean);
+      serverRef.current = new Map(rows.map((r) => [r.id, r]));
       // Kept, so the list still opens with no signal.
-      if (syncs) writeOutbox(storage, outboxKey(forProject, userId), { rows });
-      setItems(applyOutbox(rows, readOutbox(storage, outboxKey(forProject, userId)).ops));
+      if (syncs) writeOutbox(storage, k, { rows });
+      setItems(applyOutbox(rows, readOutbox(storage, k).ops));
       setLoading(false);
     } catch (err) {
       if (projectRef.current !== forProject) return;
@@ -72,13 +83,19 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     if (!live || !syncs) return null;
     const k = key;
     if (flushes.has(k)) return flushes.get(k);
+    // No screen to show a clash (it closed before a delayed retry): wait.
+    if (!(syncScreens.get(k) > 0)) return null;
     const run = (async () => {
       const { ops } = readOutbox(storage, k);
       if (!ops.length) return null;
       const result = await flushOutbox({ client, ops, columns: ITEM_COLUMNS });
+      // A clash stays queued if its screen closed meanwhile, so it is shown
+      // (with Keep mine) next time instead of being settled unseen.
+      const shown = syncScreens.get(k) > 0 ? result : { ...result, conflicts: [] };
       const now = readOutbox(storage, k);
-      writeOutbox(storage, k, { ops: settleOutbox(now.ops, result), rows: mergeSentRows(now.rows, result) });
-      return result;
+      writeOutbox(storage, k, { ops: settleOutbox(now.ops, shown), rows: mergeSentRows(now.rows, result) });
+      flushesDone.set(k, (flushesDone.get(k) || 0) + 1);
+      return shown;
     })().catch(() => null).finally(() => { flushes.delete(k); });
     flushes.set(k, run);
     const result = await run;
@@ -94,6 +111,7 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     setItems(saved.rows || saved.ops.length ? applyOutbox(saved.rows, saved.ops) : []);
     if (!live) { setLoading(false); return undefined; }
     setLoading(!saved.rows);
+    if (syncs) syncScreens.set(key, (syncScreens.get(key) || 0) + 1);
     let stop = false;
     reload().then(() => { if (!stop) flush(); });
     const onVisible = () => { if (document.visibilityState === 'visible') { reload(); flush(); } };
@@ -103,6 +121,7 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       const ops = readOutbox(storage, k).ops;
       setPending(ops);
       const fresh = new Map([...result.sent, ...result.conflicts].filter((x) => x.item).map((x) => [x.item.id, x.item]));
+      for (const [id, row] of fresh) serverRef.current.set(id, row);
       if (fresh.size) {
         setItems((cur) => {
           const have = new Set(cur.map((i) => i.id));
@@ -124,12 +143,13 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     }, RETRY_MS);
     return () => {
       stop = true;
+      if (syncs) syncScreens.set(key, Math.max(0, (syncScreens.get(key) || 0) - 1));
       flushListeners.delete(onFlushed);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', onOnline);
       clearInterval(timer);
     };
-  }, [flush, key, live, reload, storage]);
+  }, [flush, key, live, reload, storage, syncs]);
 
   // Keeps a save on this device. Returns false when storage refused it.
   const keepOps = useCallback((nextOps) => {
@@ -161,6 +181,7 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     }
     const { data, error: err } = res || {};
     if (err) return isWaitForSignalError(err) ? keep() : { error: err.message || 'create failed' };
+    serverRef.current.set(data.id, data);
     setItems((cur) => [data, ...cur.filter((i) => i.id !== data.id)]);
     return { item: data };
   }, [client, keepOps, live, projectId, storage, userId]);
@@ -181,14 +202,17 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
     const before = itemsRef.current.find((i) => i.id === id);
     const patch = typeof patchArg === 'function' ? patchArg(before || {}) : patchArg;
     if (!patch || !Object.keys(patch).length) return { error: null };
-    const keep = (fields, from) => {
+    // Each kept field's base is the server's last value, not an earlier
+    // change of this device still under way (that would read as a clash).
+    const keep = (fields) => {
+      const from = serverRef.current.get(id) || before;
       const ops = queueUpdate(readOutbox(storage, keyRef.current).ops, { id, patch: fields, before: from });
       return keepOps(ops);
     };
     // With no signal, or with an earlier change to this item still waiting
     // (it goes first), the change waits on this device.
     if (!deviceOnline() || readOutbox(storage, keyRef.current).ops.some((op) => op.id === id)) {
-      if (!keep(patch, before)) return { error: KEEP_FAILED };
+      if (!keep(patch)) return { error: KEEP_FAILED };
       itemsRef.current = itemsRef.current.map((i) => (i.id === id ? { ...i, ...patch } : i));
       setItems((cur) => cur.map((i) => (i.id === id ? { ...i, ...patch } : i)));
       return { item: itemsRef.current.find((i) => i.id === id) || null, queued: true };
@@ -215,7 +239,7 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       // A newer save owns every field this one touched: nothing to keep.
       if (!mine.length) return { error: null };
       const kept = Object.fromEntries(mine.map((f) => [f, patch[f]]));
-      if (keep(kept, before)) return { item: itemsRef.current.find((i) => i.id === id) || null, queued: true };
+      if (keep(kept)) return { item: itemsRef.current.find((i) => i.id === id) || null, queued: true };
     }
     if (err) {
       if (before) {
@@ -236,6 +260,10 @@ export function useProjectItems({ projectId, userId = null, enabled = true, clie
       for (const f of mine) next[f] = data[f];
       return next;
     }));
+    const known = serverRef.current.get(id);
+    if (!known?.updated_at || !data.updated_at || Date.parse(data.updated_at) >= Date.parse(known.updated_at)) {
+      serverRef.current.set(id, data);
+    }
     return { item: data };
   }, [client, keepOps, live, storage]);
 

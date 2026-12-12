@@ -292,3 +292,41 @@ test('the Issues hook routes failed saves through the outbox and retries on reco
   assert.match(panel, /Saved on this device/);
   assert.match(panel, /label: 'Keep mine'/);
 });
+
+test('two quick saves of one field that both drop are no clash when the base is the server copy', async () => {
+  const server = fakeServer([seed()]);
+  // First save "A" dropped; the second save "AB" dropped too. The hook keeps
+  // both against the server's last copy, not the unsent "A".
+  let ops = queueUpdate([], { id: 'a', patch: { title: 'A' }, before: seed() });
+  ops = queueUpdate(ops, { id: 'a', patch: { title: 'AB' }, before: seed() });
+  const res = await flushOutbox({ client: server, ops, columns: COLS });
+  assert.equal(res.conflicts.length, 0);
+  assert.equal(server.table.get('a').title, 'AB');
+  // Keeping the second against the unsent "A" (the old way) is a false clash.
+  const wrong = queueUpdate([], { id: 'a', patch: { title: 'AB' }, before: { ...seed(), title: 'A' } });
+  const server2 = fakeServer([seed()]);
+  const res2 = await flushOutbox({ client: server2, ops: wrong, columns: COLS });
+  assert.equal(res2.conflicts.length, 1);
+});
+
+test('a clash nobody was shown stays queued for next time', async () => {
+  const server = fakeServer([seed()]);
+  const ops = queueUpdate([], { id: 'a', patch: { title: 'mine' }, before: seed() });
+  server.table.set('a', { ...server.table.get('a'), title: 'theirs' });
+  const res = await flushOutbox({ client: server, ops, columns: COLS });
+  assert.equal(res.conflicts.length, 1);
+  // The screen closed before the result came back: settle without the clash.
+  assert.equal(settleOutbox(ops, { ...res, conflicts: [] }).length, 1);
+  const again = await flushOutbox({ client: server, ops, columns: COLS });
+  assert.equal(again.conflicts.length, 1, 'it clashes again, now where someone sees it');
+});
+
+test('a list read older than a finished send is read again, and screens share one queue', () => {
+  const src = readFileSync(new URL('../src/projectItems/projectItemsData.js', import.meta.url), 'utf8');
+  assert.match(src, /flushesDone\.get\(k\) \|\| 0\) !== sendsBefore/);
+  assert.match(src, /syncScreens\.get\(k\) > 0/);
+  const photos = readFileSync(new URL('../src/projectPhotos/ProjectPhotosPanel.jsx', import.meta.url), 'utf8');
+  assert.match(photos, /useProjectItems\(\{ projectId: project\?\.id, userId: user\?\.id \|\| null/);
+  const panel = readFileSync(new URL('../src/projectItems/ProjectItemsPanel.jsx', import.meta.url), 'utf8');
+  assert.match(panel, /res\?\.queued \|\| !id/);
+});

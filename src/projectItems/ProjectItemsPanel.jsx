@@ -217,7 +217,8 @@ function ItemDetail({
   const [assignEmailOn] = useState(() => isFeatureOn('item-assign-email'));
   const assign = async (id) => {
     const res = await save({ assignee_id: id });
-    if (!assignEmailOn || res?.error || !id || id === userId) return;
+    // A change still waiting on this device is not on the server's log yet.
+    if (!assignEmailOn || res?.error || res?.queued || !id || id === userId) return;
     const out = await notifyItemAssignee(item.id);
     if (out.sent) {
       const name = safeMembers.find((m) => m.id === id)?.name || 'They';
