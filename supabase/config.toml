@@ -482,6 +482,10 @@ verify_jwt = false
 [functions.qa-session-link]
 verify_jwt = false
 
+# Mails a one-time sign-in link to the agents' own test inbox only (KAL-928).
+[functions.agent-sign-in-link]
+verify_jwt = false
+
 # send-email checks its own caller: the service-role key (stripe-webhook) or a
 # real signed-in user (auth.getUser on the Bearer JWT; the anon key and guests
 # are refused), and answers the CORS preflight itself. Live has run with the
