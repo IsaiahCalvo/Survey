@@ -14,6 +14,26 @@ test('the phone head line carries Select and Add category, at phone size', () =>
   assert.match(rail, /const renderCategoryHead = \(phone\) => \{/);
   assert.match(rail, /<span>Categories<\/span>\s*\{renderCategoryHead\(true\)\}/);
   assert.match(rail, /<SectionIconButton phone=\{phone\} action="add" label="Add category"/);
+  // Add category must mount the modal on the phone too (it used to be desktop-only).
+  assert.doesNotMatch(rail, /\{!mobileMode && \(\s*<CreateCategoryModal/);
+  assert.match(rail, /<CreateCategoryModal\s+isOpen=\{isCreateCategoryModalOpen\}/);
+});
+
+test('CreateCategoryModal portals to document.body so the phone sheet cannot hide it', () => {
+  const modal = read('src/components/CreateCategoryModal.jsx');
+  assert.match(modal, /import BodyPortal from '\.\/BodyPortal'/);
+  assert.match(modal, /<BodyPortal>\s*<DialogCard/);
+});
+
+test('phone Categories select actions wrap and scroll instead of clipping', () => {
+  assert.match(phoneCss, /\.mobile-survey-sheet \.mobile-survey-categories-heading \{[\s\S]*?flex-wrap: wrap;/);
+  assert.match(phoneCss, /\.mobile-survey-sheet \.mobile-survey-categories-heading > \.section-icon-actions \{[\s\S]*?overflow-x: auto;/);
+});
+
+test('closing a phone category drops unfinished item Select so Place returns', () => {
+  assert.match(rail, /const clearItemSelectMode = \(\) => \{/);
+  assert.match(rail, /const toggleMobileCategory = \(categoryId\) => \{[\s\S]*?clearItemSelectMode\(\);/);
+  assert.match(rail, /const collapseMobileAccordion = \(\) => \{[\s\S]*?clearItemSelectMode\(\);/);
 });
 
 test('in Select mode a phone category shows the select box and a tap picks it, not opens it', () => {

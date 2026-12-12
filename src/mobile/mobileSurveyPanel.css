@@ -719,10 +719,12 @@
 
 .mobile-survey-sheet .mobile-survey-categories-heading {
   min-height: 36px;
+  min-width: 0;
   box-sizing: border-box;
   margin: 0;
   padding: 0 var(--sheet-pad-x);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -733,6 +735,23 @@
 
 .mobile-survey-sheet .mobile-survey-categories-heading > span {
   flex: none;
+}
+
+/* Select-mode loadout (Done, All, Move, Copy, Delete) is wider than a
+   320px sheet next to "Categories". Wrap the row, and scroll the actions
+   themselves if they still overflow, so Delete stays reachable. The fold
+   inner clips overflow for its height animation, so the heading cannot
+   grow past the sheet. */
+.mobile-survey-sheet .mobile-survey-categories-heading > .section-icon-actions {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.mobile-survey-sheet .mobile-survey-categories-heading > .section-icon-actions::-webkit-scrollbar {
+  display: none;
 }
 
 .mobile-survey-sheet .mobile-survey-categories-heading small {

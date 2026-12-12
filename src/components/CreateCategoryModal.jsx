@@ -1,6 +1,6 @@
 /**
  * CreateCategoryModal.jsx — modal opened by the survey rail's create-category
- * plus button (desktop "Categories" heading row).
+ * plus button ("Categories" heading row, desktop and phone).
  *
  * Default-exports the CreateCategoryModal component. Asks for a category name
  * (required, trimmed, duplicate-checked against the selected module's existing
@@ -12,6 +12,7 @@
  * Structure/theme/a11y modeled closely on NewColumnsModal.jsx.
  */
 import { useState, useEffect } from 'react';
+import BodyPortal from './BodyPortal';
 import DialogCard from './DialogCard.jsx';
 import { keyboardControlProps } from '../utils/keyboardActivation.js';
 import { COLORS, TYPOGRAPHY, BORDERS } from '../theme';
@@ -148,9 +149,11 @@ const CreateCategoryModal = ({
   };
 
   // The app's one dialog shell (src/components/DialogCard.jsx, owner
-  // 2026-10-26: every dialog follows the same design).
+  // 2026-10-26: every dialog follows the same design). Portalled to
+  // document.body so the phone survey sheet (z 6500) cannot hide it.
   return (
-    <DialogCard
+    <BodyPortal>
+      <DialogCard
       title="Create category"
       message={moduleName
         ? `Name the new category for ${moduleName}, then choose where to save it.`
@@ -408,7 +411,8 @@ const CreateCategoryModal = ({
             )}
           </div>
         </div>
-    </DialogCard>
+      </DialogCard>
+    </BodyPortal>
   );
 };
 

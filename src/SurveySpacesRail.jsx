@@ -833,10 +833,11 @@ const SurveySpacesRail = ({
   // caret in its inline Notes field (the 600px Note dialog is gone).
   const [noteFocusRequestId, setNoteFocusRequestId] = useState(null);
   const clearNoteFocusRequest = useCallback(() => setNoteFocusRequestId(null), []);
-  // Desktop-only Create Category flow: the plus button in the "Categories"
-  // heading row opens CreateCategoryModal (the old route opened a template
-  // editor that has since been removed, leaving the button dead). Persistence
-  // lives in PDFViewer via addCategoryToCurrentTemplate/addCategoryAsNewTemplate.
+  // Create Category flow: the plus button in the "Categories" heading row
+  // opens CreateCategoryModal on desktop and on the phone (the old route
+  // opened a template editor that has since been removed, leaving the
+  // button dead). Persistence lives in PDFViewer via
+  // addCategoryToCurrentTemplate/addCategoryAsNewTemplate.
   const [isCreateCategoryModalOpen, setIsCreateCategoryModalOpen] = useState(false);
   const [railIconHover, setRailIconHover] = useState(null);
   const templateSelectorRef = useRef(null);
@@ -856,8 +857,8 @@ const SurveySpacesRail = ({
   const selectedModuleIndex = surveyModuleOptions.findIndex((module) => module.id === selectedModuleId);
   const activeSurveyModule = selectedModuleIndex >= 0 ? surveyModuleOptions[selectedModuleIndex] : null;
 
-  // Create Category (desktop): hoisted from the old action-row IIFE so the
-  // heading-row plus button and the modal share component scope.
+  // Create Category: hoisted from the old action-row IIFE so the heading-row
+  // plus button and the modal share component scope.
   const openCreateCategoryModal = () => {
     if (!selectedTemplate?.id || !selectedModuleId) {
       showToast('Please select a template and module before creating a category.', 'warn');
@@ -939,11 +940,20 @@ const SurveySpacesRail = ({
     surveySheetProps.ref,
   );
 
+  // Phone item Select lives on the open category. Closing that category
+  // (accordion toggle, Categories back, swapping to another) must drop the
+  // mode so Place comes back on the closed row.
+  const clearItemSelectMode = () => {
+    setItemSelectModeActive((prev) => (prev && Object.keys(prev).length ? {} : prev));
+    setSelectedItemsInCategory((prev) => (prev && Object.keys(prev).length ? {} : prev));
+  };
+
   // Close everything in the phone accordion (the "Categories" back button).
   const collapseMobileAccordion = () => {
     setMobileDetailDropdown(null);
     setExpandedSurveyMarkers((prev) => (Object.keys(prev || {}).length ? {} : prev));
     setExpandedCategories((prev) => (Object.keys(prev || {}).length ? {} : prev));
+    clearItemSelectMode();
   };
 
   // Phone: where the list was, so closing the panel (a swipe, the dock, a
@@ -1044,6 +1054,7 @@ const SurveySpacesRail = ({
     if (isOpen || (mobileDetailMarker && mobileDetailMarker.categoryId !== categoryId)) {
       setExpandedSurveyMarkers((prev) => (Object.keys(prev || {}).length ? {} : prev));
     }
+    clearItemSelectMode();
   };
 
   // Phone: "+ Place" on a category row arms the Survey Marker tool for that
@@ -1078,6 +1089,7 @@ const SurveySpacesRail = ({
       // ...and the new module starts with its categories closed (the
       // accordion, and so the sheet's Full screen, belong to one module).
       setExpandedCategories((prev) => (Object.keys(prev || {}).length ? {} : prev));
+      clearItemSelectMode();
     }
   };
 
@@ -5207,8 +5219,7 @@ const SurveySpacesRail = ({
         onMove={(destinationId) => handleMoveSurveyCategories?.(movingCategoryIds, destinationId)}
         onClose={() => setMovingCategoryIds(null)}
       />}
-            {!mobileMode && (
-      <CreateCategoryModal
+            <CreateCategoryModal
                 isOpen={isCreateCategoryModalOpen}
                 onClose={() => setIsCreateCategoryModalOpen(false)}
                 onConfirm={handleCreateCategoryConfirm}
@@ -5219,7 +5230,6 @@ const SurveySpacesRail = ({
                 templateId={selectedTemplate?.supabaseId || selectedTemplate?.id || null}
                 currentSurveyId={pdfFile?.id || null}
               />
-            )}
 
             {/* KAL-57: themed confirm dialog for the rail's three bulk-delete
                 actions, replacing native confirm(). Rendered unconditionally
