@@ -63,7 +63,7 @@ import {
 } from './homeLibrary.js';
 import { useHomeExtras } from './homeLibraryData.js';
 import { DocumentsSkeleton, ListRowsSkeleton } from '../components/Skeleton';
-import { HomeFilterChips, HomeNavSection, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
+import { HOME_VIEW_LABEL, HomeNavSection, ViewCount, HomeTiles, ListViewButton, TagCell, TagPopover } from './HomeLibraryBits.jsx';
 import { ReviewChips, ReviewFields, ReviewLine, useDocumentReviews, useReviewPeople } from './DocumentReviewBits.jsx';
 import { EMPTY_REVIEW_FILTER, REVIEW_STATUSES, passesReviewFilter, reviewFilterIsEmpty, reviewStatusCounts, reviewStatus } from './documentReview.js';
 import { BulkChoiceDialog, RegisterChips, SheetDetailsDialog, SheetLine, disciplineChoices } from './SheetRegisterBits.jsx';
@@ -467,6 +467,15 @@ export default function DocumentsLedger({
   useEffect(() => {
     if (tagFilter && !tagRows.some((row) => row.tag.toLowerCase() === tagFilter.toLowerCase())) setTagFilter(null);
   }, [tagFilter, tagRows]);
+  const homeViews = sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : [];
+  const pickHomeView = (next) => { setHomeView(next); setTagFilter(null); };
+  // #2394: a label shows every document with it, so picking one leaves the
+  // shared views for All (only the label shows as picked, and nothing else
+  // filters). Picking the picked label again clears it.
+  const pickTag = (tag) => {
+    setHomeView('all');
+    setTagFilter((cur) => (cur && tag && cur.toLowerCase() === tag.toLowerCase() ? null : tag));
+  };
   const allDocNames = useMemo(() => mapped.map((d) => d.name), [mapped]);
   const statusOrder = useMemo(() => new Map(REVIEW_STATUSES.map((st, i) => [st.id, i])), []);
   const registerSortHelpers = {
@@ -921,7 +930,7 @@ export default function DocumentsLedger({
                     if (ran !== false) clearSel();
                   }}
                 />
-                {registerOn && (
+                {(registerOn || tagsReady || onPdfTools) && (
                   <button
                     type="button"
                     className="hub-icon-btn"
@@ -947,22 +956,72 @@ export default function DocumentsLedger({
      actions slot below rather than beside "Select" on a row of its own. Its
      label IS the live sort, which is why it keeps a visible label instead of
      collapsing to a glyph. */
+  // KAL-926: the phone's Show choices (the desktop rail's views and labels).
+  const phoneShowOn = (sharedViewsOn || tagsReady) && mapped.length > 0;
+  const phoneShowLabel = tagFilter || (homeView !== 'all' ? HOME_VIEW_LABEL[homeView] : null);
   const mobileSortControl = (
     <span className="documents-mobile-sort-control" ref={mobileSortRef}>
       <button
-        className="btn documents-mobile-filter"
+        className={`btn documents-mobile-filter${phoneShowLabel ? ' is-filtered' : ''}`}
         type="button"
         aria-haspopup="menu"
         aria-expanded={mobileSortOpen}
+        data-home-show-button=""
         onClick={() => setMobileSortOpen((open) => !open)}
       >
         <span className="documents-mobile-filter-visual">
           <Icon name="filter" size={12} />
-          <span>{activeSortLabel}</span>
+          <span>{phoneShowLabel || activeSortLabel}</span>
         </span>
       </button>
       {mobileSortOpen && (
         <div className="documents-mobile-sort-menu" role="menu">
+          {/* KAL-926 (owner 2026-12-12: the phone app matches the web one to
+              one): All files, Shared by me, Shared with me and the labels sit
+              in the desktop's left rail, never as a row of tabs over the list.
+              The phone has no rail, so they head this menu instead of the
+              chip row it used to show. */}
+          {phoneShowOn ? (
+            <>
+              <div className="home-sort-menu-heading" role="presentation">Show</div>
+              {homeViews.map((key) => {
+                const on = homeView === key && !tagFilter;
+                return (
+                  <button
+                    key={`v:${key}`}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={on}
+                    className={on ? 'active' : ''}
+                    data-home-view={key}
+                    onClick={() => { pickHomeView(key); setMobileSortOpen(false); }}
+                  >
+                    <span className="home-sort-menu-label">{HOME_VIEW_LABEL[key]}<ViewCount className="home-sort-menu-count" value={viewCounts[key]} /></span>
+                    <span>{on ? '✓' : ''}</span>
+                  </button>
+                );
+              })}
+              {tagRows.map((row) => {
+                const on = Boolean(tagFilter && tagFilter.toLowerCase() === row.tag.toLowerCase());
+                return (
+                  <button
+                    key={`t:${row.tag}`}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={on}
+                    className={on ? 'active' : ''}
+                    data-home-tag={row.tag}
+                    onClick={() => { pickTag(row.tag); setMobileSortOpen(false); }}
+                  >
+                    <span className="home-sort-menu-label home-sort-menu-tag"><Icon name="tag" size={11} color="currentColor" /><span>{row.tag}</span><span className="home-sort-menu-count">{row.count}</span></span>
+                    <span>{on ? '✓' : ''}</span>
+                  </button>
+                );
+              })}
+              <div className="home-sort-menu-separator" role="separator" />
+              <div className="home-sort-menu-heading" role="presentation">Sort</div>
+            </>
+          ) : null}
           {sortOptions.map(([key, label]) => (
             <button
               key={key}
@@ -1274,15 +1333,6 @@ export default function DocumentsLedger({
     if (sortKey === 'opened' && d.openedMs) return `Opened ${relativeTime(d.openedMs).toLowerCase()}`;
     if (sortKey === 'created' && d.createdMs) return `Created ${relativeTime(d.createdMs).toLowerCase()}`;
     return [d.project === 'Sandbox' ? null : d.project, d.touchedAbs || d.lastEditedAbs].filter(Boolean).join(' · ');
-  };
-  const homeViews = sharedViewsOn ? ['all', 'shared-by-me', 'shared-with-me'] : [];
-  const pickHomeView = (next) => { setHomeView(next); setTagFilter(null); };
-  // #2394: a label shows every document with it, so picking one leaves the
-  // shared views for All (only the label shows as picked, and nothing else
-  // filters). Picking the picked label again clears it.
-  const pickTag = (tag) => {
-    setHomeView('all');
-    setTagFilter((cur) => (cur && tag && cur.toLowerCase() === tag.toLowerCase() ? null : tag));
   };
   const documentsNav = (sharedViewsOn || tagsReady) ? (
     <HomeNavSection
@@ -1760,17 +1810,6 @@ export default function DocumentsLedger({
         </div>
         <div className="documents-mobile-list slim-scroll">
           {deviceNotice}
-          {(sharedViewsOn || tagsReady) && mapped.length > 0 ? (
-            <HomeFilterChips
-              views={homeViews}
-              view={homeView}
-              counts={viewCounts}
-              tags={tagsReady ? tagRows : null}
-              tag={tagFilter}
-              onView={pickHomeView}
-              onTag={pickTag}
-            />
-          ) : null}
           {reviewOn && mapped.length > 0 && (
             <ReviewChips filter={reviewFilter} onChange={setReviewFilter} counts={reviewCounts} phone />
           )}
@@ -1976,7 +2015,13 @@ export default function DocumentsLedger({
         returnFocusTo={bulkMenu.trigger}
         focusFirst={bulkMenu.fromKeyboard}
         minWidth={200}
-        items={registerBulkItems(selectedDocs).map(({ label, onClick }) => ({ label, onClick }))}
+        // KAL-926: the same extra actions as the desktop's selection pane, so a
+        // phone in Select mode can label and merge too (it has no pane).
+        items={[
+          ...(tagsReady ? [{ label: 'Add labels…', onClick: () => { const m = bulkMenu; setBulkMenu(null); openTags(selectedDocs, m.rect, m.trigger); } }] : []),
+          ...registerBulkItems(selectedDocs).map(({ label, onClick }) => ({ label, onClick })),
+          ...(onPdfTools ? [{ label: 'Merge into one PDF', onClick: () => { setBulkMenu(null); onPdfTools(selectedRaw(), 'merge'); } }] : []),
+        ]}
         onClose={() => setBulkMenu(null)}
       />
     )}

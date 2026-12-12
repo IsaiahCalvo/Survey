@@ -1856,6 +1856,15 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
     gap: 6px;
   }
 
+  /* KAL-926: a Show choice other than All files is picked: the button names
+     it and wears the one selected fill, so a narrowed list never looks like
+     the whole library. */
+  .survey-hub .documents-mobile-filter.is-filtered .documents-mobile-filter-visual {
+    background: var(--surface-3);
+    border-color: var(--surface-3);
+    color: var(--text-1);
+  }
+
   .survey-hub .documents-mobile-filter-visual span {
     min-width: 0;
     overflow: hidden;

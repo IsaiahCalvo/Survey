@@ -25,7 +25,8 @@ test('the hook listens to scroll, resize and content change', () => {
   assert.match(hook, /addEventListener\('scroll', update/);
   assert.match(hook, /new ResizeObserver\(update\)/);
   assert.match(hook, /new MutationObserver\(update\)/);
-  for (const file of ['../src/home/HomeLibraryBits.jsx', '../src/home/SheetRegisterBits.jsx', '../src/home/DocumentReviewBits.jsx']) {
+  // KAL-926: Home's view chips left the phone (its Show menu holds them).
+  for (const file of ['../src/home/SheetRegisterBits.jsx', '../src/home/DocumentReviewBits.jsx']) {
     assert.match(read(file), /useEdgeFade\(rowRef/);
   }
 });

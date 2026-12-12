@@ -88,17 +88,21 @@ for (const layout of LAYOUTS) {
         await expect(visible(page.getByText(names.mine, { exact: true }))).toBeVisible({ timeout: 45_000 });
 
         // 1. Shared by me / Shared with me.
-        const viewButton = (label) => (layout.phone
-          ? visible(page.locator('[data-home-chips] button', { hasText: label }))
-          : visible(page.locator('[data-home-nav] button', { hasText: label })));
-        await press(layout, viewButton('Shared by me'));
+        // KAL-926: the phone keeps these in its Show menu (the sort button),
+        // the desktop in the side list. The phone menu closes on a pick.
+        const pick = async (label) => {
+          if (!layout.phone) return press(layout, visible(page.locator('[data-home-nav] button', { hasText: label })));
+          await press(layout, visible(page.locator('[data-home-show-button]')));
+          return press(layout, visible(page.getByRole('menuitemradio').filter({ hasText: label })));
+        };
+        await pick('Shared by me');
         await expect(visible(page.getByText(names.shared, { exact: true }))).toBeVisible();
         await expect(page.getByText(names.mine, { exact: true }).filter({ visible: true })).toHaveCount(0);
         await expect(page.getByText(names.theirs, { exact: true }).filter({ visible: true })).toHaveCount(0);
-        await press(layout, viewButton('Shared with me'));
+        await pick('Shared with me');
         await expect(visible(page.getByText(names.theirs, { exact: true }))).toBeVisible();
         await expect(page.getByText(names.shared, { exact: true }).filter({ visible: true })).toHaveCount(0);
-        await press(layout, viewButton(layout.phone ? 'All' : 'All files'));
+        await pick('All files');
         await expect(visible(page.getByText(names.mine, { exact: true }))).toBeVisible();
 
         // 2. A tag from the row's More menu.
@@ -124,15 +128,13 @@ for (const layout of LAYOUTS) {
           .toEqual([tag]);
         await expect(row.locator('.home-tag-chip', { hasText: tag })).toBeVisible();
 
-        // The Tags list (side bar, or a phone chip) filters to it; search finds it too.
-        const tagButton = layout.phone
-          ? visible(page.locator('[data-home-chips] button', { hasText: tag }))
-          : visible(page.locator('[data-home-nav] button', { hasText: tag }));
-        await press(layout, tagButton);
+        // The labels list (side bar, or the phone's Show menu) filters to it;
+        // search finds it too.
+        await pick(tag);
         await expect(visible(page.getByText(names.mine, { exact: true }))).toBeVisible();
         await shot(page, layout, '2-tag-filter');
         await expect(page.getByText(names.shared, { exact: true }).filter({ visible: true })).toHaveCount(0);
-        await press(layout, tagButton);
+        await pick(tag);
         const search = visible(page.getByPlaceholder('Search documents and labels...'));
         await search.fill(tag);
         await expect(visible(page.getByText(names.mine, { exact: true }))).toBeVisible();
