@@ -3484,3 +3484,39 @@ Local Nightly 5173, guest `/` then `?testPdf=clickable-link-test.pdf`. No new is
 | **#2198** no markup Status | Yes | Export list dialog; no Accepted/Rejected/Open | `export-list.png` |
 
 Comments: [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7648022371) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7648022433) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7648022382) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7648022388) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7648022635) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7648022642) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7648022652) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7648022622). Evidence `qa-evidence` `383919252`. Next tick 08:37 close-out then new watch.
+
+## End of watch 05:37–08:37 UTC (closed 2026-12-12 08:37 UTC)
+
+Timer `survey-web-audit-watch-0837` unsubscribed. No product code. No new issues this watch. Probes 1–5 plus cycle retests at 07:30, 07:52, 08:15.
+
+| Probe | Result | Timing | Issue |
+| --- | --- | --- | --- |
+| 1 Pens/handles/zoom vs Walkthru/Plot | Handles 5.5/20/44 same. Ctrl+1 Fit width 1304×1688. Zoom range still split | Open 2492 ms; Ctrl-wheel 271 ms to 303%; Ctrl+= 788% | **#2110** **#2230** |
+| 2 vs Bluebeam / Drawboard | Layers + stamp control. No compare, empty Library, no Status | Open 2556 ms | **#2142** **#2162** **#2159** **#2198** **#2249** |
+| 3 Keyboard | 91-row sheet; Ctrl+F in-app; sheet see-through | `?` 32 ms | **#2246** |
+| 4 Empty/error/loading | After Continue/Projects/Templates/Bookmarks/Search helpful. First paint blank | Editor open 2150 ms | **#2139** **#2178** |
+| 5 220-page PDF | Open 2.6 s; jump 150 1016 ms; markup 266 ms; 165 MB | First canvas 2526 ms | **#2230** |
+
+Last retest 08:15 still-open: **#2139** **#2230** **#2142** **#2246** **#2162** **#2159** **#2249** **#2198**. Evidence `qa-evidence` `383919252`. Next watch starts 2026-12-12 08:37 UTC.
+
+## Watch 08:37 UTC 2026-12-12 (24/7 continuation)
+
+Started after close of 05:37–08:37. Timer `survey-web-audit-watch-1137` (`sub_9811b805-2e90-4ec9-afec-8ab8956ce509`) until **11:37 UTC**. Local Nightly 5173 still up. No product code. Walkthru/Plot clones not on this VM; suite numbers from prior watch code (Walkthru 5.5/20/44, 5–1400%; Plot 5.5/20/44 + pin, 4–3000%).
+
+### Probe 1 — pens / handles / zoom vs Walkthru and Plot
+
+Live Nightly `?testPdf=clickable-link-test.pdf`. Open **2489 / 2565 ms**. Menu Fit width/page/height stayed 590×763 this tick (same flake). **Ctrl+1** Fit width **259 ms** (1304×1688). Ctrl+2 Fit height 590×763. Text 1259 ms includes typing delay, not product. No new issue.
+
+| Item | Survey live | Walkthru (prior code) | Plot (prior code) | Same? |
+| --- | --- | --- | --- | --- |
+| Pen | Stroke 627 ms; paths 26→28; Basic picker | Same 3 pens | CAD ink | Walkthru same |
+| Highlighter | 577 ms; yellow bar | Ported | n/a | Same vs Walkthru |
+| Rect | 625 ms | Suite handles | handle-kit copies Survey | Same |
+| Text | “AUDIT TEXT” | Ported | Notes box | Same idea |
+| Eraser | 590 ms; paths 40→30 | Ported | n/a | Same vs Walkthru |
+| Handles | `selection-quick-bar` + Rectangle Select pressed; DOM handle count 0 this tick. Code `HANDLE_RADIUS` 5.5, pads 20/44/32 | 5.5 / 20 / 44 | Same + pin | Sizes same in code |
+| Snap | Shift+S 4 ms | Mark snap | CAD osnap | Survey/Walkthru mark snap |
+| Zoom limits | Code 1–4000%. Live Ctrl+= to **729%**, Ctrl-wheel 96→**303%** in 260 ms | 5–1400% | 4–3000% | Split — **#2110** |
+| Zoom-to-fit | Fit options 296 ms. Menu Fit width flake. **Ctrl+1** 1304×1688 | Fit Page/Width/Height | + extents/window/previous | Fit three same; Plot extra |
+
+Evidence `qa-evidence` `66c4ea21d` `evidence/audit-parity-1137/`. Comments [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7648427975) [#2110](https://github.com/IsaiahCalvo/Survey/issues/2110#issuecomment-7648427986).
