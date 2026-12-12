@@ -91,16 +91,22 @@ test('the morph is transforms only, honours reduced motion, and the bf3888e fade
 });
 
 test('Categories head line: the shared section icons, Select then Add; select mode is the Templates editor row', () => {
-  const head = rail.slice(rail.indexOf('<h3 className="survey-rail__cats-head">'), rail.indexOf('</h3>', rail.indexOf('<h3 className="survey-rail__cats-head">')));
+  // KAL-926: one set of head actions, drawn in the desktop's h3 and, at
+  // phone size, in the phone's own "Categories" head line.
+  const headStart = rail.indexOf('const headActions = (');
+  const head = rail.slice(headStart, rail.indexOf('if (phone) {', headStart));
   assert.match(rail, /import SectionIconButton, \{ SectionIconActions, SelectModeButtons \} from '\.\/components\/SectionIconButton\.jsx';/);
-  assert.match(head, /<SectionIconActions className="survey-rail__cats-actions">/);
+  assert.match(rail, /<h3 className="survey-rail__cats-head">\s*<span>Categories<\/span>\s*<SectionIconActions className="survey-rail__cats-actions">\s*\{headActions\}/);
+  assert.match(rail, /<SectionIconActions phone className="survey-rail__cats-actions">\s*\{headActions\}/);
+  assert.match(rail, /\{mobileMode \? null : !copyModeActive \? renderCategoryHead\(false\)/);
+  assert.match(rail, /<span>Categories<\/span>\s*\{renderCategoryHead\(true\)\}/);
   const select = head.indexOf('label="Select"');
   const add = head.indexOf('label="Add category"');
   assert.ok(select > 0 && add > select, 'Select comes before Add');
   // Owner 2026-10-26: select mode is Done, then All, Move, Copy, Delete - the
   // one order of every select mode; Move and Copy two separate actions.
   const on = head.slice(0, head.indexOf('label="Select"'));
-  assert.match(on, /<SectionIconButton action="select" label="Done" active onClick=\{exitCategorySelect\} \/>\s*<SelectModeButtons[\s\S]*onToggleAll=[\s\S]*onMove=[\s\S]*onCopy=\{\(\) => setShowSpaceSelection\(true\)\}[\s\S]*onDelete=\{deleteSelectedCategories\}/);
+  assert.match(on, /<SectionIconButton phone=\{phone\} action="select" label="Done" active onClick=\{exitCategorySelect\} \/>\s*<SelectModeButtons\s+phone=\{phone\}[\s\S]*onToggleAll=[\s\S]*onMove=[\s\S]*onCopy=\{\(\) => setShowSpaceSelection\(true\)\}[\s\S]*onDelete=\{deleteSelectedCategories\}/);
   assert.doesNotMatch(rail, />\s*Move\/Copy\s*</);
   assert.doesNotMatch(desk, /survey-rail__word-btn|survey-rail__cats-icon/);
   // An open category's item select mode uses the same row, in the category's
@@ -109,8 +115,8 @@ test('Categories head line: the shared section icons, Select then Add; select mo
   // Done first, like every select mode.
   const itemsStart = rail.indexOf("'Item selection actions'");
   const items = rail.slice(itemsStart, rail.indexOf('</>', itemsStart));
-  assert.match(items, /<>\s*<SectionIconButton action="select" label="Done" active onClick=\{exitItemSelect\} \/>\s*<SelectModeButtons[\s\S]*onMove=[\s\S]*onCopy=[\s\S]*onDelete=/);
-  assert.match(rail, /<SectionIconButton\s+action="select"\s+className="survey-marker-category-select"/);
+  assert.match(items, /<>\s*<SectionIconButton phone=\{mobileMode\} action="select" label="Done" active onClick=\{exitItemSelect\} \/>\s*<SelectModeButtons\s+phone=\{mobileMode\}[\s\S]*onMove=[\s\S]*onCopy=[\s\S]*onDelete=/);
+  assert.match(rail, /<SectionIconButton\s+phone=\{mobileMode\}\s+action="select"\s+className="survey-marker-category-select"/);
   // Same glyphs as the shared SectionIconButton pair.
   assert.match(read('src/components/SectionIconButton.jsx'), /select: 'listChecks',\s*add: 'plus',/);
 });

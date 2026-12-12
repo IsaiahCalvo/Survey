@@ -4,6 +4,8 @@
    screens are ProjectSettings.jsx; the tables and functions are migration
    20261114130000_project_access.sql. */
 
+import { PROJECT_NAME_MAX, PROJECT_NAME_TOO_LONG } from '../home/projectNameRules.js';
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EXT_FOR_MIME = Object.freeze({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' });
 
@@ -61,13 +63,15 @@ export function settingsChanges(project, draft) {
   return out;
 }
 
-export const NAME_MAX = 120;
+// The same limit as Create project and Rename (projectNameRules.js, #2487):
+// a name Create took must not stop this dialog from saving.
+export const NAME_MAX = PROJECT_NAME_MAX;
 export const DESCRIPTION_MAX = 1000;
 
 export function settingsProblem(draft) {
   const name = String(draft?.name ?? '').trim();
   if (!name) return 'Give the project a name.';
-  if (name.length > NAME_MAX) return `Keep the name under ${NAME_MAX} characters.`;
+  if (name.length > NAME_MAX) return PROJECT_NAME_TOO_LONG;
   if (String(draft?.description ?? '').trim().length > DESCRIPTION_MAX) return `Keep the description under ${DESCRIPTION_MAX} characters.`;
   return null;
 }

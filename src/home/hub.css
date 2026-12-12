@@ -1895,7 +1895,9 @@ html[data-look="suite"] .survey-hub :is(.nav button, .who > button):active {
      it tall enough that its last rows (Export list) sat under the bar, where
      a finger can't reach them. */
   .survey-hub:not(.hub-mobile-nav-rail) .documents-mobile-sort-menu {
-    max-height: calc(100dvh - var(--mobile-header-h) - 12px - var(--mobile-tabs-h));
+    /* The fixed header sits below the top safe area (a phone browser's notch),
+       so that comes off too, or the last rows still reach the bar. */
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - var(--mobile-header-h) - 12px - var(--mobile-tabs-h));
   }
 
   .survey-hub .documents-mobile-sort-menu button {
