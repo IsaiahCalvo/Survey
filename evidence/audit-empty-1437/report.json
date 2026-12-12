@@ -1,61 +1,61 @@
 {
-  "utc": "2026-12-11T12:47:18.543Z",
+  "utc": "2026-12-12T12:45:52.823Z",
   "checked": [
     "#2139 first paint: (blank)",
     "continue visible: true",
-    "time guest home: 2461ms",
-    "SLOW guest home: 2461ms > 1s",
+    "time guest home: 1877ms",
+    "SLOW guest home: 1877ms > 1s",
     "after continue: Home Survey Nightly Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Library Archive Sign in Documents 0 files Ctrl K Export list Upload File Sheet Status Project Last opened Created Last edited ↓ Size No documents y",
-    "time preview-empty: 733ms",
-    "time preview-loading: 736ms",
-    "time preview-error: 731ms",
-    "time upload txt: 5223ms",
-    "SLOW upload txt: 5223ms > 1s",
-    "time upload png: 5217ms",
-    "SLOW upload png: 5217ms > 1s",
-    "time upload corrupt: 5217ms",
-    "SLOW upload corrupt: 5217ms > 1s",
-    "time upload huge65mb: 5213ms",
-    "SLOW upload huge65mb: 5213ms > 1s",
-    "time editor open: 1932ms",
-    "SLOW editor open: 1932ms > 1s"
+    "time preview-empty: 734ms",
+    "time preview-loading: 730ms",
+    "time preview-error: 730ms",
+    "time upload txt: 5221ms",
+    "SLOW upload txt: 5221ms > 1s",
+    "time upload png: 5221ms",
+    "SLOW upload png: 5221ms > 1s",
+    "time upload corrupt: 5215ms",
+    "SLOW upload corrupt: 5215ms > 1s",
+    "time upload huge65mb: 5212ms",
+    "SLOW upload huge65mb: 5212ms > 1s",
+    "time editor open: 1948ms",
+    "SLOW editor open: 1948ms > 1s"
   ],
   "timings": [
     {
       "name": "guest home",
-      "ms": 2461
+      "ms": 1877
     },
     {
       "name": "preview-empty",
-      "ms": 733
+      "ms": 734
     },
     {
       "name": "preview-loading",
-      "ms": 736
+      "ms": 730
     },
     {
       "name": "preview-error",
-      "ms": 731
+      "ms": 730
     },
     {
       "name": "upload txt",
-      "ms": 5223
+      "ms": 5221
     },
     {
       "name": "upload png",
-      "ms": 5217
+      "ms": 5221
     },
     {
       "name": "upload corrupt",
-      "ms": 5217
+      "ms": 5215
     },
     {
       "name": "upload huge65mb",
-      "ms": 5213
+      "ms": 5212
     },
     {
       "name": "editor open",
-      "ms": 1932
+      "ms": 1948
     }
   ],
   "rows": [
@@ -96,7 +96,7 @@
     },
     {
       "surface": "upload txt",
-      "copy": "Home Survey Nightly Documents Projects Templates Library Archive Sign in Templates 0 templates Ctrl K New template No templates yet Create a template to define your survey structure. New template Entities 0 NIGHTLY",
+      "copy": "Home Survey Nightly Documents Projects Templates Library Archive Sign in Templates 0 templates Ctrl K New template No templates yet Create a template to define your survey structure. New template Entities 0 NIGHTLY Upload takes a PDF or a photo.",
       "helpful": true
     },
     {
