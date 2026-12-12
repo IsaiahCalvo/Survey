@@ -83,6 +83,9 @@ test('project writes a viewer can reach ask for their rows back and check them',
   assert.equal((photos.match(/writeRefusedError\(answer\)/g) || []).length, 2);
   assert.match(photos, /project_photo_links'\)\.delete\(\)[^\n]*\.select\('photo_id'\)/);
 
+  // A refused unlink is shown, not just rolled back (Bugbot on #2514).
+  assert.match(read('src/projectPhotos/ProjectPhotosPanel.jsx'), /const res = await data\.unlink\(p\.id, item\.id\); if \(res\?\.error\) showToast\(/);
+
   const dash = read('src/Dashboard.jsx');
   assert.equal((dash.match(/isNoEditAccessError\(err\) \? err\.message/g) || []).length, 2);
 });

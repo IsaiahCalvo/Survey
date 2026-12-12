@@ -541,7 +541,7 @@ export function ItemPhotos({ project, item, canEdit, lookupMember }) {
                 <PhotoThumb src={url} eager={i < 8} />
               </button>
               {canEdit && (
-                <button type="button" className="item-photo-remove" aria-label="Remove photo from this item" onClick={() => data.unlink(p.id, item.id)} {...tip('Remove from item')}><Icon name="close" size={9} /></button>
+                <button type="button" className="item-photo-remove" aria-label="Remove photo from this item" onClick={async () => { const res = await data.unlink(p.id, item.id); if (res?.error) showToast(`Survey could not remove that photo from the item. ${res.error}`, 'error'); }} {...tip('Remove from item')}><Icon name="close" size={9} /></button>
               )}
             </div>
           );
