@@ -1,0 +1,519 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600"
+  },
+  "seed": {
+    "sql": "(1 row)",
+    "counts": {
+      "users": 50,
+      "projects": 200,
+      "collabs": 50,
+      "walks": 100,
+      "items": 1000,
+      "comments": 1000
+    }
+  },
+  "survey": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' ",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' ",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' ",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' ",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' ",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+    ],
+    "pageErrors": [],
+    "reqs": [
+      {
+        "url": "kong/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&user_",
+        "status": 200,
+        "bytes": 71604,
+        "rows": 200
+      },
+      {
+        "url": "kong/rest/v1/project_collaborators?select=project_id&user_id=eq.c92f0000-0000-4000-8000-000000000001&status=eq.active&order=project_id.asc&limit=500",
+        "status": 200,
+        "bytes": 11398,
+        "rows": 200
+      },
+      {
+        "url": "kong/rest/v1/projects?select=*&user_id=eq.c92f0000-0000-4000-8000-000000000001",
+        "status": 200,
+        "bytes": 0,
+        "rows": null
+      },
+      {
+        "url": "kong/rest/v1/projects?select=id&user_id=eq.c92f0000-0000-4000-8000-000000000001&order=id.asc&limit=500",
+        "status": 200,
+        "bytes": 9798,
+        "rows": 200
+      },
+      {
+        "url": "kong/rest/v1/project_collaborators?select=project_id%2Crole&user_id=eq.c92f0000-0000-4000-8000-000000000001&status=eq.active&order=project_id.asc&limit=500",
+        "status": 200,
+        "bytes": 14398,
+        "rows": 200
+      },
+      {
+        "url": "kong/rest/v1/rpc/project_people_names",
+        "status": 200,
+        "bytes": 40094,
+        "rows": 249
+      },
+      {
+        "url": "kong/rest/v1/project_collaborators?select=*&project_id=in.%28a92f0000-0000-4000-8000-000000000001%2Ca92f0000-0000-4000-8000-000000000002%2Ca92f0000-0000-4000-8000-000000000003%2Ca9",
+        "status": 200,
+        "bytes": 84630,
+        "rows": 249
+      },
+      {
+        "url": "kong/rest/v1/rpc/list_project_walkthroughs",
+        "status": 200,
+        "bytes": 29305,
+        "rows": 100
+      },
+      {
+        "url": "kong/rest/v1/rpc/project_people_names",
+        "status": 200,
+        "bytes": 40094,
+        "rows": 249
+      },
+      {
+        "url": "kong/rest/v1/rpc/get_project_walkthrough",
+        "status": 400,
+        "bytes": 88,
+        "rows": null,
+        "repeat": 100
+      },
+      {
+        "url": "kong/rest/v1/project_collaborators?select=*&project_id=eq.a92f0000-0000-4000-8000-000000000001&status=eq.active",
+        "status": 200,
+        "bytes": 18363,
+        "rows": 50
+      },
+      {
+        "url": "kong/rest/v1/rpc/project_people_names",
+        "status": 200,
+        "bytes": 8254,
+        "rows": 50
+      },
+      {
+        "url": "kong/rest/v1/project_items?select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_date%2Ctags%2Clinks%2Ccreated_by%2Ccreated_at%2Cupdated_at%2Car",
+        "status": 200,
+        "bytes": 460405,
+        "rows": 1000
+      },
+      {
+        "url": "kong/rest/v1/project_item_comments?select=id%2Cauthor_id%2Cbody%2Ccreated_at&item_id=eq.e92f0000-0000-4000-8000-000000001000&order=created_at.asc&limit=500",
+        "status": 200,
+        "bytes": 171,
+        "rows": 1
+      }
+    ],
+    "sign": {
+      "shown": true,
+      "hidden": true,
+      "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P92 Owner Synced \u00b7 Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited \u2193 Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing"
+    },
+    "projects": {
+      "loadMs": 1141,
+      "rowCount": 400,
+      "unique": 200,
+      "dupes": 200,
+      "hasHub": true,
+      "hasP199": false,
+      "mem": {
+        "heapMb": 210,
+        "nodes": 24636
+      },
+      "afterScroll": {
+        "rowCount": 400,
+        "mem": {
+          "heapMb": 214,
+          "nodes": 24637
+        },
+        "lastVisible": "P92ZIG307e p200"
+      }
+    },
+    "hub": {
+      "opened": true,
+      "text": "Home Survey Documents Projects Templates Archive PO P92 Owner Synced \u00b7 Pro Projects 200 projects Ctrl K New project P92ZIG307e hub P P P 50 P92ZIG307e p002 P 1 P92ZIG307e p003 P 1 P92ZIG307e p004 P 1 P92ZIG307e p005 P 1 P92ZIG307e p006 P 1 P92ZIG307e p007 P 1 P92ZIG307e p008 P 1 P92ZIG307e p009 P 1 P92ZIG307e p010 P 1 P92ZIG307e p011 P 1 P92ZIG307e p012 P 1 P92ZIG307e p013 P 1 P92ZIG307e p014 P 1 ",
+      "mem": {
+        "heapMb": 220,
+        "nodes": 24637
+      }
+    },
+    "team": {
+      "dialog": true,
+      "longName": true,
+      "memberHits": 49,
+      "owner": true,
+      "text": "Manage team P92ZIG307e hub Invite Select Users Role Added PO P92 Owner \u00b7 creator [redacted] Owner Dec 13, 2026 P0 P92 Member 02 [redacted] Editor Dec 13, 2026 P0 P92 Member 03 [redacted] Editor Dec 13, 2026 P0 P92 Member 04 [redacted] Editor Dec 13, 2026 P0 P92 Member 05 [redacted] Editor Dec 13, 2026 P0 P92 Member 06 [redacted] Editor Dec 13, 2026 P0 P92 Member 08 [redacted] Editor Dec 13, 2026 P0 "
+    },
+    "issues": {
+      "loadMs": 790,
+      "rowCount": 1000,
+      "unique": 1000,
+      "dupes": 0,
+      "badges": [
+        "0",
+        "800",
+        "200"
+      ],
+      "mem": {
+        "heapMb": 193,
+        "nodes": 36003
+      },
+      "afterScroll": {
+        "rowCount": 1000,
+        "mem": {
+          "heapMb": 194,
+          "nodes": 36004
+        }
+      },
+      "search427": {
+        "rows": 1,
+        "hasNeedle": false
+      },
+      "assigneeFilter": {
+        "optionCount": 52,
+        "hasLong": true,
+        "sample": [
+          "Any assignee",
+          "Unassigned",
+          "P92 Owner (you)",
+          "P92 Member 02",
+          "P92 Member 03",
+          "P92 Member 04",
+          "P92 Member 05",
+          "P92 Member 06"
+        ]
+      },
+      "assigneePicker": {
+        "optionCount": 51,
+        "hasLong": true,
+        "hasUnassigned": true
+      },
+      "discussion": false
+    },
+    "get_project_walkthrough_400": 100
+  },
+  "walk": {
+    "console": [],
+    "pageErrors": [],
+    "reqs": [
+      {
+        "url": "http://127.0.0.1:3000/api/walkthroughs/home?beforeUpdatedAt=2026-12-13T17%3A41%3A53.98244%2B00%3A00&beforeId=d92f0000-0000-4000-8000-000000000050",
+        "status": 200,
+        "bytes": 20719,
+        "rows": 50
+      },
+      {
+        "url": "http://127.0.0.1:3000/api/suite/projects?offset=0&survey=1",
+        "status": 200,
+        "bytes": 4372,
+        "rows": 50
+      },
+      {
+        "url": "http://127.0.0.1:3000/api/suite/projects?project=a92f0000-0000-4000-8000-000000000001",
+        "status": 200,
+        "bytes": 7737,
+        "rows": 100
+      },
+      {
+        "url": "http://127.0.0.1:3000/api/suite/projects?offset=50&survey=1",
+        "status": 200,
+        "bytes": 4350,
+        "rows": 50
+      },
+      {
+        "url": "http://127.0.0.1:3000/api/suite/projects?project=a92f0000-0000-4000-8000-000000000051",
+        "status": 200,
+        "bytes": 137,
+        "rows": 0
+      },
+      {
+        "url": "http://127.0.0.1:3000/api/suite/projects?offset=100&survey=1",
+        "status": 200,
+        "bytes": 4351,
+        "rows": 50
+      },
+      {
+        "url": "http://127.0.0.1:3000/api/suite/projects?project=a92f0000-0000-4000-8000-000000000101",
+        "status": 200,
+        "bytes": 137,
+        "rows": 0
+      },
+      {
+        "url": "http://127.0.0.1:3000/api/suite/projects?offset=150&survey=1",
+        "status": 200,
+        "bytes": 4360,
+        "rows": 50
+      },
+      {
+        "url": "http://127.0.0.1:3000/api/suite/projects?project=a92f0000-0000-4000-8000-000000000151",
+        "status": 200,
+        "bytes": 137,
+        "rows": 0
+      },
+      {
+        "url": "http://127.0.0.1:3000/api/walkthroughs/d92f0000-0000-4000-8000-000000000015/details?level=initial",
+        "status": 200,
+        "bytes": 775,
+        "rows": null
+      }
+    ],
+    "sign": {
+      "shown": true
+    },
+    "docs": {
+      "loadMs": 1373,
+      "rowCount": 50,
+      "unique": 50,
+      "dupes": 0,
+      "hasLoadMore": true,
+      "head": "Walkthru",
+      "mem": {
+        "heapMb": 73,
+        "nodes": 1646
+      },
+      "afterMore": {
+        "rowCount": 100,
+        "unique": 100,
+        "dupes": 0
+      },
+      "search042": {
+        "rows": 1,
+        "hasNeedle": true,
+        "unique": 1
+      }
+    },
+    "projects": {
+      "loadMs": 274,
+      "countText": "50+ projects",
+      "hasNext": true,
+      "page1HasHub": true,
+      "page1HasP199": false,
+      "mem": {
+        "heapMb": 100,
+        "nodes": 5695
+      },
+      "searchOnPage1": {
+        "hasNeedle": false,
+        "text": "Home Walkthru Documents 100 Projects Templates 0 Archive EM [redacted] Synced \u00b7 Pro Projects 50+ projects Search projects New project No projects match your search. Previous Next P92ZIG307e hub Search documents Share / Members New / Import Documents 100 File Project Last edited Size P92ZIG307e walk 001 P92ZIG307e hub 5:42 PM Dec 13, 2026 P92ZIG307e walk 002 P92ZIG307e hub 5:42 PM Dec 13, 2026 P92"
+      },
+      "laterPage": {
+        "hasP199": true,
+        "hasHub": false,
+        "countText": "50 projects"
+      },
+      "searchOnLater": {
+        "hasNeedle": true
+      }
+    }
+  },
+  "plot": {
+    "file": {
+      "exists": true,
+      "bytes": 111189,
+      "stdout": "{\"filePath\":\"/home/ubuntu/Plot-jobs/P92ZIG307eJob/P92ZIG307e sheets.plt\",\"sheets\":50,\"bytes\":0}",
+      "p12onlyOther": [
+        "P92ZIG307eJob"
+      ]
+    },
+    "console": [],
+    "pageErrors": [],
+    "reqs": [
+      {
+        "url": "http://127.0.0.1:5174/api/jobs-root",
+        "status": 200,
+        "bytes": 37,
+        "rows": null
+      },
+      {
+        "url": "http://127.0.0.1:5174/api/jobs",
+        "status": 200,
+        "bytes": 47,
+        "rows": null
+      },
+      {
+        "url": "http://127.0.0.1:5174/api/jobs-root",
+        "status": 200,
+        "bytes": 37,
+        "rows": null
+      },
+      {
+        "url": "http://127.0.0.1:5174/api/jobs",
+        "status": 200,
+        "bytes": 47,
+        "rows": null
+      }
+    ],
+    "signInVisible": false,
+    "clickedLiveSignIn": false,
+    "landingHasP12": true,
+    "signInStill": false,
+    "sheets": {
+      "loadMs": 1792,
+      "tabCount": 50,
+      "unique": 50,
+      "dupes": 0,
+      "openedP12": false,
+      "mem": {
+        "heapMb": 15,
+        "nodes": 1349
+      },
+      "afterScroll": {
+        "tabCount": 50,
+        "last": "B50"
+      }
+    }
+  },
+  "net": {},
+  "failed": [
+    {
+      "name": "survey-projects",
+      "error": "Error: locator.fill: Error: strict mode violation: getByPlaceholder('Search projects...') resolved to 2 elements:\n    1) <input value=\"\" placeholder=\"Search projects...\"/> aka getByPlaceholder('Search projects...').first()\n    2) <input value=\"\" placeholder=\"Search projects...\"/> aka getByRole('textbox', { name: 'Search projects...' })\n\nCall log:\n  - waiting for getByPlaceholder('Search projects...')\n"
+    }
+  ],
+  "attest": {
+    "leftoverUsers": 0,
+    "leftoverProjects": 0,
+    "leftoverWalks": 0,
+    "leftoverItems": 0,
+    "leftoverPlotDir": false,
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jwtExp": "3600",
+    "clickedLiveSignIn": false
+  },
+  "meta": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "p12": true,
+    "orgs": "0",
+    "grantExp": 3600
+  },
+  "timings": {
+    "signin": 6547,
+    "survey-projects-load": 1141,
+    "survey-hub-team": 3456,
+    "survey-issues-load": 790,
+    "survey-issues": 6636,
+    "walk-docs-load": 1373,
+    "walk-docs": 6196,
+    "walk-projects-load": 274,
+    "walk-projects": 6551,
+    "plot-sheets-load": 1792,
+    "plot-sheets": 3234
+  }
+}
