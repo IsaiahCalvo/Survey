@@ -1,0 +1,21 @@
+{
+  "01-survey-hub-list": "Survey signed in as throwaway P103 Owner: Documents empty (No documents yet)",
+  "02-walk-home": "Walkthu Documents: P103ZIG307e walk in P103ZIG307e hub",
+  "10-plot-b1-devices": "Throwaway 3-sheet job on B1: cameras, doors, other devices including edge placements",
+  "11-plot-b2-copies": "B2 from Duplicate Sheet with Bring Devices: copied tags on floor 2",
+  "12-plot-b3-edges": "B3: D-3-01 center, C-3-01 on the lower-left edge; Place floor plan overlay still up; Unplaced C-3-02 is not on the sheet",
+  "20-plot-rail-counts": "B3 Schedules rail: Camera 6 rows, Door 7 rows, Patching 15 rows",
+  "21-plot-camera-schedule": "Camera Schedule dock at 1440x900: rail 6 rows, only C-1-01 Lobby renamed is readable under the drawing toolbar",
+  "22-plot-door-schedule": "Door Schedule dock: first row CR-1-01 on B1; rail 7 rows; later door tags sit under the drawing toolbar",
+  "23-plot-patching-schedule": "Patching Schedule: IP devices only; doors, motion, furniture omitted",
+  "24-plot-duplicate-tag-paste": "Paste of two C-1-01 rows: duplicate tag refused, schedule unchanged",
+  "30-plot-delete-no-orphan": "After Leave a gap on C-1-03: rail Camera 5 rows and Patching 14; status Deleted C-1-03",
+  "31-plot-undo-restored": "Ctrl+Z after gap-delete: Camera Schedule dock closes; C-1-03 returns on the sheet lower right; rail Camera 6 Patching 15; status Undo Delete Device",
+  "32-plot-issue-preview": "Issue dialog with Door Schedule open: This Issue is 3 Arch D Sheets",
+  "40-survey-linked-plot": "Survey hub for the throwaway project: Plot job name, not Camera/Door tags",
+  "41-walk-plot-drawings": "Walkthu project Plot drawings: job name only, no per-device Camera/Door rows",
+  "42-walk-stops-named-like-tags": "Walkthu walk shows the Interactive PDF test fixture; stop titles C-1-01 C-1-02 D-1-01 are not on the page",
+  "43-survey-after-device-count-change": "After plot.jobs.devices lowered: Survey still shows job name, not live Camera tags",
+  "44-walk-after-reload": "Walkthu project Plot drawings after reload: P103ZIG307e schedule name only",
+  "21b-plot-camera-scrolled": "Camera Schedule table wrap did not scroll: still only C-1-01, C-1-03 and Unplaced C-3-02 stay hidden"
+}

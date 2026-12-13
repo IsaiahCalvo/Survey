@@ -1,0 +1,102 @@
+{
+  "notes": [
+    "p103b reseed",
+    "plot {\"projectId\":\"9c0f46ea-4a55-4341-aba3-8e5e5e5b55df\",\"pltPath\":\"/home/ubuntu/Plot-jobs/P103ZIG307eJob/P103ZIG307e schedule.plt\",\"sheetCount\":3,\"deviceCount\":26,\"cameraTags\":[\"C-1-01\",\"C-1-03\",\"C-2-01\",\"C-2-02\",\"C-3-01\",\"C-3-02\"],\"doorTags\":[\"CR-1-01\",\"D-1-01\",\"DC-1-01\",\"CR-2-01\",\"D-2-01\",\"DC-2-01\",\"D-3-01\"],\"patchingTags\":[\"ACP-1-01\",\"C-1-01\",\"C-1-03\",\"IC-1-01\",\"SW-1-01\",\"WAP-1-01\",\"ACP-2-01\",\"C-2-",
+    "jwt 3600",
+    "attest leftover=0 eddie=editor jobs=[\"P12Pass12Job\"]"
+  ],
+  "cameraRows": [
+    "C-1-01",
+    "C-1-03",
+    "C-2-01",
+    "C-2-02",
+    "C-3-01",
+    "C-3-02"
+  ],
+  "cameraVisible": [
+    {
+      "tag": "C-1-01",
+      "top": 767,
+      "bottom": 814,
+      "height": 46,
+      "coveredByToolbar": false,
+      "inView": true
+    },
+    {
+      "tag": "C-1-03",
+      "top": 816,
+      "bottom": 862,
+      "height": 46,
+      "coveredByToolbar": false,
+      "inView": true
+    },
+    {
+      "tag": "C-2-01",
+      "top": 864,
+      "bottom": 911,
+      "height": 46,
+      "coveredByToolbar": true,
+      "inView": true
+    },
+    {
+      "tag": "C-2-02",
+      "top": 913,
+      "bottom": 959,
+      "height": 46,
+      "coveredByToolbar": false,
+      "inView": true
+    },
+    {
+      "tag": "C-3-01",
+      "top": 961,
+      "bottom": 1008,
+      "height": 46,
+      "coveredByToolbar": false,
+      "inView": true
+    },
+    {
+      "tag": "C-3-02",
+      "top": 1010,
+      "bottom": 1056,
+      "height": 46,
+      "coveredByToolbar": false,
+      "inView": true
+    }
+  ],
+  "afterGapDelete": [
+    "C-1-01",
+    "C-2-01",
+    "C-2-02",
+    "C-3-01",
+    "C-3-02"
+  ],
+  "c103Gone": true,
+  "afterUndo": [],
+  "undoHasC103": false,
+  "doorRows": [
+    "CR-1-01",
+    "D-1-01",
+    "DC-1-01",
+    "CR-2-01",
+    "D-2-01",
+    "DC-2-01",
+    "D-3-01"
+  ],
+  "issueText": "Plot File P103ZIG307e schedule B B1 B2 B3 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (1) C-3-02 C Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 C-1-",
+  "walkStops": "Home P103ZIG307e walk P Up to date P103ZIG307e walk Start 4 76% 1 / 1",
+  "walkC101": false,
+  "walkC102": false,
+  "walkProj": "Home P103ZIG307e walk Walkthru Documents 1 Projects Templates 0 Archive PO P103 Owner Synced · Pro Projects 1 project Search projects New project P103ZIG307e hub P103ZIG307e hub Search documents Share / Members New / Import Documents 1 File Project Last edited Size P103ZIG307e walk P103ZIG307e hub 8:31 PM Dec 13, 2026 Survey documents 0 None linked yet. Plot drawings 1 Name P103ZIG307e schedule Saved locally in Plot — open in Plot to sync Open in Plot",
+  "attest": {
+    "leftoverUsers": "0",
+    "leftoverProjects": "0",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": 3600,
+    "wipe": "(1 row)"
+  }
+}

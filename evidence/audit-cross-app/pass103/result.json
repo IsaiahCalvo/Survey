@@ -1,0 +1,413 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "plotJob": "abed9d20-c2d1-4450-923f-8c41f8f2d987|3|26\nINSERT 0 1",
+    "jwt": {
+      "a": 3600
+    }
+  },
+  "survey": {
+    "hub": {
+      "text": "Home Survey Documents Projects Templates Archive PO P103 Owner Synced · Pro Projects 1 project Ctrl K New project P103ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P103ZIG307e walk 1 drawing · 3 nodes · 3 Default nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Plot P103ZIG307e schedule Open in Plot to export Open Plot Team PO P103 Owner Owner",
+      "hits": [],
+      "hasJobName": true,
+      "hasCamTag": false,
+      "hasDoorTag": false,
+      "deviceCount": null,
+      "sheetCount": null
+    },
+    "staleDevicesSql": "21",
+    "afterCountChange": {
+      "text": "Home Survey Documents Projects Templates Archive PO P103 Owner Synced · Pro Projects 1 project Ctrl K New project P103ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P103ZIG307e walk 1 drawing · 3 nodes · 3 Default nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Plot P103ZIG307e schedule Open in Plot to export Open Plot Team PO P103 Owner Owner",
+      "hasCamTag": false,
+      "deviceCount": null
+    }
+  },
+  "walk": {
+    "project": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P103 Owner Synced · Pro Projects 1 project Search projects New project P103ZIG307e hub P103ZIG307e hub Search documents Share / Members New / Import Documents 1 File Project Last edited Size P103ZIG307e walk P103ZIG307e hub 8:29 PM Dec 13, 2026 Survey documents 0 None linked yet. Plot drawings 1 Name P103ZIG307e schedule Saved locally in Plot — open in Plot to sync Open in Plot",
+      "hits": [],
+      "hasJobName": true,
+      "hasCamTag": false,
+      "plotDrawings": true
+    },
+    "stops": {
+      "text": "Home P103ZIG307e walk P Up to date P103ZIG307e walk Start Opening P103ZIG307e walk… 4 100% 1 / 1",
+      "hits": [],
+      "c101": false,
+      "c102": false,
+      "d101": false
+    },
+    "afterCountChange": {
+      "text": "Home P103ZIG307e walk P Up to date P103ZIG307e walk Start 4 76% 1 / 1",
+      "hasCamTag": false
+    }
+  },
+  "plot": {
+    "file": {
+      "projectId": "abed9d20-c2d1-4450-923f-8c41f8f2d987",
+      "pltPath": "/home/ubuntu/Plot-jobs/P103ZIG307eJob/P103ZIG307e schedule.plt",
+      "sheetCount": 3,
+      "deviceCount": 26,
+      "cameraTags": [
+        "C-1-01",
+        "C-1-03",
+        "C-2-01",
+        "C-2-02",
+        "C-3-01",
+        "C-3-02"
+      ],
+      "doorTags": [
+        "CR-1-01",
+        "D-1-01",
+        "DC-1-01",
+        "CR-2-01",
+        "D-2-01",
+        "DC-2-01",
+        "D-3-01"
+      ],
+      "patchingTags": [
+        "ACP-1-01",
+        "C-1-01",
+        "C-1-03",
+        "IC-1-01",
+        "SW-1-01",
+        "WAP-1-01",
+        "ACP-2-01",
+        "C-2-01",
+        "C-2-02",
+        "IC-2-01",
+        "SW-2-01",
+        "WAP-2-01",
+        "C-3-01",
+        "C-3-02",
+        "WAP-3-01"
+      ],
+      "gapOnFloor1": true,
+      "duplicateTags": [],
+      "unplaced": [
+        "C-3-02"
+      ],
+      "offSchedule": [
+        "MD-1-01",
+        "FN-1-01",
+        "FN-2-01",
+        "MD-2-01"
+      ],
+      "xlsxMatch": {
+        "camera": true,
+        "door": true,
+        "patching": true
+      },
+      "pdfPages": 3
+    },
+    "open": {
+      "text": "Plot File P103ZIG307e schedule B B1 B2 B3 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (1) C-3-02 C Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 C-1-03 CR-1-01 D-1-01 DC-1-01 WAP-1-01 SW-1-01 IC-1-01 ACP-1-01 MD-1-01 FN-1-01 Camera Schedule Tag Type Sheet Description C-1-01 C B1 Lobby renamed C-1-03 C B1 C-2-01 C B2 Lobby renamed C-2-02 C B2 C-3-01 C B3 C-3-02 C Unplaced Systems Description Sheet in Set 1 of 3 Drawing Number B1 Drawing Size Arch D Drawing Scale None P103ZIG307e schedule Level 1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 · easterndatacomm.com This drawing is the pro",
+      "hits": [],
+      "p12": false
+    },
+    "sheetTabCount": 3,
+    "rail": {
+      "text": "Plot File P103ZIG307e schedule B B1 B2 B3 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (1) C-3-02 C Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-3-01 D-3-01 WAP-3-01 Door Schedule Tag Type Sheet Description CR-1-01 CR B1 D-1-01 D B1 DC-1-01 DC B1 CR-2-01 CR B2 D-2-01 D B2 DC-2-01 DC B2 D-3-01 D B3 Systems Description Sheet in Set 3 of 3 Drawing Number B3 Drawing Size Arch D Drawing Scale None P103ZIG307e schedule Level 3 REVISION # DATE DESCRIPTION B",
+      "hits": [],
+      "cameraCount": null,
+      "doorCount": null,
+      "patchCount": null
+    },
+    "cameraUi": [
+      {
+        "tag": "C-1-01",
+        "type": "C",
+        "sheet": "B1",
+        "description": "Lobby renamed"
+      },
+      {
+        "tag": "C-1-03",
+        "type": "C",
+        "sheet": "B1",
+        "description": ""
+      },
+      {
+        "tag": "C-2-01",
+        "type": "C",
+        "sheet": "B2",
+        "description": "Lobby renamed"
+      },
+      {
+        "tag": "C-2-02",
+        "type": "C",
+        "sheet": "B2",
+        "description": ""
+      },
+      {
+        "tag": "C-3-01",
+        "type": "C",
+        "sheet": "B3",
+        "description": ""
+      },
+      {
+        "tag": "C-3-02",
+        "type": "C",
+        "sheet": "Unplaced",
+        "description": ""
+      }
+    ],
+    "cameraMatch": true,
+    "cameraGap": true,
+    "lobbyRenamed": true,
+    "unplacedOnCam": [
+      "C-3-02"
+    ],
+    "uiCameraXlsx": "/opt/cursor/artifacts/pass103/xlsx/ui-camera.xlsx",
+    "doorUi": [
+      {
+        "tag": "CR-1-01",
+        "type": "CR",
+        "sheet": "B1",
+        "description": ""
+      },
+      {
+        "tag": "D-1-01",
+        "type": "D",
+        "sheet": "B1",
+        "description": ""
+      },
+      {
+        "tag": "DC-1-01",
+        "type": "DC",
+        "sheet": "B1",
+        "description": ""
+      },
+      {
+        "tag": "CR-2-01",
+        "type": "CR",
+        "sheet": "B2",
+        "description": ""
+      },
+      {
+        "tag": "D-2-01",
+        "type": "D",
+        "sheet": "B2",
+        "description": ""
+      },
+      {
+        "tag": "DC-2-01",
+        "type": "DC",
+        "sheet": "B2",
+        "description": ""
+      },
+      {
+        "tag": "D-3-01",
+        "type": "D",
+        "sheet": "B3",
+        "description": ""
+      }
+    ],
+    "doorMatch": true,
+    "doorReseq": true,
+    "patchUi": [
+      {
+        "tag": "ACP-1-01",
+        "type": null,
+        "sheet": "B1",
+        "description": ""
+      },
+      {
+        "tag": "C-1-01",
+        "type": null,
+        "sheet": "B1",
+        "description": ""
+      },
+      {
+        "tag": "C-1-03",
+        "type": null,
+        "sheet": "B1",
+        "description": ""
+      },
+      {
+        "tag": "IC-1-01",
+        "type": null,
+        "sheet": "B1",
+        "description": ""
+      },
+      {
+        "tag": "SW-1-01",
+        "type": null,
+        "sheet": "B1",
+        "description": ""
+      },
+      {
+        "tag": "WAP-1-01",
+        "type": null,
+        "sheet": "B1",
+        "description": ""
+      },
+      {
+        "tag": "ACP-2-01",
+        "type": null,
+        "sheet": "B2",
+        "description": ""
+      },
+      {
+        "tag": "C-2-01",
+        "type": null,
+        "sheet": "B2",
+        "description": ""
+      },
+      {
+        "tag": "C-2-02",
+        "type": null,
+        "sheet": "B2",
+        "description": ""
+      },
+      {
+        "tag": "IC-2-01",
+        "type": null,
+        "sheet": "B2",
+        "description": ""
+      },
+      {
+        "tag": "SW-2-01",
+        "type": null,
+        "sheet": "B2",
+        "description": ""
+      },
+      {
+        "tag": "WAP-2-01",
+        "type": null,
+        "sheet": "B2",
+        "description": ""
+      },
+      {
+        "tag": "C-3-01",
+        "type": null,
+        "sheet": "B3",
+        "description": ""
+      },
+      {
+        "tag": "C-3-02",
+        "type": null,
+        "sheet": "Unplaced",
+        "description": ""
+      },
+      {
+        "tag": "WAP-3-01",
+        "type": null,
+        "sheet": "B3",
+        "description": ""
+      }
+    ],
+    "patchMatch": false,
+    "patchHasDoor": false,
+    "patchHasMotion": false,
+    "dupPaste": {
+      "text": "Plot File P103ZIG307e schedule B B1 B2 B3 D PS1 Saved Issue Floor plan 81% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (1) C-3-02 C Patching Schedule Tag Description Location Switch Switch port Patch-panel port VLAN IP Subnet mask Gateway MAC ACP-1-01 B1 C-1-01 Lobby renamed B1 C-1-03 B1 IC-1-01 B1 SW-1-01 B1 WAP-1",
+      "twice": false
+    },
+    "deleteTarget": "C-1-03",
+    "afterDelete": [
+      "C-1-01",
+      "C-1-03",
+      "C-2-01",
+      "C-2-02",
+      "C-3-01",
+      "C-3-02"
+    ],
+    "orphanAfterDelete": true,
+    "afterUndo": [
+      "C-1-01",
+      "C-1-03",
+      "C-2-01",
+      "C-2-02",
+      "C-3-01",
+      "C-3-02"
+    ],
+    "undoRestored": true,
+    "issue": {
+      "text": "Plot File P103ZIG307e schedule B B1 B2 B3 D PS1 Saved Issue Floor plan 81% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (1) C-3-02 C Patching Schedule Tag Description Location Switch Switch port Patch-panel port VLAN IP Subnet mask Gateway MAC ACP-1-01 B1 C-1-01 Lobby renamed B1 C-1-03 B1 IC-1-01 B1 SW-1-01 B1 WAP-1-01 B1 ACP-2-01 B2 C-2-01 Lobby renamed B2 C-2-02 B2 IC-2-01 B2 SW-2-01 B2 WAP-2-01 B2 C-3-01 B3 C-3",
+      "preview": "Issue Floor plan 81% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Do"
+    },
+    "jobs": [
+      "P103ZIG307eJob",
+      "P12Pass12Job"
+    ],
+    "p12onlyCheck": true
+  },
+  "truth": {
+    "sheetCount": 3,
+    "deviceCount": 26,
+    "cameraTags": [
+      "C-1-01",
+      "C-1-03",
+      "C-2-01",
+      "C-2-02",
+      "C-3-01",
+      "C-3-02"
+    ],
+    "doorTags": [
+      "CR-1-01",
+      "D-1-01",
+      "DC-1-01",
+      "CR-2-01",
+      "D-2-01",
+      "DC-2-01",
+      "D-3-01"
+    ],
+    "patchingTags": [
+      "ACP-1-01",
+      "C-1-01",
+      "C-1-03",
+      "IC-1-01",
+      "SW-1-01",
+      "WAP-1-01",
+      "ACP-2-01",
+      "C-2-01",
+      "C-2-02",
+      "IC-2-01",
+      "SW-2-01",
+      "WAP-2-01",
+      "C-3-01",
+      "C-3-02",
+      "WAP-3-01"
+    ],
+    "gapOnFloor1": true,
+    "duplicateTags": [],
+    "unplaced": [
+      "C-3-02"
+    ],
+    "offSchedule": [
+      "MD-1-01",
+      "FN-1-01",
+      "FN-2-01",
+      "MD-2-01"
+    ],
+    "xlsxMatch": {
+      "camera": true,
+      "door": true,
+      "patching": true
+    },
+    "pdfPages": 3
+  },
+  "bad": [],
+  "failed": [],
+  "attest": {
+    "wipe": "(1 row)",
+    "leftoverUsers": "0",
+    "leftoverProjects": "0",
+    "leftoverJobs": "0",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": {
+      "a": 3600
+    }
+  },
+  "console": {
+    "errors": 17,
+    "warnings": 4,
+    "pageerrors": []
+  }
+}

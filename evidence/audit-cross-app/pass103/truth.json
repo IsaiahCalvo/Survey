@@ -1,0 +1,1108 @@
+{
+  "projectId": "9c0f46ea-4a55-4341-aba3-8e5e5e5b55df",
+  "pltPath": "/home/ubuntu/Plot-jobs/P103ZIG307eJob/P103ZIG307e schedule.plt",
+  "pdfPath": "/opt/cursor/artifacts/pass103/issue.pdf",
+  "sheetCount": 3,
+  "deviceCount": 26,
+  "sheets": [
+    {
+      "id": "B1",
+      "name": "Level 1",
+      "floor": 1,
+      "table": "camera"
+    },
+    {
+      "id": "B2",
+      "name": "Level 1",
+      "floor": 2,
+      "table": null
+    },
+    {
+      "id": "B3",
+      "name": "Level 3",
+      "floor": 3,
+      "table": "door"
+    }
+  ],
+  "devices": [
+    {
+      "id": "93d26f60-bb46-492f-a218-01847cf4a625",
+      "name": "C-1-01",
+      "block": "C",
+      "category": "cameras",
+      "floor": 1,
+      "sequence": 1,
+      "description": "Lobby renamed",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B1",
+        "xIn": 4,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "a82bf9a1-8d39-4a15-b5eb-998f2ea40e25",
+      "name": "C-1-03",
+      "block": "C",
+      "category": "cameras",
+      "floor": 1,
+      "sequence": 3,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B1",
+        "xIn": 31.5,
+        "yIn": 22.4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "0a74473e-8124-4c21-92f2-f4e7077b2832",
+      "name": "CR-1-01",
+      "block": "CR",
+      "category": "doors",
+      "floor": 1,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B1",
+        "xIn": 8,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "523881c5-dd88-4d83-b1d5-7f86c65fea14",
+      "name": "D-1-01",
+      "block": "D",
+      "category": "doors",
+      "floor": 1,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B1",
+        "xIn": 10,
+        "yIn": 6.5,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "39f7f522-06c1-4313-8ff5-1200523283b9",
+      "name": "DC-1-01",
+      "block": "DC",
+      "category": "doors",
+      "floor": 1,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B1",
+        "xIn": 12,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "46651807-30a3-4158-9725-36a1df6f5e7a",
+      "name": "WAP-1-01",
+      "block": "WAP",
+      "category": "waps",
+      "floor": 1,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B1",
+        "xIn": 14,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "16f70ea5-1985-47ad-9712-bdcbc1dc8978",
+      "name": "SW-1-01",
+      "block": "Switch",
+      "category": "switches",
+      "floor": 1,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B1",
+        "xIn": 16,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "3871a56a-0ede-4e03-b6c3-df98106004ce",
+      "name": "IC-1-01",
+      "block": "IC",
+      "category": "intercoms",
+      "floor": 1,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B1",
+        "xIn": 18,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "9b643c4d-2f3b-43e5-b085-2e7b62ad0b85",
+      "name": "ACP-1-01",
+      "block": "ACP",
+      "category": "acp",
+      "floor": 1,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B1",
+        "xIn": 19.5,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "30fdc227-3777-42f3-bf61-06f0d04ea04f",
+      "name": "MD-1-01",
+      "block": "MD",
+      "category": "motions",
+      "floor": 1,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B1",
+        "xIn": 21,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "90a7bf02-ba61-4f15-9dfa-71c4dd501e71",
+      "name": "FN-1-01",
+      "block": "Chair",
+      "category": "furniture",
+      "floor": 1,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B1",
+        "xIn": 23,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "7d9eec34-9506-4e64-82af-b203ae6d3526",
+      "name": "ACP-2-01",
+      "block": "ACP",
+      "category": "acp",
+      "floor": 2,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B2",
+        "xIn": 19.5,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "c84ef811-2250-40bc-9ee3-0ea68491c70c",
+      "name": "C-2-01",
+      "block": "C",
+      "category": "cameras",
+      "floor": 2,
+      "sequence": 1,
+      "description": "Lobby renamed",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B2",
+        "xIn": 4,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "0e6358b6-9717-4fb6-ab88-eb2da29335f2",
+      "name": "C-2-02",
+      "block": "C",
+      "category": "cameras",
+      "floor": 2,
+      "sequence": 2,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B2",
+        "xIn": 31.5,
+        "yIn": 22.4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "a38b793f-0d46-48b8-b46f-9befbe43e616",
+      "name": "CR-2-01",
+      "block": "CR",
+      "category": "doors",
+      "floor": 2,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B2",
+        "xIn": 8,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "9611dcba-1009-4b53-b29c-2da3953915bb",
+      "name": "D-2-01",
+      "block": "D",
+      "category": "doors",
+      "floor": 2,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B2",
+        "xIn": 10,
+        "yIn": 6.5,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "53aa6ee9-4dab-47de-82cd-a5f5fc5ea3b4",
+      "name": "DC-2-01",
+      "block": "DC",
+      "category": "doors",
+      "floor": 2,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B2",
+        "xIn": 12,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "f5a6980a-dd25-425d-89f5-aef2fdeb49ce",
+      "name": "FN-2-01",
+      "block": "Chair",
+      "category": "furniture",
+      "floor": 2,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B2",
+        "xIn": 23,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "88c5e456-d5cc-45ee-bc4b-327084589601",
+      "name": "IC-2-01",
+      "block": "IC",
+      "category": "intercoms",
+      "floor": 2,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B2",
+        "xIn": 18,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "70d4b6e2-5f27-4df3-a6a9-f82facbbc7f6",
+      "name": "MD-2-01",
+      "block": "MD",
+      "category": "motions",
+      "floor": 2,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B2",
+        "xIn": 21,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "eafe96e3-3a28-4830-9847-d4a2244e2229",
+      "name": "SW-2-01",
+      "block": "Switch",
+      "category": "switches",
+      "floor": 2,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B2",
+        "xIn": 16,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "63deae5f-5adc-4b4c-950e-853db9c90d00",
+      "name": "WAP-2-01",
+      "block": "WAP",
+      "category": "waps",
+      "floor": 2,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B2",
+        "xIn": 14,
+        "yIn": 4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "9e0ecdab-44fc-4c5e-a017-e303f2586189",
+      "name": "C-3-01",
+      "block": "C",
+      "category": "cameras",
+      "floor": 3,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B3",
+        "xIn": 0.3,
+        "yIn": 22.4,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "04d6bc91-cd2b-49d7-ac57-845aef14c67b",
+      "name": "D-3-01",
+      "block": "D",
+      "category": "doors",
+      "floor": 3,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B3",
+        "xIn": 8,
+        "yIn": 8,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "0f9143ae-402e-4471-9d13-7adcae2f5f8c",
+      "name": "WAP-3-01",
+      "block": "WAP",
+      "category": "waps",
+      "floor": 3,
+      "sequence": 1,
+      "description": "",
+      "placement": {
+        "kind": "placed",
+        "sheetId": "B3",
+        "xIn": 31.5,
+        "yIn": 0.3,
+        "widthIn": 1.1,
+        "heightIn": 1.1
+      }
+    },
+    {
+      "id": "cf70bd24-f08b-4f50-a6e9-c051e2fb6dfd",
+      "name": "C-3-02",
+      "block": "C",
+      "category": "cameras",
+      "floor": 3,
+      "sequence": 2,
+      "description": "",
+      "placement": {
+        "kind": "unplaced"
+      }
+    }
+  ],
+  "camera": [
+    {
+      "deviceId": "93d26f60-bb46-492f-a218-01847cf4a625",
+      "tag": "C-1-01",
+      "type": "C",
+      "sheet": "B1",
+      "description": "Lobby renamed",
+      "unplaced": false
+    },
+    {
+      "deviceId": "a82bf9a1-8d39-4a15-b5eb-998f2ea40e25",
+      "tag": "C-1-03",
+      "type": "C",
+      "sheet": "B1",
+      "description": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "c84ef811-2250-40bc-9ee3-0ea68491c70c",
+      "tag": "C-2-01",
+      "type": "C",
+      "sheet": "B2",
+      "description": "Lobby renamed",
+      "unplaced": false
+    },
+    {
+      "deviceId": "0e6358b6-9717-4fb6-ab88-eb2da29335f2",
+      "tag": "C-2-02",
+      "type": "C",
+      "sheet": "B2",
+      "description": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "9e0ecdab-44fc-4c5e-a017-e303f2586189",
+      "tag": "C-3-01",
+      "type": "C",
+      "sheet": "B3",
+      "description": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "cf70bd24-f08b-4f50-a6e9-c051e2fb6dfd",
+      "tag": "C-3-02",
+      "type": "C",
+      "sheet": "Unplaced",
+      "description": "",
+      "unplaced": true
+    }
+  ],
+  "door": [
+    {
+      "deviceId": "0a74473e-8124-4c21-92f2-f4e7077b2832",
+      "tag": "CR-1-01",
+      "type": "CR",
+      "sheet": "B1",
+      "description": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "523881c5-dd88-4d83-b1d5-7f86c65fea14",
+      "tag": "D-1-01",
+      "type": "D",
+      "sheet": "B1",
+      "description": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "39f7f522-06c1-4313-8ff5-1200523283b9",
+      "tag": "DC-1-01",
+      "type": "DC",
+      "sheet": "B1",
+      "description": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "a38b793f-0d46-48b8-b46f-9befbe43e616",
+      "tag": "CR-2-01",
+      "type": "CR",
+      "sheet": "B2",
+      "description": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "9611dcba-1009-4b53-b29c-2da3953915bb",
+      "tag": "D-2-01",
+      "type": "D",
+      "sheet": "B2",
+      "description": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "53aa6ee9-4dab-47de-82cd-a5f5fc5ea3b4",
+      "tag": "DC-2-01",
+      "type": "DC",
+      "sheet": "B2",
+      "description": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "04d6bc91-cd2b-49d7-ac57-845aef14c67b",
+      "tag": "D-3-01",
+      "type": "D",
+      "sheet": "B3",
+      "description": "",
+      "unplaced": false
+    }
+  ],
+  "patching": [
+    {
+      "deviceId": "9b643c4d-2f3b-43e5-b085-2e7b62ad0b85",
+      "tag": "ACP-1-01",
+      "description": "",
+      "location": "B1",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "93d26f60-bb46-492f-a218-01847cf4a625",
+      "tag": "C-1-01",
+      "description": "Lobby renamed",
+      "location": "B1",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "a82bf9a1-8d39-4a15-b5eb-998f2ea40e25",
+      "tag": "C-1-03",
+      "description": "",
+      "location": "B1",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "3871a56a-0ede-4e03-b6c3-df98106004ce",
+      "tag": "IC-1-01",
+      "description": "",
+      "location": "B1",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "16f70ea5-1985-47ad-9712-bdcbc1dc8978",
+      "tag": "SW-1-01",
+      "description": "",
+      "location": "B1",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "46651807-30a3-4158-9725-36a1df6f5e7a",
+      "tag": "WAP-1-01",
+      "description": "",
+      "location": "B1",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "7d9eec34-9506-4e64-82af-b203ae6d3526",
+      "tag": "ACP-2-01",
+      "description": "",
+      "location": "B2",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "c84ef811-2250-40bc-9ee3-0ea68491c70c",
+      "tag": "C-2-01",
+      "description": "Lobby renamed",
+      "location": "B2",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "0e6358b6-9717-4fb6-ab88-eb2da29335f2",
+      "tag": "C-2-02",
+      "description": "",
+      "location": "B2",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "88c5e456-d5cc-45ee-bc4b-327084589601",
+      "tag": "IC-2-01",
+      "description": "",
+      "location": "B2",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "eafe96e3-3a28-4830-9847-d4a2244e2229",
+      "tag": "SW-2-01",
+      "description": "",
+      "location": "B2",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "63deae5f-5adc-4b4c-950e-853db9c90d00",
+      "tag": "WAP-2-01",
+      "description": "",
+      "location": "B2",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "9e0ecdab-44fc-4c5e-a017-e303f2586189",
+      "tag": "C-3-01",
+      "description": "",
+      "location": "B3",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": false
+    },
+    {
+      "deviceId": "cf70bd24-f08b-4f50-a6e9-c051e2fb6dfd",
+      "tag": "C-3-02",
+      "description": "",
+      "location": "Unplaced",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": true
+    },
+    {
+      "deviceId": "0f9143ae-402e-4471-9d13-7adcae2f5f8c",
+      "tag": "WAP-3-01",
+      "description": "",
+      "location": "B3",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": "",
+      "unplaced": false
+    }
+  ],
+  "parsedCam": [
+    {
+      "tag": "C-1-01",
+      "type": "C",
+      "sheet": "B1",
+      "description": "Lobby renamed"
+    },
+    {
+      "tag": "C-1-03",
+      "type": "C",
+      "sheet": "B1",
+      "description": ""
+    },
+    {
+      "tag": "C-2-01",
+      "type": "C",
+      "sheet": "B2",
+      "description": "Lobby renamed"
+    },
+    {
+      "tag": "C-2-02",
+      "type": "C",
+      "sheet": "B2",
+      "description": ""
+    },
+    {
+      "tag": "C-3-01",
+      "type": "C",
+      "sheet": "B3",
+      "description": ""
+    },
+    {
+      "tag": "C-3-02",
+      "type": "C",
+      "sheet": "Unplaced",
+      "description": ""
+    }
+  ],
+  "parsedDoor": [
+    {
+      "tag": "CR-1-01",
+      "type": "CR",
+      "sheet": "B1",
+      "description": ""
+    },
+    {
+      "tag": "D-1-01",
+      "type": "D",
+      "sheet": "B1",
+      "description": ""
+    },
+    {
+      "tag": "DC-1-01",
+      "type": "DC",
+      "sheet": "B1",
+      "description": ""
+    },
+    {
+      "tag": "CR-2-01",
+      "type": "CR",
+      "sheet": "B2",
+      "description": ""
+    },
+    {
+      "tag": "D-2-01",
+      "type": "D",
+      "sheet": "B2",
+      "description": ""
+    },
+    {
+      "tag": "DC-2-01",
+      "type": "DC",
+      "sheet": "B2",
+      "description": ""
+    },
+    {
+      "tag": "D-3-01",
+      "type": "D",
+      "sheet": "B3",
+      "description": ""
+    }
+  ],
+  "parsedPatch": [
+    {
+      "tag": "ACP-1-01",
+      "description": "",
+      "location": "B1",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    },
+    {
+      "tag": "C-1-01",
+      "description": "Lobby renamed",
+      "location": "B1",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    },
+    {
+      "tag": "C-1-03",
+      "description": "",
+      "location": "B1",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    },
+    {
+      "tag": "IC-1-01",
+      "description": "",
+      "location": "B1",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    },
+    {
+      "tag": "SW-1-01",
+      "description": "",
+      "location": "B1",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    },
+    {
+      "tag": "WAP-1-01",
+      "description": "",
+      "location": "B1",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    },
+    {
+      "tag": "ACP-2-01",
+      "description": "",
+      "location": "B2",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    },
+    {
+      "tag": "C-2-01",
+      "description": "Lobby renamed",
+      "location": "B2",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    },
+    {
+      "tag": "C-2-02",
+      "description": "",
+      "location": "B2",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    },
+    {
+      "tag": "IC-2-01",
+      "description": "",
+      "location": "B2",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    },
+    {
+      "tag": "SW-2-01",
+      "description": "",
+      "location": "B2",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    },
+    {
+      "tag": "WAP-2-01",
+      "description": "",
+      "location": "B2",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    },
+    {
+      "tag": "C-3-01",
+      "description": "",
+      "location": "B3",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    },
+    {
+      "tag": "C-3-02",
+      "description": "",
+      "location": "Unplaced",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    },
+    {
+      "tag": "WAP-3-01",
+      "description": "",
+      "location": "B3",
+      "switch": "",
+      "switchPort": "",
+      "patchPanelPort": "",
+      "vlan": "",
+      "ip": "",
+      "subnetMask": "",
+      "gateway": "",
+      "mac": ""
+    }
+  ],
+  "xlsxMatch": {
+    "camera": true,
+    "door": true,
+    "patching": true
+  },
+  "duplicateTags": [],
+  "gapOnFloor1": true,
+  "camSeqFloor1": [
+    "C-1-01",
+    "C-1-03"
+  ],
+  "offSchedule": [
+    "MD-1-01",
+    "FN-1-01",
+    "FN-2-01",
+    "MD-2-01"
+  ],
+  "unplaced": [
+    "C-3-02"
+  ],
+  "pdf": {
+    "pages": 3,
+    "texts": [
+      "Systems Description  Sheet in Set 1 of 3 Drawing Size Arch D Drawing Number B1 Drawing Scale None P103ZIG307e schedule   Level 1 REVISION # DATE DESCRIPTION BY                     EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 ? easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and ma... Viewport C-1-01 camera C-1-03 camera CR-1-01 cardReader D-1-01 door DC-1-01 contact WAP-1-01 wap SW-1-01 switch IC-1-01 intercom ACP-1-01 acp MD-1-01 motion FN-1-01 chair",
+      "Systems Description  Sheet in Set 2 of 3 Drawing Size Arch D Drawing Number B2 Drawing Scale None P103ZIG307e schedule   Level 1 REVISION # DATE DESCRIPTION BY                     EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 ? easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and ma... Viewport ACP-2-01 acp C-2-01 camera C-2-02 camera CR-2-01 cardReader D-2-01 door DC-2-01 contact FN-2-01 chair IC-2-01 intercom MD-2-01 motion SW-2-01 switch WAP-2-01 wap",
+      "Systems Description  Sheet in Set 3 of 3 Drawing Size Arch D Drawing Number B3 Drawing Scale None P103ZIG307e schedule   Level 3 REVISION # DATE DESCRIPTION BY                     EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 ? easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and ma... Viewport C-3-01 camera D-3-01 door WAP-3-01 wap"
+    ]
+  }
+}
