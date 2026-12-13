@@ -1,0 +1,151 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "30",
+    "jwtExpAfter": "3600"
+  },
+  "seed": {
+    "pId": "a85f0000-0000-4000-8000-000000000001",
+    "issueId": "a85f0000-0000-4000-8000-000000000011",
+    "docId": "a85f0000-0000-4000-8000-000000000021",
+    "wId": "a85f0000-0000-4000-8000-000000000031",
+    "A_ID": "c85f0000-0000-4000-8000-000000000001"
+  },
+  "survey": {
+    "remainAfterSignIn": 30,
+    "titleBefore": "P85ZIG307e frozen-save",
+    "sqlBefore": "P85ZIG307e issue",
+    "freeze": {
+      "thawMs": 80013,
+      "freezeErr": null
+    },
+    "remainAfterThaw": 13,
+    "bodyAfterThaw": "Home Survey Documents Projects Templates Archive PA P85 Alpha Synced · Pro Projects 1 project Ctrl K New project P85ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 Done 0 Any assignee ID Summary Status Due ISS-1 P85ZIG307e issue Draft — ISS-1 Status Draft Assignee",
+    "sqlAfterSave": "P85ZIG307e frozen-save",
+    "bodyAfterSave": "Home Survey Documents Projects Templates Archive PA P85 Alpha Synced · Pro Projects 1 project Ctrl K New project P85ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 Done 0 Any assignee ID Summary Status Due ISS-1 P85ZIG307e frozen-save Draft — ISS-1 Status Draft Assignee Unassigned Due date Labels Description Link",
+    "welcomeBack": false,
+    "projectsZero": false,
+    "stillOwner": true,
+    "saved": true,
+    "ws": {
+      "created": 10,
+      "closed": 8
+    },
+    "wsBeforeHide": 6,
+    "visBeforeHide": {
+      "visAdds": 6,
+      "visRemoves": 1
+    },
+    "wsDuringHide": 8,
+    "wsAfterShow": 8,
+    "visAfterShow": {
+      "visAdds": 6,
+      "visRemoves": 1
+    },
+    "bodyAfterHidden": "Home Survey Documents Projects Templates Archive PA P85 Alpha Synced · Pro Projects 1 project Ctrl K New project P85ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 ",
+    "sqlHidden": "P85ZIG307e hidden-idle"
+  },
+  "walk": {
+    "remain": null,
+    "startVisible": true,
+    "recordingBody": "Home P85ZIG307e walk E Up to date P85ZIG307e walk 0:01 Pause Stop Walkthrough 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+    "freeze": {
+      "thawMs": 20021,
+      "freezeErr": null
+    },
+    "afterFreeze": "Home P85ZIG307e walk E Up to date P85ZIG307e walk 0:22 Pause Stop Walkthrough 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+    "stillRecording": true,
+    "welcomeBack": false,
+    "afterStop": "Home P85ZIG307e walk E Saving... P85ZIG307e walk Start The recording is saved on this device. It uploads when the connection is back. 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+    "audioSql": "1",
+    "mediaSql": "0"
+  },
+  "plot": {
+    "homeHasP12": true,
+    "signInVisible": false,
+    "jobs": [
+      "P12Pass12Job",
+      "P85ZIG307eJob"
+    ],
+    "desk": "Plot File P85ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa F",
+    "savedBefore": true,
+    "freeze": {
+      "thawMs": 15007,
+      "freezeErr": null
+    },
+    "afterFreeze": "Plot File P85ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED",
+    "savedAfter": true,
+    "clock": true,
+    "afterClock": "Plot File P85ZIG307e B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED",
+    "p12after": true,
+    "signInAfter": false
+  },
+  "clock": {
+    "docsBefore": "",
+    "activityBefore": "Home Survey Documents Projects Templates Archive PA P85 Alpha Synced · Pro Projects 1 project Ctrl K New project P85ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 3:45 PM SO Someone added P85ZIG307e sheet.pdf 2 mins ago SO Someone created the issue ISS-1 P85ZIG307e issue 2 mins ago S",
+    "installed": true,
+    "activityAfter": "Home Survey Documents Projects Templates Archive PA P85 Alpha Synced · Pro Projects 1 project Ctrl K New project P85ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 3:45 PM SO Someone added P85ZIG307e sheet.pdf 2 mins ago SO Someone created the issue ISS-1 P85ZIG307e issue 2 mins ago S",
+    "docsAfter": "",
+    "expiredUi": false
+  },
+  "mem": {
+    "beforeFreeze": {
+      "used": 85714616,
+      "nodes": 2203,
+      "listeners": 2815
+    },
+    "cyclesBefore": {
+      "vis": {
+        "visAdds": 0,
+        "visRemoves": 0
+      },
+      "heap": {
+        "used": 53487876,
+        "nodes": 1334,
+        "listeners": 1156
+      }
+    },
+    "cyclesAfter": {
+      "vis": {
+        "visAdds": 4,
+        "visRemoves": 0
+      },
+      "heap": {
+        "used": 55398332,
+        "nodes": 2090,
+        "listeners": 1845
+      }
+    },
+    "listenerDelta": 689,
+    "visAddDelta": 4
+  },
+  "mail": {
+    "stubbed": 0,
+    "blocked": [
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track"
+    ],
+    "paidHits": []
+  },
+  "meta": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p12": true,
+    "eddieAfter": "editor",
+    "sampleAfter": "E2E Sample Project"
+  },
+  "failed": [
+    {
+      "name": "plot-freeze-clock",
+      "error": "Error: locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly]\nCall log:\n  - waiting for getByLabel(/Project|Job|Name/i).or(locator('input')).first()\n    - locator resolved to <div role=\"dialog\" aria-modal=\"true\" class=\"dialog create-dialog\" aria-labelledby=\"create-project-title\">…</div>\n    - fill(\"P85ZIG307eJob\")\n  - attempting fill action\n    - waiting for element to be visible, enabled and editable\n"
+    }
+  ],
+  "ws": {
+    "created": 0,
+    "closed": 0
+  }
+}

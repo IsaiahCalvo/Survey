@@ -1,0 +1,31 @@
+{
+  "pass": 85,
+  "theme": "long idle / background tabs / sleep-wake",
+  "localOnly": true,
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExpDuring": "30",
+    "jwtExpAfter": "3600"
+  },
+  "findings": {
+    "surveyFreezeMs": 80013,
+    "surveyRemainAfterThaw": 13,
+    "surveySavedAfterExpiryIdle": true,
+    "surveyWelcomeBack": false,
+    "surveyProjectsZero": false,
+    "walkStillRecordingAfterFreeze": true,
+    "walkAudioRows": 1,
+    "plotSavedAfterFreeze": true,
+    "clockExpiredUi": false
+  },
+  "protectedAfterWipe": {
+    "leftover": "0",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p12": true,
+    "jwt": "3600",
+    "plotJobs": ["P12Pass12Job"]
+  }
+}

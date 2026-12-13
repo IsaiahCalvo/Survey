@@ -1,0 +1,19 @@
+{
+  "01-survey-before-freeze": "Survey ISS-1 title filled P85ZIG307e frozen-save in the editor; list still shows P85ZIG307e issue, not yet saved",
+  "02-survey-after-freeze": "Survey ISS-1 after 80s CDP freeze then thaw \u2014 title still P85ZIG307e frozen-save in the editor, list still old name, still signed in",
+  "03-survey-after-save": "Survey ISS-1 after Tab save following freeze past 30s JWT \u2014 list and editor both P85ZIG307e frozen-save; 1 project; not Welcome back",
+  "04-survey-after-hidden": "Survey ISS-1 after 18s hidden then shown \u2014 still signed in, title P85ZIG307e frozen-save",
+  "05-survey-after-cycles": "Survey Projects skeleton after 25 hide/show cycles (reload in progress; not cited)",
+  "06-survey-docs-before-clock": "Blank frame \u2014 Documents Last edited before clock not captured (not cited)",
+  "07-survey-activity-before-clock": "Survey Activity before 8-hour clock jump \u2014 Today 3:45 PM, 2 mins ago",
+  "08-survey-activity-after-clock": "Survey Activity after 8-hour Date-only clock jump \u2014 still Today 3:45 PM, 2 mins ago (60s tick not fired)",
+  "09-survey-docs-after-clock": "Blank frame \u2014 Documents Last edited after clock not captured (not cited)",
+  "10-walk-before-start": "Walkthru throwaway walk before Start recording",
+  "11-walk-recording": "Walkthru recording live \u2014 0:01, Pause and Stop Walkthrough, before CDP freeze",
+  "12-walk-after-freeze": "Walkthru after 20s CDP freeze during recording \u2014 still Pause/Stop, timer 0:22",
+  "13-walk-after-stop": "Walkthru after Stop following freeze \u2014 recording saved on this device (same as #1066)",
+  "14-plot-home": "Plot Home before throwaway create; P12Pass12Job listed not opened; no Sign in",
+  "15-plot-desk": "Plot throwaway P85ZIG307e desk after Create \u2014 No Sheets yet, green Saved",
+  "16-plot-after-freeze": "Plot after Add Sheet then 15s CDP freeze then thaw \u2014 B / B1, green Saved",
+  "17-plot-after-clock": "Plot after 8-hour clock jump \u2014 B / B1 still Saved, no Sign in"
+}
