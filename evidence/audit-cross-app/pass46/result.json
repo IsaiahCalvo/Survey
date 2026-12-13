@@ -1,0 +1,390 @@
+{
+  "timings": {
+    "signInSurvey": 2420,
+    "signInSurveyB": 2355,
+    "signInSurveyA": 2315,
+    "signInWalk": 1067
+  },
+  "cases": [
+    {
+      "name": "sign-in",
+      "ms": 2420,
+      "remain": 44,
+      "email": "e2e-owner@example.com",
+      "key": "sb-127-auth-token"
+    },
+    {
+      "name": "survey-visible-idle",
+      "waitMs": 56539,
+      "remainBeforeSave": 15,
+      "refreshCount": 61,
+      "lastRefreshStatus": 200,
+      "sql": "P46ZIG307e visible-idle",
+      "saved": true,
+      "welcomeBack": false,
+      "stillOlive": true,
+      "projectsZero": false,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced \u00b7 Pro Projects 4 projects Ctrl K New project P46ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 "
+    },
+    {
+      "name": "survey-hidden-idle",
+      "waitMs": 59308,
+      "remainHidden": 18,
+      "remainAfterShow": 45,
+      "recoverMs": 2508,
+      "tokenHitsWhileHidden": 10,
+      "tokenHitsAfterShow": [
+        null,
+        200,
+        null,
+        200,
+        null,
+        200,
+        null,
+        200,
+        null,
+        200,
+        null,
+        200,
+        null,
+        200,
+        null,
+        200,
+        null,
+        200
+      ],
+      "sql": "P46ZIG307e hidden-idle",
+      "saved": true,
+      "welcomeBack": false,
+      "stillOlive": true,
+      "projectsZero": false,
+      "toast": "||",
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced \u00b7 Pro Projects 4 projects Ctrl K New project P46ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample P"
+    },
+    {
+      "name": "three-tabs-signout",
+      "signOutMs": 20775,
+      "tab1Welcome": false,
+      "tab2Welcome": false,
+      "tab2Olive": true,
+      "tab3Welcome": false,
+      "tab3Olive": true,
+      "unsavedWrote": false,
+      "sqlName": "P46ZIG307e proj",
+      "tab1": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced \u00b7 Pro OO Olive Owner e2e-owner@example.com Settings / Account Connected Storage Keyboard ",
+      "tab2": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced \u00b7 Pro Projects 4 projects Ctrl K New project P46ZIG307e proj O 1 P20 Audit Revoke 307e O",
+      "tab3": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced \u00b7 Pro Projects 4 projects Ctrl K New project P46ZIG307e proj O 1 P20 Audit Revoke 307e O"
+    },
+    {
+      "name": "two-contexts-signout-A",
+      "signOutMs": 20627,
+      "ctxBOlive": true,
+      "ctxBWelcome": false,
+      "ctxBRemain": 45,
+      "ctxAWelcome": false,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced \u00b7 Pro Projects 4 projects Ctrl K New project P46ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 "
+    },
+    {
+      "name": "revoke-refresh-then-hidden",
+      "waitMs": 59999,
+      "tokensBefore": "45",
+      "tokensAfter": "0",
+      "sql": "P46ZIG307e ctxB-unsaved",
+      "saved": true,
+      "welcomeBack": false,
+      "stillOlive": true,
+      "projectsZero": false,
+      "remain": 45,
+      "tokenRes": [
+        {
+          "t": 1797146411158,
+          "type": "res",
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "t": 1797146411920,
+          "type": "res",
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "t": 1797146412012,
+          "type": "res",
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "t": 1797146412084,
+          "type": "res",
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        }
+      ],
+      "toast": "||",
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced \u00b7 Pro Projects 4 projects Ctrl K New project P46ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample P"
+    },
+    {
+      "name": "password-change-admin",
+      "ms": 161,
+      "status": 500,
+      "ok": false
+    },
+    {
+      "name": "after-password-change",
+      "welcomeBack": false,
+      "stillOlive": true,
+      "remain": 45,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced \u00b7 Pro Projects 4 projects Ctrl K New project P46ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 "
+    },
+    {
+      "name": "walk-visible-idle",
+      "signInMs": 1067,
+      "waitMs": 55294,
+      "remain0": null,
+      "remain1": null,
+      "refresh": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "viewOnly": false,
+      "welcome": false,
+      "body": "Home P46ZIG307e walk E Up to date P46ZIG307e walk Start \ud83d\uddfa\ufe0f This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. A"
+    },
+    {
+      "name": "walk-hidden-idle",
+      "waitMs": 57901,
+      "remain": null,
+      "welcome": false,
+      "body": "Home P46ZIG307e walk E Up to date P46ZIG307e walk Start \ud83d\uddfa\ufe0f This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. A",
+      "tokenRes": [
+        {
+          "t": 1797146509847,
+          "type": "res",
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "t": 1797146539768,
+          "type": "res",
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "t": 1797146539838,
+          "type": "res",
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "t": 1797146569773,
+          "type": "res",
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "t": 1797146569848,
+          "type": "res",
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        }
+      ]
+    }
+  ],
+  "after": {
+    "throwawayProjects": "0",
+    "throwawayWalks": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project",
+    "pin19": "P19 Camera pin",
+    "jwtExp": "GOTRUE_JWT_EXP=3600",
+    "oliveLogin": "200 expires_in=3600"
+  },
+  "b": {
+    "cases": [
+      {
+        "name": "cdp-freeze-idle",
+        "thawMs": 55006,
+        "remain": 43,
+        "sql": "P46ZIG307e frozen",
+        "saved": true,
+        "welcomeBack": false,
+        "stillOlive": true,
+        "projectsZero": false,
+        "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced \u00b7 Pro Projects 4 projects Ctrl K New project P46ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 "
+      }
+    ],
+    "timings": {
+      "signIn": 2242
+    }
+  },
+  "c": {
+    "cases": [
+      {
+        "name": "three-tabs-signout",
+        "signOutMs": 7034,
+        "tab1Welcome": false,
+        "tab1Olive": false,
+        "tab1Remain": null,
+        "tab2Welcome": false,
+        "tab2Olive": false,
+        "tab2Remain": null,
+        "tab3Welcome": false,
+        "tab3Olive": false,
+        "tab3Remain": null,
+        "sqlName": "P46ZIG307e proj",
+        "cancelSaveLeft": false,
+        "tab1": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. Ne",
+        "tab2": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. Ne",
+        "tab3": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. Ne"
+      },
+      {
+        "name": "logout-global-api",
+        "ms": 96,
+        "status": 204
+      },
+      {
+        "name": "ctxB-after-logout-8s",
+        "olive": true,
+        "welcome": false,
+        "remain": 36,
+        "hasAccess": true,
+        "refreshHits": [
+          {
+            "t": 1797146955441,
+            "status": 200,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          },
+          {
+            "t": 1797146955511,
+            "status": 200,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          },
+          {
+            "t": 1797146955575,
+            "status": 200,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          },
+          {
+            "t": 1797146955643,
+            "status": 200,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          },
+          {
+            "t": 1797146955713,
+            "status": 200,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          },
+          {
+            "t": 1797146955814,
+            "status": 200,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          },
+          {
+            "t": 1797146955900,
+            "status": 200,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          },
+          {
+            "t": 1797146956044,
+            "status": 400,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          }
+        ],
+        "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced \u00b7 Pro Projects 4 projects Ctrl K New project P46ZIG307e proj O 1 P20 Audit Revoke 307e O"
+      },
+      {
+        "name": "ctxB-tab-save-after-logout",
+        "sql": "P46ZIG307e after-logout",
+        "olive": true,
+        "remain": 34
+      },
+      {
+        "name": "user-password-change",
+        "ms": 206,
+        "begin": 204,
+        "beginText": "",
+        "put": 200,
+        "putText": "{\"id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd58\u2026"
+      },
+      {
+        "name": "ctxB-after-password-8s",
+        "olive": true,
+        "welcome": false,
+        "remain": 24,
+        "refreshHits": [
+          {
+            "t": 1797146955441,
+            "status": 200,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          },
+          {
+            "t": 1797146955511,
+            "status": 200,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          },
+          {
+            "t": 1797146955575,
+            "status": 200,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          },
+          {
+            "t": 1797146955643,
+            "status": 200,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          },
+          {
+            "t": 1797146955713,
+            "status": 200,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          },
+          {
+            "t": 1797146955814,
+            "status": 200,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          },
+          {
+            "t": 1797146955900,
+            "status": 200,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          },
+          {
+            "t": 1797146956044,
+            "status": 400,
+            "path": "/auth/v1/token?grant_type=refresh_token"
+          }
+        ],
+        "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced \u00b7 Pro Projects 4 projects Ctrl K New project P46ZIG307e proj O 1 P20"
+      },
+      {
+        "name": "restore-password",
+        "loginTemp": 200,
+        "back": 200
+      },
+      {
+        "name": "walk-signout-tabs",
+        "ms": 3792,
+        "tab1Auth": true,
+        "tab1Olive": false,
+        "tab2Auth": false,
+        "tab2Olive": false,
+        "tab2Walk": true,
+        "tab1": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account F",
+        "tab2": "Home P46ZIG307e walk E Up to date P46ZIG307e walk Start \ud83d\uddfa\ufe0f This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. A"
+      },
+      {
+        "name": "plot",
+        "signIn": false,
+        "newProject": 1,
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open\u2026 RECENT P12Pass12Job \u00b7 P12Pass12Plot.plt"
+      }
+    ],
+    "timings": {
+      "signIn": 2393,
+      "signInA": 1846,
+      "signInB": 3497
+    }
+  }
+}
