@@ -1,0 +1,17 @@
+{
+  "folder": "/home/ubuntu/Plot-jobs/P110ZIG307eJob",
+  "path": "/home/ubuntu/Plot-jobs/P110ZIG307eJob/P110ZIG307e job.plt",
+  "projectId": "4de5822a-96f9-473c-b79a-8117429ebfb6",
+  "sheets": [
+    {
+      "id": "B1",
+      "name": "Sheet 1"
+    }
+  ],
+  "devices": [
+    {
+      "name": "C-1-01"
+    }
+  ],
+  "updatedAt": "2026-12-13T21:58:11.679Z"
+}

@@ -1,0 +1,1062 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "plot": {
+      "sheets": [
+        "Sheet 1"
+      ],
+      "updatedAt": "2026-12-13T21:58:11.679Z"
+    },
+    "plotJobs": [
+      "P110ZIG307eJob"
+    ]
+  },
+  "survey": {
+    "cJoinBefore": "2026-12-13T21:58:13.211Z",
+    "cJoinedAt": "2026-12-13 21:58:15.444602+00",
+    "aHubBody": "Home Survey Documents Projects Templates Library Archive PO P110 Owner Synced · Pro Projects 2 projects Ctrl K New project P110ZIG307e job renamed P P P 3 P110ZIG307e private renamed P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited Sheet 001 renamed PO P110 Today Sheet 002 PO P110 Today From your Kal Voe account Walkthru P110ZIG307e walk 1 drawing · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Plot P110ZIG307e job Open in Plot to export Open Plot Team PO P110 Owner Owner PE P110 Editor Editor PV P110 Viewer Viewer",
+    "lastEditedCells": [
+      [
+        "",
+        "",
+        "Sheet 001 renamed",
+        "POP110",
+        "Today",
+        ""
+      ],
+      [
+        "",
+        "",
+        "Sheet 002",
+        "POP110",
+        "Today",
+        ""
+      ]
+    ],
+    "aActivity": [
+      "You changed [redacted] from editor to viewer",
+      "You changed [redacted] from viewer to editor",
+      "You removed [redacted]",
+      "You added [redacted] as viewer",
+      "You added [redacted] as viewer",
+      "You set the revision of Sheet 001 renamed to 'B'",
+      "You unarchived Sheet 002",
+      "You archived Sheet 002",
+      "You moved Sheet 002 into the project",
+      "You moved Sheet 002 out of the project",
+      "You archived the issue ISS-3 Bulk two",
+      "You archived the issue ISS-2 Bulk one",
+      "You unarchived the task TSK-1 Check valves",
+      "You archived the task TSK-1 Check valves",
+      "You set the due date of ISS-1 Leak at door to 'Dec 20'",
+      "You assigned ISS-1 Leak at door to P110 Editor",
+      "You changed the status of ISS-1 Leak at door from 'Open' to 'Closed'",
+      "You created the issue ISS-4 New after seed",
+      "You renamed 'Sheet 001' to 'Sheet 001 renamed'",
+      "You renamed the project from 'P110ZIG307e job' to 'P110ZIG307e job renamed'"
+    ],
+    "aActivityWho": [
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You",
+      "You"
+    ],
+    "aActivityBody": "Home Survey Documents Projects Templates Library Archive PO P110 Owner Synced · Pro Projects 2 projects Ctrl K New project P110ZIG307e job renamed P P P 3 P110ZIG307e private renamed P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Today, 9:45 PM PO You changed [redacted] from editor to viewer Just now PO You changed [redacted] from viewer to editor Just now PO You removed [redacted] Just now PO You added [redacted] as viewer Just now PO You added [redacted] as viewer Just now PO You set the revision of Sheet 001 renamed to 'B' Just now PO You unarchived Sheet 002 Just now PO You archived Sheet 002 Just now PO You moved Sheet 002 into the project Just now PO You moved Sheet 002 out of the project Just now PO You archived the issue ISS-3 Bulk two Just now PO You archived the issue ISS-2 Bulk one Just now PO You unarchived the task TSK-1 Check valves Just now PO You archived the task TSK-1 Check valves Just now PO You set the due date of ISS-1 Leak at door to 'Dec 20' Just now PO You assigned ISS-1 Leak at door to P110 Editor Just now PO You changed the status of ISS-1 Leak at door from 'Open' to 'Closed' Just now PO You created the issue ISS-4 New after seed Just now PO You renamed 'Sheet 001' to 'Sheet 001 renamed' Just now PO You renamed the project from 'P110",
+    "aItemActivity": [],
+    "aDiscussion": "Home Survey Documents Projects Templates Library Archive PO P110 Owner Synced · Pro Projects 2 projects Ctrl K New project P110ZIG307e job renamed P P P 3 P110ZIG307e private renamed P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Today, 9:45 PM PO You changed [redacted] from editor to viewer Just now PO You changed [redacted] from viewer to editor Just now PO You removed [redacted] Just now PO You added [redacted] as viewer Just now PO You added [redacted] as viewer Just now",
+    "aDocuments": "Home Survey Documents All files 3 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P110 Owner Synced · Pro Documents 3 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 3 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels Sheet 001 renamed Rev B P110ZIG307e job renamed — 9:58 PM Dec 13, 2026 Add label Sheet 002 P110ZIG307e job renamed — 9:58 PM Dec 13, 2026 Add label Private sheet P110ZIG307e private renamed — 3:00 PM Dec 13, 2026 Add label Preview Sheet 001 renamed P110ZIG307e job renamed · 10.0 KB · 1 page Team PO P110 Owner (you) Owner Review status No status Review owner Nobody Last edited Dec 13, 2026 Created Dec 13, 2026 L",
+    "bActivity": [
+      "P110 Owner changed [redacted] from editor to viewer",
+      "P110 Owner changed [redacted] from viewer to editor",
+      "P110 Owner removed [redacted]",
+      "P110 Owner added [redacted] as viewer",
+      "P110 Owner added [redacted] as viewer",
+      "P110 Owner set the revision of Sheet 001 renamed to 'B'",
+      "P110 Owner unarchived Sheet 002",
+      "P110 Owner archived Sheet 002",
+      "P110 Owner moved Sheet 002 into the project",
+      "P110 Owner moved Sheet 002 out of the project",
+      "P110 Owner archived the issue ISS-3 Bulk two",
+      "P110 Owner archived the issue ISS-2 Bulk one",
+      "P110 Owner unarchived the task TSK-1 Check valves",
+      "P110 Owner archived the task TSK-1 Check valves",
+      "P110 Owner set the due date of ISS-1 Leak at door to 'Dec 20'",
+      "P110 Owner assigned ISS-1 Leak at door to You",
+      "P110 Owner changed the status of ISS-1 Leak at door from 'Open' to 'Closed'",
+      "P110 Owner created the issue ISS-4 New after seed",
+      "P110 Owner renamed 'Sheet 001' to 'Sheet 001 renamed'",
+      "P110 Owner renamed the project from 'P110ZIG307e job' to 'P110ZIG307e job renamed'"
+    ],
+    "bActivityWho": [
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner"
+    ],
+    "bLastEdited": [
+      [
+        "",
+        "",
+        "Sheet 001 renamed",
+        "POP110",
+        "Today",
+        ""
+      ],
+      [
+        "",
+        "",
+        "Sheet 002",
+        "POP110",
+        "Today",
+        ""
+      ]
+    ],
+    "cProjects": [],
+    "cActivity": [
+      "P110 Owner changed [redacted] from editor to viewer",
+      "P110 Owner changed [redacted] from viewer to editor",
+      "P110 Owner removed [redacted]",
+      "P110 Owner added [redacted] as viewer",
+      "P110 Owner added [redacted] as viewer",
+      "P110 Owner set the revision of Sheet 001 renamed to 'B'",
+      "P110 Owner unarchived Sheet 002",
+      "P110 Owner archived Sheet 002",
+      "P110 Owner moved Sheet 002 into the project",
+      "P110 Owner moved Sheet 002 out of the project",
+      "P110 Owner archived the issue ISS-3 Bulk two",
+      "P110 Owner archived the issue ISS-2 Bulk one",
+      "P110 Owner unarchived the task TSK-1 Check valves",
+      "P110 Owner archived the task TSK-1 Check valves",
+      "P110 Owner set the due date of ISS-1 Leak at door to 'Dec 20'",
+      "P110 Owner assigned ISS-1 Leak at door to P110 Editor",
+      "P110 Owner changed the status of ISS-1 Leak at door from 'Open' to 'Closed'",
+      "P110 Owner created the issue ISS-4 New after seed",
+      "P110 Owner renamed 'Sheet 001' to 'Sheet 001 renamed'",
+      "P110 Owner renamed the project from 'P110ZIG307e job' to 'P110ZIG307e job renamed'"
+    ],
+    "cActivityWho": [
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner",
+      "P110 Owner"
+    ],
+    "cActivityHasSomeone": false,
+    "cActivityHasEmail": true,
+    "cSawPrivate": false
+  },
+  "walk": {
+    "home": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P110 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P110ZIG307e walk edited P110ZIG307e job renamed 9:59 PM Dec 13, 2026 Preview P110ZIG307e walk edited P110ZIG307e job renamed Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+    "open": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P110 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P110ZIG307e walk edited P110ZIG307e job renamed 9:59 PM Dec 13, 2026 Preview P110ZIG307e walk edited P110ZIG307e job renamed Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+    "bHome": "Home Walkthru Documents 0 Projects Templates 0 Archive PE P110 Editor Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template"
+  },
+  "plot": {
+    "signInVisible": false,
+    "home": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P110ZIG307eJob · P110ZIG307e job.plt P12Pass12Job · P12Pass12Plot.plt",
+    "open": "Plot File P110ZIG307e job renamed B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P110ZIG307e job Sheet 1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared. SHEET No",
+    "jobsDir": [
+      "P110ZIG307eJob",
+      "P12Pass12Job"
+    ],
+    "protectedPresent": true
+  },
+  "jwt": {
+    "grantA": {
+      "expires_in": 3600,
+      "token_type": "bearer"
+    },
+    "grantB": {
+      "expires_in": 3600
+    },
+    "grantC": {
+      "expires_in": 3600
+    },
+    "envStart": "3600",
+    "envEnd": "3600",
+    "envFinal": "3600"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "plotJobs": [
+      "P110ZIG307eJob",
+      "P12Pass12Job"
+    ],
+    "afterWipe": {
+      "users": "0",
+      "projects": "0",
+      "eddie": "editor",
+      "sample": "E2E Sample Project",
+      "p19": "",
+      "plotJobs": [
+        "P12Pass12Job"
+      ],
+      "jwt": "3600"
+    }
+  },
+  "mailpit": {
+    "count": 0
+  },
+  "rest": {
+    "aSteps": {
+      "renameProject": {
+        "status": 200,
+        "snippet": "[{\"id\":\"a10f0000-0000-4000-8000-000000000010\",\"user_id\":\"c10f0000-0000-4000-8000-000000000001\",\"name\":\"P110ZIG307e job renamed\",\"description\":null,\"color\":null,\"created_at\":\"2026-1"
+      },
+      "renameDoc": {
+        "status": 200,
+        "snippet": "[{\"id\":\"e10f0000-0000-4000-8000-000000000001\",\"user_id\":\"c10f0000-0000-4000-8000-000000000001\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"template_id\":null,\"name\":\"Sheet "
+      },
+      "createIssue": {
+        "status": 201,
+        "snippet": "[{\"id\":\"a5d0b569-e085-4519-a5f1-2f12a7f4a194\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"kind\":\"issue\",\"number\":4,\"title\":\"New after seed\",\"description\":\"\",\"status\":\"open"
+      },
+      "status": {
+        "status": 200,
+        "snippet": "[{\"id\":\"b10f0000-0000-4000-8000-000000000001\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"kind\":\"issue\",\"number\":1,\"title\":\"Leak at door\",\"description\":\"seeded before C jo"
+      },
+      "assign": {
+        "status": 200,
+        "snippet": "[{\"id\":\"b10f0000-0000-4000-8000-000000000001\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"kind\":\"issue\",\"number\":1,\"title\":\"Leak at door\",\"description\":\"seeded before C jo"
+      },
+      "due": {
+        "status": 200,
+        "snippet": "[{\"id\":\"b10f0000-0000-4000-8000-000000000001\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"kind\":\"issue\",\"number\":1,\"title\":\"Leak at door\",\"description\":\"seeded before C jo"
+      },
+      "commentA": {
+        "status": 201,
+        "snippet": "[{\"id\":\"8bcc1abc-e56d-4dd7-b794-b86bbeba920c\",\"item_id\":\"b10f0000-0000-4000-8000-000000000001\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"author_id\":\"c10f0000-0000-4000-8"
+      },
+      "photo": {
+        "status": 201,
+        "snippet": "[{\"id\":\"f10f0000-0000-4000-8000-000000000001\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"path\":\"a10f0000-0000-4000-8000-000000000010/f10f0000-0000-4000-8000-000000000001."
+      },
+      "archive": {
+        "status": 200,
+        "snippet": "[{\"id\":\"b10f0000-0000-4000-8000-000000000004\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"kind\":\"task\",\"number\":1,\"title\":\"Check valves\",\"description\":\"task seed\",\"status\""
+      },
+      "restore": {
+        "status": 200,
+        "snippet": "[{\"id\":\"b10f0000-0000-4000-8000-000000000004\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"kind\":\"task\",\"number\":1,\"title\":\"Check valves\",\"description\":\"task seed\",\"status\""
+      },
+      "bulk": {
+        "status": 200,
+        "snippet": "[{\"id\":\"b10f0000-0000-4000-8000-000000000002\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"kind\":\"issue\",\"number\":2,\"title\":\"Bulk one\",\"description\":\"bulk archive\",\"status\""
+      },
+      "moveOut": {
+        "status": 200,
+        "snippet": "[{\"id\":\"e10f0000-0000-4000-8000-000000000002\",\"user_id\":\"c10f0000-0000-4000-8000-000000000001\",\"project_id\":\"a10f0000-0000-4000-8000-000000000011\",\"template_id\":null,\"name\":\"Sheet "
+      },
+      "moveIn": {
+        "status": 200,
+        "snippet": "[{\"id\":\"e10f0000-0000-4000-8000-000000000002\",\"user_id\":\"c10f0000-0000-4000-8000-000000000001\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"template_id\":null,\"name\":\"Sheet "
+      },
+      "docArchive": {
+        "status": 200,
+        "snippet": "[{\"id\":\"e10f0000-0000-4000-8000-000000000002\",\"user_id\":\"c10f0000-0000-4000-8000-000000000001\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"template_id\":null,\"name\":\"Sheet "
+      },
+      "docRestore": {
+        "status": 200,
+        "snippet": "[{\"id\":\"e10f0000-0000-4000-8000-000000000002\",\"user_id\":\"c10f0000-0000-4000-8000-000000000001\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"template_id\":null,\"name\":\"Sheet "
+      },
+      "revision": {
+        "status": 200,
+        "snippet": "[{\"id\":\"e10f0000-0000-4000-8000-000000000001\",\"user_id\":\"c10f0000-0000-4000-8000-000000000001\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"template_id\":null,\"name\":\"Sheet "
+      },
+      "privRename": {
+        "status": 200,
+        "snippet": "[{\"id\":\"a10f0000-0000-4000-8000-000000000011\",\"user_id\":\"c10f0000-0000-4000-8000-000000000001\",\"name\":\"P110ZIG307e private renamed\",\"description\":null,\"color\":null,\"created_at\":\"20"
+      }
+    },
+    "bSteps": {
+      "title": {
+        "status": 200,
+        "snippet": "[{\"id\":\"b10f0000-0000-4000-8000-000000000001\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"kind\":\"issue\",\"number\":1,\"title\":\"Leak at door renamed\",\"description\":\"seeded before C joins\",\"status\":\"closed\",\"assignee"
+      },
+      "commentB": {
+        "status": 201,
+        "snippet": "[{\"id\":\"b74542fb-0a36-40f5-862f-447990adc601\",\"item_id\":\"b10f0000-0000-4000-8000-000000000001\",\"project_id\":\"a10f0000-0000-4000-8000-000000000010\",\"author_id\":\"c10f0000-0000-4000-8000-000000000002\",\"body\":\"Editor comment"
+      },
+      "renameDocB": {
+        "status": 200,
+        "snippet": "[]"
+      },
+      "history": {
+        "status": 201,
+        "snippet": "[{\"id\":\"aa10f000-0000-4000-8000-000000000001\",\"document_id\":\"e10f0000-0000-4000-8000-000000000001\",\"user_id\":\"c10f0000-0000-4000-8000-000000000002\",\"client_event_id\":\"p110-b-mark-1\",\"event_type\":\"annotation_added\",\"sourc"
+      }
+    },
+    "members": {
+      "addC": 201,
+      "patchActorC": 200,
+      "addD": 201,
+      "delD": 200,
+      "patchActorD": 200,
+      "roleC": 200,
+      "roleCBack": 200,
+      "patchRoleActor": 200
+    },
+    "probes": {
+      "hubCount": 20,
+      "privCount": 0,
+      "privRaw": "[]",
+      "itemCount": 9,
+      "commentsCount": 2,
+      "histCount": 1,
+      "patchEventC": 403,
+      "delEventC": 403,
+      "patchItemC": 200,
+      "delItemC": 200,
+      "delHistC": 200,
+      "patchHistC": 200,
+      "delHistB": 200,
+      "patchEventB": 403,
+      "delHistA": 200,
+      "histAfter": 0,
+      "firstEventStill": "project_renamed|P110ZIG307e job renamed"
+    },
+    "hubEventsC": [
+      {
+        "action": "project_renamed",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "P110ZIG307e job renamed",
+        "at": "2026-12-13T21:58:12.707213+00:00"
+      },
+      {
+        "action": "document_renamed",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "Sheet 001 renamed",
+        "at": "2026-12-13T21:58:12.73105+00:00"
+      },
+      {
+        "action": "issue_created",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "ISS-4 New after seed",
+        "at": "2026-12-13T21:58:12.753493+00:00"
+      },
+      {
+        "action": "issue_status",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "ISS-1 Leak at door",
+        "at": "2026-12-13T21:58:12.77319+00:00"
+      },
+      {
+        "action": "issue_assignee",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "ISS-1 Leak at door",
+        "at": "2026-12-13T21:58:12.795743+00:00"
+      },
+      {
+        "action": "issue_due",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "ISS-1 Leak at door",
+        "at": "2026-12-13T21:58:12.816345+00:00"
+      },
+      {
+        "action": "task_archived",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "TSK-1 Check valves",
+        "at": "2026-12-13T21:58:12.861642+00:00"
+      },
+      {
+        "action": "task_unarchived",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "TSK-1 Check valves",
+        "at": "2026-12-13T21:58:12.877644+00:00"
+      },
+      {
+        "action": "issue_archived",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "ISS-2 Bulk one",
+        "at": "2026-12-13T21:58:12.884958+00:00"
+      },
+      {
+        "action": "issue_archived",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "ISS-3 Bulk two",
+        "at": "2026-12-13T21:58:12.884958+00:00"
+      },
+      {
+        "action": "document_moved_out",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "Sheet 002",
+        "at": "2026-12-13T21:58:12.891458+00:00"
+      },
+      {
+        "action": "document_moved_in",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "Sheet 002",
+        "at": "2026-12-13T21:58:12.896292+00:00"
+      },
+      {
+        "action": "document_archived",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "Sheet 002",
+        "at": "2026-12-13T21:58:12.904499+00:00"
+      },
+      {
+        "action": "document_unarchived",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "Sheet 002",
+        "at": "2026-12-13T21:58:12.912266+00:00"
+      },
+      {
+        "action": "document_revision",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "Sheet 001 renamed",
+        "at": "2026-12-13T21:58:12.918961+00:00"
+      },
+      {
+        "action": "member_added",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "[redacted]",
+        "at": "2026-12-13T21:58:15.444602+00:00"
+      },
+      {
+        "action": "member_added",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "[redacted]",
+        "at": "2026-12-13T21:58:15.517087+00:00"
+      },
+      {
+        "action": "member_removed",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "[redacted]",
+        "at": "2026-12-13T21:58:15.521562+00:00"
+      },
+      {
+        "action": "member_role",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "[redacted]",
+        "at": "2026-12-13T21:58:15.529529+00:00"
+      },
+      {
+        "action": "member_role",
+        "actor": "c10f0000-0000-4000-8000-000000000001",
+        "name": "[redacted]",
+        "at": "2026-12-13T21:58:15.534972+00:00"
+      }
+    ],
+    "privEventsC": [],
+    "preJoinVisibleToC": 15,
+    "mutateSummary": {
+      "viewerPatchEvents": 403,
+      "viewerDeleteEvents": 403,
+      "viewerPatchItemEvents": 200,
+      "viewerDeleteItemEvents": 200,
+      "viewerDeleteHistory": 200,
+      "viewerPatchHistory": 200,
+      "editorDeleteHistory": 200,
+      "editorPatchEvents": 403,
+      "ownerDeleteHistory": 200,
+      "eventRowAfterViewerMutate": "project_renamed|P110ZIG307e job renamed"
+    }
+  },
+  "sql": {
+    "afterA": {
+      "project_events": [
+        "12618|c10f0000-0000-4000-8000-000000000001|project_renamed|P110ZIG307e job renamed|P110ZIG307e job>P110ZIG307e job renamed|2026-12-13 21:58:12.707213+00",
+        "12619|c10f0000-0000-4000-8000-000000000001|document_renamed|Sheet 001 renamed|Sheet 001>Sheet 001 renamed|2026-12-13 21:58:12.73105+00",
+        "12620|c10f0000-0000-4000-8000-000000000001|issue_created|ISS-4 New after seed|>|2026-12-13 21:58:12.753493+00",
+        "12621|c10f0000-0000-4000-8000-000000000001|issue_status|ISS-1 Leak at door|open>closed|2026-12-13 21:58:12.77319+00",
+        "12622|c10f0000-0000-4000-8000-000000000001|issue_assignee|ISS-1 Leak at door|>c10f0000-0000-4000-8000-000000000002|2026-12-13 21:58:12.795743+00",
+        "12623|c10f0000-0000-4000-8000-000000000001|issue_due|ISS-1 Leak at door|>2026-12-20|2026-12-13 21:58:12.816345+00",
+        "12624|c10f0000-0000-4000-8000-000000000001|task_archived|TSK-1 Check valves|>|2026-12-13 21:58:12.861642+00",
+        "12625|c10f0000-0000-4000-8000-000000000001|task_unarchived|TSK-1 Check valves|>|2026-12-13 21:58:12.877644+00",
+        "12626|c10f0000-0000-4000-8000-000000000001|issue_archived|ISS-2 Bulk one|>|2026-12-13 21:58:12.884958+00",
+        "12627|c10f0000-0000-4000-8000-000000000001|issue_archived|ISS-3 Bulk two|>|2026-12-13 21:58:12.884958+00",
+        "12628|c10f0000-0000-4000-8000-000000000001|document_moved_out|Sheet 002|>|2026-12-13 21:58:12.891458+00",
+        "12631|c10f0000-0000-4000-8000-000000000001|document_moved_in|Sheet 002|>|2026-12-13 21:58:12.896292+00",
+        "12632|c10f0000-0000-4000-8000-000000000001|document_archived|Sheet 002|>|2026-12-13 21:58:12.904499+00",
+        "12633|c10f0000-0000-4000-8000-000000000001|document_unarchived|Sheet 002|>|2026-12-13 21:58:12.912266+00",
+        "12634|c10f0000-0000-4000-8000-000000000001|document_revision|Sheet 001 renamed|>B|2026-12-13 21:58:12.918961+00"
+      ],
+      "item_events": [
+        "8491|c10f0000-0000-4000-8000-000000000001|created|>New after seed|2026-12-13 21:58:12.753493+00",
+        "8492|c10f0000-0000-4000-8000-000000000001|status|open>closed|2026-12-13 21:58:12.77319+00",
+        "8493|c10f0000-0000-4000-8000-000000000001|assignee|>c10f0000-0000-4000-8000-000000000002|2026-12-13 21:58:12.795743+00",
+        "8494|c10f0000-0000-4000-8000-000000000001|due|>2026-12-20|2026-12-13 21:58:12.816345+00",
+        "8495|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.861642+00",
+        "8496|c10f0000-0000-4000-8000-000000000001|unarchived|>|2026-12-13 21:58:12.877644+00",
+        "8497|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.884958+00",
+        "8498|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.884958+00"
+      ],
+      "priv_count": "3",
+      "history": []
+    },
+    "afterB": {
+      "project_events": [
+        "12618|c10f0000-0000-4000-8000-000000000001|project_renamed|P110ZIG307e job renamed|P110ZIG307e job>P110ZIG307e job renamed|2026-12-13 21:58:12.707213+00",
+        "12619|c10f0000-0000-4000-8000-000000000001|document_renamed|Sheet 001 renamed|Sheet 001>Sheet 001 renamed|2026-12-13 21:58:12.73105+00",
+        "12620|c10f0000-0000-4000-8000-000000000001|issue_created|ISS-4 New after seed|>|2026-12-13 21:58:12.753493+00",
+        "12621|c10f0000-0000-4000-8000-000000000001|issue_status|ISS-1 Leak at door|open>closed|2026-12-13 21:58:12.77319+00",
+        "12622|c10f0000-0000-4000-8000-000000000001|issue_assignee|ISS-1 Leak at door|>c10f0000-0000-4000-8000-000000000002|2026-12-13 21:58:12.795743+00",
+        "12623|c10f0000-0000-4000-8000-000000000001|issue_due|ISS-1 Leak at door|>2026-12-20|2026-12-13 21:58:12.816345+00",
+        "12624|c10f0000-0000-4000-8000-000000000001|task_archived|TSK-1 Check valves|>|2026-12-13 21:58:12.861642+00",
+        "12625|c10f0000-0000-4000-8000-000000000001|task_unarchived|TSK-1 Check valves|>|2026-12-13 21:58:12.877644+00",
+        "12626|c10f0000-0000-4000-8000-000000000001|issue_archived|ISS-2 Bulk one|>|2026-12-13 21:58:12.884958+00",
+        "12627|c10f0000-0000-4000-8000-000000000001|issue_archived|ISS-3 Bulk two|>|2026-12-13 21:58:12.884958+00",
+        "12628|c10f0000-0000-4000-8000-000000000001|document_moved_out|Sheet 002|>|2026-12-13 21:58:12.891458+00",
+        "12631|c10f0000-0000-4000-8000-000000000001|document_moved_in|Sheet 002|>|2026-12-13 21:58:12.896292+00",
+        "12632|c10f0000-0000-4000-8000-000000000001|document_archived|Sheet 002|>|2026-12-13 21:58:12.904499+00",
+        "12633|c10f0000-0000-4000-8000-000000000001|document_unarchived|Sheet 002|>|2026-12-13 21:58:12.912266+00",
+        "12634|c10f0000-0000-4000-8000-000000000001|document_revision|Sheet 001 renamed|>B|2026-12-13 21:58:12.918961+00"
+      ],
+      "item_events": [
+        "8491|c10f0000-0000-4000-8000-000000000001|created|>New after seed|2026-12-13 21:58:12.753493+00",
+        "8492|c10f0000-0000-4000-8000-000000000001|status|open>closed|2026-12-13 21:58:12.77319+00",
+        "8493|c10f0000-0000-4000-8000-000000000001|assignee|>c10f0000-0000-4000-8000-000000000002|2026-12-13 21:58:12.795743+00",
+        "8494|c10f0000-0000-4000-8000-000000000001|due|>2026-12-20|2026-12-13 21:58:12.816345+00",
+        "8495|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.861642+00",
+        "8496|c10f0000-0000-4000-8000-000000000001|unarchived|>|2026-12-13 21:58:12.877644+00",
+        "8497|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.884958+00",
+        "8498|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.884958+00",
+        "8499|c10f0000-0000-4000-8000-000000000002|title|Leak at door>Leak at door renamed|2026-12-13 21:58:13.749334+00"
+      ],
+      "priv_count": "3",
+      "history": [
+        "aa10f000-0000-4000-8000-000000000001|c10f0000-0000-4000-8000-000000000002|annotation_added|P110 Editor added a mark"
+      ]
+    },
+    "afterMembers": {
+      "project_events": [
+        "12618|c10f0000-0000-4000-8000-000000000001|project_renamed|P110ZIG307e job renamed|P110ZIG307e job>P110ZIG307e job renamed|2026-12-13 21:58:12.707213+00",
+        "12619|c10f0000-0000-4000-8000-000000000001|document_renamed|Sheet 001 renamed|Sheet 001>Sheet 001 renamed|2026-12-13 21:58:12.73105+00",
+        "12620|c10f0000-0000-4000-8000-000000000001|issue_created|ISS-4 New after seed|>|2026-12-13 21:58:12.753493+00",
+        "12621|c10f0000-0000-4000-8000-000000000001|issue_status|ISS-1 Leak at door|open>closed|2026-12-13 21:58:12.77319+00",
+        "12622|c10f0000-0000-4000-8000-000000000001|issue_assignee|ISS-1 Leak at door|>c10f0000-0000-4000-8000-000000000002|2026-12-13 21:58:12.795743+00",
+        "12623|c10f0000-0000-4000-8000-000000000001|issue_due|ISS-1 Leak at door|>2026-12-20|2026-12-13 21:58:12.816345+00",
+        "12624|c10f0000-0000-4000-8000-000000000001|task_archived|TSK-1 Check valves|>|2026-12-13 21:58:12.861642+00",
+        "12625|c10f0000-0000-4000-8000-000000000001|task_unarchived|TSK-1 Check valves|>|2026-12-13 21:58:12.877644+00",
+        "12626|c10f0000-0000-4000-8000-000000000001|issue_archived|ISS-2 Bulk one|>|2026-12-13 21:58:12.884958+00",
+        "12627|c10f0000-0000-4000-8000-000000000001|issue_archived|ISS-3 Bulk two|>|2026-12-13 21:58:12.884958+00",
+        "12628|c10f0000-0000-4000-8000-000000000001|document_moved_out|Sheet 002|>|2026-12-13 21:58:12.891458+00",
+        "12631|c10f0000-0000-4000-8000-000000000001|document_moved_in|Sheet 002|>|2026-12-13 21:58:12.896292+00",
+        "12632|c10f0000-0000-4000-8000-000000000001|document_archived|Sheet 002|>|2026-12-13 21:58:12.904499+00",
+        "12633|c10f0000-0000-4000-8000-000000000001|document_unarchived|Sheet 002|>|2026-12-13 21:58:12.912266+00",
+        "12634|c10f0000-0000-4000-8000-000000000001|document_revision|Sheet 001 renamed|>B|2026-12-13 21:58:12.918961+00",
+        "12636|c10f0000-0000-4000-8000-000000000001|member_added|[redacted]|>viewer|2026-12-13 21:58:15.444602+00",
+        "12637|c10f0000-0000-4000-8000-000000000001|member_added|[redacted]|>viewer|2026-12-13 21:58:15.517087+00",
+        "12638|c10f0000-0000-4000-8000-000000000001|member_removed|[redacted]|viewer>|2026-12-13 21:58:15.521562+00",
+        "12639|c10f0000-0000-4000-8000-000000000001|member_role|[redacted]|viewer>editor|2026-12-13 21:58:15.529529+00",
+        "12640|c10f0000-0000-4000-8000-000000000001|member_role|[redacted]|editor>viewer|2026-12-13 21:58:15.534972+00"
+      ],
+      "item_events": [
+        "8491|c10f0000-0000-4000-8000-000000000001|created|>New after seed|2026-12-13 21:58:12.753493+00",
+        "8492|c10f0000-0000-4000-8000-000000000001|status|open>closed|2026-12-13 21:58:12.77319+00",
+        "8493|c10f0000-0000-4000-8000-000000000001|assignee|>c10f0000-0000-4000-8000-000000000002|2026-12-13 21:58:12.795743+00",
+        "8494|c10f0000-0000-4000-8000-000000000001|due|>2026-12-20|2026-12-13 21:58:12.816345+00",
+        "8495|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.861642+00",
+        "8496|c10f0000-0000-4000-8000-000000000001|unarchived|>|2026-12-13 21:58:12.877644+00",
+        "8497|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.884958+00",
+        "8498|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.884958+00",
+        "8499|c10f0000-0000-4000-8000-000000000002|title|Leak at door>Leak at door renamed|2026-12-13 21:58:13.749334+00"
+      ],
+      "priv_count": "3",
+      "history": [
+        "aa10f000-0000-4000-8000-000000000001|c10f0000-0000-4000-8000-000000000002|annotation_added|P110 Editor added a mark"
+      ]
+    },
+    "afterProbes": {
+      "project_events": [
+        "12618|c10f0000-0000-4000-8000-000000000001|project_renamed|P110ZIG307e job renamed|P110ZIG307e job>P110ZIG307e job renamed|2026-12-13 21:58:12.707213+00",
+        "12619|c10f0000-0000-4000-8000-000000000001|document_renamed|Sheet 001 renamed|Sheet 001>Sheet 001 renamed|2026-12-13 21:58:12.73105+00",
+        "12620|c10f0000-0000-4000-8000-000000000001|issue_created|ISS-4 New after seed|>|2026-12-13 21:58:12.753493+00",
+        "12621|c10f0000-0000-4000-8000-000000000001|issue_status|ISS-1 Leak at door|open>closed|2026-12-13 21:58:12.77319+00",
+        "12622|c10f0000-0000-4000-8000-000000000001|issue_assignee|ISS-1 Leak at door|>c10f0000-0000-4000-8000-000000000002|2026-12-13 21:58:12.795743+00",
+        "12623|c10f0000-0000-4000-8000-000000000001|issue_due|ISS-1 Leak at door|>2026-12-20|2026-12-13 21:58:12.816345+00",
+        "12624|c10f0000-0000-4000-8000-000000000001|task_archived|TSK-1 Check valves|>|2026-12-13 21:58:12.861642+00",
+        "12625|c10f0000-0000-4000-8000-000000000001|task_unarchived|TSK-1 Check valves|>|2026-12-13 21:58:12.877644+00",
+        "12626|c10f0000-0000-4000-8000-000000000001|issue_archived|ISS-2 Bulk one|>|2026-12-13 21:58:12.884958+00",
+        "12627|c10f0000-0000-4000-8000-000000000001|issue_archived|ISS-3 Bulk two|>|2026-12-13 21:58:12.884958+00",
+        "12628|c10f0000-0000-4000-8000-000000000001|document_moved_out|Sheet 002|>|2026-12-13 21:58:12.891458+00",
+        "12631|c10f0000-0000-4000-8000-000000000001|document_moved_in|Sheet 002|>|2026-12-13 21:58:12.896292+00",
+        "12632|c10f0000-0000-4000-8000-000000000001|document_archived|Sheet 002|>|2026-12-13 21:58:12.904499+00",
+        "12633|c10f0000-0000-4000-8000-000000000001|document_unarchived|Sheet 002|>|2026-12-13 21:58:12.912266+00",
+        "12634|c10f0000-0000-4000-8000-000000000001|document_revision|Sheet 001 renamed|>B|2026-12-13 21:58:12.918961+00",
+        "12636|c10f0000-0000-4000-8000-000000000001|member_added|[redacted]|>viewer|2026-12-13 21:58:15.444602+00",
+        "12637|c10f0000-0000-4000-8000-000000000001|member_added|[redacted]|>viewer|2026-12-13 21:58:15.517087+00",
+        "12638|c10f0000-0000-4000-8000-000000000001|member_removed|[redacted]|viewer>|2026-12-13 21:58:15.521562+00",
+        "12639|c10f0000-0000-4000-8000-000000000001|member_role|[redacted]|viewer>editor|2026-12-13 21:58:15.529529+00",
+        "12640|c10f0000-0000-4000-8000-000000000001|member_role|[redacted]|editor>viewer|2026-12-13 21:58:15.534972+00"
+      ],
+      "item_events": [
+        "8491|c10f0000-0000-4000-8000-000000000001|created|>New after seed|2026-12-13 21:58:12.753493+00",
+        "8492|c10f0000-0000-4000-8000-000000000001|status|open>closed|2026-12-13 21:58:12.77319+00",
+        "8493|c10f0000-0000-4000-8000-000000000001|assignee|>c10f0000-0000-4000-8000-000000000002|2026-12-13 21:58:12.795743+00",
+        "8494|c10f0000-0000-4000-8000-000000000001|due|>2026-12-20|2026-12-13 21:58:12.816345+00",
+        "8495|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.861642+00",
+        "8496|c10f0000-0000-4000-8000-000000000001|unarchived|>|2026-12-13 21:58:12.877644+00",
+        "8497|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.884958+00",
+        "8498|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.884958+00",
+        "8499|c10f0000-0000-4000-8000-000000000002|title|Leak at door>Leak at door renamed|2026-12-13 21:58:13.749334+00"
+      ],
+      "priv_count": "3",
+      "history": []
+    },
+    "final": {
+      "project_events": [
+        "12618|c10f0000-0000-4000-8000-000000000001|project_renamed|P110ZIG307e job renamed|P110ZIG307e job>P110ZIG307e job renamed|2026-12-13 21:58:12.707213+00",
+        "12619|c10f0000-0000-4000-8000-000000000001|document_renamed|Sheet 001 renamed|Sheet 001>Sheet 001 renamed|2026-12-13 21:58:12.73105+00",
+        "12620|c10f0000-0000-4000-8000-000000000001|issue_created|ISS-4 New after seed|>|2026-12-13 21:58:12.753493+00",
+        "12621|c10f0000-0000-4000-8000-000000000001|issue_status|ISS-1 Leak at door|open>closed|2026-12-13 21:58:12.77319+00",
+        "12622|c10f0000-0000-4000-8000-000000000001|issue_assignee|ISS-1 Leak at door|>c10f0000-0000-4000-8000-000000000002|2026-12-13 21:58:12.795743+00",
+        "12623|c10f0000-0000-4000-8000-000000000001|issue_due|ISS-1 Leak at door|>2026-12-20|2026-12-13 21:58:12.816345+00",
+        "12624|c10f0000-0000-4000-8000-000000000001|task_archived|TSK-1 Check valves|>|2026-12-13 21:58:12.861642+00",
+        "12625|c10f0000-0000-4000-8000-000000000001|task_unarchived|TSK-1 Check valves|>|2026-12-13 21:58:12.877644+00",
+        "12626|c10f0000-0000-4000-8000-000000000001|issue_archived|ISS-2 Bulk one|>|2026-12-13 21:58:12.884958+00",
+        "12627|c10f0000-0000-4000-8000-000000000001|issue_archived|ISS-3 Bulk two|>|2026-12-13 21:58:12.884958+00",
+        "12628|c10f0000-0000-4000-8000-000000000001|document_moved_out|Sheet 002|>|2026-12-13 21:58:12.891458+00",
+        "12631|c10f0000-0000-4000-8000-000000000001|document_moved_in|Sheet 002|>|2026-12-13 21:58:12.896292+00",
+        "12632|c10f0000-0000-4000-8000-000000000001|document_archived|Sheet 002|>|2026-12-13 21:58:12.904499+00",
+        "12633|c10f0000-0000-4000-8000-000000000001|document_unarchived|Sheet 002|>|2026-12-13 21:58:12.912266+00",
+        "12634|c10f0000-0000-4000-8000-000000000001|document_revision|Sheet 001 renamed|>B|2026-12-13 21:58:12.918961+00",
+        "12636|c10f0000-0000-4000-8000-000000000001|member_added|[redacted]|>viewer|2026-12-13 21:58:15.444602+00",
+        "12637|c10f0000-0000-4000-8000-000000000001|member_added|[redacted]|>viewer|2026-12-13 21:58:15.517087+00",
+        "12638|c10f0000-0000-4000-8000-000000000001|member_removed|[redacted]|viewer>|2026-12-13 21:58:15.521562+00",
+        "12639|c10f0000-0000-4000-8000-000000000001|member_role|[redacted]|viewer>editor|2026-12-13 21:58:15.529529+00",
+        "12640|c10f0000-0000-4000-8000-000000000001|member_role|[redacted]|editor>viewer|2026-12-13 21:58:15.534972+00"
+      ],
+      "item_events": [
+        "8491|c10f0000-0000-4000-8000-000000000001|created|>New after seed|2026-12-13 21:58:12.753493+00",
+        "8492|c10f0000-0000-4000-8000-000000000001|status|open>closed|2026-12-13 21:58:12.77319+00",
+        "8493|c10f0000-0000-4000-8000-000000000001|assignee|>c10f0000-0000-4000-8000-000000000002|2026-12-13 21:58:12.795743+00",
+        "8494|c10f0000-0000-4000-8000-000000000001|due|>2026-12-20|2026-12-13 21:58:12.816345+00",
+        "8495|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.861642+00",
+        "8496|c10f0000-0000-4000-8000-000000000001|unarchived|>|2026-12-13 21:58:12.877644+00",
+        "8497|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.884958+00",
+        "8498|c10f0000-0000-4000-8000-000000000001|archived|>|2026-12-13 21:58:12.884958+00",
+        "8499|c10f0000-0000-4000-8000-000000000002|title|Leak at door>Leak at door renamed|2026-12-13 21:58:13.749334+00"
+      ],
+      "priv_count": "3",
+      "history": []
+    },
+    "dupes": "",
+    "nullActors": "0",
+    "actions": "document_archived=1\ndocument_moved_in=1\ndocument_moved_out=1\ndocument_renamed=1\ndocument_revision=1\ndocument_unarchived=1\nissue_archived=2\nissue_assignee=1\nissue_created=1\nissue_due=1\nissue_status=1\nmember_added=2\nmember_removed=1\nmember_role=2\nproject_renamed=1\ntask_archived=1\ntask_unarchived=1",
+    "itemActions": "archived=3\nassignee=1\ncreated=1\ndue=1\nstatus=1\ntitle=1\nunarchived=1",
+    "commentsLogged": "0",
+    "photoLogged": "0",
+    "walkLogged": "0",
+    "bulkArchived": "2",
+    "privEvents": "document_moved_in|Sheet 002\ndocument_moved_out|Sheet 002\nproject_renamed|P110ZIG307e private renamed"
+  },
+  "failed": [],
+  "findings": [
+    {
+      "id": "email-in-feed",
+      "text": "Project Activity names a teammate by email on member add/remove/role lines."
+    },
+    {
+      "id": "prejoin",
+      "text": "Viewer C can read 15 project_events rows from before C joined. RLS is current membership, not join time."
+    },
+    {
+      "id": "comments-omitted",
+      "text": "Comments are not written to project_events. They stay on the issue Discussion tab only."
+    },
+    {
+      "id": "photos-omitted",
+      "text": "Photo upload is not written to project_events."
+    },
+    {
+      "id": "walk-omitted",
+      "text": "Walkthru rename/edit does not appear on Survey project Activity."
+    },
+    {
+      "id": "bulk-n-rows",
+      "text": "One bulk archive of two issues wrote two issue_archived rows, not one bulk line."
+    },
+    {
+      "id": "history-writable",
+      "text": "Viewer C PATCH/DELETE on project_events or project_item_events returned success."
+    },
+    {
+      "id": "editor-delete-history",
+      "text": "Editor B deleted a document_history_events row. Policy says owner only."
+    },
+    {
+      "id": "viewer-delete-history",
+      "text": "Viewer C deleted a document_history_events row."
+    },
+    {
+      "id": "viewer-patch-history",
+      "text": "Viewer C patched a document_history_events summary."
+    }
+  ],
+  "writes": {
+    "survey-a": [
+      {
+        "t": 1797199100344,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797199101199,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797199101398,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797199101399,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797199101399,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797199101406,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797199101679,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797199101680,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797199101680,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797199101682,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797199102557,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs"
+      },
+      {
+        "t": 1797199102559,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+      },
+      {
+        "t": 1797199102559,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797199102561,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_project_walkthroughs"
+      },
+      {
+        "t": 1797199102676,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797199102676,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797199117968,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/storage/v1/object/sign/project-photos"
+      },
+      {
+        "t": 1797199127902,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797199127905,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797199127911,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797199127923,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      }
+    ],
+    "survey-b": [
+      {
+        "t": 1797199132173,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797199132761,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797199132880,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797199132881,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797199132881,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797199132886,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797199133048,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/user_can_access_document"
+      },
+      {
+        "t": 1797199133051,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797199133051,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797199133051,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797199133051,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_document_owner_profile"
+      },
+      {
+        "t": 1797199133051,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797199133921,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs"
+      },
+      {
+        "t": 1797199133923,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+      },
+      {
+        "t": 1797199133923,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797199133923,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_project_walkthroughs"
+      },
+      {
+        "t": 1797199134046,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797199134046,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797199148210,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797199148210,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs"
+      },
+      {
+        "t": 1797199148210,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+      }
+    ],
+    "survey-c": [
+      {
+        "t": 1797199151754,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797199152474,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797199152648,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797199152648,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797199152648,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797199152648,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797199152872,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/user_can_access_document"
+      },
+      {
+        "t": 1797199152874,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797199152874,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797199152874,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797199152875,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_document_owner_profile"
+      },
+      {
+        "t": 1797199152882,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797199154105,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs"
+      },
+      {
+        "t": 1797199154105,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+      },
+      {
+        "t": 1797199154105,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797199154105,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_project_walkthroughs"
+      },
+      {
+        "t": 1797199154172,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797199154174,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      }
+    ],
+    "walk-a": [
+      {
+        "t": 1797199170647,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Fauth%2Factions/signInAction"
+      },
+      {
+        "t": 1797199171791,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      }
+    ],
+    "plot": [
+      {
+        "t": 1797199180401,
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/open"
+      }
+    ]
+  }
+}

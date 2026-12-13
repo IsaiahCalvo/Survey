@@ -1,0 +1,15 @@
+{
+  "00-a-files": "Owner A on the throwaway project Files tab. Last edited by is PO P110 on both sheets. Walkthru says added Just now. Plot job is listed with Open Plot.",
+  "01-a-activity": "Owner A project Activity. Lines are You did this, newest first, grouped Today 9:45 PM. Member add/remove/role lines are masked.",
+  "02-a-item-activity": "Same owner A project Activity feed as 01. The issue Activity tab was not opened. Member add/remove/role lines stay masked.",
+  "03-a-discussion": "Same owner A project Activity tab, not the issue Discussion tab. Comments are absent from this feed.",
+  "04-a-documents": "Owner A Documents list. Last edited is 9:58 PM Dec 13, 2026 with no actor name. Preview Team is P110 Owner. Private sheet is listed for the owner.",
+  "05-b-activity": "Editor B project Activity. Every visible line is P110 Owner, not You or Someone. B's title change is missing from this feed.",
+  "06-b-files-last-edited": "Editor B Files tab. Last edited by is still PO P110 (the owner) on both sheets. Sheet 001 is still named Sheet 001 renamed.",
+  "07-c-projects": "Viewer C Documents after sign-in. Hub files Sheet 001 renamed and Sheet 002 only. Private sheet is not listed. Shared with me is 2.",
+  "08-c-activity": "Viewer C project Activity. Pre-join A lines from 1 min ago are visible. Member email lines are masked. B's title change is not here.",
+  "09-walk-home": "Walkthru Documents for owner A. Last edited is 9:59 PM Dec 13, 2026 with no actor name. The walk is named P110ZIG307e walk edited.",
+  "10-walk-open": "Walkthru Documents home after the walk rename. Last edited is 9:59 PM Dec 13, 2026 with no actor. The walk viewer did not open.",
+  "11-walk-b-home": "Walkthru Documents as editor B. Empty: Drop a floor plan here to start. The throwaway walk is not in B's list.",
+  "12-plot-home": "Plot local throwaway job open on Sheet B1 with camera C-1-01. Undo sits on the bottom bar. No cloud Activity feed. P12Pass12Job was not opened."
+}

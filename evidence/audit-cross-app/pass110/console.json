@@ -1,0 +1,137 @@
+[
+  {
+    "bucket": "survey-a",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T21:58:20.184Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+  },
+  {
+    "bucket": "survey-a",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "survey-a",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "survey-a",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "survey-a",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "survey-a",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "survey-a",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "survey-a",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "survey-a",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "survey-b",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T21:58:52.033Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+  },
+  {
+    "bucket": "survey-b",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "survey-b",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "survey-b",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "survey-b",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "survey-b",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "survey-b",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "survey-b",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "survey-b",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "survey-c",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T21:59:11.631Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+  },
+  {
+    "bucket": "survey-c",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "survey-c",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "survey-c",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "survey-c",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "survey-c",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "survey-c",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "survey-c",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "survey-c",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  }
+]

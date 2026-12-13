@@ -1,0 +1,27 @@
+[2026-12-13T21:58:10.095Z] p110 start jwt=3600
+[2026-12-13T21:58:10.482Z]               0 |                 0 |             0 |                0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T21:58:10.774Z] seed DO |  users | projects | events_after_seed | owner_name | b_role | tier  | -------+----------+-------------------+------------+--------+------ |      4 |        2 |                 0 | P110 Owner | editor | pro | (1 row)
+[2026-12-13T21:58:12.289Z] plot gen {"folder":"/home/ubuntu/Plot-jobs/P110ZIG307eJob","path":"/home/ubuntu/Plot-jobs/P110ZIG307eJob/P110ZIG307e job.plt","projectId":"4de5822a-96f9-473c-b79a-8117429ebfb6","sheets":[{"id":"B1","name":"Sheet 1"}],"devices":[{"name":"C-1-01"}],"updatedAt":"2026-12-13T21:58:11.679Z"}
+
+[2026-12-13T21:58:13.211Z] scripted-actions=564ms
+[2026-12-13T21:58:14.001Z] editor-actions=266ms
+[2026-12-13T21:58:15.778Z] join-c-and-members=335ms
+[2026-12-13T21:58:17.730Z] rest-probes=436ms
+[2026-12-13T21:58:49.163Z] survey-owner=30435ms
+[2026-12-13T21:59:08.926Z] survey-editor=18424ms
+[2026-12-13T21:59:28.216Z] survey-viewer=18121ms
+[2026-12-13T21:59:37.346Z] walkthru=7513ms
+[2026-12-13T21:59:41.511Z] plot=2683ms
+[2026-12-13T21:59:43.319Z] sql err ERROR:  aggregate functions are not allowed in GROUP BY
+[2026-12-13T21:59:43.944Z] mailpit-jwt-attest=1373ms
+[2026-12-13T21:59:45.226Z] FINDING email-in-feed Project Activity names a teammate by email on member add/remove/role lines.
+[2026-12-13T21:59:45.226Z] FINDING prejoin Viewer C can read 15 project_events rows from before C joined. RLS is current membership, not join time.
+[2026-12-13T21:59:45.226Z] FINDING comments-omitted Comments are not written to project_events. They stay on the issue Discussion tab only.
+[2026-12-13T21:59:45.226Z] FINDING photos-omitted Photo upload is not written to project_events.
+[2026-12-13T21:59:45.226Z] FINDING walk-omitted Walkthru rename/edit does not appear on Survey project Activity.
+[2026-12-13T21:59:45.226Z] FINDING bulk-n-rows One bulk archive of two issues wrote two issue_archived rows, not one bulk line.
+[2026-12-13T21:59:45.226Z] FINDING history-writable Viewer C PATCH/DELETE on project_events or project_item_events returned success.
+[2026-12-13T21:59:45.226Z] FINDING editor-delete-history Editor B deleted a document_history_events row. Policy says owner only.
+[2026-12-13T21:59:45.226Z] FINDING viewer-delete-history Viewer C deleted a document_history_events row.
+[2026-12-13T21:59:45.226Z] FINDING viewer-patch-history Viewer C patched a document_history_events summary.
+[2026-12-13T21:59:45.541Z] wipe               0 |                 0 |             0 |                0 | editor | E2E Sample Project |  | (1 row)
