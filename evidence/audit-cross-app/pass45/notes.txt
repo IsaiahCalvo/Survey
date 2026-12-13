@@ -1,0 +1,90 @@
+[2026-12-13T07:08:10.001Z] seed p=c8ce35d7-b0fe-42eb-914c-f91a2d0916c8 issue=00ac0374-cd54-43f9-8ad5-d56d2ce5264c w=5f4e93e6-1246-4303-8b12-538c2b46fd47
+[2026-12-13T07:08:10.459Z] olive REST GET project exp=allow got=200-row match=true 200 19ms
+[2026-12-13T07:08:10.537Z] olive REST edit issue exp=allow got=200-row match=true 200 sql=true
+[2026-12-13T07:08:10.700Z] olive REST comment exp=allow got=200-row match=true 201 sql=true
+[2026-12-13T07:08:10.840Z] olive REST archive issue exp=allow got=200-row match=true 200 sql=true
+[2026-12-13T07:08:10.983Z] olive REST delete unarchived issue exp=deny got=200[] match=true 200 gone=false
+[2026-12-13T07:08:11.095Z] olive REST delete archived issue exp=allow got=200-row match=true 200 gone=true
+[2026-12-13T07:08:11.162Z] olive REST GET photos exp=allow got=200-row match=true 200 [{"id":"ed24087c-3ade-4bee-a9cf-4ec3c6c2d447","caption":"P45ZIG307e photo"}]
+[2026-12-13T07:08:11.238Z] olive REST rename project exp=allow got=200-row match=true 200 sql=true
+[2026-12-13T07:08:11.404Z] olive REST rename document exp=allow got=200-row match=true 200 sql=true
+[2026-12-13T07:08:11.618Z] olive REST add photo exp=allow got=200-row match=true 201 sql=true
+[2026-12-13T07:08:11.787Z] olive REST change role exp=allow got=200-row match=true 200 sql=true
+[2026-12-13T07:08:11.979Z] olive REST self-promote owner exp=n/a got=n/a match=true 200 role=owner
+[2026-12-13T07:08:12.069Z] olive REST rename walk exp=allow got=200-row match=true 200 sql=true
+[2026-12-13T07:08:12.231Z] olive REST edit walk node exp=allow got=200-row match=true 200 sql=true
+[2026-12-13T07:08:12.358Z] olive REST change walk share role exp=allow got=200-row match=true 200 sql=true
+[2026-12-13T07:08:12.444Z] eddie REST GET project exp=allow got=200-row match=true 200 15ms
+[2026-12-13T07:08:12.513Z] eddie REST edit issue exp=allow got=200-row match=true 200 sql=true
+[2026-12-13T07:08:12.629Z] eddie REST comment exp=allow got=200-row match=true 201 sql=true
+[2026-12-13T07:08:12.746Z] eddie REST archive issue exp=deny got=403 match=true 403 sql=false
+[2026-12-13T07:08:12.798Z] eddie REST delete unarchived issue exp=deny got=200[] match=true 200 gone=false
+[2026-12-13T07:08:12.800Z] eddie REST GET photos exp=allow got=200-row match=true 200 [{"id":"ed24087c-3ade-4bee-a9cf-4ec3c6c2d447","caption":"P45ZIG307e photo"}]
+[2026-12-13T07:08:12.866Z] eddie REST rename project exp=allow got=200-row match=true 200 sql=true
+[2026-12-13T07:08:12.983Z] eddie REST rename document exp=deny got=200[] match=true 200 sql=false
+[2026-12-13T07:08:13.115Z] eddie REST add photo exp=allow got=200-row match=true 201 sql=true
+[2026-12-13T07:08:13.261Z] eddie REST change role exp=deny got=200[] match=true 200 sql=false
+[2026-12-13T07:08:13.331Z] eddie REST self-promote owner exp=deny got=200[] match=true 200 role=editor
+[2026-12-13T07:08:13.402Z] eddie REST rename walk exp=allow got=200[] match=false 200 sql=false
+[2026-12-13T07:08:13.511Z] eddie REST edit walk node exp=allow got=200[] match=false 200 sql=false
+[2026-12-13T07:08:13.630Z] eddie REST change walk share role exp=deny got=200[] match=true 200 sql=false
+[2026-12-13T07:08:13.652Z] vera REST GET project exp=allow got=200-row match=true 200 21ms
+[2026-12-13T07:08:13.740Z] vera REST edit issue exp=deny got=200[] match=true 200 sql=false
+[2026-12-13T07:08:13.823Z] vera REST comment exp=deny got=403 match=true 403 sql=false
+[2026-12-13T07:08:13.903Z] vera REST archive issue exp=deny got=200[] match=true 200 sql=false
+[2026-12-13T07:08:14.001Z] vera REST delete unarchived issue exp=deny got=200[] match=true 200 gone=false
+[2026-12-13T07:08:14.004Z] vera REST GET photos exp=allow got=200-row match=true 200 [{"id":"ed24087c-3ade-4bee-a9cf-4ec3c6c2d447","caption":"P45ZIG307e photo"}]
+[2026-12-13T07:08:14.090Z] vera REST rename project exp=deny got=200[] match=true 200 sql=false
+[2026-12-13T07:08:14.158Z] vera REST rename document exp=deny got=200[] match=true 200 sql=false
+[2026-12-13T07:08:14.277Z] vera REST add photo exp=deny got=403 match=true 403 sql=false
+[2026-12-13T07:08:14.342Z] vera REST change role exp=deny got=200[] match=true 200 sql=false
+[2026-12-13T07:08:14.410Z] vera REST self-promote owner exp=deny got=200[] match=true 200 role=viewer
+[2026-12-13T07:08:14.470Z] vera REST rename walk exp=deny got=200[] match=true 200 sql=false
+[2026-12-13T07:08:14.531Z] vera REST edit walk node exp=deny got=200[] match=true 200 sql=false
+[2026-12-13T07:08:14.593Z] vera REST change walk share role exp=deny got=200[] match=true 200 sql=false
+[2026-12-13T07:08:32.594Z] olive UI edit issue exp=allow got=allow match=true titleDisabled=false newIssue=1
+[2026-12-13T07:08:32.594Z] olive UI comment exp=allow got=allow match=true commentBox=1
+[2026-12-13T07:08:32.595Z] olive UI export CSV exp=allow got=allow match=true 
+[2026-12-13T07:08:32.595Z] olive UI archive issue exp=allow got=allow match=true list=false row=Documents|Templates|Duplicate|Archive
+[2026-12-13T07:08:32.595Z] olive UI delete open issue exp=deny got=hidden match=true Documents|Templates|Duplicate|Archive
+[2026-12-13T07:08:32.595Z] olive UI Manage team visible exp=allow got=allow match=true count=1
+[2026-12-13T07:08:32.595Z] olive UI change role exp=allow got=hidden match=false invite=true onlyOwner=false Documents|Templates
+[2026-12-13T07:08:32.595Z] olive UI share project exp=allow got=allow match=true Documents|Templates|Rename|Duplicate|Share|Add member|Get link to project|Upload files|Add from OneDrive|Import from OneDrive / SharePoint|Send back to Plot|Pin project|Export proj
+[2026-12-13T07:08:32.595Z] olive UI rename project exp=allow got=allow match=true Documents|Templates|Rename|Duplicate|Share|Add member|Get link to project|Upload files|Add from OneDrive|Import from OneDrive / SharePoint|Send back to Plot|Pin project|Export proj
+[2026-12-13T07:08:32.595Z] olive UI New / Import exp=allow got=allow match=true 
+[2026-12-13T07:08:32.595Z] olive UI add photo exp=allow got=allow match=true tiles=2
+[2026-12-13T07:08:39.582Z] eddie UI edit issue exp=allow got=allow match=true titleDisabled=false newIssue=1
+[2026-12-13T07:08:39.582Z] eddie UI comment exp=allow got=allow match=true commentBox=1
+[2026-12-13T07:08:39.583Z] eddie UI export CSV exp=allow got=allow match=true 
+[2026-12-13T07:08:39.583Z] eddie UI archive issue exp=deny got=hidden match=true list=false row=Documents|Templates|Duplicate
+[2026-12-13T07:08:39.583Z] eddie UI delete open issue exp=deny got=hidden match=true Documents|Templates|Duplicate
+[2026-12-13T07:08:39.583Z] eddie UI Manage team visible exp=allow got=allow match=true count=1
+[2026-12-13T07:08:39.583Z] eddie UI change role exp=deny got=hidden match=true invite=false onlyOwner=true Documents|Templates
+[2026-12-13T07:08:39.583Z] eddie UI share project exp=deny got=allow match=false Documents|Templates|Rename|Duplicate|Share|Add member|Get link to project|Upload files|Add from OneDrive|Import from OneDrive / SharePoint|Send back to Plot|Pin project|Export proj
+[2026-12-13T07:08:39.583Z] eddie UI rename project exp=allow got=allow match=true Documents|Templates|Rename|Duplicate|Share|Add member|Get link to project|Upload files|Add from OneDrive|Import from OneDrive / SharePoint|Send back to Plot|Pin project|Export proj
+[2026-12-13T07:08:39.583Z] eddie UI New / Import exp=allow got=allow match=true 
+[2026-12-13T07:08:39.583Z] eddie UI add photo exp=allow got=allow match=true tiles=2
+[2026-12-13T07:08:43.973Z] vera UI edit issue exp=deny got=hidden match=true titleDisabled=true newIssue=0
+[2026-12-13T07:08:43.973Z] vera UI comment exp=deny got=hidden match=true commentBox=0
+[2026-12-13T07:08:43.973Z] vera UI export CSV exp=deny got=hidden match=true 
+[2026-12-13T07:08:43.973Z] vera UI archive issue exp=deny got=hidden match=true list=false row=
+[2026-12-13T07:08:43.973Z] vera UI delete open issue exp=deny got=hidden match=true 
+[2026-12-13T07:08:43.973Z] vera UI Manage team visible exp=allow got=allow match=true count=1
+[2026-12-13T07:08:43.973Z] vera UI change role exp=deny got=hidden match=true invite=false onlyOwner=true Documents|Templates
+[2026-12-13T07:08:43.973Z] vera UI share project exp=deny got=allow match=false Documents|Templates|Rename|Duplicate|Share|Add member|Get link to project|Upload files|Add from OneDrive|Import from OneDrive / SharePoint|Send back to Plot|Pin project|Export proj
+[2026-12-13T07:08:43.973Z] vera UI rename project exp=deny got=allow match=false Documents|Templates|Rename|Duplicate|Share|Add member|Get link to project|Upload files|Add from OneDrive|Import from OneDrive / SharePoint|Send back to Plot|Pin project|Export proj
+[2026-12-13T07:08:43.973Z] vera UI New / Import exp=deny got=hidden match=true 
+[2026-12-13T07:08:43.973Z] vera UI add photo exp=deny got=hidden match=true tiles=2
+[2026-12-13T07:08:48.488Z] olive UI-walk edit (Start) exp=allow got=allow match=true Home P45ZIG307e walk E Up to date P45ZIG307e walk Start 4 100%
+[2026-12-13T07:08:48.488Z] olive UI-walk Share walkthrough exp=allow got=allow match=true Share walkthrough|Download PowerPoint (.pptx)|Save PowerPoint to OneDrive / SharePoint|Download Excel (.xlsx)|Download node list|Save Excel to OneDrive / SharePoint|Make a live Excel node list|Choose a location for live 
+[2026-12-13T07:08:48.488Z] olive UI-walk export PPTX/XLSX exp=allow got=allow match=true pdf=false shareBtn=true
+[2026-12-13T07:08:52.746Z] eddie UI-walk edit (Start) exp=allow got=allow match=true Home P45ZIG307e walk E Up to date P45ZIG307e walk Start 4 100%
+[2026-12-13T07:08:52.746Z] eddie UI-walk Share walkthrough exp=deny got=hidden match=true Download PowerPoint (.pptx)|Save PowerPoint to OneDrive / SharePoint|Download Excel (.xlsx)|Download node list|Save Excel to OneDrive / SharePoint|Make a live Excel node list|Choose a location for live Excel
+[2026-12-13T07:08:52.746Z] eddie UI-walk export PPTX/XLSX exp=allow got=allow match=true pdf=false shareBtn=true
+[2026-12-13T07:08:55.893Z] vera UI-walk edit (Start) exp=deny got=hidden match=true Home P45ZIG307e walk E P45ZIG307e walk View only. Ask the owner if you need to edit. 100%
+[2026-12-13T07:08:55.893Z] vera UI-walk Share walkthrough exp=deny got=hidden match=true 
+[2026-12-13T07:08:55.893Z] vera UI-walk export PPTX/XLSX exp=deny got=hidden match=true pdf=false shareBtn=false
+[2026-12-13T07:08:56.127Z] any UI-plot New Project (no Survey role) exp=n/a got=n/a match=true signIn=false new=2 #2201/#897
+[2026-12-13T07:08:57.646Z] cleanup {"throwawayProjects":"0","throwawayWalks":"0","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin","plotJobs":"P12Pass12Job"}
+[2026-12-13T07:08:57.646Z] mismatch eddie/REST/rename walk=200[]; eddie/REST/edit walk node=200[]; olive/UI/change role=hidden; eddie/UI/share project=allow; vera/UI/share project=allow; vera/UI/rename project=allow
+[2026-12-13T07:08:58.634Z] p45 done 86 cells

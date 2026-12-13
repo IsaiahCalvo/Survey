@@ -1,0 +1,32 @@
+{
+  "eddie": {
+    "shareDisabled": "true",
+    "shareClass": "hub-menu__item",
+    "linkDisabled": null,
+    "linkClass": "hub-menu__item",
+    "after": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P45ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner EE Eddie Editor Editor VV",
+    "dialogs": [
+      "Share project\nP45ZIG307e proj\nPermission\nViewer\nInvite link\nPress Copy link to create a secure viewer link\nCopy link\nAnyone with this invite link can join as viewer.\nInvite by email\nSeparate addresses with commas. New users get an invite link; existing users get a direct-access link as viewer.\nMessage (optional)\n0/500\nShows in the email as a note from you. Shift+Enter sends.\nFree plan accounts cannot create invite links. Upgrade to Pro or higher to share.\nCancel\nSend viewer invite"
+    ],
+    "toast": [
+      "",
+      "",
+      ""
+    ]
+  },
+  "vera": {
+    "shareDisabled": "true",
+    "shareClass": "hub-menu__item",
+    "linkDisabled": null,
+    "linkClass": "hub-menu__item",
+    "after": "Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P45ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewer Share project P45ZIG307e",
+    "dialogs": [
+      "Share project\nP45ZIG307e proj\nPermission\nViewer\nInvite link\nPress Copy link to create a secure viewer link\nCopy link\nAnyone with this invite link can join as viewer.\nInvite by email\nSeparate addresses with commas. New users get an invite link; existing users get a direct-access link as viewer.\nMessage (optional)\n0/500\nShows in the email as a note from you. Shift+Enter sends.\nFree plan accounts cannot create invite links. Upgrade to Pro or higher to share.\nCancel\nSend viewer invite"
+    ],
+    "toast": [
+      "",
+      "",
+      ""
+    ]
+  }
+}

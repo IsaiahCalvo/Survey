@@ -1,0 +1,1046 @@
+{
+  "grid": [
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "GET project",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 19ms"
+    },
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "edit issue",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 sql=true"
+    },
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "comment",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "201 sql=true"
+    },
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "archive issue",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 sql=true"
+    },
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "delete unarchived issue",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 gone=false"
+    },
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "delete archived issue",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 gone=true"
+    },
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "GET photos",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 [{\"id\":\"ed24087c-3ade-4bee-a9cf-4ec3c6c2d447\",\"caption\":\"P45ZIG307e photo\"}]"
+    },
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "rename project",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 sql=true"
+    },
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "rename document",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 sql=true"
+    },
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "add photo",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "201 sql=true"
+    },
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "change role",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 sql=true"
+    },
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "self-promote owner",
+      "expected": "n/a",
+      "got": "n/a",
+      "match": true,
+      "note": "200 role=owner"
+    },
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "rename walk",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 sql=true"
+    },
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "edit walk node",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 sql=true"
+    },
+    {
+      "who": "olive",
+      "surface": "REST",
+      "action": "change walk share role",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 sql=true"
+    },
+    {
+      "who": "eddie",
+      "surface": "REST",
+      "action": "GET project",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 15ms"
+    },
+    {
+      "who": "eddie",
+      "surface": "REST",
+      "action": "edit issue",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 sql=true"
+    },
+    {
+      "who": "eddie",
+      "surface": "REST",
+      "action": "comment",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "201 sql=true"
+    },
+    {
+      "who": "eddie",
+      "surface": "REST",
+      "action": "archive issue",
+      "expected": "deny",
+      "got": "403",
+      "match": true,
+      "note": "403 sql=false"
+    },
+    {
+      "who": "eddie",
+      "surface": "REST",
+      "action": "delete unarchived issue",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 gone=false"
+    },
+    {
+      "who": "eddie",
+      "surface": "REST",
+      "action": "GET photos",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 [{\"id\":\"ed24087c-3ade-4bee-a9cf-4ec3c6c2d447\",\"caption\":\"P45ZIG307e photo\"}]"
+    },
+    {
+      "who": "eddie",
+      "surface": "REST",
+      "action": "rename project",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 sql=true"
+    },
+    {
+      "who": "eddie",
+      "surface": "REST",
+      "action": "rename document",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 sql=false"
+    },
+    {
+      "who": "eddie",
+      "surface": "REST",
+      "action": "add photo",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "201 sql=true"
+    },
+    {
+      "who": "eddie",
+      "surface": "REST",
+      "action": "change role",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 sql=false"
+    },
+    {
+      "who": "eddie",
+      "surface": "REST",
+      "action": "self-promote owner",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 role=editor"
+    },
+    {
+      "who": "eddie",
+      "surface": "REST",
+      "action": "rename walk",
+      "expected": "allow",
+      "got": "200[]",
+      "match": false,
+      "note": "200 sql=false"
+    },
+    {
+      "who": "eddie",
+      "surface": "REST",
+      "action": "edit walk node",
+      "expected": "allow",
+      "got": "200[]",
+      "match": false,
+      "note": "200 sql=false"
+    },
+    {
+      "who": "eddie",
+      "surface": "REST",
+      "action": "change walk share role",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 sql=false"
+    },
+    {
+      "who": "vera",
+      "surface": "REST",
+      "action": "GET project",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 21ms"
+    },
+    {
+      "who": "vera",
+      "surface": "REST",
+      "action": "edit issue",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 sql=false"
+    },
+    {
+      "who": "vera",
+      "surface": "REST",
+      "action": "comment",
+      "expected": "deny",
+      "got": "403",
+      "match": true,
+      "note": "403 sql=false"
+    },
+    {
+      "who": "vera",
+      "surface": "REST",
+      "action": "archive issue",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 sql=false"
+    },
+    {
+      "who": "vera",
+      "surface": "REST",
+      "action": "delete unarchived issue",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 gone=false"
+    },
+    {
+      "who": "vera",
+      "surface": "REST",
+      "action": "GET photos",
+      "expected": "allow",
+      "got": "200-row",
+      "match": true,
+      "note": "200 [{\"id\":\"ed24087c-3ade-4bee-a9cf-4ec3c6c2d447\",\"caption\":\"P45ZIG307e photo\"}]"
+    },
+    {
+      "who": "vera",
+      "surface": "REST",
+      "action": "rename project",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 sql=false"
+    },
+    {
+      "who": "vera",
+      "surface": "REST",
+      "action": "rename document",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 sql=false"
+    },
+    {
+      "who": "vera",
+      "surface": "REST",
+      "action": "add photo",
+      "expected": "deny",
+      "got": "403",
+      "match": true,
+      "note": "403 sql=false"
+    },
+    {
+      "who": "vera",
+      "surface": "REST",
+      "action": "change role",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 sql=false"
+    },
+    {
+      "who": "vera",
+      "surface": "REST",
+      "action": "self-promote owner",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 role=viewer"
+    },
+    {
+      "who": "vera",
+      "surface": "REST",
+      "action": "rename walk",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 sql=false"
+    },
+    {
+      "who": "vera",
+      "surface": "REST",
+      "action": "edit walk node",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 sql=false"
+    },
+    {
+      "who": "vera",
+      "surface": "REST",
+      "action": "change walk share role",
+      "expected": "deny",
+      "got": "200[]",
+      "match": true,
+      "note": "200 sql=false"
+    },
+    {
+      "who": "olive",
+      "surface": "UI",
+      "action": "edit issue",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "titleDisabled=false newIssue=1"
+    },
+    {
+      "who": "olive",
+      "surface": "UI",
+      "action": "comment",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "commentBox=1"
+    },
+    {
+      "who": "olive",
+      "surface": "UI",
+      "action": "export CSV",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": ""
+    },
+    {
+      "who": "olive",
+      "surface": "UI",
+      "action": "archive issue",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "list=false row=Documents|Templates|Duplicate|Archive"
+    },
+    {
+      "who": "olive",
+      "surface": "UI",
+      "action": "delete open issue",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": "Documents|Templates|Duplicate|Archive"
+    },
+    {
+      "who": "olive",
+      "surface": "UI",
+      "action": "Manage team visible",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "count=1"
+    },
+    {
+      "who": "olive",
+      "surface": "UI",
+      "action": "change role",
+      "expected": "allow",
+      "got": "hidden",
+      "match": false,
+      "note": "invite=true onlyOwner=false Documents|Templates"
+    },
+    {
+      "who": "olive",
+      "surface": "UI",
+      "action": "share project",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "Documents|Templates|Rename|Duplicate|Share|Add member|Get link to project|Upload files|Add from OneDrive|Import from OneDrive / SharePoint|Send back to Plot|Pin project|Export proj"
+    },
+    {
+      "who": "olive",
+      "surface": "UI",
+      "action": "rename project",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "Documents|Templates|Rename|Duplicate|Share|Add member|Get link to project|Upload files|Add from OneDrive|Import from OneDrive / SharePoint|Send back to Plot|Pin project|Export proj"
+    },
+    {
+      "who": "olive",
+      "surface": "UI",
+      "action": "New / Import",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": ""
+    },
+    {
+      "who": "olive",
+      "surface": "UI",
+      "action": "add photo",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "tiles=2"
+    },
+    {
+      "who": "eddie",
+      "surface": "UI",
+      "action": "edit issue",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "titleDisabled=false newIssue=1"
+    },
+    {
+      "who": "eddie",
+      "surface": "UI",
+      "action": "comment",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "commentBox=1"
+    },
+    {
+      "who": "eddie",
+      "surface": "UI",
+      "action": "export CSV",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": ""
+    },
+    {
+      "who": "eddie",
+      "surface": "UI",
+      "action": "archive issue",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": "list=false row=Documents|Templates|Duplicate"
+    },
+    {
+      "who": "eddie",
+      "surface": "UI",
+      "action": "delete open issue",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": "Documents|Templates|Duplicate"
+    },
+    {
+      "who": "eddie",
+      "surface": "UI",
+      "action": "Manage team visible",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "count=1"
+    },
+    {
+      "who": "eddie",
+      "surface": "UI",
+      "action": "change role",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": "invite=false onlyOwner=true Documents|Templates"
+    },
+    {
+      "who": "eddie",
+      "surface": "UI",
+      "action": "share project",
+      "expected": "deny",
+      "got": "allow",
+      "match": false,
+      "note": "Documents|Templates|Rename|Duplicate|Share|Add member|Get link to project|Upload files|Add from OneDrive|Import from OneDrive / SharePoint|Send back to Plot|Pin project|Export proj"
+    },
+    {
+      "who": "eddie",
+      "surface": "UI",
+      "action": "rename project",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "Documents|Templates|Rename|Duplicate|Share|Add member|Get link to project|Upload files|Add from OneDrive|Import from OneDrive / SharePoint|Send back to Plot|Pin project|Export proj"
+    },
+    {
+      "who": "eddie",
+      "surface": "UI",
+      "action": "New / Import",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": ""
+    },
+    {
+      "who": "eddie",
+      "surface": "UI",
+      "action": "add photo",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "tiles=2"
+    },
+    {
+      "who": "vera",
+      "surface": "UI",
+      "action": "edit issue",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": "titleDisabled=true newIssue=0"
+    },
+    {
+      "who": "vera",
+      "surface": "UI",
+      "action": "comment",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": "commentBox=0"
+    },
+    {
+      "who": "vera",
+      "surface": "UI",
+      "action": "export CSV",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": ""
+    },
+    {
+      "who": "vera",
+      "surface": "UI",
+      "action": "archive issue",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": "list=false row="
+    },
+    {
+      "who": "vera",
+      "surface": "UI",
+      "action": "delete open issue",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": ""
+    },
+    {
+      "who": "vera",
+      "surface": "UI",
+      "action": "Manage team visible",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "count=1"
+    },
+    {
+      "who": "vera",
+      "surface": "UI",
+      "action": "change role",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": "invite=false onlyOwner=true Documents|Templates"
+    },
+    {
+      "who": "vera",
+      "surface": "UI",
+      "action": "share project",
+      "expected": "deny",
+      "got": "allow",
+      "match": false,
+      "note": "Documents|Templates|Rename|Duplicate|Share|Add member|Get link to project|Upload files|Add from OneDrive|Import from OneDrive / SharePoint|Send back to Plot|Pin project|Export proj"
+    },
+    {
+      "who": "vera",
+      "surface": "UI",
+      "action": "rename project",
+      "expected": "deny",
+      "got": "allow",
+      "match": false,
+      "note": "Documents|Templates|Rename|Duplicate|Share|Add member|Get link to project|Upload files|Add from OneDrive|Import from OneDrive / SharePoint|Send back to Plot|Pin project|Export proj"
+    },
+    {
+      "who": "vera",
+      "surface": "UI",
+      "action": "New / Import",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": ""
+    },
+    {
+      "who": "vera",
+      "surface": "UI",
+      "action": "add photo",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": "tiles=2"
+    },
+    {
+      "who": "olive",
+      "surface": "UI-walk",
+      "action": "edit (Start)",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "Home P45ZIG307e walk E Up to date P45ZIG307e walk Start 4 100%"
+    },
+    {
+      "who": "olive",
+      "surface": "UI-walk",
+      "action": "Share walkthrough",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "Share walkthrough|Download PowerPoint (.pptx)|Save PowerPoint to OneDrive / SharePoint|Download Excel (.xlsx)|Download node list|Save Excel to OneDrive / SharePoint|Make a live Excel node list|Choose a location for live "
+    },
+    {
+      "who": "olive",
+      "surface": "UI-walk",
+      "action": "export PPTX/XLSX",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "pdf=false shareBtn=true"
+    },
+    {
+      "who": "eddie",
+      "surface": "UI-walk",
+      "action": "edit (Start)",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "Home P45ZIG307e walk E Up to date P45ZIG307e walk Start 4 100%"
+    },
+    {
+      "who": "eddie",
+      "surface": "UI-walk",
+      "action": "Share walkthrough",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": "Download PowerPoint (.pptx)|Save PowerPoint to OneDrive / SharePoint|Download Excel (.xlsx)|Download node list|Save Excel to OneDrive / SharePoint|Make a live Excel node list|Choose a location for live Excel"
+    },
+    {
+      "who": "eddie",
+      "surface": "UI-walk",
+      "action": "export PPTX/XLSX",
+      "expected": "allow",
+      "got": "allow",
+      "match": true,
+      "note": "pdf=false shareBtn=true"
+    },
+    {
+      "who": "vera",
+      "surface": "UI-walk",
+      "action": "edit (Start)",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": "Home P45ZIG307e walk E P45ZIG307e walk View only. Ask the owner if you need to edit. 100%"
+    },
+    {
+      "who": "vera",
+      "surface": "UI-walk",
+      "action": "Share walkthrough",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": ""
+    },
+    {
+      "who": "vera",
+      "surface": "UI-walk",
+      "action": "export PPTX/XLSX",
+      "expected": "deny",
+      "got": "hidden",
+      "match": true,
+      "note": "pdf=false shareBtn=false"
+    },
+    {
+      "who": "any",
+      "surface": "UI-plot",
+      "action": "New Project (no Survey role)",
+      "expected": "n/a",
+      "got": "n/a",
+      "match": true,
+      "note": "signIn=false new=2 #2201/#897"
+    }
+  ],
+  "ui": {
+    "olive": {
+      "newIssue": 1,
+      "manageTeam": 1,
+      "newImport": 1,
+      "sendPlot": 1,
+      "issueMenu": [
+        "Documents",
+        "Templates",
+        "Show archived issues (0)",
+        "Export CSV"
+      ],
+      "exportCsv": true,
+      "archiveInList": false,
+      "rowMenu": [
+        "Documents",
+        "Templates",
+        "Duplicate",
+        "Archive"
+      ],
+      "archiveRow": true,
+      "deleteRow": false,
+      "archiveBlocked": false,
+      "titleCount": 1,
+      "titleDisabled": false,
+      "commentBox": 1,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P45ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 N",
+      "uiEditSql": "P45ZIG307e olive-ui",
+      "uiEdit": true,
+      "uiComment": true,
+      "addPhoto": 1,
+      "photoTiles": 2,
+      "photosBody": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P45ZIG307e proj O E V 3 P20 Audit Revoke 30",
+      "roleOptions": [],
+      "inviteVisible": true,
+      "teamCopy": "Manage team P45ZIG307e proj Invite Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 13, 2026 1 member Done",
+      "roleBtn": 0,
+      "memberMenu": [
+        "Documents",
+        "Templates"
+      ],
+      "changeRoleUi": false,
+      "inviteOnlyOwner": false,
+      "projMenu": [
+        "Documents",
+        "Templates",
+        "Rename",
+        "Duplicate",
+        "Share",
+        "Add member",
+        "Get link to project",
+        "Upload files",
+        "Add from OneDrive",
+        "Import from OneDrive / SharePoint",
+        "Send back to Plot",
+        "Pin project",
+        "Export project…",
+        "Manage project",
+        "Project settings",
+        "Close project",
+        "Leave project",
+        "Delete"
+      ],
+      "renameOff": false,
+      "shareOff": false,
+      "renameOn": true,
+      "shareOn": true,
+      "deleteOn": true,
+      "walk": {
+        "body": "Home P45ZIG307e walk E Up to date P45ZIG307e walk Start 4 100%",
+        "share": true,
+        "addPlan": 0,
+        "start": 1,
+        "menu": [
+          "Share walkthrough",
+          "Download PowerPoint (.pptx)",
+          "Save PowerPoint to OneDrive / SharePoint",
+          "Download Excel (.xlsx)",
+          "Download node list",
+          "Save Excel to OneDrive / SharePoint",
+          "Make a live Excel node list",
+          "Choose a location for live Excel",
+          "Send to Plot",
+          "Send to Survey",
+          "Download job file (.kvjob)"
+        ],
+        "viewOnly": false,
+        "shareWalk": true,
+        "exportPptx": true,
+        "exportXlsx": true,
+        "exportPdf": false,
+        "afterStart": "Home P45ZIG307e walk E Up to date P45ZIG307e walk Start Microphone access blocked. Allow it in your browser settings to record. 4 100%"
+      }
+    },
+    "eddie": {
+      "newIssue": 1,
+      "manageTeam": 1,
+      "newImport": 1,
+      "sendPlot": 1,
+      "issueMenu": [
+        "Documents",
+        "Templates",
+        "Show archived issues (0)",
+        "Export CSV"
+      ],
+      "exportCsv": true,
+      "archiveInList": false,
+      "rowMenu": [
+        "Documents",
+        "Templates",
+        "Duplicate"
+      ],
+      "archiveRow": false,
+      "deleteRow": false,
+      "archiveBlocked": false,
+      "titleCount": 1,
+      "titleDisabled": false,
+      "commentBox": 1,
+      "body": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P45ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot",
+      "uiEditSql": "P45ZIG307e eddie-ui",
+      "uiEdit": true,
+      "uiComment": true,
+      "addPhoto": 1,
+      "photoTiles": 2,
+      "photosBody": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P45ZIG307e proj O E V 3 P13 Audit 240566 ",
+      "roleOptions": [],
+      "inviteVisible": false,
+      "teamCopy": "Manage team P45ZIG307e proj Only the owner can invite Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 13, 2026 1 member Done",
+      "roleBtn": 0,
+      "memberMenu": [
+        "Documents",
+        "Templates"
+      ],
+      "changeRoleUi": false,
+      "inviteOnlyOwner": true,
+      "projMenu": [
+        "Documents",
+        "Templates",
+        "Rename",
+        "Duplicate",
+        "Share",
+        "Add member",
+        "Get link to project",
+        "Upload files",
+        "Add from OneDrive",
+        "Import from OneDrive / SharePoint",
+        "Send back to Plot",
+        "Pin project",
+        "Export project…",
+        "Manage project",
+        "Project settings",
+        "Close project",
+        "Leave project",
+        "Delete"
+      ],
+      "renameOff": false,
+      "shareOff": false,
+      "renameOn": true,
+      "shareOn": true,
+      "deleteOn": true,
+      "walk": {
+        "body": "Home P45ZIG307e walk E Up to date P45ZIG307e walk Start 4 100%",
+        "share": true,
+        "addPlan": 0,
+        "start": 1,
+        "menu": [
+          "Download PowerPoint (.pptx)",
+          "Save PowerPoint to OneDrive / SharePoint",
+          "Download Excel (.xlsx)",
+          "Download node list",
+          "Save Excel to OneDrive / SharePoint",
+          "Make a live Excel node list",
+          "Choose a location for live Excel"
+        ],
+        "viewOnly": false,
+        "shareWalk": false,
+        "exportPptx": true,
+        "exportXlsx": true,
+        "exportPdf": false,
+        "afterStart": "Home P45ZIG307e walk E Up to date P45ZIG307e walk Start Microphone access blocked. Allow it in your browser settings to record. 4 100%"
+      }
+    },
+    "vera": {
+      "newIssue": 0,
+      "manageTeam": 1,
+      "newImport": 0,
+      "sendPlot": 0,
+      "issueMenu": [
+        "Documents",
+        "Templates",
+        "Show archived issues (0)"
+      ],
+      "exportCsv": false,
+      "archiveInList": false,
+      "rowMenu": [],
+      "archiveRow": false,
+      "deleteRow": false,
+      "archiveBlocked": false,
+      "titleCount": 1,
+      "titleDisabled": true,
+      "commentBox": 0,
+      "body": "Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P45ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues T",
+      "uiEdit": false,
+      "uiComment": false,
+      "addPhoto": 0,
+      "photoTiles": 2,
+      "photosBody": "Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P45ZIG307e proj O E V 3 P13 Audit 240566 O",
+      "roleOptions": [],
+      "inviteVisible": false,
+      "teamCopy": "Manage team P45ZIG307e proj Only the owner can invite Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 13, 2026 1 member Done",
+      "roleBtn": 0,
+      "memberMenu": [
+        "Documents",
+        "Templates"
+      ],
+      "changeRoleUi": false,
+      "inviteOnlyOwner": true,
+      "projMenu": [
+        "Documents",
+        "Templates",
+        "Rename",
+        "Duplicate",
+        "Share",
+        "Add member",
+        "Get link to project",
+        "Upload files",
+        "Add from OneDrive",
+        "Import from OneDrive / SharePoint",
+        "Send back to Plot",
+        "Pin project",
+        "Export project…",
+        "Manage project",
+        "Project settings",
+        "Close project",
+        "Leave project",
+        "Delete"
+      ],
+      "renameOff": false,
+      "shareOff": false,
+      "renameOn": true,
+      "shareOn": true,
+      "deleteOn": true,
+      "walk": {
+        "body": "Home P45ZIG307e walk E P45ZIG307e walk View only. Ask the owner if you need to edit. 100%",
+        "share": false,
+        "addPlan": 0,
+        "start": 0,
+        "viewOnly": true,
+        "shareWalk": false,
+        "exportPptx": false,
+        "exportXlsx": false,
+        "exportPdf": false
+      }
+    },
+    "plot": {
+      "signIn": false,
+      "newProject": 2,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+    }
+  },
+  "after": {
+    "throwawayProjects": "0",
+    "throwawayWalks": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project",
+    "pin19": "P19 Camera pin",
+    "plotJobs": "P12Pass12Job"
+  }
+}
