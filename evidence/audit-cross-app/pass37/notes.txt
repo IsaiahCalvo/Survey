@@ -1,0 +1,33 @@
+[2026-12-13T04:32:30.111Z] p37 start
+[2026-12-13T04:32:30.128Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f","plotLive":"57fab2eec"}
+[2026-12-13T04:32:30.376Z] eddieP13=editor sample=E2E Sample Project p13photos=6
+[2026-12-13T04:32:33.170Z] seed p=360950b9-73d2-4a70-9d56-a9a8fc39b7a8 w=6b9cb5b8-8fdb-40e8-b9c0-c3128bf60163 issue=fdb78d33-3902-49c6-b0ad-c9d6ef074048 pin=d8af2aac-ffac-403f-86e1-a1e4b0cd7ad0 doc=99797745-6792-40fd-a6d3-9f2093abc070 planPut=200 pdfPut=200
+[2026-12-13T04:33:06.187Z] eddie-set-offline=5ms
+[2026-12-13T04:33:06.206Z] eddie-offline-banner=19ms
+[2026-12-13T04:33:10.964Z] issue offline toast= |  |  |  | Survey could not save that change. TypeError: Failed to fetch ui=P37ZIG307e issue sql=P37ZIG307e issue
+[2026-12-13T04:33:18.971Z] eddie canvas {"x":425.140625,"y":120.90625,"width":589.703125,"height":763.15625}
+[2026-12-13T04:33:23.478Z] markup offline ann=0 yjs=0 toast= |  |  | Some Plot jobs or transfers could not be loaded. |  | Live sync is offline
+Other people's changes won't appear here right now, and your edits won't reach them until the connection comes back. Your work is still being saved on this device.
+Trying to reconnect · Stay on this page to keep your edits queued
+Retry now | You are offline. Keep working: you
+[2026-12-13T04:33:33.585Z] photo offline sql=0->0 toast= |  |  |  | Survey could not add a photo. Failed to fetch
+[2026-12-13T04:34:11.128Z] walk offline title sql=P37ZIG307e pin|v=1 media=0->0 toast= |  |  | Loading annotations… | Couldn’t load notes editor.
+Retry
+[2026-12-13T04:34:11.139Z] eddie-set-online=0ms
+[2026-12-13T04:34:11.238Z] eddie-survey-synced=99ms
+[2026-12-13T04:34:46.435Z] reconnect issue sql=P37ZIG307e issue photos=0 walk=P37ZIG307e pin|v=1 media=0
+[2026-12-13T04:34:52.517Z] olive-issue-live-miss=6000ms
+[2026-12-13T04:35:21.096Z] reload issue=P37ZIG307e issue photos=0 walk=P37ZIG307e pin|v=1 media=0 oliveIssue=false
+[2026-12-13T04:35:28.245Z] eddie-flaky-issue=2022ms
+[2026-12-13T04:35:32.045Z] flaky issue abort=1 sqlMid=P37ZIG307e issue sqlLater=P37ZIG307e issue toast= |  |  |  | Survey could not save that change. TypeError: Failed to fetch
+[2026-12-13T04:35:39.023Z] flaky photo abort=1 sql 0->0->0 toast= |  |  |  | Survey could not save that change. TypeError: Failed to fetch | Survey could not add a photo. Failed to fetch
+[2026-12-13T04:35:49.317Z] SECTION FAIL flaky locator.waitFor: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-title') to be visible
+
+    at /tmp/p37.mjs:482:44
+    at async section (/tmp/p37.mjs:55:9)
+    at async file:///tmp/p37.mjs:417:3
+[2026-12-13T04:35:50.582Z] delete pdf 200
+[2026-12-13T04:35:50.598Z] delete plan 200
+[2026-12-13T04:35:52.282Z] cleanup left=0 p13eddie=editor sample=editor p13pin=P19 Camera pin p13photos=6

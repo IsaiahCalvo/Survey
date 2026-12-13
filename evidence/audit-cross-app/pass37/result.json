@@ -1,0 +1,107 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "plotLive": "57fab2eec"
+  },
+  "issue": {
+    "beforeSql": "P37ZIG307e issue",
+    "oliveFootBefore": "Synced · Pro",
+    "eddieFootBefore": "Synced · Free",
+    "eddieFootOffline": "Offline · Free",
+    "eddieToastOffline": " |  |  |  | Survey could not save that change. TypeError: Failed to fetch",
+    "eddieTitleOffline": "P37ZIG307e issue",
+    "sqlWhileOffline": "P37ZIG307e issue",
+    "sqlAfterReconnect": "P37ZIG307e issue",
+    "eddieTitleReconnect": "",
+    "eddieToastReconnect": " |  |  | ",
+    "eddieFootReconnect": "Synced · Free",
+    "oliveLiveHasEddie": false,
+    "eddieReloadHasOffline": false,
+    "sqlReload": "P37ZIG307e issue",
+    "oliveReloadHasEddie": false
+  },
+  "markup": {
+    "canvasOnline": {
+      "x": 425.140625,
+      "y": 120.90625,
+      "width": 589.703125,
+      "height": 763.15625
+    },
+    "eddieToastOffline": " |  |  | Some Plot jobs or transfers could not be loaded. |  | Live sync is offline\nOther people's changes won't appear here right now, and your edits won't reach them until the connection comes back. Your work is still being saved on this device.\nTrying to reconnect · Stay on this page to keep your edits queued\nRetry now | You are offline. Keep working: you",
+    "eddieBodyOffline": "Home P37ZIG307e sheet.pdf EE EE 1 pt Solid Aa Survey Documents Projects Templates Archive EE Eddie Editor Offline · Free Projects 3 projects Ctrl K New project P37ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru ",
+    "offlineBanner": true,
+    "annOffline": "0",
+    "yjsOffline": "0",
+    "annReconnect": "0",
+    "yjsReconnect": "0",
+    "eddieReloadHasMark": true,
+    "annReload": "0",
+    "yjsReload": "0"
+  },
+  "photo": {
+    "sqlBefore": "0",
+    "eddieToastOffline": " |  |  |  | Survey could not add a photo. Failed to fetch",
+    "sqlOffline": "0",
+    "eddieTilesOffline": 0,
+    "oliveTilesOffline": 0,
+    "sqlReconnect": "0",
+    "oliveTilesReconnect": 0,
+    "sqlReload": "0",
+    "eddieTilesReload": 0,
+    "oliveTilesReload": 0
+  },
+  "walk": {
+    "eddieFootBefore": "Up to date",
+    "eddieFootOffline": "Offline",
+    "sawPin": true,
+    "mediaBefore": "0",
+    "sqlTitleOffline": "P37ZIG307e pin|v=1",
+    "mediaOffline": "0",
+    "eddieToastOffline": " |  |  | Loading annotations… | Couldn’t load notes editor.\nRetry",
+    "eddieFootStill": "Offline · 2 saved locally",
+    "eddieUiTitle": "",
+    "sqlTitleReconnect": "P37ZIG307e pin|v=1",
+    "mediaReconnect": "0",
+    "eddieFootReconnect": "Up to date",
+    "eddieToastReconnect": " |  |  | Loading annotations… | Couldn’t load notes editor.\nRetry | A Node change wasn't saved. Cannot coerce the result to a single JSON object\n×",
+    "sqlTitleReload": "P37ZIG307e pin|v=1",
+    "mediaReload": "0",
+    "eddieReloadHasOff": false,
+    "oliveReloadHasOff": false
+  },
+  "flaky": {
+    "patchAborts": 1,
+    "issueToast": " |  |  |  | Survey could not save that change. TypeError: Failed to fetch",
+    "issueSqlMid": "P37ZIG307e issue",
+    "issueUi": "P37ZIG307e issue",
+    "issueSqlLater": "P37ZIG307e issue",
+    "storageAborts": 1,
+    "photoToast": " |  |  |  | Survey could not save that change. TypeError: Failed to fetch | Survey could not add a photo. Failed to fetch",
+    "photoSqlMid": "0",
+    "photoSqlLater": "0"
+  },
+  "plot": {
+    "home": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "hasSignIn": false
+  },
+  "sql": {
+    "eddieP13": "editor",
+    "sample": "E2E Sample Project",
+    "p13Photos": "6",
+    "p13Pin": "P19 Camera pin",
+    "seed": {
+      "pId": "360950b9-73d2-4a70-9d56-a9a8fc39b7a8",
+      "wId": "6b9cb5b8-8fdb-40e8-b9c0-c3128bf60163",
+      "issueId": "fdb78d33-3902-49c6-b0ad-c9d6ef074048",
+      "pinId": "d8af2aac-ffac-403f-86e1-a1e4b0cd7ad0",
+      "docId": "99797745-6792-40fd-a6d3-9f2093abc070"
+    },
+    "left": "0",
+    "eddieP13End": "editor",
+    "eddieSampleEnd": "editor",
+    "p13PinEnd": "P19 Camera pin",
+    "p13PhotosEnd": "6"
+  }
+}
