@@ -2,16 +2,16 @@
 
 ## New issues
 
-- Survey: `[Audit-CrossApp] Custom page scale Apply stays disabled for decimal comma 2,5` (this pass)
+- Survey [#2571](https://github.com/IsaiahCalvo/Survey/issues/2571) — Custom page scale Apply stays disabled for decimal comma 2,5
 
 No new Walkthu issue (Home dates still en-US — comment on #1027).
 No new Plot issue (calibrate not reached, no sheet; File menu English — comment on #927).
 
 ## Comments
 
-- Survey #2540 — skip timezone. Due chips stay English **Jan 15** / **Dec 13** in es-ES, de-DE, fr-FR, en-GB, and ar. Documents Last edited *does* follow locale (`1. Dez. 2026`, Arabic `ديسمبر`). Chrome stays English LTR even in ar.
-- Walkthu #1027 — Home Last edited is still **11:30 PM Dec 1, 2026** in es-ES, de-DE, fr-FR, en-GB, and ar.
-- Plot #927 — this pass did not reach Calibrate (throwaway job had no sheet). File menu is English. Did not type 2,5.
+- Survey [#2540](https://github.com/IsaiahCalvo/Survey/issues/2540#issuecomment-7675197531) — skip timezone. Due chips stay English **Jan 15** / **Dec 13** in es-ES, de-DE, fr-FR, en-GB, and ar. Documents Last edited *does* follow locale (`1. Dez. 2026`, Arabic `ديسمبر`). Chrome stays English LTR even in ar.
+- Walkthu [#1027](https://github.com/IsaiahCalvo/Walkthu/issues/1027#issuecomment-7675197490) — Home Last edited is still **11:30 PM Dec 1, 2026** in es-ES, de-DE, fr-FR, en-GB, and ar.
+- Plot [#927](https://github.com/IsaiahCalvo/Plot/issues/927#issuecomment-7675197486) — this pass did not reach Calibrate (throwaway job had no sheet). File menu is English. Did not type 2,5.
 
 ## Skipped (nothing new)
 
