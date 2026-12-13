@@ -1,0 +1,2229 @@
+{
+  "timings": {
+    "surveyDeepSignIn": 2222,
+    "walkDeepSignIn": 950
+  },
+  "cases": [
+    {
+      "name": "survey-issue-390",
+      "vw": 390,
+      "vh": 844,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": true,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 12,
+      "small": [
+        {
+          "w": 116,
+          "h": 23,
+          "label": "Projects"
+        },
+        {
+          "w": 152,
+          "h": 32,
+          "label": ""
+        },
+        {
+          "w": 152,
+          "h": 32,
+          "label": ""
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Open account menu"
+        },
+        {
+          "w": 212,
+          "h": 17,
+          "label": ""
+        },
+        {
+          "w": 105,
+          "h": 28,
+          "label": "New project"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "0px",
+      "keyboardOpen": null,
+      "sql": "P47ZIG307e issue",
+      "body": "Projects 4 projects OO New project P47ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3"
+    },
+    {
+      "name": "survey-keyboard",
+      "before": null,
+      "after": null,
+      "inset": "0px"
+    },
+    {
+      "name": "survey-photo",
+      "sqlPhotos": "0",
+      "body": "Projects 4 projects OO New project P47ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O "
+    },
+    {
+      "name": "survey-btn-Share",
+      "visible": false,
+      "box": null
+    },
+    {
+      "name": "survey-btn-Manage team",
+      "visible": false,
+      "box": null
+    },
+    {
+      "name": "survey-btn-Send to Walkthru",
+      "visible": false,
+      "box": null
+    },
+    {
+      "name": "survey-btn-Send to Plot",
+      "visible": false,
+      "box": null
+    },
+    {
+      "name": "survey-btn-Export",
+      "visible": false,
+      "box": null
+    },
+    {
+      "name": "survey-manage",
+      "body": "Projects 4 projects OO New project P47ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3",
+      "closeBtn": 0
+    },
+    {
+      "name": "survey-send-walk",
+      "body": "Projects 4 projects OO New project P47ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3",
+      "overflow": 0
+    },
+    {
+      "name": "survey-send-plot",
+      "body": "Projects 4 projects OO New project P47ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3"
+    },
+    {
+      "name": "survey-rotate-mid-edit",
+      "vw": 844,
+      "vh": 390,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 844,
+        "h": 390
+      },
+      "smallCount": 12,
+      "small": [
+        {
+          "w": 116,
+          "h": 23,
+          "label": "Projects"
+        },
+        {
+          "w": 152,
+          "h": 32,
+          "label": ""
+        },
+        {
+          "w": 152,
+          "h": 32,
+          "label": ""
+        },
+        {
+          "w": 36,
+          "h": 36,
+          "label": "Select"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Open account menu"
+        },
+        {
+          "w": 666,
+          "h": 17,
+          "label": ""
+        },
+        {
+          "w": 105,
+          "h": 28,
+          "label": "New project"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "0px",
+      "keyboardOpen": null,
+      "sql": "P47ZIG307e issue",
+      "stillOlive": false,
+      "body": "Projects 4 projects OO New project P47ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3"
+    },
+    {
+      "name": "survey-mobile-pdf-iph-p",
+      "ms": 2867,
+      "vw": 390,
+      "vh": 844,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": true,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 12,
+      "small": [
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Pan"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Rectangle Select"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Draw"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Shapes"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Text"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Measure"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Insert"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "More document options"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "History"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Up to date. 1 active user"
+        },
+        {
+          "w": 135,
+          "h": 28,
+          "label": "Try a sample drawing"
+        },
+        {
+          "w": 30,
+          "h": 30,
+          "label": "Open spaces"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "0px",
+      "keyboardOpen": null,
+      "body": "1 / – DU No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Opening clickable-link-test… Pages"
+    },
+    {
+      "name": "survey-mobile-pdf-iph-l",
+      "ms": 3453,
+      "vw": 844,
+      "vh": 390,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 12,
+      "small": [
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Pan"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Rectangle Select"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Draw"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Shapes"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Text"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Measure"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Insert"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "More document options"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "History"
+        },
+        {
+          "w": 109,
+          "h": 28,
+          "label": "New / Import"
+        },
+        {
+          "w": 135,
+          "h": 28,
+          "label": "Try a sample drawing"
+        },
+        {
+          "w": 30,
+          "h": 30,
+          "label": "Open spaces"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "0px",
+      "keyboardOpen": null,
+      "body": "1 / 1 DU No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages"
+    },
+    {
+      "name": "survey-mobile-pdf-tab-p",
+      "ms": 3172,
+      "vw": 768,
+      "vh": 1024,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": false,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 768,
+        "h": 1024
+      },
+      "smallCount": 12,
+      "small": [
+        {
+          "w": 168,
+          "h": 32,
+          "label": "Home"
+        },
+        {
+          "w": 280,
+          "h": 32,
+          "label": "clickable-link-test.pdf"
+        },
+        {
+          "w": 17,
+          "h": 17,
+          "label": "Close clickable-link-test.pdf"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Undo"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Redo"
+        },
+        {
+          "w": 147,
+          "h": 37,
+          "label": "Open account menu"
+        },
+        {
+          "w": 36,
+          "h": 36,
+          "label": "Select"
+        },
+        {
+          "w": 155,
+          "h": 22,
+          "label": ""
+        },
+        {
+          "w": 29,
+          "h": 28,
+          "label": "Export list"
+        },
+        {
+          "w": 109,
+          "h": 28,
+          "label": "New / Import"
+        },
+        {
+          "w": 19,
+          "h": 15,
+          "label": "File"
+        },
+        {
+          "w": 31,
+          "h": 15,
+          "label": "Sheet"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "0px",
+      "keyboardOpen": null,
+      "body": "Home clickable-link-test.pdf DU DU Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive DU Dev Test User Sy"
+    },
+    {
+      "name": "walk-open-390",
+      "vw": 390,
+      "vh": 844,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": true,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 3,
+      "small": [
+        {
+          "w": 20,
+          "h": 20,
+          "label": "Up to date. Everything is backed up to t"
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "label": "Choose a floor plan"
+        },
+        {
+          "w": 91,
+          "h": 37,
+          "label": "Add plan"
+        }
+      ],
+      "clipped": [
+        {
+          "label": "Text tools",
+          "left": 359,
+          "top": 46,
+          "right": 403,
+          "bottom": 90
+        }
+      ],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "body": "P47ZIG307e walk E Up to date P47ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add pl"
+    },
+    {
+      "name": "walk-share-390",
+      "body": "P47ZIG307e walk E Up to date P47ZIG307e walk Share walkthrough Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Downl",
+      "overflow": 0
+    },
+    {
+      "name": "walk-open-survey-link",
+      "count": 0
+    },
+    {
+      "name": "walk-account-390",
+      "body": "P47ZIG307e walk E Up to date P47ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthroug",
+      "small": [
+        {
+          "w": 20,
+          "h": 20,
+          "label": "Up to date. Everything is backed up to t"
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "label": "Choose a floor plan"
+        },
+        {
+          "w": 91,
+          "h": 37,
+          "label": "Add plan"
+        }
+      ]
+    },
+    {
+      "name": "walk-rotate",
+      "vw": 844,
+      "vh": 390,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 844,
+        "h": 390
+      },
+      "smallCount": 3,
+      "small": [
+        {
+          "w": 20,
+          "h": 20,
+          "label": "Up to date. Everything is backed up to t"
+        },
+        {
+          "w": 1,
+          "h": 1,
+          "label": "Choose a floor plan"
+        },
+        {
+          "w": 91,
+          "h": 37,
+          "label": "Add plan"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "body": "Home P47ZIG307e walk E Up to date P47ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkt"
+    },
+    {
+      "name": "plot-create-iph-p",
+      "vw": 390,
+      "vh": 844,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": true,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 7,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 294,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 139,
+          "h": 28,
+          "label": "Create"
+        },
+        {
+          "w": 139,
+          "h": 28,
+          "label": "Cancel"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "escaped": false,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Create Project Job fol",
+      "close": 1
+    },
+    {
+      "name": "plot-file-iph-p",
+      "vw": 390,
+      "vh": 844,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": true,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 7,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 294,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 139,
+          "h": 28,
+          "label": "Create"
+        },
+        {
+          "w": 139,
+          "h": 28,
+          "label": "Cancel"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Create Project Job fol"
+    },
+    {
+      "name": "plot-home-iph-p",
+      "signIn": false,
+      "vw": 390,
+      "vh": 844,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": true,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 7,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 294,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 139,
+          "h": 28,
+          "label": "Create"
+        },
+        {
+          "w": 139,
+          "h": 28,
+          "label": "Cancel"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Cr"
+    },
+    {
+      "name": "plot-create-iph-l",
+      "vw": 844,
+      "vh": 390,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 7,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 372,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 79,
+          "h": 28,
+          "label": "Create"
+        },
+        {
+          "w": 68,
+          "h": 28,
+          "label": "Cancel"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "escaped": false,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Create Project Job fol",
+      "close": 1
+    },
+    {
+      "name": "plot-file-iph-l",
+      "vw": 844,
+      "vh": 390,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 7,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 372,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 79,
+          "h": 28,
+          "label": "Create"
+        },
+        {
+          "w": 68,
+          "h": 28,
+          "label": "Cancel"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Create Project Job fol"
+    },
+    {
+      "name": "plot-home-iph-l",
+      "signIn": false,
+      "vw": 844,
+      "vh": 390,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 7,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 372,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 79,
+          "h": 28,
+          "label": "Create"
+        },
+        {
+          "w": 68,
+          "h": 28,
+          "label": "Cancel"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Cr"
+    },
+    {
+      "name": "plot-create-tab-p",
+      "vw": 768,
+      "vh": 1024,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": false,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 768,
+        "h": 1024
+      },
+      "smallCount": 7,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 372,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 79,
+          "h": 28,
+          "label": "Create"
+        },
+        {
+          "w": 68,
+          "h": 28,
+          "label": "Cancel"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "escaped": false,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Create Project Job fol",
+      "close": 1
+    },
+    {
+      "name": "plot-file-tab-p",
+      "vw": 768,
+      "vh": 1024,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": false,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 768,
+        "h": 1024
+      },
+      "smallCount": 7,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 372,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 79,
+          "h": 28,
+          "label": "Create"
+        },
+        {
+          "w": 68,
+          "h": 28,
+          "label": "Cancel"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Create Project Job fol"
+    },
+    {
+      "name": "plot-home-tab-p",
+      "signIn": false,
+      "vw": 768,
+      "vh": 1024,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": false,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 768,
+        "h": 1024
+      },
+      "smallCount": 7,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 372,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 286,
+          "h": 28,
+          "label": ""
+        },
+        {
+          "w": 79,
+          "h": 28,
+          "label": "Create"
+        },
+        {
+          "w": 68,
+          "h": 28,
+          "label": "Cancel"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Cr"
+    }
+  ],
+  "metrics": [
+    {
+      "app": "survey",
+      "vp": "se-p",
+      "signInMs": 2007,
+      "vw": 375,
+      "vh": 667,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": true,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 375,
+        "h": 667
+      },
+      "smallCount": 12,
+      "small": [
+        {
+          "w": 116,
+          "h": 23,
+          "label": "Projects"
+        },
+        {
+          "w": 152,
+          "h": 32,
+          "label": ""
+        },
+        {
+          "w": 152,
+          "h": 32,
+          "label": ""
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Open account menu"
+        },
+        {
+          "w": 197,
+          "h": 17,
+          "label": ""
+        },
+        {
+          "w": 105,
+          "h": 28,
+          "label": "New project"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "0px",
+      "keyboardOpen": null,
+      "body": "Projects 4 projects OO New project P47ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Pro"
+    },
+    {
+      "app": "survey",
+      "vp": "se-l",
+      "signInMs": 2340,
+      "vw": 667,
+      "vh": 375,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": false,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 375,
+        "h": 667
+      },
+      "smallCount": 12,
+      "small": [
+        {
+          "w": 116,
+          "h": 23,
+          "label": "Projects"
+        },
+        {
+          "w": 152,
+          "h": 32,
+          "label": ""
+        },
+        {
+          "w": 152,
+          "h": 32,
+          "label": ""
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Open account menu"
+        },
+        {
+          "w": 489,
+          "h": 17,
+          "label": ""
+        },
+        {
+          "w": 105,
+          "h": 28,
+          "label": "New project"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "0px",
+      "keyboardOpen": null,
+      "body": "Projects 4 projects OO New project P47ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Pro"
+    },
+    {
+      "app": "survey",
+      "vp": "iph-p",
+      "signInMs": 1835,
+      "vw": 390,
+      "vh": 844,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": true,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 12,
+      "small": [
+        {
+          "w": 116,
+          "h": 23,
+          "label": "Projects"
+        },
+        {
+          "w": 152,
+          "h": 32,
+          "label": ""
+        },
+        {
+          "w": 152,
+          "h": 32,
+          "label": ""
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Open account menu"
+        },
+        {
+          "w": 212,
+          "h": 17,
+          "label": ""
+        },
+        {
+          "w": 105,
+          "h": 28,
+          "label": "New project"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "0px",
+      "keyboardOpen": null,
+      "body": "Projects 4 projects OO New project P47ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Pro"
+    },
+    {
+      "app": "survey",
+      "vp": "iph-l",
+      "signInMs": 2307,
+      "vw": 844,
+      "vh": 390,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 12,
+      "small": [
+        {
+          "w": 116,
+          "h": 23,
+          "label": "Projects"
+        },
+        {
+          "w": 152,
+          "h": 32,
+          "label": ""
+        },
+        {
+          "w": 152,
+          "h": 32,
+          "label": ""
+        },
+        {
+          "w": 36,
+          "h": 36,
+          "label": "Select"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Open account menu"
+        },
+        {
+          "w": 666,
+          "h": 17,
+          "label": ""
+        },
+        {
+          "w": 105,
+          "h": 28,
+          "label": "New project"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 44,
+          "h": 36,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 36,
+          "label": "Drag to rearrange"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "0px",
+      "keyboardOpen": null,
+      "body": "Projects 4 projects OO New project P47ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Pro"
+    },
+    {
+      "app": "survey",
+      "vp": "tab-p",
+      "signInMs": 2311,
+      "vw": 768,
+      "vh": 1024,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": false,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 768,
+        "h": 1024
+      },
+      "smallCount": 12,
+      "small": [
+        {
+          "w": 168,
+          "h": 32,
+          "label": "Home"
+        },
+        {
+          "w": 147,
+          "h": 37,
+          "label": "Open account menu"
+        },
+        {
+          "w": 433,
+          "h": 17,
+          "label": ""
+        },
+        {
+          "w": 101,
+          "h": 28,
+          "label": "New project"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Select"
+        },
+        {
+          "w": 24,
+          "h": 24,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 24,
+          "h": 24,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 24,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 24,
+          "h": 24,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 24,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 24,
+          "h": 24,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 24,
+          "label": "Drag to rearrange"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "0px",
+      "keyboardOpen": null,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects New project P47ZIG307e"
+    },
+    {
+      "app": "survey",
+      "vp": "tab-l",
+      "signInMs": 1812,
+      "vw": 1024,
+      "vh": 768,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": false,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 768,
+        "h": 1024
+      },
+      "smallCount": 12,
+      "small": [
+        {
+          "w": 168,
+          "h": 32,
+          "label": "Home"
+        },
+        {
+          "w": 147,
+          "h": 37,
+          "label": "Open account menu"
+        },
+        {
+          "w": 174,
+          "h": 17,
+          "label": ""
+        },
+        {
+          "w": 101,
+          "h": 28,
+          "label": "New project"
+        },
+        {
+          "w": 28,
+          "h": 28,
+          "label": "Select"
+        },
+        {
+          "w": 24,
+          "h": 24,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 24,
+          "h": 24,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 24,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 24,
+          "h": 24,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 24,
+          "label": "Drag to rearrange"
+        },
+        {
+          "w": 24,
+          "h": 24,
+          "label": "More"
+        },
+        {
+          "w": 24,
+          "h": 24,
+          "label": "Drag to rearrange"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "0px",
+      "keyboardOpen": null,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects New project P47ZIG307e"
+    },
+    {
+      "app": "walk",
+      "vp": "se-p",
+      "signInMs": 991,
+      "vw": 375,
+      "vh": 667,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": true,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 375,
+        "h": 667
+      },
+      "smallCount": 1,
+      "small": [
+        {
+          "w": 275,
+          "h": 15,
+          "label": "Sort by File"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "body": "Home Documents Projects Templates EO Documents 2 documents Search documents Select New / Import File P47ZIG307e walk D"
+    },
+    {
+      "app": "walk",
+      "vp": "se-l",
+      "signInMs": 892,
+      "vw": 667,
+      "vh": 375,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": false,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 375,
+        "h": 667
+      },
+      "smallCount": 4,
+      "small": [
+        {
+          "w": 183,
+          "h": 15,
+          "label": "Sort by File"
+        },
+        {
+          "w": 92,
+          "h": 15,
+          "label": "Sort by Project"
+        },
+        {
+          "w": 92,
+          "h": 15,
+          "label": "Sort by Last edited"
+        },
+        {
+          "w": 92,
+          "h": 15,
+          "label": "Sort by Size"
+        }
+      ],
+      "clipped": [
+        {
+          "label": "New / Import",
+          "left": 625,
+          "top": 56,
+          "right": 750,
+          "bottom": 100
+        },
+        {
+          "label": "Sort by Size",
+          "left": 631,
+          "top": 125,
+          "right": 723,
+          "bottom": 140
+        },
+        {
+          "label": "P47ZIG307e walk 7:34 AM Dec 13, 2026",
+          "left": 177,
+          "top": 149,
+          "right": 759,
+          "bottom": 200
+        },
+        {
+          "label": "Untitled walkthrough P13 Audit 240566 6:",
+          "left": 177,
+          "top": 200,
+          "right": 759,
+          "bottom": 250
+        }
+      ],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "body": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search docum"
+    },
+    {
+      "app": "walk",
+      "vp": "iph-p",
+      "signInMs": 881,
+      "vw": 390,
+      "vh": 844,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": true,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 1,
+      "small": [
+        {
+          "w": 290,
+          "h": 15,
+          "label": "Sort by File"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "body": "Home Documents Projects Templates EO Documents 2 documents Search documents Select New / Import File P47ZIG307e walk D"
+    },
+    {
+      "app": "walk",
+      "vp": "iph-l",
+      "signInMs": 955,
+      "vw": 844,
+      "vh": 390,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 2,
+      "small": [
+        {
+          "w": 212,
+          "h": 15,
+          "label": "Sort by File"
+        },
+        {
+          "w": 116,
+          "h": 15,
+          "label": "Sort by Last edited"
+        }
+      ],
+      "clipped": [
+        {
+          "label": "Open",
+          "left": 648,
+          "top": 357,
+          "right": 765,
+          "bottom": 401
+        },
+        {
+          "label": "More actions",
+          "left": 773,
+          "top": 357,
+          "right": 817,
+          "bottom": 401
+        }
+      ],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "body": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search docum"
+    },
+    {
+      "app": "walk",
+      "vp": "tab-p",
+      "signInMs": 775,
+      "vw": 768,
+      "vh": 1024,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": false,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 768,
+        "h": 1024
+      },
+      "smallCount": 2,
+      "small": [
+        {
+          "w": 160,
+          "h": 15,
+          "label": "Sort by File"
+        },
+        {
+          "w": 116,
+          "h": 15,
+          "label": "Sort by Last edited"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "body": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search docum"
+    },
+    {
+      "app": "walk",
+      "vp": "tab-l",
+      "signInMs": 851,
+      "vw": 1024,
+      "vh": 768,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": false,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 768,
+        "h": 1024
+      },
+      "smallCount": 3,
+      "small": [
+        {
+          "w": 226,
+          "h": 15,
+          "label": "Sort by File"
+        },
+        {
+          "w": 110,
+          "h": 15,
+          "label": "Sort by Project"
+        },
+        {
+          "w": 116,
+          "h": 15,
+          "label": "Sort by Last edited"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "body": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search docum"
+    },
+    {
+      "app": "plot",
+      "vp": "se-p",
+      "loadMs": 861,
+      "vw": 375,
+      "vh": 667,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": true,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 375,
+        "h": 667
+      },
+      "smallCount": 3,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 279,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "signIn": false,
+      "newProject": 1,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+    },
+    {
+      "app": "plot",
+      "vp": "se-l",
+      "loadMs": 836,
+      "vw": 667,
+      "vh": 375,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": false,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 375,
+        "h": 667
+      },
+      "smallCount": 3,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 372,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "signIn": false,
+      "newProject": 1,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+    },
+    {
+      "app": "plot",
+      "vp": "iph-p",
+      "loadMs": 1404,
+      "vw": 390,
+      "vh": 844,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": true,
+      "plotPhone": true,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 3,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 294,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "signIn": false,
+      "newProject": 1,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+    },
+    {
+      "app": "plot",
+      "vp": "iph-l",
+      "loadMs": 764,
+      "vw": 844,
+      "vh": 390,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": true,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 390,
+        "h": 844
+      },
+      "smallCount": 3,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 372,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "signIn": false,
+      "newProject": 1,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+    },
+    {
+      "app": "plot",
+      "vp": "tab-p",
+      "loadMs": 889,
+      "vw": 768,
+      "vh": 1024,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": false,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 768,
+        "h": 1024
+      },
+      "smallCount": 3,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 372,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "signIn": false,
+      "newProject": 1,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+    },
+    {
+      "app": "plot",
+      "vp": "tab-l",
+      "loadMs": 813,
+      "vw": 1024,
+      "vh": 768,
+      "overflowX": 0,
+      "overflowY": 0,
+      "phoneMedia": false,
+      "walkPhone": false,
+      "plotPhone": false,
+      "coarse": true,
+      "screen": {
+        "w": 768,
+        "h": 1024
+      },
+      "smallCount": 3,
+      "small": [
+        {
+          "w": 122,
+          "h": 28,
+          "label": "New Project"
+        },
+        {
+          "w": 58,
+          "h": 27,
+          "label": "Open…"
+        },
+        {
+          "w": 372,
+          "h": 32,
+          "label": "P12Pass12Job · P12Pass12Plot.plt"
+        }
+      ],
+      "clipped": [],
+      "keyboardInset": "",
+      "keyboardOpen": null,
+      "signIn": false,
+      "newProject": 1,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+    }
+  ],
+  "after": {
+    "throwawayProjects": "0",
+    "throwawayWalks": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project",
+    "pin19": "P19 Camera pin"
+  },
+  "b": {
+    "cases": [
+      {
+        "name": "survey-more-btn",
+        "box": {
+          "w": 44,
+          "h": 36,
+          "x": 333,
+          "y": 120
+        },
+        "count": 1
+      },
+      {
+        "name": "survey-drag-btn",
+        "box": {
+          "w": 24,
+          "h": 36,
+          "x": 23,
+          "y": 120
+        },
+        "count": 1
+      },
+      {
+        "name": "survey-row-menu",
+        "body": "Projects 4 projects OO New project P47ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Rename Duplicate Share Add member Get link to p"
+      },
+      {
+        "name": "survey-drill",
+        "body": "P47ZIG307e proj 0 files OO Projects 0 files · No files New / Import Files Issues Tasks Activity Photos Files0 Send to Plot Send to Walkthru No files in this project yet.",
+        "hasIssues": true
+      },
+      {
+        "name": "survey-issue-open",
+        "titleCount": 1,
+        "body": "P47ZIG307e proj 0 files OO Projects 0 files · No files New / Import Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue U"
+      },
+      {
+        "name": "survey-issue-keyboard",
+        "before": {
+          "y": 88,
+          "bottom": 124
+        },
+        "after": {
+          "y": 88,
+          "bottom": 124,
+          "covered": false
+        }
+      },
+      {
+        "name": "survey-issue-rotate",
+        "sql": "P47ZIG307e rotated",
+        "body": "P47ZIG307e proj 0 files OO Projects 0 files · No files New / Import Files Issues Tasks Activity Photos New issue Created by me Assigned to m"
+      },
+      {
+        "name": "survey-photos",
+        "fileInputs": 4,
+        "add": 1,
+        "body": "P47ZIG307e proj 0 files OO Projects 0 files · No files New / Import Files Issues Tasks Activity Photos New issue Created"
+      },
+      {
+        "name": "survey-photo-sql",
+        "n": "0"
+      },
+      {
+        "name": "survey-handoff",
+        "body": "P47ZIG307e proj 0 files OO Projects 0 files · No files New / Import Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1"
+      },
+      {
+        "name": "survey-pdf-loaded",
+        "ms": 8432,
+        "body": "1 / 1 DU No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages",
+        "pan": {
+          "w": 28,
+          "h": 28,
+          "x": 4,
+          "y": 93
+        }
+      },
+      {
+        "name": "survey-pdf-land-loaded",
+        "body": "1 / 1 DU No documents yet Upload a PDF to start marking it up. New / Import Try a sample drawing Pages"
+      },
+      {
+        "name": "walk-add-plan-box",
+        "box": {
+          "w": 91,
+          "h": 37,
+          "x": 149,
+          "y": 535
+        }
+      },
+      {
+        "name": "walk-file-inputs",
+        "n": 1
+      },
+      {
+        "name": "walk-after-plan",
+        "body": "P47ZIG307e walk E Up to date P47ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add pl"
+      },
+      {
+        "name": "walk-pin-try",
+        "body": "P47ZIG307e walk E Up to date P47ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthroug"
+      },
+      {
+        "name": "walk-send-survey",
+        "body": "P47ZIG307e walk E Up to date P47ZIG307e walk Share walkthrough Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Downl"
+      }
+    ]
+  }
+}
