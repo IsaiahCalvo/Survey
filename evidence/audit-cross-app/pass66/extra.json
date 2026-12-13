@@ -1,0 +1,136 @@
+{
+  "survey": {
+    "p6visible": true,
+    "p6box": {
+      "x": 338.40625,
+      "y": 68.75,
+      "width": 763.15625,
+      "height": 1179.421875
+    },
+    "tabloidClicks": {
+      "a": {
+        "x": 407.7840909090909,
+        "y": 280.7375919117647
+      },
+      "b": {
+        "x": 581.2286931818182,
+        "y": 280.7375919117647
+      },
+      "box": {
+        "x": 338.40625,
+        "y": 68.75,
+        "width": 763.15625,
+        "height": 1179.421875
+      }
+    },
+    "tabloidTexts": [
+      "2.5 in (no scale)"
+    ],
+    "fileVisible": false,
+    "editorCanvas": false,
+    "signedTexts": [],
+    "exportBtn": false
+  },
+  "walk": {
+    "beforeTools": [
+      "pan",
+      "select",
+      "place-node"
+    ],
+    "afterGroup": [
+      "pan",
+      "select",
+      "place-node",
+      "measure-length",
+      "measure-area",
+      "measure-perimeter",
+      "measure-angle",
+      "measure-scale"
+    ],
+    "chip": "",
+    "bodyAfterArm": "Home P66ZIG307e known plan E Up to date P66ZIG307e known plan Start 2 pt Solid C C C No scale set. Lengths read 1:1. Set scale No scale set. Lengths read 1:1. Set scale No scale set. Lengths read 1:1. Set scale No scale set. Lengths read 1:1. Set scale No scale set. Lengths read 1:1. Set scale No scale set. Lengths read 1:1. Set scale 4 76% 1 / 6",
+    "prompt": true,
+    "afterScale": "",
+    "shell": {
+      "x": 411.2954406738281,
+      "y": 121,
+      "width": 617.4091491699219,
+      "height": 798.9999389648438
+    },
+    "clicks": {
+      "pa": {
+        "x": 483.9318111644072,
+        "y": 342.9444274902344
+      },
+      "pb": {
+        "x": 665.5227373908548,
+        "y": 342.9444274902344
+      }
+    },
+    "labels": [
+      null
+    ],
+    "svg": [
+      "2.5 in (no scale)"
+    ],
+    "expected": "10' 0\""
+  },
+  "plot": {
+    "scale": "Scale 1\" = 1'-10 1/2\"",
+    "deviceIds": [
+      {
+        "id": "a508c809-250f-4601-85aa-501b4b45d0e9",
+        "text": " C-1-01 "
+      },
+      {
+        "id": "2f7cfc3f-92b1-489c-bcaf-c79686f9225d",
+        "text": " C-1-02 "
+      }
+    ],
+    "deviceMarks": 2,
+    "deviceBoxes": [
+      {
+        "text": "C-1-01",
+        "w": 12.666778564453125,
+        "h": 12.666748046875,
+        "x": 495.22625732421875,
+        "y": 293.13995361328125
+      },
+      {
+        "text": "C-1-02",
+        "w": 12.66680908203125,
+        "h": 12.666748046875,
+        "x": 621.8978881835938,
+        "y": 293.13995361328125
+      }
+    ],
+    "markCount": 2,
+    "cursorCam1": "—",
+    "cursorCam2": "—",
+    "calVisible": true,
+    "mode": "Viewport",
+    "bodyAfterCal": "Plot File P66ZIG307ePlot B B1 B2 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves C-1-01 C-1-02 1\" = 1'-10 1/2\" Systems Description Sheet in Set 1 of 2 Drawing Number B1 Drawing Size Arch D Drawing Scale 1\" = 1'-10 1/2\" P66ZIG307ePlot Sheet B1 REVISION # DATE DESCRIP",
+    "underlay": {
+      "x": 450.890625,
+      "y": 144.6565399169922,
+      "width": 430.6781005859375,
+      "height": 557.3496856689453
+    },
+    "form": "Type the real-world length between those points\n\nLength \n\nDrawing Scale preview appears after a length\n\nApply this scale to\nThis page\nAll pages of this Underlay\nRange\nto\n\nThis PDF has 6 pages. Plot still draws page 1 in the Viewport; the other pages store the same calibration.\n\nApply Drawing Scale\nCancel",
+    "lenVisible": true,
+    "metric": {
+      "preview": "Type a length such as 20' or 10'-6\"",
+      "error": ""
+    },
+    "tenFt": {
+      "preview": "Will set Drawing Scale to 1\" = 1'-10 1/2\"",
+      "error": ""
+    },
+    "metricAsFeet": {
+      "preview": "Will set Drawing Scale to 1\" = 6'-1 7/8\"",
+      "error": ""
+    }
+  },
+  "export": {},
+  "failed": []
+}

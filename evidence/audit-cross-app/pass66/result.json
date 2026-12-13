@@ -1,0 +1,304 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f"
+  },
+  "survey": {
+    "page1box": {
+      "w": 589.703125,
+      "h": 763.15625
+    },
+    "noScaleChip": "No scale set. Lengths read 1:1.\nSet scale",
+    "noScaleLabels": [],
+    "noScaleExpected": "2.5 in (no scale)",
+    "scaleChipAfter": 0,
+    "length10": {
+      "expected": "10' 0\"",
+      "actual": []
+    },
+    "length106": {
+      "expected": "10' 6\"",
+      "actual": []
+    },
+    "lengthRound": {
+      "expected": "10' 7\"",
+      "actual": []
+    },
+    "area100": {
+      "expected": "100.00 sq ft",
+      "actual": []
+    },
+    "afterZoom": {
+      "labels": [],
+      "zoom": "100"
+    },
+    "page5": {
+      "w": 821.484375,
+      "h": 1161.796875
+    },
+    "metric10": {
+      "expected": "10.00 m",
+      "actual": []
+    },
+    "page3": {
+      "w": 1092.953125,
+      "h": 844.546875,
+      "canvas": "3"
+    },
+    "rotated": {
+      "expected": "10' 0\"",
+      "actual": [],
+      "box": {
+        "w": 1092.953125,
+        "h": 844.546875
+      }
+    },
+    "cropped": {
+      "expected": "10' 0\"",
+      "actual": [],
+      "click": {
+        "x1": 72,
+        "y1": 148,
+        "x2": 252,
+        "cropW": 468,
+        "cropH": 648
+      }
+    },
+    "tabloid": {
+      "expected": "10' 0\"",
+      "actual": [],
+      "box": {
+        "w": 1092.953125,
+        "h": 1689.109375
+      }
+    }
+  },
+  "walk": {
+    "open": "Home P66ZIG307e known plan E Up to date P66ZIG307e known plan Start C C C 4 76% 1 / 6",
+    "pagePt": {
+      "w": "612",
+      "h": "792",
+      "rot": "0",
+      "view": null
+    },
+    "pinCount": 3,
+    "pinsBefore": [
+      {
+        "title": "Node P66ZIG307e 10ft start",
+        "style": "left: 11.765%; top: 27.778%; border-color: rgb(225, 29, 72); background-color: transparent; box-shadow: rgba(0, 0, 0, 0.3) 0px 2px 8px; transform: translate(-50%, -50%) scale(1); overflow: visible; z-index: 61; cursor: grab;",
+        "left": "11.765%",
+        "top": "27.778%",
+        "frac": {
+          "x": 0.11764705446219546,
+          "y": 0.27777286975639026
+        }
+      },
+      {
+        "title": "Node P66ZIG307e 10ft end",
+        "style": "left: 41.176%; top: 27.778%; border-color: rgb(225, 29, 72); background-color: transparent; box-shadow: rgba(0, 0, 0, 0.3) 0px 2px 8px; transform: translate(-50%, -50%) scale(1); overflow: visible; z-index: 61; cursor: grab;",
+        "left": "41.176%",
+        "top": "27.778%",
+        "frac": {
+          "x": 0.41174552473565296,
+          "y": 0.27777286975639026
+        }
+      },
+      {
+        "title": "Node P66ZIG307e square center",
+        "style": "left: 26.471%; top: 61.869%; border-color: rgb(225, 29, 72); background-color: transparent; box-shadow: rgba(0, 0, 0, 0.3) 0px 2px 8px; transform: translate(-50%, -50%) scale(1); overflow: visible; z-index: 61; cursor: grab;",
+        "left": "26.471%",
+        "top": "61.869%",
+        "frac": {
+          "x": 0.2647058663613834,
+          "y": 0.6186819155262678
+        }
+      }
+    ],
+    "pinExpected": {
+      "xPct": 0.11764705882352941,
+      "yPct": 0.2777777777777778
+    },
+    "measure": {
+      "expected": "10' 0\"",
+      "actual": [],
+      "body": "Home P66ZIG307e known plan E Up to date P66ZIG307e known plan Start 2 pt 100% Solid Ends C C C 4 76% 1 / 6"
+    },
+    "pinsAfterZoom": [
+      {
+        "left": "11.765%",
+        "top": "27.778%"
+      },
+      {
+        "left": "41.176%",
+        "top": "27.778%"
+      },
+      {
+        "left": "26.471%",
+        "top": "61.869%"
+      }
+    ],
+    "afterRotate": {
+      "view": null,
+      "pins": [
+        {
+          "left": "11.765%",
+          "top": "27.778%"
+        },
+        {
+          "left": "41.176%",
+          "top": "27.778%"
+        },
+        {
+          "left": "26.471%",
+          "top": "61.869%"
+        }
+      ]
+    }
+  },
+  "plot": {
+    "signInVisible": false,
+    "opened": "Plot File P66ZIG307ePlot B B1 B2 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN U",
+    "didNotOpenP12": true,
+    "statusScale": "Scale 1\" = 1'-10 1/2\"",
+    "statusScaleData": "1\" = 1'-10 1/2\"",
+    "expectedTrueQuarter": "1/4\" = 1'-0\"",
+    "storedLabel": "1\" = 1'-10 1/2\"",
+    "deviceCount": 0,
+    "devices": [],
+    "expectedDevicePxNote": "12 world inches at true 1/4 = 0.25 paper in; fitted scale stores 0.533 in",
+    "b2scale": "Scale 1\" = 1'-10 1/2\"",
+    "underlayBox": {
+      "x": 450.890625,
+      "y": 144.6565399169922,
+      "width": 430.6781005859375,
+      "height": 557.3496856689453
+    },
+    "calibrateFormMissing": "Plot File P66ZIG307ePlot B B1 B2 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) 1\" = 1'-",
+    "fileScale": {
+      "drawingScale": "1\" = 1'-10 1/2\"",
+      "pageScales": [
+        {
+          "page": 1,
+          "label": "1\" = 1'-10 1/2\"",
+          "paperInPerWorldIn": 0.0443939393939394,
+          "worldInches": 120,
+          "a": {
+            "u": 0.11764705882352941,
+            "v": 0.2777777777777778
+          },
+          "b": {
+            "u": 0.411764705882353,
+            "v": 0.2777777777777778
+          }
+        }
+      ]
+    },
+    "coverageCones": 0
+  },
+  "persist": {
+    "before": {
+      "labels": [],
+      "url": "http://127.0.0.1:5173/"
+    },
+    "afterReload": {
+      "labels": [],
+      "url": "http://127.0.0.1:5173/"
+    }
+  },
+  "export": {
+    "missingButton": true,
+    "body": "Home P66ZIG307e 1/4in sheet.pdf PO PO Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P66 Owner Synced · Pro Documents 1 file Ctrl K Exp"
+  },
+  "leak": {
+    "secretDoc": false
+  },
+  "failed": [],
+  "console": {
+    "survey": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T11:51:19.572Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without "
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T11:51:48.467Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without "
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "t": "warning",
+        "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T11:51:56.994Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "t": "warning",
+        "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      }
+    ],
+    "walk": [
+      {
+        "t": "error",
+        "text": "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: net::ERR_FILE_NOT_FOUND"
+      }
+    ],
+    "plot": []
+  }
+}

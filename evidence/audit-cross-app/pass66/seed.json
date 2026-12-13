@@ -1,0 +1,200 @@
+{
+  "token": "P66ZIG307e",
+  "ownerId": "c66f0000-0000-4000-8000-000000000001",
+  "ownerEmail": "e2e-p66-owner@example.test",
+  "otherId": "c66f0000-0000-4000-8000-000000000002",
+  "otherEmail": "e2e-p66-other@example.test",
+  "projectId": "aa7cf6f1-d7ad-43f0-b617-e74572613860",
+  "secretId": "dca74eec-ad6e-475d-aad0-1795c0b6d8de",
+  "walkId": "88eba5dc-4c13-431c-b05e-1611a7a3fcc9",
+  "floorId": "d8a12717-7006-4c6c-abbe-1f1fbd9a667c",
+  "docId": "a1c57ba8-e5c2-4ade-9e74-cdc64a2585a2",
+  "pdfAssetId": "df8ed575-a137-4e30-8778-f832a8887e15",
+  "jpgAssetId": "90a540d9-3fe1-4b62-b13c-e767176024d2",
+  "geometry": {
+    "LETTER": {
+      "w": 612,
+      "h": 792
+    },
+    "A4": {
+      "w": 595.28,
+      "h": 841.89
+    },
+    "TABLOID": {
+      "w": 792,
+      "h": 1224
+    },
+    "LINE10": {
+      "x1": 72,
+      "y1": 220,
+      "x2": 252,
+      "y2": 220,
+      "pt": 180,
+      "expectFt": "10' 0\"",
+      "expectNoScale": "2.5 in (no scale)"
+    },
+    "LINE106": {
+      "x1": 72,
+      "y1": 280,
+      "x2": 261,
+      "y2": 280,
+      "pt": 189,
+      "expectFt": "10' 6\""
+    },
+    "LINEROUND": {
+      "x1": 72,
+      "y1": 340,
+      "x2": 261.9,
+      "y2": 340,
+      "pt": 189.9,
+      "expectFt": "10' 7\""
+    },
+    "SQUARE": {
+      "x": 72,
+      "y": 400,
+      "w": 180,
+      "h": 180,
+      "expectArea": "100.00 sq ft"
+    },
+    "METRIC10": {
+      "x1": 72,
+      "y1": 260,
+      "x2": 355.46456692913387,
+      "y2": 260,
+      "pt": 283.46456692913387,
+      "expectM": "10.00 m"
+    },
+    "CROP": {
+      "x": 72,
+      "y": 72,
+      "w": 468,
+      "h": 648
+    },
+    "CROP_LINE": {
+      "x1": 144,
+      "y1": 220,
+      "x2": 324,
+      "y2": 220,
+      "pt": 180
+    },
+    "M10_PT": 283.46456692913387
+  },
+  "expected": {
+    "quarter": {
+      "ptPerUnit": 18,
+      "label": "1/4\" = 1'"
+    },
+    "metric": {
+      "ptPerUnit": 28.346456692913385,
+      "label": "1:100"
+    },
+    "length10": "10' 0\"",
+    "length106": "10' 6\"",
+    "lengthRound": "10' 7\"",
+    "lengthNoScale": "2.5 in (no scale)",
+    "area100": "100.00 sq ft",
+    "metric10": "10.00 m",
+    "metricArea": "100.00 m²",
+    "pinStart": {
+      "xPct": 0.11764705882352941,
+      "yPct": 0.2777777777777778
+    },
+    "pinEnd": {
+      "xPct": 0.4117647058823529,
+      "yPct": 0.2777777777777778
+    }
+  },
+  "plot": {
+    "file": "/home/ubuntu/Plot-jobs/P66ZIG307eJob/P66ZIG307ePlot.plt",
+    "jobs": [
+      "P12Pass12Job",
+      "P66ZIG307eJob"
+    ],
+    "sheetId": "B1",
+    "sheet2Id": "B2",
+    "viewport": {
+      "x": 0.28,
+      "y": 0.28,
+      "w": 32.6,
+      "h": 23.44
+    },
+    "placement": {
+      "xIn": 7.243636363636364,
+      "yIn": 1.7763568394002505e-15,
+      "widthIn": 18.112727272727273,
+      "heightIn": 23.439999999999998
+    },
+    "a": {
+      "xIn": 9.374545454545455,
+      "yIn": 6.511111111111113
+    },
+    "b": {
+      "xIn": 14.701818181818183,
+      "yIn": 6.511111111111113
+    },
+    "paperInchesOf10ftLine": 5.327272727272728,
+    "paperInPerWorldIn": 0.0443939393939394,
+    "trueQuarter": 0.020833333333333332,
+    "ratioVsQuarter": 2.1309090909090913,
+    "snappedLabel": "1\" = 1'-10 1/2\"",
+    "storedLabel": "1\" = 1'-10 1/2\"",
+    "pageScales": [
+      {
+        "page": 1,
+        "label": "1\" = 1'-10 1/2\"",
+        "paperInPerWorldIn": 0.0443939393939394,
+        "worldInches": 120,
+        "a": {
+          "u": 0.11764705882352941,
+          "v": 0.2777777777777778
+        },
+        "b": {
+          "u": 0.411764705882353,
+          "v": 0.2777777777777778
+        }
+      }
+    ],
+    "devices": [
+      {
+        "name": "C-1-01",
+        "xIn": 9.374545454545455,
+        "yIn": 6.511111111111113,
+        "widthIn": 0.5327272727272728,
+        "heightIn": 0.5327272727272728
+      },
+      {
+        "name": "C-1-02",
+        "xIn": 14.701818181818183,
+        "yIn": 6.511111111111113,
+        "widthIn": 0.5327272727272728,
+        "heightIn": 0.5327272727272728
+      }
+    ],
+    "deviceWorldFt": 10,
+    "dropSizeIn": {
+      "widthIn": 0.5327272727272728,
+      "heightIn": 0.5327272727272728
+    },
+    "expectedIfPaper1to1": {
+      "paperInches": 2.5,
+      "paperInPerWorldIn": 0.020833333333333332,
+      "label": "1/4\" = 1'-0\""
+    },
+    "expectedDeviceAtQuarter": {
+      "widthIn": 0.25,
+      "heightIn": 0.25
+    }
+  },
+  "vault": {
+    "olive": "e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed|pro|active",
+    "eddie": "e2e-editor@example.com|f2caad08-b3bf-421c-a1b6-a659d03390d1",
+    "vera": "e2e-viewer@example.com|75797577-218c-443c-84bb-757ca95a6316",
+    "sample": "E2E Sample Project",
+    "eddieP13": "editor",
+    "pin19": "P19 Camera pin",
+    "p12": true
+  },
+  "pages": 6,
+  "nodes": "3",
+  "docs": "1"
+}
