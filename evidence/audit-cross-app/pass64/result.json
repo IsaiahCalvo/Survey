@@ -1,0 +1,726 @@
+{
+  "pwa": {
+    "survey-a": {
+      "manifest": null,
+      "theme": "#131315",
+      "apple": "./apple-touch-icon.png",
+      "capable": null,
+      "stamp": "Survey P64A",
+      "build": "P64A",
+      "regs": [],
+      "controller": false,
+      "caches": [],
+      "displayMode": "browser",
+      "bip": false,
+      "title": "Survey"
+    },
+    "walk-a": {
+      "manifest": "/manifest.webmanifest",
+      "theme": null,
+      "apple": "/apple-touch-icon.png",
+      "capable": null,
+      "stamp": "Walkthru P64A",
+      "build": "P64A",
+      "regs": [],
+      "controller": false,
+      "caches": [],
+      "displayMode": "browser",
+      "bip": false,
+      "title": "Walkthru"
+    },
+    "plot-a": {
+      "manifest": null,
+      "theme": null,
+      "apple": null,
+      "capable": null,
+      "stamp": "Plot P64A",
+      "build": "P64A",
+      "regs": [],
+      "controller": false,
+      "caches": [],
+      "displayMode": "browser",
+      "bip": false,
+      "title": "Plot"
+    },
+    "plotSignInCount": 0
+  },
+  "update": {
+    "surveyA": {
+      "manifest": null,
+      "theme": "#131315",
+      "apple": "./apple-touch-icon.png",
+      "capable": null,
+      "stamp": "Survey P64A",
+      "build": "P64A",
+      "regs": [],
+      "controller": false,
+      "caches": [],
+      "displayMode": "browser",
+      "bip": false,
+      "title": "Survey"
+    },
+    "surveyTab2a": {
+      "manifest": null,
+      "theme": "#131315",
+      "apple": "./apple-touch-icon.png",
+      "capable": null,
+      "stamp": "Survey P64A",
+      "build": "P64A",
+      "regs": [],
+      "controller": false,
+      "caches": [],
+      "displayMode": "browser",
+      "bip": false,
+      "title": "Survey"
+    },
+    "walkA": {
+      "manifest": "/manifest.webmanifest",
+      "theme": null,
+      "apple": "/apple-touch-icon.png",
+      "capable": null,
+      "stamp": "Walkthru P64A",
+      "build": "P64A",
+      "regs": [],
+      "controller": false,
+      "caches": [],
+      "displayMode": "browser",
+      "bip": false,
+      "title": "Walkthru",
+      "signed": true,
+      "body": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. P"
+    },
+    "plotA": {
+      "manifest": null,
+      "theme": null,
+      "apple": null,
+      "capable": null,
+      "stamp": "Plot P64A",
+      "build": "P64A",
+      "regs": [],
+      "controller": false,
+      "caches": [],
+      "displayMode": "browser",
+      "bip": false,
+      "title": "Plot"
+    },
+    "plotA2": {
+      "manifest": null,
+      "theme": null,
+      "apple": null,
+      "capable": null,
+      "stamp": "Plot P64A",
+      "build": "P64A",
+      "regs": [],
+      "controller": false,
+      "caches": [],
+      "displayMode": "browser",
+      "bip": false,
+      "title": "Plot"
+    },
+    "shipB": {
+      "status": 0,
+      "tail": "RUN npx vite build in /agent/repos/Plot\nvite v8.2.2 building client environment for production...\ntransforming...\n✓ 87 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                              0.60 kB │ gzip:   0.40 kB\ndist/assets/edc-logo-BiQmGSWN.svg            5.04 kB │ gzip:   1.57 kB\ndist/assets/pdf.worker.min-qwK7q_zL.mjs  1,046.21 kB\ndist/assets/index-BUuAAaKc.css              48.62 kB │ gzip:  10.26 kB\ndist/assets/index-CdB62QoY.js              793.78 kB │ gzip: 225.76 kB\n\n✓ built in 251ms\nsurvey True False\nwalk True False\nplot True False\nship-b done\n"
+    },
+    "afterBopen": {
+      "live": {
+        "manifest": null,
+        "theme": "#131315",
+        "apple": "./apple-touch-icon.png",
+        "capable": null,
+        "stamp": "Survey P64A",
+        "build": "P64A",
+        "regs": [],
+        "controller": false,
+        "caches": [],
+        "displayMode": "browser",
+        "bip": false,
+        "title": "Survey"
+      },
+      "fetched": {
+        "htmlStamp": "B",
+        "htmlHasA": false,
+        "htmlHasB": true,
+        "release": {
+          "commit": "ea0896ff096c1e76b3b30f192ff57b9624fe4576",
+          "builtAt": "2026-12-13T11:23:38.966Z"
+        },
+        "build": "P64A",
+        "stamp": "Survey P64A",
+        "toast": [
+          ""
+        ]
+      }
+    },
+    "walkAfterB": {
+      "walkLive": {
+        "manifest": "/manifest.webmanifest",
+        "theme": null,
+        "apple": "/apple-touch-icon.png",
+        "capable": null,
+        "stamp": "Walkthru P64A",
+        "build": "P64A",
+        "regs": [],
+        "controller": false,
+        "caches": [],
+        "displayMode": "browser",
+        "bip": false,
+        "title": "Walkthru"
+      },
+      "walkFetch": {
+        "stampDom": "Walkthru P64A",
+        "build": "P64A",
+        "htmlHasB": true,
+        "htmlHasA": false
+      }
+    },
+    "plotAfterB": {
+      "plotLive": {
+        "manifest": null,
+        "theme": null,
+        "apple": null,
+        "capable": null,
+        "stamp": "Plot P64A",
+        "build": "P64A",
+        "regs": [],
+        "controller": false,
+        "caches": [],
+        "displayMode": "browser",
+        "bip": false,
+        "title": "Plot"
+      },
+      "plotFetch": {
+        "stampDom": "Plot P64A",
+        "build": "P64A",
+        "htmlHasB": true
+      }
+    }
+  },
+  "cache": {},
+  "chunks": {
+    "survey": {
+      "newNav": 0,
+      "new404": [],
+      "pageerror": [],
+      "console": [],
+      "stamp": {
+        "manifest": null,
+        "theme": "#131315",
+        "apple": "./apple-touch-icon.png",
+        "capable": null,
+        "stamp": "Survey P64A",
+        "build": "P64A",
+        "regs": [],
+        "controller": false,
+        "caches": [],
+        "displayMode": "browser",
+        "bip": false,
+        "title": "Survey"
+      },
+      "unsavedAfter": false,
+      "body": "Home P64ZIG307e sheet.pdf PO PO Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P64 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Need"
+    },
+    "walk": {
+      "new404": [],
+      "console": [],
+      "stamp": {
+        "manifest": "/manifest.webmanifest",
+        "theme": null,
+        "apple": "/apple-touch-icon.png",
+        "capable": null,
+        "stamp": "Walkthru P64A",
+        "build": "P64A",
+        "regs": [],
+        "controller": false,
+        "caches": [],
+        "displayMode": "browser",
+        "bip": false,
+        "title": "Walkthru"
+      },
+      "body": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes a"
+    }
+  },
+  "unsaved": {
+    "before": {
+      "field": "",
+      "body": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P64 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Review"
+    },
+    "mid": false
+  },
+  "tabs": {
+    "surveyFreshB": {
+      "manifest": null,
+      "theme": "#131315",
+      "apple": "./apple-touch-icon.png",
+      "capable": null,
+      "stamp": "Survey P64B",
+      "build": "P64B",
+      "regs": [],
+      "controller": false,
+      "caches": [],
+      "displayMode": "browser",
+      "bip": false,
+      "title": "Survey"
+    },
+    "sqlIssue": "P64ZIG307e issue|cache pass seed",
+    "plotA2after": {
+      "manifest": null,
+      "theme": null,
+      "apple": null,
+      "capable": null,
+      "stamp": "Plot P64B",
+      "build": "P64B",
+      "regs": [],
+      "controller": false,
+      "caches": [],
+      "displayMode": "browser",
+      "bip": false,
+      "title": "Plot"
+    },
+    "walkFreshB": {
+      "manifest": "/manifest.webmanifest",
+      "theme": null,
+      "apple": "/apple-touch-icon.png",
+      "capable": null,
+      "stamp": "Walkthru P64B",
+      "build": "P64B",
+      "regs": [],
+      "controller": false,
+      "caches": [],
+      "displayMode": "browser",
+      "bip": false,
+      "title": "Walkthru"
+    }
+  },
+  "sql": {
+    "eddieP13": "editor",
+    "sample": "E2E Sample Project",
+    "olive": "e2e-owner@example.com",
+    "p12dir": "plot-repo-ok",
+    "issueAfter": "P64ZIG307e issue|cache pass seed",
+    "eddieP13end": "editor",
+    "sampleEnd": "E2E Sample Project",
+    "oliveEnd": "e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed",
+    "vera": "e2e-viewer@example.com",
+    "eddie": "e2e-editor@example.com"
+  },
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plot": "2671aee1f"
+  },
+  "meta": {},
+  "pwa-survey": {
+    "net": {
+      "console": [
+        {
+          "t": "warning",
+          "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T11:21:28.458Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/packages/core/auth-js/migrations/lockless-"
+        },
+        {
+          "t": "log",
+          "text": "[Survey build] {version: 0.1.48, runtime: dev-server, build: ea0896ff0}"
+        },
+        {
+          "t": "warning",
+          "text": "[dev-auto-login] needed sign-in but creds NOT loaded — skipped. Restart the dev server / Electron app to pick up .env.local."
+        }
+      ],
+      "pageerror": [],
+      "http404": [],
+      "chunkFail": [],
+      "nav": [
+        {
+          "t": 1797160887817,
+          "u": "http://127.0.0.1:4173/"
+        }
+      ]
+    }
+  },
+  "pwa-walk": {
+    "net": {
+      "console": [],
+      "pageerror": [],
+      "http404": [],
+      "chunkFail": [],
+      "nav": [
+        {
+          "t": 1797160889514,
+          "u": "http://127.0.0.1:4300/"
+        }
+      ]
+    }
+  },
+  "pwa-plot": {
+    "net": {
+      "console": [],
+      "pageerror": [],
+      "http404": [],
+      "chunkFail": [],
+      "nav": [
+        {
+          "t": 1797160891204,
+          "u": "http://127.0.0.1:4174/"
+        }
+      ]
+    }
+  },
+  "surveyA": {
+    "net": {
+      "console": [
+        {
+          "t": "warning",
+          "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T11:21:33.150Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/packages/core/auth-js/migrations/lockless-"
+        },
+        {
+          "t": "log",
+          "text": "[Survey build] {version: 0.1.48, runtime: dev-server, build: ea0896ff0}"
+        },
+        {
+          "t": "warning",
+          "text": "[dev-auto-login] needed sign-in but creds NOT loaded — skipped. Restart the dev server / Electron app to pick up .env.local."
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "log",
+          "text": "[OpenTiming] doc-click @ 142472ms P64ZIG307e sheet.pdf"
+        },
+        {
+          "t": "log",
+          "text": "[OpenTiming] pdfid-resolve @ 142797ms P64ZIG307e sheet.pdf-875"
+        },
+        {
+          "t": "log",
+          "text": "%c[LOAD-TRACE +0ms] ════ OPEN START — P64ZIG307e sheet.pdf color:#2196F3;font-weight:bold"
+        },
+        {
+          "t": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
+        },
+        {
+          "t": "warning",
+          "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+        },
+        {
+          "t": "log",
+          "text": "[OpenTiming] first-marks-painted @ 143180ms pdfId=P64ZIG307e sheet.pdf-875"
+        },
+        {
+          "t": "error",
+          "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+        }
+      ],
+      "pageerror": [],
+      "http404": [],
+      "chunkFail": [],
+      "nav": [
+        {
+          "t": 1797160892774,
+          "u": "http://127.0.0.1:4173/"
+        }
+      ]
+    }
+  },
+  "surveyTab2": {
+    "net": {
+      "console": [
+        {
+          "t": "warning",
+          "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T11:21:35.181Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/packages/core/auth-js/migrations/lockless-"
+        },
+        {
+          "t": "log",
+          "text": "[Survey build] {version: 0.1.48, runtime: dev-server, build: ea0896ff0}"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
+        },
+        {
+          "t": "warning",
+          "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "warning",
+          "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T11:24:03.075Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/packages/core/auth-js/migrations/lockless-"
+        },
+        {
+          "t": "log",
+          "text": "[Survey build] {version: 0.1.48, runtime: dev-server, build: ea0896ff0}"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
+        },
+        {
+          "t": "warning",
+          "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+        },
+        {
+          "t": "log",
+          "text": "[OpenTiming] pdfid-resolve @ 1318ms P64ZIG307e sheet.pdf-875"
+        },
+        {
+          "t": "log",
+          "text": "%c[LOAD-TRACE +0ms] ════ OPEN START — P64ZIG307e sheet.pdf color:#2196F3;font-weight:bold"
+        },
+        {
+          "t": "log",
+          "text": "[OpenTiming] first-marks-painted @ 1656ms pdfId=P64ZIG307e sheet.pdf-875"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        }
+      ],
+      "pageerror": [],
+      "http404": [],
+      "chunkFail": [],
+      "nav": [
+        {
+          "t": 1797160894446,
+          "u": "http://127.0.0.1:4173/"
+        },
+        {
+          "t": 1797161042491,
+          "u": "http://127.0.0.1:4173/"
+        }
+      ]
+    }
+  },
+  "walkA": {
+    "net": {
+      "console": [],
+      "pageerror": [],
+      "http404": [],
+      "chunkFail": [],
+      "nav": [
+        {
+          "t": 1797160980609,
+          "u": "http://127.0.0.1:4300/"
+        }
+      ]
+    }
+  },
+  "plotA": {
+    "net": {
+      "console": [],
+      "pageerror": [],
+      "http404": [],
+      "chunkFail": [],
+      "nav": [
+        {
+          "t": 1797161018327,
+          "u": "http://127.0.0.1:4174/"
+        }
+      ]
+    }
+  },
+  "walkFreshB": {
+    "net": {
+      "console": [],
+      "pageerror": [],
+      "http404": [],
+      "chunkFail": [],
+      "nav": [
+        {
+          "t": 1797161048550,
+          "u": "http://127.0.0.1:4300/"
+        }
+      ]
+    }
+  },
+  "follow": {
+    "searchBefore": "",
+    "oldChunk": {
+      "stamp": "Survey P64B",
+      "build": "P64B",
+      "fetches": [
+        {
+          "u": "/assets/main-BOAy0SA2.js",
+          "status": 200,
+          "ctype": "text/html",
+          "looksHtml": true,
+          "looksJs": true,
+          "head": "<!doctype html>\n<html>\n  <head>\n    <meta charset=\"utf-8\" />"
+        },
+        {
+          "u": "/assets/PDFViewer-D8VC0GeI.js",
+          "status": 200,
+          "ctype": "text/javascript",
+          "looksHtml": true,
+          "looksJs": true,
+          "head": "const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=[\"./"
+        },
+        {
+          "u": "/sw.js",
+          "status": 200,
+          "ctype": "text/html",
+          "looksHtml": true,
+          "looksJs": true,
+          "head": "<!doctype html>\n<html>\n  <head>\n    <meta charset=\"utf-8\" />"
+        }
+      ],
+      "dynamic": {
+        "ok": false,
+        "name": "TypeError",
+        "msg": "Failed to fetch dynamically imported module: http://127.0.0.1:4173/assets/main-BOAy0SA2.js"
+      },
+      "reloadedAt": null
+    },
+    "afterImport": {
+      "stamp": "Survey P64B",
+      "search": "",
+      "url": "http://127.0.0.1:4173/",
+      "body": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P64 Owner Synced · Pro Documents 1 file Ctrl K Export list New "
+    },
+    "pdfHidden": true,
+    "afterOpenMissingPdf": {
+      "stamp": "Survey P64B",
+      "search": "",
+      "console": [
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        },
+        {
+          "t": "error",
+          "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"
+        },
+        {
+          "t": "error",
+          "text": "Failed to load resource: the server responded with a status of 401 ()"
+        }
+      ],
+      "pageerror": [],
+      "resp": [
+        {
+          "s": 200,
+          "ct": "text/css",
+          "u": "/assets/PDFViewer-DhmL8dcG.css"
+        },
+        {
+          "s": 200,
+          "ct": "text/javascript",
+          "u": "/assets/PDFViewer-D8VC0GeI.js"
+        },
+        {
+          "s": 200,
+          "ct": "text/html",
+          "u": "/assets/main-BOAy0SA2.js"
+        },
+        {
+          "s": 200,
+          "ct": "text/javascript",
+          "u": "/assets/PDFViewer-D8VC0GeI.js"
+        },
+        {
+          "s": 404,
+          "ct": "",
+          "u": "/assets/main-BOAy0SA2.js"
+        }
+      ],
+      "body": "Home P64ZIG307e sheet.pdf PO PO Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P64 Owner Synced · Pro Documents 1 file Ctrl K Export li"
+    },
+    "walkSigned": false,
+    "walkStaleChunk": {
+      "status": 200,
+      "ctype": "text/html",
+      "html": true,
+      "dyn": {
+        "ok": false,
+        "name": "TypeError",
+        "msg": "Failed to fetch dynamically imported module: http://127.0.0.1:4300/assets/app-iN0e7BY0.js"
+      },
+      "man": {
+        "status": 200,
+        "ctype": "text/html",
+        "html": true
+      },
+      "stamp": "Walkthru P64B"
+    },
+    "walkBody": "Walkthru Welcome back Sign in to your Kal Voe account Could not sign in right now. The sign-in service is unavailable—please try again in a moment. Email Password Sign in Sign in with your company's sign-in Don't have an account? Creat"
+  }
+}

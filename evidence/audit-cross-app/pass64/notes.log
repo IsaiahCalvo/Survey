@@ -1,0 +1,45 @@
+[2026-12-13T11:21:27.134Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plot":"2671aee1f"}
+[2026-12-13T11:21:29.201Z] pwa-survey=1435ms
+[2026-12-13T11:21:29.202Z] pwa survey {"manifest":null,"theme":"#131315","apple":"./apple-touch-icon.png","capable":null,"stamp":"Survey P64A","build":"P64A","regs":[],"controller":false,"caches":[],"displayMode":"browser","bip":false,"title":"Survey"}
+[2026-12-13T11:21:30.881Z] pwa-walk=1403ms
+[2026-12-13T11:21:30.881Z] pwa walk {"manifest":"/manifest.webmanifest","theme":null,"apple":"/apple-touch-icon.png","capable":null,"stamp":"Walkthru P64A","build":"P64A","regs":[],"controller":false,"caches":[],"displayMode":"browser","bip":false,"title":"Walkthru"}
+[2026-12-13T11:21:32.496Z] pwa-plot=1309ms
+[2026-12-13T11:21:32.496Z] pwa plot {"manifest":null,"theme":null,"apple":null,"capable":null,"stamp":"Plot P64A","build":"P64A","regs":[],"controller":false,"caches":[],"displayMode":"browser","bip":false,"title":"Plot"}
+[2026-12-13T11:21:32.652Z] plot Sign in buttons=0 (not clicking)
+[2026-12-13T11:21:34.066Z] survey-signin=1317ms
+[2026-12-13T11:21:34.313Z] survey hub {"manifest":null,"theme":"#131315","apple":"./apple-touch-icon.png","capable":null,"stamp":"Survey P64A","build":"P64A","regs":[],"controller":false,"caches":[],"displayMode":"browser","bip":false,"title":"Survey"}
+[2026-12-13T11:23:00.461Z] unsaved before {"field":"","body":"Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P64 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Review"}
+[2026-12-13T11:23:37.750Z] walk-signin=37179ms
+[2026-12-13T11:23:38.123Z] walk hub {"manifest":"/manifest.webmanifest","theme":null,"apple":"/apple-touch-icon.png","capable":null,"stamp":"Walkthru P64A","build":"P64A","regs":[],"controller":false,"caches":[],"displayMode":"browser","bip":false,"title":"Walkthru","signed":true,"body":"Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. P"}
+[2026-12-13T11:23:38.891Z] plot A stamps Plot P64A / Plot P64A
+[2026-12-13T11:23:51.587Z] ship-b status=0 out= kB │ gzip: 256.47 kB
+dist/assets/walkthrough-viewer-IasN7i9N.js          944.30 kB │ gzip: 279.40 kB
+dist/assets/heic-decode-BPFPpodE.js               1,460.80 kB │ gzip: 525.16 kB
+
+✓ built in 1.77s
+RUN npx vite build in /agent/repos/Plot
+vite v8.2.2 building client environment for production...
+transforming...
+✓ 87 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                              0.60 kB │ gzip:   0.40 kB
+dist/assets/edc-logo-BiQmGSWN.svg            5.04 kB │ gzip:   1.57 kB
+dist/assets/pdf.worker.min-qwK7q_zL.mjs  1,046.21 kB
+dist/assets/index-BUuAAaKc.css              48.62 kB │ gzip:  10.26 kB
+dist/assets/index-CdB62QoY.js              793.78 kB │ gzip: 225.76 kB
+
+✓ built in 251ms
+survey True False
+walk True False
+plot True False
+ship-b done
+
+[2026-12-13T11:23:51.588Z] ship-b=12697ms
+[2026-12-13T11:23:52.435Z] open tab after B {"live":{"manifest":null,"theme":"#131315","apple":"./apple-touch-icon.png","capable":null,"stamp":"Survey P64A","build":"P64A","regs":[],"controller":false,"caches":[],"displayMode":"browser","bip":false,"title":"Survey"},"fetched":{"htmlStamp":"B","htmlHasA":false,"htmlHasB":true,"release":{"commit":"ea0896ff096c1e76b3b30f192ff57b9624fe4576","builtAt":"2026-12-13T11:23:38.966Z"},"build":"P64A","stamp":"Survey P64A","toast":[""]}}
+[2026-12-13T11:23:58.772Z] chunk survey {"newNav":0,"new404":[],"pageerror":[],"console":[],"stamp":{"manifest":null,"theme":"#131315","apple":"./apple-touch-icon.png","capable":null,"stamp":"Survey P64A","build":"P64A","regs":[],"controller":false,"caches":[],"displayMode":"browser","bip":false,"title":"Survey"},"unsavedAfter":false,"body":"Home P64ZIG307e sheet.pdf PO PO Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P64 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Need"}
+[2026-12-13T11:24:02.259Z] chunk walk {"new404":[],"console":[],"stamp":{"manifest":"/manifest.webmanifest","theme":null,"apple":"/apple-touch-icon.png","capable":null,"stamp":"Walkthru P64A","build":"P64A","regs":[],"controller":false,"caches":[],"displayMode":"browser","bip":false,"title":"Walkthru"},"body":"Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes a"}
+[2026-12-13T11:24:07.787Z] issue after two tabs P64ZIG307e issue|cache pass seed
+[2026-12-13T11:26:10.387Z] oldChunk {"stamp":"Survey P64B","build":"P64B","fetches":[{"u":"/assets/main-BOAy0SA2.js","status":200,"ctype":"text/html","looksHtml":true,"looksJs":true,"head":"<!doctype html>\n<html>\n  <head>\n    <meta charset=\"utf-8\" />"},{"u":"/assets/PDFViewer-D8VC0GeI.js","status":200,"ctype":"text/javascript","looksHtml":true,"looksJs":true,"head":"const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=[\"./"},{"u":"/sw.js","status":200,"ctype":"text/html","looksHtml":true,"looksJs":true,"head":"<!doctype html>\n<html>\n  <head>\n    <meta charset=\"utf-8\" />"}],"dynamic":{"ok":false,"name":"TypeError","msg":"Failed to fetch dynamically imported module: http://127.0.0.1:4173/assets/main-BOAy0SA2.js"},"reloadedAt":null}
+[2026-12-13T11:26:12.899Z] afterImport {"stamp":"Survey P64B","search":"","url":"http://127.0.0.1:4173/","body":"Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P64 Owner Synced · Pro Documents 1 file Ctrl K Export list New "}
+[2026-12-13T11:26:17.512Z] afterOpenMissingPdf {"stamp":"Survey P64B","search":"","console":[{"t":"error","text":"WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"},{"t":"error","text":"WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"},{"t":"error","text":"Failed to load resource: the server responded with a status of 404 (Not Found)"},{"t":"error","text":"WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake: Unexpected response code: 503"},{"t":"error","text":"Failed to load resource: the server responded with a status of 401 ()"}],"pageerror":[],"resp":[{"s":200,"ct":"text/css","u":"/assets/PDFViewer-DhmL8dcG.css"},{"s":200,"ct":"text/javascript","u":"/assets/PDFViewer-D8VC0GeI.js"},{"s":200,"ct":"text/html","u":"/assets/main-BOAy0SA2.js"},{"s":200,"ct":"text/javascript","u":"/assets/PDFViewer-D8VC0GeI.js"},{"s":404,"ct":"","u":"/assets/main-BOAy0SA2.js"}],"body":"Home P64ZIG307e sheet.pdf PO PO Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P64 Owner Synced · Pro Documents 1 file Ctrl K Export li"}

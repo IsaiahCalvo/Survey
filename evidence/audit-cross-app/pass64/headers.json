@@ -1,0 +1,221 @@
+[
+  {
+    "app": "survey",
+    "index_stamp": true,
+    "asset": "./assets/index-CSUkxFI2.js",
+    "paths": {
+      "/": {
+        "url": "http://127.0.0.1:4173/",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 9225,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"2409-KhsUb5mdhHkbh2Xui3mmjtCZWLw\"",
+        "body0": "<!doctype html>\n<html>\n  <head>\n    <meta charset=\"utf-8\" />\n    <script>\n      "
+      },
+      "/index.html": {
+        "url": "http://127.0.0.1:4173/index.html",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 9225,
+        "cache": "no-cache",
+        "ctype": "text/html;charset=utf-8",
+        "etag": "W/\"9225-1797160699655\"",
+        "body0": "<!doctype html>\n<html>\n  <head>\n    <meta charset=\"utf-8\" />\n    <script>\n      "
+      },
+      "/manifest.json": {
+        "url": "http://127.0.0.1:4173/manifest.json",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 599,
+        "cache": "no-cache",
+        "ctype": "application/json",
+        "etag": "W/\"599-1797160697602\"",
+        "body0": "{\n  \"short_name\": \"Survey\",\n  \"name\": \"Survey\",\n  \"icons\": [\n    {\n      \"src\": "
+      },
+      "/manifest.webmanifest": {
+        "url": "http://127.0.0.1:4173/manifest.webmanifest",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 9225,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"2409-KhsUb5mdhHkbh2Xui3mmjtCZWLw\"",
+        "body0": "<!doctype html>\n<html>\n  <head>\n    <meta charset=\"utf-8\" />\n    <script>\n      "
+      },
+      "/sw.js": {
+        "url": "http://127.0.0.1:4173/sw.js",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 9225,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"2409-KhsUb5mdhHkbh2Xui3mmjtCZWLw\"",
+        "body0": "<!doctype html>\n<html>\n  <head>\n    <meta charset=\"utf-8\" />\n    <script>\n      "
+      },
+      "/service-worker.js": {
+        "url": "http://127.0.0.1:4173/service-worker.js",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 9225,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"2409-KhsUb5mdhHkbh2Xui3mmjtCZWLw\"",
+        "body0": "<!doctype html>\n<html>\n  <head>\n    <meta charset=\"utf-8\" />\n    <script>\n      "
+      },
+      "/release.json": {
+        "url": "http://127.0.0.1:4173/release.json",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 91,
+        "cache": "no-cache",
+        "ctype": "application/json",
+        "etag": "W/\"91-1797160697613\"",
+        "body0": "{\"commit\":\"ea0896ff096c1e76b3b30f192ff57b9624fe4576\",\"builtAt\":\"2026-12-13T11:18"
+      },
+      "http://127.0.0.1:4173/assets/index-CSUkxFI2.js": {
+        "url": "http://127.0.0.1:4173/assets/index-CSUkxFI2.js",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 6997,
+        "cache": "no-cache",
+        "ctype": "text/javascript",
+        "etag": "W/\"6997-1797160699407\"",
+        "body0": "const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=[\"./main-BOAy0SA2.js\",\"."
+      }
+    }
+  },
+  {
+    "app": "walk",
+    "index_stamp": true,
+    "asset": null,
+    "paths": {
+      "/": {
+        "url": "http://127.0.0.1:4300/",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 7435,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"1d0b-+20AuwzD2GOlLbVWkys7T48S98s\"",
+        "body0": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+      },
+      "/index.html": {
+        "url": "http://127.0.0.1:4300/index.html",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 7435,
+        "cache": "no-cache",
+        "ctype": "text/html;charset=utf-8",
+        "etag": "W/\"7435-1797160696619\"",
+        "body0": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+      },
+      "/manifest.json": {
+        "url": "http://127.0.0.1:4300/manifest.json",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 7435,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"1d0b-+20AuwzD2GOlLbVWkys7T48S98s\"",
+        "body0": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+      },
+      "/manifest.webmanifest": {
+        "url": "http://127.0.0.1:4300/manifest.webmanifest",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 7435,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"1d0b-+20AuwzD2GOlLbVWkys7T48S98s\"",
+        "body0": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+      },
+      "/sw.js": {
+        "url": "http://127.0.0.1:4300/sw.js",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 7435,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"1d0b-+20AuwzD2GOlLbVWkys7T48S98s\"",
+        "body0": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+      },
+      "/service-worker.js": {
+        "url": "http://127.0.0.1:4300/service-worker.js",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 7435,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"1d0b-+20AuwzD2GOlLbVWkys7T48S98s\"",
+        "body0": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+      },
+      "/release.json": {
+        "url": "http://127.0.0.1:4300/release.json",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 7435,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"1d0b-+20AuwzD2GOlLbVWkys7T48S98s\"",
+        "body0": "<!doctype html>\n<html lang=\"en\" class=\"h-full antialiased\">\n  <head>\n    <meta c"
+      }
+    }
+  },
+  {
+    "app": "plot",
+    "index_stamp": true,
+    "asset": null,
+    "paths": {
+      "/": {
+        "url": "http://127.0.0.1:4174/",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 602,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"25a-Sepomb3rjWiNivKUXYBYjlHffzE\"",
+        "body0": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta"
+      },
+      "/index.html": {
+        "url": "http://127.0.0.1:4174/index.html",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 602,
+        "cache": "no-cache",
+        "ctype": "text/html;charset=utf-8",
+        "etag": "W/\"602-1797160692870\"",
+        "body0": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta"
+      },
+      "/manifest.json": {
+        "url": "http://127.0.0.1:4174/manifest.json",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 602,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"25a-Sepomb3rjWiNivKUXYBYjlHffzE\"",
+        "body0": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta"
+      },
+      "/manifest.webmanifest": {
+        "url": "http://127.0.0.1:4174/manifest.webmanifest",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 602,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"25a-Sepomb3rjWiNivKUXYBYjlHffzE\"",
+        "body0": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta"
+      },
+      "/sw.js": {
+        "url": "http://127.0.0.1:4174/sw.js",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 602,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"25a-Sepomb3rjWiNivKUXYBYjlHffzE\"",
+        "body0": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta"
+      },
+      "/service-worker.js": {
+        "url": "http://127.0.0.1:4174/service-worker.js",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 602,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"25a-Sepomb3rjWiNivKUXYBYjlHffzE\"",
+        "body0": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta"
+      },
+      "/release.json": {
+        "url": "http://127.0.0.1:4174/release.json",
+        "status": "HTTP/1.1 200 OK",
+        "bytes": 602,
+        "cache": "no-cache",
+        "ctype": "text/html",
+        "etag": "W/\"25a-Sepomb3rjWiNivKUXYBYjlHffzE\"",
+        "body0": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta"
+      }
+    }
+  }
+]
