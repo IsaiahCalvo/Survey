@@ -1,0 +1,31 @@
+[2026-12-13T14:05:54.766Z] p76 start
+[2026-12-13T14:05:56.082Z] seed {"pId":"ef6547f7-931a-449e-82df-89a0439b5959","docId":"128bd5c6-2ec9-49a3-91e7-5b3faf2b4ec4","wId":"8d34d550-c481-45b2-8c10-477e11be4f74","floorId":"552ede32-c14e-4168-96b0-f3b881b0ae8c","itemId":"f8c595a5-bc6a-4468-9ab7-8f51a5445279","nodeId":"3c978468-e256-4335-8d31-e1f6524c76cf"}
+[2026-12-13T14:06:06.476Z] survey upload jpeg 0->1 toast=["Photo added"]
+[2026-12-13T14:06:09.631Z] survey upload png 1->2 toast=["Photo added"]
+[2026-12-13T14:06:12.637Z] survey upload webp 2->3 toast=["Photo added"]
+[2026-12-13T14:06:15.592Z] survey upload heic 3->3 toast=["Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. Try a JPEG or PNG."]
+[2026-12-13T14:06:18.563Z] survey upload 12mp 3->4 toast=["Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. Try a JPEG or PNG.","Photo added"]
+[2026-12-13T14:06:21.543Z] survey upload rot6 4->5 toast=["Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. Try a JPEG or PNG."]
+[2026-12-13T14:06:24.637Z] survey upload rot8 5->6 toast=["Photo added"]
+[2026-12-13T14:06:27.610Z] survey upload corrupt 6->7 toast=["Photo added"]
+[2026-12-13T14:06:31.036Z] survey upload fake 7->8 toast=["Photo added"]
+[2026-12-13T14:06:33.971Z] survey upload txt 8->8 toast=["Survey could not add a photo. \"notes.txt\" is not a photo."]
+[2026-12-13T14:07:08.200Z] survey-photos-tab=70267ms
+[2026-12-13T14:08:14.083Z] survey-issue-photos=65881ms
+[2026-12-13T14:08:25.721Z] survey-photo-as-pdf=11638ms
+[2026-12-13T14:09:04.285Z] survey-exports=38561ms
+[2026-12-13T14:09:13.554Z] walk upload jpeg 0->1
+[2026-12-13T14:09:17.808Z] walk upload png 1->2
+[2026-12-13T14:09:21.821Z] walk upload webp 2->3
+[2026-12-13T14:09:26.336Z] walk upload heic 3->4
+[2026-12-13T14:09:30.374Z] walk upload 12mp 4->5
+[2026-12-13T14:09:34.368Z] walk upload rot6 5->6
+[2026-12-13T14:09:38.440Z] walk upload rot8 6->7
+[2026-12-13T14:09:42.525Z] walk upload corrupt 7->8
+[2026-12-13T14:09:46.578Z] walk upload fake 8->8
+[2026-12-13T14:10:17.460Z] walk-pin-media=73175ms
+[2026-12-13T14:10:44.988Z] plot-underlay=27522ms
+[2026-12-13T14:11:00.519Z] cross-app=15531ms
+[2026-12-13T14:11:04.787Z] stored-privacy=4263ms
+[2026-12-13T14:11:05.032Z] table=245ms
+[2026-12-13T14:12:14.938Z] ids {"pId":"ef6547f7-931a-449e-82df-89a0439b5959","wId":"8d34d550-c481-45b2-8c10-477e11be4f74","nodeId":"3c978468-e256-4335-8d31-e1f6524c76cf","itemId":"f8c595a5-bc6a-4468-9ab7-8f51a5445279"}

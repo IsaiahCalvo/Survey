@@ -1,0 +1,1592 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f"
+  },
+  "seed": {
+    "pId": "ef6547f7-931a-449e-82df-89a0439b5959",
+    "docId": "128bd5c6-2ec9-49a3-91e7-5b3faf2b4ec4",
+    "wId": "8d34d550-c481-45b2-8c10-477e11be4f74",
+    "floorId": "552ede32-c14e-4168-96b0-f3b881b0ae8c",
+    "itemId": "f8c595a5-bc6a-4468-9ab7-8f51a5445279",
+    "nodeId": "3c978468-e256-4335-8d31-e1f6524c76cf"
+  },
+  "survey": {
+    "photosTab": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos No photos yet Add site photos here, then link them to issues and tasks. You can also drop or paste pictures. Add photo",
+    "up_jpeg": {
+      "before": "0",
+      "after": "1",
+      "toast": [
+        "Photo added"
+      ],
+      "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 1 of 1 Add photo Today 1 Photo added"
+    },
+    "up_png": {
+      "before": "1",
+      "after": "2",
+      "toast": [
+        "Photo added"
+      ],
+      "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 2 of 2 Add photo Today 2 Photo added"
+    },
+    "up_webp": {
+      "before": "2",
+      "after": "3",
+      "toast": [
+        "Photo added"
+      ],
+      "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 3 of 3 Add photo Today 3 Photo added"
+    },
+    "up_heic": {
+      "before": "3",
+      "after": "3",
+      "toast": [
+        "Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. Try a JPEG or PNG."
+      ],
+      "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 3 of 3 Add photo Today 3 Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. T"
+    },
+    "up_12mp": {
+      "before": "3",
+      "after": "4",
+      "toast": [
+        "Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. Try a JPEG or PNG.",
+        "Photo added"
+      ],
+      "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 4 of 4 Add photo Today 4 Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. T"
+    },
+    "up_rot6": {
+      "before": "4",
+      "after": "5",
+      "toast": [
+        "Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. Try a JPEG or PNG."
+      ],
+      "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 5 of 5 Add photo Today 5 Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. T"
+    },
+    "up_rot8": {
+      "before": "5",
+      "after": "6",
+      "toast": [
+        "Photo added"
+      ],
+      "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 6 of 6 Add photo Today 6 Photo added"
+    },
+    "up_corrupt": {
+      "before": "6",
+      "after": "7",
+      "toast": [
+        "Photo added"
+      ],
+      "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 7 of 7 Add photo Today 7 Photo added"
+    },
+    "up_fake": {
+      "before": "7",
+      "after": "8",
+      "toast": [
+        "Photo added"
+      ],
+      "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 8 of 8 Add photo Today 8 Photo added"
+    },
+    "up_txt": {
+      "before": "8",
+      "after": "8",
+      "toast": [
+        "Survey could not add a photo. \"notes.txt\" is not a photo."
+      ],
+      "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 8 of 8 Add photo Today 8 Survey could not add a photo. \"notes.txt\" is not a photo."
+    },
+    "tileCount": 16,
+    "thumbUpright": {
+      "w": 150,
+      "h": 112,
+      "top": [
+        58.6,
+        63.1,
+        71.2
+      ],
+      "bot": [
+        45.7,
+        49.4,
+        57.7
+      ],
+      "left": [
+        59.4,
+        65,
+        71.5
+      ],
+      "right": [
+        45.2,
+        49.1,
+        57.8
+      ],
+      "up_at_top": false,
+      "left_is_red": false
+    },
+    "fullUpright": {},
+    "viewerText": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 8 of 8 Add photo Today 8 Photo 1 of 8 Edit image Uploaded by P76 Media Uploaded on 12/13/2026 at 2:06 PM Links No links Download Delete",
+    "viewerHasCaption": false,
+    "reorderUi": {
+      "drag": 0,
+      "move": false
+    },
+    "delete": {
+      "before": "8",
+      "after": "8",
+      "toast": [
+        "Photo deleted Undo"
+      ]
+    },
+    "issuePhoto": {
+      "missing": true,
+      "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P76ZIG307e sheet.pdf PM P76 Today From your Kal Voe account Walkthru P76ZIG307e walk 1 drawin"
+    },
+    "importHeic": {
+      "toast": [
+        "Survey can't read “heic-gps.heic”. Try a JPG or PNG."
+      ],
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PM P76 Media Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P76ZIG307e sheet.pdf P76"
+    },
+    "importRot6": {
+      "toast": [
+        "Survey can't read “heic-gps.heic”. Try a JPG or PNG."
+      ],
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PM P76 Media Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P76ZIG307e sheet.pdf P76"
+    },
+    "projectZip": {
+      "suggested": "P76ZIG307e job (2 items).zip",
+      "dest": "/opt/cursor/artifacts/pass76/files/project.zip",
+      "size": 4984,
+      "listing": "Archive:  /opt/cursor/artifacts/pass76/files/project.zip\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n        0  2026-12-13 14:09   Documents/\n     4222  2026-12-13 14:09   Documents/P76ZIG307e sheet.pdf\n        0  2026-12-13 14:09   Issues/\n      329  2026-12-13 14:09   Issues/P76ZIG307e job - Issues Register - 2026-12-13 14-09.csv\n---------                     -------\n     4551                     4 files\n",
+      "hasPhotoFolder": false
+    },
+    "afterKvjob": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PM P76 Media Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P76ZIG307e sheet.pdf P76"
+  },
+  "walk": {
+    "viewer": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start 4 76% 1 / 6",
+    "sidebar": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Add audio",
+    "up_jpeg": {
+      "before": "0",
+      "after": "1",
+      "toast": [
+        "Loading annotations…"
+      ],
+      "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link ‹ 1 / 1 ›"
+    },
+    "up_png": {
+      "before": "1",
+      "after": "2",
+      "toast": [
+        "Loading annotations…"
+      ],
+      "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link ‹ 2 / 2 ›"
+    },
+    "up_webp": {
+      "before": "2",
+      "after": "3",
+      "toast": [
+        "Loading annotations…"
+      ],
+      "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link ‹ 3 / 3 ›"
+    },
+    "up_heic": {
+      "before": "3",
+      "after": "4",
+      "toast": [
+        "Loading annotations…"
+      ],
+      "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link heic-gps.heic ‹ 4 / 4 ›"
+    },
+    "up_12mp": {
+      "before": "4",
+      "after": "5",
+      "toast": [
+        "Loading annotations…"
+      ],
+      "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link ‹ 5 / 5 ›"
+    },
+    "up_rot6": {
+      "before": "5",
+      "after": "6",
+      "toast": [
+        "Loading annotations…"
+      ],
+      "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link ‹ 6 / 6 ›"
+    },
+    "up_rot8": {
+      "before": "6",
+      "after": "7",
+      "toast": [
+        "Loading annotations…"
+      ],
+      "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link ‹ 7 / 7 ›"
+    },
+    "up_corrupt": {
+      "before": "7",
+      "after": "8",
+      "toast": [
+        "Loading annotations…"
+      ],
+      "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link corrupt.jpg ‹ 8 / 8 ›"
+    },
+    "up_fake": {
+      "before": "8",
+      "after": "8",
+      "toast": [
+        "Loading annotations…"
+      ],
+      "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link ! Uploaded file content does not match its type. Retry Dismiss ‹ 9 / 9 ›"
+    },
+    "thumbUpright": {},
+    "audioRows": "photo||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/bd0e8aaf-d70c-4841-b071-c8692195bc77.jpg\nphoto||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/6ccad67d-812a-4b1e-80b4-e9864518f0c6.png\nphoto||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/b10021a7-b8e9-4d80-bf40-0e8672ad8c3e.webp\nphoto||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/c55a6283-4165-4546-944d-9acd837583e9.jpg\nphoto||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/30283369-30d6-432b-b22b-dac4b1270e26.jpg\nphoto||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/6a2da126-786d-4569-807c-fa3d500e182f.jpg\nphoto||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/6764353b-bbb5-47ee-9730-10afb2418b26.jpg\nphoto||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/84306d1e-8188-40b1-a896-08bdb2dd735d.jpg",
+    "kvjob": {
+      "suggested": "P76ZIG307e walk.kvjob",
+      "dest": "/opt/cursor/artifacts/pass76/files/walk.kvjob",
+      "size": 8187,
+      "listing": "Archive:  /opt/cursor/artifacts/pass76/files/walk.kvjob\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n     1820  2026-12-13 14:10   package.json\n        2  2026-12-13 14:10   library.json\n     1687  2026-12-13 14:10   pages/P01.pdf\n     1124  2026-12-13 14:10   pages/P02.pdf\n     1123  2026-12-13 14:10   pages/P03.pdf\n     1122  2026-12-13 14:10   pages/P04.pdf\n     1340  2026-12-13 14:10   pages/P05.pdf\n     1128  2026-12-13 14:10   pages/P06.pdf\n---------                     -------\n     9346                     8 files\n"
+    },
+    "kvjobMedia": []
+  },
+  "plot": {
+    "landing": {
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "hasP12": true,
+      "hasSignIn": false
+    },
+    "devicePhoto": {
+      "accept": ".pdf,image/png,image/jpeg,image/jpg,image/gif,image/webp,image/bmp,.png,.jpg,.jpeg,.gif,.webp,.bmp",
+      "devicePhotoUi": false
+    },
+    "place_jpeg": {
+      "text": "Plot File P76ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of ",
+      "toast": [
+        "Placed jpeg-gps.jpg on B1"
+      ]
+    },
+    "upright_jpeg": {
+      "w": 744,
+      "h": 559,
+      "top": [
+        74,
+        163.8,
+        62.6
+      ],
+      "bot": [
+        183.4,
+        147.7,
+        42
+      ],
+      "left": [
+        151.8,
+        52.2,
+        46.6
+      ],
+      "right": [
+        45.6,
+        80.4,
+        151.9
+      ],
+      "up_at_top": true,
+      "left_is_red": true
+    },
+    "place_png": {
+      "text": "Plot File P76ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of ",
+      "toast": [
+        "Placed png-alpha.png on B1"
+      ]
+    },
+    "upright_png": {
+      "w": 744,
+      "h": 559,
+      "top": [
+        73.3,
+        163.9,
+        61.6
+      ],
+      "bot": [
+        183.4,
+        148.3,
+        42
+      ],
+      "left": [
+        151.9,
+        52.3,
+        45.8
+      ],
+      "right": [
+        45,
+        80.4,
+        152.1
+      ],
+      "up_at_top": true,
+      "left_is_red": true
+    },
+    "place_webp": {
+      "text": "Plot File P76ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of ",
+      "toast": [
+        "Placed webp-gps.webp on B1"
+      ]
+    },
+    "upright_webp": {
+      "w": 744,
+      "h": 559,
+      "top": [
+        72.9,
+        163.8,
+        60.8
+      ],
+      "bot": [
+        183.5,
+        149,
+        43.1
+      ],
+      "left": [
+        152.1,
+        52.9,
+        45.9
+      ],
+      "right": [
+        45.3,
+        80.4,
+        152.1
+      ],
+      "up_at_top": true,
+      "left_is_red": true
+    },
+    "place_rot6": {
+      "text": "Plot File P76ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of ",
+      "toast": [
+        "Placed jpeg-rot6.jpg on B1"
+      ]
+    },
+    "upright_rot6": {
+      "w": 419,
+      "h": 559,
+      "top": [
+        83.5,
+        145,
+        66.1
+      ],
+      "bot": [
+        170.2,
+        131.6,
+        54.7
+      ],
+      "left": [
+        219.7,
+        41.5,
+        42.6
+      ],
+      "right": [
+        43.8,
+        92.2,
+        229.2
+      ],
+      "up_at_top": true,
+      "left_is_red": true
+    },
+    "place_heic": {
+      "text": "Plot File P76ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of ",
+      "toast": [
+        "Plot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)"
+      ]
+    },
+    "upright_heic": {
+      "w": 419,
+      "h": 559,
+      "top": [
+        83.5,
+        145,
+        66.1
+      ],
+      "bot": [
+        170.2,
+        131.6,
+        54.7
+      ],
+      "left": [
+        219.7,
+        41.5,
+        42.6
+      ],
+      "right": [
+        43.8,
+        92.2,
+        229.2
+      ],
+      "up_at_top": true,
+      "left_is_red": true
+    },
+    "place_12mp": {
+      "text": "Plot File P76ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of ",
+      "toast": [
+        "Placed jpeg-12mp.jpg on B1"
+      ]
+    },
+    "upright_12mp": {
+      "w": 744,
+      "h": 559,
+      "top": [
+        74.4,
+        165.4,
+        62.7
+      ],
+      "bot": [
+        189,
+        152.5,
+        41.6
+      ],
+      "left": [
+        149.8,
+        51.8,
+        46.2
+      ],
+      "right": [
+        45.1,
+        79.7,
+        151.2
+      ],
+      "up_at_top": true,
+      "left_is_red": true
+    },
+    "place_corrupt": {
+      "text": "Plot File P76ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of ",
+      "toast": [
+        "That image could not be read"
+      ]
+    },
+    "upright_corrupt": {
+      "w": 744,
+      "h": 559,
+      "top": [
+        74.4,
+        165.4,
+        62.7
+      ],
+      "bot": [
+        189,
+        152.5,
+        41.6
+      ],
+      "left": [
+        149.8,
+        51.8,
+        46.2
+      ],
+      "right": [
+        45.1,
+        79.7,
+        151.2
+      ],
+      "up_at_top": true,
+      "left_is_red": true
+    },
+    "plt": {
+      "exists": true,
+      "size": 4672203
+    },
+    "pltGps": false
+  },
+  "stored": {
+    "projectPhotoRows": [
+      "3944d28d-8aab-480a-9100-70433b77ae1d|ef6547f7-931a-449e-82df-89a0439b5959/3944d28d-8aab-480a-9100-70433b77ae1d.jpg|640|480|11144|",
+      "64ac8b01-f5cb-48c9-84f7-40ae4e7a177c|ef6547f7-931a-449e-82df-89a0439b5959/64ac8b01-f5cb-48c9-84f7-40ae4e7a177c.png|640|480|8116|",
+      "e71b293b-f6ab-431e-a441-06d7eb8d9070|ef6547f7-931a-449e-82df-89a0439b5959/e71b293b-f6ab-431e-a441-06d7eb8d9070.jpg|640|480|11101|",
+      "a4755c65-965d-4b48-b825-2fa06396afda|ef6547f7-931a-449e-82df-89a0439b5959/a4755c65-965d-4b48-b825-2fa06396afda.jpg|2560|1920|513682|",
+      "8238adbc-979e-472c-978a-085db74c0a8b|ef6547f7-931a-449e-82df-89a0439b5959/8238adbc-979e-472c-978a-085db74c0a8b.jpg|480|640|12676|",
+      "78179c33-f166-4e4d-b2d3-866459d728eb|ef6547f7-931a-449e-82df-89a0439b5959/78179c33-f166-4e4d-b2d3-866459d728eb.jpg|480|640|12718|",
+      "fabd7cfd-14e9-4ecf-8b09-379a4554ff2b|ef6547f7-931a-449e-82df-89a0439b5959/fabd7cfd-14e9-4ecf-8b09-379a4554ff2b.jpg|||20|",
+      "4b17b828-9835-4ff6-8fb7-1db66baa97f3|ef6547f7-931a-449e-82df-89a0439b5959/4b17b828-9835-4ff6-8fb7-1db66baa97f3.jpg|||30|"
+    ],
+    "projectPhotos": [
+      {
+        "id": "3944d28d-8aab-480a-9100-70433b77ae1d",
+        "path": "ef6547f7-931a-449e-82df-89a0439b5959/3944d28d-8aab-480a-9100-70433b77ae1d.jpg",
+        "w": "640",
+        "h": "480",
+        "bytes": "11144",
+        "caption": "",
+        "file": {
+          "label": "3944d28d",
+          "bytes": 11144,
+          "gpsString": false,
+          "make": false,
+          "isJpeg": true,
+          "isPng": false,
+          "isWebp": false,
+          "isHeic": false,
+          "w": 640,
+          "h": 480,
+          "ori": null,
+          "gps": false,
+          "fmt": "JPEG"
+        }
+      },
+      {
+        "id": "64ac8b01-f5cb-48c9-84f7-40ae4e7a177c",
+        "path": "ef6547f7-931a-449e-82df-89a0439b5959/64ac8b01-f5cb-48c9-84f7-40ae4e7a177c.png",
+        "w": "640",
+        "h": "480",
+        "bytes": "8116",
+        "caption": "",
+        "file": {
+          "label": "64ac8b01",
+          "bytes": 8116,
+          "gpsString": false,
+          "make": false,
+          "isJpeg": false,
+          "isPng": true,
+          "isWebp": false,
+          "isHeic": false,
+          "w": 640,
+          "h": 480,
+          "ori": null,
+          "gps": false,
+          "fmt": "PNG",
+          "exif_err": "Given file is neither JPEG nor TIFF."
+        }
+      },
+      {
+        "id": "e71b293b-f6ab-431e-a441-06d7eb8d9070",
+        "path": "ef6547f7-931a-449e-82df-89a0439b5959/e71b293b-f6ab-431e-a441-06d7eb8d9070.jpg",
+        "w": "640",
+        "h": "480",
+        "bytes": "11101",
+        "caption": "",
+        "file": {
+          "label": "e71b293b",
+          "bytes": 11101,
+          "gpsString": false,
+          "make": false,
+          "isJpeg": true,
+          "isPng": false,
+          "isWebp": false,
+          "isHeic": false,
+          "w": 640,
+          "h": 480,
+          "ori": null,
+          "gps": false,
+          "fmt": "JPEG"
+        }
+      },
+      {
+        "id": "a4755c65-965d-4b48-b825-2fa06396afda",
+        "path": "ef6547f7-931a-449e-82df-89a0439b5959/a4755c65-965d-4b48-b825-2fa06396afda.jpg",
+        "w": "2560",
+        "h": "1920",
+        "bytes": "513682",
+        "caption": "",
+        "file": {
+          "label": "a4755c65",
+          "bytes": 513682,
+          "gpsString": false,
+          "make": false,
+          "isJpeg": true,
+          "isPng": false,
+          "isWebp": false,
+          "isHeic": false,
+          "w": 2560,
+          "h": 1920,
+          "ori": null,
+          "gps": false,
+          "fmt": "JPEG"
+        }
+      },
+      {
+        "id": "8238adbc-979e-472c-978a-085db74c0a8b",
+        "path": "ef6547f7-931a-449e-82df-89a0439b5959/8238adbc-979e-472c-978a-085db74c0a8b.jpg",
+        "w": "480",
+        "h": "640",
+        "bytes": "12676",
+        "caption": "",
+        "file": {
+          "label": "8238adbc",
+          "bytes": 12676,
+          "gpsString": false,
+          "make": false,
+          "isJpeg": true,
+          "isPng": false,
+          "isWebp": false,
+          "isHeic": false,
+          "w": 480,
+          "h": 640,
+          "ori": null,
+          "gps": false,
+          "fmt": "JPEG"
+        }
+      },
+      {
+        "id": "78179c33-f166-4e4d-b2d3-866459d728eb",
+        "path": "ef6547f7-931a-449e-82df-89a0439b5959/78179c33-f166-4e4d-b2d3-866459d728eb.jpg",
+        "w": "480",
+        "h": "640",
+        "bytes": "12718",
+        "caption": "",
+        "file": {
+          "label": "78179c33",
+          "bytes": 12718,
+          "gpsString": false,
+          "make": false,
+          "isJpeg": true,
+          "isPng": false,
+          "isWebp": false,
+          "isHeic": false,
+          "w": 480,
+          "h": 640,
+          "ori": null,
+          "gps": false,
+          "fmt": "JPEG"
+        }
+      },
+      {
+        "id": "fabd7cfd-14e9-4ecf-8b09-379a4554ff2b",
+        "path": "ef6547f7-931a-449e-82df-89a0439b5959/fabd7cfd-14e9-4ecf-8b09-379a4554ff2b.jpg",
+        "w": "",
+        "h": "",
+        "bytes": "20",
+        "caption": "",
+        "file": {
+          "label": "fabd7cfd",
+          "bytes": 20,
+          "gpsString": false,
+          "make": false,
+          "isJpeg": true,
+          "isPng": false,
+          "isWebp": false,
+          "isHeic": false,
+          "w": null,
+          "h": null,
+          "ori": null,
+          "gps": false,
+          "fmt": null,
+          "img_err": "cannot identify image file '/tmp/p76-insp-fabd7cfd.bin'"
+        }
+      },
+      {
+        "id": "4b17b828-9835-4ff6-8fb7-1db66baa97f3",
+        "path": "ef6547f7-931a-449e-82df-89a0439b5959/4b17b828-9835-4ff6-8fb7-1db66baa97f3.jpg",
+        "w": "",
+        "h": "",
+        "bytes": "30",
+        "caption": "",
+        "file": {
+          "label": "4b17b828",
+          "bytes": 30,
+          "gpsString": false,
+          "make": false,
+          "isJpeg": false,
+          "isPng": false,
+          "isWebp": false,
+          "isHeic": false,
+          "w": null,
+          "h": null,
+          "ori": null,
+          "gps": false,
+          "fmt": null,
+          "img_err": "cannot identify image file '/tmp/p76-insp-4b17b828.bin'",
+          "exif_err": "Given file is neither JPEG nor TIFF."
+        }
+      }
+    ],
+    "walkRows": [
+      "bd0e8aaf-d70c-4841-b071-c8692195bc77|photo|c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/bd0e8aaf-d70c-4841-b071-c8692195bc77.jpg|",
+      "6ccad67d-812a-4b1e-80b4-e9864518f0c6|photo|c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/6ccad67d-812a-4b1e-80b4-e9864518f0c6.png|",
+      "b10021a7-b8e9-4d80-bf40-0e8672ad8c3e|photo|c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/b10021a7-b8e9-4d80-bf40-0e8672ad8c3e.webp|",
+      "c55a6283-4165-4546-944d-9acd837583e9|photo|c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/c55a6283-4165-4546-944d-9acd837583e9.jpg|",
+      "30283369-30d6-432b-b22b-dac4b1270e26|photo|c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/30283369-30d6-432b-b22b-dac4b1270e26.jpg|",
+      "6a2da126-786d-4569-807c-fa3d500e182f|photo|c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/6a2da126-786d-4569-807c-fa3d500e182f.jpg|",
+      "6764353b-bbb5-47ee-9730-10afb2418b26|photo|c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/6764353b-bbb5-47ee-9730-10afb2418b26.jpg|",
+      "84306d1e-8188-40b1-a896-08bdb2dd735d|photo|c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/84306d1e-8188-40b1-a896-08bdb2dd735d.jpg|"
+    ],
+    "walk": [
+      {
+        "id": "bd0e8aaf-d70c-4841-b071-c8692195bc77",
+        "kind": "photo",
+        "path": "c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/bd0e8aaf-d70c-4841-b071-c8692195bc77.jpg",
+        "duration_ms": "",
+        "file": {
+          "label": "wbd0e8aaf",
+          "bytes": 15020,
+          "gpsString": true,
+          "make": true,
+          "isJpeg": true,
+          "isPng": false,
+          "isWebp": false,
+          "isHeic": false,
+          "w": 640,
+          "h": 480,
+          "ori": 1,
+          "gps": true,
+          "fmt": "JPEG",
+          "desc": "P76GPS-37.7749,-122.4194"
+        }
+      },
+      {
+        "id": "6ccad67d-812a-4b1e-80b4-e9864518f0c6",
+        "kind": "photo",
+        "path": "c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/6ccad67d-812a-4b1e-80b4-e9864518f0c6.png",
+        "duration_ms": "",
+        "file": {
+          "label": "w6ccad67d",
+          "bytes": 8116,
+          "gpsString": false,
+          "make": false,
+          "isJpeg": false,
+          "isPng": true,
+          "isWebp": false,
+          "isHeic": false,
+          "w": 640,
+          "h": 480,
+          "ori": null,
+          "gps": false,
+          "fmt": "PNG",
+          "exif_err": "Given file is neither JPEG nor TIFF."
+        }
+      },
+      {
+        "id": "b10021a7-b8e9-4d80-bf40-0e8672ad8c3e",
+        "kind": "photo",
+        "path": "c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/b10021a7-b8e9-4d80-bf40-0e8672ad8c3e.webp",
+        "duration_ms": "",
+        "file": {
+          "label": "wb10021a7",
+          "bytes": 4920,
+          "gpsString": true,
+          "make": true,
+          "isJpeg": false,
+          "isPng": false,
+          "isWebp": true,
+          "isHeic": false,
+          "w": 640,
+          "h": 480,
+          "ori": 1,
+          "gps": true,
+          "fmt": "WEBP",
+          "desc": "P76GPS-WEBP"
+        }
+      },
+      {
+        "id": "c55a6283-4165-4546-944d-9acd837583e9",
+        "kind": "photo",
+        "path": "c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/c55a6283-4165-4546-944d-9acd837583e9.jpg",
+        "duration_ms": "",
+        "file": {
+          "label": "wc55a6283",
+          "bytes": 9598,
+          "gpsString": false,
+          "make": false,
+          "isJpeg": true,
+          "isPng": false,
+          "isWebp": false,
+          "isHeic": false,
+          "w": 640,
+          "h": 480,
+          "ori": null,
+          "gps": false,
+          "fmt": "JPEG"
+        }
+      },
+      {
+        "id": "30283369-30d6-432b-b22b-dac4b1270e26",
+        "kind": "photo",
+        "path": "c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/30283369-30d6-432b-b22b-dac4b1270e26.jpg",
+        "duration_ms": "",
+        "file": {
+          "label": "w30283369",
+          "bytes": 3493389,
+          "gpsString": true,
+          "make": true,
+          "isJpeg": true,
+          "isPng": false,
+          "isWebp": false,
+          "isHeic": false,
+          "w": 4032,
+          "h": 3024,
+          "ori": 1,
+          "gps": true,
+          "fmt": "JPEG",
+          "desc": "P76GPS-37.7749,-122.4194"
+        }
+      },
+      {
+        "id": "6a2da126-786d-4569-807c-fa3d500e182f",
+        "kind": "photo",
+        "path": "c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/6a2da126-786d-4569-807c-fa3d500e182f.jpg",
+        "duration_ms": "",
+        "file": {
+          "label": "w6a2da126",
+          "bytes": 16704,
+          "gpsString": true,
+          "make": true,
+          "isJpeg": true,
+          "isPng": false,
+          "isWebp": false,
+          "isHeic": false,
+          "w": 640,
+          "h": 480,
+          "ori": 6,
+          "gps": true,
+          "fmt": "JPEG",
+          "desc": "P76GPS-37.7749,-122.4194"
+        }
+      },
+      {
+        "id": "6764353b-bbb5-47ee-9730-10afb2418b26",
+        "kind": "photo",
+        "path": "c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/6764353b-bbb5-47ee-9730-10afb2418b26.jpg",
+        "duration_ms": "",
+        "file": {
+          "label": "w6764353b",
+          "bytes": 16754,
+          "gpsString": true,
+          "make": true,
+          "isJpeg": true,
+          "isPng": false,
+          "isWebp": false,
+          "isHeic": false,
+          "w": 640,
+          "h": 480,
+          "ori": 8,
+          "gps": true,
+          "fmt": "JPEG",
+          "desc": "P76GPS-37.7749,-122.4194"
+        }
+      },
+      {
+        "id": "84306d1e-8188-40b1-a896-08bdb2dd735d",
+        "kind": "photo",
+        "path": "c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/84306d1e-8188-40b1-a896-08bdb2dd735d.jpg",
+        "duration_ms": "",
+        "file": {
+          "label": "w84306d1e",
+          "bytes": 180,
+          "gpsString": true,
+          "make": true,
+          "isJpeg": true,
+          "isPng": false,
+          "isWebp": false,
+          "isHeic": false,
+          "w": null,
+          "h": null,
+          "ori": null,
+          "gps": false,
+          "fmt": null,
+          "img_err": "Truncated File Read",
+          "exif_err": "unpack requires a buffer of 2 bytes"
+        }
+      }
+    ],
+    "sourceJpeg": {
+      "label": "src-jpeg",
+      "bytes": 15020,
+      "gpsString": true,
+      "make": true,
+      "isJpeg": true,
+      "isPng": false,
+      "isWebp": false,
+      "isHeic": false,
+      "w": 640,
+      "h": 480,
+      "ori": 1,
+      "gps": true,
+      "fmt": "JPEG",
+      "desc": "P76GPS-37.7749,-122.4194"
+    },
+    "source12": {
+      "label": "src-12mp",
+      "bytes": 3493389,
+      "gpsString": true,
+      "make": true,
+      "isJpeg": true,
+      "isPng": false,
+      "isWebp": false,
+      "isHeic": false,
+      "w": 4032,
+      "h": 3024,
+      "ori": 1,
+      "gps": true,
+      "fmt": "JPEG",
+      "desc": "P76GPS-37.7749,-122.4194"
+    },
+    "sourceRot6": {
+      "label": "src-rot6",
+      "bytes": 16704,
+      "gpsString": true,
+      "make": true,
+      "isJpeg": true,
+      "isPng": false,
+      "isWebp": false,
+      "isHeic": false,
+      "w": 640,
+      "h": 480,
+      "ori": 6,
+      "gps": true,
+      "fmt": "JPEG",
+      "desc": "P76GPS-37.7749,-122.4194"
+    }
+  },
+  "table": [
+    {
+      "format": "JPEG+GPS",
+      "survey": {
+        "before": "0",
+        "after": "1",
+        "toast": [
+          "Photo added"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 1 of 1 Add photo Today 1 Photo added"
+      },
+      "walk": {
+        "before": "0",
+        "after": "1",
+        "toast": [
+          "Loading annotations…"
+        ],
+        "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link ‹ 1 / 1 ›"
+      },
+      "plot": {
+        "text": "Plot File P76ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of ",
+        "toast": [
+          "Placed jpeg-gps.jpg on B1"
+        ]
+      },
+      "surveyStoredGps": false,
+      "walkStoredGps": true
+    },
+    {
+      "format": "PNG",
+      "survey": {
+        "before": "1",
+        "after": "2",
+        "toast": [
+          "Photo added"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 2 of 2 Add photo Today 2 Photo added"
+      },
+      "walk": {
+        "before": "1",
+        "after": "2",
+        "toast": [
+          "Loading annotations…"
+        ],
+        "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link ‹ 2 / 2 ›"
+      },
+      "plot": {
+        "text": "Plot File P76ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of ",
+        "toast": [
+          "Placed png-alpha.png on B1"
+        ]
+      }
+    },
+    {
+      "format": "WebP",
+      "survey": {
+        "before": "2",
+        "after": "3",
+        "toast": [
+          "Photo added"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 3 of 3 Add photo Today 3 Photo added"
+      },
+      "walk": {
+        "before": "2",
+        "after": "3",
+        "toast": [
+          "Loading annotations…"
+        ],
+        "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link ‹ 3 / 3 ›"
+      },
+      "plot": {
+        "text": "Plot File P76ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of ",
+        "toast": [
+          "Placed webp-gps.webp on B1"
+        ]
+      }
+    },
+    {
+      "format": "HEIC",
+      "survey": {
+        "before": "3",
+        "after": "3",
+        "toast": [
+          "Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. Try a JPEG or PNG."
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 3 of 3 Add photo Today 3 Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. T"
+      },
+      "walk": {
+        "before": "3",
+        "after": "4",
+        "toast": [
+          "Loading annotations…"
+        ],
+        "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link heic-gps.heic ‹ 4 / 4 ›"
+      },
+      "plot": {
+        "text": "Plot File P76ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of ",
+        "toast": [
+          "Plot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)"
+        ]
+      },
+      "importPdf": {
+        "toast": [
+          "Survey can't read “heic-gps.heic”. Try a JPG or PNG."
+        ],
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PM P76 Media Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P76ZIG307e sheet.pdf P76"
+      }
+    },
+    {
+      "format": "12MP JPEG",
+      "survey": {
+        "before": "3",
+        "after": "4",
+        "toast": [
+          "Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. Try a JPEG or PNG.",
+          "Photo added"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 4 of 4 Add photo Today 4 Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. T"
+      },
+      "walk": {
+        "before": "4",
+        "after": "5",
+        "toast": [
+          "Loading annotations…"
+        ],
+        "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link ‹ 5 / 5 ›"
+      },
+      "plot": {
+        "text": "Plot File P76ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of ",
+        "toast": [
+          "Placed jpeg-12mp.jpg on B1"
+        ]
+      },
+      "srcBytes": 3493389,
+      "surveyRows": [
+        {
+          "w": "640",
+          "h": "480",
+          "bytes": "11144"
+        },
+        {
+          "w": "640",
+          "h": "480",
+          "bytes": "8116"
+        },
+        {
+          "w": "640",
+          "h": "480",
+          "bytes": "11101"
+        },
+        {
+          "w": "2560",
+          "h": "1920",
+          "bytes": "513682"
+        },
+        {
+          "w": "480",
+          "h": "640",
+          "bytes": "12676"
+        },
+        {
+          "w": "480",
+          "h": "640",
+          "bytes": "12718"
+        },
+        {
+          "w": "",
+          "h": "",
+          "bytes": "20"
+        },
+        {
+          "w": "",
+          "h": "",
+          "bytes": "30"
+        }
+      ]
+    },
+    {
+      "format": "EXIF rot 6",
+      "survey": {
+        "before": "4",
+        "after": "5",
+        "toast": [
+          "Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. Try a JPEG or PNG."
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 5 of 5 Add photo Today 5 Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. T"
+      },
+      "walk": {
+        "before": "5",
+        "after": "6",
+        "toast": [
+          "Loading annotations…"
+        ],
+        "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link ‹ 6 / 6 ›"
+      },
+      "plot": {
+        "text": "Plot File P76ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of ",
+        "toast": [
+          "Placed jpeg-rot6.jpg on B1"
+        ]
+      },
+      "thumb": {
+        "w": 150,
+        "h": 112,
+        "top": [
+          58.6,
+          63.1,
+          71.2
+        ],
+        "bot": [
+          45.7,
+          49.4,
+          57.7
+        ],
+        "left": [
+          59.4,
+          65,
+          71.5
+        ],
+        "right": [
+          45.2,
+          49.1,
+          57.8
+        ],
+        "up_at_top": false,
+        "left_is_red": false
+      },
+      "full": {},
+      "walkThumb": {},
+      "plotUpright": {
+        "w": 419,
+        "h": 559,
+        "top": [
+          83.5,
+          145,
+          66.1
+        ],
+        "bot": [
+          170.2,
+          131.6,
+          54.7
+        ],
+        "left": [
+          219.7,
+          41.5,
+          42.6
+        ],
+        "right": [
+          43.8,
+          92.2,
+          229.2
+        ],
+        "up_at_top": true,
+        "left_is_red": true
+      }
+    },
+    {
+      "format": "EXIF rot 8",
+      "survey": {
+        "before": "5",
+        "after": "6",
+        "toast": [
+          "Photo added"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 6 of 6 Add photo Today 6 Photo added"
+      },
+      "walk": {
+        "before": "6",
+        "after": "7",
+        "toast": [
+          "Loading annotations…"
+        ],
+        "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link ‹ 7 / 7 ›"
+      }
+    },
+    {
+      "format": "corrupt JPEG",
+      "survey": {
+        "before": "6",
+        "after": "7",
+        "toast": [
+          "Photo added"
+        ],
+        "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 7 of 7 Add photo Today 7 Photo added"
+      },
+      "walk": {
+        "before": "7",
+        "after": "8",
+        "toast": [
+          "Loading annotations…"
+        ],
+        "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link corrupt.jpg ‹ 8 / 8 ›"
+      },
+      "plot": {
+        "text": "Plot File P76ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of ",
+        "toast": [
+          "That image could not be read"
+        ]
+      }
+    },
+    {
+      "format": "fake JPEG / txt",
+      "survey": {
+        "fake": {
+          "before": "7",
+          "after": "8",
+          "toast": [
+            "Photo added"
+          ],
+          "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 8 of 8 Add photo Today 8 Photo added"
+        },
+        "txt": {
+          "before": "8",
+          "after": "8",
+          "toast": [
+            "Survey could not add a photo. \"notes.txt\" is not a photo."
+          ],
+          "text": "Home Survey Documents Projects Templates Archive PM P76 Media Synced · Pro Projects 1 project Ctrl K New project P76ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 8 of 8 Add photo Today 8 Survey could not add a photo. \"notes.txt\" is not a photo."
+        }
+      },
+      "walk": {
+        "before": "8",
+        "after": "8",
+        "toast": [
+          "Loading annotations…"
+        ],
+        "text": "Home P76ZIG307e walk E Up to date P76ZIG307e walk Start CAM-1 P76 Category Default — None — ••• 4 76% 1 / 6 Category No category Upload Link ! Uploaded file content does not match its type. Retry Dismiss ‹ 9 / 9 ›"
+      }
+    },
+    {
+      "format": "audio record/mp3",
+      "walk": {
+        "rows": "photo||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/bd0e8aaf-d70c-4841-b071-c8692195bc77.jpg\nphoto||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/6ccad67d-812a-4b1e-80b4-e9864518f0c6.png\nphoto||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/b10021a7-b8e9-4d80-bf40-0e8672ad8c3e.webp\nphoto||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/c55a6283-4165-4546-944d-9acd837583e9.jpg\nphoto||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/30283369-30d6-432b-b22b-dac4b1270e26.jpg\nphoto||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/6a2da126-786d-4569-807c-fa3d500e182f.jpg\nphoto||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/6764353b-bbb5-47ee-9730-10afb2418b26.jpg\nphoto||c76f0000-0000-4000-8000-000000000001/walkthroughs/8d34d550-c481-45b2-8c10-477e11be4f74/nodes/3c978468-e256-4335-8d31-e1f6524c76cf/media/84306d1e-8188-40b1-a896-08bdb2dd735d.jpg"
+      }
+    },
+    {
+      "format": "captions",
+      "surveyViewer": false,
+      "dbCaptions": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "format": "reorder",
+      "survey": {
+        "drag": 0,
+        "move": false
+      }
+    },
+    {
+      "format": "delete",
+      "survey": {
+        "before": "8",
+        "after": "8",
+        "toast": [
+          "Photo deleted Undo"
+        ]
+      }
+    },
+    {
+      "format": "issues CSV photos"
+    },
+    {
+      "format": "project zip photos",
+      "zip": {
+        "suggested": "P76ZIG307e job (2 items).zip",
+        "dest": "/opt/cursor/artifacts/pass76/files/project.zip",
+        "size": 4984,
+        "listing": "Archive:  /opt/cursor/artifacts/pass76/files/project.zip\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n        0  2026-12-13 14:09   Documents/\n     4222  2026-12-13 14:09   Documents/P76ZIG307e sheet.pdf\n        0  2026-12-13 14:09   Issues/\n      329  2026-12-13 14:09   Issues/P76ZIG307e job - Issues Register - 2026-12-13 14-09.csv\n---------                     -------\n     4551                     4 files\n",
+        "hasPhotoFolder": false
+      }
+    },
+    {
+      "format": "kvjob media",
+      "kv": []
+    },
+    {
+      "format": "Plot .plt GPS",
+      "pltGps": false,
+      "plt": {
+        "exists": true,
+        "size": 4672203
+      }
+    }
+  ],
+  "failed": [],
+  "toasts": [
+    {
+      "where": "survey-photos-jpeg",
+      "toast": [
+        "Photo added"
+      ]
+    },
+    {
+      "where": "survey-photos-png",
+      "toast": [
+        "Photo added"
+      ]
+    },
+    {
+      "where": "survey-photos-webp",
+      "toast": [
+        "Photo added"
+      ]
+    },
+    {
+      "where": "survey-photos-heic",
+      "toast": [
+        "Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. Try a JPEG or PNG."
+      ]
+    },
+    {
+      "where": "survey-photos-12mp",
+      "toast": [
+        "Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. Try a JPEG or PNG.",
+        "Photo added"
+      ]
+    },
+    {
+      "where": "survey-photos-rot6",
+      "toast": [
+        "Survey could not add a photo. \"heic-gps.heic\" could not be read on this device. Try a JPEG or PNG."
+      ]
+    },
+    {
+      "where": "survey-photos-rot8",
+      "toast": [
+        "Photo added"
+      ]
+    },
+    {
+      "where": "survey-photos-corrupt",
+      "toast": [
+        "Photo added"
+      ]
+    },
+    {
+      "where": "survey-photos-fake",
+      "toast": [
+        "Photo added"
+      ]
+    },
+    {
+      "where": "survey-photos-txt",
+      "toast": [
+        "Survey could not add a photo. \"notes.txt\" is not a photo."
+      ]
+    }
+  ],
+  "source": {
+    "jpeg": {
+      "label": "jpeg",
+      "bytes": 15020,
+      "gpsString": true,
+      "make": true,
+      "isJpeg": true,
+      "isPng": false,
+      "isWebp": false,
+      "isHeic": false,
+      "w": 640,
+      "h": 480,
+      "ori": 1,
+      "gps": true,
+      "fmt": "JPEG",
+      "desc": "P76GPS-37.7749,-122.4194"
+    },
+    "png": {
+      "label": "png",
+      "bytes": 8116,
+      "gpsString": false,
+      "make": false,
+      "isJpeg": false,
+      "isPng": true,
+      "isWebp": false,
+      "isHeic": false,
+      "w": 640,
+      "h": 480,
+      "ori": null,
+      "gps": false,
+      "fmt": "PNG",
+      "exif_err": "Given file is neither JPEG nor TIFF."
+    },
+    "webp": {
+      "label": "webp",
+      "bytes": 4920,
+      "gpsString": true,
+      "make": true,
+      "isJpeg": false,
+      "isPng": false,
+      "isWebp": true,
+      "isHeic": false,
+      "w": 640,
+      "h": 480,
+      "ori": 1,
+      "gps": true,
+      "fmt": "WEBP",
+      "desc": "P76GPS-WEBP"
+    },
+    "heic": {
+      "label": "heic",
+      "bytes": 7750,
+      "gpsString": false,
+      "make": false,
+      "isJpeg": false,
+      "isPng": false,
+      "isWebp": false,
+      "isHeic": true,
+      "w": null,
+      "h": null,
+      "ori": null,
+      "gps": false,
+      "fmt": null,
+      "img_err": "cannot identify image file '/tmp/p76-insp-heic.bin'",
+      "exif_err": "Given file is neither JPEG nor TIFF."
+    },
+    "mp12": {
+      "label": "mp12",
+      "bytes": 3493389,
+      "gpsString": true,
+      "make": true,
+      "isJpeg": true,
+      "isPng": false,
+      "isWebp": false,
+      "isHeic": false,
+      "w": 4032,
+      "h": 3024,
+      "ori": 1,
+      "gps": true,
+      "fmt": "JPEG",
+      "desc": "P76GPS-37.7749,-122.4194"
+    },
+    "rot6": {
+      "label": "rot6",
+      "bytes": 16704,
+      "gpsString": true,
+      "make": true,
+      "isJpeg": true,
+      "isPng": false,
+      "isWebp": false,
+      "isHeic": false,
+      "w": 640,
+      "h": 480,
+      "ori": 6,
+      "gps": true,
+      "fmt": "JPEG",
+      "desc": "P76GPS-37.7749,-122.4194"
+    },
+    "rot8": {
+      "label": "rot8",
+      "bytes": 16754,
+      "gpsString": true,
+      "make": true,
+      "isJpeg": true,
+      "isPng": false,
+      "isWebp": false,
+      "isHeic": false,
+      "w": 640,
+      "h": 480,
+      "ori": 8,
+      "gps": true,
+      "fmt": "JPEG",
+      "desc": "P76GPS-37.7749,-122.4194"
+    },
+    "corrupt": {
+      "label": "corrupt",
+      "bytes": 180,
+      "gpsString": true,
+      "make": true,
+      "isJpeg": true,
+      "isPng": false,
+      "isWebp": false,
+      "isHeic": false,
+      "w": null,
+      "h": null,
+      "ori": null,
+      "gps": false,
+      "fmt": null,
+      "img_err": "Truncated File Read",
+      "exif_err": "unpack requires a buffer of 2 bytes"
+    },
+    "fake": {
+      "label": "fake",
+      "bytes": 30,
+      "gpsString": false,
+      "make": false,
+      "isJpeg": false,
+      "isPng": false,
+      "isWebp": false,
+      "isHeic": false,
+      "w": null,
+      "h": null,
+      "ori": null,
+      "gps": false,
+      "fmt": null,
+      "img_err": "cannot identify image file '/tmp/p76-insp-fake.bin'",
+      "exif_err": "Given file is neither JPEG nor TIFF."
+    },
+    "txt": {
+      "label": "txt",
+      "bytes": 32,
+      "gpsString": false,
+      "make": false,
+      "isJpeg": false,
+      "isPng": false,
+      "isWebp": false,
+      "isHeic": false,
+      "w": null,
+      "h": null,
+      "ori": null,
+      "gps": false,
+      "fmt": null,
+      "img_err": "cannot identify image file '/tmp/p76-insp-txt.bin'",
+      "exif_err": "Given file is neither JPEG nor TIFF."
+    },
+    "wav": {
+      "label": "wav",
+      "bytes": 88244,
+      "gpsString": false,
+      "make": false,
+      "isJpeg": false,
+      "isPng": false,
+      "isWebp": false,
+      "isHeic": false,
+      "w": null,
+      "h": null,
+      "ori": null,
+      "gps": false,
+      "fmt": null,
+      "img_err": "cannot identify image file '/tmp/p76-insp-wav.bin'",
+      "exif_err": "Given file is neither JPEG nor TIFF."
+    },
+    "mp3": {
+      "label": "mp3",
+      "bytes": 3947,
+      "gpsString": false,
+      "make": false,
+      "isJpeg": false,
+      "isPng": false,
+      "isWebp": false,
+      "isHeic": false,
+      "w": null,
+      "h": null,
+      "ori": null,
+      "gps": false,
+      "fmt": null,
+      "img_err": "cannot identify image file '/tmp/p76-insp-mp3.bin'",
+      "exif_err": "Given file is neither JPEG nor TIFF."
+    }
+  },
+  "attest": {
+    "eddie": "editor",
+    "pin19": "P19 Camera pin",
+    "jobs": [
+      "P12Pass12Job",
+      "P76ZIG307eJob"
+    ]
+  }
+}
