@@ -18,11 +18,11 @@ See `SHOTS.md` and `COMMENTS.md`.
 
 ## Filed
 
-- Survey viewer still sees **Drop to add to P86ZIG307e job**.
-- Walkthru Documents orange outline stays after Escape (Survey’s overlay does not).
+- Survey [#2573](https://github.com/IsaiahCalvo/Survey/issues/2573) — viewer still sees **Drop to add to P86ZIG307e job**.
+- Walkthu [#1068](https://github.com/IsaiahCalvo/Walkthu/issues/1068) — Documents orange outline stays after Escape (Survey’s overlay does not).
 
 ## Not filed / comments
 
-- Walkthru PNG drop **Could not prepare this upload** — same banner as #1054 (comment).
-- Empty walk **Add plan** for a signed-in viewer — same empty-walk leak as #1034 (comment).
+- Walkthu [#1054](https://github.com/IsaiahCalvo/Walkthu/issues/1054#issuecomment-7675707631) — PNG drop **Could not prepare this upload**.
+- Walkthu [#1034](https://github.com/IsaiahCalvo/Walkthu/issues/1034#issuecomment-7675707622) — empty walk **Add plan** for a signed-in viewer.
 - Plot sheet tabs are not draggable (no reorder). Layers have hide/lock, not drag reorder.
