@@ -1,0 +1,247 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "jwt": {
+      "a": 3600
+    }
+  },
+  "survey": {
+    "emptyFiles": {
+      "text": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P102ZIG307e empty walk 0 drawings · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team PO P102 Owner Owner",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true,
+      "line": true,
+      "cta": false
+    },
+    "emptyIssues": {
+      "text": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos No issues yet Raise an issue with an ID, a status, an assignee and a due date, and link it to drawings. New issue",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true,
+      "line": true,
+      "cta": true
+    },
+    "emptyPhotos": {
+      "text": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos No photos yet Add site photos here, then link them to issues and tasks. You can also drop or paste pictures. Add photo",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true,
+      "line": true
+    },
+    "emptyWalks": {
+      "text": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos No photos yet Add site photos here, then link them to issues and tasks. You can also drop or paste pictures. Add photo",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true,
+      "line": false
+    },
+    "emptyActivity": {
+      "text": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 8:15 PM SO Someone created the project Just now",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true
+    },
+    "oneFiles": {
+      "text": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 8:15 PM SO Someone added P102ZIG307e sheet Just now SO Someone created the issue ISS-1 P102 one issue Just now SO Someone created the project Just now",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true,
+      "hasSheet": true,
+      "oneItems": false
+    },
+    "oneIssues": {
+      "text": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-1 P102 one issue Open Unassigned — —",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true,
+      "hasIssue": true
+    },
+    "oneIssueDetail": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Summary Status Due ISS-1 P102 one issue Open — ISS-1 Status Open Assignee Unassigned Due date Labels Description Linked documents 0 Link a document… Photos (1) Discussion 0 Activity No comments yet. Send",
+    "onePhotos": {
+      "text": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 1 of 1 Add photo Today 1 1",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true,
+      "count": true
+    },
+    "oneWalks": {
+      "text": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 1 of 1 Add photo Today 1 1",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true,
+      "nodeCopy": null
+    },
+    "searchNone": {
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P102 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents match your search Clear search",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true,
+      "noResults": true,
+      "clear": true
+    },
+    "searchReset": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P102 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P102ZIG307e sheet P102Z",
+    "afterArchive": {
+      "text": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Archive 0 items Nothing in Archive Things you archive wait here for 30 days, so you can restore them. Go to documents",
+      "hits": [
+        "0 items"
+      ],
+      "hasEmptyHint": false,
+      "hasAction": false,
+      "noOpen": false,
+      "staleIssue": false,
+      "sqlOpen": "1"
+    },
+    "deletedSheet": {
+      "status": 204
+    },
+    "afterDeleteSheet": {
+      "text": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Archive 0 items Nothing in Archive Things you archive wait here for 30 days, so you can restore them. Go to documents",
+      "hits": [
+        "0 items"
+      ],
+      "hasEmptyHint": false,
+      "hasAction": false,
+      "staleSheet": false,
+      "emptyLine": false,
+      "nextPrev": 0
+    },
+    "emptyTasks": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos No tasks yet Raise a task with an ID, a status, an assignee and a due date, and link it to drawings. New task",
+    "oneFilesB": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P102ZIG307e sheet PO P102 Today From your Kal Voe account Walkthru P102ZIG307e one walk 1 drawing · 1 node · 1 Default node · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team PO P102 Owner Owner",
+    "filterNone": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee Clear No issues match these filters Clear filters",
+    "afterArchiveB": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos No open issues 1 archived issue. New ones show here. New issue Show archived (1) Issue archived Undo",
+    "afterArchiveSql": "t",
+    "afterDeleteSheetB": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Projects 2 projects Ctrl K New project P102ZIG307e empty P 1 P102ZIG307e one P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P102ZIG307e sheet PO P102 Today From your Kal Voe account Walkthru P102ZIG307e one walk 1 drawing · 1 node · 1 Default node · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team PO P102 Owner Owner"
+  },
+  "walk": {
+    "empty": {
+      "text": "Home P102ZIG307e empty walk P Up to date P102ZIG307e empty walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true,
+      "card": true,
+      "addPlan": true
+    },
+    "one": {
+      "text": "Home P102ZIG307e empty walk P102ZIG307e one walk P Up to date P102ZIG307e one walk Start 4 76% 1 / 1",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": false,
+      "hasStop": false
+    },
+    "emptied": {
+      "text": "Home P102ZIG307e empty walk P102ZIG307e one walk P Up to date P102ZIG307e one walk Start Opening P102ZIG307e one walk… 4 76% 1 / 1",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": false,
+      "staleStop": false,
+      "emptyAgain": false,
+      "sqlLive": "0"
+    },
+    "searchNone": {
+      "text": "Home P102ZIG307e empty walk P102ZIG307e one walk Walkthru Documents 0 Projects Templates 0 Archive PO P102 Owner Synced · Pro Documents 0 of 2 documents Search documents Select New / Import No documents match. Show all documents",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true,
+      "noResults": true
+    },
+    "linkedEmptySurvey": {
+      "text": "Home P102ZIG307e empty walk P102ZIG307e one walk P Up to date P102ZIG307e empty walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true,
+      "surveyDocs": null,
+      "noneLinked": false
+    },
+    "projectsHome": "Home Walkthru Documents 2 Projects Templates 0 Archive PO P102 Owner Synced · Pro Projects 2 projects Search projects New project P102ZIG307e empty P102ZIG307e one P102ZIG307e empty Search documents Share / Members New / Import Documents 1 File Project Last edited Size P102ZIG307e empty walk P102ZIG307e empty 8:21 PM Dec 13, 2026 Survey documents 0 None linked yet. Plot drawings 0 None linked yet.",
+    "linkedEmptyB": "Home Walkthru Documents 2 Projects Templates 0 Archive PO P102 Owner Synced · Pro Projects 2 projects Search projects New project P102ZIG307e empty P102ZIG307e one P102ZIG307e empty Search documents Share / Members New / Import Documents 1 File Project Last edited Size P102ZIG307e empty walk P102ZIG307e empty 8:21 PM Dec 13, 2026 Survey documents 0 None linked yet. Plot drawings 0 None linked yet.",
+    "emptiedB": "Home P102ZIG307e one walk P Up to date P102ZIG307e one walk Start 4 76% 1 / 1"
+  },
+  "plot": {
+    "file": {
+      "emptyPath": "/home/ubuntu/Plot-jobs/P102ZIG307eEmptyJob/P102ZIG307e empty.plt",
+      "emptySheets": 0,
+      "emptyDevices": 0,
+      "onePath": "/home/ubuntu/Plot-jobs/P102ZIG307eOneJob/P102ZIG307e one.plt",
+      "oneSheets": 1,
+      "oneDevices": 1,
+      "sheetId": "B1",
+      "deviceId": "f795a402-9282-4deb-af81-b36aba49631c"
+    },
+    "signInVisible": false,
+    "clickedLiveSignIn": false,
+    "landing": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P102ZIG307eEmptyJob · P102ZIG307e empty.plt P102ZIG307eOneJob · P102ZIG307e one.plt P12Pass12Job · P12Pass12Plot.plt",
+    "p12listed": true,
+    "empty": {
+      "text": "Plot File P102ZIG307e empty No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Notes Schedules Open a Sheet to see what is on it. Sheet Select — Scale None Snap on Opened",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true,
+      "noSheets": true,
+      "addSheet": true,
+      "p12opened": false
+    },
+    "emptyIssue": {
+      "text": "Plot File P102ZIG307e empty No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Notes Schedules Open a Sheet to see what is on it. Sheet Select — Scale None Snap on Opened Issue Issue one PDF of this Proje",
+      "confirmDisabled": false
+    },
+    "one": {
+      "text": "Plot File P102ZIG307e empty No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Notes Schedules Open a Sheet to see what is on it. Sheet Select — Scale None Snap on Opened",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true,
+      "p12opened": false
+    },
+    "emptied": {
+      "text": "Plot File P102ZIG307e empty No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Notes Schedules Open a Sheet to see what is on it. Sheet Select — Scale None Snap on Opened",
+      "hits": [],
+      "hasEmptyHint": true,
+      "hasAction": true
+    },
+    "jobs": [
+      "P102ZIG307eEmptyJob",
+      "P102ZIG307eOneJob",
+      "P12Pass12Job"
+    ],
+    "p12onlyCheck": true,
+    "oneB": "Plot File P102ZIG307e one B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P102ZIG307e one Level 1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared. SHEET Nothing se",
+    "oneSched": "Plot File P102ZIG307e one B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P102ZIG307e one Level 1 REV",
+    "emptiedB": "Plot File P102ZIG307e one B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P102ZIG307e one Level 1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311"
+  },
+  "bad": [
+    {
+      "where": "after-archive",
+      "hits": [
+        "0 items"
+      ],
+      "snippet": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Archive 0 items Nothing in Archive Things you archive wait here for 30 days, so you can restore them. Go to documents"
+    },
+    {
+      "where": "after-delete-sheet",
+      "hits": [
+        "0 items"
+      ],
+      "snippet": "Home Survey Documents Projects Templates Archive PO P102 Owner Synced · Pro Archive 0 items Nothing in Archive Things you archive wait here for 30 days, so you can restore them. Go to documents"
+    }
+  ],
+  "failed": [],
+  "attest": {
+    "wipe": "(1 row)",
+    "leftoverUsers": "0",
+    "leftoverProjects": "0",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": {
+      "a": 3600
+    }
+  },
+  "console": {
+    "errors": 13,
+    "warnings": 2,
+    "pageerrors": []
+  }
+}

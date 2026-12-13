@@ -1,0 +1,25 @@
+[2026-12-13T20:18:55.198Z] p102 wipe+seed
+[2026-12-13T20:18:55.532Z]               0 |                 0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T20:18:55.780Z] seed DO |  users | hubs | empty_docs | one_issues | one_stops  | -------+------+------------+------------+----------- |      1 |    2 |          0 |          1 |         1 | (1 row)
+[2026-12-13T20:18:55.832Z] upload sheet 200
+[2026-12-13T20:18:55.843Z] upload photo 200
+[2026-12-13T20:18:55.858Z] upload walk plan 200
+[2026-12-13T20:18:56.667Z] plot gen {"emptyPath":"/home/ubuntu/Plot-jobs/P102ZIG307eEmptyJob/P102ZIG307e empty.plt","emptySheets":0,"emptyDevices":0,"onePath":"/home/ubuntu/Plot-jobs/P102ZIG307eOneJob/P102ZIG307e one.plt","oneSheets":1,"oneDevices":1,"sheetId":"B1","deviceId":"f795a402-9282-4deb-af81-b36aba49631c"}
+
+[2026-12-13T20:18:56.726Z] grant A {"a":3600}
+[2026-12-13T20:19:04.504Z] signin=7370ms
+[2026-12-13T20:19:21.467Z] survey-empty=15962ms
+[2026-12-13T20:19:39.374Z] survey-one=16071ms
+[2026-12-13T20:19:43.628Z] survey-search=2796ms
+[2026-12-13T20:19:59.989Z] BAD after-archive 0 items
+[2026-12-13T20:20:01.522Z] BAD after-delete-sheet 0 items
+[2026-12-13T20:20:01.654Z] survey-emptied=16970ms
+[2026-12-13T20:20:16.892Z] walk-empty-one-emptied=13258ms
+[2026-12-13T20:20:25.622Z] plot-empty-one-emptied=7570ms
+[2026-12-13T20:20:27.148Z] wipe SET | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 2 | DELETE 1 | DELETE 1 | DELETE 1 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 2 | DELETE 2 | DELETE 2 | DELETE 2 | DELETE 0 | DELETE 0 | UPDATE 1 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 1 | DELETE 2 | DELETE 1 | DELETE 4 | DELETE 1 | DELETE 1 | DELETE 3 | DELETE 3 | DELETE 1 | DELETE 1 | SET |  leftover_users | leftover_projects | eddie  |       sample       | p19  | ----------------+-------------------+--------+----
+[2026-12-13T20:20:27.496Z] attest leftover=0 eddie=editor jobs=["P12Pass12Job"]
+[2026-12-13T20:20:27.497Z] wipe=620ms
+
+[2026-12-13T20:21:31.836Z] p102b reseed
+[2026-12-13T20:21:33.456Z] jwt 3600
+[2026-12-13T20:23:06.161Z] attest leftover=0 eddie=editor jobs=["P12Pass12Job"]
