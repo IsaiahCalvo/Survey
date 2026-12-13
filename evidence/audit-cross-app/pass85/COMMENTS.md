@@ -6,7 +6,7 @@ None.
 
 ## Comments
 
-(filled after Composio post)
+- Survey [#2227](https://github.com/IsaiahCalvo/Survey/issues/2227#issuecomment-7675552264) — freeze 80s / JWT 30s, Tab save held; valid refresh path, not the corrupt-cookie blank list.
 
 ## Skipped (nothing new / not this theme)
 
