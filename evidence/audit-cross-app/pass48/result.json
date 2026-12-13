@@ -1,0 +1,129 @@
+{
+  "timings": {
+    "signIn": 4309,
+    "setOffline": 10,
+    "reconnectWait": 8015
+  },
+  "cases": [
+    {
+      "name": "before-offline",
+      "issue": "P48ZIG307e issue",
+      "pin": "P48ZIG307e pin",
+      "photos": "0",
+      "items": "1",
+      "plotSignIn": false
+    },
+    {
+      "name": "off-10s",
+      "elapsed": 11313,
+      "sToast": " |  | ",
+      "sFoot": "Offline · Pro",
+      "sUi": "P48ZIG307e issue",
+      "wToast": " |  |  | Loading annotations… | Some walkthrough content didn’t load\n\nNotes and attachments may be incomplete.\n\nRetry",
+      "wFoot": "Offline · 1 saved locally",
+      "wUi": "P48ZIG307e off-pin",
+      "pBody": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Cr",
+      "sqlIssue": "P48ZIG307e issue",
+      "sqlPin": "P48ZIG307e pin",
+      "sqlPhotos": "0",
+      "dups": ""
+    },
+    {
+      "name": "off-60s",
+      "elapsed": 62349,
+      "sToast": " |  | ",
+      "sFoot": "Offline · Pro",
+      "sUi": "P48ZIG307e issue",
+      "wToast": " |  |  | Loading annotations… | Some walkthrough content didn’t load\n\nNotes and attachments may be incomplete.\n\nRetry",
+      "wFoot": "Offline · 1 saved locally",
+      "wUi": "P48ZIG307e off-pin",
+      "pBody": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Cr",
+      "sqlIssue": "P48ZIG307e issue",
+      "sqlPin": "P48ZIG307e pin",
+      "sqlPhotos": "0",
+      "dups": ""
+    },
+    {
+      "name": "off-5min",
+      "elapsed": 303282,
+      "sToast": " |  | ",
+      "sFoot": "Offline · Pro",
+      "sUi": "P48ZIG307e issue",
+      "wToast": " |  |  | Loading annotations… | Some walkthrough content didn’t load\n\nNotes and attachments may be incomplete.\n\nRetry",
+      "wFoot": "Offline · 1 saved locally",
+      "wUi": "P48ZIG307e off-5min-pin",
+      "pBody": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Cr",
+      "sqlIssue": "P48ZIG307e issue",
+      "sqlPin": "P48ZIG307e pin",
+      "sqlPhotos": "0",
+      "dups": ""
+    },
+    {
+      "name": "after-reconnect",
+      "sToast": " |  | ",
+      "sFoot": "Synced · Pro",
+      "sUi": "P48ZIG307e issue",
+      "wToast": " |  |  | Loading annotations… | Some walkthrough content didn’t load\n\nNotes and attachments may be incomplete.\n\nRetry",
+      "wFoot": "Up to date",
+      "wUi": "P48ZIG307e off-5min-pin",
+      "sqlIssue": "P48ZIG307e issue",
+      "sqlPin": "P48ZIG307e off-5min-pin",
+      "sqlPhotos": "0",
+      "items": "1",
+      "dups": ""
+    },
+    {
+      "name": "photo-offline",
+      "toast": " |  |  | Survey could not add a photo. Failed to fetch",
+      "sql": "0"
+    },
+    {
+      "name": "photo-reconnect",
+      "toast": " |  |  | Survey could not add a photo. Failed to fetch",
+      "sql": "0",
+      "tiles": 0
+    },
+    {
+      "name": "send-offline",
+      "toast": " |  |  |  | Survey could not add a photo. Failed to fetch | Preparing the project for Walkthru… | Failed to fetch dynamically imported module: http://127.0.0.1:5173/src/suite/surveyJobExport.js",
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Offline · Pro Projects 4 projects Ctrl K New project P48ZIG307e proj O 1 P2"
+    },
+    {
+      "name": "export-offline",
+      "toast": " |  |  |  | Failed to fetch dynamically imported module: http://127.0.0.1:5173/src/suite/surveyJobExport.js",
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Offline · Pro Projects 4 projects Ctrl K New project P48ZIG307e proj O 1 P2"
+    },
+    {
+      "name": "flaky-new-issues",
+      "beforeItems": 1,
+      "afterItems": 1,
+      "created": 0,
+      "clicks": 4,
+      "abort": 0,
+      "delayed": 0,
+      "dups": "",
+      "titles": "P48ZIG307e issue",
+      "toast": " |  | "
+    },
+    {
+      "name": "flaky-title",
+      "sql": "P48ZIG307e issue",
+      "toast": " |  | ",
+      "ui": ""
+    },
+    {
+      "name": "flaky-photo",
+      "before": 0,
+      "after": 0,
+      "abort": 1,
+      "toast": " |  |  | Survey could not add a photo. Failed to fetch"
+    }
+  ],
+  "after": {
+    "throwawayProjects": "0",
+    "throwawayWalks": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project",
+    "pin19": "P19 Camera pin"
+  }
+}

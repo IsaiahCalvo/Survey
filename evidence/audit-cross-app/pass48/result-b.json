@@ -1,0 +1,176 @@
+{
+  "timings": {},
+  "cases": [
+    {
+      "name": "title-off-600ms",
+      "elapsed": 666,
+      "uiAfterFill": "P48ZIG307e off-now",
+      "ui": "P48ZIG307e issue",
+      "toast": " |  |  | Survey could not save that change. TypeError: Failed to fetch",
+      "foot": "Offline · Pro",
+      "sql": "P48ZIG307e issue"
+    },
+    {
+      "name": "plot-create-offline",
+      "toast": "Job folder is required",
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Job folder is required Create Project Job folder Job folder ",
+      "signIn": false
+    },
+    {
+      "name": "title-off-10s",
+      "elapsed": 10004,
+      "ui": "P48ZIG307e issue",
+      "toast": " |  | ",
+      "sql": "P48ZIG307e issue",
+      "pinSql": "P48ZIG307e pin",
+      "pinUi": "P48ZIG307e off-now-pin",
+      "wFoot": "Offline · 1 saved locally"
+    },
+    {
+      "name": "title-off-60s",
+      "elapsed": 60352,
+      "ui": "P48ZIG307e issue",
+      "toast": " |  | ",
+      "sql": "P48ZIG307e issue",
+      "pinSql": "P48ZIG307e pin",
+      "pinUi": "P48ZIG307e off-now-pin",
+      "wFoot": "Offline · 1 saved locally"
+    },
+    {
+      "name": "title-reconnect",
+      "wait": 8006,
+      "ui": "P48ZIG307e issue",
+      "toast": " |  | ",
+      "foot": "Synced · Pro",
+      "sql": "P48ZIG307e issue",
+      "pinSql": "P48ZIG307e off-now-pin",
+      "pinUi": "P48ZIG307e off-now-pin",
+      "wFoot": "Up to date",
+      "dups": ""
+    },
+    {
+      "name": "markup-off",
+      "toast": " |  |  |  | You are offline. Keep working: your changes are saved on this device and sync when you are back online.",
+      "body": "Home P48ZIG307e sheet.pdf OO OO 1 pt Solid Aa Survey Documents Projects Templates Archive OO Olive Owner Offline · Pro Projects 4 projects Ctrl K New project P48ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 24056",
+      "yjs": "0",
+      "ann": "0"
+    },
+    {
+      "name": "markup-off-10s",
+      "yjs": "0",
+      "ann": "0",
+      "toast": " |  |  |  | You are offline. Keep working: your changes are saved on this device and sync when you are back online."
+    },
+    {
+      "name": "markup-on",
+      "yjs": "0",
+      "ann": "0",
+      "toast": " |  |  | "
+    },
+    {
+      "name": "flaky-create-0",
+      "ms": 4754,
+      "toast": " |  |  | Survey could not add the issue. TypeError: Failed to fetch",
+      "dialog": true,
+      "sqlCount": "0"
+    },
+    {
+      "name": "flaky-create-1",
+      "ms": 4770,
+      "toast": " |  | ",
+      "dialog": true,
+      "sqlCount": "0"
+    },
+    {
+      "name": "flaky-create-2",
+      "ms": 4747,
+      "toast": " |  |  | Survey could not add the issue. TypeError: Failed to fetch",
+      "dialog": true,
+      "sqlCount": "0"
+    },
+    {
+      "name": "flaky-create-3",
+      "ms": 4768,
+      "toast": " |  | ",
+      "dialog": true,
+      "sqlCount": "0"
+    },
+    {
+      "name": "flaky-same-title",
+      "elapsed": 19627,
+      "abort": 4,
+      "delayed": 0,
+      "sqlCount": "0",
+      "dups": "",
+      "items": "1",
+      "methods": [
+        "ABORT POST /rest/v1/project_items?select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescript",
+        "ABORT POST /rest/v1/project_items?select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescript",
+        "ABORT POST /rest/v1/project_items?select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescript",
+        "ABORT POST /rest/v1/project_items?select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescript"
+      ]
+    },
+    {
+      "name": "flaky-patch-title",
+      "ms": 5043,
+      "ui": "P48ZIG307e flaky-title",
+      "toast": " |  | ",
+      "sql": "P48ZIG307e flaky-title"
+    },
+    {
+      "name": "flaky-photo-1",
+      "ms": 6012,
+      "before": 0,
+      "after": "0",
+      "toast": " |  | "
+    },
+    {
+      "name": "flaky-photo-2",
+      "ms": 6011,
+      "after": "1",
+      "toast": " |  | "
+    },
+    {
+      "name": "flaky-walk-photo",
+      "before": "0",
+      "after": "0",
+      "toast": " |  |  | Loading annotations… | Loading audio… | Loading notes | Some walkthrough content didn’t load\n\nNotes and attachments may be incomplete.\n\nRetry",
+      "foot": "Up to date",
+      "pin": "P48ZIG307e off-now-pin"
+    },
+    {
+      "name": "send-online-warmup",
+      "toast": " |  |  |  | Survey could not add a photo. TypeError: Failed to fetch | Preparing the project for Walkthru… | Setting up fake worker failed: \"Failed to fetch dynamically imported module: http://127.0.0.1:5173/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?import\".",
+      "body": "Home P48ZIG307e sheet.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P48ZIG307e proj O 1 P2"
+    },
+    {
+      "name": "send-flaky",
+      "toast": " |  |  |  | Setting up fake worker failed: \"Failed to fetch dynamically imported module: http://127.0.0.1:5173/node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs?import\".",
+      "abort": 6,
+      "delayed": 6,
+      "body": "Home P48ZIG307e sheet.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P48ZIG307e proj O 1 P2"
+    },
+    {
+      "name": "export-flaky",
+      "toast": " |  |  | ",
+      "body": "Home P48ZIG307e sheet.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P48ZIG307e proj O 1 P2"
+    },
+    {
+      "name": "final-sql",
+      "items": "1",
+      "titles": "",
+      "photos": "1",
+      "dups": "",
+      "pin": "P48ZIG307e off-now-pin",
+      "media": "0",
+      "yjs": "0"
+    }
+  ],
+  "after": {
+    "throwawayProjects": "0",
+    "throwawayWalks": "1",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project",
+    "pin19": "P19 Camera pin"
+  }
+}
