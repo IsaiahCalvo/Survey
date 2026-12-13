@@ -1,0 +1,418 @@
+{
+  "token": "P67ZIG307e",
+  "email": "e2e-p67-owner@example.test",
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plot": "2671aee1f"
+  },
+  "timings": {
+    "surveyFirstPaint": 99,
+    "surveySignupClick": 499,
+    "surveySampleOpen": 2043,
+    "surveyExport": 4573,
+    "survey-signup": 46080,
+    "walkAuthPaint": 495,
+    "walkSignIn": 274,
+    "walkUploadWait": 6575,
+    "walk-first": 14914,
+    "plotFirstPaint": 290,
+    "plotCreate": 1590,
+    "plot-first": 34301,
+    "mailpit-final": 21,
+    "curl-links": 1201
+  },
+  "links": {
+    "curls": [
+      {
+        "label": "survey-signup",
+        "href": "/terms.html",
+        "abs": "http://127.0.0.1:5173/terms.html",
+        "url": "http://127.0.0.1:5173/terms.html",
+        "out": "200 http://127.0.0.1:5173/terms.html",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "survey-signup",
+        "href": "/privacy.html",
+        "abs": "http://127.0.0.1:5173/privacy.html",
+        "url": "http://127.0.0.1:5173/privacy.html",
+        "out": "200 http://127.0.0.1:5173/privacy.html",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walk-auth",
+        "href": "/",
+        "abs": "http://127.0.0.1:3000/",
+        "url": "http://127.0.0.1:3000/",
+        "out": "200 http://127.0.0.1:3000/",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walk-auth",
+        "href": "/auth?view=company",
+        "abs": "http://127.0.0.1:3000/auth?view=company",
+        "url": "http://127.0.0.1:3000/auth?view=company",
+        "out": "200 http://127.0.0.1:3000/auth?view=company",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walk-auth",
+        "href": "/auth?view=create",
+        "abs": "http://127.0.0.1:3000/auth?view=create",
+        "url": "http://127.0.0.1:3000/auth?view=create",
+        "out": "200 http://127.0.0.1:3000/auth?view=create",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walk-auth",
+        "href": "/auth?view=forgot",
+        "abs": "http://127.0.0.1:3000/auth?view=forgot",
+        "url": "http://127.0.0.1:3000/auth?view=forgot",
+        "out": "200 http://127.0.0.1:3000/auth?view=forgot",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walk-auth",
+        "href": "https://kalvoe.com/privacy",
+        "abs": "https://kalvoe.com/privacy",
+        "url": "https://kalvoe.com/privacy",
+        "out": "200 https://kalvoe.com/privacy",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walk-auth",
+        "href": "https://kalvoe.com/terms",
+        "abs": "https://kalvoe.com/terms",
+        "url": "https://kalvoe.com/terms",
+        "out": "200 https://kalvoe.com/terms",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walk-auth",
+        "href": "https://kalvoe.com/pricing",
+        "abs": "https://kalvoe.com/pricing",
+        "url": "https://kalvoe.com/pricing",
+        "out": "200 https://kalvoe.com/pricing",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walk-auth",
+        "href": "https://kalvoe.com/docs/walkthru",
+        "abs": "https://kalvoe.com/docs/walkthru",
+        "url": "https://kalvoe.com/docs/walkthru",
+        "out": "200 https://kalvoe.com/docs/walkthru",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walk-auth",
+        "href": "https://kalvoe.com",
+        "abs": "https://kalvoe.com",
+        "url": "https://kalvoe.com",
+        "out": "200 https://kalvoe.com/",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walk-signup",
+        "href": "/auth",
+        "abs": "http://127.0.0.1:3000/auth",
+        "url": "http://127.0.0.1:3000/auth",
+        "out": "200 http://127.0.0.1:3000/auth",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walk-terms-local",
+        "href": "/terms",
+        "abs": "http://127.0.0.1:3000/terms",
+        "url": "http://127.0.0.1:3000/terms",
+        "out": "200 http://127.0.0.1:3000/terms",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walk-privacy-local",
+        "href": "/privacy",
+        "abs": "http://127.0.0.1:3000/privacy",
+        "url": "http://127.0.0.1:3000/privacy",
+        "out": "200 http://127.0.0.1:3000/privacy",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walk-docs-local",
+        "href": "/docs",
+        "abs": "http://127.0.0.1:3000/docs",
+        "url": "http://127.0.0.1:3000/docs",
+        "out": "200 http://127.0.0.1:3000/docs",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "kalvoe-docs",
+        "href": "https://kalvoe.com/docs",
+        "abs": "https://kalvoe.com/docs",
+        "url": "https://kalvoe.com/docs",
+        "out": "200 https://kalvoe.com/docs",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "survey-faq",
+        "href": "https://survey.kalvoe.com/faq",
+        "abs": "https://survey.kalvoe.com/faq",
+        "url": "https://survey.kalvoe.com/faq",
+        "out": "403 https://survey.kalvoe.com/faq",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "survey-status",
+        "href": "https://survey.kalvoe.com/status",
+        "abs": "https://survey.kalvoe.com/status",
+        "url": "https://survey.kalvoe.com/status",
+        "out": "403 https://survey.kalvoe.com/status",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "survey-whats-new",
+        "href": "https://survey.kalvoe.com/whats-new",
+        "abs": "https://survey.kalvoe.com/whats-new",
+        "url": "https://survey.kalvoe.com/whats-new",
+        "out": "403 https://survey.kalvoe.com/whats-new",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walkthru-privacy-prod",
+        "href": "https://walkthru.kalvoe.com/privacy",
+        "abs": "https://walkthru.kalvoe.com/privacy",
+        "url": "https://walkthru.kalvoe.com/privacy",
+        "out": "403 https://walkthru.kalvoe.com/privacy",
+        "err": "",
+        "status": 0
+      },
+      {
+        "label": "walkthru-terms-prod",
+        "href": "https://walkthru.kalvoe.com/terms",
+        "abs": "https://walkthru.kalvoe.com/terms",
+        "url": "https://walkthru.kalvoe.com/terms",
+        "out": "403 https://walkthru.kalvoe.com/terms",
+        "err": "",
+        "status": 0
+      }
+    ]
+  },
+  "survey": {
+    "signupHeading": "Create account",
+    "signupBody": "Create account One free Kal Voe account for Survey, Walkthru and Plot Email First name Last name Password ○ 12+ characters ○ A capital letter ○ A small letter ○ A number ○ A symbol (! @ # …) ○ No spaces ○ Not your name or email Confirm password I agree to the Terms of Service and Privacy Policy. Create account or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Already have an account? Sign in Continue without an account",
+    "signupHrefs": [
+      {
+        "text": "Terms of Service",
+        "href": "/terms.html"
+      },
+      {
+        "text": "Privacy Policy",
+        "href": "/privacy.html"
+      },
+      {
+        "text": "Terms of Service",
+        "href": "/terms.html"
+      },
+      {
+        "text": "Privacy Policy",
+        "href": "/privacy.html"
+      }
+    ],
+    "google": true,
+    "sso": false,
+    "guest": true,
+    "termsGate": true,
+    "afterSignupUrl": "http://127.0.0.1:5173/?signup=1",
+    "afterSignupText": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive FF Fay First Synced · Free Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing",
+    "overlayStill": false,
+    "confirmCopy": false,
+    "pwFail": false,
+    "chip": "FF\nFay First\nSynced · Free",
+    "empty": {
+      "noDocuments": true,
+      "sample": true,
+      "newImport": true,
+      "emptyLine": "Upload a PDF, or drag one here, to start marking it up."
+    },
+    "newImportTip": "",
+    "tipHtml": "",
+    "templates": "Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Templates 0 templates Saving needs Pro Ctrl K New template Templates are part of Pro A survey starts from a template. On Free you can still mark up drawings. Try a sample drawing Entities 0",
+    "archive": "Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Archive 0 items Nothing in Archive Things you archive wait here for 30 days, so you can restore them. Go to documents",
+    "projects": "Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project",
+    "sampleOpened": true,
+    "sampleText": "Home Sample floor plan.pdf FF FF Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive FF Fay First Synced · Free Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels Sample floor plan.pdf Just now 12:08 PM Dec 13, 2026 Add label Preview Sample floor plan.pdf 3.",
+    "exportVisible": true,
+    "export": {
+      "bytes": 3327,
+      "name": "Sample floor plan-annotated.pdf"
+    },
+    "newBtn": false,
+    "newProjectBtn": false,
+    "homeHrefs": []
+  },
+  "walk": {
+    "authText": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey, United States.",
+    "authHrefs": [
+      {
+        "text": "Walkthru",
+        "href": "/"
+      },
+      {
+        "text": "Sign in with your company's sign-in",
+        "href": "/auth?view=company"
+      },
+      {
+        "text": "Create an account",
+        "href": "/auth?view=create"
+      },
+      {
+        "text": "Forgot password?",
+        "href": "/auth?view=forgot"
+      },
+      {
+        "text": "Privacy Policy",
+        "href": "https://kalvoe.com/privacy"
+      },
+      {
+        "text": "Terms of Service",
+        "href": "https://kalvoe.com/terms"
+      },
+      {
+        "text": "Pricing",
+        "href": "https://kalvoe.com/pricing"
+      },
+      {
+        "text": "Docs",
+        "href": "https://kalvoe.com/docs/walkthru"
+      },
+      {
+        "text": "About Kal Voe",
+        "href": "https://kalvoe.com"
+      },
+      {
+        "text": "Contact",
+        "href": "mailto:[redacted]saiahcalvo123@gmail.com"
+      }
+    ],
+    "heading": "Welcome back",
+    "createIsLink": true,
+    "createIsButton": false,
+    "signupText": "Walkthru Create account One free Kal Voe account for Survey, Walkthru and Plot. Name Email Password ○ 12+ characters (not yet) ○ A capital letter (not yet) ○ A small letter (not yet) ○ A number (not yet) ○ A symbol (! @ # …) (not yet) ○ No spaces (not yet) ○ Not your name or email (not yet) Confirm password Create account Sign in with your company's sign-in Already have one from Survey or Plot? Sign in The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey, United States.",
+    "signupHrefs": [
+      {
+        "text": "Walkthru",
+        "href": "/"
+      },
+      {
+        "text": "Sign in with your company's sign-in",
+        "href": "/auth?view=company"
+      },
+      {
+        "text": "Sign in",
+        "href": "/auth"
+      },
+      {
+        "text": "Privacy Policy",
+        "href": "https://kalvoe.com/privacy"
+      },
+      {
+        "text": "Terms of Service",
+        "href": "https://kalvoe.com/terms"
+      },
+      {
+        "text": "Pricing",
+        "href": "https://kalvoe.com/pricing"
+      },
+      {
+        "text": "Docs",
+        "href": "https://kalvoe.com/docs/walkthru"
+      },
+      {
+        "text": "About Kal Voe",
+        "href": "https://kalvoe.com"
+      },
+      {
+        "text": "Contact",
+        "href": "mailto:[redacted]saiahcalvo123@gmail.com"
+      }
+    ],
+    "signupHeading": "Create account",
+    "signupHasTerms": true,
+    "signupHasGoogle": false,
+    "afterAuthUrl": "http://127.0.0.1:3000/",
+    "afterAuthText": "Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-p67-owner Synced · Free Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+    "signInError": false,
+    "empty": {
+      "drop": true,
+      "formats": "A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find.",
+      "noDocs": true,
+      "newDoc": true,
+      "template": "Templates\n0"
+    },
+    "templates": "Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-p67-owner Synced · Free Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get started.",
+    "projects": "Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-p67-owner Synced · Free Projects 0 projects Search projects New project Survey documents No projects yet.",
+    "account": "Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-p67-owner Synced · Free EO e2e-p67-owner e2e-p67-owner@example.test Settings / Account Connected Storage Sign out Projects 0 projects Search projects New project Survey documents No projects yet.",
+    "helpInMenu": false,
+    "afterUpload": "Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-p67-owner Synced · Free Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+    "prepareFail": true,
+    "walkOpened": false,
+    "homeHrefs": []
+  },
+  "plot": {
+    "signInVisible": false,
+    "signInLink": 0,
+    "helpVisible": false,
+    "landing": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P67ZIG307eJob · P67ZIG307ePlot.plt",
+    "hrefs": [],
+    "hasP12": true,
+    "emptyCreate": true,
+    "emptyCopy": "Plot\n\nShop drawings for a job. One .plt in the job folder.\n\nNew Project\nOpen…\nRECENT\nP12Pass12Job · P12Pass12Plot.plt\nP67ZIG307eJob · P67ZIG307ePlot.plt",
+    "createForm": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P67ZIG307eJob · P67ZIG307ePlot.plt Create Project Job folder Project name Create Cancel",
+    "afterCreate": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P67ZIG307eJob · P67ZIG307ePlot.plt A PLT named P67ZIG307ePlot.plt already exists in this job folder Create Project Job folder Project name Create Cancel",
+    "addSheetVisible": false,
+    "afterSheet": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P67ZIG307eJob · P67ZIG307ePlot.plt A PLT named P67ZIG307ePlot.plt already exists in this job folder Create Project Job folder Project name Create Cancel",
+    "viewportEmpty": "",
+    "noSheetsYet": false,
+    "afterPlace": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P67ZIG307eJob · P67ZIG307ePlot.plt A PLT named P67ZIG307ePlot.plt already exists in this job folder Create Project Job folder Project name Create Cancel",
+    "issueVisible": false,
+    "final": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P67ZIG307eJob · P67ZIG307ePlot.plt A PLT named P67ZIG307ePlot.plt already exists in this job folder Create Project Job folder Project name Create Cancel",
+    "didNotOpenP12": true,
+    "fileMenuHrefs": []
+  },
+  "mailpit": {
+    "afterSignup": {
+      "total": 0,
+      "unread": 0,
+      "messages": []
+    },
+    "afterWalk": {
+      "total": 0,
+      "unread": 0,
+      "messages": []
+    },
+    "final": {
+      "total": 0,
+      "unread": 0,
+      "messages": []
+    }
+  },
+  "failed": []
+}

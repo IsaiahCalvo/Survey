@@ -1,0 +1,110 @@
+{
+  "timings": {
+    "survey-rest": 7145,
+    "plotOpenRecent": 1227,
+    "plot-open-throwaway": 8278,
+    "docs-titles": 593
+  },
+  "survey": {
+    "afterSignIn": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive FF Fay First Synced · Free Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels Sample floor plan.pdf 0",
+    "termsTitle": "Terms of Service — Kal Voe Suite",
+    "termsH1": "Terms of Service",
+    "privacyH1": "Privacy Policy",
+    "newProjectBtn": true,
+    "afterProject": "Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 1 project Ctrl K New project P67ZIG307e first job F 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team FF Fay First Owner",
+    "addIssue": false
+  },
+  "walk": {},
+  "plot": {
+    "signIn": false,
+    "landing": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P67ZIG307eJob · P67ZIG307ePlot.plt",
+    "recentMine": true,
+    "p12Present": true,
+    "afterOpen": "Plot File P67ZIG307ePlot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Notes Schedules Open a Sheet to see what is on it. Sheet Select — Scale None Snap on Opened",
+    "openedP12": false,
+    "addPrimary": true,
+    "afterSheet": "Plot File P67ZIG307ePlot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P67ZIG307ePlot Sheet B1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and ",
+    "desk": true,
+    "placeCopy": "Place floor plan…",
+    "noSheets": false,
+    "placed": true,
+    "afterPlace": "Plot File P67ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P67ZIG307ePlot Sheet B1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Wa",
+    "issueVisible": true,
+    "issueDialog": "Plot File P67ZIG307ePlot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P67ZIG307ePlot Sheet B1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 · easterndatacomm.com This drawing is the property of Eastern D",
+    "noSheetsToIssue": false,
+    "issueExport": {
+      "bytes": 5763,
+      "name": "P67ZIG307ePlot.pdf"
+    },
+    "final": "Plot File P67ZIG307ePlot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P67ZIG307ePlot",
+    "didNotOpenP12": true
+  },
+  "failed": [
+    {
+      "name": "walk-settings-docs",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /e2e-p67-owner/i }).first()\n"
+    }
+  ],
+  "docs": {
+    "kalvoeDocs": {
+      "url": "https://kalvoe.com/docs",
+      "title": "Kal Voe Documentation | Kal Voe",
+      "h1": "Kal Voe Documentation",
+      "bytes": 29845
+    },
+    "kalvoeWalk": {
+      "url": "https://kalvoe.com/docs/walkthru",
+      "title": "Walkthru guide | Kal Voe",
+      "h1": "Walkthru guide",
+      "bytes": 31195
+    },
+    "kalvoeTerms": {
+      "url": "https://kalvoe.com/terms",
+      "title": "Terms of Service — Kal Voe Suite",
+      "h1": "Terms of Service",
+      "bytes": 8651
+    },
+    "kalvoePrivacy": {
+      "url": "https://kalvoe.com/privacy",
+      "title": "Privacy Policy — Kal Voe Suite",
+      "h1": "Privacy Policy",
+      "bytes": 12539
+    },
+    "kalvoePricing": {
+      "url": "https://kalvoe.com/pricing",
+      "title": "Pricing: Kal Voe Suite, Walkthru, Plot and Survey",
+      "h1": "Pricing",
+      "bytes": 36284
+    }
+  },
+  "c": {
+    "walkHome": "Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-p67-owner Synced · Free Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+    "walkAccount": "Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-p67-owner Synced · Free EO e2e-p67-owner e2e-p67-owner@example.test Settings / Account Connected Storage Sign out Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+    "walkAccountHrefs": [],
+    "settingsPath": {
+      "url": "http://127.0.0.1:3000/settings",
+      "text": "Home This page isn't here The link may be old or mistyped. Go home",
+      "curl": "200 http://127.0.0.1:3000/settings"
+    },
+    "settings404": true,
+    "sectionSettings": {
+      "url": "http://127.0.0.1:3000/?section=settings",
+      "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-p67-owner Synced · Free Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new sha"
+    },
+    "docsLocal": {
+      "url": "http://127.0.0.1:3000/docs",
+      "title": "Walkthru",
+      "text": ""
+    },
+    "privacyLocal": {
+      "title": "Walkthru",
+      "text": ""
+    },
+    "termsLocal": {
+      "title": "Walkthru",
+      "text": "Walkthru Back to Walkthru Privacy Policy Terms of Service Terms of Service Walkthru (127.0.0.1:3000) · Effective November 2, 2026 · Last updated November 2, 2026 Who you are agreeing with Walkthru is run by Kal Voe LLC, a New Jersey limited liability company (“we”, “us”). These terms are an agreemen"
+    },
+    "issuesTab": false,
+    "projectIssues": "Home Survey Documents Projects Templates Archive FF Fay First Synced · Free Projects 1 project Ctrl K New project P67ZIG307e first job F 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team FF Fay First Owner"
+  }
+}

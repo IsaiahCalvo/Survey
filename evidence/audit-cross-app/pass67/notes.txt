@@ -1,0 +1,22 @@
+[2026-12-13T12:03:33.578Z] survey-signup
+[2026-12-13T12:05:03.067Z] FAIL survey-signup: TimeoutError: locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /^Templates$/i }).or(getByText(/^Templates$/i)).first()
+    - locator resolved to <button class="">…</button>
+  - attempting click 
+[2026-12-13T12:05:03.819Z] walk-first
+[2026-12-13T12:05:43.674Z] plot-first
+[2026-12-13T12:06:22.251Z] mailpit-final
+[2026-12-13T12:07:42.599Z] survey-signup
+[2026-12-13T12:08:29.380Z] walk-first
+[2026-12-13T12:08:44.992Z] plot-first
+[2026-12-13T12:09:19.839Z] mailpit-final
+[2026-12-13T12:09:20.440Z] curl-links
+survey-rest
+walk-settings-docs
+FAIL walk-settings-docs TimeoutError: locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /e2e-p67-owner/i }).first()
+
+plot-open-throwaway
+docs-titles
