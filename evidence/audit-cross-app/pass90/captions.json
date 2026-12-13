@@ -1,0 +1,18 @@
+{
+  "10-survey-shortcuts-linux": "Survey Keyboard shortcuts on Linux, Ctrl not Cmd",
+  "11-survey-r-rectangle": "Survey after R, Rectangle tool armed",
+  "12-survey-rect-drawn": "Survey rectangle drawn then Select",
+  "13-survey-delete-undo": "Survey after Delete then Ctrl+Z",
+  "14-survey-ctrl-f": "Survey after Ctrl+F (in-app search vs browser find)",
+  "15-survey-comment-typing": "Survey Email field after abcVdel, V, Delete — letters stay in the field (not a comment box)",
+  "16-survey-shortcuts-mac-ua": "Survey Keyboard shortcuts overlay under a Mac user agent",
+  "20-walk-shortcuts": "Walkthru Keyboard shortcuts sheet",
+  "21-walk-t-text": "Walkthru after T, Text tool",
+  "22-walk-typing": "Walkthru after typing V in a text field",
+  "30-plot-landing": "Plot landing, no live Sign in clicked",
+  "31-plot-help-keys": "Plot after ?, F1, Alt+Q — no shortcuts sheet",
+  "32-plot-t-then-p": "Plot after T with Search unfocused — Trim, not Text",
+  "33-plot-desk": "Plot after P with Search unfocused — Pen; Saved",
+  "10b-survey-shortcuts-edit": "Survey shortcuts sheet scrolled to Edit / Document (Undo, Save)",
+  "17-survey-text-tool-typing": "Survey Text tool: typed keepV then V and Delete"
+}

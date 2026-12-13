@@ -1,0 +1,22 @@
+[2026-12-13T17:11:57.493Z] p90 start jwt=3600
+[2026-12-13T17:11:59.118Z] seeded jwt=3600
+[2026-12-13T17:12:00.015Z] survey section start
+[2026-12-13T17:12:00.129Z] survey sign-in
+[2026-12-13T17:12:27.771Z] survey openDoc
+[2026-12-13T17:13:03.844Z] survey viewer ready canvas=0
+[2026-12-13T17:13:04.820Z] survey pressed ?
+[2026-12-13T17:14:35.967Z] survey-sheet-and-keys=155952ms
+[2026-12-13T17:15:41.430Z] survey-mac-modifiers=65463ms
+[2026-12-13T17:15:41.430Z] walk section start
+[2026-12-13T17:16:31.214Z] walk-sheet-and-keys=49784ms
+[2026-12-13T17:16:31.215Z] plot section start
+[2026-12-13T17:16:37.788Z] plot-keys-no-sheet=6574ms
+[2026-12-13T17:18:38.954Z] grant exp=3600 jwt=3600
+[2026-12-13T17:18:38.977Z] p90b start jwt=3600
+[2026-12-13T17:18:39.285Z] open testPdf
+[2026-12-13T17:18:45.001Z] canvas=5
+[2026-12-13T17:18:56.174Z] survey-testpdf-keys=17029ms
+[2026-12-13T17:20:37.024Z] survey-comment-and-mac=100849ms
+[2026-12-13T17:20:40.041Z] walk signed=true
+[2026-12-13T17:20:44.903Z] walk-sheet-and-keys=7879ms
+[2026-12-13T17:20:48.798Z] plot-keys-again=3894ms

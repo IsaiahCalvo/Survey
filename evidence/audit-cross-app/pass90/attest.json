@@ -1,0 +1,24 @@
+{
+  "pass": 90,
+  "theme": "keyboard shortcuts across Survey, Walkthru and Plot",
+  "localOnly": true,
+  "skippedPass63TabOrder": true,
+  "clickedLivePlotSignIn": false,
+  "productionWrites": false,
+  "stripe": false,
+  "realOAuth": false,
+  "paidApis": false,
+  "realEmail": false,
+  "jwtExp": "3600",
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f"
+  },
+  "protected": {
+    "eddieP13": "editor",
+    "sample": "E2E Sample Project",
+    "p19Name": "",
+    "p12ListedNotOpened": true
+  }
+}

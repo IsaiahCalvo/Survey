@@ -1,0 +1,863 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600",
+    "jwtExpAfter": "3600"
+  },
+  "seed": {
+    "pId": "a90f0000-0000-4000-8000-000000000001",
+    "docId": "a90f0000-0000-4000-8000-000000000021",
+    "wId": "a90f0000-0000-4000-8000-000000000031",
+    "A_ID": "c90f0000-0000-4000-8000-000000000001"
+  },
+  "survey": {
+    "viewer": {
+      "canvas": 0,
+      "undo": 0,
+      "shortcutsBtn": 0
+    },
+    "sheet": {
+      "opened": true,
+      "hasCtrl": true,
+      "hasCmd": false,
+      "hasUndo": true,
+      "hasPen": false,
+      "hasSave": true,
+      "hasPrint": true,
+      "hasSnap": true,
+      "canChange": true,
+      "text": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Keyboard shortcuts To change a shortcut, click it, then press the new keys. Tools Pan Rectangle Select Lasso Select Text Select Pen Highlighter Eraser Partial erase Rectangle Ellipse Polygon Polyline Line Arrow Counter Text Callout View Zoom in Zoom out Fit page Fit width Fit height Keep this zoom (stop fitting) Hold to pan Space Scroll up one screen Page Up Scroll down one sc"
+    },
+    "rKey": {
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": false
+      }
+    },
+    "drew": false,
+    "deleteUndo": {
+      "svgBefore": 0,
+      "svgMid": 0,
+      "svgAfter": 0,
+      "undid": true
+    },
+    "browser": {
+      "keys": [
+        {
+          "key": "?",
+          "code": "Slash",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "Escape",
+          "code": "Escape",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BUTTON",
+          "defAfter": false
+        },
+        {
+          "key": "r",
+          "code": "KeyR",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "Escape",
+          "code": "Escape",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "r",
+          "code": "KeyR",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "Delete",
+          "code": "Delete",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "Control",
+          "code": "ControlLeft",
+          "ctrl": true,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "z",
+          "code": "KeyZ",
+          "ctrl": true,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "Control",
+          "code": "ControlLeft",
+          "ctrl": true,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "s",
+          "code": "KeyS",
+          "ctrl": true,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "Control",
+          "code": "ControlLeft",
+          "ctrl": true,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "f",
+          "code": "KeyF",
+          "ctrl": true,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        }
+      ],
+      "searchOpen": true
+    },
+    "commentTyping": {
+      "typed": "",
+      "keptLetters": false
+    },
+    "macSheet": {
+      "hasCmd": true,
+      "hasCtrl": false,
+      "text": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files ⌘K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign i"
+    }
+  },
+  "walk": {
+    "sheet": {
+      "opened": false,
+      "hasCtrl": false,
+      "hasCmd": false,
+      "hasPen": false,
+      "hasUndo": false,
+      "hasSave": false,
+      "hasSelectAll": false,
+      "canChange": false,
+      "text": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey, United States."
+    },
+    "tKey": {
+      "exists": false
+    },
+    "pKey": {
+      "exists": false
+    }
+  },
+  "plot": {
+    "signInVisible": false,
+    "clickedLiveSignIn": false,
+    "landing": {
+      "hasP12": true,
+      "hasSheet": false
+    },
+    "help": {
+      "hasSheet": false,
+      "saved": true,
+      "text": "Plot File P90ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Notes Schedules Open a Sheet to "
+    },
+    "letters": {
+      "afterT": "Plot File P90ZIG307e No Sheets yet Saved Issue Click the piece to trim Done Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIO",
+      "tIsTrim": true,
+      "pIsPen": true,
+      "vIsSelect": false
+    },
+    "fieldTyping": {
+      "before": "P90ZIG307e",
+      "after": "P90ZIG307e"
+    },
+    "openedP12": false
+  },
+  "table": {
+    "code": {
+      "surveyTools": [
+        [
+          "Pan",
+          "M / Space hold"
+        ],
+        [
+          "Select",
+          "V"
+        ],
+        [
+          "Lasso",
+          "Alt+V"
+        ],
+        [
+          "Text select",
+          "Shift+V"
+        ],
+        [
+          "Pen",
+          "P"
+        ],
+        [
+          "Highlighter",
+          "H"
+        ],
+        [
+          "Eraser",
+          "E"
+        ],
+        [
+          "Partial erase",
+          "Shift+E"
+        ],
+        [
+          "Rectangle",
+          "R"
+        ],
+        [
+          "Ellipse",
+          "O"
+        ],
+        [
+          "Polygon",
+          "G"
+        ],
+        [
+          "Polyline",
+          "K"
+        ],
+        [
+          "Line",
+          "L"
+        ],
+        [
+          "Arrow",
+          "A"
+        ],
+        [
+          "Counter",
+          "C"
+        ],
+        [
+          "Text",
+          "T"
+        ],
+        [
+          "Callout",
+          "Q"
+        ]
+      ],
+      "surveyEdit": [
+        [
+          "Undo",
+          "mod+Z"
+        ],
+        [
+          "Redo",
+          "mod+Shift+Z / mod+Y"
+        ],
+        [
+          "Copy",
+          "mod+C"
+        ],
+        [
+          "Cut",
+          "mod+X"
+        ],
+        [
+          "Paste",
+          "mod+V"
+        ],
+        [
+          "Duplicate",
+          "mod+D"
+        ],
+        [
+          "Delete",
+          "Delete / Backspace"
+        ],
+        [
+          "Save",
+          "mod+S"
+        ],
+        [
+          "Print",
+          "mod+P"
+        ],
+        [
+          "Search",
+          "mod+F"
+        ],
+        [
+          "Fit page/width/height",
+          "mod+0/1/2"
+        ],
+        [
+          "Snap",
+          "Shift+S"
+        ],
+        [
+          "Select all pages",
+          "mod+A (Pages panel)"
+        ],
+        [
+          "Help",
+          "? / mod+/"
+        ]
+      ],
+      "walkTools": [
+        [
+          "Select",
+          "V"
+        ],
+        [
+          "Node",
+          "N"
+        ],
+        [
+          "Pen",
+          "P"
+        ],
+        [
+          "Highlighter",
+          "H"
+        ],
+        [
+          "Eraser",
+          "E"
+        ],
+        [
+          "Rectangle",
+          "R"
+        ],
+        [
+          "Ellipse",
+          "O"
+        ],
+        [
+          "Line",
+          "L"
+        ],
+        [
+          "Arrow",
+          "A"
+        ],
+        [
+          "Text",
+          "T"
+        ],
+        [
+          "Pan",
+          "Space hold"
+        ]
+      ],
+      "walkEdit": [
+        [
+          "Undo",
+          "mod+Z"
+        ],
+        [
+          "Redo",
+          "mod+Shift+Z / mod+Y"
+        ],
+        [
+          "Select all",
+          "mod+A"
+        ],
+        [
+          "Copy/Cut/Paste/Duplicate",
+          "mod+C/X/V/D"
+        ],
+        [
+          "Delete",
+          "Delete / Backspace"
+        ],
+        [
+          "Snap",
+          "Shift+S"
+        ],
+        [
+          "Zoom",
+          "mod+scroll"
+        ],
+        [
+          "Help",
+          "? / mod+/"
+        ],
+        [
+          "Fit keys",
+          "mod+0/1/2 only if suite-match flag"
+        ]
+      ],
+      "plotCode": [
+        [
+          "Select",
+          "V"
+        ],
+        [
+          "Pen",
+          "P"
+        ],
+        [
+          "Line",
+          "L"
+        ],
+        [
+          "Arrow",
+          "A"
+        ],
+        [
+          "Erase",
+          "E toggle"
+        ],
+        [
+          "Cloud",
+          "Q"
+        ],
+        [
+          "Trim",
+          "T toggle"
+        ],
+        [
+          "Wall",
+          "W toggle"
+        ],
+        [
+          "Offset",
+          "O toggle"
+        ],
+        [
+          "Fillet",
+          "F toggle"
+        ],
+        [
+          "Undo",
+          "mod+Z (not in fields)"
+        ],
+        [
+          "Redo",
+          "mod+Shift+Z / mod+Y"
+        ],
+        [
+          "Select all",
+          "mod+A"
+        ],
+        [
+          "Group",
+          "mod+G"
+        ],
+        [
+          "Actual size",
+          "mod+1"
+        ],
+        [
+          "Escape",
+          "leave tool / selection / prompts"
+        ],
+        [
+          "Delete",
+          "Delete/Backspace with confirm"
+        ],
+        [
+          "Help sheet",
+          "none in this desk"
+        ]
+      ],
+      "remap": {
+        "survey": "sheet can rebind assignable chords (not Space/Esc/Delete/?)",
+        "walk": "sheet can change or clear tool letters",
+        "plot": "no remap, no disable"
+      }
+    }
+  },
+  "meta": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "p12": true,
+    "eddieAfter": "editor",
+    "sampleAfter": "E2E Sample Project",
+    "p12after": true,
+    "p12only": true
+  },
+  "failed": [],
+  "followup": {
+    "surveySheet": {
+      "opened": true,
+      "hasCtrl": true,
+      "hasCmd": false,
+      "hasUndo": true,
+      "hasSave": true,
+      "hasPrint": true,
+      "hasSnap": true,
+      "canChange": true,
+      "text": "Home clickable-link-test.pdf DU DU Survey Documents Projects Templates Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K New / Import File Project Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree 96% 1 1 Keyboard shortcuts To change a shortcut, click it, then press the new keys. Tools Pan Rectangle Select Lasso Select Text Select Pen Highlighter Eraser Partial erase Rectangle Ellipse Polygon Polyline Line Arrow Counter Text Callout View Zoom in Zoom out Fit page Fit width Fit height Keep this zoom (stop fitting) Hold to pan Space Scroll up one screen Page Up Scroll down one screen Page Down First page Last page Turn snapping on or off Sea"
+    },
+    "rKey": {
+      "before": {
+        "exists": false
+      },
+      "after": {
+        "exists": true,
+        "pressed": "true",
+        "name": "Rectangle"
+      }
+    },
+    "deleteUndo": {
+      "svgBefore": 27,
+      "svgMid": 24,
+      "undid": true,
+      "body": "Home clickable-link-test.pdf DU DU Survey Documents Projects Templates Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K New / Import File Project Last edited ↓ "
+    },
+    "browser": {
+      "keys": [
+        {
+          "key": "Escape",
+          "code": "Escape",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "?",
+          "code": "Slash",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "Escape",
+          "code": "Escape",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BUTTON",
+          "defAfter": false
+        },
+        {
+          "key": "r",
+          "code": "KeyR",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "v",
+          "code": "KeyV",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "Delete",
+          "code": "Delete",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "Control",
+          "code": "ControlLeft",
+          "ctrl": true,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "z",
+          "code": "KeyZ",
+          "ctrl": true,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "Control",
+          "code": "ControlLeft",
+          "ctrl": true,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "s",
+          "code": "KeyS",
+          "ctrl": true,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "Control",
+          "code": "ControlLeft",
+          "ctrl": true,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "f",
+          "code": "KeyF",
+          "ctrl": true,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        }
+      ],
+      "searchOpen": true
+    },
+    "textToolTyping": {
+      "t": {
+        "exists": true,
+        "pressed": "true",
+        "name": "Text"
+      },
+      "keys": [
+        {
+          "key": "t",
+          "code": "KeyT",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "BODY",
+          "defAfter": false
+        },
+        {
+          "key": "k",
+          "code": "KeyK",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "DIV",
+          "defAfter": false
+        },
+        {
+          "key": "e",
+          "code": "KeyE",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "DIV",
+          "defAfter": false
+        },
+        {
+          "key": "e",
+          "code": "KeyE",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "DIV",
+          "defAfter": false
+        },
+        {
+          "key": "p",
+          "code": "KeyP",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "DIV",
+          "defAfter": false
+        },
+        {
+          "key": "V",
+          "code": "KeyV",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "DIV",
+          "defAfter": false
+        },
+        {
+          "key": "v",
+          "code": "KeyV",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "DIV",
+          "defAfter": false
+        },
+        {
+          "key": "Delete",
+          "code": "Delete",
+          "ctrl": false,
+          "meta": false,
+          "shift": false,
+          "alt": false,
+          "def": false,
+          "tgt": "DIV",
+          "defAfter": false
+        }
+      ],
+      "body": "Home clickable-link-test.pdf DU Search text Type a word to search DU 1 pt Solid Aa Survey Documents Projects Templates Archive DU Dev Test User Synced"
+    },
+    "commentTyping": {
+      "typed": "",
+      "keptLetters": false
+    },
+    "macSheet": {
+      "hasCmd": true,
+      "hasCtrl": false,
+      "opened": true,
+      "text": "Home clickable-link-test.pdf DU DU Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive DU Dev Test User Synced · Developer Documents 0 files ⌘K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the"
+    },
+    "walkSheet": {
+      "opened": true,
+      "hasCtrl": true,
+      "hasCmd": false,
+      "hasPen": true,
+      "hasUndo": true,
+      "hasSelectAll": true,
+      "canChange": true,
+      "text": "Home P90ZIG307e walk E Up to date P90ZIG307e walk Start 4 76% 1 / 6 Keyboard shortcuts Tools Click a key to change it. Select V Node N Pen P Highlighter H Eraser E Rectangle R Ellipse O Line L Arrow A Text T Pan Add key Polygon Add key Cloud Add key Polyline Add key Measure length Add key Measure area Add key Measure perimeter Add key Measure angle Add key Callout Add key Stamp Add key Highlight text Add key Hold to pan with the pointer Space Edit Undo Ctrl Z Redo Shift Ctrl Z or Ctrl Y Pick every node and annotation Ctrl A Copy Ctrl C Cut Ctrl X Paste at the pointer Ctrl V Duplicate Ctrl D Drag a copy Ctrl Drag Delete what is picked Delete or Backspace Nudge Arrow keys Nudge 10× Shift Arrow keys Bring forward Ctrl ] Bring to front Shift Ctrl ] Send backward Ctrl [ Send to back Shift Ctrl "
+    },
+    "walkT": {
+      "exists": true,
+      "pressed": "true",
+      "name": "Text tools"
+    },
+    "walkP": {
+      "exists": true,
+      "pressed": "true",
+      "name": "Pen tool"
+    },
+    "walkField": {
+      "body": "Home P90ZIG307e walk E Up to date P90ZIG307e walk Start Helvetica 16 pt Solid Box 4 76% 1 / 6",
+      "t": {
+        "exists": true,
+        "pressed": "false",
+        "name": "Select tool"
+      }
+    },
+    "plotLanding": {
+      "hasP12": true,
+      "hasP90": true,
+      "signIn": 0
+    },
+    "plotSearchTyping": {
+      "before": "",
+      "after": "Vv",
+      "status": "Plot File P90ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors "
+    },
+    "plotAfterT": "Plot File P90ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP",
+    "plotAfterP": "Plot File P90ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP",
+    "plotOpenedP12": false,
+    "clickedLiveSignIn": false,
+    "plotAfterTblur": "Plot File P90ZIG307e No Sheets yet Saved Issue Click the piece to trim Done Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Not",
+    "plotAfterPblur": "Plot File P90ZIG307e No Sheets yet Saved Issue Set the first point Done Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Notes S",
+    "plotOpenedP12c": false
+  }
+}
