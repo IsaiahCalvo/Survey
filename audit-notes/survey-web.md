@@ -4537,3 +4537,21 @@ Last retest 05:15 still-open: **#2139** **#2230** **#2142** **#2246** **#2162** 
 ## Watch 05:37 UTC 2026-12-13 (24/7 continuation)
 
 Started after close of 02:37–05:37. Timer `survey-web-audit-watch-0837` (`sub_f526d90a-7674-44f1-9e71-b78353a097d8`) until **08:37 UTC**. Local Nightly 5173 still up. No product code. Walkthru/Plot clones not on this VM; suite numbers from prior watch code (Walkthru 5.5/20/44, 5–1400%; Plot 5.5/20/44 + pin, 4–3000%).
+
+### Probe 1 — pens / handles / zoom vs Walkthru and Plot
+
+Live Nightly `?testPdf=clickable-link-test.pdf`. Open **2520 / 2567 ms**. Menu Fit width/page/height stayed 590×763 this tick (same flake). **Ctrl+1** Fit width **276 ms** (1304×1688). Ctrl+2 Fit height 590×763. Text 1258 ms includes typing delay, not product. No new issue.
+
+| Item | Survey live | Walkthru (prior code) | Plot (prior code) | Same? |
+| --- | --- | --- | --- | --- |
+| Pen | Stroke 631 ms; paths 26→28; Basic picker | Same 3 pens | CAD ink | Walkthru same |
+| Highlighter | 582 ms; yellow bar | Ported | n/a | Same vs Walkthru |
+| Rect | 643 ms | Suite handles | handle-kit copies Survey | Same |
+| Text | “AUDIT TEXT” | Ported | Notes box | Same idea |
+| Eraser | 601 ms; paths 40→30 | Ported | n/a | Same vs Walkthru |
+| Handles | `selection-quick-bar` + Rectangle Select pressed; DOM handle count 0 this tick. Code `HANDLE_RADIUS` 5.5, pads 20/44/32 | 5.5 / 20 / 44 | Same + pin | Sizes same in code |
+| Snap | Shift+S 4 ms | Mark snap | CAD osnap | Survey/Walkthru mark snap |
+| Zoom limits | Code 1–4000%. Live Ctrl+= to **780%**, Ctrl-wheel 96→**303%** in 287 ms | 5–1400% | 4–3000% | Split — **#2110** |
+| Zoom-to-fit | Fit options 293 ms. Menu Fit width flake. **Ctrl+1** 1304×1688 | Fit Page/Width/Height | + extents/window/previous | Fit three same; Plot extra |
+
+Evidence `qa-evidence` `c2f497188` `evidence/audit-parity-0837/`. Comments [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7666850443) [#2110](https://github.com/IsaiahCalvo/Survey/issues/2110#issuecomment-7666850437).
