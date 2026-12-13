@@ -1,0 +1,16 @@
+{
+  "olive": "e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed|pro|active",
+  "eddie": "e2e-editor@example.com|f2caad08-b3bf-421c-a1b6-a659d03390d1",
+  "vera": "e2e-viewer@example.com|75797577-218c-443c-84bb-757ca95a6316",
+  "eddieP13": "editor",
+  "sample": "e2e00000-0000-4000-8000-000000000001|E2E Sample Project",
+  "pin19": "P19 Camera pin",
+  "jobs": [
+    "P12Pass12Job"
+  ],
+  "leftover": "0",
+  "leftoverUsers": "",
+  "leftoverDocs": "0",
+  "leftoverWalks": "0",
+  "jwtExp": "3600"
+}

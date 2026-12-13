@@ -1,0 +1,88 @@
+[2026-12-13T14:43:18.262Z] p79 start
+[2026-12-13T14:43:19.184Z] seed {"docId":"674cff53-c973-4a21-ba4e-d4eee2ebf04a","pId":"682a8193-1117-4107-bce1-1203dc08e6c7","wId":"bb44f015-2ea0-4b0d-9301-a13fa6fc120c","A_ID":"c79f0000-0000-4000-8000-000000000001","B_ID":"c79f0000-0000-4000-8000-000000000002"}
+[2026-12-13T14:43:26.778Z] survey-auth-form=7134ms
+[2026-12-13T14:43:28.277Z] BLOCK production ref/docs/walkthru
+[2026-12-13T14:43:29.334Z] BLOCK production ref/docs/walkthru
+[2026-12-13T14:43:34.363Z] BLOCK production ref/docs/walkthru
+[2026-12-13T14:43:58.852Z] FAIL walk-auth-form locator.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#signin-email')
+
+    at /tmp/p79.mjs:235:39
+    at async section (/tmp/p79.mjs:54:9)
+    at async file:///tmp/p79.mjs:213:1
+[2026-12-13T14:44:04.377Z] BLOCK production ref/docs/walkthru
+[2026-12-13T14:45:04.416Z] BLOCK production ref/docs/walkthru
+[2026-12-13T14:46:16.249Z] FAIL survey-upload-save-rate-offline locator.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog', { name: /Create project/i }).getByLabel('Project name')
+
+    at /tmp/p79.mjs:278:46
+    at async section (/tmp/p79.mjs:54:9)
+    at async file:///tmp/p79.mjs:252:1
+[2026-12-13T14:46:53.309Z] FAIL survey-permission-help locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Open account menu|Account menu/i }).first()
+    - locator resolved to <button type="button" aria-expanded="false" aria-label="Open account menu">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div>…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div>…</div> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div>…</div> intercepts pointer events
+     - retrying click action
+       - waiting 500ms
+
+    at openSurveyMenu (/tmp/p79.mjs:111:67)
+    at async file:///tmp/p79.mjs:370:3
+    at async section (/tmp/p79.mjs:54:9)
+    at async file:///tmp/p79.mjs:351:1
+[2026-12-13T14:46:58.646Z] BLOCK production ref/faq
+[2026-12-13T14:46:59.218Z] survey-help-flag=5909ms
+[2026-12-13T14:47:46.638Z] walk-upload-404-offline-help=47419ms
+[2026-12-13T14:47:52.383Z] walk-permission=5745ms
+[2026-12-13T14:47:56.601Z] plot-errors-help=4213ms
+[2026-12-13T14:47:58.006Z] p79 harness done failed=3
+[2026-12-13T14:48:51.063Z] ok walk-auth-retry
+[2026-12-13T14:50:09.049Z] ok survey-create-upload-intercepts
+[2026-12-13T14:50:14.695Z] FAIL survey-menu-crash-viewer locator.click: Error: strict mode violation: locator('[aria-label=\'Open account menu\']') resolved to 2 elements:
+    1) <button type="button" aria-expanded="false" aria-label="Open account menu">…</button> aka getByRole('button', { name: 'Open account menu' })
+    2) <button type="button" aria-expanded="false" aria-label="Open account menu">…</button> aka getByRole('main').getByLabel('Open account menu')
+
+Call log:
+  - waiting for locator('[aria-label=\'Open account menu\']')
+
+    at /tmp/p79b.mjs:223:58
+    at async section (/tmp/p79b.mjs:75:9)
+    at async file:///tmp/p79b.mjs:208:1
+[2026-12-13T14:50:21.623Z] ok walk-429-home-menu
+[2026-12-13T14:50:27.810Z] ok survey-forbidden-intercept
+[2026-12-13T14:48:51.063Z] ok walk-auth-retry
+[2026-12-13T14:50:09.049Z] ok survey-create-upload-intercepts
+[2026-12-13T14:50:14.695Z] FAIL survey-menu-crash-viewer locator.click: Error: strict mode violation: locator('[aria-label=\'Open account menu\']') resolved to 2 elements:
+    1) <button type="button" aria-expanded="false" aria-label="Open account menu">…</button> aka getByRole('button', { name: 'Open account menu' })
+    2) <button type="button" aria-expanded="false" aria-label="Open account menu">…</button> aka getByRole('main').getByLabel('Open account menu')
+
+Call log:
+  - waiting for locator('[aria-label=\'Open account menu\']')
+
+    at /tmp/p79b.mjs:223:58
+    at async section (/tmp/p79b.mjs:75:9)
+    at async file:///tmp/p79b.mjs:208:1
+[2026-12-13T14:50:21.623Z] ok walk-429-home-menu
+[2026-12-13T14:50:27.810Z] ok survey-forbidden-intercept
+[2026-12-13T14:50:28.680Z] p79b done

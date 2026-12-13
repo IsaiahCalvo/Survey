@@ -1,0 +1,280 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600"
+  },
+  "seed": {
+    "docId": "674cff53-c973-4a21-ba4e-d4eee2ebf04a",
+    "pId": "682a8193-1117-4107-bce1-1203dc08e6c7",
+    "wId": "bb44f015-2ea0-4b0d-9301-a13fa6fc120c",
+    "A_ID": "c79f0000-0000-4000-8000-000000000001",
+    "B_ID": "c79f0000-0000-4000-8000-000000000002"
+  },
+  "survey": {
+    "emptySubmit": {
+      "text": "Welcome back\n\nSign in to your Kal Voe account\n\nEmail\nPassword\nForgot password?\nSign in\nor\nContinue with Google\n\nBy continuing with Google you agree to the Terms of Service and Privacy Policy.\n\nSign in with company SSO\n\nDon't have an account? Create an account\n\nContinue without an account",
+      "flags": []
+    },
+    "badEmail": {
+      "text": "Welcome back\n\nSign in to your Kal Voe account\n\nEmail\nPassword\nForgot password?\nSign in\nor\nContinue with Google\n\nBy continuing with Google you agree to the Terms of Service and Privacy Policy.\n\nSign in with company SSO\n\nDon't have an account? Create an account\n\nContinue without an account",
+      "flags": []
+    },
+    "wrongPassword": {
+      "text": "Welcome back\n\nSign in to your Kal Voe account\n\nThat email and password don't match. Try again, or use Forgot password.\nEmail\nPassword\nForgot password?\nSign in\nor\nContinue with Google\n\nBy continuing with Google you agree to the Terms of Service and Privacy Policy.\n\nSign in with company SSO\n\nDon't have an account? Create an account\n\nContinue without an account",
+      "flags": []
+    },
+    "wrongToasts": [],
+    "createEmpty": {
+      "confirmDisabled": true,
+      "text": {
+        "text": "Create project\nAdd PDFs now or start with an empty project.\nProject name\nPDF files (optional)\nChoose PDFs\nCancel\nCreate project",
+        "flags": []
+      }
+    },
+    "notPdf": {
+      "text": " Create project\nAdd PDFs now or start with an empty project.\nProject name\nPDF files (optional)\nChoose PDFs\n\n“notes.txt” was not added. This file is not a PDF.\n\nCancel\nCreate project",
+      "flags": []
+    },
+    "notPdfToasts": [],
+    "viewerHome": {
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 1 Labels No labels yet Projects Templates Archive PB P79 Bravo Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P79ZIG307e sheet.pdf P79ZIG307e job — 2:43 PM Dec 13, 2026 Add label Preview P79ZIG307e sheet.pdf P79ZIG307e job · 4.2 KB · ",
+      "flags": []
+    },
+    "viewerUpload": {
+      "text": " Home Survey Documents All files 1 Shared by me 0 Shared with me 1 Labels No labels yet Projects Templates Archive PB P79 Bravo Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P79ZIG307e sheet.pdf P79ZIG307e job — 2:43 PM Dec 13, 2026 Add label Preview P79ZIG307e sheet.pdf P79ZIG307e job · 4.2 KB · 6 pages Team PA P79 Alpha Owner Review status No status Review owner Nobody Last edited Dec 13, 202",
+      "flags": []
+    },
+    "postgresSave": {
+      "text": " Create project\nAdd PDFs now or start with an empty project.\nProject name\nPDF files (optional)\nChoose PDFs\n\nCouldn’t save the project: duplicate key value violates unique constraint \"projects_name_user_id_key\". Check your connection and try again.\n\nCancel\nCreate project",
+      "flags": [
+        "supabase",
+        "jargon"
+      ]
+    },
+    "rateLimit": {
+      "text": " Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P79 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P79ZIG307e sheet.pdf P79ZIG307e job — 2:43 PM Dec 13, 2026 Add label Preview P79ZIG307e sheet.pdf P79ZIG307e job · 4.2 KB · 6 pages Team PA P79 Alpha (you) Owner Review status No status Review owner Nobody Last edited Dec 13, 2026 Created Dec 13, 2026 Last opened Not opened yet Labels Add label Open file Double-click a ro",
+      "flags": []
+    },
+    "malformedJson": {
+      "text": " Home Survey Documents Projects Templates Archive PA P79 Alpha Synced · Pro Projects 1 project Ctrl K New project P79ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P79ZIG307e sheet.pdf PA P79 Today Team PA P79 Alpha Owner PB P79 Bravo Viewer",
+      "flags": []
+    },
+    "notFound": {
+      "text": " Home Survey Documents Projects Templates Archive PA P79 Alpha Synced · Pro Projects 1 project Ctrl K New project P79ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P79ZIG307e sheet.pdf PA P79 Today Team PA P79 Alpha Owner",
+      "flags": []
+    },
+    "offline": {
+      "text": " ",
+      "flags": [
+        "silent"
+      ]
+    },
+    "forbidden": {
+      "text": " Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P79 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P79ZIG307e sheet.pdf P79ZIG307e job — 2:43 PM Dec 13, 2026 Add label Preview P79ZIG307e sheet.pdf P79ZIG307e job · 4.2 KB · 6 pages Team PA P79 Alpha (you) Owner Review status No status Review owner Nobody Last edited Dec 13, 2026 Created Dec 13, 2026 Last opened Not opened yet Labels Add label Open file Double-click a ro",
+      "flags": []
+    }
+  },
+  "walk": {
+    "emptySubmit": {
+      "text": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey, United States.",
+      "flags": []
+    },
+    "authFooter": "",
+    "svgUpload": {
+      "text": " Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p79-a Synced · Pro Documents 1 document Search documents Select New / Import SVG isn't supported yet — try PDF, PNG, JPG, or HEIC Retry File Project Last edited ↓ Size P79ZIG307e walk 2:43 PM Dec 13, 2026 Preview P79ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+      "flags": []
+    },
+    "emptyFile": {
+      "text": " Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p79-a Synced · Pro Documents 1 document Search documents Select New / Import Empty file Retry File Project Last edited ↓ Size P79ZIG307e walk 2:43 PM Dec 13, 2026 Preview P79ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+      "flags": []
+    },
+    "failedSave": {
+      "text": " Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p79-a Synced · Pro Documents 1 document Search documents Select New / Import Could not prepare this upload. Retry File Project Last edited ↓ Size P79ZIG307e walk 2:43 PM Dec 13, 2026 Preview P79ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+      "flags": []
+    },
+    "notFound": {
+      "text": "Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home",
+      "flags": []
+    },
+    "offline": {
+      "text": " Press space to play Try: Checking the network cables, modem, and router Reconnecting to Wi-Fi ERR_INTERNET_DISCONNECTED",
+      "flags": []
+    },
+    "viewerWalk": {
+      "text": "Home P79ZIG307e walk E P79ZIG307e walk View only. Ask the owner if you need to edit. 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan",
+      "flags": []
+    },
+    "viewerUpload": {
+      "text": " Home P79ZIG307e walk E P79ZIG307e walk View only. Ask the owner if you need to edit. 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan Couldn’t prepare the PDF preview. Try the file again.",
+      "flags": []
+    },
+    "badEmail": {
+      "text": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey, United States.",
+      "flags": []
+    },
+    "wrongPassword": {
+      "text": "Walkthru Welcome back Sign in to your Kal Voe account Email or password is incorrect. Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey, United States.",
+      "flags": []
+    },
+    "rateLimit": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p79-a Synced · Pro Documents 1 document Search documents Select New / Import Could not prepare this upload. Retry File Project Last edited ↓ Size P79ZIG307e walk 2:43 PM Dec 13, 2026 Preview P79ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+      "flags": []
+    }
+  },
+  "plot": {
+    "landing": {
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "hasSignIn": false,
+      "hasP12": true,
+      "hasHelp": false
+    },
+    "printNoProject": {
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "flags": []
+    },
+    "emptyCreate": {
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Job folder is required Create Project Job folder Job folder is required Project name Create Cancel",
+      "flags": []
+    }
+  },
+  "help": {
+    "surveyAuthBlocked": [],
+    "walkDocsHref": "production ref/docs/walkthru",
+    "walkContactHref": "mailto:omitted",
+    "surveyMenuFlagOn": {
+      "text": "PA P79 Alpha e2e-p79-a@example.test Settings / Account Connected Storage Keyboard shortcuts Help & support Sign out Survey 0.1.48 Build ea0896ff0",
+      "hasHelp": true
+    },
+    "surveyHelpDialog": {
+      "text": "Help & support\nGetting started\nAdd a drawing. Upload a PDF, or bring one in from OneDrive, SharePoint or Google Drive.\nMark it up. Pick a tool on the top bar. Esc puts you back on Select.\nSurvey it. Drop survey markers and fill in their answers on site.\nLink a sheet. Connect Excel or Google Sheets, and answers flow both ways with your field team.\nBring in your team. Invite people to a project so everyone works on the same drawings.\nSomething not working?\nIf a page looks stuck, reload Survey.\nCan",
+      "flags": []
+    },
+    "surveyHelpHrefs": [
+      {
+        "id": "faq",
+        "href": "production ref/faq",
+        "text": "Questions and answers\nAnswers, and how to email us"
+      },
+      {
+        "id": "status",
+        "href": "production ref/status",
+        "text": "Service status\nIs Survey up right now?"
+      },
+      {
+        "id": "whats-new",
+        "href": "production ref/whats-new",
+        "text": "What's new\nRecent changes"
+      }
+    ],
+    "surveyFaqBlocked": [
+      "production ref/faq"
+    ],
+    "walkShortcutsInViewer": {
+      "text": "Home Walkthrough P79ZIG307e walk E Up to date P79ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4 Keyboard shortcuts Tools Click a key to change it. Select V Node N Pen P Highlighter H Eraser E Rectangle R Ellipse O Line L Arrow A Text T Pan Add key Polygon Add key Cloud Add key Polyline Add key Measure length Add key Measure area Add key Measure perimeter Add key Measure angle Add key Callout Add key Stamp Add key",
+      "flags": []
+    },
+    "walkAvatar": {
+      "text": "Home P79ZIG307e walk E Up to date P79ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+      "hasHelp": false
+    },
+    "walkBlocked": [],
+    "plotQuestionKey": {
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Job folder is required Create Project Job folder Job folder is required Project name Create Cancel",
+      "flags": []
+    },
+    "plotBlocked": [],
+    "walkHomeMenu": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p79-a Synced · Pro EA e2e-p79-a e2e-p79-a@example.test Settings / Account Connected Storage Sign out Documents 1 document Search documents Select New / Import Could not prepare this upload. Retry File Project Last edited ↓ Size P79ZIG307e walk 2:43 PM Dec 13, 2026 Preview P79ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+      "hasHelp": false,
+      "hasSettings": true
+    },
+    "surveyMenuNoFlag": {
+      "text": "PB P79 Bravo e2e-p79-b@example.test Settings / Account Connected Storage Keyboard shortcuts Sign out Survey 0.1.48 Build ea0896ff0",
+      "hasHelp": false,
+      "hasShortcuts": true
+    },
+    "surveyShortcutsMenu": {
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 1 Labels No labels yet Projects Templates Archive PB P79 Bravo Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P79ZIG307e sheet.pdf P79ZIG307e job — 2:43 PM Dec 13, 2026 Add label Preview P79ZIG307e sheet.pdf P79ZIG307e job · 4.2 KB · 6 pages Team PA P79 Alpha Owner Review status No status Review owner Nobody Last edited Dec 13, 2026 Created Dec 13, 2026 Last opened Not opened yet Labels Add label Open file Double-click a row to op",
+      "flags": []
+    },
+    "surveyCrash": {
+      "text": "Settings\nGeneral\nAnnotations\nConnected services\nSubscription\nCompany\nCrash reports\nPrivacy\nCrash reports\n\nWhen Survey crashes, freezes or closes by itself on this device, a short note is kept here (the last 20). Nothing is sent anywhere. Copy them and paste them to us.\n\nNo crashes recorded on this device.",
+      "flags": []
+    }
+  },
+  "table": [
+    {
+      "fail": "wrong password",
+      "survey": "Welcome back\n\nSign in to your Kal Voe account\n\nThat email and password don't match. Try again, or use Forgot password.\nEmail\nPassword\nForgot password?\nSign in\nor\nContinue with Google\n\nBy continuing with Google you agree to the Terms of Service and Privacy Policy.\n\nSign in with company SSO\n\nDon't have an account? Create an account\n\nContinue without an account",
+      "plot": "n/a"
+    },
+    {
+      "fail": "bad email",
+      "survey": "Welcome back\n\nSign in to your Kal Voe account\n\nEmail\nPassword\nForgot password?\nSign in\nor\nContinue with Google\n\nBy continuing with Google you agree to the Terms of Service and Privacy Policy.\n\nSign in with company SSO\n\nDon't have an account? Create an account\n\nContinue without an account",
+      "plot": "n/a"
+    },
+    {
+      "fail": "empty submit",
+      "survey": "Welcome back\n\nSign in to your Kal Voe account\n\nEmail\nPassword\nForgot password?\nSign in\nor\nContinue with Google\n\nBy continuing with Google you agree to the Terms of Service and Privacy Policy.\n\nSign in with company SSO\n\nDon't have an account? Create an account\n\nContinue without an account",
+      "walk": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey, United States.",
+      "plot": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Job folder is required Create Project Job folder Job folder is required Project name Create Cancel"
+    },
+    {
+      "fail": "bad upload",
+      "survey": "",
+      "walk": " Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p79-a Synced · Pro Documents 1 document Search documents Select New / Import SVG isn't supported yet — try PDF, PNG, JPG, or HEIC Retry File Project Last edited ↓ Size P79ZIG307e walk 2:43 PM Dec 13, 2026 Preview P79ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+      "plot": "n/a"
+    },
+    {
+      "fail": "failed save / postgres",
+      "walk": " Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p79-a Synced · Pro Documents 1 document Search documents Select New / Import Could not prepare this upload. Retry File Project Last edited ↓ Size P79ZIG307e walk 2:43 PM Dec 13, 2026 Preview P79ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+      "plot": "n/a"
+    },
+    {
+      "fail": "rate limit",
+      "walk": "",
+      "plot": "n/a"
+    },
+    {
+      "fail": "not found",
+      "walk": "Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home",
+      "plot": "n/a"
+    },
+    {
+      "fail": "permission",
+      "survey": " Home Survey Documents All files 1 Shared by me 0 Shared with me 1 Labels No labels yet Projects Templates Archive PB P79 Bravo Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P79ZIG307e sheet.pdf P79ZIG307e job — 2:43 PM Dec 13, 2026 Add label Preview P79ZIG307e sheet.pdf P79ZIG307e job · 4.2 KB ·",
+      "walk": " Home P79ZIG307e walk E P79ZIG307e walk View only. Ask the owner if you need to edit. 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan Couldn’t prepare the PDF preview. Try the file again.",
+      "plot": "n/a"
+    },
+    {
+      "fail": "offline",
+      "walk": " Press space to play Try: Checking the network cables, modem, and router Reconnecting to Wi-Fi ERR_INTERNET_DISCONNECTED",
+      "plot": "n/a"
+    },
+    {
+      "fail": "malformed json",
+      "walk": "",
+      "plot": "n/a"
+    }
+  ],
+  "failed": [
+    {
+      "name": "walk-auth-form",
+      "error": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('#signin-email')\n"
+    },
+    {
+      "name": "survey-upload-save-rate-offline",
+      "error": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('dialog', { name: /Create project/i }).getByLabel('Project name')\n"
+    },
+    {
+      "name": "survey-permission-help",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Open account menu|Account menu/i }).first()\n    - locator resolved to <button type=\"button\" aria-expanded=\"false\" aria-label=\"Open account menu\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div>…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div>…</div> intercepts pointer events\n    - retrying click acti"
+    },
+    {
+      "name": "survey-menu-crash-viewer",
+      "error": "Error: locator.click: Error: strict mode violation: locator('[aria-label=\\'Open account menu\\']') resolved to 2 elements:\n    1) <button type=\"button\" aria-expanded=\"false\" aria-label=\"Open account menu\">…</button> aka getByRole('button', { name: 'Open account menu' })\n    2) <button type=\"button\" aria-expanded=\"false\" aria-label=\"Open account menu\">…</button> aka getByRole('main').getByLabel('Open account menu')\n\nCall log:\n  - waiting for locator('[aria-label=\\'Open account menu\\']')\n"
+    }
+  ]
+}
