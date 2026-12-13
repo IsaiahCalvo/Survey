@@ -1,0 +1,51 @@
+{
+  "tick": "2026-12-13T06:00:00Z",
+  "kind": "audit-arch-watch",
+  "compared_to": "2026-12-13T03:00:00Z",
+  "origin_main": "ea0896ff096c1e76b3b30f192ff57b9624fe4576",
+  "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "nightly_behind_main": 45,
+  "main_moved": false,
+  "src_changed": false,
+  "crash_files_changed": false,
+  "reclimbed_624": false,
+  "clone_line_origin_main": 13095,
+  "paintEnabled_line_origin_main": 41663,
+  "live": {
+    "kalvoe_index": "index-Ctx0EMnD.js",
+    "surveytool_index": "index-8PlHgQz4.js",
+    "surveytool_html_age_s": 21593,
+    "surveytool_x_vercel_cache": "HIT",
+    "kalvoe_nightly_index": "index-SsmCpM5Y.js",
+    "vercel_nightly_index": "index-BVidKkL7.js",
+    "vercel_nightly_html_age_s": 10798,
+    "html_cache_control": "public, max-age=0, must-revalidate"
+  },
+  "vercel_production": {
+    "id": "dpl_7JYBP7WeUrwb8VCFUkq3EZGNsM3X",
+    "githubCommitRef": "HEAD",
+    "githubCommitSha": "1ef4a4c4e86b1eb380a9b39d65f2de6e577b62a2",
+    "commits_behind_origin_main": 1
+  },
+  "probe": {
+    "id": "home-pentype-menu-pulls-martinez",
+    "chain": [
+      "src/AppShell.jsx:180 static import { PenTypeMenu } from PenTypePicker.jsx",
+      "src/components/PenTypePicker.jsx:10 import variableWidthPreviewD from penWidthInk.js",
+      "PenTypeSample uses variableWidthPreviewD at module top",
+      "src/utils/penWidthInk.js imports paperAnnotationGeometry.js + polygonBooleans.js",
+      "src/utils/paperAnnotationGeometry.js re-exports supabase/functions/_shared/utils/paperAnnotationGeometry.js (3116 lines / 111319 B)",
+      "shared file imports martinezPolygonClipping.js and paperInkEraser.js"
+    ],
+    "also": {
+      "AppShell.jsx:115": "static import computeTextMarkupPickerPosition from pdfTextMarkup.js (1122 lines / 47458 B source; live pdfTextMarkup-DXxziZLe.js 33370 B)"
+    },
+    "live_chunks": {
+      "paperAnnotationGeometry-ujMWbUtb.js": 95584,
+      "paperAnnotationGeometry-B0dcnz2V.js": 46,
+      "martinezPolygonClipping-yQVT9Oro.js": 47134,
+      "pdfTextMarkup-DXxziZLe.js": 33370
+    },
+    "dev_harness_not_in_prod": "src/main.jsx EraserTwoClientRaceHarness is import.meta.env.DEV only"
+  }
+}
