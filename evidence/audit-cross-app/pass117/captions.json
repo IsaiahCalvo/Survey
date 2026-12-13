@@ -1,0 +1,20 @@
+{
+  "survey-home": "Survey hub after throwaway sign-in. Not production ref.",
+  "walk-home": "Walkthru home after throwaway sign-in. Not production ref.",
+  "plot-job": "Plot throwaway P117ZIG307e job open. Not production ref. Not P12Pass12Job.",
+  "survey-project": "Survey Projects open on P117ZIG307e job: name, files, team.",
+  "walk-project": "Walkthru Projects open on P117ZIG307e job. Share / Members is open (member emails masked in magenta).",
+  "plot-sheets": "Plot throwaway sheets and devices. Not production ref.",
+  "walk-after-rename": "Walkthru Projects after Survey renamed the job (refresh). Share / Members still open (emails masked). Walk file still the old name; walk rename had not run yet.",
+  "survey-renamed": "Survey Projects after Save on P117ZIG307e renamed.",
+  "survey-issue": "Survey Files tab after the ISS-3 status/assignee edit (shot is not the Issues tab). Walkthru card still the old walk name; walk rename had not run yet.",
+  "survey-walk-tab": "Survey Files after Walk renamed the walk in SQL. From your Kal Voe account still shows P117ZIG307e walk (no Survey reload yet).",
+  "plot-after-add-sheet": "Plot throwaway after Add Sheet. Local .plt only. Not production ref.",
+  "walk-after-plot": "Walkthru after Walk rename and Plot add-sheet attempt. Documents shows P117ZIG307e walk renamed. Plot drawings still the catalog name.",
+  "survey-end": "Survey hub at end of Pass 117 without a reload after the Walk rename. From your Kal Voe account still P117ZIG307e walk.",
+  "walk-end": "Walkthru Projects at end of Pass 117. Walk file is P117ZIG307e walk renamed. Share / Members open (emails masked).",
+  "plot-end": "Plot throwaway job at end of Pass 117. Not production ref.",
+  "survey-after-reload": "Survey Projects after a full reload following the Walkthru walk rename. Looking for P117ZIG307e walk renamed.",
+  "survey-issues-tab": "Survey Issues tab after ISS-3 Closed / Unassigned. Reload.",
+  "survey-photos-tab": "Survey Photos tab, 1 of 1, after reload."
+}

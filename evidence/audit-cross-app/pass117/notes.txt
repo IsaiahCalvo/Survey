@@ -1,0 +1,37 @@
+[2026-12-13T23:44:29.860Z] p117 start jwt=3600
+[2026-12-13T23:44:30.739Z]  p117-wipe-ok |              2 | editor     |        0 | E2E Sample Project | (1 row)
+[2026-12-13T23:44:30.991Z] sqlfile err psql:<stdin>:87: ERROR:  bad photo path
+CONTEXT:  PL/pgSQL function public.project_photos_before_insert() line 9 at RAISE
+SQL statement "INSERT INTO public.project_photos (id, project_id, path, caption, uploaded_by, created_at)
+  VALUES
+    ('b17f1111-0001-4000-8000-000000000001', hub, owner::text || '/p117-photo.jpg', 'P117 site photo', owner, t0)"
+PL/pgSQL function inline_code_block line 70 at SQL statement
+
+[2026-12-13T23:44:30.991Z] seed 
+[2026-12-13T23:44:31.119Z] plot job {"wrote":"/home/ubuntu/Plot-jobs/P117ZIG307e/P117.plt","sheets":2,"devices":1,"name":"P117ZIG307e"}
+
+[2026-12-13T23:44:31.912Z] FATAL Error: grant failed {"code":400,"error_code":"invalid_credentials","msg":"Invalid login credentials"}
+    at grant (file:///tmp/p117.mjs:97:30)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async main (file:///tmp/p117.mjs:327:14)
+[2026-12-13T23:44:38.668Z] p117 start jwt=3600
+[2026-12-13T23:44:39.244Z]  p117-wipe-ok |              2 | editor     |        0 | E2E Sample Project | (1 row)
+[2026-12-13T23:44:39.568Z] seed DO |     status     | -------------- |  p117-seed-ok | (1 row)
+[2026-12-13T23:44:39.747Z] plot job {"wrote":"/home/ubuntu/Plot-jobs/P117ZIG307e/P117.plt","sheets":2,"devices":1,"name":"P117ZIG307e"}
+
+[2026-12-13T23:44:50.670Z] sign-in=9318ms
+[2026-12-13T23:44:58.360Z] survey {"name":"","filesLabel":"Files 2","team":"Team PO P117 Owner Owner PE P117 Editor Editor PV P117 Viewer Viewer","fileNames":["Files 2 Name Last edited by Edited P117 Sheet B PO P117 Today P117 Sheet A PO P117 Today From your Kal Voe account Walkthru P117ZIG307e walk 1 drawing · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Plot P117ZIG307e drawing Open in Plot to export Open Plot","Name Last edited by Edited","Last edited by","P117 Sheet B PO P117 Today 
+[2026-12-13T23:44:58.361Z] walk {"head":"P117ZIG307e job","count":"1 project","surveyDocs":"Survey documents 2 Name P117 Sheet A Open in Survey Import PDF into Walkthru P117 Sheet B Open in Survey Import PDF into Walkthru","walks":"","drawings":"Plot drawings 1 Name P117ZIG307e drawing Saved locally in Plot — open in Plot to sync Open in Plot","members":"[redacted] Editor [redacted] Viewer Project member Owner"}
+[2026-12-13T23:44:58.361Z] plot {"sheets":2,"tabLabels":["B1","B2"],"devices":1,"title":"Plot File P117ZIG307e B B1 B2 Saved Issue","units":"Arch D","bodyHead":"Plot\nFile\nP117ZIG307e\nB\nB1\nB2\nSaved\nIssue\nFloor plan\n25%\nSTENCIL\nSearch Blocks\nCAMERAS\nIP\nC\nC\nDOORS\nCR\nCR · Doors\nD\nD · Doors\nDC\nDC · Doors\nMOTIONS\nMD\nMD\nBUTTONS\nPB\nPB\nACP\nIP\nACP\nACP\nINTERCOMS\nIP\nIC\nIC\nSWITCHES\nIP\nSwitch\nSW\nWAPS\n
+[2026-12-13T23:44:58.361Z] db {"projectName":"P117ZIG307e job","projectUpdated":"2026-12-13 21:10","ownerName":"P117 Owner","collabs":["editor:[redacted]","owner:","viewer:[redacted]"],"memberCountDb":4,"docs":["P117 Sheet A:p1","P117 Sheet B:p2"],"docCount":2,"issues":["3:open:editor:P117 open issue","4:closed:none:P117 closed issue"],"issueCount":2,"taskCount":1,"photoCount":1,"walks":["P117ZIG307e walk:draft"],"walkCount":1,"plot":"P117ZIG307e drawing|sheets=1|devices=0|rev=A","err":null}
+[2026-12-13T23:44:58.361Z] baseline=6279ms
+[2026-12-13T23:44:59.523Z] MISMATCH project name db=P117ZIG307e job s= w=P117ZIG307e job p=Plot File P117ZIG307e B B1 B2 Saved Issue :: Survey header vs public.projects.name
+[2026-12-13T23:44:59.523Z] MISMATCH walk name db=P117ZIG307e walk:draft s= w= p=n/a :: Walk/Survey missing seeded walk name
+[2026-12-13T23:44:59.523Z] compare-baseline=1ms
+[2026-12-13T23:45:08.176Z] mutate-survey-name=7779ms
+[2026-12-13T23:45:17.668Z] mutate-issue=8398ms
+[2026-12-13T23:45:24.278Z] mutate-walk-name=5230ms
+[2026-12-13T23:45:36.378Z] MISMATCH Plot catalog sheets vs local UI db=P117ZIG307e drawing|sheets=1|devices=0|rev=A s=n/a w=Plot drawings 1 Name P117ZIG307e drawing Saved locally in Plot — open in Plot to p=2 :: Adding a sheet locally does not update plot.jobs.sheets; Walk still shows the catalog drawing, not local sheet count
+[2026-12-13T23:45:36.378Z] mutate-plot-sheet=9585ms
+[2026-12-13T23:45:39.337Z] attest=1818ms
+

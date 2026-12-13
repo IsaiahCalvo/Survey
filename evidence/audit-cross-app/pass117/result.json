@@ -1,0 +1,339 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "plot": "{\"wrote\":\"/home/ubuntu/Plot-jobs/P117ZIG307e/P117.plt\",\"sheets\":2,\"devices\":1,\"name\":\"P117ZIG307e\"}"
+  },
+  "jwt": {
+    "env": "3600",
+    "a": 3600
+  },
+  "attest": {
+    "plotJobsBefore": [
+      "P117ZIG307e",
+      "P12Pass12Job"
+    ],
+    "p13eddieBefore": "editor",
+    "sampleBefore": "E2E Sample Project",
+    "p19Before": "0",
+    "plotJobsAfter": [
+      "P117ZIG307e",
+      "P12Pass12Job"
+    ],
+    "p13eddieAfter": "editor",
+    "sampleAfter": "E2E Sample Project",
+    "p19After": "0",
+    "jwt": "3600"
+  },
+  "mailpit": {
+    "status": 200
+  },
+  "db": {
+    "before": {
+      "projectName": "P117ZIG307e job",
+      "projectUpdated": "2026-12-13 21:10",
+      "ownerName": "P117 Owner",
+      "collabs": [
+        "editor:[redacted]",
+        "owner:",
+        "viewer:[redacted]"
+      ],
+      "memberCountDb": 4,
+      "docs": [
+        "P117 Sheet A:p1",
+        "P117 Sheet B:p2"
+      ],
+      "docCount": 2,
+      "issues": [
+        "3:open:editor:P117 open issue",
+        "4:closed:none:P117 closed issue"
+      ],
+      "issueCount": 2,
+      "taskCount": 1,
+      "photoCount": 1,
+      "walks": [
+        "P117ZIG307e walk:draft"
+      ],
+      "walkCount": 1,
+      "plot": "P117ZIG307e drawing|sheets=1|devices=0|rev=A",
+      "err": null
+    },
+    "baseline": {
+      "projectName": "P117ZIG307e job",
+      "projectUpdated": "2026-12-13 21:10",
+      "ownerName": "P117 Owner",
+      "collabs": [
+        "editor:[redacted]",
+        "owner:",
+        "viewer:[redacted]"
+      ],
+      "memberCountDb": 4,
+      "docs": [
+        "P117 Sheet A:p1",
+        "P117 Sheet B:p2"
+      ],
+      "docCount": 2,
+      "issues": [
+        "3:open:editor:P117 open issue",
+        "4:closed:none:P117 closed issue"
+      ],
+      "issueCount": 2,
+      "taskCount": 1,
+      "photoCount": 1,
+      "walks": [
+        "P117ZIG307e walk:draft"
+      ],
+      "walkCount": 1,
+      "plot": "P117ZIG307e drawing|sheets=1|devices=0|rev=A",
+      "err": null
+    },
+    "afterWalk": {
+      "projectName": "P117ZIG307e renamed",
+      "projectUpdated": "2026-12-13 23:45",
+      "ownerName": "P117 Owner",
+      "collabs": [
+        "editor:[redacted]",
+        "owner:",
+        "viewer:[redacted]"
+      ],
+      "memberCountDb": 4,
+      "docs": [
+        "P117 Sheet A:p1",
+        "P117 Sheet B:p2"
+      ],
+      "docCount": 2,
+      "issues": [
+        "3:closed:none:P117 open issue",
+        "4:closed:none:P117 closed issue"
+      ],
+      "issueCount": 2,
+      "taskCount": 1,
+      "photoCount": 1,
+      "walks": [
+        "P117ZIG307e walk renamed:draft"
+      ],
+      "walkCount": 1,
+      "plot": "P117ZIG307e drawing|sheets=1|devices=0|rev=A",
+      "err": null
+    },
+    "afterPlot": {
+      "projectName": "P117ZIG307e renamed",
+      "projectUpdated": "2026-12-13 23:45",
+      "ownerName": "P117 Owner",
+      "collabs": [
+        "editor:[redacted]",
+        "owner:",
+        "viewer:[redacted]"
+      ],
+      "memberCountDb": 4,
+      "docs": [
+        "P117 Sheet A:p1",
+        "P117 Sheet B:p2"
+      ],
+      "docCount": 2,
+      "issues": [
+        "3:closed:none:P117 open issue",
+        "4:closed:none:P117 closed issue"
+      ],
+      "issueCount": 2,
+      "taskCount": 1,
+      "photoCount": 1,
+      "walks": [
+        "P117ZIG307e walk renamed:draft"
+      ],
+      "walkCount": 1,
+      "plot": "P117ZIG307e drawing|sheets=1|devices=0|rev=A",
+      "err": null
+    },
+    "final": {
+      "projectName": "P117ZIG307e renamed",
+      "projectUpdated": "2026-12-13 23:45",
+      "ownerName": "P117 Owner",
+      "collabs": [
+        "editor:[redacted]",
+        "owner:",
+        "viewer:[redacted]"
+      ],
+      "memberCountDb": 4,
+      "docs": [
+        "P117 Sheet A:p1",
+        "P117 Sheet B:p2"
+      ],
+      "docCount": 2,
+      "issues": [
+        "3:closed:none:P117 open issue",
+        "4:closed:none:P117 closed issue"
+      ],
+      "issueCount": 2,
+      "taskCount": 1,
+      "photoCount": 1,
+      "walks": [
+        "P117ZIG307e walk renamed:draft"
+      ],
+      "walkCount": 1,
+      "plot": "P117ZIG307e drawing|sheets=1|devices=0|rev=A",
+      "err": null
+    }
+  },
+  "survey": {
+    "baseline": {
+      "name": "",
+      "filesLabel": "Files 2",
+      "team": "Team PO P117 Owner Owner PE P117 Editor Editor PV P117 Viewer Viewer",
+      "fileNames": [
+        "Files 2 Name Last edited by Edited P117 Sheet B PO P117 Today P117 Sheet A PO P117 Today From your Kal Voe account Walkthru P117ZIG307e walk 1 drawing · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Plot P117ZIG307e drawing Open in Plot to export Open Plot",
+        "Name Last edited by Edited",
+        "Last edited by",
+        "P117 Sheet B PO P117 Today P117 Sheet A PO P117 Today",
+        "P117 Sheet B PO P117 Today",
+        "P117 Sheet B PO P117 Today",
+        "PO P117",
+        "P117 Sheet A PO P117 Today"
+      ],
+      "listNames": [
+        "Files 2 Name Last edited by Edited P117 Sheet B PO P117 Today P117 Sheet A PO P117 Today From your Kal Voe account Walkthru P117ZIG307e walk 1 drawing · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Plot P117ZIG307e drawing Open in Plot to export Open Plot",
+        "P117 Sheet B PO P117 Today P117 Sheet A PO P117 Today",
+        "P117 Sheet B PO P117 Today P117 Sheet A PO P117 Today",
+        "P117 Sheet B PO P117 Today",
+        "P117 Sheet B PO P117 Today",
+        "P117 Sheet B PO P117 Today"
+      ],
+      "tabs": "Files Issues Tasks Activity Photos",
+      "lastEdited": [
+        "3",
+        "P117",
+        "Today",
+        "P117",
+        "Today",
+        "3"
+      ],
+      "plotDraw": "",
+      "issuesUi": "New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 1 Any assignee ID Summary Status Assignee Links Due ISS-4 P117 closed issue Closed Unassigned — — ISS-3 P117 open issue Open PE P117 Editor — —",
+      "photosUi": "Day Week Month Filter 1 of 1 Add photo Today 1",
+      "walksUi": ""
+    },
+    "afterIssue": {
+      "name": "",
+      "filesLabel": "",
+      "team": "",
+      "fileNames": [],
+      "listNames": [],
+      "tabs": "Files Issues Tasks Activity Photos",
+      "lastEdited": [
+        "3",
+        "3"
+      ],
+      "plotDraw": "",
+      "issuesUi": "New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 0 Done 2 Any assignee ID Summary Status Due ISS-4 P117 closed issue Closed — ISS-3 P117 open issue Closed — ISS-3 Status Closed Assignee Unassigned Due date Labels Description Linked documents 0 Link a document… Photos (0) Discussion 0 Activity No comments yet. Send",
+      "photosUi": "Day Week Month Filter 1 of 1 Add photo Today 1",
+      "walksUi": ""
+    },
+    "afterWalk": "Home Survey Documents Projects Templates Archive PO P117 Owner Synced · Pro Projects 1 project Ctrl K New project P117ZIG307e renamed P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P117 Sheet B PO P117 Today P117 Sheet A PO P117 Today From your Kal Voe account Walkthru P117ZIG307e walk 1 drawing · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Plot P117ZIG307e drawing Open in Plot to export Open Plot Team PO P117 Owner Owner PE P117 Editor Editor PV P117 Viewer Viewer"
+  },
+  "walk": {
+    "baseline": {
+      "head": "P117ZIG307e job",
+      "count": "1 project",
+      "surveyDocs": "Survey documents 2 Name P117 Sheet A Open in Survey Import PDF into Walkthru P117 Sheet B Open in Survey Import PDF into Walkthru",
+      "walks": "",
+      "drawings": "Plot drawings 1 Name P117ZIG307e drawing Saved locally in Plot — open in Plot to sync Open in Plot",
+      "members": "[redacted] Editor [redacted] Viewer Project member Owner"
+    },
+    "afterName": {
+      "head": "P117ZIG307e renamed",
+      "count": "1 project",
+      "surveyDocs": "Survey documents 2 Name P117 Sheet A Open in Survey Import PDF into Walkthru P117 Sheet B Open in Survey Import PDF into Walkthru",
+      "walks": "",
+      "drawings": "Plot drawings 1 Name P117ZIG307e drawing Saved locally in Plot — open in Plot to sync Open in Plot",
+      "members": "[redacted] Editor [redacted] Viewer Project member Owner"
+    },
+    "afterPlot": {
+      "head": "P117ZIG307e renamed",
+      "count": "1 project",
+      "surveyDocs": "Survey documents 2 Name P117 Sheet A Open in Survey Import PDF into Walkthru P117 Sheet B Open in Survey Import PDF into Walkthru",
+      "walks": "",
+      "drawings": "Plot drawings 1 Name P117ZIG307e drawing Saved locally in Plot — open in Plot to sync Open in Plot",
+      "members": "[redacted] Editor [redacted] Viewer Project member Owner"
+    }
+  },
+  "plot": {
+    "baseline": {
+      "sheets": 2,
+      "tabLabels": [
+        "B1",
+        "B2"
+      ],
+      "devices": 1,
+      "title": "Plot File P117ZIG307e B B1 B2 Saved Issue",
+      "units": "Arch D",
+      "bodyHead": "Plot\nFile\nP117ZIG307e\nB\nB1\nB2\nSaved\nIssue\nFloor plan\n25%\nSTENCIL\nSearch Blocks\nCAMERAS\nIP\nC\nC\nDOORS\nCR\nCR · Doors\nD\nD · Doors\nDC\nDC · Doors\nMOTIONS\nMD\nMD\nBUTTONS\nPB\nPB\nACP\nIP\nACP\nACP\nINTERCOMS\nIP\nIC\nIC\nSWITCHES\nIP\nSwitch\nSW\nWAPS\nIP\nWAP\nWAP\nFURNITURE\nChair\nFN\nTable\nFN\nSofa\nFN\nUNPL"
+    },
+    "afterAdd": {
+      "sheets": 2,
+      "tabLabels": [
+        "B1",
+        "B2"
+      ],
+      "devices": 1,
+      "title": "Plot File P117ZIG307e B B1 B2 Saved Issue",
+      "units": "Arch D",
+      "bodyHead": "Plot\nFile\nP117ZIG307e\nB\nB1\nB2\nSaved\nIssue\nFloor plan\n25%\nSTENCIL\nSearch Blocks\nCAMERAS\nIP\nC\nC\nDOORS\nCR\nCR · Doors\nD\nD · Doors\nDC\nDC · Doors\nMOTIONS\nMD\nMD\nBUTTONS\nPB\nPB\nACP\nIP\nACP\nACP\nINTERCOMS\nIP\nIC\nIC\nSWITCHES\nIP\nSwitch\nSW\nWAPS\nIP\nWAP\nWAP\nFURNITURE\nChair\nFN\nTable\nFN\nSofa\nFN\nUNPL"
+    }
+  },
+  "mutations": [
+    {
+      "field": "project name",
+      "in": "Survey",
+      "want": "P117ZIG307e renamed",
+      "db": "P117ZIG307e renamed"
+    },
+    {
+      "field": "project name live Walk (no reload)",
+      "got": "P117ZIG307e job"
+    },
+    {
+      "field": "project name",
+      "live": "Walk kept old name until refresh (Pass 101 covered live sync)"
+    },
+    {
+      "field": "issue 1",
+      "db": "3:closed:none:P117 open issue"
+    },
+    {
+      "field": "walk name",
+      "renamed": true
+    },
+    {
+      "field": "plot sheets UI",
+      "ui": 2,
+      "catalog": "P117ZIG307e drawing|sheets=1|devices=0|rev=A"
+    }
+  ],
+  "mismatches": [
+    {
+      "field": "project name",
+      "db": "P117ZIG307e job",
+      "survey": "",
+      "walk": "P117ZIG307e job",
+      "plot": "Plot File P117ZIG307e B B1 B2 Saved Issue",
+      "note": "Survey header vs public.projects.name"
+    },
+    {
+      "field": "walk name",
+      "db": "P117ZIG307e walk:draft",
+      "survey": "",
+      "walk": "",
+      "plot": "n/a",
+      "note": "Walk/Survey missing seeded walk name"
+    },
+    {
+      "field": "Plot catalog sheets vs local UI",
+      "db": "P117ZIG307e drawing|sheets=1|devices=0|rev=A",
+      "survey": "n/a",
+      "walk": "Plot drawings 1 Name P117ZIG307e drawing Saved locally in Plot — open in Plot to",
+      "plot": "2",
+      "note": "Adding a sheet locally does not update plot.jobs.sheets; Walk still shows the catalog drawing, not local sheet count"
+    }
+  ],
+  "findings": [],
+  "failed": []
+}
