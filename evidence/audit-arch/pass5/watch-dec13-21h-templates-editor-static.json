@@ -1,0 +1,65 @@
+{
+  "tick": "2026-12-13T21:00:00Z",
+  "compared_to": "2026-12-13T18:00:00Z",
+  "git": {
+    "origin_main": "ea0896ff096c1e76b3b30f192ff57b9624fe4576",
+    "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+    "main_ahead_of_nightly": 45,
+    "crash_files_changed": false,
+    "clone_line": 13095,
+    "paintEnabled_line": 41663
+  },
+  "live": {
+    "kalvoe_index": "index-Ctx0EMnD.js",
+    "kalvoe_main_js": "main-B-ap48sS.js",
+    "kalvoe_main_js_bytes": 1141797,
+    "kalvoe_main_css": "main-DrnNz-Yt.css",
+    "kalvoe_main_css_bytes": 395459,
+    "kalvoe_pdfviewer": "PDFViewer-CPR_E0Ni.js",
+    "kalvoe_pdfviewer_bytes": 2221987,
+    "surveytool_index": "index-8PlHgQz4.js",
+    "surveytool_main_js": "main-DB4dNqnK.js",
+    "surveytool_main_js_bytes": 1142925,
+    "surveytool_html_hit_age_s": 75599,
+    "surveytool_html_last_modified": "Sun, 13 Dec 2026 00:00:29 GMT",
+    "vercel_nightly_index": "index-BVidKkL7.js",
+    "vercel_nightly_main_js": "main-EOga5e3O.js",
+    "vercel_nightly_main_js_bytes": 1142950,
+    "vercel_nightly_hit_age_s": 64803,
+    "vercel_nightly_html_last_modified": "Sun, 13 Dec 2026 03:00:25 GMT",
+    "kalvoe_nightly_index": "index-SsmCpM5Y.js",
+    "vercel_production_id": "dpl_7JYBP7WeUrwb8VCFUkq3EZGNsM3X",
+    "vercel_production_githubCommitRef": "HEAD",
+    "vercel_production_githubCommitSha": "1ef4a4c4e86b1eb380a9b39d65f2de6e577b62a2",
+    "html_max_age": 0,
+    "mapDeps_count": 195
+  },
+  "probe": {
+    "name": "templates-editor-static-while-archive-library-lazy",
+    "SurveyHub": {
+      "path": "src/home/SurveyHub.jsx",
+      "templates_static_line": 25,
+      "archive_lazy_line": 26,
+      "library_lazy_line": 28,
+      "account_settings_lazy_line": 36,
+      "teams_pin_lazy_line": 39,
+      "mount_line": 392,
+      "mount_gate": "tab === 'templates' && !guest"
+    },
+    "TemplatesEditor": {
+      "path": "src/home/TemplatesEditor.jsx",
+      "lines": 4500,
+      "bytes": 241066,
+      "css": "src/home/TemplatesEditor.css",
+      "css_lines": 494,
+      "css_bytes": 20369,
+      "separate_hashed_chunk": false,
+      "folded_into": "main-B-ap48sS.js",
+      "css_in_main": true,
+      "ed_scope_token_count_in_main_css": 88
+    },
+    "also_static_from_SurveyHub": ["DocumentsLedger", "ProjectsFolderTree", "HubShell"]
+  },
+  "no_624_climb": true,
+  "no_product_pr": true
+}
