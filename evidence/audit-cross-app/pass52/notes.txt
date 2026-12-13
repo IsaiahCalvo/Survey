@@ -1,0 +1,66 @@
+[2026-12-13T08:33:01.415Z] sql err ERROR:  column "email" does not exist
+[2026-12-13T08:33:01.452Z] mailpit before {"total":0,"unread":0,"n":0}
+[2026-12-13T08:33:01.938Z] sql err ERROR:  null value in column "file_path" of relation "documents" violates not-null constraint
+[2026-12-13T08:33:01.995Z] seed p=6d4a6fb7-7f93-4167-a202-45afe99e4cb5 issue=6d87d668-b769-4cc3-af3b-8900b3c50940 doc=
+[2026-12-13T08:33:01.996Z] CASE computed-links {"wouldAssign":"https://surveytool.app/?project=6d4a6fb7-7f93-4167-a202-45afe99e4cb5&item=6d87d668-b769-4cc3-af3b-8900b3c50940&kind=issue","wouldMention":"https://surveytool.app/?docId=00000000-0000-4000-8000-000000000099&comment=00000000-0000-4000-8000-000000000098","localOrigin":"http://127.0.0.1:5173"}
+[2026-12-13T08:33:04.852Z] signin-e2e-owner=347ms
+[2026-12-13T08:33:08.879Z] signin-e2e-editor=293ms
+[2026-12-13T08:33:08.983Z] CASE hubs {"olive":"Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files ","eddie":"Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Documents 0 files Loading documents…","oliveBell":0,"eddieBell":0}
+[2026-12-13T08:33:11.707Z] CASE open {"olive":"Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P52ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240","eddie":"Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample P"}
+[2026-12-13T08:33:15.086Z] assign=2836ms
+[2026-12-13T08:33:15.396Z] sql err ERROR:  column "kind" does not exist
+[2026-12-13T08:33:15.596Z] CASE assign {"picked":true,"toast":" |  | ","sql":"f2caad08-b3bf-421c-a1b6-a659d03390d1","events":"created:P52ZIG307e issue\nassignee:f2caad08-b3bf-421c-a1b6-a659d03390d1","projEvents":"","assignRows":"0","sendEvents":"0","mail":{"total":0,"unread":0,"n":0},"fn":[]}
+[2026-12-13T08:33:15.853Z] CASE eddie-live-assign {"liveMs":5,"toast":" |  | ","body":"Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample P"}
+[2026-12-13T08:33:17.996Z] CASE eddie-reload-assign {"body":"Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New /","toast":" |  | "}
+[2026-12-13T08:33:19.793Z] CASE due {"sql":"2026-12-20","events":"due:2026-12-20","toast":" |  | ","mail":{"total":0,"unread":0,"n":0}}
+[2026-12-13T08:33:21.315Z] CASE status {"sql":"pending","events":"status:pending","toast":" |  | "}
+[2026-12-13T08:33:21.971Z] CASE olive-activity {"body":"Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P52ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthr"}
+[2026-12-13T08:33:22.616Z] CASE eddie-activity-live {"liveMs":2,"body":"Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issu"}
+[2026-12-13T08:33:24.789Z] CASE eddie-activity-reload {"body":"Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issu"}
+[2026-12-13T08:33:27.635Z] CASE issue-comment {"toast":" |  | ","sql":"1|@Eddie Editor P52 mention in discussion","cols":"","fnSince":0,"mail":{"total":0,"unread":0,"n":0}}
+[2026-12-13T08:33:33.979Z] CASE eddie-comment-live {"liveMs":null,"toast":" |  | ","body":"Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample P"}
+[2026-12-13T08:33:36.318Z] eddie-deep-link=2114ms
+[2026-12-13T08:33:36.373Z] CASE deep-link {"local":"http://127.0.0.1:5173/?project=6d4a6fb7-7f93-4167-a202-45afe99e4cb5&item=6d87d668-b769-4cc3-af3b-8900b3c50940&kind=issue","wouldAssign":"https://surveytool.app/?project=6d4a6fb7-7f93-4167-a202-45afe99e4cb5&item=6d87d668-b769-4cc3-af3b-8900b3c50940&kind=issue","opened":true,"code":"ISS-1","body":"Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample P"}
+[2026-12-13T08:33:37.055Z] SECTION FAIL archive-then-link locator.click: Error: strict mode violation: getByRole('button', { name: /More for ISS-/i }) resolved to 3 elements:
+    1) <div tabindex="0" role="button" class="item-row is-open" data-keyboard-control="" data-item-row="6d87d668-b769-4cc3-af3b-8900b3c50940">…</div> aka getByRole('button', { name: 'ISS-1 P52ZIG307e issue' })
+    2) <button type="button" data-glyph-only="" class="hub-icon-btn" aria-haspopup="menu" aria-label="More for ISS-1">…</button> aka getByRole('button', { name: 'ISS-1 P52ZIG307e issue' }).getByLabel('More for ISS-')
+    3) <button type="button" data-glyph-only="" class="hub-icon-btn" aria-haspopup="menu" aria-label="More for ISS-1">…</button> aka getByRole('region', { name: 'ISS-1 details' }).getByRole('button', { name: 'More for ISS-' })
+
+Call log:
+  - waiting for getByRole('button', { name: /More for ISS-/i })
+
+    at /tmp/p52.mjs:325:61
+    at async section (/tmp/p52.mjs:51:9)
+    at async file:///tmp/p52.mjs:321:3
+[2026-12-13T08:33:42.560Z] CASE people-nav {"body":"Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P52ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240"}
+[2026-12-13T08:33:42.820Z] SECTION FAIL invite TypeError: o.getByRole(...).innerText(...).catch(...).slice is not a function
+    at file:///tmp/p52.mjs:352:113
+    at async section (file:///tmp/p52.mjs:51:9)
+    at async file:///tmp/p52.mjs:342:3
+[2026-12-13T08:33:42.938Z] CASE vera-removed {"collabs":"owner,editor"}
+[2026-12-13T08:33:45.368Z] CASE assign-removed {"picked":true,"toast":" |  |  | Survey could not save that change. assignee is not on this project","sql":"f2caad08-b3bf-421c-a1b6-a659d03390d1","options":[],"mail":{"total":0,"unread":0,"n":0}}
+[2026-12-13T08:33:47.849Z] signin-e2e-viewer=232ms
+[2026-12-13T08:33:47.930Z] CASE vera-hub-after-remove {"body":"Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Documents 0 files Loading documents…","hasProj":false,"toast":" | Loading documents…"}
+[2026-12-13T08:33:50.841Z] CASE vera-deep-link-after-remove {"body":"Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Open all Files Issues Tasks Activity P","toast":" |  |  | ","detail":0}
+[2026-12-13T08:33:52.894Z] CASE walk-home {"body":"","bell":0}
+[2026-12-13T08:33:54.501Z] CASE walk-settings {"body":"Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences","hasNotif":false}
+[2026-12-13T08:33:55.039Z] CASE plot {"signIn":0,"body":"","hasP12":false}
+[2026-12-13T08:33:57.624Z] CASE self-assign {"picked":true,"toast":" |  | ","fnDelta":0,"mail":{"total":0,"unread":0,"n":0}}
+[2026-12-13T08:33:58.134Z] sql err ERROR:  column "kind" does not exist
+[2026-12-13T08:33:59.681Z] sql err ERROR:  column "email" does not exist
+[2026-12-13T08:34:00.088Z] cleanup {"leftoverProj":"0","leftoverWalk":"0","p13Eddie":"editor","sample":"E2E Sample Project|arch=false","pin19":"P19 Camera pin","olive":"e2e-owner@example.com"}
+[2026-12-13T08:34:00.700Z] p52 done
+
+
+--- p52b ---
+[2026-12-13T08:35:19.611Z] seed p=70612a41-a9e2-42cc-86df-4a15e77f1c27 issue=8099bd78-22ab-4463-be4b-5dbfc113bded
+[2026-12-13T08:35:25.934Z] CASE flags {"override":"1","cacheHas":{"assign":true,"issues":true,"activity":true}}
+[2026-12-13T08:35:46.534Z] CASE assign-wait {"picked":true,"ms":18631,"toast":" |  | ","fn":[],"assignRows":"0"}
+[2026-12-13T08:35:47.438Z] CASE item-activity-before-comment {"body":"Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P52ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 N"}
+[2026-12-13T08:35:49.021Z] CASE item-activity-after-comment {"body":"Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P52ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to ","comments":"1","fn":0}
+[2026-12-13T08:35:50.063Z] CASE manage-team {"dialog":"Manage team\nP52ZIG307e proj\nInvite\nSelect\nUsers\nRole\nAdded\nOO\nOlive Owner · creator\ne2e-owner@example.com\nOwner\nDec 13, 2026\nEE\nEddie Editor\ne2e-editor@example.com\nEditor\nDec 13, 2026\nVV\nVera Viewer\ne2e-viewer@example.com\nViewer\nDec 13, 2026\n3 members\nDone","toast":" |  | "}
+[2026-12-13T08:35:51.433Z] CASE invite-click {"toast":" |  | ","dialog":""}
+[2026-12-13T08:35:53.446Z] CASE archive {"sql":"t","toast":" |  |  | Issue archived\nUndo"}
+[2026-12-13T08:35:55.672Z] CASE archived-link {"opened":true,"badge":1,"ms":2027,"code":"ISS-1","body":"Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New /"}
+[2026-12-13T08:35:57.056Z] CASE mailpit {"title":"Mailpit - 127.0.0.1","body":"Mailpit 25 50 100 200 0 of 0 Inbox Mark all read Delete all About No messages in your mailbox"}
+[2026-12-13T08:36:02.367Z] CASE walk-home {"body":"Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size Untitled walkthrough P13 Audit 240566 6:09 ","bell":0}

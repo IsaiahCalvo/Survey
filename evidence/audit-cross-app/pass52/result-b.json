@@ -1,0 +1,74 @@
+{
+  "timings": {
+    "signin-e2e-owner": 295,
+    "signin-e2e-editor": 297
+  },
+  "cases": [
+    {
+      "name": "flags",
+      "override": "1",
+      "cacheHas": {
+        "assign": true,
+        "issues": true,
+        "activity": true
+      }
+    },
+    {
+      "name": "assign-wait",
+      "picked": true,
+      "ms": 18631,
+      "toast": " |  | ",
+      "fn": [],
+      "assignRows": "0"
+    },
+    {
+      "name": "item-activity-before-comment",
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P52ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 N"
+    },
+    {
+      "name": "item-activity-after-comment",
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P52ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to ",
+      "comments": "1",
+      "fn": 0
+    },
+    {
+      "name": "manage-team",
+      "dialog": "Manage team\nP52ZIG307e proj\nInvite\nSelect\nUsers\nRole\nAdded\nOO\nOlive Owner · creator\ne2e-owner@example.com\nOwner\nDec 13, 2026\nEE\nEddie Editor\ne2e-editor@example.com\nEditor\nDec 13, 2026\nVV\nVera Viewer\ne2e-viewer@example.com\nViewer\nDec 13, 2026\n3 members\nDone",
+      "toast": " |  | "
+    },
+    {
+      "name": "invite-click",
+      "toast": " |  | ",
+      "dialog": ""
+    },
+    {
+      "name": "archive",
+      "sql": "t",
+      "toast": " |  |  | Issue archived\nUndo"
+    },
+    {
+      "name": "archived-link",
+      "opened": true,
+      "badge": 1,
+      "ms": 2027,
+      "code": "ISS-1",
+      "body": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New /"
+    },
+    {
+      "name": "mailpit",
+      "title": "Mailpit - 127.0.0.1",
+      "body": "Mailpit 25 50 100 200 0 of 0 Inbox Mark all read Delete all About No messages in your mailbox"
+    },
+    {
+      "name": "walk-home",
+      "body": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size Untitled walkthrough P13 Audit 240566 6:09 ",
+      "bell": 0
+    }
+  ],
+  "fn": [],
+  "after": {
+    "leftover": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project"
+  }
+}

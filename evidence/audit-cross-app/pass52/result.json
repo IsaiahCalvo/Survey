@@ -1,0 +1,205 @@
+{
+  "timings": {
+    "signin-e2e-owner": 347,
+    "signin-e2e-editor": 293,
+    "assign": 2836,
+    "eddie-deep-link": 2114,
+    "signin-e2e-viewer": 232
+  },
+  "cases": [
+    {
+      "name": "computed-links",
+      "wouldAssign": "https://surveytool.app/?project=6d4a6fb7-7f93-4167-a202-45afe99e4cb5&item=6d87d668-b769-4cc3-af3b-8900b3c50940&kind=issue",
+      "wouldMention": "https://surveytool.app/?docId=00000000-0000-4000-8000-000000000099&comment=00000000-0000-4000-8000-000000000098",
+      "localOrigin": "http://127.0.0.1:5173"
+    },
+    {
+      "name": "hubs",
+      "olive": "Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 4 files ",
+      "eddie": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Documents 0 files Loading documents…",
+      "oliveBell": 0,
+      "eddieBell": 0
+    },
+    {
+      "name": "open",
+      "olive": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P52ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240",
+      "eddie": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample P"
+    },
+    {
+      "name": "assign",
+      "picked": true,
+      "toast": " |  | ",
+      "sql": "f2caad08-b3bf-421c-a1b6-a659d03390d1",
+      "events": "created:P52ZIG307e issue\nassignee:f2caad08-b3bf-421c-a1b6-a659d03390d1",
+      "projEvents": "",
+      "assignRows": "0",
+      "sendEvents": "0",
+      "mail": {
+        "total": 0,
+        "unread": 0,
+        "n": 0
+      },
+      "fn": []
+    },
+    {
+      "name": "eddie-live-assign",
+      "liveMs": 5,
+      "toast": " |  | ",
+      "body": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample P"
+    },
+    {
+      "name": "eddie-reload-assign",
+      "body": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New /",
+      "toast": " |  | "
+    },
+    {
+      "name": "due",
+      "sql": "2026-12-20",
+      "events": "due:2026-12-20",
+      "toast": " |  | ",
+      "mail": {
+        "total": 0,
+        "unread": 0,
+        "n": 0
+      }
+    },
+    {
+      "name": "status",
+      "sql": "pending",
+      "events": "status:pending",
+      "toast": " |  | "
+    },
+    {
+      "name": "olive-activity",
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P52ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthr"
+    },
+    {
+      "name": "eddie-activity-live",
+      "liveMs": 2,
+      "body": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issu"
+    },
+    {
+      "name": "eddie-activity-reload",
+      "body": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issu"
+    },
+    {
+      "name": "issue-comment",
+      "toast": " |  | ",
+      "sql": "1|@Eddie Editor P52 mention in discussion",
+      "cols": "",
+      "fnSince": 0,
+      "mail": {
+        "total": 0,
+        "unread": 0,
+        "n": 0
+      }
+    },
+    {
+      "name": "eddie-comment-live",
+      "liveMs": null,
+      "toast": " |  | ",
+      "body": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample P"
+    },
+    {
+      "name": "deep-link",
+      "local": "http://127.0.0.1:5173/?project=6d4a6fb7-7f93-4167-a202-45afe99e4cb5&item=6d87d668-b769-4cc3-af3b-8900b3c50940&kind=issue",
+      "wouldAssign": "https://surveytool.app/?project=6d4a6fb7-7f93-4167-a202-45afe99e4cb5&item=6d87d668-b769-4cc3-af3b-8900b3c50940&kind=issue",
+      "opened": true,
+      "code": "ISS-1",
+      "body": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P52ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample P"
+    },
+    {
+      "name": "people-nav",
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P52ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240"
+    },
+    {
+      "name": "vera-removed",
+      "collabs": "owner,editor"
+    },
+    {
+      "name": "assign-removed",
+      "picked": true,
+      "toast": " |  |  | Survey could not save that change. assignee is not on this project",
+      "sql": "f2caad08-b3bf-421c-a1b6-a659d03390d1",
+      "options": [],
+      "mail": {
+        "total": 0,
+        "unread": 0,
+        "n": 0
+      }
+    },
+    {
+      "name": "vera-hub-after-remove",
+      "body": "Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Documents 0 files Loading documents…",
+      "hasProj": false,
+      "toast": " | Loading documents…"
+    },
+    {
+      "name": "vera-deep-link-after-remove",
+      "body": "Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Open all Files Issues Tasks Activity P",
+      "toast": " |  |  | ",
+      "detail": 0
+    },
+    {
+      "name": "walk-home",
+      "body": "",
+      "bell": 0
+    },
+    {
+      "name": "walk-settings",
+      "body": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences",
+      "hasNotif": false
+    },
+    {
+      "name": "plot",
+      "signIn": 0,
+      "body": "",
+      "hasP12": false
+    },
+    {
+      "name": "self-assign",
+      "picked": true,
+      "toast": " |  | ",
+      "fnDelta": 0,
+      "mail": {
+        "total": 0,
+        "unread": 0,
+        "n": 0
+      }
+    }
+  ],
+  "fn": [],
+  "mail": {
+    "before": {
+      "total": 0,
+      "unread": 0,
+      "n": 0
+    },
+    "preAssign": {
+      "total": 0,
+      "unread": 0,
+      "n": 0
+    },
+    "after": {
+      "total": 0,
+      "unread": 0,
+      "n": 0
+    }
+  },
+  "sql": {
+    "leftover": "1",
+    "events": "created,assignee,due,status,assignee",
+    "projEvents": "",
+    "comments": "1",
+    "assignEmails": "0",
+    "sendEvents": "0"
+  },
+  "after": {
+    "leftoverProj": "0",
+    "leftoverWalk": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project|arch=false",
+    "pin19": "P19 Camera pin",
+    "olive": "e2e-owner@example.com"
+  }
+}
