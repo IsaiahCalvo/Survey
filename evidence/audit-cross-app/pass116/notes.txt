@@ -1,0 +1,340 @@
+[2026-12-13T23:20:50.400Z] p116 start jwt=3600
+[2026-12-13T23:20:51.001Z]  p116-wipe-ok |              2 | editor | (1 row)
+[2026-12-13T23:20:51.321Z] seed DO |     status     | -------------- |  p116-seed-ok | (1 row)
+[2026-12-13T23:20:51.474Z] plot job wrote /home/ubuntu/Plot-jobs/P116ZIG307e/P116.plt
+
+[2026-12-13T23:20:59.577Z] sign-in=7565ms
+[2026-12-13T23:21:32.358Z] survey/new-import/password error 30118ms msg=Loading Walkthru files… dDocs=0 dObj=0
+[2026-12-13T23:22:04.202Z] survey/new-import/zero-byte error 30117ms msg=Loading Walkthru files… dDocs=0 dObj=0
+[2026-12-13T23:22:04.449Z] survey-import=63477ms
+[2026-12-13T23:23:07.559Z] survey/create-project/password error 60053ms msg= dDocs=0 dObj=0
+[2026-12-13T23:23:59.920Z] survey/create-project/zero-byte error 51212ms msg=“zero-byte.pdf” was not added. This file is empty. dDocs=0 dObj=0
+[2026-12-13T23:23:59.926Z] shot fail survey-create-zero-byte page.screenshot: Target page, context or browser has been closed
+[2026-12-13T23:23:59.926Z] survey-create=113642ms
+[2026-12-13T23:24:01.826Z] FAIL walk-import locator.click: Target page, context or browser has been closed
+    at walkImport (/tmp/p116.mjs:288:13)
+    at async file:///tmp/p116.mjs:477:19
+    at async section (/tmp/p116.mjs:78:9)
+    at async main (/tmp/p116.mjs:475:3)
+[2026-12-13T23:24:03.139Z] FAIL plot-underlay locator.innerText: Target page, context or browser has been closed
+    at plotGuard (/tmp/p116.mjs:325:46)
+    at plotUnderlay (/tmp/p116.mjs:344:9)
+    at /tmp/p116.mjs:485:25
+    at section (/tmp/p116.mjs:78:15)
+    at main (/tmp/p116.mjs:482:9)
+[2026-12-13T23:24:04.436Z] FAIL plot-schedule locator.innerText: Target page, context or browser has been closed
+    at plotGuard (/tmp/p116.mjs:325:46)
+    at plotSchedule (/tmp/p116.mjs:377:9)
+    at /tmp/p116.mjs:493:25
+    at section (/tmp/p116.mjs:78:15)
+    at main (/tmp/p116.mjs:490:9)
+[2026-12-13T23:24:06.240Z] shot fail survey-end page.screenshot: Target page, context or browser has been closed
+[2026-12-13T23:24:06.241Z] shot fail walk-end page.screenshot: Target page, context or browser has been closed
+[2026-12-13T23:24:06.241Z] shot fail plot-end page.screenshot: Target page, context or browser has been closed
+[2026-12-13T23:24:06.241Z] attest=594ms
+
+[2026-12-13T23:24:19.533Z] p116 start jwt=3600
+[2026-12-13T23:24:20.090Z]  p116-wipe-ok |              2 | editor | (1 row)
+[2026-12-13T23:24:20.398Z] seed DO |     status     | -------------- |  p116-seed-ok | (1 row)
+[2026-12-13T23:24:20.578Z] plot job wrote /home/ubuntu/Plot-jobs/P116ZIG307e/P116.plt
+
+[2026-12-13T23:24:28.733Z] sign-in=7525ms
+[2026-12-13T23:25:31.627Z] survey/new-import/password timeout 30334ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:25:31.627Z] FINDING survey-password-hang survey new-import hung 18000ms on password
+[2026-12-13T23:26:03.260Z] survey/new-import/zero-byte review 30106ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:26:03.646Z] survey-import=93741ms
+[2026-12-13T23:26:07.087Z] survey/create-project/password error 662ms msg=“password.pdf” was not added. This PDF is password-protected. Remove the passwor dDocs=0 dObj=0
+[2026-12-13T23:26:08.794Z] survey/create-project/zero-byte error 27ms msg=“zero-byte.pdf” was not added. This file is empty. dDocs=0 dObj=0
+[2026-12-13T23:26:08.967Z] survey-create=3935ms
+[2026-12-13T23:26:11.765Z] walk/home-import/password error 123ms msg=Uploading "password" Preserving original. You can rename later. 0% dDocs=0 dObj=0
+[2026-12-13T23:26:13.085Z] walk/home-import/zero-byte error 59ms msg=Empty file Retry dDocs=0 dObj=0
+[2026-12-13T23:26:13.325Z] walk-import=2843ms
+[2026-12-13T23:26:44.869Z] FAIL plot-underlay locator.setInputFiles: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-underlay-file]').first()
+
+    at async plotUnderlay (/tmp/p116.mjs:376:3)
+    at async file:///tmp/p116.mjs:502:19
+    at async section (/tmp/p116.mjs:78:9)
+    at async main (/tmp/p116.mjs:499:3)
+[2026-12-13T23:26:47.243Z] plot/schedule/zero-byte skip 0ms msg= dDocs=0 dObj=0
+[2026-12-13T23:26:47.373Z] plot-schedule=1014ms
+[2026-12-13T23:26:49.848Z] attest=1175ms
+
+[2026-12-13T23:27:26.874Z] p116 start jwt=3600
+[2026-12-13T23:27:27.449Z]  p116-wipe-ok |              2 | editor | (1 row)
+[2026-12-13T23:27:27.713Z] seed DO |     status     | -------------- |  p116-seed-ok | (1 row)
+[2026-12-13T23:27:27.859Z] plot job wrote /home/ubuntu/Plot-jobs/P116ZIG307e/P116.plt
+
+[2026-12-13T23:27:36.917Z] sign-in=8544ms
+[2026-12-13T23:27:38.968Z] survey/new-import/password review 124ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:27:40.634Z] survey/new-import/zero-byte review 109ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:27:41.431Z] survey-import=3336ms
+[2026-12-13T23:27:44.520Z] survey/create-project/password error 1048ms msg=“password.pdf” was not added. This PDF is password-protected. Remove the passwor dDocs=0 dObj=0
+[2026-12-13T23:27:46.182Z] survey/create-project/zero-byte error 37ms msg=“zero-byte.pdf” was not added. This file is empty. dDocs=0 dObj=0
+[2026-12-13T23:27:46.719Z] survey-create=4204ms
+[2026-12-13T23:27:49.031Z] walk/home-import/password accept 64ms msg=Uploading "password" Preserving original. You can rename later. 0% dDocs=0 dObj=0
+[2026-12-13T23:27:50.501Z] walk/home-import/zero-byte error 62ms msg=Empty file Retry dDocs=0 dObj=0
+[2026-12-13T23:27:50.746Z] walk-import=2719ms
+[2026-12-13T23:27:52.940Z] plot/underlay/password error 756ms msg=Sheet Select — Scale None Snap on That PDF could not be read Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:27:54.387Z] plot/underlay/zero-byte error 649ms msg=Sheet Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:27:54.546Z] plot-underlay=2986ms
+[2026-12-13T23:27:56.648Z] plot/schedule/zero-byte skip 0ms msg=Sheet Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:27:56.888Z] plot-schedule=1208ms
+[2026-12-13T23:27:59.567Z] attest=1558ms
+
+[2026-12-13T23:28:22.957Z] p116 start jwt=3600
+[2026-12-13T23:28:23.673Z]  p116-wipe-ok |              2 | editor | (1 row)
+[2026-12-13T23:28:24.007Z] seed DO |     status     | -------------- |  p116-seed-ok | (1 row)
+[2026-12-13T23:28:24.174Z] plot job wrote /home/ubuntu/Plot-jobs/P116ZIG307e/P116.plt
+
+[2026-12-13T23:28:33.296Z] sign-in=8559ms
+[2026-12-13T23:28:37.891Z] survey/new-import/ok-letter review 127ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=1 dObj=1
+[2026-12-13T23:28:46.393Z] FAIL survey-import locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /New \/ Import/ }).first()
+    - locator resolved to <button aria-haspopup="dialog" data-home-new="desktop" class="btn primary documents-desktop-upload">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div>…</div> from <div data-viewer-tab="tab-e5fe3a9b-a9ad-4fef-bbb3-e457a0cc4185">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <div>…</div> from <div data-viewer-tab="tab-e5fe3a9b-a9ad-4fef-bbb3-e457a0cc4185">…</div> subtree intercepts pointer events
+  - retrying click action
+    - waiting 100ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <div data-space-pan="armed" data-pan-source="tool" data-pdfjs-moving="true" data-text-selection="false" data-interaction-mode="Pan" data-touch-pdf-surface="false" data-mobile-pdf-surface="false" class="survey-pdfjs-viewer survey-pdfjs-standard-mode" id="pdfjs-pdf-viewer-tab-e5fe3a9b-a9ad-4fef-bbb3-e457a0cc4185">…</div> from <div data-viewer-tab="tab-e5fe3a9b-a9ad-4fef-bbb3-e457a0cc4185">…</div> subtree intercepts pointer events
+  - retrying click action
+    - waiting 100ms
+    14 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       
+[2026-12-13T23:28:55.800Z] FAIL survey-create locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /New \/ Import/ }).first()
+    - locator resolved to <button aria-haspopup="dialog" data-home-new="desktop" class="btn primary documents-desktop-upload">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-space-pan="armed" data-pan-source="tool" data-text-selection="false" data-interaction-mode="Pan" data-touch-pdf-surface="false" data-mobile-pdf-surface="false" class="survey-pdfjs-viewer survey-pdfjs-standard-mode" id="pdfjs-pdf-viewer-tab-e5fe3a9b-a9ad-4fef-bbb3-e457a0cc4185">…</div> from <div data-viewer-tab="tab-e5fe3a9b-a9ad-4fef-bbb3-e457a0cc4185">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-space-pan="armed" data-pan-source="tool" data-text-selection="false" data-interaction-mode="Pan" data-touch-pdf-surface="false" data-mobile-pdf-surface="false" class="survey-pdfjs-viewer survey-pdfjs-standard-mode" id="pdfjs-pdf-viewer-tab-e5fe3a9b-a9ad-4fef-bbb3-e457a0cc4185">…</div> from <div data-viewer-tab="tab-e5fe3a9b-a9ad-4fef-bbb3-e457a0cc4185">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    15 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div data-space-pan="armed" data-pan-source="tool" data-text-sel
+[2026-12-13T23:28:58.904Z] walk/home-import/ok-letter error 966ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:00.164Z] walk/home-import/password accept 371ms msg=Couldn’t prepare the PDF preview. Try the file again. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:02.112Z] walk/home-import/damaged accept 466ms msg=Couldn’t prepare the PDF preview. Try the file again. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:04.232Z] walk/home-import/linearized error 865ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:06.109Z] walk/home-import/pdfa error 873ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:08.014Z] walk/home-import/mixed error 929ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:10.069Z] walk/home-import/rotated error 941ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:12.244Z] walk/home-import/ocg error 917ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:14.381Z] walk/home-import/vector error 928ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:16.343Z] walk/home-import/scan error 935ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:18.047Z] walk/home-import/zero-page accept 505ms msg=Couldn’t prepare the PDF preview. Try the file again. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:19.372Z] walk/home-import/zero-byte error 36ms msg=Empty file Retry dDocs=0 dObj=0
+[2026-12-13T23:29:20.839Z] walk/home-import/png-as accept 365ms msg=Couldn’t prepare the PDF preview. Try the file again. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:22.614Z] walk/home-import/unicode error 478ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:24.545Z] walk/home-import/long-name error 924ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:25.690Z] walk/home-import/heic error 101ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:26.952Z] walk/home-import/tiff accept 56ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:28.091Z] walk/home-import/webp accept 42ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:29.224Z] walk/home-import/avif accept 56ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:30.522Z] walk/home-import/cmyk error 113ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:31.568Z] walk/home-import/bit16 error 62ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:32.846Z] walk/home-import/exif error 67ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:33.965Z] walk/home-import/pdf-as-png error 95ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:35.136Z] walk/home-import/csv-bom accept 59ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:36.250Z] walk/home-import/csv-semi accept 58ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:37.167Z] walk/home-import/csv-utf16 accept 53ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:39.624Z] walk/home-import/xlsx-merged error 1474ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:41.772Z] walk/home-import/xlsm error 917ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:42.901Z] walk/home-import/dxf accept 59ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:44.286Z] walk/home-import/dwg accept 69ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:45.112Z] walk/home-import/zero-bin accept 29ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:29:45.112Z] walk-import=48158ms
+[2026-12-13T23:29:51.922Z] plot/underlay/ok-letter accept 4866ms msg=Viewport Select — Scale None Snap on Placed ok-letter.pdf on B1 Arch D Sheet 1 o dDocs=0 dObj=0
+[2026-12-13T23:29:53.161Z] plot/underlay/password error 674ms msg=Viewport Select — Scale None Snap on That PDF could not be read Arch D Sheet 1 o dDocs=0 dObj=0
+[2026-12-13T23:29:54.749Z] plot/underlay/damaged error 693ms msg=Viewport Select — Scale None Snap on That PDF could not be read Arch D Sheet 1 o dDocs=0 dObj=0
+[2026-12-13T23:30:00.229Z] plot/underlay/linearized accept 4848ms msg=Viewport Select — Scale None Snap on Placed linearized.pdf on B1 Arch D Sheet 1  dDocs=0 dObj=0
+[2026-12-13T23:30:05.568Z] plot/underlay/pdfa accept 4839ms msg=Viewport Select — Scale None Snap on Placed pdfa.pdf on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:30:10.707Z] plot/underlay/mixed accept 4678ms msg=Viewport Select — Scale None Snap on Placed mixed.pdf on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:30:16.355Z] plot/underlay/rotated accept 4671ms msg=Viewport Select — Scale None Snap on Placed rotated.pdf on B1 Arch D Sheet 1 of  dDocs=0 dObj=0
+[2026-12-13T23:30:22.130Z] plot/underlay/ocg accept 4824ms msg=Viewport Select — Scale None Snap on Placed ocg.pdf on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:30:28.136Z] plot/underlay/vector accept 4848ms msg=Viewport Select — Scale None Snap on Placed vector.pdf on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:30:33.598Z] plot/underlay/scan accept 4816ms msg=Viewport Select — Scale None Snap on Placed scan.pdf on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:30:35.113Z] plot/underlay/zero-page error 665ms msg=Viewport Select — Scale None Snap on That PDF could not be read Arch D Sheet 1 o dDocs=0 dObj=0
+[2026-12-13T23:30:36.473Z] plot/underlay/zero-byte error 657ms msg=Viewport Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:30:37.928Z] plot/underlay/png-as error 677ms msg=Viewport Select — Scale None Snap on That PDF could not be read Arch D Sheet 1 o dDocs=0 dObj=0
+[2026-12-13T23:30:43.471Z] plot/underlay/unicode accept 4718ms msg=Viewport Select — Scale None Snap on Placed 図面-café-P116.pdf on B1 Arch D Sheet  dDocs=0 dObj=0
+[2026-12-13T23:30:49.055Z] plot/underlay/long-name accept 4819ms msg=Viewport Select — Scale None Snap on Placed P116-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa dDocs=0 dObj=0
+[2026-12-13T23:30:50.434Z] plot/underlay/heic error 640ms msg=Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG dDocs=0 dObj=0
+[2026-12-13T23:30:51.879Z] plot/underlay/tiff error 681ms msg=Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG dDocs=0 dObj=0
+[2026-12-13T23:30:57.244Z] plot/underlay/webp accept 4735ms msg=Viewport Select — Scale None Snap on Placed photo.webp on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:30:58.725Z] plot/underlay/avif error 704ms msg=Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG dDocs=0 dObj=0
+[2026-12-13T23:31:04.299Z] plot/underlay/cmyk accept 4790ms msg=Viewport Select — Scale None Snap on Placed cmyk.jpg on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:31:10.001Z] plot/underlay/bit16 accept 4791ms msg=Viewport Select — Scale None Snap on Placed bit16.png on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:31:15.963Z] plot/underlay/exif accept 4743ms msg=Viewport Select — Scale None Snap on Placed exif.jpg on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:31:17.381Z] plot/underlay/pdf-as-png error 646ms msg=Viewport Select — Scale None Snap on That image could not be read Arch D Sheet 1 dDocs=0 dObj=0
+[2026-12-13T23:31:18.804Z] plot/underlay/dxf error 662ms msg=Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG dDocs=0 dObj=0
+[2026-12-13T23:31:20.192Z] plot/underlay/dwg error 660ms msg=Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG dDocs=0 dObj=0
+[2026-12-13T23:31:21.369Z] plot/underlay/zero-bin error 645ms msg=Viewport Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:31:21.369Z] plot-underlay=94922ms
+[2026-12-13T23:31:23.948Z] plot/schedule/zero-byte skip 0ms msg=Viewport Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:31:25.356Z] plot/schedule/csv-bom skip 0ms msg=Viewport Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:31:26.937Z] plot/schedule/csv-semi skip 0ms msg=Viewport Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:31:28.197Z] plot/schedule/csv-utf16 skip 0ms msg=Viewport Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:31:29.542Z] plot/schedule/xlsx-merged skip 0ms msg=Viewport Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:31:30.780Z] plot/schedule/xlsm skip 0ms msg=Viewport Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:31:32.094Z] plot/schedule/dxf skip 0ms msg=Viewport Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:31:32.324Z] plot-schedule=9477ms
+[2026-12-13T23:31:35.173Z] attest=1412ms
+
+[2026-12-13T23:31:55.946Z] p116 start jwt=3600
+[2026-12-13T23:31:56.561Z]  p116-wipe-ok |              2 | editor | (1 row)
+[2026-12-13T23:31:56.771Z] seed DO |     status     | -------------- |  p116-seed-ok | (1 row)
+[2026-12-13T23:31:56.886Z] plot job wrote /home/ubuntu/Plot-jobs/P116ZIG307e/P116.plt
+
+[2026-12-13T23:32:05.756Z] sign-in=8331ms
+[2026-12-13T23:32:09.818Z] survey/new-import/ok-letter review 71ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:32:12.075Z] survey/new-import/password review 122ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:32:14.401Z] survey/new-import/damaged review 92ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:32:16.697Z] survey/new-import/linearized review 99ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:32:18.858Z] survey/new-import/pdfa review 124ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:32:22.159Z] survey/new-import/mixed review 99ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=1 dObj=1
+[2026-12-13T23:32:26.068Z] survey/new-import/rotated review 120ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=1 dObj=1
+[2026-12-13T23:32:28.182Z] survey/new-import/ocg review 65ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:32:30.715Z] survey/new-import/vector review 85ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:32:32.949Z] survey/new-import/scan review 168ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:32:35.409Z] survey/new-import/zero-page review 132ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:32:37.610Z] survey/new-import/zero-byte review 97ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:32:40.617Z] survey/new-import/png-as review 107ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:32:43.278Z] survey/new-import/unicode review 173ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:32:45.684Z] survey/new-import/long-name review 113ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:33:05.872Z] survey/new-import/heic timeout 18131ms msg=Survey can't read “photo.heic”. Try a JPG or PNG. dDocs=0 dObj=0
+[2026-12-13T23:33:05.872Z] FINDING survey-heic-hang survey new-import hung 18000ms on heic
+[2026-12-13T23:33:25.715Z] survey/new-import/tiff timeout 18116ms msg=Survey can't read “multi.tiff”. Try a JPG or PNG. dDocs=0 dObj=0
+[2026-12-13T23:33:25.715Z] FINDING survey-tiff-hang survey new-import hung 18000ms on tiff
+[2026-12-13T23:33:28.454Z] survey/new-import/webp review 100ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:33:30.725Z] survey/new-import/avif review 100ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:33:33.029Z] survey/new-import/cmyk review 66ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:33:35.277Z] survey/new-import/bit16 review 109ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:33:37.762Z] survey/new-import/exif review 262ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:33:57.875Z] survey/new-import/pdf-as-png timeout 18135ms msg=Survey can't read “pdf-as.png”. Try a JPG or PNG. dDocs=0 dObj=0
+[2026-12-13T23:33:57.876Z] FINDING survey-pdf-as-png-hang survey new-import hung 18000ms on pdf-as-png
+[2026-12-13T23:34:17.819Z] survey/new-import/csv-bom timeout 18146ms msg=Only PDFs can be added. “bom.csv” was skipped. dDocs=0 dObj=0
+[2026-12-13T23:34:17.819Z] FINDING survey-csv-bom-hang survey new-import hung 18000ms on csv-bom
+[2026-12-13T23:34:37.766Z] survey/new-import/csv-semi timeout 18177ms msg=Only PDFs can be added. “semi.csv” was skipped. dDocs=0 dObj=0
+[2026-12-13T23:34:37.766Z] FINDING survey-csv-semi-hang survey new-import hung 18000ms on csv-semi
+[2026-12-13T23:34:57.392Z] survey/new-import/csv-utf16 timeout 18182ms msg=Only PDFs can be added. “utf16.csv” was skipped. dDocs=0 dObj=0
+[2026-12-13T23:34:57.393Z] FINDING survey-csv-utf16-hang survey new-import hung 18000ms on csv-utf16
+[2026-12-13T23:34:59.440Z] survey/new-import/xlsx-merged review 381ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:35:02.374Z] survey/new-import/xlsm review 107ms msg=Review the sheet before upload Check what Survey read from each title block. Pic dDocs=0 dObj=0
+[2026-12-13T23:35:22.314Z] survey/new-import/dxf timeout 18058ms msg=Survey can't read “tiny.dxf”. Try a JPG or PNG. dDocs=0 dObj=0
+[2026-12-13T23:35:22.315Z] FINDING survey-dxf-hang survey new-import hung 18000ms on dxf
+[2026-12-13T23:35:42.534Z] survey/new-import/dwg timeout 18052ms msg=Survey can't read “fake.dwg”. Try a JPG or PNG. dDocs=0 dObj=0
+[2026-12-13T23:35:42.534Z] FINDING survey-dwg-hang survey new-import hung 18000ms on dwg
+[2026-12-13T23:36:02.251Z] survey/new-import/zero-bin timeout 18164ms msg=Only PDFs can be added. “zero.bin” was skipped. dDocs=0 dObj=0
+[2026-12-13T23:36:02.251Z] FINDING survey-zero-bin-hang survey new-import hung 18000ms on zero-bin
+[2026-12-13T23:36:02.603Z] survey-import=234818ms
+[2026-12-13T23:36:06.248Z] survey/create-project/password error 916ms msg=“password.pdf” was not added. This PDF is password-protected. Remove the passwor dDocs=0 dObj=0
+[2026-12-13T23:36:09.117Z] survey/create-project/damaged error 685ms msg=“damaged.pdf” was not added. Survey could not read this PDF. It may be damaged,  dDocs=0 dObj=0
+[2026-12-13T23:36:11.833Z] survey/create-project/zero-page error 732ms msg=“zero-page.pdf” was not added. Survey could not read this PDF. It may be damaged dDocs=0 dObj=0
+[2026-12-13T23:36:13.781Z] survey/create-project/zero-byte error 54ms msg=“zero-byte.pdf” was not added. This file is empty. dDocs=0 dObj=0
+[2026-12-13T23:36:16.527Z] survey/create-project/png-as error 73ms msg=“png-as.pdf” was not added. This file is not a PDF. dDocs=0 dObj=0
+[2026-12-13T23:36:18.495Z] survey/create-project/heic error 27ms msg=“photo.heic” was not added. This file is not a PDF. dDocs=0 dObj=0
+[2026-12-13T23:36:20.444Z] survey/create-project/dxf error 34ms msg=“tiny.dxf” was not added. This file is not a PDF. dDocs=0 dObj=0
+[2026-12-13T23:36:20.885Z] survey-create=17028ms
+[2026-12-13T23:36:24.088Z] walk/home-import/ok-letter error 916ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:25.889Z] walk/home-import/password accept 880ms msg=Couldn’t prepare the PDF preview. Try the file again. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:27.643Z] walk/home-import/damaged accept 434ms msg=Couldn’t prepare the PDF preview. Try the file again. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:29.692Z] walk/home-import/linearized error 851ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:31.618Z] walk/home-import/pdfa error 873ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:33.498Z] walk/home-import/mixed error 897ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:35.604Z] walk/home-import/rotated error 905ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:37.155Z] walk/home-import/ocg error 373ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:39.351Z] walk/home-import/vector error 962ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:41.285Z] walk/home-import/scan error 927ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:43.483Z] walk/home-import/zero-page accept 974ms msg=Couldn’t prepare the PDF preview. Try the file again. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:44.913Z] walk/home-import/zero-byte error 83ms msg=Empty file Retry dDocs=0 dObj=0
+[2026-12-13T23:36:46.892Z] walk/home-import/png-as accept 843ms msg=Couldn’t prepare the PDF preview. Try the file again. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:49.078Z] walk/home-import/unicode error 860ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:51.321Z] walk/home-import/long-name error 980ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:52.546Z] walk/home-import/heic error 85ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:53.857Z] walk/home-import/tiff error 39ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:54.971Z] walk/home-import/webp error 39ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:56.410Z] walk/home-import/avif error 88ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:57.710Z] walk/home-import/cmyk error 99ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:36:59.059Z] walk/home-import/bit16 error 90ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:37:00.390Z] walk/home-import/exif error 118ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:37:01.804Z] walk/home-import/pdf-as-png error 139ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:37:03.062Z] walk/home-import/csv-bom error 72ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:37:04.464Z] walk/home-import/csv-semi error 43ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:37:05.614Z] walk/home-import/csv-utf16 error 86ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:37:07.645Z] walk/home-import/xlsx-merged error 1026ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:37:09.834Z] walk/home-import/xlsm error 893ms msg=Could not prepare this upload. Retry dDocs=0 dObj=0
+[2026-12-13T23:37:11.205Z] walk/home-import/dxf error 90ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:37:12.528Z] walk/home-import/dwg error 45ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:37:13.705Z] walk/home-import/zero-bin error 82ms msg=That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry dDocs=0 dObj=0
+[2026-12-13T23:37:13.705Z] walk-import=51530ms
+[2026-12-13T23:37:20.528Z] plot/underlay/ok-letter accept 4747ms msg=Viewport Select — Scale None Snap on Placed ok-letter.pdf on B1 Arch D Sheet 1 o dDocs=0 dObj=0
+[2026-12-13T23:37:21.773Z] plot/underlay/password error 653ms msg=Viewport Select — Scale None Snap on That PDF could not be read Arch D Sheet 1 o dDocs=0 dObj=0
+[2026-12-13T23:37:23.417Z] plot/underlay/damaged error 678ms msg=Viewport Select — Scale None Snap on That PDF could not be read Arch D Sheet 1 o dDocs=0 dObj=0
+[2026-12-13T23:37:28.909Z] plot/underlay/linearized accept 4683ms msg=Viewport Select — Scale None Snap on Placed linearized.pdf on B1 Arch D Sheet 1  dDocs=0 dObj=0
+[2026-12-13T23:37:34.226Z] plot/underlay/pdfa accept 4826ms msg=Viewport Select — Scale None Snap on Placed pdfa.pdf on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:37:39.558Z] plot/underlay/mixed accept 4832ms msg=Viewport Select — Scale None Snap on Placed mixed.pdf on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:37:45.116Z] plot/underlay/rotated accept 4836ms msg=Viewport Select — Scale None Snap on Placed rotated.pdf on B1 Arch D Sheet 1 of  dDocs=0 dObj=0
+[2026-12-13T23:37:50.806Z] plot/underlay/ocg accept 4836ms msg=Viewport Select — Scale None Snap on Placed ocg.pdf on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:37:56.515Z] plot/underlay/vector accept 4883ms msg=Viewport Select — Scale None Snap on Placed vector.pdf on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:38:01.913Z] plot/underlay/scan accept 4794ms msg=Viewport Select — Scale None Snap on Placed scan.pdf on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:38:03.656Z] plot/underlay/zero-page error 683ms msg=Viewport Select — Scale None Snap on That PDF could not be read Arch D Sheet 1 o dDocs=0 dObj=0
+[2026-12-13T23:38:05.167Z] plot/underlay/zero-byte error 662ms msg=Viewport Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:38:06.825Z] plot/underlay/png-as error 709ms msg=Viewport Select — Scale None Snap on That PDF could not be read Arch D Sheet 1 o dDocs=0 dObj=0
+[2026-12-13T23:38:12.349Z] plot/underlay/unicode accept 4665ms msg=Viewport Select — Scale None Snap on Placed 図面-café-P116.pdf on B1 Arch D Sheet  dDocs=0 dObj=0
+[2026-12-13T23:38:18.156Z] plot/underlay/long-name accept 4866ms msg=Viewport Select — Scale None Snap on Placed P116-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa dDocs=0 dObj=0
+[2026-12-13T23:38:19.636Z] plot/underlay/heic error 646ms msg=Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG dDocs=0 dObj=0
+[2026-12-13T23:38:21.323Z] plot/underlay/tiff error 694ms msg=Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG dDocs=0 dObj=0
+[2026-12-13T23:38:26.933Z] plot/underlay/webp accept 4790ms msg=Viewport Select — Scale None Snap on Placed photo.webp on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:38:29.250Z] plot/underlay/avif error 673ms msg=Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG dDocs=0 dObj=0
+[2026-12-13T23:38:35.028Z] plot/underlay/cmyk accept 4826ms msg=Viewport Select — Scale None Snap on Placed cmyk.jpg on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:38:40.808Z] plot/underlay/bit16 accept 4804ms msg=Viewport Select — Scale None Snap on Placed bit16.png on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:38:46.435Z] plot/underlay/exif accept 4720ms msg=Viewport Select — Scale None Snap on Placed exif.jpg on B1 Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:38:47.900Z] plot/underlay/pdf-as-png error 656ms msg=Viewport Select — Scale None Snap on That image could not be read Arch D Sheet 1 dDocs=0 dObj=0
+[2026-12-13T23:38:49.513Z] plot/underlay/dxf error 680ms msg=Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG dDocs=0 dObj=0
+[2026-12-13T23:38:51.049Z] plot/underlay/dwg error 660ms msg=Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG dDocs=0 dObj=0
+[2026-12-13T23:38:52.428Z] plot/underlay/zero-bin error 672ms msg=Viewport Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:38:52.428Z] plot-underlay=97196ms
+[2026-12-13T23:38:55.928Z] plot/schedule/zero-byte accept-or-silent 1017ms msg=Viewport Select — Scale None Snap on invalid zip data Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:38:58.162Z] plot/schedule/csv-bom accept-or-silent 1085ms msg=Viewport Select — Scale None Snap on invalid zip data Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:39:00.454Z] plot/schedule/csv-semi accept-or-silent 1138ms msg=Viewport Select — Scale None Snap on invalid zip data Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:39:02.843Z] plot/schedule/csv-utf16 accept-or-silent 1118ms msg=Viewport Select — Scale None Snap on invalid zip data Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:39:05.517Z] plot/schedule/xlsx-merged accept-or-silent 1070ms msg=Viewport Select — Scale None Snap on AP-1 has unknown Type Access Point Arch D S dDocs=0 dObj=0
+[2026-12-13T23:39:07.771Z] plot/schedule/xlsm accept-or-silent 1055ms msg=Viewport Select — Scale None Snap on AP-1 has unknown Type Access Point Arch D S dDocs=0 dObj=0
+[2026-12-13T23:39:10.112Z] plot/schedule/dxf accept-or-silent 1067ms msg=Viewport Select — Scale None Snap on invalid zip data Arch D Sheet 1 of 1 dDocs=0 dObj=0
+[2026-12-13T23:39:10.339Z] plot-schedule=16448ms
+[2026-12-13T23:39:13.973Z] attest=1425ms
+

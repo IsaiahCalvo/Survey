@@ -1,0 +1,3075 @@
+{
+  "seed": {
+    "sql": "(1 row)"
+  },
+  "jwt": {
+    "env": "3600",
+    "a": 3600
+  },
+  "attest": {
+    "plotJobsBefore": [
+      "P116ZIG307e",
+      "P12Pass12Job"
+    ],
+    "p13eddieBefore": "editor",
+    "sampleBefore": "1",
+    "p19Before": "0",
+    "plotJobsAfter": [
+      "P116ZIG307e",
+      "P12Pass12Job"
+    ],
+    "p13eddieAfter": "editor",
+    "sampleAfter": "1",
+    "p19After": "0",
+    "jwt": "3600",
+    "docs": {
+      "docs": "2",
+      "walks": "1",
+      "objects": "2",
+      "names": "mixed.pdf|2\nrotated.pdf|1",
+      "err": null
+    }
+  },
+  "mailpit": {
+    "status": 200
+  },
+  "rows": [
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "ok-letter",
+      "file": "ok-letter.pdf",
+      "expect": "accept",
+      "kind": "review",
+      "ms": 71,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "0",
+        "walks": "1",
+        "objects": "0",
+        "names": "",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "0",
+        "walks": "1",
+        "objects": "0",
+        "names": "",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "password",
+      "file": "password.pdf",
+      "expect": "reject",
+      "kind": "review",
+      "ms": 122,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 1 No discipline 1 Unavailable Name Sheet number Revision Discipline No",
+      "uploadEnabled": false,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "0",
+        "walks": "1",
+        "objects": "0",
+        "names": "",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "0",
+        "walks": "1",
+        "objects": "0",
+        "names": "",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "damaged",
+      "file": "damaged.pdf",
+      "expect": "reject",
+      "kind": "review",
+      "ms": 92,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 1 No discipline 1 Unavailable Name Sheet number Revision Discipline No",
+      "uploadEnabled": false,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "0",
+        "walks": "1",
+        "objects": "0",
+        "names": "",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "0",
+        "walks": "1",
+        "objects": "0",
+        "names": "",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "linearized",
+      "file": "linearized.pdf",
+      "expect": "accept",
+      "kind": "review",
+      "ms": 99,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "0",
+        "walks": "1",
+        "objects": "0",
+        "names": "",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "0",
+        "walks": "1",
+        "objects": "0",
+        "names": "",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "pdfa",
+      "file": "pdfa.pdf",
+      "expect": "accept",
+      "kind": "review",
+      "ms": 124,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "0",
+        "walks": "1",
+        "objects": "0",
+        "names": "",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "0",
+        "walks": "1",
+        "objects": "0",
+        "names": "",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "mixed",
+      "file": "mixed.pdf",
+      "expect": "accept",
+      "kind": "review",
+      "ms": 99,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "0",
+        "walks": "1",
+        "objects": "0",
+        "names": "",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "1",
+        "walks": "1",
+        "objects": "1",
+        "names": "mixed.pdf|2",
+        "err": null
+      },
+      "orphanDocs": 1,
+      "orphanObjects": 1,
+      "orphanWalks": 0,
+      "uploaded": true
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "rotated",
+      "file": "rotated.pdf",
+      "expect": "accept",
+      "kind": "review",
+      "ms": 120,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "1",
+        "walks": "1",
+        "objects": "1",
+        "names": "mixed.pdf|2",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 1,
+      "orphanObjects": 1,
+      "orphanWalks": 0,
+      "uploaded": true
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "ocg",
+      "file": "ocg.pdf",
+      "expect": "accept",
+      "kind": "review",
+      "ms": 65,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "vector",
+      "file": "vector.pdf",
+      "expect": "accept",
+      "kind": "review",
+      "ms": 85,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "scan",
+      "file": "scan.pdf",
+      "expect": "accept",
+      "kind": "review",
+      "ms": 168,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "zero-page",
+      "file": "zero-page.pdf",
+      "expect": "reject",
+      "kind": "review",
+      "ms": 132,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 1 No discipline 1 Unavailable Name Sheet number Revision Discipline No",
+      "uploadEnabled": false,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "zero-byte",
+      "file": "zero-byte.pdf",
+      "expect": "reject",
+      "kind": "review",
+      "ms": 97,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 1 No discipline 1 Unavailable Name Sheet number Revision Discipline No",
+      "uploadEnabled": false,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "png-as",
+      "file": "png-as.pdf",
+      "expect": "reject",
+      "kind": "review",
+      "ms": 107,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 1 No discipline 1 Unavailable Name Sheet number Revision Discipline No",
+      "uploadEnabled": false,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "unicode",
+      "file": "図面-café-P116.pdf",
+      "expect": "accept",
+      "kind": "review",
+      "ms": 173,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "long-name",
+      "file": "P116-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf",
+      "expect": "accept",
+      "kind": "review",
+      "ms": 113,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "heic",
+      "file": "photo.heic",
+      "expect": "maybe",
+      "kind": "timeout",
+      "ms": 18131,
+      "message": "Survey can't read “photo.heic”. Try a JPG or PNG.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "tiff",
+      "file": "multi.tiff",
+      "expect": "maybe",
+      "kind": "timeout",
+      "ms": 18116,
+      "message": "Survey can't read “multi.tiff”. Try a JPG or PNG.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "webp",
+      "file": "photo.webp",
+      "expect": "maybe",
+      "kind": "review",
+      "ms": 100,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "avif",
+      "file": "photo.avif",
+      "expect": "maybe",
+      "kind": "review",
+      "ms": 100,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "cmyk",
+      "file": "cmyk.jpg",
+      "expect": "maybe",
+      "kind": "review",
+      "ms": 66,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "bit16",
+      "file": "bit16.png",
+      "expect": "maybe",
+      "kind": "review",
+      "ms": 109,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "exif",
+      "file": "exif.jpg",
+      "expect": "maybe",
+      "kind": "review",
+      "ms": 262,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "pdf-as-png",
+      "file": "pdf-as.png",
+      "expect": "reject",
+      "kind": "timeout",
+      "ms": 18135,
+      "message": "Survey can't read “pdf-as.png”. Try a JPG or PNG.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "csv-bom",
+      "file": "bom.csv",
+      "expect": "maybe",
+      "kind": "timeout",
+      "ms": 18146,
+      "message": "Only PDFs can be added. “bom.csv” was skipped.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "csv-semi",
+      "file": "semi.csv",
+      "expect": "maybe",
+      "kind": "timeout",
+      "ms": 18177,
+      "message": "Only PDFs can be added. “semi.csv” was skipped.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "csv-utf16",
+      "file": "utf16.csv",
+      "expect": "maybe",
+      "kind": "timeout",
+      "ms": 18182,
+      "message": "Only PDFs can be added. “utf16.csv” was skipped.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "xlsx-merged",
+      "file": "merged.xlsx",
+      "expect": "maybe",
+      "kind": "review",
+      "ms": 381,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "xlsm",
+      "file": "macro.xlsm",
+      "expect": "maybe",
+      "kind": "review",
+      "ms": 107,
+      "message": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "uploadEnabled": true,
+      "reviewTitle": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "dxf",
+      "file": "tiny.dxf",
+      "expect": "reject",
+      "kind": "timeout",
+      "ms": 18058,
+      "message": "Survey can't read “tiny.dxf”. Try a JPG or PNG.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "dwg",
+      "file": "fake.dwg",
+      "expect": "reject",
+      "kind": "timeout",
+      "ms": 18052,
+      "message": "Survey can't read “fake.dwg”. Try a JPG or PNG.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "new-import",
+      "id": "zero-bin",
+      "file": "zero.bin",
+      "expect": "reject",
+      "kind": "timeout",
+      "ms": 18164,
+      "message": "Only PDFs can be added. “zero.bin” was skipped.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "uploaded": false
+    },
+    {
+      "app": "survey",
+      "path": "create-project",
+      "id": "password",
+      "file": "password.pdf",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 916,
+      "message": "“password.pdf” was not added. This PDF is password-protected. Remove the password, then add it again.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "listed": []
+    },
+    {
+      "app": "survey",
+      "path": "create-project",
+      "id": "damaged",
+      "file": "damaged.pdf",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 685,
+      "message": "“damaged.pdf” was not added. Survey could not read this PDF. It may be damaged, encrypted, or incomplete.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "listed": []
+    },
+    {
+      "app": "survey",
+      "path": "create-project",
+      "id": "zero-page",
+      "file": "zero-page.pdf",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 732,
+      "message": "“zero-page.pdf” was not added. Survey could not read this PDF. It may be damaged, encrypted, or incomplete.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "listed": []
+    },
+    {
+      "app": "survey",
+      "path": "create-project",
+      "id": "zero-byte",
+      "file": "zero-byte.pdf",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 54,
+      "message": "“zero-byte.pdf” was not added. This file is empty.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "listed": []
+    },
+    {
+      "app": "survey",
+      "path": "create-project",
+      "id": "png-as",
+      "file": "png-as.pdf",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 73,
+      "message": "“png-as.pdf” was not added. This file is not a PDF.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "listed": []
+    },
+    {
+      "app": "survey",
+      "path": "create-project",
+      "id": "heic",
+      "file": "photo.heic",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 27,
+      "message": "“photo.heic” was not added. This file is not a PDF.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "listed": []
+    },
+    {
+      "app": "survey",
+      "path": "create-project",
+      "id": "dxf",
+      "file": "tiny.dxf",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 34,
+      "message": "“tiny.dxf” was not added. This file is not a PDF.",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0,
+      "listed": []
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "ok-letter",
+      "file": "ok-letter.pdf",
+      "expect": "accept",
+      "kind": "error",
+      "ms": 916,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "password",
+      "file": "password.pdf",
+      "expect": "reject",
+      "kind": "accept",
+      "ms": 880,
+      "message": "Couldn’t prepare the PDF preview. Try the file again. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "damaged",
+      "file": "damaged.pdf",
+      "expect": "reject",
+      "kind": "accept",
+      "ms": 434,
+      "message": "Couldn’t prepare the PDF preview. Try the file again. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "linearized",
+      "file": "linearized.pdf",
+      "expect": "accept",
+      "kind": "error",
+      "ms": 851,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "pdfa",
+      "file": "pdfa.pdf",
+      "expect": "accept",
+      "kind": "error",
+      "ms": 873,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "mixed",
+      "file": "mixed.pdf",
+      "expect": "accept",
+      "kind": "error",
+      "ms": 897,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "rotated",
+      "file": "rotated.pdf",
+      "expect": "accept",
+      "kind": "error",
+      "ms": 905,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "ocg",
+      "file": "ocg.pdf",
+      "expect": "accept",
+      "kind": "error",
+      "ms": 373,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "vector",
+      "file": "vector.pdf",
+      "expect": "accept",
+      "kind": "error",
+      "ms": 962,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "scan",
+      "file": "scan.pdf",
+      "expect": "accept",
+      "kind": "error",
+      "ms": 927,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "zero-page",
+      "file": "zero-page.pdf",
+      "expect": "reject",
+      "kind": "accept",
+      "ms": 974,
+      "message": "Couldn’t prepare the PDF preview. Try the file again. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "zero-byte",
+      "file": "zero-byte.pdf",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 83,
+      "message": "Empty file Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "png-as",
+      "file": "png-as.pdf",
+      "expect": "reject",
+      "kind": "accept",
+      "ms": 843,
+      "message": "Couldn’t prepare the PDF preview. Try the file again. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "unicode",
+      "file": "図面-café-P116.pdf",
+      "expect": "accept",
+      "kind": "error",
+      "ms": 860,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "long-name",
+      "file": "P116-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf",
+      "expect": "accept",
+      "kind": "error",
+      "ms": 980,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "heic",
+      "file": "photo.heic",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 85,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "tiff",
+      "file": "multi.tiff",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 39,
+      "message": "That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "webp",
+      "file": "photo.webp",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 39,
+      "message": "That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "avif",
+      "file": "photo.avif",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 88,
+      "message": "That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "cmyk",
+      "file": "cmyk.jpg",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 99,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "bit16",
+      "file": "bit16.png",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 90,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "exif",
+      "file": "exif.jpg",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 118,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "pdf-as-png",
+      "file": "pdf-as.png",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 139,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "csv-bom",
+      "file": "bom.csv",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 72,
+      "message": "That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "csv-semi",
+      "file": "semi.csv",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 43,
+      "message": "That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "csv-utf16",
+      "file": "utf16.csv",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 86,
+      "message": "That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "xlsx-merged",
+      "file": "merged.xlsx",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 1026,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "xlsm",
+      "file": "macro.xlsm",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 893,
+      "message": "Could not prepare this upload. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "dxf",
+      "file": "tiny.dxf",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 90,
+      "message": "That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "dwg",
+      "file": "fake.dwg",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 45,
+      "message": "That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "walk",
+      "path": "home-import",
+      "id": "zero-bin",
+      "file": "zero.bin",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 82,
+      "message": "That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "ok-letter",
+      "file": "ok-letter.pdf",
+      "expect": "accept",
+      "kind": "accept",
+      "ms": 4747,
+      "message": "Viewport Select — Scale None Snap on Placed ok-letter.pdf on B1 Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "password",
+      "file": "password.pdf",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 653,
+      "message": "Viewport Select — Scale None Snap on That PDF could not be read Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "damaged",
+      "file": "damaged.pdf",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 678,
+      "message": "Viewport Select — Scale None Snap on That PDF could not be read Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "linearized",
+      "file": "linearized.pdf",
+      "expect": "accept",
+      "kind": "accept",
+      "ms": 4683,
+      "message": "Viewport Select — Scale None Snap on Placed linearized.pdf on B1 Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "pdfa",
+      "file": "pdfa.pdf",
+      "expect": "accept",
+      "kind": "accept",
+      "ms": 4826,
+      "message": "Viewport Select — Scale None Snap on Placed pdfa.pdf on B1 Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "mixed",
+      "file": "mixed.pdf",
+      "expect": "accept",
+      "kind": "accept",
+      "ms": 4832,
+      "message": "Viewport Select — Scale None Snap on Placed mixed.pdf on B1 Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "rotated",
+      "file": "rotated.pdf",
+      "expect": "accept",
+      "kind": "accept",
+      "ms": 4836,
+      "message": "Viewport Select — Scale None Snap on Placed rotated.pdf on B1 Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "ocg",
+      "file": "ocg.pdf",
+      "expect": "accept",
+      "kind": "accept",
+      "ms": 4836,
+      "message": "Viewport Select — Scale None Snap on Placed ocg.pdf on B1 Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "vector",
+      "file": "vector.pdf",
+      "expect": "accept",
+      "kind": "accept",
+      "ms": 4883,
+      "message": "Viewport Select — Scale None Snap on Placed vector.pdf on B1 Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "scan",
+      "file": "scan.pdf",
+      "expect": "accept",
+      "kind": "accept",
+      "ms": 4794,
+      "message": "Viewport Select — Scale None Snap on Placed scan.pdf on B1 Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "zero-page",
+      "file": "zero-page.pdf",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 683,
+      "message": "Viewport Select — Scale None Snap on That PDF could not be read Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "zero-byte",
+      "file": "zero-byte.pdf",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 662,
+      "message": "Viewport Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "png-as",
+      "file": "png-as.pdf",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 709,
+      "message": "Viewport Select — Scale None Snap on That PDF could not be read Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "unicode",
+      "file": "図面-café-P116.pdf",
+      "expect": "accept",
+      "kind": "accept",
+      "ms": 4665,
+      "message": "Viewport Select — Scale None Snap on Placed 図面-café-P116.pdf on B1 Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "long-name",
+      "file": "P116-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf",
+      "expect": "accept",
+      "kind": "accept",
+      "ms": 4866,
+      "message": "Viewport Select — Scale None Snap on Placed P116-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf on B1 ",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "heic",
+      "file": "photo.heic",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 646,
+      "message": "Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show) Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "tiff",
+      "file": "multi.tiff",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 694,
+      "message": "Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show) Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "webp",
+      "file": "photo.webp",
+      "expect": "maybe",
+      "kind": "accept",
+      "ms": 4790,
+      "message": "Viewport Select — Scale None Snap on Placed photo.webp on B1 Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "avif",
+      "file": "photo.avif",
+      "expect": "maybe",
+      "kind": "error",
+      "ms": 673,
+      "message": "Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show) Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "cmyk",
+      "file": "cmyk.jpg",
+      "expect": "maybe",
+      "kind": "accept",
+      "ms": 4826,
+      "message": "Viewport Select — Scale None Snap on Placed cmyk.jpg on B1 Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "bit16",
+      "file": "bit16.png",
+      "expect": "maybe",
+      "kind": "accept",
+      "ms": 4804,
+      "message": "Viewport Select — Scale None Snap on Placed bit16.png on B1 Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "exif",
+      "file": "exif.jpg",
+      "expect": "maybe",
+      "kind": "accept",
+      "ms": 4720,
+      "message": "Viewport Select — Scale None Snap on Placed exif.jpg on B1 Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "pdf-as-png",
+      "file": "pdf-as.png",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 656,
+      "message": "Viewport Select — Scale None Snap on That image could not be read Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "dxf",
+      "file": "tiny.dxf",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 680,
+      "message": "Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show) Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "dwg",
+      "file": "fake.dwg",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 660,
+      "message": "Viewport Select — Scale None Snap on Plot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show) Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "underlay",
+      "id": "zero-bin",
+      "file": "zero.bin",
+      "expect": "reject",
+      "kind": "error",
+      "ms": 672,
+      "message": "Viewport Select — Scale None Snap on That file is empty Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "schedule",
+      "id": "zero-byte",
+      "file": "zero-byte.pdf",
+      "expect": "reject",
+      "kind": "accept-or-silent",
+      "ms": 1017,
+      "message": "Viewport Select — Scale None Snap on invalid zip data Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "schedule",
+      "id": "csv-bom",
+      "file": "bom.csv",
+      "expect": "maybe",
+      "kind": "accept-or-silent",
+      "ms": 1085,
+      "message": "Viewport Select — Scale None Snap on invalid zip data Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "schedule",
+      "id": "csv-semi",
+      "file": "semi.csv",
+      "expect": "maybe",
+      "kind": "accept-or-silent",
+      "ms": 1138,
+      "message": "Viewport Select — Scale None Snap on invalid zip data Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "schedule",
+      "id": "csv-utf16",
+      "file": "utf16.csv",
+      "expect": "maybe",
+      "kind": "accept-or-silent",
+      "ms": 1118,
+      "message": "Viewport Select — Scale None Snap on invalid zip data Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "schedule",
+      "id": "xlsx-merged",
+      "file": "merged.xlsx",
+      "expect": "maybe",
+      "kind": "accept-or-silent",
+      "ms": 1070,
+      "message": "Viewport Select — Scale None Snap on AP-1 has unknown Type Access Point Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "schedule",
+      "id": "xlsm",
+      "file": "macro.xlsm",
+      "expect": "maybe",
+      "kind": "accept-or-silent",
+      "ms": 1055,
+      "message": "Viewport Select — Scale None Snap on AP-1 has unknown Type Access Point Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    },
+    {
+      "app": "plot",
+      "path": "schedule",
+      "id": "dxf",
+      "file": "tiny.dxf",
+      "expect": "reject",
+      "kind": "accept-or-silent",
+      "ms": 1067,
+      "message": "Viewport Select — Scale None Snap on invalid zip data Arch D Sheet 1 of 1",
+      "uploadEnabled": null,
+      "reviewTitle": "",
+      "dbBefore": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "dbAfter": {
+        "docs": "2",
+        "walks": "1",
+        "objects": "2",
+        "names": "mixed.pdf|2\nrotated.pdf|1",
+        "err": null
+      },
+      "orphanDocs": 0,
+      "orphanObjects": 0,
+      "orphanWalks": 0
+    }
+  ],
+  "findings": [
+    {
+      "id": "survey-heic-hang",
+      "text": "survey new-import hung 18000ms on heic"
+    },
+    {
+      "id": "survey-tiff-hang",
+      "text": "survey new-import hung 18000ms on tiff"
+    },
+    {
+      "id": "survey-pdf-as-png-hang",
+      "text": "survey new-import hung 18000ms on pdf-as-png"
+    },
+    {
+      "id": "survey-csv-bom-hang",
+      "text": "survey new-import hung 18000ms on csv-bom"
+    },
+    {
+      "id": "survey-csv-semi-hang",
+      "text": "survey new-import hung 18000ms on csv-semi"
+    },
+    {
+      "id": "survey-csv-utf16-hang",
+      "text": "survey new-import hung 18000ms on csv-utf16"
+    },
+    {
+      "id": "survey-dxf-hang",
+      "text": "survey new-import hung 18000ms on dxf"
+    },
+    {
+      "id": "survey-dwg-hang",
+      "text": "survey new-import hung 18000ms on dwg"
+    },
+    {
+      "id": "survey-zero-bin-hang",
+      "text": "survey new-import hung 18000ms on zero-bin"
+    }
+  ],
+  "failed": [],
+  "orphans": {},
+  "upload": {}
+}
