@@ -1,0 +1,11 @@
+[2026-12-13T13:01:42.561Z] p71-follow start
+[2026-12-13T13:02:15.337Z] FAIL survey-click-href locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('button').filter({ hasText: 'P71ZIG307e proj' }).first()
+
+    at /tmp/p71-follow.mjs:77:82
+    at async section (/tmp/p71-follow.mjs:37:9)
+    at async file:///tmp/p71-follow.mjs:69:1
+[2026-12-13T13:02:26.242Z] f5 wait canvas 6->6 href={"href":"http://127.0.0.1:5173/","path":"/","search":"","title":"Survey"}
+[2026-12-13T13:02:35.067Z] walk bad {"href":"http://127.0.0.1:3000/walkthroughs/not-a-uuid","path":"/walkthroughs/not-a-uuid","search":"","title":"Walkthru"} missing={"href":"http://127.0.0.1:3000/walkthroughs/00000000-0000-4000-8000-000000000099","path":"/walkthroughs/00000000-0000-4000-8000-000000000099","search":"","title":"Walkthru"} body=Home Walkthrough Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home
+[2026-12-13T13:02:40.038Z] plot jobs=["P12Pass12Job","P71ZIG307eJob"] href={"href":"http://127.0.0.1:5174/","path":"/","search":"","title":"Plot"} back={"href":"about:blank","path":"blank","search":"","title":""}

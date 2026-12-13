@@ -1,0 +1,35 @@
+[2026-12-13T12:56:39.897Z] p71 start
+[2026-12-13T12:56:39.908Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f"}
+[2026-12-13T12:56:41.386Z] seed {"pId":"a5ee06e7-65f9-4592-bad0-7eebf2156a12","goneId":"abd7aeb0-dc64-41b5-8f5e-40d5923773e7","docId":"eb66928a-5f28-496b-b7bf-9da052ccad2b","wId":"58740105-ac71-4a2b-9c95-e045b5850a4e","issueId":"bb20ea2d-ee99-4116-a718-ce82e709d3b3","floorId":"95fde6f3-4d0f-4acd-9d5d-f04a6cffd937"}
+[2026-12-13T12:56:44.935Z] SECTION FAIL survey-href-click locator.click: Element is not visible
+Call log:
+  - waiting for getByText('P71ZIG307e proj', { exact: true }).first()
+    - locator resolved to <span class="meta">P71ZIG307e proj</span>
+  - attempting click action
+    - scrolling into view if needed
+    - done scrolling
+
+    at openProj (/tmp/p71.mjs:119:66)
+    at async file:///tmp/p71.mjs:201:3
+    at async section (/tmp/p71.mjs:55:9)
+    at async file:///tmp/p71.mjs:194:1
+[2026-12-13T12:57:01.059Z] survey-deep-and-teammate=16122ms
+[2026-12-13T12:57:06.077Z] survey-signed-out-then-in=5018ms
+[2026-12-13T12:58:10.329Z] SECTION FAIL survey-back-forward locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('P71ZIG307e sheet.pdf').first()
+
+    at /tmp/p71.mjs:317:54
+    at async section (/tmp/p71.mjs:55:9)
+    at async file:///tmp/p71.mjs:297:1
+[2026-12-13T12:58:19.808Z] survey-refresh-markup=9479ms
+[2026-12-13T12:58:26.595Z] survey-refresh-issue=6787ms
+[2026-12-13T12:58:43.931Z] survey-two-tabs=17336ms
+[2026-12-13T12:58:58.948Z] bad-links=15016ms
+[2026-12-13T12:59:16.004Z] walk-urls-back-refresh=17056ms
+[2026-12-13T12:59:18.758Z] BLOCK production ref/survey-projects/a5ee06e7-65f9-4592-bad0-7eebf2156a12/walks/58740105-ac71-4a2b-9c95-e045b5850a4e
+[2026-12-13T12:59:19.805Z] BLOCK production ref/survey-projects/a5ee06e7-65f9-4592-bad0-7eebf2156a12/walks/58740105-ac71-4a2b-9c95-e045b5850a4e
+[2026-12-13T12:59:23.956Z] hop-open-walk=7952ms
+[2026-12-13T12:59:29.973Z] plot-url-back-refresh=6016ms
+[2026-12-13T12:59:30.369Z] protect {"olive":"e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed","eddie":"e2e-editor@example.com|f2caad08-b3bf-421c-a1b6-a659d03390d1","vera":"e2e-viewer@example.com|75797577-218c-443c-84bb-757ca95a6316","sample":"E2E Sample Project","p13eddie":"editor","pin19":"P19 Camera pin","jobs":["P12Pass12Job"]}
+[2026-12-13T12:59:31.576Z] p71 harness done failed=2

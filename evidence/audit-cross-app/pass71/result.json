@@ -1,0 +1,345 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f"
+  },
+  "seed": {
+    "pId": "a5ee06e7-65f9-4592-bad0-7eebf2156a12",
+    "goneId": "abd7aeb0-dc64-41b5-8f5e-40d5923773e7",
+    "docId": "eb66928a-5f28-496b-b7bf-9da052ccad2b",
+    "wId": "58740105-ac71-4a2b-9c95-e045b5850a4e",
+    "issueId": "bb20ea2d-ee99-4116-a718-ce82e709d3b3",
+    "floorId": "95fde6f3-4d0f-4acd-9d5d-f04a6cffd937"
+  },
+  "href": {
+    "home": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "walkHome": {
+      "href": "http://127.0.0.1:3000/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Walkthru"
+    },
+    "walkOpen": {
+      "href": "http://127.0.0.1:3000/walkthroughs/58740105-ac71-4a2b-9c95-e045b5850a4e",
+      "path": "/walkthroughs/58740105-ac71-4a2b-9c95-e045b5850a4e",
+      "search": "",
+      "hash": "",
+      "title": "Walkthru"
+    },
+    "walkOpenBody": "Home P71ZIG307e walk E Up to date P71ZIG307e walk Start 4 76% 1 / 6",
+    "plotLanding": {
+      "href": "http://127.0.0.1:5174/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Plot"
+    },
+    "plotAfterCreate": {
+      "href": "http://127.0.0.1:5174/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Plot"
+    },
+    "plotAfterSheet": {
+      "href": "http://127.0.0.1:5174/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Plot"
+    }
+  },
+  "deep": {
+    "oliveDocHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "oliveDocBody": "Home P71ZIG307e sheet.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P71ZIG307e gone O 1 P71ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sampl",
+    "oliveDocCanvas": 0,
+    "oliveItemHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "oliveItemBody": "Home P71ZIG307e sheet.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P71ZIG307e gone O 1 P71ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E",
+    "eddieHomeHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "eddieHomeBody": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Documents 0 files Loading documents…",
+    "eddieDocHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "eddieDocBody": "Home P71ZIG307e sheet.pdf EE EE Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P71ZIG307e proj O E 2 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to",
+    "eddieDocCanvas": 0,
+    "signedOutHref": {
+      "href": "http://127.0.0.1:5173/?project=a5ee06e7-65f9-4592-bad0-7eebf2156a12&doc=eb66928a-5f28-496b-b7bf-9da052ccad2b",
+      "path": "/",
+      "search": "?project=a5ee06e7-65f9-4592-bad0-7eebf2156a12&doc=eb66928a-5f28-496b-b7bf-9da052ccad2b",
+      "hash": "",
+      "title": "Survey"
+    },
+    "signedOutBody": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No doc",
+    "signedOutHasWelcome": true,
+    "afterSignInHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "afterSignInBody": "Home P71ZIG307e sheet.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P71ZIG307e gone O 1 P71ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E ",
+    "afterSignInCanvas": 6,
+    "afterSignInHasSheet": true,
+    "walkPathHref": {
+      "href": "http://127.0.0.1:3000/walkthroughs/58740105-ac71-4a2b-9c95-e045b5850a4e",
+      "path": "/walkthroughs/58740105-ac71-4a2b-9c95-e045b5850a4e",
+      "search": "",
+      "hash": "",
+      "title": "Walkthru"
+    },
+    "walkPathBody": "Home P71ZIG307e walk E Up to date P71ZIG307e walk Start 4 76% 1 / 6",
+    "walkSignedOutHref": {
+      "href": "http://127.0.0.1:3000/auth?next=%2Fwalkthroughs%2F58740105-ac71-4a2b-9c95-e045b5850a4e",
+      "path": "/auth",
+      "search": "?next=%2Fwalkthroughs%2F58740105-ac71-4a2b-9c95-e045b5850a4e",
+      "hash": "",
+      "title": "Walkthru"
+    },
+    "walkSignedOutBody": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on",
+    "walkSignedOutHasNext": true
+  },
+  "back": {
+    "dialogOpen": 1,
+    "dialogHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "afterDialogBackHref": {
+      "href": "about:blank",
+      "path": "blank",
+      "search": "",
+      "hash": "",
+      "title": ""
+    },
+    "afterDialogBackDialogs": 0,
+    "afterDialogBackBody": "",
+    "walkAfterBack": {
+      "href": "http://127.0.0.1:3000/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Walkthru"
+    },
+    "walkAfterBackBody": "Home P71ZIG307e walk Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P71ZIG",
+    "plotAfterBack": {
+      "href": "about:blank",
+      "path": "blank",
+      "search": "",
+      "hash": "",
+      "title": ""
+    },
+    "plotAfterBackBody": ""
+  },
+  "refresh": {
+    "markupBefore": "0",
+    "beforeunloadProbe": {
+      "defaultPrevented": false,
+      "returnValue": true,
+      "cancelled": false
+    },
+    "afterReloadHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "afterReloadBody": "Home P71ZIG307e sheet.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P71ZIG307e gone O 1 P71ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audi",
+    "afterReloadCanvas": 0,
+    "markupAfter": "0",
+    "dialogs": [],
+    "issueSqlBefore": "P71ZIG307e issue",
+    "issueSqlAfter": "P71ZIG307e issue",
+    "issueAfterBody": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P71ZIG307e gone O 1 P71ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New",
+    "issueDialogs": [],
+    "issueHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "walkHref": {
+      "href": "http://127.0.0.1:3000/walkthroughs/58740105-ac71-4a2b-9c95-e045b5850a4e",
+      "path": "/walkthroughs/58740105-ac71-4a2b-9c95-e045b5850a4e",
+      "search": "",
+      "hash": "",
+      "title": "Walkthru"
+    },
+    "walkBody": "Home P71ZIG307e walk E Up to date P71ZIG307e walk Start Opening P71ZIG307e walk… 4 76% 1 / 1",
+    "plotHref": {
+      "href": "about:blank",
+      "path": "blank",
+      "search": "",
+      "hash": "",
+      "title": ""
+    },
+    "plotBody": "",
+    "plotTabs": []
+  },
+  "tabs": {
+    "aHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "bHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "annAfterA": "0",
+    "bAfterReloadBody": "Home P71ZIG307e sheet.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P71ZIG307e gone O 1 P71ZIG307e proj O E 2 P20 Audit Revoke 307",
+    "bCanvas": 0
+  },
+  "bad": {
+    "goneStill": "0",
+    "deletedHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "deletedBody": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P71ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Is",
+    "deletedShowsSample": true,
+    "deletedShowsGone": true,
+    "malformedHref": {
+      "href": "http://127.0.0.1:5173/?project=not-a-uuid",
+      "path": "/",
+      "search": "?project=not-a-uuid",
+      "hash": "",
+      "title": "Survey"
+    },
+    "malformedBody": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P71ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New",
+    "missingHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "missingBody": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P71ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Pl",
+    "veraHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "veraBody": "Home Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited Untitled walkthroug",
+    "veraShowsThrowaway": false,
+    "veraShowsSample": true,
+    "veraAccessCopy": true,
+    "walkMalformedHref": {
+      "href": "http://127.0.0.1:3000/auth?next=%2Fwalkthroughs%2Fnot-a-uuid",
+      "path": "/auth",
+      "search": "?next=%2Fwalkthroughs%2Fnot-a-uuid",
+      "hash": "",
+      "title": "Walkthru"
+    },
+    "walkMalformedBody": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru,",
+    "walkMissingHref": {
+      "href": "http://127.0.0.1:3000/auth?next=%2Fwalkthroughs%2F00000000-0000-4000-8000-000000000099",
+      "path": "/auth",
+      "search": "?next=%2Fwalkthroughs%2F00000000-0000-4000-8000-000000000099",
+      "hash": "",
+      "title": "Walkthru"
+    },
+    "walkMissingBody": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on",
+    "plotHref": {
+      "href": "http://127.0.0.1:5174/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Plot"
+    },
+    "plotBody": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+  },
+  "hop": {
+    "openWalkVisible": true,
+    "popups": [
+      "chrome-error://chromewebdata/"
+    ],
+    "afterClickHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "hash": "",
+      "title": "Survey"
+    },
+    "afterClickBody": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P71ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample",
+    "suiteWalkHref": {
+      "href": "http://127.0.0.1:3000/auth?next=%2Fsurvey-projects%2Fa5ee06e7-65f9-4592-bad0-7eebf2156a12%2Fwalks%2F58740105-ac71-4a2b-9c95-e045b5850a4e",
+      "path": "/auth",
+      "search": "?next=%2Fsurvey-projects%2Fa5ee06e7-65f9-4592-bad0-7eebf2156a12%2Fwalks%2F58740105-ac71-4a2b-9c95-e045b5850a4e",
+      "hash": "",
+      "title": "Walkthru"
+    },
+    "suiteWalkBody": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Pri"
+  },
+  "plot": {
+    "signInVisible": false,
+    "tabs": [],
+    "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+  },
+  "failed": [
+    {
+      "name": "survey-href-click",
+      "error": "Error: locator.click: Element is not visible\nCall log:\n  - waiting for getByText('P71ZIG307e proj', { exact: true }).first()\n    - locator resolved to <span class=\"meta\">P71ZIG307e proj</span>\n  - attempting click action\n    - scrolling into view if needed\n    - done scrolling\n"
+    },
+    {
+      "name": "survey-back-forward",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByText('P71ZIG307e sheet.pdf').first()\n"
+    }
+  ],
+  "protect": {
+    "olive": "e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed",
+    "eddie": "e2e-editor@example.com|f2caad08-b3bf-421c-a1b6-a659d03390d1",
+    "vera": "e2e-viewer@example.com|75797577-218c-443c-84bb-757ca95a6316",
+    "sample": "E2E Sample Project",
+    "p13eddie": "editor",
+    "pin19": "P19 Camera pin",
+    "jobs": [
+      "P12Pass12Job"
+    ]
+  }
+}

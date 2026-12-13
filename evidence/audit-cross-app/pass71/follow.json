@@ -1,0 +1,85 @@
+{
+  "follow": {
+    "deepWaitHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "title": "Survey"
+    },
+    "deepWaitCanvas": 6,
+    "afterF5WaitHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": "",
+      "title": "Survey"
+    },
+    "afterF5WaitCanvas": 6,
+    "afterF5WaitBody": "Home P71ZIG307e sheet.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P71ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audi",
+    "f5Dialog": null,
+    "walkMalformedHref": {
+      "href": "http://127.0.0.1:3000/walkthroughs/not-a-uuid",
+      "path": "/walkthroughs/not-a-uuid",
+      "search": "",
+      "title": "Walkthru"
+    },
+    "walkMalformedBody": "Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home",
+    "walkMissingHref": {
+      "href": "http://127.0.0.1:3000/walkthroughs/00000000-0000-4000-8000-000000000099",
+      "path": "/walkthroughs/00000000-0000-4000-8000-000000000099",
+      "search": "",
+      "title": "Walkthru"
+    },
+    "walkMissingBody": "Home Walkthrough Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home",
+    "walkGoodHref": {
+      "href": "http://127.0.0.1:3000/walkthroughs/58740105-ac71-4a2b-9c95-e045b5850a4e",
+      "path": "/walkthroughs/58740105-ac71-4a2b-9c95-e045b5850a4e",
+      "search": "",
+      "title": "Walkthru"
+    },
+    "walkGoodCanvas": 6,
+    "plotSignIn": false,
+    "plotAfterCreate": {
+      "href": "http://127.0.0.1:5174/",
+      "path": "/",
+      "search": "",
+      "title": "Plot"
+    },
+    "plotJobs": [
+      "P12Pass12Job",
+      "P71ZIG307eJob"
+    ],
+    "plotBody": "Plot File P71ZIG307ePlot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS I",
+    "plotAfterSheet": {
+      "href": "http://127.0.0.1:5174/",
+      "path": "/",
+      "search": "",
+      "title": "Plot"
+    },
+    "plotAfterBack": {
+      "href": "about:blank",
+      "path": "blank",
+      "search": "",
+      "title": ""
+    },
+    "plotAfterBackBody": "",
+    "docOpenHref": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": ""
+    },
+    "docOpenCanvas": 6,
+    "afterDocBack2": {
+      "href": "http://127.0.0.1:5173/",
+      "path": "/",
+      "search": ""
+    },
+    "afterDocBack2Body": "",
+    "afterDocBack2Canvas": 0
+  },
+  "failed": [
+    {
+      "name": "survey-click-href",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('button').filter({ hasText: 'P71ZIG307e proj' }).first()\n"
+    }
+  ]
+}
