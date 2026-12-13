@@ -1,0 +1,45 @@
+[2026-12-13T05:51:13.045Z] p40 start
+[2026-12-13T05:51:13.063Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f","plotLive":"57fab2eec"}
+[2026-12-13T05:51:15.771Z] seed p=ee99f0b6-41dc-4406-b701-896dc55bf8c8 w=5b591ed0-e187-4e99-9208-c04cd81134f9 doc=933730ac-d980-4555-b435-9c35497ca838
+[2026-12-13T05:51:18.576Z] axe survey-signin {"n":3,"impact":{"serious":1,"moderate":2},"ids":["html-has-lang","landmark-unique","meta-viewport"]}
+[2026-12-13T05:51:18.578Z] unlabeled survey-signin n=0
+[2026-12-13T05:51:18.648Z] trap survey-signin escaped=0 names=password > Forgot password? > Sign in > Continue with Google > Terms of Service > Privacy Policy > Sign in with company SSO > Create an account > Continue without an account > Close > username > password
+[2026-12-13T05:51:19.877Z] survey-keyboard-signin=1064ms
+[2026-12-13T05:51:19.877Z] survey keyboard signin=true
+[2026-12-13T05:51:20.192Z] axe survey-hub {"n":4,"impact":{"serious":2,"moderate":2},"ids":["html-has-lang","label-content-name-mismatch","landmark-unique","meta-viewport"]}
+[2026-12-13T05:51:20.214Z] unlabeled survey-hub n=3
+[2026-12-13T05:51:41.596Z] survey-keyboard-project=20979ms
+[2026-12-13T05:51:42.251Z] axe survey-files {"n":5,"impact":{"serious":3,"moderate":2},"ids":["html-has-lang","label-content-name-mismatch","landmark-unique","meta-viewport","nested-interactive"]}
+[2026-12-13T05:51:42.252Z] unlabeled survey-files n=0
+[2026-12-13T05:51:44.784Z] survey-keyboard-open-file=2532ms
+[2026-12-13T05:51:45.294Z] axe survey-viewer {"n":5,"impact":{"serious":3,"moderate":2},"ids":["html-has-lang","label-content-name-mismatch","landmark-unique","meta-viewport","nested-interactive"]}
+[2026-12-13T05:51:45.301Z] unlabeled survey-viewer n=0
+[2026-12-13T05:51:45.718Z] unlabeled survey-viewer-tools n=0
+[2026-12-13T05:51:45.762Z] survey-keyboard-markup-try=461ms
+[2026-12-13T05:51:46.882Z] survey-keyboard-share=906ms
+[2026-12-13T05:51:47.108Z] trap survey-share escaped=0 names=Close > Sort people by > More > More > More > Done > Invite > Close > Sort people by > More
+[2026-12-13T05:51:47.375Z] axe survey-share {"n":5,"impact":{"serious":3,"moderate":2},"ids":["html-has-lang","label-content-name-mismatch","landmark-unique","meta-viewport","nested-interactive"]}
+[2026-12-13T05:51:51.660Z] survey signedOut=false
+[2026-12-13T05:51:55.466Z] trap survey-manage-team escaped=0 names=Invite >  > Select > Users > Role > Added > More > More > More > Done > Download team list > Invite
+[2026-12-13T05:51:55.994Z] axe survey-manage-team {"n":5,"impact":{"serious":3,"moderate":2},"ids":["html-has-lang","label-content-name-mismatch","landmark-unique","meta-viewport","nested-interactive"]}
+[2026-12-13T05:51:57.246Z] trap survey-new-issue escaped=0 names=Cancel > Close > new-project-item-title > Cancel > Close > new-project-item-title > Cancel > Close
+[2026-12-13T05:51:59.426Z] axe walk-signin {"n":1,"impact":{"moderate":1},"ids":["meta-viewport"]}
+[2026-12-13T05:51:59.431Z] unlabeled walk-signin n=0
+[2026-12-13T05:51:59.484Z] trap walk-signin escaped=7 names=Walkthru home > email > password > Sign in > Sign in with your company's sign-in > Create an account > Forgot password? > Privacy Policy > Terms of Service > Pricing
+[2026-12-13T05:51:59.849Z] walk-keyboard-signin=365ms
+[2026-12-13T05:51:59.849Z] walk keyboard signin=true
+[2026-12-13T05:52:00.048Z] axe walk-hub {"n":3,"impact":{"moderate":3},"ids":["landmark-one-main","meta-viewport","page-has-heading-one"]}
+[2026-12-13T05:52:00.055Z] unlabeled walk-hub n=0
+[2026-12-13T05:52:02.583Z] walk-open=2350ms
+[2026-12-13T05:52:02.922Z] axe walk-viewer {"n":3,"impact":{"serious":1,"moderate":2},"ids":["label-content-name-mismatch","meta-viewport","region"]}
+[2026-12-13T05:52:02.923Z] unlabeled walk-viewer n=0
+[2026-12-13T05:52:03.266Z] walk-pin-try=343ms
+[2026-12-13T05:52:04.091Z] walk-share=716ms
+[2026-12-13T05:52:04.299Z] trap walk-share escaped=0 names=Download Excel (.xlsx) > Download node list > Save Excel to OneDrive / SharePoint > Make a live Excel node list > Choose a location for live Excel > Send to Plot > Send to Survey > Download job file (.kvjob)
+[2026-12-13T05:52:04.456Z] axe walk-share {"n":3,"impact":{"serious":1,"moderate":2},"ids":["label-content-name-mismatch","meta-viewport","region"]}
+[2026-12-13T05:52:06.820Z] walk-account=603ms
+[2026-12-13T05:52:09.274Z] walk signedOut=true
+[2026-12-13T05:52:12.944Z] axe plot-home {"n":1,"impact":{"moderate":1},"ids":["region"]}
+[2026-12-13T05:52:12.947Z] unlabeled plot-home n=0
+[2026-12-13T05:52:14.042Z] trap plot-new escaped=5 names=project-name > create > Cancel > Plot Shop drawings for a job. One .plt in the jo > Plot Shop drawings for a job. One .plt in the jo > New Project > Open… > P12Pass12Job · P12Pass12Plot.plt
+[2026-12-13T05:52:16.364Z] cleanup left= eddie=editor sample=E2E Sample Project pin=P19 Camera pin

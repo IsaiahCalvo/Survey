@@ -1,0 +1,1658 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "plotLive": "57fab2eec"
+  },
+  "axe": {
+    "survey-signin": {
+      "violations": 3,
+      "byImpact": {
+        "serious": 1,
+        "moderate": 2
+      },
+      "top": [
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute",
+          "targets": [
+            [
+              "html"
+            ]
+          ]
+        },
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+          "targets": [
+            [
+              ".nav:nth-child(2)"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    "survey-hub": {
+      "violations": 4,
+      "byImpact": {
+        "serious": 2,
+        "moderate": 2
+      },
+      "top": [
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute",
+          "targets": [
+            [
+              "html"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name",
+          "targets": [
+            [
+              "aside > .who > button[aria-label=\"Open account menu\"][type=\"button\"]"
+            ]
+          ]
+        },
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+          "targets": [
+            [
+              ".nav:nth-child(2)"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    "survey-files": {
+      "violations": 5,
+      "byImpact": {
+        "serious": 3,
+        "moderate": 2
+      },
+      "top": [
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute",
+          "targets": [
+            [
+              "html"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must have their visible text as part of their accessible name",
+          "targets": [
+            [
+              ".side > .who > button[aria-label=\"Open account menu\"][type=\"button\"]"
+            ],
+            [
+              "button[aria-label=\"Review status\"]"
+            ],
+            [
+              "button[aria-label=\"Review owner\"]"
+            ]
+          ]
+        },
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "nodes": 2,
+          "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+          "targets": [
+            [
+              ".side"
+            ],
+            [
+              ".nav:nth-child(2)"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "Interactive controls must not be nested",
+          "targets": [
+            [
+              ".is-selected"
+            ],
+            [
+              ".swipe-row:nth-child(5) > .swipe-row__content > .documents-ledger-row.is-density-medium[data-selected=\"false\"]"
+            ],
+            [
+              ".swipe-row[data-swipe-compact=\"\"]:nth-child(6) > .swipe-row__content > .documents-ledger-row.is-density-medium[data-selected=\"false\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    "survey-viewer": {
+      "violations": 5,
+      "byImpact": {
+        "serious": 3,
+        "moderate": 2
+      },
+      "top": [
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute",
+          "targets": [
+            [
+              "html"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 3,
+          "help": "Elements must have their visible text as part of their accessible name",
+          "targets": [
+            [
+              ".side > .who > button[aria-label=\"Open account menu\"][type=\"button\"]"
+            ],
+            [
+              "button[aria-label=\"Review status\"]"
+            ],
+            [
+              "button[aria-label=\"Review owner\"]"
+            ]
+          ]
+        },
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "nodes": 2,
+          "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+          "targets": [
+            [
+              ".side"
+            ],
+            [
+              ".nav:nth-child(2)"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "Interactive controls must not be nested",
+          "targets": [
+            [
+              ".is-selected"
+            ],
+            [
+              ".swipe-row:nth-child(5) > .swipe-row__content > .documents-ledger-row.is-density-medium[data-selected=\"false\"]"
+            ],
+            [
+              ".swipe-row[data-swipe-compact=\"\"]:nth-child(6) > .swipe-row__content > .documents-ledger-row.is-density-medium[data-selected=\"false\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    "survey-share": {
+      "violations": 5,
+      "byImpact": {
+        "serious": 3,
+        "moderate": 2
+      },
+      "top": [
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute",
+          "targets": [
+            [
+              "html"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 4,
+          "help": "Elements must have their visible text as part of their accessible name",
+          "targets": [
+            [
+              ".side > .who > button[aria-label=\"Open account menu\"][type=\"button\"]"
+            ],
+            [
+              "button[aria-label=\"Review status\"]"
+            ],
+            [
+              "button[aria-label=\"Review owner\"]"
+            ]
+          ]
+        },
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "nodes": 2,
+          "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+          "targets": [
+            [
+              ".side"
+            ],
+            [
+              ".nav:nth-child(2)"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "Interactive controls must not be nested",
+          "targets": [
+            [
+              ".is-selected"
+            ],
+            [
+              ".swipe-row:nth-child(5) > .swipe-row__content > .documents-ledger-row.is-density-medium[data-selected=\"false\"]"
+            ],
+            [
+              ".swipe-row[data-swipe-compact=\"\"]:nth-child(6) > .swipe-row__content > .documents-ledger-row.is-density-medium[data-selected=\"false\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    "survey-manage-team": {
+      "violations": 5,
+      "byImpact": {
+        "serious": 3,
+        "moderate": 2
+      },
+      "top": [
+        {
+          "id": "html-has-lang",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "<html> element must have a lang attribute",
+          "targets": [
+            [
+              "html"
+            ]
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name",
+          "targets": [
+            [
+              "aside > .who > button[aria-label=\"Open account menu\"][type=\"button\"]"
+            ]
+          ]
+        },
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Landmarks should have a unique role or role/label/title (i.e. accessible name) combination",
+          "targets": [
+            [
+              ".nav:nth-child(2)"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "nodes": 5,
+          "help": "Interactive controls must not be nested",
+          "targets": [
+            [
+              ".is-selected"
+            ],
+            [
+              "div:nth-child(2) > .swipe-row > .swipe-row__content > .projects-list-row[data-keyboard-control=\"\"][data-drag-rearrange-row=\"true\"]"
+            ],
+            [
+              "div:nth-child(3) > .swipe-row > .swipe-row__content > .projects-list-row[data-keyboard-control=\"\"][data-drag-rearrange-row=\"true\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    "walk-signin": {
+      "violations": 1,
+      "byImpact": {
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        }
+      ]
+    },
+    "walk-hub": {
+      "violations": 3,
+      "byImpact": {
+        "moderate": 3
+      },
+      "top": [
+        {
+          "id": "landmark-one-main",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Document should have one main landmark",
+          "targets": [
+            [
+              "html"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        },
+        {
+          "id": "page-has-heading-one",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Page should contain a level-one heading",
+          "targets": [
+            [
+              "html"
+            ]
+          ]
+        }
+      ]
+    },
+    "walk-viewer": {
+      "violations": 3,
+      "byImpact": {
+        "serious": 1,
+        "moderate": 2
+      },
+      "top": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name",
+          "targets": [
+            [
+              ".aria-pressed\\:bg-\\[var\\(--accent-bg\\)\\]"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "nodes": 2,
+          "help": "All page content should be contained by landmarks",
+          "targets": [
+            [
+              "div[data-select-mode-toggle=\"true\"]"
+            ],
+            [
+              "div[data-testid=\"viewer-top-bar\"] > .sr-only"
+            ]
+          ]
+        }
+      ]
+    },
+    "walk-share": {
+      "violations": 3,
+      "byImpact": {
+        "serious": 1,
+        "moderate": 2
+      },
+      "top": [
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "nodes": 1,
+          "help": "Elements must have their visible text as part of their accessible name",
+          "targets": [
+            [
+              ".aria-pressed\\:bg-\\[var\\(--accent-bg\\)\\]"
+            ]
+          ]
+        },
+        {
+          "id": "meta-viewport",
+          "impact": "moderate",
+          "nodes": 1,
+          "help": "Zooming and scaling must not be disabled",
+          "targets": [
+            [
+              "meta[name=\"viewport\"]"
+            ]
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "nodes": 2,
+          "help": "All page content should be contained by landmarks",
+          "targets": [
+            [
+              "div[data-testid=\"viewer-top-bar\"] > .sr-only"
+            ],
+            [
+              ".top-full"
+            ]
+          ]
+        }
+      ]
+    },
+    "plot-home": {
+      "violations": 1,
+      "byImpact": {
+        "moderate": 1
+      },
+      "top": [
+        {
+          "id": "region",
+          "impact": "moderate",
+          "nodes": 3,
+          "help": "All page content should be contained by landmarks",
+          "targets": [
+            [
+              ".desk-empty-mark"
+            ],
+            [
+              ".desk-empty-note"
+            ],
+            [
+              "h3"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "traps": {
+    "survey-signin": {
+      "escaped": 0,
+      "hops": [
+        {
+          "tag": "INPUT",
+          "role": null,
+          "name": "password",
+          "type": "password",
+          "inDialog": true,
+          "outline": "rgb(218, 223, 232) none 3px 2px rgba(183, 190, 201, 0.7) 0px 0px 0px 2px",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Forgot password?",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Sign in",
+          "type": "submit",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Continue with Google",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "A",
+          "role": null,
+          "name": "Terms of Service",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "A",
+          "role": null,
+          "name": "Privacy Policy",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Sign in with company SSO",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Create an account",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Continue without an account",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Close",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "INPUT",
+          "role": null,
+          "name": "username",
+          "type": "email",
+          "inDialog": true,
+          "outline": "rgb(218, 223, 232) none 3px 2px rgba(183, 190, 201, 0.7) 0px 0px 0px 2px",
+          "outlineVisible": true
+        },
+        {
+          "tag": "INPUT",
+          "role": null,
+          "name": "password",
+          "type": "password",
+          "inDialog": true,
+          "outline": "rgb(218, 223, 232) none 3px 2px rgba(183, 190, 201, 0.7) 0px 0px 0px 2px",
+          "outlineVisible": true
+        }
+      ]
+    },
+    "survey-share": {
+      "escaped": 0,
+      "hops": [
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Close",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Sort people by",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "More",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "More",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "More",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Done",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Invite",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Close",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Sort people by",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "More",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        }
+      ]
+    },
+    "survey-manage-team": {
+      "escaped": 0,
+      "hops": [
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Invite",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "INPUT",
+          "role": null,
+          "name": "",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(218, 223, 232) none 3px 2px none",
+          "outlineVisible": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Select",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "SPAN",
+          "role": "button",
+          "name": "Users",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "SPAN",
+          "role": "button",
+          "name": "Role",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "SPAN",
+          "role": "button",
+          "name": "Added",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "More",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "More",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "More",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Done",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Download team list",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Invite",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        }
+      ]
+    },
+    "survey-new-issue": {
+      "escaped": 0,
+      "hops": [
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Cancel",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Close",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "INPUT",
+          "role": null,
+          "name": "new-project-item-title",
+          "type": "text",
+          "inDialog": true,
+          "outline": "rgb(218, 223, 232) none 3px 2px none",
+          "outlineVisible": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Cancel",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Close",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "INPUT",
+          "role": null,
+          "name": "new-project-item-title",
+          "type": "text",
+          "inDialog": true,
+          "outline": "rgb(218, 223, 232) none 3px 2px none",
+          "outlineVisible": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Cancel",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Close",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(183, 190, 201) solid 2px 2px none",
+          "outlineVisible": true
+        }
+      ]
+    },
+    "walk-signin": {
+      "escaped": 7,
+      "hops": [
+        {
+          "tag": "A",
+          "role": null,
+          "name": "Walkthru home",
+          "type": null,
+          "inDialog": false,
+          "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "INPUT",
+          "role": null,
+          "name": "email",
+          "type": "email",
+          "inDialog": true,
+          "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(44, 44, 47) 0px 0px 0px 100px inset",
+          "outlineVisible": true
+        },
+        {
+          "tag": "INPUT",
+          "role": null,
+          "name": "password",
+          "type": "password",
+          "inDialog": true,
+          "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(44, 44, 47) 0px 0px 0px 100px inset",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Sign in",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "A",
+          "role": null,
+          "name": "Sign in with your company's sign-in",
+          "type": null,
+          "inDialog": false,
+          "outline": "rgb(232, 231, 226) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "A",
+          "role": null,
+          "name": "Create an account",
+          "type": null,
+          "inDialog": false,
+          "outline": "rgb(232, 231, 226) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "A",
+          "role": null,
+          "name": "Forgot password?",
+          "type": null,
+          "inDialog": false,
+          "outline": "rgb(232, 231, 226) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "A",
+          "role": null,
+          "name": "Privacy Policy",
+          "type": null,
+          "inDialog": false,
+          "outline": "rgb(210, 209, 204) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "A",
+          "role": null,
+          "name": "Terms of Service",
+          "type": null,
+          "inDialog": false,
+          "outline": "rgb(210, 209, 204) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "A",
+          "role": null,
+          "name": "Pricing",
+          "type": null,
+          "inDialog": false,
+          "outline": "rgb(210, 209, 204) solid 2px 1px none",
+          "outlineVisible": true
+        }
+      ]
+    },
+    "walk-share": {
+      "escaped": 0,
+      "hops": [
+        {
+          "tag": "A",
+          "role": "menuitem",
+          "name": "Download Excel (.xlsx)",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "A",
+          "role": "menuitem",
+          "name": "Download node list",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": "menuitem",
+          "name": "Save Excel to OneDrive / SharePoint",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": "menuitem",
+          "name": "Make a live Excel node list",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": "menuitem",
+          "name": "Choose a location for live Excel",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": "menuitem",
+          "name": "Send to Plot",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": "menuitem",
+          "name": "Send to Survey",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": "menuitem",
+          "name": "Download job file (.kvjob)",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+          "outlineVisible": true
+        }
+      ]
+    },
+    "plot-new": {
+      "escaped": 5,
+      "hops": [
+        {
+          "tag": "INPUT",
+          "role": null,
+          "name": "project-name",
+          "type": null,
+          "inDialog": true,
+          "outline": "rgb(138, 168, 196) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "create",
+          "type": "submit",
+          "inDialog": true,
+          "outline": "rgb(31, 108, 168) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Cancel",
+          "type": "button",
+          "inDialog": true,
+          "outline": "rgb(31, 108, 168) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BODY",
+          "role": null,
+          "name": "Plot Shop drawings for a job. One .plt in the jo",
+          "type": null,
+          "inDialog": false,
+          "outline": "rgb(29, 37, 49) none 3px 0px none",
+          "outlineVisible": false
+        },
+        {
+          "tag": "DIV",
+          "role": null,
+          "name": "Plot Shop drawings for a job. One .plt in the jo",
+          "type": null,
+          "inDialog": false,
+          "outline": "rgb(29, 37, 49) none 3px 1px none",
+          "outlineVisible": false
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "New Project",
+          "type": "button",
+          "inDialog": false,
+          "outline": "rgb(31, 108, 168) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "Open…",
+          "type": "button",
+          "inDialog": false,
+          "outline": "rgb(31, 108, 168) solid 2px 1px none",
+          "outlineVisible": true
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "name": "P12Pass12Job · P12Pass12Plot.plt",
+          "type": "button",
+          "inDialog": false,
+          "outline": "rgb(31, 108, 168) solid 2px 1px none",
+          "outlineVisible": true
+        }
+      ]
+    }
+  },
+  "keyboard": {
+    "surveySignin": true,
+    "surveySearch": false,
+    "surveyProjectOpen": false,
+    "surveyFile": {
+      "body": "Home Survey Documents All files 5 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 5 files Ctrl K Export list N",
+      "opening": false
+    },
+    "surveyMarkup": {
+      "toolFocus": {
+        "tag": "DIV",
+        "role": "button",
+        "name": "E2E Survey Agent Drawing.pdf E2E Sample Project ",
+        "type": null,
+        "inDialog": null,
+        "outline": "rgb(183, 190, 201) solid 2px 2px none",
+        "outlineVisible": true
+      },
+      "unlabeledTools": 0,
+      "focus": {
+        "tag": "DIV",
+        "role": "button",
+        "name": "E2E Survey Agent Drawing.pdf E2E Sample Project ",
+        "type": null,
+        "inDialog": null,
+        "outline": "rgb(183, 190, 201) solid 2px 2px none",
+        "outlineVisible": true
+      }
+    },
+    "surveyShare": {
+      "shareFocus": {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "Share",
+        "type": null,
+        "inDialog": null,
+        "outline": "rgb(183, 190, 201) solid 2px 2px none",
+        "outlineVisible": true
+      },
+      "shareAfter": {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "Invite",
+        "type": null,
+        "inDialog": null,
+        "outline": "rgb(183, 190, 201) solid 2px 2px none",
+        "outlineVisible": true
+      },
+      "shareMenu": false,
+      "shareDlg": true,
+      "body": "Home Survey Documents All files 5 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 5 files Ctrl K Export list New / Import Needs re"
+    },
+    "surveyAccount": {
+      "items": [
+        "Settings / Account",
+        "Connected Storage",
+        "Keyboard shortcuts",
+        "Sign out"
+      ],
+      "focus": {
+        "tag": "BUTTON",
+        "role": "menuitem",
+        "name": "Settings / Account",
+        "type": "button",
+        "inDialog": null,
+        "outline": "rgb(183, 190, 201) solid 2px 2px none",
+        "outlineVisible": true
+      }
+    },
+    "surveySignedOut": false,
+    "walkSignin": true,
+    "walkOpen": "Home P40ZIG307e walk E Up to date P40ZIG307e walk Start 4 100%",
+    "walkPinTry": {
+      "tag": "BUTTON",
+      "role": null,
+      "name": "Node tool",
+      "type": "button",
+      "inDialog": null,
+      "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+      "outlineVisible": true
+    },
+    "walkShare": {
+      "focus": {
+        "tag": "BUTTON",
+        "role": "menuitem",
+        "name": "Save PowerPoint to OneDrive / SharePoint",
+        "type": "button",
+        "inDialog": null,
+        "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+        "outlineVisible": true
+      },
+      "menu": true,
+      "dialog": false,
+      "body": "Home P40ZIG307e walk E Up to date P40ZIG307e walk Share walkthrough Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Download node list Save Excel to OneDrive / SharePoint Make "
+    },
+    "walkAccount": {
+      "focus": {
+        "tag": "BUTTON",
+        "role": "menuitem",
+        "name": "Connected Storage",
+        "type": "button",
+        "inDialog": null,
+        "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+        "outlineVisible": true
+      },
+      "items": [
+        "Settings / Account",
+        "Connected Storage",
+        "Sign out"
+      ],
+      "panel": false
+    },
+    "walkSignedOut": true,
+    "plotHome": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "plotHasSignIn": false,
+    "plotTabs": [
+      {
+        "tag": "DIV",
+        "role": null,
+        "name": "Plot Shop drawings for a job. One .plt in the jo",
+        "type": null,
+        "inDialog": null,
+        "outline": "rgb(29, 37, 49) none 3px 1px none",
+        "outlineVisible": false
+      },
+      {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "New Project",
+        "type": "button",
+        "inDialog": null,
+        "outline": "rgb(31, 108, 168) solid 2px 1px none",
+        "outlineVisible": true
+      },
+      {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "Open…",
+        "type": "button",
+        "inDialog": null,
+        "outline": "rgb(31, 108, 168) solid 2px 1px none",
+        "outlineVisible": true
+      },
+      {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "P12Pass12Job · P12Pass12Plot.plt",
+        "type": "button",
+        "inDialog": null,
+        "outline": "rgb(31, 108, 168) solid 2px 1px none",
+        "outlineVisible": true
+      },
+      {
+        "tag": "BODY",
+        "role": null,
+        "name": "Plot Shop drawings for a job. One .plt in the jo",
+        "type": null,
+        "inDialog": null,
+        "outline": "rgb(29, 37, 49) none 3px 0px none",
+        "outlineVisible": false
+      },
+      {
+        "tag": "DIV",
+        "role": null,
+        "name": "Plot Shop drawings for a job. One .plt in the jo",
+        "type": null,
+        "inDialog": null,
+        "outline": "rgb(29, 37, 49) none 3px 1px none",
+        "outlineVisible": false
+      },
+      {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "New Project",
+        "type": "button",
+        "inDialog": null,
+        "outline": "rgb(31, 108, 168) solid 2px 1px none",
+        "outlineVisible": true
+      },
+      {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "Open…",
+        "type": "button",
+        "inDialog": null,
+        "outline": "rgb(31, 108, 168) solid 2px 1px none",
+        "outlineVisible": true
+      },
+      {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "P12Pass12Job · P12Pass12Plot.plt",
+        "type": "button",
+        "inDialog": null,
+        "outline": "rgb(31, 108, 168) solid 2px 1px none",
+        "outlineVisible": true
+      },
+      {
+        "tag": "BODY",
+        "role": null,
+        "name": "Plot Shop drawings for a job. One .plt in the jo",
+        "type": null,
+        "inDialog": null,
+        "outline": "rgb(29, 37, 49) none 3px 0px none",
+        "outlineVisible": false
+      },
+      {
+        "tag": "DIV",
+        "role": null,
+        "name": "Plot Shop drawings for a job. One .plt in the jo",
+        "type": null,
+        "inDialog": null,
+        "outline": "rgb(29, 37, 49) none 3px 1px none",
+        "outlineVisible": false
+      },
+      {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "New Project",
+        "type": "button",
+        "inDialog": null,
+        "outline": "rgb(31, 108, 168) solid 2px 1px none",
+        "outlineVisible": true
+      }
+    ],
+    "plotNew": {
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Create Project Job folder Project name Create Cancel",
+      "dialog": true
+    }
+  },
+  "labels": {
+    "survey-signin": {
+      "count": 0,
+      "rows": []
+    },
+    "survey-hub": {
+      "count": 3,
+      "rows": [
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "cls": "mobile-header-select-button section-icon-btn hub-loading-metric-cell hub-loading",
+          "testid": ""
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "cls": "btn documents-desktop-new",
+          "testid": ""
+        },
+        {
+          "tag": "BUTTON",
+          "role": null,
+          "cls": "btn primary hub-loading-primary-action documents-desktop-upload",
+          "testid": ""
+        }
+      ]
+    },
+    "survey-files": {
+      "count": 0,
+      "rows": []
+    },
+    "survey-viewer": {
+      "count": 0,
+      "rows": []
+    },
+    "survey-viewer-tools": {
+      "count": 0,
+      "rows": []
+    },
+    "walk-signin": {
+      "count": 0,
+      "rows": []
+    },
+    "walk-hub": {
+      "count": 0,
+      "rows": []
+    },
+    "walk-viewer": {
+      "count": 0,
+      "rows": []
+    },
+    "plot-home": {
+      "count": 0,
+      "rows": []
+    }
+  },
+  "zoom": {
+    "survey": {
+      "meta": {
+        "lang": null,
+        "viewport": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+      },
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P40ZIG307e proj O E V 3 P20 Audit Revoke 30"
+    },
+    "walk": {
+      "meta": {
+        "lang": "en",
+        "viewport": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+      },
+      "body": "Home P40ZIG307e walk Walkthru Documents 0 Projects Templates 0 Archive Documents Loading documents… Loading documents… "
+    },
+    "plot": {
+      "meta": {
+        "lang": "en",
+        "viewport": "width=device-width, initial-scale=1"
+      },
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+    }
+  },
+  "sql": {
+    "eddieP13Before": "editor",
+    "sampleBefore": "E2E Sample Project",
+    "p13Pin": "P19 Camera pin",
+    "seed": {
+      "pId": "ee99f0b6-41dc-4406-b701-896dc55bf8c8",
+      "wId": "5b591ed0-e187-4e99-9208-c04cd81134f9",
+      "docId": "933730ac-d980-4555-b435-9c35497ca838"
+    },
+    "left": "",
+    "eddieP13After": "editor",
+    "sampleAfter": "E2E Sample Project",
+    "p13PinAfter": "P19 Camera pin"
+  },
+  "focus": {
+    "surveyMeta": {
+      "lang": null,
+      "viewport": "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    },
+    "surveySigninFirst": {
+      "tag": "INPUT",
+      "role": null,
+      "name": "username",
+      "type": "email",
+      "inDialog": true,
+      "outline": "rgb(218, 223, 232) none 3px 2px none",
+      "outlineVisible": false
+    },
+    "surveyHub": {
+      "tag": "BODY",
+      "role": null,
+      "name": "Home Survey Documents Projects Templates Archive",
+      "type": null,
+      "inDialog": null,
+      "outline": "rgb(255, 255, 255) none 3px 0px none",
+      "outlineVisible": false
+    },
+    "walkMeta": {
+      "lang": "en",
+      "viewport": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    },
+    "plotMeta": {
+      "lang": "en",
+      "viewport": "width=device-width, initial-scale=1"
+    }
+  },
+  "escape": {
+    "surveyShare": {
+      "stillDialog": false,
+      "focus": {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "Share",
+        "type": null,
+        "inDialog": null,
+        "outline": "rgb(183, 190, 201) solid 2px 2px none",
+        "outlineVisible": true
+      }
+    },
+    "manageTeam": {
+      "stillOpen": false,
+      "focus": {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "Manage team",
+        "type": null,
+        "inDialog": null,
+        "outline": "rgb(183, 190, 201) solid 2px 2px none",
+        "outlineVisible": true
+      }
+    },
+    "newIssue": {
+      "stillOpen": false,
+      "focus": {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "New issue",
+        "type": "button",
+        "inDialog": null,
+        "outline": "rgb(183, 190, 201) solid 2px 2px none",
+        "outlineVisible": true
+      }
+    },
+    "walkShare": {
+      "stillMenu": false,
+      "stillDialog": false,
+      "focus": {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "Share or export",
+        "type": "button",
+        "inDialog": null,
+        "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+        "outlineVisible": true
+      }
+    },
+    "walkAccount": {
+      "panel": false,
+      "focus": {
+        "tag": "BUTTON",
+        "role": null,
+        "name": "Account menu",
+        "type": "button",
+        "inDialog": null,
+        "outline": "rgba(210, 209, 204, 0.7) solid 2px 1px none",
+        "outlineVisible": true
+      }
+    },
+    "plotNew": {
+      "still": false
+    }
+  }
+}
