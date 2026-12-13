@@ -1,0 +1,389 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f"
+  },
+  "seed": {
+    "pId": "1fe98ac8-930a-47c7-9390-7479d6ef8623",
+    "p2Id": "3947c8b3-5680-49fc-a072-bd41acba3d6a",
+    "docA": "86fc2930-13f3-4a2f-9d33-3e4a93f5af9a",
+    "docB": "c6d42def-2218-4dbf-bb74-5f3953b03c13",
+    "docC": "b3b66277-6606-4340-80e0-ff9277705587",
+    "wId": "369072a0-5a7a-4837-af58-df5619358f96",
+    "issueId": "464461d4-c784-40db-ad67-7be7f06dd7a1",
+    "floorId": "5eaacc98-d277-461c-9b50-f24313f13c12"
+  },
+  "survey": {
+    "before": {
+      "canvas": 7,
+      "svgRects": 4,
+      "handles": 165,
+      "menu": [
+        "DocumentsTemplates",
+        "Documents",
+        "Templates"
+      ],
+      "menuText": "DocumentsTemplates | Documents | Templates",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "sqlBefore": "0",
+    "afterDraw": {
+      "canvas": 8,
+      "svgRects": 6,
+      "handles": 175,
+      "menu": [
+        "DocumentsTemplates",
+        "Documents",
+        "Templates"
+      ],
+      "menuText": "DocumentsTemplates | Documents | Templates",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "sqlAfterDraw": "0",
+    "osAfterCopy": {
+      "kinds": [],
+      "text": "",
+      "err": null
+    },
+    "afterPaste": {
+      "canvas": 8,
+      "svgRects": 6,
+      "handles": 165,
+      "menu": [
+        "DocumentsTemplates",
+        "Documents",
+        "Templates"
+      ],
+      "menuText": "DocumentsTemplates | Documents | Templates",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "sqlAfterPaste": "0",
+    "pasteToast": " |  |  | ",
+    "afterUndo": {
+      "canvas": 6,
+      "svgRects": 4,
+      "handles": 165,
+      "menu": [
+        "DocumentsTemplates",
+        "Documents",
+        "Templates"
+      ],
+      "menuText": "DocumentsTemplates | Documents | Templates",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "sqlAfterUndo": "0",
+    "afterDup": {
+      "canvas": 6,
+      "svgRects": 4,
+      "handles": 165,
+      "menu": [
+        "DocumentsTemplates",
+        "Documents",
+        "Templates"
+      ],
+      "menuText": "DocumentsTemplates | Documents | Templates",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "sqlAfterDup": "0",
+    "rightClick": {
+      "canvas": 6,
+      "svgRects": 4,
+      "handles": 165,
+      "menu": [
+        "DocumentsTemplates",
+        "Documents",
+        "Templates",
+        "Page 1 Paste in place Select all on page Set page scale Insert page Copy or move page Rotate or mirror page Delete page",
+        "Paste in place",
+        "Select all on page",
+        "Set page scale",
+        "Insert page"
+      ],
+      "menuText": "DocumentsTemplates | Documents | Templates | Page 1 Paste in place Select all on page Set page scale Insert page Copy or move page Rotate or mirror page Delete page | Paste in place | Select all on page | Set page scale | Insert page | Copy or move page | Rotate or mirror page | Delete page",
+      "hasCopy": true,
+      "hasPaste": true,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "rightClickBody": "Home P72ZIG307e sheet-a.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P72ZIG307e other O 1 P72ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P72ZIG307e sheet-b.pdf OO Olive Today P72ZIG307e sheet-a.pdf OO Olive Today From your Kal Voe acc",
+    "shortcuts": "Home P72ZIG307e sheet-a.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P72ZIG307e other O 1 P72ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P72ZIG307e sheet-b.pdf OO Olive Today P72ZIG307e sheet-a.pdf OO Olive Today From your Kal Voe account Walkthru P72ZIG307e walk 1 drawing · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewer P72ZIG307e sheet-a Sheet 1 / 2 96% 1 6 Keyboard shortcuts To change a shortcut, click it, then press the new keys. Tools Pan Rectangle Select Lasso Select Text Select Pen Highlighter Eraser Partial",
+    "page2": {
+      "canvas": 8,
+      "svgRects": 5,
+      "handles": 165,
+      "menu": [
+        "DocumentsTemplates",
+        "Documents",
+        "Templates"
+      ],
+      "menuText": "DocumentsTemplates | Documents | Templates",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "page2Body": "Home P72ZIG307e sheet-a.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P72ZIG307e other O 1 P72ZIG307e pr",
+    "docB": {
+      "canvas": 7,
+      "svgRects": 4,
+      "handles": 165,
+      "menu": [
+        "DocumentsTemplates",
+        "Documents",
+        "Templates"
+      ],
+      "menuText": "DocumentsTemplates | Documents | Templates",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "sqlDocB": "0",
+    "docC": {
+      "canvas": 7,
+      "svgRects": 4,
+      "handles": 152,
+      "menu": [
+        "DocumentsTemplates",
+        "Documents",
+        "Templates"
+      ],
+      "menuText": "DocumentsTemplates | Documents | Templates",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "sqlDocC": "0",
+    "docCToast": " |  |  | "
+  },
+  "walk": {
+    "before": {
+      "canvas": 6,
+      "svgRects": 0,
+      "handles": 35,
+      "menu": [],
+      "menuText": "",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "afterDraw": {
+      "canvas": 6,
+      "svgRects": 0,
+      "handles": 35,
+      "menu": [],
+      "menuText": "",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "osAfterCopy": {
+      "kinds": [
+        "text/plain"
+      ],
+      "text": "P72 line1\nline2\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "err": null
+    },
+    "afterPaste": {
+      "canvas": 6,
+      "svgRects": 0,
+      "handles": 35,
+      "menu": [],
+      "menuText": "",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "afterDup": {
+      "canvas": 6,
+      "svgRects": 0,
+      "handles": 35,
+      "menu": [],
+      "menuText": "",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "rightClick": {
+      "canvas": 6,
+      "svgRects": 0,
+      "handles": 35,
+      "menu": [
+        "Paste here Insert page Duplicate page Rotate page Delete page",
+        "Paste here",
+        "Insert page",
+        "Duplicate page",
+        "Rotate page",
+        "Delete page"
+      ],
+      "menuText": "Paste here Insert page Duplicate page Rotate page Delete page | Paste here | Insert page | Duplicate page | Rotate page | Delete page",
+      "hasCopy": false,
+      "hasPaste": true,
+      "hasDuplicate": true,
+      "hasCut": false
+    },
+    "rightClickBody": "Home P72ZIG307e walk E Up to date P72ZIG307e walk Start 4 76% 1 / 6 Couldn’t save that stroke. Try again. Retry × Paste here Insert page Duplicate page Rotate page Delete page",
+    "afterUndo": {
+      "canvas": 6,
+      "svgRects": 0,
+      "handles": 35,
+      "menu": [],
+      "menuText": "",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    }
+  },
+  "hop": {
+    "osFromSurvey": {
+      "kinds": [
+        "text/plain"
+      ],
+      "text": "P72 line1\nline2\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "err": null
+    },
+    "walkAfterSurveyPaste": {
+      "canvas": 6,
+      "svgRects": 0,
+      "handles": 35,
+      "menu": [],
+      "menuText": "",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "walkDelta": 0,
+    "walkToast": " |  |  | Loading annotations…",
+    "plotSignIn": false,
+    "plotBefore": "Plot File P72ZIG307ePlot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP A",
+    "plotAfterSurveyPaste": "Plot File P72ZIG307ePlot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch",
+    "plotToast": "Sheet B1",
+    "plotStatus": ""
+  },
+  "plot": {
+    "signIn": false,
+    "afterDrop": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P72ZIG307eJob · P72ZIG307ePlot.plt",
+    "osAfterCopy": {
+      "kinds": [
+        "text/plain"
+      ],
+      "text": "P72 line1\nline2\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "err": null
+    },
+    "afterPaste": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P72ZIG307eJob · P72ZIG307ePlot.plt",
+    "pasteStatus": "",
+    "afterDupKey": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P72ZIG307eJob · P72ZIG307ePlot.plt",
+    "dupDialog": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P72ZIG307eJob · P72ZIG307ePlot.plt",
+    "afterDupSheet": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P72ZIG307eJob · P72ZIG307ePlot.plt",
+    "tabs": [],
+    "rightClick": {
+      "canvas": 0,
+      "svgRects": 0,
+      "handles": 0,
+      "menu": [],
+      "menuText": "",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "rightClickBody": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P72ZIG307eJob · P72ZIG307ePlot.plt",
+    "fileMenu": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P72ZIG307eJob · P72ZIG307ePlot.plt",
+    "jobs": [
+      "P12Pass12Job",
+      "P72ZIG307eJob"
+    ]
+  },
+  "text": {
+    "issueValue": "",
+    "issueSql": "P72ZIG307e issue",
+    "hasBreak": false,
+    "len": 0,
+    "imageClipErr": "Error: page.evaluate: DataError: Failed to execute 'write' on 'Clipboard': Failed to read or decode ClipboardItemData for type image/png.",
+    "imagePaste": {
+      "canvas": 8,
+      "svgRects": 6,
+      "handles": 165,
+      "menu": [
+        "DocumentsTemplates",
+        "Documents",
+        "Templates"
+      ],
+      "menuText": "DocumentsTemplates | Documents | Templates",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "imageToast": " |  |  | ",
+    "imageSql": "0"
+  },
+  "viewer": {
+    "body": "Home P72ZIG307e sheet-a.pdf VV VV Survey Documents Projects Templates Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P72ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Open ",
+    "before": {
+      "canvas": 9,
+      "svgRects": 6,
+      "handles": 95,
+      "menu": [
+        "DocumentsTemplates",
+        "Documents",
+        "Templates"
+      ],
+      "menuText": "DocumentsTemplates | Documents | Templates",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "after": {
+      "canvas": 8,
+      "svgRects": 6,
+      "handles": 93,
+      "menu": [
+        "DocumentsTemplates",
+        "Documents",
+        "Templates"
+      ],
+      "menuText": "DocumentsTemplates | Documents | Templates",
+      "hasCopy": false,
+      "hasPaste": false,
+      "hasDuplicate": false,
+      "hasCut": false
+    },
+    "toast": " |  |  |  | Live sync is offline\nOther people's changes won't appear here right now, and your edits won't reach them until the connection comes back. Your work is still being saved on this device.\nTrying to reconnect · Stay on this page to keep your edits queued\nRetry now",
+    "sql": "0"
+  },
+  "menus": {},
+  "failed": [],
+  "protect": {
+    "olive": "e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed",
+    "eddie": "e2e-editor@example.com|f2caad08-b3bf-421c-a1b6-a659d03390d1",
+    "vera": "e2e-viewer@example.com|75797577-218c-443c-84bb-757ca95a6316",
+    "sample": "E2E Sample Project",
+    "p13eddie": "editor",
+    "pin19": "P19 Camera pin"
+  }
+}

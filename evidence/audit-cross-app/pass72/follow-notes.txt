@@ -1,0 +1,8 @@
+p72-follow start
+survey select copy os={"kinds":[],"text":""} menu=["DocumentsTemplates","Paste"]
+shot fail 31b-image-paste
+issue ["","","","","P72ZIG307e proj","","P72ZIG307e issue","","","seed","","",""] sql=P72ZIG307e issue imgToast= |  |  | 
+walk pen toast= |  |  | Loading annotations… | Couldn’t save that stroke. Try again.
+Retry
+× menu=Home P72ZIG307e walk E Up to date P72ZIG307e walk Start 4 76% 1 / 6 Couldn’t save that stroke. Try again. Retry × Paste here Insert page Duplicate page Rotate page Delete page
+plot open=Plot File P72ZIG307ePlot B B1 Saved Issue Floor plan 20% STENCIL Search Blocks C tabs=["B1"] file=Plot File P72ZIG307EPLOT Rename this Project Rename Save now Ctrl+S Add a Sheet New Project… Open another PLT… Every act

@@ -1,0 +1,4 @@
+p72-follow2 start
+select copy os={"kinds":[],"text":""} sel={"handles":165,"selectedG":1,"idx":["0","1","2","3"]} menu=["DocumentsTemplates","Page 1\nPaste in place\nSelect all on page\nSet page scale\nInsert page\nCopy or move page\nRotate or mirror page\nDelete page"]
+issue title vis=true val=P72 pasted title second sql=P72ZIG307e issue
+plot tabs=["B1","B2"] tabMenu=Plot File P72ZIG307ePlot B B1 Saved Issue SHEET B1 Duplicate… Floor in the building The Sheet's title is in the title bl

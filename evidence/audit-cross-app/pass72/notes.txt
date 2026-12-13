@@ -1,0 +1,18 @@
+[2026-12-13T13:07:36.335Z] p72 start
+[2026-12-13T13:07:36.345Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f"}
+[2026-12-13T13:07:38.173Z] seed {"pId":"1fe98ac8-930a-47c7-9390-7479d6ef8623","p2Id":"3947c8b3-5680-49fc-a072-bd41acba3d6a","docA":"86fc2930-13f3-4a2f-9d33-3e4a93f5af9a","docB":"c6d42def-2218-4dbf-bb74-5f3953b03c13","docC":"b3b66277-6606-4340-80e0-ff9277705587","wId":"369072a0-5a7a-4837-af58-df5619358f96","issueId":"464461d4-c784-40db-ad67-7be7f06dd7a1","floorId":"5eaacc98-d277-461c-9b50-f24313f13c12"}
+[2026-12-13T13:07:55.238Z] survey copy {"draw":{"canvas":8,"svgRects":6,"handles":175,"menu":["DocumentsTemplates","Documents","Templates"],"menuText":"DocumentsTemplates | Documents | Templates","hasCopy":false,"hasPaste":false,"hasDuplicate":false,"hasCut":false},"paste":{"canvas":8,"svgRects":6,"handles":165,"menu":["DocumentsTemplates","Documents","Templates"],"menuText":"DocumentsTemplates | Documents | Templates","hasCopy":false,"hasPaste":false,"hasDuplicate":false,"hasCut":false},"undo":{"canvas":6,"svgRects":4,"handles":165,"menu":["DocumentsTemplates","Documents","Templates"],"menuText":"DocumentsTemplates | Documents | Templates","hasCopy":false,"hasPaste":false,"hasDuplicate":false,"hasCut":false},"dup":{"canvas":6,"svgRects":4,"handles":165,"menu":["DocumentsTemplates","Documents","Templates"],"menuText":"DocumentsTemplates | Documents | Templates","hasCopy":false,"hasPaste":false,"hasDuplicate":false,"hasCut":false},"os":{"kinds":[],"text":"","err":null},"rc":true}
+[2026-12-13T13:07:55.293Z] survey-copy-paste=16493ms
+[2026-12-13T13:08:15.788Z] other doc/proj {"b":4,"c":4,"sqlB":"0","sqlC":"0"}
+[2026-12-13T13:08:15.798Z] survey-other-doc-project=20505ms
+[2026-12-13T13:08:27.212Z] text/image titleLen=0 break=false imgRects=6
+[2026-12-13T13:08:27.226Z] survey-text-and-image=11428ms
+[2026-12-13T13:08:36.549Z] vera {"before":6,"after":6,"toast":" |  |  |  | Live sync is offline\nOther people's changes won't appear here right now, and your edits won't reach them until the connection comes back. Your work is still being saved on this device.\nTrying to reconnect · Stay on this page to keep your edits queued\nRetry now"}
+[2026-12-13T13:08:36.558Z] vera-viewer=9332ms
+[2026-12-13T13:08:46.152Z] walk {"draw":{"canvas":6,"svgRects":0,"handles":35,"menu":[],"menuText":"","hasCopy":false,"hasPaste":false,"hasDuplicate":false,"hasCut":false},"paste":{"canvas":6,"svgRects":0,"handles":35,"menu":[],"menuText":"","hasCopy":false,"hasPaste":false,"hasDuplicate":false,"hasCut":false},"dup":{"canvas":6,"svgRects":0,"handles":35,"menu":[],"menuText":"","hasCopy":false,"hasPaste":false,"hasDuplicate":false,"hasCut":false},"os":{"kinds":["text/plain"],"text":"P72 line1\nline2\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","err":null}}
+[2026-12-13T13:08:46.197Z] walk-copy-paste=9639ms
+[2026-12-13T13:09:35.260Z] hop walkDelta=0 plotStatus=
+[2026-12-13T13:09:35.276Z] hop-cross-app=49079ms
+[2026-12-13T13:12:11.226Z] plot tabs=[] os={"kinds":["text/plain"],"text":"P72 line1\nline2\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","err":null}
+[2026-12-13T13:12:11.243Z] plot-copy-dup=155967ms
+[2026-12-13T13:12:12.854Z] p72 done failed=0

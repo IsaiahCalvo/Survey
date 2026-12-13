@@ -1,0 +1,67 @@
+{
+  "failed": [],
+  "drawn": {
+    "handles": 175,
+    "selected": false
+  },
+  "osAfterCopy": {
+    "kinds": [],
+    "text": ""
+  },
+  "afterV": 39,
+  "markMenu": [
+    "DocumentsTemplates",
+    "Paste"
+  ],
+  "markMenuBody": "Home P72ZIG307e sheet-a.pdf OO OO 2 pt 100% Solid Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P72ZIG307e other O 1 P72ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P72ZIG307e sheet-b.pdf OO Olive Today P72ZIG307e sheet-a.pdf OO Olive Today From ",
+  "editShortcuts": "Keyboard shortcuts\n\nTo change a shortcut, click it, then press the new keys.\n\nTools\nPan\nRectangle Select\nLasso Select\nText Select\nPen\nHighlighter\nEraser\nPartial erase\nRectangle\nEllipse\nPolygon\nPolyline\nLine\nArrow\nCounter\nText\nCallout\nView\nZoom in\nZoom out\nFit page\nFit width\nFit height\nKeep this zoom (stop fitting)\nHold to pan\nSpace\nScroll up one screen\nPage Up\nScroll down one screen\nPage Down\nFirst page\nLast page\nTurn snapping on or off\nSearch\nSearch text\nNext match\nEnter\nPrevious match\nShift + Enter\nEdit\nUndo\nRedo\nCopy\nCut\nPaste at the pointer\nDuplicate\nDrag a copy\nDelete\nDelete\nBackspace\nNudge\nArrow keys\nNudge 10×\nShift + Arrow keys\nBring forward\nBring to front\nSend backward\nSend to back\nDeselect, or put the tool down\nEsc\nSelecting\nAdd to the selection\nShift + Click\nRemove from the selection\nAlt + Click\nWhile dragging: switch Window / Crossing\nSpace\nMove, resize or turn without snapping\nDrawing\nWidth (sideways) or opacity (up / down)\nPolygon & Polyline\nPlace the next point\nClick\nLock the next segment to 15°, 45° or 90° (set in Settings)\nShift + Click\nFinish the shape\nEnter\nDiscard the unfinished shape\nEsc\nPages panel\nSelect every page\nDocument\nSave\nPrint\nPrint a flattened copy\nHelp\nShow or hide this list\n?",
+  "page2body": "Home P72ZIG307e sheet-a.pdf OO OO 2 pt 100% Solid Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New projec",
+  "otherProjToast": " |  |  | ",
+  "issueAfter": [
+    "",
+    "",
+    "",
+    "",
+    "P72ZIG307e proj",
+    "",
+    "P72ZIG307e issue",
+    "",
+    "",
+    "seed",
+    "",
+    "",
+    ""
+  ],
+  "issueSql": "P72ZIG307e issue",
+  "commentVal": "P72 line1\nline2\nyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+  "imageToast": " |  |  | ",
+  "imageOs": {
+    "kinds": [
+      "image/png"
+    ],
+    "text": ""
+  },
+  "walkDrawToast": " |  |  | Loading annotations… | Couldn’t save that stroke. Try again.\nRetry\n×",
+  "walkAfterV": " |  |  | Loading annotations… | Couldn’t save that stroke. Try again.\nRetry\n×",
+  "walkMenu": "Home P72ZIG307e walk E Up to date P72ZIG307e walk Start 4 76% 1 / 6 Couldn’t save that stroke. Try again. Retry × Paste here Insert page Duplicate page Rotate page Delete page",
+  "plotSignIn": false,
+  "plotOpen": "Plot File P72ZIG307ePlot B B1 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC I",
+  "plotOs": {
+    "kinds": [
+      "image/png"
+    ],
+    "text": ""
+  },
+  "plotAfterV": "Plot File P72ZIG307ePlot B B1 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch",
+  "fileMenu": "Plot File P72ZIG307EPLOT Rename this Project Rename Save now Ctrl+S Add a Sheet New Project… Open another PLT… Every action is written to the .plt as you work. P72ZIG307ePlot B B1 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table F",
+  "dupDialog": "Plot File P72ZIG307ePlot B B1 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a flo",
+  "afterDup": "Plot File P72ZIG307ePlot B B1 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch",
+  "tabs": [
+    "B1"
+  ],
+  "plotRc": "Plot File P72ZIG307ePlot B B1 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPL",
+  "jobs": [
+    "P12Pass12Job",
+    "P72ZIG307eJob"
+  ]
+}

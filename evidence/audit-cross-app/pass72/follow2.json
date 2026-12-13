@@ -1,0 +1,41 @@
+{
+  "failed": [],
+  "toolAfterV": [
+    "",
+    "",
+    "OO",
+    "",
+    "",
+    ""
+  ],
+  "sel": {
+    "handles": 165,
+    "selectedG": 1,
+    "idx": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ]
+  },
+  "osAfterCopy": {
+    "kinds": [],
+    "text": ""
+  },
+  "markMenu": [
+    "DocumentsTemplates",
+    "Page 1\nPaste in place\nSelect all on page\nSet page scale\nInsert page\nCopy or move page\nRotate or mirror page\nDelete page"
+  ],
+  "markBody": "Home P72ZIG307e sheet-a.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P72ZIG307e other O 1 P72ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edit",
+  "titleVisible": true,
+  "titleVal": "P72 pasted title second",
+  "issueSql": "P72ZIG307e issue",
+  "tabMenu": "Plot File P72ZIG307ePlot B B1 Saved Issue SHEET B1 Duplicate… Floor in the building The Sheet's title is in the title block. Double-click it on the paper. Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FUR",
+  "dupDialog": "Plot File P72ZIG307ePlot B B1 Saved Issue SHEET B1 Duplicate… Floor in the building The Sheet's title is in the title block. Double-click it on the paper. Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS P",
+  "tabs": [
+    "B1",
+    "B2"
+  ],
+  "afterCam": "Plot File P72ZIG307ePlot B B1 B2 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP AC",
+  "blockMenu": "Plot File P72ZIG307ePlot B B1 B2 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP W"
+}
