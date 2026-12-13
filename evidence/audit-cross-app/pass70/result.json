@@ -1,0 +1,1597 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f"
+  },
+  "seed": {
+    "pId": "7997388f-9fbe-4425-80b5-3c04fc5aa944",
+    "docId": "e335bc15-ee9b-44d2-8667-03b3e3721896",
+    "wId": "d0e9375b-e9b5-44ca-8c0c-635df8f72010",
+    "issueId": "7ccffd0e-c045-4fcd-a97e-0e4e7e5e01da",
+    "floorId": "0e1e3019-e739-41ff-9faa-57a2aff68553",
+    "typeId": "39ab93ea-fecc-42f0-b848-b208ea0d2b6d"
+  },
+  "cold": {
+    "survey-clear": {
+      "gotoMs": 1764,
+      "gotoErr": null,
+      "usableMs": 410,
+      "timeout": false,
+      "spin": 0,
+      "text": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last ",
+      "html": 1186814,
+      "bundle": {
+        "jsCount": 247,
+        "jsTransfer": 14252978,
+        "jsEnc": 14178878,
+        "jsDec": 14178878,
+        "cssTransfer": 525717,
+        "allTransfer": 14255482,
+        "top": [
+          {
+            "name": "http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js",
+            "type": "script",
+            "transfer": 3132472,
+            "enc": 3132172,
+            "dec": 3132172
+          },
+          {
+            "name": "http://127.0.0.1:5173/node_modules/.vite/deps/@supabase_supabase-js.js",
+            "type": "script",
+            "transfer": 1267032,
+            "enc": 1266732,
+            "dec": 1266732
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/AppShell.jsx",
+            "type": "script",
+            "transfer": 1080374,
+            "enc": 1080074,
+            "dec": 1080074
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/mobile/MobilePdfViewerChrome.jsx",
+            "type": "script",
+            "transfer": 594345,
+            "enc": 594045,
+            "dec": 594045
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/Dashboard.jsx",
+            "type": "script",
+            "transfer": 581256,
+            "enc": 580956,
+            "dec": 580956
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/Icons.jsx",
+            "type": "script",
+            "transfer": 418557,
+            "enc": 418257,
+            "dec": 418257
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/viewerShared.js",
+            "type": "script",
+            "transfer": 332902,
+            "enc": 332602,
+            "dec": 332602
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/styles.css",
+            "type": "script",
+            "transfer": 272556,
+            "enc": 272256,
+            "dec": 272256
+          }
+        ]
+      },
+      "signIn": false
+    },
+    "walk-clear": {
+      "gotoMs": 1850,
+      "gotoErr": null,
+      "usableMs": 19,
+      "timeout": false,
+      "spin": 0,
+      "text": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The",
+      "html": 195720,
+      "bundle": {
+        "jsCount": 249,
+        "jsTransfer": 10124499,
+        "jsEnc": 10049799,
+        "jsDec": 10049799,
+        "cssTransfer": 195943,
+        "allTransfer": 10125597,
+        "top": [
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/react-dom_client.js",
+            "type": "script",
+            "transfer": 2819743,
+            "enc": 2819443,
+            "dec": 2819443
+          },
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/dist-DtmjAeDO.js",
+            "type": "script",
+            "transfer": 2240137,
+            "enc": 2239837,
+            "dec": 2239837
+          },
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/martinez-polygon-clipping.js",
+            "type": "script",
+            "transfer": 210582,
+            "enc": 210282,
+            "dec": 210282
+          },
+          {
+            "name": "http://127.0.0.1:3000/@vite/client",
+            "type": "script",
+            "transfer": 210219,
+            "enc": 209919,
+            "dec": 209919
+          },
+          {
+            "name": "http://127.0.0.1:3000/src/app/globals.css",
+            "type": "script",
+            "transfer": 190374,
+            "enc": 190074,
+            "dec": 190074
+          },
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/react.js",
+            "type": "script",
+            "transfer": 130455,
+            "enc": 130155,
+            "dec": 130155
+          },
+          {
+            "name": "127.0.0.1:3000/@fs/agent/repos/Walkthu/packages/shared/src/tracker/crosscheck.ts",
+            "type": "script",
+            "transfer": 128179,
+            "enc": 127879,
+            "dec": 127879
+          },
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/@supabase_ssr.js",
+            "type": "script",
+            "transfer": 128030,
+            "enc": 127730,
+            "dec": 127730
+          }
+        ]
+      },
+      "signIn": true
+    },
+    "plot-clear": {
+      "gotoMs": 19574,
+      "gotoErr": null,
+      "usableMs": null,
+      "timeout": true,
+      "spin": 0,
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "html": 1369,
+      "bundle": {
+        "jsCount": 84,
+        "jsTransfer": 5654894,
+        "jsEnc": 5629694,
+        "jsDec": 5629694,
+        "cssTransfer": 71005,
+        "allTransfer": 5726974,
+        "top": [
+          {
+            "name": "http://127.0.0.1:5174/node_modules/.vite/deps/pdfjs-dist.js",
+            "type": "script",
+            "transfer": 2417198,
+            "enc": 2416898,
+            "dec": 2416898
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/main.ts",
+            "type": "script",
+            "transfer": 350053,
+            "enc": 349753,
+            "dec": 349753
+          },
+          {
+            "name": "http://127.0.0.1:5174/node_modules/.vite/deps/fflate.js",
+            "type": "script",
+            "transfer": 262823,
+            "enc": 262523,
+            "dec": 262523
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/document/model.ts",
+            "type": "script",
+            "transfer": 225432,
+            "enc": 225132,
+            "dec": 225132
+          },
+          {
+            "name": "http://127.0.0.1:5174/@vite/client",
+            "type": "script",
+            "transfer": 204846,
+            "enc": 204546,
+            "dec": 204546
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/sheet/desk-tools.ts",
+            "type": "script",
+            "transfer": 178327,
+            "enc": 178027,
+            "dec": 178027
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/sheet/desk.ts",
+            "type": "script",
+            "transfer": 145905,
+            "enc": 145605,
+            "dec": 145605
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/sheet/draw-ui.ts",
+            "type": "script",
+            "transfer": 125631,
+            "enc": 125331,
+            "dec": 125331
+          }
+        ]
+      },
+      "signIn": false
+    },
+    "survey-fast3g": {
+      "gotoMs": 47986,
+      "gotoErr": null,
+      "usableMs": null,
+      "timeout": true,
+      "spin": 0,
+      "text": "",
+      "html": 14079,
+      "bundle": {
+        "jsCount": 134,
+        "jsTransfer": 5071929,
+        "jsEnc": 5031729,
+        "jsDec": 5031729,
+        "cssTransfer": 511310,
+        "allTransfer": 5074433,
+        "top": [
+          {
+            "name": "http://127.0.0.1:5173/src/AppShell.jsx",
+            "type": "script",
+            "transfer": 1080374,
+            "enc": 1080074,
+            "dec": 1080074
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/Icons.jsx",
+            "type": "script",
+            "transfer": 418557,
+            "enc": 418257,
+            "dec": 418257
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/viewerShared.js",
+            "type": "script",
+            "transfer": 332902,
+            "enc": 332602,
+            "dec": 332602
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/styles.css",
+            "type": "script",
+            "transfer": 272556,
+            "enc": 272256,
+            "dec": 272256
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/home/hub.css",
+            "type": "script",
+            "transfer": 236860,
+            "enc": 236560,
+            "dec": 236560
+          },
+          {
+            "name": "http://127.0.0.1:5173/@vite/client",
+            "type": "script",
+            "transfer": 224320,
+            "enc": 224020,
+            "dec": 224020
+          },
+          {
+            "name": "http://127.0.0.1:5173/node_modules/.vite/deps/react-CzPB-PRt.js",
+            "type": "script",
+            "transfer": 135578,
+            "enc": 135278,
+            "dec": 135278
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/featureFlags.js",
+            "type": "script",
+            "transfer": 126334,
+            "enc": 126034,
+            "dec": 126034
+          }
+        ]
+      },
+      "signIn": false
+    },
+    "walk-fast3g": {
+      "gotoMs": 59728,
+      "gotoErr": "page.goto: Timeout 45000ms exceeded.",
+      "usableMs": 12542,
+      "timeout": false,
+      "spin": 0,
+      "text": "",
+      "html": 195720,
+      "bundle": {
+        "jsCount": 249,
+        "jsTransfer": 10124499,
+        "jsEnc": 10049799,
+        "jsDec": 10049799,
+        "cssTransfer": 195943,
+        "allTransfer": 10125597,
+        "top": [
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/react-dom_client.js",
+            "type": "script",
+            "transfer": 2819743,
+            "enc": 2819443,
+            "dec": 2819443
+          },
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/dist-DtmjAeDO.js",
+            "type": "script",
+            "transfer": 2240137,
+            "enc": 2239837,
+            "dec": 2239837
+          },
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/martinez-polygon-clipping.js",
+            "type": "script",
+            "transfer": 210582,
+            "enc": 210282,
+            "dec": 210282
+          },
+          {
+            "name": "http://127.0.0.1:3000/@vite/client",
+            "type": "script",
+            "transfer": 210219,
+            "enc": 209919,
+            "dec": 209919
+          },
+          {
+            "name": "http://127.0.0.1:3000/src/app/globals.css",
+            "type": "script",
+            "transfer": 190374,
+            "enc": 190074,
+            "dec": 190074
+          },
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/react.js",
+            "type": "script",
+            "transfer": 130455,
+            "enc": 130155,
+            "dec": 130155
+          },
+          {
+            "name": "127.0.0.1:3000/@fs/agent/repos/Walkthu/packages/shared/src/tracker/crosscheck.ts",
+            "type": "script",
+            "transfer": 128179,
+            "enc": 127879,
+            "dec": 127879
+          },
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/@supabase_ssr.js",
+            "type": "script",
+            "transfer": 128030,
+            "enc": 127730,
+            "dec": 127730
+          }
+        ]
+      },
+      "signIn": true
+    },
+    "plot-fast3g": {
+      "gotoMs": 80342,
+      "gotoErr": null,
+      "usableMs": null,
+      "timeout": true,
+      "spin": 0,
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "html": 1369,
+      "bundle": {
+        "jsCount": 84,
+        "jsTransfer": 5654894,
+        "jsEnc": 5629694,
+        "jsDec": 5629694,
+        "cssTransfer": 71005,
+        "allTransfer": 5726974,
+        "top": [
+          {
+            "name": "http://127.0.0.1:5174/node_modules/.vite/deps/pdfjs-dist.js",
+            "type": "script",
+            "transfer": 2417198,
+            "enc": 2416898,
+            "dec": 2416898
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/main.ts",
+            "type": "script",
+            "transfer": 350053,
+            "enc": 349753,
+            "dec": 349753
+          },
+          {
+            "name": "http://127.0.0.1:5174/node_modules/.vite/deps/fflate.js",
+            "type": "script",
+            "transfer": 262823,
+            "enc": 262523,
+            "dec": 262523
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/document/model.ts",
+            "type": "script",
+            "transfer": 225432,
+            "enc": 225132,
+            "dec": 225132
+          },
+          {
+            "name": "http://127.0.0.1:5174/@vite/client",
+            "type": "script",
+            "transfer": 204846,
+            "enc": 204546,
+            "dec": 204546
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/sheet/desk-tools.ts",
+            "type": "script",
+            "transfer": 178327,
+            "enc": 178027,
+            "dec": 178027
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/sheet/desk.ts",
+            "type": "script",
+            "transfer": 145905,
+            "enc": 145605,
+            "dec": 145605
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/sheet/draw-ui.ts",
+            "type": "script",
+            "transfer": 125631,
+            "enc": 125331,
+            "dec": 125331
+          }
+        ]
+      },
+      "signIn": false
+    },
+    "survey-slow3g": {
+      "gotoMs": 67608,
+      "gotoErr": null,
+      "usableMs": null,
+      "timeout": true,
+      "spin": 0,
+      "text": "",
+      "html": 14079,
+      "bundle": {
+        "jsCount": 46,
+        "jsTransfer": 1506660,
+        "jsEnc": 1492860,
+        "jsDec": 1492860,
+        "cssTransfer": 0,
+        "allTransfer": 1509164,
+        "top": [
+          {
+            "name": "http://127.0.0.1:5173/@vite/client",
+            "type": "script",
+            "transfer": 224320,
+            "enc": 224020,
+            "dec": 224020
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/featureFlags.js",
+            "type": "script",
+            "transfer": 126334,
+            "enc": 126034,
+            "dec": 126034
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/contexts/AuthContext.jsx",
+            "type": "script",
+            "transfer": 123840,
+            "enc": 123540,
+            "dec": 123540
+          },
+          {
+            "name": "http://127.0.0.1:5173/@react-refresh",
+            "type": "script",
+            "transfer": 118371,
+            "enc": 118071,
+            "dec": 118071
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/contexts/MSGraphContext.jsx",
+            "type": "script",
+            "transfer": 114950,
+            "enc": 114650,
+            "dec": 114650
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/main.jsx",
+            "type": "script",
+            "transfer": 104592,
+            "enc": 104292,
+            "dec": 104292
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/utils/crashLog.js",
+            "type": "script",
+            "transfer": 74771,
+            "enc": 74471,
+            "dec": 74471
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/utils/contextMenuDiagnostics.js",
+            "type": "script",
+            "transfer": 56446,
+            "enc": 56146,
+            "dec": 56146
+          }
+        ]
+      },
+      "signIn": false
+    },
+    "walk-slow3g": {
+      "gotoMs": 109392,
+      "gotoErr": "page.goto: Timeout 55000ms exceeded.",
+      "usableMs": null,
+      "timeout": true,
+      "spin": 0,
+      "text": "",
+      "html": 6319,
+      "bundle": {
+        "jsCount": 129,
+        "jsTransfer": 2841925,
+        "jsEnc": 2803225,
+        "jsDec": 2803225,
+        "cssTransfer": 190374,
+        "allTransfer": 2843023,
+        "top": [
+          {
+            "name": "http://127.0.0.1:3000/@vite/client",
+            "type": "script",
+            "transfer": 210219,
+            "enc": 209919,
+            "dec": 209919
+          },
+          {
+            "name": "http://127.0.0.1:3000/src/app/globals.css",
+            "type": "script",
+            "transfer": 190374,
+            "enc": 190074,
+            "dec": 190074
+          },
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/react.js",
+            "type": "script",
+            "transfer": 130455,
+            "enc": 130155,
+            "dec": 130155
+          },
+          {
+            "name": "127.0.0.1:3000/@fs/agent/repos/Walkthu/packages/shared/src/tracker/crosscheck.ts",
+            "type": "script",
+            "transfer": 128179,
+            "enc": 127879,
+            "dec": 127879
+          },
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/@supabase_ssr.js",
+            "type": "script",
+            "transfer": 128030,
+            "enc": 127730,
+            "dec": 127730
+          },
+          {
+            "name": "http://127.0.0.1:3000/src/spa/pages.tsx",
+            "type": "script",
+            "transfer": 121368,
+            "enc": 121068,
+            "dec": 121068
+          },
+          {
+            "name": "http://127.0.0.1:3000/@react-refresh",
+            "type": "script",
+            "transfer": 119269,
+            "enc": 118969,
+            "dec": 118969
+          },
+          {
+            "name": "http://127.0.0.1:3000/src/components/upload/home-tab-content.tsx",
+            "type": "script",
+            "transfer": 112439,
+            "enc": 112139,
+            "dec": 112139
+          }
+        ]
+      },
+      "signIn": false
+    },
+    "plot-slow3g": {
+      "gotoMs": 109807,
+      "gotoErr": "page.goto: Timeout 55000ms exceeded.",
+      "usableMs": null,
+      "timeout": true,
+      "spin": 0,
+      "text": "",
+      "html": 369,
+      "bundle": {
+        "jsCount": 83,
+        "jsTransfer": 3237696,
+        "jsEnc": 3212796,
+        "jsDec": 3212796,
+        "cssTransfer": 71005,
+        "allTransfer": 3308701,
+        "top": [
+          {
+            "name": "http://127.0.0.1:5174/src/main.ts",
+            "type": "script",
+            "transfer": 350053,
+            "enc": 349753,
+            "dec": 349753
+          },
+          {
+            "name": "http://127.0.0.1:5174/node_modules/.vite/deps/fflate.js",
+            "type": "script",
+            "transfer": 262823,
+            "enc": 262523,
+            "dec": 262523
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/document/model.ts",
+            "type": "script",
+            "transfer": 225432,
+            "enc": 225132,
+            "dec": 225132
+          },
+          {
+            "name": "http://127.0.0.1:5174/@vite/client",
+            "type": "script",
+            "transfer": 204846,
+            "enc": 204546,
+            "dec": 204546
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/sheet/desk-tools.ts",
+            "type": "script",
+            "transfer": 178327,
+            "enc": 178027,
+            "dec": 178027
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/sheet/desk.ts",
+            "type": "script",
+            "transfer": 145905,
+            "enc": 145605,
+            "dec": 145605
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/sheet/draw-ui.ts",
+            "type": "script",
+            "transfer": 125631,
+            "enc": 125331,
+            "dec": 125331
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/document/shapes.ts",
+            "type": "script",
+            "transfer": 118296,
+            "enc": 117996,
+            "dec": 117996
+          }
+        ]
+      },
+      "signIn": false
+    },
+    "survey-highlat": {
+      "gotoMs": 43774,
+      "gotoErr": null,
+      "usableMs": null,
+      "timeout": true,
+      "spin": 0,
+      "text": "",
+      "html": 14079,
+      "bundle": {
+        "jsCount": 111,
+        "jsTransfer": 4486379,
+        "jsEnc": 4453079,
+        "jsDec": 4453079,
+        "cssTransfer": 509416,
+        "allTransfer": 4488883,
+        "top": [
+          {
+            "name": "http://127.0.0.1:5173/src/AppShell.jsx",
+            "type": "script",
+            "transfer": 1080374,
+            "enc": 1080074,
+            "dec": 1080074
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/Icons.jsx",
+            "type": "script",
+            "transfer": 418557,
+            "enc": 418257,
+            "dec": 418257
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/styles.css",
+            "type": "script",
+            "transfer": 272556,
+            "enc": 272256,
+            "dec": 272256
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/home/hub.css",
+            "type": "script",
+            "transfer": 236860,
+            "enc": 236560,
+            "dec": 236560
+          },
+          {
+            "name": "http://127.0.0.1:5173/@vite/client",
+            "type": "script",
+            "transfer": 224320,
+            "enc": 224020,
+            "dec": 224020
+          },
+          {
+            "name": "http://127.0.0.1:5173/node_modules/.vite/deps/react-CzPB-PRt.js",
+            "type": "script",
+            "transfer": 135578,
+            "enc": 135278,
+            "dec": 135278
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/featureFlags.js",
+            "type": "script",
+            "transfer": 126334,
+            "enc": 126034,
+            "dec": 126034
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/contexts/AuthContext.jsx",
+            "type": "script",
+            "transfer": 123840,
+            "enc": 123540,
+            "dec": 123540
+          }
+        ]
+      },
+      "signIn": false
+    },
+    "survey-cpu4": {
+      "gotoMs": 3417,
+      "gotoErr": null,
+      "usableMs": 1313,
+      "timeout": false,
+      "spin": 13,
+      "text": "Home Survey Documents Projects Templates Archive Documents 0 files Loading documents…",
+      "html": 1186796,
+      "bundle": {
+        "jsCount": 247,
+        "jsTransfer": 14252978,
+        "jsEnc": 14178878,
+        "jsDec": 14178878,
+        "cssTransfer": 525717,
+        "allTransfer": 14255482,
+        "top": [
+          {
+            "name": "http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js",
+            "type": "script",
+            "transfer": 3132472,
+            "enc": 3132172,
+            "dec": 3132172
+          },
+          {
+            "name": "http://127.0.0.1:5173/node_modules/.vite/deps/@supabase_supabase-js.js",
+            "type": "script",
+            "transfer": 1267032,
+            "enc": 1266732,
+            "dec": 1266732
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/AppShell.jsx",
+            "type": "script",
+            "transfer": 1080374,
+            "enc": 1080074,
+            "dec": 1080074
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/mobile/MobilePdfViewerChrome.jsx",
+            "type": "script",
+            "transfer": 594345,
+            "enc": 594045,
+            "dec": 594045
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/Dashboard.jsx",
+            "type": "script",
+            "transfer": 581256,
+            "enc": 580956,
+            "dec": 580956
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/Icons.jsx",
+            "type": "script",
+            "transfer": 418557,
+            "enc": 418257,
+            "dec": 418257
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/viewerShared.js",
+            "type": "script",
+            "transfer": 332902,
+            "enc": 332602,
+            "dec": 332602
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/styles.css",
+            "type": "script",
+            "transfer": 272556,
+            "enc": 272256,
+            "dec": 272256
+          }
+        ]
+      },
+      "signIn": false
+    },
+    "survey-cpu6": {
+      "gotoMs": 4568,
+      "gotoErr": null,
+      "usableMs": 1700,
+      "timeout": false,
+      "spin": 13,
+      "text": "Home Survey Documents Projects Templates Archive Documents 0 files Loading documents…",
+      "html": 1186796,
+      "bundle": {
+        "jsCount": 247,
+        "jsTransfer": 14247600,
+        "jsEnc": 14173500,
+        "jsDec": 14173500,
+        "cssTransfer": 525717,
+        "allTransfer": 14250104,
+        "top": [
+          {
+            "name": "http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js",
+            "type": "script",
+            "transfer": 3132472,
+            "enc": 3132172,
+            "dec": 3132172
+          },
+          {
+            "name": "http://127.0.0.1:5173/node_modules/.vite/deps/@supabase_supabase-js.js",
+            "type": "script",
+            "transfer": 1267032,
+            "enc": 1266732,
+            "dec": 1266732
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/AppShell.jsx",
+            "type": "script",
+            "transfer": 1080374,
+            "enc": 1080074,
+            "dec": 1080074
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/mobile/MobilePdfViewerChrome.jsx",
+            "type": "script",
+            "transfer": 594345,
+            "enc": 594045,
+            "dec": 594045
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/Dashboard.jsx",
+            "type": "script",
+            "transfer": 581256,
+            "enc": 580956,
+            "dec": 580956
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/Icons.jsx",
+            "type": "script",
+            "transfer": 418557,
+            "enc": 418257,
+            "dec": 418257
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/viewerShared.js",
+            "type": "script",
+            "transfer": 332902,
+            "enc": 332602,
+            "dec": 332602
+          },
+          {
+            "name": "http://127.0.0.1:5173/src/styles.css",
+            "type": "script",
+            "transfer": 272556,
+            "enc": 272256,
+            "dec": 272256
+          }
+        ]
+      },
+      "signIn": false
+    },
+    "walk-cpu4": {
+      "gotoMs": 2080,
+      "gotoErr": null,
+      "usableMs": 50,
+      "timeout": false,
+      "spin": 0,
+      "text": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The",
+      "html": 195720,
+      "bundle": {
+        "jsCount": 249,
+        "jsTransfer": 10124499,
+        "jsEnc": 10049799,
+        "jsDec": 10049799,
+        "cssTransfer": 195943,
+        "allTransfer": 10125597,
+        "top": [
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/react-dom_client.js",
+            "type": "script",
+            "transfer": 2819743,
+            "enc": 2819443,
+            "dec": 2819443
+          },
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/dist-DtmjAeDO.js",
+            "type": "script",
+            "transfer": 2240137,
+            "enc": 2239837,
+            "dec": 2239837
+          },
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/martinez-polygon-clipping.js",
+            "type": "script",
+            "transfer": 210582,
+            "enc": 210282,
+            "dec": 210282
+          },
+          {
+            "name": "http://127.0.0.1:3000/@vite/client",
+            "type": "script",
+            "transfer": 210219,
+            "enc": 209919,
+            "dec": 209919
+          },
+          {
+            "name": "http://127.0.0.1:3000/src/app/globals.css",
+            "type": "script",
+            "transfer": 190374,
+            "enc": 190074,
+            "dec": 190074
+          },
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/react.js",
+            "type": "script",
+            "transfer": 130455,
+            "enc": 130155,
+            "dec": 130155
+          },
+          {
+            "name": "127.0.0.1:3000/@fs/agent/repos/Walkthu/packages/shared/src/tracker/crosscheck.ts",
+            "type": "script",
+            "transfer": 128179,
+            "enc": 127879,
+            "dec": 127879
+          },
+          {
+            "name": "http://127.0.0.1:3000/node_modules/.vite/deps/@supabase_ssr.js",
+            "type": "script",
+            "transfer": 128030,
+            "enc": 127730,
+            "dec": 127730
+          }
+        ]
+      },
+      "signIn": true
+    },
+    "plot-cpu4": {
+      "gotoMs": 24866,
+      "gotoErr": null,
+      "usableMs": null,
+      "timeout": true,
+      "spin": 0,
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "html": 1369,
+      "bundle": {
+        "jsCount": 84,
+        "jsTransfer": 5654894,
+        "jsEnc": 5629694,
+        "jsDec": 5629694,
+        "cssTransfer": 71005,
+        "allTransfer": 5726974,
+        "top": [
+          {
+            "name": "http://127.0.0.1:5174/node_modules/.vite/deps/pdfjs-dist.js",
+            "type": "script",
+            "transfer": 2417198,
+            "enc": 2416898,
+            "dec": 2416898
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/main.ts",
+            "type": "script",
+            "transfer": 350053,
+            "enc": 349753,
+            "dec": 349753
+          },
+          {
+            "name": "http://127.0.0.1:5174/node_modules/.vite/deps/fflate.js",
+            "type": "script",
+            "transfer": 262823,
+            "enc": 262523,
+            "dec": 262523
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/document/model.ts",
+            "type": "script",
+            "transfer": 225432,
+            "enc": 225132,
+            "dec": 225132
+          },
+          {
+            "name": "http://127.0.0.1:5174/@vite/client",
+            "type": "script",
+            "transfer": 204846,
+            "enc": 204546,
+            "dec": 204546
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/sheet/desk-tools.ts",
+            "type": "script",
+            "transfer": 178327,
+            "enc": 178027,
+            "dec": 178027
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/sheet/desk.ts",
+            "type": "script",
+            "transfer": 145905,
+            "enc": 145605,
+            "dec": 145605
+          },
+          {
+            "name": "http://127.0.0.1:5174/src/sheet/draw-ui.ts",
+            "type": "script",
+            "transfer": 125631,
+            "enc": 125331,
+            "dec": 125331
+          }
+        ]
+      },
+      "signIn": false
+    }
+  },
+  "bundle": {},
+  "draw": {
+    "openCpu4": 5927,
+    "openSpinner": 0,
+    "openToast": " |  |  | ",
+    "markupCpu4": 2782,
+    "markupToast": " |  |  | ",
+    "walkOpenCpu4": 2444,
+    "walkPinCpu4": 1974,
+    "walkPinToast": " | Microphone access blocked. Allow it in your browser settings to record. |  |  | Loading annotations… | Microphone access blocked. Allow it in your browser settings to record.",
+    "walkNodes": "0",
+    "plotCamMs": 810,
+    "walkPinRetryToast": "",
+    "walkNodesRetry": "0",
+    "plotCamRetryMs": 917
+  },
+  "fps": {
+    "surveyCpu4": {
+      "frames": 37,
+      "fps": 21,
+      "avgGap": 49,
+      "over50": 9,
+      "over200": 2,
+      "longTasks": 11,
+      "longMax": 554
+    },
+    "surveyCpu6": {
+      "frames": 14,
+      "fps": 8,
+      "avgGap": 149,
+      "over50": 6,
+      "over200": 4,
+      "longTasks": 24,
+      "longMax": 1028
+    },
+    "walkCpu4": {
+      "frames": 96,
+      "fps": 53,
+      "avgGap": 19,
+      "over50": 0,
+      "over200": 0,
+      "longTasks": 2,
+      "longMax": 296
+    }
+  },
+  "long": {
+    "surveyCpu4": [
+      {
+        "dur": 237,
+        "start": 4141,
+        "name": "self"
+      },
+      {
+        "dur": 257,
+        "start": 5288,
+        "name": "self"
+      },
+      {
+        "dur": 255,
+        "start": 5695,
+        "name": "self"
+      },
+      {
+        "dur": 354,
+        "start": 6218,
+        "name": "self"
+      },
+      {
+        "dur": 227,
+        "start": 6856,
+        "name": "self"
+      },
+      {
+        "dur": 344,
+        "start": 7787,
+        "name": "self"
+      },
+      {
+        "dur": 346,
+        "start": 8132,
+        "name": "self"
+      },
+      {
+        "dur": 554,
+        "start": 8491,
+        "name": "self"
+      },
+      {
+        "dur": 394,
+        "start": 9079,
+        "name": "self"
+      },
+      {
+        "dur": 276,
+        "start": 9799,
+        "name": "self"
+      },
+      {
+        "dur": 248,
+        "start": 12206,
+        "name": "self"
+      },
+      {
+        "dur": 1028,
+        "start": 14567,
+        "name": "self"
+      },
+      {
+        "dur": 278,
+        "start": 15848,
+        "name": "self"
+      },
+      {
+        "dur": 547,
+        "start": 16142,
+        "name": "self"
+      },
+      {
+        "dur": 211,
+        "start": 16827,
+        "name": "self"
+      },
+      {
+        "dur": 354,
+        "start": 17062,
+        "name": "self"
+      }
+    ],
+    "surveyCpu6": [
+      {
+        "dur": 237,
+        "start": 4141,
+        "name": "self"
+      },
+      {
+        "dur": 257,
+        "start": 5288,
+        "name": "self"
+      },
+      {
+        "dur": 255,
+        "start": 5695,
+        "name": "self"
+      },
+      {
+        "dur": 354,
+        "start": 6218,
+        "name": "self"
+      },
+      {
+        "dur": 227,
+        "start": 6856,
+        "name": "self"
+      },
+      {
+        "dur": 344,
+        "start": 7787,
+        "name": "self"
+      },
+      {
+        "dur": 346,
+        "start": 8132,
+        "name": "self"
+      },
+      {
+        "dur": 554,
+        "start": 8491,
+        "name": "self"
+      },
+      {
+        "dur": 394,
+        "start": 9079,
+        "name": "self"
+      },
+      {
+        "dur": 276,
+        "start": 9799,
+        "name": "self"
+      },
+      {
+        "dur": 248,
+        "start": 12206,
+        "name": "self"
+      },
+      {
+        "dur": 1028,
+        "start": 14567,
+        "name": "self"
+      },
+      {
+        "dur": 278,
+        "start": 15848,
+        "name": "self"
+      },
+      {
+        "dur": 547,
+        "start": 16142,
+        "name": "self"
+      },
+      {
+        "dur": 211,
+        "start": 16827,
+        "name": "self"
+      },
+      {
+        "dur": 354,
+        "start": 17062,
+        "name": "self"
+      },
+      {
+        "dur": 208,
+        "start": 18649,
+        "name": "self"
+      },
+      {
+        "dur": 208,
+        "start": 18649,
+        "name": "self"
+      },
+      {
+        "dur": 525,
+        "start": 18987,
+        "name": "self"
+      },
+      {
+        "dur": 525,
+        "start": 18987,
+        "name": "self"
+      },
+      {
+        "dur": 329,
+        "start": 19578,
+        "name": "self"
+      },
+      {
+        "dur": 329,
+        "start": 19578,
+        "name": "self"
+      },
+      {
+        "dur": 382,
+        "start": 20113,
+        "name": "self"
+      },
+      {
+        "dur": 382,
+        "start": 20113,
+        "name": "self"
+      },
+      {
+        "dur": 321,
+        "start": 20540,
+        "name": "self"
+      },
+      {
+        "dur": 321,
+        "start": 20540,
+        "name": "self"
+      },
+      {
+        "dur": 290,
+        "start": 21154,
+        "name": "self"
+      },
+      {
+        "dur": 290,
+        "start": 21154,
+        "name": "self"
+      },
+      {
+        "dur": 287,
+        "start": 21522,
+        "name": "self"
+      },
+      {
+        "dur": 421,
+        "start": 21845,
+        "name": "self"
+      },
+      {
+        "dur": 287,
+        "start": 21522,
+        "name": "self"
+      },
+      {
+        "dur": 421,
+        "start": 21845,
+        "name": "self"
+      },
+      {
+        "dur": 343,
+        "start": 22557,
+        "name": "self"
+      },
+      {
+        "dur": 343,
+        "start": 22557,
+        "name": "self"
+      },
+      {
+        "dur": 326,
+        "start": 22971,
+        "name": "self"
+      },
+      {
+        "dur": 326,
+        "start": 22971,
+        "name": "self"
+      },
+      {
+        "dur": 511,
+        "start": 23388,
+        "name": "self"
+      },
+      {
+        "dur": 511,
+        "start": 23388,
+        "name": "self"
+      },
+      {
+        "dur": 311,
+        "start": 23952,
+        "name": "self"
+      },
+      {
+        "dur": 311,
+        "start": 23952,
+        "name": "self"
+      },
+      {
+        "dur": 336,
+        "start": 24325,
+        "name": "self"
+      },
+      {
+        "dur": 336,
+        "start": 24325,
+        "name": "self"
+      },
+      {
+        "dur": 290,
+        "start": 25086,
+        "name": "self"
+      },
+      {
+        "dur": 290,
+        "start": 25086,
+        "name": "self"
+      },
+      {
+        "dur": 216,
+        "start": 25499,
+        "name": "self"
+      },
+      {
+        "dur": 216,
+        "start": 25499,
+        "name": "self"
+      },
+      {
+        "dur": 219,
+        "start": 25801,
+        "name": "self"
+      },
+      {
+        "dur": 219,
+        "start": 25801,
+        "name": "self"
+      },
+      {
+        "dur": 374,
+        "start": 26136,
+        "name": "self"
+      },
+      {
+        "dur": 374,
+        "start": 26136,
+        "name": "self"
+      }
+    ],
+    "walkCpu4": [
+      {
+        "dur": 203,
+        "start": 4257,
+        "name": "self"
+      },
+      {
+        "dur": 296,
+        "start": 5145,
+        "name": "self"
+      }
+    ],
+    "plotCpu4": []
+  },
+  "save": {
+    "issueMs": 10108,
+    "issueToast": " |  | ",
+    "sql": "P70ZIG307e slow-save",
+    "spin": 0,
+    "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P70ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Pl"
+  },
+  "hop": {
+    "sendVisible": true,
+    "ms": 14058,
+    "toast": " |  |  | ",
+    "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P70ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name ",
+    "walksBefore": 1,
+    "walksAfter": 1,
+    "walkNames": "P70ZIG307e walk"
+  },
+  "dbl": {
+    "plotAddMs": 1642,
+    "plotTabs": [
+      "B1"
+    ],
+    "newIssueMs": 7191,
+    "newIssueToast": " |  | ",
+    "dialogs": 0,
+    "sqlBefore": 1,
+    "sqlAfter": 1,
+    "ui": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P70ZIG307e proj O E 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Cre",
+    "issueTitles": "P70ZIG307e issue"
+  },
+  "plot": {
+    "signInVisible": false,
+    "body": "Plot File P70ZIG307ePlot B B1 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch",
+    "signInVisible2": false,
+    "body2": "Plot File P70ZIG307ePlot B B1 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP "
+  },
+  "failed": [
+    {
+      "name": "signed-cpu-draw",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /New issue/i }).first()\n"
+    }
+  ],
+  "protect": {
+    "olive": "e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed",
+    "eddie": "e2e-editor@example.com|f2caad08-b3bf-421c-a1b6-a659d03390d1",
+    "vera": "e2e-viewer@example.com|75797577-218c-443c-84bb-757ca95a6316",
+    "sample": "E2E Sample Project",
+    "p13eddie": "editor",
+    "pin19": "P19 Camera pin",
+    "jobs": [
+      "P12Pass12Job",
+      "P70ZIG307eJob"
+    ]
+  },
+  "follow": {
+    "issueButtons": [
+      "Undo",
+      "Redo",
+      "Documents",
+      "Projects",
+      "Templates",
+      "Archive",
+      "OO\nOlive Owner\nSynced · Pro",
+      "Projects",
+      "Documents",
+      "Templates",
+      "Select",
+      "OOOlive OwnerSynced · Pro",
+      "New project",
+      "New\n project",
+      "Select",
+      "Share",
+      "Delete",
+      "More",
+      "Share",
+      "Delete",
+      "More",
+      "Share",
+      "Delete",
+      "More",
+      "Share",
+      "Delete",
+      "More",
+      "Project settings",
+      "New / Import",
+      "Send to Plot",
+      "Send to Walkthru",
+      "Manage team",
+      "Files",
+      "Issues",
+      "Tasks",
+      "Activity",
+      "Photos",
+      "New issue",
+      "Select",
+      "Issues list options"
+    ],
+    "newBtnFound": true,
+    "titleVisible": true,
+    "walkTools": [
+      "Home tab",
+      "Documents",
+      "Projects",
+      "Templates",
+      "Archive",
+      "Account menu",
+      "Select",
+      "New / Import",
+      "Sort by File",
+      "Sort by Project",
+      "Sort by Last edited",
+      "Sort by Size",
+      "Grid view",
+      "P70ZIG307e walk\nP70ZIG307e proj\n12:35 PM\nDec 13, 2026",
+      "More actions for P70ZIG307e walk",
+      "Untitled walkthrough\nP13 Audit 240566\n6:09 AM\nDec 10, 2026",
+      "More actions for Untitled walkthrough",
+      "Close preview",
+      "Open",
+      "More actions"
+    ],
+    "plotBox": null
+  }
+}

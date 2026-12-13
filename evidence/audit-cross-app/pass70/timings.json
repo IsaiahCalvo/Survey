@@ -1,0 +1,11 @@
+{
+  "cold-unthrottled": 23649,
+  "cold-fast3g": 188516,
+  "cold-slow3g": 287213,
+  "cold-highlat-cpu": 79654,
+  "walk-cpu4": 12631,
+  "plot-cpu4": 36180,
+  "signed-dbl-save-hop": 40573,
+  "walk-pin-retry": 61224,
+  "plot-fps-cam": 33616
+}

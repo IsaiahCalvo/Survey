@@ -1,0 +1,45 @@
+[2026-12-13T12:35:53.665Z] p70 start
+[2026-12-13T12:35:53.677Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f"}
+[2026-12-13T12:35:54.946Z] seed {"pId":"7997388f-9fbe-4425-80b5-3c04fc5aa944","docId":"e335bc15-ee9b-44d2-8667-03b3e3721896","wId":"d0e9375b-e9b5-44ca-8c0c-635df8f72010","issueId":"7ccffd0e-c045-4fcd-a97e-0e4e7e5e01da","floorId":"0e1e3019-e739-41ff-9faa-57a2aff68553","typeId":"39ab93ea-fecc-42f0-b848-b208ea0d2b6d"}
+[2026-12-13T12:35:57.597Z] cold survey-clear usable=410 goto=1764 js=14252978 err=
+[2026-12-13T12:35:59.591Z] cold walk-clear usable=19 goto=1850 js=10124499 err=
+[2026-12-13T12:36:19.287Z] cold plot-clear usable=null goto=19574 js=5654894 err=
+[2026-12-13T12:36:19.306Z] cold-unthrottled=23649ms
+[2026-12-13T12:37:07.428Z] cold survey-fast3g usable=null goto=47986 js=5071929 err=
+[2026-12-13T12:38:07.344Z] cold walk-fast3g usable=12542 goto=59728 js=10124499 err=page.goto: Timeout 45000ms exceeded.
+[2026-12-13T12:39:27.807Z] cold plot-fast3g usable=null goto=80342 js=5654894 err=
+[2026-12-13T12:39:27.822Z] cold-fast3g=188516ms
+[2026-12-13T12:40:35.591Z] cold survey-slow3g usable=null goto=67608 js=1506660 err=
+[2026-12-13T12:42:25.118Z] cold walk-slow3g usable=null goto=109392 js=2841925 err=page.goto: Timeout 55000ms exceeded.
+[2026-12-13T12:44:15.021Z] cold plot-slow3g usable=null goto=109807 js=3237696 err=page.goto: Timeout 55000ms exceeded.
+[2026-12-13T12:44:15.035Z] cold-slow3g=287213ms
+[2026-12-13T12:44:58.915Z] cold survey-highlat usable=null goto=43774 js=4486379 err=
+[2026-12-13T12:45:02.596Z] cold survey-cpu4 usable=1313 goto=3417 js=14252978 err=
+[2026-12-13T12:45:07.468Z] cold survey-cpu6 usable=1700 goto=4568 js=14247600 err=
+[2026-12-13T12:45:09.712Z] cold walk-cpu4 usable=50 goto=2080 js=10124499 err=
+[2026-12-13T12:45:34.673Z] cold plot-cpu4 usable=null goto=24866 js=5654894 err=
+[2026-12-13T12:45:34.689Z] cold-highlat-cpu=79654ms
+[2026-12-13T12:45:53.137Z] survey cpu4 fps {"frames":37,"fps":21,"avgGap":49,"over50":9,"over200":2,"longTasks":11,"longMax":554}
+[2026-12-13T12:47:03.811Z] SECTION FAIL signed-cpu-draw locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /New issue/i }).first()
+    at /tmp/p70.mjs:376:18
+    at async file:///tmp/p70.mjs:375:3
+    at async section (/tmp/p70.mjs:59:9)
+    at async file:///tmp/p70.mjs:291:1
+[2026-12-13T12:47:16.442Z] walk-cpu4=12631ms
+[2026-12-13T12:47:52.622Z] plot-cpu4=36180ms
+[2026-12-13T12:47:53.272Z] protect {"olive":"e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed","eddie":"e2e-editor@example.com|f2caad08-b3bf-421c-a1b6-a659d03390d1","vera":"e2e-viewer@example.com|75797577-218c-443c-84bb-757ca95a6316","sample":"E2E Sample Project","p13eddie":"editor","pin19":"P19 Camera pin","jobs":["P12Pass12Job","P70ZIG307eJob"]}
+[2026-12-13T12:47:54.322Z] p70 harness done failed=1
+[2026-12-13T12:49:08.534Z] p70-follow start {"pId":"7997388f-9fbe-4425-80b5-3c04fc5aa944","issueId":"7ccffd0e-c045-4fcd-a97e-0e4e7e5e01da","wId":"d0e9375b-e9b5-44ca-8c0c-635df8f72010"}
+[2026-12-13T12:49:13.516Z] issue buttons ["Undo","Redo","Documents","Projects","Templates","Archive","OO\nOlive Owner\nSynced · Pro","Projects","Documents","Templates","Select","OOOlive OwnerSynced · Pro","New project","New\n project","Select","Share","Delete","More","Share","Delete","More","Share","Delete","More","Share","Delete","More","Project settings","New / Import","Send to Plot","Send to Walkthru","Manage team","Files","Issues","Tasks","Activity","Photos","New issue","Select","Issues list options"]
+[2026-12-13T12:49:21.598Z] dbl issue before=1 after=1 dialogs=0
+[2026-12-13T12:49:33.575Z] save sql=P70ZIG307e slow-save toast= |  | 
+[2026-12-13T12:49:48.974Z] hop visible=true walks 1->1 toast= |  |  | 
+[2026-12-13T12:49:49.928Z] signed-dbl-save-hop=40573ms
+[2026-12-13T12:50:48.905Z] walk tools ["Home tab","Documents","Projects","Templates","Archive","Account menu","Select","New / Import","Sort by File","Sort by Project","Sort by Last edited","Sort by Size","Grid view","P70ZIG307e walk\nP70ZIG307e proj\n12:35 PM\nDec 13, 2026","More actions for P70ZIG307e walk","Untitled walkthrough\nP13 Audit 240566\n6:09 AM\nDec 10, 2026","More actions for Untitled walkthrough","Close preview","Open","More actions"]
+[2026-12-13T12:50:51.118Z] walk pin retry nodes=0
+[2026-12-13T12:50:51.152Z] walk-pin-retry=61224ms
+[2026-12-13T12:51:24.741Z] plot fps undefined long=0
+[2026-12-13T12:51:24.768Z] plot-fps-cam=33616ms
+[2026-12-13T12:51:25.573Z] p70-follow done failed=1
