@@ -1,0 +1,71 @@
+{
+  "pass": 108,
+  "theme": "storage and size limits",
+  "filed": [
+    {
+      "repo": "IsaiahCalvo/Survey",
+      "number": 2589,
+      "title": "[Audit-CrossApp] Usage storage meter skips project photos and Walkthru files for the same account",
+      "html": "https://github.com/IsaiahCalvo/Survey/issues/2589"
+    },
+    {
+      "repo": "IsaiahCalvo/Survey",
+      "number": 2590,
+      "title": "[Audit-CrossApp] Free 5-document cap still opens Review the sheet before upload with Upload enabled",
+      "html": "https://github.com/IsaiahCalvo/Survey/issues/2590"
+    },
+    {
+      "repo": "IsaiahCalvo/Walkthu",
+      "number": 1078,
+      "title": "[Audit-CrossApp] Suite transfer allows 150 MB while walkthrough-assets rejects at 100 MB",
+      "html": "https://github.com/IsaiahCalvo/Walkthu/issues/1078"
+    }
+  ],
+  "comments": [
+    {
+      "repo": "IsaiahCalvo/Survey",
+      "number": 2528,
+      "html": "https://github.com/IsaiahCalvo/Survey/issues/2528#issuecomment-7680878105"
+    }
+  ],
+  "skipped": [
+    {
+      "id": "Survey #2525",
+      "why": "51 MB vs 50 MB bucket / 60 MB review — already open from Pass 38. Constants unchanged; did not re-upload a 51 MB PDF."
+    },
+    {
+      "id": "Survey #2538",
+      "why": "Free UI paywalls skipped by REST — already open. This pass used the UI path (#2590) instead of REST."
+    },
+    {
+      "id": "Survey #2250",
+      "why": "Usage meters projects and storage, not Talk dollars — already open. Meter numbers this pass were the storage/project/doc bars, which did match documents-bucket bytes."
+    },
+    {
+      "id": "Walkthu #819",
+      "why": "Deleted photo files purge 50/night — already open. This pass archived a walk with no photo objects to purge."
+    },
+    {
+      "id": "Walkthu #922",
+      "why": "Closed: 100 MB audio reserve. Not reopened; Pass 108 is live-object accounting, not STT reserve."
+    },
+    {
+      "id": "Plot #798",
+      "why": "Vendor art download size — not user quota accounting."
+    }
+  ],
+  "jwt": "3600",
+  "shas": {
+    "survey": "ea0896ff0",
+    "plot": "2671aee1f",
+    "walkthu": "e3d5943"
+  },
+  "attest": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "plotJobs": ["P12Pass12Job"],
+    "leftoverUsers": 0,
+    "evidence": "40b75dbd4"
+  }
+}
