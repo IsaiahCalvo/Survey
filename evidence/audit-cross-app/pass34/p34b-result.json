@@ -1,0 +1,60 @@
+{
+  "walk": {
+    "signin_e2e-owner": {
+      "ok": true,
+      "text": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P34ZIG307e walk P34ZIG307e proj 3:53 AM De",
+      "error": ""
+    },
+    "home": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P34ZIG307e walk P34ZIG307e proj 3:53 AM Dec 13, 2026 Untitled walkthrough P13 Audit 240566 6:09 AM Dec 10, 2026 Preview P34ZIG307e walk P34ZIG307e proj Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+    "tabs": {
+      "all": 0,
+      "draft": 0,
+      "ready": 0,
+      "documents": true,
+      "searchDocuments": 1,
+      "pin": false,
+      "node": false
+    },
+    "p13": "Home Walkthru Documents 2 Projects Templates 0 Archive EO e2e-owner Synced · Free Projects 4 projects Search projects New project P34ZIG307e proj P13 Audit 240566 P20 Audit Revoke 307e E2E Sample Project P13 Audit 240566 Search documents Share / Members New / Import Documents 1 File Project Last edited Size Untitled walkthrough P13 Audit 240566 6:09 AM D",
+    "p13HasSurveyPhotoTiles": false,
+    "p13PhotoWord": false,
+    "existing": "Home Untitled walkthrough E Up to date Untitled walkthrough Start C 4 100% 1 / 1",
+    "existingMedia": "Home Untitled walkthrough E Up to date Untitled walkthrough Start C 4 155% 1 / 1 Media Add photos or video No photos or videos for the whole walkthrough yet.",
+    "surveyP13PhotoCount": 6,
+    "surveyP13Files": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P34ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open a"
+  },
+  "search": {
+    "walkToken": {
+      "hit": 4,
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 of 2 documents Search documents Select New / Import File Project Last edited ↓ Size P34ZIG307e walk P34ZIG307e proj 3:53 AM Dec 13, 2026 Prev"
+    },
+    "walkPhotoName": {
+      "hit": false,
+      "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 0 of 2 documents Search documents Select New / Import No documents match. Show all"
+    }
+  },
+  "issue": {},
+  "sql": {
+    "seed": {
+      "pId": "d13bece5-f64e-4782-a51e-e673e5c8a012",
+      "wId": "972a9d98-0d49-4837-9a25-66df231c7c43",
+      "issueId": "a8cd0ad6-6f30-4f27-bd2f-c32c299fc86f"
+    },
+    "existingWalkMedia": "1",
+    "final": {
+      "photos": "0",
+      "media": "0",
+      "itemEvents": "created",
+      "projEvents": "project_created\nmember_added\nmember_added\nissue_created",
+      "mail": 0,
+      "emailSend": "0"
+    },
+    "after": {
+      "p34": "0",
+      "sample": "E2E Sample Project",
+      "eddieP13": "editor",
+      "p13photos": "6",
+      "vault": "e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com"
+    }
+  }
+}

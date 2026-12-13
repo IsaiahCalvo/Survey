@@ -1,0 +1,27 @@
+{
+  "seed": {
+    "pId": "cbcd5645-ef3f-4a86-a634-9a09885e80d1",
+    "issueId": "38754e7f-ca3e-460c-8b3c-68bce4bb9947"
+  },
+  "mediaBefore": "00c00301-1aa1-455f-bdfb-2aa22bab342e|5017005a-bcb1-47e7-af5d-e5062b58277a|photo",
+  "itemEvents": "created\nphoto_added",
+  "projEvents": "project_created\nmember_added\nmember_added\nissue_created",
+  "oliveIssuePanel": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P34ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 Done 0 Any assignee ID Summary Status Due ISS-1 P34ZIG307e issue Draft — ISS-1 Status Draft A",
+  "oliveProjectActivity": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P34ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 3:45",
+  "surveySearchPhoto": "Home Survey Documents All files 4 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import Needs review In progress Rev",
+  "nodePanel": "Home Untitled walkthrough E Up to date Untitled walkthrough Start P19 Camera pin Category Default — None — C Camera ••• C 4 164% 1 / 1 Category No category Camera Add audio",
+  "fileInputs": 4,
+  "mediaAfter": "00c00301-1aa1-455f-bdfb-2aa22bab342e|5017005a-bcb1-47e7-af5d-e5062b58277a|photo\naf5cf40b-ced5-4088-808d-a4fa732d38d0|5017005a-bcb1-47e7-af5d-e5062b58277a|photo",
+  "walkAfterPhoto": "Home Untitled walkthrough E Up to date Untitled walkthrough Start P19 Camera pin Category Default — None — C Camera ••• C 4 155% 1 / 1 Media Add photos or video No photos or videos for the whole walkthrough yet. Category No category Camera P19 walk note on camera",
+  "surveyFilesAfterWalkPhoto": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P34ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited Untitled walkthrough.pdf OO Olive 2d ago clickable-link-test.pdf OO",
+  "surveyPhotoTiles": 6,
+  "newMedia": "af5cf40b-ced5-4088-808d-a4fa732d38d0|c7ef1966-0176-4c09-bb8d-6ee05cd581ed/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc/nodes/5017005a-bcb1-47e7-af5d-e5062b58277a/media/af5cf40b-ced5-4088-808d-a4fa732d38d0.png",
+  "after": {
+    "p34": "0",
+    "keepMedia": "1",
+    "p13photos": "6",
+    "sample": "E2E Sample Project",
+    "eddieP13": "editor",
+    "vault": "e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com"
+  }
+}

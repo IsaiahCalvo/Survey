@@ -1,0 +1,37 @@
+[2026-12-13T03:45:45.861Z] p34 start
+[2026-12-13T03:45:45.875Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plot":"2671aee1f"}
+[2026-12-13T03:45:46.154Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com
+[2026-12-13T03:45:46.155Z] sample E2E Sample Project eddieP13=editor p13 photos=6 walk media=1
+[2026-12-13T03:45:47.458Z] seed p=807fed1f-f670-4e69-ad09-125e18645217 w=70dca11a-8102-43e5-b785-044888c68bc6 issue=3eaf03f2-e021-48b1-b890-3d368a59493e
+[2026-12-13T03:45:47.589Z] mail before {"total":0} email_send=0
+[2026-12-13T03:45:47.905Z] rest eddie p13 photos 200 81ms [{"id":"72fe3043-34d4-410b-8e4e-c9c7903727c5"}, 
+ {"id":"d32b8999-be97-4f06-83cf-e9b7d04ad123"}, 
+ {"id":"fb3f1b0c-a8d0-
+[2026-12-13T03:45:47.905Z] rest olive p34 media 200 19ms []
+[2026-12-13T03:46:27.270Z] walk tabs {"all":0,"draft":0,"ready":0,"documents":false,"searchDocuments":0} bells s=false w=false
+[2026-12-13T03:46:27.922Z] SECTION FAIL chrome-words-search locator.fill: Error: strict mode violation: getByPlaceholder(/Search documents/i) resolved to 2 elements:
+    1) <input value="" placeholder="Search documents and labels..."/> aka getByPlaceholder('Search documents and labels...').first()
+    2) <input value="" placeholder="Search documents and labels..."/> aka getByRole('textbox', { name: 'Search documents and labels...' })
+
+Call log:
+  - waiting for getByPlaceholder(/Search documents/i)
+
+    at /tmp/p34.mjs:216:21
+    at async section (/tmp/p34.mjs:56:9)
+    at async file:///tmp/p34.mjs:183:3
+[2026-12-13T03:47:04.909Z] proj events before project_created | member_added | member_added | issue_created
+[2026-12-13T03:47:08.153Z] eddie-add-project-photo=2231ms
+[2026-12-13T03:47:08.304Z] eddie photos after count=1 toast= |  |  | Photo added adding=3
+[2026-12-13T03:47:13.777Z] olive activity live photo word=null
+[2026-12-13T03:47:13.777Z] olive-activity-live-photo-miss=5000ms
+[2026-12-13T03:47:26.651Z] eddie-add-issue-photo=2345ms
+[2026-12-13T03:47:26.841Z] issue events photo_added|9992c7ed-3645-4db3-9081-eff025efdc2a | created|P34ZIG307e issue links=1
+[2026-12-13T03:48:34.574Z] proj events after issue_created|ISS-1 P34ZIG307e issue | member_added| | member_added| | project_created|P34ZIG307e proj
+[2026-12-13T03:49:31.697Z] olive-open-p34-walk=1615ms
+[2026-12-13T03:50:32.706Z] olive-add-walk-photo-miss=2ms
+[2026-12-13T03:50:32.823Z] walk media sql=0 toast=
+[2026-12-13T03:51:50.495Z] mail after {"total":0,"subjects":[]} email_send=0
+[2026-12-13T03:51:52.396Z] final {"p34photos":"2","p34links":"1","p34media":"0","p34events":"project_created\nmember_added\nmember_added\nissue_created","p34itemEvents":"created\nphoto_added","vault":"e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com","sample":"E2E Sample Project","eddieP13":"editor","oliveWalks":"2"}
+[2026-12-13T03:51:53.200Z] sql err ERROR:  Direct deletion from storage tables is not allowed. Use the Storage API instead.
+[2026-12-13T03:51:53.269Z] sql err ERROR:  Direct deletion from storage tables is not allowed. Use the Storage API instead.
+[2026-12-13T03:51:53.698Z] cleanup {"p34proj":"0","p34walk":"0","sample":"E2E Sample Project","eddieP13":"editor","vault":"e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com","p13photos":"6"}

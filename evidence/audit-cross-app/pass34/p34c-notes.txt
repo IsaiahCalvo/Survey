@@ -1,0 +1,11 @@
+[2026-12-13T03:56:39.465Z] p34c start
+[2026-12-13T03:56:39.876Z] sql err ERROR:  syntax error at or near ")"
+[2026-12-13T03:56:40.359Z] seed {"pId":"cbcd5645-ef3f-4a86-a634-9a09885e80d1","issueId":"38754e7f-ca3e-460c-8b3c-68bce4bb9947"} mediaBefore 00c00301-1aa1-455f-bdfb-2aa22bab342e|5017005a-bcb1-47e7-af5d-e5062b58277a|photo
+[2026-12-13T03:56:50.080Z] eddie-issue-photo=2678ms
+[2026-12-13T03:56:50.244Z] events item=created,photo_added proj=project_created,member_added,member_added,issue_created
+[2026-12-13T03:57:59.086Z] walk-signin-e2e-owner=2391ms
+[2026-12-13T03:58:15.368Z] walk-global-photo=7214ms
+[2026-12-13T03:58:15.450Z] mediaAfter 00c00301-1aa1-455f-bdfb-2aa22bab342e|5017005a-bcb1-47e7-af5d-e5062b58277a|photo ; af5cf40b-ced5-4088-808d-a4fa732d38d0|5017005a-bcb1-47e7-af5d-e5062b58277a|photo
+[2026-12-13T03:58:19.540Z] newMedia af5cf40b-ced5-4088-808d-a4fa732d38d0|c7ef1966-0176-4c09-bb8d-6ee05cd581ed/walkthroughs/a4f9269c-11ad-49c0-af8f-e83102687acc/nodes/5017005a-bcb1-47e7-af5d-e5062b58277a/media/af5cf40b-ced5-4088-808d-a4fa732d38d0.png
+[2026-12-13T03:58:19.562Z] del media obj 200
+[2026-12-13T03:58:20.829Z] cleanup {"p34":"0","keepMedia":"1","p13photos":"6","sample":"E2E Sample Project","eddieP13":"editor","vault":"e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com"}

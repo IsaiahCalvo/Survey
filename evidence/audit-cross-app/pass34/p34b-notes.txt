@@ -1,0 +1,44 @@
+[2026-12-13T03:53:24.183Z] p34b start
+[2026-12-13T03:53:25.403Z] seed {"pId":"d13bece5-f64e-4782-a51e-e673e5c8a012","wId":"972a9d98-0d49-4837-9a25-66df231c7c43","issueId":"a8cd0ad6-6f30-4f27-bd2f-c32c299fc86f"}
+[2026-12-13T03:53:25.557Z] existing walk a4f9269c-11ad-49c0-af8f-e83102687acc media=1
+[2026-12-13T03:53:29.825Z] walk-signin-e2e-owner=3471ms
+[2026-12-13T03:53:59.829Z] walk signin e2e-owner@example.com ok=true err=
+[2026-12-13T03:54:01.337Z] walk home tabs {"all":0,"draft":0,"ready":0,"documents":true,"searchDocuments":1,"pin":false,"node":false}
+[2026-12-13T03:54:01.365Z] walk-search-p34-walk=25ms
+[2026-12-13T03:54:05.995Z] walk-signin-e2e-owner=1382ms
+[2026-12-13T03:54:35.999Z] walk signin e2e-owner@example.com ok=true err=
+[2026-12-13T03:54:40.616Z] open-existing-walk=2517ms
+[2026-12-13T03:55:16.450Z] SECTION FAIL walk-media-vs-survey locator.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByPlaceholder(/Search documents/i).first()
+    - locator resolved to <input value="" placeholder="Search documents and labels..."/>
+    - fill("P34ZIG307e-survey")
+  - attempting fill action
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and editable
+      - element is not visible
+    - retrying fill action
+      - waiting 100ms
+    60 × waiting for element to be visible, enabled and editable
+       - element is not visible
+     - retrying fill action
+       - waiting 500ms
+
+    at /tmp/p34b.mjs:211:21
+    at async section (/tmp/p34b.mjs:50:9)
+    at async file:///tmp/p34b.mjs:178:3
+[2026-12-13T03:55:23.097Z] walk-signin-e2e-owner=1521ms
+[2026-12-13T03:55:53.108Z] walk signin e2e-owner@example.com ok=true err=
+[2026-12-13T03:56:04.101Z] SECTION FAIL issue-activity-and-walk-upload locator.waitFor: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('[data-item-photo-input]').first() to be visible
+    16 × locator resolved to hidden <input multiple hidden="" type="file" accept="image/*" data-item-photo-input="true"/>
+
+    at /tmp/p34b.mjs:234:61
+    at async section (/tmp/p34b.mjs:50:9)
+    at async file:///tmp/p34b.mjs:218:3
+[2026-12-13T03:56:04.764Z] final {"photos":"0","media":"0","itemEvents":"created","projEvents":"project_created\nmember_added\nmember_added\nissue_created","mail":0,"emailSend":"0"}
+[2026-12-13T03:56:05.999Z] cleanup {"p34":"0","sample":"E2E Sample Project","eddieP13":"editor","p13photos":"6","vault":"e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com"}
