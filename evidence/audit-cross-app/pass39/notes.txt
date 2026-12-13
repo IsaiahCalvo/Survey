@@ -1,0 +1,47 @@
+[2026-12-13T05:41:11.606Z] p39 start
+[2026-12-13T05:41:11.625Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f","plotLive":"57fab2eec"}
+[2026-12-13T05:41:11.828Z] eddieP13=editor sample=E2E Sample Project
+[2026-12-13T05:41:14.781Z] seed p=1de81ad1-5897-48b7-a228-b842484980c8 secret=9e3c3611-00a9-411d-99c1-096eeea4ecd2 w=4fd35125-b473-46c5-881b-f45c737c3345 issue=06c051b3-ac6d-4eb0-86b4-7b18cc2756be pin=0968f50e-ec37-4dbc-a0a7-54e861fbf2e4 doc=88035a55-a213-41b7-9252-3c77cfb7f285 secretDoc=7a982237-3aa7-44f5-b4cc-0c1bb1fbfc7f planPut=200 pdfPut=200 secretPut=200
+[2026-12-13T05:41:30.087Z] suite-transfer GET 200
+[2026-12-13T05:41:33.281Z] suite-transfer GET 200
+[2026-12-13T05:41:33.578Z] suite-transfer GET 200
+[2026-12-13T05:41:34.900Z] suite-transfer GET 200
+[2026-12-13T05:41:35.288Z] suite-transfer GET 200
+[2026-12-13T05:41:36.585Z] sign-in=21103ms
+[2026-12-13T05:41:37.301Z] suite-transfer GET 200
+[2026-12-13T05:41:40.064Z] plot home 
+[2026-12-13T05:41:45.047Z] survey menu ["Settings / Account","Connected Storage","Keyboard shortcuts","Sign out"]
+[2026-12-13T05:41:51.030Z] new import hops {"as":[{"text":"Open Walkthru","href":"production ref/","target":"_blank"}],"btns":[{"text":"Open items","testid":""},{"text":"No open items","testid":""},{"text":"Open file","testid":""},{"text":"Open items","testid":""},{"text":"No open items","testid":""}]}
+[2026-12-13T05:41:54.304Z] open-walk-click=26ms
+[2026-12-13T05:41:54.305Z] open walk {"opens":[{"url":"production ref/survey-projects/1de81ad1-5897-48b7-a228-b842484980c8/walks/4fd35125-b473-46c5-881b-f45c737c3345","target":"_blank","features":"noopener,noreferrer","redacted":"production ref/survey-projects/1de81ad1-5897-48b7-a228-b842484980c8/walks/4fd35125-b473-46c5-881b-f45c737c3345","local":"http://127.0.0.1:3000/survey-projects/1de81ad1-5897-48b7-a228-b842484980c8/walks/4fd35125-b473-46c5-881b-f45c737c3345"}],"signed":{"who":["olive","eddie","vera"],"url":"http://127.0.0.1:5173/","brand":"survey"}}
+[2026-12-13T05:41:54.629Z] suite-transfer GET 200
+[2026-12-13T05:42:06.880Z] open-walk-local=12543ms
+[2026-12-13T05:43:08.631Z] open plot href  target=null
+[2026-12-13T05:43:21.082Z] send-plot=9726ms
+[2026-12-13T05:43:23.837Z] suite-transfer POST 503
+[2026-12-13T05:43:31.356Z] send-walk=8036ms
+[2026-12-13T05:43:31.743Z] send {"buttons":{"plot":true,"walk":true},"plot":{"ms":9726,"toast":" |  |  | ","who":{"who":["olive","eddie","vera"],"url":"http://127.0.0.1:5173/","brand":"survey"},"body":"Home Survey Documents Projects Templates Library Archive OO Olive Owner Synced · Pro Projects 5 projects Ctrl K New project P39ZIG307e secret O 1 P39ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13","posts":[{"method":"POST","url":"http://127.0.0.1:54421/functions/v1/suite-transfer"}]},"walk":{"ms":8036,"toast":" |  |  |  | The project transfer could not be completed.","who":{"who":["olive","eddie","vera"],"url":"http://127.0.0.1:5173/","brand":"survey"},"posts":[{"status":503,"method":"POST","url":"http://127.0.0.1:54421/functions/v1/suite-transfer"}]}}
+[2026-12-13T05:43:33.609Z] deep-doc-olive=1866ms
+[2026-12-13T05:43:36.492Z] olive deep doc {"asked":{"project":"1de81ad1-5897-48b7-a228-b842484980c8","doc":"88035a55-a213-41b7-9252-3c77cfb7f285"},"after":"http://127.0.0.1:5173/","who":{"who":["olive"],"url":"http://127.0.0.1:5173/","brand":"survey"},"body":"Home P39ZIG307e sheet.pdf Survey Documents Projects Templates Library Archive OO Olive Owner Synced · Free Projects 5 projects Ctrl K New project P39ZIG307e secret O 1 P39ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O 1 E2E Sample Project O 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Nam","hasSheet":true,"hasProj":true}
+[2026-12-13T05:43:38.097Z] deep-issue-olive=1605ms
+[2026-12-13T05:43:43.193Z] deep-doc-vera-allowed=2317ms
+[2026-12-13T05:43:48.693Z] deep-doc-vera-denied=2754ms
+[2026-12-13T05:43:55.439Z] deep-doc-vera-fake=2743ms
+[2026-12-13T05:43:59.471Z] vera deep {"allowed":{"after":"http://127.0.0.1:5173/","who":{"who":["vera"],"url":"http://127.0.0.1:5173/","brand":"survey"},"body":"Home P39ZIG307e sheet.pdf Survey Documents Projects Templates Library Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P39ZIG307e proj — 1 P13 Audit 240566 — 1 E2E Sample Project — 1 Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P39ZIG307e sheet.pdf — — Today Team — Project owner Owner Opening P","hasSheet":true,"hasProj":true,"stillVera":true},"denied":{"after":"http://127.0.0.1:5173/","who":{"who":["olive","eddie","vera"],"url":"http://127.0.0.1:5173/","brand":"survey"},"body":"Home P39ZIG307e sheet.pdf Survey Documents Projects Templates Library Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P39ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P39ZIG307e sheet.pdf OO Olive Today From your Kal Voe account Walkthru P39ZIG307e walk 1 drawing · 1 node · added 2","hasSecretPdf":false,"hasSecretProj":false,"hasAllowedProj":true,"accessCopy":false,"stillVera":true},"fake":{"after":"http://127.0.0.1:5173/","who":{"who":["olive","eddie","vera"],"url":"http://127.0.0.1:5173/","brand":"survey"},"body":"Home P39ZIG307e sheet.pdf Survey Documents Projects Templates Library Archive VV Vera Viewer Synced · Free Projects 3 projects Ctrl K New project P39ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P39ZIG307e sheet.pdf OO Olive Today From your Kal Voe a","hasSheet":true,"hasP13":true,"accessCopy":false}}
+[2026-12-13T05:44:00.014Z] suite-transfer GET 200
+[2026-12-13T05:44:01.016Z] walk-project=1544ms
+[2026-12-13T05:44:02.415Z] open in survey href=production ref/?project=1de81ad1-5897-48b7-a228-b842484980c8&doc=88035a55-a213-41b7-9252-3c77cfb7f285 target=
+[2026-12-13T05:44:04.410Z] open-in-survey-local=1995ms
+[2026-12-13T05:44:07.824Z] suite-transfer GET 200
+[2026-12-13T05:44:13.008Z] suite-transfer GET 200
+[2026-12-13T05:44:21.364Z] import-pdf=7582ms
+[2026-12-13T05:44:23.026Z] suite-transfer GET 200
+[2026-12-13T05:44:31.989Z] walk avatar {"has":false}
+[2026-12-13T05:44:32.576Z] suite-transfer GET 200
+[2026-12-13T05:44:47.831Z] survey-project-walk=15839ms
+[2026-12-13T05:44:52.820Z] suite-transfer GET 200
+[2026-12-13T05:44:57.553Z] suite-transfer GET 200
+[2026-12-13T05:45:01.246Z] suite-transfer GET 200
+[2026-12-13T05:45:06.224Z] suite-transfer GET 200
+[2026-12-13T05:45:10.968Z] suite-transfer GET 200
+[2026-12-13T05:45:26.080Z] cleanup left= eddieP13=editor sample=E2E Sample Project pin=P19 Camera pin
