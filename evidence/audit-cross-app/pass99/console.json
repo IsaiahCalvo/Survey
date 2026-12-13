@@ -1,0 +1,112 @@
+[
+  {
+    "bucket": "survey",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T19:35:38.634Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "survey",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "survey",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T19:35:43.175Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 401 ()"
+  },
+  {
+    "bucket": "survey",
+    "t": "warning",
+    "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "survey",
+    "t": "failed",
+    "text": "net::ERR_TIMED_OUT PATCH http://127.0.0.1:54421/rest/v1/project_items?id=eq.b99f0000-0000-4000-8000-000000000001&select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_da"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: net::ERR_TIMED_OUT"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "survey",
+    "t": "failed",
+    "text": "net::ERR_CONNECTION_RESET GET http://127.0.0.1:54421/rest/v1/project_item_events?select=id%2Cactor_id%2Caction%2Cfrom_value%2Cto_value%2Ccreated_at&item_id=eq.b99f0000-0000-4000-8000-000000000001&order=created_"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: net::ERR_CONNECTION_RESET"
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "survey",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  }
+]

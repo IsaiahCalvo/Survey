@@ -1,0 +1,26 @@
+[2026-12-13T19:35:15.666Z] p99 wipe+seed
+[2026-12-13T19:35:16.066Z]               0 |                 0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T19:35:16.447Z] seed DO |  users | projects | items | walks  | -------+----------+-------+------- |      1 |        1 |     1 |     1 | (1 row)
+[2026-12-13T19:35:16.539Z] grant 3600
+[2026-12-13T19:35:21.904Z] cold-survey-3s=5064ms
+[2026-12-13T19:35:27.314Z] cold-walk-3s=5050ms
+[2026-12-13T19:35:32.700Z] cold-plot-3s=5051ms
+[2026-12-13T19:35:36.202Z] cold-slow3g-2s=19489ms
+[2026-12-13T19:35:40.158Z] signin=3069ms
+[2026-12-13T19:35:40.855Z] signin-clear=3766ms
+[2026-12-13T19:35:48.944Z] flash-delayed-projects=6930ms
+[2026-12-13T19:36:02.954Z] stale sql=P99 second-fast ui=P99 second-fast
+[2026-12-13T19:36:02.954Z] stale-overwrite=12317ms
+[2026-12-13T19:36:06.878Z] abort sql=P99 second-fast ui=P99 second-fast toast= |  |  | Survey could not save that change. TypeError: Failed to fetch
+[2026-12-13T19:36:06.878Z] abort-timeout-save=2778ms
+[2026-12-13T19:36:13.875Z] dbl comments 1|P99 double-submit comment posts=1
+[2026-12-13T19:36:13.875Z] double-submit-comment=6124ms
+[2026-12-13T19:36:19.614Z] flake sql=P99 flake title dropped=1/3
+[2026-12-13T19:36:19.615Z] flake-20=4289ms
+[2026-12-13T19:37:02.575Z] upload docs=0| storageN=1
+[2026-12-13T19:37:02.575Z] slow-upload=41538ms
+[2026-12-13T19:37:08.906Z] walk-stale-and-timeout=5106ms
+[2026-12-13T19:37:45.670Z] plot-slow-and-flake=35671ms
+[2026-12-13T19:37:47.827Z] rm plot job P99ZIG307eJob
+[2026-12-13T19:37:47.827Z] wipe throwaways
+[2026-12-13T19:37:48.179Z] wipe SET | DELETE 0 | DELETE 1 | DELETE 4 | DELETE 1 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 1 | DELETE 1 | UPDATE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 2 | DELETE 1 | DELETE 1 | DELETE 3 | DELETE 3 | DELETE 1 | DELETE 1 | SET |  leftover_users | leftover_projects | eddie  |       sample       | p19  | -----

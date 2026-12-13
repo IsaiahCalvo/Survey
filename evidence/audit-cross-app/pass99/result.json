@@ -1,0 +1,243 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "jwt": 3600
+  },
+  "cold": {
+    "survey": {
+      "ms": 5064,
+      "toast": "",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "",
+      "htmlLen": 14079
+    },
+    "walk": {
+      "ms": 5050,
+      "toast": "",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "",
+      "htmlLen": 6319
+    },
+    "plot": {
+      "ms": 5051,
+      "toast": "",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "",
+      "htmlLen": 369
+    }
+  },
+  "flash": {
+    "afterSignIn": {
+      "toast": "",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P99 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet U"
+    },
+    "at1200": {
+      "ms": 1378,
+      "toast": "",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P99 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet U"
+    },
+    "afterDelay": {
+      "ms": 6700,
+      "delayedGets": 2,
+      "toast": "",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P99 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet U"
+    }
+  },
+  "save": {},
+  "stale": {
+    "during": {
+      "toast": " |  | ",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Home Survey Documents Projects Templates Archive PO P99 Owner Synced · Pro Projects 1 project Ctrl K New project P99ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Un"
+    },
+    "after": {
+      "toast": " |  | ",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Home Survey Documents Projects Templates Archive PO P99 Owner Synced · Pro Projects 1 project Ctrl K New project P99ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Un",
+      "ui": "P99 second-fast",
+      "sql": "P99 second-fast",
+      "patches": 2,
+      "order": [
+        "P99 first-slow",
+        "P99 second-fast"
+      ]
+    }
+  },
+  "abort": {
+    "toast": " |  |  | Survey could not save that change. TypeError: Failed to fetch",
+    "spinner": 0,
+    "noProjects": false,
+    "loadingDocs": false,
+    "skeleton": 0,
+    "body": "Home Survey Documents Projects Templates Archive PO P99 Owner Synced · Pro Projects 1 project Ctrl K New project P99ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Un",
+    "before": "P99 second-fast",
+    "sql": "P99 second-fast",
+    "ui": "P99 second-fast",
+    "sendDisabled": true
+  },
+  "dbl": {
+    "during": {
+      "toast": " |  |  | Survey could not save that change. TypeError: Failed to fetch",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Home Survey Documents Projects Templates Archive PO P99 Owner Synced · Pro Projects 1 project Ctrl K New project P99ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Un",
+      "sendDisabled": true
+    },
+    "after": {
+      "toast": " |  |  | Survey could not save that change. TypeError: Failed to fetch",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Home Survey Documents Projects Templates Archive PO P99 Owner Synced · Pro Projects 1 project Ctrl K New project P99ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Un",
+      "posts": 1,
+      "before": 0,
+      "sql": "1|P99 double-submit comment"
+    }
+  },
+  "flake": {
+    "toast": " |  | ",
+    "spinner": 0,
+    "noProjects": false,
+    "loadingDocs": false,
+    "skeleton": 0,
+    "body": "Home Survey Documents Projects Templates Archive PO P99 Owner Synced · Pro Projects 1 project Ctrl K New project P99ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Un",
+    "n": 3,
+    "dropped": 1,
+    "delayed": 1,
+    "sql": "P99 flake title",
+    "ui": "P99 flake title"
+  },
+  "upload": {
+    "review": {
+      "toast": " |  | ",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Home Survey Documents Projects Templates Archive PO P99 Owner Synced · Pro Projects 1 project Ctrl K New project P99ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Un"
+    },
+    "during": {
+      "toast": " |  | ",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Home clickable-link-test.pdf PO PO Survey Documents Projects Templates Archive PO P99 Owner Synced · Pro Projects 1 project Ctrl K New project P99ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assi"
+    },
+    "cancelVisible": false,
+    "after": {
+      "toast": " |  | ",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Home clickable-link-test.pdf PO PO Survey Documents Projects Templates Archive PO P99 Owner Synced · Pro Projects 1 project Ctrl K New project P99ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assi",
+      "storageN": 1,
+      "docs": "0|"
+    }
+  },
+  "walk": {
+    "open": {
+      "toast": "",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P99 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P99ZIG307e walk P99ZIG307e hub 7:35 PM Dec 13, 2026 Preview P99ZIG307e walk P99ZIG307e hub Last edited Dec 13"
+    },
+    "noNameBox": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P99 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P99ZIG307e walk P99ZIG307e hub 7:35 PM Dec 13, 2026 Preview P99ZIG307",
+    "stale": {
+      "patches": 0,
+      "sql": "P99ZIG307e walk",
+      "toast": "",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P99 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P99ZIG307e walk P99ZIG307e hub 7:35 PM Dec 13, 2026 Preview P99ZIG307e walk P99ZIG307e hub Last edited Dec 13"
+    },
+    "abort": {
+      "toast": "",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P99 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P99ZIG307e walk P99ZIG307e hub 7:35 PM Dec 13, 2026 Preview P99ZIG307e walk P99ZIG307e hub Last edited Dec 13",
+      "sql": "P99ZIG307e walk"
+    }
+  },
+  "plot": {
+    "landingMs": 343,
+    "signIn": false,
+    "p12": false,
+    "flake": {
+      "n": 0,
+      "dropped": 0,
+      "toast": "",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Create Project Job folder Project name Create Cancel",
+      "jobs": [
+        "P12Pass12Job"
+      ]
+    },
+    "created": {
+      "toast": "Saved",
+      "spinner": 0,
+      "noProjects": false,
+      "loadingDocs": false,
+      "skeleton": 0,
+      "body": "Plot File P99ZIG307ePlot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN So",
+      "jobs": [
+        "P12Pass12Job",
+        "P99ZIG307eJob"
+      ]
+    }
+  },
+  "sql": {},
+  "failed": [],
+  "attest": {
+    "wipe": "(1 row)",
+    "leftoverUsers": "0",
+    "leftoverProjects": "0",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": 3600
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "10-cold-survey-3s": "Survey first 3s on Slow 3G: blank dark, no skeleton, no spinner, no No projects",
+  "10-cold-walk-3s": "Walkthru /auth first 3s on Slow 3G: blank white, no skeleton, no form",
+  "10-cold-plot-3s": "Plot first 3s on Slow 3G: blank white, no landing card or spinner",
+  "20-hub-after-signin": "Documents after unthrottled sign-in; No documents yet (true empty, hub is under Projects)",
+  "21-flash-1s-delayed-projects": "Documents ~1s after reload with delayed projects GET; still No documents yet, not a No projects flash",
+  "22-flash-after-delay": "Documents after delayed projects GET finished; still No documents yet, no empty-projects flash",
+  "30-stale-during": "Issue title after typing the second save while the first PATCH is still delayed",
+  "31-stale-after": "Issue title after both PATCHes finished; SQL should match the later edit",
+  "32-abort-save": "Issue title after a mid-flight PATCH abort; toast or rollback vs silent hang",
+  "40-dbl-during": "Comment Send while the first POST is delayed 4s; button should disable",
+  "41-dbl-after": "Issue discussion after delayed comment POST(s); check for duplicate rows",
+  "50-flake-20": "Issue after ~20% drop/delay on REST; success toast, failure, or hang",
+  "60-upload-review": "PDF review dialog before a delayed storage POST",
+  "61-upload-slow": "After delayed storage POST, Survey opened the PDF in the editor; no progress bar and no cancel",
+  "62-upload-after": "Same PDF editor after the delayed storage POST finished; project documents SQL stayed 0",
+  "70-walk-open": "Walkthru home or walk after sign-in, before delayed rename",
+  "71-walk-stale": "Walkthru Documents after attempted delayed rename; no name box, walk still P99ZIG307e walk",
+  "72-walk-abort": "Walkthru Documents after attempted timed-out rename; no name box, walk still P99ZIG307e walk",
+  "80-plot-landing": "Plot local landing unthrottled; P12Pass12Job listed not opened; no live Sign in",
+  "81-plot-dbl-new": "Plot Create Project after double-click New Project on delayed /api; one dialog, not two",
+  "82-plot-create-slow": "Plot create on delayed /api; check duplicate job folders"
+}
