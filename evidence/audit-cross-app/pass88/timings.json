@@ -1,0 +1,13 @@
+{
+  "baseline": 33352,
+  "incognito": 33493,
+  "sw-block": 32081,
+  "trackers": 31678,
+  "storage-throw": 24677,
+  "storage-quota": 31712,
+  "cookies-block-all": 24053,
+  "cookies-3p": 33258,
+  "session-only-then-clear": 8315,
+  "firefox-strict": 36198,
+  "webkit-itp": 32426
+}

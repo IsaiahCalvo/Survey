@@ -1,0 +1,13 @@
+[2026-12-13T16:33:54.410Z] p88 start jwt=3600
+[2026-12-13T16:33:56.284Z] seeded jwt=3600
+[2026-12-13T16:34:30.730Z] baseline=33352ms
+[2026-12-13T16:35:04.223Z] incognito=33493ms
+[2026-12-13T16:35:36.305Z] sw-block=32081ms
+[2026-12-13T16:36:07.983Z] trackers=31678ms
+[2026-12-13T16:36:32.660Z] storage-throw=24677ms
+[2026-12-13T16:37:04.372Z] storage-quota=31712ms
+[2026-12-13T16:37:28.497Z] cookies-block-all=24053ms
+[2026-12-13T16:38:01.756Z] cookies-3p=33258ms
+[2026-12-13T16:38:10.071Z] session-only-then-clear=8315ms
+[2026-12-13T16:38:46.269Z] firefox-strict=36198ms
+[2026-12-13T16:39:18.695Z] webkit-itp=32426ms

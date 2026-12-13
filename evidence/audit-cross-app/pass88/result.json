@@ -1,0 +1,3380 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600",
+    "jwtExpAfter": "3600"
+  },
+  "seed": {
+    "pId": "a88f0000-0000-4000-8000-000000000001",
+    "docId": "a88f0000-0000-4000-8000-000000000021",
+    "wId": "a88f0000-0000-4000-8000-000000000031",
+    "floorId": "a88f0000-0000-4000-8000-000000000041",
+    "A_ID": "c88f0000-0000-4000-8000-000000000001"
+  },
+  "survey": {
+    "baseline": {
+      "boot": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "",
+        "blank": true,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 1,
+          "keys": [
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No d",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 10,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:projects",
+            "survey-hub-tab",
+            "survey.lastKnownTier",
+            "sb-127-auth-token",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:documents:all",
+            "survey.flags.server",
+            "survey.thumbAspects.v1",
+            "survey.crashReports.live.v1",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:templates"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "upload": {
+        "before": 1,
+        "after": 1,
+        "grew": false,
+        "toast": false
+      },
+      "doc": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home P88ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved M",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 27,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey-hub-tab",
+            "survey.openTabs.v1:c88f0000-0000-4000-8000-000000000001",
+            "surveyLoadTrace",
+            "surveyMarkers_P88ZIG307e sheet.pdf-4222",
+            "survey:text-markup-overlap-mode",
+            "eraserMode",
+            "device_id",
+            "pdfSidebar_P88ZIG307e sheet.pdf-4222",
+            "survey.flags.server",
+            "survey.leftPanelLayout.v1:c88f0000-0000-4000-8000-000000000001:document:a88f0000-0000-4000-8000-000000000021",
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home P88ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved M",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 28,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey-hub-tab",
+            "survey.openTabs.v1:c88f0000-0000-4000-8000-000000000001",
+            "surveyLoadTrace",
+            "surveyMarkers_P88ZIG307e sheet.pdf-4222",
+            "survey:text-markup-overlap-mode",
+            "eraserMode",
+            "device_id",
+            "pdfSidebar_P88ZIG307e sheet.pdf-4222",
+            "survey.flags.server",
+            "survey.leftPanelLayout.v1:c88f0000-0000-4000-8000-000000000001:document:a88f0000-0000-4000-8000-000000000021",
+            "survey:drive-dirty:a88f0000-0000-4000-8000-000000000021"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "incognito": {
+      "boot": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "",
+        "blank": true,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 1,
+          "keys": [
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No d",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 10,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:projects",
+            "survey-hub-tab",
+            "survey.lastKnownTier",
+            "sb-127-auth-token",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:documents:all",
+            "survey.flags.server",
+            "survey.thumbAspects.v1",
+            "survey.crashReports.live.v1",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:templates"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "upload": {
+        "before": 1,
+        "after": 1,
+        "grew": false,
+        "toast": false
+      },
+      "doc": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home P88ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved M",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 28,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey-hub-tab",
+            "survey.openTabs.v1:c88f0000-0000-4000-8000-000000000001",
+            "surveyLoadTrace",
+            "surveyMarkers_P88ZIG307e sheet.pdf-4222",
+            "survey:text-markup-overlap-mode",
+            "eraserMode",
+            "device_id",
+            "pdfSidebar_P88ZIG307e sheet.pdf-4222",
+            "survey.flags.server",
+            "survey.leftPanelLayout.v1:c88f0000-0000-4000-8000-000000000001:document:a88f0000-0000-4000-8000-000000000021",
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home P88ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved M",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 28,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey-hub-tab",
+            "survey.openTabs.v1:c88f0000-0000-4000-8000-000000000001",
+            "surveyLoadTrace",
+            "surveyMarkers_P88ZIG307e sheet.pdf-4222",
+            "survey:text-markup-overlap-mode",
+            "eraserMode",
+            "device_id",
+            "pdfSidebar_P88ZIG307e sheet.pdf-4222",
+            "survey.flags.server",
+            "survey.leftPanelLayout.v1:c88f0000-0000-4000-8000-000000000001:document:a88f0000-0000-4000-8000-000000000021",
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "sw": {
+      "boot": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "",
+        "blank": true,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No d",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 9,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:projects",
+            "survey-hub-tab",
+            "survey.lastKnownTier",
+            "sb-127-auth-token",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:documents:all",
+            "survey.flags.server",
+            "survey.crashReports.live.v1",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:templates"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "upload": {
+        "before": 1,
+        "after": 1,
+        "grew": false,
+        "toast": false
+      },
+      "doc": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home P88ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved M",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 28,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey-hub-tab",
+            "survey.openTabs.v1:c88f0000-0000-4000-8000-000000000001",
+            "surveyLoadTrace",
+            "surveyMarkers_P88ZIG307e sheet.pdf-4222",
+            "survey:text-markup-overlap-mode",
+            "eraserMode",
+            "device_id",
+            "pdfSidebar_P88ZIG307e sheet.pdf-4222",
+            "survey.flags.server",
+            "survey.leftPanelLayout.v1:c88f0000-0000-4000-8000-000000000001:document:a88f0000-0000-4000-8000-000000000021",
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home P88ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved M",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 28,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey-hub-tab",
+            "survey.openTabs.v1:c88f0000-0000-4000-8000-000000000001",
+            "surveyLoadTrace",
+            "surveyMarkers_P88ZIG307e sheet.pdf-4222",
+            "survey:text-markup-overlap-mode",
+            "eraserMode",
+            "device_id",
+            "pdfSidebar_P88ZIG307e sheet.pdf-4222",
+            "survey.flags.server",
+            "survey.leftPanelLayout.v1:c88f0000-0000-4000-8000-000000000001:document:a88f0000-0000-4000-8000-000000000021",
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "trackers": {
+      "boot": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "",
+        "blank": true,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No d",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 11,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:projects",
+            "survey-hub-tab",
+            "survey.crashReports.v1",
+            "survey.lastKnownTier",
+            "sb-127-auth-token",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:documents:all",
+            "survey.flags.server",
+            "survey.thumbAspects.v1",
+            "survey.crashReports.live.v1",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:templates"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "upload": {
+        "before": 1,
+        "after": 1,
+        "grew": false,
+        "toast": false
+      },
+      "doc": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home P88ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved M",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 28,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey-hub-tab",
+            "survey.openTabs.v1:c88f0000-0000-4000-8000-000000000001",
+            "surveyLoadTrace",
+            "surveyMarkers_P88ZIG307e sheet.pdf-4222",
+            "survey:text-markup-overlap-mode",
+            "eraserMode",
+            "device_id",
+            "pdfSidebar_P88ZIG307e sheet.pdf-4222",
+            "survey.flags.server",
+            "survey.leftPanelLayout.v1:c88f0000-0000-4000-8000-000000000001:document:a88f0000-0000-4000-8000-000000000021",
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home P88ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved M",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 28,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey-hub-tab",
+            "survey.openTabs.v1:c88f0000-0000-4000-8000-000000000001",
+            "surveyLoadTrace",
+            "surveyMarkers_P88ZIG307e sheet.pdf-4222",
+            "survey:text-markup-overlap-mode",
+            "eraserMode",
+            "device_id",
+            "pdfSidebar_P88ZIG307e sheet.pdf-4222",
+            "survey.flags.server",
+            "survey.leftPanelLayout.v1:c88f0000-0000-4000-8000-000000000001:document:a88f0000-0000-4000-8000-000000000021",
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "storageThrow": {
+      "boot": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "",
+        "blank": true,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "%o\n\n%s\n\n%s\n SecurityError: The operation is insecure.\n    at boom (<anonymous>:3:34)\n    at Object.removeItem (<anonymous>:4:125)\n    at http://127.0.0.1:5173/src/AppShell.jsx:1723",
+          "ErrorBoundary caught an error: {name: SecurityError, message: The operation is insecure., stack: SecurityError: The operation is insecure.\n    at b…vite/deps/react-dom_client.js?v="
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": false,
+        "hidden": false
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "Oops! Something went wrong The application encountered an unexpected error. You can try reloading the page or returning to the home screen. Error details Reload page Try again",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "%o\n\n%s\n\n%s\n SecurityError: The operation is insecure.\n    at boom (<anonymous>:3:34)\n    at Object.removeItem (<anonymous>:4:125)\n    at http://127.0.0.1:5173/src/AppShell.jsx:1723",
+          "ErrorBoundary caught an error: {name: SecurityError, message: The operation is insecure., stack: SecurityError: The operation is insecure.\n    at b…vite/deps/react-dom_client.js?v=",
+          "%o\n\n%s\n\n%s\n SecurityError: The operation is insecure.\n    at boom (<anonymous>:3:34)\n    at Object.removeItem (<anonymous>:4:125)\n    at http://127.0.0.1:5173/src/AppShell.jsx:1723",
+          "ErrorBoundary caught an error: {name: SecurityError, message: The operation is insecure., stack: SecurityError: The operation is insecure.\n    at b…vite/deps/react-dom_client.js?v="
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "final": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "Oops! Something went wrong The application encountered an unexpected error. You can try reloading the page or returning to the home screen. Error details Reload page Try again",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "%o\n\n%s\n\n%s\n SecurityError: The operation is insecure.\n    at boom (<anonymous>:3:34)\n    at Object.removeItem (<anonymous>:4:125)\n    at http://127.0.0.1:5173/src/AppShell.jsx:1723",
+          "ErrorBoundary caught an error: {name: SecurityError, message: The operation is insecure., stack: SecurityError: The operation is insecure.\n    at b…vite/deps/react-dom_client.js?v=",
+          "%o\n\n%s\n\n%s\n SecurityError: The operation is insecure.\n    at boom (<anonymous>:3:34)\n    at Object.removeItem (<anonymous>:4:125)\n    at http://127.0.0.1:5173/src/AppShell.jsx:1723",
+          "ErrorBoundary caught an error: {name: SecurityError, message: The operation is insecure., stack: SecurityError: The operation is insecure.\n    at b…vite/deps/react-dom_client.js?v="
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "quota": {
+      "boot": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "",
+        "blank": true,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": [
+            "length",
+            "key",
+            "getItem",
+            "setItem",
+            "removeItem",
+            "clear"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No d",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": [
+            "length",
+            "key",
+            "getItem",
+            "setItem",
+            "removeItem",
+            "clear"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "upload": {
+        "before": 1,
+        "after": 1,
+        "grew": false,
+        "toast": false
+      },
+      "doc": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking ",
+        "blank": false,
+        "dialog": true,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": true,
+        "welcome": true,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": [
+            "length",
+            "key",
+            "getItem",
+            "setItem",
+            "removeItem",
+            "clear"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking ",
+        "blank": false,
+        "dialog": true,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": true,
+        "welcome": true,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": [
+            "length",
+            "key",
+            "getItem",
+            "setItem",
+            "removeItem",
+            "clear"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "blockAll": {
+      "boot": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "",
+        "blank": true,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [
+          "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.",
+          "SecurityError: The request was denied."
+        ],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": false,
+        "hidden": false
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "",
+        "blank": true,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [
+          "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.",
+          "SecurityError: The request was denied.",
+          "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.",
+          "SecurityError: The request was denied."
+        ],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "final": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "",
+        "blank": true,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [
+          "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.",
+          "SecurityError: The request was denied.",
+          "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.",
+          "SecurityError: The request was denied."
+        ],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "block3p": {
+      "boot": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "Home Survey Documents Projects Templates Archive Documents 0 files Loading documents…",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 4,
+          "keys": [
+            "survey-hub-tab",
+            "survey.flags.server",
+            "survey.crashReports.live.v1",
+            "dashboardViewMode"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No d",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 9,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:projects",
+            "survey-hub-tab",
+            "survey.lastKnownTier",
+            "sb-127-auth-token",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:documents:all",
+            "survey.flags.server",
+            "survey.crashReports.live.v1",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:templates"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "upload": {
+        "before": 1,
+        "after": 1,
+        "grew": false,
+        "toast": false
+      },
+      "doc": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home P88ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved M",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 28,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey-hub-tab",
+            "survey.openTabs.v1:c88f0000-0000-4000-8000-000000000001",
+            "surveyLoadTrace",
+            "surveyMarkers_P88ZIG307e sheet.pdf-4222",
+            "survey:text-markup-overlap-mode",
+            "eraserMode",
+            "device_id",
+            "pdfSidebar_P88ZIG307e sheet.pdf-4222",
+            "survey.flags.server",
+            "survey.leftPanelLayout.v1:c88f0000-0000-4000-8000-000000000001:document:a88f0000-0000-4000-8000-000000000021",
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home P88ZIG307e sheet.pdf PA PA Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved M",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 28,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey-hub-tab",
+            "survey.openTabs.v1:c88f0000-0000-4000-8000-000000000001",
+            "surveyLoadTrace",
+            "surveyMarkers_P88ZIG307e sheet.pdf-4222",
+            "survey:text-markup-overlap-mode",
+            "eraserMode",
+            "device_id",
+            "pdfSidebar_P88ZIG307e sheet.pdf-4222",
+            "survey.flags.server",
+            "survey.leftPanelLayout.v1:c88f0000-0000-4000-8000-000000000001:document:a88f0000-0000-4000-8000-000000000021",
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "clearOnClose": {
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No d",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 9,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:projects",
+            "survey-hub-tab",
+            "survey.lastKnownTier",
+            "sb-127-auth-token",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:documents:all",
+            "survey.flags.server",
+            "survey.crashReports.live.v1",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:templates"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "afterClear": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "",
+        "blank": true,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 1,
+          "keys": [
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "blankAfter": true,
+      "welcomeAfter": false,
+      "signedAfter": false,
+      "crashed": false
+    },
+    "firefox": {
+      "boot": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "",
+        "blank": true,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 4,
+          "keys": [
+            "survey-hub-tab",
+            "dashboardViewMode",
+            "survey.flags.server",
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [
+          "Error: Acquiring an exclusive Navigator LockManager lock \"lock:sb-127-auth-token\" immediately failed"
+        ],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No d",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 10,
+          "keys": [
+            "survey-hub-tab",
+            "survey.thumbAspects.v1",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:projects",
+            "survey.flags.server",
+            "sb-127-auth-token",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:documents:all",
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey.lastKnownTier",
+            "survey.crashReports.live.v1",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:templates"
+          ]
+        },
+        "pageErrors": [
+          "Error: Acquiring an exclusive Navigator LockManager lock \"lock:sb-127-auth-token\" immediately failed",
+          "Error: Acquiring an exclusive Navigator LockManager lock \"lock:sb-127-auth-token\" immediately failed"
+        ],
+        "consoleErr": [
+          "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF",
+          "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "upload": {
+        "before": 1,
+        "after": 1,
+        "grew": false,
+        "toast": false
+      },
+      "doc": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start markin",
+        "blank": false,
+        "dialog": true,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": true,
+        "welcome": true,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 7,
+          "keys": [
+            "survey-hub-tab",
+            "survey.thumbAspects.v1",
+            "survey.flags.server",
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey.lastKnownTier",
+            "survey.crashReports.v1",
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [
+          "Error: Acquiring an exclusive Navigator LockManager lock \"lock:sb-127-auth-token\" immediately failed",
+          "Error: Acquiring an exclusive Navigator LockManager lock \"lock:sb-127-auth-token\" immediately failed",
+          "Error: Acquiring an exclusive Navigator LockManager lock \"lock:sb-127-auth-token\" immediately failed"
+        ],
+        "consoleErr": [
+          "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF",
+          "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF",
+          "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF",
+          "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF",
+          "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF",
+          "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start markin",
+        "blank": false,
+        "dialog": true,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": true,
+        "welcome": true,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 7,
+          "keys": [
+            "survey-hub-tab",
+            "survey.thumbAspects.v1",
+            "survey.flags.server",
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey.lastKnownTier",
+            "survey.crashReports.v1",
+            "survey.crashReports.live.v1"
+          ]
+        },
+        "pageErrors": [
+          "Error: Acquiring an exclusive Navigator LockManager lock \"lock:sb-127-auth-token\" immediately failed",
+          "Error: Acquiring an exclusive Navigator LockManager lock \"lock:sb-127-auth-token\" immediately failed",
+          "Error: Acquiring an exclusive Navigator LockManager lock \"lock:sb-127-auth-token\" immediately failed"
+        ],
+        "consoleErr": [
+          "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF",
+          "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF",
+          "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF",
+          "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF",
+          "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF",
+          "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmF"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "webkit": {
+      "boot": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "Home Survey Documents Projects Templates Archive Documents 0 files Loading documents…",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 4,
+          "keys": [
+            "dashboardViewMode",
+            "survey-hub-tab",
+            "survey.crashReports.live.v1",
+            "survey.flags.server"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:5173/",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P88 Alpha Synced · Pro Documents 1 file ⌘K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No disci",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 9,
+          "keys": [
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:projects",
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "sb-127-auth-token",
+            "survey.flags.server",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:templates",
+            "survey.libraryList.v1:c88f0000-0000-4000-8000-000000000001:documents:all",
+            "survey-hub-tab",
+            "survey.crashReports.live.v1",
+            "survey.lastKnownTier"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "upload": {
+        "before": 1,
+        "after": 1,
+        "grew": false,
+        "toast": false
+      },
+      "doc": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Archive Sign in Documents 0 files ⌘K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it",
+        "blank": false,
+        "dialog": true,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": true,
+        "welcome": true,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 7,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey.flags.server",
+            "survey.thumbAspects.v1",
+            "survey.crashReports.v1",
+            "survey-hub-tab",
+            "survey.crashReports.live.v1",
+            "survey.lastKnownTier"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:5173/?document=a88f0000-0000-4000-8000-000000000021",
+        "title": "Survey",
+        "text": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Archive Sign in Documents 0 files ⌘K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it",
+        "blank": false,
+        "dialog": true,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": true,
+        "welcome": true,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 7,
+          "keys": [
+            "survey.home.extras.c88f0000-0000-4000-8000-000000000001",
+            "survey.flags.server",
+            "survey.thumbAspects.v1",
+            "survey.crashReports.v1",
+            "survey-hub-tab",
+            "survey.crashReports.live.v1",
+            "survey.lastKnownTier"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5",
+          "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+        ],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    }
+  },
+  "walk": {
+    "baseline": {
+      "boot": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": true,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA [redacted] Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P88ZIG307e walk 4:33 PM Dec 13, 2026 Preview P88ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Op",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 5,
+          "keys": [
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthrough.openTabIds.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "walk": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start 4 100% 1 / 6",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 8,
+          "keys": [
+            "walkthru:recording-device-id",
+            "walkthrough.openTabIds.v1",
+            "walkthrough:leftRail:bookmarks:a88f0000-0000-4000-8000-000000000031",
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru:layers:a88f0000-0000-4000-8000-000000000031",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start 4 76% 1 / 6",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 8,
+          "keys": [
+            "walkthru:recording-device-id",
+            "walkthrough.openTabIds.v1",
+            "walkthrough:leftRail:bookmarks:a88f0000-0000-4000-8000-000000000031",
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru:layers:a88f0000-0000-4000-8000-000000000031",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "incognito": {
+      "boot": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": true,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA [redacted] Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P88ZIG307e walk 4:33 PM Dec 13, 2026 Preview P88ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Op",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 5,
+          "keys": [
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthrough.openTabIds.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "walk": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start Opening P88ZIG307e walk… 4 100% 1 / 1",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 8,
+          "keys": [
+            "walkthru:recording-device-id",
+            "walkthrough.openTabIds.v1",
+            "walkthrough:leftRail:bookmarks:a88f0000-0000-4000-8000-000000000031",
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru:layers:a88f0000-0000-4000-8000-000000000031",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start Opening P88ZIG307e walk… 4 100% 1 / 1",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 8,
+          "keys": [
+            "walkthru:recording-device-id",
+            "walkthrough.openTabIds.v1",
+            "walkthrough:leftRail:bookmarks:a88f0000-0000-4000-8000-000000000031",
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru:layers:a88f0000-0000-4000-8000-000000000031",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "sw": {
+      "boot": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": true,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA [redacted] Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P88ZIG307e walk 4:33 PM Dec 13, 2026 Preview P88ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Op",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 5,
+          "keys": [
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthrough.openTabIds.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "walk": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start Opening P88ZIG307e walk… 4 100% 1 / 1",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 8,
+          "keys": [
+            "walkthru:recording-device-id",
+            "walkthrough.openTabIds.v1",
+            "walkthrough:leftRail:bookmarks:a88f0000-0000-4000-8000-000000000031",
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru:layers:a88f0000-0000-4000-8000-000000000031",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start 4 76% 1 / 6",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 8,
+          "keys": [
+            "walkthru:recording-device-id",
+            "walkthrough.openTabIds.v1",
+            "walkthrough:leftRail:bookmarks:a88f0000-0000-4000-8000-000000000031",
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru:layers:a88f0000-0000-4000-8000-000000000031",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "trackers": {
+      "boot": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": true,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA [redacted] Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P88ZIG307e walk 4:33 PM Dec 13, 2026 Preview P88ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Op",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 5,
+          "keys": [
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthrough.openTabIds.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "walk": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start Opening P88ZIG307e walk… 4 100% 1 / 1",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 8,
+          "keys": [
+            "walkthru:recording-device-id",
+            "walkthrough.openTabIds.v1",
+            "walkthrough:leftRail:bookmarks:a88f0000-0000-4000-8000-000000000031",
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru:layers:a88f0000-0000-4000-8000-000000000031",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start Opening P88ZIG307e walk… 4 100% 1 / 6",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 8,
+          "keys": [
+            "walkthru:recording-device-id",
+            "walkthrough.openTabIds.v1",
+            "walkthrough:leftRail:bookmarks:a88f0000-0000-4000-8000-000000000031",
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru:layers:a88f0000-0000-4000-8000-000000000031",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "storageThrow": {
+      "boot": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": true,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA [redacted] Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P88ZIG307e walk 4:33 PM Dec 13, 2026 Preview P88ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Op",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "walk": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start 4 100% 1 / 6",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [
+          "SecurityError: The operation is insecure."
+        ],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start 4 76% 1 / 6",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [
+          "SecurityError: The operation is insecure.",
+          "SecurityError: The operation is insecure.",
+          "SecurityError: The operation is insecure.",
+          "SecurityError: The operation is insecure.",
+          "SecurityError: The operation is insecure.",
+          "SecurityError: The operation is insecure."
+        ],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "quota": {
+      "boot": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": true,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": [
+            "length",
+            "key",
+            "getItem",
+            "setItem",
+            "removeItem",
+            "clear"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA [redacted] Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P88ZIG307e walk 4:33 PM Dec 13, 2026 Preview P88ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Op",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 0,
+          "keys": [
+            "length",
+            "key",
+            "getItem",
+            "setItem",
+            "removeItem",
+            "clear"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "walk": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start 4 76% 1 / 6",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 0,
+          "keys": [
+            "length",
+            "key",
+            "getItem",
+            "setItem",
+            "removeItem",
+            "clear"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start 4 76% 1 / 6",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 0,
+          "keys": [
+            "length",
+            "key",
+            "getItem",
+            "setItem",
+            "removeItem",
+            "clear"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "blockAll": {
+      "boot": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": true,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": true,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "walk": {
+        "url": "http://127.0.0.1:3000/auth?next=%2Fwalkthroughs%2Fa88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Servic",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": true,
+        "welcome": true,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:3000/auth?next=%2Fwalkthroughs%2Fa88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Servic",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": true,
+        "welcome": true,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "block3p": {
+      "boot": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": true,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA [redacted] Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P88ZIG307e walk 4:33 PM Dec 13, 2026 Preview P88ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Op",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 5,
+          "keys": [
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthrough.openTabIds.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "walk": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start Opening P88ZIG307e walk… 4 100% 1 / 1",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 8,
+          "keys": [
+            "walkthru:recording-device-id",
+            "walkthrough.openTabIds.v1",
+            "walkthrough:leftRail:bookmarks:a88f0000-0000-4000-8000-000000000031",
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru:layers:a88f0000-0000-4000-8000-000000000031",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start Opening P88ZIG307e walk… 4 100% 1 / 1",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 8,
+          "keys": [
+            "walkthru:recording-device-id",
+            "walkthrough.openTabIds.v1",
+            "walkthrough:leftRail:bookmarks:a88f0000-0000-4000-8000-000000000031",
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:auth-provider-count",
+            "walkthru:layers:a88f0000-0000-4000-8000-000000000031",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "firefox": {
+      "boot": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": true,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA [redacted] Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P88ZIG307e walk 4:33 PM Dec 13, 2026 Preview P88ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Op",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 5,
+          "keys": [
+            "walkthru.home.thumb-aspect.v1",
+            "walkthrough.openTabIds.v1",
+            "walkthru:auth-provider-count",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001",
+            "walkthrough.openTabIds.owner.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "walk": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start Opening P88ZIG307e walk… 4 100% 1 / 1",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 8,
+          "keys": [
+            "walkthrough.openTabIds.v1",
+            "walkthru:auth-provider-count",
+            "walkthru:recording-device-id",
+            "walkthru:layers:a88f0000-0000-4000-8000-000000000031",
+            "walkthrough:leftRail:bookmarks:a88f0000-0000-4000-8000-000000000031",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthrough.openTabIds.owner.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start Opening P88ZIG307e walk… 4 100% 1 / 6",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 8,
+          "keys": [
+            "walkthrough.openTabIds.v1",
+            "walkthru:auth-provider-count",
+            "walkthru:recording-device-id",
+            "walkthru:layers:a88f0000-0000-4000-8000-000000000031",
+            "walkthrough:leftRail:bookmarks:a88f0000-0000-4000-8000-000000000031",
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthrough.openTabIds.owner.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    },
+    "webkit": {
+      "boot": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": true,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "sign": {
+        "shown": true,
+        "hidden": true
+      },
+      "afterSign": {
+        "url": "http://127.0.0.1:3000/",
+        "title": "Walkthru",
+        "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA [redacted] Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P88ZIG307e walk 4:33 PM Dec 13, 2026 Preview P88ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Op",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 5,
+          "keys": [
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001",
+            "walkthrough.openTabIds.v1",
+            "walkthru:auth-provider-count",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthrough.openTabIds.owner.v1"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "loop": false,
+      "walk": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start Opening P88ZIG307e walk… 4 100% 1 / 6",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 8,
+          "keys": [
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001",
+            "walkthrough.openTabIds.v1",
+            "walkthru:auth-provider-count",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthrough:leftRail:bookmarks:a88f0000-0000-4000-8000-000000000031",
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:layers:a88f0000-0000-4000-8000-000000000031",
+            "walkthru:recording-device-id"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "final": {
+        "url": "http://127.0.0.1:3000/walkthroughs/a88f0000-0000-4000-8000-000000000031",
+        "title": "Walkthru",
+        "text": "Home P88ZIG307e walk E Up to date P88ZIG307e walk Start 4 100% 1 / 6",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 1,
+        "cookieNames": [
+          "sb-127-auth-token"
+        ],
+        "ls": {
+          "len": 8,
+          "keys": [
+            "walkthru.home.data.v1:c88f0000-0000-4000-8000-000000000001",
+            "walkthrough.openTabIds.v1",
+            "walkthru:auth-provider-count",
+            "walkthru.home.thumb-aspect.v1",
+            "walkthrough:leftRail:bookmarks:a88f0000-0000-4000-8000-000000000031",
+            "walkthrough.openTabIds.owner.v1",
+            "walkthru:layers:a88f0000-0000-4000-8000-000000000031",
+            "walkthru:recording-device-id"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      }
+    }
+  },
+  "plot": {
+    "baseline": {
+      "boot": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": false,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "signInVisible": false,
+      "clickedLiveSignIn": false,
+      "after": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot File P88ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa F",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "saved": true,
+      "jobs": [
+        "P12Pass12Job",
+        "P88ZIG307eJob"
+      ],
+      "openedP12": false
+    },
+    "incognito": {
+      "boot": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P88ZIG307eJob · P88ZIG307e.plt",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "signInVisible": false,
+      "clickedLiveSignIn": false,
+      "after": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot File P88ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa F",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "saved": true,
+      "jobs": [
+        "P12Pass12Job",
+        "P88ZIG307eJob"
+      ],
+      "openedP12": false
+    },
+    "sw": {
+      "boot": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P88ZIG307eJob · P88ZIG307e.plt",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "signInVisible": false,
+      "clickedLiveSignIn": false,
+      "after": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot File P88ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa F",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "saved": true,
+      "jobs": [
+        "P12Pass12Job",
+        "P88ZIG307eJob"
+      ],
+      "openedP12": false
+    },
+    "trackers": {
+      "boot": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P88ZIG307eJob · P88ZIG307e.plt",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "signInVisible": false,
+      "clickedLiveSignIn": false,
+      "after": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot File P88ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa F",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "saved": true,
+      "jobs": [
+        "P12Pass12Job",
+        "P88ZIG307eJob"
+      ],
+      "openedP12": false
+    },
+    "storageThrow": {
+      "boot": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P88ZIG307eJob · P88ZIG307e.plt",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "signInVisible": false,
+      "clickedLiveSignIn": false,
+      "after": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot File P88ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa F",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "saved": true,
+      "jobs": [
+        "P12Pass12Job",
+        "P88ZIG307eJob"
+      ],
+      "openedP12": false
+    },
+    "quota": {
+      "boot": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P88ZIG307eJob · P88ZIG307e.plt",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": [
+            "length",
+            "key",
+            "getItem",
+            "setItem",
+            "removeItem",
+            "clear"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "signInVisible": false,
+      "clickedLiveSignIn": false,
+      "after": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot File P88ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa F",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": [
+            "length",
+            "key",
+            "getItem",
+            "setItem",
+            "removeItem",
+            "clear"
+          ]
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "saved": true,
+      "jobs": [
+        "P12Pass12Job",
+        "P88ZIG307eJob"
+      ],
+      "openedP12": false
+    },
+    "blockAll": {
+      "boot": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P88ZIG307eJob · P88ZIG307e.plt",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "signInVisible": false,
+      "clickedLiveSignIn": false,
+      "after": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot File P88ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa F",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "throw": "SecurityError"
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "saved": true,
+      "jobs": [
+        "P12Pass12Job",
+        "P88ZIG307eJob"
+      ],
+      "openedP12": false
+    },
+    "block3p": {
+      "boot": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P88ZIG307eJob · P88ZIG307e.plt",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "signInVisible": false,
+      "clickedLiveSignIn": false,
+      "after": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot File P88ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa F",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "saved": true,
+      "jobs": [
+        "P12Pass12Job",
+        "P88ZIG307eJob"
+      ],
+      "openedP12": false
+    },
+    "firefox": {
+      "boot": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P88ZIG307eJob · P88ZIG307e.plt",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "signInVisible": false,
+      "clickedLiveSignIn": false,
+      "after": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot File P88ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa F",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "saved": true,
+      "jobs": [
+        "P12Pass12Job",
+        "P88ZIG307eJob"
+      ],
+      "openedP12": false
+    },
+    "webkit": {
+      "boot": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P88ZIG307eJob · P88ZIG307e.plt",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "signInVisible": false,
+      "clickedLiveSignIn": false,
+      "after": {
+        "url": "http://127.0.0.1:5174/",
+        "title": "Plot",
+        "text": "Plot File P88ZIG307e No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa F",
+        "blank": false,
+        "dialog": false,
+        "dialogName": null,
+        "banner": false,
+        "bannerText": null,
+        "signInBtn": false,
+        "welcome": false,
+        "signedHint": true,
+        "cookieCount": 0,
+        "cookieNames": [],
+        "ls": {
+          "len": 0,
+          "keys": []
+        },
+        "pageErrors": [],
+        "consoleErr": [],
+        "crashed": false,
+        "jwt": "3600"
+      },
+      "saved": true,
+      "jobs": [
+        "P12Pass12Job",
+        "P88ZIG307eJob"
+      ],
+      "openedP12": false
+    },
+    "jobsEnd": [
+      "P12Pass12Job",
+      "P88ZIG307eJob"
+    ]
+  },
+  "mail": {
+    "stubbed": 0,
+    "blocked": [
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track"
+    ],
+    "paidHits": [],
+    "trackers": [
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track",
+      "https://surveytool.app/api/analytics/track"
+    ]
+  },
+  "meta": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "p12": true,
+    "eddieAfter": "editor",
+    "sampleAfter": "E2E Sample Project",
+    "p12after": true
+  },
+  "failed": []
+}
