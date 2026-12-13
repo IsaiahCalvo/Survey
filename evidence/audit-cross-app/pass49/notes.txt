@@ -1,0 +1,36 @@
+[2026-12-13T08:02:39.700Z] seed p=65f719fb-d235-4042-867a-e91f8d0a001d w=1ce2a6db-e96d-4b9a-b85d-f3f471ac610c issue=232d86c5-72fb-4233-a5c1-ab4f267d283e doomed=d4017594-ebb7-42cb-839e-233740a64451 pin=05d98486-d877-4cb1-8b87-8253814fa337 doc=2e13ca9c-7ea7-4bf4-92a5-a069611da08b
+[2026-12-13T08:02:54.066Z] sign-in=13749ms
+[2026-12-13T08:02:54.105Z] CASE plot-home {"signIn":false,"body":""}
+[2026-12-13T08:03:04.469Z] CASE clash-before {"sql":"P49ZIG307e issue|open||arch="}
+[2026-12-13T08:03:19.629Z] clash-commit=15131ms
+[2026-12-13T08:03:21.000Z] CASE clash-1s {"sql":"P49ZIG307e OLIVE-WIN|approved|c7ef1966-0176-4c09-bb8d-6ee05cd581ed|arch=","oliveUi":"P49ZIG307e OLIVE-WIN","eddieUi":"P49ZIG307e EDDIE-WIN","oToast":" |  | ","eToast":" |  | "}
+[2026-12-13T08:03:39.212Z] olive-saw-eddie-title=8000ms
+[2026-12-13T08:03:39.212Z] eddie-saw-olive-title=8000ms
+[2026-12-13T08:03:39.314Z] CASE clash-8s {"sql":"P49ZIG307e OLIVE-WIN|approved|c7ef1966-0176-4c09-bb8d-6ee05cd581ed|arch=","oliveUi":"P49ZIG307e OLIVE-WIN","eddieUi":"P49ZIG307e EDDIE-WIN","oliveSawEddie":null,"eddieSawOlive":null,"oToast":" |  | ","eToast":" |  | "}
+[2026-12-13T08:03:45.806Z] eddie-reload=6492ms
+[2026-12-13T08:03:45.865Z] CASE clash-eddie-reload {"sql":"P49ZIG307e OLIVE-WIN|approved|c7ef1966-0176-4c09-bb8d-6ee05cd581ed|arch=","eddieUi":"P49ZIG307e OLIVE-WIN"}
+[2026-12-13T08:04:01.880Z] CASE issue-archive {"archived":true,"sql":"P49ZIG307e doomed|open||arch=2026-12-13 08:04:01.343+00","oToast":" |  |  | Issue archived\nUndo","eToast":" |  | ","eddieUi":"P49ZIG307e eddie-still-editing"}
+[2026-12-13T08:04:04.412Z] CASE edit-after-archive {"sql":"P49ZIG307e eddie-still-editing|open||arch=2026-12-13 08:04:01.343+00","eToast":" |  | ","eddieUi":"P49ZIG307e eddie-still-editing"}
+[2026-12-13T08:04:19.178Z] SECTION FAIL delete-while-edit locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByText('ISS-2').first() to be visible
+
+    at clickMoreNear (/tmp/p49.mjs:149:16)
+    at /tmp/p49.mjs:330:11
+    at async section (/tmp/p49.mjs:49:9)
+    at async file:///tmp/p49.mjs:307:3
+[2026-12-13T08:04:28.326Z] CASE markup-before {"yjs":"0","ann":"0"}
+[2026-12-13T08:04:48.740Z] markup-drag=18337ms
+[2026-12-13T08:04:50.418Z] CASE markup-after-drag {"yjs":"0","ann":"0","oToast":" |  |  | ","eToast":" |  |  |  | Live sync is offline\nOther people's changes won't appear here right now, and your edits won't reach them until the connection comes back. Your work is still being saved on this device.\nTrying to reconnect · Stay on this page to keep your edits queued\nRetry now","oliveLive":false,"eddieLive":false}
+[2026-12-13T08:05:02.257Z] CASE markup-eddie-8s {"saw":null,"yjs":"0"}
+[2026-12-13T08:05:08.992Z] CASE pin-clash {"sql":"P49ZIG307e OLIVE-PIN|v=1","oUi":"P49ZIG307e OLIVE-PIN","eUi":"P49ZIG307e pin","conflicts":"0","oToast":" |  |  | Loading annotations…","eToast":" |  |  | Loading annotations…"}
+[2026-12-13T08:05:10.853Z] CASE pin-delete-rest {"status":200,"text":"[{\"id\":\"05d98486-d877-4cb1-8b87-8253814fa337\",\"owner_id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"walkthrough_id\":\"1ce2a6db-e96d-4b9a-b85d-f3f471ac610c\",\"floor_id\":\"27de05c5-9ec8-469a-a0d9-f14f66c6dac2\",\"node_type_id\":\"855143b7-3811-4cec-b855-518ba3c16f95\",\"client_id\":\"p49-pin\",\"version\":1,\"title\":\"P49ZIG307e OLIVE-PIN\",\"x\":0.4200,\"y\":0.3700,\"created_at\":\"202","ms":32}
+[2026-12-13T08:05:12.236Z] CASE pin-after-delete {"count":"0","sql":"","eUi":"P49ZIG307e pin","eToast":" |  |  | Loading annotations…"}
+[2026-12-13T08:05:32.329Z] CASE rename-menus {"oRen":true,"eRen":true}
+[2026-12-13T08:05:36.378Z] rename-commit=4018ms
+[2026-12-13T08:05:37.393Z] CASE rename-sql {"sql":"P49ZIG307e olive-name","oToast":" |  |  | ","eToast":" |  |  |  |  | This project was renamed to “P49ZIG307e olive-name” somewhere else, so your rename wasn’t saved. Rename it again if you still want to.","oliveHas":true,"eddieHas":false}
+[2026-12-13T08:05:38.640Z] CASE rename-eddie-live {"ms":4,"sql":"P49ZIG307e olive-name"}
+[2026-12-13T08:05:42.849Z] archive-vs-photo=2503ms
+[2026-12-13T08:05:45.490Z] CASE archive-vs-photo {"archivedAt":"","photos":"1","before":"0","oToast":" |  |  | ","eToast":" |  |  |  | This project was renamed to “P49ZIG307e olive-name” somewhere else, so your rename wasn’t saved. Rename it again if you still want to.","eddieBody":"Home P49ZIG307e sheet.pdf Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P49ZIG307e olive-name O E V 3 P13 Audit "}
+[2026-12-13T08:05:50.178Z] cleanup {"throwawayProjects":"0","throwawayWalks":"0","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin"}
+[2026-12-13T08:05:51.446Z] p49 done

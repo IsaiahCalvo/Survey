@@ -1,0 +1,135 @@
+{
+  "timings": {
+    "sign-in": 13749,
+    "clash-commit": 15131,
+    "olive-saw-eddie-title": 8000,
+    "eddie-saw-olive-title": 8000,
+    "eddie-reload": 6492,
+    "markup-drag": 18337,
+    "rename-commit": 4018,
+    "archive-vs-photo": 2503
+  },
+  "cases": [
+    {
+      "name": "plot-home",
+      "signIn": false,
+      "body": ""
+    },
+    {
+      "name": "clash-before",
+      "sql": "P49ZIG307e issue|open||arch="
+    },
+    {
+      "name": "clash-1s",
+      "sql": "P49ZIG307e OLIVE-WIN|approved|c7ef1966-0176-4c09-bb8d-6ee05cd581ed|arch=",
+      "oliveUi": "P49ZIG307e OLIVE-WIN",
+      "eddieUi": "P49ZIG307e EDDIE-WIN",
+      "oToast": " |  | ",
+      "eToast": " |  | "
+    },
+    {
+      "name": "clash-8s",
+      "sql": "P49ZIG307e OLIVE-WIN|approved|c7ef1966-0176-4c09-bb8d-6ee05cd581ed|arch=",
+      "oliveUi": "P49ZIG307e OLIVE-WIN",
+      "eddieUi": "P49ZIG307e EDDIE-WIN",
+      "oliveSawEddie": null,
+      "eddieSawOlive": null,
+      "oToast": " |  | ",
+      "eToast": " |  | "
+    },
+    {
+      "name": "clash-eddie-reload",
+      "sql": "P49ZIG307e OLIVE-WIN|approved|c7ef1966-0176-4c09-bb8d-6ee05cd581ed|arch=",
+      "eddieUi": "P49ZIG307e OLIVE-WIN"
+    },
+    {
+      "name": "issue-archive",
+      "archived": true,
+      "sql": "P49ZIG307e doomed|open||arch=2026-12-13 08:04:01.343+00",
+      "oToast": " |  |  | Issue archived\nUndo",
+      "eToast": " |  | ",
+      "eddieUi": "P49ZIG307e eddie-still-editing"
+    },
+    {
+      "name": "edit-after-archive",
+      "sql": "P49ZIG307e eddie-still-editing|open||arch=2026-12-13 08:04:01.343+00",
+      "eToast": " |  | ",
+      "eddieUi": "P49ZIG307e eddie-still-editing"
+    },
+    {
+      "name": "markup-before",
+      "yjs": "0",
+      "ann": "0"
+    },
+    {
+      "name": "markup-after-drag",
+      "yjs": "0",
+      "ann": "0",
+      "oToast": " |  |  | ",
+      "eToast": " |  |  |  | Live sync is offline\nOther people's changes won't appear here right now, and your edits won't reach them until the connection comes back. Your work is still being saved on this device.\nTrying to reconnect · Stay on this page to keep your edits queued\nRetry now",
+      "oliveLive": false,
+      "eddieLive": false
+    },
+    {
+      "name": "markup-eddie-8s",
+      "saw": null,
+      "yjs": "0"
+    },
+    {
+      "name": "pin-clash",
+      "sql": "P49ZIG307e OLIVE-PIN|v=1",
+      "oUi": "P49ZIG307e OLIVE-PIN",
+      "eUi": "P49ZIG307e pin",
+      "conflicts": "0",
+      "oToast": " |  |  | Loading annotations…",
+      "eToast": " |  |  | Loading annotations…"
+    },
+    {
+      "name": "pin-delete-rest",
+      "status": 200,
+      "text": "[{\"id\":\"05d98486-d877-4cb1-8b87-8253814fa337\",\"owner_id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"walkthrough_id\":\"1ce2a6db-e96d-4b9a-b85d-f3f471ac610c\",\"floor_id\":\"27de05c5-9ec8-469a-a0d9-f14f66c6dac2\",\"node_type_id\":\"855143b7-3811-4cec-b855-518ba3c16f95\",\"client_id\":\"p49-pin\",\"version\":1,\"title\":\"P49ZIG307e OLIVE-PIN\",\"x\":0.4200,\"y\":0.3700,\"created_at\":\"202",
+      "ms": 32
+    },
+    {
+      "name": "pin-after-delete",
+      "count": "0",
+      "sql": "",
+      "eUi": "P49ZIG307e pin",
+      "eToast": " |  |  | Loading annotations…"
+    },
+    {
+      "name": "rename-menus",
+      "oRen": true,
+      "eRen": true
+    },
+    {
+      "name": "rename-sql",
+      "sql": "P49ZIG307e olive-name",
+      "oToast": " |  |  | ",
+      "eToast": " |  |  |  |  | This project was renamed to “P49ZIG307e olive-name” somewhere else, so your rename wasn’t saved. Rename it again if you still want to.",
+      "oliveHas": true,
+      "eddieHas": false
+    },
+    {
+      "name": "rename-eddie-live",
+      "ms": 4,
+      "sql": "P49ZIG307e olive-name"
+    },
+    {
+      "name": "archive-vs-photo",
+      "archivedAt": "",
+      "photos": "1",
+      "before": "0",
+      "oToast": " |  |  | ",
+      "eToast": " |  |  |  | This project was renamed to “P49ZIG307e olive-name” somewhere else, so your rename wasn’t saved. Rename it again if you still want to.",
+      "eddieBody": "Home P49ZIG307e sheet.pdf Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P49ZIG307e olive-name O E V 3 P13 Audit "
+    }
+  ],
+  "after": {
+    "throwawayProjects": "0",
+    "throwawayWalks": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project",
+    "pin19": "P19 Camera pin"
+  }
+}

@@ -1,0 +1,7 @@
+[2026-12-13T08:06:17.917Z] seed p=5a05c0ce-1ad7-4f1d-a3c5-f84faee8ee73 doomed=da477154-9430-40ae-8e77-39e6b078b0f7
+[2026-12-13T08:06:26.115Z] CASE sql-delete {"status":200,"text":"[]","ms":24,"count":"1"}
+[2026-12-13T08:06:27.598Z] CASE eddie-save-after-delete {"count":"1","titles":"P49ZIG307e mid-delete","toast":" |  | ","ui":"P49ZIG307e mid-delete"}
+[2026-12-13T08:06:28.018Z] CASE eddie-patch-deleted {"status":200,"text":"[{\"id\":\"da477154-9430-40ae-8e77-39e6b078b0f7\",\"project_id\":\"5a05c0ce-1ad7-4f1d-a3c5-f84faee8ee73\",\"kind\":\"issue\",\"number\":1,\"title\":\"P49ZIG307e resurrect-api\",\"description\":\"to-delete\",\"status\":\"open\",\"assignee_id\":null,\"due_date\":null,\"tags\":[],\"links\":[],\"created_by\":\"c7ef1966-","ms":20,"count":"1"}
+[2026-12-13T08:06:38.715Z] CASE archive-vs-photo {"archivedAt":"","photos":"1","before":"0","oToast":" |  | ","eToast":" |  | ","eddieBody":"Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P49ZIG307e proj O E 2 P13 Audit 240566 O "}
+[2026-12-13T08:06:39.929Z] cleanup {"throwawayProjects":"0","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin"}
+[2026-12-13T08:06:40.614Z] p49b done
