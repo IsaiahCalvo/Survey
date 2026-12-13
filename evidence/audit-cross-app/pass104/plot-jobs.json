@@ -1,0 +1,18 @@
+{
+  "alpha": {
+    "folder": "/home/ubuntu/Plot-jobs/P104ZIG307eAlphaJob",
+    "path": "/home/ubuntu/Plot-jobs/P104ZIG307eAlphaJob/P104ZIG307e alpha.plt",
+    "devices": [
+      "C-1-01",
+      "D-1-01"
+    ]
+  },
+  "beta": {
+    "folder": "/home/ubuntu/Plot-jobs/P104ZIG307eBetaJob",
+    "path": "/home/ubuntu/Plot-jobs/P104ZIG307eBetaJob/P104ZIG307e beta.plt",
+    "devices": [
+      "C-1-01",
+      "D-1-01"
+    ]
+  }
+}

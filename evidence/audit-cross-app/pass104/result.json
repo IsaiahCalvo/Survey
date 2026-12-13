@@ -1,0 +1,766 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "plot": {
+      "devices": [
+        "C-1-01",
+        "D-1-01"
+      ],
+      "beta": [
+        "C-1-01",
+        "D-1-01"
+      ]
+    },
+    "jwt": {
+      "a": 3600
+    }
+  },
+  "survey": {
+    "t2OpenedSignedIn": true,
+    "t1WroteTitle": true,
+    "sqlAfterT1": "P104 TAB1 LIVE",
+    "t2BeforeFocus": {
+      "hasLive": false,
+      "hasSeed": true,
+      "text": "Home Survey Documents Projects Templates Archive PO P104 Owner Synced · Pro Projects 2 projects Ctrl K New project P104ZIG307e alpha P 1 P104ZIG307e beta P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-1 P104 seed issue Open Unassigned — —"
+    },
+    "t2AfterFocus": {
+      "hasLive": false,
+      "text": "Home Survey Documents Projects Templates Archive PO P104 Owner Synced · Pro Projects 2 projects Ctrl K New project P104ZIG307e alpha P 1 P104ZIG307e beta P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-1 P104 seed issue Open Unassigned — —"
+    },
+    "t2AfterReload": {
+      "hasLive": true,
+      "text": "Home Survey Documents Projects Templates Archive PO P104 Owner Synced · Pro Projects 2 projects Ctrl K New project P104ZIG307e alpha P 1 P104ZIG307e beta P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-1 P104 TAB1 LIVE Open Unassigned — —"
+    },
+    "dualSaveSql": "P104 DRAFT-B",
+    "dualSave": {
+      "sql": "P104 DRAFT-B",
+      "t1stillA": true,
+      "t1hasB": false
+    },
+    "t1SwitchedBeta": true,
+    "hubTabKey": "projects",
+    "t2AfterT1Switch": {
+      "stillAlpha": true,
+      "nowBeta": true,
+      "text": "Home Survey Documents Projects Templates Archive PO P104 Owner Synced · Pro Projects 2 projects Ctrl K New project P104ZIG307e alpha P 1 P104ZIG307e beta P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Summary Status Due ISS-1 P104 DRAFT-B Open — ISS-1 Status Open Assignee Unassigned Due date Labels Description Linked documents 0 Link a document… Photos (0) Discussion 0 Activity No comments yet. Send"
+    },
+    "t2ReloadAfterSwitch": {
+      "alpha": false,
+      "beta": false,
+      "filesTab": false,
+      "text": ""
+    },
+    "profileSaved": false,
+    "t2NameBeforeReload": {
+      "renamed": false,
+      "owner": true
+    },
+    "t2NameAfterFocus": {
+      "renamed": false
+    },
+    "t2NameAfterReload": {
+      "renamed": false,
+      "text": ""
+    },
+    "t3SignedOut": {
+      "welcome": true,
+      "stillIn": false,
+      "text": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an account"
+    },
+    "t1AfterT3SignOut": {
+      "welcome": true,
+      "stillIn": false,
+      "loops": 0,
+      "url": "http://127.0.0.1:5173/",
+      "text": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an account"
+    },
+    "t2AfterT3SignOut": {
+      "welcome": true,
+      "stillIn": false,
+      "url": "http://127.0.0.1:5173/",
+      "text": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an account"
+    },
+    "t1AfterT3Focus": {
+      "welcome": true,
+      "url": "http://127.0.0.1:5173/"
+    },
+    "t1AfterT3Reload": {
+      "welcome": true,
+      "stillIn": false,
+      "url": "http://127.0.0.1:5173/",
+      "text": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an account"
+    }
+  },
+  "walk": {
+    "jwt": 3600,
+    "sqlAfterT1": "P104 TAB1 STOP",
+    "bcW1": [
+      "walkthru-walk-renamed",
+      "sb-127-auth-token"
+    ],
+    "t2BeforeFocus": {
+      "live": false,
+      "seed": false,
+      "text": "Home P104ZIG307e walk A P Up to date P104ZIG307e walk A Start 4 100% 1 / 1"
+    },
+    "t2AfterFocus": {
+      "live": false
+    },
+    "t2AfterReload": {
+      "live": false,
+      "seed": false,
+      "text": "Home P104ZIG307e walk A P Up to date P104ZIG307e walk A Start Opening P104ZIG307e walk A… 4 100% 1 / 1"
+    },
+    "t1OnB": "Home P104ZIG307e walk A P104ZIG307e walk B P Up to date P104ZIG307e walk B Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+    "t2AfterSwitch": {
+      "stillA": true,
+      "url": "http://127.0.0.1:3000/walkthroughs/d04f0000-0000-4000-8000-000000000001"
+    },
+    "storageW1": {
+      "ls": [
+        "walkthru:recording-device-id",
+        "walkthrough:leftRail:bookmarks:d04f0000-0000-4000-8000-000000000001",
+        "walkthrough.openTabIds.v1",
+        "walkthrough.openTabIds.owner.v1",
+        "walkthru:auth-provider-count",
+        "walkthru:layers:d04f0000-0000-4000-8000-000000000001"
+      ],
+      "ss": [
+        "walkthrough.dockChoice.v1:d04f0000-0000-4000-8000-000000000002",
+        "walkthrough.viewerSession.v1:d04f0000-0000-4000-8000-000000000002",
+        "walkthrough.viewerSession.v1:d04f0000-0000-4000-8000-000000000001",
+        "walkthrough.dockChoice.v1:d04f0000-0000-4000-8000-000000000001"
+      ],
+      "idb": [
+        "walkthru-device-cache",
+        "walkthru-pending-media",
+        "walkthru-pending-recordings",
+        "walkthru-recording-chunks"
+      ],
+      "bc": [
+        "walkthru-walk-renamed",
+        "sb-127-auth-token"
+      ]
+    },
+    "storageW2": {
+      "ls": [
+        "walkthru:recording-device-id",
+        "walkthrough:leftRail:bookmarks:d04f0000-0000-4000-8000-000000000001",
+        "walkthrough.openTabIds.v1",
+        "walkthrough.openTabIds.owner.v1",
+        "walkthru:auth-provider-count",
+        "walkthru:layers:d04f0000-0000-4000-8000-000000000001"
+      ],
+      "ss": [
+        "walkthrough.dockChoice.v1:d04f0000-0000-4000-8000-000000000001",
+        "walkthrough.viewerSession.v1:d04f0000-0000-4000-8000-000000000001"
+      ],
+      "idb": [
+        "walkthru-device-cache",
+        "walkthru-pending-media",
+        "walkthru-pending-recordings",
+        "walkthru-recording-chunks"
+      ],
+      "bc": [
+        "walkthru-walk-renamed",
+        "sb-127-auth-token"
+      ]
+    },
+    "t1SignedOut": {
+      "text": "Home P104ZIG307e walk A P104ZIG307e walk B P Up to date P104ZIG307e walk B Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+      "url": "http://127.0.0.1:3000/walkthroughs/d04f0000-0000-4000-8000-000000000002"
+    },
+    "t2AfterSignOut": {
+      "text": "Home P104ZIG307e walk A P Up to date P104ZIG307e walk A Start 4 100% 1 / 1",
+      "url": "http://127.0.0.1:3000/walkthroughs/d04f0000-0000-4000-8000-000000000001",
+      "welcome": false
+    },
+    "t2ReloadAfterSignOut": {
+      "text": "Home P104ZIG307e walk A P104ZIG307e walk B P Up to date P104ZIG307e walk A Start Opening P104ZIG307e walk A… 4 100% 1 / 1",
+      "url": "http://127.0.0.1:3000/walkthroughs/d04f0000-0000-4000-8000-000000000001",
+      "welcome": false
+    },
+    "net": [
+      {
+        "tab": "w1",
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Fauth%2Factions/signInAction"
+      }
+    ]
+  },
+  "plot": {
+    "t1Saved": true,
+    "t2BeforeFocus": {
+      "cam": false,
+      "text": "Plot File P104ZIG307e alpha B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 D-1-01 Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P104ZIG307e alpha Level 1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared. SHEET"
+    },
+    "t2AfterFocus": {
+      "cam": false
+    },
+    "t2AfterReload": {
+      "cam": false,
+      "text": "Plot File P104ZIG307e alpha B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 D-1-01 Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P104ZIG307e alpha "
+    },
+    "dualSave": {
+      "win": false,
+      "tab2": false,
+      "tab1": false,
+      "text": "Plot File P104ZIG307e alpha B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 D-1-01 Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P104ZIG307e alpha Level 1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned sub"
+    },
+    "t1OnBeta": false,
+    "t2AfterSwitch": {
+      "stillAlpha": true,
+      "nowBeta": false,
+      "text": "Plot File P104ZIG307e alpha B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 D-1-01 Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P104ZIG307e alpha Level 1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 2"
+    }
+  },
+  "storage": {
+    "surveyT1": {
+      "lsKeys": [
+        "survey.flag.project-activity",
+        "survey-hub-tab",
+        "survey.flag.sheet-set-view",
+        "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:projects",
+        "survey.flags.server",
+        "survey.crashReports.live.v1",
+        "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:templates",
+        "survey.lastKnownTier",
+        "sb-127-auth-token",
+        "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:documents:all",
+        "survey.flag.project-issues",
+        "survey.home.extras.c04f0000-0000-4000-8000-000000000001",
+        "survey.flag.project-photos",
+        "survey.thumbAspects.v1",
+        "dashboardViewMode"
+      ],
+      "ls": {
+        "survey.flag.project-activity": "1",
+        "survey-hub-tab": "projects",
+        "survey.flag.sheet-set-view": "1",
+        "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:projects": "{\"userId\":\"c04f0000-0000-4000-8000-000000000001\",\"savedAt\":1797194401028,\"rows\":[{\"id\":\"a04f0000-0000-4000-8000-000000000001\",\"user_id\":\"c04f0000-0000-4000-8000-000000000001\",\"name",
+        "survey.flags.server": "{\"smart-fill\":false,\"survey-agent\":false,\"annotation-agent\":false,\"agent-photo-questions\":false,\"onedrive-file-handler\":false,\"agent-template-offers\":false,\"survey-agent-offline\":f",
+        "survey.crashReports.live.v1": "{\"mxmb3zbp-apatuf\":{\"beat\":1797194434242,\"visible\":true,\"route\":\"/\",\"actions\":[\"20:39:05 Sign in\",\"20:39:06 Projects\",\"20:39:19 Issues x2\",\"20:39:52 ISS-1P104 seed issueOpenUnassig",
+        "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:templates": "{\"userId\":\"c04f0000-0000-4000-8000-000000000001\",\"savedAt\":1797194401028,\"rows\":[]}",
+        "survey.lastKnownTier": "{\"userId\":\"c04f0000-0000-4000-8000-000000000001\",\"tier\":\"pro\"}",
+        "sb-127-auth-token": "[redacted 2173]",
+        "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:documents:all": "{\"userId\":\"c04f0000-0000-4000-8000-000000000001\",\"savedAt\":1797194401066,\"rows\":[{\"id\":\"e04f0000-0000-4000-8000-000000000001\",\"user_id\":\"c04f0000-0000-4000-8000-000000000001\",\"proj",
+        "survey.flag.project-issues": "1",
+        "survey.home.extras.c04f0000-0000-4000-8000-000000000001": "{\"tags\":{},\"opened\":{},\"sharedByMe\":[]}",
+        "survey.flag.project-photos": "1",
+        "survey.thumbAspects.v1": "{\"e04f0000-0000-4000-8000-000000000001::c04f0000-0000-4000-8000-000000000001/e04f0000-0000-4000-8000-000000000001.pdf\":0.7727}",
+        "dashboardViewMode": "grid"
+      },
+      "ssKeys": [
+        "survey-analytics-session-id",
+        "__consoleLogBuffer"
+      ],
+      "ss": {
+        "survey-analytics-session-id": "web-1797194344596-5cf5641e9f0ee8",
+        "__consoleLogBuffer": "[\"[Survey build] {\\\"version\\\":\\\"0.1.48\\\",\\\"runtime\\\":\\\"dev-server\\\",\\\"build\\\":\\\"ea0896ff0\\\"}\",\"console.warn @ [dev-auto-login] sign-in FAILED {\\\"code\\\":\\\"invalid_credentials\\\",\\\"st"
+      },
+      "idb": [
+        "survey-device-files-v1",
+        "survey-offline-docs-v1",
+        "survey-page-thumbs-v1",
+        "survey-pdf-cache-v1",
+        "survey-thumbnail-cache-v1"
+      ],
+      "bc": [
+        "sb-127-auth-token",
+        "survey-library-change",
+        "survey-thumbnails-v1"
+      ],
+      "lsWrites": [
+        {
+          "k": "survey.flags.server",
+          "n": 3617,
+          "which": "ls"
+        },
+        {
+          "k": "survey-hub-tab",
+          "n": 9,
+          "which": "ls"
+        },
+        {
+          "k": "dashboardViewMode",
+          "n": 4,
+          "which": "ls"
+        },
+        {
+          "k": "__consoleLogBuffer",
+          "n": 235,
+          "which": "ss"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 256,
+          "which": "ls"
+        },
+        {
+          "k": "sb-127-auth-token",
+          "n": 2173,
+          "which": "ls"
+        },
+        {
+          "k": "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:projects",
+          "n": 795,
+          "which": "ls"
+        },
+        {
+          "k": "survey.lastKnownTier",
+          "n": 62,
+          "which": "ls"
+        },
+        {
+          "k": "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:templates",
+          "n": 83,
+          "which": "ls"
+        },
+        {
+          "k": "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:documents:all",
+          "n": 1155,
+          "which": "ls"
+        },
+        {
+          "k": "survey.home.extras.c04f0000-0000-4000-8000-000000000001",
+          "n": 39,
+          "which": "ls"
+        },
+        {
+          "k": "survey.home.extras.c04f0000-0000-4000-8000-000000000001",
+          "n": 39,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 276,
+          "which": "ls"
+        },
+        {
+          "k": "survey-hub-tab",
+          "n": 8,
+          "which": "ls"
+        },
+        {
+          "k": "survey.thumbAspects.v1",
+          "n": 126,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 277,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 277,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 295,
+          "which": "ls"
+        },
+        {
+          "k": "survey.lastKnownTier",
+          "n": 62,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 552,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 552,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 552,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 570,
+          "which": "ls"
+        },
+        {
+          "k": "survey.lastKnownTier",
+          "n": 62,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 827,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 827,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 827,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 848,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 896,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 1156,
+          "which": "ls"
+        },
+        {
+          "k": "survey.lastKnownTier",
+          "n": 62,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 1157,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 1157,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 1157,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 1211,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 1231,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 1251,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 1298,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 1298,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 1315,
+          "which": "ls"
+        }
+      ]
+    },
+    "surveyT2": {
+      "lsKeys": [
+        "survey.flag.project-activity",
+        "survey-hub-tab",
+        "survey.flag.sheet-set-view",
+        "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:projects",
+        "survey.flags.server",
+        "survey.crashReports.live.v1",
+        "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:templates",
+        "survey.lastKnownTier",
+        "sb-127-auth-token",
+        "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:documents:all",
+        "survey.flag.project-issues",
+        "survey.home.extras.c04f0000-0000-4000-8000-000000000001",
+        "survey.flag.project-photos",
+        "survey.thumbAspects.v1",
+        "dashboardViewMode"
+      ],
+      "ls": {
+        "survey.flag.project-activity": "1",
+        "survey-hub-tab": "projects",
+        "survey.flag.sheet-set-view": "1",
+        "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:projects": "{\"userId\":\"c04f0000-0000-4000-8000-000000000001\",\"savedAt\":1797194401028,\"rows\":[{\"id\":\"a04f0000-0000-4000-8000-000000000001\",\"user_id\":\"c04f0000-0000-4000-8000-000000000001\",\"name",
+        "survey.flags.server": "{\"smart-fill\":false,\"survey-agent\":false,\"annotation-agent\":false,\"agent-photo-questions\":false,\"onedrive-file-handler\":false,\"agent-template-offers\":false,\"survey-agent-offline\":f",
+        "survey.crashReports.live.v1": "{\"mxmb3zbp-apatuf\":{\"beat\":1797194434242,\"visible\":true,\"route\":\"/\",\"actions\":[\"20:39:05 Sign in\",\"20:39:06 Projects\",\"20:39:19 Issues x2\",\"20:39:52 ISS-1P104 seed issueOpenUnassig",
+        "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:templates": "{\"userId\":\"c04f0000-0000-4000-8000-000000000001\",\"savedAt\":1797194401028,\"rows\":[]}",
+        "survey.lastKnownTier": "{\"userId\":\"c04f0000-0000-4000-8000-000000000001\",\"tier\":\"pro\"}",
+        "sb-127-auth-token": "[redacted 2173]",
+        "survey.libraryList.v1:c04f0000-0000-4000-8000-000000000001:documents:all": "{\"userId\":\"c04f0000-0000-4000-8000-000000000001\",\"savedAt\":1797194401066,\"rows\":[{\"id\":\"e04f0000-0000-4000-8000-000000000001\",\"user_id\":\"c04f0000-0000-4000-8000-000000000001\",\"proj",
+        "survey.flag.project-issues": "1",
+        "survey.home.extras.c04f0000-0000-4000-8000-000000000001": "{\"tags\":{},\"opened\":{},\"sharedByMe\":[]}",
+        "survey.flag.project-photos": "1",
+        "survey.thumbAspects.v1": "{\"e04f0000-0000-4000-8000-000000000001::c04f0000-0000-4000-8000-000000000001/e04f0000-0000-4000-8000-000000000001.pdf\":0.7727}",
+        "dashboardViewMode": "grid"
+      },
+      "ssKeys": [
+        "survey-analytics-session-id",
+        "__consoleLogBuffer"
+      ],
+      "ss": {
+        "survey-analytics-session-id": "web-1797194344596-5cf5641e9f0ee8",
+        "__consoleLogBuffer": "[\"[Survey build] {\\\"version\\\":\\\"0.1.48\\\",\\\"runtime\\\":\\\"dev-server\\\",\\\"build\\\":\\\"ea0896ff0\\\"}\",\"console.warn @ [dev-auto-login] sign-in FAILED {\\\"code\\\":\\\"invalid_credentials\\\",\\\"st"
+      },
+      "idb": [
+        "survey-device-files-v1",
+        "survey-offline-docs-v1",
+        "survey-page-thumbs-v1",
+        "survey-pdf-cache-v1",
+        "survey-thumbnail-cache-v1"
+      ],
+      "bc": [
+        "sb-127-auth-token",
+        "survey-library-change",
+        "survey-thumbnails-v1"
+      ],
+      "lsWrites": [
+        {
+          "k": "lswt-0.90972544175216770.9078075130983988",
+          "n": 41,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 1040,
+          "which": "ls"
+        },
+        {
+          "k": "survey.crashReports.live.v1",
+          "n": 1277,
+          "which": "ls"
+        },
+        {
+          "k": "survey-hub-tab",
+          "n": 8,
+          "which": "ls"
+        },
+        {
+          "k": "dashboardViewMode",
+          "n": 4,
+          "which": "ls"
+        }
+      ]
+    },
+    "plotP1": {
+      "lsKeys": [],
+      "ls": {},
+      "ssKeys": [
+        "plot.session.v1"
+      ],
+      "ss": {
+        "plot.session.v1": "{\"jobFolder\":\"P104ZIG307eAlphaJob\",\"openPath\":\"P104ZIG307eAlphaJob/P104ZIG307e alpha.plt\",\"selectedSheetId\":\"B1\"}"
+      },
+      "idb": [],
+      "bc": [],
+      "lsWrites": [
+        {
+          "k": "plot.session.v1",
+          "n": 113,
+          "which": "ss"
+        }
+      ]
+    },
+    "plotP2": {
+      "lsKeys": [],
+      "ls": {},
+      "ssKeys": [
+        "plot.session.v1"
+      ],
+      "ss": {
+        "plot.session.v1": "{\"jobFolder\":\"P104ZIG307eAlphaJob\",\"openPath\":\"P104ZIG307eAlphaJob/P104ZIG307e alpha.plt\",\"selectedSheetId\":\"B1\"}"
+      },
+      "idb": [],
+      "bc": [],
+      "lsWrites": [
+        {
+          "k": "plot.session.v1",
+          "n": 113,
+          "which": "ss"
+        }
+      ]
+    },
+    "bcSurvey": [
+      "sb-127-auth-token",
+      "survey-library-change",
+      "survey-thumbnails-v1"
+    ],
+    "bcWalk": [],
+    "bcPlot": [],
+    "idbSurvey": [
+      "survey-device-files-v1",
+      "survey-offline-docs-v1",
+      "survey-page-thumbs-v1",
+      "survey-pdf-cache-v1",
+      "survey-thumbnail-cache-v1"
+    ]
+  },
+  "net": {
+    "events": [
+      {
+        "bucket": "s1",
+        "m": "POST",
+        "u": "/auth/v1/token?grant_type=password",
+        "t": 1797194344836
+      },
+      {
+        "bucket": "s1",
+        "m": "POST",
+        "u": "/auth/v1/token?grant_type=password",
+        "t": 1797194345277
+      },
+      {
+        "bucket": "s1",
+        "m": "PATCH",
+        "u": "/rest/v1/project_items?id=eq.b04f0000-0000-4000-8000-000000000001&select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_date%2Ctags%2Clinks%2Ccr",
+        "t": 1797194393174
+      },
+      {
+        "bucket": "s1",
+        "m": "PATCH",
+        "u": "/rest/v1/project_items?id=eq.b04f0000-0000-4000-8000-000000000001&select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_date%2Ctags%2Clinks%2Ccr",
+        "t": 1797194415966
+      },
+      {
+        "bucket": "s2",
+        "m": "PATCH",
+        "u": "/rest/v1/project_items?id=eq.b04f0000-0000-4000-8000-000000000001&select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_date%2Ctags%2Clinks%2Ccr",
+        "t": 1797194417800
+      },
+      {
+        "bucket": "s3",
+        "m": "POST",
+        "u": "/auth/v1/logout?scope=global",
+        "t": 1797194442287
+      },
+      {
+        "bucket": "s3",
+        "m": "POST",
+        "u": "/auth/v1/token?grant_type=password",
+        "t": 1797194444851
+      },
+      {
+        "bucket": "s1",
+        "m": "POST",
+        "u": "/auth/v1/token?grant_type=password",
+        "t": 1797194449248
+      },
+      {
+        "bucket": "p1",
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/open",
+        "t": 1797194462478
+      },
+      {
+        "bucket": "p2",
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/open",
+        "t": 1797194466703
+      },
+      {
+        "bucket": "p1",
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/save",
+        "t": 1797194470661
+      },
+      {
+        "bucket": "p2",
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/open",
+        "t": 1797194473680
+      },
+      {
+        "bucket": "p2",
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/open",
+        "t": 1797194475403
+      },
+      {
+        "bucket": "p2",
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/save",
+        "t": 1797194479334
+      },
+      {
+        "bucket": "p1",
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/save",
+        "t": 1797194479967
+      },
+      {
+        "bucket": "p2",
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/open",
+        "t": 1797194480879
+      },
+      {
+        "bucket": "p2",
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/open",
+        "t": 1797194482510
+      },
+      {
+        "bucket": "p1",
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/open",
+        "t": 1797194488368
+      },
+      {
+        "bucket": "p1",
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/open",
+        "t": 1797194489301
+      }
+    ],
+    "summary": {
+      "plotSaves": 3,
+      "itemPatches": 3,
+      "byBucket": {
+        "s1": 5,
+        "s2": 1,
+        "s3": 2,
+        "p1": 5,
+        "p2": 6
+      }
+    }
+  },
+  "failed": [
+    {
+      "name": "walk-tabs",
+      "error": "TypeError: w1.getByDisplayValue is not a function"
+    }
+  ],
+  "attest": {
+    "raw": "(1 row)",
+    "jobsFolder": [
+      "P12Pass12Job"
+    ],
+    "p12only": true,
+    "jwt": ""
+  },
+  "plotb": {
+    "t1AfterOpenBeta": "Plot File P104ZIG307e beta B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 D-1-01 Systems Descript",
+    "t1IsBeta": true,
+    "t2Stay": "Plot File P104ZIG307e alpha B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a f",
+    "t2StillAlpha": true,
+    "p1ss": "{\"jobFolder\":\"P104ZIG307eBetaJob\",\"openPath\":\"P104ZIG307eBetaJob/P104ZIG307e beta.plt\",\"selectedSheetId\":\"B1\"}",
+    "p2ss": "{\"jobFolder\":\"P104ZIG307eAlphaJob\",\"openPath\":\"P104ZIG307eAlphaJob/P104ZIG307e alpha.plt\",\"selectedSheetId\":\"B1\"}"
+  },
+  "failedb": [],
+  "attestb": ""
+}

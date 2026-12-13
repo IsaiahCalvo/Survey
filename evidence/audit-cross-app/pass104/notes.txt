@@ -1,0 +1,20 @@
+[2026-12-13T20:39:00.908Z] p104 wipe+seed
+[2026-12-13T20:39:01.291Z]               0 |                 0 |             0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T20:39:01.656Z] seed DO |  users | hubs | issues | stops  | -------+------+--------+------- |      1 |    2 |      1 |     1 | (1 row)
+[2026-12-13T20:39:01.714Z] upload sheet 200
+[2026-12-13T20:39:01.747Z] upload walk plan 200
+[2026-12-13T20:39:02.659Z] plot gen {"alpha":{"folder":"/home/ubuntu/Plot-jobs/P104ZIG307eAlphaJob","path":"/home/ubuntu/Plot-jobs/P104ZIG307eAlphaJob/P104ZIG307e alpha.plt","devices":["C-1-01","D-1-01"]},"beta":{"folder":"/home/ubuntu/Plot-jobs/P104ZIG307eBetaJob","path":"/home/ubuntu/Plot-jobs/P104ZIG307eBetaJob/P104ZIG307e beta.plt","devices":["C-1-01","D-1-01"]}}
+
+[2026-12-13T20:39:02.718Z] grant A {"a":3600}
+[2026-12-13T20:40:49.763Z] survey-tabs=106874ms
+[2026-12-13T20:40:59.142Z] FAIL walk-tabs TypeError: w1.getByDisplayValue is not a function
+    at file:///tmp/p104.mjs:518:69
+    at async section (file:///tmp/p104.mjs:74:9)
+    at async main (file:///tmp/p104.mjs:495:3)
+[2026-12-13T20:41:33.236Z] plot-tabs=31959ms
+[2026-12-13T20:41:34.872Z] attest SET | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 4 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 1 | DELETE 0 | DELETE 2 | DELETE 2 | DELETE 2 | DELETE 2 | DELETE 0 | DELETE 0 | UPDATE 1 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 1 | DELETE 2 | DELETE 1 | DELETE 3 | DELETE 1 | DELETE 1 | DELETE 1 | DELETE 1 | DELETE 1 | DELETE 1 | SET |  leftover_users | leftover_projects | leftover_jobs | eddie  |       sample       | p19  | ----------------+-------------------+---------------+--------+--------------------+----- |               0 |                 0 |             0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T20:41:34.955Z] wipe=406ms
+
+[2026-12-13T20:42:34.068Z] p104b reseed
+[2026-12-13T20:42:34.650Z] (1 row) |  | 
+[2026-12-13T20:42:35.476Z] plot {"alpha":{"folder":"/home/ubuntu/Plot-jobs/P104ZIG307eAlphaJob","path":"/home/ubuntu/Plot-jobs/P104ZIG307eAlphaJob/P104ZIG307e alpha.plt","devices":["C-1-01","D-1-01"]},"beta":{"folder":"/home/ubuntu/Plot-jobs/P104ZIG307eBetaJob","path":"/home/ubuntu/Plot-jobs/P104ZIG307eBetaJob/P104ZIG307e beta.plt
