@@ -1,0 +1,18 @@
+{
+  "08-review-49mb-review-ready": 1238,
+  "pick-49mb": 3999,
+  "upload-49mb": 1880,
+  "10-review-rotated-review-ready": 1231,
+  "upload-rotated": 1230,
+  "12-review-unicode-review-ready": 1270,
+  "upload-unicode": 1248,
+  "open-14-open-49mb": 120084,
+  "open-15-open-rotated": 120190,
+  "open-16-open-unicode": 120172,
+  "send-17-send-rot-walk": 184156,
+  "send-19-send-uni-walk": 184120,
+  "send-21-send-49-walk": 184141,
+  "send-23-send-rot-plot": 184098,
+  "send-24-send-uni-plot": 182007,
+  "send-25-send-49-plot": 183663
+}

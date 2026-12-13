@@ -1,0 +1,26 @@
+[2026-12-13T05:25:36.361Z] seed p=201f2e76-020a-45e6-b0a1-2cf6f56a7c12
+[2026-12-13T05:25:36.733Z] nav http://127.0.0.1:5173/
+[2026-12-13T05:25:47.425Z] 30-up-rot=919ms
+[2026-12-13T05:25:55.789Z] 31-up-uni=610ms
+[2026-12-13T05:26:02.746Z] 32-up-49=1863ms
+[2026-12-13T05:26:05.142Z] docs prog-04-rotated-pages.pdf|27691|4
+P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf|52999|6
+P38-220pages-49mb.pdf|51380224|220
+[2026-12-13T05:26:06.088Z] 34-rot-walk menu Rename | Duplicate | Move to project | Copy to project | Copy | Paste | PDF tools… | Send to Plot | Send to Walkthru | Share | Lock document | Make available offline | Delete
+[2026-12-13T05:27:36.825Z] 34-rot-walk=90323ms
+[2026-12-13T05:27:39.648Z] rotWalk {"label":"prog-04-rotated-pages","dest":"walkthru","ms":93145,"toast":" |  |  | ","menu":["Rename","Duplicate","Move to project","Copy to project","Copy","Paste","PDF tools…","Send to Plot","Send to Walkthru","Share","Lock document","Make available offline","Delete"],"assigns":[],"rawAssigns":[],"nav":"http://127.0.0.1:5173/"}
+[2026-12-13T05:27:40.449Z] 36-uni-walk menu Rename | Duplicate | Move to project | Copy to project | Copy | Paste | PDF tools… | Send to Plot | Send to Walkthru | Share | Lock document | Make available offline | Delete
+[2026-12-13T05:29:12.531Z] 36-uni-walk=90310ms
+[2026-12-13T05:29:14.805Z] uniWalk {"label":"P38ZIG307e_München","dest":"walkthru","ms":92584,"toast":" |  |  | ","menu":["Rename","Duplicate","Move to project","Copy to project","Copy","Paste","PDF tools…","Send to Plot","Send to Walkthru","Share","Lock document","Make available offline","Delete"],"assigns":[],"rawAssigns":[],"nav":"http://127.0.0.1:5173/"}
+[2026-12-13T05:31:15.443Z] header-walk=120298ms
+[2026-12-13T05:31:17.684Z] headerWalk {"ms":122539,"toast":" |  |  | ","assigns":[],"rawAssigns":[]}
+[2026-12-13T05:31:18.491Z] 40-rot-plot menu Rename | Duplicate | Move to project | Copy to project | Copy | Paste | PDF tools… | Send to Plot | Send to Walkthru | Share | Lock document | Make available offline | Delete
+[2026-12-13T05:32:51.468Z] 40-rot-plot=90173ms
+[2026-12-13T05:32:52.919Z] rotPlot {"label":"prog-04-rotated-pages","dest":"plot","ms":91624,"toast":" |  |  | ","menu":["Rename","Duplicate","Move to project","Copy to project","Copy","Paste","PDF tools…","Send to Plot","Send to Walkthru","Share","Lock document","Make available offline","Delete"],"assigns":[],"rawAssigns":[],"nav":"http://127.0.0.1:5173/"}
+[2026-12-13T05:34:53.606Z] header-plot=120350ms
+[2026-12-13T05:34:55.895Z] headerPlot {"ms":122639,"toast":" |  |  | ","assigns":[],"rawAssigns":[],"nav":"http://127.0.0.1:5173/"}
+[2026-12-13T05:34:56.103Z] transfers 
+[2026-12-13T05:34:56.103Z] walks 
+[2026-12-13T05:34:56.103Z] floors 
+[2026-12-13T05:34:56.103Z] net ["REQ POST http://127.0.0.1:54421/functions/v1/suite-transfer","RES 503 http://127.0.0.1:54421/functions/v1/suite-transfer","REQ POST http://127.0.0.1:54421/functions/v1/suite-transfer","RES 503 http://127.0.0.1:54421/functions/v1/suite-transfer","REQ POST http://127.0.0.1:54421/functions/v1/suite-transfer","RES 503 http://127.0.0.1:54421/functions/v1/suite-transfer","REQ POST http://127.0.0.1:54421/functions/v1/suite-transfer","RES 503 http://127.0.0.1:54421/functions/v1/suite-transfer","REQ POST http://127.0.0.1:54421/functions/v1/suite-transfer","RES 503 http://127.0.0.1:54421/functions/v1/suite-transfer"]
+[2026-12-13T05:34:56.978Z] after {"eddieP13":"editor","sample":"E2E Sample Project","p13Pin":"P19 Camera pin","leftover":"0"}

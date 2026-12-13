@@ -1,0 +1,124 @@
+{
+  "send": {
+    "rotWalk": {
+      "label": "prog-04-rotated-pages",
+      "dest": "walkthru",
+      "ms": 93145,
+      "toast": " |  |  | ",
+      "menu": [
+        "Rename",
+        "Duplicate",
+        "Move to project",
+        "Copy to project",
+        "Copy",
+        "Paste",
+        "PDF tools…",
+        "Send to Plot",
+        "Send to Walkthru",
+        "Share",
+        "Lock document",
+        "Make available offline",
+        "Delete"
+      ],
+      "assigns": [],
+      "rawAssigns": [],
+      "nav": "http://127.0.0.1:5173/",
+      "localImport": null
+    },
+    "uniWalk": {
+      "label": "P38ZIG307e_München",
+      "dest": "walkthru",
+      "ms": 92584,
+      "toast": " |  |  | ",
+      "menu": [
+        "Rename",
+        "Duplicate",
+        "Move to project",
+        "Copy to project",
+        "Copy",
+        "Paste",
+        "PDF tools…",
+        "Send to Plot",
+        "Send to Walkthru",
+        "Share",
+        "Lock document",
+        "Make available offline",
+        "Delete"
+      ],
+      "assigns": [],
+      "rawAssigns": [],
+      "nav": "http://127.0.0.1:5173/",
+      "localImport": null
+    },
+    "headerWalk": {
+      "ms": 122539,
+      "toast": " |  |  | ",
+      "assigns": [],
+      "rawAssigns": [],
+      "localImport": null
+    },
+    "rotPlot": {
+      "label": "prog-04-rotated-pages",
+      "dest": "plot",
+      "ms": 91624,
+      "toast": " |  |  | ",
+      "menu": [
+        "Rename",
+        "Duplicate",
+        "Move to project",
+        "Copy to project",
+        "Copy",
+        "Paste",
+        "PDF tools…",
+        "Send to Plot",
+        "Send to Walkthru",
+        "Share",
+        "Lock document",
+        "Make available offline",
+        "Delete"
+      ],
+      "assigns": [],
+      "rawAssigns": [],
+      "nav": "http://127.0.0.1:5173/"
+    },
+    "headerPlot": {
+      "ms": 122639,
+      "toast": " |  |  | ",
+      "assigns": [],
+      "rawAssigns": [],
+      "nav": "http://127.0.0.1:5173/"
+    }
+  },
+  "net": [
+    "REQ POST http://127.0.0.1:54421/functions/v1/suite-transfer",
+    "RES 503 http://127.0.0.1:54421/functions/v1/suite-transfer",
+    "REQ POST http://127.0.0.1:54421/functions/v1/suite-transfer",
+    "RES 503 http://127.0.0.1:54421/functions/v1/suite-transfer",
+    "REQ POST http://127.0.0.1:54421/functions/v1/suite-transfer",
+    "RES 503 http://127.0.0.1:54421/functions/v1/suite-transfer",
+    "REQ POST http://127.0.0.1:54421/functions/v1/suite-transfer",
+    "RES 503 http://127.0.0.1:54421/functions/v1/suite-transfer",
+    "REQ POST http://127.0.0.1:54421/functions/v1/suite-transfer",
+    "RES 503 http://127.0.0.1:54421/functions/v1/suite-transfer"
+  ],
+  "sql": {
+    "docs": "prog-04-rotated-pages.pdf|27691|4\nP38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf|52999|6\nP38-220pages-49mb.pdf|51380224|220",
+    "transfers": "",
+    "walks": "",
+    "floors": "",
+    "after": {
+      "eddieP13": "editor",
+      "sample": "E2E Sample Project",
+      "p13Pin": "P19 Camera pin",
+      "leftover": "0"
+    }
+  },
+  "console": {
+    "survey": [
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDM",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ],
+    "pageerror": []
+  }
+}

@@ -1,0 +1,50 @@
+[2026-12-13T04:54:38.236Z] p38 start longNameBytes=132 longName=P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+[2026-12-13T04:54:38.250Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f","plotLive":"57fab2eec"}
+[2026-12-13T04:54:38.444Z] eddieP13=editor sample=E2E Sample Project
+[2026-12-13T04:54:40.015Z] seed p=d9493169-8556-4a4a-b71d-49b0e0405f57
+[2026-12-13T04:54:40.439Z] survey nav http://127.0.0.1:5173/
+[2026-12-13T04:55:10.882Z] plot home hasSignIn=false
+[2026-12-13T04:55:12.386Z] skip 61/51 retest — evidence from first run
+[2026-12-13T04:55:12.386Z] skip 51mb retest — evidence from first run
+[2026-12-13T04:55:14.415Z] 08-review-49mb-review-ready=1238ms
+[2026-12-13T04:55:16.385Z] pick-49mb=3999ms
+[2026-12-13T04:55:18.364Z] upload-49mb=1880ms
+[2026-12-13T04:55:19.768Z] 49mb {"clicked":true,"done":{"ms":1880,"row":"P38-220pages-49mb.pdf|220|51380224"},"toast":" |  |  |  | Added 1 PDF to P38ZIG307e proj","docs":"P38-220pages-49mb.pdf|220|51380224","split":{"visible":false,"enabled":false}}
+[2026-12-13T04:55:21.751Z] 10-review-rotated-review-ready=1231ms
+[2026-12-13T04:55:25.090Z] upload-rotated=1230ms
+[2026-12-13T04:55:26.342Z] rotated "prog-04-rotated-pages.pdf|4|27691"
+[2026-12-13T04:55:28.428Z] 12-review-unicode-review-ready=1270ms
+[2026-12-13T04:55:32.687Z] upload-unicode=1248ms
+[2026-12-13T04:55:33.754Z] unicode filesText=P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf OO Olive Today prog-04-rotated-pages.pdf OO Olive Today P38-220pages-49mb.pdf OO Olive Today
+[2026-12-13T04:55:33.754Z] all docs P38-220pages-49mb.pdf|51380224|220
+prog-04-rotated-pages.pdf|27691|4
+P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf|52999|6
+[2026-12-13T04:57:33.851Z] open-14-open-49mb=120084ms
+[2026-12-13T05:03:36.843Z] open-15-open-rotated=120190ms
+[2026-12-13T05:05:43.356Z] open-16-open-unicode=120172ms
+[2026-12-13T05:05:48.409Z] open {"big":{"ready":null,"canvas":null,"pager":null,"url":"http://127.0.0.1:5173/","heap":{"usedMB":259,"totalMB":318,"limitMB":4192},"body":"Home P38-220pages-49mb.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P38ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 3 Name L"},"rot":{"ready":null,"canvas":{"x":-999574.875,"y":121.40625,"width":589.6875,"height":763.15625},"pager":["3 / 3"],"url":"http://127.0.0.1:5173/","heap":{"usedMB":212,"totalMB":219,"limitMB":4192},"body":"Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P38ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Acti"},"uni":{"ready":null,"canvas":{"x":-999574.875,"y":121.40625,"width":589.6875,"height":763.15625},"pager":["2 / 3"],"url":"http://127.0.0.1:5173/","heap":{"usedMB":215,"totalMB":221,"limitMB":4192},"body":"Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P38ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 "}}
+[2026-12-13T05:08:55.662Z] send-17-send-rot-walk=184156ms
+[2026-12-13T05:08:58.085Z] send rot walk {"label":"prog-04-rotated-pages","dest":"walkthru","ms":186571,"toast":" |  |  | ","assigns":[],"rawAssigns":[],"nav":"http://127.0.0.1:5173/","body":"Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced"}
+[2026-12-13T05:12:04.885Z] send-19-send-uni-walk=184120ms
+[2026-12-13T05:12:07.240Z] send uni walk {"label":"P38ZIG307e_München","dest":"walkthru","ms":186465,"toast":" |  |  | ","assigns":[],"rawAssigns":[],"nav":"http://127.0.0.1:5173/","body":"Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced"}
+[2026-12-13T05:15:14.030Z] send-21-send-49-walk=184141ms
+[2026-12-13T05:15:16.474Z] send 49 walk {"label":"P38-220pages-49mb","dest":"walkthru","ms":186579,"toast":" |  |  | ","assigns":[],"rawAssigns":[],"nav":"http://127.0.0.1:5173/","body":"Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced"}
+[2026-12-13T05:18:23.267Z] send-23-send-rot-plot=184098ms
+[2026-12-13T05:21:29.173Z] send-24-send-uni-plot=182007ms
+[2026-12-13T05:24:38.066Z] send-25-send-49-plot=183663ms
+[2026-12-13T05:24:39.296Z] send plot rot={"label":"prog-04-rotated-pages","dest":"plot","ms":185367,"toast":" |  |  | ","assigns":[],"rawAssigns":[],"nav":"http://127.0.0.1:5173/","body":"Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced"}
+[2026-12-13T05:24:39.296Z] send plot uni={"label":"P38ZIG307e_München","dest":"plot","ms":184583,"toast":" |  |  | ","assigns":[],"rawAssigns":[],"nav":"http://127.0.0.1:5173/","body":"Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced"}
+[2026-12-13T05:24:39.296Z] send plot 49={"label":"P38-220pages-49mb","dest":"plot","ms":184889,"toast":" |  |  | ","assigns":[],"rawAssigns":[],"nav":"http://127.0.0.1:5173/","body":"Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced"}
+[2026-12-13T05:24:39.938Z] docs P38-220pages-49mb.pdf|51380224|220
+prog-04-rotated-pages.pdf|27691|4
+P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf|52999|6
+[2026-12-13T05:24:39.938Z] transfers 
+[2026-12-13T05:24:39.938Z] walks 
+[2026-12-13T05:24:39.938Z] floors 
+[2026-12-13T05:24:40.026Z] doc paths c7ef1966-0176-4c09-bb8d-6ee05cd581ed/22494618-db74-4faa-bb2f-fada65bca33e.pdf,c7ef1966-0176-4c09-bb8d-6ee05cd581ed/f7a75b84-84b2-42bb-8c08-f02f83a21532.pdf,c7ef1966-0176-4c09-bb8d-6ee05cd581ed/1094c935-4967-45a2-9f6a-28c0576d3d8b.pdf
+[2026-12-13T05:24:40.182Z] del doc c7ef1966-0176-4c09-bb8d-6ee05cd581ed/22494618-db74-4faa-bb2f-fada65bca33e.pdf 200
+[2026-12-13T05:24:40.196Z] del doc c7ef1966-0176-4c09-bb8d-6ee05cd581ed/f7a75b84-84b2-42bb-8c08-f02f83a21532.pdf 200
+[2026-12-13T05:24:40.202Z] del doc c7ef1966-0176-4c09-bb8d-6ee05cd581ed/1094c935-4967-45a2-9f6a-28c0576d3d8b.pdf 200
+[2026-12-13T05:24:40.347Z] del transfers 
+[2026-12-13T05:24:40.400Z] newWalks 
+[2026-12-13T05:24:41.333Z] after {"eddieP13":"editor","sample":"E2E Sample Project","p13Pin":"P19 Camera pin","leftover":"0","leftoverDocs":"0","leftoverXfer":"0"}

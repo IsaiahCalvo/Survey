@@ -1,0 +1,214 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "plotLive": "57fab2eec"
+  },
+  "uploads": {
+    "mb49": {
+      "appeared": true,
+      "readingMs": 13,
+      "reviewText": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 0 No discipline 0 Name Sheet number Revision Discipline Plumbing (from number) P38-220pages-49mb.pdf · 220 pages · Read from the file name Cancel Upload",
+      "splitNote": {
+        "visible": false,
+        "enabled": false
+      },
+      "dialog": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P38ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewer Review the sheet before upload Check what Survey read f",
+      "clicked": true,
+      "done": {
+        "ms": 1880,
+        "row": "P38-220pages-49mb.pdf|220|51380224"
+      },
+      "toast": " |  |  |  | Added 1 PDF to P38ZIG307e proj",
+      "heap": {
+        "usedMB": 291,
+        "totalMB": 306,
+        "limitMB": 4192
+      },
+      "docs": "P38-220pages-49mb.pdf|220|51380224"
+    },
+    "rotated": {
+      "appeared": true,
+      "readingMs": 5,
+      "reviewText": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 0 No discipline 1 Name Sheet number Revision Discipline None prog-04-rotated-pages.pdf · 4 pages One document per page (4 pages) Cancel Upload",
+      "splitNote": null,
+      "dialog": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P38ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P38-220pages-49mb.pdf OO Olive Today Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewer Review the sheet before upload Check what Survey",
+      "clicked": true,
+      "done": {
+        "ms": 1230,
+        "row": "prog-04-rotated-pages.pdf|4|27691"
+      },
+      "toast": " |  |  |  | Added 1 PDF to P38ZIG307e proj",
+      "docs": "prog-04-rotated-pages.pdf|4|27691"
+    },
+    "unicode": {
+      "appeared": true,
+      "readingMs": 5,
+      "reviewText": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 0 No discipline 1 Name Sheet number Revision Discipline None P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf · 6 pages One document per page (6 pages) Cancel Upload",
+      "splitNote": null,
+      "dialog": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P38ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited prog-04-rotated-pages.pdf OO Olive Today P38-220pages-49mb.pdf OO Olive Today Team OO Olive Owner Owner EE Eddie Editor Editor VV Vera Viewer Viewe",
+      "clicked": true,
+      "done": {
+        "ms": 1248,
+        "row": "P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf|6|52999"
+      },
+      "toast": " |  |  |  | Added 1 PDF to P38ZIG307e proj",
+      "longName": "P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf",
+      "filesText": "P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf OO Olive Today prog-04-rotated-pages.pdf OO Olive Today P38-220pages-49mb.pdf OO Olive Today",
+      "docs": "P38-220pages-49mb.pdf|51380224|220\nprog-04-rotated-pages.pdf|27691|4\nP38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf|52999|6"
+    }
+  },
+  "send": {
+    "rotWalk": {
+      "label": "prog-04-rotated-pages",
+      "dest": "walkthru",
+      "ms": 186571,
+      "toast": " |  |  | ",
+      "assigns": [],
+      "rawAssigns": [],
+      "nav": "http://127.0.0.1:5173/",
+      "body": "Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced",
+      "localImport": null
+    },
+    "uniWalk": {
+      "label": "P38ZIG307e_München",
+      "dest": "walkthru",
+      "ms": 186465,
+      "toast": " |  |  | ",
+      "assigns": [],
+      "rawAssigns": [],
+      "nav": "http://127.0.0.1:5173/",
+      "body": "Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced",
+      "localImport": null
+    },
+    "bigWalk": {
+      "label": "P38-220pages-49mb",
+      "dest": "walkthru",
+      "ms": 186579,
+      "toast": " |  |  | ",
+      "assigns": [],
+      "rawAssigns": [],
+      "nav": "http://127.0.0.1:5173/",
+      "body": "Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced",
+      "localImport": null
+    },
+    "rotPlot": {
+      "label": "prog-04-rotated-pages",
+      "dest": "plot",
+      "ms": 185367,
+      "toast": " |  |  | ",
+      "assigns": [],
+      "rawAssigns": [],
+      "nav": "http://127.0.0.1:5173/",
+      "body": "Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced"
+    },
+    "uniPlot": {
+      "label": "P38ZIG307e_München",
+      "dest": "plot",
+      "ms": 184583,
+      "toast": " |  |  | ",
+      "assigns": [],
+      "rawAssigns": [],
+      "nav": "http://127.0.0.1:5173/",
+      "body": "Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced"
+    },
+    "bigPlot": {
+      "label": "P38-220pages-49mb",
+      "dest": "plot",
+      "ms": 184889,
+      "toast": " |  |  | ",
+      "assigns": [],
+      "rawAssigns": [],
+      "nav": "http://127.0.0.1:5173/",
+      "body": "Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf Survey Documents Projects Templates Archive OO Olive Owner Synced"
+    }
+  },
+  "open": {
+    "big": {
+      "ready": null,
+      "canvas": null,
+      "pager": null,
+      "url": "http://127.0.0.1:5173/",
+      "heap": {
+        "usedMB": 259,
+        "totalMB": 318,
+        "limitMB": 4192
+      },
+      "body": "Home P38-220pages-49mb.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P38ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 3 Name L"
+    },
+    "rotated": {
+      "ready": null,
+      "canvas": {
+        "x": -999574.875,
+        "y": 121.40625,
+        "width": 589.6875,
+        "height": 763.15625
+      },
+      "pager": [
+        "3 / 3"
+      ],
+      "url": "http://127.0.0.1:5173/",
+      "heap": {
+        "usedMB": 212,
+        "totalMB": 219,
+        "limitMB": 4192
+      },
+      "body": "Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P38ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Acti"
+    },
+    "unicode": {
+      "ready": null,
+      "canvas": {
+        "x": -999574.875,
+        "y": 121.40625,
+        "width": 589.6875,
+        "height": 763.15625
+      },
+      "pager": [
+        "2 / 3"
+      ],
+      "url": "http://127.0.0.1:5173/",
+      "heap": {
+        "usedMB": 215,
+        "totalMB": 221,
+        "limitMB": 4192
+      },
+      "body": "Home P38-220pages-49mb.pdf prog-04-rotated-pages.pdf P38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P38ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 "
+    }
+  },
+  "plot": {
+    "home": "",
+    "hasSignIn": false
+  },
+  "sql": {
+    "eddieP13": "editor",
+    "sample": "E2E Sample Project",
+    "p13Pin": "P19 Camera pin",
+    "seed": {
+      "pId": "d9493169-8556-4a4a-b71d-49b0e0405f57"
+    },
+    "docs": "P38-220pages-49mb.pdf|51380224|220\nprog-04-rotated-pages.pdf|27691|4\nP38ZIG307e_München_現場図面_🔥_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf|52999|6",
+    "transfers": "",
+    "walks": "",
+    "floors": "",
+    "after": {
+      "eddieP13": "editor",
+      "sample": "E2E Sample Project",
+      "p13Pin": "P19 Camera pin",
+      "leftover": "0",
+      "leftoverDocs": "0",
+      "leftoverXfer": "0"
+    }
+  },
+  "console": {
+    "survey": [
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' ",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 401 ()",
+      "Failed to load resource: the server responded with a status of 504 (Gateway Time-out)"
+    ],
+    "walk": [],
+    "pageerror": []
+  }
+}
