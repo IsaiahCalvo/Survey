@@ -1,0 +1,397 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "jwt": {
+      "a": 3600,
+      "b": 3600,
+      "c": 3600,
+      "d": 3600
+    }
+  },
+  "api": {
+    "peopleA": {
+      "status": 200,
+      "text": "[{\"user_id\":\"c00f0000-0000-4000-8000-000000000002\",\"name\":\"P100 Editor\",\"email\":\"[redacted]\",\"guest\":false}, \n {\"user_id\":\"c00f0000-0000-4000-8000-000000000001\",\"name\":\"P100 Owner\",\"email\":\"[redacted]\",\"guest\":false}, \n ",
+      "id": null,
+      "mentions": [
+        "c00f0000-0000-4000-8000-000000000002",
+        "c00f0000-0000-4000-8000-000000000001",
+        "c00f0000-0000-4000-8000-000000000003"
+      ],
+      "edited": null,
+      "deleted": null,
+      "body": null,
+      "people": [
+        {
+          "id": "c00f0000-0000-4000-8000-000000000002",
+          "name": "P100 Editor",
+          "email": "[redacted]"
+        },
+        {
+          "id": "c00f0000-0000-4000-8000-000000000001",
+          "name": "P100 Owner",
+          "email": "[redacted]"
+        },
+        {
+          "id": "c00f0000-0000-4000-8000-000000000003",
+          "name": "P100 Viewer",
+          "email": "[redacted]"
+        }
+      ]
+    },
+    "peopleD": {
+      "status": 200,
+      "text": "[]",
+      "id": null,
+      "mentions": [],
+      "edited": null,
+      "deleted": null,
+      "body": null
+    },
+    "peopleHas": {
+      "owner": true,
+      "editor": true,
+      "viewer": true,
+      "outsider": false,
+      "revoked": false,
+      "emails": [
+        "[redacted]",
+        "[redacted]",
+        "[redacted]"
+      ],
+      "names": [
+        "P100 Editor",
+        "P100 Owner",
+        "P100 Viewer"
+      ]
+    },
+    "addMentionMix": {
+      "status": 200,
+      "text": "{\"id\":\"07656cc7-583f-4924-a7dd-0edd37a56888\",\"document_id\":\"e00f0000-0000-4000-8000-000000000001\",\"thread_id\":null,\"mark_id\":null,\"page_number\":1,\"author_id\":\"c00f0000-0000-4000-8000-000000000001\",\"body\":\"See @P100 Outsi",
+      "id": "07656cc7-583f-4924-a7dd-0edd37a56888",
+      "mentions": [
+        "c00f0000-0000-4000-8000-000000000002",
+        "c00f0000-0000-4000-8000-000000000003"
+      ],
+      "edited": null,
+      "deleted": null,
+      "body": "See @P100 Outsider and @P100 Editor"
+    },
+    "replyB": {
+      "status": 200,
+      "text": "{\"id\":\"c49dca24-3872-4e76-94f4-0a8cf34d0a58\",\"document_id\":\"e00f0000-0000-4000-8000-000000000001\",\"thread_id\":\"07656cc7-583f-4924-a7dd-0edd37a56888\",\"mark_id\":null,\"page_number\":1,\"author_id\":\"c00f0000-0000-4000-8000-000",
+      "id": "c49dca24-3872-4e76-94f4-0a8cf34d0a58",
+      "mentions": [
+        "c00f0000-0000-4000-8000-000000000001"
+      ],
+      "edited": null,
+      "deleted": null,
+      "body": "B reply line1\nline2 😀 https://example.com **bold**"
+    },
+    "replyB2": {
+      "status": 200,
+      "text": "{\"id\":\"f67e7d66-6ff3-44f4-bb38-0d2ab639f2d8\",\"document_id\":\"e00f0000-0000-4000-8000-000000000001\",\"thread_id\":\"07656cc7-583f-4924-a7dd-0edd37a56888\",\"mark_id\":null,\"page_number\":1,\"author_id\":\"c00f0000-0000-4000-8000-000",
+      "id": "f67e7d66-6ff3-44f4-bb38-0d2ab639f2d8",
+      "mentions": [],
+      "edited": null,
+      "deleted": null,
+      "body": "B second reply"
+    },
+    "editOwn": {
+      "status": 200,
+      "text": "{\"id\":\"07656cc7-583f-4924-a7dd-0edd37a56888\",\"document_id\":\"e00f0000-0000-4000-8000-000000000001\",\"thread_id\":null,\"mark_id\":null,\"page_number\":1,\"author_id\":\"c00f0000-0000-4000-8000-000000000001\",\"body\":\"Edited: see @P1",
+      "id": "07656cc7-583f-4924-a7dd-0edd37a56888",
+      "mentions": [
+        "c00f0000-0000-4000-8000-000000000002"
+      ],
+      "edited": "2026-12-13T19:45:36.751069+00:00",
+      "deleted": null,
+      "body": "Edited: see @P100 Editor again"
+    },
+    "bEditA": {
+      "status": 403,
+      "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Comment not found\"}",
+      "id": null,
+      "mentions": null,
+      "edited": null,
+      "deleted": null,
+      "body": null
+    },
+    "cPost": {
+      "status": 403,
+      "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Document not found\"}",
+      "id": null,
+      "mentions": null,
+      "edited": null,
+      "deleted": null,
+      "body": null
+    },
+    "cDelB": {
+      "status": 403,
+      "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Comment not found\"}",
+      "id": null,
+      "mentions": null,
+      "edited": null,
+      "deleted": null,
+      "body": null
+    },
+    "bDelOwn": {
+      "status": 200,
+      "text": "{\"id\":\"f67e7d66-6ff3-44f4-bb38-0d2ab639f2d8\",\"document_id\":\"e00f0000-0000-4000-8000-000000000001\",\"thread_id\":\"07656cc7-583f-4924-a7dd-0edd37a56888\",\"mark_id\":null,\"page_number\":1,\"author_id\":\"c00f0000-0000-4000-8000-000",
+      "id": "f67e7d66-6ff3-44f4-bb38-0d2ab639f2d8",
+      "mentions": [],
+      "edited": null,
+      "deleted": "2026-12-13T19:45:36.886005+00:00",
+      "body": null
+    },
+    "aDelB": {
+      "status": 200,
+      "text": "{\"id\":\"c49dca24-3872-4e76-94f4-0a8cf34d0a58\",\"document_id\":\"e00f0000-0000-4000-8000-000000000001\",\"thread_id\":\"07656cc7-583f-4924-a7dd-0edd37a56888\",\"mark_id\":null,\"page_number\":1,\"author_id\":\"c00f0000-0000-4000-8000-000",
+      "id": "c49dca24-3872-4e76-94f4-0a8cf34d0a58",
+      "mentions": [],
+      "edited": null,
+      "deleted": "2026-12-13T19:45:36.896868+00:00",
+      "body": null
+    },
+    "aDelRootWithReplies": {
+      "status": 200,
+      "text": "{\"id\":\"07656cc7-583f-4924-a7dd-0edd37a56888\",\"document_id\":\"e00f0000-0000-4000-8000-000000000001\",\"thread_id\":null,\"mark_id\":null,\"page_number\":1,\"author_id\":\"c00f0000-0000-4000-8000-000000000001\",\"body\":\"\",\"mentions\":[]",
+      "id": "07656cc7-583f-4924-a7dd-0edd37a56888",
+      "mentions": [],
+      "edited": "2026-12-13T19:45:36.751069+00:00",
+      "deleted": "2026-12-13T19:45:36.902487+00:00",
+      "body": null
+    },
+    "issue": {
+      "cIns": {
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"project_item_comments\\\"\"}",
+        "id": null,
+        "mentions": null,
+        "edited": null,
+        "deleted": null,
+        "body": null
+      },
+      "bIns": {
+        "status": 201,
+        "text": "[{\"id\":\"ade664be-6a16-4a4f-a01a-a03c5e86cb50\",\"item_id\":\"b00f0000-0000-4000-8000-000000000001\",\"project_id\":\"a00f0000-0000-4000-8000-000000000001\",\"author_id\":\"c00f0000-0000-4000-8000-000000000002\",\"body\":\"B editor **md*",
+        "id": "ade664be-6a16-4a4f-a01a-a03c5e86cb50",
+        "mentions": [
+          "ade664be-6a16-4a4f-a01a-a03c5e86cb50"
+        ],
+        "edited": null,
+        "deleted": null,
+        "body": "B editor **md** 😀 https://example.com\nsecond line"
+      },
+      "aIns": {
+        "status": 201,
+        "text": "[{\"id\":\"f30559f0-2ba8-4fa6-8118-2c5b8b7bc91a\",\"item_id\":\"b00f0000-0000-4000-8000-000000000001\",\"project_id\":\"a00f0000-0000-4000-8000-000000000001\",\"author_id\":\"c00f0000-0000-4000-8000-000000000001\",\"body\":\"A owner commen",
+        "id": "f30559f0-2ba8-4fa6-8118-2c5b8b7bc91a",
+        "mentions": [
+          "f30559f0-2ba8-4fa6-8118-2c5b8b7bc91a"
+        ],
+        "edited": null,
+        "deleted": null,
+        "body": "A owner comment"
+      },
+      "patch": {
+        "status": 200,
+        "text": "[]",
+        "id": null,
+        "mentions": [],
+        "edited": null,
+        "deleted": null,
+        "body": null
+      },
+      "aDelB": {
+        "status": 200,
+        "text": "[]",
+        "id": null,
+        "mentions": [],
+        "edited": null,
+        "deleted": null,
+        "body": null
+      },
+      "cDelA": {
+        "status": 200,
+        "text": "[]",
+        "id": null,
+        "mentions": [],
+        "edited": null,
+        "deleted": null,
+        "body": null
+      },
+      "bDelOwn": {
+        "status": 200,
+        "text": "[{\"id\":\"ade664be-6a16-4a4f-a01a-a03c5e86cb50\",\"item_id\":\"b00f0000-0000-4000-8000-000000000001\",\"project_id\":\"a00f0000-0000-4000-8000-000000000001\",\"author_id\":\"c00f0000-0000-4000-8000-000000000002\",\"body\":\"B editor **md*",
+        "id": "ade664be-6a16-4a4f-a01a-a03c5e86cb50",
+        "mentions": [
+          "ade664be-6a16-4a4f-a01a-a03c5e86cb50"
+        ],
+        "edited": null,
+        "deleted": null,
+        "body": "B editor **md** 😀 https://example.com\nsecond line"
+      }
+    },
+    "wtPeople": {
+      "status": 200,
+      "text": "[{\"user_id\":\"c00f0000-0000-4000-8000-000000000002\",\"name\":\"P100 Editor\",\"email\":\"[redacted]\"}, \n {\"user_id\":\"c00f0000-0000-4000-8000-000000000001\",\"name\":\"P100 Owner\",\"email\":\"[redacted]\"}, \n {\"user_id\":\"c00f0000-0000-40",
+      "id": null,
+      "mentions": [
+        "c00f0000-0000-4000-8000-000000000002",
+        "c00f0000-0000-4000-8000-000000000001",
+        "c00f0000-0000-4000-8000-000000000003"
+      ],
+      "edited": null,
+      "deleted": null,
+      "body": null,
+      "people": [
+        {
+          "id": "c00f0000-0000-4000-8000-000000000002",
+          "name": "P100 Editor",
+          "email": "[redacted]"
+        },
+        {
+          "id": "c00f0000-0000-4000-8000-000000000001",
+          "name": "P100 Owner",
+          "email": "[redacted]"
+        },
+        {
+          "id": "c00f0000-0000-4000-8000-000000000003",
+          "name": "P100 Viewer",
+          "email": "[redacted]"
+        }
+      ]
+    },
+    "wtAdd": {
+      "status": 404,
+      "text": "{\"code\":\"PGRST202\",\"details\":\"Searched for the function walkthru.add_annotation_comment with parameters p_body, p_floor_id, p_mentions, p_page_index, p_walkthrough_id or with a single unnamed json/jsonb parameter, but no",
+      "id": null,
+      "mentions": null,
+      "edited": null,
+      "deleted": null,
+      "body": null
+    },
+    "wtBAdd": {
+      "status": 404,
+      "text": "{\"code\":\"PGRST202\",\"details\":\"Searched for the function walkthru.add_annotation_comment with parameters p_body, p_floor_id, p_mentions, p_page_index, p_walkthrough_id or with a single unnamed json/jsonb parameter, but no",
+      "id": null,
+      "mentions": null,
+      "edited": null,
+      "deleted": null,
+      "body": null
+    },
+    "wtCAdd": {
+      "status": 404,
+      "text": "{\"code\":\"PGRST202\",\"details\":\"Searched for the function walkthru.add_annotation_comment with parameters p_body, p_floor_id, p_page_index, p_walkthrough_id or with a single unnamed json/jsonb parameter, but no matches wer",
+      "id": null,
+      "mentions": null,
+      "edited": null,
+      "deleted": null,
+      "body": null
+    },
+    "wtBEditA": {
+      "status": 404,
+      "text": "{\"code\":\"PGRST202\",\"details\":\"Searched for the function walkthru.edit_annotation_comment with parameters p_body, p_mentions or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.\",\"",
+      "id": null,
+      "mentions": null,
+      "edited": null,
+      "deleted": null,
+      "body": null
+    },
+    "notify": {
+      "status": 504,
+      "text": "{\n  \"message\":\"The upstream server is timing out\"\n}"
+    }
+  },
+  "survey": {
+    "aAfterSend": {
+      "toast": " |  | ",
+      "discussion": false,
+      "count": "0",
+      "hasLink": 0,
+      "bodyPlain": "A **bold** 😀 https://example.com\nsecond line @P100 Editor",
+      "mentionBox": 0,
+      "trashOwn": 2,
+      "edited": false
+    },
+    "bIssue": {
+      "send": true,
+      "trash": 0,
+      "body": "Home Survey Documents Projects Templates Archive PE P100 Editor Synced · Pro Projects 1 project Ctrl K New project P100ZIG307e hub P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Ove"
+    },
+    "aDelete": {
+      "before": "3",
+      "after": "2",
+      "countUi": 2
+    },
+    "cIssue": {
+      "send": false,
+      "trash": 0,
+      "body": "Home Survey Documents Projects Templates Archive PV P100 Viewer Synced · Pro Projects 1 project Ctrl K New project P100ZIG307e hub P P P 3 Manage team Files Issues Tasks Activity Photos Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Sum"
+    },
+    "mentionUi": {
+      "listbox": 2,
+      "options": [
+        "P100 Editor\n[redacted]",
+        "P100 Owner\n[redacted]",
+        "P100 Viewer\n[redacted]"
+      ],
+      "emailsVisible": true,
+      "outsiderNamed": false,
+      "revokedNamed": false,
+      "viewerNamed": true,
+      "editorNamed": true,
+      "body": "Home P100ZIG307e sheet PO Comments Page 1 P100 Editor [redacted] P100 Owner [redacted] P100 Viewer [redacted] Cancel Post PO Survey Documents Projects Templates Archive PO P100 Owner Synced · Pro Projects 1 project Ctrl K New project P100ZIG307e hub P P P 3 New / Import Send to Pl"
+    }
+  },
+  "walk": {
+    "open": {
+      "panel": false,
+      "body": "Home P100ZIG307e walk P Up to date P100ZIG307e walk Start 4 100%",
+      "notFound": false
+    }
+  },
+  "plot": {
+    "signIn": false,
+    "p12": false,
+    "notes": {
+      "mentionList": 0,
+      "noteText": "",
+      "saved": true,
+      "body": "Plot File P100ZIG307ePlot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN S"
+    }
+  },
+  "sql": {
+    "rootMentions": "{c00f0000-0000-4000-8000-000000000002,c00f0000-0000-4000-8000-000000000003}",
+    "threadOrder": "See @P100 Outsider and @P100 Editor | B reply line1\nline2 😀 https://example.co | B second reply",
+    "editedAt": "t|f|{c00f0000-0000-4000-8000-000000000002}",
+    "afterDelete": "0|3|3",
+    "issueComments": "1|A owner comment",
+    "wtComments": "",
+    "crossApp": {
+      "surveyIssue": "1",
+      "surveyMarks": "3",
+      "walkComments": "0",
+      "issueBodiesOnWalk": "0"
+    }
+  },
+  "failed": [],
+  "attest": {
+    "wipe": "(1 row)",
+    "leftoverUsers": "0",
+    "leftoverProjects": "0",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": {
+      "a": 3600,
+      "b": 3600,
+      "c": 3600,
+      "d": 3600
+    }
+  }
+}

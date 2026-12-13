@@ -1,0 +1,10 @@
+{
+  "10-a-issue-markdown": "A issue Discussion: markdown, link and @name stay plain text; Discussion 2; trash on own rows",
+  "11-b-issue-as-editor": "B editor on the same issue; A's comments have no trash",
+  "12-a-after-delete": "A after deleting the extra comment; Discussion still 2; markdown still plain",
+  "13-c-issue-as-viewer": "C viewer on issue Discussion; no Write a comment and no trash",
+  "20-a-mention-autocomplete": "A typing @ on mark comments: Owner, Editor, Viewer; outsider and revoked absent",
+  "30-walk-comments": "A opened the linked Walkthru walk; Comments panel not on this empty floor; no Survey issue text",
+  "40-plot-landing": "Plot local landing; P12Pass12Job listed not opened; no live Sign in",
+  "41-plot-note": "Plot Notes tab with no Sheet yet; Add Sheet still showing. P12 not opened"
+}

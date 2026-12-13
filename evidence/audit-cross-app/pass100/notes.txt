@@ -1,0 +1,26 @@
+[2026-12-13T19:45:35.248Z] p100 wipe+seed
+[2026-12-13T19:45:35.617Z]               0 |                 0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T19:45:35.850Z] seed DO |  users |                         collabs                         | docs | walks  | -------+---------------------------------------------------------+------+------- |      5 | owner:active,editor:active,viewer:active,editor:revoked |    1 |     1 | (1 row)
+[2026-12-13T19:45:35.929Z] grant A/B/C/D {"a":3600,"b":3600,"c":3600,"d":3600}
+[2026-12-13T19:45:35.988Z] people A n=3 outsider=false revoked=false
+[2026-12-13T19:45:36.056Z] add mention mix {c00f0000-0000-4000-8000-000000000002,c00f0000-0000-4000-8000-000000000003}
+[2026-12-13T19:45:36.056Z] api-people-and-mentions=127ms
+[2026-12-13T19:45:37.006Z] thread order See @P100 Outsider and @P100 Editor | B reply line1
+line2 😀 https://example.co | B second reply
+[2026-12-13T19:45:37.007Z] after delete 0|3|3
+[2026-12-13T19:45:37.007Z] api-replies-edit-delete=411ms
+[2026-12-13T19:45:37.919Z] issue comments 1|A owner comment
+[2026-12-13T19:45:37.919Z] api-issue-comments-rls=96ms
+[2026-12-13T19:45:39.162Z] wt add 404 people 200 cross {"surveyIssue":"1","surveyMarks":"3","walkComments":"0","issueBodiesOnWalk":"0"}
+[2026-12-13T19:45:39.163Z] api-walkthu-comments=371ms
+[2026-12-13T19:48:10.079Z] notify 504 {
+  "message":"The upstream server is timing out"
+}
+[2026-12-13T19:48:10.080Z] api-notify-edit=150009ms
+[2026-12-13T19:48:34.110Z] ui-issue-comments=22421ms
+[2026-12-13T19:48:44.716Z] ui-mark-comments-mention=9341ms
+[2026-12-13T19:48:50.761Z] ui-walkthu-comments=4840ms
+[2026-12-13T19:49:27.171Z] ui-plot-notes=35179ms
+[2026-12-13T19:49:29.371Z] rm plot job P100ZIG307eJob
+[2026-12-13T19:49:29.371Z] wipe throwaways
+[2026-12-13T19:49:29.705Z] wipe SET | DELETE 0 | DELETE 3 | DELETE 2 | DELETE 1 | DELETE 1 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 4 | DELETE 1 | DELETE 0 | DELETE 2 | UPDATE 1 | DELETE 0 | DELETE 1 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 5 | DELETE 2 | DELETE 5 | DELETE 5 | DELETE 9 | DELETE 9 | DELETE 5 | DELETE 5 | SET |  leftover_users | leftover_projects | eddie  | 
