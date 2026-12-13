@@ -1,0 +1,121 @@
+[2026-12-13T17:28:17.599Z] p91 start jwt=3600
+[2026-12-13T17:28:19.913Z] seeded jwt=3600
+[2026-12-13T17:28:20.809Z] grants exp=3600
+[2026-12-13T17:28:39.851Z] open-surfaces=17757ms
+[2026-12-13T17:28:50.818Z] FAIL rename locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByText('P91ZIG307e job').first() to be visible
+
+    at clickMoreNear (/tmp/p91.mjs:193:16)
+    at /tmp/p91.mjs:422:9
+    at async section (/tmp/p91.mjs:91:9)
+    at async file:///tmp/p91.mjs:419:1
+[2026-12-13T17:29:05.019Z] move docProj=a91f0000-0000-4000-8000-000000000002
+[2026-12-13T17:29:05.020Z] move-doc=14202ms
+[2026-12-13T17:29:24.649Z] FAIL archive locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByText('P91ZIG307e renamed').first() to be visible
+
+    at clickMoreNear (/tmp/p91.mjs:193:16)
+    at /tmp/p91.mjs:516:9
+    at async section (/tmp/p91.mjs:91:9)
+    at async file:///tmp/p91.mjs:510:1
+[2026-12-13T17:29:33.765Z] FAIL restore locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aside.side > nav.nav').getByRole('button', { name: 'Archive', exact: true })
+    - locator resolved to <button class="">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-viewer-tab="tab-6e45e452-97c3-417f-bd79-6dbfe67bfe8a">…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-viewer-tab="tab-6e45e452-97c3-417f-bd79-6dbfe67bfe8a">…</div> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <div data-viewer-tab="tab-6e45e452-97c3-417f-bd79-6dbfe67bfe8a">…</div> intercepts pointer events
+  - retrying click action
+    - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <div>…</div> from <div data-viewer-tab="tab-6e45e452-97c3-417f-bd79-6dbfe67bfe8a">…</div> subtree intercepts pointer events
+  10 × retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div 
+[2026-12-13T17:29:43.451Z] FAIL purge locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('aside.side > nav.nav').getByRole('button', { name: 'Archive', exact: true })
+    - locator resolved to <button class="">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-viewer-tab="tab-a3fae760-3ee9-4e15-acd7-a6fce89d05d4">…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-viewer-tab="tab-a3fae760-3ee9-4e15-acd7-a6fce89d05d4">…</div> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <div data-viewer-tab="tab-a3fae760-3ee9-4e15-acd7-a6fce89d05d4">…</div> intercepts pointer events
+  - retrying click action
+    - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <div>…</div> from <div data-viewer-tab="tab-a3fae760-3ee9-4e15-acd7-a6fce89d05d4">…</div> subtree intercepts pointer events
+  11 × retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div 
+[2026-12-13T17:29:54.988Z] counts-and-mail=11536ms
+[2026-12-13T17:32:17.982Z] p91b start jwt=3600
+[2026-12-13T17:32:18.066Z] grantA exp=3600
+[2026-12-13T17:32:18.209Z] reset sql=P91ZIG307e job|f
+[2026-12-13T17:32:17.982Z] p91b start jwt=3600
+[2026-12-13T17:32:18.066Z] grantA exp=3600
+[2026-12-13T17:32:18.209Z] reset sql=P91ZIG307e job|f
+[2026-12-13T17:32:17.982Z] p91b start jwt=3600
+[2026-12-13T17:32:18.066Z] grantA exp=3600
+[2026-12-13T17:32:18.209Z] reset sql=P91ZIG307e job|f
+[2026-12-13T17:32:46.740Z] signin=26788ms
+[2026-12-13T17:33:07.938Z] rename sql=P91ZIG307e renamed bLive={"P91ZIG307e job":true,"P91ZIG307e renamed":false,"P91ZIG307e dest":true,"P91ZIG307e sheet.pdf":false,"P91ZIG307e walk":true,"P91ZIG307e plot job":true,"Welcome back":false,"None linked":false}
+[2026-12-13T17:33:07.938Z] rename=21197ms
+[2026-12-13T17:33:19.327Z] walk dest has sheet=true
+[2026-12-13T17:33:19.327Z] move-check=11389ms
+[2026-12-13T17:33:34.769Z] archive sql=a91f0000-0000-4000-8000-000000000001|P91ZIG307e renamed|t
+a91f0000-0000-4000-8000-000000000002|P91ZIG307e dest|f
+[2026-12-13T17:33:34.769Z] archive=15442ms
+[2026-12-13T17:33:52.630Z] restore sql=a91f0000-0000-4000-8000-000000000001|P91ZIG307e renamed|f
+a91f0000-0000-4000-8000-000000000002|P91ZIG307e dest|f
+[2026-12-13T17:33:52.631Z] restore=17862ms
+[2026-12-13T17:34:14.910Z] purge counts=0|1|1|0|1|0|0 walk=a91f0000-0000-4000-8000-000000000031|P91ZIG307e walk
+[2026-12-13T17:34:14.910Z] purge=22279ms
