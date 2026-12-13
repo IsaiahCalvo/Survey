@@ -5350,3 +5350,20 @@ Evidence `qa-evidence` `447b6dbc4` `evidence/audit-empty-2337/`. Comments [#2139
 Throwaway `_audit-220.pdf` via `?testPdf=_audit-220.pdf`. First canvas **2531 ms**, ready **2680 ms** (**#2230**). Jump page 2 **481 ms**. Jump page 150 **989 ms** (landed on 148; under 1 s this tick). Markup on page 150 **267 ms**. Heap 154/171 MB at open → 168/197 MB after markup. No new issue.
 
 Evidence `qa-evidence` `4fc383382` `evidence/audit-large-2337/`. Comment [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7681347444).
+
+### 22:30 UTC cycle retest (watch 20:37–23:37)
+
+Local Nightly 5173. No new issue.
+
+| Issue | Still? | Time | Evidence |
+| --- | --- | --- | --- |
+| **#2139** blank first paint | Yes | — | `evidence/audit-retest-2337-2230/guest-first.png` |
+| **#2230** open slowness | Yes | First canvas **2531 ms**, ready **2578 ms** | `report.json` |
+| **#2142** no Compare | Yes | aria Compare/Overlay false | — |
+| **#2246** see-through shortcuts | Yes | `?` **24 ms** | `sheet.png` |
+| **#2162** empty Library | Yes | “My library / Categories 0” | `library.png` |
+| **#2159** no dynamic stamps | Yes | stamp btn 1; no date/user tokens | `stamp.png` |
+| **#2249** measure/calibrate | Yes | Measure group present; Calibrate **0** | `measure.png` |
+| **#2198** no markup Status | Yes | Export list click; no Accepted/Rejected/Open | `export-list.png` |
+
+Comments: [#2139](https://github.com/IsaiahCalvo/Survey/issues/2139#issuecomment-7681700945) [#2230](https://github.com/IsaiahCalvo/Survey/issues/2230#issuecomment-7681700924) [#2142](https://github.com/IsaiahCalvo/Survey/issues/2142#issuecomment-7681700931) [#2246](https://github.com/IsaiahCalvo/Survey/issues/2246#issuecomment-7681700927) [#2162](https://github.com/IsaiahCalvo/Survey/issues/2162#issuecomment-7681701104) [#2159](https://github.com/IsaiahCalvo/Survey/issues/2159#issuecomment-7681701093) [#2249](https://github.com/IsaiahCalvo/Survey/issues/2249#issuecomment-7681701103) [#2198](https://github.com/IsaiahCalvo/Survey/issues/2198#issuecomment-7681701139). Evidence `qa-evidence` `892c4f8c3`. Next ticks ~22:52, 23:15 cycle retests, 23:37 close-out.
