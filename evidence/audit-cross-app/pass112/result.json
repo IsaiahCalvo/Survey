@@ -1,0 +1,1187 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "guest": {
+      "live": true,
+      "status": "ok"
+    }
+  },
+  "survey": {
+    "accountMenuOpen": true,
+    "accountMenu": {
+      "links": [],
+      "buttons": [],
+      "opens": [],
+      "cookies": [],
+      "storageKeys": [
+        "survey.flag.home-columns",
+        "survey.flag.project-activity",
+        "survey.flag.guest-links",
+        "survey.flag.sheet-set-view",
+        "survey.flags.server",
+        "survey.flag.suite",
+        "sb-127-auth-token",
+        "survey.flag.project-issues",
+        "survey.flag.project-photos"
+      ],
+      "who": "Home Survey Documents All files 1 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P112 Owner Synced · Pro PO P112 Owner [redacted] Settings / Account Connected Storage Keyboard shortcuts Sign out Survey 0.1.48 Build ea0896ff0 Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine H",
+      "href": "http://127.0.0.1:5173/",
+      "origin": "http://127.0.0.1:5173",
+      "allLinkKinds": {
+        "production-ref": 0,
+        "local": 0,
+        "other-remote": 0,
+        "relative": 0
+      }
+    },
+    "projectNav": {
+      "links": [
+        {
+          "text": "Open in Plot to export",
+          "href": "production ref",
+          "target": "_blank",
+          "kind": "production-ref"
+        },
+        {
+          "text": "Open Plot",
+          "href": "production ref",
+          "target": "_blank",
+          "kind": "production-ref"
+        }
+      ],
+      "buttons": [
+        "Send to Plot",
+        "Send to Walkthru",
+        "Open walk"
+      ],
+      "opens": [],
+      "cookies": [],
+      "storageKeys": [
+        "survey.flag.home-columns",
+        "survey.flag.project-activity",
+        "survey.flag.guest-links",
+        "survey.flag.sheet-set-view",
+        "survey.flags.server",
+        "survey.flag.suite",
+        "sb-127-auth-token",
+        "survey.flag.project-issues",
+        "survey.flag.project-photos"
+      ],
+      "who": "Home Survey Documents Projects Templates Library Archive PO P112 Owner Synced · Pro Projects 2 projects Ctrl K New project P112ZIG307e job P P P 3 P112ZIG307e private P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited Sheet live PO P112 Today From your Kal Voe account Walkthru P112ZIG307e walk 1 drawing · 0 nodes · added",
+      "href": "http://127.0.0.1:5173/",
+      "origin": "http://127.0.0.1:5173",
+      "allLinkKinds": {
+        "production-ref": 2,
+        "local": 0,
+        "other-remote": 0,
+        "relative": 0
+      }
+    },
+    "openWalkOpens": [
+      "production ref"
+    ],
+    "openPlotHref": "production ref",
+    "openPlotTarget": "_blank",
+    "sendVisible": {
+      "walk": true,
+      "plot": true
+    },
+    "importModal": {
+      "links": [
+        {
+          "text": "Open in Plot to export",
+          "href": "production ref",
+          "target": "_blank",
+          "kind": "production-ref"
+        },
+        {
+          "text": "Open Plot",
+          "href": "production ref",
+          "target": "_blank",
+          "kind": "production-ref"
+        }
+      ],
+      "buttons": [
+        "Send to Plot",
+        "Send to Walkthru",
+        "Open walk"
+      ],
+      "opens": [
+        {
+          "href": "production ref",
+          "kind": "production-ref"
+        }
+      ],
+      "cookies": [],
+      "storageKeys": [
+        "survey.flag.home-columns",
+        "survey.flag.project-activity",
+        "survey.flag.guest-links",
+        "survey.flag.sheet-set-view",
+        "survey.flags.server",
+        "survey.flag.suite",
+        "sb-127-auth-token",
+        "survey.flag.project-issues",
+        "survey.flag.project-photos"
+      ],
+      "who": "Home Survey Documents Projects Templates Library Archive PO P112 Owner Synced · Pro Projects 2 projects Ctrl K New project P112ZIG307e job P P P 3 P112ZIG307e private P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited Sheet live PO P112 Today From your Kal Voe account Walkthru P112ZIG307e walk 1 drawing · 0 nodes · added",
+      "href": "http://127.0.0.1:5173/",
+      "origin": "http://127.0.0.1:5173",
+      "allLinkKinds": {
+        "production-ref": 2,
+        "local": 0,
+        "other-remote": 0,
+        "relative": 0
+      }
+    },
+    "openWalkKinds": [
+      "production-ref"
+    ],
+    "openPlotKind": "production-ref",
+    "viewerProject": {
+      "links": [
+        {
+          "text": "Open in Plot to export",
+          "href": "production ref",
+          "target": "_blank",
+          "kind": "production-ref"
+        },
+        {
+          "text": "Open Plot",
+          "href": "production ref",
+          "target": "_blank",
+          "kind": "production-ref"
+        }
+      ],
+      "buttons": [
+        "Open walk"
+      ],
+      "opens": [],
+      "cookies": [],
+      "storageKeys": [
+        "survey.flag.home-columns",
+        "survey.flag.project-activity",
+        "survey.flag.guest-links",
+        "survey.flag.sheet-set-view",
+        "survey.flags.server",
+        "survey.flag.suite",
+        "sb-127-auth-token",
+        "survey.flag.project-issues",
+        "survey.flag.project-photos"
+      ],
+      "who": "Home Survey Documents Projects Templates Library Archive PV P112 Viewer Synced · Pro Projects 1 project Ctrl K New project P112ZIG307e job P P P 3 Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited Sheet live PO P112 Today From your Kal Voe account Walkthru P112ZIG307e walk 1 drawing · 0 nodes · added 2 mins ago Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next ac",
+      "href": "http://127.0.0.1:5173/",
+      "origin": "http://127.0.0.1:5173",
+      "allLinkKinds": {
+        "production-ref": 2,
+        "local": 0,
+        "other-remote": 0,
+        "relative": 0
+      }
+    },
+    "viewerSend": {
+      "walk": false,
+      "plot": false
+    },
+    "viewerOpenWalk": [
+      "production ref"
+    ],
+    "cRemoved": "0",
+    "guestNav": {
+      "links": [],
+      "buttons": [],
+      "opens": [],
+      "cookies": [],
+      "storageKeys": [
+        "survey.flags.server"
+      ],
+      "who": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing",
+      "href": "http://127.0.0.1:5173/?guest=[redacted]",
+      "origin": "http://127.0.0.1:5173",
+      "allLinkKinds": {
+        "production-ref": 0,
+        "local": 0,
+        "other-remote": 0,
+        "relative": 0
+      }
+    }
+  },
+  "walk": {
+    "accountMenuOpen": false,
+    "accountMenu": {
+      "links": [],
+      "buttons": [],
+      "opens": [],
+      "cookies": [
+        "sb-127-auth-token"
+      ],
+      "storageKeys": [
+        "survey.flag.home-columns",
+        "survey.flag.project-activity",
+        "walkthrough.flag.suite",
+        "survey.flag.guest-links",
+        "survey.flag.suite",
+        "survey.flag.sheet-set-view",
+        "survey.flag.project-issues",
+        "walkthru:auth-provider-count",
+        "survey.flag.project-photos"
+      ],
+      "who": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P112 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P112ZIG307e walk P112ZIG307e job 9:00 PM Dec 13, 2026 Preview P112ZIG307e walk P112ZIG307e job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+      "href": "http://127.0.0.1:3000/",
+      "origin": "http://127.0.0.1:3000",
+      "allLinkKinds": {
+        "production-ref": 0,
+        "local": 0,
+        "other-remote": 0,
+        "relative": 0
+      }
+    },
+    "projectNav": {
+      "links": [
+        {
+          "text": "",
+          "href": "http://127.0.0.1:3000/survey-projects/a12f1111-0010-4000-8000-000000000010",
+          "target": "",
+          "kind": "local"
+        },
+        {
+          "text": "P112ZIG307e walkP112ZIG307e job · Dec 13, 2026P112ZIG307e job9:00 PMDec 13, 2026",
+          "href": "http://127.0.0.1:3000/walkthroughs/d12f1111-0001-4000-8000-000000000001",
+          "target": "",
+          "kind": "local"
+        },
+        {
+          "text": "Open in Survey",
+          "href": "production ref",
+          "target": "",
+          "kind": "production-ref"
+        },
+        {
+          "text": "Open in Plot",
+          "href": "production ref",
+          "target": "",
+          "kind": "production-ref"
+        }
+      ],
+      "buttons": [],
+      "opens": [],
+      "cookies": [
+        "sb-127-auth-token"
+      ],
+      "storageKeys": [
+        "survey.flag.home-columns",
+        "survey.flag.project-activity",
+        "walkthrough.flag.suite",
+        "survey.flag.guest-links",
+        "survey.flag.sheet-set-view",
+        "walkthru:auth-provider-count",
+        "walkthru.home.projects.v1:c12f1111-0001-4000-8000-000000000001:/api/suite/projects?project=a12f1111-0010-4000-8000-000000000010",
+        "survey.flag.suite",
+        "survey.flag.project-issues",
+        "walkthru.home.projects.v1:c12f1111-0001-4000-8000-000000000001:/api/suite/projects?offset=0&survey=1",
+        "survey.flag.project-photos"
+      ],
+      "who": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P112 Owner Synced · Pro Projects 2 projects Search projects New project P112ZIG307e job P112ZIG307e private P112ZIG307e job Search documents Share / Members New / Import Documents 1 File Project Last edited Size P112ZIG307e walk P112ZIG307e job 9:00 PM Dec 13, 2026 Survey documents 1 Name Sheet live Open in Survey Import PDF into Walkthru P",
+      "href": "http://127.0.0.1:3000/?section=projects",
+      "origin": "http://127.0.0.1:3000",
+      "allLinkKinds": {
+        "production-ref": 2,
+        "local": 2,
+        "other-remote": 0,
+        "relative": 0
+      }
+    },
+    "manageHref": "",
+    "manageKind": "relative",
+    "openInSurveyHref": "production ref",
+    "openInSurveyKind": "production-ref",
+    "openInPlotHref": "production ref",
+    "openInPlotKind": "production-ref",
+    "localProjectQuery": {
+      "href": "http://127.0.0.1:3000/?project=a12f1111-0010-4000-8000-000000000010",
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P112 Owner Synced · Pro Projects 2 projects Search projects New project P112ZIG307e job P112ZIG307e private All projects P112ZIG307e job P112ZIG307e job Search documents Share / Members New / Import Documents 1 File Project Last edited Size P112ZIG307e walk P112ZIG307e job 9:00 PM Dec 13, 2026 Survey documents 1 Name Sheet live Open in Surv"
+    },
+    "backFromLocalProject": {
+      "href": "http://127.0.0.1:3000/?section=projects",
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P112 Owner Synced · Pro Projects 2 projects Search projects New project P112ZIG307e job P112ZIG307e private P112ZIG307e job Search documents Share / Members New / Import Documents 1 File Project Last edited Size P112ZIG307e walk P112ZIG307e j"
+    },
+    "viewerWalk": {
+      "href": "http://127.0.0.1:3000/walkthroughs/d12f1111-0001-4000-8000-000000000001",
+      "text": "Home Walkthrough P Walkthrough not found It may have been deleted, or you may not have access. Go to Home"
+    },
+    "removedWalk": {
+      "href": "http://127.0.0.1:3000/walkthroughs/d12f1111-0001-4000-8000-000000000001",
+      "text": "Home Walkthrough P Walkthrough not found It may have been deleted, or you may not have access. Go to Home"
+    }
+  },
+  "plot": {
+    "homeNav": {
+      "links": [],
+      "buttons": [],
+      "opens": [],
+      "cookies": [
+        "sb-127-auth-token"
+      ],
+      "storageKeys": [
+        "survey.flag.home-columns",
+        "survey.flag.project-activity",
+        "walkthrough.flag.suite",
+        "survey.flag.guest-links",
+        "survey.flag.suite",
+        "survey.flag.sheet-set-view",
+        "survey.flag.project-issues",
+        "survey.flag.project-photos"
+      ],
+      "who": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "href": "http://127.0.0.1:5174/",
+      "origin": "http://127.0.0.1:5174",
+      "allLinkKinds": {
+        "production-ref": 0,
+        "local": 0,
+        "other-remote": 0,
+        "relative": 0
+      }
+    },
+    "listsP12": true,
+    "signInHref": "",
+    "signInKind": "relative"
+  },
+  "jwt": {
+    "env": "3600",
+    "a": 3600,
+    "b": 3600,
+    "c": 3600,
+    "after": "3600"
+  },
+  "attest": {
+    "wipe": "(1 row)",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "usersLeft": "0"
+  },
+  "mailpit": {
+    "status": 200
+  },
+  "identity": {
+    "surveyAHome": {
+      "app": "survey",
+      "href": "http://127.0.0.1:5173/",
+      "signedIn": true,
+      "askedSignIn": false,
+      "who": "P112 Owner",
+      "plan": "Pro",
+      "buttons": [],
+      "links": [],
+      "cookies": [],
+      "storageKeys": [
+        "survey.flag.home-columns",
+        "survey.flag.project-activity",
+        "survey.flag.guest-links",
+        "survey.flag.sheet-set-view",
+        "survey.flags.server",
+        "survey.flag.suite",
+        "sb-127-auth-token",
+        "survey.flag.project-issues",
+        "survey.flag.project-photos"
+      ],
+      "text": "Home Survey Documents All files 1 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P112 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No m"
+    },
+    "walkAHome": {
+      "app": "walk",
+      "href": "http://127.0.0.1:3000/",
+      "signedIn": true,
+      "askedSignIn": false,
+      "who": "P112 Owner",
+      "plan": "Pro",
+      "buttons": [],
+      "links": [],
+      "cookies": [
+        "sb-127-auth-token"
+      ],
+      "storageKeys": [
+        "survey.flag.home-columns",
+        "survey.flag.project-activity",
+        "walkthrough.flag.suite",
+        "survey.flag.guest-links",
+        "survey.flag.suite",
+        "survey.flag.sheet-set-view",
+        "survey.flag.project-issues",
+        "walkthru:auth-provider-count",
+        "survey.flag.project-photos"
+      ],
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P112 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P112ZIG307e walk P112ZIG307e job 9:00 PM Dec 13, 2026 Preview P112ZIG307e walk P112ZIG307e job Last edited D"
+    },
+    "plotAHome": {
+      "app": "plot",
+      "href": "http://127.0.0.1:5174/",
+      "signedIn": true,
+      "askedSignIn": false,
+      "who": null,
+      "plan": null,
+      "buttons": [],
+      "links": [],
+      "cookies": [
+        "sb-127-auth-token"
+      ],
+      "storageKeys": [
+        "survey.flag.home-columns",
+        "survey.flag.project-activity",
+        "walkthrough.flag.suite",
+        "survey.flag.guest-links",
+        "survey.flag.suite",
+        "survey.flag.sheet-set-view",
+        "survey.flag.project-issues",
+        "survey.flag.project-photos"
+      ],
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+    },
+    "mixSurveyAfterA": {
+      "app": "survey",
+      "href": "http://127.0.0.1:5173/",
+      "signedIn": true,
+      "askedSignIn": false,
+      "who": "P112 Owner",
+      "plan": "Pro",
+      "buttons": [],
+      "links": [],
+      "cookies": [],
+      "storageKeys": [
+        "survey.flag.home-columns",
+        "survey.flag.project-activity",
+        "survey.flag.guest-links",
+        "survey.flag.sheet-set-view",
+        "survey.flags.server",
+        "survey.flag.suite",
+        "sb-127-auth-token",
+        "survey.flag.project-issues",
+        "survey.flag.project-photos"
+      ],
+      "text": "Home Survey Documents All files 1 Shared by me Shared with me 0 Labels Projects Templates Library Archive PO P112 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipli"
+    },
+    "mixWalkAfterSurveyANoSignIn": {
+      "app": "walk",
+      "href": "http://127.0.0.1:3000/",
+      "signedIn": true,
+      "askedSignIn": true,
+      "who": null,
+      "plan": null,
+      "buttons": [],
+      "links": [
+        {
+          "text": "Sign in",
+          "href": "http://127.0.0.1:3000/auth",
+          "target": "",
+          "kind": "local"
+        },
+        {
+          "text": "Create account",
+          "href": "http://127.0.0.1:3000/auth?view=create",
+          "target": "",
+          "kind": "local"
+        },
+        {
+          "text": "Try it with no account",
+          "href": "http://127.0.0.1:3000/try",
+          "target": "",
+          "kind": "local"
+        },
+        {
+          "text": "Privacy Policy",
+          "href": "production ref",
+          "target": "",
+          "kind": "production-ref"
+        },
+        {
+          "text": "Terms of Service",
+          "href": "production ref",
+          "target": "",
+          "kind": "production-ref"
+        },
+        {
+          "text": "Pricing",
+          "href": "production ref",
+          "target": "",
+          "kind": "production-ref"
+        },
+        {
+          "text": "Docs",
+          "href": "production ref",
+          "target": "",
+          "kind": "production-ref"
+        },
+        {
+          "text": "About Kal Voe",
+          "href": "production ref",
+          "target": "_blank",
+          "kind": "production-ref"
+        }
+      ],
+      "cookies": [],
+      "storageKeys": [
+        "walkthrough.flag.suite"
+      ],
+      "text": "Walkthru Walk the site with your plans. Every note lands on the right spot. Set up the floor plan on a computer, walk it with your phone, and drop a node on each thing you find. Photos, voice notes and notes stay with it, and it all syncs back. Sign in Create account Just need to"
+    },
+    "mixWalkAfterB": {
+      "app": "walk",
+      "href": "http://127.0.0.1:3000/",
+      "signedIn": true,
+      "askedSignIn": false,
+      "who": "P112 Editor",
+      "plan": "Pro",
+      "buttons": [],
+      "links": [],
+      "cookies": [
+        "sb-127-auth-token"
+      ],
+      "storageKeys": [
+        "walkthrough.flag.suite",
+        "walkthru:auth-provider-count"
+      ],
+      "text": "Home Walkthru Documents 0 Projects Templates 0 Archive PE P112 Editor Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+    },
+    "mixSurveyAfterWalkBNoReload": {
+      "app": "survey",
+      "href": "http://127.0.0.1:5173/",
+      "signedIn": true,
+      "askedSignIn": false,
+      "who": "P112 Owner",
+      "plan": "Pro",
+      "buttons": [],
+      "links": [],
+      "cookies": [
+        "sb-127-auth-token"
+      ],
+      "storageKeys": [
+        "survey.flag.home-columns",
+        "survey.flag.project-activity",
+        "survey.flag.guest-links",
+        "survey.flag.sheet-set-view",
+        "survey.flags.server",
+        "survey.flag.suite",
+        "sb-127-auth-token",
+        "survey.flag.project-issues",
+        "survey.flag.project-photos"
+      ],
+      "text": "Home Survey Documents All files 1 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P112 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No m"
+    },
+    "mixSurveyAfterWalkBReload": {
+      "app": "survey",
+      "href": "http://127.0.0.1:5173/",
+      "signedIn": true,
+      "askedSignIn": false,
+      "who": null,
+      "plan": null,
+      "buttons": [],
+      "links": [],
+      "cookies": [
+        "sb-127-auth-token"
+      ],
+      "storageKeys": [
+        "survey.flag.home-columns",
+        "survey.flag.project-activity",
+        "survey.flag.guest-links",
+        "survey.flag.sheet-set-view",
+        "survey.flags.server",
+        "survey.flag.suite",
+        "sb-127-auth-token",
+        "survey.flag.project-issues",
+        "survey.flag.project-photos"
+      ],
+      "text": ""
+    },
+    "mixWalkStillB": {
+      "app": "walk",
+      "href": "http://127.0.0.1:3000/",
+      "signedIn": true,
+      "askedSignIn": false,
+      "who": "P112 Editor",
+      "plan": "Pro",
+      "buttons": [],
+      "links": [],
+      "cookies": [
+        "sb-127-auth-token"
+      ],
+      "storageKeys": [
+        "walkthrough.flag.suite",
+        "walkthru:auth-provider-count"
+      ],
+      "text": "Home Walkthru Documents 0 Projects Templates 0 Archive PE P112 Editor Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+    },
+    "soBefore": {
+      "survey": {
+        "app": "survey",
+        "href": "http://127.0.0.1:5173/",
+        "signedIn": true,
+        "askedSignIn": false,
+        "who": "P112 Owner",
+        "plan": "Pro",
+        "buttons": [],
+        "links": [],
+        "cookies": [
+          "sb-127-auth-token"
+        ],
+        "storageKeys": [
+          "survey.flag.home-columns",
+          "survey.flag.project-activity",
+          "survey.flag.guest-links",
+          "survey.flag.sheet-set-view",
+          "survey.flags.server",
+          "survey.flag.suite",
+          "sb-127-auth-token",
+          "survey.flag.project-issues",
+          "survey.flag.project-photos"
+        ],
+        "text": "Home Survey Documents All files 1 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P112 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No m"
+      },
+      "walk": {
+        "app": "walk",
+        "href": "http://127.0.0.1:3000/",
+        "signedIn": true,
+        "askedSignIn": false,
+        "who": "P112 Owner",
+        "plan": "Pro",
+        "buttons": [],
+        "links": [],
+        "cookies": [
+          "sb-127-auth-token"
+        ],
+        "storageKeys": [
+          "walkthrough.flag.suite",
+          "walkthru:auth-provider-count"
+        ],
+        "text": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P112 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P112ZIG307e walk P112ZIG307e job 9:00 PM Dec 13, 2026 Preview P112ZIG307e walk P112ZIG307e job Last edited D"
+      }
+    },
+    "soSurveyAfterOwn": {
+      "app": "survey",
+      "href": "http://127.0.0.1:5173/",
+      "signedIn": true,
+      "askedSignIn": false,
+      "who": null,
+      "plan": null,
+      "buttons": [],
+      "links": [],
+      "cookies": [
+        "sb-127-auth-token"
+      ],
+      "storageKeys": [
+        "survey.flag.home-columns",
+        "survey.flag.project-activity",
+        "survey.flag.guest-links",
+        "survey.flag.sheet-set-view",
+        "survey.flags.server",
+        "survey.flag.suite",
+        "survey.flag.project-issues",
+        "survey.flag.project-photos"
+      ],
+      "text": ""
+    },
+    "soWalkNoReload": {
+      "app": "walk",
+      "href": "http://127.0.0.1:3000/",
+      "signedIn": true,
+      "askedSignIn": false,
+      "who": "P112 Owner",
+      "plan": "Pro",
+      "buttons": [],
+      "links": [],
+      "cookies": [
+        "sb-127-auth-token"
+      ],
+      "storageKeys": [
+        "walkthrough.flag.suite",
+        "walkthru:auth-provider-count"
+      ],
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P112 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P112ZIG307e walk P112ZIG307e job 9:00 PM Dec 13, 2026 Preview P112ZIG307e walk P112ZIG307e job Last edited D"
+    },
+    "soWalkReload": {
+      "app": "walk",
+      "href": "http://127.0.0.1:3000/",
+      "signedIn": true,
+      "askedSignIn": false,
+      "who": "P112 Owner",
+      "plan": "Pro",
+      "buttons": [],
+      "links": [],
+      "cookies": [],
+      "storageKeys": [
+        "walkthrough.flag.suite",
+        "walkthru:auth-provider-count"
+      ],
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P112 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P112ZIG307e walk P112ZIG307e job 9:00 PM Dec 13, 2026 Preview P112ZIG307e walk P112ZIG307e job Last edited D"
+    },
+    "surveyNameMenu": "Home Survey Documents All files 1 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P112 Owner Synced · Pro PO P112 Owner [redacted] Settings / Account Connected Storage Keyboard shortcuts Sign out Survey 0.1.48 Build ea0896ff0 Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Las",
+    "walkNameMenu": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P112 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P112ZIG307e walk P112ZIG307e job 9:00 PM Dec 13, 2026 Preview P112ZIG307e walk P112ZIG307e job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+    "namesMatch": true
+  },
+  "links": {},
+  "failed": [],
+  "findings": [
+    {
+      "id": "open-walk-prod",
+      "text": "Open walk targets production ref (new tab)"
+    },
+    {
+      "id": "open-plot-prod",
+      "text": "Open Plot href is production ref (target=_blank)"
+    },
+    {
+      "id": "walk-open-prod",
+      "text": "Walkthru Open in Survey / Plot / Manage members hrefs are production ref"
+    }
+  ],
+  "writes": {
+    "A": [
+      {
+        "t": 1797200223188,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797200223819,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797200223983,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797200223983,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797200223985,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797200223990,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797200224270,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797200224271,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797200224276,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797200224284,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797200226690,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs"
+      },
+      {
+        "t": 1797200226693,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+      },
+      {
+        "t": 1797200226696,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797200226696,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_project_walkthroughs"
+      },
+      {
+        "t": 1797200226804,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797200226804,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797200231708,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Fauth%2Factions/signInAction"
+      },
+      {
+        "t": 1797200232957,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      },
+      {
+        "t": 1797200267876,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      },
+      {
+        "t": 1797200269907,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      }
+    ],
+    "mix-s": [
+      {
+        "t": 1797200308265,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797200310603,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797200311012,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797200311014,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797200311014,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797200311025,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797200311711,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797200311715,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797200311716,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797200311716,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      }
+    ],
+    "mix-w": [
+      {
+        "t": 1797200317818,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Fauth%2Factions/signInAction"
+      },
+      {
+        "t": 1797200318917,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      }
+    ],
+    "so-s": [
+      {
+        "t": 1797200325480,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797200327769,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797200328172,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797200328185,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797200328185,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797200328200,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797200328684,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797200328689,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797200328692,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797200328693,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797200332288,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/auth/v1/logout"
+      },
+      {
+        "t": 1797200332355,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797200332543,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/user_can_access_document"
+      },
+      {
+        "t": 1797200332543,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797200332544,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797200332544,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_document_owner_profile"
+      },
+      {
+        "t": 1797200332544,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797200334229,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      }
+    ],
+    "so-w": [
+      {
+        "t": 1797200330018,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Fauth%2Factions/signInAction"
+      },
+      {
+        "t": 1797200331178,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      },
+      {
+        "t": 1797200335537,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      }
+    ],
+    "C": [
+      {
+        "t": 1797200339274,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797200340076,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797200340282,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797200340287,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797200340292,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797200340296,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797200340561,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/user_can_access_document"
+      },
+      {
+        "t": 1797200340561,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797200340561,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797200340561,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797200340562,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_document_owner_profile"
+      },
+      {
+        "t": 1797200340565,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797200341419,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs"
+      },
+      {
+        "t": 1797200341419,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+      },
+      {
+        "t": 1797200341422,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797200341422,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_project_walkthroughs"
+      },
+      {
+        "t": 1797200341453,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797200341536,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797200344587,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Fauth%2Factions/signInAction"
+      },
+      {
+        "t": 1797200345619,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      }
+    ],
+    "guest": [
+      {
+        "t": 1797200351540,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      }
+    ],
+    "names": [
+      {
+        "t": 1797200355251,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797200355997,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797200356177,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797200356178,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797200356178,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797200356178,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797200356442,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797200356442,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797200356442,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797200356453,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797200358902,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Fauth%2Factions/signInAction"
+      },
+      {
+        "t": 1797200360109,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      }
+    ]
+  },
+  "probes": []
+}

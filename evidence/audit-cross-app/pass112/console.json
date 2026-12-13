@@ -1,0 +1,247 @@
+[
+  {
+    "bucket": "A",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T22:17:03.061Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+  },
+  {
+    "bucket": "A",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "A",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "A",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "A",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "A",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "A",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "mix-s",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T22:18:28.025Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+  },
+  {
+    "bucket": "mix-s",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "mix-s",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "mix-s",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "mix-s",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "mix-s",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "mix-s",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "mix-s",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T22:18:41.510Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+  },
+  {
+    "bucket": "so-s",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T22:18:45.319Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+  },
+  {
+    "bucket": "so-s",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "so-s",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "so-s",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "so-s",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "so-s",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "so-s",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  },
+  {
+    "bucket": "so-s",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  },
+  {
+    "bucket": "so-s",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  },
+  {
+    "bucket": "so-s",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  },
+  {
+    "bucket": "so-s",
+    "t": "warning",
+    "text": "[document-review] permission denied for function list_document_reviews"
+  },
+  {
+    "bucket": "so-s",
+    "t": "warning",
+    "text": "[sheet-register] permission denied for function list_sheet_register"
+  },
+  {
+    "bucket": "so-s",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T22:18:54.038Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+  },
+  {
+    "bucket": "so-s",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "so-s",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "C",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T22:18:59.127Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+  },
+  {
+    "bucket": "C",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "C",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "C",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "C",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "C",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "C",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "C",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "C",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "C",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "C",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+    "bucket": "guest",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T22:19:11.395Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+  },
+  {
+    "bucket": "guest",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "guest",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "names",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T22:19:15.113Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/pa"
+  },
+  {
+    "bucket": "names",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "names",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "names",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  },
+  {
+    "bucket": "names",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted-jwt]&vsn=2.0.0' failed: Error during WebSocket handshake"
+  }
+]
