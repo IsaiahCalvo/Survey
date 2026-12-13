@@ -1,0 +1,277 @@
+[
+  {
+    "bucket": "A",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T20:12:18.225Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+  },
+  {
+    "bucket": "A",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "A",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "A",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "A",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "A",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "A2",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T20:12:22.176Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+  },
+  {
+    "bucket": "A2",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "A2",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "A2",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "A2",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "A2",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "B",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T20:12:25.845Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+  },
+  {
+    "bucket": "B",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "B",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "A",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "B",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "B",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "B",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "A2",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "A",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 401 ()"
+  },
+  {
+    "bucket": "A",
+    "t": "warning",
+    "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+  },
+  {
+    "bucket": "B",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "A",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "B",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 401 ()"
+  },
+  {
+    "bucket": "B",
+    "t": "warning",
+    "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+  },
+  {
+    "bucket": "A2",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "B",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "A",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "A2",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 401 ()"
+  },
+  {
+    "bucket": "A2",
+    "t": "warning",
+    "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+  },
+  {
+    "bucket": "B",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "A2",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+  },
+  {
+    "bucket": "A",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "A2",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "issA",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T20:13:00.202Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+  },
+  {
+    "bucket": "issA",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "issA",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "issA",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "issA",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "issB",
+    "t": "warning",
+    "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T20:13:04.367Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+  },
+  {
+    "bucket": "issA",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "issB",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "issB",
+    "t": "warning",
+    "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+  },
+  {
+    "bucket": "issB",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "issA",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "issB",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "issB",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "issA",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "issB",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "issA",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "issB",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "issB",
+    "t": "error",
+    "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+  },
+  {
+    "bucket": "issA",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  },
+  {
+    "bucket": "issB",
+    "t": "error",
+    "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=[redacted]&vsn=2.0.0' "
+  }
+]

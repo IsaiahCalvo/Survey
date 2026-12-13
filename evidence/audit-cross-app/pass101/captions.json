@@ -1,0 +1,15 @@
+{
+  "00-a-home": "A Documents after sign-in; Team is collaborators, not a live who's-online row",
+  "10-a-presence-with-b": "A sheet while B is also open: Live sync is offline; list says Just you",
+  "11-b-presence-with-a": "B sheet: 2 on this document (Editor and Owner); Live sync is offline",
+  "12-a-phone-presence": "A phone tab on the same sheet; one PO face, no second A, no B",
+  "13-a-after-b-closed-tab": "A after B closed the tab: list still Just you; Live sync is offline",
+  "14-a-after-b-removed": "A after B was removed from the project; list still Just you; Live sync is offline",
+  "20-b-issue-no-reload": "B Issues without reload: still seed and leak ping; A's new ALPHA is missing",
+  "21-b-burst-50": "B Issues after A's 50 title edits; ISS-1 still says P101 seed issue",
+  "22-b-after-ws-kill": "B after websocket close; BETA and the renamed sheet are still missing",
+  "30-b-walk-after-new-stop": "B Walkthru walk after A inserted P101 live stop: empty floor, no who's-online",
+  "31-a-walk-no-presence": "A Walkthru walk; no who's-online or cursors of B; empty floor",
+  "40-plot-landing": "Plot local landing; P12Pass12Job listed not opened; no live Sign in",
+  "41-plot-no-live-sync": "Plot Create Project; no presence row; P12 listed behind; Sign in not clicked"
+}

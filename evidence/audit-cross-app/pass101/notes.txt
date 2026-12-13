@@ -1,0 +1,193 @@
+[2026-12-13T19:56:04.918Z] p101 wipe+seed
+[2026-12-13T19:56:05.261Z]               0 |                 0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T19:56:05.482Z] seed DO |  users |          collabs           | docs | walks  | -------+----------------------------+------+------- |      3 | owner:active,editor:active |    1 |     1 | (1 row)
+[2026-12-13T19:56:05.524Z] upload 0001 200
+[2026-12-13T19:56:05.532Z] upload 0002 200
+[2026-12-13T19:56:05.581Z] grant A/B/C {"a":3600,"b":3600,"c":3600}
+[2026-12-13T19:56:05.758Z] rt 200 itemsPub=0 nodesPub=0
+[2026-12-13T19:56:05.758Z] realtime-health=177ms
+[2026-12-13T19:57:04.580Z] leak C statuses {"p101-c-presence-shared":"CHANNEL_ERROR","p101-c-presence-private":"CHANNEL_ERROR","anno-live:e01f0000-0000-4000-8000-000000000001":"TIMEOUT","anno-live:e01f0000-0000-4000-8000-000000000002":"TIMEOUT","yjs:e01f0000-0000-4000-8000-000000000001":"TIMEOUT","p101-c-items":"TIMEOUT"} n=0
+[2026-12-13T19:57:04.580Z] leak B priv {"p101-b-presence-private":"CHANNEL_ERROR","anno-live:e01f0000-0000-4000-8000-000000000002":"CHANNEL_ERROR"} n=0
+[2026-12-13T19:57:04.580Z] leak-subscribe=58365ms
+[2026-12-13T19:57:21.732Z] FAIL ui-presence locator.click: Element is not visible
+Call log:
+  - waiting for getByText('P101ZIG307e hub').first()
+    - locator resolved to <span class="meta">P101ZIG307e hub</span>
+  - attempting click action
+    - scrolling into view if needed
+
+    at openHub (/tmp/p101.mjs:153:51)
+    at async openHubDoc (/tmp/p101.mjs:157:3)
+    at async file:///tmp/p101.mjs:312:5
+    at async section (/tmp/p101.mjs:74:9)
+    at async main (/tmp/p101.mjs:300:3)
+[2026-12-13T19:57:40.487Z] issue live seen=false ms=null
+[2026-12-13T19:57:43.415Z] burst B saw 0 last=false
+[2026-12-13T19:57:50.162Z] reconnect {"sawBeta":false,"sawRename":false,"socketsAfter":1}
+[2026-12-13T19:57:50.222Z] ui-issues-live=27237ms
+[2026-12-13T19:58:08.309Z] walk node live false ms=null
+[2026-12-13T19:58:08.361Z] ui-walk-live=16408ms
+[2026-12-13T19:58:12.403Z] ui-plot=2850ms
+[2026-12-13T19:58:13.586Z] wipe SET | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 54 | DELETE 4 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 2 | DELETE 0 | DELETE 3 | DELETE 2 | DELETE 0 | DELETE 1 | DELETE 2 | DELETE 3 | DELETE 2 | DELETE 0 | DELETE 1 | UPDATE 1 | DELETE 0 | DELETE 2 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 3 | DELETE 4 | DELETE 3 | DELETE 3 | DELETE 10 | DELETE 10 | DELETE 3 | DELETE 3 | SET |  leftover_users | left
+[2026-12-13T19:58:13.937Z] attest leftover=0 eddie=editor jobs=["P12Pass12Job"]
+[2026-12-13T19:58:13.937Z] wipe=580ms
+
+[2026-12-13T19:59:02.134Z] p101 wipe+seed
+[2026-12-13T19:59:02.450Z]               0 |                 0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T19:59:02.672Z] seed DO |  users |          collabs           | docs | walks  | -------+----------------------------+------+------- |      3 | owner:active,editor:active |    1 |     1 | (1 row)
+[2026-12-13T19:59:02.706Z] upload 0001 200
+[2026-12-13T19:59:02.715Z] upload 0002 200
+[2026-12-13T19:59:02.760Z] grant A/B/C {"a":3600,"b":3600,"c":3600}
+[2026-12-13T19:59:02.902Z] rt 200 itemsPub=0 nodesPub=0
+[2026-12-13T19:59:02.902Z] realtime-health=142ms
+[2026-12-13T20:00:02.994Z] leak C statuses {"p101-c-presence-shared":"CHANNEL_ERROR","p101-c-presence-private":"CHANNEL_ERROR","anno-live:e01f0000-0000-4000-8000-000000000001":"TIMEOUT","anno-live:e01f0000-0000-4000-8000-000000000002":"TIMEOUT","yjs:e01f0000-0000-4000-8000-000000000001":"TIMEOUT","p101-c-items":"TIMEOUT"} n=0
+[2026-12-13T20:00:02.994Z] leak B priv {"p101-b-presence-private":"CHANNEL_ERROR","anno-live:e01f0000-0000-4000-8000-000000000002":"CHANNEL_ERROR"} n=0
+[2026-12-13T20:00:02.994Z] leak-subscribe=58350ms
+[2026-12-13T20:00:31.837Z] FAIL ui-presence locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+  - waiting for locator('aside').getByText('P101ZIG307e hub', { exact: true }).first() to be visible
+
+    at openHub (/tmp/p101.mjs:156:16)
+    at async openHubDoc (/tmp/p101.mjs:163:3)
+    at async file:///tmp/p101.mjs:317:5
+    at async section (/tmp/p101.mjs:74:9)
+    at async main (/tmp/p101.mjs:306:3)
+[2026-12-13T20:00:56.901Z] FAIL ui-issues-live locator.waitFor: Timeout 15000ms exceeded.
+Call log:
+  - waiting for locator('aside').getByText('P101ZIG307e hub', { exact: true }).first() to be visible
+
+    at openHub (/tmp/p101.mjs:156:16)
+    at async openHubIssues (/tmp/p101.mjs:173:3)
+    at async file:///tmp/p101.mjs:366:5
+    at async section (/tmp/p101.mjs:74:9)
+    at async main (/tmp/p101.mjs:358:3)
+[2026-12-13T20:01:15.624Z] walk node live false ms=null
+[2026-12-13T20:01:15.667Z] ui-walk-live=17370ms
+[2026-12-13T20:01:19.850Z] ui-plot=2836ms
+[2026-12-13T20:01:22.047Z] wipe SET | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 2 | DELETE 2 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 2 | DELETE 0 | DELETE 3 | DELETE 2 | DELETE 0 | DELETE 1 | DELETE 2 | DELETE 3 | DELETE 2 | DELETE 0 | DELETE 1 | UPDATE 1 | DELETE 0 | DELETE 2 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 3 | DELETE 4 | DELETE 3 | DELETE 3 | DELETE 10 | DELETE 10 | DELETE 3 | DELETE 3 | SET |  leftover_users | lefto
+[2026-12-13T20:01:22.332Z] attest leftover=0 eddie=editor jobs=["P12Pass12Job"]
+[2026-12-13T20:01:22.332Z] wipe=588ms
+
+[2026-12-13T20:02:06.371Z] p101 wipe+seed
+[2026-12-13T20:02:06.588Z]               0 |                 0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T20:02:06.846Z] seed DO |  users |          collabs           | docs | walks  | -------+----------------------------+------+------- |      3 | editor:active,owner:active |    1 |     1 | (1 row)
+[2026-12-13T20:02:06.893Z] upload 0001 200
+[2026-12-13T20:02:06.905Z] upload 0002 200
+[2026-12-13T20:02:06.991Z] grant A/B/C {"a":3600,"b":3600,"c":3600}
+[2026-12-13T20:02:07.200Z] rt 200 itemsPub=0 nodesPub=0
+[2026-12-13T20:02:07.200Z] realtime-health=208ms
+[2026-12-13T20:03:02.966Z] leak C statuses {"p101-c-presence-shared":"CHANNEL_ERROR","p101-c-presence-private":"TIMEOUT","anno-live:e01f0000-0000-4000-8000-000000000001":"TIMEOUT","anno-live:e01f0000-0000-4000-8000-000000000002":"TIMEOUT","yjs:e01f0000-0000-4000-8000-000000000001":"TIMEOUT","p101-c-items":"TIMEOUT"} n=0
+[2026-12-13T20:03:02.967Z] leak B priv {"p101-b-presence-private":"CHANNEL_ERROR","anno-live:e01f0000-0000-4000-8000-000000000002":"TIMEOUT"} n=0
+[2026-12-13T20:03:02.967Z] leak-subscribe=54565ms
+[2026-12-13T20:03:51.548Z] FAIL ui-presence locator.click: Element is not visible
+Call log:
+  - waiting for getByText('P101ZIG307e hub').first()
+    - locator resolved to <span class="meta">P101ZIG307e hub</span>
+  - attempting click action
+    - scrolling into view if needed
+
+    at openHub (/tmp/p101.mjs:155:51)
+    at async openHubDoc (/tmp/p101.mjs:160:3)
+    at async file:///tmp/p101.mjs:320:5
+    at async section (/tmp/p101.mjs:74:9)
+    at async main (/tmp/p101.mjs:306:3)
+[2026-12-13T20:04:35.232Z] issue live seen=false ms=null
+[2026-12-13T20:04:38.238Z] burst B saw 0 last=false
+[2026-12-13T20:04:44.990Z] reconnect {"sawBeta":false,"sawRename":false,"socketsAfter":0}
+[2026-12-13T20:04:45.082Z] ui-issues-live=51536ms
+[2026-12-13T20:05:03.372Z] walk node live false ms=null
+[2026-12-13T20:05:03.445Z] ui-walk-live=16833ms
+[2026-12-13T20:05:07.691Z] ui-plot=3106ms
+[2026-12-13T20:05:10.590Z] wipe SET | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 54 | DELETE 4 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 3 | DELETE 0 | DELETE 3 | DELETE 2 | DELETE 0 | DELETE 1 | DELETE 2 | DELETE 3 | DELETE 2 | DELETE 0 | DELETE 1 | UPDATE 1 | DELETE 0 | DELETE 2 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 3 | DELETE 4 | DELETE 3 | DELETE 3 | DELETE 10 | DELETE 10 | DELETE 3 | DELETE 3 | SET |  leftover_users | left
+[2026-12-13T20:05:10.904Z] attest leftover=0 eddie=editor jobs=["P12Pass12Job"]
+[2026-12-13T20:05:10.904Z] wipe=539ms
+
+[2026-12-13T20:05:32.572Z] p101 wipe+seed
+[2026-12-13T20:05:32.827Z]               0 |                 0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T20:05:33.115Z] seed DO |  users |          collabs           | docs | walks  | -------+----------------------------+------+------- |      3 | owner:active,editor:active |    1 |     1 | (1 row)
+[2026-12-13T20:05:33.165Z] upload 0001 200
+[2026-12-13T20:05:33.175Z] upload 0002 200
+[2026-12-13T20:05:33.256Z] grant A/B/C {"a":3600,"b":3600,"c":3600}
+[2026-12-13T20:05:33.486Z] rt 200 itemsPub=0 nodesPub=0
+[2026-12-13T20:05:33.486Z] realtime-health=230ms
+[2026-12-13T20:06:21.863Z] leak C statuses {"p101-c-presence-shared":"CHANNEL_ERROR","p101-c-presence-private":"TIMEOUT","anno-live:e01f0000-0000-4000-8000-000000000001":"TIMEOUT","anno-live:e01f0000-0000-4000-8000-000000000002":"TIMEOUT","yjs:e01f0000-0000-4000-8000-000000000001":"TIMEOUT","p101-c-items":"TIMEOUT"} n=0
+[2026-12-13T20:06:21.863Z] leak B priv {"p101-b-presence-private":"CHANNEL_ERROR","anno-live:e01f0000-0000-4000-8000-000000000002":"TIMEOUT"} n=0
+[2026-12-13T20:06:21.863Z] leak-subscribe=47060ms
+[2026-12-13T20:06:58.753Z] FAIL ui-presence locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+  - waiting for getByText('P101ZIG307e sheet').first() to be visible
+    28 × locator resolved to hidden <span>P101ZIG307e sheet</span>
+
+    at openHubDoc (/tmp/p101.mjs:165:15)
+    at async file:///tmp/p101.mjs:324:5
+    at async section (/tmp/p101.mjs:74:9)
+    at async main (/tmp/p101.mjs:310:3)
+[2026-12-13T20:07:42.056Z] issue live seen=false ms=null
+[2026-12-13T20:07:45.322Z] burst B saw 0 last=false
+[2026-12-13T20:07:52.073Z] reconnect {"sawBeta":false,"sawRename":false,"socketsAfter":0}
+[2026-12-13T20:07:52.124Z] ui-issues-live=52110ms
+[2026-12-13T20:08:10.386Z] walk node live false ms=null
+[2026-12-13T20:08:10.459Z] ui-walk-live=16911ms
+[2026-12-13T20:08:14.735Z] ui-plot=2973ms
+[2026-12-13T20:08:16.715Z] wipe SET | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 54 | DELETE 4 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 3 | DELETE 0 | DELETE 3 | DELETE 2 | DELETE 0 | DELETE 1 | DELETE 2 | DELETE 3 | DELETE 2 | DELETE 0 | DELETE 1 | UPDATE 1 | DELETE 0 | DELETE 2 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 3 | DELETE 4 | DELETE 3 | DELETE 3 | DELETE 10 | DELETE 10 | DELETE 3 | DELETE 3 | SET |  leftover_users | left
+[2026-12-13T20:08:17.075Z] attest leftover=0 eddie=editor jobs=["P12Pass12Job"]
+[2026-12-13T20:08:17.075Z] wipe=668ms
+
+[2026-12-13T20:08:29.148Z] p101 wipe+seed
+[2026-12-13T20:08:29.535Z]               0 |                 0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T20:08:29.892Z] seed DO |  users |          collabs           | docs | walks  | -------+----------------------------+------+------- |      3 | owner:active,editor:active |    1 |     1 | (1 row)
+[2026-12-13T20:08:29.941Z] upload 0001 200
+[2026-12-13T20:08:29.952Z] upload 0002 200
+[2026-12-13T20:08:30.064Z] grant A/B/C {"a":3600,"b":3600,"c":3600}
+[2026-12-13T20:08:30.323Z] rt 200 itemsPub=0 nodesPub=0
+[2026-12-13T20:08:30.324Z] realtime-health=259ms
+[2026-12-13T20:09:19.058Z] leak C statuses {"p101-c-presence-shared":"CHANNEL_ERROR","p101-c-presence-private":"TIMEOUT","anno-live:e01f0000-0000-4000-8000-000000000001":"TIMEOUT","anno-live:e01f0000-0000-4000-8000-000000000002":"TIMEOUT","yjs:e01f0000-0000-4000-8000-000000000001":"TIMEOUT","p101-c-items":"TIMEOUT"} n=0
+[2026-12-13T20:09:19.059Z] leak B priv {"p101-b-presence-private":"CHANNEL_ERROR","anno-live:e01f0000-0000-4000-8000-000000000002":"TIMEOUT"} n=0
+[2026-12-13T20:09:19.059Z] leak-subscribe=47076ms
+[2026-12-13T20:09:56.389Z] FAIL ui-presence locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+  - waiting for getByText('P101ZIG307e sheet').first() to be visible
+    28 × locator resolved to hidden <span>P101ZIG307e sheet</span>
+
+    at openHubDoc (/tmp/p101.mjs:165:15)
+    at async file:///tmp/p101.mjs:324:5
+    at async section (/tmp/p101.mjs:74:9)
+    at async main (/tmp/p101.mjs:310:3)
+[2026-12-13T20:10:40.123Z] issue live seen=false ms=null
+[2026-12-13T20:10:43.121Z] burst B saw 0 last=false
+[2026-12-13T20:10:49.884Z] reconnect {"sawBeta":false,"sawRename":false,"socketsAfter":0}
+[2026-12-13T20:10:49.947Z] ui-issues-live=52355ms
+[2026-12-13T20:11:09.044Z] walk node live false ms=null
+[2026-12-13T20:11:09.099Z] ui-walk-live=16913ms
+[2026-12-13T20:11:13.147Z] ui-plot=2867ms
+[2026-12-13T20:11:14.690Z] wipe SET | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 54 | DELETE 4 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 3 | DELETE 0 | DELETE 3 | DELETE 2 | DELETE 0 | DELETE 1 | DELETE 2 | DELETE 3 | DELETE 2 | DELETE 0 | DELETE 1 | UPDATE 1 | DELETE 0 | DELETE 2 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 3 | DELETE 4 | DELETE 3 | DELETE 3 | DELETE 10 | DELETE 10 | DELETE 3 | DELETE 3 | SET |  leftover_users | left
+[2026-12-13T20:11:15.042Z] attest leftover=0 eddie=editor jobs=["P12Pass12Job"]
+[2026-12-13T20:11:15.042Z] wipe=606ms
+
+[2026-12-13T20:11:25.582Z] p101 wipe+seed
+[2026-12-13T20:11:25.827Z]               0 |                 0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T20:11:26.094Z] seed DO |  users |          collabs           | docs | walks  | -------+----------------------------+------+------- |      3 | owner:active,editor:active |    1 |     1 | (1 row)
+[2026-12-13T20:11:26.135Z] upload 0001 200
+[2026-12-13T20:11:26.150Z] upload 0002 200
+[2026-12-13T20:11:26.224Z] grant A/B/C {"a":3600,"b":3600,"c":3600}
+[2026-12-13T20:11:26.398Z] rt 200 itemsPub=0 nodesPub=0
+[2026-12-13T20:11:26.398Z] realtime-health=174ms
+[2026-12-13T20:12:15.036Z] leak C statuses {"p101-c-presence-shared":"CHANNEL_ERROR","p101-c-presence-private":"TIMEOUT","anno-live:e01f0000-0000-4000-8000-000000000001":"TIMEOUT","anno-live:e01f0000-0000-4000-8000-000000000002":"TIMEOUT","yjs:e01f0000-0000-4000-8000-000000000001":"TIMEOUT","p101-c-items":"TIMEOUT"} n=0
+[2026-12-13T20:12:15.036Z] leak B priv {"p101-b-presence-private":"CHANNEL_ERROR","anno-live:e01f0000-0000-4000-8000-000000000002":"TIMEOUT"} n=0
+[2026-12-13T20:12:15.036Z] leak-subscribe=47055ms
+[2026-12-13T20:12:51.096Z] presence sql c01f0000-0000-4000-8000-000000000001:app:P101 Owner
+c01f0000-0000-4000-8000-000000000002:app:P101 Editor A faces 1 B faces 2
+[2026-12-13T20:12:54.383Z] after B close c01f0000-0000-4000-8000-000000000001:app
+c01f0000-0000-4000-8000-000000000002:app
+[2026-12-13T20:12:57.204Z] ui-presence=40697ms
+[2026-12-13T20:13:41.083Z] issue live seen=false ms=null
+[2026-12-13T20:13:44.122Z] burst B saw 0 last=false
+[2026-12-13T20:13:50.912Z] reconnect {"sawBeta":false,"sawRename":false,"socketsAfter":0}
+[2026-12-13T20:13:50.986Z] ui-issues-live=52661ms
+[2026-12-13T20:14:10.083Z] walk node live false ms=null
+[2026-12-13T20:14:10.111Z] ui-walk-live=17223ms
+[2026-12-13T20:14:14.457Z] ui-plot=3171ms
+[2026-12-13T20:14:15.694Z] wipe SET | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 54 | DELETE 4 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 3 | DELETE 0 | DELETE 3 | DELETE 2 | DELETE 0 | DELETE 1 | DELETE 2 | DELETE 3 | DELETE 2 | DELETE 0 | DELETE 1 | UPDATE 1 | DELETE 0 | DELETE 2 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 3 | DELETE 4 | DELETE 3 | DELETE 3 | DELETE 10 | DELETE 10 | DELETE 3 | DELETE 3 | SET |  leftover_users | left
+[2026-12-13T20:14:16.096Z] attest leftover=0 eddie=editor jobs=["P12Pass12Job"]
+[2026-12-13T20:14:16.096Z] wipe=674ms
+

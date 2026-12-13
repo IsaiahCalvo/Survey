@@ -1,0 +1,171 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "jwt": {
+      "a": 3600,
+      "b": 3600,
+      "c": 3600
+    }
+  },
+  "api": {
+    "rtHealth": {
+      "status": 200,
+      "text": "{\"data\":{\"node\":\"realtime@127.0.0.1\",\"region\":null,\"replication_connected\":false,\"healthy\":true,\"db_connected\":false,\"connected_cluster\":0}}"
+    }
+  },
+  "survey": {
+    "presenceA": {
+      "group": 1,
+      "faces": 1,
+      "ids": [
+        "c01f0000-0000-4000-8000-000000000001"
+      ],
+      "own": 1,
+      "list": "Just you on this document PO P101 Owner (you) Here now Spotlight me",
+      "hasOwner": true,
+      "hasEditor": false
+    },
+    "presenceB": {
+      "group": 1,
+      "faces": 2,
+      "ids": [
+        "c01f0000-0000-4000-8000-000000000002",
+        "c01f0000-0000-4000-8000-000000000001"
+      ],
+      "own": 1,
+      "list": "2 on this document PE P101 Editor (you) Here now PO P101 Owner Here now Spotlight me",
+      "hasOwner": true,
+      "hasEditor": true
+    },
+    "presenceA2": {
+      "faces": 2,
+      "body": "1 / 1 PO +1 Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 2 Open items No open items P101ZIG307e secret P101ZIG307e private · Dec 13, 2026 · 100 B P101ZIG307e sheet P101ZIG307e hub · Dec 13, 2026 · 100 B 9 marks Pages"
+    },
+    "aDupTabs": {
+      "sqlRows": "1",
+      "aFaces": 1
+    },
+    "presenceAfterBClose": {
+      "group": 1,
+      "faces": 2,
+      "ids": [
+        "c01f0000-0000-4000-8000-000000000001",
+        "c01f0000-0000-4000-8000-000000000001"
+      ],
+      "own": 1,
+      "list": "Just you on this document PO P101 Owner (you) Here now Spotlight me",
+      "hasOwner": true,
+      "hasEditor": false
+    },
+    "presenceAfterRevoke": {
+      "group": 1,
+      "faces": 2,
+      "ids": [
+        "c01f0000-0000-4000-8000-000000000001",
+        "c01f0000-0000-4000-8000-000000000001"
+      ],
+      "own": 1,
+      "list": "Just you on this document PO P101 Owner (you) Here now Spotlight me",
+      "hasOwner": true,
+      "hasEditor": false
+    },
+    "issueLive": {
+      "seen": false,
+      "seenMs": null,
+      "beforeHad": false
+    }
+  },
+  "walk": {
+    "nodeLive": {
+      "seen": false,
+      "seenMs": null,
+      "beforeHad": false,
+      "insertSql": "P101 live stop"
+    },
+    "presenceHint": false
+  },
+  "plot": {
+    "signIn": false,
+    "p12listed": true,
+    "p12opened": false,
+    "presence": 0,
+    "afterCreate": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Create Project Job folder Project name Create Cancel",
+    "notesTab": 0,
+    "jobs": [
+      "P12Pass12Job"
+    ]
+  },
+  "sql": {
+    "publication": "public.documents,public.document_annotations,public.document_collaborators,public.document_presence,public.annotation_updates,public.mark_library_items,public.mark_comments,walkthru.annotation_comments",
+    "projectItemsInPub": "0",
+    "nodesInPub": "0",
+    "presenceBoth": "c01f0000-0000-4000-8000-000000000001:app:P101 Owner\nc01f0000-0000-4000-8000-000000000002:app:P101 Editor",
+    "presenceAfterBClose": "c01f0000-0000-4000-8000-000000000001:app\nc01f0000-0000-4000-8000-000000000002:app",
+    "presenceAfterRevoke": "c01f0000-0000-4000-8000-000000000002\nc01f0000-0000-4000-8000-000000000001"
+  },
+  "leak": {
+    "c": {
+      "label": "C",
+      "statuses": {
+        "p101-c-presence-shared": "CHANNEL_ERROR",
+        "p101-c-presence-private": "TIMEOUT",
+        "anno-live:e01f0000-0000-4000-8000-000000000001": "TIMEOUT",
+        "anno-live:e01f0000-0000-4000-8000-000000000002": "TIMEOUT",
+        "yjs:e01f0000-0000-4000-8000-000000000001": "TIMEOUT",
+        "p101-c-items": "TIMEOUT"
+      },
+      "events": [],
+      "n": 0
+    },
+    "aOk": {
+      "label": "A-member",
+      "statuses": {
+        "p101-a-presence-shared": "CHANNEL_ERROR"
+      },
+      "events": [],
+      "n": 0
+    },
+    "bPriv": {
+      "label": "B-private",
+      "statuses": {
+        "p101-b-presence-private": "CHANNEL_ERROR",
+        "anno-live:e01f0000-0000-4000-8000-000000000002": "TIMEOUT"
+      },
+      "events": [],
+      "n": 0
+    },
+    "ms": 47055
+  },
+  "reconnect": {
+    "socketsBefore": 0,
+    "afterDrop": {
+      "sawBeta": false,
+      "sawRename": false,
+      "socketsAfter": 0
+    }
+  },
+  "burst": {
+    "writeMs": 216,
+    "bSawCount": 0,
+    "bSawLast": false,
+    "bSqlTitle": "P101 burst 50",
+    "bBodyHit": false
+  },
+  "failed": [],
+  "attest": {
+    "wipe": "(1 row)",
+    "leftoverUsers": "0",
+    "leftoverProjects": "0",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": {
+      "a": 3600,
+      "b": 3600,
+      "c": 3600
+    }
+  }
+}
