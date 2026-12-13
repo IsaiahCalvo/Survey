@@ -1,0 +1,121 @@
+{
+  "survey": {
+    "aSnap": {
+      "before": "true",
+      "after": "false",
+      "ls": {
+        "survey:annotation-snapping": "off"
+      }
+    },
+    "bGeneral": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive MA Metric Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last",
+    "bSnap": {
+      "snap": "false",
+      "ls": {
+        "survey:annotation-snapping": "off"
+      },
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive MA Metric Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P74ZIG307e sheet.pdf "
+    },
+    "projectSettings": {
+      "text": "Home P74ZIG307e sheet.pdf MA MA Survey Documents Projects Templates Archive MA Metric Alpha Synced · Pro Projects 1 project Ctrl K New project P74ZIG307e job M 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P74ZIG307e sheet.pdf MA Metric Today From your Kal Voe account Walkthru P74ZIG307e walk 1 drawing · 0 nodes · added 6 mins ago Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team MA Metric Alpha Owner P66ZIG307e PAGE1 LETTER 1/4\"=1'-0\" Known lengths: 10'-0\" (180pt), 10'-6\" (189pt), 10'-6.6\" round",
+      "url": "http://127.0.0.1:5173/"
+    }
+  },
+  "walk": {
+    "saveVisible": false,
+    "afterSave": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p74-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share li",
+      "sql": "{\"full_name\": \"Metric Alpha\", \"last_name\": \"Alpha\", \"first_name\": \"Metric\"}",
+      "display": ""
+    },
+    "afterReload": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p74-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in Th",
+      "placeholderVal": ""
+    },
+    "secondBrowser": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p74-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in Th",
+      "val": "",
+      "sql": ""
+    },
+    "viewer": {
+      "text": "Home P74ZIG307e walk E Up to date P74ZIG307e walk Start 4 76% 1 / 6",
+      "url": "http://127.0.0.1:3000/walkthroughs/0a7fc671-8c15-40e9-b7ea-b446886a5242",
+      "canvas": 4
+    }
+  },
+  "plot": {
+    "afterCreate": {
+      "text": "Plot File P74ZIG307ePlot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Notes Schedules Open a Sheet to see what is on it. Sheet Select — Scale None Snap on Saved",
+      "url": "http://127.0.0.1:5174/"
+    },
+    "hasSnap": true,
+    "buttons": [
+      "File",
+      "Rename",
+      "Save nowCtrl+S",
+      "Add a Sheet",
+      "New Project…",
+      "Open another PLT…",
+      "P74ZIG307ePlot",
+      "No Sheet",
+      "Add Sheet",
+      "Issue",
+      "Undo",
+      "Redo",
+      "Select",
+      "Lasso",
+      "Line",
+      "Line tools",
+      "LineL",
+      "WallW",
+      "ArrowA",
+      "Polyline",
+      "Arc",
+      "Rectangle",
+      "Shape tools",
+      "RectangleR",
+      "CircleC",
+      "Polygon",
+      "CloudQ",
+      "Pen",
+      "Ink tools",
+      "PenP",
+      "Freehand",
+      "Text box",
+      "Text tools",
+      "Text boxT",
+      "CalloutK",
+      "Underlay actions",
+      "Calibrate Drawing Scale",
+      "Place Block",
+      "Notes frame",
+      "Marker"
+    ],
+    "snapBefore": "",
+    "snapAfterClick": "",
+    "settingsHits": 0,
+    "afterF3": "Plot File P74ZIG307ePlot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) T",
+    "afterReload": {
+      "text": "Plot File P74ZIG307ePlot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Notes Schedules Open a Sheet to see what is on it. Sheet Select — Scale None Snap on Opened",
+      "url": "http://127.0.0.1:5174/",
+      "snap": ""
+    }
+  },
+  "cross": {
+    "sqlA": "{\"full_name\": \"Metric Alpha\", \"last_name\": \"Alpha\", \"first_name\": \"Metric\"}",
+    "sqlB": "{\"full_name\": \"P74 Bravo\"}",
+    "eddieP13": "editor",
+    "jobs": [
+      "P12Pass12Job",
+      "P74ZIG307eJob"
+    ],
+    "plt": [
+      "P74ZIG307ePlot Patching Schedule.xlsx",
+      "P74ZIG307ePlot.plt"
+    ]
+  },
+  "failed": [],
+  "seed": {
+    "wId": "0a7fc671-8c15-40e9-b7ea-b446886a5242",
+    "aMeta": "{\"full_name\": \"Metric Alpha\", \"last_name\": \"Alpha\", \"first_name\": \"Metric\"}"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "failed": [
+    "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Open account menu|Account menu/i }).first()\n    - locator resolved to <button type=\"button\" aria-expanded=\"false\" aria-label=\"Open account menu\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stab"
+  ],
+  "a": {
+    "snap": "false",
+    "ls": {
+      "survey:annotation-snapping": "off"
+    }
+  },
+  "walkSaveVisible": true,
+  "walkAfterClick": {
+    "text": "Home Walkthru Documents 1 Projects Templates 0 Archive WA Walk Alpha Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in T",
+    "sql": "{\"full_name\": \"Metric Alpha\", \"last_name\": \"Alpha\", \"first_name\": \"Metric\", \"preferences\": {\"studio\": \"Personal\", \"download\": \"pdf\", \"autoPause\": true, \"photoSize\": \"2400\", \"watermark\": true, \"shareExpiry\": \"never\", \"audioQuality\": \"std\", \"customStamps\": [], \"transcriptionMode\": \"auto\", \"nodeToolbarVisibleCount\": 6, \"offlineTranscriptionPack\": \"not-installed\"}, \"display_name\": \"Walk Alpha\"}",
+    "display": "Walk Alpha",
+    "prefs": "{\"studio\": \"Personal\", \"download\": \"pdf\", \"autoPause\": true, \"photoSize\": \"2400\", \"watermark\": true, \"shareExpiry\": \"never\", \"audioQuality\": \"std\", \"customStamps\": [], \"transcriptionMode\": \"auto\", \"nodeToolbarVisibleCount\": 6, \"offlineTranscriptionPack\": \"not-installed\"}"
+  },
+  "walkReload": {
+    "val": "Walk Alpha",
+    "text": "Home Walkthru Documents 1 Projects Templates 0 Archive WA Walk Alpha Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are vi"
+  }
+}

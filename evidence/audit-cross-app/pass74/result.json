@@ -1,0 +1,208 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f"
+  },
+  "seed": {
+    "pId": "d529d18c-06d7-422f-b8dd-cfb09d0084c7",
+    "docId": "3d6eee17-1560-4c36-8376-9a5f583728ee",
+    "wId": "0a7fc671-8c15-40e9-b7ea-b446886a5242",
+    "floorId": "9d8c025f-34b4-47a8-92b4-b5034dd228f0",
+    "filePath": "c74f0000-0000-4000-8000-000000000001/3d6eee17-1560-4c36-8376-9a5f583728ee.pdf"
+  },
+  "survey": {
+    "hub": {
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P74 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P74ZIG307e sheet.pdf P74ZIG307e job — 1:31 PM Dec 13, 2026 Add label Preview P74ZIG307e sheet.pdf P74ZIG307e job · 4.2 KB · ",
+      "theme": "rgb(19, 19, 21)"
+    },
+    "tabs": [
+      "General",
+      "Annotations",
+      "Connected services",
+      "Subscription",
+      "Company",
+      "Crash reports",
+      "Privacy"
+    ],
+    "general": {
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P74 Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P74ZIG307e sheet.pdf P74ZIG307e job — 1:31 PM Dec 13, 2026 Add label Preview P74ZIG307e sheet.pdf P74ZIG307e job · 4.2 KB · 6 pages Team PA P74 Alpha (you) Owner Review status No status Review owner Nobody Last edited Dec 13, 2026 Created Dec 13, 2026 Last opened Not opened yet Labels Add label Open file Double-click a row",
+      "first": "P74"
+    },
+    "afterName": {
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive MA Metric Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P74ZIG307e sheet.pdf ",
+      "sql": "{\"full_name\": \"Metric Alpha\", \"last_name\": \"Alpha\", \"first_name\": \"Metric\"}"
+    },
+    "annotations": {
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive MA Metric Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P74ZIG307e sheet.pdf P74ZIG307e job — 1:31 PM Dec 13, 2026 Add label Preview P74ZIG307e sheet.pdf P74ZIG307e job · 4.2 KB · 6 pages Team MA Metric Alpha (you) Owner Review status No status Review owner Nobody Last edited Dec 13, 2026 Created Dec 13, 2026 Last opened Not opened yet Labels Add label Open file Double-click a row to open it Settings General Annotations Connected services Subscription Company Crash reports Privacy Drawing Snapping Lines up marks with nearby annotations, pulls line ends onto other ends, a"
+    },
+    "snapToggledFrom": "true",
+    "hasUnits": false,
+    "lsAfter": {
+      "survey:annotation-snapping": "off"
+    },
+    "privacy": {
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive MA Metric Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P74ZIG307e sheet.pdf P74ZIG307e job — 1:31 PM Dec 13, 2026 Add label Preview P74ZIG307e sheet.pdf P74ZIG307e job · 4.2 KB",
+      "hasTheme": false,
+      "hasLang": false,
+      "hasNotify": false
+    },
+    "afterReload": {
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive MA Metric Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P74ZIG307e sheet.pdf P74ZIG307e job — 1:31 PM Dec 13, 2026 Add label Preview P74ZIG307e sheet.pdf P74ZIG307e job · 4.2 KB",
+      "snap": "false",
+      "ls": {
+        "survey:annotation-snapping": "off"
+      },
+      "name": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive MA Metric Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P74ZIG307e sheet.pdf "
+    },
+    "afterSignIn": {
+      "general": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive MA Metric Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P74ZIG307e sheet.pdf ",
+      "ls": {
+        "survey:annotation-snapping": "off"
+      },
+      "ann": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive MA Metric Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P74ZIG307e sheet.pdf ",
+      "snap": "false"
+    },
+    "secondBrowser": {
+      "ls": {},
+      "snap": "true",
+      "general": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive MA Metric Alpha Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P74ZIG307e sheet.pdf "
+    },
+    "userB": {
+      "general": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PB P74 Bravo Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Settings General Annotations Co",
+      "sql": "",
+      "ls": {},
+      "snap": "true"
+    },
+    "mobile": {
+      "text": "Documents 1 file MA Last edited New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items P74ZIG307e sheet.pdf P74ZIG307e job · Dec 13, 2026 · 4.2 KB",
+      "hasSettings": false,
+      "menu": "Documents 1 file MA MA Metric Alpha e2e-p74-a@example.test Archive Settings / Account Connected Storage Sign out Survey 0.1.48 Build ea0896ff0 Last edited New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items P74ZIG307e sheet.pdf P74ZIG307e job · Dec 13, 2026 · 4.2 KB"
+    },
+    "doc": {
+      "text": "Home P74ZIG307e sheet.pdf MA MA Survey Documents Projects Templates Archive MA Metric Alpha Synced · Pro Projects 1 project Ctrl K New project P74ZIG307e job M 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P74ZIG307e sheet.pdf MA Metric Today From your Kal Voe account Walkthru P74ZIG307e walk 1 drawing · 0 nodes · add",
+      "tools": [
+        "Close P74ZIG307e sheet.pdf",
+        "Pinned tools",
+        "Share or export",
+        "Open account menu",
+        "Undo",
+        "Redo",
+        "Pan",
+        "Rectangle Select",
+        "Draw",
+        "Shapes",
+        "Text",
+        "Measure",
+        "Insert",
+        "Survey",
+        "Pages",
+        "Search text",
+        "Bookmarks",
+        "Spaces",
+        "Keyboard shortcuts",
+        "History",
+        "Just you on this document",
+        "Open account menu",
+        "Select",
+        "Open account menu",
+        "New project",
+        "Select",
+        "Share P74ZIG307e job",
+        "Delete P74ZIG307e job",
+        "More",
+        "Project settings"
+      ],
+      "ls": {
+        "toolPrefs_P74ZIG307e sheet.pdf-4222": "{\"pen\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":3,\"strokeOpacity\":100},\"highlighter\":{\"strokeColor\":\"#ffff00\",\"strokeWidth\":20,\"strokeOpacity\":50},\"text-highlight\":{\"strokeColor\":\"#ffff00\",\"strokeOpacity\":50},\"tape\":{\"strokeColor\":\"#ddc3ff\",\"strokeWidth\":20,\"strokeOpacity\":100},\"eraser\":{\"strokeWidth\":10},\"rect\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":2,\"fillColor\":\"#ffffff\",\"fillOpacity\":0,\"strokeOpacity\":100},\"ellipse\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":2,\"fillColor\":\"#ffffff\",\"fillOpacity\":0,\"strokeOpacity\":100},\"polygon\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":2,\"fillColor\":\"#ffffff\",\"fillOpacity\":0,\"strokeOpacity\":100},\"polyline\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":2,\"strokeOpacity\":100},\"cloud\":{\"strokeColor\":\"#c42747\",\"strokeWidth\":2.5,\"strokeOpacity\":100},\"line\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":2,\"strokeOpacity\":100},\"arrow\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":2,\"strokeOpacity\":100},\"callout\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":2,\"fillColor\":\"#ffffff\",\"fillOpacity\":90,\"strokeOpacity\":100},\"counter\":{\"strokeColor\":\"#ef4444\",\"strokeWidth\":14,\"strokeOpacity\":100,\"fillColor\":\"#ef4444\"},\"text\":{\"strokeColor\":\"#000000\",\"strokeWidth\":1,\"strokeOpacity\":100,\"fillColor\":\"#ffffff\",\"fillOpacity\":0},\"note\":{\"strokeColor\":\"#ffff00\",\"fillColor\":\"#ffff00\",\"strokeOpacity\":100,\"fillOpacity\":100},\"underline\":{\"strokeColor\":\"#ff0000\",\"strokeOpacity\":100},\"strikeout\":{\"strokeColor\":\"#ff0000\",\"strokeOpacity\":100},\"squiggly\":{\"strokeColor\":\"#ff0000\",\"strokeOpacity\":100},\"surveyMarker\":{\"strokeColor\":\"#ffff00\",\"strokeOpacity\":50}}"
+      },
+      "afterDraw": {
+        "text": "Home P74ZIG307e sheet.pdf MA MA 3 pt 100% Survey Documents Projects Templates Archive MA Metric Alpha Synced · Pro Projects 1 project Ctrl K New project P74ZIG307e job M 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P74",
+        "ls": {
+          "toolPrefs_P74ZIG307e sheet.pdf-4222": "{\"pen\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":3,\"strokeOpacity\":100},\"highlighter\":{\"strokeColor\":\"#ffff00\",\"strokeWidth\":20,\"strokeOpacity\":50},\"text-highlight\":{\"strokeColor\":\"#ffff00\",\"strokeOpacity\":50},\"tape\":{\"strokeColor\":\"#ddc3ff\",\"strokeWidth\":20,\"strokeOpacity\":100},\"eraser\":{\"strokeWidth\":10},\"rect\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":2,\"fillColor\":\"#ffffff\",\"fillOpacity\":0,\"strokeOpacity\":100},\"ellipse\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":2,\"fillColor\":\"#ffffff\",\"fillOpacity\":0,\"strokeOpacity\":100},\"polygon\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":2,\"fillColor\":\"#ffffff\",\"fillOpacity\":0,\"strokeOpacity\":100},\"polyline\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":2,\"strokeOpacity\":100},\"cloud\":{\"strokeColor\":\"#c42747\",\"strokeWidth\":2.5,\"strokeOpacity\":100},\"line\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":2,\"strokeOpacity\":100},\"arrow\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":2,\"strokeOpacity\":100},\"callout\":{\"strokeColor\":\"#ff0000\",\"strokeWidth\":2,\"fillColor\":\"#ffffff\",\"fillOpacity\":90,\"strokeOpacity\":100},\"counter\":{\"strokeColor\":\"#ef4444\",\"strokeWidth\":14,\"strokeOpacity\":100,\"fillColor\":\"#ef4444\"},\"text\":{\"strokeColor\":\"#000000\",\"strokeWidth\":1,\"strokeOpacity\":100,\"fillColor\":\"#ffffff\",\"fillOpacity\":0},\"note\":{\"strokeColor\":\"#ffff00\",\"fillColor\":\"#ffff00\",\"strokeOpacity\":100,\"fillOpacity\":100},\"underline\":{\"strokeColor\":\"#ff0000\",\"strokeOpacity\":100},\"strikeout\":{\"strokeColor\":\"#ff0000\",\"strokeOpacity\":100},\"squiggly\":{\"strokeColor\":\"#ff0000\",\"strokeOpacity\":100},\"surveyMarker\":{\"strokeColor\":\"#ffff00\",\"strokeOpacity\":50}}",
+          "lastDrawTool": "pen"
+        }
+      }
+    }
+  },
+  "walk": {
+    "settings": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p74-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you override at send time. Default expiry Per share 24h 3d 7d 30d Never Watermark On shared canvas Show recipient email + document name Download Recipient permission Off PDF only PDF + images Sessions Devices currently signed in to this account. This browser e2e-p74-a@example.test This dev",
+      "tabs": [
+        "General",
+        "Nodes",
+        "Capture & Audio",
+        "Connected services",
+        "Subscription"
+      ],
+      "hasTheme": false,
+      "hasUnits": false,
+      "hasNotify": false,
+      "hasLang": false
+    },
+    "afterSave": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p74-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share li",
+      "sql": "{\"full_name\": \"Metric Alpha\", \"last_name\": \"Alpha\", \"first_name\": \"Metric\"}"
+    },
+    "capture": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p74-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription Capture & Audio Recording, upload, and transcription defaults for walkthrough capture. Transcription still runs only after recording stops. Capture & Audio Defaults for the field app — overridable per walkthrough. Audio quality Per second Low (32 kbps) Standard (64 kbps) High (128 kbps) Standard is right for voice memos in noisy rooms. High doubles file size. Auto-pause recording When inactive Pause after 90 seconds of silence Photo size On upl"
+    },
+    "nodes": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p74-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription Nodes Control how much of the viewer interface is shown by default. Node toolbar Choose how many node categories stay visible before the rest move into + more. Visible categories Node tool 5 6 8 10 Anything after this number appears in the plus sec"
+    },
+    "afterReload": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p74-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share li",
+      "url": "http://127.0.0.1:3000/?section=settings"
+    },
+    "secondBrowser": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p74-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share li",
+      "sql": ""
+    },
+    "userB": {
+      "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EB e2e-p74-b Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share li"
+    },
+    "mobile": {
+      "text": "Home Documents Projects Templates EA Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change i"
+    },
+    "viewer": {
+      "text": "Home This page isn't here The link may be old or mistyped. Go home",
+      "ls": {
+        "walkthrough.openTabIds.owner.v1": "c74f0000-0000-4000-8000-000000000001",
+        "walkthrough.openTabIds.v1": "[{\"kind\":\"home\"}]"
+      }
+    }
+  },
+  "plot": {
+    "landing": {
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "hasP12": true,
+      "hasSignIn": false,
+      "hasSettings": false,
+      "theme": "rgb(244, 247, 251)"
+    },
+    "afterCreate": {
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Job folder cannot contain a path Create Project Job folder Job folder cannot contain a path Project name Create Cancel",
+      "url": "http://127.0.0.1:5174/"
+    },
+    "hasSnap": false,
+    "afterReload": {
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "hasSettings": false,
+      "snap": ""
+    },
+    "mobile": {
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "hasSettings": false
+    }
+  },
+  "cross": {
+    "sqlA": "{\"full_name\": \"Metric Alpha\", \"last_name\": \"Alpha\", \"first_name\": \"Metric\"}",
+    "sqlB": "{\"full_name\": \"P74 Bravo\"}",
+    "eddieP13": "editor",
+    "jobs": [
+      "P12Pass12Job",
+      "P74ZIG307eJob"
+    ]
+  },
+  "failed": []
+}
