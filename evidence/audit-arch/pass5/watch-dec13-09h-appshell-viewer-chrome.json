@@ -1,0 +1,57 @@
+{
+  "tick": "2026-12-13T09:00:00Z",
+  "kind": "audit-arch-watch",
+  "compared_to": "2026-12-13T06:00:00Z",
+  "origin_main": "ea0896ff096c1e76b3b30f192ff57b9624fe4576",
+  "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "nightly_behind_main": 45,
+  "main_moved": false,
+  "src_changed": false,
+  "crash_files_changed": false,
+  "reclimbed_624": false,
+  "clone_line_origin_main": 13095,
+  "paintEnabled_line_origin_main": 41663,
+  "live": {
+    "kalvoe_index": "index-Ctx0EMnD.js",
+    "surveytool_index": "index-8PlHgQz4.js",
+    "surveytool_html_age_s": 32398,
+    "surveytool_x_vercel_cache": "HIT",
+    "kalvoe_nightly_index": "index-SsmCpM5Y.js",
+    "vercel_nightly_index": "index-BVidKkL7.js",
+    "vercel_nightly_html_age_s": 21602,
+    "html_cache_control": "public, max-age=0, must-revalidate"
+  },
+  "vercel_production": {
+    "id": "dpl_7JYBP7WeUrwb8VCFUkq3EZGNsM3X",
+    "githubCommitRef": "HEAD",
+    "githubCommitSha": "1ef4a4c4e86b1eb380a9b39d65f2de6e577b62a2",
+    "commits_behind_origin_main": 1
+  },
+  "probe": {
+    "id": "appshell-static-viewer-chrome-on-home",
+    "AppShell_static_imports_always_mounted": {
+      "SelectionQuickBar.jsx": {"line": 7012, "enabled": "isViewerVisible && bottomToolbarApi", "lines": 1274, "bytes": 59883},
+      "SelectionPropertiesPanel.jsx": {"line": 7039, "enabled": "isViewerVisible && bottomToolbarApi", "lines": 967, "bytes": 44462},
+      "StampPickerCard.jsx": {"line": 7052, "enabled": "isViewerVisible && stamp-tool", "lines": 184, "bytes": 6906},
+      "SignatureCard.jsx": {"line": 7053, "enabled": "isViewerVisible && signature-tool", "lines": 377, "bytes": 14892},
+      "InsertImage.jsx": {"line": 7055, "enabled": "isViewerVisible && insert-image", "lines": 132, "bytes": 5293},
+      "SheetSetBar.jsx": {"lines": 228, "bytes": 9642},
+      "SheetSetView.jsx": {"lines": 106, "bytes": 4454},
+      "SpotlightOverlay.jsx": {"line": 6654, "gated": "spotlightEnabled && isViewerVisible", "lines": 59, "bytes": 2832}
+    },
+    "Icons": {
+      "file": "src/Icons.jsx",
+      "lines": 1724,
+      "bytes": 120884,
+      "glyph_map_keys": 197,
+      "svg_asset_imports": 20,
+      "live": "Icons-BJSc2iQr.js 124052 B",
+      "static_from": ["AppShell.jsx:51", "Dashboard.jsx:20", "HubShell.jsx"]
+    },
+    "also_static_on_AppShell": {
+      "AuthModal.jsx": {"lines": 679, "bytes": 25726},
+      "KeyboardShortcutsOverlay.jsx": {"lines": 265, "bytes": 12081, "comment": "one sheet for Home AND viewer"}
+    },
+    "viewer_only_source_bytes_approx": 148364
+  }
+}
