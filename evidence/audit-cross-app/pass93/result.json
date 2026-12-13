@@ -1,0 +1,1783 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600"
+  },
+  "seed": {
+    "sql": "(1 row)",
+    "truth": {
+      "users": 3,
+      "projects": 1,
+      "collabs": 3,
+      "membersIncludingOwner": 3,
+      "docsLive": 2,
+      "docsArchived": 1,
+      "docsAll": 3,
+      "pageCountA": 1,
+      "pageCountB": 6,
+      "pdfPagesA": 1,
+      "pdfPagesB": 2,
+      "issuesLive": 8,
+      "issuesArchived": 1,
+      "issuesUnstarted": 2,
+      "issuesStarted": 4,
+      "issuesDone": 2,
+      "issuesAssignedA": 4,
+      "issuesCreatedA": 7,
+      "issuesOverdue": 1,
+      "issuesDueSoon": 1,
+      "tasksLive": 2,
+      "commentsOnOverdue": 2,
+      "walks": 2,
+      "walksLinked": 2,
+      "floorsW1": 2,
+      "nodesW1Live": 3,
+      "nodesW1All": 4,
+      "photosW1Live": 2,
+      "photosW1All": 3,
+      "plotJobs": 1,
+      "plotSheetsDb": 2,
+      "plotDevicesDb": 6,
+      "plotSheetsFile": 2,
+      "plotDevicesFile": 6,
+      "plotCamerasFile": 5,
+      "plotDoorsFile": 1
+    }
+  },
+  "survey": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' ",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' ",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' ",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' ",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' ",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' ",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "Failed to load resource: the server responded with a status of 401 ()",
+      "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+    ],
+    "pageErrors": [],
+    "reqs": [
+      {
+        "url": "kong/rest/v1/project_collaborators?select=project_id&user_id=eq.c93f0000-0000-4000-8000-000000000001&status=eq.active&order=project_id.asc&limit=500",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/documents?select=*&user_id=eq.c93f0000-0000-4000-8000-000000000001",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cdescription%2Ccolor%2Carchived%2Ccreated_at%2Cupdated_at%2Ccover_path%2Ccompany_access%2Ccompany_id%2Cclosed_at%2Cclosed_by&user_",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/documents?select=*&user_id=eq.c93f0000-0000-4000-8000-000000000001&archived=eq.false&user_archived_at=is.null&superseded_by=is.null&order=id.asc&limit=500",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/projects?select=*&user_id=eq.c93f0000-0000-4000-8000-000000000001",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/project_collaborators?select=project_id%2Crole&user_id=eq.c93f0000-0000-4000-8000-000000000001&status=eq.active&order=project_id.asc&limit=500",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/projects?select=id&user_id=eq.c93f0000-0000-4000-8000-000000000001&order=id.asc&limit=500",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/documents?select=*&id=in.%28d93f0000-0000-4000-8000-000000000003%29&archived=eq.false&user_archived_at=is.null&superseded_by=is.null&order=id.asc&limit=500",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/documents?select=*&project_id=in.%28a93f0000-0000-4000-8000-000000000001%29&user_id=neq.c93f0000-0000-4000-8000-000000000001&archived=eq.false&user_archived_at=is.null",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/project_collaborators?select=*&project_id=in.%28a93f0000-0000-4000-8000-000000000001%29&status=eq.active",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/rpc/list_project_walkthroughs",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/rpc/get_project_walkthrough",
+        "status": 400
+      },
+      {
+        "url": "kong/rest/v1/rpc/get_project_walkthrough",
+        "status": 400
+      },
+      {
+        "url": "kong/rest/v1/project_collaborators?select=*&project_id=eq.a93f0000-0000-4000-8000-000000000001&status=eq.active",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/project_items?select=id%2Cproject_id%2Ckind%2Cnumber%2Ctitle%2Cdescription%2Cstatus%2Cassignee_id%2Cdue_date%2Ctags%2Clinks%2Ccreated_by%2Ccreated_at%2Cupdated_at%2Car",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/rpc/get_project_walkthrough",
+        "status": 400
+      },
+      {
+        "url": "kong/rest/v1/rpc/get_project_walkthrough",
+        "status": 400
+      },
+      {
+        "url": "kong/rest/v1/documents?select=id%2Cuser_id%2Cname%2Cproject_id%2Cfile_path%2Cfile_size%2Cpage_count%2Cuser_archived_at%2Cuser_archive_expires_at%2Carchive_group_id&user_id=eq.c93f0",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/projects?select=id%2Cuser_id%2Cname%2Cuser_archived_at%2Cuser_archive_expires_at%2Carchive_group_id&user_id=eq.c93f0000-0000-4000-8000-000000000001&user_archived_at=no",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/projects?select=id%2Cname&user_id=eq.c93f0000-0000-4000-8000-000000000001",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/rpc/list_project_walkthroughs",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/project_collaborators?select=*&project_id=in.%28a93f0000-0000-4000-8000-000000000001%29&status=eq.active",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/rpc/get_project_walkthrough",
+        "status": 400
+      },
+      {
+        "url": "kong/rest/v1/rpc/get_project_walkthrough",
+        "status": 400
+      },
+      {
+        "url": "kong/rest/v1/documents?select=locked_at%2Clocked_by%2Clocked_label&id=eq.d93f0000-0000-4000-8000-000000000002",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/documents?select=user_id%2Clocked_at%2Clocked_by%2Clocked_label%2Ctool_preferences%2Ccutover_completed_at%2Cannotations_changed_at&id=eq.d93f0000-0000-4000-8000-000000",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/documents?select=user_id%2Clocked_at%2Clocked_by%2Clocked_label%2Ctool_preferences%2Ccutover_completed_at%2Cannotations_changed_at&id=eq.d93f0000-0000-4000-8000-000000",
+        "status": 200
+      }
+    ],
+    "sign": {
+      "shown": true,
+      "hidden": true,
+      "body": "Home Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P93 Owner Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 2 Open items 1 No open items File Sheet Status Project Last opened Last edited ↓ Labels P93ZIG307e door-tags."
+    },
+    "files": {
+      "text": "Home Survey Documents Projects Templates Archive PO P93 Owner Synced · Pro Projects 1 project Ctrl K New project P93ZIG307e hub P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited P93ZIG307e door-tags.pdf PO P93 Today P93ZIG307e one-page.pdf PO P93 Today From your Kal Voe account Walkthru P93ZIG307e walk needle 2 drawings · 3 nodes · 3 Default nodes · added Just now Open walk Site photos 2 Audio 0 Video 0 N",
+      "filesChip": "2",
+      "fileRows": 2,
+      "hasArchivedName": false
+    },
+    "team": {
+      "dialog": true,
+      "owner": true,
+      "editor": true,
+      "viewer": true,
+      "memberLabel": "3 members",
+      "memberN": 3,
+      "text": "Manage team P93ZIG307e hub Invite Select Users Role Added PO P93 Owner · creator [redacted] Owner Dec 13, 2026 PE P93 Editor [redacted] Editor Dec 13, 2026 PV P93 Viewer [redacted] Viewer Dec 13, 2026 3 members Done"
+    },
+    "issues": {
+      "chips": [
+        {
+          "label": "Created by me",
+          "count": null,
+          "pressed": "false"
+        },
+        {
+          "label": "Assigned to me",
+          "count": null,
+          "pressed": "false"
+        },
+        {
+          "label": "Due soon",
+          "count": null,
+          "pressed": "false"
+        },
+        {
+          "label": "Overdue",
+          "count": null,
+          "pressed": "false"
+        },
+        {
+          "label": "Unstarted",
+          "count": 2,
+          "pressed": "false"
+        },
+        {
+          "label": "Started",
+          "count": 4,
+          "pressed": "false"
+        },
+        {
+          "label": "Done",
+          "count": 2,
+          "pressed": "false"
+        },
+        {
+          "label": "alpha",
+          "count": null,
+          "pressed": "false"
+        },
+        {
+          "label": "due",
+          "count": null,
+          "pressed": "false"
+        }
+      ],
+      "rows": 8,
+      "tabHasCount": "Issues",
+      "assignedToMe": 4,
+      "createdByMe": 7,
+      "overdue": 1,
+      "dueSoon": 1,
+      "archivedMenu": "Show archived issues (1)",
+      "archivedRows": 1,
+      "discussion": "Discussion\n2",
+      "linkedDocs": "Linked documents\n1"
+    },
+    "afterClose": {
+      "chips": [
+        {
+          "label": "Created by me",
+          "count": null
+        },
+        {
+          "label": "Assigned to me",
+          "count": null
+        },
+        {
+          "label": "Due soon",
+          "count": null
+        },
+        {
+          "label": "Overdue",
+          "count": null
+        },
+        {
+          "label": "Unstarted",
+          "count": 2
+        },
+        {
+          "label": "Started",
+          "count": 4
+        },
+        {
+          "label": "Done",
+          "count": 2
+        },
+        {
+          "label": "alpha",
+          "count": null
+        },
+        {
+          "label": "due",
+          "count": null
+        }
+      ],
+      "db": {
+        "started": 4,
+        "done": 2
+      }
+    },
+    "tasks": {
+      "rows": 2,
+      "chips": [
+        {
+          "label": "Created by me",
+          "count": null
+        },
+        {
+          "label": "Assigned to me",
+          "count": null
+        },
+        {
+          "label": "Due soon",
+          "count": null
+        },
+        {
+          "label": "Overdue",
+          "count": null
+        },
+        {
+          "label": "Unstarted",
+          "count": 1
+        },
+        {
+          "label": "Started",
+          "count": 1
+        },
+        {
+          "label": "Done",
+          "count": 0
+        }
+      ]
+    },
+    "walkthru": {
+      "missingTab": true
+    },
+    "documentsHome": {
+      "countText": "2 files",
+      "n": 2,
+      "hasArchived": false,
+      "text": "Home Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P93 Owner Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 2 Open items 1 No open items File Sheet Status Project Last opened Last edited ↓ Labels P93ZIG307e door-tags."
+    },
+    "archive": {
+      "text": "Home Survey Documents Projects Templates Archive PO P93 Owner Synced · Pro Archive 1 item All types Ctrl K Name Type Archived ↓ Days remaining P93ZIG307e archived.pdf Document Dec 13, 2026 30 days",
+      "hasArchived": true,
+      "count": 93
+    },
+    "pdfB": {
+      "renderedPages": 2,
+      "dbPageCount": 6,
+      "pdfPages": 2,
+      "text": "Home P93ZIG307e door-tags.pdf PO PO Survey Documents Projects Templates Archive PO P93 Owner Synced · Pro Projects 1 project Ctrl K New project P93ZIG307e hub P P P 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Name Last edited by Edited"
+    },
+    "unread": {
+      "hasBell": 0,
+      "mentions": false
+    }
+  },
+  "walk": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+      "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+      "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+      "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+    ],
+    "pageErrors": [],
+    "reqs": [
+      {
+        "url": "http://127.0.0.1:3000/src/components/brand/WalkthroughLogo.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-mount.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-loading.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/account-needed.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-events.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/move-to-account-client.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/model.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/registry.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/store.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-preview-handoff.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-open-warmup.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-load-failure.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-bootstrap-preview.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-management-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-duplicate-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-open-queue.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-rename-sync.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/rename-walkthrough-dialog.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-status.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/walkthrough-thumbnail.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/move-to-account.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-upload-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-card.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-delete-copy.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-card-menu.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-preview-pane.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-invite-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-invites.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/brand/WalkthroughLogo.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-mount.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-loading.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/account-needed.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-events.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/model.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/move-to-account-client.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/store.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/registry.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-preview-handoff.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-open-warmup.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-load-failure.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-bootstrap-preview.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-management-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-duplicate-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-open-queue.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-rename-sync.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-status.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/rename-walkthrough-dialog.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/walkthrough-thumbnail.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/move-to-account.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-upload-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-card.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-preview-pane.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-delete-copy.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-card-menu.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-invite-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-invites.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/deferred-walkthrough-viewer.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/use-walkthrough-viewer-registry.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-viewer-registry-asset-urls.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-audio.ts",
+        "status": 200
+      },
+      {
+        "url": "kong/storage/v1/object/sign/walkthrough-assets/c93f0000-0000-4000-8000-000000000001/a93e0000-0000-4000-8000-000000000002/raster/p93-rast3.jpg?token=eyJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ",
+        "status": 200
+      },
+      {
+        "url": "kong/storage/v1/object/sign/walkthrough-assets/c93f0000-0000-4000-8000-000000000001/a93e0000-0000-4000-8000-000000000001/raster/p93-rast1.jpg?token=eyJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-viewer.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-viewer-canvas-layer.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-viewer-empty-state.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/page-order-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/imported-edit-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-wave.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-read-model/floor-asset-proxy-url.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/layer-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/annotation-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/export-source.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-audio-player.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/pin-layer/walkthrough-session-badge.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/brand/WalkthroughLogo.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-mount.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-events.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-preview-handoff.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-open-warmup.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-loading.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-load-failure.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-bootstrap-preview.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-management-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-open-queue.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-duplicate-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-rename-sync.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/rename-walkthrough-dialog.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-status.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/account-needed.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/model.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/move-to-account-client.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/registry.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/store.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/walkthrough-thumbnail.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-upload-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-preview-pane.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-card.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-delete-copy.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-card-menu.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/move-to-account.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-invite-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-invites.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/deferred-walkthrough-viewer.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/use-walkthrough-viewer-registry.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-viewer-registry-asset-urls.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-audio.ts",
+        "status": 200
+      },
+      {
+        "url": "kong/storage/v1/object/sign/walkthrough-assets/c93f0000-0000-4000-8000-000000000001/a93e0000-0000-4000-8000-000000000001/raster/p93-rast1.jpg?token=eyJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ",
+        "status": 200
+      },
+      {
+        "url": "kong/storage/v1/object/sign/walkthrough-assets/c93f0000-0000-4000-8000-000000000001/a93e0000-0000-4000-8000-000000000002/raster/p93-rast3.jpg?token=eyJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-viewer.tsx",
+        "status": 200
+      },
+      {
+        "url": "kong/storage/v1/object/sign/walkthrough-assets/c93f0000-0000-4000-8000-000000000001/a93e0000-0000-4000-8000-000000000001/raster/p93-rast1.jpg?token=eyJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ",
+        "status": 200
+      },
+      {
+        "url": "kong/storage/v1/object/sign/walkthrough-assets/c93f0000-0000-4000-8000-000000000001/a93e0000-0000-4000-8000-000000000002/raster/p93-rast3.jpg?token=eyJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-viewer-canvas-layer.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-viewer-empty-state.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/page-order-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/imported-edit-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-wave.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-read-model/floor-asset-proxy-url.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/layer-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/annotation-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/export-source.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-audio-player.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/pin-layer/walkthrough-session-badge.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/walkthroughs/a93e0000-0000-4000-8000-000000000001",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/brand/WalkthroughLogo.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-mount.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-events.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-preview-handoff.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-open-warmup.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-loading.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-load-failure.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/account-needed.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-bootstrap-preview.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/model.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/move-to-account-client.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/registry.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/store.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-management-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-duplicate-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-open-queue.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-rename-sync.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/rename-walkthrough-dialog.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-status.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/walkthrough-thumbnail.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/move-to-account.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-upload-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-preview-pane.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-card.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-delete-copy.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-card-menu.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-invites.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-invite-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/deferred-walkthrough-viewer.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/use-walkthrough-viewer-registry.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-viewer-registry-asset-urls.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-audio.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/api/walkthroughs/a93e0000-0000-4000-8000-000000000001/first-page-preview",
+        "status": 404
+      },
+      {
+        "url": "http://127.0.0.1:3000/api/walkthroughs/a93e0000-0000-4000-8000-000000000001/details?level=initial",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-viewer.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-viewer-canvas-layer.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-viewer-empty-state.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/page-order-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/imported-edit-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-wave.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-read-model/floor-asset-proxy-url.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/layer-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/annotation-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/export-source.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-audio-player.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/pin-layer/walkthrough-session-badge.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/storage/v1/object/sign/walkthrough-assets/c93f0000-0000-4000-8000-000000000001/a93e0000-0000-4000-8000-000000000001/source/p93-src1.pdf?token=eyJhbGciOiJIUzI1",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/storage/v1/object/sign/walkthrough-assets/c93f0000-0000-4000-8000-000000000001/a93e0000-0000-4000-8000-000000000001/source/p93-src2.pdf?token=eyJhbGciOiJIUzI1",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/api/walkthroughs/a93e0000-0000-4000-8000-000000000001/annotations?floorId=a93e0000-0000-4000-8000-000000000011&pageIndex=0",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/brand/WalkthroughLogo.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-mount.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/account-needed.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-loading.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-events.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/model.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/move-to-account-client.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/registry.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/store.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-preview-handoff.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-open-warmup.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-load-failure.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-bootstrap-preview.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-management-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-duplicate-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-open-queue.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-rename-sync.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/rename-walkthrough-dialog.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-status.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/walkthrough-thumbnail.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/move-to-account.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-upload-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-card.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-delete-copy.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-card-menu.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/upload/home/walkthrough-preview-pane.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/app/actions/walkthrough-invite-actions.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-invites.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/deferred-walkthrough-viewer.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/use-walkthrough-viewer-registry.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/tab-shell/walkthrough-viewer-registry-asset-urls.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-audio.ts",
+        "status": 200
+      },
+      {
+        "url": "kong/storage/v1/object/sign/walkthrough-assets/c93f0000-0000-4000-8000-000000000001/a93e0000-0000-4000-8000-000000000001/raster/p93-rast1.jpg?token=eyJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ",
+        "status": 200
+      },
+      {
+        "url": "kong/storage/v1/object/sign/walkthrough-assets/c93f0000-0000-4000-8000-000000000001/a93e0000-0000-4000-8000-000000000002/raster/p93-rast3.jpg?token=eyJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ",
+        "status": 200
+      },
+      {
+        "url": "kong/storage/v1/object/sign/walkthrough-assets/c93f0000-0000-4000-8000-000000000001/a93e0000-0000-4000-8000-000000000002/raster/p93-rast3.jpg?token=eyJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ",
+        "status": 200
+      },
+      {
+        "url": "kong/storage/v1/object/sign/walkthrough-assets/c93f0000-0000-4000-8000-000000000001/a93e0000-0000-4000-8000-000000000001/raster/p93-rast1.jpg?token=eyJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJ",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-viewer.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-viewer-canvas-layer.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-viewer-empty-state.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/page-order-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/imported-edit-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/layer-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-wave.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/api/suite/projects?offset=0&survey=1",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/walkthrough-read-model/floor-asset-proxy-url.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/annotation-saves.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/lib/device-walkthrough/export-source.ts",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/api/suite/projects?project=a93f0000-0000-4000-8000-000000000001",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/walkthrough-audio-player.tsx",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:3000/src/components/viewer/pin-layer/walkthrough-session-badge.tsx",
+        "status": 200
+      },
+      {
+        "url": "kong/rest/v1/project_collaborators?select=id%2Cemail%2Crole&project_id=eq.a93f0000-0000-4000-8000-000000000001&status=eq.active&order=email.asc",
+        "status": 200
+      }
+    ],
+    "sign": {
+      "shown": true
+    },
+    "documents": {
+      "countLabel": "2 documents",
+      "cards": 2,
+      "n": 2,
+      "cardShowsStats": false,
+      "search": "1 of 2 documents"
+    },
+    "inside": {
+      "pins": 0,
+      "text": "Home P93ZIG307e walk needle E Up to date P93ZIG307e walk needle Start Opening P93ZIG307e walk needle… 4 100% 1 / 2",
+      "photosMention": null,
+      "floorOf": "1 / 2",
+      "floorTotal": 2,
+      "stillOpening": true
+    },
+    "projects": {
+      "projCount": "1 project",
+      "n": 1
+    },
+    "projectDetail": {
+      "text": "Home P93ZIG307e walk needle Walkthru Documents 2 Projects Templates 0 Archive EM e2e-p93-m01 Synced · Pro Projects 1 project Search projects New project P93ZIG307e hub P93ZIG307e hub Search documents Share / Members New / Import Documents 2 File Project Last edited Size P93ZIG307e walk needle P93ZIG307e hub 5:58 PM Dec 13, 2026 P93ZIG307e walk spare P93ZIG307e hub 5:58 PM Dec 13, 2026 Survey documents 3 Name P93ZIG307e archived.pdf Open in Survey Import PDF into Walkthru P93ZIG307e door-tags.pdf Open in Survey Import PDF into Walkthru P93ZIG307e one-page.pdf Open in Survey Import PDF into Walkthru Plot drawings 1 Name P93ZIG307e counts Saved locally in Plot — open in Plot to sync Open in Plo",
+      "documents": 2,
+      "survey": 3,
+      "plot": 1
+    },
+    "members": {
+      "members": 3,
+      "text": "Home P93ZIG307e walk needle Walkthru Documents 2 Projects Templates 0 Archive EM e2e-p93-m01 Synced · Pro Projects 1 project Search projects New project P93ZIG307e hub P93ZIG307e hub Search documents Share / Members New / Import Copy project link Manage members in Survey [redacted] Editor [redacted] Viewer Project member Owner Documents 2 File Project Last edited Size P"
+    }
+  },
+  "plot": {
+    "file": {
+      "exists": true,
+      "stdout": "{\"filePath\":\"/home/ubuntu/Plot-jobs/P93ZIG307eJob/P93ZIG307e counts.plt\",\"sheets\":2,\"devices\":6,\"cameras\":5,\"doors\":1,\"sheetIds\":[\"B1\",\"B2\"]}",
+      "meta": {
+        "filePath": "/home/ubuntu/Plot-jobs/P93ZIG307eJob/P93ZIG307e counts.plt",
+        "sheets": 2,
+        "devices": 6,
+        "cameras": 5,
+        "doors": 1,
+        "sheetIds": [
+          "B1",
+          "B2"
+        ]
+      },
+      "p12onlyOther": [
+        "P93ZIG307eJob"
+      ]
+    },
+    "console": [],
+    "pageErrors": [],
+    "reqs": [],
+    "signInVisible": false,
+    "clickedLiveSignIn": false,
+    "landingHasP12": true,
+    "signInStill": false,
+    "open": {
+      "tabs": 2,
+      "sheetOf": "Sheet 1 of 2",
+      "index": 1,
+      "total": 2,
+      "openedP12": false,
+      "text": "Plot File P93ZIG307e counts B B1 B2 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 C-1-02 C-1-03 D-1-0"
+    },
+    "rail": {
+      "scheduleBtns": [
+        {
+          "kind": "camera",
+          "text": "Camera Schedule 5 rows"
+        },
+        {
+          "kind": "door",
+          "text": "Door Schedule 1 row"
+        },
+        {
+          "kind": "patching",
+          "text": "Patching Schedule 5 rows"
+        }
+      ],
+      "cameras": 5,
+      "doors": 1,
+      "patching": 5
+    },
+    "cameraSchedule": {
+      "rows": 5
+    },
+    "fileMenu": "P93ZIG307E COUNTS\n\nRename this Project\nRename\nSave now\nCtrl+S\nAdd a Sheet\nNew Project…\nOpen another PLT…\n\nEvery action is written to the .plt as you work.",
+    "fileHasCopy": false,
+    "fileHasPaste": false,
+    "copyPaste": {
+      "before": 4,
+      "afterCopy": 5,
+      "cameraRows": 0,
+      "changed": true
+    },
+    "duplicate": {
+      "tabs": 3,
+      "rail": {
+        "btns": [
+          {
+            "kind": "camera",
+            "text": "Camera Schedule 10 rows"
+          },
+          {
+            "kind": "door",
+            "text": "Door Schedule 2 rows"
+          },
+          {
+            "kind": "patching",
+            "text": "Patching Schedule 10 rows"
+          }
+        ],
+        "cameras": 10,
+        "doors": 2,
+        "patching": 10
+      }
+    },
+    "undo": {
+      "tabs": 2,
+      "rail": {
+        "btns": [
+          {
+            "kind": "camera",
+            "text": "Camera Schedule 6 rows"
+          },
+          {
+            "kind": "door",
+            "text": "Door Schedule 1 row"
+          },
+          {
+            "kind": "patching",
+            "text": "Patching Schedule 6 rows"
+          }
+        ],
+        "cameras": 6,
+        "doors": 1,
+        "patching": 6
+      }
+    },
+    "delete": {
+      "before": 6,
+      "rail": {
+        "btns": [
+          {
+            "kind": "camera",
+            "text": "Camera Schedule 7 rows"
+          },
+          {
+            "kind": "door",
+            "text": "Door Schedule 1 row"
+          },
+          {
+            "kind": "patching",
+            "text": "Patching Schedule 7 rows"
+          }
+        ],
+        "cameras": 7,
+        "doors": 1,
+        "patching": 7
+      }
+    },
+    "sheet2": {
+      "devicesOnSheet": 6,
+      "sheetOf": null,
+      "total": null
+    }
+  },
+  "net": {},
+  "failed": [],
+  "attest": {
+    "leftoverUsers": 0,
+    "leftoverProjects": 0,
+    "leftoverWalks": 0,
+    "leftoverItems": 0,
+    "leftoverDocs": 0,
+    "leftoverPlotDir": false,
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jwtExp": "3600",
+    "clickedLiveSignIn": false
+  },
+  "mismatches": [
+    {
+      "id": "survey.filesChip",
+      "expected": 2,
+      "got": 2,
+      "note": "Files hub-section-count vs live documents",
+      "ok": true
+    },
+    {
+      "id": "survey.members",
+      "expected": 3,
+      "got": 3,
+      "note": "Manage team N members vs owner+collabs",
+      "ok": true
+    },
+    {
+      "id": "survey.issues.rows",
+      "expected": 8,
+      "got": 8,
+      "note": "Issues rows vs live issues",
+      "ok": true
+    },
+    {
+      "id": "survey.issues.unstarted",
+      "expected": 2,
+      "got": 2,
+      "note": "Unstarted chip",
+      "ok": true
+    },
+    {
+      "id": "survey.issues.started",
+      "expected": 4,
+      "got": 4,
+      "note": "Started chip",
+      "ok": true
+    },
+    {
+      "id": "survey.issues.done",
+      "expected": 2,
+      "got": 2,
+      "note": "Done chip",
+      "ok": true
+    },
+    {
+      "id": "survey.issues.assignedToMe",
+      "expected": 4,
+      "got": 4,
+      "note": "Assigned to me vs assignee_id=owner live",
+      "ok": true
+    },
+    {
+      "id": "survey.issues.createdByMe",
+      "expected": 7,
+      "got": 7,
+      "note": "Created by me vs created_by=owner live",
+      "ok": true
+    },
+    {
+      "id": "survey.issues.overdue",
+      "expected": 1,
+      "got": 1,
+      "note": "Overdue filter",
+      "ok": true
+    },
+    {
+      "id": "survey.issues.dueSoon",
+      "expected": 1,
+      "got": 1,
+      "note": "Due soon filter",
+      "ok": true
+    },
+    {
+      "id": "survey.issues.archivedMenu",
+      "expected": 1,
+      "got": 1,
+      "note": "Show archived Issues (N)",
+      "ok": true
+    },
+    {
+      "id": "survey.issues.archivedRows",
+      "expected": 1,
+      "got": 1,
+      "note": "archived list rows",
+      "ok": true
+    },
+    {
+      "id": "survey.issues.discussion",
+      "expected": 2,
+      "got": 2,
+      "note": "Discussion comment count",
+      "ok": true
+    },
+    {
+      "id": "survey.issues.linkedDocs",
+      "expected": 1,
+      "got": 1,
+      "note": "Linked documents count on overdue issue",
+      "ok": true
+    },
+    {
+      "id": "survey.afterClose.started",
+      "expected": 4,
+      "got": 4,
+      "note": "Started chip after closing overdue issue",
+      "ok": true
+    },
+    {
+      "id": "survey.afterClose.done",
+      "expected": 2,
+      "got": 2,
+      "note": "Done chip after closing overdue issue",
+      "ok": true
+    },
+    {
+      "id": "survey.tasks.rows",
+      "expected": 2,
+      "got": 2,
+      "note": "Tasks rows vs live tasks",
+      "ok": true
+    },
+    {
+      "id": "survey.documentsHome",
+      "expected": 2,
+      "got": 2,
+      "note": "Documents All files vs live docs",
+      "ok": true
+    },
+    {
+      "id": "survey.pdfB.renderedVsPdf",
+      "expected": 2,
+      "got": 2,
+      "note": "viewer pages vs actual PDF pages for door-tags",
+      "ok": true
+    },
+    {
+      "id": "survey.pdfB.renderedVsDb",
+      "expected": 6,
+      "got": 2,
+      "note": "viewer pages vs documents.page_count=6 on a 2-page PDF",
+      "ok": false
+    },
+    {
+      "id": "walk.documents.head",
+      "expected": 2,
+      "got": 2,
+      "note": "Documents head vs walkthroughs owned",
+      "ok": true
+    },
+    {
+      "id": "walk.documents.cards",
+      "expected": 2,
+      "got": 2,
+      "note": "Document cards vs walkthroughs",
+      "ok": true
+    },
+    {
+      "id": "walk.documents.searchOf",
+      "expected": "1 of 2 documents",
+      "got": "1 of 2 documents",
+      "note": "X of Y after search needle",
+      "ok": true
+    },
+    {
+      "id": "walk.inside.pins",
+      "expected": 3,
+      "got": 0,
+      "note": "pins in walk vs live nodes (deleted excluded)",
+      "ok": false
+    },
+    {
+      "id": "walk.inside.floors",
+      "expected": 2,
+      "got": 2,
+      "note": "floor X / Y vs live floors",
+      "ok": true
+    },
+    {
+      "id": "walk.project.documents",
+      "expected": 2,
+      "got": 2,
+      "note": "Walkthru project Documents (walks) vs project_walkthroughs",
+      "ok": true
+    },
+    {
+      "id": "walk.project.surveyDocsLive",
+      "expected": 2,
+      "got": 3,
+      "note": "Walkthru Survey documents vs live Survey PDFs (archived should be excluded)",
+      "ok": false
+    },
+    {
+      "id": "walk.project.surveyDocsAll",
+      "expected": 3,
+      "got": 3,
+      "note": "Walkthru Survey documents vs all Survey PDFs including user-archived",
+      "ok": true
+    },
+    {
+      "id": "walk.project.plotDrawings",
+      "expected": 1,
+      "got": 1,
+      "note": "Walkthru Plot drawings vs plot.jobs",
+      "ok": true
+    },
+    {
+      "id": "walk.members.list",
+      "expected": 3,
+      "got": 3,
+      "note": "Walkthru Share/Members list vs collaborators (owner may be missing)",
+      "ok": true
+    },
+    {
+      "id": "walk.members.vsSurvey",
+      "expected": 3,
+      "got": 3,
+      "note": "Walkthru members vs Survey owner+collabs",
+      "ok": true
+    },
+    {
+      "id": "plot.sheetTabs",
+      "expected": 2,
+      "got": 2,
+      "note": "sheet tabs vs .plt sheets",
+      "ok": true
+    },
+    {
+      "id": "plot.sheetOfY",
+      "expected": 2,
+      "got": 2,
+      "note": "Sheet X of Y total",
+      "ok": true
+    },
+    {
+      "id": "plot.rail.cameras",
+      "expected": 5,
+      "got": 5,
+      "note": "Camera Schedule N rows vs placed cameras",
+      "ok": true
+    },
+    {
+      "id": "plot.rail.doors",
+      "expected": 1,
+      "got": 1,
+      "note": "Door Schedule N rows vs placed doors",
+      "ok": true
+    },
+    {
+      "id": "plot.rail.patchingVsCameras",
+      "expected": 5,
+      "got": 5,
+      "note": "Patching rows vs cameras (IP devices; doors excluded)",
+      "ok": true
+    },
+    {
+      "id": "plot.rail.patchingVsAllDevices",
+      "expected": 6,
+      "got": 5,
+      "note": "Patching rows vs all placed devices",
+      "ok": false
+    },
+    {
+      "id": "plot.cameraSchedule.rows",
+      "expected": 5,
+      "got": 5,
+      "note": "Camera schedule table rows vs cameras",
+      "ok": true
+    },
+    {
+      "id": "plot.duplicate.tabs",
+      "expected": 3,
+      "got": 3,
+      "note": "sheet tabs after duplicate B1 with devices",
+      "ok": true
+    },
+    {
+      "id": "plot.undo.tabs",
+      "expected": 2,
+      "got": 2,
+      "note": "sheet tabs after undo duplicate",
+      "ok": true
+    },
+    {
+      "id": "plot.delete.cameras",
+      "expected": 5,
+      "got": 7,
+      "note": "cameras after deleting one device mark",
+      "ok": false
+    },
+    {
+      "id": "plot.sheet2.devices",
+      "expected": 2,
+      "got": 6,
+      "note": "devices on B2 after seed (2 cameras)",
+      "ok": false
+    }
+  ],
+  "meta": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "p12": true,
+    "orgs": "0",
+    "grantExp": 3600
+  },
+  "timings": {
+    "signin": 6614,
+    "survey-hub-files": 2176,
+    "survey-team": 1373,
+    "survey-issues": 6927,
+    "survey-issues-stale-after-edit": 22041,
+    "survey-tasks": 1715,
+    "survey-walkthru": 844,
+    "survey-documents-home": 2621,
+    "survey-pdf-pages": 4479,
+    "survey-unread": 6,
+    "walk-documents": 3493,
+    "walk-open": 2602,
+    "walk-projects": 5096,
+    "plot-counts": 4619,
+    "plot-copy-duplicate-undo-delete": 7499
+  },
+  "mismatchSummary": {
+    "total": 42,
+    "failed": 6,
+    "ids": [
+      "survey.pdfB.renderedVsDb",
+      "walk.inside.pins",
+      "walk.project.surveyDocsLive",
+      "plot.rail.patchingVsAllDevices",
+      "plot.delete.cameras",
+      "plot.sheet2.devices"
+    ]
+  }
+}
