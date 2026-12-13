@@ -1,0 +1,92 @@
+{
+  "seed": {
+    "pId": "b0a66b40-ab5a-4f4e-beea-d6666da58a9d",
+    "wId": "7088e9f8-fb84-4d7e-8b45-0001e7f0c670",
+    "issueId": "12a0ce68-379e-4c6c-9578-fa26bf6ed0f5"
+  },
+  "before": {
+    "newIssue": 1,
+    "newImport": 1,
+    "teamEddieEditor": false,
+    "teamEddieViewer": false,
+    "hasProj": true,
+    "text": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P35bZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-1 P35bZIG307e issue Draft Unassigned — —"
+  },
+  "photosBefore": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P35bZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plo",
+  "walkBefore": "Home P35bZIG307e walk E Up to date P35bZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+  "walkBeforeNotFound": false,
+  "walkBeforeViewOnly": false,
+  "downRole": "viewer",
+  "liveDown": {
+    "newIssue": 1,
+    "newImport": 1,
+    "teamEddieEditor": false,
+    "teamEddieViewer": false,
+    "hasProj": true,
+    "text": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P35bZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-1 P35bZIG307e issue Draft Unassigned — —"
+  },
+  "issueCountAfterLiveNew": "1",
+  "liveDownAfterClick": {
+    "newIssue": 1,
+    "newImport": 1,
+    "teamEddieEditor": false,
+    "teamEddieViewer": false,
+    "hasProj": true,
+    "text": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P35bZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-1 P35bZIG307e issue Draft Unassigned — — New issue Title Cancel Create issu"
+  },
+  "photosAfterDown": "0",
+  "walkLiveDown": "Home P35bZIG307e walk E Up to date P35bZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+  "restDownPatch": {
+    "status": 200,
+    "text": "[]",
+    "ms": 18
+  },
+  "restDownPhotoIns": {
+    "status": 400,
+    "text": "{\"code\":\"23514\",\"details\":null,\"hint\":null,\"message\":\"bad photo path\"}",
+    "ms": 5
+  },
+  "sqlTitle": "P35bZIG307e issue",
+  "reloadDown": {
+    "newIssue": 0,
+    "newImport": 0,
+    "teamEddieEditor": false,
+    "teamEddieViewer": false,
+    "hasProj": true,
+    "text": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P35bZIG307e proj O V E 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues Tasks Activity Photos Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-1 P35bZIG307e issue Draft Unassigned — —"
+  },
+  "walkReloadDown": "Home P35bZIG307e walk E Up to date P35bZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+  "walkReloadDownViewOnly": false,
+  "oliveTeamRailAfterRm": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P35bZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in thi",
+  "liveRm": {
+    "newIssue": 0,
+    "newImport": 0,
+    "teamEddieEditor": false,
+    "teamEddieViewer": false,
+    "hasProj": true,
+    "text": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P35bZIG307e proj O V E 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues Tasks Activity Photos Created by me Assigned to me Due soon Overdue Unstarted 1 Started 0 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-1 P35bZIG307e issue Draft Unassigned — —"
+  },
+  "walkLiveRm": "Home P35bZIG307e walk E Up to date P35bZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+  "walkLiveRmNotFound": false,
+  "restRmWalk": {
+    "status": 200,
+    "text": "[{\"id\":\"7088e9f8-fb84-4d7e-8b45-0001e7f0c670\",\"name\":\"P35bZIG307e walk\"}]",
+    "ms": 31
+  },
+  "restRmShare": {
+    "status": 200,
+    "text": "[{\"role\":\"editor\",\"revoked_at\":null}]",
+    "ms": 7
+  },
+  "restRmPhotos": {
+    "status": 200,
+    "text": "[]",
+    "ms": 3
+  },
+  "reloadRmHub": true,
+  "walkReloadRm": "Home P35bZIG307e walk E Up to date P35bZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan 4",
+  "walkReloadRmNotFound": false,
+  "left": "0",
+  "eddieP13": "editor",
+  "eddieSample": "editor"
+}

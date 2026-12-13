@@ -1,0 +1,36 @@
+[2026-12-13T04:03:54.860Z] p35 start
+[2026-12-13T04:03:54.885Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f","plotLive":"57fab2eec"}
+[2026-12-13T04:03:55.247Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com sample=E2E Sample Project eddieP13=editor eddieSample=editor
+[2026-12-13T04:03:56.820Z] sql err ERROR:  column "created_by" of relation "project_photos" does not exist
+[2026-12-13T04:03:56.910Z] seed p=ef3dd0f9-b12a-4279-9c73-470f7a13f14f w=d9f9135d-48eb-4633-a0f2-c26d714a4b7a issue=90230290-0a44-4a88-94df-5ac8ba72d3f1 photo=
+[2026-12-13T04:03:57.009Z] mail before {"total":0} email_send=0
+[2026-12-13T04:03:57.324Z] baseline rest patch=200/37 photos=200 []
+[2026-12-13T04:04:52.887Z] SECTION FAIL open-tabs locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('P35ZIG307e issue').first()
+
+    at /tmp/p35.mjs:244:54
+    at async section (/tmp/p35.mjs:51:9)
+    at async file:///tmp/p35.mjs:236:3
+[2026-12-13T04:05:01.660Z] olive-ui-downgrade=2387ms
+[2026-12-13T04:05:01.661Z] sql-role-viewer=248ms
+[2026-12-13T04:05:01.689Z] downgrade sql=viewer status=Updated e2e-editor@example.com to Viewer. toast= |  | 
+[2026-12-13T04:05:02.638Z] events after down project_created|| | member_added||editor | member_added||viewer | issue_created|| | member_role|editor|viewer
+[2026-12-13T04:05:08.722Z] eddie-survey-live-viewonly-miss=6000ms
+[2026-12-13T04:05:09.952Z] eddie-ui-title-after-down=1ms
+[2026-12-13T04:05:13.083Z] eddie-add-photo-after-down=2148ms
+[2026-12-13T04:05:16.848Z] olive-activity-live-role=5ms
+[2026-12-13T04:05:16.993Z] live chrome newIssue=0 titleDisabled=null titleSql=P35ZIG307e issue photos=0
+[2026-12-13T04:05:17.417Z] down rest patch=200 [] insert=403 walkShare=editor|t|t
+[2026-12-13T04:05:18.905Z] eddie-survey-reload-after-down=1488ms
+[2026-12-13T04:05:57.306Z] eddie-walk-reload-after-down=1650ms
+[2026-12-13T04:06:01.589Z] reload newIssue=0 titleDisabled=null walkViewOnly=false
+[2026-12-13T04:06:09.053Z] olive-ui-remove=105ms
+[2026-12-13T04:06:09.053Z] sql-role-gone=74ms
+[2026-12-13T04:06:11.312Z] removed sql= collabs=e2e-owner@example.com|owner | e2e-viewer@example.com|viewer
+[2026-12-13T04:06:17.384Z] eddie-survey-live-kicked-miss=6000ms
+[2026-12-13T04:06:18.151Z] rm live hasP35=true patch=200 getProj=[] walkShare=editor|t
+[2026-12-13T04:06:20.240Z] eddie-survey-reload-after-remove=2088ms
+[2026-12-13T04:06:23.263Z] eddie-walk-reload-after-remove=1639ms
+[2026-12-13T04:06:29.055Z] mail after {"total":0} email_send=0 templates=
+[2026-12-13T04:06:31.137Z] cleanup left=0 eddieP13=editor sample=editor

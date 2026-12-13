@@ -1,0 +1,12 @@
+[2026-12-13T04:08:22.147Z] p35b start
+[2026-12-13T04:08:23.503Z] sql err ERROR:  bad photo path
+[2026-12-13T04:08:23.503Z] seed {"pId":"b0a66b40-ab5a-4f4e-beea-d6666da58a9d","wId":"7088e9f8-fb84-4d7e-8b45-0001e7f0c670","issueId":"12a0ce68-379e-4c6c-9578-fa26bf6ed0f5"}
+[2026-12-13T04:08:41.473Z] eddie-open-walk=1599ms
+[2026-12-13T04:08:41.705Z] before newIssue=1 newImport=1 walkNF=false viewOnly=false
+[2026-12-13T04:08:43.012Z] downgrade=161ms
+[2026-12-13T04:08:51.796Z] eddie-click-new-issue-after-down=1268ms
+[2026-12-13T04:08:56.419Z] eddie-photo-after-down=2171ms
+[2026-12-13T04:09:05.818Z] liveDown newIssue=1 newImport=1 issuesAfterClick=1 photos=0 reload newIssue=0
+[2026-12-13T04:09:06.668Z] remove=107ms
+[2026-12-13T04:09:18.760Z] rm live hasProj=true walkLiveNF=false walkReloadNF=false surveyReloadHas=true restWalk=200 [{"id":"7088e9f8-fb84-4d7e-8b45-0001e7f0c670","name":"P35bZIG307e walk"}]
+[2026-12-13T04:09:20.581Z] cleanup left=0 p13=editor sample=editor

@@ -1,0 +1,187 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "plotLive": "57fab2eec"
+  },
+  "down": {
+    "oliveActivityBefore": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P35ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 4:00 AM SO Someone created the issue ISS-1 P",
+    "sqlRole": "viewer",
+    "oliveStatus": "Updated e2e-editor@example.com to Viewer.",
+    "oliveToast": " |  | ",
+    "manageText": "Manage team P35ZIG307e proj Invite All Done Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 13, 2026 VV Vera Viewer e2e-viewer@example.com Viewer Dec 13, 2026 EE Eddie Editor e2e-editor@example.com Viewer Dec 13, 2026 Updated e2e-editor@example.com to Viewer. 3 members Done",
+    "projEvents": "project_created||\nmember_added||editor\nmember_added||viewer\nissue_created||\nmember_role|editor|viewer",
+    "eddieSurveyLive": {
+      "newIssue": 0,
+      "titleDisabled": null,
+      "hasProj": true,
+      "viewOnly": false,
+      "text": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P35ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P35ZIG307e walk 0 drawings · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 N"
+    },
+    "titleAfterLiveUi": "P35ZIG307e issue",
+    "eddieToastLive": " |  | ",
+    "photosSqlAfterLive": "0",
+    "eddiePhotosLive": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P35ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot",
+    "eddieWalkLive": "Home Walkthru Documents 1 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P35ZIG307e walk P35ZIG307e proj 4:03 AM Dec 13, 2026 Preview P35ZIG307e walk P35ZIG307e proj Last edited Dec 13, 2026 Cr",
+    "eddieWalkLiveViewOnly": false,
+    "oliveActivityLive": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P35ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 4:00 AM SO Someone created the issue ISS-1 P",
+    "eddieHubHasP35": true,
+    "eddieSurveyReload": {
+      "newIssue": 0,
+      "titleDisabled": null,
+      "hasProj": true,
+      "viewOnly": false,
+      "text": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P35ZIG307e proj O V E 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P35ZIG307e walk 0 drawings · 0 nodes · added 1 min ago Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team OO Olive Owner "
+    },
+    "eddiePhotosReload": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P35ZIG307e proj O V E 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues ",
+    "eddieWalkReload": "Home Walkthru Documents 1 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P35ZIG307e walk P35ZIG307e proj 4:03 AM Dec 13, 2026 Preview P35ZIG307e walk P35ZIG307e proj Last edited Dec 13, 2026 Created Dec 13, 2026 O",
+    "eddieWalkReloadViewOnly": false,
+    "eddieWalkReloadNotFound": false,
+    "oliveActivityReload": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P35ZIG307e proj O V E 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 4:00 AM OO You changed a teammate from editor to viewer Just now SO Someone created ",
+    "oliveActivityHasRole": true
+  },
+  "remove": {
+    "sqlRole": "",
+    "oliveStatus": "Manage team P35ZIG307e proj Invite Select Users Role Added OO Olive Owner · creator e2e-owner@example.com Owner Dec 13, 2026 VV Vera Viewer e2e-viewer@example.com Viewer Dec 13, 2026 Removed e2e-editor@example.com. 2 members Done",
+    "oliveToast": " |  | ",
+    "projEvents": "project_created||\nmember_added||editor\nmember_added||viewer\nissue_created||\nmember_role|editor|viewer\nmember_removed|viewer|",
+    "collabs": "e2e-owner@example.com|owner | e2e-viewer@example.com|viewer",
+    "eddieSurveyLive": {
+      "newIssue": 0,
+      "titleDisabled": null,
+      "hasProj": true,
+      "viewOnly": false,
+      "text": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P35ZIG307e proj O V E 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 Manage team Files Issues Tasks Activity Photos No photos yet Add site photos here, then link them to issues and tasks. You can also drop or paste pictures."
+    },
+    "eddieSurveyLiveHasP35": true,
+    "eddieWalkLive": "Home Walkthru Documents 1 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P35ZIG307e walk P35ZIG307e proj 4:03 AM Dec 13, 2026 Preview P35ZIG307e walk P35ZIG307e proj Last edited Dec 13, 2026 Cr",
+    "eddieWalkLiveNotFound": false,
+    "eddieSurveyReloadHasP35": false,
+    "eddieSurveyReloadHasP13": true,
+    "eddieSurveyReloadHasSample": true,
+    "eddieHub": "Home Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 2 projects Ctrl K New project P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 2 Nam",
+    "eddieWalkReload": "Home Walkthru Documents 1 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P35ZIG307e walk 4:03 AM Dec 13, 2026 Preview P35ZIG307e walk Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open i",
+    "eddieWalkReloadNotFound": false,
+    "eddieWalkHome": "Home Walkthru Documents 1 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P35ZIG307e walk 4:03 AM Dec 13, 2026 Preview P35ZIG307e walk Last edited Dec 13, 2026 Created Dec 13,",
+    "eddieWalkHomeHasP35": true,
+    "oliveActivityReload": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P35ZIG307e proj O V 2 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 4:00 AM OO You removed a teammate Just now OO You changed a teammate from editor to vi"
+  },
+  "rest": {
+    "editorPatch": {
+      "status": 200,
+      "text": "[{\"id\":\"90230290-0a44-4a88-94df-5ac8ba72d3f1\",\"project_id\":\"ef3dd0f9-b12a-4279-9c73-470f7a13f14f\",\"kind\":\"issue\",\"number\":1,\"title\":\"P35ZIG307e issue\",\"description\":\"\",\"status\":\"draft\",\"assignee_id\":null,\"due_date\":null,\"tags\":[],\"links\":[],\"created_by\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"created_at\":\"2026-12-13T04:03:56.366245+00:00\",\"updated_at\":\"2026-",
+      "ms": 37
+    },
+    "editorGetProj": {
+      "status": 200,
+      "text": "[{\"id\":\"ef3dd0f9-b12a-4279-9c73-470f7a13f14f\",\"name\":\"P35ZIG307e proj\"}]",
+      "ms": 16
+    },
+    "editorGetPhotos": {
+      "status": 200,
+      "text": "[]",
+      "ms": 13
+    },
+    "editorGetWalkShare": {
+      "status": 200,
+      "text": "[{\"role\":\"editor\",\"accepted_at\":\"2026-12-13T04:03:56.739925+00:00\",\"revoked_at\":null}]",
+      "ms": 18
+    },
+    "downPatch": {
+      "status": 200,
+      "text": "[]",
+      "ms": 23
+    },
+    "downInsert": {
+      "status": 403,
+      "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"project_items\\\"\"}",
+      "ms": 7
+    },
+    "downGetProj": {
+      "status": 200,
+      "text": "[{\"id\":\"ef3dd0f9-b12a-4279-9c73-470f7a13f14f\",\"name\":\"P35ZIG307e proj\"}]",
+      "ms": 8
+    },
+    "downGetPhotos": {
+      "status": 200,
+      "text": "[]",
+      "ms": 6
+    },
+    "downWalkShare": {
+      "status": 200,
+      "text": "[{\"role\":\"editor\",\"accepted_at\":\"2026-12-13T04:03:56.739925+00:00\",\"revoked_at\":null}]",
+      "ms": 13
+    },
+    "downWalkGet": {
+      "status": 200,
+      "text": "[{\"id\":\"d9f9135d-48eb-4633-a0f2-c26d714a4b7a\",\"name\":\"P35ZIG307e walk\"}]",
+      "ms": 11
+    },
+    "rmPatch": {
+      "status": 200,
+      "text": "[]",
+      "ms": 28
+    },
+    "rmGetProj": {
+      "status": 200,
+      "text": "[]",
+      "ms": 3
+    },
+    "rmGetPhotos": {
+      "status": 200,
+      "text": "[]",
+      "ms": 3
+    },
+    "rmWalkGet": {
+      "status": 200,
+      "text": "[{\"id\":\"d9f9135d-48eb-4633-a0f2-c26d714a4b7a\",\"name\":\"P35ZIG307e walk\"}]",
+      "ms": 3
+    },
+    "rmWalkShare": {
+      "status": 200,
+      "text": "[{\"role\":\"editor\",\"revoked_at\":null}]",
+      "ms": 4
+    }
+  },
+  "mail": {
+    "before": {
+      "total": 0
+    },
+    "emailSendBefore": "0",
+    "after": {
+      "total": 0
+    },
+    "emailSendAfter": "0",
+    "templates": ""
+  },
+  "sql": {
+    "vault": "e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com",
+    "sample": "E2E Sample Project",
+    "eddieP13": "editor",
+    "eddieSample": "editor",
+    "seed": {
+      "pId": "ef3dd0f9-b12a-4279-9c73-470f7a13f14f",
+      "wId": "d9f9135d-48eb-4633-a0f2-c26d714a4b7a",
+      "issueId": "90230290-0a44-4a88-94df-5ac8ba72d3f1",
+      "photoId": ""
+    },
+    "titleAfterDownRest": "P35ZIG307e issue",
+    "newIssueAfterDown": "0",
+    "walkShareAfterDown": "editor|t|t",
+    "titleAfterRm": "P35ZIG307e issue",
+    "walkShareAfterRm": "editor|t",
+    "leftP35": "0",
+    "eddieP13End": "editor",
+    "eddieSampleEnd": "editor",
+    "sampleEnd": "E2E Sample Project"
+  },
+  "plot": {
+    "home": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "hasSignIn": false,
+    "hasNewProject": true,
+    "hasP35": false,
+    "afterDown": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "afterRemove": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+  }
+}
