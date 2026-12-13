@@ -1,0 +1,11 @@
+
+[2026-12-13T10:32:49.125Z] probe issues {"title":"Survey","liveScript":0,"liveOnerror":[],"textScript":true,"textImg":true,"textMd":true,"textSql":true,"links":[]}
+[2026-12-13T10:32:50.140Z] probe issue-detail {"title":"Survey","liveScript":0,"liveOnerror":[],"textScript":true,"textImg":true,"textMd":true,"textSql":true,"links":[]}
+[2026-12-13T10:32:50.613Z] DL issues-csv P60ZIG307e img src=x onerror= console.log('P60XSS-img') - Issues Register - 2026-12-13 10-32.csv 845B
+[2026-12-13T10:32:51.417Z] probe photos {"title":"Survey","liveScript":0,"liveOnerror":[],"textScript":true,"textImg":true,"textMd":false,"textSql":false,"links":[]}
+[2026-12-13T10:32:54.749Z] probe viewer {"title":"Survey","liveScript":0,"liveOnerror":[],"textScript":true,"textImg":true,"textMd":false,"textSql":false,"links":[]}
+[2026-12-13T10:32:58.143Z] probe walk-home {"title":"Walkthru","liveScript":0,"liveOnerror":[],"textScript":false,"textImg":true,"textMd":false,"textSql":true,"links":[]}
+[2026-12-13T10:33:01.783Z] probe walk {"title":"Walkthru","liveScript":0,"liveOnerror":[],"textScript":false,"textImg":false,"textMd":false,"textSql":true,"links":[]}
+[2026-12-13T10:33:03.287Z] DL walk-csv P60ZIG307e'; DROP TABLE projects;-- - nodes.csv 384B
+[2026-12-13T10:33:06.642Z] probe plot-desk {"title":"Plot","liveScript":0,"liveOnerror":[],"textScript":false,"textImg":false,"textMd":false,"textSql":false,"links":[]}
+[2026-12-13T10:33:07.673Z] probe plot-sheet {"title":"Plot","liveScript":0,"liveOnerror":[],"textScript":false,"textImg":false,"textMd":false,"textSql":false,"links":[]}

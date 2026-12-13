@@ -1,0 +1,170 @@
+{
+  "survey": {
+    "chipBox": null,
+    "issuesText": "Home Survey Documents Projects Templates Archive PN P60ZIG307e <script>console.log('P60XSS-name')</script> Synced · Pro Projects 1 project Ctrl K New project P60ZIG307e <img src=x onerror=\"console.log('P60XSS-img')\"> P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 2 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-2 P60ZIG307e'; DROP TABLE projects;-- Open Unassigned — — ISS-1 P60ZIG307e [x](javascript:console.log('P60XSS-md')) Open Unassigned — —",
+    "mdVisible": true,
+    "mdIsLink": false,
+    "issueDetail": "Home Survey Documents Projects Templates Archive PN P60ZIG307e <script>console.log('P60XSS-name')</script> Synced · Pro Projects 1 project Ctrl K New project P60ZIG307e <img src=x onerror=\"console.log('P60XSS-img')\"> P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 2 Done 0 Any assignee ID Summary Status Due ISS-2 P60ZIG307e'; DROP TABLE projects;-- Open — ISS-1 P60ZIG307e [x](javascript:console.log('P60XSS-md')) Open — ISS-1 Status Open Assignee Unassigned Due date Labels Description Linked documents 0 Link a document… Photos (1) Discussion 1 Activity PN P60ZIG307e <script>console.log('P60XSS-name')</script> · 2 mins ago @P60ZIG307e Editor P60ZIG307e ‮desrever Send",
+    "sqlVisible": true,
+    "csv": {
+      "tag": "issues-csv",
+      "name": "11-issues-csv-P60ZIG307e img src=x onerror= console.log('P60XSS-img') - Issues Register - 2026-12-13 10-32.csv",
+      "bytes": 845,
+      "suggested": "P60ZIG307e img src=x onerror= console.log('P60XSS-img') - Issues Register - 2026-12-13 10-32.csv"
+    },
+    "photos": "Home Survey Documents Projects Templates Archive PN P60ZIG307e <script>console.log('P60XSS-name')</script> Synced · Pro Projects 1 project Ctrl K New project P60ZIG307e <img src=x onerror=\"console.log('P60XSS-img')\"> P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Ac",
+    "viewerTitle": "Survey",
+    "viewer": "Home P60ZIG307e <svg/onload=\"console.log('P60XSS-svg')\">.pdf PN PN Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PN P60ZIG307e <script>console.log('P60XSS-name')</script> Synced"
+  },
+  "walk": {
+    "home": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-p60-owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P60ZIG307e'; DROP TABLE projects;-- P60ZIG307e <img src=x onerror=\"console.log('P60XSS-img')\"> 10:30 AM Dec 13, 2026 Preview P60ZIG307e'; DROP TABLE projects;-- P60ZIG307e <img src=x onerror=\"console.log('P60XSS-img')\">",
+    "homeTitle": "Walkthru",
+    "body": "Home P60ZIG307e'; DROP TABLE projects;-- E Up to date P60ZIG307e'; DROP TABLE projects;-- Start C C 4 76% 1 / 1",
+    "title": "Walkthru",
+    "host": "127.0.0.1:3000",
+    "pin": "Home P60ZIG307e'; DROP TABLE projects;-- E Up to date P60ZIG307e'; DROP TABLE projects;-- Start C C 4 76% 1 / 1",
+    "csv": {
+      "tag": "walk-csv",
+      "name": "12-walk-csv-P60ZIG307e'; DROP TABLE projects;-- - nodes.csv",
+      "bytes": 384,
+      "suggested": "P60ZIG307e'; DROP TABLE projects;-- - nodes.csv"
+    }
+  },
+  "plot": {
+    "signIn": 0,
+    "illegalBefore": "Create Project Job folder Project name Create Cancel",
+    "illegalAfter": "Create Project Job folder Project name Project name cannot use these characters: <>:\"/\\|?* Create Cancel",
+    "desk": "Plot File P60ZIG307e ‮desrever No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No S",
+    "title": "Plot",
+    "sheet": "Plot File P60ZIG307e ‮desrever B B1 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa F"
+  },
+  "mailpit": {
+    "count": 0,
+    "subjects": []
+  },
+  "xss": {
+    "dialogs": [],
+    "console": [
+      {
+        "tag": "survey",
+        "t": "[OpenTiming] doc-click @ 37058ms P60ZIG307e <svg/onload=\"console.log('P60XSS-svg')\">.pdf"
+      },
+      {
+        "tag": "survey",
+        "t": "[OpenTiming] pdfid-resolve @ 37391ms P60ZIG307e <svg/onload=\"console.log('P60XSS-svg')\">.pdf-868"
+      },
+      {
+        "tag": "survey",
+        "t": "%c[LOAD-TRACE +0ms] ════ OPEN START — P60ZIG307e <svg/onload=\"console.log('P60XSS-svg')\">.pdf color:#2196F3;font-weight:bold"
+      },
+      {
+        "tag": "survey",
+        "t": "[OpenTiming] first-marks-painted @ 38245ms pdfId=P60ZIG307e <svg/onload=\"console.log('P60XSS-svg')\">.pdf-868"
+      }
+    ],
+    "probes": [
+      {
+        "tag": "issues",
+        "title": "Survey",
+        "liveScript": 0,
+        "liveOnerror": [],
+        "textScript": true,
+        "textImg": true,
+        "textMd": true,
+        "textSql": true,
+        "links": []
+      },
+      {
+        "tag": "issue-detail",
+        "title": "Survey",
+        "liveScript": 0,
+        "liveOnerror": [],
+        "textScript": true,
+        "textImg": true,
+        "textMd": true,
+        "textSql": true,
+        "links": []
+      },
+      {
+        "tag": "photos",
+        "title": "Survey",
+        "liveScript": 0,
+        "liveOnerror": [],
+        "textScript": true,
+        "textImg": true,
+        "textMd": false,
+        "textSql": false,
+        "links": []
+      },
+      {
+        "tag": "viewer",
+        "title": "Survey",
+        "liveScript": 0,
+        "liveOnerror": [],
+        "textScript": true,
+        "textImg": true,
+        "textMd": false,
+        "textSql": false,
+        "links": []
+      },
+      {
+        "tag": "walk-home",
+        "title": "Walkthru",
+        "liveScript": 0,
+        "liveOnerror": [],
+        "textScript": false,
+        "textImg": true,
+        "textMd": false,
+        "textSql": true,
+        "links": []
+      },
+      {
+        "tag": "walk",
+        "title": "Walkthru",
+        "liveScript": 0,
+        "liveOnerror": [],
+        "textScript": false,
+        "textImg": false,
+        "textMd": false,
+        "textSql": true,
+        "links": []
+      },
+      {
+        "tag": "plot-desk",
+        "title": "Plot",
+        "liveScript": 0,
+        "liveOnerror": [],
+        "textScript": false,
+        "textImg": false,
+        "textMd": false,
+        "textSql": false,
+        "links": []
+      },
+      {
+        "tag": "plot-sheet",
+        "title": "Plot",
+        "liveScript": 0,
+        "liveOnerror": [],
+        "textScript": false,
+        "textImg": false,
+        "textMd": false,
+        "textSql": false,
+        "links": []
+      }
+    ]
+  },
+  "files": [
+    {
+      "tag": "issues-csv",
+      "name": "11-issues-csv-P60ZIG307e img src=x onerror= console.log('P60XSS-img') - Issues Register - 2026-12-13 10-32.csv",
+      "bytes": 845,
+      "suggested": "P60ZIG307e img src=x onerror= console.log('P60XSS-img') - Issues Register - 2026-12-13 10-32.csv"
+    },
+    {
+      "tag": "walk-csv",
+      "name": "12-walk-csv-P60ZIG307e'; DROP TABLE projects;-- - nodes.csv",
+      "bytes": 384,
+      "suggested": "P60ZIG307e'; DROP TABLE projects;-- - nodes.csv"
+    }
+  ]
+}

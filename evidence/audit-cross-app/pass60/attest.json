@@ -1,0 +1,16 @@
+{
+  "p60users": "0",
+  "p60projects": "0",
+  "p60walks": "0",
+  "storageDocs": "0",
+  "storagePhotos": "0",
+  "storageWalk": "0",
+  "olive": "e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed",
+  "eddie": "e2e-editor@example.com",
+  "vera": "e2e-viewer@example.com",
+  "sample": "e2e00000-0000-4000-8000-000000000001|E2E Sample Project",
+  "p13eddie": "editor",
+  "p19pin": "0",
+  "p12": "kept",
+  "p60job": "removed"
+}

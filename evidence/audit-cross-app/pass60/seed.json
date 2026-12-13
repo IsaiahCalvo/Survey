@@ -1,0 +1,29 @@
+{
+  "token": "P60ZIG307e",
+  "ownerId": "c60f0000-0000-4000-8000-000000000001",
+  "ownerEmail": "e2e-p60-owner@example.test",
+  "editorId": "c60f0000-0000-4000-8000-000000000002",
+  "editorEmail": "e2e-p60-ed@example.test",
+  "projectId": "0c32f460-e87c-48cd-a758-af0b2b3b251d",
+  "docId": "190b05a2-4d93-4a30-b629-fc952b6f1342",
+  "walkId": "1b5a1b25-7bcb-4cba-9896-04b001d66ce8",
+  "floorId": "01fd236f-64ad-46ac-982b-58f65bfba6d2",
+  "filePath": "c60f0000-0000-4000-8000-000000000001/190b05a2-4d93-4a30-b629-fc952b6f1342.pdf",
+  "photoId": "820105d4-8e36-4789-81a2-5293e6344f6a",
+  "photoPath": "0c32f460-e87c-48cd-a758-af0b2b3b251d/820105d4-8e36-4789-81a2-5293e6344f6a.jpg",
+  "olive": "e2e-owner@example.com",
+  "sample": "e2e00000-0000-4000-8000-000000000001",
+  "p13eddie": "editor",
+  "payloads": {
+    "IMG": "P60ZIG307e <img src=x onerror=\"console.log('P60XSS-img')\">",
+    "SCRIPT": "P60ZIG307e <script>console.log('P60XSS-js')</script>",
+    "SVG": "P60ZIG307e <svg/onload=\"console.log('P60XSS-svg')\">",
+    "MD": "P60ZIG307e [x](javascript:console.log('P60XSS-md'))",
+    "LONG": "P60ZIG307e WWWWWWWWWWWWWWWWWWWWWWWWWWWWW\u2026(231)",
+    "RTL": "P60ZIG307e \u202edesrever",
+    "ZW": "P60ZIG307e\u200b\u200c\u200dzw",
+    "SQL": "P60ZIG307e'; DROP TABLE projects;--",
+    "NAME": "P60ZIG307e <script>console.log('P60XSS-name')</script>",
+    "EDNAME": "P60ZIG307e Editor"
+  }
+}
