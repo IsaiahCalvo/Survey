@@ -1,0 +1,177 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600",
+    "jwtExpAfter": "3600"
+  },
+  "seed": {
+    "pId": "a89f0000-0000-4000-8000-000000000001",
+    "docId": "a89f0000-0000-4000-8000-000000000021",
+    "wId": "a89f0000-0000-4000-8000-000000000031",
+    "floorId": "a89f0000-0000-4000-8000-000000000041",
+    "itemId": "a89f0000-0000-4000-8000-000000000061",
+    "A_ID": "c89f0000-0000-4000-8000-000000000001",
+    "B_ID": "c89f0000-0000-4000-8000-000000000002"
+  },
+  "survey": {
+    "hubA": {
+      "P89 Alpha": true,
+      "P89 Bravo": false,
+      "P89 Renamed": false,
+      "chip": true
+    },
+    "teamBefore": {
+      "a": {
+        "P89 Alpha": true,
+        "P89 Bravo": true
+      },
+      "b": {
+        "P89 Alpha": true,
+        "P89 Bravo": true
+      },
+      "bShowsAEmail": true,
+      "bShowsOwnEmail": true
+    },
+    "issueBefore": {
+      "a": {
+        "P89 Alpha": true,
+        "Before-rename": true
+      },
+      "b": {
+        "P89 Alpha": true,
+        "Before-rename": true
+      },
+      "bShowsAEmail": false
+    },
+    "settingsBefore": {
+      "fileInputs": 0,
+      "emailLocked": true,
+      "hasAvatar": false,
+      "first": "P89"
+    },
+    "avatarAttempt": {
+      "fileInputs": 0
+    },
+    "emailFieldDisabled": true,
+    "afterSave": {
+      "textHasRenamed": true,
+      "confirmMailCopy": false,
+      "sql": "P89 Renamed",
+      "publicName": "P89 Renamed"
+    },
+    "hubAImmediate": {
+      "P89 Alpha": false,
+      "P89 Renamed": true
+    },
+    "bLiveNoReload": {
+      "P89 Alpha": true,
+      "P89 Renamed": false,
+      "Before-rename": true,
+      "url": "http://127.0.0.1:5173/"
+    },
+    "bAfterReloadTeam": {
+      "P89 Alpha": false,
+      "P89 Renamed": true,
+      "P89 Bravo": true,
+      "showsAEmail": true
+    },
+    "bAfterReloadIssue": {
+      "P89 Alpha": false,
+      "P89 Renamed": true,
+      "Before-rename": true
+    },
+    "activityA": {
+      "P89 Alpha": false,
+      "P89 Renamed": true,
+      "You": false
+    },
+    "activityB": {
+      "P89 Alpha": false,
+      "P89 Renamed": true
+    },
+    "exportListVisible": true
+  },
+  "walk": {
+    "settingsBefore": {
+      "P89 Alpha": false,
+      "P89 Renamed": false,
+      "Walk Renamed": false,
+      "emailLocked": true,
+      "fileInputs": 1,
+      "displayValue": ""
+    },
+    "afterSave": {
+      "text": {
+        "Walk Renamed": true
+      },
+      "sqlDisplay": "Walk Renamed",
+      "sqlFull": "P89 Renamed",
+      "profile": "P89 Alpha"
+    },
+    "home": {
+      "P89 Alpha": false,
+      "P89 Renamed": false,
+      "Walk Renamed": true
+    },
+    "surveyAfterWalkSave": {
+      "P89 Alpha": false,
+      "P89 Renamed": true,
+      "Walk Renamed": false
+    }
+  },
+  "plot": {
+    "signInVisible": false,
+    "clickedLiveSignIn": false,
+    "landing": {
+      "hasP12": true,
+      "hasEmail": false,
+      "hasRenamed": false,
+      "hasSettings": false
+    },
+    "after": {
+      "saved": true,
+      "openedP12": false
+    }
+  },
+  "mail": {
+    "before": {
+      "messages": 0,
+      "unread": 0,
+      "subjects": [],
+      "hasConfirm": false
+    },
+    "updateUser": {
+      "status": 500,
+      "hasToken": true,
+      "error": null,
+      "bodySnippet": "{\"code\":500,\"error_code\":\"unexpected_failure\",\"msg\":\"Error sending email change email\",\"error_id\":\"e7a79d9e-c9ce-443e-8aa7-911cd7db9041\"}"
+    },
+    "after": {
+      "messages": 0,
+      "unread": 0,
+      "subjects": [],
+      "hasConfirm": false
+    },
+    "authRow": "[redacted]||f",
+    "settingsAfter": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PR P89 Renamed Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Created Last edited ↓ Size Labels P89ZIG307e sheet.pdf P89ZIG307e job — 2 mins ago 4:56 PM Dec 13, 2026 4.2 KB Add label Settings General Annot",
+    "walkEmail": false,
+    "final": {
+      "messages": 0,
+      "unread": 0,
+      "subjects": [],
+      "hasConfirm": false
+    }
+  },
+  "meta": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "p12": true,
+    "eddieAfter": "editor",
+    "sampleAfter": "E2E Sample Project",
+    "p12after": true
+  },
+  "failed": []
+}
