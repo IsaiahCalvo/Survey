@@ -1,0 +1,654 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "plot": {
+      "deviceCount": 1,
+      "sheets": [
+        "Sheet 1"
+      ]
+    },
+    "plotJobs": [
+      "P108ZIG307eJob"
+    ],
+    "usageBefore": {
+      "actual": 150000,
+      "objects": 150000,
+      "photos": 78,
+      "walks": 25000,
+      "all": 175078,
+      "docsAll": 5,
+      "docsLive": 5,
+      "docsArchived": 0,
+      "projectsAll": 1,
+      "projectsLive": 1,
+      "rpcDocs": 5,
+      "rpcProjects": 1,
+      "rpcStorage": 150000,
+      "subUsed": 300000,
+      "docFileSize": 150000,
+      "walksLive": 2,
+      "walksDeleted": 0,
+      "objectCount": 7
+    },
+    "objectsBefore": [
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000001.pdf|10000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000002.pdf|20000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000003.pdf|30000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000004.pdf|40000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000005.pdf|50000",
+      "project-photos|a08f0000-0000-4000-8000-000000000010/f08f0000-0000-4000-8000-000000000001.jpg|78",
+      "walkthrough-assets|c08f0000-0000-4000-8000-000000000001/d08f0000-0000-4000-8000-000000000001/source/p108/v1/plan.pdf|25000"
+    ],
+    "rpcActual": {
+      "status": 200,
+      "data": 150000
+    }
+  },
+  "survey": {
+    "usageText": "Home Survey Documents All files 5 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P108 Owner Synced \u00b7 Free Documents 5 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 5 Open items No open items File Sheet Status Project Last opened Last edited \u2193 Labels Sheet 001 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 002 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 003 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 004 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 005 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Preview Sheet 001 P108ZIG307e job \u00b7 10.0 KB \u00b7 1 page Team PO P108 Owner (you) Owner Review status No status Review owner Nobody Last edited Dec 13, 2026 Created Dec 13, 2026 Last opened Not opened yet Labels Add label ",
+    "meter": {
+      "joined": "Home Survey Documents All files 5 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P108 Owner Synced \u00b7 Free Documents 5 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 5 Open items No open items File Sheet Status Project Last opened Last edited \u2193 Labels Sheet 001 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 002 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 003 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 004 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 005 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Preview Sheet 001 ",
+      "docs": [
+        null,
+        null
+      ],
+      "proj": [
+        null,
+        null
+      ],
+      "stor": [
+        "146 KB",
+        "100.0 MB"
+      ],
+      "rows": [
+        "Monthly",
+        "AnnualSave 17%",
+        "$0",
+        "/month",
+        "Pro",
+        "Recommended",
+        "$12",
+        "/month",
+        "$20",
+        "/user/mo",
+        "Free",
+        "Projects",
+        "1 / 1",
+        "Documents",
+        "5 / 5",
+        "Storage",
+        "146 KB / 100.0 MB"
+      ]
+    },
+    "secondProjectToast": "Home Survey Documents Projects Templates Library Archive PO P108 Owner Synced \u00b7 Free Projects 1 project Ctrl K New project P108ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 5 Name Last edited by Edited Sheet 001 PO P108 Today Sheet 002 PO P108 Today Sheet 003 PO P108 Today Sheet 004 PO P108 Today Sheet 005 PO P108 Today From your Kal Voe account Walkthru P108ZIG307e walk A 1 drawing \u00b7 0 nodes \u00b7 added Just now Open walk Si",
+    "sixthDocDialog": "Home Survey Documents All files 5 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P108 Owner Synced \u00b7 Free Documents 5 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 5 Open items No open items File Sheet Status Project Last opened Last edited \u2193 Labels Sheet 001 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 002 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 003 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 004 P108ZIG307e job \u2014 9:30 PM ",
+    "sixthDocAfter": "Home Survey Documents All files 5 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P108 Owner Synced \u00b7 Free Documents 5 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 5 Open items No open items File Sheet Status Project Last opened Last edited \u2193 Labels Sheet 001 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 002 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 003 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 004 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 005 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Preview Sheet 001 ",
+    "photoOver": "Home Survey Documents Projects Templates Library Archive PO P108 Owner Synced \u00b7 Free Projects 1 project Ctrl K New project P108ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 5 Name Last edited by Edited Sheet 001 PO P108 Today Sheet 002 PO P108 Today Sheet 003 PO P108 Today Sheet 004 PO P108 Today Sheet 005 PO P108 Today From your Kal Voe account Walkthru P108ZIG307e walk A 1 drawing \u00b7 0 nodes \u00b7 added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 P108ZIG307e walk B 1 drawing \u00b7 0 nodes \u00b7 added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team PO P108 Owner Owner",
+    "photoUnder": "Home Survey Documents Projects Templates Library Archive PO P108 Owner Synced \u00b7 Free Projects 1 project Ctrl K New project P108ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 5 Name Last edited by Edited Sheet 001 PO P108 Today Sheet 002 PO P108 Today Sheet 003 PO P108 Today Sheet 004 PO P108 Today Sheet 005 PO P108 Today From your Kal Voe account Walkthru P108ZIG307e walk A 1 drawing \u00b7 0 nodes \u00b7 added 1 min ago Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 P108ZIG307e walk B 1 drawing \u00b7 0 nodes \u00b7 added 1 min ago Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team PO P108 Owner Owner",
+    "photoObjectsAfterUnder": 1,
+    "photoObjectsBeforeUnder": 1,
+    "usageAfterPhoto": {
+      "actual": 150000,
+      "objects": 150000,
+      "photos": 78,
+      "walks": 25000,
+      "all": 175078,
+      "docsAll": 5,
+      "docsLive": 5,
+      "docsArchived": 0,
+      "projectsAll": 1,
+      "projectsLive": 1,
+      "rpcDocs": 5,
+      "rpcProjects": 1,
+      "rpcStorage": 150000,
+      "subUsed": 300000,
+      "docFileSize": 150000,
+      "walksLive": 2,
+      "walksDeleted": 0,
+      "objectCount": 7
+    },
+    "afterArchiveUi": "Home Survey Documents All files 4 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P108 Owner Synced \u00b7 Free Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited \u2193 Labels Sheet 002 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 003 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add l",
+    "usageAfterArchive": {
+      "actual": 150000,
+      "objects": 150000,
+      "photos": 78,
+      "walks": 25000,
+      "all": 175078,
+      "docsAll": 5,
+      "docsLive": 4,
+      "docsArchived": 1,
+      "projectsAll": 1,
+      "projectsLive": 1,
+      "rpcDocs": 4,
+      "rpcProjects": 1,
+      "rpcStorage": 150000,
+      "subUsed": 300000,
+      "docFileSize": 150000,
+      "walksLive": 2,
+      "walksDeleted": 0,
+      "objectCount": 7
+    },
+    "afterDeleteForeverUi": "Home Survey Documents Projects Templates Library Archive PO P108 Owner Synced \u00b7 Free Archive 1 item All types Ctrl K Name Type Archived \u2193 Days remaining Sheet 001 Document Dec 13, 2026 30 days",
+    "usageAfterDeleteForever": {
+      "actual": 150000,
+      "objects": 150000,
+      "photos": 78,
+      "walks": 25000,
+      "all": 175078,
+      "docsAll": 5,
+      "docsLive": 4,
+      "docsArchived": 1,
+      "projectsAll": 1,
+      "projectsLive": 1,
+      "rpcDocs": 4,
+      "rpcProjects": 1,
+      "rpcStorage": 150000,
+      "subUsed": 300000,
+      "docFileSize": 150000,
+      "walksLive": 2,
+      "walksDeleted": 0,
+      "objectCount": 7
+    },
+    "objectsAfterDeleteForever": [
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000001.pdf|10000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000002.pdf|20000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000003.pdf|30000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000004.pdf|40000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000005.pdf|50000",
+      "project-photos|a08f0000-0000-4000-8000-000000000010/f08f0000-0000-4000-8000-000000000001.jpg|78",
+      "walkthrough-assets|c08f0000-0000-4000-8000-000000000001/d08f0000-0000-4000-8000-000000000001/source/p108/v1/plan.pdf|25000"
+    ],
+    "idbEstimate0": {
+      "usage": 380928,
+      "quota": 10737799168
+    },
+    "idbFill": {
+      "localStorage": "QuotaExceededError Failed to execute 'setItem' on 'Storage': Setting the value of 'p108fill26' exce",
+      "idb": "wrote-8mb",
+      "banner": false,
+      "bannerText": ""
+    },
+    "idbEstimate1": {
+      "usage": 5701632,
+      "quota": 10743119872
+    },
+    "viewerAfterQuota": "Home Sheet 002 PO PO Survey Documents All files 4 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Library Archive PO P108 Owner Synced \u00b7 Free Documents 4 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 4 Open items No open items File Sheet Status Project Last opened Last edited \u2193 Labels Sheet 002 P108ZIG307e job Just now 9:30 PM Dec 13, 2026 Add label Sheet 003 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 004 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Sheet 005 P108ZIG307e job \u2014 9:30 PM Dec 13, 2026 Add label Preview Sheet 002 P108ZIG307e job \u00b7 20.0 KB \u00b7 1 page T"
+  },
+  "walk": {
+    "home": "Home Walkthru Documents 2 Projects Templates 0 Archive PO P108 Owner Synced \u00b7 Free Documents 2 documents Search documents Select New / Import File Project Last edited \u2193 Size P108ZIG307e walk B P108ZIG307e job 9:30 PM Dec 13, 2026 P108ZIG307e walk A P108ZIG307e job 9:30 PM Dec 13, 2026 Preview P108ZIG307e walk B P108ZIG307e job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+    "usageRpc": {
+      "status": 200,
+      "data": 25000
+    },
+    "usageSql": {
+      "actual": 150000,
+      "objects": 150000,
+      "photos": 78,
+      "walks": 25000,
+      "all": 175078,
+      "docsAll": 5,
+      "docsLive": 4,
+      "docsArchived": 1,
+      "projectsAll": 1,
+      "projectsLive": 1,
+      "rpcDocs": 4,
+      "rpcProjects": 1,
+      "rpcStorage": 150000,
+      "subUsed": 300000,
+      "docFileSize": 150000,
+      "walksLive": 2,
+      "walksDeleted": 0,
+      "objectCount": 7
+    },
+    "newImport": "Home Walkthru Documents 2 Projects Templates 0 Archive PO P108 Owner Synced \u00b7 Free New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages, job packages and images Choose file Documents 2 documents Search documents Select New / Import File Project Last edited \u2193 Size P108ZIG307e walk B P108ZIG307e job 9:30 PM Dec 13, 2026 P108ZIG307e walk A P108ZIG307e job 9:30 PM Dec 13, 2026 Preview P108ZIG307e walk B P108ZIG307e job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+    "thirdDoc": "Home Walkthru Documents 2 Projects Templates 0 Archive PO P108 Owner Synced \u00b7 Free New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages, job packages and images Choose file Your plan allows 2 active documents. Documents 2 documents Search documents Select New / Import Free accounts are limited to 2 active documents. Upgrade to Pro for unlimited documents. Retry File Project Last edited \u2193 Size P108ZIG307e walk B P108ZIG307e job 9:30 PM Dec 13, 2026 P108ZIG307e walk A P108ZIG307e job 9:30 PM Dec 13, 2026 Preview P108ZIG307e walk B P108ZIG307e job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+    "afterDeleteUi": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P108 Owner Synced \u00b7 Free Documents 1 document Search documents Select New / Import Free accounts are limited to 2 active documents. Upgrade to Pro for unlimited documents. Retry File Project Last edited \u2193 Size P108ZIG307e walk A P108ZIG307e job 9:30 PM Dec 13, 2026 Preview P108ZIG307e walk A P108ZIG307e job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+    "usageAfterDelete": {
+      "actual": 150000,
+      "objects": 150000,
+      "photos": 78,
+      "walks": 25000,
+      "all": 175078,
+      "docsAll": 5,
+      "docsLive": 4,
+      "docsArchived": 1,
+      "projectsAll": 1,
+      "projectsLive": 1,
+      "rpcDocs": 4,
+      "rpcProjects": 1,
+      "rpcStorage": 150000,
+      "subUsed": 300000,
+      "docFileSize": 150000,
+      "walksLive": 1,
+      "walksDeleted": 0,
+      "objectCount": 7
+    },
+    "objectsAfterDelete": [
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000001.pdf|10000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000002.pdf|20000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000003.pdf|30000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000004.pdf|40000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000005.pdf|50000",
+      "project-photos|a08f0000-0000-4000-8000-000000000010/f08f0000-0000-4000-8000-000000000001.jpg|78",
+      "walkthrough-assets|c08f0000-0000-4000-8000-000000000001/d08f0000-0000-4000-8000-000000000001/source/p108/v1/plan.pdf|25000"
+    ],
+    "objectsBeforeDelete": [
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000001.pdf|10000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000002.pdf|20000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000003.pdf|30000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000004.pdf|40000",
+      "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000005.pdf|50000",
+      "project-photos|a08f0000-0000-4000-8000-000000000010/f08f0000-0000-4000-8000-000000000001.jpg|78",
+      "walkthrough-assets|c08f0000-0000-4000-8000-000000000001/d08f0000-0000-4000-8000-000000000001/source/p108/v1/plan.pdf|25000"
+    ]
+  },
+  "plot": {
+    "fileBytes": 14394,
+    "sawSignIn": false,
+    "body": "Plot File P108ZIG307e job B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR \u00b7 Doors D D \u00b7 Doors DC DC \u00b7 Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place \u25b8 Underlay. Place floor plan C-1-01 Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P108ZIG307e job Sheet 1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 \u00b7 easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to ret",
+    "idb": {
+      "usage": 0,
+      "quota": 10737418240
+    }
+  },
+  "jwt": {
+    "grantA": {
+      "expires_in": 3600,
+      "token_type": "bearer"
+    },
+    "envStart": "3600",
+    "envEnd": "3600"
+  },
+  "attest": {
+    "wipe": "(1 row)",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jwt": "3600",
+    "throwawayUsers": 0,
+    "throwawayObjects": 0
+  },
+  "limits": {
+    "buckets": [
+      "brand=2097152",
+      "documents=52428800",
+      "project-photos=10485760",
+      "storage-backup=null",
+      "survey-agent-kvjobs=67108864",
+      "survey-media=52428800",
+      "walkthrough-assets=104857600"
+    ],
+    "tier": {
+      "storage": 104857600,
+      "projects": 1,
+      "documents": 5
+    },
+    "client": {
+      "surveyReviewMb": 60,
+      "surveyBucketMb": 50,
+      "photoClientMb": 10,
+      "photoBucketMb": 10,
+      "walkClientTransferMb": 150,
+      "walkBucketMb": 100,
+      "surveyFreeStorageMb": 100,
+      "walkFreeStorageGb": 2
+    }
+  },
+  "failed": [],
+  "findings": [],
+  "writes": {
+    "survey-usage": [
+      {
+        "t": 1797197734798,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797197735345,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797197735489,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797197735489,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797197735489,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797197735502,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797197735772,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797197735772,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797197735774,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797197735777,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797197738600,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_connected_agent_links"
+      },
+      {
+        "t": 1797197738600,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_organization"
+      },
+      {
+        "t": 1797197739124,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797197739124,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_organization"
+      },
+      {
+        "t": 1797197741570,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs"
+      },
+      {
+        "t": 1797197741570,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+      },
+      {
+        "t": 1797197741579,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797197741579,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_project_walkthroughs"
+      },
+      {
+        "t": 1797197741606,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797197741650,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797197741650,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797197743214,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797197743214,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797197743215,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797197743215,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797197743777,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+      },
+      {
+        "t": 1797197743778,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs"
+      },
+      {
+        "t": 1797197743780,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+      }
+    ],
+    "survey-photos": [
+      {
+        "t": 1797197748748,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797197749471,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797197749662,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797197749668,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797197749668,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797197749671,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797197749964,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797197749964,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797197749964,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797197749969,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797197750820,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs"
+      },
+      {
+        "t": 1797197750820,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+      },
+      {
+        "t": 1797197750820,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797197750820,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_project_walkthroughs"
+      },
+      {
+        "t": 1797197750862,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797197750957,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797197750960,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797197830980,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797197830980,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797197830980,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797197830986,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797197832933,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/archive_document"
+      },
+      {
+        "t": 1797197832934,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797197832935,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797197832940,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797197833143,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      }
+    ],
+    "walkthu": [
+      {
+        "t": 1797197870710,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Fauth%2Factions/signInAction"
+      },
+      {
+        "t": 1797197871985,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      },
+      {
+        "t": 1797197874676,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+      },
+      {
+        "t": 1797197874678,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+      },
+      {
+        "t": 1797197874678,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+      },
+      {
+        "t": 1797197874678,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/functions/v1/sheet-sync"
+      },
+      {
+        "t": 1797197875510,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/suite/projects"
+      },
+      {
+        "t": 1797197877597,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Factions%2Fwalkthrough-upload-actions/createSignedUploadUrlAction"
+      },
+      {
+        "t": 1797197879496,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Factions%2Fdocument-archive-actions/setDocumentArchived"
+      }
+    ]
+  },
+  "finalUsage": {
+    "actual": 150000,
+    "objects": 150000,
+    "photos": 78,
+    "walks": 25000,
+    "all": 175078,
+    "docsAll": 5,
+    "docsLive": 4,
+    "docsArchived": 1,
+    "projectsAll": 1,
+    "projectsLive": 1,
+    "rpcDocs": 4,
+    "rpcProjects": 1,
+    "rpcStorage": 150000,
+    "subUsed": 300000,
+    "docFileSize": 150000,
+    "walksLive": 1,
+    "walksDeleted": 0,
+    "objectCount": 7
+  },
+  "finalObjects": [
+    "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000001.pdf|10000",
+    "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000002.pdf|20000",
+    "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000003.pdf|30000",
+    "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000004.pdf|40000",
+    "documents|c08f0000-0000-4000-8000-000000000001/e08f0000-0000-4000-8000-000000000005.pdf|50000",
+    "project-photos|a08f0000-0000-4000-8000-000000000010/f08f0000-0000-4000-8000-000000000001.jpg|78",
+    "walkthrough-assets|c08f0000-0000-4000-8000-000000000001/d08f0000-0000-4000-8000-000000000001/source/p108/v1/plan.pdf|25000"
+  ]
+}

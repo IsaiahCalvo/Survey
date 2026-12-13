@@ -1,0 +1,18 @@
+{
+  "01-docs-five": "Survey Documents for the Free throwaway: All files 5, Sheet 001–005. Preview of Sheet 001, 10.0 KB, 1 page. At the Free 5-document cap.",
+  "02-usage-meter": "Survey Settings → Subscription → Usage. Free badge. Projects 1/1 (red), Documents 5/5 (red), Storage 146 KB / 100.0 MB. Nudge: You've used all your free projects. Manage subscription tab is visible; Stripe was not opened.",
+  "03-second-project": "Survey Projects for P108ZIG307e job. Toast: You've reached the limit of 1 project on the Free plan. Upgrade to Pro for unlimited projects. See plans. New project was refused before a name form.",
+  "04-sixth-document": "Survey Documents still at 5 files. Review the sheet before upload is open for p108-sixth.pdf with Upload enabled. Bottom toast is still the leftover 1-project limit, not a 5-document cap.",
+  "05-photos-tab": "Survey Projects Files tab still selected (Photos was not opened). Five sheets listed. Photos is an inactive tab in the row.",
+  "06-photo-over-10mb": "Same Files tab after the oversize JPEG pick failed to open the Photos file input. Five sheets. No over 10 MB message.",
+  "07-photo-under-10mb": "Same Files tab after the just-under 10 MB JPEG pick also missed the Photos input. Five sheets. Object count stayed 1.",
+  "08-after-archive": "Survey Documents after Delete of Sheet 001: All files 4 (Sheet 002–005). Toast: Moved to Archive Undo. Preview of Sheet 002, 20.0 KB.",
+  "09-archive-list": "Survey Archive, 1 item: Sheet 001, Document, Dec 13 2026, 30 days remaining. Moved to Archive Undo still at the bottom.",
+  "10-after-delete-forever": "Survey Archive still lists Sheet 001 with 30 days remaining. Delete forever was not triggered. The five PDF objects were still in storage after archive.",
+  "11-idb-quota": "Survey Documents hub after filling localStorage (QuotaExceededError at p108fill26) and writing 8 MB to IndexedDB. No storage-full banner on the hub. All files 4.",
+  "12-viewer-quota-banner": "Survey viewer on Sheet 002. Banner: Local saving is offline. Your browser's storage is full, so changes can't be saved on this device. Your work is still being saved to the cloud while you're online. How to free up space.",
+  "13-walk-home": "Walkthru Documents for the Free throwaway: 2 documents (walk B and walk A). Size column empty. No storage usage number on this screen.",
+  "14-walk-third": "Walkthru New / Import dialog. Red copy: Your plan allows 2 active documents. Choose file and New document are still shown. No long upload started.",
+  "15-walk-after-delete": "Walkthru Documents now 1 document (walk A). Walk B is gone. Banner leftover: Free accounts are limited to 2 active documents. Upgrade to Pro for unlimited documents. Retry.",
+  "17-plot-job": "Plot local P108ZIG307e job on B1 with camera C-1-01. Place floor plan overlay. Saved. Sign in was not clicked."
+}
