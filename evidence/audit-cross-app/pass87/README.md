@@ -24,6 +24,6 @@ None. Comments only.
 
 ## Not filed / comments
 
-- Walkthu [#1058](https://github.com/IsaiahCalvo/Walkthu/issues/1058) — finger Pen drag on the letter PDF still **Couldn’t save that stroke** (iPad, iPad mini, phone).
-- Survey [#2460](https://github.com/IsaiahCalvo/Survey/issues/2460) — throwaway iPad long-press still **Page 1**; Walkthru iPad long-press now the same Insert/Delete page menu.
-- Survey [#2548](https://github.com/IsaiahCalvo/Survey/issues/2548) — phone tap and `?document=` stay on Documents; there is no **Open file** at 390.
+- Walkthu [#1058](https://github.com/IsaiahCalvo/Walkthu/issues/1058#issuecomment-7675994301) — finger Pen drag on the letter PDF still **Couldn’t save that stroke** (iPad, iPad mini, phone).
+- Survey [#2460](https://github.com/IsaiahCalvo/Survey/issues/2460#issuecomment-7675994300) — throwaway iPad long-press still **Page 1**; Walkthru iPad long-press now the same Insert/Delete page menu.
+- Survey [#2548](https://github.com/IsaiahCalvo/Survey/issues/2548#issuecomment-7675994296) — phone tap and `?document=` stay on Documents; there is no **Open file** at 390.
