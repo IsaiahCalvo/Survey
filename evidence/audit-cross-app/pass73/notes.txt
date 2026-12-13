@@ -1,0 +1,14 @@
+[2026-12-13T13:21:05.606Z] p73 start
+[2026-12-13T13:21:07.825Z] seed {"pId":"ab4abda5-5223-4664-9b92-4ff306c45eb9","secretId":"6f40b3ab-7762-4875-9d97-a10cc50eb64f","docId":"f71ce543-1d09-4747-999c-8d481767c471","secretDocId":"999efbb1-38f2-4cb3-8ac0-3dfbbe638c39","issueId":"9d25fc2b-6a0f-4986-809d-0cfe5c06662b","secretIssueId":"38f4d647-8ff2-44ed-b59c-2355aa67537c","wId":"22ac597a-7a66-4a60-be4e-7324e01861ca","floorId":"e94a3847-1658-43e1-b9a4-a7a7d76fa306","doomedId":"c3418385-c8c7-4647-ac0d-630a599fde66","filePath":"c73f0000-0000-4000-8000-000000000001/f71ce543-1d09-4747-999c-8d481767c471.pdf","secretPath":"c73f0000-0000-4000-8000-000000000001/999efbb1-38f2-4cb3-8ac0-3dfbbe638c39.pdf"}
+[2026-12-13T13:21:08.610Z] rest owner projects=200 job=true secret=true p13=false sample=false writeAnn=201 patch=200 invite=400 promote=200 stor=200/200 walk=200
+[2026-12-13T13:21:08.699Z] rest editor projects=200 job=true secret=false p13=false sample=false writeAnn=201 patch=200 invite=403 promote=200 stor=200/400 walk=200
+[2026-12-13T13:21:08.782Z] rest viewer projects=200 job=true secret=false p13=false sample=false writeAnn=201 patch=200 invite=403 promote=200 stor=200/400 walk=200
+[2026-12-13T13:21:08.867Z] rest out projects=200 job=false secret=false p13=false sample=false writeAnn=403 patch=200 invite=403 promote=200 stor=400/400 walk=200
+[2026-12-13T13:21:09.601Z] rest-matrix=1229ms
+[2026-12-13T13:21:20.170Z] ui-owner=10389ms
+[2026-12-13T13:21:31.601Z] ui-editor=11431ms
+[2026-12-13T13:21:42.313Z] ui-viewer=10712ms
+[2026-12-13T13:21:55.170Z] ui-out=12857ms
+[2026-12-13T13:22:08.962Z] walk-roles=13792ms
+[2026-12-13T13:22:11.914Z] plot-local=2952ms
+[2026-12-13T13:22:38.799Z] removal=26885ms

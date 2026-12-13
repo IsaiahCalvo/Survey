@@ -1,0 +1,46 @@
+{
+  "failed": [],
+  "roleNow": "viewer|active",
+  "roleRpc": {
+    "status": 200,
+    "text": "\"viewer\"",
+    "n": 8
+  },
+  "writeAnn": {
+    "status": 403,
+    "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"document_annotations\\\"\"}",
+    "n": 133
+  },
+  "patchIssue": {
+    "status": 200,
+    "text": "[]",
+    "n": 2
+  },
+  "promote": {
+    "status": 200,
+    "text": "[]",
+    "n": 2
+  },
+  "invite": {
+    "status": 403,
+    "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"project_invites\\\"\"}",
+    "n": 128
+  },
+  "sqlAnn": "0",
+  "sqlIssue": "P73ZIG307e patched-by-viewer",
+  "sqlRole": "viewer",
+  "ui": {
+    "readonly": "true",
+    "manage": true,
+    "body": "Home P73ZIG307e sheet.pdf PV PV Survey Documents Projects Templates Archive PV P73 Viewer Synced · Free Projects 1 project Ctrl K New project P73ZIG307e job P P 2 Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P73ZIG307e sheet.pdf PO P73 Today From your Kal Voe account Walkthru P73ZIG307e walk 1 drawing · 0 nodes · added 2 ",
+    "toast": " |  |  |  | View-only access\nYou have view-only access to this document. You can look through everything here, but you can't make changes.\nAsk the document owner for edit access if you need to make changes"
+  },
+  "afterDraw": {
+    "readonly": "true",
+    "toast": " |  |  |  | Live sync is offline\nOther people's changes won't appear here right now, and your edits won't reach them until the connection comes back. Your work is still being saved on this device.\nTrying to reconnect · Stay on this page to keep your edits queued\nRetry now"
+  },
+  "sqlAfterUiDraw": "3",
+  "manageDialog": "Home P73ZIG307e sheet.pdf PV PV PE Survey Documents Projects Templates Archive PV P73 Viewer Synced · Free Projects 1 project Ctrl K New project P73ZIG307e job P P 2 Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P73ZIG307e sheet.pdf PO P73 Today From your Kal Voe account Walkthru P73ZIG307e walk 1 drawing · 0 nodes · added 2 mins ago Open walk Site photos 0 Audi",
+  "editorManage": "Home Survey Documents Projects Templates Archive PE P73 Editor Synced · Pro Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project",
+  "ownerManage": "Home Survey Documents Projects Templates Archive PO P73 Owner Synced · Pro Projects 2 projects Ctrl K New project P73ZIG307e secret-job P 1 P73ZIG307e job P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P73ZIG307e sheet.pdf PO P73 Today From your Kal Voe account Walkthru P73ZIG307e walk 1 drawing · 0 nodes · added 3"
+}

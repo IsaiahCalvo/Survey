@@ -1,0 +1,914 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f"
+  },
+  "seed": {
+    "pId": "ab4abda5-5223-4664-9b92-4ff306c45eb9",
+    "secretId": "6f40b3ab-7762-4875-9d97-a10cc50eb64f",
+    "docId": "f71ce543-1d09-4747-999c-8d481767c471",
+    "secretDocId": "999efbb1-38f2-4cb3-8ac0-3dfbbe638c39",
+    "issueId": "9d25fc2b-6a0f-4986-809d-0cfe5c06662b",
+    "secretIssueId": "38f4d647-8ff2-44ed-b59c-2355aa67537c",
+    "wId": "22ac597a-7a66-4a60-be4e-7324e01861ca",
+    "floorId": "e94a3847-1658-43e1-b9a4-a7a7d76fa306",
+    "doomedId": "c3418385-c8c7-4647-ac0d-630a599fde66",
+    "filePath": "c73f0000-0000-4000-8000-000000000001/f71ce543-1d09-4747-999c-8d481767c471.pdf",
+    "secretPath": "c73f0000-0000-4000-8000-000000000001/999efbb1-38f2-4cb3-8ac0-3dfbbe638c39.pdf"
+  },
+  "rest": {
+    "owner": {
+      "projects": {
+        "status": 200,
+        "text": "[{\"id\":\"c3418385-c8c7-4647-ac0d-630a599fde66\",\"name\":\"P73ZIG307e doomed\"}, {\"id\":\"ab4abda5-5223-4664-9b92-4ff306c45eb9\",\"name\":\"P73ZIG307e job\"}, {\"id\":\"6f40b3ab-7762-4875-9d97-a10cc50eb64f\",\"name\":\"P73ZIG307e secret-job\"}]",
+        "n": 227,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": true,
+        "hasJob": true
+      },
+      "jobById": {
+        "status": 200,
+        "text": "[{\"id\":\"ab4abda5-5223-4664-9b92-4ff306c45eb9\",\"name\":\"P73ZIG307e job\"}]",
+        "n": 71,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "secretById": {
+        "status": 200,
+        "text": "[{\"id\":\"6f40b3ab-7762-4875-9d97-a10cc50eb64f\",\"name\":\"P73ZIG307e secret-job\"}]",
+        "n": 78,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": true,
+        "hasJob": true
+      },
+      "p13ById": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "sampleById": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "docsJob": {
+        "status": 200,
+        "text": "[{\"id\":\"f71ce543-1d09-4747-999c-8d481767c471\",\"name\":\"P73ZIG307e sheet.pdf\"}]",
+        "n": 77,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "docsSecret": {
+        "status": 200,
+        "text": "[{\"id\":\"999efbb1-38f2-4cb3-8ac0-3dfbbe638c39\",\"name\":\"P73ZIG307e secret.pdf\",\"file_path\":\"c73f0000-0000-4000-8000-000000000001/999efbb1-38f2-4cb3-8ac0-3dfbbe638c39.pdf\"}]",
+        "n": 170,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": true,
+        "hasJob": true
+      },
+      "itemsJob": {
+        "status": 200,
+        "text": "[{\"id\":\"9d25fc2b-6a0f-4986-809d-0cfe5c06662b\",\"title\":\"P73ZIG307e issue\"}]",
+        "n": 74,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "itemsSecret": {
+        "status": 200,
+        "text": "[{\"id\":\"38f4d647-8ff2-44ed-b59c-2355aa67537c\",\"title\":\"P73ZIG307e secret-issue\"}]",
+        "n": 81,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": true,
+        "hasJob": true
+      },
+      "roleRpc": {
+        "status": 200,
+        "text": "\"owner\"",
+        "n": 7,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "secretRoleRpc": {
+        "status": 200,
+        "text": "\"owner\"",
+        "n": 7,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "writeAnn": {
+        "status": 201,
+        "text": "[{\"id\":\"174f4f88-066b-4014-b290-024051c38ce0\",\"document_id\":\"f71ce543-1d09-4747-999c-8d481767c471\",\"user_id\":\"c73f0000-0000-4000-8000-000000000001\",\"annotation_id\":\"p73-owner\",\"annotation_type\":\"square\",\"page_number\":1,\"bounds\":{\"h\": 0.2, \"w\": 0.2, \"x\": 0.1, \"y\": 0.1},\"category_i",
+        "n": 682,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "patchIssue": {
+        "status": 200,
+        "text": "[{\"id\":\"9d25fc2b-6a0f-4986-809d-0cfe5c06662b\",\"project_id\":\"ab4abda5-5223-4664-9b92-4ff306c45eb9\",\"kind\":\"issue\",\"number\":1,\"title\":\"P73ZIG307e patched-by-owner\",\"description\":\"seed\",\"status\":\"open\",\"assignee_id\":null,\"due_date\":null,\"tags\":[],\"links\":[],\"created_by\":\"c73f0000-00",
+        "n": 423,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "invite": {
+        "status": 400,
+        "text": "{\"code\":\"23502\",\"details\":null,\"hint\":null,\"message\":\"null value in column \\\"token\\\" of relation \\\"project_invites\\\" violates not-null constraint\"}",
+        "n": 147,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "promote": {
+        "status": 200,
+        "text": "[{\"id\":\"61a27a7d-0921-415e-9e4c-9cde0831841a\",\"project_id\":\"ab4abda5-5223-4664-9b92-4ff306c45eb9\",\"user_id\":\"c73f0000-0000-4000-8000-000000000003\",\"invited_by\":\"c73f0000-0000-4000-8000-000000000001\",\"role\":\"editor\",\"email\":null,\"status\":\"active\",\"created_at\":\"2026-12-13T13:21:06.",
+        "n": 368,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "delDoc": {
+        "status": 200,
+        "text": "[{\"id\":\"999efbb1-38f2-4cb3-8ac0-3dfbbe638c39\",\"user_id\":\"c73f0000-0000-4000-8000-000000000001\",\"project_id\":\"6f40b3ab-7762-4875-9d97-a10cc50eb64f\",\"template_id\":null,\"name\":\"P73ZIG307e secret.pdf\",\"description\":null,\"file_path\":\"c73f0000-0000-4000-8000-000000000001/999efbb1-38f2-",
+        "n": 1112,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": true,
+        "hasJob": true
+      },
+      "storageJob": {
+        "status": 200,
+        "bytes": 4222,
+        "type": "application/pdf"
+      },
+      "storageSecret": {
+        "status": 200,
+        "bytes": 4222
+      },
+      "signedJob": {
+        "status": 200,
+        "hasUrl": true,
+        "n": 388
+      },
+      "walks": {
+        "status": 200,
+        "text": "[{\"id\":\"22ac597a-7a66-4a60-be4e-7324e01861ca\",\"name\":\"P73ZIG307e walk\"}]",
+        "n": 72,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "walkShare": {
+        "status": 200,
+        "text": "[{\"invitee_email\":\"e2e-p73-editor@example.test\",\"role\":\"viewer\"}, {\"invitee_email\":\"e2e-p73-viewer@example.test\",\"role\":\"viewer\"}]",
+        "n": 132,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      }
+    },
+    "editor": {
+      "projects": {
+        "status": 200,
+        "text": "[{\"id\":\"ab4abda5-5223-4664-9b92-4ff306c45eb9\",\"name\":\"P73ZIG307e job\"}]",
+        "n": 71,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "jobById": {
+        "status": 200,
+        "text": "[{\"id\":\"ab4abda5-5223-4664-9b92-4ff306c45eb9\",\"name\":\"P73ZIG307e job\"}]",
+        "n": 71,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "secretById": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "p13ById": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "sampleById": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "docsJob": {
+        "status": 200,
+        "text": "[{\"id\":\"f71ce543-1d09-4747-999c-8d481767c471\",\"name\":\"P73ZIG307e sheet.pdf\"}]",
+        "n": 77,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "docsSecret": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "itemsJob": {
+        "status": 200,
+        "text": "[{\"id\":\"9d25fc2b-6a0f-4986-809d-0cfe5c06662b\",\"title\":\"P73ZIG307e patched-by-owner\"}]",
+        "n": 85,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "itemsSecret": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "roleRpc": {
+        "status": 200,
+        "text": "\"editor\"",
+        "n": 8,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "secretRoleRpc": {
+        "status": 200,
+        "text": "null",
+        "n": 4,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "writeAnn": {
+        "status": 201,
+        "text": "[{\"id\":\"c00c8e38-ddd2-47f2-8e7b-36ae4005495d\",\"document_id\":\"f71ce543-1d09-4747-999c-8d481767c471\",\"user_id\":\"c73f0000-0000-4000-8000-000000000002\",\"annotation_id\":\"p73-editor\",\"annotation_type\":\"square\",\"page_number\":1,\"bounds\":{\"h\": 0.2, \"w\": 0.2, \"x\": 0.1, \"y\": 0.1},\"category_",
+        "n": 684,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "patchIssue": {
+        "status": 200,
+        "text": "[{\"id\":\"9d25fc2b-6a0f-4986-809d-0cfe5c06662b\",\"project_id\":\"ab4abda5-5223-4664-9b92-4ff306c45eb9\",\"kind\":\"issue\",\"number\":1,\"title\":\"P73ZIG307e patched-by-editor\",\"description\":\"seed\",\"status\":\"open\",\"assignee_id\":null,\"due_date\":null,\"tags\":[],\"links\":[],\"created_by\":\"c73f0000-0",
+        "n": 424,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "invite": {
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"project_invites\\\"\"}",
+        "n": 128,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "promote": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "delDoc": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "storageJob": {
+        "status": 200,
+        "bytes": 4222,
+        "type": "application/pdf"
+      },
+      "storageSecret": {
+        "status": 400,
+        "bytes": 88
+      },
+      "signedJob": {
+        "status": 200,
+        "hasUrl": true,
+        "n": 388
+      },
+      "walks": {
+        "status": 200,
+        "text": "[{\"id\":\"22ac597a-7a66-4a60-be4e-7324e01861ca\",\"name\":\"P73ZIG307e walk\"}]",
+        "n": 72,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "walkShare": {
+        "status": 200,
+        "text": "[{\"invitee_email\":\"e2e-p73-editor@example.test\",\"role\":\"viewer\"}]",
+        "n": 65,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      }
+    },
+    "viewer": {
+      "projects": {
+        "status": 200,
+        "text": "[{\"id\":\"ab4abda5-5223-4664-9b92-4ff306c45eb9\",\"name\":\"P73ZIG307e job\"}]",
+        "n": 71,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "jobById": {
+        "status": 200,
+        "text": "[{\"id\":\"ab4abda5-5223-4664-9b92-4ff306c45eb9\",\"name\":\"P73ZIG307e job\"}]",
+        "n": 71,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "secretById": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "p13ById": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "sampleById": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "docsJob": {
+        "status": 200,
+        "text": "[{\"id\":\"f71ce543-1d09-4747-999c-8d481767c471\",\"name\":\"P73ZIG307e sheet.pdf\"}]",
+        "n": 77,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "docsSecret": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "itemsJob": {
+        "status": 200,
+        "text": "[{\"id\":\"9d25fc2b-6a0f-4986-809d-0cfe5c06662b\",\"title\":\"P73ZIG307e patched-by-editor\"}]",
+        "n": 86,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "itemsSecret": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "roleRpc": {
+        "status": 200,
+        "text": "\"editor\"",
+        "n": 8,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "secretRoleRpc": {
+        "status": 200,
+        "text": "null",
+        "n": 4,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "writeAnn": {
+        "status": 201,
+        "text": "[{\"id\":\"19e81adb-84fc-4870-8a00-07bf90b83d14\",\"document_id\":\"f71ce543-1d09-4747-999c-8d481767c471\",\"user_id\":\"c73f0000-0000-4000-8000-000000000003\",\"annotation_id\":\"p73-viewer\",\"annotation_type\":\"square\",\"page_number\":1,\"bounds\":{\"h\": 0.2, \"w\": 0.2, \"x\": 0.1, \"y\": 0.1},\"category_",
+        "n": 684,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "patchIssue": {
+        "status": 200,
+        "text": "[{\"id\":\"9d25fc2b-6a0f-4986-809d-0cfe5c06662b\",\"project_id\":\"ab4abda5-5223-4664-9b92-4ff306c45eb9\",\"kind\":\"issue\",\"number\":1,\"title\":\"P73ZIG307e patched-by-viewer\",\"description\":\"seed\",\"status\":\"open\",\"assignee_id\":null,\"due_date\":null,\"tags\":[],\"links\":[],\"created_by\":\"c73f0000-0",
+        "n": 424,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "invite": {
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"project_invites\\\"\"}",
+        "n": 128,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "promote": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "delDoc": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "storageJob": {
+        "status": 200,
+        "bytes": 4222,
+        "type": "application/pdf"
+      },
+      "storageSecret": {
+        "status": 400,
+        "bytes": 88
+      },
+      "signedJob": {
+        "status": 200,
+        "hasUrl": true,
+        "n": 388
+      },
+      "walks": {
+        "status": 200,
+        "text": "[{\"id\":\"22ac597a-7a66-4a60-be4e-7324e01861ca\",\"name\":\"P73ZIG307e walk\"}]",
+        "n": 72,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": true
+      },
+      "walkShare": {
+        "status": 200,
+        "text": "[{\"invitee_email\":\"e2e-p73-viewer@example.test\",\"role\":\"viewer\"}]",
+        "n": 65,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      }
+    },
+    "out": {
+      "projects": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "jobById": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "secretById": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "p13ById": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "sampleById": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "docsJob": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "docsSecret": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "itemsJob": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "itemsSecret": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "roleRpc": {
+        "status": 200,
+        "text": "null",
+        "n": 4,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "secretRoleRpc": {
+        "status": 200,
+        "text": "null",
+        "n": 4,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "writeAnn": {
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"document_annotations\\\"\"}",
+        "n": 133,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "patchIssue": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "invite": {
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"project_invites\\\"\"}",
+        "n": 128,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "promote": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "delDoc": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "storageJob": {
+        "status": 400,
+        "bytes": 88,
+        "type": "application/json; charset=utf-8"
+      },
+      "storageSecret": {
+        "status": 400,
+        "bytes": 88
+      },
+      "signedJob": {
+        "status": 400,
+        "hasUrl": false,
+        "n": 88
+      },
+      "walks": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      },
+      "walkShare": {
+        "status": 200,
+        "text": "[]",
+        "n": 2,
+        "hasP13": false,
+        "hasSample": false,
+        "hasSecret": false,
+        "hasJob": false
+      }
+    },
+    "sqlAnn": "3",
+    "sqlIssue": "P73ZIG307e patched-by-viewer",
+    "sqlViewerRole": "editor",
+    "sqlSecretDoc": "0"
+  },
+  "ui": {
+    "ownerList": {
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P73 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P73ZIG307e sheet.pdf P73ZIG307e job — 1:21 PM Dec 13, 2026 Add label Preview P73ZIG307e sheet.pdf P73ZIG307e job · 4.2 KB · 6 pages Team PO P73 Owner (you) Owner Review status No status Review owner Nobody Last edited Dec 13, 2026 Created Dec 13, 2026 Last opened Not opened yet Labels Add label Open file Double-click a row",
+      "hasJob": true,
+      "hasSecret": false,
+      "hasP13": false,
+      "hasSample": false
+    },
+    "ownerDoc": {
+      "text": "Home P73ZIG307e sheet.pdf PO PO Survey Documents Projects Templates Archive PO P73 Owner Synced · Pro Projects 3 projects Ctrl K New project P73ZIG307e doomed P 1 P73ZIG307e secret-job P 1 P73ZIG307e job P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues",
+      "readonly": null,
+      "manage": true
+    },
+    "ownerDraw": {
+      "drew": true,
+      "readonly": null,
+      "toast": " |  |  | "
+    },
+    "editorList": {
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 1 Labels No labels yet Projects Templates Archive PE P73 Editor Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P73ZIG307e sheet.pdf P73ZIG307e job — 1:21 PM Dec 13, 2026 Add label Preview P73ZIG307e sheet.pdf P73ZIG307e job · 4.2 KB · 6 pages Team PO P73 Owner Owner Review status No status Review owner Nobody Last edited Dec 13, 2026 Created Dec 13, 2026 Last opened Not opened yet Labels Add label Open file Double-click a row to o",
+      "hasJob": true,
+      "hasSecret": false,
+      "hasP13": false,
+      "hasSample": false
+    },
+    "editorDoc": {
+      "text": "Home P73ZIG307e sheet.pdf PE PE Survey Documents Projects Templates Archive PE P73 Editor Synced · Pro Projects 1 project Ctrl K New project P73ZIG307e job P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited ",
+      "readonly": null,
+      "manage": true
+    },
+    "editorDraw": {
+      "drew": true,
+      "readonly": null,
+      "toast": " |  |  |  | Live sync is offline\nOther people's changes won't appear here right now, and your edits won't reach them until the connection comes back. Your work is still being saved on this device.\nTrying to reconnect · Stay on this page to keep your edits queued\nRetry now"
+    },
+    "editorSecret": {
+      "text": "Home P73ZIG307e sheet.pdf Survey Documents Projects Templates Archive PE P73 Editor Synced · Pro Projects 1 project Ctrl K New project P73ZIG307e job P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P73ZIG307e sheet.pdf PO P73 Today Fr",
+      "hasSecret": false
+    },
+    "viewerList": {
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 1 Labels No labels yet Projects Templates Archive PV P73 Viewer Synced · Free Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P73ZIG307e sheet.pdf P73ZIG307e job — 1:21 PM Dec 13, 2026 Add label Preview P73ZIG307e sheet.pdf P73ZIG307e job · 4.2 KB · 6 pages Team PO P73 Owner Owner Review status No status Review owner Nobody Last edited Dec 13, 2026 Created Dec 13, 2026 Last opened Not opened yet Labels Add label Open file Double-click a row to ",
+      "hasJob": true,
+      "hasSecret": false,
+      "hasP13": false
+    },
+    "viewerDoc": {
+      "text": "Home P73ZIG307e sheet.pdf PV PV Survey Documents Projects Templates Archive PV P73 Viewer Synced · Free Projects 1 project Ctrl K New project P73ZIG307e job P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P73ZIG307e sheet.pdf PO P73 Today From your Kal Voe account Walkthru ",
+      "readonly": null,
+      "manage": true,
+      "newIssue": false,
+      "tools": [
+        "Close P73ZIG307e sheet.pdf",
+        "Pinned tools",
+        "Share or export",
+        "Open account menu",
+        "Undo",
+        "Redo",
+        "Pan",
+        "Rectangle Select",
+        "Draw",
+        "Shapes",
+        "Text",
+        "Measure",
+        "Insert",
+        "Survey",
+        "Pages",
+        "Search text",
+        "Bookmarks",
+        "Spaces",
+        "Keyboard shortcuts",
+        "History",
+        "Just you on this document",
+        "Open account menu",
+        "Select",
+        "Open account menu"
+      ],
+      "toast": " |  |  |  | Live sync is offline\nOther people's changes won't appear here right now, and your edits won't reach them until the connection comes back. Your work is still being saved on this device.\nTrying to reconnect · Stay on this page to keep your edits queued\nRetry now"
+    },
+    "viewerDraw": {
+      "drew": true,
+      "readonly": null,
+      "toast": " |  |  |  | Live sync is offline\nOther people's changes won't appear here right now, and your edits won't reach them until the connection comes back. Your work is still being saved on this device.\nTrying to reconnect · Stay on this page to keep your edits queued\nRetry now"
+    },
+    "viewerSqlAfterDraw": "3",
+    "outList": {
+      "text": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P73 Outsider Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing",
+      "hasJob": false,
+      "hasSecret": false,
+      "hasP13": false,
+      "hasSample": false,
+      "nProjects": 1
+    },
+    "outDirect": {
+      "text": "Home Survey Documents Projects Templates Archive PO P73 Outsider Synced · Pro Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project",
+      "hasSheet": false,
+      "hasP13": false,
+      "hasJob": false,
+      "canvas": 0
+    },
+    "outP13": {
+      "text": "Home Survey Documents Projects Templates Archive PO P73 Outsider Synced · Pro Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project",
+      "hasP13": false,
+      "canvas": 0
+    },
+    "outDeleted": {
+      "text": "Home Survey Documents Projects Templates Archive PO P73 Outsider Synced · Pro Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project",
+      "hasP13": false,
+      "hasJob": false,
+      "hasSample": false
+    },
+    "outBad": {
+      "text": "Home Survey Documents Projects Templates Archive PO P73 Outsider Synced · Pro Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project",
+      "hasP13": false,
+      "hasJob": false,
+      "hasSample": false
+    }
+  },
+  "walk": {
+    "owner": {
+      "text": "Home P73ZIG307e walk E Up to date P73ZIG307e walk Start Opening P73ZIG307e walk… 4 100% 1 / 1",
+      "canvas": 0
+    },
+    "editor": {
+      "text": "Home P73ZIG307e walk E P73ZIG307e walk View only. Ask the owner if you need to edit. Opening P73ZIG307e walk… 100% 1 / 1",
+      "canvas": 0
+    },
+    "viewer": {
+      "text": "Home P73ZIG307e walk E P73ZIG307e walk View only. Ask the owner if you need to edit. 76% 1 / 6",
+      "canvas": 2
+    },
+    "out": {
+      "text": "Home Walkthrough E Walkthrough not found It may have been deleted, or you may not have access. Go to Home",
+      "hasWalk": false,
+      "canvas": 0
+    }
+  },
+  "plot": {
+    "signIn": false,
+    "landing": "",
+    "hasP12": false,
+    "afterCreate": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Job folder is required Create Project Job folder Job folder is required Project name Create Cancel",
+    "jobs": [
+      "P12Pass12Job"
+    ]
+  },
+  "remove": {
+    "deleteStatus": 200,
+    "sqlAfter": "0",
+    "after8s": {
+      "text": "Home P73ZIG307e sheet.pdf PE PE Survey Documents Projects Templates Archive PE P73 Editor Synced · Pro Projects 1 project Ctrl K New project P73ZIG307e job P P P 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P73ZIG307e sheet.pdf PO P73 Today From your Kal Voe account Walkthru P",
+      "readonly": null,
+      "toast": " |  |  |  | Live sync is offline\nOther people's changes won't appear here right now, and your edits won't reach them until the connection comes back. Your work is still being saved on this device.\nTrying to reconnect · Stay on this page to keep your edits queued\nRetry now",
+      "canvas": 8
+    },
+    "drawAfter": {
+      "drew": true,
+      "readonly": "true",
+      "toast": " |  |  |  | Live sync is offline\nOther people's changes won't appear here right now, and your edits won't reach them until the connection comes back. Your work is still being saved on this device.\nTrying to reconnect · Stay on this page to keep your edits queued\nRetry now | This "
+    },
+    "sqlAnn": "3",
+    "afterReload": {
+      "text": "Home P73ZIG307e sheet.pdf Survey Documents Projects Templates Archive PE P73 Editor Synced · Pro Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Opening P73ZIG307e sheet…",
+      "canvas": 0
+    },
+    "downStatus": 200
+  },
+  "failed": [],
+  "protect": {
+    "olive": "e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed",
+    "eddieP13": "editor",
+    "sample": "E2E Sample Project",
+    "pin19": "P19 Camera pin",
+    "jobs": [
+      "P12Pass12Job"
+    ]
+  }
+}

@@ -1,0 +1,2 @@
+viewer role viewer|active
+isolated viewer rpc="viewer" write=403 patch=200 promote=200 sqlAnn=0 issue=P73ZIG307e patched-by-viewer role=viewer
