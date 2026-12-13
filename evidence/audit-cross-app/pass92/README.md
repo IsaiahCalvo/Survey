@@ -22,5 +22,5 @@ See `SHOTS.md`, `MEASUREMENTS.md`, and `COMMENTS.md`.
 
 ## Filed / comments
 
-- Walkthu new `[Audit-CrossApp]` — Projects search and 50+ count are page-local
-- Survey #2537, #2475 — comments only
+- Walkthu [#1070](https://github.com/IsaiahCalvo/Walkthu/issues/1070) — Projects search and 50+ count are page-local
+- Survey [#2537](https://github.com/IsaiahCalvo/Survey/issues/2537#issuecomment-7677172348), [#2475](https://github.com/IsaiahCalvo/Survey/issues/2475#issuecomment-7677172365) — comments only
