@@ -1,0 +1,288 @@
+{
+  "survey": {
+    "reportBtn": 0,
+    "share": true,
+    "menu": [
+      "Projects",
+      "Templates",
+      "Export PDF…",
+      "Export annotations (XFDF)",
+      "Export review package (ZIP)",
+      "PDF tools…"
+    ],
+    "xfdfErr": "page.waitForEvent: Timeout 45000ms exceeded while waiting for event \"download\"",
+    "xfdfToast": "",
+    "xfdf": null,
+    "zipErr": "page.waitForEvent: Timeout 90000ms exceeded while waiting for event \"download\"",
+    "zipToast": "",
+    "zip": null,
+    "commentsCsvUi": 0,
+    "exportDialog": "Export PDF P44ZIG307e café sheet.pdf Send to Walkthru Send to Plot Export as Download PDF Marks Annotated Flattened Plain Marks stay editable in Acrobat, Bluebeam and Survey. Pages All pages 1 This page Page 1 1 Pages with marks 1 Choose pages Restrict editing 1 page · editable marks Cancel Export"
+  },
+  "walk": {
+    "copy_P44ZIG307e-café.pdf": {
+      "status": 400,
+      "bytes": 88
+    },
+    "copy_first-page.jpg": {
+      "status": 400,
+      "bytes": 88
+    },
+    "body": "Home P44ZIG307e café walk E Up to date P44ZIG307e café walk Start Asset URL unavailable. 4 100% 1 / 1",
+    "share": true,
+    "menu": [
+      "Share walkthrough",
+      "Download PDF",
+      "Print",
+      "Save PDF to OneDrive / SharePoint",
+      "Save PDF to Google Drive",
+      "Download PowerPoint (.pptx)",
+      "Save PowerPoint to OneDrive / SharePoint",
+      "Download Excel (.xlsx)",
+      "Download node list",
+      "Save Excel to OneDrive / SharePoint",
+      "Make a live Excel node list",
+      "Choose a location for live Excel",
+      "Send to Plot",
+      "Send to Survey",
+      "Download job file (.kvjob)"
+    ],
+    "pdfErr": "page.waitForEvent: Timeout 120000ms exceeded while waiting for event \"download\"",
+    "pdf": null,
+    "xlsx": {
+      "tag": "walk-xlsx",
+      "name": "11-walk-xlsx-P44ZIG307e café walk - nodes.xlsx",
+      "path": "/opt/cursor/artifacts/pass44/files/11-walk-xlsx-P44ZIG307e café walk - nodes.xlsx",
+      "bytes": 2938,
+      "ms": 579,
+      "suggested": "P44ZIG307e café walk - nodes.xlsx"
+    },
+    "csv": {
+      "tag": "walk-csv",
+      "name": "12-walk-csv-P44ZIG307e café walk - nodes.csv",
+      "path": "/opt/cursor/artifacts/pass44/files/12-walk-csv-P44ZIG307e café walk - nodes.csv",
+      "bytes": 285,
+      "ms": 212,
+      "suggested": "P44ZIG307e café walk - nodes.csv"
+    },
+    "pptxErr": "page.waitForEvent: Timeout 120000ms exceeded while waiting for event \"download\"",
+    "pptx": null
+  },
+  "plot": {
+    "signIn": false,
+    "beforeAdd": "Plot File P44ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTI",
+    "afterAdd": "Plot File P44ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB",
+    "afterDevice": "Plot File P44ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTI",
+    "issueDialog": "Issue Issue one PDF of this Project’s Sheets. Every page is Arch D. Floor plans and Patching Sheets share that size. Pages Whole issued set Page range Advanced This Project has no Sheets to Issue. Issue PDF Cancel",
+    "pdfErr": "page.waitForEvent: Timeout 90000ms exceeded while waiting for event \"download\"",
+    "pdf": null,
+    "afterIssue": "Plot File P44ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB",
+    "xlsxVisible": false
+  },
+  "vera": {},
+  "files": [
+    {
+      "tag": "walk-xlsx",
+      "name": "11-walk-xlsx-P44ZIG307e café walk - nodes.xlsx",
+      "path": "/opt/cursor/artifacts/pass44/files/11-walk-xlsx-P44ZIG307e café walk - nodes.xlsx",
+      "bytes": 2938,
+      "ms": 579,
+      "suggested": "P44ZIG307e café walk - nodes.xlsx"
+    },
+    {
+      "tag": "walk-csv",
+      "name": "12-walk-csv-P44ZIG307e café walk - nodes.csv",
+      "path": "/opt/cursor/artifacts/pass44/files/12-walk-csv-P44ZIG307e café walk - nodes.csv",
+      "bytes": 285,
+      "ms": 212,
+      "suggested": "P44ZIG307e café walk - nodes.csv"
+    }
+  ],
+  "toasts": [],
+  "inspect": [
+    {
+      "kind": "pdf",
+      "name": "01-flat-P44ZIG307e café sheet-flattened.pdf",
+      "bytes": 29734,
+      "pages": 1,
+      "annot": 0,
+      "link": 0,
+      "uri": 0,
+      "ink": 0,
+      "highlight": 0,
+      "dct": 0,
+      "creation": null,
+      "mod": null,
+      "needles": {
+        "café": false,
+        "cafe": false,
+        "🔧": false,
+        "P44ZIG307e": false,
+        "ISS-2": false,
+        "ISS-10": false,
+        "hatch": false
+      },
+      "claude": false,
+      "text": "Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree ",
+      "pypdfAnnots": 0,
+      "meta": {
+        "/Producer": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+        "/ModDate": "D:20261213064348Z",
+        "/Creator": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+        "/CreationDate": "D:20260422202438Z"
+      }
+    },
+    {
+      "kind": "pptx",
+      "name": "02-pptx-P44ZIG307e café sheet-flattened.pptx",
+      "bytes": 293693,
+      "entries": [
+        "_rels/",
+        "docProps/",
+        "ppt/",
+        "ppt/_rels/",
+        "ppt/charts/",
+        "ppt/charts/_rels/",
+        "ppt/embeddings/",
+        "ppt/media/",
+        "ppt/slideLayouts/",
+        "ppt/slideLayouts/_rels/",
+        "ppt/slideMasters/",
+        "ppt/slideMasters/_rels/",
+        "ppt/slides/",
+        "ppt/slides/_rels/",
+        "ppt/theme/",
+        "ppt/notesMasters/",
+        "ppt/notesMasters/_rels/",
+        "ppt/notesSlides/",
+        "ppt/notesSlides/_rels/",
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "docProps/app.xml",
+        "docProps/core.xml",
+        "ppt/_rels/presentation.xml.rels",
+        "ppt/theme/theme1.xml",
+        "ppt/presentation.xml",
+        "ppt/presProps.xml",
+        "ppt/tableStyles.xml",
+        "ppt/viewProps.xml",
+        "ppt/slideLayouts/slideLayout1.xml",
+        "ppt/slideLayouts/_rels/slideLayout1.xml.rels",
+        "ppt/slides/slide1.xml",
+        "ppt/slides/_rels/slide1.xml.rels",
+        "ppt/notesSlides/notesSlide1.xml",
+        "ppt/notesSlides/_rels/notesSlide1.xml.rels",
+        "ppt/slideMasters/slideMaster1.xml",
+        "ppt/slideMasters/_rels/slideMaster1.xml.rels",
+        "ppt/notesMasters/notesMaster1.xml",
+        "ppt/notesMasters/_rels/notesMaster1.xml.rels",
+        "ppt/media/image-1-1.png"
+      ],
+      "slides": 1,
+      "sheets": [],
+      "needles": {
+        "café": true,
+        "cafe": false,
+        "🔧": false,
+        "P44ZIG307e": true,
+        "ISS-2": false,
+        "ISS-10": false,
+        "hatch": false
+      },
+      "sample": " \r                             \r   \t\t  \t\t  \t\t  \t\t  \r   \t 0  \t 0  \t Microsoft Office PowerPoint  \t On-screen Show (16:9)  \t 0  \t 1  \t 1  \t 0  \t 0  \t false  \t  \t\t  \t\t\t  Fonts Used   \t\t\t  2   \t\t\t  Theme   \t\t\t  1   \t\t\t  Slide Titles   \t\t\t  1   \t\t  \t  \t  \t\t  \t\t\t Arial  \t\t\t Calibri  \t\t\t Office Theme  \t\t\t Slide 1  \t\t  \t  \t PptxGenJS  \t false  \t false  \t false  \t 16.0000  \t   \t  \t\t P44ZIG307e café sheet.pdf  \t\t PptxGenJS Presentation  \t\t PptxGenJS  \t\t PptxGenJS  \t\t 1  \t\t 2026-12-13T06:43:51Z  \t\t 2026-12"
+    },
+    {
+      "kind": "xlsx",
+      "name": "11-walk-xlsx-P44ZIG307e café walk - nodes.xlsx",
+      "bytes": 2938,
+      "entries": [
+        "[Content_Types].xml",
+        "_rels/",
+        "_rels/.rels",
+        "xl/",
+        "xl/workbook.xml",
+        "xl/_rels/",
+        "xl/_rels/workbook.xml.rels",
+        "xl/styles.xml",
+        "xl/worksheets/",
+        "xl/worksheets/sheet1.xml"
+      ],
+      "slides": 0,
+      "sheets": [
+        "xl/worksheets/",
+        "xl/worksheets/sheet1.xml"
+      ],
+      "needles": {
+        "café": true,
+        "cafe": false,
+        "🔧": true,
+        "P44ZIG307e": true,
+        "ISS-2": false,
+        "ISS-10": false,
+        "hatch": true
+      },
+      "sample": "                                                                                                                            Floor      Pin/Node #      Title      Category/Device Type      Notes      Transcript excerpt      Status      Updated        L1 café     1     P44ZIG307e 🔧 hatch      Camera                        2026-12-13T06:49:26.627931+00:00        L1 café     2     P44ZIG307e café node      Camera                        2026-12-13T06:49:26.627931+00:00       "
+    },
+    {
+      "kind": "csv",
+      "name": "12-walk-csv-P44ZIG307e café walk - nodes.csv",
+      "bytes": 285,
+      "bom": true,
+      "rows": 2,
+      "header": "Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said",
+      "needles": {
+        "café": true,
+        "cafe": false,
+        "🔧": true,
+        "P44ZIG307e": true,
+        "ISS-2": false,
+        "ISS-10": false,
+        "hatch": true
+      },
+      "sample": "Node,Category,Plan,Page,Building,Wing,Floor,Location,X (%),Y (%),Notes,Photos,Videos,Audio clips,Talked about at,What was said\nP44ZIG307e 🔧 hatch,Camera,P44ZIG307e café walk,1,,,,,55.0,40.0,,0,0,0,,\nP44ZIG307e café node,Camera,P44ZIG307e café walk,1,,,,,22.0,28.0,,1,0,0,,\n",
+      "hasLocation": true,
+      "hasFloor": true,
+      "utc": false
+    },
+    {
+      "kind": "pdf",
+      "name": "P44ZIG307e café sheet-annotated.pdf",
+      "bytes": 17105,
+      "pages": 1,
+      "annot": 0,
+      "link": 0,
+      "uri": 0,
+      "ink": 0,
+      "highlight": 0,
+      "dct": 0,
+      "creation": null,
+      "mod": null,
+      "needles": {
+        "café": false,
+        "cafe": false,
+        "🔧": false,
+        "P44ZIG307e": false,
+        "ISS-2": false,
+        "ISS-10": false,
+        "hatch": false
+      },
+      "claude": false,
+      "text": "Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree",
+      "pypdfAnnots": 11,
+      "meta": {
+        "/Producer": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+        "/ModDate": "D:20261213064139Z",
+        "/Creator": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+        "/CreationDate": "D:20260422202438Z"
+      }
+    }
+  ],
+  "after": {
+    "throwawayProjects": "0",
+    "throwawayWalks": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project",
+    "pin19": "P19 Camera pin",
+    "plotJobs": "P12Pass12Job"
+  }
+}

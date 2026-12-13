@@ -1,0 +1,111 @@
+[2026-12-13T06:39:11.092Z] p44 start
+[2026-12-13T06:39:11.120Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f","plotLive":"57fab2eec"}
+[2026-12-13T06:39:13.644Z] sql err ERROR:  bad photo path
+[2026-12-13T06:39:13.701Z] sql err ERROR:  photo and item are not in the same project
+[2026-12-13T06:39:13.701Z] seed project=1918ded2-d8a5-4bfa-a60e-079634fc95bd doc=16730db0-9f3a-4f1e-b807-1d6905af1321
+[2026-12-13T06:39:28.039Z] download P44ZIG307e café sheet-annotated.pdf 17104b 287ms
+[2026-12-13T06:39:28.039Z] survey-pdf-annotated=287ms
+[2026-12-13T06:39:58.725Z] SECTION FAIL survey-exports locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog', { name: 'Export PDF' }).getByRole('button', { name: /Flattened/i })
+
+    at /tmp/p44.mjs:276:59
+    at async section (/tmp/p44.mjs:49:9)
+    at async file:///tmp/p44.mjs:232:1
+[2026-12-13T06:40:07.225Z] walk imported name=clickable-link-test.pdf
+[2026-12-13T06:41:34.466Z] plot pdf fail page.waitForEvent: Timeout 60000ms exceeded while waiting for event "download"
+[2026-12-13T06:41:39.693Z] download P44ZIG307e café sheet-annotated.pdf 17105b 438ms
+[2026-12-13T06:41:39.693Z] vera-pdf=438ms
+[2026-12-13T06:42:51.180Z] inspect [{"kind":"pdf","name":"P44ZIG307e café sheet-annotated.pdf","bytes":17105,"pages":1,"annot":0,"link":0,"uri":0,"ink":0,"highlight":0,"dct":0,"creation":null,"mod":null,"needles":{"café":false,"cafe":false,"🔧":false,"P44ZIG307e":false,"ISS-2":false,"ISS-10":false,"hatch":false},"claude":false,"text":"Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree","pypdfAnnots":11,"meta":{"/Producer":"pdf-lib (https://github.com/Hopding/pdf-lib)","/ModDate":"D:20261213064139Z","/Creator":"pdf-lib (https://github.com/Hopding/pdf-lib)","/CreationDate":"D:20260422202438Z"}},{"kind":"pdf","name":"P44ZIG307e café sheet-annotated.pdf","bytes":17105,"pages":1,"annot":0,"link":0,"uri":0,"ink":0,"highlight":0,"dct":0,"creation":null,"mod":null,"needles":{"café":false,"cafe":false,"🔧":false,"P44ZIG307e":false,"ISS-2":false,"ISS-10":false,"hatch":false},"claude":false,"text":"Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree","pypdfAnnots":11,"meta":{"/Producer":"pdf-lib (https://github.com/Hopding/pdf-lib)","/ModDate":"D:20261213064139Z","/Creator":"pdf-lib (https://github.com/Hopding/pdf-lib)","/CreationDate":"D:20260422202438Z"}}]
+[2026-12-13T06:42:52.415Z] removed plot job /home/ubuntu/Plot-jobs/P44ZIG307eJob
+[2026-12-13T06:42:52.879Z] cleanup {"throwawayProjects":"0","throwawayDocs":"0","throwawayItems":"0","throwawayWalks":"0","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin","plotJobs":"P12Pass12Job"}
+[2026-12-13T06:42:53.908Z] p44 done
+
+--- p44b ---
+[2026-12-13T06:43:35.155Z] seed photos=1 items=2
+[2026-12-13T06:43:48.955Z] download 01-flat-P44ZIG307e café sheet-flattened.pdf 29734b 440ms
+[2026-12-13T06:43:48.955Z] flat=440ms
+[2026-12-13T06:43:51.259Z] download 02-pptx-P44ZIG307e café sheet-flattened.pptx 293693b 623ms
+[2026-12-13T06:43:51.259Z] pptx=623ms
+[2026-12-13T06:46:47.414Z] SECTION FAIL survey-more locator.waitFor: Timeout 40000ms exceeded.
+Call log:
+  - waiting for locator('[data-project-items-tabs]').first() to be visible
+
+    at openNamedProject (/tmp/p44b.mjs:92:59)
+    at async file:///tmp/p44b.mjs:222:3
+    at async section (/tmp/p44b.mjs:49:9)
+    at async file:///tmp/p44b.mjs:192:1
+[2026-12-13T06:46:55.220Z] walk sql  
+[2026-12-13T06:47:31.899Z] inspect [{"kind":"pdf","name":"01-flat-P44ZIG307e café sheet-flattened.pdf","bytes":29734,"pages":1,"annot":0,"link":0,"uri":0,"ink":0,"highlight":0,"dct":0,"creation":null,"mod":null,"needles":{"café":false,"cafe":false,"🔧":false,"P44ZIG307e":false,"ISS-2":false,"ISS-10":false,"hatch":false},"claude":false,"text":"Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree ","pypdfAnnots":0,"meta":{"/Producer":"pdf-lib (https://github.com/Hopding/pdf-lib)","/ModDate":"D:20261213064348Z","/Creator":"pdf-lib (https://github.com/Hopding/pdf-lib)","/CreationDate":"D:20260422202438Z"}},{"kind":"pptx","name":"02-pptx-P44ZIG307e café sheet-flattened.pptx","bytes":293693,"entries":["_rels/","docProps/","ppt/","ppt/_rels/","ppt/charts/","ppt/charts/_rels/","ppt/embeddings/","ppt/media/","ppt/slideLayouts/","ppt/slideLayouts/_rels/","ppt/slideMasters/","ppt/slideMasters/_rels/","ppt/slides/","ppt/slides/_rels/","ppt/theme/","ppt/notesMasters/","ppt/notesMasters/_rels/","ppt/notesSlides/","ppt/notesSlides/_rels/","[Content_Types].xml","_rels/.rels","docProps/app.xml","docProps/core.xml","ppt/_rels/presentation.xml.rels","ppt/theme/theme1.xml","ppt/presentation.xml","ppt/presProps.xml","ppt/tableStyles.xml","ppt/viewProps.xml","ppt/slideLayouts/slideLayout1.xml","ppt/slideLayouts/_rels/slideLayout1.xml.rels","ppt/slides/slide1.xml","ppt/slides/_rels/slide1.xml.rels","ppt/notesSlides/notesSlide1.xml","ppt/notesSlides/_rels/notesSlide1.xml.rels","ppt/slideMasters/slideMaster1.xml","ppt/slideMasters/_rels/slideMaster1.xml.rels","ppt/notesMasters/notesMaster1.xml","ppt/notesMasters/_rels/notesMaster1.xml.rels","ppt/media/image-1-1.png"],"slides":1,"sheets":[],"needles":{"café":true,"cafe":false,"🔧":false,"P44ZIG307e":true,"ISS-2":false,"ISS-10":false,"hatch":false},"sample":" \r                             \r   \t\t  \t\t  \t\t  \t\t  \r   \t 0  \t 0  \t Microsoft Office PowerPoint  \t On-s
+[2026-12-13T06:47:33.102Z] cleanup {"throwawayProjects":"0","throwawayWalks":"0","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin","plotJobs":"P12Pass12Job"}
+
+--- p44b ---
+[2026-12-13T06:43:35.155Z] seed photos=1 items=2
+[2026-12-13T06:43:48.955Z] download 01-flat-P44ZIG307e café sheet-flattened.pdf 29734b 440ms
+[2026-12-13T06:43:48.955Z] flat=440ms
+[2026-12-13T06:43:51.259Z] download 02-pptx-P44ZIG307e café sheet-flattened.pptx 293693b 623ms
+[2026-12-13T06:43:51.259Z] pptx=623ms
+[2026-12-13T06:46:47.414Z] SECTION FAIL survey-more locator.waitFor: Timeout 40000ms exceeded.
+Call log:
+  - waiting for locator('[data-project-items-tabs]').first() to be visible
+
+    at openNamedProject (/tmp/p44b.mjs:92:59)
+    at async file:///tmp/p44b.mjs:222:3
+    at async section (/tmp/p44b.mjs:49:9)
+    at async file:///tmp/p44b.mjs:192:1
+[2026-12-13T06:46:55.220Z] walk sql  
+[2026-12-13T06:47:31.899Z] inspect [{"kind":"pdf","name":"01-flat-P44ZIG307e café sheet-flattened.pdf","bytes":29734,"pages":1,"annot":0,"link":0,"uri":0,"ink":0,"highlight":0,"dct":0,"creation":null,"mod":null,"needles":{"café":false,"cafe":false,"🔧":false,"P44ZIG307e":false,"ISS-2":false,"ISS-10":false,"hatch":false},"claude":false,"text":"Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree ","pypdfAnnots":0,"meta":{"/Producer":"pdf-lib (https://github.com/Hopding/pdf-lib)","/ModDate":"D:20261213064348Z","/Creator":"pdf-lib (https://github.com/Hopding/pdf-lib)","/CreationDate":"D:20260422202438Z"}},{"kind":"pptx","name":"02-pptx-P44ZIG307e café sheet-flattened.pptx","bytes":293693,"entries":["_rels/","docProps/","ppt/","ppt/_rels/","ppt/charts/","ppt/charts/_rels/","ppt/embeddings/","ppt/media/","ppt/slideLayouts/","ppt/slideLayouts/_rels/","ppt/slideMasters/","ppt/slideMasters/_rels/","ppt/slides/","ppt/slides/_rels/","ppt/theme/","ppt/notesMasters/","ppt/notesMasters/_rels/","ppt/notesSlides/","ppt/notesSlides/_rels/","[Content_Types].xml","_rels/.rels","docProps/app.xml","docProps/core.xml","ppt/_rels/presentation.xml.rels","ppt/theme/theme1.xml","ppt/presentation.xml","ppt/presProps.xml","ppt/tableStyles.xml","ppt/viewProps.xml","ppt/slideLayouts/slideLayout1.xml","ppt/slideLayouts/_rels/slideLayout1.xml.rels","ppt/slides/slide1.xml","ppt/slides/_rels/slide1.xml.rels","ppt/notesSlides/notesSlide1.xml","ppt/notesSlides/_rels/notesSlide1.xml.rels","ppt/slideMasters/slideMaster1.xml","ppt/slideMasters/_rels/slideMaster1.xml.rels","ppt/notesMasters/notesMaster1.xml","ppt/notesMasters/_rels/notesMaster1.xml.rels","ppt/media/image-1-1.png"],"slides":1,"sheets":[],"needles":{"café":true,"cafe":false,"🔧":false,"P44ZIG307e":true,"ISS-2":false,"ISS-10":false,"hatch":false},"sample":" \r                             \r   \t\t  \t\t  \t\t  \t\t  \r   \t 0  \t 0  \t Microsoft Office PowerPoint  \t On-s
+[2026-12-13T06:47:33.102Z] cleanup {"throwawayProjects":"0","throwawayWalks":"0","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin","plotJobs":"P12Pass12Job"}
+[2026-12-13T06:47:34.085Z] p44b done
+
+--- p44c ---
+[2026-12-13T06:49:27.012Z] seed p=0a6110e3-e57b-4bb2-b401-c75cee0fd1d9 w=87e8b6e7-20bd-4971-af8f-1630bd8872dd ann=2 assets=2
+[2026-12-13T06:52:24.315Z] SECTION FAIL survey-lists locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-project-id="0a6110e3-e57b-4bb2-b401-c75cee0fd1d9"]').first()
+
+    at /tmp/p44c.mjs:283:61
+    at async section (/tmp/p44c.mjs:50:9)
+    at async file:///tmp/p44c.mjs:279:1
+[2026-12-13T06:54:29.287Z] download 11-walk-xlsx-P44ZIG307e café walk - nodes.xlsx 2938b 579ms
+[2026-12-13T06:54:29.875Z] download 12-walk-csv-P44ZIG307e café walk - nodes.csv 285b 212ms
+[2026-12-13T06:58:06.203Z] inspect [{"kind":"pdf","name":"01-flat-P44ZIG307e café sheet-flattened.pdf","bytes":29734,"pages":1,"annot":0,"link":0,"uri":0,"ink":0,"highlight":0,"dct":0,"creation":null,"mod":null,"needles":{"café":false,"cafe":false,"🔧":false,"P44ZIG307e":false,"ISS-2":false,"ISS-10":false,"hatch":false},"claude":false,"text":"Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree ","pypdfAnnots":0,"meta":{"/Producer":"pdf-lib (https://github.com/Hopding/pdf-lib)","/ModDate":"D:20261213064348Z","/Creator":"pdf-lib (https://github.com/Hopding/pdf-lib)","/CreationDate":"D:20260422202438Z"}},{"kind":"pptx","name":"02-pptx-P44ZIG307e café sheet-flattened.pptx","bytes":293693,"entries":["_rels/","docProps/","ppt/","ppt/_rels/","ppt/charts/","ppt/charts/_rels/","ppt/embeddings/","ppt/media/","ppt/slideLayouts/","ppt/slideLayouts/_rels/","ppt/slideMasters/","ppt/slideMasters/_rels/","ppt/slides/","ppt/slides/_rels/","ppt/theme/","ppt/notesMasters/","ppt/notesMasters/_rels/","ppt/notesSlides/","ppt/notesSlides/_rels/","[Content_Types].xml","_rels/.rels","docProps/app.xml","docProps/core.xml","ppt/_rels/presentation.xml.rels","ppt/theme/theme1.xml","ppt/presentation.xml","ppt/presProps.xml","ppt/tableStyles.xml","ppt/viewProps.xml","ppt/slideLayouts/slideLayout1.xml","ppt/slideLayouts/_rels/slideLayout1.xml.rels","ppt/slides/slide1.xml","ppt/slides/_rels/slide1.xml.rels","ppt/notesSlides/notesSlide1.xml","ppt/notesSlides/_rels/notesSlide1.xml.rels","ppt/slideMasters/slideMaster1.xml","ppt/slideMasters/_rels/slideMaster1.xml.rels","ppt/notesMasters/notesMaster1.xml","ppt/notesMasters/_rels/notesMaster1.xml.rels","ppt/media/image-1-1.png"],"slides":1,"sheets":[],"needles":{"café":true,"cafe":false,"🔧":false,"P44ZIG307e":true,"ISS-2":false,"ISS-10":false,"hatch":false},"sample":" \r                             \r   \t\t  \t\t  \t\t  \t\t  \r   \t 0  \t 0  \t Microsoft Office PowerPoint  \t On-screen Show (16:9)  \t 0  \t 1  \t 1  \t 0  \t 0  \t false  \t  \t\t  \t\t\t  Fonts Used   \t\t\t  2   \t\t\t  Theme   \t\t\t  1   \t\t\t  Slide Titles   \t\t\t  1   \t\t  \t  \t  \t\t  \t\t\t Arial  \t\t\t Calibri  \t\t\t Office Theme  \t\t\t Slide 1  \t\t  \t  \t PptxGenJS  \t false  \t false  \t false  \t 16.0000  \t   \t  \t\t P44ZIG307e café sheet.pdf  \t\t PptxGenJS Presentation  \t\t PptxGenJS  \t\t PptxGenJS  \t\t 1  \t\t 2026-12-13T06:43:51Z  \t\t 2026-12"},{"kind":"xlsx","name":"11-walk
+[2026-12-13T06:58:07.319Z] sql err ERROR:  tuple to be updated was already modified by an operation triggered by the current command
+[2026-12-13T06:58:07.372Z] sql err ERROR:  tuple to be updated was already modified by an operation triggered by the current command
+[2026-12-13T06:58:07.924Z] cleanup {"throwawayProjects":"0","throwawayWalks":"0","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin","plotJobs":"P12Pass12Job"}
+
+--- p44c ---
+[2026-12-13T06:49:27.012Z] seed p=0a6110e3-e57b-4bb2-b401-c75cee0fd1d9 w=87e8b6e7-20bd-4971-af8f-1630bd8872dd ann=2 assets=2
+[2026-12-13T06:52:24.315Z] SECTION FAIL survey-lists locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-project-id="0a6110e3-e57b-4bb2-b401-c75cee0fd1d9"]').first()
+
+    at /tmp/p44c.mjs:283:61
+    at async section (/tmp/p44c.mjs:50:9)
+    at async file:///tmp/p44c.mjs:279:1
+[2026-12-13T06:54:29.287Z] download 11-walk-xlsx-P44ZIG307e café walk - nodes.xlsx 2938b 579ms
+[2026-12-13T06:54:29.875Z] download 12-walk-csv-P44ZIG307e café walk - nodes.csv 285b 212ms
+[2026-12-13T06:58:06.203Z] inspect [{"kind":"pdf","name":"01-flat-P44ZIG307e café sheet-flattened.pdf","bytes":29734,"pages":1,"annot":0,"link":0,"uri":0,"ink":0,"highlight":0,"dct":0,"creation":null,"mod":null,"needles":{"café":false,"cafe":false,"🔧":false,"P44ZIG307e":false,"ISS-2":false,"ISS-10":false,"hatch":false},"claude":false,"text":"Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree ","pypdfAnnots":0,"meta":{"/Producer":"pdf-lib (https://github.com/Hopding/pdf-lib)","/ModDate":"D:20261213064348Z","/Creator":"pdf-lib (https://github.com/Hopding/pdf-lib)","/CreationDate":"D:20260422202438Z"}},{"kind":"pptx","name":"02-pptx-P44ZIG307e café sheet-flattened.pptx","bytes":293693,"entries":["_rels/","docProps/","ppt/","ppt/_rels/","ppt/charts/","ppt/charts/_rels/","ppt/embeddings/","ppt/media/","ppt/slideLayouts/","ppt/slideLayouts/_rels/","ppt/slideMasters/","ppt/slideMasters/_rels/","ppt/slides/","ppt/slides/_rels/","ppt/theme/","ppt/notesMasters/","ppt/notesMasters/_rels/","ppt/notesSlides/","ppt/notesSlides/_rels/","[Content_Types].xml","_rels/.rels","docProps/app.xml","docProps/core.xml","ppt/_rels/presentation.xml.rels","ppt/theme/theme1.xml","ppt/presentation.xml","ppt/presProps.xml","ppt/tableStyles.xml","ppt/viewProps.xml","ppt/slideLayouts/slideLayout1.xml","ppt/slideLayouts/_rels/slideLayout1.xml.rels","ppt/slides/slide1.xml","ppt/slides/_rels/slide1.xml.rels","ppt/notesSlides/notesSlide1.xml","ppt/notesSlides/_rels/notesSlide1.xml.rels","ppt/slideMasters/slideMaster1.xml","ppt/slideMasters/_rels/slideMaster1.xml.rels","ppt/notesMasters/notesMaster1.xml","ppt/notesMasters/_rels/notesMaster1.xml.rels","ppt/media/image-1-1.png"],"slides":1,"sheets":[],"needles":{"café":true,"cafe":false,"🔧":false,"P44ZIG307e":true,"ISS-2":false,"ISS-10":false,"hatch":false},"sample":" \r                             \r   \t\t  \t\t  \t\t  \t\t  \r   \t 0  \t 0  \t Microsoft Office PowerPoint  \t On-screen Show (16:9)  \t 0  \t 1  \t 1  \t 0  \t 0  \t false  \t  \t\t  \t\t\t  Fonts Used   \t\t\t  2   \t\t\t  Theme   \t\t\t  1   \t\t\t  Slide Titles   \t\t\t  1   \t\t  \t  \t  \t\t  \t\t\t Arial  \t\t\t Calibri  \t\t\t Office Theme  \t\t\t Slide 1  \t\t  \t  \t PptxGenJS  \t false  \t false  \t false  \t 16.0000  \t   \t  \t\t P44ZIG307e café sheet.pdf  \t\t PptxGenJS Presentation  \t\t PptxGenJS  \t\t PptxGenJS  \t\t 1  \t\t 2026-12-13T06:43:51Z  \t\t 2026-12"},{"kind":"xlsx","name":"11-walk
+[2026-12-13T06:58:07.319Z] sql err ERROR:  tuple to be updated was already modified by an operation triggered by the current command
+[2026-12-13T06:58:07.372Z] sql err ERROR:  tuple to be updated was already modified by an operation triggered by the current command
+[2026-12-13T06:58:07.924Z] cleanup {"throwawayProjects":"0","throwawayWalks":"0","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin","plotJobs":"P12Pass12Job"}
+[2026-12-13T06:58:08.866Z] p44c done
+
+--- p44d ---
+[2026-12-13T06:58:45.836Z] seed 7c612dd5-3101-4db1-b7d1-a04b9eea5aa4
+[2026-12-13T06:58:55.329Z] download 21-issues-csv-P44ZIG307e café proj - Issues Register - 2026-12-13 06-58.csv 503b 504ms
+[2026-12-13T06:58:55.879Z] download 22-photo-P44ZIG307e café proj photo 2026-12-13 0658.png 70b 376ms
+[2026-12-13T06:58:56.616Z] download 23-docs-csv-Drawing list 2026-12-13.csv 584b 190ms
+[2026-12-13T06:58:59.893Z] download 24-plot-pdf-P44ZIG307e café plot.pdf 5606b 202ms
+[2026-12-13T06:59:00.643Z] inspect [{"kind":"csv","name":"21-issues-csv-P44ZIG307e café proj - Issues Register - 2026-12-13 06-58.csv","bytes":503,"bom":true,"rows":2,"header":"\"ID\",\"AssetLinks\",\"Summary\",\"Description\",\"Due date\",\"Created at (UTC)\",\"Last updated at (UTC)\",\"Status\",\"Drawings\",\"Documents\",\"Assigned to\",\"Created by\",\"Most recent comment\",\"Tags\"","needles":{"café":true,"cafe":false,"🔧":true,"P44ZIG307e":true,"ISS-2":true,"ISS-10":false,"hatch":true},"sample":"\"ID\",\"AssetLinks\",\"Summary\",\"Description\",\"Due date\",\"Created at (UTC)\",\"Last updated at (UTC)\",\"Status\",\"Drawings\",\"Documents\",\"Assigned to\",\"Created by\",\"Most recent comment\",\"Tags\"\n\"ISS-2\",\"\",\"P44ZIG307e 🔧 hatch\",\"emoji\",\"2026-12-15\",\"2026-12-13T06:58\",\"2026-12-13T06:58\",\"Pending\",\"\",\"\",\"Eddie Editor\",\"Olive Owner\",\"comment café 🔧\",\"p44\"\n\"ISS-1\",\"\",\"P44ZIG307e café\",\"accent\",\"2026-12-12\",\"2026-12-13T06:58\",\"2026-12-13T06:58\",\"Open\",\"\",\"\",\"Olive Owner\",\"Olive Owner\",\"\",\"p44, café\"\n","hasLocation":false,"hasFloor":false,"utc":true},{"kind":"image","name":"22-photo-P44ZIG307e café proj photo 2026-12-13 0658.png","bytes":70},{"kind":"csv","name":"23-docs-csv-Drawing list 2026-12-13.csv","bytes":584,"bom":true,"rows":5,"header":"Sheet number,Name,Revision,Discipline,Status,Assignee,Markups,Open items,Tags,Project,Uploaded,Uploaded by,Last edited,Version","needles":{"café":true,"cafe":false,"🔧":false,"P44ZIG307e":true,"ISS-2":fa
+[2026-12-13T06:59:01.439Z] cleanup {"throwawayProjects":"0","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin","plotJobs":"P12Pass12Job"}
+
+--- p44d ---
+[2026-12-13T06:58:45.836Z] seed 7c612dd5-3101-4db1-b7d1-a04b9eea5aa4
+[2026-12-13T06:58:55.329Z] download 21-issues-csv-P44ZIG307e café proj - Issues Register - 2026-12-13 06-58.csv 503b 504ms
+[2026-12-13T06:58:55.879Z] download 22-photo-P44ZIG307e café proj photo 2026-12-13 0658.png 70b 376ms
+[2026-12-13T06:58:56.616Z] download 23-docs-csv-Drawing list 2026-12-13.csv 584b 190ms
+[2026-12-13T06:58:59.893Z] download 24-plot-pdf-P44ZIG307e café plot.pdf 5606b 202ms
+[2026-12-13T06:59:00.643Z] inspect [{"kind":"csv","name":"21-issues-csv-P44ZIG307e café proj - Issues Register - 2026-12-13 06-58.csv","bytes":503,"bom":true,"rows":2,"header":"\"ID\",\"AssetLinks\",\"Summary\",\"Description\",\"Due date\",\"Created at (UTC)\",\"Last updated at (UTC)\",\"Status\",\"Drawings\",\"Documents\",\"Assigned to\",\"Created by\",\"Most recent comment\",\"Tags\"","needles":{"café":true,"cafe":false,"🔧":true,"P44ZIG307e":true,"ISS-2":true,"ISS-10":false,"hatch":true},"sample":"\"ID\",\"AssetLinks\",\"Summary\",\"Description\",\"Due date\",\"Created at (UTC)\",\"Last updated at (UTC)\",\"Status\",\"Drawings\",\"Documents\",\"Assigned to\",\"Created by\",\"Most recent comment\",\"Tags\"\n\"ISS-2\",\"\",\"P44ZIG307e 🔧 hatch\",\"emoji\",\"2026-12-15\",\"2026-12-13T06:58\",\"2026-12-13T06:58\",\"Pending\",\"\",\"\",\"Eddie Editor\",\"Olive Owner\",\"comment café 🔧\",\"p44\"\n\"ISS-1\",\"\",\"P44ZIG307e café\",\"accent\",\"2026-12-12\",\"2026-12-13T06:58\",\"2026-12-13T06:58\",\"Open\",\"\",\"\",\"Olive Owner\",\"Olive Owner\",\"\",\"p44, café\"\n","hasLocation":false,"hasFloor":false,"utc":true},{"kind":"image","name":"22-photo-P44ZIG307e café proj photo 2026-12-13 0658.png","bytes":70},{"kind":"csv","name":"23-docs-csv-Drawing list 2026-12-13.csv","bytes":584,"bom":true,"rows":5,"header":"Sheet number,Name,Revision,Discipline,Status,Assignee,Markups,Open items,Tags,Project,Uploaded,Uploaded by,Last edited,Version","needles":{"café":true,"cafe":false,"🔧":false,"P44ZIG307e":true,"ISS-2":fa
+[2026-12-13T06:59:01.439Z] cleanup {"throwawayProjects":"0","p13Eddie":"editor","sample":"E2E Sample Project","pin19":"P19 Camera pin","plotJobs":"P12Pass12Job"}
+[2026-12-13T06:59:02.162Z] p44d done

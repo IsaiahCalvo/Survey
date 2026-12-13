@@ -1,0 +1,167 @@
+{
+  "survey": {
+    "flat": {
+      "tag": "flat",
+      "name": "01-flat-P44ZIG307e café sheet-flattened.pdf",
+      "path": "/opt/cursor/artifacts/pass44/files/01-flat-P44ZIG307e café sheet-flattened.pdf",
+      "bytes": 29734,
+      "ms": 440,
+      "suggested": "P44ZIG307e café sheet-flattened.pdf"
+    },
+    "pptx": {
+      "tag": "pptx",
+      "name": "02-pptx-P44ZIG307e café sheet-flattened.pptx",
+      "path": "/opt/cursor/artifacts/pass44/files/02-pptx-P44ZIG307e café sheet-flattened.pptx",
+      "bytes": 293693,
+      "ms": 623,
+      "suggested": "P44ZIG307e café sheet-flattened.pptx"
+    },
+    "xfdfErr": "page.waitForEvent: Timeout 45000ms exceeded while waiting for event \"download\"",
+    "xfdf": null,
+    "zipErr": "page.waitForEvent: Timeout 90000ms exceeded while waiting for event \"download\"",
+    "zip": null
+  },
+  "walk": {
+    "home": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import Could not prepare this upload. Retry File Project Last edited ↓ Size Untitled walkthrough P13 A",
+    "sqlName": "",
+    "sqlId": "",
+    "share": false,
+    "body": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-owner Synced · Free Documents 1 document Search documents Select New / Import Could not prepare this upload. Retry File Project Last edited ↓ Size Untitled walkthrough P13 Audit 240566 6:09 AM Dec 10, 2026 Preview Untitled walkthroug"
+  },
+  "plot": {
+    "signIn": false,
+    "body": "Plot File P44ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW ",
+    "pdfErr": "page.waitForEvent: Timeout 30000ms exceeded while waiting for event \"download\"",
+    "afterIssue": "Plot File P44ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP I",
+    "pdf": null,
+    "xlsxVisible": false
+  },
+  "vera": {
+    "issueMenu": [
+      "Documents",
+      "Templates",
+      "Show archived issues (0)"
+    ],
+    "canExportCsv": false,
+    "docsExport": 1
+  },
+  "files": [
+    {
+      "tag": "flat",
+      "name": "01-flat-P44ZIG307e café sheet-flattened.pdf",
+      "path": "/opt/cursor/artifacts/pass44/files/01-flat-P44ZIG307e café sheet-flattened.pdf",
+      "bytes": 29734,
+      "ms": 440,
+      "suggested": "P44ZIG307e café sheet-flattened.pdf"
+    },
+    {
+      "tag": "pptx",
+      "name": "02-pptx-P44ZIG307e café sheet-flattened.pptx",
+      "path": "/opt/cursor/artifacts/pass44/files/02-pptx-P44ZIG307e café sheet-flattened.pptx",
+      "bytes": 293693,
+      "ms": 623,
+      "suggested": "P44ZIG307e café sheet-flattened.pptx"
+    }
+  ],
+  "inspect": [
+    {
+      "kind": "pdf",
+      "name": "01-flat-P44ZIG307e café sheet-flattened.pdf",
+      "bytes": 29734,
+      "pages": 1,
+      "annot": 0,
+      "link": 0,
+      "uri": 0,
+      "ink": 0,
+      "highlight": 0,
+      "dct": 0,
+      "creation": null,
+      "mod": null,
+      "needles": {
+        "café": false,
+        "cafe": false,
+        "🔧": false,
+        "P44ZIG307e": false,
+        "ISS-2": false,
+        "ISS-10": false,
+        "hatch": false
+      },
+      "claude": false,
+      "text": "Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree ",
+      "pypdfAnnots": 0,
+      "meta": {
+        "/Producer": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+        "/ModDate": "D:20261213064348Z",
+        "/Creator": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+        "/CreationDate": "D:20260422202438Z"
+      }
+    },
+    {
+      "kind": "pptx",
+      "name": "02-pptx-P44ZIG307e café sheet-flattened.pptx",
+      "bytes": 293693,
+      "entries": [
+        "_rels/",
+        "docProps/",
+        "ppt/",
+        "ppt/_rels/",
+        "ppt/charts/",
+        "ppt/charts/_rels/",
+        "ppt/embeddings/",
+        "ppt/media/",
+        "ppt/slideLayouts/",
+        "ppt/slideLayouts/_rels/",
+        "ppt/slideMasters/",
+        "ppt/slideMasters/_rels/",
+        "ppt/slides/",
+        "ppt/slides/_rels/",
+        "ppt/theme/",
+        "ppt/notesMasters/",
+        "ppt/notesMasters/_rels/",
+        "ppt/notesSlides/",
+        "ppt/notesSlides/_rels/",
+        "[Content_Types].xml",
+        "_rels/.rels",
+        "docProps/app.xml",
+        "docProps/core.xml",
+        "ppt/_rels/presentation.xml.rels",
+        "ppt/theme/theme1.xml",
+        "ppt/presentation.xml",
+        "ppt/presProps.xml",
+        "ppt/tableStyles.xml",
+        "ppt/viewProps.xml",
+        "ppt/slideLayouts/slideLayout1.xml",
+        "ppt/slideLayouts/_rels/slideLayout1.xml.rels",
+        "ppt/slides/slide1.xml",
+        "ppt/slides/_rels/slide1.xml.rels",
+        "ppt/notesSlides/notesSlide1.xml",
+        "ppt/notesSlides/_rels/notesSlide1.xml.rels",
+        "ppt/slideMasters/slideMaster1.xml",
+        "ppt/slideMasters/_rels/slideMaster1.xml.rels",
+        "ppt/notesMasters/notesMaster1.xml",
+        "ppt/notesMasters/_rels/notesMaster1.xml.rels",
+        "ppt/media/image-1-1.png"
+      ],
+      "slides": 1,
+      "sheets": [],
+      "needles": {
+        "café": true,
+        "cafe": false,
+        "🔧": false,
+        "P44ZIG307e": true,
+        "ISS-2": false,
+        "ISS-10": false,
+        "hatch": false
+      },
+      "sample": " \r                             \r   \t\t  \t\t  \t\t  \t\t  \r   \t 0  \t 0  \t Microsoft Office PowerPoint  \t On-screen Show (16:9)  \t 0  \t 1  \t 1  \t 0  \t 0  \t false  \t  \t\t  \t\t\t  Fonts Used   \t\t\t  2   \t\t\t  Theme   \t\t\t  1   \t\t\t  Slide Titles   \t\t\t  1   \t\t  \t  \t  \t\t  \t\t\t Arial  \t\t\t Calibri  \t\t\t Office Theme  \t\t\t Slide 1  \t\t  \t  \t PptxGenJS  \t false  \t false  \t false  \t 16.0000  \t   \t  \t\t P44ZIG307e café sheet.pdf  \t\t PptxGenJS Presentation  \t\t PptxGenJS  \t\t PptxGenJS  \t\t 1  \t\t 2026-12-13T06:43:51Z  \t\t 2026-12"
+    }
+  ],
+  "after": {
+    "throwawayProjects": "0",
+    "throwawayWalks": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project",
+    "pin19": "P19 Camera pin",
+    "plotJobs": "P12Pass12Job"
+  }
+}

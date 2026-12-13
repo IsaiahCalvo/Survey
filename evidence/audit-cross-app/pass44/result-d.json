@@ -1,0 +1,183 @@
+{
+  "survey": {
+    "hub": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P44ZIG307e café proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Wa",
+    "projectIdCount": 8,
+    "nameCount": 2,
+    "opened": true,
+    "issueMenu": [
+      "Documents",
+      "Templates",
+      "Show archived issues (0)",
+      "Export CSV"
+    ],
+    "issuesCsv": {
+      "tag": "issues-csv",
+      "name": "21-issues-csv-P44ZIG307e café proj - Issues Register - 2026-12-13 06-58.csv",
+      "path": "/opt/cursor/artifacts/pass44/files/21-issues-csv-P44ZIG307e café proj - Issues Register - 2026-12-13 06-58.csv",
+      "bytes": 503,
+      "ms": 504,
+      "suggested": "P44ZIG307e café proj - Issues Register - 2026-12-13 06-58.csv"
+    },
+    "photoDl": {
+      "tag": "photo",
+      "name": "22-photo-P44ZIG307e café proj photo 2026-12-13 0658.png",
+      "path": "/opt/cursor/artifacts/pass44/files/22-photo-P44ZIG307e café proj photo 2026-12-13 0658.png",
+      "bytes": 70,
+      "ms": 376,
+      "suggested": "P44ZIG307e café proj photo 2026-12-13 0658.png"
+    },
+    "docsCsv": {
+      "tag": "docs-csv",
+      "name": "23-docs-csv-Drawing list 2026-12-13.csv",
+      "path": "/opt/cursor/artifacts/pass44/files/23-docs-csv-Drawing list 2026-12-13.csv",
+      "bytes": 584,
+      "ms": 190,
+      "suggested": "Drawing list 2026-12-13.csv"
+    }
+  },
+  "plot": {
+    "signIn": false,
+    "addCount": 3,
+    "addVisible": 2,
+    "desk": true,
+    "afterAdd": "Plot File P44ZIG307e café plot B B1 Saved Issue Floor plan 20% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP",
+    "issueDialog": "Issue Issue one PDF of this Project’s Sheets. Every page is Arch D. Floor plans and Patching Sheets share that size. Pages Whole issued set Page range Advanced This Issue is 1 Arch D Sheet. Issue PDF Cancel",
+    "pdf": {
+      "tag": "plot-pdf",
+      "name": "24-plot-pdf-P44ZIG307e café plot.pdf",
+      "path": "/opt/cursor/artifacts/pass44/files/24-plot-pdf-P44ZIG307e café plot.pdf",
+      "bytes": 5606,
+      "ms": 202,
+      "suggested": "P44ZIG307e café plot.pdf"
+    },
+    "xlsxVisible": false
+  },
+  "vera": {
+    "nameCount": 2,
+    "opened": true,
+    "issueMenu": [
+      "Documents",
+      "Templates",
+      "Show archived issues (0)"
+    ],
+    "canExportCsv": false,
+    "docsExport": 1
+  },
+  "files": [
+    {
+      "tag": "issues-csv",
+      "name": "21-issues-csv-P44ZIG307e café proj - Issues Register - 2026-12-13 06-58.csv",
+      "path": "/opt/cursor/artifacts/pass44/files/21-issues-csv-P44ZIG307e café proj - Issues Register - 2026-12-13 06-58.csv",
+      "bytes": 503,
+      "ms": 504,
+      "suggested": "P44ZIG307e café proj - Issues Register - 2026-12-13 06-58.csv"
+    },
+    {
+      "tag": "photo",
+      "name": "22-photo-P44ZIG307e café proj photo 2026-12-13 0658.png",
+      "path": "/opt/cursor/artifacts/pass44/files/22-photo-P44ZIG307e café proj photo 2026-12-13 0658.png",
+      "bytes": 70,
+      "ms": 376,
+      "suggested": "P44ZIG307e café proj photo 2026-12-13 0658.png"
+    },
+    {
+      "tag": "docs-csv",
+      "name": "23-docs-csv-Drawing list 2026-12-13.csv",
+      "path": "/opt/cursor/artifacts/pass44/files/23-docs-csv-Drawing list 2026-12-13.csv",
+      "bytes": 584,
+      "ms": 190,
+      "suggested": "Drawing list 2026-12-13.csv"
+    },
+    {
+      "tag": "plot-pdf",
+      "name": "24-plot-pdf-P44ZIG307e café plot.pdf",
+      "path": "/opt/cursor/artifacts/pass44/files/24-plot-pdf-P44ZIG307e café plot.pdf",
+      "bytes": 5606,
+      "ms": 202,
+      "suggested": "P44ZIG307e café plot.pdf"
+    }
+  ],
+  "inspect": [
+    {
+      "kind": "csv",
+      "name": "21-issues-csv-P44ZIG307e café proj - Issues Register - 2026-12-13 06-58.csv",
+      "bytes": 503,
+      "bom": true,
+      "rows": 2,
+      "header": "\"ID\",\"AssetLinks\",\"Summary\",\"Description\",\"Due date\",\"Created at (UTC)\",\"Last updated at (UTC)\",\"Status\",\"Drawings\",\"Documents\",\"Assigned to\",\"Created by\",\"Most recent comment\",\"Tags\"",
+      "needles": {
+        "café": true,
+        "cafe": false,
+        "🔧": true,
+        "P44ZIG307e": true,
+        "ISS-2": true,
+        "ISS-10": false,
+        "hatch": true
+      },
+      "sample": "\"ID\",\"AssetLinks\",\"Summary\",\"Description\",\"Due date\",\"Created at (UTC)\",\"Last updated at (UTC)\",\"Status\",\"Drawings\",\"Documents\",\"Assigned to\",\"Created by\",\"Most recent comment\",\"Tags\"\n\"ISS-2\",\"\",\"P44ZIG307e 🔧 hatch\",\"emoji\",\"2026-12-15\",\"2026-12-13T06:58\",\"2026-12-13T06:58\",\"Pending\",\"\",\"\",\"Eddie Editor\",\"Olive Owner\",\"comment café 🔧\",\"p44\"\n\"ISS-1\",\"\",\"P44ZIG307e café\",\"accent\",\"2026-12-12\",\"2026-12-13T06:58\",\"2026-12-13T06:58\",\"Open\",\"\",\"\",\"Olive Owner\",\"Olive Owner\",\"\",\"p44, café\"\n",
+      "hasLocation": false,
+      "hasFloor": false,
+      "utc": true
+    },
+    {
+      "kind": "image",
+      "name": "22-photo-P44ZIG307e café proj photo 2026-12-13 0658.png",
+      "bytes": 70
+    },
+    {
+      "kind": "csv",
+      "name": "23-docs-csv-Drawing list 2026-12-13.csv",
+      "bytes": 584,
+      "bom": true,
+      "rows": 5,
+      "header": "Sheet number,Name,Revision,Discipline,Status,Assignee,Markups,Open items,Tags,Project,Uploaded,Uploaded by,Last edited,Version",
+      "needles": {
+        "café": true,
+        "cafe": false,
+        "🔧": false,
+        "P44ZIG307e": true,
+        "ISS-2": false,
+        "ISS-10": false,
+        "hatch": false
+      },
+      "sample": "Sheet number,Name,Revision,Discipline,Status,Assignee,Markups,Open items,Tags,Project,Uploaded,Uploaded by,Last edited,Version\n,P44ZIG307e café sheet.pdf,,,,,,0,,P44ZIG307e café proj,2026-12-13,Olive Owner,2026-12-13,1\n,Untitled walkthrough.pdf,,,,,1,0,,P13 Audit 240566,2026-12-10,Olive Owner,2026-12-10,1\n,clickable-link-test.pdf,,,,,,0,,P13 Audit 240566,2026-12-10,Olive Owner,2026-12-10,1\n,E2E Survey Agent Drawing.pdf,,,,,,0,,E2E Sample Project,2026-12-10,Olive Owner,2026-12-10,1\n,E2E Sample Drawing.pdf,,,,,,0,,E2E Sample Project,2026-12-10,Olive Owner,2026-12-10,1\n",
+      "hasLocation": false,
+      "hasFloor": false,
+      "utc": false
+    },
+    {
+      "kind": "pdf",
+      "name": "24-plot-pdf-P44ZIG307e café plot.pdf",
+      "bytes": 5606,
+      "pages": 1,
+      "annot": 0,
+      "link": 0,
+      "uri": 0,
+      "ink": 0,
+      "highlight": 0,
+      "dct": 0,
+      "creation": null,
+      "mod": null,
+      "needles": {
+        "café": false,
+        "cafe": false,
+        "🔧": false,
+        "P44ZIG307e": true,
+        "ISS-2": false,
+        "ISS-10": false,
+        "hatch": false
+      },
+      "claude": false,
+      "text": "Systems Description Sheet in Set 1 of 1 Drawing Size Arch D Drawing Number B1 Drawing Scale None P44ZIG307e caf? plot Sheet B1 REVISION # DATE DESCRIPTION BY           EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 ? easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and ma... Viewport",
+      "pypdfAnnots": 0,
+      "meta": {}
+    }
+  ],
+  "after": {
+    "throwawayProjects": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project",
+    "pin19": "P19 Camera pin",
+    "plotJobs": "P12Pass12Job"
+  }
+}

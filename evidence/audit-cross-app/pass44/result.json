@@ -1,0 +1,287 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "plotLive": "57fab2eec"
+  },
+  "survey": {
+    "shareItems": [
+      "Projects",
+      "Templates",
+      "Export PDF…",
+      "Export annotations (XFDF)",
+      "Export review package (ZIP)",
+      "PDF tools…"
+    ],
+    "exportDialog": "Export PDF P44ZIG307e café sheet.pdf Send to Walkthru Send to Plot Export as Download PDF Marks Annotated Flattened Plain Marks stay editable in Acrobat, Bluebeam and Survey. Pages All pages 1 This page Page 1 1 Pages with marks 1 Choose pages Restrict editing 1 page · editable marks Cancel Export",
+    "annotated": {
+      "name": "P44ZIG307e café sheet-annotated.pdf",
+      "path": "/opt/cursor/artifacts/pass44/files/P44ZIG307e café sheet-annotated.pdf",
+      "bytes": 17104,
+      "ms": 287
+    }
+  },
+  "walk": {
+    "importedName": "clickable-link-test.pdf",
+    "id": "1b835626-c1ed-42a4-a6ec-3066aacb200b",
+    "noShare": "Home Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New docum"
+  },
+  "plot": {
+    "signInVisible": false,
+    "home": "",
+    "body": "Plot File P44ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW ",
+    "xlsxVisible": false
+  },
+  "vera": {
+    "docsExportList": 1,
+    "shareVisible": true,
+    "menu": [
+      "Projects",
+      "Templates",
+      "Export PDF…",
+      "Export annotations (XFDF)",
+      "Export review package (ZIP)",
+      "PDF tools…"
+    ],
+    "pdf": {
+      "name": "P44ZIG307e café sheet-annotated.pdf",
+      "path": "/opt/cursor/artifacts/pass44/files/P44ZIG307e café sheet-annotated.pdf",
+      "bytes": 17105,
+      "ms": 438
+    },
+    "body": "Home P44ZIG307e café sheet.pdf VV VV Survey Documents All files 5 Shared by me 0 Shared with me 5 Labels No labels yet Projects Templates Archive VV Vera Viewer Synced · Free Documents 5 files Ctrl K Export list New / Im"
+  },
+  "files": [
+    {
+      "name": "P44ZIG307e café sheet-annotated.pdf",
+      "path": "/opt/cursor/artifacts/pass44/files/P44ZIG307e café sheet-annotated.pdf",
+      "bytes": 17104,
+      "ms": 287
+    },
+    {
+      "name": "P44ZIG307e café sheet-annotated.pdf",
+      "path": "/opt/cursor/artifacts/pass44/files/P44ZIG307e café sheet-annotated.pdf",
+      "bytes": 17105,
+      "ms": 438
+    }
+  ],
+  "sql": {
+    "eddieP13Before": "editor",
+    "sampleBefore": "E2E Sample Project",
+    "pin19": "P19 Camera pin",
+    "afterCleanup": {
+      "throwawayProjects": "0",
+      "throwawayDocs": "0",
+      "throwawayItems": "0",
+      "throwawayWalks": "0",
+      "p13Eddie": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin",
+      "plotJobs": "P12Pass12Job"
+    }
+  },
+  "console": {
+    "olive": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T06:39:15.783Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without "
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "t": "warning",
+        "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      }
+    ],
+    "eddie": [
+      {
+        "t": "error",
+        "text": "[home] upload:failed {reason: Could not prepare this upload., code: server}"
+      }
+    ],
+    "vera": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T06:39:21.095Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without "
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "t": "warning",
+        "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5"
+      }
+    ],
+    "plot": []
+  },
+  "inspect": [
+    {
+      "kind": "pdf",
+      "name": "P44ZIG307e café sheet-annotated.pdf",
+      "bytes": 17105,
+      "pages": 1,
+      "annot": 0,
+      "link": 0,
+      "uri": 0,
+      "ink": 0,
+      "highlight": 0,
+      "dct": 0,
+      "creation": null,
+      "mod": null,
+      "needles": {
+        "café": false,
+        "cafe": false,
+        "🔧": false,
+        "P44ZIG307e": false,
+        "ISS-2": false,
+        "ISS-10": false,
+        "hatch": false
+      },
+      "claude": false,
+      "text": "Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree",
+      "pypdfAnnots": 11,
+      "meta": {
+        "/Producer": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+        "/ModDate": "D:20261213064139Z",
+        "/Creator": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+        "/CreationDate": "D:20260422202438Z"
+      }
+    },
+    {
+      "kind": "pdf",
+      "name": "P44ZIG307e café sheet-annotated.pdf",
+      "bytes": 17105,
+      "pages": 1,
+      "annot": 0,
+      "link": 0,
+      "uri": 0,
+      "ink": 0,
+      "highlight": 0,
+      "dct": 0,
+      "creation": null,
+      "mod": null,
+      "needles": {
+        "café": false,
+        "cafe": false,
+        "🔧": false,
+        "P44ZIG307e": false,
+        "ISS-2": false,
+        "ISS-10": false,
+        "hatch": false
+      },
+      "claude": false,
+      "text": "Interactive PDF test Tap the blue text — should open Claude in your default browser: https://claude.com Type your name in the box: Tick the checkbox: I agree",
+      "pypdfAnnots": 11,
+      "meta": {
+        "/Producer": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+        "/ModDate": "D:20261213064139Z",
+        "/Creator": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+        "/CreationDate": "D:20260422202438Z"
+      }
+    }
+  ]
+}
