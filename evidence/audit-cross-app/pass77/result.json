@@ -1,0 +1,866 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600",
+    "jwtExpAfter": "3600"
+  },
+  "seed": {
+    "A": {
+      "pId": "f5e260be-7b85-4256-8612-ad5a5433f106",
+      "docId": "fb7fa0bb-1be1-46f9-a4b4-21d359f90d49",
+      "wId": "5da438f9-92fe-49b5-adb8-22312aef18c7",
+      "floorId": "8f518b6d-e054-4890-a3a5-e2cdecaa6a79",
+      "issueId": "1424284b-37a1-44cf-8b6b-eabe7c2b6599",
+      "filePath": "c77f0000-0000-4000-8000-000000000001/fb7fa0bb-1be1-46f9-a4b4-21d359f90d49.pdf"
+    },
+    "B": {
+      "pId": "f9e088e4-56d5-4882-b3fb-1857611e5fec",
+      "docId": "bb2c3543-29ea-4179-93d7-a1be8ec8fd63",
+      "wId": "d472f08c-e2fc-43f2-81bb-73803d9f0f71",
+      "floorId": "2d81cf20-d8f6-4622-8ea1-c6746c20450d",
+      "issueId": "99c7366d-7d47-4607-b81b-ac8fa33c6e8c",
+      "filePath": "c77f0000-0000-4000-8000-000000000002/bb2c3543-29ea-4179-93d7-a1be8ec8fd63.pdf"
+    }
+  },
+  "survey": {
+    "aHub": {
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P77 Alpha Synced \u00b7 Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited \u2193 Labels P77ZIG307e A sheet.pdf P77ZIG307e A job \u2014 2:21 PM Dec 13, 2026 Add label Preview P77ZIG307e A sheet.pdf P77ZIG307e A job \u00b7 4",
+      "session": {
+        "keys": [
+          "sb-127-auth-token"
+        ],
+        "remain": 3598,
+        "email": "e2e-p77-a@example.test",
+        "userId": "c77f0000-0000-4000-8000-000000000001",
+        "exp": 1797175324
+      },
+      "dump": {
+        "lsKeys": [
+          "survey-hub-tab",
+          "survey.home.extras.c77f0000-0000-4000-8000-000000000001",
+          "survey.lastKnownTier",
+          "sb-127-auth-token",
+          "survey.libraryList.v1:c77f0000-0000-4000-8000-000000000001:templates",
+          "survey.flags.server",
+          "survey.libraryList.v1:c77f0000-0000-4000-8000-000000000001:projects",
+          "survey.libraryList.v1:c77f0000-0000-4000-8000-000000000001:documents:all",
+          "survey.crashReports.live.v1"
+        ],
+        "ls": {
+          "survey-hub-tab": "documents",
+          "survey.home.extras.c77f0000-0000-4000-8000-000000000001": "{\"tags\":{},\"opened\":{},\"sharedByMe\":[]}",
+          "survey.lastKnownTier": "{\"userId\":\"c77f0000-0000-4000-8000-000000000001\",\"tier\":\"pro\"}",
+          "sb-127-auth-token": "[redacted-session]",
+          "survey.libraryList.v1:c77f0000-0000-4000-8000-000000000001:templates": "{\"userId\":\"c77f0000-0000-4000-8000-000000000001\",\"savedAt\":1797171724910,\"rows\":[]}",
+          "survey.flags.server": "{\"smart-fill\":false,\"survey-agent\":false,\"annotation-agent\":false,\"agent-photo-questions\":false,\"onedrive-file-handler\":false,\"agent-template-offers\":false,\"survey-agent-offline\":f",
+          "survey.libraryList.v1:c77f0000-0000-4000-8000-000000000001:projects": "{\"userId\":\"c77f0000-0000-4000-8000-000000000001\",\"savedAt\":1797171724910,\"rows\":[{\"id\":\"f5e260be-7b85-4256-8612-ad5a5433f106\",\"user_id\":\"c77f0000-0000-4000-8000-000000000001\",\"name",
+          "survey.libraryList.v1:c77f0000-0000-4000-8000-000000000001:documents:all": "{\"userId\":\"c77f0000-0000-4000-8000-000000000001\",\"savedAt\":1797171725003,\"rows\":[{\"id\":\"fb7fa0bb-1be1-46f9-a4b4-21d359f90d49\",\"user_id\":\"c77f0000-0000-4000-8000-000000000001\",\"proj",
+          "survey.crashReports.live.v1": "{\"mxlxn3ov-ehg6wy\":{\"beat\":1797171724299,\"visible\":true,\"route\":\"/\",\"actions\":[\"14:22:04 Sign in\"],\"memory\":{\"jsHeapMB\":61,\"jsHeapLimitMB\":4192,\"deviceMemoryGB\":16,\"canvases\":0,\"ca"
+        },
+        "idb": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1",
+          "survey-thumbnail-cache-v1"
+        ],
+        "sw": [],
+        "cookies": []
+      }
+    },
+    "tokensBeforeSignOut": "2|0|2",
+    "signOutMs": 883,
+    "afterSignOut": {
+      "text": "",
+      "session": {
+        "keys": [],
+        "remain": null,
+        "email": null,
+        "userId": null,
+        "exp": null
+      },
+      "dump": {
+        "lsKeys": [
+          "survey-hub-tab",
+          "survey.home.extras.c77f0000-0000-4000-8000-000000000001",
+          "survey.lastKnownTier",
+          "survey.crashReports.v1",
+          "p77-marker",
+          "survey.flags.server",
+          "survey.thumbAspects.v1",
+          "survey.crashReports.live.v1"
+        ],
+        "ls": {
+          "survey-hub-tab": "documents",
+          "survey.home.extras.c77f0000-0000-4000-8000-000000000001": "{\"tags\":{},\"opened\":{},\"sharedByMe\":[]}",
+          "survey.lastKnownTier": "{\"userId\":\"c77f0000-0000-4000-8000-000000000001\",\"tier\":\"pro\"}",
+          "survey.crashReports.v1": "[{\"v\":1,\"id\":\"mxlxncu8-ru763q\",\"at\":\"2026-12-13T14:22:13.952Z\",\"kind\":\"request\",\"message\":\"POST /rest/v1/rpc/list_sheet_register -> no answer\",\"stack\":\"\",\"route\":\"/\",\"actions\":[\"14",
+          "p77-marker": "ALPHA",
+          "survey.flags.server": "{\"smart-fill\":false,\"survey-agent\":false,\"annotation-agent\":false,\"agent-photo-questions\":false,\"onedrive-file-handler\":false,\"agent-template-offers\":false,\"survey-agent-offline\":f",
+          "survey.thumbAspects.v1": "{\"fb7fa0bb-1be1-46f9-a4b4-21d359f90d49::c77f0000-0000-4000-8000-000000000001/fb7fa0bb-1be1-46f9-a4b4-21d359f90d49.pdf\":0.7727}",
+          "survey.crashReports.live.v1": "{\"mxlxn3ov-ehg6wy\":{\"beat\":1797171733952,\"visible\":false,\"route\":\"/\",\"actions\":[\"14:22:04 Sign in\",\"14:22:13 Open account menu\",\"14:22:13 Sign out x2\",\"14:22:13 app hidden\"],\"memor"
+        },
+        "idb": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1",
+          "survey-thumbnail-cache-v1"
+        ],
+        "sw": [],
+        "cookies": [
+          "sb-127-auth-token"
+        ]
+      },
+      "welcome": false
+    },
+    "tokensAfterSignOut": "0|0|0",
+    "authHits": [
+      {
+        "status": 400,
+        "path": "/auth/v1/token?grant_type=password"
+      },
+      {
+        "status": 200,
+        "path": "/auth/v1/token?grant_type=password"
+      },
+      {
+        "status": 204,
+        "path": "/auth/v1/logout?scope=global"
+      },
+      {
+        "status": 400,
+        "path": "/auth/v1/token?grant_type=password"
+      }
+    ],
+    "tab1Project": {
+      "text": "Home Survey Documents Projects Templates Archive PA P77 Alpha Synced \u00b7 Free Projects 1 project Ctrl K New project P77ZIG307e A job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P77ZIG307e A sheet.pdf PA P77 Today Team PA P77 Alpha Owner",
+      "leak": [
+        "P77ZIG307e A",
+        "P77 Alpha"
+      ]
+    },
+    "twoTabSignOutMs": 901,
+    "tab2AfterSignOut": {
+      "text": "",
+      "welcome": false,
+      "session": {
+        "keys": [],
+        "remain": null,
+        "email": null,
+        "userId": null,
+        "exp": null
+      }
+    },
+    "tab1AfterOtherTabSignOut": {
+      "text": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an account",
+      "session": {
+        "keys": [],
+        "remain": null,
+        "email": null,
+        "userId": null,
+        "exp": null
+      },
+      "stillA": false,
+      "welcome": true
+    },
+    "tab1Back": {
+      "text": "",
+      "url": "http://127.0.0.1:5173/",
+      "leak": [],
+      "welcome": false
+    },
+    "tab2Back": {
+      "text": "",
+      "url": "about:blank",
+      "leak": [],
+      "welcome": false
+    },
+    "dumpA": {
+      "lsKeys": [
+        "survey-hub-tab",
+        "survey.home.extras.c77f0000-0000-4000-8000-000000000001",
+        "survey.lastKnownTier",
+        "sb-127-auth-token",
+        "p77-marker",
+        "survey.libraryList.v1:c77f0000-0000-4000-8000-000000000001:templates",
+        "survey.flags.server",
+        "survey.libraryList.v1:c77f0000-0000-4000-8000-000000000001:projects",
+        "survey.libraryList.v1:c77f0000-0000-4000-8000-000000000001:documents:all",
+        "survey.crashReports.live.v1",
+        "dashboardViewMode"
+      ],
+      "idb": [
+        "survey-device-files-v1",
+        "survey-offline-docs-v1",
+        "survey-page-thumbs-v1",
+        "survey-pdf-cache-v1",
+        "survey-thumbnail-cache-v1"
+      ],
+      "sw": [],
+      "marker": "ALPHA",
+      "view": "grid"
+    },
+    "userB": {
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PB P77 Bravo Synced \u00b7 Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited \u2193 Labels P77ZIG307e B sheet.pdf P77ZIG307e B job \u2014 2:21 PM Dec 13, 2026 Add label Preview P77ZIG307e B sheet.pdf P77ZIG307e B job \u00b7 4.2 KB \u00b7 6 pages Team PB P77 Bravo (you) Owner Review status No status Review owner Nobody Last edited Dec 13, 2026 Created Dec 13, 2026 Last opened Not opened yet Labels Add label Open file Double-click a row to open it",
+      "session": {
+        "keys": [
+          "sb-127-auth-token"
+        ],
+        "remain": 3599,
+        "email": "e2e-p77-b@example.test",
+        "userId": "c77f0000-0000-4000-8000-000000000002",
+        "exp": 1797175368
+      },
+      "leak": [],
+      "dump": {
+        "lsKeys": [
+          "survey.libraryList.v1:c77f0000-0000-4000-8000-000000000002:templates",
+          "survey-hub-tab",
+          "survey.flags.server",
+          "survey.libraryList.v1:c77f0000-0000-4000-8000-000000000002:documents:all",
+          "survey.crashReports.live.v1",
+          "survey.home.extras.c77f0000-0000-4000-8000-000000000001",
+          "survey.lastKnownTier",
+          "sb-127-auth-token",
+          "survey.libraryList.v1:c77f0000-0000-4000-8000-000000000002:projects",
+          "p77-marker",
+          "survey.thumbAspects.v1",
+          "survey.home.extras.c77f0000-0000-4000-8000-000000000002"
+        ],
+        "idb": [
+          "survey-device-files-v1",
+          "survey-offline-docs-v1",
+          "survey-page-thumbs-v1",
+          "survey-pdf-cache-v1",
+          "survey-thumbnail-cache-v1"
+        ],
+        "sw": [],
+        "marker": "ALPHA"
+      },
+      "hasAJob": false,
+      "hasBJob": true,
+      "hasAlpha": false,
+      "hasBravo": true
+    },
+    "offlineQueued": {
+      "text": "Home Survey Documents Projects Templates Archive PA P77 Alpha Offline \u00b7 Pro Projects 1 project Ctrl K New project P77ZIG307e A job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Summary Status Due ISS-1 P77ZIG307e A issue Open \u2014 ISS-1 Status Open Assig",
+      "sql": "P77ZIG307e A issue"
+    },
+    "offlineSignOut": {
+      "soOffline": 804,
+      "session": {
+        "keys": [],
+        "remain": null
+      },
+      "text": "Press space to play Try: Checking the network cables, modem, and router Reconnecting to Wi-Fi ERR_INTERNET_DISCONNECTED"
+    },
+    "offlineThenB": {
+      "text": "Home Survey Documents Projects Templates Archive PB P77 Bravo Synced \u00b7 Pro Projects 1 project Ctrl K New project P77ZIG307e B job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P77ZIG307e B sheet.pdf PB P77 Today From your Kal Voe account Walkthru P77ZIG307e B walk 1 drawing \u00b7 0 nodes \u00b7 added 1 min ago Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team PB P77 Bravo Owner",
+      "leak": [],
+      "sqlA": "P77ZIG307e A issue",
+      "sqlB": "P77ZIG307e B issue",
+      "session": {
+        "keys": [
+          "sb-127-auth-token"
+        ],
+        "remain": 3597,
+        "email": "e2e-p77-b@example.test",
+        "userId": "c77f0000-0000-4000-8000-000000000002",
+        "exp": 1797175392
+      }
+    },
+    "rotation": {
+      "tab1": {
+        "key": "sb-127-auth-token",
+        "len": 12,
+        "tail": "rnyx"
+      },
+      "tab2": {
+        "key": "sb-127-auth-token",
+        "len": 12,
+        "tail": "rnyx"
+      },
+      "sameTail": true
+    },
+    "jwt": {
+      "before": {
+        "keys": [],
+        "remain": null,
+        "email": null,
+        "userId": null,
+        "exp": null
+      },
+      "after55s": {
+        "keys": [],
+        "remain": null,
+        "email": null,
+        "userId": null,
+        "exp": null
+      },
+      "text": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited \u2193 Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an acco",
+      "welcome": true,
+      "stillA": false,
+      "told": true,
+      "hits": [
+        {
+          "status": 400,
+          "path": "/auth/v1/token?grant_type=password"
+        }
+      ],
+      "sqlTitle": "P77ZIG307e A issue"
+    }
+  },
+  "walk": {
+    "aHome": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p77-a Synced \u00b7 Pro Documents 1 document Search documents Select New / Import File Project Last edited \u2193 Size P77ZIG307e A walk P77ZIG307e A job 2:21 PM Dec 13, 2026 Preview P77ZIG307e A walk P77ZIG307e A job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+      "session": {
+        "keys": [
+          "walkthru:auth-provider-count"
+        ],
+        "remain": null,
+        "email": null,
+        "userId": null,
+        "exp": null
+      }
+    },
+    "afterSurveySignOutNoReload": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p77-a Synced \u00b7 Pro Documents 1 document Search documents Select New / Import File Project Last edited \u2193 Size P77ZIG307e A walk P77ZIG307e A job 2:21 PM Dec 13, 2026 Preview P77ZIG307e A walk P77ZIG307e A job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+      "session": {
+        "keys": [
+          "walkthru:auth-provider-count"
+        ],
+        "remain": null,
+        "email": null,
+        "userId": null,
+        "exp": null
+      },
+      "stillA": true
+    },
+    "afterSurveySignOutReload": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p77-a Synced \u00b7 Pro Documents 1 document Search documents Select New / Import File Project Last edited \u2193 Size P77ZIG307e A walk 2:21 PM Dec 13, 2026 Preview P77ZIG307e A walk Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+      "session": {
+        "keys": [
+          "walkthru:auth-provider-count"
+        ],
+        "remain": null,
+        "email": null,
+        "userId": null,
+        "exp": null
+      },
+      "stillA": true
+    },
+    "tab1": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p77-a Synced \u00b7 Pro Documents 1 document Search documents Select New / Import File Project Last edited \u2193 Size P77ZIG307e A walk P77ZIG307e A job 2:21 PM Dec 13, 2026 Preview P77ZIG307e A walk P77ZIG307e A job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it"
+    },
+    "signOutMs": 1460,
+    "tab2After": {
+      "text": "Walkthru Welcome back Sign in to your Kal Voe account Email Password Sign in Sign in with your company's sign-in Don't have an account? Create an account Forgot password? The same Kal Voe account works in Walkthru, Survey and Plot, on web and phone. Privacy Policy Terms of Service Pricing Docs About Kal Voe Contact Walkthru is made by Kal Voe LLC, New Jersey, United States.",
+      "welcome": true
+    },
+    "tab1After": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p77-a Synced \u00b7 Pro Documents 1 document Search documents Select New / Import File Project Last edited \u2193 Size P77ZIG307e A walk P77ZIG307e A job 2:21 PM Dec 13, 2026 Preview P77ZIG307e A walk P77ZIG307e A job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+      "stillA": true,
+      "welcome": false
+    },
+    "userB": {
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EB e2e-p77-b Synced \u00b7 Pro Documents 1 document Search documents Select New / Import File Project Last edited \u2193 Size P77ZIG307e B walk P77ZIG307e B job 2:21 PM Dec 13, 2026 Preview P77ZIG307e B walk P77ZIG307e B job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+      "leak": [],
+      "hasAWalk": false,
+      "hasBWalk": true,
+      "session": {
+        "keys": [
+          "walkthru:auth-provider-count"
+        ],
+        "remain": null,
+        "email": null,
+        "userId": null,
+        "exp": null
+      }
+    }
+  },
+  "plot": {
+    "landing": {
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open\u2026 RECENT P12Pass12Job \u00b7 P12Pass12Plot.plt",
+      "hasP12": true,
+      "hasSignIn": false,
+      "clickedSignIn": false
+    }
+  },
+  "table": [
+    {
+      "check": "sign-out Survey vs Walk (127.0.0.1 separate origins)",
+      "surveyWelcome": false,
+      "walkNoReloadStillA": true,
+      "walkReloadStillA": true,
+      "tokens": {
+        "before": "2|0|2",
+        "after": "0|0|0"
+      }
+    },
+    {
+      "check": "two Survey tabs + Back",
+      "tab2Welcome": false,
+      "tab1Dropped": true,
+      "tab1StillA": false,
+      "backLeak": [],
+      "tab2BackLeak": []
+    },
+    {
+      "check": "A then B same browser Survey",
+      "leak": [],
+      "hasAJob": false,
+      "hasBJob": true,
+      "markerLeft": "ALPHA",
+      "severity": "ok"
+    },
+    {
+      "check": "Walk two tabs + A then B",
+      "tab2Welcome": true,
+      "tab1StillA": true,
+      "bSeesAWalk": false,
+      "leak": [],
+      "severity": "ok"
+    },
+    {
+      "check": "offline edit as A then sign in B",
+      "sqlA": "P77ZIG307e A issue",
+      "sqlB": "P77ZIG307e B issue",
+      "leak": [],
+      "offlineSignOutSession": null,
+      "severity": "ok"
+    },
+    {
+      "check": "JWT 45s mid-edit",
+      "remainBefore": null,
+      "remainAfter": null,
+      "emailAfter": null,
+      "welcome": true,
+      "told": true,
+      "workKeptSql": "P77ZIG307e A issue"
+    }
+  ],
+  "failed": [
+    {
+      "name": "refresh-rotation-and-global-logout",
+      "error": "Error: Too many arguments. If you need to pass more than 1 argument to the function wrap them in an object."
+    }
+  ],
+  "authHits": [],
+  "timings": {
+    "survey-a-and-cross-app": 18986,
+    "survey-back-and-two-tabs": 21235,
+    "survey-switch-a-to-b": 8988,
+    "walk-two-tabs-and-switch": 11895,
+    "offline-queue-a-then-b": 13444,
+    "jwt-expiry-mid-edit": 126813
+  },
+  "follow": {
+    "idbA": {
+      "survey-device-files-v1": {
+        "stores": [
+          "bytes",
+          "meta"
+        ],
+        "rec": {
+          "bytes": {
+            "n": 0,
+            "keys": []
+          },
+          "meta": {
+            "n": 0,
+            "keys": []
+          }
+        }
+      },
+      "survey-offline-docs-v1": {
+        "stores": [
+          "docs",
+          "files"
+        ],
+        "rec": {
+          "docs": {
+            "n": 0,
+            "keys": []
+          },
+          "files": {
+            "n": 0,
+            "keys": []
+          }
+        }
+      },
+      "survey-page-thumbs-v1": {
+        "stores": [
+          "docs",
+          "pages",
+          "state"
+        ],
+        "rec": {
+          "docs": {
+            "n": 0,
+            "keys": []
+          },
+          "pages": {
+            "n": 0,
+            "keys": []
+          },
+          "state": {
+            "n": 1,
+            "keys": [
+              "actor"
+            ]
+          }
+        }
+      },
+      "survey-pdf-cache-v1": {
+        "stores": [
+          "files",
+          "meta",
+          "state"
+        ],
+        "rec": {
+          "files": {
+            "n": 1,
+            "keys": [
+              "c77f0000-0000-4000-8000-000000000001\u0000c77f0000-0000-4000-8000-000000000001/fb7fa0bb-1be1-46f9-a4b4-21d359f90d49.pdf"
+            ]
+          },
+          "meta": {
+            "n": 1,
+            "keys": [
+              "c77f0000-0000-4000-8000-000000000001\u0000c77f0000-0000-4000-8000-000000000001/fb7fa0bb-1be1-46f9-a4b4-21d359f90d49.pdf"
+            ]
+          },
+          "state": {
+            "n": 1,
+            "keys": [
+              "bytes"
+            ]
+          }
+        }
+      },
+      "survey-thumbnail-cache-v1": {
+        "stores": [
+          "metadata",
+          "state",
+          "thumbs"
+        ],
+        "rec": {
+          "metadata": {
+            "n": 0,
+            "keys": []
+          },
+          "state": {
+            "n": 1,
+            "keys": [
+              "bytes"
+            ]
+          },
+          "thumbs": {
+            "n": 0,
+            "keys": []
+          }
+        }
+      }
+    },
+    "afterSignOutWait": {
+      "text": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an acc",
+      "session": {
+        "keys": [],
+        "remain": null,
+        "email": null,
+        "userId": null
+      },
+      "welcome": true,
+      "url": "http://127.0.0.1:5173/"
+    },
+    "switchStorage": {
+      "aKeysInLs": [
+        "survey.home.extras.c77f0000-0000-4000-8000-000000000001",
+        "survey.lastKnownTier",
+        "p77-marker"
+      ],
+      "lastKnownTier": "{\"userId\":\"c77f0000-0000-4000-8000-000000000002\",\"tier\":\"pro\"}",
+      "marker": "ALPHA",
+      "view": null,
+      "extrasA": "present",
+      "aInIdb": false,
+      "idbB": {
+        "survey-device-files-v1": {
+          "stores": [
+            "bytes",
+            "meta"
+          ],
+          "rec": {
+            "bytes": {
+              "n": 0,
+              "keys": []
+            },
+            "meta": {
+              "n": 0,
+              "keys": []
+            }
+          }
+        },
+        "survey-offline-docs-v1": {
+          "stores": [
+            "docs",
+            "files"
+          ],
+          "rec": {
+            "docs": {
+              "n": 0,
+              "keys": []
+            },
+            "files": {
+              "n": 0,
+              "keys": []
+            }
+          }
+        },
+        "survey-page-thumbs-v1": {
+          "stores": [
+            "docs",
+            "pages",
+            "state"
+          ],
+          "rec": {
+            "docs": {
+              "n": 0,
+              "keys": []
+            },
+            "pages": {
+              "n": 0,
+              "keys": []
+            },
+            "state": {
+              "n": 1,
+              "keys": [
+                "actor"
+              ]
+            }
+          }
+        },
+        "survey-pdf-cache-v1": {
+          "stores": [
+            "files",
+            "meta",
+            "state"
+          ],
+          "rec": {
+            "files": {
+              "n": 0,
+              "keys": []
+            },
+            "meta": {
+              "n": 0,
+              "keys": []
+            },
+            "state": {
+              "n": 1,
+              "keys": [
+                "bytes"
+              ]
+            }
+          }
+        },
+        "survey-thumbnail-cache-v1": {
+          "stores": [
+            "metadata",
+            "state",
+            "thumbs"
+          ],
+          "rec": {
+            "metadata": {
+              "n": 0,
+              "keys": []
+            },
+            "state": {
+              "n": 1,
+              "keys": [
+                "bytes"
+              ]
+            },
+            "thumbs": {
+              "n": 0,
+              "keys": []
+            }
+          }
+        }
+      },
+      "ui": "Home Survey Documents Projects Templates Archive PB P77 Bravo Synced \u00b7 Pro Projects 1 project Ctrl K New project P77ZIG307e B job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P77ZIG307e B sheet.pdf PB P77 Today From your Kal Voe account Walkthru P77ZIG307e B walk 1 drawing \u00b7 0 nodes \u00b7 added 5 mins ago Open walk Sit",
+      "session": {
+        "keys": [
+          "sb-127-auth-token"
+        ],
+        "remain": 3598,
+        "email": "e2e-p77-b@example.test",
+        "userId": "c77f0000-0000-4000-8000-000000000002"
+      }
+    },
+    "rotation": {
+      "hint1": {
+        "key": "sb-127-auth-token",
+        "len": 12,
+        "tail": "vb35"
+      },
+      "hint2": {
+        "key": "sb-127-auth-token",
+        "len": 12,
+        "tail": "vb35"
+      },
+      "sameTail": true,
+      "tab1Refresh": {
+        "status": 200,
+        "ok": true,
+        "n": 1989,
+        "err": null,
+        "rtLen": 12
+      },
+      "tab2After11s": {
+        "status": 200,
+        "n": 1989,
+        "err": null
+      },
+      "logout": {
+        "status": 204,
+        "n": 0
+      },
+      "tokBefore": "3|1|2",
+      "tokAfter": "0|0|0",
+      "sessBefore": "2",
+      "sessAfter": "0",
+      "other": {
+        "text": "Home Survey Documents Projects Templates Archive PA P77 Alpha Synced \u00b7 Pro Projects 1 project Ctrl K New project P77ZIG307e A job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P77ZIG307e A sheet.pdf PA P77 Today From your Kal Voe account Walkthru P77ZIG307e A walk 1 drawing \u00b7 0 nodes \u00b7 added 5 mins ago Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team PA P77 Alpha Owner",
+        "session": {
+          "keys": [
+            "sb-127-auth-token"
+          ],
+          "remain": 3582,
+          "email": "e2e-p77-a@example.test",
+          "userId": "c77f0000-0000-4000-8000-000000000001"
+        },
+        "stillA": true,
+        "welcome": false
+      }
+    },
+    "walkAfterSurveySo": {
+      "before": {
+        "tok": "2|0|2",
+        "sess": "2"
+      },
+      "afterSo": {
+        "tok": "0|0|0",
+        "sess": "0",
+        "surveyText": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited \u2193 Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import "
+      },
+      "walkNoReloadStillA": true,
+      "walkReloadStillA": true,
+      "walkReloadWelcome": false,
+      "walkReloadText": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p77-a Synced \u00b7 Pro Documents 1 document Search documents Select New / Import File Project Last edited \u2193 Size P77ZIG307e A walk P77ZIG307e A job 2:21 PM Dec 13, 2026 Preview P77ZIG307e A walk P77ZIG307e A job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it"
+    },
+    "jwtBefore": {
+      "sess": {
+        "keys": [
+          "sb-127-auth-token"
+        ],
+        "remain": 44,
+        "email": "e2e-p77-a@example.test",
+        "userId": "c77f0000-0000-4000-8000-000000000001"
+      },
+      "text": "Home Survey Documents Projects Templates Archive PA P77 Alpha Synced \u00b7 Pro Projects 1 project Ctrl K New project P77ZIG307e A job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Summary Status Due ISS-1 "
+    },
+    "jwt": {
+      "before": {
+        "keys": [
+          "sb-127-auth-token"
+        ],
+        "remain": 44,
+        "email": "e2e-p77-a@example.test",
+        "userId": "c77f0000-0000-4000-8000-000000000001"
+      },
+      "after55s": {
+        "keys": [
+          "sb-127-auth-token"
+        ],
+        "remain": 17,
+        "email": "e2e-p77-a@example.test",
+        "userId": "c77f0000-0000-4000-8000-000000000001"
+      },
+      "text": "Home Survey Documents Projects Templates Archive PA P77 Alpha Synced \u00b7 Pro Projects 1 project Ctrl K New project P77ZIG307e A job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Summary Status Due ISS-1 P77ZIG307e A issue Open \u2014 ISS-1 Status Open Assignee Unassigned Due date Labels Description Linked documents 0 Link a document\u2026 Photos (0) Discussion 0 Activity No comments yet. Send",
+      "welcome": false,
+      "stillA": true,
+      "told": false,
+      "hits": [
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        },
+        {
+          "status": 200,
+          "path": "/auth/v1/token?grant_type=refresh_token"
+        }
+      ],
+      "sqlTitle": "P77ZIG307e A issue"
+    },
+    "jwtExpAfter": "3600"
+  }
+}
