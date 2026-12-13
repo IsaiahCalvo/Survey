@@ -1,0 +1,20 @@
+{
+  "00-hub-open": "Throwaway project open on Files. Files / Issues / Tasks / Photos / Walkthru tabs sit above the file list.",
+  "01-issues-list-dec13": "Survey Issues on the throwaway project on 13 Dec 2026 local. Overdue yesterday is red; due today is not overdue; Due soon is the next 7 days.",
+  "02-due-soon-filter": "Issues after tapping Due soon. Window is today through +7 days. Due in 7 days should stay; Due in 8 days and overdue yesterday should drop.",
+  "03-overdue-filter": "Issues after tapping Overdue (Due soon off). Only open past-due rows should remain; closed past-due and due today should not.",
+  "04-typed-due-today": "Issue detail after typing 2026-12-13 into the native due date field. List and stored date should stay 13 Dec, no one-day shift.",
+  "05-past-and-edges": "Issue detail after past, leap, year 9999, Dec 31 and Jan 1 fills. Native date input; stored due_date is a plain calendar day.",
+  "06-cleared-due": "Issue detail after Clear due date. Input empty, stored due_date null, list shows an em dash.",
+  "07-2359-no-rerender": "Same Issues view after Playwright clock jump to 13 Dec 23:59 UTC, no click yet. Relative and overdue flags only update if the list re-renders.",
+  "08-2359-after-click": "Issues after a chip click at 13 Dec 23:59 UTC. Due today should still not be overdue; calendar day has not rolled.",
+  "09-0000-no-rerender": "Clock at 14 Dec 00:00:30 UTC without a reload. If Due today still looks on-time, overdue does not live-update.",
+  "10-0000-overdue-filter": "Overdue filter after local midnight 14 Dec. The row titled Due today (stored 2026-12-13) should now appear as overdue.",
+  "11-tasks-list": "Tasks tab on the same project. Task due today and Task overdue use the same due_date column and overdue/soon classes as Issues.",
+  "12-photos-dates": "Project Photos tab with two seeded photos grouped under Today. Filter is closed; From and To date fields live inside Filter → Uploaded within → Date range.",
+  "14-walk-home": "Walkthru home for the throwaway. Nodes have no due dates; the date field on this pass is share custom expiry.",
+  "15-walk-share-custom": "Walkthru Share dialog on Custom date. Expiry date min is today and max is about +29 days; there is no issue due date on nodes.",
+  "16-walk-share-created": "Walkthru Share after creating a custom-date link for 20 Dec 2026. Stored expiry should be end of that local day, not UTC midnight. Link text is masked.",
+  "17-plot-job": "Plot desk with the local P109ZIG307e job open. No issue due dates; revision DATE is a text field on the title block. Sign in was not clicked.",
+  "18-plot-rev-date": "Plot sheet in Title block mode (HUD). Revision DATE lives on the title strip as free text, not a date picker. Sign in was not clicked."
+}

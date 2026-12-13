@@ -1,0 +1,981 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "plot": {
+      "deviceCount": 1,
+      "sheets": [
+        "Sheet 1"
+      ]
+    },
+    "plotJobs": [
+      "P109ZIG307eJob"
+    ],
+    "storedDates": "Overdue yesterday=2026-12-12\nDue today=2026-12-13\nDue in 3 days=2026-12-16\nDue in 7 days=2026-12-20\nDue in 8 days=2026-12-21\nLeap Feb 29 2028=2028-02-29\nYear 9999=9999-12-31\nNew Year Dec 31=2026-12-31\nClosed but past due=2026-12-01\nNo due date=null\nTask due today=2026-12-13\nTask overdue=2026-12-10"
+  },
+  "survey": {
+    "clockAtSignIn": "2026-12-13T21:49:47.569Z local=Sun Dec 13 2026 21:49:47 GMT+0000 (Coordinated Universal Time)",
+    "hubTabs": [
+      {
+        "role": "tab",
+        "text": "Files"
+      },
+      {
+        "role": "tab",
+        "text": "Issues"
+      },
+      {
+        "role": "tab",
+        "text": "Tasks"
+      },
+      {
+        "role": "tab",
+        "text": "Activity"
+      },
+      {
+        "role": "tab",
+        "text": "Photos"
+      }
+    ],
+    "hubBody": "Home Survey Documents Projects Templates Library Archive PO P109 Owner Synced · Pro Projects 1 project Ctrl K New project P109ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited Sheet 001 PO P109 Today From your Kal Voe account Walkthru P109ZIG307e walk 1 drawing · 0 nodes · added Just now Open walk Site photos 0 Audio 0 Video 0 Notes 0 Next actions 0 Team PO P109 Owner Owner",
+    "issuesList": [
+      {
+        "id": "b09f0000-0000-4000-8000-000000000010",
+        "code": "ISS-10",
+        "title": "No due date",
+        "due": "—",
+        "overdue": false,
+        "soon": false
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000009",
+        "code": "ISS-9",
+        "title": "Closed but past due",
+        "due": "Dec 1",
+        "overdue": false,
+        "soon": false
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000008",
+        "code": "ISS-8",
+        "title": "New Year Dec 31",
+        "due": "Dec 31",
+        "overdue": false,
+        "soon": false
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000007",
+        "code": "ISS-7",
+        "title": "Year 9999",
+        "due": "Dec 31, 9999",
+        "overdue": false,
+        "soon": false
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000006",
+        "code": "ISS-6",
+        "title": "Leap Feb 29 2028",
+        "due": "Feb 29, 2028",
+        "overdue": false,
+        "soon": false
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000005",
+        "code": "ISS-5",
+        "title": "Due in 8 days",
+        "due": "Dec 21",
+        "overdue": false,
+        "soon": false
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000004",
+        "code": "ISS-4",
+        "title": "Due in 7 days",
+        "due": "Dec 20",
+        "overdue": false,
+        "soon": true
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000003",
+        "code": "ISS-3",
+        "title": "Due in 3 days",
+        "due": "Dec 16",
+        "overdue": false,
+        "soon": true
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000002",
+        "code": "ISS-2",
+        "title": "Due today",
+        "due": "Dec 13",
+        "overdue": false,
+        "soon": true
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000001",
+        "code": "ISS-1",
+        "title": "Overdue yesterday",
+        "due": "Dec 12",
+        "overdue": true,
+        "soon": false
+      }
+    ],
+    "issueDates": [],
+    "issuesBody": "Home Survey Documents Projects Templates Library Archive PO P109 Owner Synced · Pro Projects 1 project Ctrl K New project P109ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 9 Done 1 due edge Any assignee ID Summary Status Assignee Links Due ISS-10 No due date due Open Unassigned — — ISS-9 Closed but past due due Closed Unassigned — Dec 1 ISS-8 New Year Dec 31 edge Open Unassigned — Dec 31 ISS-7 Year 9999 edge Open Unassigned — Dec 31, 9999 ISS-6 Leap Feb 29 2028 edge Open Unassigned — Feb 29, 2028 ISS-5 Due in 8 days due Open Unassigned — Dec 21 ISS-4 Due in 7 days due Open Unassigned — Dec 20 ISS-3 Due in 3 days due Open Unassigned — Dec 16 ISS-2 Due today due Open Unassigned — Dec 13 ISS-1 Overdue yesterday due Open Unassigned — Dec 12",
+    "flagsDec13": {
+      "todayOverdue": false,
+      "todaySoon": true,
+      "todayLabel": "Dec 13",
+      "yestOverdue": true,
+      "d7Soon": true,
+      "d7Due": "Dec 20",
+      "d8Soon": false,
+      "d8Due": "Dec 21",
+      "leap": "Feb 29, 2028",
+      "y9999": "Dec 31, 9999",
+      "closedOverdue": false,
+      "closedDue": "Dec 1"
+    },
+    "dueSoonFilter": [
+      {
+        "id": "b09f0000-0000-4000-8000-000000000004",
+        "code": "ISS-4",
+        "title": "Due in 7 days",
+        "due": "Dec 20",
+        "overdue": false,
+        "soon": true
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000003",
+        "code": "ISS-3",
+        "title": "Due in 3 days",
+        "due": "Dec 16",
+        "overdue": false,
+        "soon": true
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000002",
+        "code": "ISS-2",
+        "title": "Due today",
+        "due": "Dec 13",
+        "overdue": false,
+        "soon": true
+      }
+    ],
+    "dueSoonTitles": [
+      "Due in 7 days",
+      "Due in 3 days",
+      "Due today"
+    ],
+    "overduePlusSoon": [],
+    "overdueOnly": [
+      {
+        "id": "b09f0000-0000-4000-8000-000000000001",
+        "code": "ISS-1",
+        "title": "Overdue yesterday",
+        "due": "Dec 12",
+        "overdue": true,
+        "soon": false
+      }
+    ],
+    "overdueTitles": [
+      "Overdue yesterday"
+    ],
+    "detailDates": [
+      {
+        "label": "Due date",
+        "testid": "item-due",
+        "value": "",
+        "min": "",
+        "max": "",
+        "disabled": false
+      }
+    ],
+    "afterTypeToday": {
+      "input": "2026-12-13",
+      "stored": "2026-12-13",
+      "row": {
+        "id": "b09f0000-0000-4000-8000-000000000010",
+        "code": "ISS-10",
+        "title": "No due date",
+        "due": "Dec 13",
+        "overdue": false,
+        "soon": true
+      }
+    },
+    "afterLeap": {
+      "input": "2028-02-29",
+      "stored": "2028-02-29"
+    },
+    "invalidLeapFillError": "locator.fill: Error: Malformed value\nCall log:\n  - waiting for getByTestId('item-due')\n    - locator resolved to <input ",
+    "afterInvalidLeap": {
+      "input": "",
+      "stored": "2028-02-29",
+      "validity": {
+        "valid": true,
+        "value": "",
+        "validationMessage": ""
+      }
+    },
+    "after9999": {
+      "input": "9999-12-31",
+      "stored": "9999-12-31"
+    },
+    "afterDec31": {
+      "input": "2026-12-31",
+      "stored": "2026-12-31"
+    },
+    "afterJan1": {
+      "input": "2027-01-01",
+      "stored": "2027-01-01"
+    },
+    "afterPast": {
+      "input": "2020-01-01",
+      "stored": "2020-01-01",
+      "row": {
+        "id": "b09f0000-0000-4000-8000-000000000010",
+        "code": "ISS-10",
+        "title": "No due date",
+        "due": "Jan 1, 2020",
+        "overdue": true,
+        "soon": false
+      }
+    },
+    "afterClear": {
+      "input": "",
+      "stored": "null"
+    },
+    "dueTodayDetail": {
+      "input": "2026-12-13",
+      "list": {
+        "id": "b09f0000-0000-4000-8000-000000000002",
+        "code": "ISS-2",
+        "title": "Due today",
+        "due": "Dec 13",
+        "overdue": false,
+        "soon": true
+      }
+    },
+    "clock2359BeforeClick": {
+      "page": "2026-12-13T23:59:00.000Z",
+      "list": [
+        {
+          "id": "b09f0000-0000-4000-8000-000000000010",
+          "code": "ISS-10",
+          "title": "No due date",
+          "due": "—",
+          "overdue": false,
+          "soon": false
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000009",
+          "code": "ISS-9",
+          "title": "Closed but past due",
+          "due": "Dec 1",
+          "overdue": false,
+          "soon": false
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000008",
+          "code": "ISS-8",
+          "title": "New Year Dec 31",
+          "due": "Dec 31",
+          "overdue": false,
+          "soon": false
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000007",
+          "code": "ISS-7",
+          "title": "Year 9999",
+          "due": "Dec 31, 9999",
+          "overdue": false,
+          "soon": false
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000006",
+          "code": "ISS-6",
+          "title": "Leap Feb 29 2028",
+          "due": "Feb 29, 2028",
+          "overdue": false,
+          "soon": false
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000005",
+          "code": "ISS-5",
+          "title": "Due in 8 days",
+          "due": "Dec 21",
+          "overdue": false,
+          "soon": false
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000004",
+          "code": "ISS-4",
+          "title": "Due in 7 days",
+          "due": "Dec 20",
+          "overdue": false,
+          "soon": true
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000003",
+          "code": "ISS-3",
+          "title": "Due in 3 days",
+          "due": "Dec 16",
+          "overdue": false,
+          "soon": true
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000002",
+          "code": "ISS-2",
+          "title": "Due today",
+          "due": "Dec 13",
+          "overdue": false,
+          "soon": true
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000001",
+          "code": "ISS-1",
+          "title": "Overdue yesterday",
+          "due": "Dec 12",
+          "overdue": true,
+          "soon": false
+        }
+      ],
+      "dueToday": {
+        "id": "b09f0000-0000-4000-8000-000000000002",
+        "code": "ISS-2",
+        "title": "Due today",
+        "due": "Dec 13",
+        "overdue": false,
+        "soon": true
+      }
+    },
+    "clock2359AfterClick": {
+      "page": "2026-12-13T23:59:00.000Z",
+      "dueToday": {
+        "id": "b09f0000-0000-4000-8000-000000000002",
+        "code": "ISS-2",
+        "title": "Due today",
+        "due": "Dec 13",
+        "overdue": false,
+        "soon": true
+      },
+      "list": [
+        {
+          "id": "b09f0000-0000-4000-8000-000000000010",
+          "code": "ISS-10",
+          "title": "No due date",
+          "due": "—",
+          "overdue": false,
+          "soon": false
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000009",
+          "code": "ISS-9",
+          "title": "Closed but past due",
+          "due": "Dec 1",
+          "overdue": false,
+          "soon": false
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000008",
+          "code": "ISS-8",
+          "title": "New Year Dec 31",
+          "due": "Dec 31",
+          "overdue": false,
+          "soon": false
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000007",
+          "code": "ISS-7",
+          "title": "Year 9999",
+          "due": "Dec 31, 9999",
+          "overdue": false,
+          "soon": false
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000006",
+          "code": "ISS-6",
+          "title": "Leap Feb 29 2028",
+          "due": "Feb 29, 2028",
+          "overdue": false,
+          "soon": false
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000005",
+          "code": "ISS-5",
+          "title": "Due in 8 days",
+          "due": "Dec 21",
+          "overdue": false,
+          "soon": false
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000004",
+          "code": "ISS-4",
+          "title": "Due in 7 days",
+          "due": "Dec 20",
+          "overdue": false,
+          "soon": true
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000003",
+          "code": "ISS-3",
+          "title": "Due in 3 days",
+          "due": "Dec 16",
+          "overdue": false,
+          "soon": true
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000002",
+          "code": "ISS-2",
+          "title": "Due today",
+          "due": "Dec 13",
+          "overdue": false,
+          "soon": true
+        },
+        {
+          "id": "b09f0000-0000-4000-8000-000000000001",
+          "code": "ISS-1",
+          "title": "Overdue yesterday",
+          "due": "Dec 12",
+          "overdue": true,
+          "soon": false
+        }
+      ]
+    },
+    "clock0000BeforeClick": {
+      "page": "2026-12-14T00:00:30.000Z",
+      "dueToday": {
+        "id": "b09f0000-0000-4000-8000-000000000002",
+        "code": "ISS-2",
+        "title": "Due today",
+        "due": "Dec 13",
+        "overdue": false,
+        "soon": true
+      }
+    },
+    "clock0000OverdueFilter": [
+      {
+        "id": "b09f0000-0000-4000-8000-000000000002",
+        "code": "ISS-2",
+        "title": "Due today",
+        "due": "Dec 13",
+        "overdue": true,
+        "soon": false
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000001",
+        "code": "ISS-1",
+        "title": "Overdue yesterday",
+        "due": "Dec 12",
+        "overdue": true,
+        "soon": false
+      }
+    ],
+    "clock0000OverdueTitles": [
+      "Due today",
+      "Overdue yesterday"
+    ],
+    "clock0000All": [
+      {
+        "id": "b09f0000-0000-4000-8000-000000000010",
+        "code": "ISS-10",
+        "title": "No due date",
+        "due": "—",
+        "overdue": false,
+        "soon": false
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000009",
+        "code": "ISS-9",
+        "title": "Closed but past due",
+        "due": "Dec 1",
+        "overdue": false,
+        "soon": false
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000008",
+        "code": "ISS-8",
+        "title": "New Year Dec 31",
+        "due": "Dec 31",
+        "overdue": false,
+        "soon": false
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000007",
+        "code": "ISS-7",
+        "title": "Year 9999",
+        "due": "Dec 31, 9999",
+        "overdue": false,
+        "soon": false
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000006",
+        "code": "ISS-6",
+        "title": "Leap Feb 29 2028",
+        "due": "Feb 29, 2028",
+        "overdue": false,
+        "soon": false
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000005",
+        "code": "ISS-5",
+        "title": "Due in 8 days",
+        "due": "Dec 21",
+        "overdue": false,
+        "soon": true
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000004",
+        "code": "ISS-4",
+        "title": "Due in 7 days",
+        "due": "Dec 20",
+        "overdue": false,
+        "soon": true
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000003",
+        "code": "ISS-3",
+        "title": "Due in 3 days",
+        "due": "Dec 16",
+        "overdue": false,
+        "soon": true
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000002",
+        "code": "ISS-2",
+        "title": "Due today",
+        "due": "Dec 13",
+        "overdue": true,
+        "soon": false
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000001",
+        "code": "ISS-1",
+        "title": "Overdue yesterday",
+        "due": "Dec 12",
+        "overdue": true,
+        "soon": false
+      }
+    ],
+    "csvName": "P109ZIG307e job - Issues Register - 2026-12-14 00-00.csv",
+    "csvHead": [
+      "﻿\"ID\",\"AssetLinks\",\"Summary\",\"Description\",\"Due date\",\"Created at (UTC)\",\"Last updated at (UTC)\",\"Status\",\"Drawings\",\"Documents\",\"Assigned to\",\"Created by\",\"Most recent comment\",\"Tags\"\r",
+      "\"ISS-10\",\"\",\"No due date\",\"clear me\",\"\",\"2026-12-13T21:49\",\"2026-12-13T21:50\",\"Open\",\"\",\"\",\"\",\"P109 Owner\",\"\",\"due\"\r",
+      "\"ISS-9\",\"\",\"Closed but past due\",\"closed 2026-12-01\",\"2026-12-01\",\"2026-12-13T21:49\",\"2026-12-13T21:49\",\"Closed\",\"\",\"\",\"\",\"P109 Owner\",\"\",\"due\"\r",
+      "\"ISS-8\",\"\",\"New Year Dec 31\",\"due 2026-12-31\",\"2026-12-31\",\"2026-12-13T21:49\",\"2026-12-13T21:49\",\"Open\",\"\",\"\",\"\",\"P109 Owner\",\"\",\"edge\"\r"
+    ],
+    "csvDueCols": [
+      "\"ISS-10\",\"\",\"No due date\",\"clear me\",\"\",\"2026-12-13T21:49\",\"2026-12-13T21:50\",\"Open\",\"\",\"\",\"\",\"P109 Owner\",\"\",\"due\"\r",
+      "\"ISS-8\",\"\",\"New Year Dec 31\",\"due 2026-12-31\",\"2026-12-31\",\"2026-12-13T21:49\",\"2026-12-13T21:49\",\"Open\",\"\",\"\",\"\",\"P109 Owner\",\"\",\"edge\"\r",
+      "\"ISS-7\",\"\",\"Year 9999\",\"due 9999-12-31\",\"9999-12-31\",\"2026-12-13T21:49\",\"2026-12-13T21:49\",\"Open\",\"\",\"\",\"\",\"P109 Owner\",\"\",\"edge\"\r",
+      "\"ISS-6\",\"\",\"Leap Feb 29 2028\",\"due 2028-02-29\",\"2028-02-29\",\"2026-12-13T21:49\",\"2026-12-13T21:49\",\"Open\",\"\",\"\",\"\",\"P109 Owner\",\"\",\"edge\"\r",
+      "\"ISS-2\",\"\",\"Due today\",\"due 2026-12-13\",\"2026-12-13\",\"2026-12-13T21:49\",\"2026-12-13T21:49\",\"Open\",\"\",\"\",\"\",\"P109 Owner\",\"\",\"due\"\r",
+      "\"ISS-1\",\"\",\"Overdue yesterday\",\"due 2026-12-12\",\"2026-12-12\",\"2026-12-13T21:49\",\"2026-12-13T21:49\",\"Open\",\"\",\"\",\"\",\"P109 Owner\",\"\",\"due\"\r"
+    ],
+    "tasksList": [
+      {
+        "id": "b09f0000-0000-4000-8000-000000000012",
+        "code": "TSK-2",
+        "title": "Task overdue",
+        "due": "Dec 10",
+        "overdue": true,
+        "soon": false
+      },
+      {
+        "id": "b09f0000-0000-4000-8000-000000000011",
+        "code": "TSK-1",
+        "title": "Task due today",
+        "due": "Dec 13",
+        "overdue": true,
+        "soon": false
+      }
+    ],
+    "photoDates": []
+  },
+  "walk": {
+    "home": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P109 Owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P109ZIG307e walk P109ZIG307e job 3:00 PM Dec 13, 2026 Preview P109ZIG307e walk P109ZIG307e job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it",
+    "shareBody": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P109 Owner Synced · Pro Documents 1 document Search documents Share Delete (1) Cancel New / Import File Project Last edited ↓ Size P109ZIG307e walk P109ZIG307e job 3:00 PM Dec 13, 2026 Preview P109ZIG307e walk P109ZIG307e job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it Share walkthrough Send a view link, invite people by email, or let a guest edit. Public link Invite by email Guest edit Create new link Expires in 7 days Expires in 30 days Custom date… Create link Active links (0) No active links yet. Done",
+    "shareDates": [
+      {
+        "label": "Expiry date",
+        "testid": "",
+        "value": "",
+        "min": "2026-12-13",
+        "max": "2027-01-11",
+        "disabled": false
+      }
+    ],
+    "expiryRange": {
+      "min": "2026-12-13",
+      "max": "2027-01-11",
+      "value": ""
+    },
+    "pastExpiry": {
+      "value": "2026-12-12",
+      "valid": false,
+      "min": "2026-12-13"
+    },
+    "farExpiry": {
+      "value": "2027-01-20",
+      "valid": false,
+      "max": "2027-01-11"
+    },
+    "afterCreate": "Home Walkthru Documents 1 Projects Templates 0 Archive PO P109 Owner Synced · Pro Documents 1 document Search documents Share Delete (1) Cancel New / Import File Project Last edited ↓ Size P109ZIG307e walk P109ZIG307e job 3:00 PM Dec 13, 2026 Preview P109ZIG307e walk P109ZIG307e job Last edited Dec 13, 2026 Created Dec 13, 2026 Open Double-click a row to open it Share walkthrough Send a view link, invite people by email, or let a guest edit. Public link Invite by email Guest edit Create new link Expires in 7 days Expires in 30 days Custom date… Create link Link copied to clipboard. Active links (1) Copy Revoke Expires in 7 days · 0 views Done",
+    "shareRow": "2026-12-20 23:59:59.999+00"
+  },
+  "plot": {
+    "sawSignIn": false,
+    "body": "Plot File P109ZIG307e job B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place ▸ Underlay. Place floor plan C-1-01 Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P109ZIG307e job Sheet 1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 · easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to ret",
+    "revDate": {
+      "value": "12/31/26",
+      "tag": "INPUT",
+      "type": null
+    }
+  },
+  "jwt": {
+    "grantA": {
+      "expires_in": 3600,
+      "token_type": "bearer"
+    },
+    "envStart": "3600",
+    "envEnd": "3600"
+  },
+  "attest": {
+    "wipe": "(1 row)",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jwt": "3600",
+    "throwawayUsers": 0,
+    "throwawayItems": 0
+  },
+  "mailpit": {
+    "http://127.0.0.1:18025/api/v1/messages": {
+      "status": 200,
+      "body": "{\"total\":0,\"unread\":0,\"count\":0,\"messages_count\":0,\"messages_unread\":0,\"start\":0,\"tags\":[],\"messages\":[]}\n"
+    },
+    "http://127.0.0.1:8025/api/v1/messages": {
+      "error": "fetch failed"
+    }
+  },
+  "unit": {
+    "issues": {
+      "status": 0,
+      "out": "efault; no due date or assignee always last\n  ---\n  duration_ms: 0.278574\n  type: 'test'\n  ...\n# Subtest: register CSV: Drawboard file name and its 14 columns, every field quoted\nok 15 - register CSV: Drawboard file name and its 14 columns, every field quoted\n  ---\n  duration_ms: 0.67529\n  type: 'test'\n  ...\n# Subtest: activity lines use Drawboard words\nok 16 - activity lines use Drawboard words\n  ---\n  duration_ms: 0.224955\n  type: 'test'\n  ...\n# Subtest: a duplicate keeps title, status and content (Drawboard), not the ID or archive\nok 17 - a duplicate keeps title, status and content (Drawboard), not the ID or archive\n  ---\n  duration_ms: 0.210019\n  type: 'test'\n  ...\n# Subtest: small helpers\nok 18 - small helpers\n  ---\n  duration_ms: 6.188589\n  type: 'test'\n  ...\n# Subtest: flag is a stable (rollout)\nok 19 - flag is a stable (rollout)\n  ---\n  duration_ms: 0.248055\n  type: 'test'\n  ...\n# Subtest: migration: numbers never reused, server writes the log, owner deletes only archived\nok 20 - migration: numbers never reused, server writes the log, owner deletes only archived\n  ---\n  duration_ms: 0.503624\n  type: 'test'\n  ...\n# Subtest: a slow, older save never rewinds updated_at; an old Activity read never replaces a newer one\nok 21 - a slow, older save never rewinds updated_at; an old Activity read never replaces a newer one\n  ---\n  duration_ms: 0.314098\n  type: 'test'\n  ...\n1..21\n# tests 21\n# suites 0\n# pass 21\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 69.699893\n"
+    }
+  },
+  "failed": [],
+  "findings": [
+    {
+      "id": "issues-no-due-today-label",
+      "text": "Issues list shows the calendar day (Dec 13) instead of Due today / tomorrow. Marker tracking uses Due today."
+    },
+    {
+      "id": "due-soon-window-split",
+      "text": "Issues Due soon includes today through +7 days (Dec 20 in, Dec 21 out). Marker tracking Due soon is 3 days (DUE_SOON_DAYS=3). Same chip words, two windows."
+    }
+  ],
+  "writes": {
+    "survey-issues": [
+      {
+        "t": 1797198585841,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797198586587,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797198586766,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797198586768,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797198586778,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797198586778,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797198587033,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797198587036,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797198587040,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797198587040,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797198587856,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs"
+      },
+      {
+        "t": 1797198587857,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+      },
+      {
+        "t": 1797198587857,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797198587857,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_project_walkthroughs"
+      },
+      {
+        "t": 1797198587944,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797198587952,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797198604488,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/storage/v1/object/sign/project-photos"
+      },
+      {
+        "t": 1797198604900,
+        "m": "PATCH",
+        "u": "http://127.0.0.1:54421/rest/v1/project_items"
+      },
+      {
+        "t": 1797198606461,
+        "m": "PATCH",
+        "u": "http://127.0.0.1:54421/rest/v1/project_items"
+      },
+      {
+        "t": 1797198607410,
+        "m": "PATCH",
+        "u": "http://127.0.0.1:54421/rest/v1/project_items"
+      },
+      {
+        "t": 1797198607976,
+        "m": "PATCH",
+        "u": "http://127.0.0.1:54421/rest/v1/project_items"
+      },
+      {
+        "t": 1797198608657,
+        "m": "PATCH",
+        "u": "http://127.0.0.1:54421/rest/v1/project_items"
+      },
+      {
+        "t": 1797198609351,
+        "m": "PATCH",
+        "u": "http://127.0.0.1:54421/rest/v1/project_items"
+      },
+      {
+        "t": 1797198610303,
+        "m": "PATCH",
+        "u": "http://127.0.0.1:54421/rest/v1/project_items"
+      },
+      {
+        "t": 1797198614467,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797198614655,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797198616046,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      }
+    ],
+    "survey-photos": [
+      {
+        "t": 1797198619062,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797198619819,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/sso_required_for_email"
+      },
+      {
+        "t": 1797198620053,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_my_feature_flags"
+      },
+      {
+        "t": 1797198620055,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_effective_tier"
+      },
+      {
+        "t": 1797198620055,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_sign_in_needs_sso"
+      },
+      {
+        "t": 1797198620068,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_actual_storage_usage"
+      },
+      {
+        "t": 1797198620280,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/my_shared_document_ids"
+      },
+      {
+        "t": 1797198620280,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_document_reviews"
+      },
+      {
+        "t": 1797198620280,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_sheet_register"
+      },
+      {
+        "t": 1797198620282,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/mark_comment_people"
+      },
+      {
+        "t": 1797198621085,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/plot_list_jobs"
+      },
+      {
+        "t": 1797198621085,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/suite_list_project_transfers"
+      },
+      {
+        "t": 1797198621085,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797198621085,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/list_project_walkthroughs"
+      },
+      {
+        "t": 1797198621136,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/project_people_names"
+      },
+      {
+        "t": 1797198621227,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/rest/v1/rpc/get_project_walkthrough"
+      },
+      {
+        "t": 1797198634565,
+        "m": "POST",
+        "u": "http://127.0.0.1:54421/storage/v1/object/sign/project-photos"
+      }
+    ],
+    "walk": [
+      {
+        "t": 1797198638959,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Fauth%2Factions/signInAction"
+      },
+      {
+        "t": 1797198640190,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/billing/suite-sync"
+      },
+      {
+        "t": 1797198642335,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Factions%2Fshare-actions/listShareLinksAction"
+      },
+      {
+        "t": 1797198642336,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Factions%2Fshare-actions/listShareLinksAction"
+      },
+      {
+        "t": 1797198644540,
+        "m": "POST",
+        "u": "http://127.0.0.1:3000/api/_actions/app%2Factions%2Fshare-actions/createShareLinkAction"
+      }
+    ],
+    "plot": [
+      {
+        "t": 1797198649644,
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/open"
+      },
+      {
+        "t": 1797198652552,
+        "m": "POST",
+        "u": "http://127.0.0.1:5174/api/plots/save"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "app": "Survey",
+      "surface": "Photos",
+      "inputs": []
+    },
+    {
+      "app": "Walkthru",
+      "surface": "Share expiry",
+      "inputs": [
+        {
+          "label": "Expiry date",
+          "testid": "",
+          "value": "",
+          "min": "2026-12-13",
+          "max": "2027-01-11",
+          "disabled": false
+        }
+      ]
+    },
+    {
+      "app": "Survey",
+      "surface": "Issues due",
+      "note": "input type=date data-testid=item-due; due_date date column; Due soon=7; Overdue=due<today and not done"
+    },
+    {
+      "app": "Survey",
+      "surface": "Marker tracking",
+      "note": "Due soon=3 days; dueLabel Due today/tomorrow/N days late; not exercised in UI this pass (no seeded marks)"
+    },
+    {
+      "app": "Plot",
+      "surface": "Title block DATE",
+      "note": "free text revision date, not type=date"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "folder": "/home/ubuntu/Plot-jobs/P109ZIG307eJob",
+  "path": "/home/ubuntu/Plot-jobs/P109ZIG307eJob/P109ZIG307e job.plt",
+  "sheets": [
+    {
+      "id": "B1",
+      "name": "Sheet 1"
+    }
+  ],
+  "devices": [
+    {
+      "name": "C-1-01"
+    }
+  ]
+}
