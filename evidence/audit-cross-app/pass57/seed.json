@@ -1,0 +1,15 @@
+{
+  "token": "P57ZIG307e",
+  "ownerId": "c57f0000-0000-4000-8000-000000000001",
+  "ownerEmail": "e2e-p57-owner@example.test",
+  "projectId": "309624bf-a4cf-4f36-99bb-5de8a338ab0e",
+  "docId": "0ecedd50-ee68-4f4e-92c1-ad24b3cae07a",
+  "photoId": "751d2a39-7b3f-4094-9798-425083b36f2d",
+  "walkId": "9d0611ed-5f99-412a-b210-186eba2f731e",
+  "photoPath": "309624bf-a4cf-4f36-99bb-5de8a338ab0e/751d2a39-7b3f-4094-9798-425083b36f2d.jpg",
+  "filePath": "c57f0000-0000-4000-8000-000000000001/0ecedd50-ee68-4f4e-92c1-ad24b3cae07a.pdf",
+  "items": "P57ZIG307e due overdue Jan 1=2026-01-01 | P57ZIG307e due DST spring Mar 8=2026-03-08 | P57ZIG307e due DST fall Nov 1=2026-11-01 | P57ZIG307e due calendar 12=2026-12-12 | P57ZIG307e due calendar 13=2026-12-13",
+  "olive": "e2e-owner@example.com",
+  "sample": "e2e00000-0000-4000-8000-000000000001",
+  "p13eddie": "editor"
+}

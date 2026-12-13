@@ -1,0 +1,262 @@
+{
+  "seed": {
+    "token": "P57ZIG307e",
+    "ownerId": "c57f0000-0000-4000-8000-000000000001",
+    "ownerEmail": "e2e-p57-owner@example.test",
+    "projectId": "309624bf-a4cf-4f36-99bb-5de8a338ab0e",
+    "docId": "0ecedd50-ee68-4f4e-92c1-ad24b3cae07a",
+    "photoId": "751d2a39-7b3f-4094-9798-425083b36f2d",
+    "walkId": "9d0611ed-5f99-412a-b210-186eba2f731e",
+    "photoPath": "309624bf-a4cf-4f36-99bb-5de8a338ab0e/751d2a39-7b3f-4094-9798-425083b36f2d.jpg",
+    "filePath": "c57f0000-0000-4000-8000-000000000001/0ecedd50-ee68-4f4e-92c1-ad24b3cae07a.pdf",
+    "items": "P57ZIG307e due overdue Jan 1=2026-01-01 | P57ZIG307e due DST spring Mar 8=2026-03-08 | P57ZIG307e due DST fall Nov 1=2026-11-01 | P57ZIG307e due calendar 12=2026-12-12 | P57ZIG307e due calendar 13=2026-12-13",
+    "olive": "e2e-owner@example.com",
+    "sample": "e2e00000-0000-4000-8000-000000000001",
+    "p13eddie": "editor"
+  },
+  "clock": "2026-12-13T10:30:00.000Z",
+  "cases": [
+    {
+      "name": "ny-clock",
+      "zone": {
+        "id": "ny",
+        "timezoneId": "America/New_York",
+        "locale": "en-US",
+        "localDay": "2026-12-13"
+      },
+      "jsNow": {
+        "iso": "2026-12-13T10:30:00.003Z",
+        "local": "Sun Dec 13 2026 05:30:00 GMT-0500 (Eastern Standard Time)",
+        "ymd": "2026-12-13",
+        "locale": "en-US"
+      }
+    },
+    {
+      "name": "ny-issues",
+      "overdueCount": 4,
+      "dueTexts": [
+        "Jan 1",
+        "Nov 1",
+        "Mar 8",
+        "Dec 12",
+        "Dec 13"
+      ],
+      "issuesText": "Dec 13"
+    },
+    {
+      "name": "ny-overdue-filter",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 5 Done 0 Any assignee Clear ID Summary Status Assignee Links Due ISS-5 P57ZIG307e due overdue Jan 1 Open Unassigned — Jan 1 ISS-4 P57ZIG307e due DST fall Nov 1 Open Unassigned — Nov 1 ISS-3 P57ZIG307e d",
+      "overdueCount": 4
+    },
+    {
+      "name": "ny-dst-spring",
+      "value": "",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 5 Done 0 Any assignee ID Summary Status Due ISS-5 P57ZIG307e due overdue Jan 1 Open Jan 1 ISS-4 P57ZI"
+    },
+    {
+      "name": "ny-activity",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 4:45 AM SO Someone created the issue ISS-5 P57ZIG307e due overdue Jan 1 43 mins ago SO Someone created the issue ISS-4 P57ZIG307e due DST fall Nov 1 43 mins ago SO Someone created the issue ISS-3 P57ZIG307e due DST spring Mar 8 43 mins ago SO Someone created the issue I"
+    },
+    {
+      "name": "ny-photos",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 1 of 1 Add photo Today 1",
+      "groups": [
+        "2026-12-13"
+      ]
+    },
+    {
+      "name": "ny-photo-meta",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 1 of 1 Add photo Today 1 Photo 1 of 1 Edit image Uploaded by P57 Owner Uploaded on 12/13/2026 at 4:46 AM Links No links Download Delete"
+    },
+    {
+      "name": "ny-docs",
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P57 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P57ZIG307e stale.pdf P57ZIG307e job — 6:30 PM Dec 1, 2026 Add label Preview P57ZIG307e stale.pdf P57ZIG307e job · 862 B · 1 "
+    },
+    {
+      "name": "ny-csv",
+      "downloaded": false
+    },
+    {
+      "name": "ny-walkthu",
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-p57-owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P57ZIG307e stale walk P57ZIG307e job 6:30 PM Dec 1, 2026 Preview P57ZIG307e stale walk P57ZIG307e job Last edited Dec 1, 2026 Created Dec 1, 2026 Open Double-click a row to open it"
+    },
+    {
+      "name": "tyo-clock",
+      "zone": {
+        "id": "tyo",
+        "timezoneId": "Asia/Tokyo",
+        "locale": "en-GB",
+        "localDay": "2026-12-13"
+      },
+      "jsNow": {
+        "iso": "2026-12-13T10:30:00.006Z",
+        "local": "Sun Dec 13 2026 19:30:00 GMT+0900 (Japan Standard Time)",
+        "ymd": "2026-12-13",
+        "locale": "en-GB"
+      }
+    },
+    {
+      "name": "tyo-issues",
+      "overdueCount": 4,
+      "dueTexts": [
+        "Jan 1",
+        "Nov 1",
+        "Mar 8",
+        "Dec 12",
+        "Dec 13"
+      ],
+      "issuesText": "Dec 13"
+    },
+    {
+      "name": "tyo-overdue-filter",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 5 Done 0 Any assignee Clear ID Summary Status Assignee Links Due ISS-5 P57ZIG307e due overdue Jan 1 Open Unassigned — Jan 1 ISS-4 P57ZIG307e due DST fall Nov 1 Open Unassigned — Nov 1 ISS-3 P57ZIG307e d",
+      "overdueCount": 4
+    },
+    {
+      "name": "tyo-dst-spring",
+      "value": "",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 5 Done 0 Any assignee ID Summary Status Due ISS-5 P57ZIG307e due overdue Jan 1 Open Jan 1 ISS-4 P57ZI"
+    },
+    {
+      "name": "tyo-activity",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 18:45 SO Someone created the issue ISS-5 P57ZIG307e due overdue Jan 1 43 mins ago SO Someone created the issue ISS-4 P57ZIG307e due DST fall Nov 1 43 mins ago SO Someone created the issue ISS-3 P57ZIG307e due DST spring Mar 8 43 mins ago SO Someone created the issue ISS"
+    },
+    {
+      "name": "tyo-photos",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 1 of 1 Add photo Today 1",
+      "groups": [
+        "2026-12-13"
+      ]
+    },
+    {
+      "name": "tyo-photo-meta",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 1 of 1 Add photo Today 1 Photo 1 of 1 Edit image Uploaded by P57 Owner Uploaded on 12/13/2026 at 6:46 PM Links No links Download Delete"
+    },
+    {
+      "name": "tyo-docs",
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P57 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P57ZIG307e stale.pdf P57ZIG307e job — 8:30 2 Dec 2026 Add label Preview P57ZIG307e stale.pdf P57ZIG307e job · 862 B · 1 page"
+    },
+    {
+      "name": "tyo-csv",
+      "downloaded": false
+    },
+    {
+      "name": "tyo-walkthu",
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-p57-owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P57ZIG307e stale walk P57ZIG307e job 8:30 AM Dec 2, 2026 Preview P57ZIG307e stale walk P57ZIG307e job Last edited Dec 2, 2026 Created Dec 2, 2026 Open Double-click a row to open it"
+    },
+    {
+      "name": "kir-clock",
+      "zone": {
+        "id": "kir",
+        "timezoneId": "Pacific/Kiritimati",
+        "locale": "de-DE",
+        "localDay": "2026-12-14"
+      },
+      "jsNow": {
+        "iso": "2026-12-13T10:30:00.009Z",
+        "local": "Mon Dec 14 2026 00:30:00 GMT+1400 (Linieninseln-Zeit)",
+        "ymd": "2026-12-14",
+        "locale": "de-DE"
+      }
+    },
+    {
+      "name": "kir-walkthu",
+      "text": "Home Walkthru Documents 1 Projects Templates 0 Archive EO e2e-p57-owner Synced · Pro Documents 1 document Search documents Select New / Import File Project Last edited ↓ Size P57ZIG307e stale walk P57ZIG307e job 1:30 PM Dec 2, 2026 Preview P57ZIG307e stale walk P57ZIG307e job Last edited Dec 2, 2026 Created Dec 2, 2026 Open Double-click a row to open it"
+    },
+    {
+      "name": "es-clock",
+      "zone": {
+        "id": "es",
+        "timezoneId": "America/New_York",
+        "locale": "es-ES",
+        "localDay": "2026-12-13"
+      },
+      "jsNow": {
+        "iso": "2026-12-13T10:30:00.005Z",
+        "local": "Sun Dec 13 2026 05:30:00 GMT-0500 (hora estándar oriental)",
+        "ymd": "2026-12-13",
+        "locale": "es-ES"
+      }
+    },
+    {
+      "name": "es-issues",
+      "overdueCount": 4,
+      "dueTexts": [
+        "Jan 1",
+        "Nov 1",
+        "Mar 8",
+        "Dec 12",
+        "Dec 13"
+      ],
+      "issuesText": "Dec 13"
+    },
+    {
+      "name": "es-overdue-filter",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 5 Done 0 Any assignee Clear ID Summary Status Assignee Links Due ISS-5 P57ZIG307e due overdue Jan 1 Open Unassigned — Jan 1 ISS-4 P57ZIG307e due DST fall Nov 1 Open Unassigned — Nov 1 ISS-3 P57ZIG307e d",
+      "overdueCount": 4
+    },
+    {
+      "name": "es-dst-spring",
+      "value": "",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 5 Done 0 Any assignee ID Summary Status Due ISS-5 P57ZIG307e due overdue Jan 1 Open Jan 1 ISS-4 P57ZI"
+    },
+    {
+      "name": "es-activity",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Today, 4:45 SO Someone created the issue ISS-5 P57ZIG307e due overdue Jan 1 43 mins ago SO Someone created the issue ISS-4 P57ZIG307e due DST fall Nov 1 43 mins ago SO Someone created the issue ISS-3 P57ZIG307e due DST spring Mar 8 43 mins ago SO Someone created the issue ISS-"
+    },
+    {
+      "name": "es-photos",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 1 of 1 Add photo Today 1",
+      "groups": [
+        "2026-12-13"
+      ]
+    },
+    {
+      "name": "es-photo-meta",
+      "text": "Home Survey Documents Projects Templates Archive PO P57 Owner Synced · Pro Projects 1 project Ctrl K New project P57ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 1 of 1 Add photo Today 1 Photo 1 of 1 Edit image Uploaded by P57 Owner Uploaded on 12/13/2026 at 4:46 AM Links No links Download Delete"
+    },
+    {
+      "name": "es-docs",
+      "text": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P57 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P57ZIG307e stale.pdf P57ZIG307e job — 18:30 1 dic 2026 Add label Preview P57ZIG307e stale.pdf P57ZIG307e job · 862 B · 1 pag"
+    },
+    {
+      "name": "es-csv",
+      "downloaded": false
+    },
+    {
+      "name": "es-walkthu",
+      "text": "Home Walkthru Documents 0 Projects Templates 0 Archive Documents Loading documents… Loading documents… "
+    },
+    {
+      "name": "plot-ny",
+      "url": "http://127.0.0.1:5174/",
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "signIn": 0
+    },
+    {
+      "name": "plot-new",
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt Create Project Job folder Project name Create Cancel"
+    },
+    {
+      "name": "plot-kir",
+      "url": "http://127.0.0.1:5174/",
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "signIn": 0
+    },
+    {
+      "name": "mailpit",
+      "status": 7,
+      "body": "curl: (7) Failed to connect to 127.0.0.1 port 8025 after 0 ms: Couldn't connect to server\n"
+    }
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plot": "2671aee1f"
+  },
+  "expected": {
+    "ny": "2026-12-13 05:30 EST",
+    "tyo": "2026-12-13 19:30 JST",
+    "kir": "2026-12-14 00:30 LINT"
+  }
+}
