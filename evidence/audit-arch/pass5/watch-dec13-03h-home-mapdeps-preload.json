@@ -1,0 +1,59 @@
+{
+  "tick": "2026-12-13T03:00:00Z",
+  "kind": "audit-arch-watch",
+  "compared_to": "2026-12-13T00:00:00Z",
+  "origin_main": "ea0896ff096c1e76b3b30f192ff57b9624fe4576",
+  "origin_nightly": "78abac1e9a55e12f898497e120800b8238ba1e0f",
+  "nightly_behind_main": 45,
+  "main_moved": false,
+  "src_changed": false,
+  "crash_files_changed": false,
+  "reclimbed_624": false,
+  "clone_line_origin_main": 13095,
+  "paintEnabled_line_origin_main": 41663,
+  "live": {
+    "kalvoe_index": "index-Ctx0EMnD.js",
+    "surveytool_index": "index-8PlHgQz4.js",
+    "surveytool_html_age_s": 10795,
+    "surveytool_x_vercel_cache": "HIT",
+    "kalvoe_nightly_index": "index-SsmCpM5Y.js",
+    "vercel_nightly_index_prev": "index-CSUoBgQu.js",
+    "vercel_nightly_index": "index-BVidKkL7.js",
+    "vercel_nightly_mapDeps": 195,
+    "vercel_nightly_main": "main-EOga5e3O.js",
+    "vercel_nightly_main_bytes": 1142950,
+    "vercel_nightly_css": "main-DrnNz-Yt.css",
+    "html_cache_control": "public, max-age=0, must-revalidate"
+  },
+  "vercel_production": {
+    "id": "dpl_7JYBP7WeUrwb8VCFUkq3EZGNsM3X",
+    "githubCommitRef": "HEAD",
+    "githubCommitSha": "1ef4a4c4e86b1eb380a9b39d65f2de6e577b62a2",
+    "commits_behind_origin_main": 1
+  },
+  "probe": {
+    "id": "home-mapdeps-modulepreload-sum",
+    "preload_helper": "preload-helper-CRzLMJPS.js 1534 B injects link rel=modulepreload (css=stylesheet) for every dep of the main import",
+    "index_passes_all_195_indices": true,
+    "kalvoe_mapDeps_sum": {
+      "files": 195,
+      "total_bytes": 3676829,
+      "js_bytes": 3108424,
+      "css_bytes": 568405,
+      "css_files": 19,
+      "js_files": 176
+    },
+    "largest_extra_js": [
+      {"file": "useBannerGlide-B1slXs4E.js", "bytes": 241424, "source_hook_bytes": 2016},
+      {"file": "vendor-supabase-CaW-doXZ.js", "bytes": 217346},
+      {"file": "Icons-BJSc2iQr.js", "bytes": 124052},
+      {"file": "paperAnnotationGeometry-ujMWbUtb.js", "bytes": 95584},
+      {"file": "martinezPolygonClipping-yQVT9Oro.js", "bytes": 47134}
+    ],
+    "tools_wrappers_in_home_preload": {
+      "qpdf-uJpGdzkb.js": 1621,
+      "jpeg-Dqr4r9yJ.js": 6153,
+      "via": "Dashboard.jsx import freeDocumentName from tools/inApp.js"
+    }
+  }
+}
