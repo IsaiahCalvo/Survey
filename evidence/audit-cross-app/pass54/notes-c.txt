@@ -1,0 +1,20 @@
+[2026-12-13T09:12:37.641Z] CASE invite-dialog {"dialog":"Manage team P54ZIG307e free job Invite Users Role Added PF P54 Free · creator e2e-p54-free@example.test Owner Dec 13, 2026 1 member Done","toast":" |  |  | "}
+[2026-12-13T09:13:07.861Z] FAIL locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /Copy link/i })
+    - locator resolved to <button disabled class="hub-btn">Copy link</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is not enabled
+     - retrying click action
+       - waiting 500ms
+
+    at /tmp/p54c.mjs:67:16

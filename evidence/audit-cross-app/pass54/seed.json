@@ -1,0 +1,20 @@
+{
+  "token": "P54ZIG307e",
+  "freeId": "c54f0000-0000-4000-8000-000000000001",
+  "proId": "c54f0000-0000-4000-8000-000000000002",
+  "freeEmail": "e2e-p54-free@example.test",
+  "proEmail": "e2e-p54-pro@example.test",
+  "freeProj": "d8e905e8-e2ce-43de-adca-35a5f9946c40",
+  "proA": "1eea90c4-1a24-4f86-b46f-55181c3c905e",
+  "pdfBytes": 863,
+  "freeTier": "free|1|5|104857600",
+  "proTier": "pro|999999|999999|10737418240",
+  "freeProjects": "1",
+  "freeDocs": "5",
+  "proProjects": "3",
+  "proDocs": "8",
+  "freeWalks": "2",
+  "olive": "e2e-owner@example.com",
+  "p13": "editor",
+  "sample": "E2E Sample Project"
+}

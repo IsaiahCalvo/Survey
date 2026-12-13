@@ -1,0 +1,565 @@
+{
+  "seed": {
+    "token": "P54ZIG307e",
+    "freeId": "c54f0000-0000-4000-8000-000000000001",
+    "proId": "c54f0000-0000-4000-8000-000000000002",
+    "freeEmail": "e2e-p54-free@example.test",
+    "proEmail": "e2e-p54-pro@example.test",
+    "freeProj": "d8e905e8-e2ce-43de-adca-35a5f9946c40",
+    "proA": "1eea90c4-1a24-4f86-b46f-55181c3c905e",
+    "pdfBytes": 863,
+    "freeTier": "free|1|5|104857600",
+    "proTier": "pro|999999|999999|10737418240",
+    "freeProjects": "1",
+    "freeDocs": "5",
+    "proProjects": "3",
+    "proDocs": "8",
+    "freeWalks": "2",
+    "olive": "e2e-owner@example.com",
+    "p13": "editor",
+    "sample": "E2E Sample Project"
+  },
+  "timings": {
+    "signin-survey-e2e-p54-free": 283,
+    "signin-survey-e2e-p54-pro": 187
+  },
+  "rest": [
+    {
+      "method": "POST",
+      "path": "/rest/v1/projects",
+      "status": 403,
+      "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"projects\\\"\"}"
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/documents",
+      "status": 403,
+      "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"documents\\\"\"}"
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/documents",
+      "status": 403,
+      "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"documents\\\"\"}"
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/templates",
+      "status": 403,
+      "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"templates\\\"\"}"
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/project_invites",
+      "status": 201,
+      "text": "[{\"id\":\"[id]\",\"project_id\":\"[id]\",\"token\":\"p54-local-unposted-free\",\"role\":\"viewer\",\"target_email\":null,\"intended_role\":\"viewer\",\"created_by\":\"[id]\",\"created_at\":\"2026-12-13T09:08:43.144629+00:00\",\"expires_at\":\"2026-12-14T09:08:43.129+00:00\",\"revoked_at\":null,\"accepted_at\":null,\"accepted_by\":null,\"accepted_role\":null,\"email_delivery_version\":\"[id]\"}]"
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/rpc/create_project_walkthrough",
+      "status": 409,
+      "text": "{\"code\":\"PT409\",\"details\":null,\"hint\":null,\"message\":\"Active walkthrough limit reached\"}"
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/rpc/create_project_walkthrough",
+      "status": 200,
+      "text": "\"[id]\""
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/walkthroughs",
+      "status": 403,
+      "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"walkthroughs\\\"\"}"
+    },
+    {
+      "method": "DELETE",
+      "path": "/rest/v1/project_invites",
+      "status": 200,
+      "text": "[]"
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/projects",
+      "status": 403,
+      "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"projects\\\"\"}"
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/documents",
+      "status": 201,
+      "text": "[{\"id\":\"[id]\",\"user_id\":\"[id]\",\"project_id\":\"[id]\",\"template_id\":null,\"name\":\"P54ZIG307e rest-doc6.pdf\",\"description\":null,\"file_path\":\"[id]/p54-rest-doc6.pdf\",\"file_size\":1200,\"page_count\":1,\"is_survey_mode\":false,\"current_page\":1,\"zoom_level\":100,\"created_at\":\"2026-12-13T09:10:25.113301+00:00\",\"updated_at\":\"2026-12-13T09:10:25.113301+00:00\",\"last_opened_at"
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/documents",
+      "status": 201,
+      "text": "[{\"id\":\"[id]\",\"user_id\":\"[id]\",\"project_id\":\"[id]\",\"template_id\":null,\"name\":\"P54ZIG307e rest-huge.pdf\",\"description\":null,\"file_path\":\"[id]/p54-rest-huge.pdf\",\"file_size\":209715200,\"page_count\":1,\"is_survey_mode\":false,\"current_page\":1,\"zoom_level\":100,\"created_at\":\"2026-12-13T09:10:25.133445+00:00\",\"updated_at\":\"2026-12-13T09:10:25.133445+00:00\",\"last_open"
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/templates",
+      "status": 201,
+      "text": "[{\"id\":\"[id]\",\"user_id\":\"[id]\",\"name\":\"P54ZIG307e rest template\",\"description\":null,\"config\":null,\"file_path\":null,\"created_at\":\"2026-12-13T09:10:25.154016+00:00\",\"updated_at\":\"2026-12-13T09:10:25.154016+00:00\",\"linked_excel_path\":null,\"last_sync_time\":null,\"user_archived_at\":null,\"user_archive_expires_at\":null,\"user_archived_by\":null,\"archive_group_id\":null"
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/project_invites",
+      "status": 201,
+      "text": "[{\"id\":\"[id]\",\"project_id\":\"[id]\",\"token\":\"p54-local-unposted-pro\",\"role\":\"viewer\",\"target_email\":null,\"intended_role\":\"viewer\",\"created_by\":\"[id]\",\"created_at\":\"2026-12-13T09:10:25.167291+00:00\",\"expires_at\":\"2026-12-14T09:10:25.159+00:00\",\"revoked_at\":null,\"accepted_at\":null,\"accepted_by\":null,\"accepted_role\":null,\"email_delivery_version\":\"[id]\"}]"
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/rpc/create_project_walkthrough",
+      "status": 200,
+      "text": "\"[id]\""
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/rpc/create_project_walkthrough",
+      "status": 200,
+      "text": "\"[id]\""
+    },
+    {
+      "method": "POST",
+      "path": "/rest/v1/walkthroughs",
+      "status": 403,
+      "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"walkthroughs\\\"\"}"
+    },
+    {
+      "method": "DELETE",
+      "path": "/rest/v1/project_invites",
+      "status": 200,
+      "text": "[]"
+    }
+  ],
+  "cases": [
+    {
+      "name": "free-jwt-meta",
+      "plan": "free",
+      "billing": "free",
+      "sql": "free|1|5|104857600"
+    },
+    {
+      "name": "free-rest",
+      "project": {
+        "method": "POST",
+        "path": "/rest/v1/projects",
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"projects\\\"\"}"
+      },
+      "doc6": {
+        "method": "POST",
+        "path": "/rest/v1/documents",
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"documents\\\"\"}"
+      },
+      "huge": {
+        "method": "POST",
+        "path": "/rest/v1/documents",
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"documents\\\"\"}"
+      },
+      "template": {
+        "method": "POST",
+        "path": "/rest/v1/templates",
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"templates\\\"\"}"
+      },
+      "invite": {
+        "method": "POST",
+        "path": "/rest/v1/project_invites",
+        "status": 201,
+        "text": "[{\"id\":\"[id]\",\"project_id\":\"[id]\",\"token\":\"p54-local-unposted-free\",\"role\":\"viewer\",\"target_email\":null,\"intended_role\":\"viewer\",\"created_by\":\"[id]\",\"created_at\":\"2026-12-13T09:08:43.144629+00:00\",\"expires_at\":\"2026-12-14T09:08:43.129+00:00\",\"revoked_at\":null,\"accepted_at\":null,\"accepted_by\":null,\"accepted_role\":null,\"email_delivery_version\":\"[id]\"}]"
+      },
+      "rpcLimit": {
+        "method": "POST",
+        "path": "/rest/v1/rpc/create_project_walkthrough",
+        "status": 409,
+        "text": "{\"code\":\"PT409\",\"details\":null,\"hint\":null,\"message\":\"Active walkthrough limit reached\"}"
+      },
+      "rpcNull": {
+        "method": "POST",
+        "path": "/rest/v1/rpc/create_project_walkthrough",
+        "status": 200,
+        "text": "\"[id]\""
+      },
+      "walkDirect": {
+        "method": "POST",
+        "path": "/rest/v1/walkthroughs",
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"walkthroughs\\\"\"}"
+      }
+    },
+    {
+      "name": "free-after-rest-counts",
+      "projects": "1",
+      "docs": "5",
+      "walks": "3",
+      "invites": "1"
+    },
+    {
+      "name": "free-hub",
+      "body": "Home Survey Documents Projects Templates Archive PF P54 Free Synced · Free Documents 0 files Loading documents…",
+      "chip": "Synced · Free"
+    },
+    {
+      "name": "free-walk-home",
+      "body": "Home Walkthru Documents 3 Projects Templates 0 Archive EF e2e-p54-free Synced · Free Documents 3 documents Search documents Select New / Import File Project Last edited ↓ Size Untitled walkthrough P54ZIG307e free job 9:08 AM Dec 13, 2026 P54ZIG307e free walk 1 9:08 AM Dec 13",
+      "chip": "Synced · Free"
+    },
+    {
+      "name": "free-walk-new",
+      "toast": "",
+      "body": "Home Walkthru Documents 3 Projects Templates 0 Archive EF e2e-p54-free Synced · Free New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this devic"
+    },
+    {
+      "name": "free-walk-templates",
+      "body": "Home Walkthru Documents 3 Projects Templates 0 Archive EF e2e-p54-free Synced · Free New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages,"
+    },
+    {
+      "name": "free-walk-settings",
+      "body": "Home Walkthru Documents 3 Projects Templates 0 Archive EF e2e-p54-free Synced · Free New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages, job packages and images Choose file Documents 3 documents Search documents Select New / Import File Project Last edi"
+    },
+    {
+      "name": "pro-jwt-meta",
+      "plan": "pro",
+      "billing": "pro_50",
+      "sql": "pro|999999"
+    },
+    {
+      "name": "pro-rest-before",
+      "project": {
+        "method": "POST",
+        "path": "/rest/v1/projects",
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"projects\\\"\"}"
+      },
+      "doc6": {
+        "method": "POST",
+        "path": "/rest/v1/documents",
+        "status": 201,
+        "text": "[{\"id\":\"[id]\",\"user_id\":\"[id]\",\"project_id\":\"[id]\",\"template_id\":null,\"name\":\"P54ZIG307e rest-doc6.pdf\",\"description\":null,\"file_path\":\"[id]/p54-rest-doc6.pdf\",\"file_size\":1200,\"page_count\":1,\"is_survey_mode\":false,\"current_page\":1,\"zoom_level\":100,\"created_at\":\"2026-12-13T09:10:25.113301+00:00\",\"updated_at\":\"2026-12-13T09:10:25.113301+00:00\",\"last_opened_at"
+      },
+      "huge": {
+        "method": "POST",
+        "path": "/rest/v1/documents",
+        "status": 201,
+        "text": "[{\"id\":\"[id]\",\"user_id\":\"[id]\",\"project_id\":\"[id]\",\"template_id\":null,\"name\":\"P54ZIG307e rest-huge.pdf\",\"description\":null,\"file_path\":\"[id]/p54-rest-huge.pdf\",\"file_size\":209715200,\"page_count\":1,\"is_survey_mode\":false,\"current_page\":1,\"zoom_level\":100,\"created_at\":\"2026-12-13T09:10:25.133445+00:00\",\"updated_at\":\"2026-12-13T09:10:25.133445+00:00\",\"last_open"
+      },
+      "template": {
+        "method": "POST",
+        "path": "/rest/v1/templates",
+        "status": 201,
+        "text": "[{\"id\":\"[id]\",\"user_id\":\"[id]\",\"name\":\"P54ZIG307e rest template\",\"description\":null,\"config\":null,\"file_path\":null,\"created_at\":\"2026-12-13T09:10:25.154016+00:00\",\"updated_at\":\"2026-12-13T09:10:25.154016+00:00\",\"linked_excel_path\":null,\"last_sync_time\":null,\"user_archived_at\":null,\"user_archive_expires_at\":null,\"user_archived_by\":null,\"archive_group_id\":null"
+      },
+      "invite": {
+        "method": "POST",
+        "path": "/rest/v1/project_invites",
+        "status": 201,
+        "text": "[{\"id\":\"[id]\",\"project_id\":\"[id]\",\"token\":\"p54-local-unposted-pro\",\"role\":\"viewer\",\"target_email\":null,\"intended_role\":\"viewer\",\"created_by\":\"[id]\",\"created_at\":\"2026-12-13T09:10:25.167291+00:00\",\"expires_at\":\"2026-12-14T09:10:25.159+00:00\",\"revoked_at\":null,\"accepted_at\":null,\"accepted_by\":null,\"accepted_role\":null,\"email_delivery_version\":\"[id]\"}]"
+      },
+      "rpcLimit": {
+        "method": "POST",
+        "path": "/rest/v1/rpc/create_project_walkthrough",
+        "status": 200,
+        "text": "\"[id]\""
+      },
+      "rpcNull": {
+        "method": "POST",
+        "path": "/rest/v1/rpc/create_project_walkthrough",
+        "status": 200,
+        "text": "\"[id]\""
+      },
+      "walkDirect": {
+        "method": "POST",
+        "path": "/rest/v1/walkthroughs",
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"walkthroughs\\\"\"}"
+      }
+    },
+    {
+      "name": "pro-hub",
+      "body": "Home Survey Documents Projects Templates Archive PP P54 Pro Synced · Free Documents 0 files Loading documents…",
+      "chip": "Synced · Free",
+      "names": "P54ZIG307e pro A,P54ZIG307e pro B,P54ZIG307e pro C"
+    },
+    {
+      "name": "plot",
+      "signIn": 0,
+      "body": "",
+      "hasP12": false
+    }
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plot": "2671aee1f"
+  },
+  "attest": {
+    "olive": "e2e-owner@example.com",
+    "oliveSub": "pro|active",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "pin": "",
+    "p12": "0"
+  },
+  "b": {
+    "rest": [
+      {
+        "method": "POST",
+        "path": "/rest/v1/projects",
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"projects\\\"\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/documents",
+        "status": 201,
+        "text": "[{\"id\":\"[id]\",\"user_id\":\"[id]\",\"project_id\":\"[id]\",\"template_id\":null,\"name\":\"P54ZIG307e rest-huge-free.pdf\",\"description\":null,\"file_path\":\"[id]/p54-rest-huge-free.pdf\",\"file_size\":209715200,\"page_count\":1,\"is_survey_mode\":false,\"current_page\":1,\"zoom_level\":100,\"created_at\":\"2026-12-13T09:11:36.272643+00:00\",\"updated_at\":\"2026-12-13T09:11:36.272643+00:00\","
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/projects",
+        "status": 201,
+        "text": "[{\"id\":\"[id]\",\"user_id\":\"[id]\",\"name\":\"P54ZIG307e rest uid\",\"description\":null,\"color\":null,\"created_at\":\"2026-12-13T09:11:36.560458+00:00\",\"updated_at\":\"2026-12-13T09:11:36.560458+00:00\",\"archived\":false,\"user_archived_at\":null,\"user_archive_expires_at\":null,\"user_archived_by\":null,\"archive_group_id\":null,\"archived_by_downgrade\":false,\"cover_path\":null,\"com"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/projects",
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"projects\\\"\"}"
+      },
+      {
+        "method": "POST",
+        "path": "/rest/v1/project_invites",
+        "status": 201,
+        "text": "[{\"id\":\"[id]\",\"project_id\":\"[id]\",\"token\":\"p54-local-unposted-down\",\"role\":\"viewer\",\"target_email\":null,\"intended_role\":\"viewer\",\"created_by\":\"[id]\",\"created_at\":\"2026-12-13T09:12:08.042963+00:00\",\"expires_at\":\"2026-12-14T09:12:08.041+00:00\",\"revoked_at\":null,\"accepted_at\":null,\"accepted_by\":null,\"accepted_role\":null,\"email_delivery_version\":\"[id]\"}]"
+      }
+    ],
+    "cases": [
+      {
+        "name": "free-project-with-uid",
+        "method": "POST",
+        "path": "/rest/v1/projects",
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"projects\\\"\"}"
+      },
+      {
+        "name": "free-docs-after-delete",
+        "n": "4"
+      },
+      {
+        "name": "free-huge-under-count",
+        "method": "POST",
+        "path": "/rest/v1/documents",
+        "status": 201,
+        "text": "[{\"id\":\"[id]\",\"user_id\":\"[id]\",\"project_id\":\"[id]\",\"template_id\":null,\"name\":\"P54ZIG307e rest-huge-free.pdf\",\"description\":null,\"file_path\":\"[id]/p54-rest-huge-free.pdf\",\"file_size\":209715200,\"page_count\":1,\"is_survey_mode\":false,\"current_page\":1,\"zoom_level\":100,\"created_at\":\"2026-12-13T09:11:36.272643+00:00\",\"updated_at\":\"2026-12-13T09:11:36.272643+00:00\","
+      },
+      {
+        "name": "free-counts",
+        "projects": "1",
+        "docs": "5",
+        "storage": "209718652",
+        "walks": "2"
+      },
+      {
+        "name": "pro-project-with-uid",
+        "method": "POST",
+        "path": "/rest/v1/projects",
+        "status": 201,
+        "text": "[{\"id\":\"[id]\",\"user_id\":\"[id]\",\"name\":\"P54ZIG307e rest uid\",\"description\":null,\"color\":null,\"created_at\":\"2026-12-13T09:11:36.560458+00:00\",\"updated_at\":\"2026-12-13T09:11:36.560458+00:00\",\"archived\":false,\"user_archived_at\":null,\"user_archive_expires_at\":null,\"user_archived_by\":null,\"archive_group_id\":null,\"archived_by_downgrade\":false,\"cover_path\":null,\"com"
+      },
+      {
+        "name": "free-hub",
+        "chip": "Synced · Free",
+        "body": "Home Survey Documents All files 5 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PF P54 Free Synced · Free Documents 5 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resub"
+      },
+      {
+        "name": "free-projects",
+        "body": "Home Survey Documents Projects Templates Archive PF P54 Free Synced · Free Projects 1 project Ctrl K New project P54ZIG307e free job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Fil"
+      },
+      {
+        "name": "free-new-project",
+        "toast": " |  |  |  | You've reached the limit of 1 project on the Free plan. Upgrade to Pro for unlimited projects.\nSee plans",
+        "dialog": ""
+      },
+      {
+        "name": "free-settings",
+        "body": "Home Survey Documents Projects Templates Archive PF P54 Free Synced · Free Projects 1 project Ctrl K New project P54ZIG307e free job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 5 Name Last edited by Edited P54ZIG307e rest-huge-free.pdf PF P54 Today P54ZIG307e free-doc 5.pdf PF P54 Today P54ZIG307e free-doc 4.pdf PF P54 Today P54ZIG307e free-doc 3.pdf PF P54 Today P54ZIG307e free-doc 2.pdf PF P54 Today Team PF P54 Free Owner Settin",
+        "dialog": "Settings General Annotations Connected services Subscription Company Crash reports Privacy Manage subscription Usage Monthly AnnualSave 17% Free $0 /month 1 project 5 documents 100 MB storage Basic annotations PDF viewer Current plan Pro Recommended $12 /month Unlimited projects Unlimited documents 10 GB storage Survey tools Templates & Spaces Export data Share and edit together live OneDrive integration Start 7-day trial Enterprise $20 /user/mo Minimum 3 users Everything in Pro for every user 1 TB storage Priority"
+      },
+      {
+        "name": "free-templates",
+        "body": "Home Survey Documents Projects Templates Archive PF P54 Free Synced · Free Templates 0 templates Saving needs Pro Ctrl K New template Templates are part of Pro A survey starts from a template. On Free you can still mark up drawings. Try a sample drawing Entities 0",
+        "toast": " | "
+      },
+      {
+        "name": "free-manage-team",
+        "dialog": "Manage team P54ZIG307e free job Invite Users Role Added PF P54 Free · creator e2e-p54-free@example.test Owner Dec 13, 2026 1 member Done"
+      },
+      {
+        "name": "free-copy-link",
+        "toast": " |  |  | ",
+        "dialog": "Manage team P54ZIG307e free job Invite Users Role Added PF P54 Free · creator e2e-p54-free@example.test Owner Dec 13, 2026 1 member Done"
+      },
+      {
+        "name": "free-walk-home",
+        "body": "Home Walkthru Documents 2 Projects Templates 0 Archive EF e2e-p54-free Synced · Free Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P54ZIG307e free walk 1 9:08 AM Dec 13, 2026 P54ZIG307e free walk 2 9:08 AM Dec 13, 2026 Preview P54",
+        "n": "2"
+      },
+      {
+        "name": "free-walk-new-doc",
+        "toast": " | Your plan allows 2 active documents.",
+        "dialog": "New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages, job packages and images Choose file Your plan allows 2 active documents.",
+        "body": "Home Walkthru Documents 2 Projects Templates 0 Archive EF e2e-p54-free Synced · Free New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages,"
+      },
+      {
+        "name": "free-walk-templates",
+        "body": "Home Walkthru Documents 2 Projects Templates 0 Archive EF e2e-p54-free Synced · Free Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get started."
+      },
+      {
+        "name": "free-walk-settings",
+        "body": "Home Walkthru Documents 2 Projects Templates 0 Archive EF e2e-p54-free Synced · Free Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get started. Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and",
+        "dialog": "Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you override at send time. Default expiry Per share 24h 3d 7d 30d Never Watermark On shared"
+      },
+      {
+        "name": "pro-hub",
+        "chip": "Synced · Pro",
+        "body": "Home Survey Documents All files 10 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PP P54 Pro Synced · Pro Documents 10 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resub"
+      },
+      {
+        "name": "pro-new-project",
+        "toast": " |  | ",
+        "dialog": "Create project Add PDFs now or start with an empty project. Project name PDF files (optional) Choose PDFs Cancel Create project"
+      },
+      {
+        "name": "pro-settings",
+        "body": "Home Survey Documents Projects Templates Archive PP P54 Pro Synced · Pro Projects 4 projects Ctrl K New project P54ZIG307e rest uid P 1 P54ZIG307e pro C P 1 P54ZIG307e pro B P 1 P54ZIG307e pro A P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team PP P54 Pro Owner Settings General Annotations Connected services Subscription Company Crash reports Privacy Manage subscription Usage Free $",
+        "dialog": "Settings General Annotations Connected services Subscription Company Crash reports Privacy Manage subscription Usage Free $0 /month 1 project 5 documents 100 MB storage Basic annotations PDF viewer Included in your plan Pro $12 /month Unlimited projects Unlimited documents 10 GB storage Survey tools Templates & Spaces Export data Share and edit together live OneDrive integration Current plan Enterprise $20 /user/mo Minimum 3 users Everything in Pro for every user 1 TB storage Priority support Company single sign-on"
+      },
+      {
+        "name": "downgrade-sql",
+        "row": "free|pro|canceled"
+      },
+      {
+        "name": "downgrade-hub",
+        "chip": "Synced · Free",
+        "body": "Home Survey Documents Projects Templates Archive PP P54 Pro Synced · Free Projects 4 projects Ctrl K New project P54ZIG307e rest uid P 1 P54ZIG307e pro C P 1 P54ZIG307e pro B P 1 P54ZIG307e pro A P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activ",
+        "projects": "4",
+        "docs": "10",
+        "storage": "209723304"
+      },
+      {
+        "name": "downgrade-new-project",
+        "toast": " |  |  | You've reached the limit of 1 project on the Free plan. Upgrade to Pro for unlimited projects.\nSee plans",
+        "dialog": ""
+      },
+      {
+        "name": "downgrade-jwt",
+        "plan": "pro"
+      },
+      {
+        "name": "downgrade-rest-project",
+        "method": "POST",
+        "path": "/rest/v1/projects",
+        "status": 403,
+        "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"projects\\\"\"}"
+      },
+      {
+        "name": "downgrade-rest-invite",
+        "method": "POST",
+        "path": "/rest/v1/project_invites",
+        "status": 201,
+        "text": "[{\"id\":\"[id]\",\"project_id\":\"[id]\",\"token\":\"p54-local-unposted-down\",\"role\":\"viewer\",\"target_email\":null,\"intended_role\":\"viewer\",\"created_by\":\"[id]\",\"created_at\":\"2026-12-13T09:12:08.042963+00:00\",\"expires_at\":\"2026-12-14T09:12:08.041+00:00\",\"revoked_at\":null,\"accepted_at\":null,\"accepted_by\":null,\"accepted_role\":null,\"email_delivery_version\":\"[id]\"}]"
+      },
+      {
+        "name": "downgrade-walk",
+        "body": "Home Walkthru Documents 3 Projects Templates 0 Archive EP e2e-p54-pro Synced · Pro Documents 3 documents Search documents Select New / Import File Project Last edited ↓ Size Untitled walkthrough P54ZIG307e pro A 9:10 AM Dec 13, 2026 Untitled walkthrough P54ZIG307e pro A 9:10",
+        "chip": "Synced · Pro"
+      },
+      {
+        "name": "downgrade-walk-settings",
+        "body": "Home Walkthru Documents 3 Projects Templates 0 Archive EP e2e-p54-pro Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new",
+        "dialog": "Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you override at send time. Default expiry Per share 24h 3d 7d 30d Never Watermark On shared"
+      },
+      {
+        "name": "plot",
+        "signIn": 0,
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+        "hasP12": true
+      }
+    ],
+    "timings": {
+      "signin-e2e-p54-free": 276,
+      "signin-e2e-p54-pro": 377
+    }
+  },
+  "notesB": [
+    "[2026-12-13T09:11:36.032Z] REST {\"method\":\"POST\",\"path\":\"/rest/v1/projects\",\"status\":403,\"text\":\"{\\\"code\\\":\\\"42501\\\",\\\"details\\\":null,\\\"hint\\\":null,\\\"message\\\":\\\"new row violates row-level security policy for table \\\\\\\"projects\\\\\\\"\\\"}\"}",
+    "[2026-12-13T09:11:36.033Z] CASE free-project-with-uid {\"method\":\"POST\",\"path\":\"/rest/v1/projects\",\"status\":403,\"text\":\"{\\\"code\\\":\\\"42501\\\",\\\"details\\\":null,\\\"hint\\\":null,\\\"message\\\":\\\"new row violates row-level security policy for table \\\\\\\"projects\\\\\\\"\\\"}\"}",
+    "[2026-12-13T09:11:36.263Z] CASE free-docs-after-delete {\"n\":\"4\"}",
+    "[2026-12-13T09:11:36.284Z] REST {\"method\":\"POST\",\"path\":\"/rest/v1/documents\",\"status\":201,\"text\":\"[{\\\"id\\\":\\\"[id]\\\",\\\"user_id\\\":\\\"[id]\\\",\\\"project_id\\\":\\\"[id]\\\",\\\"template_id\\\":null,\\\"name\\\":\\\"P54ZIG307e rest-huge-free.pdf\\\",\\\"description\\\":null,\\\"file_path\\\":\\\"[id]/p54-rest-huge-free.pdf\\\",\\\"file_size\\\":209715200,\\\"page_count\\\":1,\\\"is_survey_mode\\\":false,\\\"current_page\\\":1,\\\"zoom_level\\\":100,\\\"created_at\\\":\\\"2026-12-13T09:11:36.272643+00:00\\\",\\\"updated_at\\\":\\\"2026-12-13T09:11:36.272643+00:00\\\",\"}",
+    "[2026-12-13T09:11:36.284Z] CASE free-huge-under-count {\"method\":\"POST\",\"path\":\"/rest/v1/documents\",\"status\":201,\"text\":\"[{\\\"id\\\":\\\"[id]\\\",\\\"user_id\\\":\\\"[id]\\\",\\\"project_id\\\":\\\"[id]\\\",\\\"template_id\\\":null,\\\"name\\\":\\\"P54ZIG307e rest-huge-free.pdf\\\",\\\"description\\\":null,\\\"file_path\\\":\\\"[id]/p54-rest-huge-free.pdf\\\",\\\"file_size\\\":209715200,\\\"page_count\\\":1,\\\"is_survey_mode\\\":false,\\\"current_page\\\":1,\\\"zoom_level\\\":100,\\\"created_at\\\":\\\"2026-12-13T09:11:36.272643+00:00\\\",\\\"updated_at\\\":\\\"2026-12-13T09:11:36.272643+00:00\\\",\"}",
+    "[2026-12-13T09:11:36.497Z] CASE free-counts {\"projects\":\"1\",\"docs\":\"5\",\"storage\":\"209718652\",\"walks\":\"2\"}",
+    "[2026-12-13T09:11:36.569Z] REST {\"method\":\"POST\",\"path\":\"/rest/v1/projects\",\"status\":201,\"text\":\"[{\\\"id\\\":\\\"[id]\\\",\\\"user_id\\\":\\\"[id]\\\",\\\"name\\\":\\\"P54ZIG307e rest uid\\\",\\\"description\\\":null,\\\"color\\\":null,\\\"created_at\\\":\\\"2026-12-13T09:11:36.560458+00:00\\\",\\\"updated_at\\\":\\\"2026-12-13T09:11:36.560458+00:00\\\",\\\"archived\\\":false,\\\"user_archived_at\\\":null,\\\"user_archive_expires_at\\\":null,\\\"user_archived_by\\\":null,\\\"archive_group_id\\\":null,\\\"archived_by_downgrade\\\":false,\\\"cover_path\\\":null,\\\"com\"}",
+    "[2026-12-13T09:11:36.569Z] CASE pro-project-with-uid {\"method\":\"POST\",\"path\":\"/rest/v1/projects\",\"status\":201,\"text\":\"[{\\\"id\\\":\\\"[id]\\\",\\\"user_id\\\":\\\"[id]\\\",\\\"name\\\":\\\"P54ZIG307e rest uid\\\",\\\"description\\\":null,\\\"color\\\":null,\\\"created_at\\\":\\\"2026-12-13T09:11:36.560458+00:00\\\",\\\"updated_at\\\":\\\"2026-12-13T09:11:36.560458+00:00\\\",\\\"archived\\\":false,\\\"user_archived_at\\\":null,\\\"user_archive_expires_at\\\":null,\\\"user_archived_by\\\":null,\\\"archive_group_id\\\":null,\\\"archived_by_downgrade\\\":false,\\\"cover_path\\\":null,\\\"com\"}",
+    "[2026-12-13T09:11:39.073Z] time signin-e2e-p54-free=276ms",
+    "[2026-12-13T09:11:40.884Z] CASE free-hub {\"chip\":\"Synced · Free\",\"body\":\"Home Survey Documents All files 5 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PF P54 Free Synced · Free Documents 5 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resub\"}",
+    "[2026-12-13T09:11:41.808Z] CASE free-projects {\"body\":\"Home Survey Documents Projects Templates Archive PF P54 Free Synced · Free Projects 1 project Ctrl K New project P54ZIG307e free job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Fil\"}",
+    "[2026-12-13T09:11:43.071Z] CASE free-new-project {\"toast\":\" |  |  |  | You've reached the limit of 1 project on the Free plan. Upgrade to Pro for unlimited projects.\\nSee plans\",\"dialog\":\"\"}",
+    "[2026-12-13T09:11:44.516Z] CASE free-settings {\"body\":\"Home Survey Documents Projects Templates Archive PF P54 Free Synced · Free Projects 1 project Ctrl K New project P54ZIG307e free job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 5 Name Last edited by Edited P54ZIG307e rest-huge-free.pdf PF P54 Today P54ZIG307e free-doc 5.pdf PF P54 Today P54ZIG307e free-doc 4.pdf PF P54 Today P54ZIG307e free-doc 3.pdf PF P54 Today P54ZIG307e free-doc 2.pdf PF P54 Today Team PF P54 Free Owner Settin\",\"dialog\":\"Settings General Annotations Connected services Subscription Company Crash reports Privacy Manage subscription Usage Monthly AnnualSave 17% Free $0 /month 1 project 5 documents 100 MB storage Basic annotations PDF viewer Current plan Pro Recommended $12 /month Unlimited projects Unlimited documents 10 GB storage Survey tools Templates & Spaces Export data Share and edit together live OneDrive integration Start 7-day trial Enterprise $20 /user/mo Minimum 3 users Everything in Pro for every user 1 TB storage Priority\"}",
+    "[2026-12-13T09:11:45.604Z] CASE free-templates {\"body\":\"Home Survey Documents Projects Templates Archive PF P54 Free Synced · Free Templates 0 templates Saving needs Pro Ctrl K New template Templates are part of Pro A survey starts from a template. On Free you can still mark up drawings. Try a sample drawing Entities 0\",\"toast\":\" | \"}",
+    "[2026-12-13T09:11:47.344Z] CASE free-manage-team {\"dialog\":\"Manage team P54ZIG307e free job Invite Users Role Added PF P54 Free · creator e2e-p54-free@example.test Owner Dec 13, 2026 1 member Done\"}",
+    "[2026-12-13T09:11:47.529Z] CASE free-copy-link {\"toast\":\" |  |  | \",\"dialog\":\"Manage team P54ZIG307e free job Invite Users Role Added PF P54 Free · creator e2e-p54-free@example.test Owner Dec 13, 2026 1 member Done\"}",
+    "[2026-12-13T09:11:49.898Z] CASE free-walk-home {\"body\":\"Home Walkthru Documents 2 Projects Templates 0 Archive EF e2e-p54-free Synced · Free Documents 2 documents Search documents Select New / Import File Project Last edited ↓ Size P54ZIG307e free walk 1 9:08 AM Dec 13, 2026 P54ZIG307e free walk 2 9:08 AM Dec 13, 2026 Preview P54\",\"n\":\"2\"}",
+    "[2026-12-13T09:11:52.075Z] CASE free-walk-new-doc {\"toast\":\" | Your plan allows 2 active documents.\",\"dialog\":\"New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages, job packages and images Choose file Your plan allows 2 active documents.\",\"body\":\"Home Walkthru Documents 2 Projects Templates 0 Archive EF e2e-p54-free Synced · Free New / Import New document New project From your Kal Voe account Survey Plot From Cloud Storage OneDrive / SharePoint Connect Google Drive From this device PDF, Visio, Excel as reference pages,\"}",
+    "[2026-12-13T09:11:53.213Z] CASE free-walk-templates {\"body\":\"Home Walkthru Documents 2 Projects Templates 0 Archive EF e2e-p54-free Synced · Free Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get started.\"}",
+    "[2026-12-13T09:11:54.874Z] CASE free-walk-settings {\"body\":\"Home Walkthru Documents 2 Projects Templates 0 Archive EF e2e-p54-free Synced · Free Templates 0 templates · reusable sets of Categories Search templates Node set to icon only New template No templates yet. Create a template to get started. Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and\",\"dialog\":\"Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you override at send time. Default expiry Per share 24h 3d 7d 30d Never Watermark On shared\"}",
+    "[2026-12-13T09:11:57.341Z] time signin-e2e-p54-pro=377ms",
+    "[2026-12-13T09:11:59.149Z] CASE pro-hub {\"chip\":\"Synced · Pro\",\"body\":\"Home Survey Documents All files 10 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PP P54 Pro Synced · Pro Documents 10 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resub\"}",
+    "[2026-12-13T09:12:01.217Z] CASE pro-new-project {\"toast\":\" |  | \",\"dialog\":\"Create project Add PDFs now or start with an empty project. Project name PDF files (optional) Choose PDFs Cancel Create project\"}",
+    "[2026-12-13T09:12:03.119Z] CASE pro-settings {\"body\":\"Home Survey Documents Projects Templates Archive PP P54 Pro Synced · Pro Projects 4 projects Ctrl K New project P54ZIG307e rest uid P 1 P54ZIG307e pro C P 1 P54ZIG307e pro B P 1 P54ZIG307e pro A P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. Team PP P54 Pro Owner Settings General Annotations Connected services Subscription Company Crash reports Privacy Manage subscription Usage Free $\",\"dialog\":\"Settings General Annotations Connected services Subscription Company Crash reports Privacy Manage subscription Usage Free $0 /month 1 project 5 documents 100 MB storage Basic annotations PDF viewer Included in your plan Pro $12 /month Unlimited projects Unlimited documents 10 GB storage Survey tools Templates & Spaces Export data Share and edit together live OneDrive integration Current plan Enterprise $20 /user/mo Minimum 3 users Everything in Pro for every user 1 TB storage Priority support Company single sign-on\"}",
+    "[2026-12-13T09:12:03.372Z] CASE downgrade-sql {\"row\":\"free|pro|canceled\"}",
+    "[2026-12-13T09:12:05.648Z] CASE downgrade-hub {\"chip\":\"Synced · Free\",\"body\":\"Home Survey Documents Projects Templates Archive PP P54 Pro Synced · Free Projects 4 projects Ctrl K New project P54ZIG307e rest uid P 1 P54ZIG307e pro C P 1 P54ZIG307e pro B P 1 P54ZIG307e pro A P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activ\",\"projects\":\"4\",\"docs\":\"10\",\"storage\":\"209723304\"}",
+    "[2026-12-13T09:12:07.826Z] CASE downgrade-new-project {\"toast\":\" |  |  | You've reached the limit of 1 project on the Free plan. Upgrade to Pro for unlimited projects.\\nSee plans\",\"dialog\":\"\"}",
+    "[2026-12-13T09:12:08.024Z] CASE downgrade-jwt {\"plan\":\"pro\"}",
+    "[2026-12-13T09:12:08.041Z] REST {\"method\":\"POST\",\"path\":\"/rest/v1/projects\",\"status\":403,\"text\":\"{\\\"code\\\":\\\"42501\\\",\\\"details\\\":null,\\\"hint\\\":null,\\\"message\\\":\\\"new row violates row-level security policy for table \\\\\\\"projects\\\\\\\"\\\"}\"}",
+    "[2026-12-13T09:12:08.041Z] CASE downgrade-rest-project {\"method\":\"POST\",\"path\":\"/rest/v1/projects\",\"status\":403,\"text\":\"{\\\"code\\\":\\\"42501\\\",\\\"details\\\":null,\\\"hint\\\":null,\\\"message\\\":\\\"new row violates row-level security policy for table \\\\\\\"projects\\\\\\\"\\\"}\"}",
+    "[2026-12-13T09:12:08.047Z] REST {\"method\":\"POST\",\"path\":\"/rest/v1/project_invites\",\"status\":201,\"text\":\"[{\\\"id\\\":\\\"[id]\\\",\\\"project_id\\\":\\\"[id]\\\",\\\"token\\\":\\\"p54-local-unposted-down\\\",\\\"role\\\":\\\"viewer\\\",\\\"target_email\\\":null,\\\"intended_role\\\":\\\"viewer\\\",\\\"created_by\\\":\\\"[id]\\\",\\\"created_at\\\":\\\"2026-12-13T09:12:08.042963+00:00\\\",\\\"expires_at\\\":\\\"2026-12-14T09:12:08.041+00:00\\\",\\\"revoked_at\\\":null,\\\"accepted_at\\\":null,\\\"accepted_by\\\":null,\\\"accepted_role\\\":null,\\\"email_delivery_version\\\":\\\"[id]\\\"}]\"}",
+    "[2026-12-13T09:12:08.047Z] CASE downgrade-rest-invite {\"method\":\"POST\",\"path\":\"/rest/v1/project_invites\",\"status\":201,\"text\":\"[{\\\"id\\\":\\\"[id]\\\",\\\"project_id\\\":\\\"[id]\\\",\\\"token\\\":\\\"p54-local-unposted-down\\\",\\\"role\\\":\\\"viewer\\\",\\\"target_email\\\":null,\\\"intended_role\\\":\\\"viewer\\\",\\\"created_by\\\":\\\"[id]\\\",\\\"created_at\\\":\\\"2026-12-13T09:12:08.042963+00:00\\\",\\\"expires_at\\\":\\\"2026-12-14T09:12:08.041+00:00\\\",\\\"revoked_at\\\":null,\\\"accepted_at\\\":null,\\\"accepted_by\\\":null,\\\"accepted_role\\\":null,\\\"email_delivery_version\\\":\\\"[id]\\\"}]\"}",
+    "[2026-12-13T09:12:10.161Z] CASE downgrade-walk {\"body\":\"Home Walkthru Documents 3 Projects Templates 0 Archive EP e2e-p54-pro Synced · Pro Documents 3 documents Search documents Select New / Import File Project Last edited ↓ Size Untitled walkthrough P54ZIG307e pro A 9:10 AM Dec 13, 2026 Untitled walkthrough P54ZIG307e pro A 9:10\",\"chip\":\"Synced · Pro\"}",
+    "[2026-12-13T09:12:11.456Z] CASE downgrade-walk-settings {\"body\":\"Home Walkthru Documents 3 Projects Templates 0 Archive EP e2e-p54-pro Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new\",\"dialog\":\"Settings General Nodes Capture & Audio Connected services Subscription General Your profile, how Walkthru looks, signed-in devices, and the few preferences that follow you everywhere. Profile Your name and email are visible on shared walkthroughs and in audit logs. Display name Shown on shares Email Used to sign in The email you sign in with. You can’t change it here yet. Sharing defaults Apply to every new share link unless you override at send time. Default expiry Per share 24h 3d 7d 30d Never Watermark On shared\"}",
+    "[2026-12-13T09:12:14.148Z] CASE plot {\"signIn\":0,\"body\":\"Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt\",\"hasP12\":true}"
+  ],
+  "c": {
+    "cases": [
+      {
+        "name": "invite-dialog",
+        "dialog": "Manage team P54ZIG307e free job Invite Users Role Added PF P54 Free · creator e2e-p54-free@example.test Owner Dec 13, 2026 1 member Done",
+        "toast": " |  |  | "
+      }
+    ],
+    "notes": [
+      "[2026-12-13T09:12:37.641Z] CASE invite-dialog {\"dialog\":\"Manage team P54ZIG307e free job Invite Users Role Added PF P54 Free · creator e2e-p54-free@example.test Owner Dec 13, 2026 1 member Done\",\"toast\":\" |  |  | \"}",
+      "[2026-12-13T09:13:07.861Z] FAIL locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /Copy link/i })\n    - locator resolved to <button disabled class=\"hub-btn\">Copy link</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not enabled\n    - retrying click action\n      - waiting 100ms\n    58 × waiting for element to be visible, enabled and stable\n       - element is not enabled\n     - retrying click action\n       - waiting 500ms\n\n    at /tmp/p54c.mjs:67:16"
+    ]
+  },
+  "d": {
+    "cases": [
+      {
+        "name": "walk-sub-free",
+        "dialog": "Settings General Nodes Capture & Audio Connected services Subscription Subscription Manage your plan, transcription access, and billing. Transcription availability and usage limits depend on account configuration. Current plan Stripe manages paid subscriptions. Developer accounts bypass billing for testing. Plan Access Free Cloud transcription availability and usage limits depend on account configuration. Server-local processing is available only when configured. Billing Stripe Tier list A visual breakdown of what each account level unlocks. Free Current $0 - Limits: 2 active documents / 1 template - Transcription: Cloud access depends on account; server-local when configured - Storage: 2 GB - Create documents - Floor plans and images - Default node placement - Photos, video, notes, audio "
+      },
+      {
+        "name": "walk-sub-pro-after-survey-cancel",
+        "dialog": "Settings General Nodes Capture & Audio Connected services Subscription Subscription Manage your plan, transcription access, and billing. Transcription availability and usage limits depend on account configuration. Current plan Stripe manages paid subscriptions. Developer accounts bypass billing for testing. Plan Access Pro Cloud transcription availability and usage limits depend on account configuration. Server-local processing is available only when configured. Billing Stripe Manage billing Tier list A visual breakdown of what each account level unlocks. Free $0 - Limits: 2 active documents / 1 template - Transcription: Cloud access depends on account; server-local when configured - Storage: 2 GB - Create documents - Floor plans and images - Default node placement - Photos, video, notes, ",
+        "chip": "Synced · Pro"
+      }
+    ],
+    "notes": [
+      "[2026-12-13T09:13:25.398Z] CASE walk-sub-free {\"dialog\":\"Settings General Nodes Capture & Audio Connected services Subscription Subscription Manage your plan, transcription access, and billing. Transcription availability and usage limits depend on account configuration. Current plan Stripe manages paid subscriptions. Developer accounts bypass billing for testing. Plan Access Free Cloud transcription availability and usage limits depend on account configuration. Server-local processing is available only when configured. Billing Stripe Tier list A visual breakdown of what each account level unlocks. Free Current $0 - Limits: 2 active documents / 1 template - Transcription: Cloud access depends on account; server-local when configured - Storage: 2 GB - Create documents - Floor plans and images - Default node placement - Photos, video, notes, audio \"}",
+      "[2026-12-13T09:13:30.097Z] CASE walk-sub-pro-after-survey-cancel {\"dialog\":\"Settings General Nodes Capture & Audio Connected services Subscription Subscription Manage your plan, transcription access, and billing. Transcription availability and usage limits depend on account configuration. Current plan Stripe manages paid subscriptions. Developer accounts bypass billing for testing. Plan Access Pro Cloud transcription availability and usage limits depend on account configuration. Server-local processing is available only when configured. Billing Stripe Manage billing Tier list A visual breakdown of what each account level unlocks. Free $0 - Limits: 2 active documents / 1 template - Transcription: Cloud access depends on account; server-local when configured - Storage: 2 GB - Create documents - Floor plans and images - Default node placement - Photos, video, notes, \",\"chip\":\"Synced · Pro\"}"
+    ]
+  }
+}
