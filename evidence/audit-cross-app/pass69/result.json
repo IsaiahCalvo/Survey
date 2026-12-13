@@ -1,0 +1,660 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f"
+  },
+  "seed": {
+    "pId": "fa7377fe-882c-4f53-b4c3-1937c52bf4fb",
+    "docId": "73884988-61bb-4d36-b0e1-376d6a1c2f31",
+    "wId": "4f4bd2af-d7b8-41bd-bd0c-47eabc3f5172",
+    "issueId": "72ef28ca-e217-4193-b65a-803bb83b73b5",
+    "photoId": "6c4bfa42-8148-4974-a684-60b7c3a4c592",
+    "issueCount": "14"
+  },
+  "print": {
+    "survey-project": {
+      "file": "/opt/cursor/artifacts/pass69/files/survey-project.pdf",
+      "bytes": 115437,
+      "pages": [
+        {
+          "n": 1,
+          "pt": [
+            612,
+            792
+          ],
+          "in": [
+            8.5,
+            11
+          ],
+          "orient": "portrait",
+          "paper": "Letter",
+          "textSample": "Home Survey Documents Projects Templates Archive Projects 4 projects Search projects... Ctrl K P69ZIG307e proj New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Team OO Olive Owner Owner EE Eddie Edit"
+        }
+      ],
+      "chromeHits": [
+        "Projects",
+        "Documents",
+        "Templates",
+        "Archive",
+        "New / Import",
+        "Manage team",
+        "Send to Plot",
+        "Send to Walkthru",
+        "Search projects",
+        "Olive Owner",
+        "Walkthru",
+        "Plot"
+      ],
+      "hasHeaderFooter": false,
+      "hasScale": false,
+      "pageCount": 1,
+      "raster": {
+        "w": 612,
+        "h": 792,
+        "avgRgb": [
+          32,
+          36,
+          45
+        ],
+        "darkFrac": 0.917,
+        "png": "/tmp/p69-survey-project-p1-1.png"
+      },
+      "linePx": {
+        "maxDarkRun": 278,
+        "y": 180,
+        "expect180": 180,
+        "in": 3.861
+      },
+      "ms": 654
+    },
+    "survey-issues-list": {
+      "file": "/opt/cursor/artifacts/pass69/files/survey-issues-list.pdf",
+      "bytes": 77912,
+      "pages": [
+        {
+          "n": 1,
+          "pt": [
+            612,
+            792
+          ],
+          "in": [
+            8.5,
+            11
+          ],
+          "orient": "portrait",
+          "paper": "Letter",
+          "textSample": "Home Survey Documents Projects Templates Archive Projects 4 projects Search projects... Ctrl K P69ZIG307e proj New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Created by me Assigned to me Due soon O"
+        }
+      ],
+      "chromeHits": [
+        "Projects",
+        "Documents",
+        "Templates",
+        "Archive",
+        "New / Import",
+        "Manage team",
+        "Send to Plot",
+        "Send to Walkthru",
+        "Search projects",
+        "Olive Owner",
+        "Walkthru",
+        "Plot"
+      ],
+      "hasHeaderFooter": false,
+      "hasScale": false,
+      "pageCount": 1,
+      "raster": {
+        "w": 612,
+        "h": 792,
+        "avgRgb": [
+          33,
+          38,
+          47
+        ],
+        "darkFrac": 0.901,
+        "png": "/tmp/p69-survey-issues-list-p1-1.png"
+      },
+      "linePx": {
+        "maxDarkRun": 278,
+        "y": 180,
+        "expect180": 180,
+        "in": 3.861
+      },
+      "ms": 624
+    },
+    "survey-comment-thread": {
+      "file": "/opt/cursor/artifacts/pass69/files/survey-comment-thread.pdf",
+      "bytes": 89310,
+      "pages": [
+        {
+          "n": 1,
+          "pt": [
+            612,
+            792
+          ],
+          "in": [
+            8.5,
+            11
+          ],
+          "orient": "portrait",
+          "paper": "Letter",
+          "textSample": "Home Survey Documents Projects Templates Archive Projects 4 projects Search projects... Ctrl K P69ZIG307e proj New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Created by me Assigned to me Due soon O"
+        }
+      ],
+      "chromeHits": [
+        "Projects",
+        "Documents",
+        "Templates",
+        "Archive",
+        "New / Import",
+        "Manage team",
+        "Send to Plot",
+        "Send to Walkthru",
+        "Search projects",
+        "Olive Owner",
+        "Walkthru",
+        "Plot"
+      ],
+      "hasHeaderFooter": false,
+      "hasScale": false,
+      "pageCount": 1,
+      "raster": {
+        "w": 612,
+        "h": 792,
+        "avgRgb": [
+          34,
+          38,
+          47
+        ],
+        "darkFrac": 0.871,
+        "png": "/tmp/p69-survey-comment-thread-p1-1.png"
+      },
+      "linePx": {
+        "maxDarkRun": 278,
+        "y": 180,
+        "expect180": 180,
+        "in": 3.861
+      },
+      "ms": 529
+    },
+    "ctrlP": {
+      "calls": 1,
+      "ready": true,
+      "count": "6",
+      "panel": false,
+      "toast": "Home\nP69ZIG307e sheet.pdf\nOO\nOO\nSurvey\nDocuments\nProjects\nTemplates\nArchive\nOO\nOlive Owner\nSynced · Pro\nProjects\n4 projects\nCtrl K\nNew\n project\nP69ZIG307e proj\nO\nE\nV\n3\nP20 Audit Revoke 307e\nO\n1\nP13 Audit 240566\nO\nV\nE\n3\nE2E Sample Project\nO\nE\nV\n3\nNew / Import\nSend to Plot\nSend to Walkthru\nManage team\nFiles\nIssues\nTasks\nActivity\nPhotos\nFiles\n1\nName\nLast edited by\nEdited\nP69ZIG307e sheet.pdf\nOO\nOlive"
+    },
+    "survey-drawing-ctrlp": {
+      "file": "/opt/cursor/artifacts/pass69/files/survey-drawing-ctrlp.pdf",
+      "bytes": 253784,
+      "pages": [
+        {
+          "n": 1,
+          "pt": [
+            612,
+            792
+          ],
+          "in": [
+            8.5,
+            11
+          ],
+          "orient": "portrait",
+          "paper": "Letter",
+          "textSample": ""
+        },
+        {
+          "n": 2,
+          "pt": [
+            792,
+            612
+          ],
+          "in": [
+            11,
+            8.5
+          ],
+          "orient": "landscape",
+          "paper": "Letter",
+          "textSample": ""
+        },
+        {
+          "n": 3,
+          "pt": [
+            792,
+            612
+          ],
+          "in": [
+            11,
+            8.5
+          ],
+          "orient": "landscape",
+          "paper": "Letter",
+          "textSample": ""
+        },
+        {
+          "n": 4,
+          "pt": [
+            612,
+            792
+          ],
+          "in": [
+            8.5,
+            11
+          ],
+          "orient": "portrait",
+          "paper": "Letter",
+          "textSample": ""
+        },
+        {
+          "n": 5,
+          "pt": [
+            612,
+            792
+          ],
+          "in": [
+            8.5,
+            11
+          ],
+          "orient": "portrait",
+          "paper": "Letter",
+          "textSample": ""
+        },
+        {
+          "n": 6,
+          "pt": [
+            612,
+            792
+          ],
+          "in": [
+            8.5,
+            11
+          ],
+          "orient": "portrait",
+          "paper": "Letter",
+          "textSample": ""
+        }
+      ],
+      "chromeHits": [],
+      "hasHeaderFooter": false,
+      "hasScale": false,
+      "pageCount": 6,
+      "raster": {
+        "w": 612,
+        "h": 792,
+        "avgRgb": [
+          253,
+          252,
+          252
+        ],
+        "darkFrac": 0,
+        "png": "/tmp/p69-survey-drawing-ctrlp-p1-1.png"
+      },
+      "linePx": {
+        "maxDarkRun": 0,
+        "y": null,
+        "expect180": 180,
+        "in": null
+      },
+      "ms": 759
+    },
+    "survey-drawing-dark": {
+      "file": "/opt/cursor/artifacts/pass69/files/survey-drawing-dark.pdf",
+      "bytes": 253784,
+      "pages": [
+        {
+          "n": 1,
+          "pt": [
+            612,
+            792
+          ],
+          "in": [
+            8.5,
+            11
+          ],
+          "orient": "portrait",
+          "paper": "Letter",
+          "textSample": ""
+        },
+        {
+          "n": 2,
+          "pt": [
+            792,
+            612
+          ],
+          "in": [
+            11,
+            8.5
+          ],
+          "orient": "landscape",
+          "paper": "Letter",
+          "textSample": ""
+        },
+        {
+          "n": 3,
+          "pt": [
+            792,
+            612
+          ],
+          "in": [
+            11,
+            8.5
+          ],
+          "orient": "landscape",
+          "paper": "Letter",
+          "textSample": ""
+        },
+        {
+          "n": 4,
+          "pt": [
+            612,
+            792
+          ],
+          "in": [
+            8.5,
+            11
+          ],
+          "orient": "portrait",
+          "paper": "Letter",
+          "textSample": ""
+        },
+        {
+          "n": 5,
+          "pt": [
+            612,
+            792
+          ],
+          "in": [
+            8.5,
+            11
+          ],
+          "orient": "portrait",
+          "paper": "Letter",
+          "textSample": ""
+        },
+        {
+          "n": 6,
+          "pt": [
+            612,
+            792
+          ],
+          "in": [
+            8.5,
+            11
+          ],
+          "orient": "portrait",
+          "paper": "Letter",
+          "textSample": ""
+        }
+      ],
+      "chromeHits": [],
+      "hasHeaderFooter": false,
+      "hasScale": false,
+      "pageCount": 6,
+      "raster": {
+        "w": 612,
+        "h": 792,
+        "avgRgb": [
+          253,
+          252,
+          252
+        ],
+        "darkFrac": 0,
+        "png": "/tmp/p69-survey-drawing-dark-p1-1.png"
+      },
+      "linePx": {
+        "maxDarkRun": 0,
+        "y": null,
+        "expect180": 180,
+        "in": null
+      },
+      "ms": 429
+    },
+    "ctrlPReady": true,
+    "walk-browser-print": {
+      "file": "/opt/cursor/artifacts/pass69/files/walk-browser-print.pdf",
+      "bytes": 166474,
+      "pages": [
+        {
+          "n": 1,
+          "pt": [
+            612,
+            792
+          ],
+          "in": [
+            8.5,
+            11
+          ],
+          "orient": "portrait",
+          "paper": "Letter",
+          "textSample": "P69ZIG307e walk CC Home"
+        }
+      ],
+      "chromeHits": [],
+      "hasHeaderFooter": false,
+      "hasScale": false,
+      "pageCount": 1,
+      "raster": {
+        "w": 612,
+        "h": 792,
+        "avgRgb": [
+          109,
+          108,
+          110
+        ],
+        "darkFrac": 0.616,
+        "png": "/tmp/p69-walk-browser-print-p1-1.png"
+      },
+      "linePx": {
+        "maxDarkRun": 308,
+        "y": 180,
+        "expect180": 180,
+        "in": 4.278
+      },
+      "ms": 796
+    },
+    "plot-issue": {
+      "file": "/opt/cursor/artifacts/pass69/files/plot-issue.pdf",
+      "bytes": 5600,
+      "pages": [
+        {
+          "n": 1,
+          "pt": [
+            2592,
+            1728
+          ],
+          "in": [
+            36,
+            24
+          ],
+          "orient": "landscape",
+          "paper": "Arch D",
+          "textSample": "Systems Description Sheet in Set 1 of 1 Drawing Size Arch D Drawing Number B1 Drawing Scale None P69ZIG307ePlot Sheet B1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 ? easterndataco"
+        }
+      ],
+      "chromeHits": [
+        "Plot"
+      ],
+      "hasHeaderFooter": false,
+      "hasScale": false,
+      "pageCount": 1,
+      "raster": {
+        "w": 2592,
+        "h": 1728,
+        "avgRgb": [
+          254,
+          254,
+          254
+        ],
+        "darkFrac": 0.003,
+        "png": "/tmp/p69-plot-issue-p1-1.png"
+      },
+      "linePx": {
+        "maxDarkRun": 7,
+        "y": 191,
+        "expect180": 180,
+        "in": 0.097
+      }
+    },
+    "plot-browser-print": {
+      "file": "/opt/cursor/artifacts/pass69/files/plot-browser-print.pdf",
+      "bytes": 113685,
+      "pages": [
+        {
+          "n": 1,
+          "pt": [
+            612,
+            792
+          ],
+          "in": [
+            8.5,
+            11
+          ],
+          "orient": "portrait",
+          "paper": "Letter",
+          "textSample": "Plot P69ZIG307ePlot B B1 Saved Issu STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP SHEET Nothing selected. Click something on the Shee drag a Block "
+        }
+      ],
+      "chromeHits": [
+        "Plot"
+      ],
+      "hasHeaderFooter": false,
+      "hasScale": false,
+      "pageCount": 1,
+      "raster": {
+        "w": 612,
+        "h": 792,
+        "avgRgb": [
+          208,
+          210,
+          212
+        ],
+        "darkFrac": 0.001,
+        "png": "/tmp/p69-plot-browser-print-p1-1.png"
+      },
+      "linePx": {
+        "maxDarkRun": 17,
+        "y": 180,
+        "expect180": 180,
+        "in": 0.236
+      },
+      "ms": 578
+    },
+    "testPdfCtrlP": {
+      "calls": 0,
+      "ready": false,
+      "panel": false
+    },
+    "survey-testpdf-print": {
+      "file": "/opt/cursor/artifacts/pass69/files/survey-testpdf-print.pdf",
+      "bytes": 7897,
+      "pages": [
+        {
+          "n": 1,
+          "pt": [
+            612,
+            792
+          ],
+          "in": [
+            8.5,
+            11
+          ],
+          "orient": "portrait",
+          "paper": "Letter",
+          "textSample": "Document is still preparing for print — please cancel and retry."
+        }
+      ],
+      "chromeHits": [],
+      "hasHeaderFooter": false,
+      "hasScale": false,
+      "pageCount": 1,
+      "raster": {
+        "w": 612,
+        "h": 792,
+        "avgRgb": [
+          253,
+          253,
+          253
+        ],
+        "darkFrac": 0.004,
+        "png": "/tmp/p69-survey-testpdf-print-p1-1.png"
+      },
+      "linePx": {
+        "maxDarkRun": 0,
+        "y": null,
+        "expect180": 180,
+        "in": null
+      },
+      "ms": 551
+    }
+  },
+  "menus": {
+    "projectPrint": {
+      "hits": [],
+      "menuitems": []
+    },
+    "issuesPrint": {
+      "hits": [],
+      "menuitems": []
+    },
+    "threadPrint": {
+      "hits": [],
+      "menuitems": []
+    },
+    "drawingChrome": "Home P69ZIG307e sheet.pdf OO OO Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P69ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P69ZIG307e sheet.pdf OO Olive Today From your Kal Voe account Walkthru P69ZIG307e walk 1 drawing · 1 node · added Just now Open w",
+    "shareVisible": true,
+    "shareItems": [
+      "Export PDF…",
+      "Export annotations (XFDF)",
+      "Export review package (ZIP)",
+      "PDF tools…"
+    ],
+    "shortcutSheet": "Keyboard shortcuts To change a shortcut, click it, then press the new keys. Tools Pan Rectangle Select Lasso Select Text Select Pen Highlighter Eraser Partial erase Rectangle Ellipse Polygon Polyline Line Arrow Counter Text Callout View Zoom in Zoom out Fit page Fit width Fit height Keep this zoom (stop fitting) Hold to pan Space Scroll up one screen Page Up Scroll down one screen Page Down First page Last page Turn snapping on or off Search Search text Next match Enter Previous match Shift + Enter Edit Undo Redo Copy Cut Paste at the pointer Duplicate Drag a copy Delete Delete Backspace Nudge Arrow keys Nudge 10× Shift + Arrow keys Bring forward Bring to front Send backward Send to back Des"
+  },
+  "plot": {
+    "signInVisible": false,
+    "afterOpen": "Plot File P69ZIG307ePlot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN So",
+    "fileMenu": "",
+    "issueBtn": "Issue",
+    "issueDialog": "Issue Issue one PDF of this Project’s Sheets. Every page is Arch D. Floor plans and Patching Sheets share that size. Pages Whole issued set Page range Advanced This Issue is 1 Arch D Sheet. Issue PDF Cancel",
+    "ctrlPCalls": 0,
+    "ctrlPDialog": 0
+  },
+  "walk": {
+    "body": "Home P69ZIG307e walk E Up to date P69ZIG307e walk Start C 4 76% 1 / 6",
+    "shareVisible": true,
+    "shareMenu": [
+      "Share walkthrough",
+      "Download PDF",
+      "Print",
+      "Save PDF to OneDrive / SharePoint",
+      "Save PDF to Google Drive",
+      "Download PowerPoint (.pptx)",
+      "Save PowerPoint to OneDrive / SharePoint",
+      "Download Excel (.xlsx)",
+      "Download node list",
+      "Save Excel to OneDrive / SharePoint",
+      "Make a live Excel node list",
+      "Choose a location for live Excel",
+      "Send to Plot",
+      "Send to Survey",
+      "Download job file (.kvjob)"
+    ],
+    "printBtn": true,
+    "dlBtn": true,
+    "dlError": "Could not load confirmed imported PDF edits for this PDF.",
+    "printCalls": 0
+  },
+  "failed": [],
+  "protect": {
+    "olive": "e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed",
+    "eddie": "e2e-editor@example.com|f2caad08-b3bf-421c-a1b6-a659d03390d1",
+    "vera": "e2e-viewer@example.com|75797577-218c-443c-84bb-757ca95a6316",
+    "sample": "E2E Sample Project",
+    "p13eddie": "editor",
+    "pin19": "P19 Camera pin",
+    "jobs": [
+      "P12Pass12Job",
+      "P69ZIG307eJob"
+    ]
+  }
+}

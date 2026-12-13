@@ -1,0 +1,19 @@
+[2026-12-13T12:30:10.405Z] p69 start
+[2026-12-13T12:30:10.417Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f"}
+[2026-12-13T12:30:13.293Z] seed {"pId":"fa7377fe-882c-4f53-b4c3-1937c52bf4fb","docId":"73884988-61bb-4d36-b0e1-376d6a1c2f31","wId":"4f4bd2af-d7b8-41bd-bd0c-47eabc3f5172","issueId":"72ef28ca-e217-4193-b65a-803bb83b73b5","photoId":"6c4bfa42-8148-4974-a684-60b7c3a4c592","issueCount":"14"}
+[2026-12-13T12:30:21.072Z] pdf survey-project pages=1 paper=Letter 8.5x11 chrome=Projects/Documents/Templates/Archive/New / Import/Manage team/Send to Plot/Send to Walkthru/Search projects/Olive Owner/Walkthru/Plot
+[2026-12-13T12:30:22.954Z] pdf survey-issues-list pages=1 paper=Letter 8.5x11 chrome=Projects/Documents/Templates/Archive/New / Import/Manage team/Send to Plot/Send to Walkthru/Search projects/Olive Owner/Walkthru/Plot
+[2026-12-13T12:30:23.943Z] pdf survey-comment-thread pages=1 paper=Letter 8.5x11 chrome=Projects/Documents/Templates/Archive/New / Import/Manage team/Send to Plot/Send to Walkthru/Search projects/Olive Owner/Walkthru/Plot
+[2026-12-13T12:30:24.026Z] survey-project-and-issues=4402ms
+[2026-12-13T12:30:30.758Z] pdf survey-drawing-ctrlp pages=6 paper=Letter 8.5x11,Letter 11x8.5,Letter 11x8.5,Letter 8.5x11,Letter 8.5x11,Letter 8.5x11 chrome=
+[2026-12-13T12:30:31.846Z] pdf survey-drawing-dark pages=6 paper=Letter 8.5x11,Letter 11x8.5,Letter 11x8.5,Letter 8.5x11,Letter 8.5x11,Letter 8.5x11 chrome=
+[2026-12-13T12:30:31.944Z] survey-drawing-print=7918ms
+[2026-12-13T12:31:06.871Z] pdf walk-browser-print pages=1 paper=Letter 8.5x11 chrome=
+[2026-12-13T12:31:07.280Z] walkthu-print=35336ms
+[2026-12-13T12:31:13.858Z] plot issue {"file":"/opt/cursor/artifacts/pass69/files/plot-issue.pdf","bytes":5600,"pages":[{"n":1,"pt":[2592,1728],"in":[36,24],"orient":"landscape","paper":"Arch D","textSample":"Systems Description Sheet in Set 1 of 1 Drawing Size Arch D Drawing Number B1 Drawing Scale None P69ZIG307ePlot Sheet B1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 ? ea
+[2026-12-13T12:31:15.571Z] pdf plot-browser-print pages=1 paper=Letter 8.5x11 chrome=Plot
+[2026-12-13T12:31:15.848Z] plot-issue-and-browser-print=8567ms
+[2026-12-13T12:31:39.705Z] pdf survey-testpdf-print pages=1 paper=Letter 8.5x11 chrome=
+[2026-12-13T12:31:39.815Z] testpdf-print-panel=23966ms
+[2026-12-13T12:31:40.234Z] protect {"olive":"e2e-owner@example.com|c7ef1966-0176-4c09-bb8d-6ee05cd581ed","eddie":"e2e-editor@example.com|f2caad08-b3bf-421c-a1b6-a659d03390d1","vera":"e2e-viewer@example.com|75797577-218c-443c-84bb-757ca95a6316","sample":"E2E Sample Project","p13eddie":"editor","pin19":"P19 Camera pin","jobs":["P12Pass12Job","P69ZIG307eJob"]}
+[2026-12-13T12:31:41.254Z] p69 harness done failed=0
