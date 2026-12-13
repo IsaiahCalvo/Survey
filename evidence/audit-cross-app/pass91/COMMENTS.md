@@ -1,17 +1,17 @@
 # Pass 91 GitHub
 
-Posted after wipe. Evidence on `qa-evidence` under `evidence/audit-cross-app/pass91`.
+Posted 2026-12-13. Evidence `2b6672c02`.
 
 ## New issues
 
-- Walkthu `[Audit-CrossApp]` — Walkthru `?project=` still paints a Survey-purged project (leftover walk + Plot drawing). List after reload is dest only.
+- Walkthu [#1069](https://github.com/IsaiahCalvo/Walkthu/issues/1069) — Walkthru `?project=` still paints a Survey-purged project
 
 ## Comments
 
-- Survey #2455 — Delete forever still leaves `walkthru.walkthroughs`; `plot.jobs` cascades; dest sheet survives
-- Survey #2194 — archived and purged `?project=` both fall through to dest
-- Survey #2494 — Bravo’s open Survey tab and Walkthru Projects stay on the old name until reload
-- Survey #2474 — Bravo’s open tab still shows the archived/purged project until reload
+- Survey [#2455](https://github.com/IsaiahCalvo/Survey/issues/2455#issuecomment-7677007192) — leftover walk; `plot.jobs` cascades; dest sheet survives
+- Survey [#2194](https://github.com/IsaiahCalvo/Survey/issues/2194#issuecomment-7677007182) — archived and purged `?project=` both fall through to dest
+- Survey [#2494](https://github.com/IsaiahCalvo/Survey/issues/2494#issuecomment-7677007180) — Bravo’s open tab and Walkthru stay on the old name until reload
+- Survey [#2474](https://github.com/IsaiahCalvo/Survey/issues/2474#issuecomment-7677007413) — Bravo’s open tab still shows the archived/purged project until reload
 
 ## Skipped (nothing new / not this theme)
 
