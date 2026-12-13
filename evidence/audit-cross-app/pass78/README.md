@@ -4,6 +4,6 @@ Local e2e only (`127.0.0.1:5173` / `:3000` / `:5174`, Kong `:54421`). One throwa
 
 Survey `ea0896ff0`, Walkthu `e3d5943`, Plot `2671aee1f`. Local GoTrue JWT **3600**.
 
-New GitHub issues (no matching open/closed `[Audit-CrossApp]` threads): Survey tokens-in-`connected_services.metadata`, Survey `127.0.0.1` Link Microsoft `redirect_uri` is production ref, two Microsoft stores so a Survey link does not show in Walk, Survey `?error=access_denied` opens Welcome back, Unlink has no confirm, Walk status `reconnect` paints Google too, Survey Google is sign-in while Walk Google is Drive.
+New GitHub issues: Survey #2561, #2562, #2560, #2559, #2564, #2563; Walkthu #1061. See `COMMENTS.md`.
 
 Throwaways wiped. Attest in `attest.json`.
