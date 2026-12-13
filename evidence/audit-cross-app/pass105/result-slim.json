@@ -1,0 +1,187 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "plot": {
+      "devices": [
+        "C-1-01"
+      ],
+      "folder": "/home/ubuntu/Plot-jobs/P105ZIG307eJob"
+    },
+    "plotJobs": [
+      "P105ZIG307eJob"
+    ]
+  },
+  "survey": {
+    "silent": {
+      "wrote": true,
+      "jwt": "3600",
+      "beforeRemain": 3585,
+      "afterMutRemain": -1797194922,
+      "afterRemain": 3596,
+      "sql": "P105 SILENT",
+      "n401": 0,
+      "welcome": false,
+      "signInExpired": false,
+      "reSignIn": false,
+      "blank": false,
+      "text": "Home Survey Documents Projects Templates Archive PO P105 Owner Synced \u00b7 Pro Projects 1 project Ctrl K New project P105ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 2 Done 0 Any assignee ID Summary Status Due ISS-2 P105 autosave issue Open \u2014 ISS-1 P105 SILENT Open ",
+      "toast": " |  | ",
+      "url": "http://127.0.0.1:5173/"
+    },
+    "clock": {
+      "clockOk": true,
+      "clockErr": null,
+      "jwt": "3600",
+      "sql": "P105 SILENT",
+      "sql2": "P105 CLOCK",
+      "n401": 0,
+      "snap": {
+        "keys": [
+          "sb-127-auth-token"
+        ],
+        "expires_at": 1797198545,
+        "dead": false,
+        "remain": -104
+      },
+      "welcome": false,
+      "signInExpired": false,
+      "reSignIn": false,
+      "blank": false,
+      "text": "Home Survey Documents Projects Templates Archive PO P105 Owner Synced \u00b7 Pro Projects 1 project Ctrl K New project P105ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 2 Done 0 Any assignee ID Summary Status Due ISS-2 P105 CLOCK Open \u2014 ISS-1 P105 SILENT Open \u2014 ISS-2 S",
+      "toast": " |  | ",
+      "url": "http://127.0.0.1:5173/"
+    },
+    "blocked": {
+      "jwt": "3600",
+      "sql": "P105 SILENT",
+      "typedInBox": "",
+      "keptTyped": false,
+      "n401": 1,
+      "welcome": true,
+      "signInExpired": false,
+      "reSignIn": false,
+      "blank": false,
+      "text": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an acc",
+      "toast": " | ",
+      "url": "http://127.0.0.1:5173/"
+    },
+    "blockedRetry": {
+      "welcome": false,
+      "signInExpired": false,
+      "reSignIn": false,
+      "blank": false,
+      "text": "Home Survey Documents Projects Templates Archive PO P105 Owner Synced \u00b7 Pro Projects 1 project Ctrl K New project P105ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P105ZIG307e sheet PO P105 Today From your Kal Voe account Walkthru P105ZIG307e walk 1 drawing \u00b7 1 node \u00b7 1 Default node \u00b7 added 1 min ago Ope",
+      "toast": " |  |  | ",
+      "url": "http://127.0.0.1:5173/",
+      "titleAfter": "",
+      "sql": "P105 SILENT",
+      "retried": false
+    },
+    "revoked": {
+      "jwt": "3600",
+      "db": {
+        "refresh": 12,
+        "sessionsDeleted": 7,
+        "jwt": "3600"
+      },
+      "sql": "P105 SILENT",
+      "typedInBox": "",
+      "n401": 0,
+      "welcome": true,
+      "signInExpired": false,
+      "reSignIn": false,
+      "blank": false,
+      "text": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an acc",
+      "toast": " | ",
+      "url": "http://127.0.0.1:5173/"
+    },
+    "markup": {
+      "jwt": "3600",
+      "beforeName": "P105 seed markup",
+      "patch": "{\"status\":401,\"body\":\"{\\\"code\\\":\\\"PGRST301\\\",\\\"details\\\":\\\"None of the keys was able to decode the JWT\\\",\\\"hint\\\":null,\\\"message\\\":\\\"No suitable key or wrong key type\\\"}\"}",
+      "sql": "P105 seed markup",
+      "extra": "1",
+      "n401": 2,
+      "welcome": true,
+      "signInExpired": true,
+      "reSignIn": true,
+      "blank": false,
+      "text": "Home P105ZIG307e sheet Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Your sign-in expired We can't keep saving your changes until you sign in again. Your recent edits are safe on this device while you sign back in. Click below to sign in without losing your place Click here to sign",
+      "toast": " |  | Your sign-in expired\nWe can't keep saving your changes until you sign in again. Your recent edits are safe on this device while you sign back in.\nClick below to sign in without losing your place\nClick here to sign in again",
+      "url": "http://127.0.0.1:5173/"
+    },
+    "upload": {
+      "jwt": "3600",
+      "hold": [],
+      "docs": "1|P105ZIG307e sheet",
+      "n401": 0,
+      "welcome": false,
+      "signInExpired": false,
+      "reSignIn": false,
+      "blank": false,
+      "text": "Home Survey Documents Projects Templates Archive PO P105 Owner Synced \u00b7 Pro Projects 1 project Ctrl K New project P105ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P105ZIG307e sheet PO P105 Today From your Kal Voe account Walkthru P105ZIG307e walk 1 drawing \u00b7 1 node \u00b7 1 Default node \u00b7 added 3 mins ago Op",
+      "toast": " |  |  | ",
+      "url": "http://127.0.0.1:5173/"
+    }
+  },
+  "walk": {
+    "photo": {
+      "jwt": "3600",
+      "media": "0",
+      "n401": 0,
+      "refresh": [],
+      "welcome": false,
+      "signInExpired": false,
+      "reSignIn": false,
+      "blank": false,
+      "text": "Home P105ZIG307e walk P Up to date P105ZIG307e walk Start 4 76% 1 / 1",
+      "toast": " |  |  | Loading annotations\u2026",
+      "url": "http://127.0.0.1:3000/walkthroughs/d05f0000-0000-4000-8000-000000000001"
+    }
+  },
+  "plot": {
+    "save": {
+      "jwt": "3600",
+      "savedDesc": false,
+      "n401": 0,
+      "refresh": [],
+      "authUsed": 0,
+      "welcome": false,
+      "signInExpired": false,
+      "reSignIn": false,
+      "blank": false,
+      "text": "Plot File P105ZIG307e job B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR \u00b7 Doors D D \u00b7 Doors DC DC \u00b7 Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or image here, or use Place \u25b8 Underlay. Place floor plan C-1-01 Systems Description Sheet in Set 1 of 1 Drawing Number B1 Drawing Size Arch D Drawing Scale None P105ZIG307e job Level 1 REVISION # DATE DESCRIPTION BY EASTERN DATACOMM, LLC 44 Commerce Way, Hackensack, NJ 07601 201-457-3311 \u00b7 easterndatacomm.com This drawing is the property of Eastern DataComm. It is loaned subject to return and may not be copied or used except for the project for which it was prepared. SHEET Nothing selected. Click something on the Sheet, or drag a Block from the Stencil. Layers Notes Schedules Camera Schedule 1 row Door Schedule 0 rows Patching Schedule 1 row One row is one Device. Excel cannot place or move a Device on the plan. Sheet Select \u2014 Scale None Snap on Camera Schedule Arch D Sheet 1 of 1 Camera Schedule One row is one Device. Identity is the tag. Excel cannot place or move a Device on the plan. Put on sheet Back to Sheets Export .xlsx Copy Paste Import .xlsx Tag Type Sheet Description C-1-01 B1 ",
+      "toast": "Camera Schedule",
+      "url": "http://127.0.0.1:5174/"
+    }
+  },
+  "net": {
+    "note": "auth and rest hits summarized in MEASUREMENTS.md; raw dropped to avoid token leaks"
+  },
+  "jwt": {
+    "grant": {
+      "expires_in": 3600,
+      "token_type": "bearer"
+    },
+    "envStart": "3600",
+    "envEnd": "3600"
+  },
+  "failed": [
+    {
+      "name": "autosave",
+      "error": "TimeoutError: locator.click: Timeout 18000ms exceeded.\nCall log:\n  - waiting for getByTestId('item-title')\n"
+    }
+  ],
+  "attest": {
+    "leftoverUsers": "1",
+    "leftoverProjects": "1",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "plotJobs": [
+      "P105ZIG307eJob",
+      "P12Pass12Job"
+    ],
+    "jwt": "3600"
+  }
+}

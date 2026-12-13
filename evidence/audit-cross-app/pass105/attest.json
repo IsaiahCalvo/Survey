@@ -1,0 +1,13 @@
+{
+  "pass": 105,
+  "jwtExp": "3600",
+  "leftoverUsers": 0,
+  "leftoverProjects": 0,
+  "eddie": "editor",
+  "sample": "E2E Sample Project",
+  "p19": "",
+  "plotJobsAfter": ["P12Pass12Job"],
+  "survey": "ea0896ff0",
+  "plot": "2671aee1f",
+  "walkthu": "e3d5943d0"
+}

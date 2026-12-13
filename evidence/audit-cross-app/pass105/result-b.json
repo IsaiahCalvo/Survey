@@ -1,0 +1,68 @@
+{
+  "autosave": {
+    "visible": true,
+    "stillInBox": "",
+    "sql": "P105 CLOCK",
+    "body": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an account",
+    "toast": " | ",
+    "welcome": true
+  },
+  "walk": {
+    "camVisible": false,
+    "addVisible": false,
+    "bodyBefore": "Home P105ZIG307e walk P Up to date P105ZIG307e walk Start 4 76% 1 / 1",
+    "media": "0",
+    "bodyAfter": "Home P105ZIG307e walk P Up to date P105ZIG307e walk Start 4 76% 1 / 1",
+    "toast": " |  |  | Loading annotations…",
+    "net": [],
+    "jwt": "3600"
+  },
+  "upload": {
+    "hold": [],
+    "net": [
+      {
+        "status": 400,
+        "m": "POST",
+        "p": "/auth/v1/token?grant_type=password"
+      },
+      {
+        "status": 200,
+        "m": "POST",
+        "p": "/auth/v1/token?grant_type=password"
+      },
+      {
+        "status": 200,
+        "m": "GET",
+        "p": "/storage/v1/object/info/documents/c05f0000-0000-4000-8000-000000000001/e05f0000-0000-4000-8000-00000"
+      },
+      {
+        "status": 200,
+        "m": "GET",
+        "p": "/storage/v1/object/documents/c05f0000-0000-4000-8000-000000000001/e05f0000-0000-4000-8000-0000000000"
+      },
+      {
+        "status": 200,
+        "m": "GET",
+        "p": "/storage/v1/object/info/documents/c05f0000-0000-4000-8000-000000000001/e05f0000-0000-4000-8000-00000"
+      },
+      {
+        "status": 401,
+        "m": "POST",
+        "p": "/auth/v1/token?grant_type=refresh_token"
+      }
+    ],
+    "docs": "1|P105ZIG307e sheet",
+    "body": "Home Survey Documents Projects Templates Archive Sign in Projects 0 projects Ctrl K New project No projects yet Create a project to group related documents. New project Couldn’t add the document to your account. Reload Survey and try again. Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an account",
+    "toast": " |  | Couldn’t add the document to your account. Reload Survey and try again.",
+    "welcome": true,
+    "expired": false
+  },
+  "plot": {
+    "hasDesc": false,
+    "jwt": "3600",
+    "len": 14394,
+    "afterSave": true,
+    "savedChip": true,
+    "authHits": 0
+  }
+}
