@@ -1,0 +1,57 @@
+{
+  "pass": 84,
+  "theme": "double-clicks / rapid repeated clicks / double submits",
+  "localOnly": true,
+  "apps": {
+    "survey": "200",
+    "walk": "200",
+    "plot": "200",
+    "mailpit": "200"
+  },
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600"
+  },
+  "protectedBeforeWipe": {
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "P19 Camera pin",
+    "p12listedNotOpened": true
+  },
+  "mail": {
+    "stubbed": 0,
+    "pitAfter": 0,
+    "paidHits": []
+  },
+  "findings": {
+    "surveyCreateProjectTriple": 1,
+    "surveyCreateProjectEnterSecondDialog": 1,
+    "surveyCreateIssueTriple": 3,
+    "surveyCreateIssueEnterSecondDialog": 1,
+    "surveyDocsAfterDup": 1,
+    "surveyStorageAfterDup": 1,
+    "surveyInvites": 0,
+    "walkUntitledAfterTripleNew": 3,
+    "plotJobsCreated": 1,
+    "plotDuplicateSheetExtra": 1
+  },
+  "protectedAfterWipe": {
+    "leftover": "0",
+    "leftoverUsers": "",
+    "leftoverProj": "0",
+    "leftoverWalk": "0",
+    "leftoverDocs": "0",
+    "leftoverInv": "0",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "p12": true,
+    "jwt": "3600",
+    "plotJobs": [
+      "P12Pass12Job"
+    ],
+    "p84JobGone": true
+  }
+}

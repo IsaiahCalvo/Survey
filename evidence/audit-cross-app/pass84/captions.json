@@ -1,0 +1,21 @@
+{
+  "01-survey-signin-triple": "Survey Documents hub after triple-click Sign in as throwaway owner (signed in, 0 files)",
+  "02-survey-create-triple": "Survey after triple-click Create project — one P84ZIG307e job (Projects 1 project)",
+  "03-survey-create-enter-twice": "Survey after Enter twice on a second Create project dialog — P84ZIG307e enter plus the earlier job (2 projects)",
+  "04-survey-issue-triple": "Survey Issues empty on P84ZIG307e enter — first-pass Create issue dialog never opened (not cited)",
+  "05-survey-issue-enter": "Survey Issues empty on P84ZIG307e enter — first-pass Enter-twice never submitted (not cited)",
+  "06-survey-invite-miss": "Survey Manage team on P84ZIG307e enter — Invite shown, email field not the send form (throwaway address on row; not posted to GitHub)",
+  "07-survey-dup-triple": "Survey Documents kebab after Duplicate hammer — still 1 file P84ZIG307e sheet.pdf; menu has Copy not Duplicate",
+  "08-survey-comment-enter": "Survey project Files after comment hammer miss — PDF composer never opened (not cited)",
+  "10-survey-signup-triple": "Survey signup hammer miss — blank frame, Create account dialog never opened (not cited)",
+  "11-walk-signin-triple": "Walkthru Home Documents after triple-click Sign in (throwaway address in footer; not posted to GitHub)",
+  "12-walk-create-triple": "Walkthru viewer after triple-click New / Import then New document — three Untitled document tabs",
+  "14-plot-home": "Plot Home before throwaway create; P12Pass12Job listed not opened; no Sign in",
+  "15-plot-create-triple": "Plot throwaway P84ZIG307e desk after triple-click Create — No Sheets yet; one job folder",
+  "16-plot-dup-triple": "Plot after triple-click Duplicate Sheet confirm — B, B1, B2; footer Duplicated B1 to B2",
+  "17-plot-undo-fast": "Plot after rapid Undo then Redo — footer Redo Duplicate Sheet; tabs B, B1, B2 still",
+  "20-survey-issue-created": "Survey Issues after triple-click Create issue — ISS-1, ISS-2, ISS-3 all titled P84ZIG307e ISS",
+  "21-survey-issue-enter2": "Survey Issues after Enter twice on a new New issue dialog — ISS-4 P84ZIG307e ISS-enter plus the three ISS rows",
+  "22-survey-invite-send": "Survey Invite User dialog with Send Editor Invite still showing (throwaway address in field; not posted to GitHub)",
+  "26-survey-invite-after": "Survey Invite User dialog after Send editor invite hammer — still open, SQL invites 0 (throwaway address; not posted to GitHub)"
+}
