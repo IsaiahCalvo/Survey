@@ -1,0 +1,89 @@
+{
+  "docs": {
+    "hubBody": "Home Survey Documents All files 54 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 54 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks",
+    "placeholderCount": 2,
+    "searchVisible": true,
+    "cafe": {
+      "q": "P43ZIG307e café",
+      "ms": 710,
+      "empty": false,
+      "countName": 2,
+      "hasCafePdf": true,
+      "hasSame": 0,
+      "sample": "Home Survey Documents All files 54 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and res"
+    },
+    "cafeAscii": {
+      "q": "cafe",
+      "ms": 1132,
+      "empty": true,
+      "countName": 0,
+      "hasCafePdf": false,
+      "hasSame": 0,
+      "sample": "Home Survey Documents All files 54 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and re"
+    },
+    "same": {
+      "q": "P43ZIG307e same",
+      "ms": 1295,
+      "empty": false,
+      "countName": 3,
+      "hasCafePdf": false,
+      "hasSame": 3,
+      "sample": "Home Survey Documents All files 54 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and re"
+    },
+    "iss10": {
+      "q": "ISS-10",
+      "ms": 869,
+      "empty": true,
+      "countName": 0,
+      "hasCafePdf": false,
+      "hasSame": 0,
+      "sample": "Home Survey Documents All files 54 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and re"
+    },
+    "miss": {
+      "q": "zzz-no-match-p43",
+      "ms": 1179,
+      "empty": true,
+      "countName": 0,
+      "hasCafePdf": false,
+      "hasSame": 0,
+      "sample": "Home Survey Documents All files 54 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and re"
+    },
+    "emoji": {
+      "q": "🔧",
+      "ms": 1090,
+      "empty": false,
+      "countName": 2,
+      "hasCafePdf": false,
+      "hasSame": 0,
+      "sample": "Home Survey Documents All files 54 Shared by me 1 Shared with me 0 Labels No labels yet Projects Templates Archive OO Olive Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and res"
+    }
+  },
+  "ctrlk": {
+    "projectsSearchVisible": true,
+    "afterCtrlK": true,
+    "boxVisible": true,
+    "iss10": {
+      "ms": 521,
+      "empty": true,
+      "sample": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 0 projects Ctrl K New project No projects match your search. No projects match your search."
+    },
+    "proj": {
+      "has": true,
+      "sample": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 1 project Ctrl K New project P43ZIG307e proj O E V 3 New / Import Send to Plot Send to Walkthru Manage team Open "
+    },
+    "cafe": {
+      "empty": true,
+      "hasCafe": false,
+      "sample": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 0 projects Ctrl K New project No projects match your search. No projects match your search."
+    }
+  },
+  "persistApps": {},
+  "after": {
+    "throwawayProjects": "0",
+    "throwawayDocs": "0",
+    "throwawayWalks": "0",
+    "p13Eddie": "editor",
+    "sample": "E2E Sample Project",
+    "pin19": "P19 Camera pin"
+  }
+}

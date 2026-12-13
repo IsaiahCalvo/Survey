@@ -1,0 +1,343 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "plotLive": "57fab2eec"
+  },
+  "load": {
+    "issueRows": 489,
+    "openMs": 24,
+    "firstCodes": [
+      "ISS-489",
+      "ISS-488",
+      "ISS-487",
+      "ISS-486",
+      "ISS-485",
+      "ISS-484",
+      "ISS-483",
+      "ISS-482"
+    ],
+    "lastCodes": [
+      "ISS-5",
+      "ISS-4",
+      "ISS-3",
+      "ISS-2",
+      "ISS-1"
+    ],
+    "hasISS2": true,
+    "hasISS10": true,
+    "hasISS500": false,
+    "hasISS490": false,
+    "chips": "Created by me Assigned to me Due soon Overdue Unstarted 70 Started 210 Done 209 hatch p43-tag Any assignee",
+    "chipCounts": [
+      "70",
+      "210",
+      "209"
+    ],
+    "chipCountMatch": {
+      "unstarted": true,
+      "started": true,
+      "done": true
+    },
+    "countMatch": true
+  },
+  "search": {
+    "iss10": {
+      "q": "ISS-10",
+      "ms": 96,
+      "rows": 11,
+      "empty": false,
+      "hitMs": 9,
+      "sample": "ISS-109 P43ZIG307e issue 109 In Review Unassigned — — ISS-108 P43ZIG307e issue 108 p43-tag Pending Unassigned — — ISS-107 P43ZIG307e issue 107 Open Unassigned — — ISS-106 P43ZIG307e issue 106 Draft OO Olive Owner — — ISS"
+    },
+    "cafe": {
+      "q": "café",
+      "ms": 308,
+      "rows": 1,
+      "empty": false,
+      "hitMs": 4,
+      "sample": "ISS-2 P43ZIG307e café p43-tag hatch Open Unassigned — —"
+    },
+    "cafeAscii": {
+      "q": "cafe",
+      "ms": 8511,
+      "rows": 0,
+      "empty": true,
+      "hitMs": null,
+      "sample": "No issues match these filters Clear filters"
+    },
+    "emoji": {
+      "q": "🔧",
+      "ms": 456,
+      "rows": 1,
+      "empty": false,
+      "hitMs": 3,
+      "sample": "ISS-10 P43ZIG307e 🔧 hatch p43-tag hatch Pending EE Eddie Editor — —"
+    },
+    "leading": {
+      "q": "leading",
+      "ms": 232,
+      "rows": 1,
+      "empty": false,
+      "hitMs": 5,
+      "sample": "ISS-11 P43ZIG307e leading In Review OO Olive Owner — Dec 10"
+    },
+    "twin": {
+      "q": "twin",
+      "ms": 250,
+      "rows": 2,
+      "empty": false,
+      "hitMs": 5,
+      "sample": "ISS-13 P43ZIG307e twin p43-tag hatch Approved Unassigned — — ISS-12 P43ZIG307e twin p43-tag hatch Closed Unassigned — Dec 15"
+    },
+    "long": {
+      "q": "long-xxx",
+      "ms": 529,
+      "rows": 1,
+      "empty": false,
+      "hitMs": 6,
+      "sample": "ISS-14 P43ZIG307e long-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx Rejected Unas"
+    },
+    "miss": {
+      "q": "zzz-no-match-p43",
+      "ms": 626,
+      "rows": 0,
+      "empty": true,
+      "hitMs": 613,
+      "sample": "No issues match these filters Clear filters"
+    },
+    "sqlTwin": "2",
+    "sqlCafe": "1",
+    "ctrlkOpened": false
+  },
+  "filter": {
+    "overdue": {
+      "ms": 423,
+      "pressed": "true",
+      "rows": 26,
+      "sql": "26"
+    },
+    "overdueAndStarted": {
+      "rows": 19,
+      "sql": "19",
+      "chips": "Created by me Assigned to me Due soon Overdue Unstarted 70 Started 210 Done 209 hatch p43-tag Any assignee Clear"
+    },
+    "createdByMe": {
+      "rows": 420,
+      "sql": "420",
+      "pressed": "true"
+    }
+  },
+  "sort": {
+    "defaultDesc": [
+      "ISS-489",
+      "ISS-488",
+      "ISS-487",
+      "ISS-486",
+      "ISS-485",
+      "ISS-484"
+    ],
+    "ascFirst": [
+      "ISS-1",
+      "ISS-2",
+      "ISS-3",
+      "ISS-4",
+      "ISS-5",
+      "ISS-6",
+      "ISS-7",
+      "ISS-8",
+      "ISS-9",
+      "ISS-10",
+      "ISS-11",
+      "ISS-12"
+    ],
+    "iss2Index": 1,
+    "iss10Index": 9,
+    "numericOk": true,
+    "summaryFirst": [
+      "P43ZIG307e leading",
+      "P43ZIG307e café",
+      "P43ZIG307e issue 1",
+      "P43ZIG307e issue 100",
+      "P43ZIG307e issue 101",
+      "P43ZIG307e issue 102",
+      "P43ZIG307e issue 103",
+      "P43ZIG307e issue 104",
+      "P43ZIG307e issue 105",
+      "P43ZIG307e issue 106"
+    ],
+    "leadingFirst": "P43ZIG307e leading",
+    "dueSample": "ISS-484 P43ZIG307e issue 484 Draft Unassigned — Dec 10 ISS-473 P43ZIG307e issue 473 In Review Unassigned — Dec 10 ISS-462 P43ZIG307e issue 462 Rejected Unassigned — Dec 10 ISS-451 P43ZIG307e issue 451 Pending OO Olive Owner — Dec 10 ISS-440"
+  },
+  "persist": {
+    "before": {
+      "overdue": "true",
+      "q": "ISS-",
+      "rows": 26
+    },
+    "after": {
+      "overdue": "false",
+      "q": "",
+      "rows": 489
+    },
+    "keptFilter": false,
+    "keptQuery": false
+  },
+  "empty": {},
+  "walk": {
+    "searchVisible": true,
+    "cafePdf": {
+      "q": "P43ZIG307e café.pdf",
+      "ms": 746,
+      "empty": true,
+      "has": false,
+      "sample": "Home Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents 0 of 1 document Search documents Select New / Import No documents match. Show all documents"
+    },
+    "iss10": {
+      "q": "ISS-10",
+      "ms": 716,
+      "empty": true,
+      "has": false,
+      "sample": "Home Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents 0 of 1 document Search documents Select New / Import No documents match. Show all documents"
+    },
+    "cafeWalk": {
+      "q": "café",
+      "ms": 732,
+      "empty": false,
+      "has": true,
+      "sample": "Home Walkthru Documents 1 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents 1 of 1 document Search documents Select New / Import File Project Last edited ↓ Size P43ZIG307e café walk P43ZIG307e proj 6:31 "
+    },
+    "proj": {
+      "q": "P43ZIG307e proj",
+      "ms": 717,
+      "empty": true,
+      "has": false,
+      "sample": "Home Walkthru Documents 0 Projects Templates 0 Archive EE e2e-editor Synced · Free Documents 0 of 1 document Search documents Select New / Import No documents match. Show all documents"
+    },
+    "projectsHasSearch": 3,
+    "projectsBody": "Home Walkthru Documents 1 Projects Templates 0 Archive EE e2e-editor Synced · Free Projects 3 projects Search projects New project P43ZIG307e proj P13 Audit 240566 E2E Sample Project P43ZIG307e proj Search documents Share / Members New / Import Documents 1 File Project Last e"
+  },
+  "plot": {
+    "signInVisible": false,
+    "hasSearch": 0,
+    "body": "",
+    "after": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt"
+  },
+  "sql": {
+    "eddieP13Before": "editor",
+    "sampleBefore": "E2E Sample Project",
+    "pin19": "P19 Camera pin",
+    "seed": {
+      "issues": "500",
+      "liveIssues": "489",
+      "tasks": "20",
+      "docs": "50",
+      "statuses": "approved|70 || closed|70 || draft|70 || in_review|70 || open|70 || pending|70 || rejected|69",
+      "overdue": "26",
+      "dueSoon": "26",
+      "createdOlive": "420",
+      "assignedOlive": "98",
+      "twin": "2",
+      "cafe": "1",
+      "leading": "1",
+      "samePdf": "2",
+      "unstarted": "70",
+      "started": "210",
+      "done": "209"
+    },
+    "liveIssues": "489",
+    "afterCleanup": {
+      "throwawayProjects": "0",
+      "throwawayItems": "0",
+      "throwawayDocs": "0",
+      "throwawayWalks": "0",
+      "p13Eddie": "editor",
+      "sample": "E2E Sample Project",
+      "pin19": "P19 Camera pin"
+    }
+  },
+  "console": {
+    "olive": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T06:31:11.554Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T06:32:08.512Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "t": "warning",
+        "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXx"
+      }
+    ],
+    "eddieW": [],
+    "plot": []
+  },
+  "failed": []
+}
