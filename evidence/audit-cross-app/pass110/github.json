@@ -1,0 +1,18 @@
+{
+  "issues": [
+    "https://github.com/IsaiahCalvo/Survey/issues/2592",
+    "https://github.com/IsaiahCalvo/Survey/issues/2594",
+    "https://github.com/IsaiahCalvo/Survey/issues/2593"
+  ],
+  "comments": [
+    "https://github.com/IsaiahCalvo/Survey/issues/2498#issuecomment-7681231915",
+    "https://github.com/IsaiahCalvo/Survey/issues/2468#issuecomment-7681232607",
+    "https://github.com/IsaiahCalvo/Survey/issues/2256#issuecomment-7681232604",
+    "https://github.com/IsaiahCalvo/Survey/issues/2540#issuecomment-7681232630"
+  ],
+  "skipped": [
+    "bulk two-row archive is one event per item",
+    "REST 200 empty on history for non-owners did not change rows",
+    "repeat-only live Activity notes"
+  ]
+}
