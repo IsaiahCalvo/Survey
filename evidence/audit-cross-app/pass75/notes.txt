@@ -1,0 +1,78 @@
+[2026-12-13T13:46:59.100Z] p75 start
+[2026-12-13T13:46:59.768Z] sql err ERROR:  bad photo path
+[2026-12-13T13:47:00.402Z] sql err ERROR:  aggregate functions are not allowed in GROUP BY
+[2026-12-13T13:47:00.402Z] seed {"pId":"1fa88e70-2d5e-4252-8c96-3cf20e31a827","docId":"78cd7b87-abc1-4b1f-92fb-764c83c35b7b","wId":"946781be-57f2-4e67-83f5-87e2a79bf6ad","floorId":"abf2354d-f936-46ee-8c8f-823060255874","itemId":"e394ebc0-a1e2-4097-b03c-6c27a80d6bc7","filePath":"c75f0000-0000-4000-8000-000000000001/78cd7b87-abc1-4b1f-92fb-764c83c35b7b.pdf","types":{}}
+[2026-12-13T13:47:10.209Z] sql err ERROR:  aggregate functions are not allowed in GROUP BY
+[2026-12-13T13:47:12.967Z] annotated P75ZIG307e sheet-annotated.pdf
+[2026-12-13T13:47:14.419Z] flattened P75ZIG307e sheet-flattened.pdf
+[2026-12-13T13:47:15.808Z] plain P75ZIG307e sheet-plain.pdf
+[2026-12-13T13:48:01.393Z] FAIL survey-export page.waitForEvent: Timeout 45000ms exceeded while waiting for event "download"
+=========================== logs ===========================
+waiting for event "download"
+============================================================
+    at grabDownload (/tmp/p75.mjs:107:10)
+    at /tmp/p75.mjs:327:22
+    at async section (/tmp/p75.mjs:72:9)
+    at async file:///tmp/p75.mjs:264:1
+[2026-12-13T13:48:14.313Z] survey-reimport-annotated=12919ms
+[2026-12-13T13:48:24.997Z] sql err ERROR:  aggregate functions are not allowed in GROUP BY
+[2026-12-13T13:48:25.276Z] survey-reimport-flattened=10963ms
+[2026-12-13T13:49:15.779Z] walk-export=50503ms
+[2026-12-13T13:50:38.634Z] plot-export=82855ms
+[2026-12-13T13:51:17.165Z] cross-import=38531ms
+[2026-12-13T13:51:17.228Z] FAIL fidelity TypeError: Cannot set properties of undefined (setting 'eddieP13')
+    at file:///tmp/p75.mjs:564:25
+    at section (file:///tmp/p75.mjs:72:15)
+    at file:///tmp/p75.mjs:543:7
+[2026-12-13T13:52:39.494Z] p75-follow start
+[2026-12-13T13:52:39.708Z] photo {"photoId":"02a20de0-7db6-424d-929e-5e2c2c62147d","path":"1fa88e70-2d5e-4252-8c96-3cf20e31a827/02a20de0-7db6-424d-929e-5e2c2c62147d.png","sql":"P75 café photo"}
+[2026-12-13T13:53:29.598Z] ann2 P75ZIG307e sheet-annotated.pdf annots=[2,0,0,0,0,0]
+[2026-12-13T13:53:32.177Z] xfdf P75ZIG307e sheet.xfdf
+[2026-12-13T13:53:33.557Z] zip P75ZIG307e sheet review.zip
+[2026-12-13T13:53:33.600Z] draw-and-export=53704ms
+[2026-12-13T13:54:08.064Z] FAIL csv-and-project-zip locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /^Issues$/i })
+
+    at /tmp/p75-follow.mjs:276:57
+    at async section (/tmp/p75-follow.mjs:53:9)
+    at async file:///tmp/p75-follow.mjs:267:1
+[2026-12-13T13:54:33.189Z] reimport=25125ms
+[2026-12-13T13:55:03.309Z] kvjob P75ZIG307e walk.kvjob
+[2026-12-13T13:55:03.639Z] walk-exports=30449ms
+[2026-12-13T13:55:15.669Z] survey-import-kvjob=12030ms
+[2026-12-13T13:56:45.669Z] plot-sheet-issue=89999ms
+[2026-12-13T13:56:45.803Z] fidelity=134ms
+[2026-12-13T13:58:10.537Z] follow2 start
+[2026-12-13T13:59:31.639Z] FAIL survey locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByText('P75ZIG307e job').first()
+    - locator resolved to <div class="projects-list-row__name">P75ZIG307e job</div>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-d88a8182-8eac-47d6-af2e-d9f6b81c117e">…</div> subtree intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-d88a8182-8eac-47d6-af2e-d9f6b81c117e">…</div> subtree intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+
+[2026-12-13T13:59:34.428Z] FAIL plot locator.click: Element is not visible
+Call log:
+  - waiting for locator('[data-add-sheet="B"]').or(getByRole('button', { name: 'Add Sheet' })).first()
+    - locator resolved to <button type="button" role="menuitem" class="menu-item" data-add-sheet="B">…</button>
+  - attempting click action
+    - scrolling into view if needed
+
+    at /tmp/p75-follow2.mjs:155:21

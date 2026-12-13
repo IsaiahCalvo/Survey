@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xfdf xmlns="http://ns.adobe.com/xfdf/" xml:space="preserve">
+  <f href="P75ZIG307e sheet.pdf"/>
+  <annots>
+    <square page="0" rect="151.94,490.79,274.84,618.01" color="#FF0000" name="744b4c52-daef-432a-a129-ae8bc48addd6" subject="Rectangle" date="D:20261213135332Z" creationdate="D:20261213135332Z" fringe="1.25,1.25,1.25,1.25" width="2"/>
+    <line page="0" rect="169.3,355.15,312.56,357.65" color="#FF0000" name="ba76d8da-5d24-4787-8a86-6cf14162150c" subject="Line" date="D:20261213135332Z" creationdate="D:20261213135332Z" width="2" start="170.55,356.4" end="311.31,356.4">
+      <contents>1.95 in (no scale)</contents>
+    </line>
+  </annots>
+</xfdf>

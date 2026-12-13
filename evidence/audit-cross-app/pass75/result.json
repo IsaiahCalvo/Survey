@@ -1,0 +1,544 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f"
+  },
+  "seed": {
+    "pId": "1fa88e70-2d5e-4252-8c96-3cf20e31a827",
+    "docId": "78cd7b87-abc1-4b1f-92fb-764c83c35b7b",
+    "wId": "946781be-57f2-4e67-83f5-87e2a79bf6ad",
+    "floorId": "abf2354d-f936-46ee-8c8f-823060255874",
+    "itemId": "e394ebc0-a1e2-4097-b03c-6c27a80d6bc7",
+    "filePath": "c75f0000-0000-4000-8000-000000000001/78cd7b87-abc1-4b1f-92fb-764c83c35b7b.pdf",
+    "types": {}
+  },
+  "survey": {
+    "before": {
+      "text": "Home P75ZIG307e sheet.pdf PR PR Survey Documents Projects Templates Archive PR P75 Round Synced · Pro Projects 1 project Ctrl K New project P75ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P75ZIG307e sheet.pdf PR P75 Today From your Kal Voe account Walkthru P75ZIG307e walk 1 drawing · 1 node · 1 Default ",
+      "types": {}
+    },
+    "annotated": {
+      "suggested": "P75ZIG307e sheet-annotated.pdf",
+      "dest": "/opt/cursor/artifacts/pass75/files/survey-annotated.pdf",
+      "size": 4410,
+      "inspect": {
+        "pdfinfo": "Creator:         pdf-lib (https://github.com/Hopding/pdf-lib)\nProducer:        pdf-lib (https://github.com/Hopding/pdf-lib)\nCreationDate:    Sun Dec 13 11:48:40 2026 UTC\nModDate:         Sun Dec 13 13:47:12 2026 UTC\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           6\nEncrypted:       no\nPage size:       612 x 792 pts (letter)\nPage rot:        0\nFile size:       4410 bytes\nOptimized:       no\nPDF version:     1.7\n",
+        "pdftotext": "P66ZIG307e PAGE1 LETTER 1/4\"=1'-0\" Known lengths: 10'-0\" (180pt), 10'-6\" (189pt), 10'-6.6\" rounds to 10'-7\" (189.9pt) Square 10' x 10' = 100 sq ft (180x180pt). Origin top-left in viewer. 10'-0\" (180 pt paper = 2.50 in) 10'-6\" (189 pt) 10'-6.6\" -> 10'-7\" (189.9 pt) 100 sq ft P66ZIG307e PAGE2 LANDSCAPE letter 1/4\"=1'-0\" 10'-0\" landscape P66ZIG307e PAGE3 /Rotate 90 same 10'-0\" line 10'-0\" on rotated ",
+        "annots": {
+          "pages": 6,
+          "pageAnnots": [
+            {
+              "i": 1,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 2,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 3,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 4,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 5,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 6,
+              "n": 0,
+              "annots": []
+            }
+          ],
+          "meta": {
+            "/Producer": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+            "/ModDate": "D:20261213134712Z",
+            "/Creator": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+            "/CreationDate": "D:20261213114840Z"
+          }
+        }
+      }
+    },
+    "flattened": {
+      "suggested": "P75ZIG307e sheet-flattened.pdf",
+      "dest": "/opt/cursor/artifacts/pass75/files/survey-flattened.pdf",
+      "size": 4374,
+      "inspect": {
+        "pdfinfo": "Creator:         pdf-lib (https://github.com/Hopding/pdf-lib)\nProducer:        pdf-lib (https://github.com/Hopding/pdf-lib)\nCreationDate:    Sun Dec 13 11:48:40 2026 UTC\nModDate:         Sun Dec 13 13:47:14 2026 UTC\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           6\nEncrypted:       no\nPage size:       612 x 792 pts (letter)\nPage rot:        0\nFile size:       4374 bytes\nOptimized:       no\nPDF version:     1.7\n",
+        "pdftotext": "P66ZIG307e PAGE1 LETTER 1/4\"=1'-0\" Known lengths: 10'-0\" (180pt), 10'-6\" (189pt), 10'-6.6\" rounds to 10'-7\" (189.9pt) Square 10' x 10' = 100 sq ft (180x180pt). Origin top-left in viewer. 10'-0\" (180 pt paper = 2.50 in) 10'-6\" (189 pt) 10'-6.6\" -> 10'-7\" (189.9 pt) 100 sq ft P66ZIG307e PAGE2 LANDSCAPE letter 1/4\"=1'-0\" 10'-0\" landscape P66ZIG307e PAGE3 /Rotate 90 same 10'-0\" line 10'-0\" on rotated ",
+        "annots": {
+          "pages": 6,
+          "pageAnnots": [
+            {
+              "i": 1,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 2,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 3,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 4,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 5,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 6,
+              "n": 0,
+              "annots": []
+            }
+          ],
+          "meta": {
+            "/Producer": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+            "/ModDate": "D:20261213134714Z",
+            "/Creator": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+            "/CreationDate": "D:20261213114840Z"
+          }
+        }
+      }
+    },
+    "plain": {
+      "suggested": "P75ZIG307e sheet-plain.pdf",
+      "dest": "/opt/cursor/artifacts/pass75/files/survey-plain.pdf",
+      "size": 4212,
+      "inspect": {
+        "pdfinfo": "Creator:         pdf-lib (https://github.com/Hopding/pdf-lib)\nProducer:        pdf-lib (https://github.com/Hopding/pdf-lib)\nCreationDate:    Sun Dec 13 11:48:40 2026 UTC\nModDate:         Sun Dec 13 11:48:40 2026 UTC\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           6\nEncrypted:       no\nPage size:       612 x 792 pts (letter)\nPage rot:        0\nFile size:       4212 bytes\nOptimized:       no\nPDF version:     1.7\n",
+        "pdftotext": "P66ZIG307e PAGE1 LETTER 1/4\"=1'-0\" Known lengths: 10'-0\" (180pt), 10'-6\" (189pt), 10'-6.6\" rounds to 10'-7\" (189.9pt) Square 10' x 10' = 100 sq ft (180x180pt). Origin top-left in viewer. 10'-0\" (180 pt paper = 2.50 in) 10'-6\" (189 pt) 10'-6.6\" -> 10'-7\" (189.9 pt) 100 sq ft P66ZIG307e PAGE2 LANDSCAPE letter 1/4\"=1'-0\" 10'-0\" landscape P66ZIG307e PAGE3 /Rotate 90 same 10'-0\" line 10'-0\" on rotated ",
+        "annots": {
+          "pages": 6,
+          "pageAnnots": [
+            {
+              "i": 1,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 2,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 3,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 4,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 5,
+              "n": 0,
+              "annots": []
+            },
+            {
+              "i": 6,
+              "n": 0,
+              "annots": []
+            }
+          ],
+          "meta": {
+            "/Producer": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+            "/ModDate": "D:20261213114840Z",
+            "/Creator": "pdf-lib (https://github.com/Hopding/pdf-lib)",
+            "/CreationDate": "D:20261213114840Z"
+          }
+        }
+      }
+    },
+    "afterImportHub": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PR P75 Round Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P75ZIG307e sheet.pdf 0 marks P75ZIG307e job 1 min ago 1:47 PM Dec 13, 2026 Add label Preview P75ZIG307e sheet.pdf P75ZIG307e",
+    "importedDoc": "",
+    "afterTypes": {},
+    "flatImported": {
+      "row": "78cd7b87-abc1-4b1f-92fb-764c83c35b7b|P75ZIG307e sheet.pdf",
+      "types": {}
+    }
+  },
+  "walk": {
+    "viewer": "Home P75ZIG307e walk E Up to date P75ZIG307e walk Start 4 76% 1 / 6",
+    "pdf": {
+      "error": "TimeoutError: page.waitForEvent: Timeout 45000ms exceeded while waiting for event \"download\"\n=========================== logs ===========================\nwaiting for event \"download\"\n============================================================",
+      "banner": "Home P75ZIG307e walk E Up to date P75ZIG307e walk Share walkthrough Could not load confirmed imported PDF edits for this PDF. Download PDF Print Save PDF to OneDrive / SharePoint Save PDF to Google Drive Download PowerPoint (.pptx) Save PowerPoint to OneDrive / SharePoint Download Excel (.xlsx) Down"
+    },
+    "kvjob": {
+      "missing": true,
+      "menu": "Home P75ZIG307e walk E Up to date P75ZIG307e walk Start 4 76% 1 / 6"
+    },
+    "homeAccept": ".vsdx,.pdf,.jpg,.jpeg,.png,.heic,.heif,application/pdf,image/png,image/jpeg,image/heic,image/heif",
+    "afterSurveyPdf": "Home Walkthru Documents 1 Projects Templates 0 Archive EA e2e-p75-a Synced · Pro Documents 1 document Search documents Select New / Import Could not prepare this upload. Retry File Project Last edited ↓ Size P75ZIG307e walk P75ZIG307e job 1:46 PM Dec 13, 2026 Preview P75ZIG307e walk P75ZIG307e job L"
+  },
+  "plot": {
+    "landing": {
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "hasP12": true,
+      "hasSignIn": false
+    },
+    "desk": "Plot File P75ZIG307ePlot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No Sheet is open. Layers Notes Schedules Open a Sheet",
+    "issue": {
+      "error": "TimeoutError: page.waitForEvent: Timeout 45000ms exceeded while waiting for event \"download\"\n=========================== logs ===========================\nwaiting for event \"download\"\n============================================================",
+      "text": "Plot File P75ZIG307ePlot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) T"
+    },
+    "plt": {
+      "exists": true,
+      "size": 11739
+    },
+    "openAccept": null
+  },
+  "inspect": {
+    "textHit": false
+  },
+  "fidelity": [
+    {
+      "format": "Survey annotated PDF",
+      "file": "P75ZIG307e sheet-annotated.pdf",
+      "size": 6759,
+      "reimport": "Survey New/Import Choose a file",
+      "svgBefore": 2,
+      "pdfAnnots": 2,
+      "subtypes": [
+        "/Square",
+        "/Line"
+      ],
+      "cafeInPdfText": false,
+      "afterSql": {
+        "78cd7b87-abc1-4b1f-92fb-764c83c35b7b": {
+          "circle": 1,
+          "freetext": 1,
+          "ink": 1,
+          "line": 1,
+          "polygon": 1,
+          "polyline": 1,
+          "square": 1
+        }
+      }
+    },
+    {
+      "format": "Survey flattened PDF",
+      "file": "P75ZIG307e sheet-flattened.pdf",
+      "size": 4809,
+      "pdfAnnots": 0,
+      "notes": "markup /Annots should be 0 if flattened"
+    },
+    {
+      "format": "Survey XFDF",
+      "file": "P75ZIG307e sheet.xfdf",
+      "reimport": "no UI",
+      "cafe": true,
+      "error": null
+    },
+    {
+      "format": "Survey review ZIP",
+      "file": "P75ZIG307e sheet review.zip",
+      "reimport": "no UI",
+      "listing": [
+        "     1365  2026-12-13 13:53   manifest.json",
+        "      697  2026-12-13 13:53   annotations.xfdf",
+        "     1884  2026-12-13 13:53   audit-log.json",
+        "    12968  2026-12-13 13:53   thumbnails/page-001.png",
+        "    14806  2026-12-13 13:53   thumbnails/contact-sheet.png"
+      ]
+    },
+    {
+      "format": "Survey issues CSV",
+      "file": null,
+      "reimport": "no UI",
+      "cafe": false,
+      "text": ""
+    },
+    {
+      "format": "Survey project ZIP",
+      "file": null,
+      "reimport": "no UI",
+      "error": null
+    },
+    {
+      "format": "Walkthru Download PDF",
+      "reimport": "external",
+      "error": "TimeoutError: page.waitForEvent: Timeout 25000ms exceeded while waiting for event \"download\"\n=========================== logs ===========================\nwaiting for event \"download\"\n=========================================================",
+      "pdfAnnots": 0
+    },
+    {
+      "format": "Walkthru .kvjob",
+      "file": "P75ZIG307e walk.kvjob",
+      "reimport": "Survey New/Import",
+      "listing": "Archive:  /opt/cursor/artifacts/pass75/files/walk.kvjob\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n     1820  2026-12-13 13:55   package.json\n        2  2026-12-13 13:55   library.json\n     1686  2026-12-13 13:55   pages/P01.pdf\n     1124  2026-12-13 13:55   pages/P02.pdf\n",
+      "surveyBody": "Home Survey Documents All files 8 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PR P75 Round Synced · Pro Documents 8 files Ctrl K Export list New"
+    },
+    {
+      "format": "Walkthru Excel nodes",
+      "file": "P75ZIG307e walk - nodes.xlsx",
+      "reimport": "no UI"
+    },
+    {
+      "format": "Plot Issue PDF",
+      "reimport": "external",
+      "error": "TimeoutError: page.waitForEvent: Timeout 25000ms exceeded while waiting for event \"download\"\n=========================== logs ===========================\nwaiting for event \"download\"\n============================================================",
+      "cafe": false
+    },
+    {
+      "format": "Plot .plt",
+      "file": "P75ZIG307ePlot.plt",
+      "reimport": "Open",
+      "size": 11739,
+      "names": [
+        "P75ZIG307ePlot Patching Schedule.xlsx",
+        "P75ZIG307ePlot.plt"
+      ]
+    }
+  ],
+  "failed": [
+    {
+      "name": "csv-and-project-zip",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /^Issues$/i })\n"
+    }
+  ],
+  "follow": {
+    "photo": {
+      "photoId": "02a20de0-7db6-424d-929e-5e2c2c62147d",
+      "path": "1fa88e70-2d5e-4252-8c96-3cf20e31a827/02a20de0-7db6-424d-929e-5e2c2c62147d.png",
+      "sql": "P75 café photo"
+    },
+    "pageBox": {
+      "x": 425.140625,
+      "y": 121.40625,
+      "width": 589.703125,
+      "height": 763.15625
+    },
+    "layer": true,
+    "measure": true,
+    "svgMarks": 2,
+    "beforeTypes": {
+      "circle": 1,
+      "freetext": 1,
+      "ink": 1,
+      "line": 1,
+      "polygon": 1,
+      "polyline": 1,
+      "square": 1
+    },
+    "annotated": {
+      "suggested": "P75ZIG307e sheet-annotated.pdf",
+      "dest": "/opt/cursor/artifacts/pass75/files/survey-annotated-drawn.pdf",
+      "size": 6759,
+      "inspect": {
+        "pdfinfo": "Creator:         pdf-lib (https://github.com/Hopding/pdf-lib)\nProducer:        pdf-lib (https://github.com/Hopding/pdf-lib)\nCreationDate:    Sun Dec 13 11:48:40 2026 UTC\nModDate:         Sun Dec 13 13:53:29 2026 UTC\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           6\nEncrypted:       no\nPage size:       612 x 792 pts (letter)\nPage rot:        0\nFile size:       6759 bytes\nOptimized:      ",
+        "pdftotext": "P66ZIG307e PAGE1 LETTER 1/4\"=1'-0\" Known lengths: 10'-0\" (180pt), 10'-6\" (189pt), 10'-6.6\" rounds to 10'-7\" (189.9pt) Square 10' x 10' = 100 sq ft (180x180pt). Origin top-left in viewer. 10'-0\" (180 pt paper = 2.50 in) 10'-6\" (189 pt) 10'-6.6\" -> 10'-7\" (189.9 pt) 100 sq ft P66ZIG307e PAGE2 LANDSCAPE letter 1/4\"=1'-0\" 10'-0\" landscape P66ZIG307e PA",
+        "annots": {
+          "pages": 6,
+          "pageAnnots": [
+            {
+              "i": 1,
+              "n": 2,
+              "subtypes": [
+                "/Square",
+                "/Line"
+              ],
+              "contents": [
+                "1.95 in (no scale)"
+              ]
+            },
+            {
+              "i": 2,
+              "n": 0,
+              "subtypes": [],
+              "contents": []
+            },
+            {
+              "i": 3,
+              "n": 0,
+              "subtypes": [],
+              "contents": []
+            },
+            {
+              "i": 4,
+              "n": 0,
+              "subtypes": [],
+              "contents": []
+            },
+            {
+              "i": 5,
+              "n": 0,
+              "subtypes": [],
+              "contents": []
+            },
+            {
+              "i": 6,
+              "n": 0,
+              "subtypes": [],
+              "contents": []
+            }
+          ]
+        }
+      }
+    },
+    "flattened": {
+      "suggested": "P75ZIG307e sheet-flattened.pdf",
+      "dest": "/opt/cursor/artifacts/pass75/files/survey-flattened-drawn.pdf",
+      "size": 4809,
+      "inspect": {
+        "pdfinfo": "Creator:         pdf-lib (https://github.com/Hopding/pdf-lib)\nProducer:        pdf-lib (https://github.com/Hopding/pdf-lib)\nCreationDate:    Sun Dec 13 11:48:40 2026 UTC\nModDate:         Sun Dec 13 13:53:30 2026 UTC\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           6\nEncrypted:       no\nPage size:       612 x 792 pts (letter)\nPage rot:        0\nFile size:       4809 bytes\nOptimized:      ",
+        "pdftotext": "P66ZIG307e PAGE1 LETTER 1/4\"=1'-0\" Known lengths: 10'-0\" (180pt), 10'-6\" (189pt), 10'-6.6\" rounds to 10'-7\" (189.9pt) Square 10' x 10' = 100 sq ft (180x180pt). Origin top-left in viewer. 10'-0\" (180 pt paper = 2.50 in) 10'-6\" (189 pt) 10'-6.6\" -> 10'-7\" (189.9 pt) 100 sq ft P66ZIG307e PAGE2 LANDSCAPE letter 1/4\"=1'-0\" 10'-0\" landscape P66ZIG307e PA",
+        "annots": {
+          "pages": 6,
+          "pageAnnots": [
+            {
+              "i": 1,
+              "n": 0,
+              "subtypes": [],
+              "contents": []
+            },
+            {
+              "i": 2,
+              "n": 0,
+              "subtypes": [],
+              "contents": []
+            },
+            {
+              "i": 3,
+              "n": 0,
+              "subtypes": [],
+              "contents": []
+            },
+            {
+              "i": 4,
+              "n": 0,
+              "subtypes": [],
+              "contents": []
+            },
+            {
+              "i": 5,
+              "n": 0,
+              "subtypes": [],
+              "contents": []
+            },
+            {
+              "i": 6,
+              "n": 0,
+              "subtypes": [],
+              "contents": []
+            }
+          ]
+        }
+      }
+    },
+    "xfdf": {
+      "suggested": "P75ZIG307e sheet.xfdf",
+      "dest": "/opt/cursor/artifacts/pass75/files/survey.xfdf",
+      "size": 697,
+      "snippet": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xfdf xmlns=\"http://ns.adobe.com/xfdf/\" xml:space=\"preserve\">\n  <f href=\"P75ZIG307e sheet.pdf\"/>\n  <annots>\n    <square page=\"0\" rect=\"151.94,490.79,274.84,618.01\" color=\"#FF0000\" name=\"744b4c52-daef-432a-a129-ae8bc48addd6\" subject=\"Rectangle\" date=\"D:20261213135332Z\" creationdate=\"D:20261213135332Z\" fringe=\"1.25,1.25,1.25,1.25\" width=\"2\"/>\n    <line page=\"0\" rect=\"169.3,355.15,312.56,357.65\" color=\"#FF0000\" name=\"ba76d8da-5d24-4787-8a86-6cf14162150c\" subject=\"Line\" date=\"D:20261213135332Z\" creationdate=\"D:20261213135332Z\" width=\"2\" start=\"170.55,356.4\" end=\"311.31,356.4\">\n      <contents>1.95 in (no scale)</contents>\n    </line>\n  </annots>\n</xfdf>\n",
+      "hasCafe": true
+    },
+    "zip": {
+      "suggested": "P75ZIG307e sheet review.zip",
+      "dest": "/opt/cursor/artifacts/pass75/files/survey-review.zip",
+      "size": 32310,
+      "listing": "Archive:  /opt/cursor/artifacts/pass75/files/survey-review.zip\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n     1365  2026-12-13 13:53   manifest.json\n      697  2026-12-13 13:53   annotations.xfdf\n     1884  2026-12-13 13:53   audit-log.json\n    12968  2026-12-13 13:53   thumbnails/page-001.png\n    14806  2026-12-13 13:53   thumbnails/contact-sheet.png\n---------                     -------\n    31720                     5 files\n"
+    },
+    "walkImportVisible": true,
+    "afterImportHub": "Home Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PR P75 Round Synced · Pro Documents 1 file Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P75ZIG307e sheet.pdf 2 marks P75ZIG307e job 1 min ago 1:47 PM Dec 13, 2026 Add label Preview P75ZIG307e sheet.pdf P75ZIG307e",
+    "docs": "78cd7b87-abc1-4b1f-92fb-764c83c35b7b|P75ZIG307e sheet.pdf",
+    "afterTypes": {
+      "78cd7b87-abc1-4b1f-92fb-764c83c35b7b": {
+        "circle": 1,
+        "freetext": 1,
+        "ink": 1,
+        "line": 1,
+        "polygon": 1,
+        "polyline": 1,
+        "square": 1
+      }
+    },
+    "walkIntoSurvey": "Home Survey Documents All files 2 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PR P75 Round Synced · Pro Documents 2 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 2 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P75ZIG307e walk.pdf — 1",
+    "walkPdf": {
+      "error": "TimeoutError: page.waitForEvent: Timeout 25000ms exceeded while waiting for event \"download\"\n=========================== logs ===========================\nwaiting for event \"download\"\n=========================================================",
+      "banner": "Could not load confirmed imported PDF edits for this PDF."
+    },
+    "kvjob": {
+      "suggested": "P75ZIG307e walk.kvjob",
+      "dest": "/opt/cursor/artifacts/pass75/files/walk.kvjob",
+      "size": 8173,
+      "listing": "Archive:  /opt/cursor/artifacts/pass75/files/walk.kvjob\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n     1820  2026-12-13 13:55   package.json\n        2  2026-12-13 13:55   library.json\n     1686  2026-12-13 13:55   pages/P01.pdf\n     1124  2026-12-13 13:55   pages/P02.pdf\n     1123  2026-12-13 13:55   pages/P03.pdf\n     1119  2026-12-13 13:55   pages/P04.pdf\n     1339  2026-12-13 13:55   pages/P05.pdf\n     1126  2026-12-13 13:55   pages/P06.pdf\n---------                     -------\n     9339                     8 files\n"
+    },
+    "walkXlsx": {
+      "suggested": "P75ZIG307e walk - nodes.xlsx",
+      "dest": "/opt/cursor/artifacts/pass75/files/walk-nodes.xlsx",
+      "size": 2875
+    },
+    "kvjobImport": "Home Survey Documents All files 8 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PR P75 Round Synced · Pro Documents 8 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 8 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels P75ZIG307e walk - L1, page 6.pdf — 1:55 PM Dec 13, 2026 Add label P75ZIG307e walk - L1, page 5.pdf — 1:55 PM Dec 13, 2026 A",
+    "plotDesk": "Plot File P75ZIG307ePlot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) This Project has no Sheets yet. Add Sheet SHEET No ",
+    "plotIssue": {
+      "error": "TimeoutError: page.waitForEvent: Timeout 25000ms exceeded while waiting for event \"download\"\n=========================== logs ===========================\nwaiting for event \"download\"\n============================================================",
+      "text": "Plot File P75ZIG307ePlot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP "
+    },
+    "plt": {
+      "exists": true,
+      "size": 11739,
+      "names": [
+        "P75ZIG307ePlot Patching Schedule.xlsx",
+        "P75ZIG307ePlot.plt"
+      ]
+    }
+  },
+  "cross": {
+    "eddieP13": "editor",
+    "jobs": [
+      "P12Pass12Job",
+      "P75ZIG307eJob"
+    ],
+    "sample": "E2E Sample Project",
+    "p12": true
+  },
+  "follow2": {
+    "afterUpload": "Home survey-annotated-drawn.pdf PR PR Survey Documents All files 9 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PR P75 Round Synced · Pro Documents 9 files Ctrl K Export list New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 9 Open items No open items File Sheet Status Project Last opened Last edited ↓ Labels survey-annotated-drawn.pdf 2 marks Just now 1:58 PM Dec 13, 2026 Add label P75ZIG307e walk",
+    "docs": "78cd7b87-abc1-4b1f-92fb-764c83c35b7b|P75ZIG307e sheet.pdf\n630cff3f-dee1-47d1-a819-b4e0ba7dca4a|P75ZIG307e walk.pdf\nba644e14-071d-462c-8a57-b4248ed76ba0|P75ZIG307e walk - L1, page 1.pdf\nb2e4c736-2e77-4053-b8f6-45e4df0ee1c8|P75ZIG307e walk - L1, page 2.pdf\n8436277f-8849-484d-90a1-c4e403a9ba29|P75ZIG307e walk - L1, page 3.pdf\n9f634b62-047b-4f35-8ac1-fdc82bf7b458|P75ZIG307e walk - L1, page 4.pdf\ndb1a1f85-fc4e-4e56-969a-32a4761f6eb7|P75ZIG307e walk - L1, page 5.pdf\nabc174ab-e274-4613-8419-fdd0a9cc7da6|P75ZIG307e walk - L1, page 6.pdf\n44ae2a44-3814-409c-8230-e7597a058026|survey-annotated-drawn.pdf",
+    "newId": "44ae2a44-3814-409c-8230-e7597a058026",
+    "newTypes": "",
+    "importedSvg": 2,
+    "importedText": "Home survey-annotated-drawn.pdf PR PR Survey Documents Projects Templates Archive PR P75 Round Synced · Pro Projects 1 project Ctrl K New project P75ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 1 Name Last edited by Edited P75ZIG307e",
+    "surveyErr": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByText('P75ZIG307e job').first()\n    - locator resolved to <div class=\"projects-list-row__name\">P75ZIG307e job</div>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n ",
+    "plotErr": "Error: locator.click: Element is not visible\nCall log:\n  - waiting for locator('[data-add-sheet=\"B\"]').or(getByRole('button', { name: 'Add Sheet' })).first()\n    - locator resolved to <button type=\"button\" role=\"menuitem\" class=\"menu-item\" data-add-sheet=\"B\">…</button>\n  - attempting click action\n    - scrolling into view if needed\n"
+  },
+  "follow3": {
+    "csvErr": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /^Issues$/i })\n",
+    "plotAfterAdd": "Plot File P75ZIG307ePlot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPL",
+    "plotIssue": {
+      "suggested": "P75ZIG307ePlot.pdf",
+      "dest": "/opt/cursor/artifacts/pass75/files/plot-issue.pdf",
+      "size": 5600,
+      "info": "Custom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\nSuspects:        no\nForm:            none\nJavaScript:      no\nPages:           1\nEncrypted:       no\nPage size:       2592 x 1728 pts\nPage rot:        0\nFile size:       5600 bytes\nOptimized:       no\nPDF version:     1.4\n",
+      "text": " 1B teehS enoN 1B ...am dna nruter ot tcejbus denaol si tI .mmoCataD nretsaE fo ytreporp eht si gniward sihT elacS gniwarD rebmuN gniwarD moc.mmocatadnretsae ? 1133-754-102 D hcrA 1 fo 1 10670 JN ,kcasnekcaH ,yaW ecremmoC 44 eziS gniwarD teS ni teehS CLL ,MMOCATAD NRETSAE YB NOITPIRCSED ETAD # tolPe703GIZ57P NOISIVER noitpircseD smetsyS Viewport "
+    },
+    "plt": [
+      "P75ZIG307ePlot Patching Schedule.xlsx",
+      "P75ZIG307ePlot.pdf",
+      "P75ZIG307ePlot.plt"
+    ]
+  },
+  "csv2": {
+    "suggested": "P75ZIG307e job - Issues Register - 2026-12-13 14-01.csv",
+    "dest": "/opt/cursor/artifacts/pass75/files/issues.csv",
+    "text": "﻿\"ID\",\"AssetLinks\",\"Summary\",\"Description\",\"Due date\",\"Created at (UTC)\",\"Last updated at (UTC)\",\"Status\",\"Drawings\",\"Documents\",\"Assigned to\",\"Created by\",\"Most recent comment\",\"Tags\"\r\n\"ISS-1\",\"\",\"Café pin 🔧\",\"Issue on the seeded sheet — round trip.\",\"\",\"2026-12-13T13:46\",\"2026-12-13T13:46\",\"Open\",\"\",\"\",\"\",\"P75 Round\",\"Comment: café and emoji 🔧 stay.\",\"\"\r\n"
+  }
+}
