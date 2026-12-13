@@ -1,0 +1,154 @@
+[2026-12-13T14:34:46.705Z] p78 start
+[2026-12-13T14:34:46.996Z] seeded e2e-p78-a@example.test
+[2026-12-13T14:34:53.397Z] CAPTURE https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=0da81a9e-2b05-46ee-b826-5efc5114c765&response_type=code&redirect_uri=production%20ref%2F&sco
+[2026-12-13T14:34:55.972Z] BLOCK production ref/api/analytics/track
+[2026-12-13T14:34:59.598Z] survey-empty-and-connect-url=11826ms
+[2026-12-13T14:35:03.492Z] BLOCK production ref/api/analytics/track
+[2026-12-13T14:35:09.292Z] FAIL survey-denied-return locator.click: Timeout 5000ms exceeded.
+Call log:
+  - waiting for getByText('Settings / Account').first()
+
+    at openSurveySettings (/tmp/p78.mjs:136:59)
+    at async file:///tmp/p78.mjs:258:3
+    at async section (/tmp/p78.mjs:47:9)
+    at async file:///tmp/p78.mjs:242:1
+[2026-12-13T14:35:16.605Z] BLOCK production ref/api/analytics/track
+[2026-12-13T14:35:20.170Z] survey-stub-reconnect-and-unlink=10876ms
+[2026-12-13T14:35:23.040Z] sheet-sync action=status
+[2026-12-13T14:35:23.041Z] sheet-sync action=status
+[2026-12-13T14:35:23.044Z] sheet-sync action=status
+[2026-12-13T14:35:23.044Z] sheet-sync action=status
+[2026-12-13T14:35:23.992Z] sheet-sync action=connect
+[2026-12-13T14:35:26.008Z] sheet-sync action=status
+[2026-12-13T14:36:00.365Z] FAIL walk-empty-connect-stub-cross locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /^Unlink$/i }).first()
+
+    at /tmp/p78.mjs:428:63
+    at async section (/tmp/p78.mjs:47:9)
+    at async file:///tmp/p78.mjs:331:1
+[2026-12-13T14:36:11.305Z] cross-app-and-plot=10940ms
+[2026-12-13T14:36:11.305Z] token-locations=0ms
+
+{
+  "finishPages": [
+    {
+      "name": "60-walk-finish-cancelled",
+      "text": "Microsoft was not connected You stopped before saying yes. Close this tab and try again."
+    },
+    {
+      "name": "61-walk-finish-no-access",
+      "text": "Microsoft was not connected Walkthru needs permission to open your files and stay signed in. If your company blocks new apps, ask your IT team to allow it."
+    },
+    {
+      "name": "62-walk-finish-failed",
+      "text": "Something went wrong Microsoft did not finish connecting. Close this tab and try again."
+    },
+    {
+      "name": "63-walk-finish-google-cancelled",
+      "text": "Google was not connected You stopped before saying yes. Close this tab and try again."
+    },
+    {
+      "name": "64-survey-finish-cancelled",
+      "text": "Microsoft was not connected You stopped before saying yes. Close this tab and try again from Survey."
+    },
+    {
+      "name": "65-survey-finish-no-access",
+      "text": "Microsoft was not connected Survey needs permission to edit Excel files and to stay signed in. Close this tab and try again. If your company blocks new apps, ask your IT team to allow Survey."
+    },
+    {
+      "name": "66-survey-finish-failed",
+      "text": "Something went wrong Microsoft did not finish connecting. Close this tab and try again."
+    }
+  ],
+  "walkLinked": {
+    "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EA e2e-p78-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription Connected services Connected services The accounts linked to your Kal Voe account. Kal Voe account Signed in as e2e-p78-a@example.test Microsoft Linked as p78-stub-ms@example.test · OneDrive Unlink Google Not linked Link Google Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+    "rows": [
+      {
+        "key": "kalvoe",
+        "state": "signed-in",
+        "text": "Kal Voe account Signed in as e2e-p78-a@example.test"
+      },
+      {
+        "key": "microsoft",
+        "state": "linked",
+        "text": "Microsoft Linked as p78-stub-ms@example.test · OneDrive Unlink"
+      },
+      {
+        "key": "google",
+        "state": "none",
+        "text": "Google Not linked Link Google"
+      }
+    ]
+  },
+  "walkUnlink": {
+    "extraDialog": false,
+    "dialogCount": 1,
+    "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EA e2e-p78-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription Connected services Connected services The accounts linked to your Kal Voe account. Kal Voe account Signed in as e2e-p78-a@example.test Microsoft Linked as p78-stub-ms@example.test · OneDrive Unlink Google Not linked Link Google Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+    "rows": [
+      {
+        "key": "kalvoe",
+        "state": "signed-in",
+        "text": "Kal Voe account Signed in as e2e-p78-a@example.test"
+      },
+      {
+        "key": "microsoft",
+        "state": "linked",
+        "text": "Microsoft Linked as p78-stub-ms@example.test · OneDrive Unlink"
+      },
+      {
+        "key": "google",
+        "state": "none",
+        "text": "Google Not linked Link Google"
+      }
+    ]
+  },
+  "walkAfterReload": {
+    "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EA e2e-p78-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription Connected services Connected services The accounts linked to your Kal Voe account. Kal Voe account Signed in as e2e-p78-a@example.test Microsoft Not linked Link Microsoft Google Not linked Link Google Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and dr"
+  },
+  "walkReconnect": {
+    "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EA e2e-p78-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription Connected services Connected services The accounts linked to your Kal Voe account. Kal Voe account Signed in as e2e-p78-a@example.test Microsoft ⚠ Sign-in ran out. Reconnect to keep OneDrive working. Reconnect Google ⚠ Sign-in ran out. Reconnect to keep Google Drive working. Reconnect Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+    "rows": [
+      {
+        "key": "kalvoe",
+        "state": "signed-in",
+        "text": "Kal Voe account Signed in as e2e-p78-a@example.test"
+      },
+      {
+        "key": "microsoft",
+        "state": "reconnect",
+        "text": "Microsoft ⚠ Sign-in ran out. Reconnect to keep OneDrive working. Reconnect"
+      },
+      {
+        "key": "google",
+        "state": "reconnect",
+        "text": "Google ⚠ Sign-in ran out. Reconnect to keep Google Drive working. Reconnect"
+      }
+    ]
+  },
+  "walkEmptyWhileSurveyHasRow": {
+    "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EA e2e-p78-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription Connected services Connected services The accounts linked to your Kal Voe account. Kal Voe account Signed in as e2e-p78-a@example.test Microsoft Not linked Link Microsoft Google Not linked Link Google Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+    "rows": [
+      {
+        "key": "kalvoe",
+        "state": "signed-in",
+        "text": "Kal Voe account Signed in as e2e-p78-a@example.test"
+      },
+      {
+        "key": "microsoft",
+        "state": "none",
+        "text": "Microsoft Not linked Link Microsoft"
+      },
+      {
+        "key": "google",
+        "state": "none",
+        "text": "Google Not linked Link Google"
+      }
+    ]
+  },
+  "deniedStay": {
+    "text": "",
+    "welcome": false,
+    "declinedCopy": false
+  }
+}

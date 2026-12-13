@@ -1,0 +1,416 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600"
+  },
+  "seed": {},
+  "survey": {
+    "empty": {
+      "text": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P78 Alpha Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Settings General Annotations Connected services Subscription Company Crash reports Privacy Connected services The accounts linked to your Kal Voe account. Kal Voe account Signed in as e2e-p78-a@example.test Microsoft Not linked Link Microsoft Google Not linked Link Google",
+      "rows": [
+        {
+          "key": "kalvoe",
+          "state": "signed-in",
+          "text": "Kal Voe account Signed in as e2e-p78-a@example.test"
+        },
+        {
+          "key": "microsoft",
+          "state": "none",
+          "text": "Microsoft Not linked Link Microsoft"
+        },
+        {
+          "key": "google",
+          "state": "none",
+          "text": "Google Not linked Link Google"
+        }
+      ],
+      "buttons": [
+        "Link Microsoft",
+        "Link Google"
+      ]
+    },
+    "linkMs": {
+      "stillOnApp": false,
+      "urlAfter": "chrome-error://chromewebdata/",
+      "captured": [
+        "http://127.0.0.1:5173/src/utils/microsoftOAuthRouting.js",
+        "http://127.0.0.1:5173/src/utils/linkedIdentities.js",
+        "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=0da81a9e-2b05-46ee-b826-5efc5114c765&response_type=code&redirect_uri=production%20ref%2F&scope=User.Read+Files.ReadWrite.All+Sites.ReadWrite.All+openid+profile+offline_access&response_mode=query&state=0eb79bf0-f668-4e0c-b142-cfbd4ebaea93&code_challenge=ahqKVGbd1fz4R2CBjCBhc3zUKYTOe_kAY1zeEEeF_XQ&code_challenge_method=S256&prompt=select_account"
+      ],
+      "parsed": [
+        {
+          "host": "login.microsoftonline.com",
+          "path": "/common/oauth2/v2.0/authorize",
+          "redirect": "production ref/",
+          "scopes": [
+            "User.Read",
+            "Files.ReadWrite.All",
+            "Sites.ReadWrite.All",
+            "openid",
+            "profile",
+            "offline_access"
+          ],
+          "prompt": "select_account",
+          "client": "0da81a9e-2b0"
+        },
+        {
+          "host": "login.microsoftonline.com",
+          "path": "/common/oauth2/v2.0/authorize",
+          "redirect": "production ref/",
+          "scopes": [
+            "User.Read",
+            "Files.ReadWrite.All",
+            "Sites.ReadWrite.All",
+            "openid",
+            "profile",
+            "offline_access"
+          ],
+          "prompt": "select_account",
+          "client": "0da81a9e-2b0"
+        }
+      ],
+      "blocked": [],
+      "sessionKeys": [],
+      "redirectStored": "",
+      "dialogText": "This site can’t be reached The webpage at https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=0da81a9e-2b05-46ee-b826-5efc5114c765&response_type=code&redirect_uri=production%20ref%2F&scope=User.Read+Files.ReadWrite.All+Sites.ReadWrite.All+openid+profile+offline_access&response_mode=query&state=0eb79bf0-f668-4e0c-b142-cfbd4ebaea93&code_challenge=ahqKVGbd1fz4R2CBjCBhc3zUKYTOe_kAY1zeEEeF_XQ&code_challenge_method=S256&prompt=select_account might be temporarily dow"
+    },
+    "linkGoogle": {
+      "stillOnApp": true,
+      "captured": [
+        "http://127.0.0.1:5173/src/utils/linkedIdentities.js",
+        "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=0da81a9e-2b05-46ee-b826-5efc5114c765&response_type=code&redirect_uri=production%20ref%2F&scope=User.Read+Files.ReadWrite.All+Sites.ReadWrite.All+openid+profile+offline_access&response_mode=query&state=0eb79bf0-f668-4e0c-b142-cfbd4ebaea93&code_challenge=ahqKVGbd1fz4R2CBjCBhc3zUKYTOe_kAY1zeEEeF_XQ&code_challenge_method=S256&prompt=select_account",
+        "http://127.0.0.1:54421/auth/v1/user/identities/authorize?provider=google&redirect_to=http%3A%2F%2F127.0.0.1%3A5173&scopes=openid%20email%20profile&prompt=select_account&skip_http_redirect=true"
+      ],
+      "parsed": [
+        {
+          "host": "127.0.0.1:54421",
+          "path": "/auth/v1/user/identities/authorize",
+          "redirect": "",
+          "scopes": [],
+          "prompt": "select_account",
+          "client": ""
+        }
+      ]
+    },
+    "denied": {
+      "text": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Welcome back Sign in to your Kal Voe account Email Password Forgot password? Sign in or Continue with Google By continuing with Google you agree to the Terms of Service and Privacy Policy. Sign in with company SSO Don't have an account? Create an account Continue without an account",
+      "showedDeclined": false,
+      "welcome": true
+    },
+    "reconnect": {
+      "text": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PA P78 Alpha Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Settings General Annotations Connected services Subscription Company Crash reports Privacy Connected services The accounts linked to your Kal Voe account. Kal Voe account Signed in as e2e-p78-a@example.test Microsoft Sign-in ran out. Reconnect to keep OneDrive syncing. Reconnect Google Not linked Link Google",
+      "rows": [
+        {
+          "key": "kalvoe",
+          "state": "signed-in",
+          "text": "Kal Voe account Signed in as e2e-p78-a@example.test"
+        },
+        {
+          "key": "microsoft",
+          "state": "reconnect",
+          "text": "Microsoft Sign-in ran out. Reconnect to keep OneDrive syncing. Reconnect"
+        },
+        {
+          "key": "google",
+          "state": "none",
+          "text": "Google Not linked Link Google"
+        }
+      ],
+      "hasReconnect": true,
+      "wording": true
+    },
+    "linkedStub": {
+      "text": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PM P78 Stub MS Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Settings General Annotations Connected services Subscription Company Crash reports Privacy Connected services The accounts linked to your Kal Voe account. Kal Voe account Signed in as e2e-p78-a@example.test Microsoft Linked as p78-stub-ms@example.test · OneDrive Unlink Google Not linked Link Google",
+      "rows": [
+        {
+          "key": "kalvoe",
+          "state": "signed-in",
+          "text": "Kal Voe account Signed in as e2e-p78-a@example.test"
+        },
+        {
+          "key": "microsoft",
+          "state": "linked",
+          "text": "Microsoft Linked as p78-stub-ms@example.test · OneDrive Unlink"
+        },
+        {
+          "key": "google",
+          "state": "none",
+          "text": "Google Not linked Link Google"
+        }
+      ],
+      "lsKeys": [
+        "sb-127-auth-token"
+      ],
+      "restMetaKeys": [
+        [
+          "access_token",
+          "expires_at",
+          "id_token",
+          "refresh_token"
+        ]
+      ]
+    },
+    "unlink": {
+      "confirmDialogs": 1,
+      "text": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PM P78 Stub MS Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Settings General Annotations Connected services Subscription Company Crash reports Privacy Connected services The accounts linked to your Kal Voe account. Kal Voe account Signed in as e2e-p78-a@example.test Microsoft Not linked Link Microsoft Google Not linked Link Google",
+      "sqlLeft": "0",
+      "sqlAfter": "0"
+    }
+  },
+  "walk": {
+    "empty": {
+      "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EA e2e-p78-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription Connected services Connected services The accounts linked to your Kal Voe account. Kal Voe account Signed in as e2e-p78-a@example.test Microsoft Not linked Link Microsoft Google Not linked Link Google Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+      "rows": [
+        {
+          "key": "kalvoe",
+          "state": "signed-in",
+          "text": "Kal Voe account Signed in as e2e-p78-a@example.test"
+        },
+        {
+          "key": "microsoft",
+          "state": "none",
+          "text": "Microsoft Not linked Link Microsoft"
+        },
+        {
+          "key": "google",
+          "state": "none",
+          "text": "Google Not linked Link Google"
+        }
+      ],
+      "buttons": [
+        "Link Microsoft",
+        "Link Google"
+      ]
+    },
+    "linkMs": {
+      "connectBody": {
+        "provider": "msgraph",
+        "appOrigin": "http://127.0.0.1:3000",
+        "client": "web"
+      },
+      "opened": [
+        "http://127.0.0.1:9/fake-oauth?client_id=stub&scope=offline_access%20User.Read%20Files.ReadWrite.All%20Sites.Read.All&redirect_uri=http://127.0.0.1:9/cb"
+      ],
+      "parsedOpened": [
+        {
+          "host": "127.0.0.1:9",
+          "path": "/fake-oauth",
+          "redirect": "http://127.0.0.1:9/cb",
+          "scopes": [
+            "offline_access",
+            "User.Read",
+            "Files.ReadWrite.All",
+            "Sites.Read.All"
+          ],
+          "prompt": null,
+          "client": "stub"
+        }
+      ],
+      "captured": [
+        "http://127.0.0.1:3000/src/components/auth/oauth-provider-icon.tsx",
+        "http://127.0.0.1:3000/src/components/viewer/use-node-sheet-sync.ts",
+        "http://127.0.0.1:54421/functions/v1/sheet-sync"
+      ],
+      "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EA e2e-p78-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription Connected services Connected services The accounts linked to your Kal Voe account. Kal Voe account Signed in as e2e-p78-a@example.test Microsoft Not linked Link Microsoft Google Not linked Link Google Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+      "popupOrError": false
+    },
+    "linkedStub": {
+      "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EA e2e-p78-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription Connected services Connected services The accounts linked to your Kal Voe account. Kal Voe account Signed in as e2e-p78-a@example.test Microsoft Linked as p78-stub-ms@example.test · OneDrive Unlink Google Not linked Link Google Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+      "rows": [
+        {
+          "key": "kalvoe",
+          "state": "signed-in",
+          "text": "Kal Voe account Signed in as e2e-p78-a@example.test"
+        },
+        {
+          "key": "microsoft",
+          "state": "linked",
+          "text": "Microsoft Linked as p78-stub-ms@example.test · OneDrive Unlink"
+        },
+        {
+          "key": "google",
+          "state": "none",
+          "text": "Google Not linked Link Google"
+        }
+      ]
+    }
+  },
+  "plot": {
+    "landing": {
+      "text": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "hasSignIn": false,
+      "hasConnected": false,
+      "hasP12": true,
+      "clickedSignIn": false
+    }
+  },
+  "tokens": {
+    "schema": {
+      "connected_services": "id,user_id,service_name,is_connected,account_id,account_email,account_name,connected_at,last_used_at,metadata,created_at,updated_at",
+      "sheet_sync_connections": "user_id,provider,account_email,refresh_token_enc,scopes,created_at,updated_at",
+      "sheetSyncRls": "true",
+      "connectedRls": "true"
+    },
+    "metadataKeysAfterStub": "id_token,expires_at,access_token,refresh_token",
+    "locations": {
+      "surveyWebPkce": "public.connected_services.metadata JSON keys access_token, refresh_token, id_token (RLS lets the owner SELECT; unencrypted)",
+      "surveyElectron": "Electron main-process MSAL cache; connected_services is a no-token marker (token_custody=main-process)",
+      "sheetSyncWalk": "public.sheet_sync_connections.refresh_token_enc — encrypted, revoke from anon/authenticated, server-only",
+      "sessionKeys": "sessionStorage ms_pkce_verifier, ms_oauth_state, ms_oauth_redirect_uri (PKCE, not provider tokens)",
+      "msalConfig": "src/authConfig.js cacheLocation localStorage (legacy MSAL config; web PKCE path writes connected_services instead)",
+      "graphInMemory": "MSGraphContext tokenMetadataRef holds access_token + refresh_token in the renderer on the web path"
+    },
+    "scopes": {
+      "surveyMsLogin": [
+        "User.Read",
+        "Files.ReadWrite.All",
+        "Sites.ReadWrite.All",
+        "openid",
+        "profile",
+        "offline_access"
+      ],
+      "sheetSyncMs": [
+        "offline_access",
+        "User.Read",
+        "Files.ReadWrite.All",
+        "Sites.Read.All"
+      ],
+      "googleDrive": [
+        "openid",
+        "email",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "identityGoogle": [
+        "openid",
+        "email",
+        "profile"
+      ],
+      "identityAzure": [
+        "email"
+      ]
+    },
+    "redirectNote": "microsoftRedirectUriFor registers localhost:5173 and production ref, not 127.0.0.1:5173 — local e2e Connect would set redirect_uri to production ref"
+  },
+  "cross": {
+    "surveyWithRow": {
+      "text": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PM P78 Stub MS Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing Settings General Annotations Connected services Subscription Company Crash reports Privacy Connected services The accounts linked to your Kal Voe account. Kal Voe account Signed in as e2e-p78-a@example.test Microsoft Sign-in ran out. Reconnect to keep OneDrive syncing. Reconnect Google Not linked Link Google",
+      "rows": [
+        {
+          "key": "kalvoe",
+          "state": "signed-in",
+          "text": "Kal Voe account Signed in as e2e-p78-a@example.test"
+        },
+        {
+          "key": "microsoft",
+          "state": "reconnect",
+          "text": "Microsoft Sign-in ran out. Reconnect to keep OneDrive syncing. Reconnect"
+        },
+        {
+          "key": "google",
+          "state": "none",
+          "text": "Google Not linked Link Google"
+        }
+      ]
+    },
+    "walkSeesSurveyRow": {
+      "text": "Home Walkthru Documents 0 Projects Templates 0 Archive EA e2e-p78-a Synced · Pro Settings General Nodes Capture & Audio Connected services Subscription Connected services Connected services The accounts linked to your Kal Voe account. Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+      "rows": [],
+      "msLinked": false
+    }
+  },
+  "table": [
+    {
+      "check": "lists match",
+      "survey": [
+        "kalvoe:signed-in",
+        "microsoft:none",
+        "google:none"
+      ],
+      "walk": [
+        "kalvoe:signed-in",
+        "microsoft:none",
+        "google:none"
+      ],
+      "plot": false
+    },
+    {
+      "check": "Connect URL",
+      "surveyMs": [
+        {
+          "host": "login.microsoftonline.com",
+          "path": "/common/oauth2/v2.0/authorize",
+          "redirect": "production ref/",
+          "scopes": [
+            "User.Read",
+            "Files.ReadWrite.All",
+            "Sites.ReadWrite.All",
+            "openid",
+            "profile",
+            "offline_access"
+          ],
+          "prompt": "select_account",
+          "client": "0da81a9e-2b0"
+        },
+        {
+          "host": "login.microsoftonline.com",
+          "path": "/common/oauth2/v2.0/authorize",
+          "redirect": "production ref/",
+          "scopes": [
+            "User.Read",
+            "Files.ReadWrite.All",
+            "Sites.ReadWrite.All",
+            "openid",
+            "profile",
+            "offline_access"
+          ],
+          "prompt": "select_account",
+          "client": "0da81a9e-2b0"
+        }
+      ],
+      "walkMs": {
+        "provider": "msgraph",
+        "appOrigin": "http://127.0.0.1:3000",
+        "client": "web"
+      },
+      "google": [
+        {
+          "host": "127.0.0.1:54421",
+          "path": "/auth/v1/user/identities/authorize",
+          "redirect": "",
+          "scopes": [],
+          "prompt": "select_account",
+          "client": ""
+        }
+      ]
+    },
+    {
+      "check": "denied OAuth",
+      "showed": false
+    },
+    {
+      "check": "stub reconnect",
+      "survey": true
+    },
+    {
+      "check": "unlink confirm",
+      "surveyDialogs": 1,
+      "surveySqlAfter": "0"
+    },
+    {
+      "check": "cross-app",
+      "walkSeesSurveyMs": false
+    }
+  ],
+  "failed": [
+    {
+      "name": "survey-denied-return",
+      "error": "TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall log:\n  - waiting for getByText('Settings / Account').first()\n"
+    },
+    {
+      "name": "walk-empty-connect-stub-cross",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: /^Unlink$/i }).first()\n"
+    }
+  ]
+}
