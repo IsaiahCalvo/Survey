@@ -1,0 +1,54 @@
+[2026-12-13T05:57:46.933Z] p41 start
+[2026-12-13T05:57:46.947Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f","plotLive":"57fab2eec"}
+[2026-12-13T05:57:49.504Z] seed p=23d05192-34d1-4171-91a8-80de2bcd89a1 w=a65a58de-2293-4a91-8287-bb55259b6ff3 issue=a050cdc9-5a33-40d1-b4c6-b416b26c780e pin=5af6fccd-4fe2-4d5e-b9ba-9d97bfaa4cbb doc=667ba335-2a11-4bc0-91a0-586080ed889a
+[2026-12-13T05:58:11.050Z] cold-survey=21193ms
+[2026-12-13T05:58:11.282Z] cold survey {"ms":21193,"toast":"","foot":"","htmlLen":14063,"welcome":false}
+[2026-12-13T05:58:51.376Z] cold walk goto page.goto: Timeout 40000ms exceeded.
+[2026-12-13T05:58:59.377Z] cold-walk=48004ms
+[2026-12-13T05:58:59.910Z] cold walk {"ms":48004,"toast":"","foot":"","htmlLen":6303,"welcome":false}
+[2026-12-13T05:59:40.051Z] cold plot goto page.goto: Timeout 40000ms exceeded.
+[2026-12-13T05:59:48.051Z] cold-plot=48002ms
+[2026-12-13T05:59:48.319Z] cold plot {"ms":48002,"toast":"","foot":"","htmlLen":353,"welcome":false}
+[2026-12-13T05:59:52.722Z] survey-signin-ok=4213ms
+[2026-12-13T05:59:54.445Z] walk-signin-ok=1723ms
+[2026-12-13T05:59:55.690Z] slow-open-project=485ms
+[2026-12-13T06:00:10.671Z] slow-issue-save=8026ms
+[2026-12-13T06:00:12.039Z] slow issue sql=P41ZIG307e slow-issue ui=P41ZIG307e slow-issue toast= |  | 
+[2026-12-13T06:00:16.719Z] fail-500-issue=2524ms
+[2026-12-13T06:00:17.360Z] 500 issue sql=P41ZIG307e slow-issue ui=P41ZIG307e slow-issue toast= |  |  | Survey could not save that change. p41 injected 500
+[2026-12-13T06:00:20.846Z] fail-500-photo=3013ms
+[2026-12-13T06:00:22.722Z] 500 photo sql=0 toast= |  |  | Survey could not save that change. p41 injected 500 | Survey could not add a photo. p41 injected 500
+[2026-12-13T06:00:26.110Z] 500 share toast= |  |  | Survey could not save that change. p41 injected 500 | Survey could not add a photo. p41 injected 500
+[2026-12-13T06:00:29.702Z] fail-500-send=3551ms
+[2026-12-13T06:00:31.444Z] 500 send toast= |  |  | Preparing the project for Walkthru… | The project transfer could not be completed.
+[2026-12-13T06:00:43.555Z] SECTION FAIL fail-timeout-issue locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-title') to be visible
+
+    at /tmp/p41.mjs:379:39
+    at async section (/tmp/p41.mjs:64:9)
+    at async file:///tmp/p41.mjs:363:3
+[2026-12-13T06:00:48.068Z] fail-down-open=4512ms
+[2026-12-13T06:00:48.844Z] down open toast= |  |  foot=Synced · Pro
+[2026-12-13T06:00:52.998Z] fail-refresh=4153ms
+[2026-12-13T06:00:53.904Z] refresh toast= |  |  |  olive=true
+[2026-12-13T06:01:11.308Z] SECTION FAIL recover locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-title') to be visible
+
+    at /tmp/p41.mjs:454:39
+    at async section (/tmp/p41.mjs:64:9)
+    at async file:///tmp/p41.mjs:445:3
+[2026-12-13T06:01:25.816Z] walk 500 pin sql=P41ZIG307e pin toast= foot=Up to date
+[2026-12-13T06:01:33.382Z] signin-500=5150ms
+[2026-12-13T06:01:33.619Z] signin 500 toast= dialog=true
+[2026-12-13T06:02:03.624Z] SECTION FAIL signin-500 locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('dialog', { name: 'Welcome back' }).getByRole('button', { name: 'Sign in', exact: true })
+
+    at /tmp/p41.mjs:532:72
+    at async section (/tmp/p41.mjs:64:9)
+    at async file:///tmp/p41.mjs:509:3
+[2026-12-13T06:02:06.208Z] plot-api-500=2430ms
+[2026-12-13T06:02:08.324Z] plot 500 body=Plot Shop drawings for a job. One .plt in the job folder. New Project Open… No recent jobs yet. Internal Server Error recover=Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt
+[2026-12-13T06:02:11.069Z] cleanup left= eddie=editor sample=E2E Sample Project pin=P19 Camera pin

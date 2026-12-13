@@ -1,0 +1,408 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "plotLive": "57fab2eec"
+  },
+  "slow": {
+    "cold-survey": {
+      "ms": 21193,
+      "toast": "",
+      "foot": "",
+      "spinner": 0,
+      "body": "",
+      "htmlLen": 14063,
+      "welcome": false
+    },
+    "cold-walk": {
+      "ms": 48004,
+      "toast": "",
+      "foot": "",
+      "spinner": 0,
+      "body": "",
+      "htmlLen": 6303,
+      "welcome": false
+    },
+    "cold-plot": {
+      "ms": 48002,
+      "toast": "",
+      "foot": "",
+      "spinner": 0,
+      "body": "",
+      "htmlLen": 353,
+      "welcome": false
+    },
+    "openProject": {
+      "toast": " |  |  | ",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P41ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O 1 E2E Sample Project O 1 New / Import ",
+      "htmlLen": 1414058
+    },
+    "issue": {
+      "toast": " |  | ",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P41ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 N",
+      "htmlLen": 1420719,
+      "sql": "P41ZIG307e slow-issue",
+      "ui": "P41ZIG307e slow-issue"
+    }
+  },
+  "fail": {
+    "issue": {
+      "toast": " |  |  | Survey could not save that change. p41 injected 500",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P41ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 N",
+      "htmlLen": 1432728,
+      "sqlBefore": "P41ZIG307e slow-issue",
+      "sql": "P41ZIG307e slow-issue",
+      "ui": "P41ZIG307e slow-issue"
+    },
+    "photo": {
+      "toast": " |  |  | Survey could not save that change. p41 injected 500 | Survey could not add a photo. p41 injected 500",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P41ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 N",
+      "htmlLen": 1423311,
+      "sql": "0"
+    },
+    "share": {
+      "toast": " |  |  | Survey could not save that change. p41 injected 500 | Survey could not add a photo. p41 injected 500",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P41ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 N",
+      "htmlLen": 1432591
+    },
+    "send": {
+      "toast": " |  |  | Preparing the project for Walkthru… | The project transfer could not be completed.",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P41ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 N",
+      "htmlLen": 1423301
+    },
+    "down": {
+      "toast": " |  | ",
+      "foot": "Synced · Pro",
+      "spinner": 0,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P41ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 N",
+      "htmlLen": 1426738
+    },
+    "refresh": {
+      "toast": " |  |  | ",
+      "foot": "Synced · Free",
+      "spinner": 0,
+      "body": "Home Survey Documents Projects Templates Archive OO Olive Owner Synced · Free Projects 4 projects Ctrl K New project P41ZIG307e proj O 1 P20 Audit Revoke 307e O 1 P13 Audit 240566 O 1 E2E Sample Project O 1 New / Import",
+      "htmlLen": 1299136
+    },
+    "walkPin": {
+      "saw": false,
+      "toast": "",
+      "foot": "Up to date",
+      "spinner": 0,
+      "body": "Home P41ZIG307e walk E Up to date P41ZIG307e walk Start 4 100%",
+      "htmlLen": 326941,
+      "sql": "P41ZIG307e pin"
+    }
+  },
+  "recover": {
+    "walk": {
+      "body": "Home P41ZIG307e walk E Up to date P41ZIG307e walk Start 4 100%",
+      "sql": "P41ZIG307e pin"
+    }
+  },
+  "signin": {
+    "survey500": {
+      "toast": "",
+      "foot": "",
+      "spinner": 0,
+      "body": "Home Survey Documents All files 0 Shared by me Shared with me 0 Projects Templates Archive Sign in Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size No doc",
+      "htmlLen": 1364478,
+      "stillDialog": true
+    }
+  },
+  "plot": {
+    "api500": {
+      "toast": "Internal Server Error",
+      "foot": "",
+      "spinner": 0,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… No recent jobs yet. Internal Server Error",
+      "htmlLen": 1266,
+      "hasSignIn": false
+    },
+    "recover": {
+      "toast": "",
+      "foot": "",
+      "spinner": 0,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "htmlLen": 1353
+    }
+  },
+  "sql": {
+    "eddieP13Before": "editor",
+    "sampleBefore": "E2E Sample Project",
+    "p13Pin": "P19 Camera pin",
+    "seed": {
+      "pId": "23d05192-34d1-4171-91a8-80de2bcd89a1",
+      "wId": "a65a58de-2293-4a91-8287-bb55259b6ff3",
+      "issueId": "a050cdc9-5a33-40d1-b4c6-b416b26c780e",
+      "pinId": "5af6fccd-4fe2-4d5e-b9ba-9d97bfaa4cbb",
+      "docId": "667ba335-2a11-4bc0-91a0-586080ed889a"
+    },
+    "left": "",
+    "eddieP13After": "editor",
+    "sampleAfter": "E2E Sample Project",
+    "p13PinAfter": "P19 Camera pin"
+  },
+  "console": {
+    "cold-survey": [],
+    "cold-walk": [],
+    "cold-plot": [],
+    "survey": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T05:59:49.820Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":\"invalid_credentials\",\"status\":400,\"message\":\"Invalid login credentials\"}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T06:00:50.440Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      },
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T06:00:55.066Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 401 ()"
+      },
+      {
+        "t": "warning",
+        "text": "[Survey analytics] Collector unavailable {reason: http_error, status: 401}"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      }
+    ],
+    "walk": [
+      {
+        "t": "failed",
+        "text": "net::ERR_ABORTED GET http://127.0.0.1:3000/api/walkthroughs/a65a58de-2293-4a91-8287-bb55259b6ff3/details?level=initial"
+      },
+      {
+        "t": "failed",
+        "text": "net::ERR_ABORTED GET http://127.0.0.1:3000/api/walkthroughs/a65a58de-2293-4a91-8287-bb55259b6ff3/first-page-preview"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "t": "failed",
+        "text": "net::ERR_ABORTED GET http://127.0.0.1:3000/api/walkthroughs/a65a58de-2293-4a91-8287-bb55259b6ff3/first-page-preview"
+      },
+      {
+        "t": "failed",
+        "text": "net::ERR_ABORTED GET http://127.0.0.1:3000/api/walkthroughs/a65a58de-2293-4a91-8287-bb55259b6ff3/details?level=initial"
+      },
+      {
+        "t": "failed",
+        "text": "net::ERR_ABORTED GET http://127.0.0.1:3000/api/walkthroughs/a65a58de-2293-4a91-8287-bb55259b6ff3/first-page-preview"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "t": "failed",
+        "text": "net::ERR_ABORTED GET http://127.0.0.1:3000/api/walkthroughs/a65a58de-2293-4a91-8287-bb55259b6ff3/first-page-preview"
+      }
+    ],
+    "signin-500": [
+      {
+        "t": "warning",
+        "text": "GoTrueClient@sb-127-auth-token:0 (2.118.0) 2026-12-13T06:01:29.505Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      },
+      {
+        "t": "warning",
+        "text": "[dev-auto-login] sign-in FAILED {\"code\":null,\"status\":500,\"message\":\"p41 injected 500\"}"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      },
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      },
+      {
+        "t": "error",
+        "text": "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0&vsn=2.0.0' "
+      }
+    ],
+    "plot": [
+      {
+        "t": "error",
+        "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      }
+    ]
+  },
+  "failed": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3000/api/walkthroughs/a65a58de-2293-4a91-8287-bb55259b6ff3/details?level=initial",
+      "err": "net::ERR_ABORTED"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3000/api/walkthroughs/a65a58de-2293-4a91-8287-bb55259b6ff3/first-page-preview",
+      "err": "net::ERR_ABORTED"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3000/api/walkthroughs/a65a58de-2293-4a91-8287-bb55259b6ff3/first-page-preview",
+      "err": "net::ERR_ABORTED"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3000/api/walkthroughs/a65a58de-2293-4a91-8287-bb55259b6ff3/details?level=initial",
+      "err": "net::ERR_ABORTED"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3000/api/walkthroughs/a65a58de-2293-4a91-8287-bb55259b6ff3/first-page-preview",
+      "err": "net::ERR_ABORTED"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:3000/api/walkthroughs/a65a58de-2293-4a91-8287-bb55259b6ff3/first-page-preview",
+      "err": "net::ERR_ABORTED"
+    }
+  ]
+}

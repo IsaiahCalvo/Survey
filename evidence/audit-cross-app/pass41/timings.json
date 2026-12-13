@@ -1,0 +1,16 @@
+{
+  "cold-survey": 21193,
+  "cold-walk": 48004,
+  "cold-plot": 48002,
+  "survey-signin-ok": 4213,
+  "walk-signin-ok": 1723,
+  "slow-open-project": 485,
+  "slow-issue-save": 8026,
+  "fail-500-issue": 2524,
+  "fail-500-photo": 3013,
+  "fail-500-send": 3551,
+  "fail-down-open": 4512,
+  "fail-refresh": 4153,
+  "signin-500": 5150,
+  "plot-api-500": 2430
+}
