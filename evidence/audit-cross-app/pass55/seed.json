@@ -1,0 +1,24 @@
+{
+  "token": "P55ZIG307e",
+  "userId": "c55f0000-0000-4000-8000-000000000001",
+  "email": "e2e-p55-pro@example.test",
+  "tier": "pro|10737418240",
+  "sizes": {
+    "empty.pdf": 0,
+    "encrypted.pdf": 764,
+    "mixed-rotate.pdf": 1548,
+    "not-a-pdf.pdf": 107,
+    "ok-letter.pdf": 431,
+    "phone-8000-exif6.jpg": 7309686,
+    "phone.heic": 45,
+    "plan.dwg": 218,
+    "plan.dxf": 119,
+    "scan-source.jpg": 9301061,
+    "scanned-fat.pdf": 98433107,
+    "scanned-over100.pdf": 98433107,
+    "truncated.pdf": 143
+  },
+  "sample": "E2E Sample Project",
+  "p13": "editor",
+  "olive": "e2e-owner@example.com"
+}

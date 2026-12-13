@@ -1,0 +1,46 @@
+[2026-12-13T09:28:39.484Z] CASE open-mixed {"body":"Home P55 🚧 café.pdf PP PP Survey Documents Projects Templates Archive PP P55 Pro Synced · Pro Projects 1 project Ctrl K New project P55ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 3 Name Last edited by "}
+[2026-12-13T09:28:42.103Z] CASE share-menu {"items":["Documents","Templates","Export PDF…","Export annotations (XFDF)","Export review package (ZIP)","PDF tools…"]}
+[2026-12-13T09:28:42.680Z] CASE export-dlg {"dialog":"Export PDF P55 🚧 café.pdf Send to Walkthru Send to Plot Export as Download PDF Marks Annotated Flattened Plain Marks stay editable in Acrobat, Bluebeam and Survey. Pages All pages 3 This page Page 1 1 Pages with marks 0 Choose pages Restrict editing 3 pages · editable marks Cancel Export"}
+[2026-12-13T09:28:43.436Z] CASE export-file {"bytes":1735,"name":"P55 🚧 café-annotated.pdf"}
+[2026-12-13T09:29:14.337Z] FAIL locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Projects', exact: true })
+    - locator resolved to <button class="active">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-viewer-tab="tab-897f177f-faa9-40ba-ba82-d903a9efe378">…</div> intercepts pointer events
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is visible, enabled and stable
+      - scrolling into view if needed
+      - done scrolling
+      - <div data-viewer-tab="tab-897f177f-faa9-40ba-ba82-d903a9efe378">…</div> intercepts pointer events
+    - retrying click action
+      - waiting 100ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <div data-viewer-tab="tab-897f177f-faa9-40ba-ba82-d903a9efe378">…</div> intercepts pointer events
+  - retrying click action
+    - waiting 500ms
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - <div>…</div> from <div data-viewer-tab="tab-897f177f-faa9-40ba-ba82-d903a9efe378">…</div> subtree intercepts pointer events
+  53 × retrying click action
+       - waiting 500ms
+       - waiting for element to be visible, enabled and stable
+       - element is visible, enabled and stable
+       - scrolling into view if needed
+       - done scrolling
+       - <div data-pdfjs-content="true" data-pdfjs-live-zoom="false">…</div> from <div data-viewer-tab="tab-897f177f-faa9-40ba-ba82-d903a9efe378">…</div> subtree intercepts pointer events
+  - retrying click action
+    - waiting 500ms
+
+    at /tmp/p55c.mjs:100:69

@@ -1,0 +1,218 @@
+{
+  "seed": {
+    "token": "P55ZIG307e",
+    "userId": "c55f0000-0000-4000-8000-000000000001",
+    "email": "e2e-p55-pro@example.test",
+    "tier": "pro|10737418240",
+    "sizes": {
+      "empty.pdf": 0,
+      "encrypted.pdf": 764,
+      "mixed-rotate.pdf": 1548,
+      "not-a-pdf.pdf": 107,
+      "ok-letter.pdf": 431,
+      "phone-8000-exif6.jpg": 7309686,
+      "phone.heic": 45,
+      "plan.dwg": 218,
+      "plan.dxf": 119,
+      "scan-source.jpg": 9301061,
+      "scanned-fat.pdf": 98433107,
+      "scanned-over100.pdf": 98433107,
+      "truncated.pdf": 143
+    },
+    "sample": "E2E Sample Project",
+    "p13": "editor",
+    "olive": "e2e-owner@example.com"
+  },
+  "timings": {
+    "signin-survey": 397,
+    "survey-pick-messy": 4312,
+    "survey-import-heic": 2511,
+    "survey-import-jpg8k": 3351,
+    "walk-empty": 3043,
+    "walk-trunc": 3025,
+    "walk-lock": 3011,
+    "walk-exe": 3012,
+    "walk-heic": 3021,
+    "walk-jpg8k": 45881,
+    "walk-dxf": 3013,
+    "walk-dwg": 3013,
+    "walk-emoji": 3012,
+    "plot-empty": 1513,
+    "plot-trunc": 1518,
+    "plot-lock": 1517,
+    "plot-exe": 1508,
+    "plot-heic": 1509,
+    "plot-jpg8k": 4693,
+    "plot-dxf": 1517,
+    "plot-dwg": 1508,
+    "plot-mixed": 1509
+  },
+  "cases": [
+    {
+      "name": "survey-hub",
+      "chip": "Synced · Pro",
+      "storage": "0"
+    },
+    {
+      "name": "survey-create-pick",
+      "dialog": "Create project Add PDFs now or start with an empty project. Project name PDF files (optional) Add more PDFs P55 🚧 café.pdf P55/dir/slash.pdf P55 sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-café.pdf P55 dup.pdf P55 dup.pdf P55 same-a.pdf P55 same-b.pdf mixed-rotate.pdf 4 files were not added: • empty.pdf: This file is empty. • truncated.pdf: Survey could not read this PDF. It may be damaged, encrypted, or incomplete. • encrypted.pdf: This PDF is password-protected. Remove the password, then add it again. • not-a-pdf.pdf: This file is not a PDF. Cancel Create project",
+      "toast": " |  | 4 files were not added:\n• empty.pdf: This file is empty.\n• truncated.pdf: Survey could not read this PDF. It may be damaged, encrypted, or incomplete.\n• encrypted.pdf: This PDF is password-protected. Remove the password, then add it again.\n• not-a-pdf.pdf: This file is not a PDF.",
+      "alert": "4 files were not added:\n• empty.pdf: This file is empty.\n• truncated.pdf: Survey could not read this PDF. It may be damaged, encrypted, or incomplete.\n• encrypted.pdf: This PDF is password-protected. Remove the password, then add it again.\n• not-a-pdf.pdf: This file is not a PDF."
+    },
+    {
+      "name": "survey-created",
+      "pId": "c318cfa7-0cb6-4c3d-9703-af3746baec2a",
+      "docs": "P55/dir/slash.pdf | P55 🚧 café.pdf",
+      "n": "2",
+      "aliases": "{\"P55 sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-café.pdf\",\"P55 dup (1).pdf\"}\n{\"P55 dup.pdf\",\"P55 same-a.pdf\",\"P55 same-b.pdf\",mixed-rotate.pdf}",
+      "toast": " |  |  |  | “P55 sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-sheet-café.pdf” is identical to “P55/dir/slash.pdf”, so it was kept as an extra name of that file. “P55 dup.pdf” is identical to “P55 🚧 café.pdf”, so it was kept as an extra name of that file. “P55 dup (1).pdf” is identical to “P55/dir/slash.pdf”, so it was kept as an extra name of that file. “P55 same-a.pd",
+      "storage": "1979"
+    },
+    {
+      "name": "survey-import-heic",
+      "toast": " |  |  |  | Survey can't read “phone.heic”. Try a JPG or PNG.",
+      "dialog": "New / Import Add to P55ZIG307e job From your Kal Voe account Walkthru Plot Open Walkthru No Walkthru documents yet. Kal Voe transfer link Import link From Cloud Storage Connect OneDrive / SharePoint Connect Google Drive From this device Choose a file or drop it here PDF, Visio, Excel, Kal Voe job (.kvjob), or photo Survey can't read “phone.heic”. Try a JPG or PNG.",
+      "body": "Home Survey Documents Projects Templates Archive PP P55 Pro Synced · Pro Projects 1 project Ctrl K New project P55ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activi"
+    },
+    {
+      "name": "survey-import-jpg8k",
+      "toast": " |  |  | ",
+      "dialog": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 0 No discipline 1 Name Sheet number Revision Discipline None phone-8000-exif6.pdf Cancel Upload",
+      "body": "Home Survey Documents Projects Templates Archive PP P55 Pro Synced · Pro Projects 1 project Ctrl K New project P55ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activi"
+    },
+    {
+      "name": "walk-home",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a",
+      "chip": "Synced · Pro"
+    },
+    {
+      "name": "walk-empty",
+      "toast": " | Empty file\nRetry",
+      "dialog": "",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Empty file Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your"
+    },
+    {
+      "name": "walk-trunc",
+      "toast": " | Couldn’t prepare the PDF preview. Try the file again.\nRetry",
+      "dialog": "",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Couldn’t prepare the PDF preview. Try the file again. Retry Drop a floor plan here to start A "
+    },
+    {
+      "name": "walk-lock",
+      "toast": " | Couldn’t prepare the PDF preview. Try the file again.\nRetry",
+      "dialog": "",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Couldn’t prepare the PDF preview. Try the file again. Retry Drop a floor plan here to start A "
+    },
+    {
+      "name": "walk-exe",
+      "toast": " | Couldn’t prepare the PDF preview. Try the file again.\nRetry",
+      "dialog": "",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Couldn’t prepare the PDF preview. Try the file again. Retry Drop a floor plan here to start A "
+    },
+    {
+      "name": "walk-heic",
+      "toast": " | Could not prepare this upload.\nRetry",
+      "dialog": "",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. "
+    },
+    {
+      "name": "walk-jpg8k",
+      "toast": " | Could not prepare this upload.\nRetry",
+      "dialog": "",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. "
+    },
+    {
+      "name": "walk-dxf",
+      "toast": " | That file type isn't supported — try PDF, PNG, JPG, or HEIC.\nRetry",
+      "dialog": "",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry Drop a floor plan here to st"
+    },
+    {
+      "name": "walk-dwg",
+      "toast": " | That file type isn't supported — try PDF, PNG, JPG, or HEIC.\nRetry",
+      "dialog": "",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry Drop a floor plan here to st"
+    },
+    {
+      "name": "walk-emoji",
+      "toast": " | Could not prepare this upload.\nRetry",
+      "dialog": "",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. "
+    },
+    {
+      "name": "plot-land",
+      "signIn": 0,
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+      "hasP12": true
+    },
+    {
+      "name": "plot-created",
+      "body": "Plot File P55ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW "
+    },
+    {
+      "name": "plot-empty",
+      "toast": "Saved",
+      "note": "Saved",
+      "body": "Plot File P55ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table"
+    },
+    {
+      "name": "plot-trunc",
+      "toast": "Saved",
+      "note": "Saved",
+      "body": "Plot File P55ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table"
+    },
+    {
+      "name": "plot-lock",
+      "toast": "Saved",
+      "note": "Saved",
+      "body": "Plot File P55ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table"
+    },
+    {
+      "name": "plot-exe",
+      "toast": "Saved",
+      "note": "Saved",
+      "body": "Plot File P55ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table"
+    },
+    {
+      "name": "plot-heic",
+      "toast": "Saved",
+      "note": "Saved",
+      "body": "Plot File P55ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table"
+    },
+    {
+      "name": "plot-jpg8k",
+      "toast": "Saved",
+      "note": "Saved",
+      "body": "Plot File P55ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table"
+    },
+    {
+      "name": "plot-dxf",
+      "toast": "Saved",
+      "note": "Saved",
+      "body": "Plot File P55ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table"
+    },
+    {
+      "name": "plot-dwg",
+      "toast": "Saved",
+      "note": "Saved",
+      "body": "Plot File P55ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table"
+    },
+    {
+      "name": "plot-mixed",
+      "toast": "Saved",
+      "note": "Saved",
+      "body": "Plot File P55ZIG307e café plot No Sheets yet Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table"
+    }
+  ],
+  "shas": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plot": "2671aee1f"
+  },
+  "projectId": "c318cfa7-0cb6-4c3d-9703-af3746baec2a",
+  "attest": {
+    "olive": "e2e-owner@example.com",
+    "eddie": "editor",
+    "sample": "E2E Sample Project"
+  }
+}

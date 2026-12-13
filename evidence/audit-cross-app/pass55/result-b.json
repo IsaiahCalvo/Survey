@@ -1,0 +1,155 @@
+{
+  "round": "b",
+  "cases": [
+    {
+      "name": "survey-open-job",
+      "docs": "P55/dir/slash.pdf:431:1 | P55 🚧 café.pdf:1548:3",
+      "storage": "1979"
+    },
+    {
+      "name": "survey-jpg-review",
+      "dialog": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 0 No discipline 1 Name Sheet number Revision Discipline None phone-8000-exif6.pdf Cancel Upload"
+    },
+    {
+      "name": "survey-jpg-after",
+      "toast": " |  |  |  | Added 1 PDF to P55ZIG307e job",
+      "docs": "phone-8000-exif6.pdf | P55/dir/slash.pdf | P55 🚧 café.pdf",
+      "storage": "2396027"
+    },
+    {
+      "name": "survey-import-dxf",
+      "toast": " |  |  |  | Survey can't read “plan.dxf”. Try a JPG or PNG.",
+      "dialog": "New / Import Add to P55ZIG307e job From your Kal Voe account Walkthru Plot Open Walkthru No Walkthru documents yet. Kal Voe transfer link Import link From Cloud Storage Connect OneDrive / SharePoint Connect Google Drive From this device Choose a file or drop it here PDF, Visio, Excel, Kal Voe job (.kvjob), or photo Survey can't read “plan.dxf”. Try a JPG or PNG.",
+      "body": "Home Survey Documents Projects Templates Archive PP P55 Pro Synced · Pro Projects 1 project Ctrl K New project P55ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 3 Na"
+    },
+    {
+      "name": "survey-import-dwg",
+      "toast": " |  |  |  | Survey can't read “plan.dwg”. Try a JPG or PNG.",
+      "dialog": "New / Import Add to P55ZIG307e job From your Kal Voe account Walkthru Plot Open Walkthru No Walkthru documents yet. Kal Voe transfer link Import link From Cloud Storage Connect OneDrive / SharePoint Connect Google Drive From this device Choose a file or drop it here PDF, Visio, Excel, Kal Voe job (.kvjob), or photo Survey can't read “plan.dwg”. Try a JPG or PNG.",
+      "body": "Home Survey Documents Projects Templates Archive PP P55 Pro Synced · Pro Projects 1 project Ctrl K New project P55ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 3 Na"
+    },
+    {
+      "name": "survey-import-fat",
+      "toast": " |  |  | ",
+      "dialog": "Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 1 No discipline 1 Unavailable Name Sheet number Revision Discipline None This PDF exceeds the 60 MB upload review limit. Cancel Upload",
+      "body": "Home Survey Documents Projects Templates Archive PP P55 Pro Synced · Pro Projects 1 project Ctrl K New project P55ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 3 Na"
+    },
+    {
+      "name": "walk-ok",
+      "toast": " | Could not prepare this upload.\nRetry",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a no",
+      "walks": "0",
+      "names": ""
+    },
+    {
+      "name": "walk-mixed",
+      "toast": " | Could not prepare this upload.\nRetry",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a no",
+      "walks": "0",
+      "names": ""
+    },
+    {
+      "name": "walk-jpg",
+      "toast": " | Could not prepare this upload.\nRetry",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a no",
+      "walks": "0",
+      "names": ""
+    },
+    {
+      "name": "walk-fat",
+      "toast": " | Could not prepare this upload.\nRetry",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a no",
+      "walks": "0",
+      "names": ""
+    },
+    {
+      "name": "plot-land",
+      "signIn": 0,
+      "hasP12": true
+    },
+    {
+      "name": "plot-sheet",
+      "body": "Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa F"
+    },
+    {
+      "name": "plot-empty",
+      "toast": "That file is empty",
+      "status": "Sheet\nSelect\n—\nScale None\nSnap on\nThat file is empty\nArch D\nSheet 1 of 1",
+      "body": "Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or"
+    },
+    {
+      "name": "plot-trunc",
+      "toast": "That PDF could not be read",
+      "status": "Sheet\nSelect\n—\nScale None\nSnap on\nThat PDF could not be read\nArch D\nSheet 1 of 1",
+      "body": "Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or"
+    },
+    {
+      "name": "plot-lock",
+      "toast": "That PDF could not be read",
+      "status": "Sheet\nSelect\n—\nScale None\nSnap on\nThat PDF could not be read\nArch D\nSheet 1 of 1",
+      "body": "Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or"
+    },
+    {
+      "name": "plot-exe",
+      "toast": "That PDF could not be read",
+      "status": "Sheet\nSelect\n—\nScale None\nSnap on\nThat PDF could not be read\nArch D\nSheet 1 of 1",
+      "body": "Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or"
+    },
+    {
+      "name": "plot-heic",
+      "toast": "Plot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)",
+      "status": "Sheet\nSelect\n—\nScale None\nSnap on\nPlot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)\nArch D\nSheet 1 of 1",
+      "body": "Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or"
+    },
+    {
+      "name": "plot-jpg8k",
+      "toast": "Placed phone-8000-exif6.jpg on B1",
+      "status": "Viewport\nSelect\n—\nScale None\nSnap on\nPlaced phone-8000-exif6.jpg on B1\nArch D\nSheet 1 of 1",
+      "body": "Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves "
+    },
+    {
+      "name": "plot-dxf",
+      "toast": "Plot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)",
+      "status": "Viewport\nSelect\n—\nScale None\nSnap on\nPlot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)\nArch D\nSheet 1 of 1",
+      "body": "Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves "
+    },
+    {
+      "name": "plot-dwg",
+      "toast": "Plot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)",
+      "status": "Viewport\nSelect\n—\nScale None\nSnap on\nPlot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)\nArch D\nSheet 1 of 1",
+      "body": "Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves "
+    },
+    {
+      "name": "plot-mixed",
+      "toast": "Placed mixed-rotate.pdf on B1",
+      "status": "Viewport\nSelect\n—\nScale None\nSnap on\nPlaced mixed-rotate.pdf on B1\nArch D\nSheet 1 of 1",
+      "body": "Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves "
+    }
+  ],
+  "timings": {
+    "survey-jpg-again": 6027,
+    "survey-import-dxf": 2556,
+    "survey-import-dwg": 2531,
+    "survey-import-fat": 20084,
+    "walk-ok": 8120,
+    "walk-mixed": 8208,
+    "walk-jpg": 20129,
+    "walk-fat": 90126,
+    "plot-empty": 1858,
+    "plot-trunc": 1816,
+    "plot-lock": 1831,
+    "plot-exe": 1877,
+    "plot-heic": 1829,
+    "plot-jpg8k": 5009,
+    "plot-dxf": 1870,
+    "plot-dwg": 1822,
+    "plot-mixed": 1814
+  },
+  "attest": {
+    "olive": "e2e-owner@example.com",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "pin": "",
+    "p12": "0"
+  }
+}

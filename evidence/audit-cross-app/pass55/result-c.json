@@ -1,0 +1,32 @@
+{
+  "round": "c",
+  "cases": [
+    {
+      "name": "open-mixed",
+      "body": "Home P55 🚧 café.pdf PP PP Survey Documents Projects Templates Archive PP P55 Pro Synced · Pro Projects 1 project Ctrl K New project P55ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 3 Name Last edited by "
+    },
+    {
+      "name": "share-menu",
+      "items": [
+        "Documents",
+        "Templates",
+        "Export PDF…",
+        "Export annotations (XFDF)",
+        "Export review package (ZIP)",
+        "PDF tools…"
+      ]
+    },
+    {
+      "name": "export-dlg",
+      "dialog": "Export PDF P55 🚧 café.pdf Send to Walkthru Send to Plot Export as Download PDF Marks Annotated Flattened Plain Marks stay editable in Acrobat, Bluebeam and Survey. Pages All pages 3 This page Page 1 1 Pages with marks 0 Choose pages Restrict editing 3 pages · editable marks Cancel Export"
+    },
+    {
+      "name": "P55 🚧 café-annotated.pdf",
+      "bytes": 1735
+    }
+  ],
+  "nav": [],
+  "docs": "phone-8000-exif6.pdf:2394048 | P55/dir/slash.pdf:431 | P55 🚧 café.pdf:1548",
+  "storage": "2396027",
+  "walks": "0"
+}

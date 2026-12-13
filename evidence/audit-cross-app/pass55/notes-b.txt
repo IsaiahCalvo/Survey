@@ -1,0 +1,60 @@
+[2026-12-13T09:23:41.117Z] CASE survey-open-job {"docs":"P55/dir/slash.pdf:431:1 | P55 🚧 café.pdf:1548:3","storage":"1979"}
+[2026-12-13T09:23:47.690Z] time survey-jpg-again=6027ms
+[2026-12-13T09:23:47.701Z] CASE survey-jpg-review {"dialog":"Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 0 No discipline 1 Name Sheet number Revision Discipline None phone-8000-exif6.pdf Cancel Upload"}
+[2026-12-13T09:23:50.679Z] CASE survey-jpg-after {"toast":" |  |  |  | Added 1 PDF to P55ZIG307e job","docs":"phone-8000-exif6.pdf | P55/dir/slash.pdf | P55 🚧 café.pdf","storage":"2396027"}
+[2026-12-13T09:23:53.852Z] time survey-import-dxf=2556ms
+[2026-12-13T09:23:53.870Z] CASE survey-import-dxf {"toast":" |  |  |  | Survey can't read “plan.dxf”. Try a JPG or PNG.","dialog":"New / Import Add to P55ZIG307e job From your Kal Voe account Walkthru Plot Open Walkthru No Walkthru documents yet. Kal Voe transfer link Import link From Cloud Storage Connect OneDrive / SharePoint Connect Google Drive From this device Choose a file or drop it here PDF, Visio, Excel, Kal Voe job (.kvjob), or photo Survey can't read “plan.dxf”. Try a JPG or PNG.","body":"Home Survey Documents Projects Templates Archive PP P55 Pro Synced · Pro Projects 1 project Ctrl K New project P55ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 3 Na"}
+[2026-12-13T09:23:57.504Z] time survey-import-dwg=2531ms
+[2026-12-13T09:23:57.515Z] CASE survey-import-dwg {"toast":" |  |  |  | Survey can't read “plan.dwg”. Try a JPG or PNG.","dialog":"New / Import Add to P55ZIG307e job From your Kal Voe account Walkthru Plot Open Walkthru No Walkthru documents yet. Kal Voe transfer link Import link From Cloud Storage Connect OneDrive / SharePoint Connect Google Drive From this device Choose a file or drop it here PDF, Visio, Excel, Kal Voe job (.kvjob), or photo Survey can't read “plan.dwg”. Try a JPG or PNG.","body":"Home Survey Documents Projects Templates Archive PP P55 Pro Synced · Pro Projects 1 project Ctrl K New project P55ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 3 Na"}
+[2026-12-13T09:24:18.614Z] time survey-import-fat=20084ms
+[2026-12-13T09:24:18.641Z] CASE survey-import-fat {"toast":" |  |  | ","dialog":"Review the sheet before upload Check what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once. Pick all All 1 Problems 1 No discipline 1 Unavailable Name Sheet number Revision Discipline None This PDF exceeds the 60 MB upload review limit. Cancel Upload","body":"Home Survey Documents Projects Templates Archive PP P55 Pro Synced · Pro Projects 1 project Ctrl K New project P55ZIG307e job P 1 New / Import Send to Plot Send to Walkthru Manage team Open all Files Issues Tasks Activity Photos Files 3 Na"}
+[2026-12-13T09:24:48.919Z] SECTION FAIL survey-more locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: /^Upload$/i }).first()
+    - locator resolved to <button disabled type="button" data-autofocus="" class="hub-btn hub-btn--primary dialog-touch-pad">Upload</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not enabled
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is not enabled
+     - retrying click action
+       - waiting 500ms
+
+    at /tmp/p55b.mjs:122:24
+    at async section (/tmp/p55b.mjs:38:9)
+    at async file:///tmp/p55b.mjs:90:3
+[2026-12-13T09:25:00.510Z] time walk-ok=8120ms
+[2026-12-13T09:25:00.659Z] CASE walk-ok {"toast":" | Could not prepare this upload.\nRetry","body":"Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a no","walks":"0","names":""}
+[2026-12-13T09:25:10.465Z] time walk-mixed=8208ms
+[2026-12-13T09:25:10.607Z] CASE walk-mixed {"toast":" | Could not prepare this upload.\nRetry","body":"Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a no","walks":"0","names":""}
+[2026-12-13T09:25:32.173Z] time walk-jpg=20129ms
+[2026-12-13T09:25:32.320Z] CASE walk-jpg {"toast":" | Could not prepare this upload.\nRetry","body":"Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a no","walks":"0","names":""}
+[2026-12-13T09:27:04.184Z] time walk-fat=90126ms
+[2026-12-13T09:27:04.372Z] CASE walk-fat {"toast":" | Could not prepare this upload.\nRetry","body":"Home Walkthru Documents 0 Projects Templates 0 Archive EP e2e-p55-pro Synced · Pro Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a no","walks":"0","names":""}
+[2026-12-13T09:27:05.778Z] CASE plot-land {"signIn":0,"hasP12":true}
+[2026-12-13T09:27:07.855Z] CASE plot-sheet {"body":"Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa F"}
+[2026-12-13T09:27:09.895Z] time plot-empty=1858ms
+[2026-12-13T09:27:09.918Z] CASE plot-empty {"toast":"That file is empty","status":"Sheet\nSelect\n—\nScale None\nSnap on\nThat file is empty\nArch D\nSheet 1 of 1","body":"Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or"}
+[2026-12-13T09:27:11.863Z] time plot-trunc=1816ms
+[2026-12-13T09:27:11.873Z] CASE plot-trunc {"toast":"That PDF could not be read","status":"Sheet\nSelect\n—\nScale None\nSnap on\nThat PDF could not be read\nArch D\nSheet 1 of 1","body":"Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or"}
+[2026-12-13T09:27:13.848Z] time plot-lock=1831ms
+[2026-12-13T09:27:13.864Z] CASE plot-lock {"toast":"That PDF could not be read","status":"Sheet\nSelect\n—\nScale None\nSnap on\nThat PDF could not be read\nArch D\nSheet 1 of 1","body":"Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or"}
+[2026-12-13T09:27:15.943Z] time plot-exe=1877ms
+[2026-12-13T09:27:15.953Z] CASE plot-exe {"toast":"That PDF could not be read","status":"Sheet\nSelect\n—\nScale None\nSnap on\nThat PDF could not be read\nArch D\nSheet 1 of 1","body":"Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or"}
+[2026-12-13T09:27:17.938Z] time plot-heic=1829ms
+[2026-12-13T09:27:17.945Z] CASE plot-heic {"toast":"Plot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)","status":"Sheet\nSelect\n—\nScale None\nSnap on\nPlot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)\nArch D\nSheet 1 of 1","body":"Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Drop a floor-plan PDF or"}
+[2026-12-13T09:27:23.108Z] time plot-jpg8k=5009ms
+[2026-12-13T09:27:23.116Z] CASE plot-jpg8k {"toast":"Placed phone-8000-exif6.jpg on B1","status":"Viewport\nSelect\n—\nScale None\nSnap on\nPlaced phone-8000-exif6.jpg on B1\nArch D\nSheet 1 of 1","body":"Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves "}
+[2026-12-13T09:27:25.204Z] time plot-dxf=1870ms
+[2026-12-13T09:27:25.215Z] CASE plot-dxf {"toast":"Plot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)","status":"Viewport\nSelect\n—\nScale None\nSnap on\nPlot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)\nArch D\nSheet 1 of 1","body":"Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves "}
+[2026-12-13T09:27:27.184Z] time plot-dwg=1822ms
+[2026-12-13T09:27:27.191Z] CASE plot-dwg {"toast":"Plot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)","status":"Viewport\nSelect\n—\nScale None\nSnap on\nPlot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)\nArch D\nSheet 1 of 1","body":"Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves "}
+[2026-12-13T09:27:29.137Z] time plot-mixed=1814ms
+[2026-12-13T09:27:29.147Z] CASE plot-mixed {"toast":"Placed mixed-rotate.pdf on B1","status":"Viewport\nSelect\n—\nScale None\nSnap on\nPlaced mixed-rotate.pdf on B1\nArch D\nSheet 1 of 1","body":"Plot File P55ZIG307e café plot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNPLACED (0) Viewport · Esc leaves "}
+[2026-12-13T09:27:29.643Z] sql err ERROR:  relation "public.project_pins" does not exist
