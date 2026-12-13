@@ -1,13 +1,15 @@
 # Pass 89 GitHub
 
+Posted 2026-12-13. Evidence `49dc32676`.
+
 ## New issues
 
-- Survey (pending post) — `[Audit-CrossApp] Teammate keeps the old display name on comments and assignees until reload`
+- Survey [#2575](https://github.com/IsaiahCalvo/Survey/issues/2575) — teammate keeps the old display name on comments and assignees until reload
 
 ## Comments
 
-- Survey [#2197](https://github.com/IsaiahCalvo/Survey/issues/2197) — Walkthru **Walk Renamed** does not change Survey **P89 Renamed**; Plot has no profile; no photo picker.
-- Survey [#2498](https://github.com/IsaiahCalvo/Survey/issues/2498) — Activity still **Someone** after a real Settings rename.
+- Survey [#2197](https://github.com/IsaiahCalvo/Survey/issues/2197#issuecomment-7676477527) — Walkthru **Walk Renamed** does not change Survey **P89 Renamed**; Plot has no profile; no photo picker.
+- Survey [#2498](https://github.com/IsaiahCalvo/Survey/issues/2498#issuecomment-7676477528) — Activity still **Someone** after a real Settings rename.
 
 ## Skipped (nothing new / not this theme)
 

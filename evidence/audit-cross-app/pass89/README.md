@@ -25,11 +25,11 @@ See `SHOTS.md` and `COMMENTS.md`.
 
 ## Filed
 
-- Survey new issue — teammate keeps the old display name on comments and assignees until reload (see `COMMENTS.md` after post).
+- Survey [#2575](https://github.com/IsaiahCalvo/Survey/issues/2575) — teammate keeps the old display name on comments and assignees until reload.
 
 ## Not filed / comments
 
-- Survey #2197 — names still do not cross apps (Walk **Walk Renamed**, Survey **P89 Renamed**, Plot none).
-- Survey #2498 — Activity still **Someone**.
+- Survey [#2197](https://github.com/IsaiahCalvo/Survey/issues/2197#issuecomment-7676477527) — names still do not cross apps (Walk **Walk Renamed**, Survey **P89 Renamed**, Plot none).
+- Survey [#2498](https://github.com/IsaiahCalvo/Survey/issues/2498#issuecomment-7676477528) — Activity still **Someone**.
 - Walkthu #1023 / #824 — email locked; Display name save works via the placeholder. Nothing new.
 - Account deletion skipped (Pass 56).
