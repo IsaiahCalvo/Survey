@@ -1,0 +1,13 @@
+[2026-12-13T04:24:47.386Z] p36b start
+[2026-12-13T04:24:49.350Z] png get=200 bytes=1949
+[2026-12-13T04:24:49.426Z] png put=200 {"Key":"walkthrough-assets/c7ef1966-0176-4c09-bb8d-6ee05cd581ed/a9e4e888-611b-4825-be78-b4787e855d4c/source/a7127eb1-5552-4c2e-a2ab-fd3208d0e8fc/v1/p15-plan.png
+[2026-12-13T04:24:49.671Z] seed p=438a6990-f170-414d-8063-e6b259699fe5 w=a9e4e888-611b-4825-be78-b4787e855d4c issue=8e7cba66-5b8f-462b-ad72-96732e7cec56 pin=bb239b9d-90d0-4c47-8b1e-1e47e30e8bd6 type=2f37100b-f52c-4c22-aac8-245ac5452fb0 floor=c7fce899-7d98-4e0d-85b0-8a968fcee260
+[2026-12-13T04:25:17.564Z] olive-title-save=25ms
+[2026-12-13T04:25:25.845Z] eddie-issue-live-miss=8000ms
+[2026-12-13T04:25:30.314Z] eddie-issue-reload=4265ms
+[2026-12-13T04:25:58.612Z] clash sql=P36bZIG307e EDDIE-WIN|EDDIE DESC oliveUI={"title":"P36bZIG307e OLIVE-WIN","desc":"OLIVE DESC"} eddieUI={"title":"P36bZIG307e EDDIE-WIN","desc":"EDDIE DESC"}
+[2026-12-13T04:26:02.181Z] pins visible o=true e=true
+[2026-12-13T04:26:11.500Z] olive-pin-live-miss=6000ms
+[2026-12-13T04:26:14.983Z] walk sql olive=P36bZIG307e OLIVE PIN|v=1 eddie=P36bZIG307e OLIVE PIN|v=1 reload=P36bZIG307e OLIVE PIN|v=1
+[2026-12-13T04:26:15.920Z] delete png 200
+[2026-12-13T04:26:17.142Z] cleanup left=0 p13eddie=editor sample=editor p13pin=P19 Camera pin

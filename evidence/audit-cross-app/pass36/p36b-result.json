@@ -1,0 +1,62 @@
+{
+  "issue": {
+    "before": {
+      "olive": "P36bZIG307e issue",
+      "eddie": "P36bZIG307e issue",
+      "sql": "P36bZIG307e issue|P36 seed desc"
+    },
+    "sqlAfterOlive": "P36bZIG307e olive live",
+    "oliveToast": " |  | ",
+    "eddieLiveTitle": "P36bZIG307e issue",
+    "eddieLiveListHasOlive": false,
+    "eddieReloadList": true,
+    "eddieReloadTitle": "P36bZIG307e olive live",
+    "clashSql": "P36bZIG307e EDDIE-WIN|EDDIE DESC",
+    "clashOliveUi": {
+      "title": "P36bZIG307e OLIVE-WIN",
+      "desc": "OLIVE DESC"
+    },
+    "clashEddieUi": {
+      "title": "P36bZIG307e EDDIE-WIN",
+      "desc": "EDDIE DESC"
+    },
+    "clashToast": {
+      "olive": " |  | ",
+      "eddie": " |  | "
+    },
+    "afterClashReloadSql": "P36bZIG307e EDDIE-WIN|EDDIE DESC",
+    "afterClashReloadBody": "Home\nSurvey\nDocuments\nProjects\nTemplates\nArchive\nEE\nEddie Editor\nSynced · Free\nProjects\n3 projects\nCtrl K\nNew\n project\nP36bZIG307e proj\nO\nE\nV\n3\nP13 Audit 240566\nO\nV\nE\n3\nE2E Sample Project\nO\nE\nV\n3\nNew / Import\nSend to Plot\nSend to Walkthru\nManage team\nFiles\nIssues\nTasks\nActivity\nPhotos\nNew issue\nCreated by me\nAssigned to me\nDue soon\nOverdue\nUnstarted\n1\nStarted\n0\nDone\n0\nAny assignee\nID\nSummary\nStatu"
+  },
+  "walk": {
+    "conflictsBefore": "0",
+    "sawPin": {
+      "olive": true,
+      "eddie": true
+    },
+    "sqlAfterOlive": "P36bZIG307e OLIVE PIN|v=1",
+    "sqlAfterEddie": "P36bZIG307e OLIVE PIN|v=1",
+    "oliveUi": "P36bZIG307e OLIVE PIN",
+    "eddieUi": "P36bZIG307e pin",
+    "toast": {
+      "olive": " |  |  | Loading annotations…",
+      "eddie": " |  |  | Loading annotations…"
+    },
+    "afterReloadSql": "P36bZIG307e OLIVE PIN|v=1",
+    "conflictsAfter": "0",
+    "oliveReloadHasEddie": false,
+    "eddieReloadHasEddie": false,
+    "oliveReloadHasOlive": false
+  },
+  "sql": {
+    "seed": {
+      "pId": "438a6990-f170-414d-8063-e6b259699fe5",
+      "wId": "a9e4e888-611b-4825-be78-b4787e855d4c",
+      "issueId": "8e7cba66-5b8f-462b-ad72-96732e7cec56",
+      "pinId": "bb239b9d-90d0-4c47-8b1e-1e47e30e8bd6"
+    },
+    "left": "0",
+    "eddieP13End": "editor",
+    "eddieSampleEnd": "editor",
+    "p13Pin": "P19 Camera pin"
+  }
+}

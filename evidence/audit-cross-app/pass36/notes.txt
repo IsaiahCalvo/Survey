@@ -1,0 +1,28 @@
+[2026-12-13T04:18:18.099Z] p36 start
+[2026-12-13T04:18:18.111Z] shas {"survey":"ea0896ff0","walkthu":"e3d5943","plotMain":"2671aee1f","plotLive":"57fab2eec"}
+[2026-12-13T04:18:18.272Z] vault e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com sample=E2E Sample Project eddieP13=editor
+[2026-12-13T04:18:20.173Z] seed p=be5296b1-a9ee-424d-9e65-5e86626adf9f w=3bf02085-2752-43c0-8086-b9baff4948b2 issue=ce950f03-7d88-43c4-9d32-1df76beafe24 doc=40507f75-2ea4-4347-9f27-87d57491c01c put=200
+[2026-12-13T04:18:51.137Z] SECTION FAIL issue-live-and-clash locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for getByTestId('item-title') to be visible
+
+    at openIssue (/tmp/p36.mjs:141:40)
+    at async file:///tmp/p36.mjs:226:5
+    at async section (/tmp/p36.mjs:49:9)
+    at async file:///tmp/p36.mjs:223:3
+[2026-12-13T04:18:59.007Z] olive canvas {"x":425.140625,"y":120.90625,"width":589.703125,"height":763.15625}
+[2026-12-13T04:19:02.154Z] eddie canvas {"x":425.140625,"y":120.90625,"width":589.703125,"height":763.15625}
+[2026-12-13T04:19:16.208Z] eddie-markup-live-miss=8000ms
+[2026-12-13T04:19:20.024Z] eddie-markup-reload=3604ms
+[2026-12-13T04:19:23.787Z] markup offline o=false e=false ann=0->0 yjs=0->0 eddieSaw=false
+[2026-12-13T04:19:34.008Z] olive-add-plan=8355ms
+[2026-12-13T04:19:34.612Z] floor=feca477f-c31a-49c5-acc9-53cfcfa706ab type=bdd2f5bf-373a-4e92-afd3-652992242eda
+[2026-12-13T04:20:00.957Z] pins visible o=false e=false
+[2026-12-13T04:21:10.689Z] olive-pin-live-miss=6000ms
+[2026-12-13T04:21:15.270Z] walk sql olive=P36ZIG307e pin|v=1 eddie=P36ZIG307e pin|v=1 reload=P36ZIG307e pin|v=1 ui o= e=
+[2026-12-13T04:22:23.457Z] olive-doc-rename-rest=47ms
+[2026-12-13T04:22:31.712Z] eddie-walk-rename-live-miss=8000ms
+[2026-12-13T04:23:45.872Z] eddie-walk-rename-reload=4633ms
+[2026-12-13T04:23:58.495Z] rename sql=P36ZIG307e renamed.pdf walkLive=false walkReload=true oliveTab= eddieTab=
+[2026-12-13T04:24:00.175Z] delete pdf 200
+[2026-12-13T04:24:01.367Z] cleanup left=0 p13eddie=editor sample=editor p13pin=P19 Camera pin

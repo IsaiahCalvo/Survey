@@ -1,0 +1,91 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "plotLive": "57fab2eec"
+  },
+  "issue": {},
+  "markup": {
+    "oliveViewer": "Home P36ZIG307e sheet.pdf OO OO EE Survey Documents Projects Templates Archive OO Olive Owner Synced · Pro Projects 4 projects Ctrl K New project P36ZIG307e proj O E V 3 P20 Audit Revoke 307e O 1 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send ",
+    "eddieViewer": "Home P36ZIG307e sheet.pdf EE EE Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P36ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Fil",
+    "oliveOffline": false,
+    "eddieOffline": false,
+    "annBefore": "0",
+    "yjsBefore": "0",
+    "eddieSawOlive": false,
+    "oliveSawEddie": false,
+    "annAfter": "0",
+    "yjsAfter": "0",
+    "yjsState": "0",
+    "oliveToast": " |  |  | ",
+    "eddieToast": " |  |  |  | Live sync is offline\nOther people's changes won't appear here right now, and your edits won't reach them until the connection comes back. Your work is still being saved on this device.\nTrying to reconnect · Stay on this page to keep your edits queued\nRetry now",
+    "eddieAfterReload": "Home P36ZIG307e sheet.pdf EE EE Survey Documents Projects Templates Archive EE Eddie Editor Synced · Free Projects 3 projects Ctrl K New project P36ZIG307e proj O E V 3 P13 Audit 240566 O V E 3 E2E Sample Project O E V 3 New / Import Send to Plot Send to Walkthru Manage team Fil",
+    "eddieReloadHasMark": false
+  },
+  "walk": {
+    "oliveAfterPlan": "Home P36ZIG307e walk E Up to date P36ZIG307e walk Start 🗺️ This walkthrough is empty Add a floor plan to get started, or delete this walkthrough from Home. Add plan Could not prepare this upload. 4",
+    "pinId": "236b4c8c-9814-403b-9a21-ca67cd3eced5",
+    "conflictsBefore": "0",
+    "sawPin": {
+      "olive": false,
+      "eddie": false
+    },
+    "sqlAfterOlive": "P36ZIG307e pin|v=1",
+    "sqlAfterEddie": "P36ZIG307e pin|v=1",
+    "oliveUi": "",
+    "eddieUi": "",
+    "toast": {
+      "olive": "",
+      "eddie": ""
+    },
+    "afterReloadSql": "P36ZIG307e pin|v=1",
+    "conflictsAfter": "0",
+    "oliveReload": "Home P36ZIG307e walk E Up to date P36ZIG307e walk Start 4 100%",
+    "eddieReload": "Home P36ZIG307e walk E Up to date P36ZIG307e walk Start 4 100%"
+  },
+  "rename": {
+    "walkBefore": "Home P36ZIG307e walk Walkthru Documents 1 Projects Templates 0 Archive EE e2e-editor Synced · Free Projects 3 projects Search projects New project P36ZIG307e proj P13 Audit 240566 E2E Sample Project P36ZIG307e proj Search documents Share / Members New / Import Documents 1 File Project Last edited Size P36ZIG307e wa",
+    "plotBefore": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "oliveTabBefore": "",
+    "eddiePdfTabBefore": "",
+    "patch": {
+      "status": 200,
+      "text": "[{\"id\":\"40507f75-2ea4-4347-9f27-87d57491c01c\",\"user_id\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed\",\"project_id\":\"be5296b1-a9ee-424d-9e65-5e86626adf9f\",\"template_id\":null,\"name\":\"P36ZIG307e renamed.pdf\",\"description\":null,\"file_path\":\"c7ef1966-0176-4c09-bb8d-6ee05cd581ed/40507f75-2ea4-4347-9f27-87d57491c01c.pdf\",\"file_size\":23183,\"page_count\":1,\"is_survey_mode\":f",
+      "ms": 47
+    },
+    "sqlName": "P36ZIG307e renamed.pdf",
+    "oliveTabLiveMs": null,
+    "eddiePdfTabLiveMs": null,
+    "walkLiveHas": false,
+    "walkStillOld": true,
+    "oliveTabLive": "",
+    "eddiePdfTabLive": "",
+    "plotLive": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "walkReloadHas": true,
+    "walkReloadOld": false,
+    "oliveFilesLiveHas": false,
+    "oliveFilesOld": false,
+    "oliveFilesReloadHas": true
+  },
+  "plot": {
+    "home": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "hasSignIn": false,
+    "hasP36": false
+  },
+  "sql": {
+    "vault": "e2e-editor@example.com,e2e-free@example.com,e2e-owner@example.com,e2e-pro@example.com,e2e-viewer@example.com",
+    "sample": "E2E Sample Project",
+    "eddieP13": "editor",
+    "seed": {
+      "pId": "be5296b1-a9ee-424d-9e65-5e86626adf9f",
+      "wId": "3bf02085-2752-43c0-8086-b9baff4948b2",
+      "issueId": "ce950f03-7d88-43c4-9d32-1df76beafe24",
+      "docId": "40507f75-2ea4-4347-9f27-87d57491c01c"
+    },
+    "left": "0",
+    "eddieP13End": "editor",
+    "eddieSampleEnd": "editor",
+    "p13Pin": "P19 Camera pin"
+  }
+}
