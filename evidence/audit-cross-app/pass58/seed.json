@@ -1,0 +1,13 @@
+{
+  "token": "P58ZIG307e",
+  "ownerId": "c58f0000-0000-4000-8000-000000000001",
+  "ownerEmail": "e2e-p58-owner@example.test",
+  "projectId": "90a2ac46-1704-4ac6-9503-b2fb5f1aba55",
+  "docId": "013d3136-1209-4ecd-9a55-05b17475d70d",
+  "walkId": "1c65fc4f-d87d-42b2-9bd9-9f793b54b405",
+  "filePath": "c58f0000-0000-4000-8000-000000000001/013d3136-1209-4ecd-9a55-05b17475d70d.pdf",
+  "olive": "e2e-owner@example.com",
+  "sample": "e2e00000-0000-4000-8000-000000000001",
+  "p13eddie": "editor",
+  "heicBytes": 718114
+}

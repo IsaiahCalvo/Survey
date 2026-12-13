@@ -1,0 +1,122 @@
+{
+  "cases": [
+    {
+      "name": "chr-openfile",
+      "opened": true,
+      "msWait": 16000,
+      "text": "Home P58ZIG307e sheet.pdf PO PO Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P58 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Need"
+    },
+    {
+      "name": "chr-markup",
+      "text": "Home P58ZIG307e sheet.pdf PO PO 1 pt Solid Aa Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P58 Owner Synced · Pro"
+    },
+    {
+      "name": null,
+      "toast": ""
+    },
+    {
+      "name": "chr-jpg2",
+      "toast": "",
+      "text": "Home P58ZIG307e sheet.pdf PO PO 1 pt Solid Aa Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P58 Owner Synced · Pro Documents 1 file Ct"
+    },
+    {
+      "name": "chr-dnd-pdf",
+      "toast": "",
+      "files": "Home P58ZIG307e sheet.pdf PO PO 1 pt Solid Aa Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P58 Owner Synced · Pro"
+    },
+    {
+      "name": "chr-b-errors",
+      "console": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDM",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "pageerror": []
+    },
+    {
+      "name": "chr-testpdf",
+      "draw": true,
+      "text": "Home clickable-link-test.pdf DU DU Survey Documents Projects Templates Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K New / Import File Project Last edited ↓ Size No documents ye"
+    },
+    {
+      "name": "ff-openfile",
+      "opened": true,
+      "msWait": 16000,
+      "text": "Home P58ZIG307e sheet.pdf PO PO Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P58 Owner Synced · Pro Documents 1 file Ctrl K Export list New / Import Need"
+    },
+    {
+      "name": "ff-markup",
+      "text": "Home P58ZIG307e sheet.pdf PO PO 1 pt Solid Aa Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P58 Owner Synced · Pro"
+    },
+    {
+      "name": null,
+      "toast": ""
+    },
+    {
+      "name": "ff-jpg2",
+      "toast": "",
+      "text": "Home P58ZIG307e sheet.pdf PO PO 1 pt Solid Aa Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P58 Owner Synced · Pro Documents 1 file Ct"
+    },
+    {
+      "name": "ff-dnd-pdf",
+      "toast": "",
+      "files": "Home P58ZIG307e sheet.pdf PO PO 1 pt Solid Aa Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P58 Owner Synced · Pro"
+    },
+    {
+      "name": "ff-b-errors",
+      "console": [
+        "[JavaScript Error: \"Firefox can’t establish a connection to the server at ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE"
+      ],
+      "pageerror": [
+        "Acquiring an exclusive Navigator LockManager lock \"lock:sb-127-auth-token\" immediately failed"
+      ]
+    },
+    {
+      "name": "ff-testpdf",
+      "draw": true,
+      "text": "Home clickable-link-test.pdf DU DU Survey Documents Projects Templates Archive DU Dev Test User Synced · Developer Documents 0 files Ctrl K New / Import File Project Last edited ↓ Size No documents ye"
+    },
+    {
+      "name": "wk-openfile",
+      "opened": true,
+      "msWait": 16000,
+      "text": "Home P58ZIG307e sheet.pdf PO PO Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P58 Owner Synced · Pro Documents 1 file ⌘K Export list New / Import Needs re"
+    },
+    {
+      "name": "wk-markup",
+      "text": "Home P58ZIG307e sheet.pdf PO PO 1 pt Solid Aa Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P58 Owner Synced · Pro"
+    },
+    {
+      "name": null,
+      "toast": ""
+    },
+    {
+      "name": "wk-jpg2",
+      "toast": "",
+      "text": "Home P58ZIG307e sheet.pdf PO PO 1 pt Solid Aa Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P58 Owner Synced · Pro Documents 1 file ⌘K"
+    },
+    {
+      "name": "wk-dnd-pdf",
+      "toast": "",
+      "files": "Home P58ZIG307e sheet.pdf PO PO 1 pt Solid Aa Survey Documents All files 1 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P58 Owner Synced · Pro"
+    },
+    {
+      "name": "wk-b-errors",
+      "console": [
+        "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+        "WebSocket connection to 'ws://127.0.0.1:54421/realtime/v1/websocket?apikey=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDM"
+      ],
+      "pageerror": []
+    },
+    {
+      "name": "wk-testpdf",
+      "draw": true,
+      "text": "Home clickable-link-test.pdf DU DU Survey Documents Projects Templates Archive DU Dev Test User Synced · Developer Documents 0 files ⌘K New / Import File Project Last edited ↓ Size No documents yet Up"
+    },
+    {
+      "name": "iph-openfile",
+      "opened": false,
+      "text": "Documents 1 file PO Last edited New / Import Needs review In progress Reviewed Revise and resubmit Approved Mine Has marks No marks No discipline 1 Open items No open items P58ZIG307e sheet.pdf P58ZIG307e job · Dec 13, "
+    }
+  ]
+}
