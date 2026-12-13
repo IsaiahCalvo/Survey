@@ -1,0 +1,13 @@
+{
+  "15-b-walk-open-editor": "B as Survey editor opening the linked walk URL gets Walkthrough not found",
+  "10-b-mid-comment-editor": "B (editor) typing an unsent issue comment before A changes the role",
+  "11-b-after-demote-no-reload": "B still on the issue after A demoted editor\u2192viewer, no reload",
+  "12-b-send-after-demote": "B clicked Send on the in-flight comment after demote to viewer",
+  "20-walk-b-viewer": "Walkthru Projects as B after Survey demote to viewer, no Survey reload",
+  "30-b-after-remove-no-reload": "B still in the project after A removed B, no reload",
+  "32-walk-after-remove": "B Walkthru still open after A removed B from the Survey project",
+  "40-b-after-readd-no-reload": "B still on the issue after A re-added B as editor, no reload",
+  "50-b-after-promote-owner": "B after A set collaborator role to owner (not a real transfer of projects.user_id)",
+  "61-b-mid-upload": "B started a PDF import (review or picker) as editor",
+  "70-plot-landing": "Plot local landing; P12Pass12Job listed and not opened; no live Sign in"
+}

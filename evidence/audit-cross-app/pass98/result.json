@@ -1,0 +1,246 @@
+{
+  "seed": {
+    "sql": "(1 row)",
+    "jwtA": 3600,
+    "jwtB": 3600
+  },
+  "api": {
+    "bGetItems": {
+      "status": 200,
+      "range": "0-0/*",
+      "len": 1,
+      "text": "[{\"id\":\"b98f0000-0000-4000-8000-000000000001\",\"title\":\"P98 seed issue\"}]"
+    },
+    "bPatchTitle": {
+      "status": 200,
+      "range": "0-0/*",
+      "len": 1,
+      "text": "[{\"id\":\"b98f0000-0000-4000-8000-000000000001\",\"project_id\":\"a98f0000-0000-4000-8000-000000000001\",\"kind\":\"issue\",\"number\":1,\"title\":\"P98 B editor title\",\"description\":\"seed body\",\"status\":\"open\",\"assignee_id\":null,\"due_d"
+    },
+    "bComment": {
+      "status": 201,
+      "range": "*/*",
+      "len": 1,
+      "text": "[{\"id\":\"3323f0fd-f6ed-47a2-b7a2-4a90585228cb\",\"item_id\":\"b98f0000-0000-4000-8000-000000000001\",\"project_id\":\"a98f0000-0000-4000-8000-000000000001\",\"author_id\":\"c98f0000-0000-4000-8000-000000000002\",\"body\":\"P98 B editor c"
+    },
+    "bNodeEditor": {
+      "status": 200,
+      "range": "*/*",
+      "len": 0,
+      "text": "[]"
+    },
+    "demote": {
+      "status": 200,
+      "range": "0-0/*",
+      "len": 1,
+      "text": "[{\"id\":\"ea41984c-8ed7-44e7-a3a3-17f946652c00\",\"project_id\":\"a98f0000-0000-4000-8000-000000000001\",\"user_id\":\"c98f0000-0000-4000-8000-000000000002\",\"invited_by\":\"c98f0000-0000-4000-8000-000000000001\",\"role\":\"viewer\",\"emai"
+    },
+    "bCommentAsViewer": {
+      "status": 403,
+      "range": null,
+      "len": 1,
+      "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"project_item_comments\\\"\"}"
+    },
+    "bPatchTitleAsViewer": {
+      "status": 200,
+      "range": "*/*",
+      "len": 0,
+      "text": "[]"
+    },
+    "bNodeAsViewer": {
+      "status": 200,
+      "range": "*/*",
+      "len": 0,
+      "text": "[]"
+    },
+    "remove": {
+      "status": 200,
+      "range": "*/*",
+      "len": 1,
+      "text": "[{\"id\":\"ea41984c-8ed7-44e7-a3a3-17f946652c00\",\"project_id\":\"a98f0000-0000-4000-8000-000000000001\",\"user_id\":\"c98f0000-0000-4000-8000-000000000002\",\"invited_by\":\"c98f0000-0000-4000-8000-000000000001\",\"role\":\"viewer\",\"emai"
+    },
+    "bGetItemsRemoved": {
+      "status": 200,
+      "range": "*/*",
+      "len": 0,
+      "text": "[]"
+    },
+    "bGetProjectRemoved": {
+      "status": 200,
+      "range": "*/*",
+      "len": 0,
+      "text": "[]"
+    },
+    "bCommentRemoved": {
+      "status": 403,
+      "range": null,
+      "len": 1,
+      "text": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"project_item_comments\\\"\"}"
+    },
+    "aNewIssue": {
+      "status": 201,
+      "range": "*/*",
+      "len": 1,
+      "text": "[{\"id\":\"5219a402-7528-4de5-baa8-6fc058d28246\",\"project_id\":\"a98f0000-0000-4000-8000-000000000001\",\"kind\":\"issue\",\"number\":2,\"title\":\"P98 A issue after B removed\",\"description\":\"\",\"status\":\"draft\",\"assignee_id\":null,\"due_"
+    },
+    "bGetItemsAfterAInsert": {
+      "status": 200,
+      "range": "*/*",
+      "len": 0,
+      "text": "[]"
+    },
+    "bGetWalkRemoved": {
+      "status": 200,
+      "range": "*/*",
+      "len": 0,
+      "text": "[]"
+    },
+    "readd": {
+      "status": 403,
+      "range": null,
+      "len": 1,
+      "text": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT INSERT ON public.project_collaborators TO authenticated;\",\"message\":\"permission denied for table project_collaborators\""
+    },
+    "bCommentReadd": {
+      "status": 201,
+      "range": "*/*",
+      "len": 1,
+      "text": "[{\"id\":\"c330d77d-f914-4965-9596-9e3960d70e61\",\"item_id\":\"b98f0000-0000-4000-8000-000000000001\",\"project_id\":\"a98f0000-0000-4000-8000-000000000001\",\"author_id\":\"c98f0000-0000-4000-8000-000000000002\",\"body\":\"P98 B readded "
+    },
+    "bPatchTitleReadd": {
+      "status": 200,
+      "range": "0-0/*",
+      "len": 1,
+      "text": "[{\"id\":\"b98f0000-0000-4000-8000-000000000001\",\"project_id\":\"a98f0000-0000-4000-8000-000000000001\",\"kind\":\"issue\",\"number\":1,\"title\":\"P98 B editor again\",\"description\":\"seed body\",\"status\":\"open\",\"assignee_id\":null,\"due_d"
+    },
+    "promoteOwner": {
+      "status": 200,
+      "range": "0-0/*",
+      "len": 1,
+      "text": "[{\"id\":\"18dd840a-9e1b-41ca-8947-982e5e8eadc6\",\"project_id\":\"a98f0000-0000-4000-8000-000000000001\",\"user_id\":\"c98f0000-0000-4000-8000-000000000002\",\"invited_by\":\"c98f0000-0000-4000-8000-000000000001\",\"role\":\"owner\",\"email"
+    },
+    "bInviteAsOwner": {
+      "status": 201,
+      "range": "*/*",
+      "len": 1,
+      "text": "[{\"id\":\"f40a924d-7815-4c5d-8b61-17b39420dfce\",\"project_id\":\"a98f0000-0000-4000-8000-000000000001\",\"token\":\"p98localonlytokenhex32charsxxxxxx\",\"role\":\"viewer\",\"target_email\":null,\"intended_role\":\"viewer\",\"created_by\":\"c98"
+    },
+    "bPlotJobs": {
+      "status": 406,
+      "range": null,
+      "len": 1,
+      "text": "{\"code\":\"PGRST106\",\"details\":null,\"hint\":\"Only the following schemas are exposed: public, graphql_public, walkthru\",\"message\":\"Invalid schema: plot\"}"
+    }
+  },
+  "survey": {
+    "bBeforeDemote": {
+      "sendDisabled": false,
+      "title": "P98 B editor title",
+      "body": "Home Survey Documents Projects Templates Archive PE P98 Editor Synced · Pro Projects 1 project Ctrl K New project P98ZIG307e hub P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assign"
+    },
+    "bAfterDemoteNoReload": {
+      "sendVisible": true,
+      "sendDisabled": false,
+      "commentValue": "P98 in-flight comment as editor",
+      "toast": " |  | ",
+      "body": "Home Survey Documents Projects Templates Archive PE P98 Editor Synced · Pro Projects 1 project Ctrl K New project P98ZIG307e hub P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Summary Status Assignee Links Due "
+    },
+    "bSendAfterDemote": {
+      "toast": " |  |  | Survey could not send that comment. Try again.",
+      "body": "Home Survey Documents Projects Templates Archive PE P98 Editor Synced · Pro Projects 1 project Ctrl K New project P98ZIG307e hub P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue"
+    },
+    "bAfterRemoveNoReload": {
+      "toast": " |  | ",
+      "body": "Home Survey Documents Projects Templates Archive PE P98 Editor Synced · Pro Projects 1 project Ctrl K New project P98ZIG307e hub P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Summary Status Assignee Links Due ISS-1 P98 B editor title Open Unassigned",
+      "stillHasComment": true,
+      "stillHasIssue": 1
+    },
+    "bSeesAIssue": {
+      "body": "Home Survey Documents Projects Templates Archive PE P98 Editor Synced · Pro Projects 1 project Ctrl K New project P98ZIG307e hub P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assignee ID Summary Status Assignee Links Due ",
+      "rows": 1
+    },
+    "bAfterReaddNoReload": {
+      "toast": " |  | ",
+      "sendVisible": true,
+      "body": "Home Survey Documents Projects Templates Archive PE P98 Editor Synced · Pro Projects 1 project Ctrl K New project P98ZIG307e hub P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assign"
+    },
+    "bAfterPromoteNoReload": {
+      "toast": " |  | ",
+      "body": "Home Survey Documents Projects Templates Archive PE P98 Editor Synced · Pro Projects 1 project Ctrl K New project P98ZIG307e hub P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue"
+    },
+    "manageTeam": "Home Survey Documents Projects Templates Archive PO P98 Owner Synced · Pro Projects 1 project Ctrl K New project P98ZIG307e hub P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited No files in this project yet. From your Kal Voe account Walkthru P98ZIG307e walk 1 drawing · 1 node ·",
+    "bImportVisibleEditor": true,
+    "bUploadReview": "Home Survey Documents Projects Templates Archive PE P98 Editor Synced · Pro Projects 1 project Ctrl K New project P98ZIG307e hub P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue",
+    "bUploadAfterDemote": {
+      "toast": " |  | ",
+      "body": "Home Survey Documents Projects Templates Archive PE P98 Editor Synced · Pro Projects 1 project Ctrl K New project P98ZIG307e hub P P 2 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos New issue Created by me Assigned to me Due soon Overdue Unstarted 0 Started 1 Done 0 Any assign"
+    }
+  },
+  "walk": {
+    "openAsEditor": "Home Walkthrough P Walkthrough not found It may have been deleted, or you may not have access. Go to Home",
+    "afterDemoteNoReload": "Home Walkthrough P Walkthrough not found It may have been deleted, or you may not have access. Go to Home",
+    "stopAfterDemote": {
+      "toast": " | Walkthrough not found\n\nIt may have been deleted, or you may not have access.\n\nGo to Home",
+      "body": "Home Walkthrough P Walkthrough not found It may have been deleted, or you may not have access. Go to Home"
+    },
+    "afterDemote": "Home Walkthrough Walkthru Documents 0 Projects Templates 0 Archive PE P98 Editor Synced · Pro Projects 1 project Search projects New project P98ZIG307e hub P98ZIG307e hub Search documents Share / Members Documents 1 File Project Last edited Size P98ZIG307e walk P98ZIG307e hub Survey documents 0 None linked yet. Plot drawings 0 None linked yet.",
+    "apiNewWalkViewer": {
+      "status": 403,
+      "text": "{\"error\":\"You need edit access to this project.\"}"
+    },
+    "apiRenameViewer": {
+      "status": 200,
+      "range": "*/*",
+      "len": 0,
+      "text": "[]"
+    },
+    "afterRemoveNoReload": "Home Walkthrough Walkthru Documents 0 Projects Templates 0 Archive PE P98 Editor Synced · Pro Projects 1 project Search projects New project P98ZIG307e hub P98ZIG307e hub Search documents Share / Members Documents 1 File Project Last edited Size P98ZIG307e walk P98ZIG307e hub Survey documents 0 None linked yet. Plot dr"
+  },
+  "plot": {
+    "landing": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt",
+    "p12listed": true
+  },
+  "sql": {
+    "afterBaseline": {
+      "title": "P98 B editor title",
+      "comments": "1",
+      "node": "Stop 1",
+      "role": "editor"
+    },
+    "roleAfterDemote": "viewer",
+    "afterViewerWrites": {
+      "title": "P98 B editor title",
+      "comments": "1|P98 B editor comment",
+      "node": "Stop 1"
+    },
+    "walkName": "P98ZIG307e walk",
+    "nodeAfterViewer": "Stop 1",
+    "roleAfterRemove": "",
+    "readdFallback": "editor",
+    "roleAfterReadd": "editor",
+    "afterReadd": {
+      "title": "P98 B editor again",
+      "comments": "1"
+    },
+    "afterPromote": {
+      "bRole": "owner",
+      "userId": "c98f0000-0000-4000-8000-000000000001"
+    },
+    "invites": "1",
+    "docsAfterUpload": "0|",
+    "roleEnd": "viewer"
+  },
+  "failed": [],
+  "attest": {
+    "wipe": "(1 row)",
+    "leftoverUsers": "0",
+    "leftoverProjects": "0",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "jobs": [
+      "P12Pass12Job"
+    ],
+    "jwt": 3600
+  }
+}

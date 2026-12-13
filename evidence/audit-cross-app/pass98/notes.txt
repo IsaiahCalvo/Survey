@@ -1,0 +1,15 @@
+[2026-12-13T19:27:59.562Z] p98 wipe+seed
+[2026-12-13T19:27:59.901Z]               0 |                 0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T19:28:00.199Z] seed DO |  users | b_role | items | walks  | -------+--------+-------+------- |      2 | editor |     1 |     1 | (1 row)
+[2026-12-13T19:28:00.332Z] grant A/B 3600/3600
+[2026-12-13T19:28:00.744Z] api-baseline-editor=412ms
+[2026-12-13T19:28:12.014Z] ui-b-open-mid-comment=10580ms
+[2026-12-13T19:28:18.647Z] a-demote-b-viewer=5773ms
+[2026-12-13T19:28:23.596Z] b-walkthu-after-demote=3356ms
+[2026-12-13T19:28:29.276Z] a-remove-b=5102ms
+[2026-12-13T19:28:33.287Z] a-readd-b-editor=3012ms
+[2026-12-13T19:28:35.997Z] transfer-owner-to-b=2032ms
+[2026-12-13T19:29:48.159Z] ui-a-manage-team-and-upload=71573ms
+[2026-12-13T19:29:50.507Z] plot-local-only=1262ms
+[2026-12-13T19:29:51.257Z] wipe throwaways
+[2026-12-13T19:29:51.551Z] wipe SET | DELETE 0 | DELETE 2 | DELETE 4 | DELETE 2 | DELETE 1 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 2 | DELETE 1 | UPDATE 1 | DELETE 0 | DELETE 1 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 2 | DELETE 1 | DELETE 2 | DELETE 2 | DELETE 5 | DELETE 5 | DELETE 2 | DELETE 2 | SET |  leftover_users | leftover_projects | eddie  |       sample       | p
