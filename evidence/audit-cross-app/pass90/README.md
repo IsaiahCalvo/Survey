@@ -49,7 +49,8 @@ Survey sheet text: “To change a shortcut, click it, then press the new keys.�
 
 ## Filed
 
-See `COMMENTS.md` after GitHub post.
+- Plot [#934](https://github.com/IsaiahCalvo/Plot/issues/934) — T / O / Q (and pan / select-all) clash
+- Plot [#935](https://github.com/IsaiahCalvo/Plot/issues/935) — no shortcuts list; letter keys cannot be turned off
 
 ## Not filed / comments
 
