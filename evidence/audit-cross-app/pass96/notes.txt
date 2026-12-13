@@ -1,0 +1,44 @@
+[2026-12-13T18:44:18.789Z] wipe leftover then seed
+[2026-12-13T18:44:19.044Z]  leftover_users | leftover_projects | eddie  |       sample       | p19  | ----------------+-------------------+--------+--------------------+----- |               0 |                 0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T18:44:19.293Z] seed DO |  users | projects  | -------+---------- |      1 |        1 | (1 row)
+[2026-12-13T18:44:20.005Z] plot gen {"good":"/home/ubuntu/Plot-jobs/P96ZIG307eJob","bad":"/home/ubuntu/Plot-jobs/P96CorruptJob"}
+
+[2026-12-13T18:44:20.126Z] grant exp=3600
+[2026-12-13T18:44:53.991Z] FAIL survey-create-project-refuse locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'New project' }).first()
+
+    at /tmp/p96.mjs:273:69
+    at async section (/tmp/p96.mjs:84:9)
+    at async main (/tmp/p96.mjs:264:3)
+[2026-12-13T18:48:40.471Z] survey-new-import-refuse=226479ms
+[2026-12-13T18:48:58.281Z] FAIL survey-new-import-accept-odd-names locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+  - waiting for locator('[data-home-new-sheet]').last() to be visible
+
+    at pickSurveyImport (/tmp/p96.mjs:214:15)
+    at async file:///tmp/p96.mjs:338:7
+    at async section (/tmp/p96.mjs:84:9)
+    at async main (/tmp/p96.mjs:330:3)
+[2026-12-13T18:49:14.885Z] survey-photos=16603ms
+[2026-12-13T18:49:30.637Z] walkthu-import=15751ms
+[2026-12-13T18:49:36.859Z] cross-app-look=6222ms
+[2026-12-13T18:49:51.461Z] plot-corrupt-and-underlay=14602ms
+[2026-12-13T18:49:51.810Z] wipe throwaways
+[2026-12-13T18:49:52.096Z] wipe SET | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 4 | DELETE 0 | DELETE 1 | DELETE 0 | DELETE 1 | DELETE 1 | DELETE 1 | UPDATE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 0 | DELETE 1 | DELETE 2 | DELETE 1 | DELETE 1 | DELETE 8 | DELETE 8 | DELETE 1 | DELETE 1 | SET |  leftover_users | leftover_projects | eddie  |       sample       | p19  | ----------------+-------------------+--------+--------------------+----- |               0 |                 0 | edi
+[2026-12-13T18:51:44.535Z] p96b wipe+seed
+[2026-12-13T18:51:44.829Z] ----------------+-------------------+--------+--------------------+----- |               0 |                 0 | editor | E2E Sample Project |  | (1 row)
+[2026-12-13T18:51:45.059Z] DO |  users | projects  | -------+---------- |      1 |        1 | (1 row)
+[2026-12-13T18:51:45.713Z] grant 3600
+[2026-12-13T18:54:28.885Z] create-project=162943ms
+[2026-12-13T18:54:43.848Z] upload-unreadable=14962ms
+[2026-12-13T18:55:35.485Z] FAIL odd-names locator.waitFor: Timeout 12000ms exceeded.
+Call log:
+  - waiting for locator('[data-home-new-sheet]').last() to be visible
+
+    at importOne (/tmp/p96b.mjs:227:19)
+    at async file:///tmp/p96b.mjs:257:5
+    at async section (/tmp/p96b.mjs:60:9)
+    at async main (/tmp/p96b.mjs:216:3)
+[2026-12-13T18:55:44.398Z] walk-wait=8911ms
+[2026-12-13T18:55:47.509Z] plot-corrupt=3108ms

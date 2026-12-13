@@ -1,0 +1,1333 @@
+{
+  "code": {
+    "survey": "ea0896ff0",
+    "walkthu": "e3d5943",
+    "plotMain": "2671aee1f",
+    "jwtExp": "3600"
+  },
+  "seed": {
+    "sql": "(1 row)",
+    "plot": "{\"good\":\"/home/ubuntu/Plot-jobs/P96ZIG307eJob\",\"bad\":\"/home/ubuntu/Plot-jobs/P96CorruptJob\"}",
+    "jobs": [
+      "P12Pass12Job",
+      "P96CorruptJob",
+      "P96ZIG307eJob"
+    ],
+    "grantExp": 3600,
+    "storageRm": {
+      "documents": 1,
+      "walkthrough-assets": 0,
+      "project-photos": 0
+    }
+  },
+  "survey": {
+    "sign": {
+      "shown": true,
+      "hidden": true,
+      "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P96 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample drawing"
+    },
+    "importRefuse": {
+      "zero": {
+        "settled": {
+          "settled": true,
+          "ms": 305
+        },
+        "alert": "",
+        "review": true,
+        "reviewText": "Review the sheet before upload\nCheck what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once.\nPick all\nAll\n1\nProblems\n1\nNo discipline\n1\nUnavailable\nName\nSheet number\nRevision\nDiscipline\nNone\n\nSurvey could not read this PDF. It may be damaged, encrypted, or incomplete.\n\nCancel\nUpload",
+        "sheetErr": "",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:5173/",
+          "blank": false,
+          "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P96 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet U"
+        }
+      },
+      "truncated": {
+        "settled": {
+          "settled": true,
+          "ms": 600
+        },
+        "alert": "",
+        "review": true,
+        "reviewText": "Review the sheet before upload\nCheck what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once.\nPick all\nAll\n1\nProblems\n1\nNo discipline\n1\nUnavailable\nName\nSheet number\nRevision\nDiscipline\nNone\n\nSurvey could not read this PDF. It may be damaged, encrypted, or incomplete.\n\nCancel\nUpload",
+        "sheetErr": "",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:5173/",
+          "blank": false,
+          "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P96 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet U"
+        }
+      },
+      "corrupt": {
+        "settled": {
+          "settled": true,
+          "ms": 613
+        },
+        "alert": "",
+        "review": true,
+        "reviewText": "Review the sheet before upload\nCheck what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once.\nPick all\nAll\n1\nProblems\n1\nNo discipline\n1\nUnavailable\nName\nSheet number\nRevision\nDiscipline\nNone\n\nSurvey could not read this PDF. It may be damaged, encrypted, or incomplete.\n\nCancel\nUpload",
+        "sheetErr": "",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:5173/",
+          "blank": false,
+          "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P96 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet U"
+        }
+      },
+      "password": {
+        "settled": {
+          "settled": true,
+          "ms": 310
+        },
+        "alert": "",
+        "review": true,
+        "reviewText": "Review the sheet before upload\nCheck what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once.\nPick all\nAll\n1\nProblems\n1\nNo discipline\n1\nUnavailable\nName\nSheet number\nRevision\nDiscipline\nNone\n\nSurvey could not read this PDF. It may be damaged, encrypted, or incomplete.\n\nCancel\nUpload",
+        "sheetErr": "",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:5173/",
+          "blank": false,
+          "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P96 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet U"
+        }
+      },
+      "pngPdf": {
+        "settled": {
+          "settled": true,
+          "ms": 598
+        },
+        "alert": "",
+        "review": true,
+        "reviewText": "Review the sheet before upload\nCheck what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once.\nPick all\nAll\n1\nProblems\n1\nNo discipline\n1\nUnavailable\nName\nSheet number\nRevision\nDiscipline\nNone\n\nSurvey could not read this PDF. It may be damaged, encrypted, or incomplete.\n\nCancel\nUpload",
+        "sheetErr": "",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:5173/",
+          "blank": false,
+          "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P96 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet U"
+        }
+      },
+      "zipPdf": {
+        "settled": {
+          "settled": true,
+          "ms": 614
+        },
+        "alert": "",
+        "review": true,
+        "reviewText": "Review the sheet before upload\nCheck what Survey read from each title block. Pick rows to set the revision or discipline for all of them at once.\nPick all\nAll\n1\nProblems\n1\nNo discipline\n1\nUnavailable\nName\nSheet number\nRevision\nDiscipline\nNone\n\nSurvey could not read this PDF. It may be damaged, encrypted, or incomplete.\n\nCancel\nUpload",
+        "sheetErr": "",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:5173/",
+          "blank": false,
+          "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P96 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet U"
+        }
+      },
+      "exe": {
+        "settled": {
+          "settled": true,
+          "ms": 6
+        },
+        "alert": " | Loading Walkthru files… | Only PDFs can be added. “plan.pdf.exe” was skipped.",
+        "review": false,
+        "reviewText": "",
+        "sheetErr": "Only PDFs can be added. “plan.pdf.exe” was skipped.",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:5173/",
+          "blank": false,
+          "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P96 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet U"
+        }
+      }
+    },
+    "photosTab": true,
+    "photos": {
+      "heic": {
+        "toast": " |  |  | Survey could not add a photo. \"photo.heic\" could not be read on this device. Try a JPEG or PNG.",
+        "body": "Home Survey Documents Projects Templates Archive PO P96 Owner Synced · Pro Projects 1 project Ctrl K New project P96ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos No photos yet Add site photos here, then link them to issu",
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Survey",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "webp": {
+        "toast": " |  |  | Survey could not add a photo. \"photo.heic\" could not be read on this device. Try a JPEG or PNG. | Photo added",
+        "body": "Home Survey Documents Projects Templates Archive PO P96 Owner Synced · Pro Projects 1 project Ctrl K New project P96ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 1 of 1 Add photo Today 1 Survey coul",
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Survey",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "svg": {
+        "toast": " |  |  | Survey could not add a photo. \"photo.heic\" could not be read on this device. Try a JPEG or PNG. | Survey could not add a photo. Failed to execute 'convertToBlob' on 'OffscreenCanvas': A tainted OffscreenCanvas may not be exported.",
+        "body": "Home Survey Documents Projects Templates Archive PO P96 Owner Synced · Pro Projects 1 project Ctrl K New project P96ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 1 of 1 Add photo Today 1 Survey coul",
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Survey",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "jpeg": {
+        "toast": " |  |  | Survey could not add a photo. \"photo.heic\" could not be read on this device. Try a JPEG or PNG. | Survey could not add a photo. Failed to execute 'convertToBlob' on 'OffscreenCanvas': A tainted OffscreenCanvas may not be exported. | Photo added",
+        "body": "Home Survey Documents Projects Templates Archive PO P96 Owner Synced · Pro Projects 1 project Ctrl K New project P96ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 2 of 2 Add photo Today 2 Survey coul",
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Survey",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "exif": {
+        "toast": " |  |  | Survey could not add a photo. Failed to execute 'convertToBlob' on 'OffscreenCanvas': A tainted OffscreenCanvas may not be exported.",
+        "body": "Home Survey Documents Projects Templates Archive PO P96 Owner Synced · Pro Projects 1 project Ctrl K New project P96ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 3 of 3 Add photo Today 3 Survey coul",
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Survey",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "png": {
+        "toast": " |  |  | Survey could not add a photo. Failed to execute 'convertToBlob' on 'OffscreenCanvas': A tainted OffscreenCanvas may not be exported. | Photo added",
+        "body": "Home Survey Documents Projects Templates Archive PO P96 Owner Synced · Pro Projects 1 project Ctrl K New project P96ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Day Week Month Filter 4 of 4 Add photo Today 4 Survey coul",
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Survey",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      }
+    },
+    "crossDoc": null
+  },
+  "walk": {
+    "imports": {
+      "zero": {
+        "settled": {
+          "settled": true,
+          "ms": 11
+        },
+        "alert": " | Empty file\nRetry",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Empty file Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Empty file Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find."
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "truncated": {
+        "settled": {
+          "settled": true,
+          "ms": 14
+        },
+        "alert": "",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template Empty file Retry Uploading \"truncated\" Preserving original. You c",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "corrupt": {
+        "settled": {
+          "settled": true,
+          "ms": 8
+        },
+        "alert": "",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template Couldn’t prepare the PDF preview. Try the file again. Retry Uploa",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "password": {
+        "settled": {
+          "settled": true,
+          "ms": 14
+        },
+        "alert": "",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template Couldn’t prepare the PDF preview. Try the file again. Retry Uploa",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "pngPdf": {
+        "settled": {
+          "settled": true,
+          "ms": 6
+        },
+        "alert": "",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template Couldn’t prepare the PDF preview. Try the file again. Retry Uploa",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "zipPdf": {
+        "settled": {
+          "settled": true,
+          "ms": 14
+        },
+        "alert": "",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template Couldn’t prepare the PDF preview. Try the file again. Retry Uploa",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "exe": {
+        "settled": {
+          "settled": true,
+          "ms": 7
+        },
+        "alert": " | That file type isn't supported — try PDF, PNG, JPG, or HEIC.\nRetry",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a templat",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on "
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "heic": {
+        "settled": {
+          "settled": true,
+          "ms": 7
+        },
+        "alert": "",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retr",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "webp": {
+        "settled": {
+          "settled": true,
+          "ms": 15
+        },
+        "alert": " | That file type isn't supported — try PDF, PNG, JPG, or HEIC.\nRetry",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a templat",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import That file type isn't supported — try PDF, PNG, JPG, or HEIC. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on "
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "svg": {
+        "settled": {
+          "settled": true,
+          "ms": 15
+        },
+        "alert": " | SVG isn't supported yet — try PDF, PNG, JPG, or HEIC\nRetry",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import SVG isn't supported yet — try PDF, PNG, JPG, or HEIC Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template That f",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import SVG isn't supported yet — try PDF, PNG, JPG, or HEIC Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your pho"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "jpeg": {
+        "settled": {
+          "settled": true,
+          "ms": 5
+        },
+        "alert": "",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template SVG isn't supported yet — try PDF, PNG, JPG, or HEIC Retry Upload",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "exif": {
+        "settled": {
+          "settled": true,
+          "ms": 9
+        },
+        "alert": "",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template Could not prepare this upload. Retry Uploading \"exif-rot\" Preserv",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "upper": {
+        "settled": {
+          "settled": true,
+          "ms": 6
+        },
+        "alert": "",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template Could not prepare this upload. Retry Uploading \"PLAN\" Preserving ",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "unicode": {
+        "settled": {
+          "settled": true,
+          "ms": 11
+        },
+        "alert": "",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template Could not prepare this upload. Retry Uploading \"P96_München_現場_🔥",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "xss": {
+        "settled": {
+          "settled": true,
+          "ms": 10
+        },
+        "alert": "",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template Could not prepare this upload. Retry Uploading \"<img src=x onerro",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": true,
+          "rawScript": false
+        }
+      },
+      "traversal": {
+        "settled": {
+          "settled": true,
+          "ms": 12
+        },
+        "alert": "",
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template Could not prepare this upload. Retry Uploading \"../../../etc/pass",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:3000/",
+          "blank": false,
+          "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Walkthru",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      }
+    },
+    "homeAfter": {
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+      "crash": {
+        "crashed": false,
+        "url": "http://127.0.0.1:3000/",
+        "blank": false,
+        "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set"
+      }
+    }
+  },
+  "plot": {
+    "landing": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P96CorruptJob · broken.plt P96ZIG307eJob · P96ZIG307e plot.plt",
+    "sawP12": true,
+    "corruptListed": 2,
+    "corruptOpen": {
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P96CorruptJob · broken.plt P96ZIG307eJob · P96ZIG307e plot.plt Open PLT P12Pass12Job · P12Pass12Plot.plt P96CorruptJob · broken.plt P96ZIG307eJob · P96ZIG307e plot.plt Cancel",
+      "toast": "",
+      "crash": {
+        "crashed": false,
+        "url": "http://127.0.0.1:5174/",
+        "blank": false,
+        "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P96CorruptJob · broken.plt P96ZIG307eJob · P96ZIG307e plot.plt Open PLT P12Pass12Job · P12Pass12Plot.plt P96CorruptJob · broken.plt P96ZIG307eJob · P96ZIG307e plot."
+      },
+      "fieldError": []
+    },
+    "underlay": {
+      "password": {
+        "toast": "That PDF could not be read",
+        "body": "Plot File P96ZIG307e plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNP",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:5174/",
+          "blank": false,
+          "body": "Plot File P96ZIG307e plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNP"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Plot",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "truncated": {
+        "toast": "That PDF could not be read",
+        "body": "Plot File P96ZIG307e plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNP",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:5174/",
+          "blank": false,
+          "body": "Plot File P96ZIG307e plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNP"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Plot",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "svg": {
+        "toast": "Plot can place a PDF or a still image (JPEG, PNG, and other pictures the browser can show)",
+        "body": "Plot File P96ZIG307e plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNP",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:5174/",
+          "blank": false,
+          "body": "Plot File P96ZIG307e plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNP"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Plot",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "jpeg": {
+        "toast": "That image could not be read",
+        "body": "Plot File P96ZIG307e plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNP",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:5174/",
+          "blank": false,
+          "body": "Plot File P96ZIG307e plot B B1 Saved Issue Floor plan 25% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UNP"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Plot",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "exif": {
+        "toast": "Placed exif-rot.jpg on B1",
+        "body": "Plot File P96ZIG307e plot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UN",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:5174/",
+          "blank": false,
+          "body": "Plot File P96ZIG307e plot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UN"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Plot",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      },
+      "webp": {
+        "toast": "Placed photo.webp on B1",
+        "body": "Plot File P96ZIG307e plot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UN",
+        "crash": {
+          "crashed": false,
+          "url": "http://127.0.0.1:5174/",
+          "blank": false,
+          "body": "Plot File P96ZIG307e plot B B1 Saved Issue Floor plan 100% STENCIL Search Blocks CAMERAS IP C C DOORS CR CR · Doors D D · Doors DC DC · Doors MOTIONS MD MD BUTTONS PB PB ACP IP ACP ACP INTERCOMS IP IC IC SWITCHES IP Switch SW WAPS IP WAP WAP FURNITURE Chair FN Table FN Sofa FN UN"
+        },
+        "xss": {
+          "p96": 0,
+          "click": 0,
+          "onerror": 0,
+          "title": "Plot",
+          "rawImg": false,
+          "rawOnerror": false,
+          "rawScript": false
+        }
+      }
+    }
+  },
+  "sql": {
+    "afterImportRefuse": {
+      "tag": "afterImportRefuse",
+      "docs": [],
+      "storage": [],
+      "photos": "0",
+      "walks": "0",
+      "assets": "[]"
+    },
+    "afterPhotos": {
+      "tag": "afterPhotos",
+      "docs": [
+        {
+          "id": "f8d15d50-426c-4039-9059-c571cd1319f9",
+          "name": "PLAN.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/f8d15d50-426c-4039-9059-c571cd1319f9.pdf",
+          "project_id": null
+        }
+      ],
+      "storage": [
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/f8d15d50-426c-4039-9059-c571cd1319f9.pdf"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/6331619e-5c8b-4c04-a479-a58e774ff8fa.webp"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/3ae7d190-ea92-4314-8c8a-3c5413d0ac56.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/0b482a22-7fbb-4697-aecb-0ab1a73802cc.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/e91ca521-ed5c-4c59-ad61-a52ec66c4b6e.png"
+        }
+      ],
+      "photos": "4",
+      "walks": "0",
+      "assets": "[]"
+    },
+    "afterWalk": {
+      "tag": "afterWalk",
+      "docs": [
+        {
+          "id": "f8d15d50-426c-4039-9059-c571cd1319f9",
+          "name": "PLAN.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/f8d15d50-426c-4039-9059-c571cd1319f9.pdf",
+          "project_id": null
+        }
+      ],
+      "storage": [
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/f8d15d50-426c-4039-9059-c571cd1319f9.pdf"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/6331619e-5c8b-4c04-a479-a58e774ff8fa.webp"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/3ae7d190-ea92-4314-8c8a-3c5413d0ac56.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/0b482a22-7fbb-4697-aecb-0ab1a73802cc.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/e91ca521-ed5c-4c59-ad61-a52ec66c4b6e.png"
+        }
+      ],
+      "photos": "4",
+      "walks": "0",
+      "assets": "[]"
+    },
+    "finalBeforeWipe": {
+      "tag": "finalBeforeWipe",
+      "docs": [
+        {
+          "id": "f8d15d50-426c-4039-9059-c571cd1319f9",
+          "name": "PLAN.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/f8d15d50-426c-4039-9059-c571cd1319f9.pdf",
+          "project_id": null
+        }
+      ],
+      "storage": [
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/f8d15d50-426c-4039-9059-c571cd1319f9.pdf"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/6331619e-5c8b-4c04-a479-a58e774ff8fa.webp"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/3ae7d190-ea92-4314-8c8a-3c5413d0ac56.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/0b482a22-7fbb-4697-aecb-0ab1a73802cc.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/e91ca521-ed5c-4c59-ad61-a52ec66c4b6e.png"
+        }
+      ],
+      "photos": "4",
+      "walks": "0",
+      "assets": "[]"
+    },
+    "pathKeys": {
+      "anyDotDot": false,
+      "anySlashName": false,
+      "keys": [
+        {
+          "name": "PLAN.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/f8d15d50-426c-4039-9059-c571cd1319f9.pdf"
+        }
+      ]
+    },
+    "orphanStorage": [
+      {
+        "bucket": "project-photos",
+        "name": "a96f0000-0000-4000-8000-000000000001/6331619e-5c8b-4c04-a479-a58e774ff8fa.webp"
+      },
+      {
+        "bucket": "project-photos",
+        "name": "a96f0000-0000-4000-8000-000000000001/3ae7d190-ea92-4314-8c8a-3c5413d0ac56.jpg"
+      },
+      {
+        "bucket": "project-photos",
+        "name": "a96f0000-0000-4000-8000-000000000001/0b482a22-7fbb-4697-aecb-0ab1a73802cc.jpg"
+      },
+      {
+        "bucket": "project-photos",
+        "name": "a96f0000-0000-4000-8000-000000000001/e91ca521-ed5c-4c59-ad61-a52ec66c4b6e.png"
+      }
+    ],
+    "halfSaved": {
+      "docs": 1,
+      "storage": 5,
+      "photos": "4",
+      "walks": "0"
+    }
+  },
+  "xss": {
+    "walk": {
+      "p96": 0,
+      "click": 0,
+      "onerror": 0,
+      "title": "Walkthru",
+      "rawImg": false,
+      "rawOnerror": false,
+      "rawScript": false
+    },
+    "plot": {
+      "p96": 0,
+      "click": 0,
+      "onerror": 0,
+      "title": "Plot",
+      "rawImg": false,
+      "rawOnerror": false,
+      "rawScript": false
+    }
+  },
+  "failed": [
+    {
+      "name": "survey-create-project-refuse",
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'New project' }).first()\n"
+    },
+    {
+      "name": "survey-new-import-accept-odd-names",
+      "error": "TimeoutError: locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator('[data-home-new-sheet]').last() to be visible\n"
+    },
+    {
+      "name": "b-odd-names",
+      "error": "TimeoutError: locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n  - waiting for locator('[data-home-new-sheet]').last() to be visible\n"
+    }
+  ],
+  "attest": {
+    "wipe": "(1 row)",
+    "eddie": "editor",
+    "sample": "E2E Sample Project",
+    "p19": "",
+    "leftoverUsers": "0",
+    "leftoverProjects": "0",
+    "leftoverDocs": "0",
+    "jwt": "3600",
+    "jobsAfter": [
+      "P12Pass12Job"
+    ]
+  },
+  "pageErrors": [],
+  "timingsAll": 333627,
+  "b": {
+    "createRefuse": {
+      "zero": {
+        "alert": "“zero.pdf” was not added. This file is empty.",
+        "selected": ""
+      },
+      "password": {
+        "alert": "“password.pdf” was not added. This PDF is password-protected. Remove the password, then add it again.",
+        "selected": ""
+      },
+      "pngPdf": {
+        "alert": "“notpdf-png.pdf” was not added. This file is not a PDF.",
+        "selected": ""
+      },
+      "truncated": {
+        "alert": "“truncated.pdf” was not added. Survey could not read this PDF. It may be damaged, encrypted, or incomplete.",
+        "selected": ""
+      },
+      "exe": {
+        "alert": "“plan.pdf.exe” was not added. This file is not a PDF.",
+        "selected": ""
+      }
+    },
+    "createAfter": {
+      "toast": " |  | ",
+      "body": "Home Survey Documents Projects Templates Archive PO P96 Owner Synced · Pro Projects 2 projects Ctrl K New project P96ZIG307e create P 1 P96ZIG307e hub P 1 New / Import Send to Plot Send to Walkthru Manage team Files Issues Tasks Activity Photos Files 0 Name Last edited by Edited ",
+      "dialogs": 0
+    },
+    "afterCreate": {
+      "tag": "afterCreate",
+      "docs": [],
+      "storage": [
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/6331619e-5c8b-4c04-a479-a58e774ff8fa.webp"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/3ae7d190-ea92-4314-8c8a-3c5413d0ac56.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/0b482a22-7fbb-4697-aecb-0ab1a73802cc.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/e91ca521-ed5c-4c59-ad61-a52ec66c4b6e.png"
+        }
+      ],
+      "photos": "0",
+      "walks": "0"
+    },
+    "afterUploadZero": {
+      "tag": "afterUploadZero",
+      "docs": [],
+      "storage": [
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/6331619e-5c8b-4c04-a479-a58e774ff8fa.webp"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/3ae7d190-ea92-4314-8c8a-3c5413d0ac56.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/0b482a22-7fbb-4697-aecb-0ab1a73802cc.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/e91ca521-ed5c-4c59-ad61-a52ec66c4b6e.png"
+        }
+      ],
+      "photos": "0",
+      "walks": "0"
+    },
+    "uploadZero": {
+      "toast": "",
+      "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P96 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample",
+      "sql": {
+        "tag": "afterUploadZero",
+        "docs": [],
+        "storage": [
+          {
+            "bucket": "project-photos",
+            "name": "a96f0000-0000-4000-8000-000000000001/6331619e-5c8b-4c04-a479-a58e774ff8fa.webp"
+          },
+          {
+            "bucket": "project-photos",
+            "name": "a96f0000-0000-4000-8000-000000000001/3ae7d190-ea92-4314-8c8a-3c5413d0ac56.jpg"
+          },
+          {
+            "bucket": "project-photos",
+            "name": "a96f0000-0000-4000-8000-000000000001/0b482a22-7fbb-4697-aecb-0ab1a73802cc.jpg"
+          },
+          {
+            "bucket": "project-photos",
+            "name": "a96f0000-0000-4000-8000-000000000001/e91ca521-ed5c-4c59-ad61-a52ec66c4b6e.png"
+          }
+        ],
+        "photos": "0",
+        "walks": "0"
+      }
+    },
+    "afterUploadPassword": {
+      "tag": "afterUploadPassword",
+      "docs": [],
+      "storage": [
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/6331619e-5c8b-4c04-a479-a58e774ff8fa.webp"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/3ae7d190-ea92-4314-8c8a-3c5413d0ac56.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/0b482a22-7fbb-4697-aecb-0ab1a73802cc.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/e91ca521-ed5c-4c59-ad61-a52ec66c4b6e.png"
+        }
+      ],
+      "photos": "0",
+      "walks": "0"
+    },
+    "uploadPassword": {
+      "toast": "",
+      "body": "Home Survey Documents All files 0 Shared by me 0 Shared with me 0 Labels No labels yet Projects Templates Archive PO P96 Owner Synced · Pro Documents 0 files Ctrl K Export list New / Import File Sheet Status Project Last opened Created Last edited ↓ Size Labels No documents yet Upload a PDF, or drag one here, to start marking it up. New / Import Try a sample",
+      "sql": {
+        "tag": "afterUploadPassword",
+        "docs": [],
+        "storage": [
+          {
+            "bucket": "project-photos",
+            "name": "a96f0000-0000-4000-8000-000000000001/6331619e-5c8b-4c04-a479-a58e774ff8fa.webp"
+          },
+          {
+            "bucket": "project-photos",
+            "name": "a96f0000-0000-4000-8000-000000000001/3ae7d190-ea92-4314-8c8a-3c5413d0ac56.jpg"
+          },
+          {
+            "bucket": "project-photos",
+            "name": "a96f0000-0000-4000-8000-000000000001/0b482a22-7fbb-4697-aecb-0ab1a73802cc.jpg"
+          },
+          {
+            "bucket": "project-photos",
+            "name": "a96f0000-0000-4000-8000-000000000001/e91ca521-ed5c-4c59-ad61-a52ec66c4b6e.png"
+          }
+        ],
+        "photos": "0",
+        "walks": "0"
+      }
+    },
+    "walk_password": {
+      "toast": " | Couldn’t prepare the PDF preview. Try the file again.\nRetry",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Couldn’t prepare the PDF preview. Try the file again. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+      "overlay": false
+    },
+    "walk_rotated": {
+      "toast": " | Could not prepare this upload.\nRetry",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+      "overlay": false
+    },
+    "walk_heic": {
+      "toast": " | Could not prepare this upload.\nRetry",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+      "overlay": false
+    },
+    "walk_exif": {
+      "toast": " | Could not prepare this upload.\nRetry",
+      "body": "Home Walkthru Documents 0 Projects Templates 0 Archive EM e2e-p96-m01 Synced · Pro Documents No documents yet Search documents New / Import Could not prepare this upload. Retry Drop a floor plan here to start A PDF, JPG, PNG or HEIC. Then walk it on your phone and drop a node on each thing you find. New document Set up a template",
+      "overlay": false
+    },
+    "afterWalkB": {
+      "tag": "afterWalkB",
+      "docs": [
+        {
+          "id": "83d23499-faad-4067-a4ef-48f545c4e9b9",
+          "name": "rotated.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/83d23499-faad-4067-a4ef-48f545c4e9b9.pdf"
+        },
+        {
+          "id": "811b37cd-d15b-4bdb-bcc0-65ca44b5ff6f",
+          "name": "huge-page.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/811b37cd-d15b-4bdb-bcc0-65ca44b5ff6f.pdf"
+        },
+        {
+          "id": "67d3ce92-ecb4-4cc3-81d1-c933dc9c1ec4",
+          "name": "P96_München_現場_🔥.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/67d3ce92-ecb4-4cc3-81d1-c933dc9c1ec4.pdf"
+        }
+      ],
+      "storage": [
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/6331619e-5c8b-4c04-a479-a58e774ff8fa.webp"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/3ae7d190-ea92-4314-8c8a-3c5413d0ac56.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/0b482a22-7fbb-4697-aecb-0ab1a73802cc.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/e91ca521-ed5c-4c59-ad61-a52ec66c4b6e.png"
+        },
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/83d23499-faad-4067-a4ef-48f545c4e9b9.pdf"
+        },
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/811b37cd-d15b-4bdb-bcc0-65ca44b5ff6f.pdf"
+        },
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/67d3ce92-ecb4-4cc3-81d1-c933dc9c1ec4.pdf"
+        }
+      ],
+      "photos": "0",
+      "walks": "0"
+    },
+    "walkSql": {
+      "tag": "afterWalkB",
+      "docs": [
+        {
+          "id": "83d23499-faad-4067-a4ef-48f545c4e9b9",
+          "name": "rotated.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/83d23499-faad-4067-a4ef-48f545c4e9b9.pdf"
+        },
+        {
+          "id": "811b37cd-d15b-4bdb-bcc0-65ca44b5ff6f",
+          "name": "huge-page.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/811b37cd-d15b-4bdb-bcc0-65ca44b5ff6f.pdf"
+        },
+        {
+          "id": "67d3ce92-ecb4-4cc3-81d1-c933dc9c1ec4",
+          "name": "P96_München_現場_🔥.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/67d3ce92-ecb4-4cc3-81d1-c933dc9c1ec4.pdf"
+        }
+      ],
+      "storage": [
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/6331619e-5c8b-4c04-a479-a58e774ff8fa.webp"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/3ae7d190-ea92-4314-8c8a-3c5413d0ac56.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/0b482a22-7fbb-4697-aecb-0ab1a73802cc.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/e91ca521-ed5c-4c59-ad61-a52ec66c4b6e.png"
+        },
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/83d23499-faad-4067-a4ef-48f545c4e9b9.pdf"
+        },
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/811b37cd-d15b-4bdb-bcc0-65ca44b5ff6f.pdf"
+        },
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/67d3ce92-ecb4-4cc3-81d1-c933dc9c1ec4.pdf"
+        }
+      ],
+      "photos": "0",
+      "walks": "0"
+    },
+    "plotCorruptListed": 1,
+    "plotCorrupt": {
+      "body": "Plot Shop drawings for a job. One .plt in the job folder. New Project Open… RECENT P12Pass12Job · P12Pass12Plot.plt P96CorruptJob · broken.plt P96ZIG307eJob · P96ZIG307e plot.plt PLT is not valid JSON Open PLT P12Pass12Job · P12Pass12Plot.plt P96CorruptJob · broken.plt P96ZIG307eJob · P96ZIG307e plot.plt Cancel",
+      "toast": "PLT is not valid JSON",
+      "status": [
+        "PLT is not valid JSON"
+      ]
+    },
+    "finalB": {
+      "tag": "finalB",
+      "docs": [
+        {
+          "id": "83d23499-faad-4067-a4ef-48f545c4e9b9",
+          "name": "rotated.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/83d23499-faad-4067-a4ef-48f545c4e9b9.pdf"
+        },
+        {
+          "id": "811b37cd-d15b-4bdb-bcc0-65ca44b5ff6f",
+          "name": "huge-page.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/811b37cd-d15b-4bdb-bcc0-65ca44b5ff6f.pdf"
+        },
+        {
+          "id": "67d3ce92-ecb4-4cc3-81d1-c933dc9c1ec4",
+          "name": "P96_München_現場_🔥.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/67d3ce92-ecb4-4cc3-81d1-c933dc9c1ec4.pdf"
+        }
+      ],
+      "storage": [
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/6331619e-5c8b-4c04-a479-a58e774ff8fa.webp"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/3ae7d190-ea92-4314-8c8a-3c5413d0ac56.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/0b482a22-7fbb-4697-aecb-0ab1a73802cc.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/e91ca521-ed5c-4c59-ad61-a52ec66c4b6e.png"
+        },
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/83d23499-faad-4067-a4ef-48f545c4e9b9.pdf"
+        },
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/811b37cd-d15b-4bdb-bcc0-65ca44b5ff6f.pdf"
+        },
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/67d3ce92-ecb4-4cc3-81d1-c933dc9c1ec4.pdf"
+        }
+      ],
+      "photos": "0",
+      "walks": "0"
+    },
+    "final": {
+      "tag": "finalB",
+      "docs": [
+        {
+          "id": "83d23499-faad-4067-a4ef-48f545c4e9b9",
+          "name": "rotated.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/83d23499-faad-4067-a4ef-48f545c4e9b9.pdf"
+        },
+        {
+          "id": "811b37cd-d15b-4bdb-bcc0-65ca44b5ff6f",
+          "name": "huge-page.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/811b37cd-d15b-4bdb-bcc0-65ca44b5ff6f.pdf"
+        },
+        {
+          "id": "67d3ce92-ecb4-4cc3-81d1-c933dc9c1ec4",
+          "name": "P96_München_現場_🔥.pdf",
+          "file_path": "c96f0000-0000-4000-8000-000000000001/67d3ce92-ecb4-4cc3-81d1-c933dc9c1ec4.pdf"
+        }
+      ],
+      "storage": [
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/6331619e-5c8b-4c04-a479-a58e774ff8fa.webp"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/3ae7d190-ea92-4314-8c8a-3c5413d0ac56.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/0b482a22-7fbb-4697-aecb-0ab1a73802cc.jpg"
+        },
+        {
+          "bucket": "project-photos",
+          "name": "a96f0000-0000-4000-8000-000000000001/e91ca521-ed5c-4c59-ad61-a52ec66c4b6e.png"
+        },
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/83d23499-faad-4067-a4ef-48f545c4e9b9.pdf"
+        },
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/811b37cd-d15b-4bdb-bcc0-65ca44b5ff6f.pdf"
+        },
+        {
+          "bucket": "documents",
+          "name": "c96f0000-0000-4000-8000-000000000001/67d3ce92-ecb4-4cc3-81d1-c933dc9c1ec4.pdf"
+        }
+      ],
+      "photos": "0",
+      "walks": "0"
+    }
+  }
+}
